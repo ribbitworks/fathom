@@ -56,6 +56,11 @@ import {
 
 export { fieldOfValue, valueField } from "@fathom/db";
 
+// The name a draft's reader knows a field by: an added column's value by its column, any other field
+// by its own name.
+export const readerKeyOf = (field: string): string =>
+  fieldOfValue(field) ?? field;
+
 export type FieldRow = typeof fields.$inferSelect;
 
 // The kinds of record that hold values in added columns, each in its own owner column.

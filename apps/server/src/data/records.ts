@@ -368,7 +368,7 @@ export function recordDraftOut(
     action: draft.action,
     changed,
     live: live === undefined ? {} : valuesIn(live),
-    ...sharedVersion(draft, live, valuesIn, editorsIn, maker),
+    ...sharedVersion(draft, { before: live, valuesIn, editorsIn, maker }),
     uses: usesOf(kind, state, id),
     ...recordDraftStanding(kind, makers, id, draft),
     changedBy: editorsIn(maker?.fieldEditors),

@@ -204,7 +204,8 @@ export const fieldEditorsOf = (
 ): Record<string, string | null> =>
   editorsOf(maker?.fieldEditors, fields, keyOf);
 
-const editorsOf = (
+// Who last changed each field given, from those who changed it, by the name the reader knows it by.
+export const editorsOf = (
   editors: ReadonlyMap<string, string | null> | undefined,
   fields: readonly string[],
   keyOf: (field: string) => string,
@@ -213,34 +214,44 @@ const editorsOf = (
     fields.map((field) => [keyOf(field), editors?.get(field) ?? null]),
   );
 
-// The published draft a private one stands over, as a read sends it beside the private one: its
-// state, the record's values as it makes them, and who last changed each field in it.
+// The published draft a private one stands over, as a read sends it beside the private one: what it
+// does, its state, the record's values as it makes them, who last changed each field in it, and,
+// once rejected, why, where the reader may see it.
 export function sharedVersion<Values>(
   draft: Pick<Draft, "shared">,
-  before: Recorded | undefined,
-  valuesIn: (version: Recorded) => Values,
-  changedBy: (
-    editors: ReadonlyMap<string, string | null> | undefined,
-  ) => Record<string, string | null>,
-  maker: Maker | undefined,
+  {
+    before,
+    valuesIn,
+    editorsIn,
+    maker,
+    reasonShown = () => true,
+  }: {
+    before: Recorded | undefined;
+    valuesIn: (version: Recorded) => Values;
+    editorsIn: (
+      editors: ReadonlyMap<string, string | null> | undefined,
+    ) => Record<string, string | null>;
+    maker: Maker | undefined;
+    reasonShown?: () => boolean;
+  },
 ) {
   const { shared } = draft;
   return shared === undefined
     ? {}
     : {
         shared: {
+          action: shared.action,
           state: shared.state,
           fields: valuesIn({ ...before, ...shared.fields }),
-          changedBy: changedBy(maker?.sharedFieldEditors),
+          changedBy: editorsIn(maker?.sharedFieldEditors),
+          ...(shared.state === "rejected" &&
+          shared.reason !== null &&
+          reasonShown()
+            ? { reason: shared.reason }
+            : {}),
         },
       };
 }
-
-// Who last changed each field given, from those who changed it, as a read sends them.
-export const editorsOfFields =
-  (fields: readonly string[], keyOf: (field: string) => string) =>
-  (editors: ReadonlyMap<string, string | null> | undefined) =>
-    editorsOf(editors, fields, keyOf);
 
 // Who last changed a draft, with the role they acted as and when, as every read of one names them.
 export const madeOf = (maker: Maker | undefined) => ({

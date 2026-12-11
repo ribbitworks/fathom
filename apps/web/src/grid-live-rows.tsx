@@ -6,15 +6,8 @@
 
 import { Table } from "@mantine/core";
 import { ColouredName } from "./colour-swatch.tsx";
+import { centred, isEmpty, liveContent } from "./grid-columns.tsx";
 import {
-  cellContent,
-  centred,
-  isEmpty,
-  liveContent,
-  shown,
-} from "./grid-columns.tsx";
-import {
-  changedBy,
   changedIn,
   type Renaming,
   sharedChanges,
@@ -30,8 +23,9 @@ import {
   type RowTotals,
 } from "./record-table.ts";
 import { DraftedItem, FilledIn, MarkedItem } from "./status-mark.tsx";
-import { wasWords } from "./draft-marks.ts";
 import { EmptyCell, unlessWarned } from "./grid-cell-parts.tsx";
+import { CellValueMarks } from "./grid-cell-value.tsx";
+import { standInOf } from "./grid-saving.ts";
 
 export function gridLiveRows<Rec extends GridRecord, Change, Request>(
   grid: Pick<
@@ -249,7 +243,7 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
       >
         {columns.flatMap((column, columnIndex) => {
           const changes = sharedChanges(column, shared, liveRecord);
-          const value = column.value(shared);
+          const warning = column.status?.(shared);
           const frozenAt = frozenCell(columnIndex);
           return [
             <Table.Td
@@ -270,26 +264,18 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
                 slot={columnIndex === 0}
                 draft={columnIndex === 0 ? recordDraft(draft) : undefined}
               >
-                <DraftedItem
-                  draft={changes ? wholeCellDraft(draft, column) : undefined}
-                  by={changes ? changedBy(draft, column) : undefined}
-                  was={
-                    changes
-                      ? wasWords(shown(liveColumn(column), column.live(draft)))
-                      : undefined
-                  }
-                >
-                  <MarkedItem tone={undefined} empty={isEmpty(value)}>
-                    <ColouredName
-                      colour={isEmpty(value) ? null : colourOf(column, shared)}
-                      keepsPlace={column.keepsColourPlace === true}
-                    >
-                      {column.content
-                        ? column.content(shared)
-                        : cellContent(column, value)}
-                    </ColouredName>
-                  </MarkedItem>
-                </DraftedItem>
+                <CellValueMarks
+                  column={column}
+                  liveColumn={liveColumn(column)}
+                  record={shared}
+                  value={column.value(shared)}
+                  cellDraft={changes ? draft : undefined}
+                  cellMarked={changes ? draft : undefined}
+                  liveValue={(shownDraft) => column.live(shownDraft, shared)}
+                  warning={warning}
+                  standIn={unlessWarned(standInOf(column, shared), warning)}
+                />
+                {column.facts?.(shared)}
               </DraftedItem>
             </Table.Td>,
             liveCellBeside(shared, column, columnIndex),

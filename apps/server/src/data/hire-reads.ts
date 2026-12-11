@@ -35,6 +35,7 @@ import {
   choiceLabels,
   type ColumnInfo,
   fieldOfValue,
+  readerKeyOf,
   readColumns,
   readValues,
   type TableColumns,
@@ -49,7 +50,7 @@ import {
 import {
   draftMakers,
   draftStanding,
-  editorsOfFields,
+  editorsOf,
   fieldEditorsOf,
   sharedVersion,
 } from "./draft-makers.ts";
@@ -407,25 +408,21 @@ export async function readHiresIn(
     const maker = makers.get(id);
     const seenDraft: HireDraft = {
       action: draft.action,
-      changed: fields.map((field) => fieldOfValue(field) ?? field),
+      changed: fields.map(readerKeyOf),
       live: liveValues,
-      ...sharedVersion(
-        draft,
+      ...sharedVersion(draft, {
         before,
         valuesIn,
-        editorsOfFields(fields, (field) => fieldOfValue(field) ?? field),
+        editorsIn: (editors) => editorsOf(editors, fields, readerKeyOf),
         maker,
-      ),
+        reasonShown: () => sight === "all",
+      }),
       ...unseenMark(sight, actor.permissions.includes("hiring-plan:approve")),
       ...draftStanding(draft, maker, {
         // The reason covers the whole draft, so it is shown only to those who see all of it.
         reasonShown: () => sight === "all",
       }),
-      changedBy: fieldEditorsOf(
-        maker,
-        fields,
-        (field) => fieldOfValue(field) ?? field,
-      ),
+      changedBy: fieldEditorsOf(maker, fields, readerKeyOf),
     };
     return { draft: seenDraft };
   }

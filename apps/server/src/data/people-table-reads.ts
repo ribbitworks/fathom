@@ -35,7 +35,7 @@ import {
 import {
   draftMakers,
   draftStanding,
-  editorsOfFields,
+  editorsOf,
   fieldEditorsOf,
   sharedVersion,
   type Maker,
@@ -81,7 +81,7 @@ import {
   daysSeen,
   withoutUnseenDays,
 } from "./planned-lines.ts";
-import { type ColumnInfo, valueField } from "./values.ts";
+import { type ColumnInfo, readerKeyOf, valueField } from "./values.ts";
 import {
   personFields,
   personalDetailFields,
@@ -647,30 +647,30 @@ async function readPeopleIn(
     };
     const liveValues = before === undefined ? noLiveValues() : valuesIn(before);
     const maker = makers.get(id);
+    // The reason covers the whole draft, so it is shown only to those who see all it holds.
+    const reasonShown = () =>
+      held.every(
+        (field) =>
+          seesSensitivity(actor, tierOf(field)) && !unseenLinks.has(field),
+      );
 
     return {
       action: draft.action,
-      changed: fields.map((field) => fieldOfValue(field) ?? field),
+      changed: fields.map(readerKeyOf),
       live: liveValues,
-      ...sharedVersion(
-        draft,
+      ...sharedVersion(draft, {
         before,
         valuesIn,
-        editorsOfFields(fields, (field) => fieldOfValue(field) ?? field),
+        editorsIn: (editors) => editorsOf(editors, fields, readerKeyOf),
         maker,
-      ),
-      ...unseenMark(sightOfDraft(records, id, seesDraftField), approvesPeople),
-      ...draftStanding(draft, maker, {
-        reasonShown: () =>
-          held.every(
-            (field) =>
-              seesSensitivity(actor, tierOf(field)) && !unseenLinks.has(field),
-          ),
+        reasonShown,
       }),
+      ...unseenMark(sightOfDraft(records, id, seesDraftField), approvesPeople),
+      ...draftStanding(draft, maker, { reasonShown }),
       changedBy: fieldEditorsOf(
         withLineEditors(maker, nexts.get(id)?.by),
         fields,
-        (field) => fieldOfValue(field) ?? field,
+        readerKeyOf,
       ),
     };
   }
