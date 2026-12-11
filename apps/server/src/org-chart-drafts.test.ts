@@ -19,6 +19,7 @@ import {
 import {
   approvedPerson,
   generalReader,
+  rejectedInPlace,
   startTestApp,
   type TestApp,
   testPosition,
@@ -112,15 +113,16 @@ describe("drafts on the org chart", () => {
     expect(await recordedForExecutive()).toBe(false);
   });
 
-  it("records a rejected change of manager drawn beside the chart", async () => {
+  it("records a change of manager rejected where it stands drawn beside the chart", async () => {
     const first = await person();
     const second = await person();
     const report = await person({ managerId: first, isManager: false });
     await changed(report, { managerId: second });
-    await decided("/api/drafts/rejection", {
-      people: [report],
-      reason: "Fictional reason",
-    });
+    await rejectedInPlace(
+      test,
+      { type: "person", id: report },
+      "Fictional reason",
+    );
     expect(await recordedForExecutive()).toBe(true);
   });
 
