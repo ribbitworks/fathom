@@ -31,6 +31,12 @@ describe("the reads a change may be in", () => {
     }
   });
 
+  it("reads every drafted read again for a change of a kind with no drafts", () => {
+    expect(readsTouched(["page p1"])).toEqual(
+      expect.arrayContaining([...draftedReads]),
+    );
+  });
+
   it("reads an allocation's change again with the plan, whose staffing it is in", () => {
     const reads = named(["allocation a1"]);
     expect(reads).toContain("allocations");
