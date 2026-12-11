@@ -130,16 +130,9 @@ function startColumn(cycles: readonly Choice[]): Column<Feature, PlanChange> {
 // The span a feature's team size is worked out over, from its start cycle's first month, or its
 // target's, to its target cycle's last; none without a target.
 const featureSpan =
-  (streams: TableChoices["streams"] = []) =>
-  (feature: Partial<Feature>) => {
-    if (feature.targetCycle == null) return undefined;
-    const cycles = featureCycles({
-      startStreamId: feature.startStreamId ?? null,
-      startCycle: feature.startCycle ?? null,
-      targetStreamId: feature.targetStreamId ?? null,
-      targetCycle: feature.targetCycle,
-    });
-    if (cycles === undefined) return undefined;
+  (streams: TableChoices["streams"]) => (feature: Feature) => {
+    const cycles = featureCycles(feature);
+    if (cycles === undefined || feature.targetCycle === null) return undefined;
     const first = cycleMonthsOf(cycles.streamId, cycles.firstCycle, streams);
     const last = cycleMonthsOf(cycles.streamId, cycles.lastCycle, streams);
     return first === undefined || last === undefined

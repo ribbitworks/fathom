@@ -484,7 +484,7 @@ export interface TableChoices {
   // The release each of those cycles is in, by its choice.
   releaseOfCycle: Map<string, ReleaseGroup>;
   // The streams those cycles are in, whose months a team size is worked out over.
-  streams?: readonly ReleaseStream[] | undefined;
+  streams: readonly ReleaseStream[];
   // What team sizes are worked out from, for a reader who sees them.
   teamSize?: TeamSizeSettings | undefined;
   // The same choices as they are live, and the drafts renaming the records the tables name, or moving

@@ -347,6 +347,7 @@ export const choices = (more: Partial<TableChoices> = {}): TableChoices => ({
   sizes: [],
   risks: [],
   cycles: [],
+  streams: [],
   releaseOfCycle: new Map(),
   releases: [],
   featureColumns: noPlanColumns,

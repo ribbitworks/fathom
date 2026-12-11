@@ -80,6 +80,18 @@ describe("a feature's Start cycle", () => {
     expect(start.standIn?.(empty)).toBe("Majors: 27.2");
   });
 
+  it("stands in with nothing for a Target cycle no longer offered", () => {
+    expect(
+      start.standIn?.(
+        planned({
+          startStreamId: null,
+          startCycle: null,
+          targetCycle: "2031-01-01",
+        }),
+      ),
+    ).toBe("");
+  });
+
   it("stands in with nothing when the Target cycle is empty too", () => {
     expect(start.standIn?.(feature())).toBe("");
   });
@@ -205,6 +217,14 @@ describe("a feature's Team size", () => {
     expect(team.value(planned({ startStreamId: null, startCycle: null }))).toBe(
       "5.7",
     );
+  });
+
+  it("is empty over a cycle no schedule lays out", () => {
+    expect(
+      team.value(
+        planned({ startCycle: "2031-01-01", targetCycle: "2031-04-01" }),
+      ),
+    ).toBe("");
   });
 
   it("is empty without effort or a target", () => {
