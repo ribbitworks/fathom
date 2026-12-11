@@ -595,8 +595,6 @@ export {
   targetBeforeStart,
   teamSize,
   type TeamSize,
-  type TeamSizeSettings,
-  teamSizeSettingsSchema,
   type TeamSpan,
 } from "./team-size.ts";
 export {
@@ -614,6 +612,8 @@ export {
   savedPlanningSettingsSchema,
   startingPlanningSettings,
   changedSettings,
+  type TeamSizeSettings,
+  teamSizeSettingsSchema,
 } from "./planning-settings.ts";
 export {
   isWorkingDay,

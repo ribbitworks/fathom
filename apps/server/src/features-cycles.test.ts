@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Integration tests for the features routes against a PostgreSQL server: features' target cycles,
-// and what happens to them when their schedule's cycles change or the schedule is retired.
+// Integration tests for the features routes against a PostgreSQL server: features' start and target
+// cycles, and what happens to them when their schedule's cycles change or the schedule is retired.
 
 import { cyclePatterns, releaseStreams } from "@fathom/db";
 import { type ReleaseStream } from "@fathom/shared";
@@ -110,6 +110,107 @@ describe("target cycles", () => {
   });
 });
 
+// A start cycle and target cycle, both of the stream given.
+const span = (streamId: string, start: string, end: string) => ({
+  start: { streamId, cycle: start },
+  ...target(streamId, end),
+});
+
+describe("start cycles", () => {
+  it("starts in a cycle of its target's schedule, before its target", async () => {
+    const streamId = await liveStream();
+    expect(
+      await draftFeature(span(streamId, cycle.second, cycle.third)),
+    ).toMatchObject({
+      startStreamId: streamId,
+      startCycle: cycle.second,
+      targetCycle: cycle.third,
+    });
+  });
+
+  it("starts and ends in the same cycle", async () => {
+    const streamId = await liveStream();
+    expect(
+      await draftFeature(span(streamId, cycle.third, cycle.third)),
+    ).toMatchObject({ startCycle: cycle.third, targetCycle: cycle.third });
+  });
+
+  it("keeps a start with no target, in any schedule's cycle", async () => {
+    const streamId = await liveStream();
+    expect(
+      await draftFeature({ start: { streamId, cycle: cycle.second } }),
+    ).toMatchObject({
+      startStreamId: streamId,
+      startCycle: cycle.second,
+      targetStreamId: null,
+    });
+  });
+
+  it("is empty unless given", async () => {
+    expect(await draftFeature(target(await liveStream()))).toMatchObject({
+      startStreamId: null,
+      startCycle: null,
+    });
+  });
+
+  it("refuses a start after the target", async () => {
+    const response = await post({
+      name: unique("Fictional Feature"),
+      ...span(await liveStream(), cycle.fourth, cycle.third),
+    });
+    expect(response.statusCode).toBe(400);
+    expect(errorOf(response)).toBe("Start cycle is after the Target cycle");
+  });
+
+  it("refuses moving the target before the start", async () => {
+    const streamId = await liveStream();
+    const feature = await liveFeature(
+      span(streamId, cycle.second, cycle.third),
+    );
+    const response = await put(feature.id, {
+      name: feature.name,
+      ...span(streamId, cycle.second, cycle.first),
+    });
+    expect(response.statusCode).toBe(400);
+    expect(errorOf(response)).toBe("Target cycle is before the Start cycle");
+  });
+
+  it("refuses a start of another schedule than its target's", async () => {
+    const response = await post({
+      name: unique("Fictional Feature"),
+      start: { streamId: await liveStream(), cycle: cycle.first },
+      ...target(await liveStream()),
+    });
+    expect(response.statusCode).toBe(409);
+    expect(errorOf(response)).toBe("Choose a cycle of the feature's schedule");
+  });
+
+  it("refuses a start day that starts none of the schedule's cycles", async () => {
+    const streamId = await liveStream();
+    const response = await post({
+      name: unique("Fictional Feature"),
+      ...span(streamId, "2027-02-01", cycle.third),
+    });
+    expect(response.statusCode).toBe(409);
+    expect(errorOf(response)).toBe("Choose a cycle of the feature's schedule");
+  });
+
+  it("shows the live start's stream and cycle together when only the cycle changes", async () => {
+    const streamId = await liveStream();
+    const feature = await liveFeature(
+      span(streamId, cycle.second, cycle.fourth),
+    );
+    await put(feature.id, {
+      name: feature.name,
+      ...span(streamId, cycle.third, cycle.fourth),
+    });
+    expect((await shown(feature.id)).draft).toMatchObject({
+      changed: ["startStreamId", "startCycle"],
+      live: { startStreamId: streamId, startCycle: cycle.second },
+    });
+  });
+});
+
 describe("when a stream's cycles change", () => {
   const changeLength = (streamId: string, startsOn: string, length: number) =>
     test.request(
@@ -162,6 +263,30 @@ describe("when a stream's cycles change", () => {
       reason: "Fictional reason",
     });
     expect(response.statusCode).toBe(409);
+  });
+
+  it("moves a feature's start and target with their cycles", async () => {
+    const streamId = await liveStream();
+    const feature = await liveFeature(
+      span(streamId, cycle.third, cycle.fourth),
+    );
+    await changeLength(streamId, cycle.second, 2);
+    expect(await shown(feature.id)).toMatchObject({
+      startCycle: "2027-06-01",
+      targetCycle: "2027-09-01",
+    });
+  });
+
+  it("moves a start with no target with its cycle", async () => {
+    const streamId = await liveStream();
+    const feature = await liveFeature({
+      start: { streamId, cycle: cycle.third },
+    });
+    await changeLength(streamId, cycle.second, 2);
+    expect(await shown(feature.id)).toMatchObject({
+      startCycle: "2027-06-01",
+      targetCycle: null,
+    });
   });
 
   it("refuses a change that would push a feature past the day its schedule ends", async () => {
@@ -279,6 +404,17 @@ describe("a retired stream's cycles", () => {
       .update(releaseStreams)
       .set({ retired: true })
       .where(eq(releaseStreams.id, streamId));
+
+  it("refuses a feature starting in a retired stream's cycle", async () => {
+    const streamId = await liveStream();
+    await retireStream(streamId);
+    const response = await post({
+      name: unique("Fictional Feature"),
+      start: { streamId, cycle: cycle.second },
+    });
+    expect(response.statusCode).toBe(409);
+    expect(errorOf(response)).toContain("is retired");
+  });
 
   it("refuses a feature onto a retired stream's cycle", async () => {
     const streamId = await liveStream();

@@ -138,6 +138,8 @@ export {
   activityOwnerSubject,
 } from "./projects.ts";
 export {
+  cycleNamed,
+  featureCycles,
   type Feature,
   type ValuedDraft,
   type FeatureRequest,

@@ -138,6 +138,8 @@ const feature = (more: Partial<Feature> = {}): Feature => ({
   customerIds: [],
   targetStreamId: null,
   targetCycle: null,
+  startStreamId: null,
+  startCycle: null,
   estimateHours: null,
   featureTeamId: null,
   description: null,

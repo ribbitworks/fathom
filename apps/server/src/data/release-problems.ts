@@ -21,6 +21,7 @@ import {
 import {
   endsOnOf,
   onCycles,
+  targetAsCycles,
   type OnCyclesType,
   onStream,
   planned,
@@ -36,6 +37,9 @@ interface CycleRefusals {
   notOfStream: string;
 }
 
+// The refusal of a feature's cycle that isn't one of its schedule's.
+export const notOfFeatureStream = "Choose a cycle of the feature's schedule";
+
 // How each kind of record on a stream's cycles is refused: when a change of the stream's cycles
 // leaves it off them, and when the cycles asked for are not the stream's.
 const cycleRefusals: Readonly<Record<OnCyclesType, CycleRefusals>> = {
@@ -47,7 +51,7 @@ const cycleRefusals: Readonly<Record<OnCyclesType, CycleRefusals>> = {
   feature: {
     offCycles: (name) =>
       `The feature ${name} would no longer target a cycle of its schedule; change it first`,
-    notOfStream: "Choose a cycle of the feature's schedule",
+    notOfStream: notOfFeatureStream,
   },
 };
 
@@ -57,10 +61,12 @@ const unnamedOffCycles =
   "Work planned on these cycles would no longer fit the schedule's cycles";
 
 // The stream a touched record belongs to, or is.
-const streamOf = ({ type, id, record }: Touched): string =>
-  type === "release-stream"
-    ? id
-    : String(record.streamId ?? record.targetStreamId);
+const streamOf = ({ type, id, record }: Touched): string => {
+  if (type === "release-stream") return id;
+  return String(
+    type === "feature" ? targetAsCycles(record).streamId : record.streamId,
+  );
+};
 
 // The first way the records break the rules for streams' cycles and releases, in the streams the
 // touched records belong to, or undefined when they keep them, in words the role acting can see. A
@@ -149,14 +155,13 @@ export function retiredTargetProblem(
   touched: readonly Touched[],
 ): string | undefined {
   for (const { type, id, record } of touched) {
-    if (type !== "feature" || typeof record.targetStreamId !== "string") {
-      continue;
-    }
-    const streamId = record.targetStreamId;
+    if (type !== "feature") continue;
+    const { streamId } = targetAsCycles(record);
+    if (typeof streamId !== "string") continue;
     const stream = versionOf(state, "release-stream", streamId);
     if (stream?.retired !== true) continue;
     const live = stateOf(state, "feature").live.get(id);
-    if (live?.targetStreamId !== streamId) {
+    if (live === undefined || targetAsCycles(live).streamId !== streamId) {
       return `${String(stream.name)} is retired, so its cycles take no new features`;
     }
   }

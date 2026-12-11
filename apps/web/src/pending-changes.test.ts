@@ -128,7 +128,7 @@ describe("a change to the user's own unpublished draft", () => {
 });
 
 describe("fields that mean one thing together", () => {
-  const target = ["targetStreamId", "targetCycle"];
+  const target = [["targetStreamId", "targetCycle"]];
   const feature = {
     ...row(),
     targetStreamId: "s1",
@@ -184,7 +184,7 @@ it("keeps both fields of a target drafted while one still differs", () => {
       moved,
       { ...moved, targetCycle: "2027-01-01" },
       { targetCycle: "2027-01-01" },
-      ["targetStreamId", "targetCycle"],
+      [["targetStreamId", "targetCycle"]],
     ).draft.changed,
   ).toEqual(["targetStreamId", "targetCycle"]);
 });

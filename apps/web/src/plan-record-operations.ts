@@ -13,6 +13,7 @@ import {
   type CustomerRequest,
   eachColumnValueMap,
   type Feature,
+  cycleNamed,
   type FeatureRequest,
   type Milestone,
   type MilestoneAdding,
@@ -111,7 +112,14 @@ export type PlanningFields = Pick<
 
 // The fields a feature's table edits, as the server shows them.
 export type FeatureFields = PlanningFields &
-  Pick<Feature, "customerIds" | "targetStreamId" | "targetCycle">;
+  Pick<
+    Feature,
+    | "customerIds"
+    | "targetStreamId"
+    | "targetCycle"
+    | "startStreamId"
+    | "startCycle"
+  >;
 
 // What saving a feature's or an activity's planning fields sends: only the added columns' values it
 // changes, since the server keeps those not named.
@@ -145,18 +153,16 @@ export const planningRequest = (
   ...columnValuesChanged(change),
 });
 
-// What saving a feature sends: its planning fields, its customers, and its target as a stream and
-// a cycle together.
+// What saving a feature sends: its planning fields, its customers, and its start and target, each as
+// a stream and a cycle together.
 export const featureRequest = (
   fields: FeatureFields,
   change: CellChange = {},
 ): FeatureRequest => ({
   ...planningRequest(fields, change),
   customerIds: fields.customerIds,
-  target:
-    fields.targetStreamId === null || fields.targetCycle === null
-      ? null
-      : { streamId: fields.targetStreamId, cycle: fields.targetCycle },
+  target: cycleNamed(fields.targetStreamId, fields.targetCycle),
+  start: cycleNamed(fields.startStreamId, fields.startCycle),
 });
 
 // The fields an activity's table edits, as the server shows them.
@@ -350,6 +356,8 @@ const planRecordOperations: Readonly<
       customerIds: [],
       targetStreamId: null,
       targetCycle: null,
+      startStreamId: null,
+      startCycle: null,
     },
     all: (plan) => plan.features,
     withAll: (plan, records) => ({ ...plan, features: records as Feature[] }),

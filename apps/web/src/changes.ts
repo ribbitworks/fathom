@@ -122,6 +122,7 @@ const fieldNames = new Map([
   ...Object.entries(planningSettingNames),
   ["removalReasons", "Reasons for removing features"],
   ["externalId", "ID"],
+  ["startStreamId", "Start schedule"],
   ["targetStreamId", "Target schedule"],
   ["streamId", releaseColumnNames.schedule],
   ["shipsOn", releaseColumnNames.shipsOn],
@@ -209,7 +210,8 @@ const dayFields = [
   "shipsOn",
   "cyclesUntil",
   "date",
-  // A feature's target cycle, kept as the cycle's first day.
+  // A feature's start and target cycles, each kept as the cycle's first day.
+  "startCycle",
   "targetCycle",
 ];
 const monthFields = ["neededBy", "expected", "disbandedFrom"];

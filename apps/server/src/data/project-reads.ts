@@ -46,6 +46,7 @@ import {
 import { liveValuesOf } from "./column-types.ts";
 import { readRecordsShown, sightOfDraft } from "./linked-people.ts";
 import { planningColour } from "./planning-colours.ts";
+import { readTeamSizeSettings } from "./planning-settings.ts";
 import { readListsWithin } from "./list-reads.ts";
 import { columnValuesOf, valuesOf } from "./person-fields.ts";
 import { readOnce } from "./planning-records.ts";
@@ -347,6 +348,8 @@ function featureOut(
     customerIds: linkedIds(feature, "customerIds"),
     targetStreamId: text(feature.targetStreamId),
     targetCycle: text(feature.targetCycle),
+    startStreamId: text(feature.startStreamId),
+    startCycle: text(feature.startCycle),
   };
 }
 
@@ -686,5 +689,8 @@ export async function readPlanChoices(
       colour: knownColour(team.colour),
       retired: removedWhenApplied({ draft: teamDrafts.get(team.id) }),
     })),
+    ...(reader.permissions.includes("configuration:view")
+      ? { teamSize: await readTeamSizeSettings(database) }
+      : {}),
   };
 }

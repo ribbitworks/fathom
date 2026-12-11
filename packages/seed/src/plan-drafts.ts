@@ -15,6 +15,7 @@ import {
   addDays,
   addToMonth,
   type Feature,
+  cycleNamed,
   type FeatureRequest,
   monthSchema,
   noRequestedColumnValues,
@@ -195,10 +196,8 @@ const featureRequest = (feature: Feature): FeatureRequest => ({
   riskId: feature.riskId,
   neededBy: feature.neededBy,
   customerIds: feature.customerIds,
-  target:
-    feature.targetStreamId === null || feature.targetCycle === null
-      ? null
-      : { streamId: feature.targetStreamId, cycle: feature.targetCycle },
+  target: cycleNamed(feature.targetStreamId, feature.targetCycle),
+  start: cycleNamed(feature.startStreamId, feature.startCycle),
   estimateHours: feature.estimateHours,
   featureTeamId: feature.featureTeamId,
   colour: null,
@@ -365,6 +364,7 @@ async function draftFeatures(
         neededBy: null,
         customerIds: [],
         target: null,
+        start: null,
         estimateHours: null,
         // The Product Manager drafts it, whose role doesn't give a feature its team.
         featureTeamId: null,

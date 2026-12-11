@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for what a request to add or change a feature may hold, and how drafts name a feature.
+// Tests for what a request to add or change a feature may hold, how drafts name a feature, and a
+// feature's cycles.
 
 import { describe, expect, it } from "vitest";
 import type { Meaning } from "./lists.ts";
 import {
+  cycleNamed,
+  featureCycles,
   featureLengths,
   featureRequestSchema,
   featuresByMeaning,
@@ -19,7 +22,7 @@ const parse = (body: object) =>
   featureRequestSchema.safeParse({ name: "Fictional Feature", ...body });
 
 describe("a feature request", () => {
-  it("leaves out everything but a name, as Later with no estimate, team, priority, size or risk", () => {
+  it("leaves out everything but a name, as Later with no start, estimate, team, priority, size or risk", () => {
     expect(parse({}).data).toEqual({
       name: "Fictional Feature",
       priorityId: null,
@@ -28,6 +31,7 @@ describe("a feature request", () => {
       neededBy: null,
       customerIds: [],
       target: null,
+      start: null,
       estimateHours: null,
       featureTeamId: null,
       colour: null,
@@ -255,5 +259,47 @@ describe("which features need a feature team", () => {
 describe("naming a feature", () => {
   it("says what it is", () => {
     expect(projectSubjects.feature("Fictional")).toBe("the feature Fictional");
+  });
+});
+
+describe("a feature's cycles", () => {
+  const none = {
+    startStreamId: null,
+    startCycle: null,
+    targetStreamId: null,
+    targetCycle: null,
+  };
+
+  it.each([
+    [
+      "run from its start to its target",
+      { startStreamId: "s1", startCycle: "2027-01-01" },
+      { targetStreamId: "s1", targetCycle: "2027-07-01" },
+      { streamId: "s1", firstCycle: "2027-01-01", lastCycle: "2027-07-01" },
+    ],
+    [
+      "are its target alone with no start",
+      {},
+      { targetStreamId: "s1", targetCycle: "2027-07-01" },
+      { streamId: "s1", firstCycle: "2027-07-01", lastCycle: "2027-07-01" },
+    ],
+    [
+      "are its start alone with no target",
+      { startStreamId: "s2", startCycle: "2027-04-01" },
+      {},
+      { streamId: "s2", firstCycle: "2027-04-01", lastCycle: "2027-04-01" },
+    ],
+    ["are none with neither", {}, {}, undefined],
+  ])("%s", (_, start, target, cycles) => {
+    expect(featureCycles({ ...none, ...start, ...target })).toEqual(cycles);
+  });
+
+  it("are named in a request by schedule and cycle together, or not at all", () => {
+    expect(cycleNamed("s1", "2027-01-01")).toEqual({
+      streamId: "s1",
+      cycle: "2027-01-01",
+    });
+    expect(cycleNamed("s1", null)).toBeNull();
+    expect(cycleNamed(null, "2027-01-01")).toBeNull();
   });
 });

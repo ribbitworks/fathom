@@ -16,6 +16,7 @@ import {
   removingProblem,
   samePattern,
 } from "@fathom/shared";
+import type { Recorded } from "./draft-records.ts";
 import { type RecordsState, shownVersion, stateOf } from "./record-state.ts";
 import { changeableRecord, type Wanted } from "./record-drafting.ts";
 import {
@@ -59,7 +60,18 @@ function patternDrafts(
   return drafts;
 }
 
-// The drafts that move releases and features with their cycles, a feature by its one cycle.
+// A feature moved with its cycles: its start to the first, and its target to the last.
+const featureMoved = (
+  record: Recorded,
+  to: { firstCycle: string; lastCycle: string },
+): Recorded => ({
+  ...record,
+  ...(record.startCycle == null ? {} : { startCycle: to.firstCycle }),
+  ...(record.targetCycle == null ? {} : { targetCycle: to.lastCycle }),
+});
+
+// The drafts that move releases and features with their cycles, a feature from its start cycle to
+// its target cycle.
 const movingDrafts = (
   state: RecordsState,
   moves: readonly ReleaseMove<Planned>[],
@@ -70,9 +82,7 @@ const movingDrafts = (
       type,
       id,
       record:
-        type === "release"
-          ? { ...record, ...to }
-          : { ...record, targetCycle: to.firstCycle },
+        type === "release" ? { ...record, ...to } : featureMoved(record, to),
     };
   });
 

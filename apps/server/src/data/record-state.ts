@@ -61,8 +61,9 @@ export interface RecordKind {
   // The drafts approved with the record's draft, and so published with it, whose published drafts are
   // never discarded with it, such as one taking another release off the cycles a release is drafted onto.
   approvedAfter?: (state: RecordsState, id: string) => RecordRef[];
-  // Fields that mean one thing together, so a draft changing any of them shows them all.
-  changedTogether?: readonly string[];
+  // Groups of fields that each mean one thing together, so a draft changing any field of a group
+  // shows the whole group.
+  changedTogether?: readonly (readonly string[])[];
   // Values a record added is given beside its fields, such as its place at the end of an order,
   // from the kind's rows, including those added before it in the same approval, or kept beside its
   // fields by the draft adding it, such as its colour.

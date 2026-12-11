@@ -3,7 +3,7 @@
 // Tests for the choices the plan's records draw on, against a PostgreSQL server of their own.
 
 import { people } from "@fathom/db";
-import type { PlanChoices } from "@fathom/shared";
+import type { PlanChoices, PlanningSettings } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -12,6 +12,7 @@ import {
   closeProjectTests,
   startProjectTests,
   test,
+  viewer,
 } from "./test-projects.ts";
 
 beforeAll(startProjectTests);
@@ -40,6 +41,7 @@ describe("choices", () => {
       "risks",
       "sizes",
       "statuses",
+      "teamSize",
     ]);
     for (const choice of [
       ...choices.owners,
@@ -73,5 +75,23 @@ describe("choices", () => {
       "Lost",
       "Withdrawn",
     ]);
+  });
+
+  it("give what a team size is worked out from only to those who see the planning settings", async () => {
+    const choicesOf = async (cookie: string) =>
+      (
+        await test.request(cookie, "GET", "/api/projects/choices")
+      ).json<PlanChoices>();
+    const settings = (
+      await test.request(approver.cookie, "GET", "/api/planning-settings")
+    ).json<PlanningSettings>();
+    expect((await choicesOf(approver.cookie)).teamSize).toEqual({
+      hoursPerDay: settings.hoursPerDay,
+      daysPerMonth: settings.daysPerMonth,
+      focusPercent: settings.focusPercent,
+      bufferPercent: settings.bufferPercent,
+      workingDays: settings.workingDays,
+    });
+    expect(await choicesOf(viewer.cookie)).not.toHaveProperty("teamSize");
   });
 });
