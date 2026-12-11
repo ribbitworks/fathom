@@ -79,6 +79,7 @@ export function RecordMenu({
             othersApprove={draft.needsOtherApprover === true}
             rejected={draft.state === "rejected"}
             discardable={draft.discardable === true}
+            unpublished={draft.unpublished === true}
             discard={discardWords(draft)}
             waits={waits}
             onApprove={() => {
