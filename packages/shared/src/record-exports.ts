@@ -162,6 +162,8 @@ export {
 export {
   type Activity,
   activityColumnKeys,
+  activityEnd,
+  type ActivityEnd,
   activityOwnerProblem,
   ownersAfter,
   type ActivityRequest,

@@ -214,7 +214,7 @@ const dayFields = [
   "startCycle",
   "targetCycle",
 ];
-const monthFields = ["neededBy", "expected", "disbandedFrom"];
+const monthFields = ["neededBy", "startMonth", "expected", "disbandedFrom"];
 
 const weekdayWords =
   (names: Readonly<Record<Weekday, string>>) => (value: string) => {

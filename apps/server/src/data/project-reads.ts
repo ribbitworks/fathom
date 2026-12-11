@@ -378,6 +378,7 @@ function activityOut(
   const activity = shownVersion(state, "activity", id) as Recorded;
   return {
     ...planningOut(state, makers, staffed, "activity", id, markOf),
+    startMonth: text(activity.startMonth),
     releaseId: text(activity.releaseId),
     projectId: text(activity.projectId),
   };

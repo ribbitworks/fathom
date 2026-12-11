@@ -659,6 +659,13 @@
       "when": 1797012464520,
       "tag": "0093_dated_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1797019438826,
+      "tag": "0094_activity_start_month",
+      "breakpoints": true
     }
   ]
 }

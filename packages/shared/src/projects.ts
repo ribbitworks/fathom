@@ -61,6 +61,7 @@ export const planColumnNames = {
   priorityId: "Priority",
   sizeId: "Size",
   riskId: "Risk",
+  startMonth: "Start",
   neededBy: "Needed by",
   description: "Description",
   note: "Notes",

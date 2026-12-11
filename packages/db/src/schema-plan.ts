@@ -317,8 +317,9 @@ export const features = fathomSchema.table(
 // release testing, each of exactly one project or one release. An activity's name is unique within
 // its project or release, ignoring letter case, since release work repeats in every release.
 // Otherwise it holds a feature's fields, from the same built-in lists, but none saying where it is
-// committed, since its project or release says when it happens. Its colour is a palette name
-// checked by the server, as a release's is, and null while it shows its feature team's.
+// committed, since its project or release says when it happens, and the month it starts, kept as
+// Needed by is. Its colour is a palette name checked by the server, as a release's is, and null
+// while it shows its feature team's.
 export const activities = fathomSchema.table(
   "activities",
   {
@@ -331,6 +332,7 @@ export const activities = fathomSchema.table(
     }),
     name: text("name").notNull(),
     ...workChoices(),
+    startMonth: text("start_month"),
     neededBy: text("needed_by"),
     estimateHours: numeric("estimate_hours", {
       mode: "number",
@@ -360,6 +362,10 @@ export const activities = fathomSchema.table(
     check(
       "activities_needed_by_month",
       sql`${table.neededBy} ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'`,
+    ),
+    check(
+      "activities_start_month",
+      sql`${table.startMonth} ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'`,
     ),
     check("activities_note_not_empty", sql`${table.note} <> ''`),
     check("activities_description_not_empty", sql`${table.description} <> ''`),

@@ -82,6 +82,7 @@ export const activityKind: RecordKind = {
     "priorityId",
     "sizeId",
     "riskId",
+    "startMonth",
     "neededBy",
     "estimateHours",
     "featureTeamId",

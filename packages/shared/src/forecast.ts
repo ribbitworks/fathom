@@ -13,6 +13,7 @@ import { byMeaning } from "./lists.ts";
 import { monthsBetween } from "./monthly-grid.ts";
 import type { PlanningSettings } from "./planning-settings.ts";
 import { hundredPercent } from "./planning-settings.ts";
+import type { Cycle } from "./cycles.ts";
 import type { ReleaseStream } from "./releases.ts";
 
 // The settings the hours someone's time gives are worked out from.
@@ -78,18 +79,31 @@ export const effortNeeded = (
     ? undefined
     : (estimateHours * (hundredPercent + bufferPercent)) / hundredPercent;
 
-// The months a cycle covers, named by its schedule and first day, from its schedule's cycles, or
-// from those only as they are live while a draft changes them; none for no such cycle.
-export function cycleMonthsOf(
+type CycleStreams = readonly Pick<
+  ReleaseStream,
+  "id" | "cycles" | "liveCycles"
+>[];
+
+// A cycle named by its schedule and first day, from its schedule's cycles, or from those only as
+// they are live while a draft changes them; none for no such cycle.
+export function cycleOf(
   streamId: string | null,
   cycle: string | null,
-  streams: readonly Pick<ReleaseStream, "id" | "cycles" | "liveCycles">[],
-): string[] | undefined {
+  streams: CycleStreams,
+): Cycle | undefined {
   const stream = streams.find(({ id }) => id === streamId);
-  return [...(stream?.cycles ?? []), ...(stream?.liveCycles ?? [])]
-    .find(({ startsOn }) => startsOn === cycle)
-    ?.months.map(({ month }) => month);
+  return [...(stream?.cycles ?? []), ...(stream?.liveCycles ?? [])].find(
+    ({ startsOn }) => startsOn === cycle,
+  );
 }
+
+// The months a cycle covers; none for no such cycle.
+export const cycleMonthsOf = (
+  streamId: string | null,
+  cycle: string | null,
+  streams: CycleStreams,
+): string[] | undefined =>
+  cycleOf(streamId, cycle, streams)?.months.map(({ month }) => month);
 
 // Where a work's months come from, in the order tried: its target cycle's months, then from the
 // current month to the month it is needed by. A work with neither has no months planned.

@@ -6,12 +6,18 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { exportedCsv } from "./test-exports.tsx";
-import { featureDraft, recordCell, savedFiles } from "./test-support.tsx";
+import {
+  featureDraft,
+  recordCell,
+  savedFiles,
+  teamSizeSettings,
+} from "./test-support.tsx";
 import {
   addingAnswer,
   activity,
   answers,
   chooseFrom,
+  choices,
   deleted,
   newButton,
   newId,
@@ -90,6 +96,33 @@ describe("the Activities page", () => {
         .getAllByRole("heading", { level: 3 })
         .map((heading) => heading.textContent),
     ).toEqual(["Details", "Planning"]);
+  });
+
+  it("gives the Team size an Effort draft changes in the details, with its live value", async () => {
+    const planned = activity({
+      estimateHours: 1280,
+      startMonth: "2027-01",
+      neededBy: "2027-06",
+      draft: featureDraft({
+        changed: ["estimateHours"],
+        live: { estimateHours: 640 },
+      }),
+    });
+    await open(
+      activityPlan({ activities: [planned] }),
+      {
+        "GET /api/projects/choices": async () =>
+          Response.json({
+            ...(await choices().json()),
+            teamSize: teamSizeSettings,
+          }),
+      },
+      `/activities?open=${planned.id}`,
+    );
+    const panel = sidePanel();
+    // 1,280 h, then live 640 h, and 10% over 6 months at 128 h each.
+    expect(within(panel).getByText("1.8")).toBeDefined();
+    expect(within(panel).getByText(/changed from “0\.9”/)).toBeDefined();
   });
 
   it("links an activity's project to its details on Projects, its pencil kept", async () => {

@@ -82,7 +82,7 @@ const cycleIn = (
     ? [cycleChoiceId(streamId, cycle)]
     : [];
 
-const cycleOf = (target: Partial<Feature>): string[] =>
+const targetChoiceOf = (target: Partial<Feature>): string[] =>
   cycleIn(target.targetStreamId, target.targetCycle);
 
 const startOf = (feature: Partial<Feature>): string[] =>
@@ -103,7 +103,7 @@ function startColumn(cycles: readonly Choice[]): Column<Feature, PlanChange> {
       );
       return { startStreamId: targetStreamId, startCycle: targetCycle };
     },
-    filledIn: cycleOf,
+    filledIn: targetChoiceOf,
     pickableOn: (choice, feature, _kind, values) => {
       // A saved feature's target, or a new one's chosen so far.
       const target =
@@ -180,7 +180,7 @@ function releaseColumn({
   );
   const releaseIn =
     (of: ReadonlyMap<string, ReleaseGroup>) => (target: Partial<Feature>) =>
-      cycleOf(target).flatMap((cycle) => {
+      targetChoiceOf(target).flatMap((cycle) => {
         const group = of.get(cycle);
         return group === undefined ? [] : [group.key];
       });
@@ -196,7 +196,7 @@ function releaseColumn({
     value: releaseIn(releaseOfCycle),
     live: (draft) => releaseIn(liveReleaseOfCycle)(draft.live),
     changedElsewhere: (feature) =>
-      cycleOf(feature)
+      targetChoiceOf(feature)
         .map((cycle) => releaseChanges?.get(cycle))
         .find((change) => change !== undefined),
     change: () => ({}),
@@ -272,8 +272,8 @@ export function featureColumns(
         choices: choices.cycles,
         emptyLabel: "Later",
       }),
-      value: cycleOf,
-      live: (draft) => cycleOf(draft.live),
+      value: targetChoiceOf,
+      live: (draft) => targetChoiceOf(draft.live),
       change: (value) => targetOf((value as string[]).at(0)),
     },
     startColumn(choices.cycles),
@@ -315,7 +315,7 @@ const byTarget = (
   label,
   holds: "time",
   of: (feature) => {
-    const [cycle = ""] = cycleOf(feature);
+    const [cycle = ""] = targetChoiceOf(feature);
     return [groupOfCycle.get(cycle) ?? later];
   },
 });

@@ -123,7 +123,11 @@ export const builtInHeadings: Record<ColumnTable, readonly string[]> = {
     shownColumnNames.teamSize,
     shownColumnNames.staffed,
   ),
-  activities: headingsOf("activities", shownColumnNames.staffed),
+  activities: headingsOf(
+    "activities",
+    shownColumnNames.teamSize,
+    shownColumnNames.staffed,
+  ),
   proposals: headingsOf("proposals"),
   projects: headingsOf(
     "projects",

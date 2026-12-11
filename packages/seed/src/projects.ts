@@ -25,7 +25,13 @@ import {
   removePrivateLinks,
 } from "@fathom/db";
 import { fictionalId } from "@fathom/fixtures";
-import { addDays, type RecordKeyKind, shownRecordKey } from "@fathom/shared";
+import {
+  addDays,
+  addMonths,
+  monthOf,
+  type RecordKeyKind,
+  shownRecordKey,
+} from "@fathom/shared";
 import { and, asc, eq, inArray, notInArray, or, sql } from "drizzle-orm";
 import {
   activityId,
@@ -431,6 +437,10 @@ export async function seedProjects(
         ...belongsTo,
         name: activity.name,
         ...planningOf(activity),
+        startMonth:
+          activity.startIn === undefined
+            ? null
+            : monthOf(addMonths(today, activity.startIn)),
         description: activity.description,
         estimateHours: activity.estimateHours,
       };

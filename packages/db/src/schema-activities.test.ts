@@ -82,7 +82,7 @@ describe("activities", () => {
   ) =>
     firstId(
       client,
-      `INSERT INTO activities (project_id, release_id, name, status_id, description, note, estimate_hours, needed_by, feature_team_id) VALUES ($1, $2, $3, ${anyStatus}, $4, $5, $6, $7, $8) RETURNING id`,
+      `INSERT INTO activities (project_id, release_id, name, status_id, description, note, estimate_hours, needed_by, feature_team_id, start_month) VALUES ($1, $2, $3, ${anyStatus}, $4, $5, $6, $7, $8, $9) RETURNING id`,
       [
         owner.projectId ?? null,
         owner.releaseId ?? null,
@@ -92,6 +92,7 @@ describe("activities", () => {
         values.estimateHours ?? null,
         values.neededBy ?? null,
         values.featureTeamId ?? null,
+        values.startMonth ?? null,
       ],
     );
 
@@ -185,6 +186,7 @@ describe("activities", () => {
     ["a negative estimate", { estimateHours: "-1" }],
     ["an estimate that is not a number", { estimateHours: "NaN" }],
     ["a Needed by that isn't a month", { neededBy: "2027-13" }],
+    ["a Start that isn't a month", { startMonth: "2027-04-01" }],
   ])("refuses %s", async (_case, values) => {
     await withClient(database.app, async (client) => {
       const projectId = await addProject(client);

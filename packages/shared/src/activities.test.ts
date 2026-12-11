@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for activities' rules: what an activity belongs to.
+// Tests for activities' rules: what an activity belongs to, when it starts, and what it ends with.
 
 import { describe, expect, it } from "vitest";
 import {
+  activityEnd,
   activityOwnerProblem,
   activityRequestSchema,
   ownersAfter,
@@ -59,5 +60,43 @@ describe("what an activity belongs to", () => {
   it("reads a request naming neither as neither", () => {
     const request = activityRequestSchema.parse({ name: "Fictional Testing" });
     expect(request).toMatchObject({ releaseId: null, projectId: null });
+  });
+});
+
+describe("an activity's start", () => {
+  it("is a month, or none", () => {
+    const named = { name: "Fictional Testing", releaseId };
+    expect(activityRequestSchema.parse(named).startMonth).toBeNull();
+    expect(
+      activityRequestSchema.parse({ ...named, startMonth: "2027-04" })
+        .startMonth,
+    ).toBe("2027-04");
+    expect(
+      activityRequestSchema.safeParse({ ...named, startMonth: "2027-13" })
+        .success,
+    ).toBe(false);
+  });
+});
+
+describe("what an activity ends with", () => {
+  it("is the month it is needed by, first", () => {
+    expect(
+      activityEnd({ neededBy: "2027-06", projectId, releaseId: null }),
+    ).toEqual({ from: "neededBy", month: "2027-06" });
+  });
+
+  it("is its project's, or its release's, without a Needed by", () => {
+    expect(activityEnd({ neededBy: null, projectId, releaseId: null })).toEqual(
+      { from: "project", projectId },
+    );
+    expect(activityEnd({ neededBy: null, projectId: null, releaseId })).toEqual(
+      { from: "release", releaseId },
+    );
+  });
+
+  it("is none with neither", () => {
+    expect(
+      activityEnd({ neededBy: null, projectId: null, releaseId: null }),
+    ).toBeUndefined();
   });
 });

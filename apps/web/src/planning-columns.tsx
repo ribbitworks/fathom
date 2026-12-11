@@ -94,15 +94,20 @@ function staffedColumn<Rec extends Planned>(
 
 export const teamSizeColumnKey = "teamSize";
 
+// A team size's span, with what its end is where a record's end is read from one of several, such
+// as Needed by.
+export type TeamSizeSpan = TeamSpan & { endsWith?: string };
+
 // What a team size was worked out over, such as Apr 1, 2027 to Sep 30, 2027: 6 months at 128 h a
 // month. Includes a 10% buffer.
-function teamSizeTip(size: TeamSize): string {
+function teamSizeTip(size: TeamSize, endsWith: string | undefined): string {
   const hours = decimal(size.hoursEach);
   const units =
     "months" in size
-      ? `${lengthWords(size.months, "months")} at ${hours} h a month`
-      : `${count(size.workingDays)} working ${cycleUnitWords(size.workingDays, "days")} at ${hours} h a day`;
-  const span = `${formatDay(size.first)} to ${formatDay(size.last)}: ${units}`;
+      ? `${lengthWords(size.months, "months")} at ${hours} h a month each`
+      : `${count(size.workingDays)} working ${cycleUnitWords(size.workingDays, "days")} at ${hours} h a day each`;
+  const ends = endsWith === undefined ? "" : ` (${endsWith})`;
+  const span = `${formatDay(size.first)} to ${formatDay(size.last)}${ends}: ${units}`;
   return size.bufferPercent === 0
     ? span
     : `${span}. Includes a ${percentage(size.bufferPercent)} buffer`;
@@ -112,7 +117,7 @@ function teamSizeTip(size: TeamSize): string {
 // and empty without effort or a span; its tip says what it was worked out over.
 export function teamSizeColumn<Rec extends Planned>(
   settings: TeamSizeSettings,
-  spanOf: (record: Rec) => TeamSpan | undefined,
+  spanOf: (record: Rec) => TeamSizeSpan | undefined,
   changesWith: readonly string[],
 ): Column<Rec, PlanChange> {
   // Worked out once for each record, since a row is drawn far more often than its record changes.
@@ -125,7 +130,10 @@ export function teamSizeColumn<Rec extends Planned>(
       span === undefined
         ? undefined
         : teamSize(record.estimateHours, span, settings);
-    const sized = size === undefined ? null : { size, tip: teamSizeTip(size) };
+    const sized =
+      size === undefined
+        ? null
+        : { size, tip: teamSizeTip(size, span?.endsWith) };
     sizes.set(record, sized);
     return sized;
   };
@@ -136,7 +144,9 @@ export function teamSizeColumn<Rec extends Planned>(
     }),
     changesWith,
     value: shown,
-    live: (draft, record) => shown({ ...record, ...draft.live } as Rec),
+    // A draft holds only what it changed, so without its record there is no span to work out.
+    live: (draft, record) =>
+      record === undefined ? "" : shown({ ...record, ...draft.live }),
     change: () => ({}),
     content: (record) => {
       const sized = sizeOf(record);

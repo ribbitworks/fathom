@@ -397,6 +397,15 @@ describe("a month in the change history", () => {
     ]);
   });
 
+  it("shows an activity's start as a month", () => {
+    expect(
+      describeField(
+        { field: "startMonth", oldValue: null, newValue: "2027-04" },
+        "activity",
+      ),
+    ).toEqual([{ strong: "Start" }, " filled in: ", { value: "Apr 2027" }]);
+  });
+
   it("shows a feature's target cycle as the day it starts", () => {
     expect(
       describeField(

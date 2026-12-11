@@ -6,7 +6,10 @@
 import { planLinkable } from "./linkable-records.ts";
 import {
   type Activity,
+  activityEnd,
+  type ActivityEnd,
   activityOwnerProblem,
+  cycleOf,
   ownersAfter,
   planColumnNames,
 } from "@fathom/shared";
@@ -30,8 +33,11 @@ import {
   planningColumns,
   staffedColumnKey,
   colourFormColumn,
+  teamSizeColumn,
+  teamSizeColumnKey,
+  type TeamSizeSpan,
 } from "./planning-columns.tsx";
-import type { TableChoices } from "./projects.ts";
+import { scheduledReleases, type TableChoices } from "./projects.ts";
 import type { ActivityFields } from "./plan-record-operations.ts";
 import type {
   Column,
@@ -51,11 +57,13 @@ export const activityColumnGroups: readonly ColumnGroup[] = [
     title: "Planning",
     keys: [
       "priorityId",
+      "startMonth",
       "neededBy",
       "estimateHours",
       "sizeId",
       "riskId",
       "featureTeamId",
+      teamSizeColumnKey,
       staffedColumnKey,
     ],
   },
@@ -64,6 +72,59 @@ export const activityColumnGroups: readonly ColumnGroup[] = [
 // What the Release or Project an activity doesn't belong to reads, alike in its cells, details and
 // drafts.
 const noOwner = "None";
+
+type EndChoices = Pick<TableChoices, "projects" | "streams">;
+
+// Where an activity's team size ends, and what that end is: a project's last milestone, as the view
+// shows the project's dates, ends on its day, and a release's last cycle with its last month; none
+// where the project has no milestone.
+function spanEnd(
+  end: ActivityEnd,
+  { projects, streams }: EndChoices,
+): Pick<TeamSizeSpan, "end" | "endsWith"> | undefined {
+  switch (end.from) {
+    case "neededBy":
+      return {
+        end: { month: end.month },
+        endsWith: "Needed by",
+      };
+    case "project": {
+      const last = projects.find(({ id }) => id === end.projectId)?.dates.last;
+      return last === undefined || last === null
+        ? undefined
+        : { end: { day: last }, endsWith: "project's last milestone" };
+    }
+    case "release": {
+      const scheduled = scheduledReleases(streams).find(
+        ({ release }) => release.id === end.releaseId,
+      );
+      const cycle =
+        scheduled === undefined
+          ? undefined
+          : cycleOf(scheduled.stream.id, scheduled.release.lastCycle, streams);
+      const month = cycle?.months.at(-1)?.month;
+      return cycle === undefined || month === undefined
+        ? undefined
+        : {
+            end: { month },
+            endsWith: `release's last cycle, ${cycle.name}`,
+          };
+    }
+  }
+}
+
+// The span an activity's team size is worked out over: from its start month to its end, as
+// Allocations reads it; none without either.
+const activitySpan =
+  (choices: EndChoices) =>
+  (activity: Activity): TeamSizeSpan | undefined => {
+    const end = activityEnd(activity);
+    if (activity.startMonth === null || end === undefined) return undefined;
+    const ends = spanEnd(end, choices);
+    return ends === undefined
+      ? undefined
+      : { start: { month: activity.startMonth }, ...ends };
+  };
 
 export function activityColumns(
   choices: TableChoices,
@@ -83,6 +144,18 @@ export function activityColumns(
       emptyLabel: noOwner,
     }),
     projectColumn<Activity>(choices.projects, { emptyLabel: noOwner }),
+    field<Activity>("startMonth", planColumnNames.startMonth, "month"),
+    ...(choices.teamSize === undefined
+      ? []
+      : [
+          teamSizeColumn<Activity>(choices.teamSize, activitySpan(choices), [
+            "estimateHours",
+            "startMonth",
+            "neededBy",
+            "projectId",
+            "releaseId",
+          ]),
+        ]),
   ];
   return inGroupsThenAdded(builtIn, activityColumnGroups, {
     fields,
