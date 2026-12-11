@@ -9,6 +9,7 @@ import {
   askedColumnIds,
   changesValuesOn,
   type ClassAccess,
+  columnOfComing,
   type PersonChange,
 } from "@fathom/shared";
 import { BadRequestError } from "../errors.ts";
@@ -252,23 +253,6 @@ export async function withTodaysDetails(
     ]),
   );
 }
-
-const comingValuePrefix = "comingValue:";
-const comingDayPrefix = "comingValueFrom:";
-
-// The fields a column's coming value and its day are sent in.
-export const comingValueField = (fieldId: string) =>
-  `${comingValuePrefix}${fieldId}`;
-export const comingDayField = (fieldId: string) =>
-  `${comingDayPrefix}${fieldId}`;
-
-// The column a coming value's field or its day's field is for, or null for any other field.
-export const columnOfComing = (field: string): string | null =>
-  field.startsWith(comingDayPrefix)
-    ? field.slice(comingDayPrefix.length)
-    : field.startsWith(comingValuePrefix)
-      ? field.slice(comingValuePrefix.length)
-      : null;
 
 // The column any of its fields is for, its value's, its day's, or its coming value's or day's, or
 // null for any other field.

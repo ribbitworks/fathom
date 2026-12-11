@@ -2,9 +2,17 @@
 
 // A person's dated values in the fictional organization: their position and manager mark from the
 // start, with an earlier position for a few, a planned one for one of them, and a later manager mark
-// for one, so timelines have past and planned changes to show.
+// for one, and their values in the columns that change over time, with an earlier level for those
+// promoted, and an earlier site for a few others, one of them planned to move again, so timelines
+// have past and planned changes to show.
 
-import type { FictionalOrganization, FictionalPerson } from "@fathom/fixtures";
+import {
+  type FictionalColumn,
+  type FictionalList,
+  type FictionalOrganization,
+  type FictionalPerson,
+  levelColumn,
+} from "@fathom/fixtures";
 import { type DatedDetails, datedRows } from "@fathom/db";
 import { addMonths } from "@fathom/shared";
 import { otherPosition } from "./drafts.ts";
@@ -109,4 +117,88 @@ export function seededDatedValues(
     return datedRows(own, null);
   };
   return rowsOf;
+}
+
+// How many others moved site after their first year and a half.
+const movedCount = 2;
+const movedAfter = 18;
+
+// A row keeping a column's choice from a day, or from the start.
+interface ColumnRow {
+  personId: string;
+  fieldId: string;
+  fromDate: string | null;
+  choiceId: string;
+}
+
+// The values the organization gives a person in its columns that change over time, from the days
+// they changed, as the rows keeping them.
+export function seededColumnRows(
+  organization: FictionalOrganization,
+): (person: FictionalPerson) => ColumnRow[] {
+  const dated = organization.columns.filter(
+    (column): column is Extract<FictionalColumn, { type: "choice" }> =>
+      column.type === "choice" && column.dated,
+  );
+  const promoted = new Set(promotedIn(organization).map(({ id }) => id));
+  const moved = organization.people
+    .filter(
+      ({ id, isManager, startDate }) =>
+        !isManager &&
+        !promoted.has(id) &&
+        startDate !== null &&
+        startDate <= addMonths(organization.referenceDate, -2 * firstYear),
+    )
+    .slice(0, movedCount)
+    .map(({ id }) => id);
+  const [movedFirst] = moved;
+  // The lists the columns draw on are the organization's own.
+  const choicesOf = (column: (typeof dated)[number]) =>
+    (organization.lists.find(({ id }) => id === column.listId) as FictionalList)
+      .choices;
+  // Someone promoted had the level before theirs in their first year; someone who moved was at the
+  // next site first, and the first of them is planned to move to the one after.
+  const changesOf = (
+    person: FictionalPerson,
+    column: (typeof dated)[number],
+    at: number,
+  ) => {
+    const sites = choicesOf(column).length;
+    if (column.id === levelColumn.id) {
+      return promoted.has(person.id) && at > 0
+        ? { earlier: at - 1, after: firstYear, planned: [] }
+        : undefined;
+    }
+    return moved.includes(person.id)
+      ? {
+          earlier: (at + 1) % sites,
+          after: movedAfter,
+          planned: person.id === movedFirst ? [(at + 2) % sites] : [],
+        }
+      : undefined;
+  };
+  return (person) =>
+    dated.flatMap((column) =>
+      // Everyone has one site and one level.
+      (person.values[column.id] as string[]).flatMap((own) => {
+        const row = (fromDate: string | null, at: number): ColumnRow => ({
+          personId: person.id,
+          fieldId: column.id,
+          fromDate,
+          // The place is one in the column's list.
+          // eslint-disable-next-line security/detect-object-injection
+          choiceId: (choicesOf(column)[at] as { id: string }).id,
+        });
+        const at = choicesOf(column).findIndex(({ id }) => id === own);
+        const changes = changesOf(person, column, at);
+        if (changes === undefined) return [row(null, at)];
+        return [
+          row(null, changes.earlier),
+          row(addMonths(String(person.startDate), changes.after), at),
+          ...changes.planned.map((next) =>
+            row(addMonths(organization.referenceDate, plannedIn), next),
+          ),
+        ];
+      }),
+    );
 }

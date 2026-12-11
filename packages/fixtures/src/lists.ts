@@ -88,7 +88,7 @@ function column(
   key: string,
   name: string,
   from: FictionalList,
-  multiple = false,
+  { multiple = false, dated = false } = {},
 ): FictionalColumn {
   return {
     id: fictionalId(`column:${key}`),
@@ -97,17 +97,15 @@ function column(
     listId: from.id,
     visibility: null,
     multiple,
+    dated,
   };
 }
 
-export const siteColumn = column("site", "Site", sites);
-export const levelColumn = column("level", "Level", levels);
-export const teamRoleColumn = column(
-  "team-role",
-  "Role on team",
-  teamRoles,
-  true,
-);
+export const siteColumn = column("site", "Site", sites, { dated: true });
+export const levelColumn = column("level", "Level", levels, { dated: true });
+export const teamRoleColumn = column("team-role", "Role on team", teamRoles, {
+  multiple: true,
+});
 export const workPatternColumn = column(
   "work-pattern",
   "Work pattern",

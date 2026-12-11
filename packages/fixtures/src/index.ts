@@ -11,6 +11,7 @@ export {
   lastOnNoTeam,
 } from "./left-as-they-are.ts";
 export { leavingInDays } from "./leaving.ts";
+export { levelColumn, siteColumn } from "./lists.ts";
 export { onboarding, onboardingSteps, starterHandbook } from "./onboarding.ts";
 export { fictionalOrganization, newcomerCount } from "./organization.ts";
 export type {

@@ -80,6 +80,7 @@ describe("columns", () => {
     );
     expect(bodyOf(fetch, "POST", "/api/people/columns")).toEqual([
       {
+        dated: true,
         name: "Office",
         type: "choice",
         listId: "l1",

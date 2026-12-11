@@ -8,7 +8,12 @@ import {
   builtInFieldNames,
   type ChangedField,
   type ChangeValue,
+  columnOfComing,
+  columnValueMaps,
+  comingDayField,
+  comingValueField,
   type Field,
+  type HeldColumnValues,
   type List,
   type Person,
   type PersonDraft,
@@ -21,7 +26,7 @@ import {
   type LinkableRecords,
 } from "./added-columns.ts";
 import { cellKinds } from "./cell-kinds.tsx";
-import { describeField } from "./changes.ts";
+import { describeField, valueText } from "./changes.ts";
 import { makerUnknown, nameAs } from "./names.ts";
 import { changeWordClasses } from "./page-styles.ts";
 import { type Phrase, PhraseText, phraseText } from "./phrase.tsx";
@@ -169,7 +174,7 @@ const datedDayKeys = new Set([
 // A change to a person's coming Position or Has reports in words, as other changes read, with its
 // day after, such as Position from Engineer to Senior Engineer on Mar 1, 2027: each side the value
 // coming then, or today's when none is.
-function comingValueField(
+function comingDetailField(
   key: "comingPositionId" | "comingIsManager",
   person: Person,
   live: PersonDraft["live"],
@@ -215,6 +220,52 @@ function comingValueField(
     name,
     [words(before), words(after)],
     before === after,
+    liveFrom,
+    draftedFrom,
+  );
+}
+
+// Values held apart from a record, such as those coming, with every map a record always has.
+export const heldValues = (held: HeldColumnValues | undefined) => ({
+  ...held,
+  values: held?.values ?? {},
+  links: held?.links ?? {},
+});
+
+// A change to the value coming in a column that changes over time, as a coming Position's reads,
+// such as Desk from North 4-12 to North 2 on Mar 1, 2027: each side the value coming then, or
+// today's when none is, and None for an empty one. A draft moving only the day says the days, such as
+// Desk North 2 moved from Feb 1, 2027 to Mar 1, 2027.
+function comingColumnField(
+  { id, name }: Field,
+  inDetail: (from: PersonDraft["live"]) => ChangeValue,
+  person: Person,
+  live: PersonDraft["live"],
+): DraftField {
+  const words = (from: PersonDraft["live"]) =>
+    valueText("value", inDetail(from)) ?? "None";
+  const dayIn = (days: Record<string, string> | undefined) =>
+    new Map(Object.entries(days ?? {})).get(id);
+  const liveFrom = dayIn(live.comingValuesFrom);
+  const draftedFrom = dayIn(person.comingValuesFrom);
+  // The column's value as held in each map, whatever its words.
+  const held = (from: HeldColumnValues) =>
+    JSON.stringify(
+      (["values", ...columnValueMaps] as const).map(
+        // The map is one of the held values' own.
+        // eslint-disable-next-line security/detect-object-injection
+        (map) => new Map(Object.entries(from[map] ?? {})).get(id),
+      ),
+    );
+  const before =
+    liveFrom === undefined ? person : heldValues(live.comingValues);
+  const after =
+    draftedFrom === undefined ? person : heldValues(person.comingValues);
+  return comingChange(
+    comingValueField(id),
+    name,
+    [words(before), words(after)],
+    held(before) === held(after),
     liveFrom,
     draftedFrom,
   );
@@ -278,6 +329,26 @@ export function personDraftFields(
     ...linked,
     people: linkablePeople(people ?? [], lists, today()),
   };
+  // A column's value in words, read from a person or what a draft holds live; none for a column
+  // linking to a table whose records weren't read, since they can't be named here.
+  const columnWords = (
+    key: string,
+  ): ((from: PersonDraft["live"]) => ChangeValue) | undefined => {
+    const field = fields.find(({ id }) => id === key);
+    // A choice may come from any list, as the column's may have changed.
+    const choices =
+      field?.linkedTable == null
+        ? lists.flatMap((list) => list.choices)
+        : linkedChoices[field.linkedTable];
+    if (choices === undefined) return undefined;
+    const column = { choices };
+    const kind = cellKinds[kindOf(field?.type ?? "choice")];
+    // An effort is held in hours, in its own map, and shown in them.
+    return (from) =>
+      field?.type === "effort"
+        ? effortInDetail(field, from)
+        : kind.inDetail(column, kind.read(from, key));
+  };
   return draft.changed.flatMap((key): DraftField[] => {
     // Only a planned hire's draft fills it, naming the person only to those who see them, then the
     // feature teams the person joins and leads, to those who see feature teams.
@@ -303,12 +374,12 @@ export function personDraftFields(
       return [
         valueKey === "comingManagerId"
           ? comingField(person, draft.live, people)
-          : comingValueField(valueKey, person, draft.live, lists),
+          : comingDetailField(valueKey, person, draft.live, lists),
       ];
     }
     if (datedDayKeys.has(key) || comingValueOfDay.has(key)) return [];
     if (key === "comingPositionId" || key === "comingIsManager") {
-      return [comingValueField(key, person, draft.live, lists)];
+      return [comingDetailField(key, person, draft.live, lists)];
     }
     // Next change follows from the days the draft changes, which name it.
     if (key === "nextChange") return [];
@@ -372,20 +443,26 @@ export function personDraftFields(
         },
       ];
     }
+    // A column's coming value and its day are one line, as a coming Position's are, even for a draft
+    // moving only the day.
+    const id = columnOfComing(key);
+    if (id !== null) {
+      if (
+        key === comingDayField(id) &&
+        draft.changed.includes(comingValueField(id))
+      ) {
+        return [];
+      }
+      const field = fields.find((one) => one.id === id);
+      const words = columnWords(id);
+      return field === undefined || words === undefined
+        ? []
+        : [comingColumnField(field, words, person, draft.live)];
+    }
     const field = fields.find(({ id }) => id === key);
-    // A choice may come from any list, as the column's may have changed.
-    const choices =
-      field?.linkedTable == null
-        ? lists.flatMap((list) => list.choices)
-        : linkedChoices[field.linkedTable];
-    if (choices === undefined) return [];
-    const column = { choices };
+    const words = columnWords(key);
+    if (words === undefined) return [];
     const kind = cellKinds[kindOf(field?.type ?? "choice")];
-    // An effort is held in hours, in its own map, and shown in them.
-    const words = (from: PersonDraft["live"]) =>
-      field?.type === "effort"
-        ? effortInDetail(field, from)
-        : kind.inDetail(column, kind.read(from, key));
     return [
       {
         key,

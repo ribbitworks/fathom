@@ -5,6 +5,7 @@
 
 import {
   canBeRequiredOn,
+  canChangeOverTimeOn,
   type ColumnTable,
   columnTablePolicies,
   type Field,
@@ -31,6 +32,7 @@ export interface ColumnPlace<Data = never> {
   firstLinked: LinkedTable | undefined;
   offers: (type: FieldType) => boolean;
   canBeRequired: (type: FieldType) => boolean;
+  canChangeOverTime: (type: FieldType) => boolean;
   add: (request: FieldRequest) => Promise<SavedField>;
   change: (id: string, request: FieldRequest) => Promise<SavedField>;
   moveClass: (field: Field, to: Tier) => Promise<string | null>;
@@ -53,6 +55,7 @@ export function tablePlace(table: ColumnTable): ColumnPlace {
     firstLinked: firstLinkedTables[table],
     offers: () => true,
     canBeRequired: (type) => canBeRequiredOn(table, type),
+    canChangeOverTime: (type) => canChangeOverTimeOn(table, type),
     add: (request) => createField(request, table),
     change: (id, request) => updateField(id, request, table),
     moveClass: (field, to) => moveColumnClass(field.id, to),

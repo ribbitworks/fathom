@@ -2,17 +2,18 @@
 
 // The classes of a person's fields, and which of them a reader sees. Part of the data access layer.
 
-import { type ClassAccess, mostSensitive, type Tier } from "@fathom/shared";
+import {
+  type ClassAccess,
+  comingDayField,
+  comingValueField,
+  mostSensitive,
+  type Tier,
+} from "@fathom/shared";
 import { type Actor, seesSensitivity } from "../access.ts";
 import { type Draft, drafted, type Recorded } from "./draft-records.ts";
 import { seesColumn } from "./column-types.ts";
 import { plansLine } from "./planned-lines.ts";
-import {
-  columnOfField,
-  comingDayField,
-  comingValueField,
-  valueDayField,
-} from "./dated-changes.ts";
+import { columnOfField, valueDayField } from "./dated-changes.ts";
 import { type ColumnInfo, type TableColumns, valueField } from "./values.ts";
 
 // The tier of each field of a person: dates are in their own classes, and changes to their manager

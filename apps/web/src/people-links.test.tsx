@@ -405,6 +405,7 @@ describe("a web link column", () => {
     await waitFor(() => {
       expect(bodyOf(fetch, "POST", "/api/people/columns")).toEqual([
         {
+          dated: true,
           name: "Reviews",
           type: "link",
           visibility: "confidential",

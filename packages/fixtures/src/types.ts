@@ -21,6 +21,8 @@ export type FictionalColumn =
       listId: string;
       visibility: null;
       multiple: boolean;
+      // Whether its values change over time, kept from the days they change.
+      dated: boolean;
     }
   | {
       id: string;

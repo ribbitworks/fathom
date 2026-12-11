@@ -60,6 +60,7 @@ export const pagePlace = (
   offers: (type) => !isCalculatedType(type),
   // Only the column naming each row is required, and always.
   canBeRequired: () => false,
+  canChangeOverTime: () => false,
   add: async (request) => savedColumn(await addPrivateColumn(id, request)),
   change: async (columnId, request) =>
     savedColumn(await changePrivateColumn(id, columnId, request), columnId),

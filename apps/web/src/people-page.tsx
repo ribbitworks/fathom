@@ -102,8 +102,9 @@ import { TableReasonLine, useTurnedOff } from "./turned-off.tsx";
 import { useSavedViews } from "./saved-views.tsx";
 import { formatDay } from "./day-formats.ts";
 import { usePersonTimeline } from "./person-timeline.tsx";
+import { usePeopleColumnWords } from "./people-column-words.ts";
 import { today } from "./today.ts";
-import { changesFromDay } from "./people-live.ts";
+import { changesFromDay, changingOnDay } from "./people-live.ts";
 import { peopleOwnDays } from "./calculation-fields.tsx";
 
 const newColumnId = "column-new";
@@ -185,16 +186,30 @@ export function PeoplePage({
     open,
   });
   // Kept the same while the same columns change, though the route gives them anew each drawing.
-  const changingKey = dates?.changing?.join(" ");
+  const changingKey =
+    dates?.changing === undefined
+      ? undefined
+      : changingOnDay(
+          dates.changing,
+          dates.changesValues === true,
+          query.data?.fields ?? [],
+        ).join(" ");
+  const changing = useMemo(
+    () =>
+      changingKey === undefined
+        ? undefined
+        : changingKey.split(" ").filter((key) => key !== ""),
+    [changingKey],
+  );
   const from = useMemo(
     () =>
       changesFromDay(
         changesFrom,
         todays.data?.people,
         query.data?.people,
-        changingKey?.split(" "),
+        changing,
       ),
-    [changesFrom, todays.data, query.data, changingKey],
+    [changesFrom, todays.data, query.data, changing],
   );
   const narrow = useNarrow();
   const positionHidden = query.data?.positionHidden === true;
@@ -341,6 +356,7 @@ export function PeoplePage({
       onOpen?.(employeeId, replace);
     });
   };
+  const columnWords = usePeopleColumnWords(query.data);
   const personTimeline = usePersonTimeline({
     people: query.data?.people,
     shown: shownPerson,
@@ -356,6 +372,7 @@ export function PeoplePage({
     showRecord,
     open,
     narrow,
+    columnWords,
   });
   const openOnceListed = useOpenOnceListed(query.data?.people, onOpen);
   // A link by a person's or planned hire's own ID gives way to the ID People shows them by, once
@@ -491,6 +508,7 @@ export function PeoplePage({
           <PeopleGrid
             showNextChange={showNextChange}
             dayLink={personTimeline.dayLink}
+            {...(showNextChange ? { columnWords } : {})}
             linked={linked}
             effortConversions={effort.conversions}
             selected={shownId}
@@ -541,6 +559,7 @@ export function PeoplePage({
                                 ? {
                                     nextChange: {
                                       dayLink: personTimeline.dayLink,
+                                      columnWords,
                                     },
                                   }
                                 : {}),
@@ -625,7 +644,7 @@ export function PeoplePage({
                               : undefined
                           }
                           changesFrom={changesFrom}
-                          changing={dates?.changing}
+                          changing={changing}
                           notes={notes}
                           hireFill={(hire, shownPeople, columns) =>
                             filling?.hireId === hire.id

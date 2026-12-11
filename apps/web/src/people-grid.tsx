@@ -73,7 +73,7 @@ import {
   reportingColumns,
 } from "./people-reporting.tsx";
 import { leavingWarnings } from "./people-leaving.ts";
-import { withComingValue } from "./coming-values.tsx";
+import { type HeldWords, withComingValue } from "./coming-values.tsx";
 import {
   comingMarkedOnNextChange,
   nextChangeColumn,
@@ -132,8 +132,14 @@ export interface PeopleColumnOptions {
   linked?: LinkableRecords;
   effortConversions?: EffortConversions | undefined;
   lookups?: LookupTexts | undefined;
-  // Given for a role sent people's Next change, with the link that shows People on a day.
-  nextChange?: { dayLink: DayLink | undefined } | undefined;
+  // Given for a role sent people's Next change, with the link that shows People on a day, and added
+  // columns' values in words, for the changes it names.
+  nextChange?:
+    | {
+        dayLink: DayLink | undefined;
+        columnWords?: HeldWords | undefined;
+      }
+    | undefined;
 }
 
 // The People table's columns, in the order given by their keys: each row's name, optional for a
@@ -247,6 +253,18 @@ export function columnsFor(
     showDates || showHireDates ? [startColumn(showDates, showHireDates)] : [];
   const coming = (column: Column) =>
     nextChange === undefined ? column : comingMarkedOnNextChange(column);
+  const added = fields.map((field): Column =>
+    coming(
+      withComingValue({
+        ...addedColumn<Person, RowChange>(field, lists, fields, {
+          linkable,
+          conversions: effortConversions,
+          lookups,
+        }),
+        requiredOn: (kind: string) => field.required && peopleOnly(kind),
+      }),
+    ),
+  );
   return inOrder(
     [
       {
@@ -274,7 +292,11 @@ export function columnsFor(
         : []),
       ...(nextChange === undefined
         ? []
-        : [onPeopleOnly(nextChangeColumn(nextChange.dayLink))]),
+        : [
+            onPeopleOnly(
+              nextChangeColumn(nextChange.dayLink, nextChange.columnWords),
+            ),
+          ]),
       coming(reportsTo),
       ...(showDates
         ? [
@@ -289,14 +311,7 @@ export function columnsFor(
       team,
       ...(featureTeams === undefined ? [] : [featureTeams]),
       // A column's type is the kind of its cells. Nothing is required of a planned hire.
-      ...fields.map((field): Column => ({
-        ...addedColumn<Person, RowChange>(field, lists, fields, {
-          linkable,
-          conversions: effortConversions,
-          lookups,
-        }),
-        requiredOn: (kind: string) => field.required && peopleOnly(kind),
-      })),
+      ...added,
     ],
     order,
   );
@@ -614,6 +629,7 @@ type PeopleGridProps = Omit<
   // Whether the user is sent people's Next change, and the link that shows People on a day.
   showNextChange?: boolean;
   dayLink?: DayLink | undefined;
+  columnWords?: HeldWords | undefined;
 };
 
 export function PeopleGrid({
@@ -633,6 +649,7 @@ export function PeopleGrid({
   lookups,
   showNextChange = false,
   dayLink,
+  columnWords,
   ...props
 }: PeopleGridProps) {
   // Its handlers the same while given, so the table is made again only when what it shows changes.
@@ -663,7 +680,7 @@ export function PeopleGrid({
         linked,
         effortConversions,
         lookups,
-        showNextChange ? { dayLink: days } : undefined,
+        showNextChange ? { dayLink: days, columnWords } : undefined,
       ),
     [
       show,
@@ -685,6 +702,7 @@ export function PeopleGrid({
       lookups,
       showNextChange,
       days,
+      columnWords,
     ],
   );
   const shown = useShownPeople(people, show, shownDay, props.view);

@@ -7,7 +7,7 @@ import { builtInColumnNames, type Person } from "@fathom/shared";
 import { Anchor, Menu } from "@mantine/core";
 import { useLayoutEffect, useRef } from "react";
 import { comingKeys } from "./coming-manager.tsx";
-import { comingValueKeys } from "./coming-values.tsx";
+import { type HeldWords, isComingKey } from "./coming-values.tsx";
 import { formatDay } from "./day-formats.ts";
 import { focusSoon } from "./focus.ts";
 import { fieldColumn } from "./grid-columns.tsx";
@@ -73,16 +73,22 @@ const unlinked: TimelineLinks = { person: noLink, team: noLink, hire: noLink };
 
 // The change a person's draft makes, or takes away, that moves their next change, as the timeline
 // words it, with its day, such as Reports to Ana Ruiz changed from Leo Park on Jan 4, 2027.
-export function nextChangeDraftedWords(person: Person): string | undefined {
+export function nextChangeDraftedWords(
+  person: Person,
+  columnWords?: HeldWords,
+): string | undefined {
   const drafted = person.nextChangeDrafted;
   if (drafted === undefined) return undefined;
-  const words = `${phraseText(timelineWords(drafted.change, unlinked))} on ${formatDay(drafted.day)}`;
+  const links =
+    columnWords === undefined ? unlinked : { ...unlinked, column: columnWords };
+  const words = `${phraseText(timelineWords(drafted.change, links))} on ${formatDay(drafted.day)}`;
   return drafted.change.draft?.removed === true
     ? `${words}, taken away`
     : words;
 }
 
-const comingFields = new Set([...comingKeys, ...comingValueKeys]);
+const isComingField = (key: string) =>
+  comingKeys.includes(key) || isComingKey(key);
 
 // A column with a coming value, such as Reports to, beside Next change: a draft changing only the
 // coming value leaves the column's value as it is, and moves Next change instead, which marks it.
@@ -91,10 +97,13 @@ export const comingMarkedOnNextChange = (column: Column): Column =>
     ? column
     : {
         ...column,
-        changesWith: column.changesWith.filter((key) => !comingFields.has(key)),
+        changesWith: column.changesWith.filter((key) => !isComingField(key)),
       };
 
-export function nextChangeColumn(dayLink: DayLink | undefined): Column {
+export function nextChangeColumn(
+  dayLink: DayLink | undefined,
+  columnWords?: HeldWords,
+): Column {
   // A person a draft removes has a plain date, struck through with the rest of their row.
   const linkOf = (person: Person) =>
     person.draft?.action === "deleted" ? undefined : dayLink;
@@ -124,7 +133,7 @@ export function nextChangeColumn(dayLink: DayLink | undefined): Column {
     // A Live row's date is dimmed and opens nothing, as every live value is.
     liveContent: () => undefined,
     details: (person) => shown(person, false),
-    draftedChange: nextChangeDraftedWords,
+    draftedChange: (person) => nextChangeDraftedWords(person, columnWords),
     menuItem: (person) => {
       const onShow = onShowOf(person);
       return onShow === undefined ? null : (
