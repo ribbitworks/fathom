@@ -498,6 +498,10 @@ describe("the chart's view", () => {
     });
   });
 
+  it("keeps the day a view shows", () => {
+    expect(chartAddressOf({ day: "2027-01-01" }).day).toBe("2027-01-01");
+  });
+
   it("keeps every level as all, and leaves out levels it can't count", () => {
     expect(chartAddressOf({ levels: "all" }).levels).toBe("all");
     expect(chartAddressOf({ levels: "0" }).levels).toBeUndefined();

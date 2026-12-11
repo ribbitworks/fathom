@@ -252,7 +252,6 @@ export function OrgChartPage({
           timeline: search.timeline,
           featureTeam: search.featureTeam,
           ...chartAddressOf(next),
-          day: next.day,
         },
         replace,
       );
