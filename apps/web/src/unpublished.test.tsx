@@ -5,7 +5,7 @@
 // naming them, submitting them, showing them on Drafts, and discarding them, which asks first and
 // puts focus back on the menu's button once cancelled.
 
-import { screen, waitFor, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -284,6 +284,8 @@ describe("private changes", () => {
       );
     });
     expect(screen.queryByRole("button", { name: /^Private/ })).toBeNull();
+    // The first app goes, so its reads can't reach the second's answers.
+    cleanup();
     vi.unstubAllGlobals();
     const viewer = serverAnswers({
       "GET /api/session": () => Response.json(fictionalUser),
