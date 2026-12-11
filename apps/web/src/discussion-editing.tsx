@@ -223,7 +223,7 @@ export function useMessageEditing({
       removal.ask(
         {
           title: "Delete the message?",
-          detail: "Its words stay in the change history.",
+          detail: "The words stay in the change history.",
           action: "Delete",
         },
         () => {

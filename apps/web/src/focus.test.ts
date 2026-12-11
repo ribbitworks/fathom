@@ -12,6 +12,7 @@ import {
   focusSoon,
   holdKeys,
   selectSoon,
+  wholeInItsFrame,
 } from "./focus.ts";
 
 afterEach(() => {
@@ -269,6 +270,67 @@ describe("focusing a control in a list, with what holds it at the list's top", (
     vi.runAllTimers();
 
     expect(list.scrollTop).toBe(550);
+  });
+
+  it("scrolls only the list, just far enough, to show what passes its foot", () => {
+    const { page, list } = drawn();
+    const message = document.getElementById("message");
+
+    wholeInItsFrame(message);
+
+    expect(list.scrollTop).toBe(350);
+    expect(page.scrollTop).toBe(0);
+  });
+
+  it("scrolls whole pixels, so no part of one stays hidden", () => {
+    const { list } = drawn();
+    const message = document.getElementById("message");
+    if (message === null) throw new Error("No message drawn");
+    laidOut(message, { height: 200.4, holds: 200, top: 350 });
+
+    wholeInItsFrame(message);
+
+    expect(list.scrollTop).toBe(351);
+  });
+
+  it("scrolls the list back to show what starts above its top", () => {
+    const { list } = drawn();
+    const message = document.getElementById("message");
+    if (message === null) throw new Error("No message drawn");
+    laidOut(message, { height: 100, holds: 100, top: 50 });
+
+    wholeInItsFrame(message);
+
+    expect(list.scrollTop).toBe(250);
+  });
+
+  it("leaves the list as it is when all of it shows", () => {
+    const { list } = drawn();
+    const message = document.getElementById("message");
+    if (message === null) throw new Error("No message drawn");
+    laidOut(message, { height: 100, holds: 100, top: 150 });
+
+    wholeInItsFrame(message);
+
+    expect(list.scrollTop).toBe(300);
+  });
+
+  it("leaves every frame as it is when nothing is given", () => {
+    const { page, list } = drawn();
+
+    wholeInItsFrame(null);
+
+    expect([page.scrollTop, list.scrollTop]).toEqual([0, 300]);
+  });
+
+  it("leaves every frame as it is when nothing holding it scrolls", () => {
+    const message = document.createElement("li");
+    laidOut(message, { height: 100, holds: 100, top: 900 });
+    document.body.append(message);
+
+    wholeInItsFrame(message);
+
+    expect(document.documentElement.scrollTop).toBe(0);
   });
 
   it("leaves the page as it is when the list holding it isn't full", () => {
