@@ -45,11 +45,8 @@ import { useSavedViews } from "./saved-views.tsx";
 import { useNarrow } from "./side-panel.tsx";
 import { TableTips } from "./table-tips.tsx";
 import type { View } from "./table-view.ts";
-import {
-  DiscardChangesModal,
-  unpublishedQuery,
-  useUnpublishedActions,
-} from "./unpublished.tsx";
+import { DiscardChangesModal, useUnpublishedActions } from "./unpublished.tsx";
+import { unpublishedQuery } from "./unpublished-read.ts";
 import { changeCount } from "./unpublished-words.ts";
 
 const draftsKey = ["drafts"] as const;

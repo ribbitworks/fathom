@@ -9,12 +9,10 @@ import {
   type Resolution,
   unpublishedDoneSchema,
   unpublishedPublishedSchema,
-  unpublishedSchema,
 } from "@fathom/shared";
 import { Button, Group, Menu, Modal, Stack, Text } from "@mantine/core";
 import { useNavigate } from "@tanstack/react-router";
 import {
-  queryOptions,
   useMutation,
   useMutationState,
   useQuery,
@@ -24,7 +22,6 @@ import { type ReactNode, useEffect, useId, useState } from "react";
 import {
   ApiError,
   describeProblem,
-  getJson,
   isConflict,
   mayHaveBeenDone,
   sendJsonFor,
@@ -38,18 +35,15 @@ import { count } from "./numbers.ts";
 import { PhraseText } from "./phrase.tsx";
 import { usePublishQuestion } from "./publish-conflicts-dialog.tsx";
 import { PrivateDot } from "./status-mark.tsx";
+import { readsTouched } from "./drafted-reads.ts";
 import { askedAmong, publishedAlong } from "./unpublished-links.ts";
+import { unpublishedQuery } from "./unpublished-read.ts";
 import {
   changeCount,
   changeWords,
   couldNotPublish,
   publishedWords,
 } from "./unpublished-words.ts";
-
-export const unpublishedQuery = queryOptions({
-  queryKey: ["unpublished"],
-  queryFn: () => getJson("/api/unpublished", unpublishedSchema),
-});
 
 // The most changes the menu names; the rest are counted.
 const named = 10;
@@ -112,11 +106,16 @@ function clashesIn(error: Error) {
 export function useUnpublishedActions(onDone: () => void, onAsk?: () => void) {
   const queryClient = useQueryClient();
   const clashQuestion = usePublishQuestion(onAsk);
-  const finished = async (notify: () => void) => {
+  // Reads again only what the changes may be in, so the page waits for no other read.
+  const finished = async (notify: () => void, going: readonly string[]) => {
     clashQuestion.finish();
     onDone();
     notify();
-    await queryClient.invalidateQueries();
+    await Promise.all(
+      [unpublishedQuery.queryKey, ...readsTouched(going)].map((queryKey) =>
+        queryClient.invalidateQueries({ queryKey }),
+      ),
+    );
   };
   const notPublished = (error: unknown) => {
     notifyFailure(describeProblem(error, couldNotPublish));
@@ -183,7 +182,7 @@ export function useUnpublishedActions(onDone: () => void, onAsk?: () => void) {
         (result.total === 0 && result.left > 0 ? notifyFailure : notifySuccess)(
           publishedWords(result),
         );
-      });
+      }, going);
       // Those left come back once read again, Private with them.
       if (result.left > 0) focusLeftBehind(focusBack);
     },
@@ -233,10 +232,11 @@ export function useUnpublishedActions(onDone: () => void, onAsk?: () => void) {
         asked(drafts),
         unpublishedDoneSchema,
       ),
+    // The changes that use those chosen go too, so every listed change's reads are read again.
     onSuccess: (result) =>
       finished(() => {
         notifySuccess(`Discarded ${changeCount(result.total)}.`);
-      }),
+      }, goingOf(undefined)),
     onError: (error) => {
       notifyFailure(
         describeProblem(error, "Fathom could not discard the changes."),

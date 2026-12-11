@@ -26,7 +26,7 @@ import {
   rejectDrafts,
 } from "./drafts.ts";
 import { type Decision } from "./draft-decisions.ts";
-import { draftedReads } from "./draft-reading.ts";
+import { draftedReads } from "./drafted-reads.ts";
 import { notifySuccess } from "./notices.tsx";
 import { count } from "./numbers.ts";
 

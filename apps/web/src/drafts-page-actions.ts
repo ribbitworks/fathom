@@ -4,7 +4,7 @@
 // through its kind's own requests, each undone as any change is.
 
 import { useState } from "react";
-import { draftedReads } from "./draft-reading.ts";
+import { draftedReads } from "./drafted-reads.ts";
 import { discardTarget, resubmitTarget } from "./draft-targets.ts";
 import type { DraftRow } from "./drafts-table.tsx";
 import { withTicks } from "./row-ticks.tsx";

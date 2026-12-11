@@ -28,7 +28,7 @@ import {
   notifyUndoable,
 } from "./notices.tsx";
 import { changesOf } from "./saves-settled.ts";
-import { unpublishedQuery } from "./unpublished.tsx";
+import { unpublishedQuery } from "./unpublished-read.ts";
 import { savedSchema, type RowsTouched } from "@fathom/shared";
 
 export const undoFailure =
