@@ -5,6 +5,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { openAllocations } from "./test-capacity.tsx";
 import { answer, featureTeamsAt, reader } from "./test-feature-teams.tsx";
 import {
   bodyOf,
@@ -89,6 +90,84 @@ describe("a saved view keeping its month", () => {
     await userEvent.click(screen.getByRole("button", { name: "Views" }));
     await userEvent.click(
       await screen.findByRole("menuitem", { name: "Autumn, Sep 2027" }),
+    );
+
+    // Then the grid counts that month
+    await waitFor(() => {
+      expect(screen.getByRole("status").textContent).toMatch(/^Sep 2027: /u);
+    });
+    expect(history.location.search).toContain("day=2027-09-01");
+  });
+
+  it("applies the view just saved on the month it keeps", async () => {
+    // Given the grid on the current month
+    const { history } = open("?grouping=manager");
+
+    // When the view is saved keeping the month
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Views, changed" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Save view…" }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Save view" });
+    await userEvent.click(
+      within(dialog).getByRole("checkbox", { name: "Keep this month" }),
+    );
+    await userEvent.type(
+      within(dialog).getByRole("textbox", { name: "Name" }),
+      "Autumn{Enter}",
+    );
+
+    // Then the address names the month the saved view keeps
+    await waitFor(() => {
+      expect(history.location.search).toContain(`view=${later.id}`);
+    });
+    expect(history.location.search).toContain("day=2027-09-01");
+  });
+
+  it("moves the grid to the view's month each time it is applied", async () => {
+    // Given the view applied, then the grid moved back to today
+    open("", [later]);
+    await counted();
+    await userEvent.click(screen.getByRole("button", { name: "Views" }));
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Autumn, Sep 2027" }),
+    );
+    await waitFor(() => {
+      expect(screen.getByRole("status").textContent).toMatch(/^Sep 2027: /u);
+    });
+    await userEvent.click(screen.getByRole("button", { name: "Today" }));
+    await waitFor(() => {
+      expect(screen.getByRole("status").textContent).toMatch(/^Mar 2027: /u);
+    });
+
+    // When it is applied again
+    await userEvent.click(screen.getByRole("button", { name: /^Views/u }));
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: /^Autumn, Sep 2027/u }),
+    );
+
+    // Then the grid counts its month again
+    await waitFor(() => {
+      expect(screen.getByRole("status").textContent).toMatch(/^Sep 2027: /u);
+    });
+  });
+
+  it("keeps the month on Allocations too", async () => {
+    // Given Allocations, with a view kept on a later month
+    const allocationsView = { ...later, definition: { day: "2027-09-01" } };
+    const history = openAllocations("", {
+      more: {
+        "GET /api/views/capacity": () => Response.json([allocationsView]),
+      },
+    });
+    expect(await counted()).toMatch(/^Mar 2027: /u);
+
+    // When the view is chosen
+    await userEvent.click(screen.getByRole("button", { name: /^Views/u }));
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: /^Autumn, Sep 2027/u }),
     );
 
     // Then the grid counts that month

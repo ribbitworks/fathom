@@ -151,6 +151,23 @@ describe("the last view of a page", () => {
     expect([response.statusCode, response.json()]).toEqual([400, { error }]);
   });
 
+  it("never keeps a day, so a page always opens on today", async () => {
+    // Given an account that sees People on other days
+    const { cookie } = await test.signedIn("engineering-director");
+
+    // When its last view on People names a day
+    await remember(cookie, "people", {
+      table: "people",
+      definition: { search: "fictional", day: "2099-01-01" },
+    });
+
+    // Then the view reads back without it
+    expect(await lastOf(cookie, "people")).toEqual({
+      table: "people",
+      definition: { search: "fictional" },
+    });
+  });
+
   it("needs sign-in", async () => {
     const response = await test.app.inject("/api/last-views");
     expect(response.statusCode).toBe(401);

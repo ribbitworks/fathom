@@ -102,6 +102,55 @@ describe("a saved view keeping its day", () => {
     expect(address(history)).toContain(`day=${earlier}`);
   });
 
+  it("saves a view of the day alone, the box starting ticked and the date included", async () => {
+    // Given People on an earlier day, its view otherwise the table's own
+    const { fetch } = await openAt(`/people?day=${earlier}`, {
+      ...onEarlier,
+      "POST /api/views/people": () =>
+        Response.json({ view: harbour, changeSetId: s1 }, { status: 201 }),
+    });
+
+    // When saving the view
+    await chooseView("Save view…");
+    const dialog = await screen.findByRole("dialog", { name: "Save view" });
+
+    // Then Keep this day starts ticked, and Includes names the date
+    const keeping = within(dialog).getByRole("checkbox", {
+      name: "Keep this day",
+    });
+    expect((keeping as HTMLInputElement).checked).toBe(true);
+    const included = within(dialog).getByRole("definition");
+    expect(included.textContent).toBe(formatDay(earlier));
+
+    // And, saved, the view keeps the day alone
+    await userEvent.type(
+      within(dialog).getByRole("textbox", { name: "Name" }),
+      "Harbour{Enter}",
+    );
+    await waitFor(() => {
+      expect(bodyOf(fetch, "POST", "/api/views/people")).toEqual([
+        { name: "Harbour", scope: "personal", definition: { day: earlier } },
+      ]);
+    });
+  });
+
+  it("clears a view keeping the day alone", async () => {
+    // Given a view keeping only a day, applied
+    const dayAlone = { ...harbour, definition: { day: earlier } };
+    const { history } = await openAt(`/people?day=${earlier}&view=${kept}`, {
+      ...onEarlier,
+      "GET /api/views/people": () => Response.json([dayAlone]),
+    });
+
+    // When it is cleared
+    await chooseView("Clear view");
+
+    // Then no view is applied
+    await waitFor(() => {
+      expect(address(history)).not.toContain("view=");
+    });
+  });
+
   it("keeps today's date when ticked on today", async () => {
     // Given People on today
     // When the view is saved keeping the day

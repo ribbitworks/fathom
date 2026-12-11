@@ -59,6 +59,7 @@ const noSavedViews: SavedViews = {
   onDelete: vi.fn(),
   onDeleteUnusable: vi.fn(),
   keptOn: () => undefined,
+  keepsTime: false,
   onScope: vi.fn(),
 };
 

@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/org-chart.md"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-10"
 ---
 
 # Fathom: Org Chart Page
@@ -20,7 +20,7 @@ The Org chart draws the organization as cards, by reporting teams or by feature 
   - The Draft menu only chooses the view, for every reader: it has no filter and decides no drafts.
   - Teams shows only to those who change people, as [Roles](../../product/roles.md#what-each-role-can-do) sets out.
 - **Controls on the right:** Show levels, zoom, and Fit to screen.
-- **Views:** A saved view keeps the Draft choice, Reporting or Feature teams, Show departed, the levels shown and the team shown alone, by Fathom's own ID rather than an Employee ID. It doesn't keep the day or the person found.
+- **Views:** A saved view keeps the Draft choice, Reporting or Feature teams, Show departed, the levels shown and the team shown alone, by Fathom's own ID rather than an Employee ID. It keeps the day only when Keep this day is ticked, for a role that sees other dates, as [Tables § A view's day](../../standards/ui-conventions/tables.md#tables) sets out, and never the person found.
 - **Date row:** As [People's date row](people.md#date-row) sets out.
 - **The chart:** Fills a panel to the foot of the window, drawn top to bottom.
 

@@ -61,6 +61,7 @@ describe("the day a saved view keeps, as sent", () => {
     ["capacity", "month"],
     ["feature-assignments", "month"],
     ["features", undefined],
+    ["private-00000000-0000-4000-8000-0000000000d1", undefined],
   ] as const)("keeps on %s a %s", (table, time) => {
     expect(keptTimeOf(table)).toBe(time);
   });
@@ -94,6 +95,13 @@ describe("the day a saved view keeps, as sent", () => {
       "2027-03-01",
       todayAlone,
       "2027-03-01",
+    ],
+    [
+      "a day other than a month's first on a table keeping months",
+      "feature-assignments",
+      "2027-03-15",
+      everyDay,
+      undefined,
     ],
     ["a day on a table keeping none", "features", later, everyDay, undefined],
     ["no day", "people", undefined, everyDay, undefined],

@@ -16,8 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   MonthGrid,
   monthGridCount,
-  openingMonth,
-  useCountedMonth,
+  useViewMonths,
 } from "./month-grid.tsx";
 import type { SidePanel } from "./side-panel.tsx";
 import { emptyView, type View } from "./table-view.ts";
@@ -304,8 +303,12 @@ type Opened = Parameters<typeof MonthGrid<PersonMonths>>[0];
 
 // A grid opening as a page opens it, on the current month.
 function OpenedGrid(props: Omit<Opened, "opening" | "counted">) {
-  const opening = openingMonth(undefined, props.now, props.range);
-  const counted = useCountedMonth(opening);
+  const { opening, counted } = useViewMonths({
+    day: undefined,
+    now: props.now,
+    range: props.range,
+    onApply: noop,
+  });
   return <MonthGrid {...props} opening={opening} counted={counted} />;
 }
 
@@ -322,6 +325,7 @@ describe("a grid of months that doesn't hold today", () => {
     onDeleteUnusable: noop,
     onScope: noop,
     keptOn: () => undefined,
+    keepsTime: false,
   };
 
   it("chooses no quarter, and counts the current month, before and after Today", async () => {
@@ -400,6 +404,7 @@ describe("a panel opening beside the grid", () => {
     onDeleteUnusable: noop,
     onScope: noop,
     keptOn: () => undefined,
+    keepsTime: false,
   };
   const range = { from: "2026-03", to: "2028-02" };
   const records = teamMonthRecords(fictionalTeamMonths, undefined, "both");

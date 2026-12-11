@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/people.md"]
-last_updated: "2026-12-07"
+last_updated: "2026-12-10"
 ---
 
 # Fathom: People Page
@@ -60,6 +60,7 @@ The date row sits above the table here and above the [Org chart](org-chart.md), 
   - Where nothing can change, it is read only: the chart has no Draft menu and shows teams or reporting lines as approved.
   - People lists those employed then, with no New person, New column or row menu.
 - **Planned hires:** Shown today and later. None show on earlier dates, since past plans are not kept.
+- **Saved views:** A view may keep the date shown, as [Tables § A view's day](../../standards/ui-conventions/tables.md#tables) sets out.
   - One with no target date reads Planned, no target date, with Start empty, on every date, since the date shown's month would read as one someone set.
 - **What changes:** The date changes the rows and dated values, such as Reports to, Reporting team, Feature teams, Position and Has reports, never the columns shown.
 - **The count:** After the bar's buttons, it names the day it counts, such as 137 people and 10 planned hires on Nov 20, 2026, as a [month grid's](capacity.md) count names its month.

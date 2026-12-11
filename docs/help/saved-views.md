@@ -28,7 +28,7 @@ On the **Org chart**, a view keeps how the chart is drawn instead. See [Org char
 
 You save and apply views from the **Views** menu: the last button after the search box, or, on the **Org chart**, the last of the buttons on the left above the chart.
 
-The **Views** menu shows once there's a view to save or apply, a hidden column to show, or a choice such as **Show departed** on **People**, **Show shipped** on **Releases**, **Show retired** on **Lists** or **Over** on **Capacity**'s **Allocations**.
+The **Views** menu shows once there's a view to save or apply, a hidden column to show, or a choice such as **Show departed** on **People**, **Show shipped** on **Releases**, **Show retired** on **Lists** or **Over** on **Capacity**'s **Allocations**. On **Capacity**, and on **People** and the **Org chart** for roles that see other dates, it shows from the start, so a view can keep just its day.
 
 ## What to Know First
 
@@ -36,7 +36,7 @@ The **Views** menu shows once there's a view to save or apply, a hidden column t
 - **Shared views:** a shared view is seen by everyone who can open the page. They're under **Shared views**.
   - Someone who can't see a column the view uses doesn't see the view.
   - On **Capacity**, a view grouped by **Manager** is seen only by roles that see Confidential data.
-- **Where a page opens:** when you open a page from the left-hand menu, it shows the view you last left it on, in any browser you sign in to. That includes its tab, the view you applied, and whether it shows the table, the timeline, or on **Features** the board. It still opens on today's date, unless the view applied keeps its day, with no details open.
+- **Where a page opens:** when you open a page from the left-hand menu, it shows the view you last left it on, in any browser you sign in to. That includes its tab, the view you applied, and whether it shows the table, the timeline, or on **Features** the board. It still opens on today's date, with no details open.
 - **Links to a view:** a link that shows a view opens that view instead, and the page then keeps it. To have the page open on the table's own view again, select **Clear view**.
 - **Who can share:** you can share a view you saved yourself on a table whose records your role changes, such as **Features** if it edits features, or **People** and the **Org chart** if it edits people.
   - On a page with tabs, each tab is its own table: on **Capacity**, sharing **Allocations** takes changing allocations, and **Feature teams** changing feature teams.
@@ -62,9 +62,9 @@ You're done when the **Views** button shows the view's name.
 1. Select **Views**.
 1. Select the view's name.
 
-You're done when the **Views** button shows the view's name, with a tick beside it in the menu.
-
 A view that keeps a day opens on that day, and one that keeps none opens on today's date.
+
+You're done when the **Views** button shows the view's name, with a tick beside it in the menu.
 
 ### Keep a View's Day
 
@@ -74,7 +74,7 @@ On **People** and the **Org chart**, a view can keep the date shown, such as the
 1. Select **Views**.
 1. Select **Save view…**.
 1. Type the view's **Name**.
-1. Tick **Keep this day**, or on **Capacity**, **Keep this month**.
+1. Tick **Keep this day**, or on **Capacity**, **Keep this month**. It starts ticked when the view sets nothing else, and the day shows under **Includes** while it's ticked.
 1. Select **Save view**.
 
 You're done when the **Views** menu shows the date beside the view's name.

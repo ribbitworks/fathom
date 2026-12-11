@@ -63,6 +63,26 @@ describe("saved views' changes in the change history", () => {
     ]);
   });
 
+  it("names no day a view keeps, for a reader who doesn't see people then", async () => {
+    // Given a shared view of People kept on a later day
+    const director = await test.signedIn("engineering-director");
+    const later = "2099-01-01";
+    const saved = await test.request(
+      director.cookie,
+      "POST",
+      "/api/views/people",
+      { name: "Reorganized", scope: "shared", definition: { day: later } },
+    );
+    const { changeSetId } = saved.json<{ changeSetId: string }>();
+
+    // When a role that sees people on today alone reads the change history
+    const lead = await test.signedIn("feature-lead");
+    const entry = await entryFor(lead.cookie, changeSetId);
+
+    // Then the entry, if shown, says nothing of the day
+    expect(JSON.stringify(entry ?? {})).not.toContain(later);
+  });
+
   it("hides even a rename of a view on a column whose list has become more sensitive since", async () => {
     const made = await makePersonWithColumn("Eta");
     const manager = await test.signedIn("workforce-administrator");
