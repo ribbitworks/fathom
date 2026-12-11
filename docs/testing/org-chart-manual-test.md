@@ -91,7 +91,8 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `53AB` Read the card for 'Viktoria Holmberg'.
   - **Expected:**
     - A red **Left** box follows the name.
-    - 'Engineering Manager' is under the name.
+    - 'Test Engineer' is under the name, after a yellow dot, and 'Engineering Manager' under that, after a green dot.
+    - The card is faintly yellow.
     - 'Search team' is under that.
   - **Notes:**
 

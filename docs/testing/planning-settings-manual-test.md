@@ -33,7 +33,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-[Start Fathom](manual-test-basics.md#start-fathom), [Reset the Database](manual-test-basics.md#reset-the-database) and [Publish](manual-test-basics.md#publish), from Manual Test Basics.
+[Start Fathom](manual-test-basics.md#start-fathom), [Reset the Database](manual-test-basics.md#reset-the-database) and [Submit](manual-test-basics.md#submit), from Manual Test Basics.
 
 ## Terms
 
@@ -115,7 +115,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:** **Hours a day** reads "4" after a hollow yellow dot.
   - **Notes:**
 
-- [ ] `E18C` Run Publish.
+- [ ] `E18C` Run Submit.
   - **Expected:** The mark before "4" beside **Hours a day** is filled yellow.
   - **Notes:**
 
@@ -275,7 +275,7 @@ Proved by automated tests in `apps/web/src/planning-settings-page.test.tsx`.
   - **Expected:** **Hours a day** reads "4" after a hollow yellow dot.
   - **Notes:**
 
-- [ ] `6AB7` Run Publish.
+- [ ] `6AB7` Run Submit.
   - **Expected:** The mark before "4" beside **Hours a day** is filled yellow.
   - **Notes:**
 

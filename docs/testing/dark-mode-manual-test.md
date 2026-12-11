@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-09"
+last_updated: "2026-12-11"
 ---
 
 # Manual Test: Dark Mode
@@ -31,7 +31,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data), [Reset the Database](manual-test-basics.md#reset-the-database) and [Discard the Unpublished Changes](manual-test-basics.md#discard-the-unpublished-changes).
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data), [Reset the Database](manual-test-basics.md#reset-the-database) and [Discard the Private Changes](manual-test-basics.md#discard-the-private-changes).
 
 ## Terms
 
@@ -876,7 +876,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `2045` Look at the tabs beside the page's title.
   - **Expected:**
-    - **To decide**, **Not published** and **All drafts** are easy to read.
+    - **To decide**, **Private** and **All drafts** are easy to read.
     - The chosen tab, **All drafts**, is easy to tell from the others.
     - The dimmed count after each is easy to read.
   - **Notes:**
@@ -953,7 +953,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `A65D` Replace the value with `4`, and press Enter.
   - **Expected:**
-    - The hollow yellow dot before "4" is easy to see.
+    - The violet ring before "4" is easy to see.
     - Under it, the green dot before "8" and the "8" are easy to see.
   - **Notes:**
 
@@ -965,7 +965,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The menu closes.
   - **Notes:**
 
-- [ ] `C75D` Run Discard the Unpublished Changes.
+- [ ] `C75D` Run Discard the Private Changes.
   - **Expected:** **Hours a day** reads "8", with no mark.
   - **Notes:**
 
@@ -1124,7 +1124,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `09ED` Type `Mariana Metz` in the search box.
-  - **Expected:** The hollow yellow dot before her new **Site** is easy to see.
+  - **Expected:** The violet ring before her new **Site** is easy to see.
   - **Notes:**
 
 - [ ] `D6E1` Select the **Lists** page in the left-hand menu, then the details button of 'Sites'.
@@ -1132,7 +1132,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `C86D` Type `Dark Harbour` in the empty row's **Name** box and press Enter.
-  - **Expected:** 'Dark Harbour' is listed, after a hollow yellow dot.
+  - **Expected:** 'Dark Harbour' is listed, after a violet ring.
   - **Notes:**
 
 - [ ] `8D22` Select the **People** page in the left-hand menu.
@@ -1144,14 +1144,14 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `A4B2` Select the **Site** cell in her row, press Enter, and choose 'Dark Harbour'.
-  - **Expected:** Her **Site** reads 'Dark Harbour', after a hollow yellow dot.
+  - **Expected:** Her **Site** reads 'Dark Harbour', after a violet ring.
   - **Notes:**
 
-- [ ] `E490` Select the **⋯** button at the end of her row, then **Publish draft…**.
+- [ ] `E490` Select the **⋯** button at the end of her row, then **Submit for approval…**.
   - **Expected:**
-    - A dialog titled "Publish 2 changes?" opens.
+    - A dialog titled "Submit 2 changes?" opens.
     - It names "Changed Mariana Metz".
-    - Under that, it reads "Also publishes the changes it goes with:", then names "Added the choice Dark Harbour in Sites".
+    - Under that, it reads "Also submits the changes it goes with:", then names "Added the choice Dark Harbour in Sites".
     - Its words and buttons are easy to read.
   - **Notes:**
 
@@ -1173,7 +1173,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The timeline closes.
   - **Notes:**
 
-- [ ] `BF58` Select the **Drafts** page in the left-hand menu, then **Not published** beside the page's title.
+- [ ] `BF58` Select the **Drafts** page in the left-hand menu, then **Private** beside the page's title.
   - **Expected:** The row of 'Mariana Metz' is listed, with a tick box before it.
   - **Notes:**
 
@@ -1193,34 +1193,19 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The dialog closes, and nothing is discarded.
   - **Notes:**
 
-- [ ] `32D2` Select the **People** page in the left-hand menu, clear the search box, and type `Viktoria Holmberg` in it.
-  - **Expected:** Her row is in the table, beside those of people who report to her.
-  - **Notes:**
-
-- [ ] `4B78` Select her **Position** cell, press Enter, and choose 'SDET'.
-  - **Expected:** Her **Position** reads 'SDET', after a hollow yellow dot.
-  - **Notes:**
-
 - [ ] `1B21` Sign out, and sign in as the Second Workforce Administrator, `engineering.operations.manager.2@fathom.test`.
   - **Expected:** The page is dark.
   - **Notes:**
 
-- [ ] `8C18` Select **Publish** in the top bar.
-  - **Expected:** A notification starting "Published" shows, easy to read.
-  - **Notes:**
-
-- [ ] `88FB` Sign out, and sign in as the Workforce Administrator, `engineering.operations.manager@fathom.test`.
-  - **Expected:** The page is dark.
-  - **Notes:**
-
-- [ ] `7315` Select **Publish** in the top bar.
+- [ ] `7315` Select **Private (3)** in the top bar, then **Submit 3 changes for approval…**.
   - **Expected:**
-    - A dialog titled with "Publish" and how many changes opens.
-    - Its words, the two sides under "Viktoria Holmberg: **Position**", their dots, and the greyed **Publish** button with the line under it, are easy to read.
+    - The menu, its violet ring and its red **Discard 3 changes…** are easy to read.
+    - A dialog titled "Submit 3 changes?" opens.
+    - Its words, the two sides under "Viktoria Holmberg: **Position**", their marks, and the greyed **Submit 3 changes** button with the line under it, are easy to read.
   - **Notes:**
 
 - [ ] `CCA1` Select the left side under **Position**.
-  - **Expected:** The side chosen is filled in blue, its words easy to read, and **Publish** no longer greyed out.
+  - **Expected:** The side chosen is filled in blue, its words easy to read, and **Submit 3 changes** no longer greyed out.
   - **Notes:**
 
 - [ ] `678A` Select **Cancel**.

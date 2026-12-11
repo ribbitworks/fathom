@@ -30,7 +30,7 @@ What [Feature Teams](acceptance-feature-teams-manual-test.md) left, run straight
 
 ## Common Procedures
 
-This test uses [Publish](../manual-test-basics.md#publish). [Start Again](../manual-test-basics.md#start-again) removes the installation, for a fresh run from [Installing Fathom](acceptance-installing-fathom-manual-test.md).
+This test uses [Submit](../manual-test-basics.md#submit). [Start Again](../manual-test-basics.md#start-again) removes the installation, for a fresh run from [Installing Fathom](acceptance-installing-fathom-manual-test.md).
 
 ## Terms
 
@@ -54,7 +54,7 @@ Run the test cases in order, in about 30 minutes, straight after [Feature Teams]
   - **Expected:** The cell reads "Approved to hire", with a hollow yellow dot before it.
   - **Notes:**
 
-- [ ] `4DE1` Run Publish.
+- [ ] `4DE1` Run Submit.
   - **Expected:** The Publish button is gone.
   - **Notes:**
 
@@ -111,7 +111,7 @@ Run the test cases in order, in about 30 minutes, straight after [Feature Teams]
     - The row of `Fictional tide engineer` has no **Fill** button, and has a hollow yellow dot in its slot.
   - **Notes:**
 
-- [ ] `C8A9` Run Publish.
+- [ ] `C8A9` Run Submit.
   - **Expected:** The Publish button is gone.
   - **Notes:**
 
@@ -159,7 +159,7 @@ Run the test cases in order, in about 30 minutes, straight after [Feature Teams]
     - Under `Odile Brandt`, a faded light green card with a dashed edge shows where `Emil Stone` is now.
   - **Notes:**
 
-- [ ] `92BF` Run Publish.
+- [ ] `92BF` Run Submit.
   - **Expected:** The Publish button is gone.
   - **Notes:**
 

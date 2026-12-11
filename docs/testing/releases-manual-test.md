@@ -26,7 +26,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data), [Publish](manual-test-basics.md#publish) and [Discard the Unpublished Changes](manual-test-basics.md#discard-the-unpublished-changes).
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data), [Submit](manual-test-basics.md#submit) and [Discard the Private Changes](manual-test-basics.md#discard-the-private-changes).
 
 ## Terms
 
@@ -133,7 +133,7 @@ To run the test again, start again from Restore the Seed Data.
     - Its details are open beside the table.
   - **Notes:**
 
-**Afterwards:** Run Discard the Unpublished Changes.
+**Afterwards:** Run Discard the Private Changes.
 
 #### REL-40: A Role That Can't Change Releases Sees No Pencils
 
@@ -192,7 +192,7 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
     - `Fictional Sign-off` is listed under **Activities** in the details of 'Harbor 2 LTS'.
   - **Notes:**
 
-**Afterwards:** Run Discard the Unpublished Changes.
+**Afterwards:** Run Discard the Private Changes.
 
 ### Part 2: Changing a Release
 
@@ -225,7 +225,7 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
     - In the table, the row's **Release** shows a hollow yellow dot before `Lantern Three`.
   - **Notes:**
 
-- [ ] `3E52` Run Publish.
+- [ ] `3E52` Run Submit.
   - **Expected:** The dot before `Lantern Three`, in the table and the panel's heading, is now solid yellow.
   - **Notes:**
 
@@ -340,7 +340,7 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
     - On the timeline, the strip of 'Lantern 3' is teal.
   - **Notes:**
 
-**Afterwards:** Run Discard the Unpublished Changes.
+**Afterwards:** Run Discard the Private Changes.
 
 #### REL-51: A Column Is Added to Releases and Filled In
 
@@ -372,7 +372,7 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
   - **Expected:** The dialog ends in a section headed **Columns**, with one field, **Theme**.
   - **Notes:**
 
-**Afterwards:** Close the dialog, then run Discard the Unpublished Changes.
+**Afterwards:** Close the dialog, then run Discard the Private Changes.
 
 #### REL-27: A Release's Note Is Written Beside Its Details
 

@@ -33,7 +33,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Database](manual-test-basics.md#reset-the-database) and [Publish](manual-test-basics.md#publish).
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Database](manual-test-basics.md#reset-the-database) and [Submit](manual-test-basics.md#submit).
 
 ## Terms
 
@@ -147,7 +147,7 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
     - The table's row for `Fictional Harbour Lights` shows the date for `2030-03-15` as **First milestone**, **Last milestone** and **Next delivery**.
   - **Notes:**
 
-- [ ] `8CE5` Run Publish.
+- [ ] `8CE5` Run Submit.
   - **Expected:** The dots before the project and `Pilot` are now filled yellow.
   - **Notes:**
 
@@ -195,7 +195,7 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
   - **Expected:** The feature's details show beside the table, headed with a hollow yellow dot before `Fictional Atlas`.
   - **Notes:**
 
-- [ ] `D82C` Run Publish.
+- [ ] `D82C` Run Submit.
   - **Expected:** The Publish button is gone.
   - **Notes:**
 
@@ -283,7 +283,7 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
     - The first row's last line reads "Reason: Fictional reason: not in this phase".
   - **Notes:**
 
-- [ ] `FA37` Run Publish.
+- [ ] `FA37` Run Submit.
   - **Expected:** The Publish button is gone.
   - **Notes:**
 
@@ -305,7 +305,7 @@ Covered by [PROJECT-07](project-manager-workflows-manual-test.md#project-07-a-re
     - A Live row under it reads "Possible".
   - **Notes:**
 
-- [ ] `67D2` Run Publish.
+- [ ] `67D2` Run Submit.
   - **Expected:** The dot before "Planned" in the 'Partner Portal' row is filled yellow.
   - **Notes:**
 
@@ -456,7 +456,7 @@ Covered by [PROJ-06](project-drafts-manual-test.md#proj-06-the-project-manager-a
   - **Expected:** The cell reads "40", with a hollow yellow dot before it.
   - **Notes:**
 
-- [ ] `292D` Run Publish.
+- [ ] `292D` Run Submit.
   - **Expected:** The dot before `Fictional Reach` in its header is filled yellow.
   - **Notes:**
 

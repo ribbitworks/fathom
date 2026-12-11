@@ -27,7 +27,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Start From an Empty Database](manual-test-basics.md#start-from-an-empty-database), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data), [Publish](manual-test-basics.md#publish) and [Discard the Unpublished Changes](manual-test-basics.md#discard-the-unpublished-changes).
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Start From an Empty Database](manual-test-basics.md#start-from-an-empty-database), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data), [Submit](manual-test-basics.md#submit) and [Discard the Private Changes](manual-test-basics.md#discard-the-private-changes).
 
 ## Terms
 
@@ -146,7 +146,7 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
     - Under the table, "Show all" and how many cycles there are.
   - **Notes:**
 
-- [ ] `7D69` Run Publish.
+- [ ] `7D69` Run Submit.
   - **Expected:** The dot before `Testing Schedule`, in the table and in the panel's heading, is now solid yellow.
   - **Notes:**
 
@@ -233,7 +233,7 @@ Covered by [REL-32](#rel-32-a-schedules-details-follow-its-row), which reads a s
     - `Sprint 3` and the cycles after it have a hollow yellow dot before their names, and their **Duration** reads "4 weeks".
   - **Notes:**
 
-- [ ] `53D1` Run Discard the Unpublished Changes.
+- [ ] `53D1` Run Discard the Private Changes.
   - **Expected:**
     - No cycle in the **Cycles** table has a dot.
     - Each cycle's **Duration** reads "2 weeks".

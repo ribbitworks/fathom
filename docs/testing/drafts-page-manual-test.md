@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-11"
 ---
 
 # Manual Test: Drafts Page
@@ -17,9 +17,9 @@ Verifies the Drafts page:
 - Ticking rows, and the actions they bring to the page's heading.
 - Approving drafts from there.
 - A draft's details.
-- Publishing and discarding chosen changes with the changes they must go with.
+- Submitting and discarding chosen changes with the changes they must go with.
 
-[Drafts](drafts-manual-test.md) verifies drafts on the People and Lists pages, and [Unpublished Changes](unpublished-changes-manual-test.md) publishing all changes or discarding them all from the top bar.
+[Drafts](drafts-manual-test.md) verifies drafts on the People and Lists pages, and [Private Changes](unpublished-changes-manual-test.md) submitting all changes or discarding them all from the top bar.
 
 ## Test Environment
 
@@ -40,7 +40,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the 
 
 [Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as the page's heading, tick boxes and the details button. This test adds:
 
-- **Tabs:** **To decide**, **Not published** and **All drafts**, just after the **Drafts** title, on the same line, each followed by a dimmed count. An account sees only the tabs its role has, and the page opens on the first of them, or on the tab it last showed.
+- **Tabs:** **To decide**, **Private** and **All drafts**, just after the **Drafts** title, on the same line, each followed by a dimmed count. An account sees only the tabs its role has, and the page opens on the first of them, or on the tab it last showed.
 
 ## Test Cases
 
@@ -128,7 +128,7 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
 - [ ] `042E` Read the tabs beside the page's title.
   - **Expected:**
     - **To decide** comes first, chosen, followed by a dimmed 36.
-    - **Not published** comes second, followed by a dimmed 0.
+    - **Private** comes second, followed by a dimmed 0.
     - **All drafts** comes third.
   - **Notes:**
 
@@ -211,7 +211,7 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
     - The **Record** cell of 'Harbourside in Sites' has focus.
   - **Notes:**
 
-### DRAFT-30: Not Published Shows One's Own Unpublished Changes
+### DRAFT-30: Private Shows One's Own Private Changes
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, changed from DRAFT-29.
 
@@ -219,49 +219,49 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
 
 - [ ] `A627` Read the tabs beside the page's title.
   - **Expected:**
-    - **Not published** comes first, chosen, followed by a dimmed 3.
+    - **Private** comes first, chosen, followed by a dimmed 3.
     - **All drafts** comes second.
     - There is no **To decide** tab.
   - **Notes:**
 
 - [ ] `191C` Read the table.
   - **Expected:**
-    - Three rows are shown, whose **Record** reads 'Laptop in Equipment', 'Equipment' and 'Mariana Metz', each after a hollow yellow dot.
-    - Each row's **State** reads "Not published".
+    - Three rows are shown, whose **Record** reads 'Laptop in Equipment', 'Equipment' and 'Mariana Metz', each after a violet ring.
+    - Each row's **State** reads "Private".
   - **Notes:**
 
 - [ ] `6CC0` Select the details button of the row of 'Equipment'.
   - **Expected:**
-    - The details panel's title reads 'Equipment', after a hollow yellow dot.
+    - The details panel's title reads 'Equipment', after a violet ring.
     - Under **Linked to**, **Change** reads 'Laptop in Equipment', as a link, after a small grey key starting `#LIST-`.
-    - A dimmed line reads "Nobody else sees these changes until they're published."
+    - A dimmed line reads "Nobody else sees these changes until they're submitted."
     - Under it comes the link **Show on Lists**.
   - **Notes:**
 
-### DRAFT-31: Changes That Depend on Each Other Are Published Together, and a Change Is Discarded
+### DRAFT-31: Changes That Depend on Each Other Are Submitted Together, and a Change Is Discarded
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the account DRAFT-30 ended with.
 
-**Preconditions:** DRAFT-30 done. **Drafts** page open, on **Not published**, with no details panel open.
+**Preconditions:** DRAFT-30 done. **Drafts** page open, on **Private**, with no details panel open.
 
 - [ ] `1F4C` Tick the row of 'Laptop in Equipment'.
   - **Expected:**
     - The rows of 'Equipment' and 'Laptop in Equipment' are both ticked.
-    - At the right of the page's heading: **Discard 2 changes…** and **Publish 2 changes**.
+    - At the right of the page's heading: **Discard 2 changes…** and **Submit 2 changes…**.
   - **Notes:**
 
-- [ ] `D3B5` Select **Publish 2 changes**.
+- [ ] `D3B5` Select **Submit 2 changes…**.
   - **Expected:**
-    - A notice reads "Published 2 changes."
+    - A notice reads "Submitted 2 changes."
     - The table shows one row, 'Mariana Metz'.
-    - **Not published** is followed by a dimmed 1.
-    - The top bar reads **Publish 1 change**.
+    - **Private** is followed by a dimmed 1.
+    - The top bar reads **Private (1)**.
   - **Notes:**
 
 - [ ] `0837` Tick the row of 'Mariana Metz'.
   - **Expected:**
     - Her row is ticked.
-    - At the right of the page's heading: **Discard 1 change…** and **Publish 1 change**.
+    - At the right of the page's heading: **Discard 1 change…** and **Submit 1 change…**.
   - **Notes:**
 
 - [ ] `6CE5` Select **Discard 1 change…**.
@@ -275,8 +275,8 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
     - The dialog closes.
     - A notice reads "Discarded 1 change."
     - The table reads "No drafts".
-    - **Not published** is followed by a dimmed 0.
-    - The top bar has no **Publish** button.
+    - **Private** is followed by a dimmed 0.
+    - The top bar has no **Private** button.
   - **Notes:**
 
 - [ ] `80E4` Select **All drafts**.

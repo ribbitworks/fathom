@@ -28,7 +28,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Database](manual-test-basics.md#reset-the-database) and [Publish](manual-test-basics.md#publish).
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Database](manual-test-basics.md#reset-the-database) and [Submit](manual-test-basics.md#submit).
 
 ## Terms
 
@@ -197,7 +197,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - In the table's row for `Testing Project`, **First milestone** shows the date for `2030-03-15`, **Last milestone** the date for `2030-06-30` and **Next delivery** the date for `2030-03-15`.
   - **Notes:**
 
-- [ ] `65A1` Run Publish.
+- [ ] `65A1` Run Submit.
   - **Expected:** The dots before the customer, proposal, project and both milestones are now solid yellow.
   - **Notes:**
 
@@ -259,7 +259,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - `Sign-off` is listed after `Go live`.
   - **Notes:**
 
-- [ ] `BA19` Run Publish.
+- [ ] `BA19` Run Submit.
   - **Expected:** `Sign-off`'s dot is now solid yellow.
   - **Notes:**
 
@@ -384,7 +384,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - It has no **Remove project**.
   - **Notes:**
 
-- [ ] `2F36` Run Publish.
+- [ ] `2F36` Run Submit.
   - **Expected:** The hollow dots are now solid yellow.
   - **Notes:**
 

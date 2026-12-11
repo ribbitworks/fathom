@@ -35,7 +35,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Database](manual-test-basics.md#reset-the-database) and [Publish](manual-test-basics.md#publish).
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Database](manual-test-basics.md#reset-the-database) and [Submit](manual-test-basics.md#submit).
 
 ## Terms
 
@@ -101,7 +101,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - A pill above the table reads "Projects: P-2017 Depot Operations".
   - **Notes:**
 
-- [ ] `C73C` Run Publish.
+- [ ] `C73C` Run Submit.
   - **Expected:** The Publish button is gone.
   - **Notes:**
 
@@ -269,7 +269,7 @@ Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-
   - **Expected:** The **Status** cell reads "Won".
   - **Notes:**
 
-- [ ] `AB6F` Run Publish.
+- [ ] `AB6F` Run Submit.
   - **Expected:** The Publish button is gone.
   - **Notes:**
 
@@ -297,7 +297,7 @@ Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-
     - **Release** names 'Harbor 3'.
   - **Notes:**
 
-- [ ] `4D28` Run Publish.
+- [ ] `4D28` Run Submit.
   - **Expected:** The Publish button is gone.
   - **Notes:**
 
@@ -341,7 +341,7 @@ Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-
     - A hollow yellow dot is before `Fictional site survey`.
   - **Notes:**
 
-- [ ] `4F1A` Run Publish.
+- [ ] `4F1A` Run Submit.
   - **Expected:** The Publish button is gone.
   - **Notes:**
 
@@ -394,7 +394,7 @@ Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-
     - The **Note** row in the release's details reads `Fictional ferry timetables`.
   - **Notes:**
 
-- [ ] `FF3E` Run Publish.
+- [ ] `FF3E` Run Submit.
   - **Expected:** The Publish button is gone.
   - **Notes:**
 

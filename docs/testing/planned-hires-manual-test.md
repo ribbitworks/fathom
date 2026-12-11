@@ -39,7 +39,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data) and [Discard the Unpublished Changes](manual-test-basics.md#discard-the-unpublished-changes). Restore the Seed Data also removes anyone added by filling a seeded hire.
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data) and [Discard the Private Changes](manual-test-basics.md#discard-the-private-changes). Restore the Seed Data also removes anyone added by filling a seeded hire.
 
 ## Terms
 
@@ -146,7 +146,7 @@ Covered by [HIRE-10](#hire-10-a-person-who-has-left-shows-left).
     - Each has a hollow yellow dot in its slot
   - **Notes:**
 
-**Afterwards:** Run Discard the Unpublished Changes.
+**Afterwards:** Run Discard the Private Changes.
 
 ### HIRE-06: A Planned Hire Is Added, Approved, and Seen by a Feature Lead
 

@@ -27,7 +27,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data), [Publish](manual-test-basics.md#publish) and [Discard the Unpublished Changes](manual-test-basics.md#discard-the-unpublished-changes).
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data), [Submit](manual-test-basics.md#submit) and [Discard the Private Changes](manual-test-basics.md#discard-the-private-changes).
 
 ## Terms
 
@@ -132,7 +132,7 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
     - In the table, the cycle's row has a hollow yellow dot in its slot, and its **Ends** is the cycle's new last day, such as "Feb 28, 2027".
   - **Notes:**
 
-- [ ] `4CBE` Run Publish.
+- [ ] `4CBE` Run Submit.
   - **Expected:** The dots before **Duration** and in the cycle's row are solid yellow.
   - **Notes:**
 
@@ -205,7 +205,7 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
   - **Expected:** The dialog closes, and a notification says "Drafted the new length."
   - **Notes:**
 
-- [ ] `CD05` Run Publish.
+- [ ] `CD05` Run Submit.
   - **Expected:**
     - In the side panel, **Duration** reads "2 weeks", after a yellow dot.
     - In the table, the rows of the changed cycle and the cycle after it each have a yellow dot in their slot.
@@ -331,7 +331,7 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
     - It offers **Discard draft**.
   - **Notes:**
 
-**Afterwards:** Run Discard the Unpublished Changes.
+**Afterwards:** Run Discard the Private Changes.
 
 #### REL-43: A Role That Can't Change Schedules Sees No Duration Pencil
 

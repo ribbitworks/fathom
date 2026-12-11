@@ -30,7 +30,7 @@ What [Private Pages](acceptance-private-pages-manual-test.md) left, run straight
 
 ## Common Procedures
 
-This test uses [Publish](../manual-test-basics.md#publish). [Start Again](../manual-test-basics.md#start-again) removes the installation, for a fresh run from [Installing Fathom](acceptance-installing-fathom-manual-test.md).
+This test uses [Submit](../manual-test-basics.md#submit). [Start Again](../manual-test-basics.md#start-again) removes the installation, for a fresh run from [Installing Fathom](acceptance-installing-fathom-manual-test.md).
 
 ## Terms
 
@@ -67,7 +67,7 @@ Run the test cases in order, in about 30 minutes, straight after [Private Pages]
     - The Live row's box is still clear.
   - **Notes:**
 
-- [ ] `4560` Run Publish.
+- [ ] `4560` Run Submit.
   - **Expected:** The Publish button is gone.
   - **Notes:**
 
@@ -160,7 +160,7 @@ Run the test cases in order, in about 30 minutes, straight after [Private Pages]
     - A Live row under it reads `Ada Quill`, with nothing after it.
   - **Notes:**
 
-- [ ] `5900` Run Publish.
+- [ ] `5900` Run Submit.
   - **Expected:** The Publish button is gone.
   - **Notes:**
 

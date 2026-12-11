@@ -32,7 +32,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Database](manual-test-basics.md#reset-the-database) and [Publish](manual-test-basics.md#publish).
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Database](manual-test-basics.md#reset-the-database) and [Submit](manual-test-basics.md#submit).
 
 ## Terms
 
@@ -97,7 +97,7 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
     - Her name is followed in grey by "from" and the first day of the month two months after the current one.
   - **Notes:**
 
-- [ ] `F14B` Run Publish.
+- [ ] `F14B` Run Submit.
   - **Expected:** The Publish button is gone.
   - **Notes:**
 
@@ -232,7 +232,7 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
   - **Expected:** The cell reads 'Mobile apps', with a hollow yellow dot before it.
   - **Notes:**
 
-- [ ] `A043` Run Publish.
+- [ ] `A043` Run Submit.
   - **Expected:** The Publish button is gone.
   - **Notes:**
 
@@ -319,7 +319,7 @@ Covered by [METRICS-05](metrics-manual-test.md#metrics-05-metrics-show-live-figu
     - Under it, 'Gilda Effertz' shows, with a green dot before it.
   - **Notes:**
 
-- [ ] `9C8F` Run Publish.
+- [ ] `9C8F` Run Submit.
   - **Expected:** The Publish button is gone.
   - **Notes:**
 
@@ -367,7 +367,7 @@ Covered by [METRICS-05](metrics-manual-test.md#metrics-05-metrics-show-live-figu
     - A light green Live row is under her row.
   - **Notes:**
 
-- [ ] `83F5` Run Publish.
+- [ ] `83F5` Run Submit.
   - **Expected:** The Publish button is gone.
   - **Notes:**
 

@@ -33,7 +33,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Database](manual-test-basics.md#reset-the-database) and [Publish](manual-test-basics.md#publish).
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Database](manual-test-basics.md#reset-the-database) and [Submit](manual-test-basics.md#submit).
 
 ## Terms
 
@@ -90,7 +90,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - The 'Backend engineer 2' row has a hollow yellow dot in its slot.
   - **Notes:**
 
-- [ ] `28AB` Run Publish.
+- [ ] `28AB` Run Submit.
   - **Expected:** The Publish button is gone.
   - **Notes:**
 
@@ -173,7 +173,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Expected:** The card for 'Candice Swift' is under 'Max Munk' again.
   - **Notes:**
 
-- [ ] `FE1D` Run Publish.
+- [ ] `FE1D` Run Submit.
   - **Expected:** The Publish button is gone.
   - **Notes:**
 
@@ -262,7 +262,7 @@ Covered by [VIEW-13](saved-views-manual-test.md#view-13-a-view-on-features-is-sh
     - The row is faintly yellow.
   - **Notes:**
 
-- [ ] `0ED9` Run Publish.
+- [ ] `0ED9` Run Submit.
   - **Expected:** The Publish button is gone.
   - **Notes:**
 
@@ -316,7 +316,7 @@ Covered by [VIEW-13](saved-views-manual-test.md#view-13-a-view-on-features-is-sh
     - The row is faintly yellow.
   - **Notes:**
 
-- [ ] `BD88` Run Publish.
+- [ ] `BD88` Run Submit.
   - **Expected:** The Publish button is gone.
   - **Notes:**
 

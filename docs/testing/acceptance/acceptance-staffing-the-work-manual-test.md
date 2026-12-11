@@ -36,7 +36,7 @@ What [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md) left, ru
 
 ## Common Procedures
 
-This test uses [Change a Generated Password](../manual-test-basics.md#change-a-generated-password) and [Publish](../manual-test-basics.md#publish). [Start Again](../manual-test-basics.md#start-again) removes the installation, for a fresh run from [Installing Fathom](acceptance-installing-fathom-manual-test.md).
+This test uses [Change a Generated Password](../manual-test-basics.md#change-a-generated-password) and [Submit](../manual-test-basics.md#submit). [Start Again](../manual-test-basics.md#start-again) removes the installation, for a fresh run from [Installing Fathom](acceptance-installing-fathom-manual-test.md).
 
 ## Terms
 
@@ -131,7 +131,7 @@ Run the test cases in order, in about 35 minutes, straight after [Reviewing the 
     - On the chart, a card for `Bram Oakes` is under `Harbour team`, and his card under `Tide team` is still there.
   - **Notes:**
 
-- [ ] `F0B9` Run Publish.
+- [ ] `F0B9` Run Submit.
   - **Expected:** The Publish button, which read **Publish 2 changes**, is gone.
   - **Notes:**
 
@@ -235,7 +235,7 @@ Run the test cases in order, in about 35 minutes, straight after [Reviewing the 
   - **Expected:** The cell reads "80 h", with a hollow yellow dot before it.
   - **Notes:**
 
-- [ ] `B422` Run Publish.
+- [ ] `B422` Run Submit.
   - **Expected:** The Publish button, which read **Publish 3 changes**, is gone.
   - **Notes:**
 
@@ -292,7 +292,7 @@ Run the test cases in order, in about 35 minutes, straight after [Reviewing the 
     - A light green Live row is under that row.
   - **Notes:**
 
-- [ ] `7E21` Run Publish.
+- [ ] `7E21` Run Submit.
   - **Expected:** The Publish button, which read **Publish 1 change**, is gone.
   - **Notes:**
 

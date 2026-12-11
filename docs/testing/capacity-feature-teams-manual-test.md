@@ -37,7 +37,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data) and [Discard the Unpublished Changes](manual-test-basics.md#discard-the-unpublished-changes).
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data) and [Discard the Private Changes](manual-test-basics.md#discard-the-private-changes).
 
 ## Terms
 
@@ -482,4 +482,4 @@ Proved by automated tests in `apps/server/src/feature-teams-months.test.ts`.
     - The **Publish** button reads "Publish 1 change".
   - **Notes:**
 
-**Afterwards:** Run Discard the Unpublished Changes, and clear the search box.
+**Afterwards:** Run Discard the Private Changes, and clear the search box.
