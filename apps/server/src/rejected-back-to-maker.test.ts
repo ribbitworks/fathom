@@ -62,9 +62,7 @@ describe("a rejected draft", () => {
       preferredName: renamed,
       draft: { unpublished: true, state: "rejected", reason },
     });
-    expect(alices?.values?.[siteColumn.id]).toEqual(
-      live?.values?.[siteColumn.id],
-    );
+    expect(alices?.values[siteColumn.id]).toEqual(live?.values[siteColumn.id]);
     expect(await unpublished(alice)).toEqual([
       { subject: renamed, action: "changed" },
     ]);
