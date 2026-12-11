@@ -46,6 +46,11 @@ import {
   forOtherType,
   picksOf,
 } from "./calculation-fields.tsx";
+import {
+  LookupFields,
+  recordColumnsOf,
+  useLookupPicks,
+} from "./lookup-fields.tsx";
 
 const conflict = 409;
 
@@ -71,13 +76,12 @@ const typeNames: Record<FieldType, string> = {
   lookup: "Lookup",
 };
 
-// Lookup waits until its cells show the values of the table it follows.
-export const typesOffered = Object.entries(typeNames)
-  .filter(([option]) => option !== "lookup")
-  .map(([option, label]) => ({
+export const typesOffered = Object.entries(typeNames).map(
+  ([option, label]) => ({
     value: fieldTypeSchema.parse(option),
     label,
-  }));
+  }),
+);
 
 const firstType = fieldTypeSchema.parse(typesOffered[0]?.value);
 
@@ -166,10 +170,17 @@ export function ColumnDialog({
   const [linkedTable, setLinkedTable] = useState<LinkedTable | undefined>(
     field?.linkedTable ?? firstLinked,
   );
-  // Record only where columns may link to records.
+  const recordColumns = recordColumnsOf(
+    fields.filter((other) => other.id !== field?.id),
+  );
+  // Record only where columns may link to records, and Lookup only where one does.
   const types = typesOffered.filter(
     ({ value }) =>
-      place.offers(value) && (value !== "record" || firstLinked !== undefined),
+      place.offers(value) &&
+      (value !== "record" || firstLinked !== undefined) &&
+      (value !== "lookup" ||
+        recordColumns.length > 0 ||
+        field?.type === "lookup"),
   );
   const { permissions } = access;
   const tables = linkableTables(access);
@@ -179,6 +190,14 @@ export function ColumnDialog({
   const [picks, setPicks] = useState(
     picksOf(field?.calculation, fields, ownDays),
   );
+  const lookup = useLookupPicks({
+    field,
+    recordColumns,
+    lists,
+    access,
+    liveOnly: place.savesAtOnce,
+    chosen: type === "lookup",
+  });
   const calculatedType =
     type === "calculated_date" || type === "calculated_duration"
       ? type
@@ -208,6 +227,7 @@ export function ColumnDialog({
     required,
     unit,
     picks,
+    lookupPicks: lookup.picks,
     listName,
     choices,
     typingChoice,
@@ -285,6 +305,8 @@ export function ColumnDialog({
     : undefined;
   const choicesProblem =
     makesList && choices.length === 0 ? "Choices needed" : undefined;
+  // A lookup whose Record column is hidden from the role keeps what it shows.
+  const lookupShows = lookup.shown?.value ?? lookup.picks.shows;
 
   return (
     <form
@@ -318,6 +340,11 @@ export function ColumnDialog({
                 required: place.canBeRequired(type) && required,
                 ...(type === "duration" ? { unit } : {}),
                 ...(calculation === undefined ? {} : { calculation }),
+                ...(type === "lookup" &&
+                lookup.picks.via !== null &&
+                lookupShows !== null
+                  ? { lookupVia: lookup.picks.via, lookupShows }
+                  : {}),
               }
             : {
                 name: name.trim(),
@@ -358,9 +385,13 @@ export function ColumnDialog({
           data={types}
           value={type}
           onChange={(value) => {
-            setType(fieldTypeSchema.parse(value));
+            const next = fieldTypeSchema.parse(value);
+            setType(next);
             setMultiple(false);
             setPicks(forOtherType);
+            if (next === "lookup" && classifies) {
+              setVisibility(lookup.raisedFor(visibility));
+            }
           }}
         />
         {type === "duration" && (
@@ -389,6 +420,21 @@ export function ColumnDialog({
                   classWithPicks(visibility, next, fields, ownDays),
                 );
               }
+            }}
+          />
+        )}
+        {type === "lookup" && (
+          <LookupFields
+            recordColumns={recordColumns}
+            shown={lookup.showable}
+            picks={{
+              via: lookup.picks.via,
+              shows: lookup.shown?.value ?? null,
+            }}
+            onPicks={(next) => {
+              lookup.setPicks(next);
+              // Only while Class is offered; otherwise the server says why a column is refused.
+              if (classifies) setVisibility(lookup.raisedFor(visibility, next));
             }}
           />
         )}

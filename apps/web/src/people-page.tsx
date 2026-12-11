@@ -94,7 +94,7 @@ import {
   withSavedPeople,
 } from "./people.ts";
 import { peopleRecordActions } from "./people-actions.ts";
-import { useLinkable } from "./linkable-reads.ts";
+import { useLinkable, useLookupTexts } from "./linkable-reads.ts";
 import { useSaving } from "./saving.ts";
 import { changesOf, PageChanges } from "./saves-settled.ts";
 import { useSteady } from "./steady.ts";
@@ -201,6 +201,19 @@ export function PeoplePage({
   const saving =
     useIsMutating({ mutationKey: [...peopleQuery.queryKey, "change"] }) > 0;
   const lists = useQuery(listsQuery);
+  // On a day where nothing can be changed, People is read as approved, as the Org chart is.
+  const withDrafts = shownDay === undefined || changesFrom !== undefined;
+  const lookups = useLookupTexts(
+    query.data?.fields,
+    withDrafts ? view.show : "live",
+    {
+      people: query.data?.people,
+      hiresFilled: query.data?.hiresFilled,
+      peopleColumns: query.data,
+      lists: lists.data,
+      conversions: effort.conversions,
+    },
+  );
   // Adding a person or a planned hire waits for the people and lists, and needs positions seen.
   const addButton = {
     disabled: !query.isSuccess || !lists.isSuccess || positionHidden,
@@ -483,8 +496,8 @@ export function PeoplePage({
             day={shownDay ?? opened}
             count={countOn}
             dataClasses={access.dataClasses}
-            // On a day where nothing can be changed, People is read as approved, as the Org chart is.
-            withDrafts={shownDay === undefined || changesFrom !== undefined}
+            withDrafts={withDrafts}
+            lookups={lookups}
             onOpen={
               onOpen &&
               ((person) => {
@@ -519,6 +532,7 @@ export function PeoplePage({
                               canAddHires: canEditHires,
                               linked,
                               effortConversions: effort.conversions,
+                              lookups,
                               ...(showNextChange
                                 ? {
                                     nextChange: {

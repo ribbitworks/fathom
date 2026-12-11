@@ -38,7 +38,7 @@ import type { NoteOpening } from "./note-editing.tsx";
 import { useEffortConversions } from "./effort.ts";
 import { useChosenUnits } from "./record-editing.tsx";
 import { peopleQueryOn } from "./people.ts";
-import { useLinkable } from "./linkable-reads.ts";
+import { useLinkable, useLookupTexts } from "./linkable-reads.ts";
 import { planAddress } from "./projects.ts";
 import { departedOn } from "./people-departed.ts";
 import { linkedRecords, useShowPerson } from "./record-links.ts";
@@ -62,7 +62,12 @@ import {
 } from "./record-details.tsx";
 import { ChoiceRenamings, inUnitsWords, Row } from "./record-detail-row.tsx";
 import { onRow } from "./grid-columns.tsx";
-import { choiceRenamings, heldBack, isPendingId } from "./grid-drafts.ts";
+import {
+  changedIn,
+  choiceRenamings,
+  heldBack,
+  isPendingId,
+} from "./grid-drafts.ts";
 import { shownSchema } from "./live-records.ts";
 import { colourOf } from "./record-table.ts";
 import {
@@ -179,6 +184,14 @@ export function PersonPanel({
     read,
   });
   const effort = useEffortConversions(query.data?.fields, { read });
+  const lookups = useLookupTexts(query.data?.fields, show, {
+    people: query.data?.people,
+    hiresFilled: query.data?.hiresFilled,
+    peopleColumns: query.data,
+    lists: lists.data,
+    conversions: effort.conversions,
+    read,
+  });
   const navigate = useNavigate();
   const showHire = useShowPerson();
   const renamings = useMemo(
@@ -337,6 +350,7 @@ export function PersonPanel({
         showHireDates,
         linked,
         effortConversions: effort.conversions,
+        lookups,
         ...(showNextChange
           ? { nextChange: { dayLink: timeline?.dayLink } }
           : {}),
@@ -503,10 +517,7 @@ export function PersonPanel({
         column.details?.(person)
       );
     const draft =
-      ownDraft?.action === "changed" &&
-      (column.changesWith ?? [column.key]).some((key) =>
-        ownDraft.changed.includes(key),
-      )
+      ownDraft?.action === "changed" && changedIn(ownDraft, column)
         ? ownDraft
         : undefined;
     return (

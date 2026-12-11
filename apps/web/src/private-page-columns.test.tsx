@@ -16,9 +16,11 @@ import {
   pagePath,
   row,
 } from "./test-private-pages.ts";
+import { featurePlan } from "./test-projects-page.tsx";
 import {
   changesSent,
   chooseIn,
+  draftToDecide,
   renderApp,
   serverAnswers,
   undoWithKeys,
@@ -96,6 +98,58 @@ describe("New column on a page under Mine", () => {
     );
     expect(types).toContain("Duration");
     expect(types.filter((type) => /calculated/iu.test(type))).toEqual([]);
+  });
+
+  it("offers a lookup only the linked table's live columns, as a page shows nothing drafted", async () => {
+    const added = (id: string, name: string, more = {}) => ({
+      id,
+      keyNumber: 1,
+      name,
+      type: "number" as const,
+      listId: null,
+      visibility: "general" as const,
+      multiple: false,
+      required: false,
+      ...more,
+    });
+    const budget = added("10000000-0000-4000-8000-0000000000e1", "Budget");
+    const drafted = added("10000000-0000-4000-8000-0000000000e2", "Reach", {
+      draft: { ...draftToDecide, action: "created", changed: [], live: {} },
+    });
+    const feature: PrivateColumn = {
+      id: "10000000-0000-4000-8000-0000000000e3",
+      name: "Feature",
+      type: "record",
+      listId: null,
+      visibility: "general",
+      multiple: false,
+      linkedTable: "features",
+    };
+    serverAnswers({
+      ...pageAnswers(withColumns([...before.columns, feature])),
+      "GET /api/projects": () =>
+        Response.json(
+          featurePlan({
+            featureColumns: {
+              fields: [budget, drafted],
+              order: ["name", budget.id, drafted.id],
+              lists: [],
+            },
+          }),
+        ),
+    });
+    renderApp(`/mine/${pageId}`);
+    await screen.findByRole("grid", { name: "Follow-ups" });
+    const dialog = await newColumn();
+    await chooseIn(dialog, "Type", "Lookup");
+    await userEvent.click(
+      within(dialog).getByRole("combobox", { name: "Shows" }),
+    );
+    const shown = (await screen.findAllByRole("option")).map(
+      ({ textContent }) => textContent,
+    );
+    expect(shown).toContain("Budget");
+    expect(shown).not.toContain("Reach");
   });
 
   it("adds the column at once, and Cmd+Z takes it away", async () => {

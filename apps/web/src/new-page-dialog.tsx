@@ -82,9 +82,11 @@ const namingTypes = typesOffered.filter(({ value }) =>
   rowNamingTypes.includes(value),
 );
 
-// A Duration column needs a unit, which a page's columns don't offer yet.
+// A Duration column needs a unit, which a page's columns don't offer yet, and a new page has no
+// Record column for a lookup to follow.
 const pageTypes = typesOffered.filter(
-  ({ value }) => value !== "duration" && !isCalculatedType(value),
+  ({ value }) =>
+    value !== "duration" && value !== "lookup" && !isCalculatedType(value),
 );
 
 const isTyped = (column: TypedColumn) => column.name.trim() !== "";

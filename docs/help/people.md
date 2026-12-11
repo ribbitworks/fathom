@@ -144,9 +144,10 @@ You're done once the fill is approved. The person then takes the hire's place.
 
 1. Select **New column**.
 1. Type the column's **Name**. It can't be the name of another column on the table, including built-in ones such as **Name** and **Key**.
-1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Choice from a list**, **Record**, **Web link**, **Note**, **Files**, **Calculated date** or **Calculated duration**.
+1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Choice from a list**, **Record**, **Web link**, **Note**, **Files**, **Calculated date**, **Calculated duration** or **Lookup**. **Lookup** is offered once the table has a **Record** column.
 1. If you chose **Duration**, choose its **Unit**: a number typed alone is taken in it while the column shows lengths as typed.
 1. If you chose a calculated type, choose what it works out from, as **Work Out a Date or Length**, below, sets out.
+1. If you chose **Lookup**, choose what it shows, as **Show a Linked Record's Column**, below, sets out.
 1. If you chose **Choice from a list**, choose the list. The column takes the list's class.
 1. To let each person hold more than one of the list's choices, tick **Several choices**.
 1. If you chose **Record**, choose its **Table**: **People**, **Features**, **Projects**, **Proposals**, **Customers**, **Milestones**, **Activities**, **Releases**, **Schedules**, **Feature teams** or **Planned hires**. Only the tables your role sees are offered. To let each person link to more than one record, tick **Several records**.
@@ -154,7 +155,7 @@ You're done once the fill is approved. The person then takes the hire's place.
 1. Tick **Required** if every person must have a value in it.
 1. Select **Add column**.
 
-An empty box means No, so a **Checkbox** column never asks for **Required**, and nor does a calculated column, which is worked out, or a **Files** column.
+An empty box means No, so a **Checkbox** column never asks for **Required**, and nor does a calculated column or a lookup, which are worked out, or a **Files** column.
 
 A required column is required only of those whose role sees it, such as one linking to **Features**, since nobody else can fill it in.
 
@@ -296,6 +297,17 @@ The start day counts as the first day:
 Until a person's start has a day, a **Calculated date** shows the start's name and the length added in grey, such as *Contract award + 2 wk*. A **Calculated duration** whose end is before its start says so in red, such as **Delivery is before Contract award**. A **Calculated duration** starts in calendar days; choose another unit under **Show in** in the column's menu.
 
 Its class starts at the strictest of the columns it works out from, a person's **Start** and **End** among them, in the class of **Start date** and **End date** on [Data classes](data-classes.md), and can't be less strict, since it shows their values. You can't remove a column while a calculated column works out from it; change or remove the calculated column first.
+
+### Show a Linked Record's Column
+
+A lookup shows a column of the record a **Record** column links to, such as each person's mentor's **Site** through a **Mentor** column. It changes when the link does, or when the linked record's value does, so you can't type in it.
+
+1. Choose the **Record column** it follows, one of the table's own.
+1. Choose what it **Shows**: one of the columns of the table that **Record** column links to, built in or added, but not a **Record** column or another lookup.
+
+A cell linking to several records shows each one's value, separated by commas. Under **Live only** in the **Draft** menu, it shows the link and the values as they are live.
+
+Its class starts at the strictest of its **Record** column's and the column it shows, and can't be less strict, since it shows their values. You can't remove either column while a lookup follows it; change or remove the lookup first.
 
 ### Change or Remove a Column
 

@@ -9,7 +9,7 @@ import { addedColumnsTitle } from "./added-columns.ts";
 import { DiscussionRow } from "./discussion-row.tsx";
 import type { FilesPlace } from "./files-field.tsx";
 import { focusSoon } from "./focus.ts";
-import { heldBack } from "./grid-drafts.ts";
+import { changedIn, heldBack } from "./grid-drafts.ts";
 import type { NoteContext, NoteOpening } from "./note-editing.tsx";
 import { NamerName, partsShown } from "./plan-table.tsx";
 import {
@@ -187,7 +187,7 @@ function DetailRow<Change>({
 }) {
   const draft =
     ownDraft?.action === "changed" &&
-    ownDraft.changed.includes(column.key) &&
+    changedIn(ownDraft, column) &&
     column.marksParts !== true
       ? ownDraft
       : undefined;

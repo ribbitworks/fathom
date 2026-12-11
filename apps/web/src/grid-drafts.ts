@@ -235,7 +235,8 @@ export function choiceRenamings(
   );
 }
 
-const chosenIds = (value: CellValue): readonly string[] => {
+// The identifiers a choice or Record cell holds.
+export const chosenIds = (value: CellValue): readonly string[] => {
   if (typeof value === "string") return [value];
   return Array.isArray(value) ? value : [];
 };

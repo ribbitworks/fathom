@@ -177,7 +177,10 @@ export function releaseRows(
 }
 
 // Each row as its release is live, without drafts, leaving out those only drafted to be added.
-function liveRows(rows: readonly ReleaseRow[], day: string): ReleaseRow[] {
+export function liveRows(
+  rows: readonly ReleaseRow[],
+  day: string,
+): ReleaseRow[] {
   const lives = liveById([
     ...new Map(rows.map(({ stream }) => [stream.id, stream])).values(),
   ]);

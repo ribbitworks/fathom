@@ -42,6 +42,7 @@ import {
   shownLength,
 } from "./duration-cells.ts";
 import { effortColumn } from "./effort-column.tsx";
+import { type LookupTexts, lookupColumn } from "./lookup-cells.ts";
 import { cellColumn, inOrder } from "./grid-columns.tsx";
 import type { CellRecord, Column } from "./record-table.ts";
 import { asText } from "./table-rows.ts";
@@ -61,11 +62,12 @@ export const addedColumnsTitle = "Columns";
 export const noLongerOffered = "No longer offered";
 
 // What an added column draws on beyond its table's columns and lists: the records a Record column
-// offers, and the conversions an Effort column is shown in other units by, without which it is
-// shown in hours alone.
+// offers, the conversions an Effort column is shown in other units by, without which it is shown in
+// hours alone, and the words a lookup shows, without which it is empty.
 export interface AddedColumnSources {
   linkable?: LinkableRecords | undefined;
   conversions?: EffortConversions | undefined;
+  lookups?: LookupTexts | undefined;
 }
 
 // The added columns a table shows, in the order and as the Draft menu's choice makes them.
@@ -95,7 +97,6 @@ export const kindOf = (type: FieldType): Kind => {
       return "duration";
     case "effort":
       return "number";
-    // Empty until a lookup's values are worked out from the table it follows.
     case "lookup":
       return "text";
     case "text":
@@ -119,7 +120,7 @@ export const addedColumn = <Rec extends CellRecord, Change extends CellChange>(
   field: Field,
   lists: readonly List[],
   fields: readonly Field[],
-  { linkable = {}, conversions }: AddedColumnSources = {},
+  { linkable = {}, conversions, lookups }: AddedColumnSources = {},
 ): Column<Rec, Change> => {
   const list = lists.find(({ id }) => id === field.listId);
   // A lookup keeps its Record column's table, but names no records of its own.
@@ -147,6 +148,17 @@ export const addedColumn = <Rec extends CellRecord, Change extends CellChange>(
   const { calculation, unit } = field;
   if (field.type === "effort")
     return addedEffort(column, field.id, conversions);
+  if (field.type === "lookup") {
+    const via = fields.find(({ id }) => id === field.lookupVia);
+    return lookupColumn(
+      column,
+      field,
+      via === undefined
+        ? undefined
+        : addedColumn<Rec, Change>(via, lists, fields, { linkable }),
+      lookups,
+    );
+  }
   if (calculation !== null && calculation !== undefined) {
     const calculated = calculatedColumn(column, calculation, fields);
     return calculated.spanShown === undefined
