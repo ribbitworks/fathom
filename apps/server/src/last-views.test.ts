@@ -151,21 +151,59 @@ describe("the last view of a page", () => {
     expect([response.statusCode, response.json()]).toEqual([400, { error }]);
   });
 
-  it("never keeps a day, so a page always opens on today", async () => {
+  it("keeps the day a page shows, for a role that sees people then", async () => {
     // Given an account that sees People on other days
     const { cookie } = await test.signedIn("engineering-director");
 
-    // When its last view on People names a day
+    // When its last view on People is on a later day
     await remember(cookie, "people", {
       table: "people",
       definition: { search: "fictional", day: "2099-01-01" },
     });
 
-    // Then the view reads back without it
+    // Then the view reads back on that day
     expect(await lastOf(cookie, "people")).toEqual({
       table: "people",
-      definition: { search: "fictional" },
+      definition: { search: "fictional", day: "2099-01-01" },
     });
+  });
+
+  it("refuses a day the role doesn't see people on, keeping the last view before it", async () => {
+    // Given an account that sees People on earlier days but not later ones, with a last view
+    const { cookie } = await test.signedIn([
+      "people:view",
+      "people:edit",
+      "personal:view",
+    ]);
+    await remember(cookie, "people", {
+      table: "people",
+      definition: { search: "kept" },
+    });
+
+    // When its last view names a later day
+    const response = await remember(cookie, "people", {
+      table: "people",
+      definition: { search: "fictional", day: "2099-01-01" },
+    });
+
+    // Then it is refused, and the view before it stays
+    expect([response.statusCode, response.json()]).toEqual([
+      400,
+      { error: "Choose only what this page offers" },
+    ]);
+    expect(await lastOf(cookie, "people")).toEqual({
+      table: "people",
+      definition: { search: "kept" },
+    });
+  });
+
+  it("refuses a day on a page whose views keep none", async () => {
+    const { cookie } = await test.signedIn("engineering-director");
+    const response = await remember(cookie, "features", {
+      table: "features",
+      definition: { day: "2099-01-01" },
+    });
+    expect(response.statusCode).toBe(400);
   });
 
   it("needs sign-in", async () => {

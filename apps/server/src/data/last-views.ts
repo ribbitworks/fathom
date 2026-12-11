@@ -21,10 +21,13 @@ import {
 import { and, eq, or } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 import { BadRequestError } from "../errors.ts";
+import { readToday } from "./today.ts";
 import {
+  dayFor,
   opensTable,
   readTable,
   readTables,
+  requireDaySeen,
   requireOpens,
   requireSeen,
   seesViewColumn,
@@ -66,6 +69,7 @@ const mayApply = (actor: Actor, saved: LastViewRow["saved"]) =>
 function sentLastView(
   actor: Actor,
   tables: ReadonlyMap<string, Table>,
+  today: string,
   { last, saved }: LastViewRow,
 ): [ViewPage, LastView] | undefined {
   const page = viewPageSchema.safeParse(last.page).data;
@@ -85,16 +89,18 @@ function sentLastView(
     seenParts(actor, table, stored),
   );
   const mode = lastViewModeOf(page, last.mode);
+  const day = dayFor(actor, table, stored.day, today);
   // The choices are dropped once the page no longer offers them.
   const choicesKept = viewChoicesOf(table.name).safeParse(choices).success;
   return [
     page,
     {
       table: table.name,
-      definition:
-        choices === undefined || !choicesKept
-          ? definition
-          : { ...definition, choices },
+      definition: {
+        ...definition,
+        ...(choices === undefined || !choicesKept ? {} : { choices }),
+        ...(day === undefined ? {} : { day }),
+      },
       ...(last.savedViewId === null || !mayApply(actor, saved)
         ? {}
         : { view: last.savedViewId }),
@@ -124,9 +130,10 @@ export async function readLastViews(
     }),
     actor.user.id,
   );
+  const today = await readToday(reader);
   return Object.fromEntries(
     rows.flatMap((row) => {
-      const sent = sentLastView(actor, tables, row);
+      const sent = sentLastView(actor, tables, today, row);
       return sent === undefined ? [] : [sent];
     }),
   );
@@ -153,6 +160,7 @@ export async function saveLastView(
   // refused, as the page shows the view without it.
   const definition = viewWith(request.definition, tableKeys(table));
   requireSeen(actor, table, definition);
+  requireDaySeen(actor, table, definition, await readToday(database));
   const [saved] =
     request.view === undefined
       ? []
