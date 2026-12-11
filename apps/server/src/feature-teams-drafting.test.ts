@@ -526,13 +526,19 @@ describe("changing a feature team", () => {
     expect((await teamSeen(id))?.members).toEqual([member]);
   });
 
-  it("sends a rejected draft for approval again when changed", async () => {
+  it("keeps a rejected draft changed again with its maker until submitted", async () => {
     const member = await person();
     const id = await liveTeam();
     await changed(id, { add: [member] });
     await ok(await reject(id));
 
     await changed(id, { name: unique("Fictional Changed Again") });
+    expect((await teamSeen(id))?.draft?.state).toBe("rejected");
+    await ok(
+      await send(editor, "POST", "/api/unpublished/publish", {
+        drafts: { featureTeams: [id] },
+      }),
+    );
 
     expect((await teamSeen(id))?.draft?.state).toBe("waiting");
   });

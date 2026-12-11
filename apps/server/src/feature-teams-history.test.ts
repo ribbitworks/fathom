@@ -384,14 +384,18 @@ describe("the change history of a team", () => {
     expect(await recordOf(rejection, editor)).toBeDefined();
   });
 
-  it("keeps hiding a rejection naming someone who has left once its draft is resubmitted and approved", async () => {
-    // Given a draft adding someone, rejected, then resubmitted and approved
+  it("keeps hiding a rejection naming someone who has left once its draft is submitted again and approved", async () => {
+    // Given a draft adding someone, rejected, then submitted again and approved
     const member = await person();
     const id = await liveTeam();
     await changed(id, { add: [member] });
     const rejection = (await ok<{ changeSetId: string }>(await reject(id)))
       .changeSetId;
-    await ok(await resubmit(id));
+    await ok(
+      await send(editor, "POST", "/api/unpublished/publish", {
+        drafts: { featureTeams: [id] },
+      }),
+    );
     await approved(id);
 
     // When they leave

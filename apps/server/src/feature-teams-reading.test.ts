@@ -28,6 +28,7 @@ import {
   send,
   approved,
   reject,
+  rejectedWhereItStands,
   person,
   endDated,
   accessRecords,
@@ -162,14 +163,14 @@ describe("reading feature teams", () => {
     });
   });
 
-  it("does not show why a draft of someone who has not started was rejected, to readers who do not see Personal details", async () => {
+  it("does not show why a draft of someone who has not started was rejected where it stands, to readers who do not see Personal details", async () => {
     const starting = await person({ startDate: "2099-01-01" });
     const id = await liveTeam();
     await changed(id, {
       add: [starting],
       name: unique("Fictional Renamed Team"),
     });
-    await ok(await reject(id));
+    await rejectedWhereItStands(id);
 
     const seen = (await teamSeen(id, planner))?.draft;
     expect(seen?.state).toBe("rejected");
@@ -378,14 +379,14 @@ describe("teams on a chosen day", () => {
     expect(seen?.members).not.toContain(member);
   });
 
-  it("hides why a draft was rejected from readers who do not see Personal details, when it holds someone who has not started", async () => {
+  it("hides why a draft was rejected where it stands from readers who do not see Personal details, when it holds someone who has not started", async () => {
     const starter = await person({ startDate: "2098-01-01" });
     const id = await liveTeam({
       members: [await person()],
       from: "2025-01-15",
     });
     await changed(id, { add: [starter], name: unique("Fictional Renamed") });
-    await ok(await reject(id));
+    await rejectedWhereItStands(id);
 
     const seen = (await teamSeen(id, planner))?.draft;
 
