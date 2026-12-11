@@ -136,9 +136,10 @@ export function draftsOfKind(
   for (const row of own
     .filter((each) => each.recordType === recordType)
     .sort(bySequence)) {
-    const draft = withOwnFields(found.get(row.recordId), row);
+    const shared = found.get(row.recordId);
+    const draft = withOwnFields(shared, row);
     if (draft === undefined) found.delete(row.recordId);
-    else found.set(row.recordId, draft);
+    else found.set(row.recordId, shared ? { ...draft, shared } : draft);
   }
   return found;
 }

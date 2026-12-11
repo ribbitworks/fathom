@@ -163,23 +163,13 @@ export function countedRecords<
       rows: [...shown],
       toCome: {
         coming: asApplied(besides),
-        published: asApplied(
-          withDraftsUndone(
-            besides,
-            (draft) => draft.unpublished === true,
-            liveRecords,
-          ),
-        ),
+        published: asApplied(withPrivateUndone(besides, liveRecords)),
       },
       besideLive: false,
     };
   }
   const drafted = [...shown, ...besides];
-  const published = withDraftsUndone(
-    drafted,
-    (draft) => draft.unpublished === true,
-    liveRecords,
-  );
+  const published = withPrivateUndone(drafted, liveRecords);
   const waiting = withDraftsUndone(
     published,
     (draft) => draft.state === "rejected",
@@ -289,6 +279,49 @@ export function withDraftsUndone<
     if (!undoes(record)) return [record];
     const taken = live.get(record.id);
     return taken === undefined ? [] : [taken];
+  });
+}
+
+// The records as everyone else sees them: each the user changed privately put back as the published
+// draft it stands over makes it, keeping that draft, or as it is live where it stands over none.
+export function withPrivateUndone<Rec extends GridRecord>(
+  records: readonly Rec[],
+  liveRecords: (records: readonly Rec[]) => Rec[],
+): Rec[] {
+  const sharedOf = ({ draft }: Rec) =>
+    draft?.unpublished === true ? draft.shared : undefined;
+  // Undoing a change whose live values are the shared draft's puts those back.
+  const asShared = records.map((record) => {
+    const shared = sharedOf(record);
+    return shared === undefined
+      ? record
+      : {
+          ...record,
+          draft: { ...record.draft, action: "changed", live: shared.fields },
+        };
+  });
+  const undone = new Map(
+    withDraftsUndone(
+      asShared,
+      (draft) => draft.unpublished === true,
+      liveRecords,
+    ).map((record) => [record.id, record]),
+  );
+  return records.flatMap((record) => {
+    const back = undone.get(record.id);
+    const shared = sharedOf(record);
+    if (back === undefined || shared === undefined || !record.draft) {
+      return back === undefined ? [] : [back];
+    }
+    // The shared draft, no longer the user's: its own state, and nothing more beyond it.
+    const draft = {
+      ...record.draft,
+      action: "changed",
+      state: shared.state,
+      unpublished: undefined,
+      shared: undefined,
+    };
+    return [{ ...back, draft }];
   });
 }
 

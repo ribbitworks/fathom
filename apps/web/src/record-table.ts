@@ -10,6 +10,7 @@ import type {
   ChangedField,
   Choice,
   DecidedKind,
+  DraftState,
   ExportRequest,
   Field,
   List,
@@ -52,6 +53,9 @@ export interface GridDraft extends DraftLike, Credited {
   needsOtherApprover?: boolean | undefined;
   // This account may discard it, as the server says.
   discardable?: boolean | undefined;
+  // For the account's own private change over a published draft, that draft as everyone else sees
+  // it: its state, and the fields the change changes as it holds them, shaped as the live ones.
+  shared?: { state: DraftState; fields: object } | undefined;
 }
 
 // A record the table shows: as its draft, if any, makes it, with the draft beside.

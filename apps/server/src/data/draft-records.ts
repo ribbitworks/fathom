@@ -31,6 +31,8 @@ export interface Draft {
   sequence: number;
   // Whether the draft holds the viewer's own changes, not yet published.
   unpublished?: boolean;
+  // For the viewer's own changes over a published draft, that draft, as everyone else sees it.
+  shared?: Draft;
 }
 
 // Refuses sending a draft for approval again unless it was rejected.

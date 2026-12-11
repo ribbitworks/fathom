@@ -336,20 +336,29 @@ export function recordDraftOut(
     (name) => together(name).some((other) => touched.includes(other)),
   );
   const maker = makers.byKind.get(kind.type)?.get(id);
+  // The changed fields' values in a version of the record: live, or as a published draft makes it.
+  const valuesIn = (version: Recorded) =>
+    Object.fromEntries(
+      changed.map((name) => [
+        name,
+        // The fields are the kind's own, named just above.
+        // eslint-disable-next-line security/detect-object-injection
+        (version[name] ?? null) as string | number | boolean | null,
+      ]),
+    );
+  const { shared } = draft;
   return {
     action: draft.action,
     changed,
-    live:
-      live === undefined
-        ? {}
-        : Object.fromEntries(
-            changed.map((name) => [
-              name,
-              // The fields are the kind's own, named just above.
-              // eslint-disable-next-line security/detect-object-injection
-              (live[name] ?? null) as string | number | boolean | null,
-            ]),
-          ),
+    live: live === undefined ? {} : valuesIn(live),
+    ...(shared === undefined
+      ? {}
+      : {
+          shared: {
+            state: shared.state,
+            fields: valuesIn({ ...live, ...shared.fields }),
+          },
+        }),
     uses: usesOf(kind, state, id),
     ...recordDraftStanding(kind, makers, id, draft),
     changedBy: Object.fromEntries(

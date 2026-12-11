@@ -4,7 +4,7 @@
 
 import { z } from "zod";
 import { daySchema, monthSchema } from "./days.ts";
-import { draftActionSchema, draftShape } from "./drafts.ts";
+import { draftActionSchema, draftShape, sharedDraftOf } from "./drafts.ts";
 import { type List, meaningSchema } from "./lists.ts";
 import { keyNumberSchema } from "./record-keys.ts";
 import {
@@ -68,23 +68,26 @@ const day = daySchema;
 
 // A hire's draft, as the user may see it: whether it adds, changes, or removes the hire, the fields it
 // changes, and their live values, which a draft adding the hire has none of.
+const hireLiveSchema = z.object({
+  name: z.string().nullable().optional(),
+  // The live ID: its requisition, or, while it has none, its temporary ID.
+  requisition: z.string().nullable().optional(),
+  temporaryId: z.string().nullable().optional(),
+  positionId: z.string().optional(),
+  targetDate: day.nullable().optional(),
+  stateId: z.string().optional(),
+  managerId: z.string().nullable().optional(),
+  isManager: z.boolean().optional(),
+  // The live values of the added columns the draft changes, as a person's draft has them.
+  values: valuesSchema.default({}),
+  ...givenColumnValues,
+});
+
 export const hireDraftSchema = z.object({
   action: draftActionSchema,
   changed: z.array(z.string()),
-  live: z.object({
-    name: z.string().nullable().optional(),
-    // The live ID: its requisition, or, while it has none, its temporary ID.
-    requisition: z.string().nullable().optional(),
-    temporaryId: z.string().nullable().optional(),
-    positionId: z.string().optional(),
-    targetDate: day.nullable().optional(),
-    stateId: z.string().optional(),
-    managerId: z.string().nullable().optional(),
-    isManager: z.boolean().optional(),
-    // The live values of the added columns the draft changes, as a person's draft has them.
-    values: valuesSchema.default({}),
-    ...givenColumnValues,
-  }),
+  live: hireLiveSchema,
+  shared: sharedDraftOf(hireLiveSchema),
   ...draftShape,
 });
 
