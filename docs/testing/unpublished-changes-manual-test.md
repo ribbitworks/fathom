@@ -292,8 +292,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `D063` Select **Private (3)** in the top bar, then **Submit 3 changes for approval…**.
   - **Expected:**
     - A dialog titled "Submit 3 changes?" opens.
-    - Its first line reads "Engineering Operations Manager changed 1 of these values since."
-    - Under it, "Viktoria Holmberg: **Position**", then "· was" and a position, in grey.
+    - Its first line reads "Engineering Operations Manager also changed Viktoria Holmberg's Position.", then "It was" and a position, in grey.
     - Under that, two sides: on the left, a position after a violet ring, with "Private" under it; on the right, another position, after a yellow dot, with "Engineering Operations Manager, waiting" under it.
     - Under **Also submitted**, the other 2 changes.
     - **Submit 3 changes** is greyed out, with "Choose which Position to keep first" under it.

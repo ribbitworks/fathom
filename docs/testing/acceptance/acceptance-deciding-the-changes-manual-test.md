@@ -165,8 +165,7 @@ Run the test cases in order, in about 35 minutes, straight after [Staffing the W
 - [ ] `14CB` Select **Private (3)** in the top bar, then **Submit 3 changes for approval…**.
   - **Expected:**
     - A dialog titled "Submit 3 changes?" opens.
-    - Its first line reads "Tomas Reed changed 1 of these values since."
-    - The next names `Fictional Pier Lights` and **Owner**, then "· was Odile Brandt" in grey.
+    - Its first line reads "Tomas Reed also changed Fictional Pier Lights's Owner.", then "It was Odile Brandt." in grey.
     - Under it, two sides: `Ada Quill`, with "Private" under the name, and `Dara Finch`, with "Tomas Reed, waiting" under the name.
     - **Submit 3 changes** is greyed out.
   - **Notes:**

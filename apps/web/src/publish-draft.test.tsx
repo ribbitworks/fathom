@@ -173,7 +173,7 @@ describe("publishing a draft from its record's menu", () => {
     );
 
     // Then the question about the value takes the first one's place
-    await screen.findByText("Fictional Other changed 1 of these values since.");
+    await screen.findByText(/^Fictional Other also changed the gadget g1/);
     await waitFor(() => {
       expect(screen.getAllByRole("dialog")).toHaveLength(1);
     });

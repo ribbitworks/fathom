@@ -108,7 +108,7 @@ test("asks which name to keep of a person someone else renamed since, and publis
     // Then a question shows both names, with Submit turned off and why
     const dialog = page.getByRole("dialog", { name: "Submit 1 change?" });
     await expect(dialog).toContainText(
-      "Engineering Director changed 1 of these values since.",
+      /Engineering Director also changed .+'s Name\./u,
     );
     const sides = dialog.getByRole("radiogroup", { name: /^Name of /u });
     await expect(sides).toContainText(mine);

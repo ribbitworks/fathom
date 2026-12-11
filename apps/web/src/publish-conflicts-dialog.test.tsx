@@ -114,10 +114,11 @@ describe("publishing over a value someone else changed since", () => {
   it("shows both values, and waits until one is kept", async () => {
     const { dialog } = await publishing([refused({ conflicts: [clash] })]);
     expect(
-      within(dialog).getByText("Ana Brandt changed 1 of these values since."),
-    ).toBeDefined();
-    expect(
-      within(dialog).getByText(wholeText("Kai Lindqvist: Site · was Leeds")),
+      within(dialog).getByText(
+        wholeText(
+          "Ana Brandt also changed Kai Lindqvist's Site. It was Leeds.",
+        ),
+      ),
     ).toBeDefined();
     const sides = within(dialog).getByRole("radiogroup", {
       name: "Site of Kai Lindqvist",
@@ -266,7 +267,7 @@ describe("publishing over a value someone else changed since", () => {
       }),
     ]);
     expect(
-      within(dialog).getByText("Ana Brandt changed 1 of these since."),
+      within(dialog).getByText("Ana Brandt removed Kai Lindqvist."),
     ).toBeDefined();
     const sides = within(dialog).getByRole("radiogroup", {
       name: "Kai Lindqvist",

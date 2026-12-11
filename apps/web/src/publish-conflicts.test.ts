@@ -7,7 +7,7 @@ import { type PrivateConflict, resolutionKey } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import {
   alsoPublished,
-  changedSince,
+  clashLine,
   clashName,
   clashWas,
   givenUpLines,
@@ -105,29 +105,27 @@ describe("a clash's words", () => {
   });
 });
 
-describe("who changed them since", () => {
-  it("names the one who did", () => {
-    expect(changedSince([site()])).toBe(
-      "Ana Brandt changed 1 of these values since.",
+describe("a clash's line", () => {
+  it("names who also changed the record's value", () => {
+    expect(clashLine(site())).toBe(
+      "Ana Brandt also changed Kai Lindqvist's Site.",
     );
   });
 
-  it("names each once, and someone else for a maker not known", () => {
-    expect(
-      changedSince([
-        site(),
-        site({ recordId: "lee" }),
-        site({ recordId: "noor", by: "Ben Okafor" }),
-        site({ recordId: "oskar", by: null }),
-      ]),
-    ).toBe(
-      "Ana Brandt, Ben Okafor, and someone else changed 4 of these values since.",
+  it("names the record alone for a value the history doesn't show", () => {
+    expect(clashLine(site({ mine: undefined, theirs: undefined }))).toBe(
+      "Ana Brandt also changed Kai Lindqvist.",
     );
   });
 
-  it("says someone else alone, and no values where a whole record is among them", () => {
-    expect(changedSince([removal("theirs", { by: null })])).toBe(
-      "Someone else changed 1 of these since.",
+  it("says who removed the record, or changed the one removed privately", () => {
+    expect(clashLine(removal("theirs"))).toBe("Ana Brandt removed Mo Ellis.");
+    expect(clashLine(removal("mine"))).toBe("Ana Brandt changed Mo Ellis.");
+  });
+
+  it("says someone else for a maker not known", () => {
+    expect(clashLine(site({ by: null }))).toBe(
+      "Someone else also changed Kai Lindqvist's Site.",
     );
   });
 });

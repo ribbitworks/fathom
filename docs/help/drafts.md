@@ -52,7 +52,7 @@ You're done when the record's violet ring turns into a yellow dot, once submitte
 
 ## When Someone Else Changed It Too
 
-Others can change a record while you change it. If someone else changed the same value, and submitted it, after you made your change, submitting asks which to keep before it submits anything. It shows each value someone else changed since: yours on the left, marked **Private**, and theirs on the right, with who changed it.
+Others can change a record while you change it. If someone else changed the same value, and submitted it, after you made your change, submitting asks which to keep before it submits anything. For each value, it says who else changed it, such as "Ana Brandt also changed Kai Lindqvist's Site.", then shows two sides: yours on the left, marked **Private**, and theirs on the right, with who changed it.
 
 1. Submit, from **Private** in the top bar, a record's **⋯** menu or the **Drafts** page.
 1. For each value, select the one to keep. If one of you removed the record, choose between the removal and the other's change.

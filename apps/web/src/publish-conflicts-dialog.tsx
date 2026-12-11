@@ -19,7 +19,7 @@ import { DialogActions, useDialogState } from "./dialog-actions.tsx";
 import { PhraseText } from "./phrase.tsx";
 import {
   alsoPublished,
-  changedSince,
+  clashLine,
   clashName,
   clashWas,
   givenUpLines,
@@ -108,16 +108,11 @@ function ClashChoice({
   return (
     <div>
       <Text fz="sm" mb={4}>
-        {clash.subject}
-        {name !== undefined && (
-          <>
-            : <strong>{name}</strong>
-          </>
-        )}
+        {clashLine(clash)}
         {was !== undefined && (
           <Text span c="dimmed" fz="sm">
             {" "}
-            · was {was}
+            It was {was}.
           </Text>
         )}
       </Text>
@@ -187,7 +182,6 @@ function PublishConflictsModal({
           }}
         >
           <Stack gap="md">
-            <Text fz="sm">{changedSince(clashing.clashes)}</Text>
             {clashing.clashes.map((clash) => (
               <ClashChoice
                 key={resolutionKey(clash)}
