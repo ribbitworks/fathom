@@ -10,6 +10,7 @@ import {
   generalApprover,
   generalReader,
   otherTestPosition,
+  rejectedInPlace,
   testPosition,
   unique,
 } from "./test-app.ts";
@@ -358,19 +359,16 @@ describe("planned hires on the chart", () => {
     }
   });
 
-  it("takes a rejected hire's draft back on the chart as drafts make it, and records no Personal view for it", async () => {
+  it("takes a hire's draft rejected where it stands back on the chart as drafts make it, and records no Personal view for it", async () => {
     const first = await person();
     const second = await person();
     const moving = await hire({ managerId: first });
     await changeHire(moving, { managerId: second });
-    const approver = await test.signedIn("engineering-director");
-    const rejected = await test.request(
-      approver.cookie,
-      "POST",
-      "/api/drafts/rejection",
-      { plannedHires: [moving], reason: "Fictional reason" },
+    await rejectedInPlace(
+      test,
+      { type: "planned-hire", id: moving },
+      "Fictional reason",
     );
-    expect(rejected.statusCode, rejected.body).toBe(200);
     expect((await chart()).get(moving)?.draft?.state).toBe("rejected");
     expect((await drafted()).get(moving)?.managerId).toBe(first);
     const viewer = await test.signedIn([

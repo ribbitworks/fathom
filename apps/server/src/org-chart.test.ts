@@ -196,7 +196,7 @@ describe("the org chart", () => {
     expect((await chart()).get(keeping)).not.toHaveProperty("draft");
   });
 
-  it("marks a rejected draft", async () => {
+  it("marks a rejected draft for its maker", async () => {
     const manager = await person();
     const name = unique("Fictional Team");
     await changed(manager, { teamName: name });
@@ -211,7 +211,7 @@ describe("the org chart", () => {
     expect((await chart()).get(manager)?.draft).toEqual({
       teamName: name,
       state: "rejected",
-      unpublished: false,
+      unpublished: true,
     });
   });
 
