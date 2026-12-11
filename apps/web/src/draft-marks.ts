@@ -18,7 +18,22 @@ export interface DraftLike {
   moved?: boolean;
   // Whether it holds the user's own private changes, which only they see until they submit them.
   unpublished?: boolean | undefined;
+  // The fields it changes, and, for a private change, the published draft it stands over.
+  changed?: readonly string[] | undefined;
+  shared?: unknown;
+  // Whether it is the user's private change taking back that draft, where that's said outright.
+  takesBack?: boolean | undefined;
 }
+
+// Whether a draft is the user's private change taking back the published draft it stands over,
+// changing nothing itself.
+export const takesBack = (draft: DraftLike): boolean =>
+  draft.takesBack ??
+  (draft.unpublished === true &&
+    draft.shared !== undefined &&
+    draft.changed?.length === 0);
+
+const takingBackWords = "Discards the draft";
 
 // Whether a draft tints its row, column or card, where the view tints drafts: a private change has
 // its violet ring alone, since a tint would mark the whole row as waiting for approval.
@@ -86,6 +101,7 @@ export const liveWaitingWords = (draft: DraftLike): string =>
 export function draftHeading(draft: DraftLike): string {
   if (draft.state === "rejected") return draftWords(draft);
   // A private change says what it does, as the mark's tip does, a changed value included.
+  if (takesBack(draft)) return takingBackWords;
   if (draft.unpublished === true) {
     return `Draft: ${changeWord(draft) ?? "changed"}`;
   }
@@ -94,6 +110,7 @@ export function draftHeading(draft: DraftLike): string {
 
 // What a draft is, in words, naming what it does, so a rejected one still says what was rejected.
 export function draftWords(draft: DraftLike): string {
+  if (takesBack(draft)) return takingBackWords;
   const change = changeWord(draft);
   if (draft.state === "rejected") {
     const rejected =
