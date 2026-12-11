@@ -562,15 +562,27 @@ describe("a Feature Lead discarding a team's draft", () => {
     expect((await teamSeen(team))?.draft).toBeUndefined();
   });
 
-  it("discards all of it once it's rejected, so nothing is sent for approval again unseen", async () => {
+  it("leaves the later part with its maker once it's rejected, so the Feature Lead discards only their own", async () => {
     const team = await liveTeam({ members: [await person()] });
     await changed(team, { add: [await person()], from: later });
     await changed(team, { add: [await person()] }, proposer);
     await ok(await reject(team));
 
-    await ok(await discard(team, proposer));
+    await ok(
+      await send(proposer, "POST", "/api/unpublished/discard", {
+        drafts: { featureTeams: [team] },
+      }),
+    );
 
-    expect((await teamSeen(team))?.draft).toBeUndefined();
+    expect((await teamSeen(team, proposer))?.draft).toBeUndefined();
+    expect((await teamSeen(team))?.draft).toMatchObject({
+      state: "rejected",
+    });
+    await ok(
+      await send(editor, "POST", "/api/unpublished/discard", {
+        drafts: { featureTeams: [team] },
+      }),
+    );
   });
 });
 

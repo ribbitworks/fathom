@@ -28,7 +28,6 @@ import {
   approve,
   approved,
   reject,
-  resubmit,
   person,
   plannedHire,
   create,
@@ -298,7 +297,11 @@ describe("a planned hire's past day, put back or sent again", () => {
     await changed(id, { add: [hire], from: "2026-04-01" }, proposer);
     await ok(await reject(id));
 
-    await ok(await resubmit(id, proposer));
+    await ok(
+      await send(proposer, "POST", "/api/unpublished/publish", {
+        drafts: { featureTeams: [id] },
+      }),
+    );
 
     expect((await teamSeen(id, planner))?.draft?.state).toBe("waiting");
   });

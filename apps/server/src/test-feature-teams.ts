@@ -22,6 +22,7 @@ import {
   generalApprover,
   generalReader,
   ok,
+  rejectedInPlace,
   sender,
   startTestApp,
   type TestApp,
@@ -86,6 +87,10 @@ export const reject = (
   who = approver,
   reason = "Fictional reason",
 ) => send(who, "POST", "/api/drafts/rejection", { featureTeams: [id], reason });
+
+// Rejects a team's draft where it stands, as one no account made still is: what Resubmit sends again.
+export const rejectedWhereItStands = (id: string) =>
+  rejectedInPlace(test, { type: "feature-team", id }, "Fictional reason");
 
 // A fictional person, approved so they are live, started in 2020 unless told otherwise.
 export const person = (details: object = {}) =>

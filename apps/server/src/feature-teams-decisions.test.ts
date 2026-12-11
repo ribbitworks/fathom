@@ -37,6 +37,7 @@ import {
   changed,
   remove,
   discard,
+  rejectedWhereItStands,
   resubmit,
   teamSeen,
   liveRow,
@@ -53,7 +54,7 @@ describe("discarding and resubmitting a team's draft", () => {
     // Given a live team whose removal an Approver rejected, which a feature names since
     const id = await liveTeam();
     await ok(await remove(id));
-    await ok(await reject(id));
+    await rejectedWhereItStands(id);
     const feature = unique("Fictional Feature");
     const statusId = await builtInChoice(test.connection, "feature-statuses");
     await test.connection
@@ -113,7 +114,7 @@ describe("discarding and resubmitting a team's draft", () => {
     const member = await person();
     const id = await liveTeam();
     await changed(id, { add: [member] });
-    await ok(await reject(id));
+    await rejectedWhereItStands(id);
 
     await ok(await resubmit(id, proposer));
 
@@ -131,20 +132,20 @@ describe("discarding and resubmitting a team's draft", () => {
   it("is resent by a proposer when the draft renames a live team", async () => {
     const id = await liveTeam();
     await changed(id, { name: unique("Fictional Renamed Team") });
-    await ok(await reject(id));
+    await rejectedWhereItStands(id);
 
     await ok(await resubmit(id, proposer));
   });
 
   it("is resent by a proposer when the draft adds a team or changes only its members", async () => {
     const { id: adding } = await drafted({}, proposer);
-    await ok(await reject(adding));
+    await rejectedWhereItStands(adding);
     await ok(await resubmit(adding, proposer));
 
     const member = await person();
     const id = await liveTeam();
     await changed(id, { add: [member] }, proposer);
-    await ok(await reject(id));
+    await rejectedWhereItStands(id);
     await ok(await resubmit(id, proposer));
   });
 
@@ -152,7 +153,7 @@ describe("discarding and resubmitting a team's draft", () => {
     const starting = await person({ startDate: "2099-01-01" });
     const id = await liveTeam();
     await changed(id, { add: [starting] });
-    await ok(await reject(id));
+    await rejectedWhereItStands(id);
 
     await ok(await resubmit(id));
 
@@ -166,7 +167,7 @@ describe("discarding and resubmitting a team's draft", () => {
     const member = await person();
     const id = await liveTeam();
     await changed(id, { add: [member], from: "2025-01-01" });
-    await ok(await reject(id));
+    await rejectedWhereItStands(id);
     const manager = await test.signedIn("engineering-manager");
 
     expect((await resubmit(id, manager)).statusCode).toBe(403);
@@ -328,10 +329,10 @@ describe("approving a team's draft", () => {
     expect((await approve(id, other)).statusCode).toBe(403);
   });
 
-  it("is refused for a rejected draft", async () => {
+  it("is refused for a rejected draft, which is back with its maker", async () => {
     const { id } = await drafted();
     await ok(await reject(id));
-    expect((await approve(id)).statusCode).toBe(409);
+    expect((await approve(id)).statusCode).toBe(404);
     expect(await liveRow(id)).toBeUndefined();
   });
 
@@ -366,7 +367,7 @@ describe("rejecting a team's draft", () => {
     const { id } = await drafted();
 
     await ok(await reject(id));
-    await ok(await reject(id));
+    expect((await reject(id)).statusCode).toBe(404);
 
     expect((await teamSeen(id))?.draft).toMatchObject({
       state: "rejected",
@@ -376,17 +377,6 @@ describe("rejecting a team's draft", () => {
       ({ field }) => field === "rejected",
     );
     expect(rejections).toHaveLength(1);
-  });
-
-  it("records a new reason for a draft already rejected", async () => {
-    const { id } = await drafted();
-    await ok(await reject(id));
-
-    await ok(await reject(id, approver, "Another fictional reason"));
-
-    expect((await teamSeen(id))?.draft?.reason).toBe(
-      "Another fictional reason",
-    );
   });
 
   it("records the rejection of a draft holding only when its lead changes as Personal", async () => {
