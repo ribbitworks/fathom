@@ -286,6 +286,8 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `A11B` Select **Views**, then **Show departed**. Clear the search box above the table, and type `Viktoria Holmberg` in it.
   - **Expected:**
     - Her **Position** is after a violet ring, and is semibold, with no yellow.
+    - Under her row is a faint yellow row: her name, then another position after a yellow dot.
+    - Under that is the light green Live row, with a third position after a green dot.
     - The top bar shows **Private (3)**.
   - **Notes:**
 
