@@ -243,7 +243,7 @@ export function OrgChartPage({
   const { view, applied, onView, onApply } = viewProps(
     // A team shown alone is kept in a view by its lead's own ID, though an old address names them
     // by Employee ID, and one not on the chart is no part of it.
-    { ...chartViewSearch({ ...search, team: lead?.id }), day: search.day },
+    chartViewSearch({ ...search, team: lead?.id }),
     (next, replace) => {
       go(
         {
