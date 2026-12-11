@@ -83,8 +83,9 @@ export const fields = fathomSchema.table(
     // "choice" for a column drawing on a list, "link" for a web link, "note" for a note, "number"
     // for a number, "flag" for a checkbox, "text" for text, "date" for a day, "duration" for a
     // length such as 2 wk, "effort" for an amount of work in hours, "record" for a link to another
-    // table's records, "calculated_date" or "calculated_duration" for a day or length worked out
-    // from others, or "lookup" for a column of the records a Record column links to.
+    // table's records, "calculated_date", "calculated_duration", "calculated_team_size" or
+    // "calculated_end_date" for a day, length, team size or end day worked out from others, or
+    // "lookup" for a column of the records a Record column links to.
     type: text("type").notNull().default("choice"),
     listId: uuid("list_id").references(() => lists.id, {
       onDelete: "restrict",
@@ -99,7 +100,7 @@ export const fields = fathomSchema.table(
     // The unit a Duration column's bare number takes: "d", "wd", "wk" or "mo".
     unit: text("unit"),
     // How a calculated column works out its values, as the server checks it: its start, and the
-    // length it adds or the end it runs to.
+    // length it adds, the end it runs to, or the effort and team it works from.
     calculation: jsonb("calculation"),
     // The Record column on the same table a lookup follows, which can't be removed while a lookup
     // follows it.
@@ -129,7 +130,7 @@ export const fields = fathomSchema.table(
     // lookup, which keeps its Record column's, alone name the table they link to.
     check(
       "fields_type_settings",
-      sql`((${table.linkedTable} IS NOT NULL) = (${table.type} IN ('record', 'lookup'))) AND (${table.linkedTable} IS NULL OR ${table.linkedTable} IN (${sql.raw(linkableTables.map((name) => `'${name}'`).join(", "))})) AND ((${table.type} = 'choice' AND ${table.listId} IS NOT NULL AND ${table.visibility} IS NULL) OR (${table.type} = 'record' AND ${table.listId} IS NULL AND ${table.visibility} IS NOT NULL) OR (${table.type} IN ('link', 'note', 'number', 'flag', 'text', 'date', 'duration', 'effort', 'calculated_date', 'calculated_duration', 'lookup') AND ${table.listId} IS NULL AND ${table.visibility} IS NOT NULL AND NOT ${table.multiple}) OR (${table.type} = 'files' AND ${table.listId} IS NULL AND ${table.visibility} IS NOT NULL AND ${table.multiple}))`,
+      sql`((${table.linkedTable} IS NOT NULL) = (${table.type} IN ('record', 'lookup'))) AND (${table.linkedTable} IS NULL OR ${table.linkedTable} IN (${sql.raw(linkableTables.map((name) => `'${name}'`).join(", "))})) AND ((${table.type} = 'choice' AND ${table.listId} IS NOT NULL AND ${table.visibility} IS NULL) OR (${table.type} = 'record' AND ${table.listId} IS NULL AND ${table.visibility} IS NOT NULL) OR (${table.type} IN ('link', 'note', 'number', 'flag', 'text', 'date', 'duration', 'effort', 'calculated_date', 'calculated_duration', 'calculated_team_size', 'calculated_end_date', 'lookup') AND ${table.listId} IS NULL AND ${table.visibility} IS NOT NULL AND NOT ${table.multiple}) OR (${table.type} = 'files' AND ${table.listId} IS NULL AND ${table.visibility} IS NOT NULL AND ${table.multiple}))`,
     ),
     // A Duration column, and only it, has a unit a bare number takes.
     check(
@@ -139,7 +140,7 @@ export const fields = fathomSchema.table(
     // A calculated column, and only it, has a calculation.
     check(
       "fields_calculation",
-      sql`(${table.calculation} IS NOT NULL) = (${table.type} IN ('calculated_date', 'calculated_duration'))`,
+      sql`(${table.calculation} IS NOT NULL) = (${table.type} IN ('calculated_date', 'calculated_duration', 'calculated_team_size', 'calculated_end_date'))`,
     ),
     // A lookup, and only it, follows a Record column and shows a column of its table.
     check(

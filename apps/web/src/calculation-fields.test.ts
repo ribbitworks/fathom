@@ -81,6 +81,19 @@ describe("a calculation in the fields", () => {
     expect(picksOf(undefined, fields, [])).toEqual(noPicks);
   });
 
+  it("keeps only the Start of a team size or end date", () => {
+    const picks = picksOf(
+      {
+        start: { column: award },
+        end: { column: after },
+        effort: { column: "estimateHours" },
+      },
+      fields,
+      [],
+    );
+    expect(picks).toEqual({ ...noPicks, start: award });
+  });
+
   it("leaves a column not offered to be chosen again", () => {
     const picks = picksOf(
       { start: { column: award }, add: { column: after } },

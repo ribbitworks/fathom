@@ -328,6 +328,8 @@ describe("checkbox columns", () => {
       "files",
       "calculated_date",
       "calculated_duration",
+      "calculated_team_size",
+      "calculated_end_date",
       "lookup",
     ]);
   });

@@ -1,0 +1,10 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Two calculated column types: a Calculated team size, the people an effort needs from a start to
+-- an end, and a Calculated end date, the day a team ends an effort. Each holds a calculation, as
+-- the other calculated types do.
+
+ALTER TABLE "fathom"."fields" DROP CONSTRAINT "fields_type_settings";--> statement-breakpoint
+ALTER TABLE "fathom"."fields" DROP CONSTRAINT "fields_calculation";--> statement-breakpoint
+ALTER TABLE "fathom"."fields" ADD CONSTRAINT "fields_type_settings" CHECK ((("fathom"."fields"."linked_table" IS NOT NULL) = ("fathom"."fields"."type" IN ('record', 'lookup'))) AND ("fathom"."fields"."linked_table" IS NULL OR "fathom"."fields"."linked_table" IN ('people', 'features', 'projects', 'proposals', 'customers', 'milestones', 'releases', 'schedules', 'feature_teams', 'activities', 'planned_hires')) AND (("fathom"."fields"."type" = 'choice' AND "fathom"."fields"."list_id" IS NOT NULL AND "fathom"."fields"."visibility" IS NULL) OR ("fathom"."fields"."type" = 'record' AND "fathom"."fields"."list_id" IS NULL AND "fathom"."fields"."visibility" IS NOT NULL) OR ("fathom"."fields"."type" IN ('link', 'note', 'number', 'flag', 'text', 'date', 'duration', 'effort', 'calculated_date', 'calculated_duration', 'calculated_team_size', 'calculated_end_date', 'lookup') AND "fathom"."fields"."list_id" IS NULL AND "fathom"."fields"."visibility" IS NOT NULL AND NOT "fathom"."fields"."multiple") OR ("fathom"."fields"."type" = 'files' AND "fathom"."fields"."list_id" IS NULL AND "fathom"."fields"."visibility" IS NOT NULL AND "fathom"."fields"."multiple")));--> statement-breakpoint
+ALTER TABLE "fathom"."fields" ADD CONSTRAINT "fields_calculation" CHECK (("fathom"."fields"."calculation" IS NOT NULL) = ("fathom"."fields"."type" IN ('calculated_date', 'calculated_duration', 'calculated_team_size', 'calculated_end_date')));

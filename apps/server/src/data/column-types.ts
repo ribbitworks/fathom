@@ -486,7 +486,12 @@ const effort = holdingOne({
 // A calculated column holds no values, working them out from other columns' instead, and a lookup
 // shows another table's.
 const holdingNone = (
-  type: "calculated_date" | "calculated_duration" | "lookup",
+  type:
+    | "calculated_date"
+    | "calculated_duration"
+    | "calculated_team_size"
+    | "calculated_end_date"
+    | "lookup",
 ): ColumnType => ({
   type,
   ...withOwnVisibility(type),
@@ -510,6 +515,8 @@ export const columnTypes: Readonly<Record<FieldType, ColumnType>> = {
   effort,
   calculated_date: holdingNone("calculated_date"),
   calculated_duration: holdingNone("calculated_duration"),
+  calculated_team_size: holdingNone("calculated_team_size"),
+  calculated_end_date: holdingNone("calculated_end_date"),
   lookup: holdingNone("lookup"),
 };
 

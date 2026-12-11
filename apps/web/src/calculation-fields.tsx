@@ -97,6 +97,8 @@ export function picksOf(
       : "";
   const [start, startDay] = dayPick(calculation.start);
   const picks = { ...noPicks, start: offered(start), startDay };
+  // A team size's or end date's other inputs aren't chosen here yet.
+  if ("effort" in calculation) return picks;
   if ("end" in calculation) {
     const [second, secondDay] = dayPick(calculation.end);
     return { ...picks, second: offered(second), secondDay };

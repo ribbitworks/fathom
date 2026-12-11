@@ -126,6 +126,8 @@ export function calculatedColumn<
     readOnly: true,
     changesWith: columnsUsed(calculation),
   };
+  // A team size's or end date's cells are worked out once the planning settings reach them.
+  if ("effort" in calculation) return { ...calculated, value: () => "" };
   if ("add" in calculation) {
     const worked = keptFor((source) =>
       calculatedDay(calculation, inputsOf(source), today(), theWorkingDays()),

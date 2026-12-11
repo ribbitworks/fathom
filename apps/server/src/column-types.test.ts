@@ -669,6 +669,8 @@ describe("the values table's rows", () => {
       ["effort", held(10, [{ number: 12.5 }])],
       ["calculated_date", holdsNone],
       ["calculated_duration", holdsNone],
+      ["calculated_team_size", holdsNone],
+      ["calculated_end_date", holdsNone],
       ["lookup", holdsNone],
     ]);
   });

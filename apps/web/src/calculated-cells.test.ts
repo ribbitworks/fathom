@@ -33,3 +33,18 @@ describe("a calculated column's cell", () => {
     expect(sinceMarch.value(record)).toBe("11 d");
   });
 });
+
+describe("a Calculated team size's cell", () => {
+  it("is empty until the planning settings reach it", () => {
+    const needed = calculatedColumn(
+      { key: "f2", label: "Team needed" } as Column<CellRecord, CellChange>,
+      {
+        start: { day: "2027-03-01" },
+        end: { today: true },
+        effort: { column: "estimateHours" },
+      },
+      [],
+    );
+    expect(needed.value({ id: "p1" } as CellRecord)).toBe("");
+  });
+});

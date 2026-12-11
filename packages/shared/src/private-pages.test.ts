@@ -4,6 +4,7 @@
 
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
+import { calculatedTypes } from "./calculations.ts";
 import {
   mayEditPrivatePage,
   mayReadPrivatePage,
@@ -102,17 +103,34 @@ describe("privateColumnRequestSchema", () => {
     ).toEqual(["A page's columns can't change over time"]);
   });
 
-  it("refuses a calculated column", () => {
+  const effort = { column: randomUUID() };
+  const calculationOf: Record<(typeof calculatedTypes)[number], object> = {
+    calculated_date: {
+      start: { today: true },
+      add: { length: { amount: 2, unit: "wk" } },
+    },
+    calculated_duration: { start: { today: true }, end: { day: "2027-12-31" } },
+    calculated_team_size: {
+      start: { today: true },
+      end: { day: "2027-12-31" },
+      effort,
+    },
+    calculated_end_date: {
+      start: { today: true },
+      effort,
+      team: { people: 2 },
+    },
+  };
+
+  it.each(calculatedTypes)("refuses a %s column", (type) => {
     expect(
       messages(
         privateColumnRequestSchema.safeParse({
           name: "Due",
-          type: "calculated_date",
+          type,
           visibility: "general",
-          calculation: {
-            start: { today: true },
-            add: { length: { amount: 2, unit: "wk" } },
-          },
+          // eslint-disable-next-line security/detect-object-injection -- one of the calculated types
+          calculation: calculationOf[type],
         }),
       ),
     ).toEqual(["A page's columns can't be calculated"]);

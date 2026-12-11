@@ -22,6 +22,7 @@ import {
   refuseSensitivePlanColumn,
   columnRow,
   columnTier,
+  type ColumnsState,
   draftedField,
   readColumnsState,
   seesLinksOf,
@@ -43,6 +44,7 @@ import {
   refuseRemovingUsed,
   refuseUnapprovedInputs,
   refuseUnusableColumns,
+  refuseWorkingFromItself,
 } from "./calculated-columns.ts";
 import { withLookupTable } from "./lookup-columns.ts";
 import { checkValuesFit, deleteLiveField, fieldChanges } from "./fields.ts";
@@ -98,6 +100,14 @@ export async function approveColumnDrafts(
     asked.columns.includes(id),
   );
   refuseRejected(approved.map((id) => state.fieldDrafts.get(id)));
+  // The columns as approving leaves them live: the drafts approved, and every other column as it is
+  // live, so a draft left waiting never seems to break a loop it would leave live.
+  const asApproved: ColumnsState = {
+    ...state,
+    fieldDrafts: new Map(
+      [...state.fieldDrafts].filter(([id]) => approved.includes(id)),
+    ),
+  };
   const dataClasses = await readDataClasses(transaction);
   const made: Change[] = [];
   const addedTo = new Set<string>();
@@ -121,6 +131,7 @@ export async function approveColumnDrafts(
     // Another editor's unpublished drafts weren't seen when this one was made, so its columns are
     // checked again as they are now.
     refuseUnusableColumns(state, field);
+    refuseWorkingFromItself(asApproved, id, field);
     refuseClassGap(state, id, field, dataClasses);
     refuseUnapprovedInputs(state, field, approved);
     const after = columnRow(id, field);

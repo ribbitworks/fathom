@@ -9,6 +9,7 @@ import {
   cycleSpan,
   activitySpanEnd,
   peopleAllocated,
+  teamEndDay,
   teamGap,
   teamSize,
   teamSizeSchema,
@@ -264,5 +265,56 @@ describe("where an activity's span ends", () => {
       ending({ projectId: "p-undated" }),
       ending({ releaseId: "r-2" }),
     ]).toEqual([undefined, undefined, undefined]);
+  });
+});
+
+describe("the day a team ends its work", () => {
+  it("counts the working days the effort with its buffer takes the team, from the start day as the first", () => {
+    // Given 2,400 h, 2,640 h with the buffer, for 3 people at 6.4 h a working day: 137.5 days
+    const end = teamEndDay(2400, { day: "2027-04-01" }, 3, settings);
+
+    // Then the team works 138 working days, from Thu Apr 1 to Mon Oct 11, 2027
+    expect(end).toEqual({
+      day: "2027-10-11",
+      first: "2027-04-01",
+      workingDays: 138,
+      people: 3,
+      hoursEach: 6.4,
+      bufferPercent: 10,
+    });
+  });
+
+  it("starts a month on its first day", () => {
+    expect(teamEndDay(64, { month: "2027-03" }, 1, settings)?.day).toBe(
+      "2027-03-15",
+    );
+  });
+
+  it("takes a whole working day for any part of one", () => {
+    const end = teamEndDay(1, { day: "2027-03-01" }, 1, settings);
+    expect(end?.workingDays).toBe(1);
+    expect(end?.day).toBe("2027-03-01");
+  });
+
+  it("counts a whole number of working days as whole, whatever the division leaves over", () => {
+    // 84 h at 70% focus is 5.6 h a day, so exactly 15 days for one person
+    const seventy = { ...settings, focusPercent: 70, bufferPercent: 0 };
+    expect(teamEndDay(84, { day: "2027-03-01" }, 1, seventy)?.workingDays).toBe(
+      15,
+    );
+  });
+
+  it("is none for a team too small to end the work in any likely time", () => {
+    expect(
+      teamEndDay(64, { day: "2027-03-01" }, 0.0001, settings),
+    ).toBeUndefined();
+  });
+
+  it("is none without effort, or without a team of more than nobody", () => {
+    const start = { day: "2027-03-01" };
+    expect(teamEndDay(null, start, 2, settings)).toBeUndefined();
+    expect(teamEndDay(64, start, null, settings)).toBeUndefined();
+    expect(teamEndDay(64, start, 0, settings)).toBeUndefined();
+    expect(teamEndDay(64, start, -1, settings)).toBeUndefined();
   });
 });

@@ -73,6 +73,8 @@ const typeNames: Record<FieldType, string> = {
   files: "Files",
   calculated_date: "Calculated date",
   calculated_duration: "Calculated duration",
+  calculated_team_size: "Calculated team size",
+  calculated_end_date: "Calculated end date",
   lookup: "Lookup",
 };
 
@@ -179,6 +181,9 @@ export function ColumnDialog({
   const types = typesOffered.filter(
     ({ value }) =>
       place.offers(value) &&
+      // Not offered until their effort and team size can be chosen here.
+      value !== "calculated_team_size" &&
+      value !== "calculated_end_date" &&
       (value !== "record" || firstLinked !== undefined) &&
       (value !== "lookup" ||
         recordColumns.length > 0 ||

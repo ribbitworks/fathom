@@ -63,9 +63,11 @@ import { draftsUse } from "./drafted-values.ts";
 import { typeOf } from "./column-types.ts";
 import { refuseDiscardingOthers } from "./record-discards.ts";
 import {
+  refuseBringingBackLoop,
   refuseClassGap,
   refuseRemovingUsed,
   refuseUnusableColumns,
+  refuseWorkingFromItself,
 } from "./calculated-columns.ts";
 import { withLookupTable } from "./lookup-columns.ts";
 import { checkValuesFit, fieldChanges } from "./fields.ts";
@@ -374,6 +376,7 @@ export async function checkColumnSettings(
   refuseUnseenTier(actor, state, after);
   refuseSensitivePlanColumn(state, after);
   refuseUnusableColumns(state, after);
+  refuseWorkingFromItself(state, id, after);
   refuseClassGap(state, id, after, await readDataClasses(transaction));
 }
 
@@ -667,10 +670,14 @@ export async function discardColumnDraft(
     const { id } = target;
     const draft = draftOf(maker, state, target);
     await refuseDiscardingOthers(transaction, maker, "field", id);
+    const live = state.fields.get(id);
     // A column not live is only drafted to be added, so its draft holds all its settings.
-    if (!state.fields.has(id)) {
+    if (live === undefined) {
       refuseRemovingUsed(state, id, draft.fields.name);
       await refuseIfDraftsFill(transaction, maker.user.id, id, draft.fields);
+    } else {
+      // The live column comes back, which other columns' drafts may now follow.
+      refuseBringingBackLoop(state, id, live);
     }
     return discardColumn(transaction, maker, state, id, draft.fields);
   });

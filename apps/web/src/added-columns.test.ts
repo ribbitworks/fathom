@@ -5,11 +5,13 @@
 
 import {
   type Field,
+  fieldTypeSchema,
+  holdsDays,
   type Person,
   startingEffortConversions,
 } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
-import { addedColumn, withCellChange } from "./added-columns.ts";
+import { addedColumn, kindOf, withCellChange } from "./added-columns.ts";
 import { type CellChange, cellKinds } from "./cell-kinds.tsx";
 import { exportText, exportValue } from "./exports.ts";
 import { filesValue } from "./file-values.ts";
@@ -307,5 +309,18 @@ describe("a Files column", () => {
         notes: { f9: "Fictional" },
       }),
     );
+  });
+});
+
+describe("a Calculated team size or end date column", () => {
+  it("shows a number of people, or a day", () => {
+    expect(kindOf("calculated_team_size")).toBe("number");
+    expect(kindOf("calculated_end_date")).toBe("date");
+  });
+
+  it("shows a day for exactly the types that hold one", () => {
+    for (const type of fieldTypeSchema.options) {
+      expect(kindOf(type) === "date", type).toBe(holdsDays(type));
+    }
   });
 });

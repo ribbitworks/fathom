@@ -4,6 +4,7 @@
 // against the data as it is now. Part of the data access layer.
 
 import { columnTableOf } from "@fathom/shared";
+import { refuseBringingBackLoop } from "./calculated-columns.ts";
 import { ConflictError, NotFoundError } from "../errors.ts";
 import { type Transaction } from "./changes.ts";
 import { type Actor } from "../access.ts";
@@ -40,6 +41,9 @@ export async function checkColumnDraft(
     if (live === undefined && added !== undefined) {
       await refuseIfDraftsFill(transaction, actor.user.id, id, added);
     }
+    // Taking back a draft of a live column puts its live settings back, which a draft published
+    // meanwhile may follow.
+    if (live !== undefined) refuseBringingBackLoop(mine, id, live);
     return;
   }
   const after = draftedField(mine, id);
@@ -61,6 +65,22 @@ export async function checkColumnDraft(
     after,
     conflict,
   );
+}
+
+// Refuses discarding a user's private changes of columns where one's settings, as the discard leaves
+// them, would follow another column's draft round to itself; checked once the discard is made, so
+// every change it takes back is taken back.
+export async function refuseLoopsBroughtBack(
+  transaction: Transaction,
+  userId: string,
+  ids: readonly string[],
+): Promise<void> {
+  if (ids.length === 0) return;
+  const state = await readColumnsState(transaction, userId);
+  for (const id of ids) {
+    const settings = draftedField(state, id);
+    if (settings !== undefined) refuseBringingBackLoop(state, id, settings);
+  }
 }
 
 // Refuses a publish once the drafts it published leave a table it adds columns to past the cap.
