@@ -3,7 +3,7 @@
 // Tests for records and columns as they are live, with a made-up kind of record, gadgets.
 
 import { describe, expect, it } from "vitest";
-import { countedRecords, liveFields } from "./live-records.ts";
+import { countedRecords, liveFields, withLiveHeld } from "./live-records.ts";
 import { waiting } from "./test-support.tsx";
 import { gadget, gadgetColumns, liveGadgets } from "./test-gadgets.tsx";
 
@@ -56,6 +56,29 @@ describe("the records as they are live", () => {
         }),
       ]),
     ).toEqual([gadget("g1")]);
+  });
+});
+
+describe("values held apart from a record, as they are live", () => {
+  it("put back each changed column's live value in every map, keeping the others", () => {
+    expect(
+      withLiveHeld(
+        {
+          links: {},
+          values: { c1: ["a"] },
+          texts: { t1: "Drafted", t2: "Kept" },
+        },
+        ["c1", "t1"],
+        { links: {}, texts: { t1: "Live" } },
+      ),
+    ).toEqual({ links: {}, values: {}, texts: { t1: "Live", t2: "Kept" } });
+  });
+
+  it("take a value the draft emptied back to none, and add no map held by neither", () => {
+    expect(withLiveHeld(undefined, ["t1"], undefined)).toEqual({ links: {} });
+    expect(
+      withLiveHeld({ links: {}, texts: { t1: "Drafted" } }, ["t1"], undefined),
+    ).toEqual({ links: {}, texts: {} });
   });
 });
 

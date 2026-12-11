@@ -89,8 +89,8 @@ export const withLiveValues = <Held>(
   ...live,
 });
 
-// Values held apart from a record, such as a person's coming ones, with those of the columns a draft
-// changes put back as they are live.
+// Values held apart from a record, such as a person's coming ones, as they are live beside a draft
+// changing some columns' values: a map the record held stays, even emptied, as its own values' maps do.
 export const withLiveHeld = (
   held: HeldColumnValues | undefined,
   columns: readonly string[],

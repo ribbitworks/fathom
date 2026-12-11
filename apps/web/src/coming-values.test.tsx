@@ -308,7 +308,18 @@ describe("a coming value in a column that changes over time", () => {
     ).toEqual(["Desk from North 2 to North 4-12 on Mar 1, 2027"]);
   });
 
-  it("is live as before a draft that plans it, and as approved beside a draft changing it", () => {
+  it("is live as before a draft that plans it", () => {
+    const [onlyLive] = livePeople([
+      atDesk({
+        comingValues: { links: {}, texts: { f1: "North 2" } },
+        comingValuesFrom: { f1: day },
+        draft: draft(changing, {}),
+      }),
+    ]);
+    expect([onlyLive?.comingValues, onlyLive?.comingValuesFrom]).toEqual([
+      undefined,
+      undefined,
+    ]);
     const [plannedLive] = livePeople([
       atDesk({
         comingValues: {
@@ -323,6 +334,9 @@ describe("a coming value in a column that changes over time", () => {
       { links: {}, texts: { f2: "Kept" } },
       { f2: day },
     ]);
+  });
+
+  it("is live as approved beside a draft changing it", () => {
     const [movedLive] = livePeople([
       atDesk({
         comingValues: { links: {}, texts: { f1: "North 2" } },

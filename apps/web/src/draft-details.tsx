@@ -251,10 +251,12 @@ function comingColumnField(
   // The column's value as held in each map, whatever its words.
   const held = (from: HeldColumnValues) =>
     JSON.stringify(
-      (["values", ...columnValueMaps] as const).map(
-        // The map is one of the held values' own.
-        // eslint-disable-next-line security/detect-object-injection
-        (map) => new Map(Object.entries(from[map] ?? {})).get(id),
+      (["values", ...columnValueMaps] as const).map((map) =>
+        new Map<string, unknown>(
+          // The map is one of the held values' own.
+          // eslint-disable-next-line security/detect-object-injection
+          Object.entries(from[map] ?? {}),
+        ).get(id),
       ),
     );
   const before =

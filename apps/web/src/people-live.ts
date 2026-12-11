@@ -109,7 +109,8 @@ function makeLivePeople(people: readonly Person[]): Person[] {
           : null,
     };
   };
-  // And the live coming Position and Has reports, beside a draft changing them.
+  // And the live coming Position, Has reports and values of columns that change over time, beside a
+  // draft changing them.
   const withLiveComingValues = (person: Person, draft: PersonDraft): Person => {
     const back: Person = { ...person };
     const { live: was } = draft;
@@ -138,19 +139,26 @@ function makeLivePeople(people: readonly Person[]): Person[] {
     const columns = [
       ...new Set(draft.changed.flatMap((key) => columnOfComing(key) ?? [])),
     ];
-    if (columns.length > 0) {
-      back.comingValues = withLiveHeld(
-        person.comingValues,
-        columns,
-        was.comingValues,
-      );
-      back.comingValuesFrom = withLiveValues(
-        person.comingValuesFrom,
-        columns,
-        was.comingValuesFrom,
-      );
-    }
-    return back;
+    if (columns.length === 0) return back;
+    delete back.comingValues;
+    delete back.comingValuesFrom;
+    const from = withLiveValues(
+      person.comingValuesFrom,
+      columns,
+      was.comingValuesFrom,
+    );
+    // A column holds a coming value only with its day, so none left means nothing is coming.
+    return Object.keys(from).length === 0
+      ? back
+      : {
+          ...back,
+          comingValues: withLiveHeld(
+            person.comingValues,
+            columns,
+            was.comingValues,
+          ),
+          comingValuesFrom: from,
+        };
   };
   const live = liveRecordsOf(people, detailKeys).map((shown): Person => {
     const draft = drafted.get(shown.id);
