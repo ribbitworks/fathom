@@ -8,7 +8,7 @@ import { colouredChoices } from "./cell-kinds.tsx";
 import { colouredNameChars } from "./colour-swatch.tsx";
 import { columnWidthVariable, type KeptWidth } from "./column-widths.ts";
 import { kindOf, shown } from "./grid-columns.tsx";
-import { cellDraft, cellDraftOf, liveName } from "./grid-drafts.ts";
+import { cellDraft, liveName, markingDraftOf } from "./grid-drafts.ts";
 import {
   type AnyColumn,
   type Column,
@@ -107,7 +107,7 @@ function longestIn<Rec extends GridRecord>(
       classMarkChars(column.recordClass?.(record)) +
       (column.trailingChars?.(record) ?? 0) +
       warningChars(column, record);
-    const draft = cellDraftOf(record.cellDrafts, column) ?? record.draft;
+    const draft = markingDraftOf(record, column);
     const later = marked + (cellDraft(draft, column) ? draftMarkChars : 0);
     longest.first = Math.max(
       longest.first,

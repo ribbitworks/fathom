@@ -87,6 +87,68 @@ describe("a lookup column's cells", () => {
     expect(column.value(record(["p-tomas"]))).toBe("Harbourside");
   });
 
+  describe("with a linked record's draft changing the column shown", () => {
+    const liveSites = new Map([
+      ["p-ines", "Northmere"],
+      ["p-tomas", "Kestrel Bay"],
+    ]);
+    const drafts = new Map([
+      [
+        "p-tomas",
+        { draft: { state: "rejected" as const }, by: "Fictional Editor" },
+      ],
+      [
+        "p-quiet",
+        {
+          draft: { state: "waiting" as const, unpublished: true },
+          by: "Fictional Planner",
+        },
+      ],
+    ]);
+    const drafted: LookupTexts = (table, shows, asLive) => {
+      if (asLive === true) return (id) => liveSites.get(id) ?? "";
+      const words = texts(table, shows);
+      return words === undefined
+        ? undefined
+        : Object.assign((id: string) => words(id), {
+            draftOf: (id: string) => drafts.get(id),
+          });
+    };
+    const column = lookup([mentor, mentorSite], drafted);
+
+    it("are marked by it, as a value another record's draft changes, naming what it was live", () => {
+      expect(column.changedElsewhere?.(record(["p-ines", "p-tomas"]))).toEqual({
+        draft: { state: "rejected" },
+        by: "Fictional Editor",
+        live: undefined,
+        was: "Northmere, Kestrel Bay",
+      });
+    });
+
+    it("are marked by a waiting one first, of several, credited to each who drafted them", () => {
+      const mark = column.changedElsewhere?.(record(["p-tomas", "p-quiet"]));
+      expect([mark?.draft, mark?.by]).toEqual([
+        { state: "waiting", unpublished: true },
+        "Fictional Editor and Fictional Planner",
+      ]);
+    });
+
+    it("are unmarked where no linked record's draft changes it", () => {
+      expect(column.changedElsewhere?.(record(["p-ines"]))).toBeUndefined();
+      expect(
+        lookup([mentor, mentorSite], texts).changedElsewhere?.(
+          record(["p-tomas"]),
+        ),
+      ).toBeUndefined();
+    });
+
+    it("show the linked records' live words in a Live row", () => {
+      expect(column.liveContent?.(record(["p-ines", "p-tomas"]))).toBe(
+        "Northmere, Kestrel Bay",
+      );
+    });
+  });
+
   it("are empty for a record linking nothing", () => {
     const column = lookup([mentor, mentorSite], texts);
     expect(column.value({ ...record([]), linked: {} })).toBe("");

@@ -15,6 +15,7 @@ Verifies what only a person can judge of Lookup columns, which show a column of 
 
 - Adding a Lookup on Activities, and how its cells read.
 - How a changed link marks the Lookups that follow it, in the table and in the details.
+- How a draft of a linked record marks a Lookup showing the value it changes.
 - What **Live only** shows of them.
 - Adding a Lookup on a private page.
 
@@ -219,3 +220,24 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `1BD2` Reload the page.
   - **Expected:** 'Follow up offline''s **Feature** cell reads "Offline Forms", and its **Feature cycle** cell "Field Apps: FA27.1".
   - **Notes:**
+
+### LOOK-05: A Linked Customer's Draft Marks the Lookup
+
+**Account:** Product Manager, `product.manager@fathom.test`, changed from LOOK-04.
+
+**Preconditions:** Run Restore the Seed Data. Signed in with this account, with **Drafts & Live** chosen in the Draft menu.
+
+- [ ] `1373` Open **Projects** from the left-hand menu, select the **Customers** tab, and change the **Description** of 'Marlow City Transit' to `Regional bus operator with displays at every stop.`
+  - **Expected:** The Description reads "Regional bus operator with displays at every stop.", after a violet ring.
+  - **Notes:**
+- [ ] `2A9F` Open **Activities** from the left-hand menu, and find 'Warranty support''s Customer description cell.
+  - **Expected:**
+    - It reads "Regional bus operator with displays at every stop.", after a violet ring and in semibold, cut short where the column is too narrow.
+    - 'Warranty support''s row has no tint and no Live row.
+    - Pointing at the violet ring shows a tip that reads "Draft: changed from “City bus and tram operator with displays at every stop.”, private, by Product Manager", cut short where it is long.
+  - **Notes:**
+- [ ] `4504` Choose **Live only** in the Draft menu.
+  - **Expected:** 'Warranty support''s Customer description cell reads "City bus and tram operator with displays at every stop.", with no mark.
+  - **Notes:**
+
+**Afterwards:** Run Restore the Seed Data.
