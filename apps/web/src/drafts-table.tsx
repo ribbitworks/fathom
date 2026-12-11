@@ -95,8 +95,11 @@ const choicesOf = (labels: readonly string[]) =>
     retired: false,
   }));
 
+// A rejection gives a draft back to its maker as a private change that is still rejected.
 const stateOf = (one: Entry) =>
-  one.unpublished ? stateNames.unpublished : stateNames[one.state];
+  one.unpublished && one.state !== "rejected"
+    ? stateNames.unpublished
+    : stateNames[one.state];
 
 // A row for each draft, the facts that hold it shown only to those who could otherwise decide it.
 export function draftRows(
