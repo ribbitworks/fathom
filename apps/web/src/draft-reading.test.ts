@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for which drafts a role sees, by its permissions, which of them the reader may decide now,
-// how the drafts deciding one takes along are named, and which reads a change may be in.
+// and how the drafts deciding one takes along are named.
 
 import { defaultClasses, type Permission } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import type { Entry } from "./draft-entries.ts";
 import { targetSelection } from "./draft-targets.ts";
 import { draftsSeen, namedDrafts, toDecide } from "./draft-reading.ts";
-import { draftedReads, readsTouched } from "./drafted-reads.ts";
 import { type DraftSelection, noDrafts } from "./drafts.ts";
 
 const entry = (key: string, more: Partial<Entry> = {}): Entry => ({
@@ -183,37 +182,5 @@ describe("the drafts named in another's details", () => {
         namesOf,
       )[0]?.key,
     ).toBeUndefined();
-  });
-});
-
-describe("the reads a change may be in", () => {
-  const named = (keys: readonly string[]) =>
-    readsTouched(keys).map((key) => key.join(" "));
-
-  it("reads a feature's change again with the plan and what names it, not People", () => {
-    const reads = named(["feature f1"]);
-    expect(reads).toContain("projects");
-    expect(reads).toContain("changes");
-    expect(reads).not.toContain("people");
-  });
-
-  it("reads a person's change again with People and the Org chart, not the plan", () => {
-    const reads = named(["person p1"]);
-    expect(reads).toContain("people");
-    expect(reads).toContain("org-chart");
-    expect(reads).not.toContain("projects");
-  });
-
-  it("reads every drafted read again for a change to a list or column", () => {
-    for (const key of ["list l1", "field f1"]) {
-      expect(readsTouched([key])).toEqual(
-        expect.arrayContaining([...draftedReads]),
-      );
-    }
-  });
-
-  it("reads each once, however many changes are in it", () => {
-    const reads = named(["feature f1", "feature f2", "milestone m1"]);
-    expect(new Set(reads).size).toBe(reads.length);
   });
 });

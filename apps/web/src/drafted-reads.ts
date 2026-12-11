@@ -2,7 +2,7 @@
 
 // The reads a draft may be in, read again once drafts are decided, discarded or published.
 
-import { type DraftKind, draftKeyParts } from "@fathom/shared";
+import { type DraftKind, draftKeyParts, isDraftKind } from "@fathom/shared";
 import type { QueryKey } from "@tanstack/react-query";
 import { allocationsQuery } from "./allocation-months.tsx";
 import { effortConversionsQuery } from "./effort.ts";
@@ -32,7 +32,8 @@ export const draftedReads: readonly QueryKey[] = [
 ];
 
 // The reads besides the change history a draft of each kind may be in, by its record or by the
-// records naming it. A change to a list or column may be in any of them.
+// records naming it. A change to a list or column may be in any of them, and an allocation is in its
+// work's staffing on the plan.
 const people = [
   peopleQuery,
   orgChartQuery,
@@ -46,9 +47,12 @@ const plan = [
   releaseStreamsQuery,
   allocationsQuery,
 ];
-const readsOfKind: Partial<
-  Record<DraftKind, readonly { queryKey: QueryKey }[]>
-> = {
+const everyRead = draftedReads.map((queryKey) => ({ queryKey }));
+const readsOfKind: Record<DraftKind, readonly { queryKey: QueryKey }[]> = {
+  list: everyRead,
+  "list-item": everyRead,
+  "choice-order": everyRead,
+  field: everyRead,
   person: people,
   "planned-hire": people,
   "feature-team": [...people, projectPlanQuery],
@@ -61,7 +65,7 @@ const readsOfKind: Partial<
   milestone: plan,
   feature: plan,
   activity: plan,
-  allocation: [allocationsQuery],
+  allocation: [allocationsQuery, projectPlanQuery],
   "planning-settings": [
     planningSettingsQuery,
     effortConversionsQuery,
@@ -80,16 +84,16 @@ const touchedByAny: readonly QueryKey[] = [
   ["private-pages"],
 ];
 
-// The reads the changes with these keys may be in, each once: for a kind not named above, every
+// The reads the changes with these keys may be in, each once: for a key of no kind with drafts, every
 // drafted read.
 export function readsTouched(keys: readonly string[]): QueryKey[] {
   const touched = new Set(touchedByAny);
   for (const key of keys) {
-    const reads = readsOfKind[draftKeyParts(key).kind as DraftKind];
-    for (const queryKey of reads?.map((read) => read.queryKey) ??
-      draftedReads) {
-      touched.add(queryKey);
-    }
+    const { kind } = draftKeyParts(key);
+    // The kind is one of the fixed kinds once isDraftKind says so.
+    // eslint-disable-next-line security/detect-object-injection
+    const reads = isDraftKind(kind) ? readsOfKind[kind] : everyRead;
+    for (const { queryKey } of reads) touched.add(queryKey);
   }
   return [...touched];
 }
