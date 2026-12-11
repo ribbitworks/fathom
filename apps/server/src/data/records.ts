@@ -11,6 +11,7 @@ import {
   type RecordDraft,
   type RecordType,
   recordTypeSchema,
+  togetherWith,
 } from "@fathom/shared";
 import { inArray } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
@@ -330,12 +331,9 @@ export function recordDraftOut(
   if (draft === undefined) return undefined;
   const live = stateOf(state, kind.type).live.get(id);
   const touched = draftFields(live, draft);
-  const together = kind.changedTogether ?? [];
+  const together = togetherWith(kind.changedTogether ?? []);
   const changed = [...kind.fields, ...valueFieldsIn(live, draft.fields)].filter(
-    (name) =>
-      touched.includes(name) ||
-      (together.includes(name) &&
-        together.some((other) => touched.includes(other))),
+    (name) => together(name).some((other) => touched.includes(other)),
   );
   const maker = makers.byKind.get(kind.type)?.get(id);
   return {
@@ -357,7 +355,7 @@ export function recordDraftOut(
     changedBy: Object.fromEntries(
       changed.map((name) => [
         name,
-        [name, ...together]
+        [name, ...together(name)]
           .map((field) => maker?.fieldEditors.get(field))
           .find((editor) => editor !== undefined) ?? null,
       ]),

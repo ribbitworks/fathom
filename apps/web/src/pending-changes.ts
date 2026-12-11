@@ -2,6 +2,7 @@
 
 // A changed record's draft as it is shown until the server has saved it, so its mark shows at once.
 
+import { togetherWith } from "@fathom/shared";
 import { columnValueFields, noValues } from "./added-columns.ts";
 import { pendingDraft } from "./drafts.ts";
 
@@ -74,12 +75,11 @@ export function withPendingChange<
   record: Rec,
   changed: Rec,
   change: object,
-  // The fields of its kind that mean one thing together.
-  together: readonly string[] = [],
+  // The groups of its kind's fields that each mean one thing together.
+  together: readonly (readonly string[])[] = [],
 ): Rec {
   const { draft } = record;
-  const togetherWith = (field: string) =>
-    together.includes(field) ? together : [field];
+  const withOthers = togetherWith(together);
   const isOwn =
     draft?.action === "changed" &&
     draft.state === "waiting" &&
@@ -90,7 +90,7 @@ export function withPendingChange<
           valuesOf(record),
           valuesOf(changed),
           valuesOf(change),
-          togetherWith,
+          withOthers,
         )
       : undefined;
   if (parts === undefined) return changed;
@@ -110,7 +110,7 @@ export function withPendingChange<
   );
   for (const part of settled) {
     const held = new Map(liveIn(part.map));
-    const changes = togetherWith(part.key).some((key) => differing.has(key));
+    const changes = withOthers(part.key).some((key) => differing.has(key));
     if (changes) {
       fields.add(part.key);
       const value =

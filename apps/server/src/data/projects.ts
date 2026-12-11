@@ -7,6 +7,7 @@
 import type { Database } from "@fathom/db";
 import {
   type CustomerRequest,
+  cycleOrderProblem,
   featureNamerKeys,
   type FeatureProjectsRequest,
   type FeatureRequest,
@@ -35,6 +36,7 @@ import { type Recorded, same, unseenDraft } from "./draft-records.ts";
 import { readColumnsState, unseenColumns } from "./column-state.ts";
 import { refuseFeatureFieldChanges } from "./feature-field-editors.ts";
 import { milestonesOf } from "./project-kinds.ts";
+import { notOfFeatureStream } from "./release-problems.ts";
 import { text } from "./reporting.ts";
 import {
   checkPlanColumns,
@@ -459,17 +461,32 @@ const featureReads = (
   requests: readonly FeatureRequest[],
 ) => planningReads(transaction, maker, "features", requests);
 
-// A feature as a request makes it: its planning fields, then its customers and target cycle.
+// A feature as a request makes it: its planning fields, then its customers, and its start and target
+// cycles. A start after the target is refused, in words naming the cycle the request moves; a start
+// of another schedule than the target's, as a cycle that isn't the feature's schedule's.
 async function featureRecord(
   reads: ColumnReads,
   request: FeatureRequest,
   current?: Recorded,
 ) {
+  const { start, target } = request;
+  if (start !== null && target !== null) {
+    if (start.streamId !== target.streamId) {
+      throw new ConflictError(notOfFeatureStream);
+    }
+    const problem = cycleOrderProblem(
+      { start: start.cycle, target: target.cycle },
+      current?.startCycle === start.cycle ? "target" : "start",
+    );
+    if (problem !== undefined) throw new BadRequestError(problem);
+  }
   return {
     ...(await planningRecord(reads, request, current)),
     customerIds: request.customerIds,
-    targetStreamId: request.target?.streamId ?? null,
-    targetCycle: request.target?.cycle ?? null,
+    targetStreamId: target?.streamId ?? null,
+    targetCycle: target?.cycle ?? null,
+    startStreamId: start?.streamId ?? null,
+    startCycle: start?.cycle ?? null,
   };
 }
 

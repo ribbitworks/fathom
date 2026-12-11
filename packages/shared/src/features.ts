@@ -33,6 +33,7 @@ export const featureColumnKeys = [
   "estimateHours",
   "sizeId",
   "riskId",
+  "startCycle",
   "targetCycle",
   "featureTeamId",
 ] as const;
@@ -160,12 +161,15 @@ export const planningShape = {
   staffedLive: z.boolean(),
 };
 
-// A feature as its draft makes it. A target cycle is known by its stream and the day it starts.
+// A feature as its draft makes it. A target cycle is known by its stream and the day it starts, and
+// a start cycle the same way, on the target cycle's schedule; with none, it starts in its target cycle.
 export const featureSchema = z.object({
   ...planningShape,
   customerIds: z.array(z.string()),
   targetStreamId: z.string().nullable(),
   targetCycle: z.string().nullable(),
+  startStreamId: z.string().nullable(),
+  startCycle: z.string().nullable(),
 });
 
 export type Feature = z.infer<typeof featureSchema>;
@@ -189,13 +193,40 @@ export const planningRequestShape = {
   ...plannedColumnValues,
 };
 
+// A cycle a feature is planned in, by its schedule and the day it starts.
+const cycleRequest = z
+  .object({ streamId: z.uuid(), cycle: daySchema })
+  .nullable()
+  .default(null);
+
+// A feature's cycles as a release's: its schedule, and its first and last cycles, from its start cycle
+// to its target cycle, either alone being both; none for a feature with neither.
+export const featureCycles = (
+  feature: Pick<
+    Feature,
+    "startStreamId" | "startCycle" | "targetStreamId" | "targetCycle"
+  >,
+): { streamId: string; firstCycle: string; lastCycle: string } | undefined => {
+  const streamId = feature.targetStreamId ?? feature.startStreamId;
+  const firstCycle = feature.startCycle ?? feature.targetCycle;
+  const lastCycle = feature.targetCycle ?? feature.startCycle;
+  return streamId === null || firstCycle === null || lastCycle === null
+    ? undefined
+    : { streamId, firstCycle, lastCycle };
+};
+
+// A cycle as a feature's request names it, from its schedule and the day it starts, or none.
+export const cycleNamed = (
+  streamId: string | null,
+  cycle: string | null,
+): { streamId: string; cycle: string } | null =>
+  streamId === null || cycle === null ? null : { streamId, cycle };
+
 export const featureRequestSchema = z.object({
   ...planningRequestShape,
   customerIds: picked,
-  target: z
-    .object({ streamId: z.uuid(), cycle: daySchema })
-    .nullable()
-    .default(null),
+  target: cycleRequest,
+  start: cycleRequest,
 });
 
 export type FeatureRequest = z.infer<typeof featureRequestSchema>;

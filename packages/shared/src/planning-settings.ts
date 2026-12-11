@@ -64,6 +64,18 @@ export const planningSettingsSchema = effortConversionsSchema
 
 export type PlanningSettings = z.infer<typeof planningSettingsSchema>;
 
+// The settings a team size is worked out from, as approved, sent only to a reader who sees the
+// planning settings.
+export const teamSizeSettingsSchema = planningSettingsSchema.pick({
+  hoursPerDay: true,
+  daysPerMonth: true,
+  focusPercent: true,
+  bufferPercent: true,
+  workingDays: true,
+});
+
+export type TeamSizeSettings = z.infer<typeof teamSizeSettingsSchema>;
+
 // Every setting, in the order they are listed.
 export const planningSettingFields = [
   "hoursPerDay",

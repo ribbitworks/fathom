@@ -16,6 +16,8 @@ import {
   type PlanningSettingsShown,
   changedSettings,
   effortConversionsOf,
+  type TeamSizeSettings,
+  teamSizeSettingsSchema,
   type Weekday,
   weekdaySchema,
 } from "@fathom/shared";
@@ -99,6 +101,12 @@ export async function readHourSettings(reader: Reader) {
     bufferPercent,
   };
 }
+
+// What a team size is worked out from, as approved.
+export const readTeamSizeSettings = async (
+  reader: Reader,
+): Promise<TeamSizeSettings> =>
+  teamSizeSettingsSchema.parse(await settingsRow(reader));
 
 // The working days, as approved.
 export const readWorkingDays = async (reader: Reader): Promise<Weekday[]> =>

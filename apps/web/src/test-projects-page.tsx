@@ -264,6 +264,8 @@ export const feature = (name: string, targetCycle: string | null) => ({
   customerIds: [],
   targetStreamId: targetCycle === null ? null : projectStreamId,
   targetCycle,
+  startStreamId: null,
+  startCycle: null,
   estimateHours: 40,
   featureTeamId: null,
   description: null,

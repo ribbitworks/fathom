@@ -21,6 +21,7 @@ import {
 } from "./drafts.ts";
 import { addressProblem, linkLengths, webAddress } from "./links.ts";
 import { paletteColourSchema } from "./palette.ts";
+import { teamSizeSettingsSchema } from "./planning-settings.ts";
 import { unseenKeyKinds } from "./record-keys.ts";
 import type { PlanTable, RecordTable } from "./column-tables.ts";
 import { changeSetIdSchema, fieldSchema } from "./people.ts";
@@ -63,6 +64,7 @@ export const planColumnNames = {
   neededBy: "Needed by",
   description: "Description",
   note: "Notes",
+  startCycle: "Start cycle",
   targetCycle: "Target cycle",
   featureTeamId: "Feature team",
 } as const;
@@ -335,6 +337,9 @@ export const planChoicesSchema = z.object({
   featureTeams: z.array(
     planChoiceSchema.extend({ colour: paletteColourSchema.nullable() }),
   ),
+  // What a team size is worked out from, sent only to a reader who sees the planning settings, since
+  // a team size tells the hours and focus.
+  teamSize: teamSizeSettingsSchema.optional(),
 });
 
 export type PlanChoices = z.infer<typeof planChoicesSchema>;

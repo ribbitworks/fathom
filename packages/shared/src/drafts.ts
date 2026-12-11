@@ -132,11 +132,21 @@ export const recordDraftSchema = z.object({
 
 export type RecordDraft = z.infer<typeof recordDraftSchema>;
 
-// Fields of a record that mean one thing together, so a draft changing any of them shows them all.
+// Groups of a record's fields that each mean one thing together, so a draft changing any field of a
+// group shows the whole group.
 export const changedTogether = {
-  feature: ["targetStreamId", "targetCycle"],
-  activity: ["projectId", "releaseId"],
+  feature: [
+    ["startStreamId", "startCycle"],
+    ["targetStreamId", "targetCycle"],
+  ],
+  activity: [["projectId", "releaseId"]],
 } as const;
+
+// The fields a field means one thing with, itself included, by the groups given.
+export const togetherWith =
+  (groups: readonly (readonly string[])[]) =>
+  (field: string): readonly string[] =>
+    groups.find((group) => group.includes(field)) ?? [field];
 
 // The most drafts approved or rejected at once, as many records of a kind as can be added at once.
 export const draftsAtOnce = 1000;

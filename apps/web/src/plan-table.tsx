@@ -85,6 +85,7 @@ const ownDetailKeys: readonly string[] = [
   ...new Set([
     ...featureColumnKeys,
     ...activityColumnKeys,
+    "startStreamId",
     "targetStreamId",
     ...customerColumnKeys,
     ...milestoneColumnKeys,

@@ -8,10 +8,12 @@ import {
   type CyclePatternLike,
   cycleUnitSchema,
   cyclesOf,
+  featureCycles,
   horizonFrom,
   type RecordRef,
 } from "@fathom/shared";
 import type { Recorded } from "./draft-records.ts";
+import { text } from "./reporting.ts";
 import {
   keptVersion,
   type RecordsState,
@@ -21,12 +23,17 @@ import {
   versionOf,
 } from "./record-state.ts";
 
-// A feature's target as a release on that one cycle, so a release's rules for cycles hold for it.
-export const targetAsCycles = (feature: Recorded): Recorded => ({
-  streamId: feature.targetStreamId,
-  firstCycle: feature.targetCycle,
-  lastCycle: feature.targetCycle,
-});
+// A feature's cycles as a release's, from its start cycle to its target cycle, either alone being
+// both, so a release's rules for cycles hold for it.
+export const targetAsCycles = (feature: Recorded): Recorded => {
+  const cycles = featureCycles({
+    startStreamId: text(feature.startStreamId),
+    startCycle: text(feature.startCycle),
+    targetStreamId: text(feature.targetStreamId),
+    targetCycle: text(feature.targetCycle),
+  });
+  return cycles ?? { streamId: null, firstCycle: null, lastCycle: null };
+};
 
 // The kinds of record on a stream's cycles, each as a release's cycles.
 export const onCycles = [
@@ -111,7 +118,7 @@ export function streamReleases(
 }
 
 // The releases and features on a stream's cycles, as their drafts make them, a feature as a release
-// on its one cycle.
+// from its start cycle to its target cycle.
 export const planned = (state: RecordsState, streamId: string) => [
   ...streamReleases(state, streamId).map(({ id, release }) => ({
     type: "release" as const,
@@ -127,8 +134,8 @@ export const planned = (state: RecordsState, streamId: string) => [
     id,
     record,
     name: String(record.name),
-    firstCycle: String(record.targetCycle),
-    lastCycle: String(record.targetCycle),
+    firstCycle: String(targetAsCycles(record).firstCycle),
+    lastCycle: String(targetAsCycles(record).lastCycle),
     shipsOn: null,
   })),
 ];

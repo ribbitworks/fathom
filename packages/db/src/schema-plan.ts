@@ -247,7 +247,8 @@ const workChoices = () => ({
 
 // Features: the planned work on the roadmap. A feature's name is unique, ignoring letter case. A
 // target cycle is known by its stream and start date, as cycles are worked out rather than stored;
-// a feature with none is in Later. Its status is a choice of the built-in list of statuses,
+// a feature with none is in Later. Its start cycle is known the same way, on the target cycle's
+// schedule, and left out it is the target cycle. Its status is a choice of the built-in list of statuses,
 // and its priority, size and risk, each optional, choices of their built-in lists.
 // The month it is needed by is kept as text such as 2027-03. Its note is Markdown checked by the
 // server. The estimate is one value, in hours, whichever unit it is shown in; PostgreSQL ranks NaN
@@ -269,6 +270,11 @@ export const features = fathomSchema.table(
       { onDelete: "restrict" },
     ),
     targetCycle: date("target_cycle"),
+    startStreamId: uuid("start_stream_id").references(
+      () => releaseStreams.id,
+      { onDelete: "restrict" },
+    ),
+    startCycle: date("start_cycle"),
     estimateHours: numeric("estimate_hours", {
       mode: "number",
       precision: 12,
@@ -284,6 +290,7 @@ export const features = fathomSchema.table(
   (table) => [
     uniqueIndex("features_name_index").on(sql`lower(${table.name})`),
     index("features_target_index").on(table.targetStreamId, table.targetCycle),
+    index("features_start_index").on(table.startStreamId, table.startCycle),
     index("features_feature_team_index").on(table.featureTeamId),
     index("features_status_index").on(table.statusId),
     check(
@@ -294,6 +301,10 @@ export const features = fathomSchema.table(
     check(
       "features_target_whole",
       sql`(${table.targetStreamId} IS NULL) = (${table.targetCycle} IS NULL)`,
+    ),
+    check(
+      "features_start_whole",
+      sql`(${table.startStreamId} IS NULL) = (${table.startCycle} IS NULL)`,
     ),
     check(
       "features_estimate_not_negative",

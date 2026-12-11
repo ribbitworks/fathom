@@ -11,8 +11,8 @@ import {
   startAfterTarget,
   targetBeforeStart,
   teamSize,
-  type TeamSizeSettings,
 } from "./team-size.ts";
+import type { TeamSizeSettings } from "./planning-settings.ts";
 
 // 8 hours a day at 80% focus: 6.4 h a working day, and 128 h a month of 20 working days.
 const settings: TeamSizeSettings = {

@@ -5,6 +5,7 @@
 
 import {
   changeSetIdSchema,
+  featureCycles,
   type Cycle,
   cycleLengthMoves,
   type CycleLengthRequest,
@@ -184,21 +185,20 @@ export interface MovedNames {
 
 const nothingMoved: MovedNames = { releases: [], features: [] };
 
-// The features that target a stream's cycles, as their drafts make them.
+// The features on a stream's cycles, from their start to their target, as their drafts make them.
 const featuresOn = (stream: ReleaseStream, features: readonly Feature[]) =>
-  features.flatMap((feature) =>
-    feature.targetStreamId === stream.id &&
-    feature.targetCycle !== null &&
-    !removedWhenApplied(feature)
+  features.flatMap((feature) => {
+    const cycles = featureCycles(feature);
+    return cycles?.streamId === stream.id && !removedWhenApplied(feature)
       ? [
           {
             name: feature.name,
-            lastCycle: feature.targetCycle,
+            lastCycle: cycles.lastCycle,
             removing: draftRemoves(feature),
           },
         ]
-      : [],
-  );
+      : [];
+  });
 
 // The releases and features on a stream's cycles, as their drafts make them, as the server judges a
 // change of its last day.

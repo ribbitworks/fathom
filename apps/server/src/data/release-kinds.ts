@@ -220,7 +220,7 @@ export const planningAdded: NonNullable<RecordKind["added"]> = (
   colour: knownColour(version.colour),
 });
 
-// A feature's stream is the one it targets, so a target cycle's stream cannot be removed.
+// A feature's stream is the one it starts or ends in, so neither cycle's stream can be removed.
 export const featureKind: RecordKind = {
   type: "feature",
   table: features,
@@ -232,6 +232,8 @@ export const featureKind: RecordKind = {
     "riskId",
     "neededBy",
     "customerIds",
+    "startStreamId",
+    "startCycle",
     "targetStreamId",
     "targetCycle",
     "estimateHours",
@@ -239,7 +241,11 @@ export const featureKind: RecordKind = {
     "description",
     "note",
   ],
-  links: { targetStreamId: "release-stream", customerIds: "customer" },
+  links: {
+    startStreamId: "release-stream",
+    targetStreamId: "release-stream",
+    customerIds: "customer",
+  },
   refers: planningRefers,
   added: planningAdded,
   addedColumns: { owner: "feature", table: "features" },
@@ -253,7 +259,9 @@ export const featureKind: RecordKind = {
   // those patterns' drafts, as a release does.
   alsoUses: (state, id) => {
     const feature = versionOf(state, "feature", id);
-    if (feature === undefined || feature.targetStreamId === null) return [];
+    if (feature === undefined || targetAsCycles(feature).streamId === null) {
+      return [];
+    }
     const live = stateOf(state, "feature").live.get(id);
     return draftsOfCycles(
       state,

@@ -4,25 +4,15 @@
 // months when both ends are months and in working days otherwise; and the order a feature's start
 // and target cycles must keep.
 
-import { z } from "zod";
 import type { Cycle } from "./cycles.ts";
 import { lastDayOfMonth } from "./cycles.ts";
 import { monthNumber } from "./days.ts";
 import { allocationHours, effortNeeded } from "./forecast.ts";
-import { hundredPercent, planningSettingsSchema } from "./planning-settings.ts";
+import {
+  hundredPercent,
+  type TeamSizeSettings,
+} from "./planning-settings.ts";
 import { workingDaysBetween } from "./working-week.ts";
-
-// The settings a team size is worked out from, as approved, sent only to a reader who sees the
-// planning settings.
-export const teamSizeSettingsSchema = planningSettingsSchema.pick({
-  hoursPerDay: true,
-  daysPerMonth: true,
-  focusPercent: true,
-  bufferPercent: true,
-  workingDays: true,
-});
-
-export type TeamSizeSettings = z.infer<typeof teamSizeSettingsSchema>;
 
 // One end of a span: a whole month, such as a cycle's or Needed by's, or a day. A month counts from
 // its first day as a start and to its last day as an end.

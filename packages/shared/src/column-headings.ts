@@ -30,6 +30,7 @@ const everyTable = [keyColumnName, actionsColumnName];
 // The plan's columns worked out from other records, not kept on the record itself.
 export const shownColumnNames = {
   release: "Release",
+  teamSize: "Team size",
   staffed: "Staffed",
   activityIds: "Activities",
   first: "First milestone",
@@ -119,6 +120,7 @@ export const builtInHeadings: Record<ColumnTable, readonly string[]> = {
   features: headingsOf(
     "features",
     shownColumnNames.release,
+    shownColumnNames.teamSize,
     shownColumnNames.staffed,
   ),
   activities: headingsOf("activities", shownColumnNames.staffed),
