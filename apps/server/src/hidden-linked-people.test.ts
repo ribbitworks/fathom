@@ -15,7 +15,12 @@ import type { Hires, Permission, ProjectPlan } from "@fathom/shared";
 import { and, eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { generalApprover, testPosition, unique } from "./test-app.ts";
+import {
+  generalApprover,
+  rejectedInPlace,
+  testPosition,
+  unique,
+} from "./test-app.ts";
 import {
   alice,
   approver,
@@ -87,10 +92,9 @@ async function approved(body: object): Promise<void> {
   expect(response.statusCode, response.body).toBe(200);
 }
 
-async function rejected(body: object): Promise<void> {
-  const response = await decide("rejection", { ...body, reason });
-  expect(response.statusCode, response.body).toBe(200);
-}
+// Rejected where it stands, as a draft no account made is, so others see it and may see its reason.
+const rejected = (type: string, id: string) =>
+  rejectedInPlace(test, { type, id }, reason);
 
 beforeAll(async () => {
   await startUnpublishedTests();
@@ -355,7 +359,7 @@ describe("someone a role doesn't see on People, linked by a Record column", () =
       "person's",
       async (...ids: string[]) => {
         const id = await linking(...ids);
-        await rejected({ people: [id] });
+        await rejected("person", id);
         return id;
       },
       personOf,
@@ -364,7 +368,7 @@ describe("someone a role doesn't see on People, linked by a Record column", () =
       "planned hire's",
       async (...ids: string[]) => {
         const id = await hireLinking(...ids);
-        await rejected({ plannedHires: [id] });
+        await rejected("planned-hire", id);
         return id;
       },
       hireSeen,
@@ -373,7 +377,7 @@ describe("someone a role doesn't see on People, linked by a Record column", () =
       "feature's",
       async (...ids: string[]) => {
         const { id } = await featureLinking("several", ...ids);
-        await rejected({ records: [{ type: "feature", id }] });
+        await rejected("feature", id);
         return id;
       },
       featureSeen,
@@ -397,7 +401,7 @@ describe("someone a role doesn't see on People, linked by a Record column", () =
     await approved({ records: [{ type: "feature", id }] });
     await saved(approver, "DELETE", `/api/features/${id}`);
     await publish(approver);
-    await rejected({ records: [{ type: "feature", id }] });
+    await rejected("feature", id);
 
     expect((await featureSeen(approver, id))?.draft?.reason).toBe(reason);
     const draft = (await featureSeen(reader, id))?.draft;
