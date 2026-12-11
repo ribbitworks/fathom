@@ -311,7 +311,7 @@ export function sentTo(
 }
 
 // The day a view keeps, as the actor is sent it.
-const dayFor = (
+export const dayFor = (
   actor: Actor,
   table: Table,
   day: string | undefined,
@@ -406,7 +406,7 @@ export function requireSeen(
 }
 
 // Refuses a day kept on a table that keeps none, or one the actor's role doesn't see people on.
-function requireDaySeen(
+export function requireDaySeen(
   actor: Actor,
   table: Table,
   definition: ViewDefinition,
