@@ -412,10 +412,11 @@ export interface RecordVersions {
 export async function readRecordVersions(
   reader: Reader,
   userId: string,
+  kinds: readonly RecordKind[] = recordKinds,
 ): Promise<RecordVersions> {
   return {
-    mine: await readRecordsState(reader, userId),
-    theirs: await readRecordsState(reader),
+    mine: await readRecordsState(reader, userId, kinds),
+    theirs: await readRecordsState(reader, undefined, kinds),
   };
 }
 

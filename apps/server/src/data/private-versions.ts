@@ -152,10 +152,22 @@ export interface Versions {
   removedAt: Map<string, Date>;
 }
 
+// The kinds of plan record among the rows.
+const kindsOf = (rows: readonly Row[]) => [
+  ...new Set(
+    rows.flatMap(({ recordType }) =>
+      isRecordType(recordType) ? [kindOf(recordType)] : [],
+    ),
+  ),
+];
+
 export async function readVersions(
   reader: Reader,
   userId: string,
   rows: Row[],
+  // Which plan records are read: every kind, or only the kinds of the rows, which is all taking
+  // them back needs.
+  records: "every kind" | "rows' kinds" = "every kind",
 ): Promise<Versions> {
   const personIds = idsOf(rows, "person");
   const hireIds = idsOf(rows, "planned-hire");
@@ -198,7 +210,11 @@ export async function readVersions(
       theirs: await readTeamDrafts(reader, teamIds),
     },
     records: needed.records
-      ? await readRecordVersions(reader, userId)
+      ? await readRecordVersions(
+          reader,
+          userId,
+          records === "every kind" ? undefined : kindsOf(rows),
+        )
       : { mine: emptyRecords(), theirs: emptyRecords() },
     liveSince: await readLiveSince(reader, userId, rows),
     removedAt: await readRemovedAt(reader, rows),
@@ -447,7 +463,12 @@ export async function readGoing(
   sending: "publish" | "discard",
 ) {
   const all = await ownRows(transaction, userId);
-  const versions = await readVersions(transaction, userId, all);
+  const versions = await readVersions(
+    transaction,
+    userId,
+    all,
+    sending === "discard" ? "rows' kinds" : "every kind",
+  );
   if (chosen === undefined) return { versions, rows: all };
   const asked = draftKeysOf(chosen);
   const own = new Set(all.map(changeKey));
