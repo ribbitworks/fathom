@@ -36,8 +36,8 @@ The **Views** menu shows once there's a view to save or apply, a hidden column t
 - **Shared views:** a shared view is seen by everyone who can open the page. They're under **Shared views**.
   - Someone who can't see a column the view uses doesn't see the view.
   - On **Capacity**, a view grouped by **Manager** is seen only by roles that see Confidential data.
-- **Where a page opens:** when you open a page from the left-hand menu, it shows the view you last left it on, in any browser you sign in to. That includes its tab, the view you applied, and whether it shows the table, the timeline, or on **Features** the board. It opens with no details open, on the day or month the view you applied keeps, or otherwise on today's date.
-- **Links to a view:** a link that shows a view opens that view instead, and the page then keeps it. To have the page open on the table's own view again, select **Clear view**.
+- **Where a page opens:** when you open a page from the left-hand menu, it shows the view you last left it on, in any browser you sign in to. That includes its tab, the view you applied, and whether it shows the table, the timeline, or on **Features** the board. It opens with no details open, on the date or month you left it on.
+- **Links to a view:** a link that shows a view opens that view instead, and the page then keeps it. To have the page open on the table's own view again, on today's date, select **Clear view**.
 - **Who can share:** you can share a view you saved yourself on a table whose records your role changes, such as **Features** if it edits features, or **People** and the **Org chart** if it edits people.
   - On a page with tabs, each tab is its own table: on **Capacity**, sharing **Allocations** takes changing allocations, and **Feature teams** changing feature teams.
   - To share on **Lists** or **Drafts**, your role must change configuration; on **Accounts** or **Roles**, it must manage accounts; on **Data classes**, it must classify data.
@@ -79,7 +79,7 @@ On **People** and the **Org chart**, a view can keep the date shown, such as the
 
 You're done when the **Views** menu shows the date beside the view's name.
 
-- **Updating it:** **Update view** keeps the view's day, whatever date shows.
+- **Updating it:** moving to another date or month is a change to the view, as any other is. **Update view** keeps the date or month shown, or on today's date keeps none, so the view opens on today's.
 - **Shared views:** someone whose role doesn't see people on the view's day sees the view on today's date instead. Past days need a role that sees Personal data, and future ones Confidential data, as [See Another Date](people.md#see-another-date) on **People** says.
 
 ### Change a View
@@ -161,7 +161,7 @@ You're done when that part is gone from the menu.
 
 - **A tick** in the menu marks the view applied.
 - **A date** beside a view's name is the day or month it opens on.
-- **A dot** after the button's name means the table has changed since you applied the view. With no view applied, it means there's something to save.
+- **A dot** after the button's name means the table, or the date or month shown, has changed since you applied the view. With no view applied, it means there's something to save, such as another date than today's.
 
 ## Where Changes Go
 
