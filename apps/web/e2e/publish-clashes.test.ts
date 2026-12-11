@@ -8,6 +8,7 @@
 import type { Browser, Page } from "@playwright/test";
 import { expect, keepViewsInBrowser, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
+import { contrastOf } from "./test-contrast.ts";
 import { send } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
@@ -132,6 +133,16 @@ test("asks which name to keep of a person someone else renamed since, and publis
     // When the user's own name is kept from the keyboard
     await sides.getByRole("radio").first().focus();
     await page.keyboard.press("Space");
+
+    // Then its private ring still stands out from the fill marking it chosen
+    await expect(sides.locator("[class*=chosen]")).toHaveCount(1);
+    const ring = sides
+      .locator("[class*=chosen] [class*=privateMark] [class*=statusDot]")
+      .first();
+    const fill = page.locator(".mantine-SegmentedControl-indicator").last();
+    expect(
+      await contrastOf(ring, "border-top-color", fill),
+    ).toBeGreaterThanOrEqual(3);
 
     // Then Submit turns on, and submits the name kept
     await expect(publish).toBeEnabled();
