@@ -5,7 +5,7 @@ The **Roles** page lists the roles accounts can hold, and what each one lets its
 ## What to Know First
 
 - **Areas:** Fathom's data is split into areas, such as the plan, people and configuration. A role is given access area by area.
-- **Drafts:** most changes in Fathom are drafts. Nobody else sees them until they're published, and they take effect once someone approves them.
+- **Drafts:** most changes in Fathom are drafts. Nobody else sees them until they're submitted, and they take effect once someone approves them.
 - **View, Approve and Edit:** **View** lets the role see an area. **Edit** lets it change the area, as drafts where the area has them. **Approve** lets it approve or reject other people's drafts there.
 - **Data classes:** each piece of data has a class, **General**, **Personal** or **Confidential**, which decides who sees it. A role sees an area's **Personal** or **Confidential** data only if it's also given that class. See [Data classes](data-classes.md).
 - **Who holds a role:** you give roles to accounts on the [Accounts](accounts.md) page.

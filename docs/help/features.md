@@ -7,7 +7,7 @@
 - **Schedules and cycles:** a schedule is a repeating set of cycles of a set length, such as **Platform**'s quarters. Its releases ship the features planned in its cycles. You set them up on [Releases](releases.md).
 - **Target cycle:** the cycle a feature is planned to ship in. **Later** holds the features that don't target a cycle yet.
 - **Feature team:** a group that works on features together, whoever its members report to.
-- **Drafts:** every change you make here is a draft. Nobody else sees it until you select **Publish** in the top bar. A hollow dot marks a change you haven't published yet.
+- **Drafts:** every change you make here is a draft. Nobody else sees it until you submit it from **Private** in the top bar. A violet ring marks a change only you see.
 - **Approval:** a draft goes live once someone whose role approves features and releases approves it on the **Drafts** page.
 
 See [Drafts](drafts.md) for more.
@@ -23,7 +23,7 @@ See [Drafts](drafts.md) for more.
 
 To add one quickly, type its name in the empty row at the end of the table, and press Enter. Press Tab to go on to the next column your role can fill in, skipping those it can't. To add several, paste their names into the empty row, one to a line. If Fathom refuses one row, it adds none of them.
 
-You're done when the feature shows in the table with a hollow dot.
+You're done when the feature shows in the table with a violet ring.
 
 ### Change a Feature
 
@@ -41,7 +41,7 @@ Instead of the details button, you can also right-click the row and select **Sho
 
 The details group the values under **Details**, **Customers and commitments**, **Planning** and **Columns**, in the order the table starts with. **Discussion**, the last row under **Details**, opens the feature's [discussion](discussions.md).
 
-You're done when the changed value shows a hollow dot.
+You're done when the changed value shows a violet ring.
 
 ### Add a Customer, Project or Proposal From a Feature
 
@@ -55,7 +55,7 @@ You can start from the feature's cell in the table too: select it, press Enter a
 
 **New** shows only if your role can change the plan, not only features.
 
-You're done when the feature names the new record. A new customer has a hollow dot before it. A new project or proposal has no dot there, since its own draft is what names the feature.
+You're done when the feature names the new record. A new customer has a violet ring before it. A new project or proposal has no dot there, since its own draft is what names the feature.
 
 ### Plan When a Feature Ships
 
@@ -63,7 +63,7 @@ Choose a cycle in the feature's **Target cycle**.
 
 **Release** then names the release that covers that cycle. While the table is grouped by cycle, the feature stays under its old heading, so rows don't jump as you work. It moves under the new cycle's heading the next time you change the view, such as a sort or a filter, or open the page again.
 
-You're done when **Target cycle** shows the cycle, with a hollow dot.
+You're done when **Target cycle** shows the cycle, with a violet ring.
 
 ### Give a Feature to a Team
 
@@ -71,7 +71,7 @@ Only a role that edits feature teams, such as the Feature Lead's or the Engineer
 
 Choose a team in the feature's **Feature team**.
 
-You're done when **Feature team** shows the team, with a hollow dot.
+You're done when **Feature team** shows the team, with a violet ring.
 
 ### Choose a Feature's Colour
 
@@ -93,7 +93,7 @@ An estimate is how much work the feature needs, in a unit such as person-days.
 
 Each unit says what it stands for, such as **Person-days (8 hours)**. The hours come from the [Planning settings](planning-settings.md#marks-and-terms).
 
-You're done when **Effort** shows your estimate, with a hollow dot.
+You're done when **Effort** shows your estimate, with a violet ring.
 
 ### Write a Note
 
@@ -135,7 +135,7 @@ A column linking to another table, such as **People** or **Customers**, shows on
 
 Each table can have up to 100 added columns, counting drafts to add one. Once it has 100, **New column** is greyed out, saying why. There is room again once a column's removal is approved, or a draft adding one is discarded.
 
-You're done when the new column shows in the table, with a hollow dot until you publish it.
+You're done when the new column shows in the table, with a violet ring until you submit it.
 
 You can fill the new column's cells straight away, before it's approved. Approving a feature with a value in the column approves the column too. Whoever approves features, such as a Product Manager, approves their columns too, with any list made with **New list**.
 

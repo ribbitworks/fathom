@@ -4,7 +4,7 @@ Work in Fathom passes from one role to the next. One person drafts a change, ano
 
 ## What to Know First
 
-- **Drafts:** most changes in Fathom start as drafts. Nobody else sees a draft until its maker selects **Publish** in the top bar.
+- **Drafts:** most changes in Fathom start as drafts. Nobody else sees a draft until its maker submits it from **Private** in the top bar.
 - **Approval:** a draft goes live once someone whose role approves that kind of change approves it. A yellow dot marks a draft waiting for approval.
 - **Features:** a feature is a body of work that one feature team delivers. It targets a cycle, a planning period such as a quarter.
 - **Feature teams:** a feature team is a group that works on features together, whoever its members report to.
@@ -25,7 +25,7 @@ A Product Manager adds the feature and plans it, and adds the project that needs
 1. Type part of the feature's name.
 1. Press Enter to pick it.
 1. Press Enter again to finish.
-1. Select **Publish** in the top bar.
+1. Select **Private** in the top bar, then **Submit**.
 
 The changes are now drafts that others can see, each with a yellow dot. See [Features](features.md) for more.
 
@@ -54,7 +54,7 @@ An Engineering Manager gives the feature to the feature team that builds it, and
 1. Press Enter. The team list opens.
 1. Type part of the team's name, and press Tab.
 1. Do the same for each person.
-1. Select **Publish** in the top bar.
+1. Select **Private** in the top bar, then **Submit**.
 
 A Project Manager or the Engineering Director then approves the feature's and the team's changes on the **Drafts** page, the same way as above. See [Capacity](capacity.md#put-someone-on-a-feature-team-from-a-month) for more.
 

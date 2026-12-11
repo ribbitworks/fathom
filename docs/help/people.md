@@ -11,7 +11,7 @@ The **People** page lists everyone employed, one row each, with your planned hir
 - **Classes:** each list and column has a class, which decides who sees it. **General** is seen by everyone who can open the page.
   - **Personal** is for people's private and HR details, and **Confidential** is for business data not yet announced. Only roles allowed to see Personal or Confidential data see those columns.
   - A symbol before a column's name shows its class: an eye with a line through it for **Personal**, and a lock with a keyhole for **Confidential**. Point at it to see the class's name.
-- **Drafts:** almost every change you make here is a draft. Nobody else sees it until you select **Publish** in the top bar. A hollow dot marks a change you haven't published yet, and a yellow dot one that's waiting for approval.
+- **Drafts:** almost every change you make here is a draft. Nobody else sees it until you submit it from **Private** in the top bar. A violet ring marks a change only you see, and a yellow dot one that's waiting for approval.
 - **Approval:** a draft goes live once an approver, such as a Project Manager or the Engineering Director, approves it on the **Drafts** page.
 - **Managers:** **Has reports** is ticked for each person others can report to. **Reports to** names each person's manager, and **Reporting since** the day they started reporting to them. Everyone who reports to a manager shows that manager's team in **Reporting team**.
 - **Team names:** a manager's team takes its name from **Team name**, in the manager's details. You can also rename a team on the **Org chart**.
@@ -40,7 +40,7 @@ You can also paste rows in from a spreadsheet:
 
 You can paste up to 1,000 rows at once. If a value fits more than one choice, such as the name of two managers, Fathom can't tell which you mean. It saves none of the rows, and shows the reason under that one. Choose the value in the row's cell instead, then press Enter.
 
-You're done when the new rows show in the table, each with a hollow dot until you publish it.
+You're done when the new rows show in the table, each with a violet ring until you submit it.
 
 ### Change a Person
 
@@ -56,7 +56,7 @@ You can also make changes in a person's details, which open beside the table:
 
 Instead of the details button, you can also right-click the row and select **Show details**. To close the details, select the same button again.
 
-You're done when the changed value shows a hollow dot.
+You're done when the changed value shows a violet ring.
 
 ### Give Someone a New Manager
 
@@ -65,7 +65,7 @@ You can choose someone as a manager only once their **Has reports** tick is appr
 First, make them a manager:
 
 1. Tick **Has reports** on their row.
-1. Select **Publish**.
+1. Select **Private** in the top bar, then **Submit**.
 1. Ask your approver to approve it on the **Drafts** page.
 
 Once it's approved, give the person their new manager:
@@ -73,7 +73,7 @@ Once it's approved, give the person their new manager:
 1. On the person's row, choose the manager in **Reports to**.
    - Each manager shows their position under their name, then the name of the team they're on, or who they report to if that team has no name. That way you can tell apart two people with the same name.
 1. If the change happened before today, type the day it took effect in **Reporting since**.
-1. Select **Publish**, and ask your approver to approve it.
+1. Select **Private** in the top bar, then **Submit**, and ask your approver to approve it.
 
 You're done once it's approved. The person's **Reporting team** then shows their new manager's team.
 
@@ -134,7 +134,7 @@ Fathom doesn't move a planned hire's allocations to the person. An allocation is
 1. Fill in the form, which opens in the hire's details beside the table.
 1. If the hire is on a feature team, check **Feature teams** and **Leads**. They list the teams the person joins and leads, as if the fill were approved today, with the day for any that start later. Until the person starts, the hire stays on those teams, listed under **Planned hires** in a team's panel as **Filled by** and the person, then the day they start.
 1. Select **Fill** under the form.
-1. Select **Publish**, and ask your approver to approve it.
+1. Select **Private** in the top bar, then **Submit**, and ask your approver to approve it.
 
 For a new person, the form also asks for any required column you added that the hire left empty.
 
@@ -163,7 +163,7 @@ Every column you add has a cell on planned hires too. A planned hire can leave a
 
 Each table can have up to 100 added columns, counting drafts to add one. Once it has 100, **New column** is greyed out, saying why. There is room again once a column's removal is approved, or a draft adding one is discarded.
 
-You're done when the new column shows in the table, with a hollow dot until you publish it.
+You're done when the new column shows in the table, with a violet ring until you submit it.
 
 ### Tick a Box
 
@@ -173,7 +173,7 @@ A **Checkbox** column holds a tick box for each person, as **Has reports** does.
 
 From the keyboard, move to the cell and press Space or Enter instead. You can also paste **Yes** or **No** into the column, one per row.
 
-You're done when the box shows your change, with a hollow dot until you publish it.
+You're done when the box shows your change, with a violet ring until you submit it.
 
 ### Link a Person
 
@@ -191,7 +191,7 @@ A project or proposal shows its ID before its name, a milestone its project afte
 
 Open the person's details to follow a link: a linked person's name opens their details, and any other record opens on its own page, such as a project on Projects, a release on Releases or a feature team on the Org chart. While someone links to a record, approving its removal is refused until the link is taken off.
 
-You're done when the cell shows the name, with a hollow dot until you publish it.
+You're done when the cell shows the name, with a violet ring until you submit it.
 
 ### Add Files
 
@@ -213,7 +213,7 @@ To download a file, select **Download** at the foot of its panel, or choose **Do
 
 To remove a file, choose **Remove file…** from its **⋯** button, then **Remove**. A removed file can't be brought back once the change is approved, so it has no **Undo**.
 
-You're done when the details list the file, with a hollow dot until you publish it.
+You're done when the details list the file, with a violet ring until you submit it.
 
 ### Type Text
 
@@ -224,7 +224,7 @@ A **Text** column holds plain text, with no formatting, for each person. It hold
 
 A long text is cut short in its cell. Open the person's details to see all of it.
 
-You're done when the cell shows your text, with a hollow dot until you publish it.
+You're done when the cell shows your text, with a violet ring until you submit it.
 
 ### Type a Date
 
@@ -236,7 +236,7 @@ A **Date** column holds a day for each person, such as the day of their last rev
 
 You can also paste days written that way, such as 2026-03-14, one per row. A day that doesn't exist, such as 2026-02-30, is refused under the row.
 
-You're done when the cell shows the day, with a hollow dot until you publish it.
+You're done when the cell shows the day, with a violet ring until you submit it.
 
 ### Type a Length
 
@@ -254,7 +254,7 @@ To filter by a length, type it in **At least** or **At most** as you would in a 
 
 To see every length in one unit, open the column's menu and choose a unit under **Show in**. **As typed** shows each as it was typed. Sorting, filters and **Metrics** compare lengths by size, with a week of 7 days, a month of 30.4 days and a working day of 7/5 of a day.
 
-You're done when the cell shows the length, with a hollow dot until you publish it.
+You're done when the cell shows the length, with a violet ring until you submit it.
 
 ### Type an Amount of Work
 
@@ -272,7 +272,7 @@ To see every amount in another unit, open the column's menu and choose one under
 
 A person's details spell the amount out in the unit the table shows, with its hours, such as 2.5 person-days (20 hours). When you change it there, a menu of units beside the box starts on the table's unit; choose another to type in it, without changing the table. **New person** and filling a planned hire have the same menu.
 
-You're done when the cell shows the amount, with a hollow dot until you publish it.
+You're done when the cell shows the amount, with a violet ring until you submit it.
 
 ### Work Out a Date or Length
 
@@ -318,7 +318,7 @@ Its class starts at the strictest of its **Record** column's and the column it s
 
 To remove the column instead, select **Remove column** in the same menu, or in that dialog. It's removed as a draft, and you can undo it.
 
-You're done when the column shows your change, with a hollow dot until you publish it.
+You're done when the column shows your change, with a violet ring until you submit it.
 
 If your role can set classes, the same menu also has **Change class…**. It's greyed out for a column that uses a list, which always takes its list's class.
 
@@ -356,7 +356,7 @@ The counts include every row the table shows, planned hires too, but not someone
 
 A **Text** column counts as **Populated** and **Empty**, and isn't offered once it's required, since every row is then populated. Dates, such as **Start**, **End** and a **Date** column, count by month, earliest first, then **No date**. A **Record** column counts a row for each record linked, then **Empty**; a person linked to several counts under each.
 
-A dot before a count marks a draft that changes it: yellow while the draft waits, hollow for your own unpublished change, and red in a ring for a rejected draft. Under **Drafts & Live**, the live count shows under it. Under **Live only**, a green dot marks a count a waiting draft will change. See [Drafts](drafts.md#marks).
+A mark before a count says a change moves it: a violet ring for your own private change, a yellow dot while a draft waits, and a red dot in a ring for a rejected draft. Under **Drafts & Live**, the live count shows under it. Under **Live only**, a green dot marks a count a waiting draft will change. See [Drafts](drafts.md#marks).
 
 If the **Metrics** panel opens under another panel, such as a person's details, you can give it the whole height with **Maximize**, the button with four corners at its top right.
 

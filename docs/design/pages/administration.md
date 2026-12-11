@@ -98,7 +98,7 @@ The Administration pages hold accounts, roles, settings, lists, the planning set
   - **Keys:** The boxes are one Tab stop. Arrow keys move between them, Space ticks one, Enter or leaving them saves, as a draft, and Esc puts them back.
   - **None ticked:** The boxes are outlined in red, with Working day needed in red under them, and nothing is saved until a day is ticked. Leaving them so puts the days back, as a table's cell does. The server refuses the same.
 - **Week starts on:** A choice of the seven days, saved when chosen. It orders the boxes and the words at rest, not which days are ticked.
-- **Drafts:** The settings are one draft, approved whole with Approve Configuration, so each changed row's menu lists every change, and offers Publish draft… for the user's own unpublished draft.
+- **Drafts:** The settings are one draft, approved whole with Approve Configuration, so each changed row's menu lists every change, and offers Submit for approval… for the user's own private change.
   - **The days in the menu:** Each side lists its days in its own week's order, such as Mon, Tue, Wed, Thu, Fri to Sun, Mon, Tue, Wed, Thu.
   - Approval is needed since a change alters every estimate's units. Effort uses the settings as approved, so a draft changes no estimate until then.
   - **The Draft menu:** The address keeps its choice, as `show`.

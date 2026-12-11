@@ -6,18 +6,20 @@ Most changes you make to the plan and its people are drafts at first. A draft is
 
 A draft goes through these stages:
 
-- **Saved:** nobody else sees your change yet. **Publish** in the top bar says how many changes are waiting, such as **Publish 3 changes**. Select it to publish them all.
-  - Changes you made under another role that your current role can't make stay unpublished. Switch roles to publish them.
-  - The menu beside **Publish** lists your changes, and **Discard all…** throws them all away, after asking you first.
-  - To publish or discard one record's change, use the record's [**⋯** menu](drafts.md#publish-or-discard-one-change).
-  - To publish or discard several, use the **Not published** tab of the [Drafts page](drafts-page.md#publish-some-of-your-changes).
-- **Published:** the draft waits for an approver, someone whose role approves that kind of change. If someone else changes it, only they see their changes until they publish them.
-- **Gone:** if a record is gone before you publish your change to it, such as when its removal is approved, your change is thrown away, and your Change history shows it taken back.
+- **Private:** nobody else sees your change yet. **Private** in the top bar says how many changes you have, such as **Private (3)**. Select it to see them.
+  - **Submit for approval…**, such as **Submit 3 changes for approval…**, submits them all.
+  - **Show on Drafts** opens them on the [Drafts page](drafts-page.md).
+  - **Discard…**, such as **Discard 3 changes…**, throws them all away, after asking you first.
+  - Changes you made under another role that your current role can't make stay private. Switch roles to submit them.
+  - To submit or discard one record's change, use the record's [**⋯** menu](drafts.md#submit-or-discard-one-change).
+  - To submit or discard several, use the **Private** tab of the [Drafts page](drafts-page.md#submit-some-of-your-changes).
+- **Submitted:** the draft waits for an approver, someone whose role approves that kind of change. If someone else changes it, only they see their changes until they submit them.
+- **Gone:** if a record is gone before you submit your change to it, such as when its removal is approved, your change is thrown away, and your Change history shows it taken back.
 - **Approved:** the change goes live. Any new list, column or choice it depends on is approved with it. Approving can't be undone.
 - **Rejected:** the draft goes back to whoever made it. They can change it, resubmit it, or discard it.
   - Drafts that depend on it wait. Rejecting a new list, column or choice also rejects the drafts that depend on it.
 - **Discarded:** the draft is removed, and the record stays as it was.
-  - Discarding a published draft is a change to publish too. Others still see the draft until you select **Publish** in the top bar.
+  - Discarding a submitted draft is a change to submit too. Others still see the draft until you select **Private** in the top bar, then **Submit**.
   - Only someone who changed the draft since it was last approved or discarded can discard it. If you disagree with someone else's draft, ask an approver to reject it.
   - A change to a schedule's cycles is the exception, which anyone who changes schedules can discard. Only they can discard a draft that goes with it, such as a release that a change of length moves.
   - Discarding a new record, or removing a project, also discards the new records that go with it, whoever made them, such as a new list's choices or a removed project's new milestones.
@@ -25,46 +27,46 @@ A draft goes through these stages:
 
 Approvers approve and reject drafts on the [Drafts page](drafts-page.md), under **To decide**, as well as where the records are.
 
-## Publish or Discard One Change
+## Submit or Discard One Change
 
 Each record's **⋯** menu acts on its draft. It opens from two places, which offer the same actions. Only the row's menu offers **Show details**, and says what the draft changes, in the [Change history](change-history.md#read-an-entry)'s words, and why it was rejected:
 
 - The **⋯** at the end of the record's row.
 - The **⋯** at the top of its details, just before the **×**. A person's details beside the Org chart have none.
 
-Feature teams and allocations have no **Publish draft…**. Publish a change to one of them from the [Drafts page](drafts-page.md#publish-some-of-your-changes).
+Feature teams and allocations have no **Submit for approval…**. Submit a change to one of them from the [Drafts page](drafts-page.md#submit-some-of-your-changes).
 
-To publish your change to one record:
+To submit your change to one record:
 
 1. Open the record's **⋯** menu.
-1. Select **Publish draft…**. A change that goes alone is published at once.
-1. If other changes must go with it, such as a new choice it uses, Fathom names them and asks first. Select **Publish** to publish them all.
+1. Select **Submit for approval…**. A change that goes alone is submitted at once.
+1. If other changes must go with it, such as a new choice it uses, Fathom names them and asks first. Select **Submit** to submit them all.
 
-To throw your change away instead, select **Discard draft** in the same menu. The record goes back to how it was.
+To throw your change away instead, select **Discard private change** in the same menu. The record goes back to how it was. A draft that was submitted, or rejected, offers **Discard draft** instead.
 
-If you had already published part of the draft, that part is discarded too. To keep it, discard your change from the [Drafts page](drafts-page.md#discard-some-of-your-changes).
+If you had already submitted part of the draft, that part is discarded too. To keep it, discard your change from the [Drafts page](drafts-page.md#discard-some-of-your-changes).
 
 The menu also offers **Resubmit** once your draft is rejected, and **Approve draft…** and **Reject draft…** if your role approves the draft.
 
-You're done when the record's hollow dot turns yellow, once published, or is gone, once discarded.
+You're done when the record's violet ring turns into a yellow dot, once submitted, or is gone, once discarded.
 
 ## When Someone Else Changed It Too
 
-Others can change a record while you change it. If someone else changed the same value, and published it, after you made your change, publishing asks which to keep before it publishes anything. It shows each value someone else changed since: yours on the left, marked **Unpublished**, and theirs on the right, with who changed it.
+Others can change a record while you change it. If someone else changed the same value, and submitted it, after you made your change, submitting asks which to keep before it submits anything. It shows each value someone else changed since: yours on the left, marked **Private**, and theirs on the right, with who changed it.
 
-1. Select **Publish**, from the top bar, a record's **⋯** menu or the **Drafts** page.
+1. Submit, from **Private** in the top bar, a record's **⋯** menu or the **Drafts** page.
 1. For each value, select the one to keep. If one of you removed the record, choose between the removal and the other's change.
-1. Select **Publish** again. Your other changes go with it, without asking.
+1. Select **Submit** again. Your other changes go with it, without asking.
 
 If someone changed a value your role can't see, your change to that value is given up, and Fathom says so. You can't overwrite what you can't see. The rest of your change still goes.
 
-If a change no longer fits, such as one using a choice retired since, nothing is published. A message names the record and says why. Change or discard it, then publish again.
+If a change no longer fits, such as one using a choice retired since, nothing is submitted. A message names the record and says why. Change or discard it, then submit again.
 
-You're done when the notification says your changes were published.
+You're done when the notification says your changes were submitted.
 
 ## Marks
 
-- **A hollow dot** marks a change you haven't published yet. Nobody else sees it.
+- **A violet ring** marks a change only you see. Nobody else sees it until you submit it.
 - **A yellow dot** marks a change waiting for approval. It comes before what changed: at the start of the row, for a record that's added, removed or moved, or before each value that changed. Point at the dot to see what the change is, and what the value was.
 - **A name struck through**, after its dot, is removed once the draft is approved.
 - **In a list of records**, such as a project's customers, each record is marked on its own: one the draft adds has a dot before it, one it takes away has a dot and is struck through, and the rest have no mark.
@@ -75,7 +77,7 @@ You're done when the notification says your changes were published.
 - **A date** after the name, such as **from Dec 1, 2026**, says when a change takes effect, where that's not the date shown.
 - **A green dot** marks the value or record as it is now, without the draft. It's in the light green row or line under the draft.
 - **A dot alone**, with no value after it, means the draft empties the value. Point at it to see what it was. Where the draft fills in an empty value, the green dot under it stands alone instead.
-- **A faint yellow tint**, while drafts are shown beside live, marks a row, column or card with a draft. It's faintly red once the draft is rejected, and the changed values are in bold.
+- **A faint yellow tint**, while drafts are shown beside live, marks a row, column or card with a submitted draft. It's faintly red once the draft is rejected, and the changed values are in bold. A private change has no tint.
 
 ## What the Draft Menu Shows
 

@@ -62,7 +62,7 @@ The mention shows as **@** and the name. It always shows the account's current n
 Fathom refuses a message, keeping your words, and says why under the editor:
 
 - "Mention someone who sees Offline Sync": someone you mentioned doesn't read the discussion.
-- "Publish Offline Sync before mentioning anyone": you drafted the record and it isn't published yet, so only you read its discussion.
+- "Submit Offline Sync before mentioning anyone": you drafted the record and it isn't submitted yet, so only you read its discussion.
 - "Use at most 20 mentions in a message": the message mentions too many people.
 
 You're done when the posted message shows the name after **@**.

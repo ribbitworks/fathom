@@ -4,7 +4,7 @@ As a Feature Lead, you lead a feature team: a group that works on features toget
 
 ## What to Know First
 
-- **Drafts:** your changes are drafts. Nobody else sees them until you select **Publish** in the top bar.
+- **Drafts:** your changes are drafts. Nobody else sees them until you submit them from **Private** in the top bar.
 - **Approvers:** a Product Manager, a Project Manager or the Engineering Director approves changes to features. A Project Manager or the Engineering Director approves changes to the team.
 - **Two roles:** if your account holds another role too, you act as one at a time. Choose which from your account menu; it changes what you can do straight away. The change history names the role each change was made as.
 - **Estimates:** an estimate is how much work a feature needs, in a unit such as person-days. It goes in the feature's **Effort**.
@@ -18,7 +18,7 @@ Your team's features are those whose **Feature team** names your team. To give a
 1. On **Features**, select the feature's **Status** cell.
 1. Press Enter.
 1. Choose the status the work has reached, and press Enter.
-1. Select **Publish** in the top bar.
+1. Select **Private** in the top bar, then **Submit**.
 
 See [Features](features.md#change-a-feature).
 
@@ -27,7 +27,7 @@ See [Features](features.md#change-a-feature).
 1. Select the feature's **Effort** cell.
 1. Type a number, in the unit the column shows.
 1. Press Enter.
-1. Select **Publish** in the top bar.
+1. Select **Private** in the top bar, then **Submit**.
 
 To show another unit, open the **Effort** column's menu, and choose one under **Show in**. See [Features](features.md#give-an-estimate).
 
@@ -37,7 +37,7 @@ To show another unit, open the **Effort** column's menu, and choose one under **
 1. If it already says something, select **Editor**.
 1. Write the note.
 1. Select **Save**.
-1. Select **Publish** in the top bar.
+1. Select **Private** in the top bar, then **Submit**.
 
 See [Features](features.md#write-a-note).
 
@@ -69,7 +69,7 @@ See [Features](features.md#see-features-as-a-board).
 1. Press Enter to finish.
 1. To change the lead, point at **Feature lead** in the panel, and select the pencil at its right.
 1. Choose the new lead.
-1. Select **Publish** in the top bar.
+1. Select **Private** in the top bar, then **Submit**.
 
 See [Org chart](org-chart.md#change-a-feature-team).
 

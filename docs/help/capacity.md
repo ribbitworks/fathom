@@ -15,7 +15,7 @@ If your role sees the planning settings, a **Planning settings** link at the rig
 - **Person-months:** a person-month is one person's work for a month. The planning settings decide how many hours and days that is.
 - **Who sees which tab:** your role decides which tabs you see. If it sees only one, that tab shows alone, with no tabs above it.
 - **No tabs:** if your role sees none of the tabs, you don't have the page. See [Pages](pages.md) for the permissions each tab needs.
-- **Drafts:** a change to someone's teams or allocations is a draft. Nobody else sees it until you select **Publish** in the top bar, and it takes effect once it's approved.
+- **Drafts:** a change to someone's teams or allocations is a draft. Nobody else sees it until you submit it from **Private** in the top bar, and it takes effect once it's approved.
 
 See [Drafts](drafts.md) for more.
 

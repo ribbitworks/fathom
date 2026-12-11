@@ -8,11 +8,11 @@ As a Project Manager, you see projects through to delivery: their milestones, th
 - **What you approve:** you approve other people's drafts of the plan, features and releases, schedules, allocations, people and planned hires, feature teams, lists, the columns on People, Features, Activities, Releases, Schedules and each tab of Projects, and the planning settings. Your own drafts need another approver, such as the Engineering Director.
 - **Milestones:** a project's dated points, such as a delivery to the customer. **Next delivery** is the next milestone marked **Customer delivery**.
 - **Cycles and releases:** a feature targets a cycle, a planning period such as a quarter. A release ships the features that target its cycles.
-- **Drafts:** your changes are drafts. Nobody else sees them until you select **Publish** in the top bar.
+- **Drafts:** your changes are drafts. Nobody else sees them until you submit them from **Private** in the top bar.
 
 ## Keep Projects and Proposals Current
 
-Once you've made your changes, select **Publish** in the top bar.
+Once you've made your changes, select **Private** in the top bar, then **Submit**.
 
 ### Add Customers, Proposals and Projects
 
@@ -49,7 +49,7 @@ You can fill its cells straight away. To add one to **Projects**, **Customers** 
 
 ## Tie Features to Projects and Proposals
 
-Once you've made your changes, select **Publish** in the top bar.
+Once you've made your changes, select **Private** in the top bar, then **Submit**.
 
 ### Choose the Features a Project Needs
 
@@ -69,7 +69,7 @@ Select **Show on Features** in the project's **⋯** menu. **Features** opens, s
 
 ## Plan the Features
 
-Once you've made your changes, select **Publish** in the top bar.
+Once you've made your changes, select **Private** in the top bar, then **Submit**.
 
 ### Add a Column to Features
 
@@ -91,7 +91,7 @@ You can fill its cells straight away. See [Activities](activities.md#add-a-colum
 
 ## Move Work When Dates Change
 
-Once you've made your changes, select **Publish** in the top bar.
+Once you've made your changes, select **Private** in the top bar, then **Submit**.
 
 ### Move a Feature to Another Cycle
 
@@ -108,7 +108,7 @@ See [Projects](projects.md#add-a-milestone-to-a-project).
 
 ## Ship Features in Releases
 
-Once you've made your changes, select **Publish** in the top bar.
+Once you've made your changes, select **Private** in the top bar, then **Submit**.
 
 ### Make a Release
 

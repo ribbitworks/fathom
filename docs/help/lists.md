@@ -8,7 +8,7 @@
 - **Built-in lists:** lists Fathom needs, such as **Positions** and **Hiring states**. They're marked **Built in**, and you can't retire or remove them, but their choices can be changed.
 - **Meanings:** in some lists, each choice has a meaning that Fathom acts on, such as **Proposed** or **Open**. Fathom shows the choice's own name, so you can call it whatever you like.
 - **Classes:** each list has a class, which decides who sees the values picked from it. A list is **General**, seen by everyone, unless its values are private. Only a role that sees a list's class can change the list or approve its drafts; for any other role, the list's panel is read only and says why.
-- **Drafts:** every change to a list or its choices is a draft, apart from a change of class. Nobody else sees it until you select **Publish** in the top bar. It goes live once someone whose role approves configuration approves it. A list made with **New list** in a column's dialog, such as on **Features**, with any choice added to it before it's approved, is approved by whoever approves the column instead.
+- **Drafts:** every change to a list or its choices is a draft, apart from a change of class. Nobody else sees it until you submit it from **Private** in the top bar. It goes live once someone whose role approves configuration approves it. A list made with **New list** in a column's dialog, such as on **Features**, with any choice added to it before it's approved, is approved by whoever approves the column instead.
 
 See [Drafts](drafts.md) for more.
 
@@ -24,7 +24,7 @@ See [Drafts](drafts.md) for more.
 
 If your role can't classify data, the list is **General**.
 
-You're done when the list shows in the table, with a hollow dot until you publish it. Select **Publish** when you're ready.
+You're done when the list shows in the table, with a violet ring until you submit it from **Private** in the top bar.
 
 ### Add Choices
 
@@ -39,7 +39,7 @@ To add many at once, paste lines into the empty row, one choice per line. A tab 
 
 In **Feature sizes**, also type each size's **Weight**, such as `2.5`. Pasted lines all take the weight typed in the empty row, and the meaning chosen there, in a list with meanings.
 
-You're done when the panel lists your choices, each with a hollow dot until you publish them. Select **Publish** when you're ready.
+You're done when the panel lists your choices, each with a violet ring until you submit them from **Private** in the top bar.
 
 ### Change a Choice
 
@@ -47,7 +47,7 @@ You're done when the panel lists your choices, each with a hollow dot until you 
 1. Make your change.
 1. Press Enter to keep it, or Esc to leave the choice as it was.
 
-You're done when the choice shows a hollow dot.
+You're done when the choice shows a violet ring.
 
 ### Put the Choices in Order
 
@@ -83,7 +83,7 @@ To retire or remove a list:
 
 You can also select **Retire list** or **Remove list** at the foot of the **Edit list** dialog. Fathom refuses to retire or remove a list while a column uses it. **Used by** names the approved columns that use it; a column that's still a draft counts too. To bring a retired list back, select **Show retired** in the **Views** menu, then **Restore** in the list's menu.
 
-You're done when the list shows your change: a hollow dot, a **Retired** box, or its name struck through.
+You're done when the list shows your change: a violet ring, a **Retired** box, or its name struck through.
 
 ### Change a List's Class
 

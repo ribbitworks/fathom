@@ -10,7 +10,7 @@
 - **Milestones:** the dated points in a project, such as a delivery to the customer.
 - **Features:** a project or proposal names the features it needs. Features are planned on the [Features](features.md) page.
 - **Activities:** work a project needs that isn't a feature, such as data migration. Activities are planned on the [Activities](activities.md) page.
-- **Drafts:** every change you make here is a draft. Nobody else sees it until you select **Publish** in the top bar. A hollow dot marks a change you haven't published yet.
+- **Drafts:** every change you make here is a draft. Nobody else sees it until you submit it from **Private** in the top bar. A violet ring marks a change only you see.
 - **Approval:** a draft goes live once someone whose role approves the plan approves it on the **Drafts** page.
 
 See [Drafts](drafts.md) for more.
@@ -26,7 +26,7 @@ See [Drafts](drafts.md) for more.
 
 To add one quickly, type in the empty row at the end of the table. Press Tab to go on to the next column your role can fill in, skipping those it can't. To add several, paste them into the empty row, one to a line. If Fathom refuses one row, it adds none of them.
 
-You're done when the new row shows with a hollow dot.
+You're done when the new row shows with a violet ring.
 
 ### Add a Customer While Choosing a Record's Customers
 
@@ -38,7 +38,7 @@ You're done when the new row shows with a hollow dot.
 
 You can start from the record's **Customers** cell in the table too: select it, press Enter and type the name. The form then opens beside the table.
 
-Fathom adds the customer and links it to the record, each as a draft of its own. You're done when the record's **Customers** names the new customer with a hollow dot.
+Fathom adds the customer and links it to the record, each as a draft of its own. You're done when the record's **Customers** names the new customer with a violet ring.
 
 ### See a Record's Details
 
@@ -60,7 +60,7 @@ You're done when the record's details are open beside the table.
 1. Select a cell and start typing, or select a value in the details.
 1. Press Enter to keep the change, or Esc to leave the value as it was.
 
-You're done when the changed value shows a hollow dot.
+You're done when the changed value shows a violet ring.
 
 ### Add a Column
 
@@ -87,7 +87,7 @@ To change or remove a column later, select its heading, then **Edit column…**.
 
 Each table can have up to 100 added columns, counting drafts to add one. Once it has 100, **New column** is greyed out, saying why. There is room again once a column's removal is approved, or a draft adding one is discarded.
 
-You're done when the new column shows in the table, with a hollow dot until you publish it.
+You're done when the new column shows in the table, with a violet ring until you submit it.
 
 ### Choose the Features a Project Needs
 
@@ -99,7 +99,7 @@ Esc closes the list and drops the features you picked.
 
 You choose a proposal's features the same way, or with **Choose features** under **Features** in its details. The **Features** page shows the same links, in its **Projects** and **Proposals** columns.
 
-You're done when the cell lists the features, with a hollow dot.
+You're done when the cell lists the features, with a violet ring.
 
 ### Add a New Feature to a Proposal
 
@@ -112,7 +112,7 @@ The feature starts in the first status that means Possible, as every new feature
 
 You can start from the proposal's **Features** cell in the table too: select it, press Enter and select **New feature**. The form then opens beside the table.
 
-You're done when the proposal's **Features** names the new feature with a hollow dot.
+You're done when the proposal's **Features** names the new feature with a violet ring.
 
 To see a proposal's features on the **Features** page, select **Features**, the row's name, in its details.
 

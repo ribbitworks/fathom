@@ -25,7 +25,7 @@ These principles come first:
 
 - **No instructional text:** If a screen needs explaining, the design is wrong. No hints, help lines, or placeholder sentences telling people what to do.
   - **Text always on screen:** The rule is for this text. A refusal may say what to do next, such as Choose a manager, or leave Reporting since empty.
-  - **Menus and dialogs:** A menu or dialog may state, in one short line, a fact needed at that moment, such as Nobody else sees these changes until they're published, but never how to use the control.
+  - **Menus and dialogs:** A menu or dialog may state, in one short line, a fact needed at that moment, such as Nobody else sees these changes until they're submitted, but never how to use the control.
   - **Labels:** One or two words. An optional field may add "(optional)" to its label.
   - **Not instruction:** Familiar patterns, such as a grip handle for dragging, speak for themselves. Saying what an action will do, as a confirmation does, is not instruction, and neither is reference material, such as what each role lets a user do.
 - **No assumptions:** Screens add no purposes, defaults, restrictions, or wording the maintainer has not asked for. Where something is unclear, it is left out and the maintainer is asked.
@@ -97,7 +97,7 @@ The rest follow from them:
   - **Example:** On People, choose Feature teams in Group by, and point at the +1 after Lorenza Thiel's name.
 - **A menu item's or button's "…":** A menu item that opens a dialog or a confirmation ends in "…", such as Edit column…, Approve draft… or Change password….
   - **Buttons:** A button that acts on something already there and opens a dialog ends in "…" too, such as Edit list…, Change class…, Edit…, Approve draft… or Reject draft….
-  - **Asking only sometimes:** One that asks first only sometimes has one too, such as Publish draft…, which asks only when other changes go with the draft.
+  - **Asking only sometimes:** One that asks first only sometimes has one too, such as Submit for approval…, which asks only when other changes go with it.
   - **No "…":** One that acts at once, even with Undo, or opens a side panel, has none, such as Delete view, Remove column or New feature team. On a private page, Remove page… and Remove column… ask first, so they have one, as [Asking first](ui-conventions/entering-and-saving.md#saving-and-undo) sets out. The dialog's own title has none either, such as Edit column.
   - **"New":** A button or menu item starting with "New" never has one, whether it opens a dialog, a form or a panel, such as New list, New account, New column or New feature. "New" already says more is coming, and the buttons look alike side by side.
   - **Drawn by:** The words themselves:
@@ -111,7 +111,7 @@ The rest follow from them:
 - [Drafts, Values and Access](ui-conventions/drafts-and-values.md): How drafts, values and data classes are marked, and what a role without access sees.
 - [Dates, Timelines and Boards](ui-conventions/dates-timelines-and-boards.md): How days and months are shown and typed, the shared timeline, and boards of cards.
 - [Pages and Panels](ui-conventions/pages-and-panels.md): The top bar, the page heading, links to records, history, details panels, focus, and Help pages.
-- [Entering and Saving Data](ui-conventions/entering-and-saving.md): Fields, choices, entering data from the keyboard, saving and undo, refusals, and publishing.
+- [Entering and Saving Data](ui-conventions/entering-and-saving.md): Fields, choices, entering data from the keyboard, saving and undo, refusals, and submitting.
 - [Tables, Addresses and Search](ui-conventions/tables.md): Tables, their views and groupings, what the address keeps, exporting, and search.
 
 ## Planned
@@ -129,7 +129,7 @@ Where Fathom doesn't yet follow the conventions, by the section that sets each o
 - **[Links to Records](ui-conventions/pages-and-panels.md#links-to-records):** Each record's [record key](../design/domain-model.md#change-and-history-entities) shown beside its name wherever a project or proposal is named with its ID, and links to records in a table's cells.
 - **[Details Panels](ui-conventions/pages-and-panels.md#details-panels):**
   - A project's details, whose Show milestones sits beside the Milestones heading, with no outline, and Add milestone under the list with a + before it; both move under the list, Add milestone first ([issue #35](https://github.com/ribbitworks/fathom/issues/35)).
-  - A person's details beside the Org chart, which have no ⋯ to discard or publish their draft, since the Org chart has no table to give the menu.
+  - A person's details beside the Org chart, which have no ⋯ to discard or submit their draft, since the Org chart has no table to give the menu.
 - **[Fields](ui-conventions/entering-and-saving.md#fields):** The fields with no × yet ([issue #182](https://github.com/ribbitworks/fathom/issues/182), [issue #195](https://github.com/ribbitworks/fathom/issues/195)).
 - **[Saving and Undo](ui-conventions/entering-and-saving.md#saving-and-undo):** The Application settings page, which confirms a save in a notification with no Undo, and doesn't ask when left with a change unsaved ([issue #64](https://github.com/ribbitworks/fathom/issues/64)); accounts, edited in a dialog with Save, and changing an account's roles, which doesn't ask first ([issue #252](https://github.com/ribbitworks/fathom/issues/252)).
 - **[Refusals](ui-conventions/entering-and-saving.md#refusals):** A table's empty row, which names the server's refusal of a new record in a notification, not under the row ([issue #947](https://github.com/ribbitworks/fathom/issues/947)); and the Fill form, whose Fill can miss a click when leaving a field shows or takes away the reason under it ([issue #941](https://github.com/ribbitworks/fathom/issues/941)).

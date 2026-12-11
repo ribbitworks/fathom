@@ -1,6 +1,6 @@
 # Drafts page
 
-The **Drafts** page, under **History** in the left-hand menu, lists the drafts in a table, newest first. Here approvers approve or reject drafts, and you publish or discard your own changes a few at a time.
+The **Drafts** page, under **History** in the left-hand menu, lists the drafts in a table, newest first. Here approvers approve or reject drafts, and you submit or discard your own changes a few at a time.
 
 ## What to Know First
 
@@ -8,17 +8,17 @@ The **Drafts** page, under **History** in the left-hand menu, lists the drafts i
 - **Who sees what:** you see the drafts of what your role lets you see, such as the plan, features, people or configuration.
 - **Tabs:** the page has up to three tabs beside its heading. Each tab shows how many drafts it holds.
   - **To decide** holds the drafts you can approve or reject now. Only roles that approve drafts have it.
-  - **Not published** holds your own changes that you haven't published yet. Only roles that make changes have it.
-  - **All drafts** holds every published draft, waiting or rejected. Everyone who opens the page has it, and nothing is decided here.
+  - **Private** holds your own changes that you haven't submitted yet. Only roles that make changes have it.
+  - **All drafts** holds every submitted draft, waiting or rejected. Everyone who opens the page has it, and nothing is decided here.
 - **Where it opens:** the page opens on the tab you last left it on, or the first time on the first tab your role has.
 - **Rows:** each row is one draft, with these columns:
   - **Record** names what it changes. An allocation is named by its person and work, such as **Casey Fictional on Checkout**.
   - **Change** says whether the draft adds, changes, removes or reorders it.
-  - **State** reads **Waiting**, **Rejected** or **Not published**.
+  - **State** reads **Waiting**, **Rejected** or **Private**.
   - **What changes** shows each value, such as a new site. Files added and removed are named as the [Change history](change-history.md#read-an-entry) names them. Filling a planned hire also says which feature teams the person joins and leads once it's approved, naming the person and each team.
   - **Type** and **Area** say what kind of record it is, and where in Fathom it lives.
     - A draft of an added column names its table after it, such as **Tier on Proposals**. Its area is that of the table's records, such as **The plan** for a column on **Proposals**, and the same approvers decide it.
-  - **Made by** names who made the draft. The **Not published** tab leaves it out, since those are all yours.
+  - **Made by** names who made the draft. The **Private** tab leaves it out, since those are all yours.
   - **Drafted** is the day the draft was made.
   - **Reason** says why a rejected draft was rejected.
 - **Tick boxes:** you tick rows to act on several at once. The buttons for them show at the right of the page's heading, only while rows are ticked.
@@ -88,43 +88,43 @@ You can discard a draft you changed. See [Drafts](drafts.md#what-happens-to-a-dr
 1. Select **To decide** or **All drafts**.
 1. Open the draft's row's **⋯** menu, or the **⋯** at the top of its details.
 1. Select **Discard draft**. If the draft was rejected, you can select **Resubmit** instead, to send it for approval again unchanged.
-1. If you discarded the draft, select **Publish** in the top bar. Others still see the draft until you do.
+1. If you discarded the draft, select **Private** in the top bar, then **Submit**. Others still see the draft until you do.
 
 You're done when a discarded draft leaves the table, and its record is back as it was. A notice offers **Undo**. A resubmitted draft reads **Waiting** again.
 
-### Publish Some of Your Changes
+### Submit Some of Your Changes
 
-**Publish** in the top bar publishes all your changes at once, except changes you made under another role that your current role can't make. To publish only some of them:
+**Submit for approval…**, under **Private** in the top bar, submits all your changes at once, except changes you made under another role that your current role can't make. To submit only some of them:
 
-1. Select **Not published**.
-1. Tick each change you want to publish. Changes that must go with it are ticked too. To see which changes a tick box is linked to, point at it.
-1. Select the **Publish** button at the right of the page's heading. It names how many are ticked, such as **Publish 2 changes**.
+1. Select **Private**.
+1. Tick each change you want to submit. Changes that must go with it are ticked too. To see which changes a tick box is linked to, point at it.
+1. Select the **Submit** button at the right of the page's heading. It names how many are ticked, such as **Submit 2 changes…**.
 
 Changes are linked when one uses another, such as a new choice in a new list, or when you made them in one step, such as filling a planned hire. If a linked change is hidden by your search or filter, you can't tick the change until you show it.
 
 If someone else changed the same value meanwhile, Fathom asks which to keep. See [Drafts](drafts.md#when-someone-else-changed-it-too).
 
-You're done when the changes leave **Not published**. They now wait for approval, under **All drafts**. A change you made under another role that your current role can't make stays under **Not published**; switch roles to publish it.
+You're done when the changes leave **Private**. They now wait for approval, under **All drafts**. A change you made under another role that your current role can't make stays under **Private**; switch roles to submit it.
 
 ### Discard Some of Your Changes
 
-1. Select **Not published**.
+1. Select **Private**.
 1. Tick each change you want to discard. Changes that must go with it are ticked too.
 1. Select the **Discard** button at the right of the page's heading, such as **Discard 2 changes…**.
 1. Select **Discard**. Discarding can't be undone.
 
-You're done when the changes leave **Not published**. The records are back as they were.
+You're done when the changes leave **Private**. The records are back as they were.
 
 ## Marks and Terms
 
-- **A dot** before a record's name marks its draft: yellow while it waits, hollow while it's your own unpublished change, and red in a ring once rejected. The rows have no other draft marks. See [Drafts](drafts.md#marks).
+- **A mark** before a record's name marks its draft: a yellow dot while it waits, a violet ring while it's your own private change, and a red dot in a ring once rejected. The rows have no other draft marks. See [Drafts](drafts.md#marks).
 - **Waits on a rejected draft**, in a grey box after the name, means the draft depends on one that was rejected. It can't be decided until that one is resubmitted.
 - **Needs another approver**, in a grey box after the name, marks a draft you changed yourself. Someone else must approve it, though you can still reject it. A role with **Approve own drafts**, such as the Engineering Director, can approve its own.
 - **Needs another approver** can also mark a draft you didn't change, after someone undoes a change to the same record. Another approver can approve it. If there isn't one, ask whoever made the draft to discard it and draft it again, or ask an administrator to give your role **Approve own drafts**.
 - **Needs another approver** also marks a draft of a list, or of a list's choices or their order, when your role can't see the list's class, such as a Personal list, and a draft of a person holding details your role can't see, such as an end date. Its details say why, and someone who sees them must decide it.
 - **Needs another approver** also marks the drafts of filling a planned hire when your role can't see all the fill holds: the start and end dates of whoever fills it, or the feature teams it moves to them, with their dates. You can't approve or reject them. Their details say why, and someone who sees them must decide them.
 - **Needs another approver** also marks a draft whose approval takes along one someone else must approve, such as a feature given a new choice made on **Lists**, when your role can't approve the choice, or filled in a column still drafted to be added that you changed yourself. It stays on **To decide**, since you can still reject it.
-- **A greyed-out tick box** on **Not published** is on a change linked to one your search or filter hides.
+- **A greyed-out tick box** on **Private** is on a change linked to one your search or filter hides.
 - **Another approver needed** opens when you can't decide any of the drafts involved: your role doesn't decide their area, or they need another approver. Nothing is approved or rejected.
   - When you approve, the drafts involved are the ones you ticked and those they depend on.
   - When you reject, they're the ones you ticked and those that use them.
@@ -132,4 +132,4 @@ You're done when the changes leave **Not published**. The records are back as th
 
 ## Where Changes Go
 
-Approved drafts go live at once. Approving and rejecting are recorded in the [change history](change-history.md), and so are your changes, once you publish them.
+Approved drafts go live at once. Approving and rejecting are recorded in the [change history](change-history.md), and so are your changes, once you submit them.

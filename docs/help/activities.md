@@ -7,7 +7,7 @@
 - **An activity:** work that needs staffing but isn't part of the product, such as testing a release or moving a customer's data. It belongs to exactly one release or one project.
 - **Release and Project:** each activity has one of the two filled in. The other stays empty.
 - **Like a feature:** an activity has a status, priority, size, risk, **Needed by**, effort and feature team, as a feature does, but no target cycle. Its release or project says when it happens.
-- **Drafts:** every change you make here is a draft. Nobody else sees it until you select **Publish** in the top bar. A hollow dot marks a change you haven't published yet.
+- **Drafts:** every change you make here is a draft. Nobody else sees it until you submit it from **Private** in the top bar. A violet ring marks a change only you see.
 - **Approval:** a draft goes live once someone whose role approves features and releases approves it on the **Drafts** page.
 
 See [Drafts](drafts.md) for more.
@@ -24,7 +24,7 @@ See [Drafts](drafts.md) for more.
 
 If you choose neither, Fathom says "Choose a release or a project" under **Release**, and adds nothing.
 
-You're done when the activity shows in the table with a hollow dot.
+You're done when the activity shows in the table with a violet ring.
 
 To add several quickly, type or paste them into the empty row at the end of the table, one to a line. Press Tab to go on to the next column your role can fill in, skipping those it can't. If Fathom refuses one row, it adds none of them.
 
@@ -44,7 +44,7 @@ You can also make changes in an activity's details, which open beside the table:
 
 In the details, an activity's **Release** and **Project** are links. Select the release to open its schedule on **Releases**, or the project to open its details on **Projects**.
 
-You're done when the changed value shows a hollow dot.
+You're done when the changed value shows a violet ring.
 
 ### Choose an Activity's Colour
 
@@ -65,7 +65,7 @@ An activity can move to another release or project, such as when a migration mov
 1. Press Enter, and choose the release or project it moves to.
 1. Press Enter.
 
-Choosing a release clears its project, and choosing a project clears its release. You're done when the new release or project shows in the row, with a hollow dot.
+Choosing a release clears its project, and choosing a project clears its release. You're done when the new release or project shows in the row, with a violet ring.
 
 ### Find Activities
 
@@ -99,7 +99,7 @@ You can fill the new column's cells straight away. Whoever approves features app
 
 Each table can have up to 100 added columns, counting drafts to add one. Once it has 100, **New column** is greyed out, saying why. There is room again once a column's removal is approved, or a draft adding one is discarded.
 
-You're done when the new column shows in the table, with a hollow dot until you publish it.
+You're done when the new column shows in the table, with a violet ring until you submit it.
 
 ### Count Activities
 

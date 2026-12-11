@@ -8,11 +8,11 @@ Your pages are **Features**, **Activities** and **Projects**, under **Plan** in 
 
 - **Features:** a feature is a body of work that one feature team delivers. It targets a cycle, a planning period such as a quarter.
 - **Projects and proposals:** a project is work delivered to customers. A proposal is work offered or requested that may become a project. A project's milestones are its dated points, such as a delivery to the customer.
-- **Drafts:** your changes are drafts. Nobody else sees them until you select **Publish** in the top bar, and they go live once someone approves them. Your own drafts need another approver, such as a Project Manager or the Engineering Director.
+- **Drafts:** your changes are drafts. Nobody else sees them until you submit them from **Private** in the top bar, and they go live once someone approves them. Your own drafts need another approver, such as a Project Manager or the Engineering Director.
 
 ## Plan the Features
 
-Once you've made your changes, select **Publish** in the top bar.
+Once you've made your changes, select **Private** in the top bar, then **Submit**.
 
 ### Add a Feature
 
@@ -54,7 +54,7 @@ You can fill its cells straight away. See [Activities](activities.md#add-a-colum
 
 ## Keep Projects and Proposals Current
 
-Once you've made your changes, select **Publish** in the top bar.
+Once you've made your changes, select **Private** in the top bar, then **Submit**.
 
 ### Add Customers, Proposals and Projects
 
@@ -95,7 +95,7 @@ You can fill its cells straight away. To add one to **Projects**, **Customers** 
 1. On **Projects**, select the project's **Features** cell, and press Enter.
 1. Pick each feature the project needs.
 1. Press Enter again to finish.
-1. Select **Publish** in the top bar.
+1. Select **Private** in the top bar, then **Submit**.
 
 You choose a proposal's features the same way. See [Projects](projects.md#choose-the-features-a-project-needs).
 
