@@ -5,8 +5,10 @@
 import {
   type ColumnValue,
   type ColumnValueMap,
+  columnValueMaps,
   columnValueMapsOf,
   type Field,
+  type HeldColumnValues,
   type List,
   optionalColumnValueMaps,
   type SomeColumnValues,
@@ -85,6 +87,28 @@ export const withLiveValues = <Held>(
     Object.entries(held ?? {}).filter(([key]) => !changed.includes(key)),
   ),
   ...live,
+});
+
+// Values held apart from a record, such as a person's coming ones, with those of the columns a draft
+// changes put back as they are live.
+export const withLiveHeld = (
+  held: HeldColumnValues | undefined,
+  columns: readonly string[],
+  live: HeldColumnValues | undefined,
+): HeldColumnValues => ({
+  links: {},
+  ...held,
+  // Object.fromEntries can't keep each map's own type, which the held values' maps have.
+  ...(Object.fromEntries(
+    (["values", ...columnValueMaps] as const).flatMap((map) => {
+      /* eslint-disable security/detect-object-injection -- the map is one of the held values' own */
+      const values = withLiveValues<unknown>(held?.[map], columns, live?.[map]);
+      return Object.keys(values).length === 0 && held?.[map] === undefined
+        ? []
+        : [[map, values]];
+      /* eslint-enable security/detect-object-injection */
+    }),
+  ) as Partial<HeldColumnValues>),
 });
 
 export function liveRecordsOf<Rec extends CellRecord>(

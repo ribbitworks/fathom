@@ -295,8 +295,8 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `77CA` Select the details button of 'Simone Jean', then **Show timeline** at the end of the details.
   - **Expected:**
     - The timeline opens under the details.
-    - Its day one year after the start reads "**Position** Software Engineer changed from Test Engineer", then "**Level** P3 changed from P2".
-    - The earliest day reads **Start**, then "**Position** Test Engineer", **Reports to** and 'Viktoria Holmberg', "**Level** P2", then "**Site** Corran Quay".
+    - Its day one year after the start reads "**Position** Software Engineer changed from Test Engineer", then "**Grade** P3 changed from P2".
+    - The earliest day reads **Start**, then "**Position** Test Engineer", **Reports to** and 'Viktoria Holmberg', "**Grade** P2", then "**Site** Corran Quay".
   - **Notes:**
 
 ### PEOPLE-TIME-08: A Change of Manager Planned for a Later Date
@@ -578,20 +578,23 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `D8A4` Select the **Site** cell of 'Simone Jean', press Enter, and choose 'Ashgrove'.
-  - **Expected:** **Site** reads 'Ashgrove', after a hollow yellow dot.
+  - **Expected:** **Site** reads 'Ashgrove', after a violet ring.
   - **Notes:**
 
 - [ ] `40BE` Select **Today** in the date row.
-  - **Expected:** **Site** reads 'Corran Quay' alone, after a hollow yellow dot.
+  - **Expected:**
+    - **Site** reads 'Corran Quay' alone, with no mark.
+    - **Next change** reads the date chosen, after a violet ring.
   - **Notes:**
 
 - [ ] `F37C` Select the details button of 'Simone Jean'.
   - **Expected:** In the details, **Site**:
-    - Reads 'Corran Quay', after a hollow yellow dot.
+    - Reads 'Corran Quay', with no mark.
     - Then, in grey, 'Ashgrove from' the date chosen.
+    - **Next change** reads the date chosen, after a violet ring.
   - **Notes:**
 
-- [ ] `19E6` Open **Drafts** from the left-hand menu, then **Not published**.
+- [ ] `19E6` Open **Drafts** from the left-hand menu, then **Private**.
   - **Expected:** The row of 'Simone Jean' reads, under **What changes**, "**Site** from Corran Quay to Ashgrove on" the date chosen.
   - **Notes:**
 

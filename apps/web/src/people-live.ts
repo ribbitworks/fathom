@@ -3,13 +3,19 @@
 // The People table's people as live or as the Draft menu shows them.
 
 import {
+  columnOfComing,
   leftBy,
   type Field,
   type Person,
   type PersonDraft,
   type Show,
 } from "@fathom/shared";
-import { liveRecordsOf, recordsAsShown } from "./live-records.ts";
+import {
+  liveRecordsOf,
+  recordsAsShown,
+  withLiveHeld,
+  withLiveValues,
+} from "./live-records.ts";
 import { today } from "./today.ts";
 import { type ChangesFrom } from "./person-change.ts";
 import { detailKeys } from "./people-rows.ts";
@@ -128,6 +134,21 @@ function makeLivePeople(people: readonly Person[]): Person[] {
         back.comingIsManager = was.comingIsManager;
         back.comingIsManagerFrom = was.comingIsManagerFrom;
       }
+    }
+    const columns = [
+      ...new Set(draft.changed.flatMap((key) => columnOfComing(key) ?? [])),
+    ];
+    if (columns.length > 0) {
+      back.comingValues = withLiveHeld(
+        person.comingValues,
+        columns,
+        was.comingValues,
+      );
+      back.comingValuesFrom = withLiveValues(
+        person.comingValuesFrom,
+        columns,
+        was.comingValuesFrom,
+      );
     }
     return back;
   };
