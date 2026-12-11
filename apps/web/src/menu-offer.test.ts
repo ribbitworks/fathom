@@ -109,7 +109,31 @@ describe("a record's menu offer", () => {
     ).toEqual({ ...nothing, discard: true, remove: true });
   });
 
-  it("offers resubmitting and discarding a rejected draft", () => {
+  it("offers submitting, not resubmitting, a rejected draft given back to the user as their own", () => {
+    expect(
+      recordMenuOffer(
+        facts({
+          changes: true,
+          ownDraft: { state: "rejected", unpublished: true, discardable: true },
+          shownAction: "changed",
+        }),
+      ),
+    ).toEqual({ ...nothing, publish: true, discard: true, remove: true });
+  });
+
+  it("offers neither submitting nor resubmitting a rejected change given back while it saves", () => {
+    expect(
+      recordMenuOffer(
+        facts({
+          changes: true,
+          ownDraft: { state: "rejected", unpublished: true, saving: true },
+          shownAction: "changed",
+        }),
+      ),
+    ).toEqual({ ...nothing, remove: true });
+  });
+
+  it("offers resubmitting and discarding a draft rejected where it stands", () => {
     expect(
       recordMenuOffer(
         facts({
