@@ -108,6 +108,7 @@ export async function readUnpublished(
         changes: linked.map(({ change: row, key, uses }) => ({
           subject: subjectOf(versions, row, actor),
           ...(wantsNoDraft(row) ? { discarded: true } : {}),
+          ...(row.reason === null ? {} : { reason: row.reason }),
           ...(orders.has(row.recordType) || wantsNoDraft(row)
             ? {}
             : { action: row.action as Change["action"] }),
