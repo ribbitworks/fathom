@@ -8,6 +8,8 @@ import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { permissionGrid } from "./access.ts";
 import {
+  changedTogether,
+  togetherWith,
   draftSight,
   unseenMark,
   isDraftKind,
@@ -33,6 +35,22 @@ import {
 
 const message = (result: { error?: { issues: { message: string }[] } }) =>
   result.error?.issues[0]?.message;
+
+describe("the fields a field means one thing with", () => {
+  const ofFeature = togetherWith(changedTogether.feature);
+
+  it("are its group's, whichever of the group is named", () => {
+    expect(ofFeature("startCycle")).toEqual(["startStreamId", "startCycle"]);
+    expect(ofFeature("targetStreamId")).toEqual([
+      "targetStreamId",
+      "targetCycle",
+    ]);
+  });
+
+  it("are the field alone outside every group", () => {
+    expect(ofFeature("name")).toEqual(["name"]);
+  });
+});
 
 describe("draftsRequestSchema", () => {
   it("accepts drafts of any kind", () => {

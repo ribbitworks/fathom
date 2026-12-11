@@ -473,6 +473,8 @@ describe("the dialog changing one cycle's length", () => {
       description: null,
       targetStreamId: streamId,
       targetCycle: "2027-07-01",
+      startStreamId: null,
+      startCycle: null,
       ...more,
     });
     serverAnswers({

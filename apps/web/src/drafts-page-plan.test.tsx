@@ -359,6 +359,8 @@ describe("the Drafts page", () => {
               links: {},
               targetStreamId: streamOfCycles.id,
               targetCycle: second?.startsOn,
+              startStreamId: null,
+              startCycle: null,
               estimateHours: null,
               featureTeamId: null,
               description: null,
