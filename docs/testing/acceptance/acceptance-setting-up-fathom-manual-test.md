@@ -37,7 +37,7 @@ This test uses [Change a Generated Password](../manual-test-basics.md#change-a-g
 
 ## Terms
 
-[Manual Test Basics](../manual-test-basics.md#terms) defines the terms every test uses, such as marks, a row's slot, the Publish button and the tick box. This test adds:
+[Manual Test Basics](../manual-test-basics.md#terms) defines the terms every test uses, such as marks, a row's slot, the Private button and the tick box. This test adds:
 
 - **Copy the rows of a file:** open the file named in the text editor, select every line but the first, and copy them.
 - **Typed dates:** unlike the Basics' dates, this test's steps type dates as digits with no separators, such as `20270101`.
@@ -93,7 +93,7 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
   - **Expected:**
     - Four rows are added under **Manager**, in the order of the file: `Software Engineer`, `Test Engineer`, `Engineering Manager` and `Engineering Director`.
     - Each has its description from the file.
-    - Each has a hollow yellow dot in its slot.
+    - Each has a violet ring in its slot.
   - **Notes:**
 
 ### SETUP-03: A List of Sites Is Made and Pasted In
@@ -127,7 +127,7 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
   - **Notes:**
 
 - [ ] `0F1C` Paste.
-  - **Expected:** `Harbourside` and `Northmere` are listed, each with its description and a hollow yellow dot in its slot.
+  - **Expected:** `Harbourside` and `Northmere` are listed, each with its description and a violet ring in its slot.
   - **Notes:**
 
 ### SETUP-04: A Column Uses the New List
@@ -163,7 +163,7 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
 - [ ] `DFB9` Select **Add column**.
   - **Expected:**
     - The dialog closes.
-    - The table has a **Site** column, with a hollow yellow dot before its name.
+    - The table has a **Site** column, with a violet ring before its name.
   - **Notes:**
 
 ### SETUP-05: A Schedule Is Set Up With Its Cycles
@@ -196,7 +196,7 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
 - [ ] `AB34` Select **Add schedule**.
   - **Expected:**
     - A notification says "Drafted the new schedule."
-    - The side panel is headed with a hollow yellow dot before `Fictional Mainline`.
+    - The side panel is headed with a violet ring before `Fictional Mainline`.
     - "None" is under **Cycles**.
   - **Notes:**
 
@@ -238,7 +238,7 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
 
 - [ ] `6B27` Replace the value with `7`, and press Enter.
   - **Expected:**
-    - **Hours a day** reads "7" after a hollow yellow dot.
+    - **Hours a day** reads "7" after a violet ring.
     - Under it, "8" follows a green dot.
   - **Notes:**
 
@@ -249,7 +249,7 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
 **Preconditions:** SETUP-06 done.
 
 - [ ] `7F64` Run Submit.
-  - **Expected:** The Publish button, which read **Publish 11 changes**, is gone.
+  - **Expected:** The Private button, which read **Private (11)**, is gone.
   - **Notes:**
 
 ### SETUP-08: The Project Manager Signs In for the First Time
@@ -343,7 +343,7 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
   - **Expected:**
     - The panel shows `Odile Brandt`.
     - Her row reads `EMP-100` in **ID**, "Engineering Director" in **Position** and "Hired" in **State**.
-    - Her row has a hollow yellow dot in its slot.
+    - Her row has a violet ring in its slot.
     - The count reads "1 person on" and today's date.
   - **Notes:**
 
@@ -367,7 +367,7 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
 
 - [ ] `30FC` Paste.
   - **Expected:**
-    - Six rows are shown under `Odile Brandt`, one for each line. All but `Ada Quill` and `Dara Finch` have a hollow yellow dot in their slot.
+    - Six rows are shown under `Odile Brandt`, one for each line. All but `Ada Quill` and `Dara Finch` have a violet ring in their slot.
     - Under the row of `Ada Quill`, red text reads "Choose Yes or No for Has reports", and her **Has reports** box is clear.
     - Under the row of `Dara Finch`, red text reads "No Position called Sofware Engineer", and her **Position** cell is empty.
     - `Bram Oakes` reads "Software Engineer" in **Position**, with capitals.
@@ -389,14 +389,14 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
 - [ ] `C9F0` Select the **Position** cell of `Dara Finch`, type `Soft`, and choose **Software Engineer**.
   - **Expected:**
     - No red text shows.
-    - Each of the six rows has a hollow yellow dot in its slot.
+    - Each of the six rows has a violet ring in its slot.
     - `Dara Finch` reads "Software Engineer" in **Position**.
     - Each of the seven rows reads "Hired" in **State**, and only `Odile Brandt` and `Ada Quill` have **Has reports** checked.
     - The count reads "7 people on" and today's date.
   - **Notes:**
 
 - [ ] `F17C` Run Submit.
-  - **Expected:** The Publish button is gone.
+  - **Expected:** The Private button is gone.
   - **Notes:**
 
 ### SETUP-12: The Project Manager Approves the People

@@ -235,12 +235,12 @@ The file holds what the tab shows, and is named after the tab, such as **fathom_
 
 See [People](people.md#export-people) for what the file holds.
 
-### Publish, Discard or Resubmit a Draft
+### Submit, Discard or Resubmit a Draft
 
 Each row's **⋯** menu, and the **⋯** at the top of its details, offers:
 
 - **Submit for approval…** for your own private change.
-- **Discard draft** for your own draft, or for a release a change to its schedule's cycles moves, which anyone who changes schedules can discard.
+- **Discard private change** for your own private change, and **Discard draft** for your own draft, or for a release a change to its schedule's cycles moves, which anyone who changes schedules can discard.
 - **Resubmit** once its draft is rejected.
 
 On **Cycles**, a cycle's menu names the change behind it, such as a change to its schedule's cycles, and acts on that change. See [Drafts](drafts.md#submit-or-discard-one-change).

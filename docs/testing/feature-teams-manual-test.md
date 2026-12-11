@@ -141,7 +141,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `B682` Type `Polly`, and select 'Polly Smith'.
   - **Expected:**
     - **Feature lead** reads 'Polly Smith'.
-    - A hollow yellow dot is before it.
+    - A violet ring is before it.
     - Under it, a green dot alone.
     - On the chart, the card reading 'Platform reliability' and "No feature lead" is gone.
     - The card of 'Polly Smith' is at the top of the team in its place.
@@ -150,7 +150,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `5C99` Run [Submit](manual-test-basics.md#submit).
-  - **Expected:** The Publish button is gone.
+  - **Expected:** The Private button is gone.
   - **Notes:**
 
 ### FT-03: A Workforce Administrator Adds and Removes
@@ -182,7 +182,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `492D` Select **Add**.
   - **Expected:**
-    - The panel's title is a hollow yellow dot, then `Fictional data team`.
+    - The panel's title is a violet ring, then `Fictional data team`.
     - On the chart, a card for 'Branson O'Keefe' is named `Fictional data team`.
   - **Notes:**
 
@@ -192,7 +192,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `3A39` Select **Remove feature team**, under the **Members** section.
   - **Expected:**
-    - The panel's title is a hollow yellow dot, then 'Data pipeline'.
+    - The panel's title is a violet ring, then 'Data pipeline'.
     - No row has a change button.
     - **Discard draft** is under the **Members** section.
     - **Remove feature team** is gone.
@@ -276,7 +276,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The list closes.
     - **Members** lists 'Rosendo Champlin'.
-    - A hollow yellow dot is before his name.
+    - A violet ring is before his name.
     - The outline is on the change button in the **Members** row.
   - **Notes:**
 
@@ -356,16 +356,16 @@ Proved by automated tests in `apps/web/src/org-chart-page-feature-team-changes.t
 - [ ] `E1AE` Press Enter.
   - **Expected:**
     - 'Branson O'Keefe' is in the list of members.
-    - A hollow yellow dot is before his name.
+    - A violet ring is before his name.
     - No date is after his name.
     - On the chart, a card for 'Branson O'Keefe' is under the team.
-    - That card has a hollow yellow dot before his name.
+    - That card has a violet ring before his name.
   - **Notes:**
 
 - [ ] `F487` Select **Today**.
   - **Expected:**
     - 'Branson O'Keefe' is still in the team panel's list of members.
-    - A hollow yellow dot is before his name.
+    - A violet ring is before his name.
     - After his name, in grey, "from" and the first day of next month, such as "from Dec 1, 2026".
   - **Notes:**
 
@@ -510,7 +510,7 @@ Covered by [FT-13](#ft-13-people-grouped-by-feature-teams).
     - **Members** doesn't list "SDET, TBD-".
     - A **Planned hires** row under **Members** lists "SDET, TBD-" and its number, in grey italics, after a hollow dot, followed by "#HIRE-" and a number.
     - Under it, in small grey text, it reads "No target date".
-    - The **Publish** button reads "Publish 1 change".
+    - The **Private** button reads "Private (1)".
   - **Notes:**
 
 - [ ] `2D6E` Select the change button in the **Feature lead** row, type `TBD-`, and choose "SDET, TBD-" and its number.
@@ -555,7 +555,7 @@ Covered by [FT-13](#ft-13-people-grouped-by-feature-teams).
     - The box above the list holds "SDET, TBD-" and its number, in red, outlined in red, with the cursor in it.
     - The list under it shows that planned hire.
     - Under **Feature lead**, in red: "Choose a day when the new lead is on this team".
-    - The **Publish** button still reads "Publish 1 change".
+    - The **Private** button still reads "Private (1)".
   - **Notes:**
 
 - [ ] `6E2B` Press Esc.

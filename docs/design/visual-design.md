@@ -174,7 +174,7 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
       - **Its draft section:** Starts with the draft's mark and any rejection's reason, then one line for each change, naming the field in semibold and setting each value apart, as in code, with who made the change.
     - **A list's menu:** Has a short section for its own draft and one for a new order of its choices, each with its mark, who made it, and any reason.
   - **Submitting:** As [Submitting](../standards/ui-conventions/entering-and-saving.md#submitting) sets out, with Private in the top bar beside the user's account.
-    - **The user's own draft:** Approvers cannot decide the user's own unpublished draft either, whose menu says only they see it until they publish it.
+    - **The user's own draft:** Approvers cannot decide the user's own private change either, whose menu says only they see it until they submit it.
   - **Actions:** Those who may edit resubmit a rejected draft, and discard one they changed; a new order is discarded with Discard new order. Approvers approve or reject a waiting draft from its menu, when their role approves drafts of its area.
     - **Rejected drafts:** A rejected draft offers Approvers nothing to decide until it is resubmitted, and a draft that depends on a rejected draft has Approve disabled, with "Waits on a rejected draft" under it.
     - **The account's own changes:** A draft this account changed, when its role does not let it approve its own, has Approve disabled, with "Needs another approver" under it, the same phrase as on the Drafts page; Reject stays.

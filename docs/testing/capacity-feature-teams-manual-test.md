@@ -243,7 +243,7 @@ Covered by [CAP-14](capacity-manual-test.md#cap-14-a-role-that-sees-no-tab-has-n
 - [ ] `F1A6` Press Enter.
   - **Expected:**
     - 'Christiano Schweisfurth' is still in the list of members.
-    - A hollow yellow dot is before his name.
+    - A violet ring is before his name.
     - His name is struck through.
   - **Notes:**
 
@@ -253,10 +253,10 @@ Covered by [CAP-14](capacity-manual-test.md#cap-14-a-role-that-sees-no-tab-has-n
 
 - [ ] `CC85` Search for `Christiano`.
   - **Expected:**
-    - The row of 'Christiano Schweisfurth' is tinted faint yellow.
+    - The row of 'Christiano Schweisfurth' isn't tinted.
     - A light green Live row is under it.
-    - In the tinted row, the cell two months ago names 'Payments core' with no dot.
-    - From last month on, the cells name 'Payments core' after a hollow yellow dot.
+    - In that row, the cell two months ago names 'Payments core' with no dot.
+    - From last month on, the cells name 'Payments core' after a violet ring.
     - Those names are struck through.
     - In the light green row, from last month on, each 'Payments core' has a green dot before its square.
   - **Notes:**
@@ -317,10 +317,10 @@ Covered by [CAP-14](capacity-manual-test.md#cap-14-a-role-that-sees-no-tab-has-n
 - [ ] `A772` Type `Pay`, then press Tab.
   - **Expected:**
     - The team list closes.
-    - The row is tinted faint yellow.
+    - The row isn't tinted.
     - A light green Live row is under it.
     - The cells before the one selected name no team.
-    - From the cell selected on, each cell names 'Payments core' after a hollow yellow dot.
+    - From the cell selected on, each cell names 'Payments core' after a violet ring.
   - **Notes:**
 
 - [ ] `D42A` Select the **Org chart** page in the left-hand menu.
@@ -335,7 +335,7 @@ Covered by [CAP-14](capacity-manual-test.md#cap-14-a-role-that-sees-no-tab-has-n
   - **Expected:**
     - The team panel opens, titled 'Payments core'.
     - 'Delbert Heidenreich' is in the **Members** row.
-    - A hollow yellow dot is before his name.
+    - A violet ring is before his name.
     - After his name, in grey, "from" and the first day of the month two months after the current one, such as "from Jan 1, 2027".
   - **Notes:**
 
@@ -351,8 +351,8 @@ Covered by [CAP-14](capacity-manual-test.md#cap-14-a-role-that-sees-no-tab-has-n
 
 - [ ] `8E9A` Press Delete.
   - **Expected:**
-    - The row is tinted faint yellow.
-    - In the cell and every cell to its right, 'Payments core' has a hollow yellow dot before its square.
+    - The row isn't tinted.
+    - In the cell and every cell to its right, 'Payments core' has a violet ring before its square.
     - Those names are struck through.
   - **Notes:**
 
@@ -479,7 +479,7 @@ Proved by automated tests in `apps/server/src/feature-teams-months.test.ts`.
   - **Expected:**
     - That cell and each later one name 'Payments core', after a hollow dot.
     - The shaded cells stay empty.
-    - The **Publish** button reads "Publish 1 change".
+    - The **Private** button reads "Private (1)".
   - **Notes:**
 
 **Afterwards:** Run Discard the Private Changes, and clear the search box.

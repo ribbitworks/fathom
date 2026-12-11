@@ -92,11 +92,11 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `08BD` Replace the value with `4`, and press Enter.
   - **Expected:**
-    - **Hours a day** reads "4" after a hollow yellow dot.
+    - **Hours a day** reads "4" after a violet ring.
     - Under it, "8" follows a green dot.
     - The change button of **Hours a day** has focus.
     - No notification shows.
-    - The Publish button reads **Publish 4 changes**.
+    - The Private button reads **Private (4)**.
   - **Notes:**
 
 - [ ] `B912` Press Cmd+Z on a Mac, or Ctrl+Z elsewhere.
@@ -112,7 +112,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Notes:**
 
 - [ ] `318F` Replace the value with `4`, and press Enter.
-  - **Expected:** **Hours a day** reads "4" after a hollow yellow dot.
+  - **Expected:** **Hours a day** reads "4" after a violet ring.
   - **Notes:**
 
 - [ ] `E18C` Run Submit.
@@ -152,7 +152,7 @@ Proved by automated tests in `apps/web/src/planning-settings-page.test.tsx`.
 
 - [ ] `0D22` Press Enter.
   - **Expected:**
-    - **Working days** reads "Mon to Sat" after a hollow yellow dot.
+    - **Working days** reads "Mon to Sat" after a violet ring.
     - Under it, "Mon to Fri" follows a green dot.
     - The change button of **Working days** has focus.
   - **Notes:**
@@ -176,7 +176,7 @@ Proved by automated tests in `apps/web/src/planning-settings-page.test.tsx`.
 
 - [ ] `C809` Press Esc.
   - **Expected:**
-    - **Working days** reads "Mon to Sat" after a hollow yellow dot.
+    - **Working days** reads "Mon to Sat" after a violet ring.
     - The red message is gone.
     - The change button of **Working days** has focus.
   - **Notes:**
@@ -189,7 +189,7 @@ Proved by automated tests in `apps/web/src/planning-settings-page.test.tsx`.
 
 - [ ] `53C3` Select "Monday" beside **Week starts on**, and choose **Sunday**.
   - **Expected:**
-    - **Week starts on** reads "Sunday" after a hollow yellow dot.
+    - **Week starts on** reads "Sunday" after a violet ring.
     - Under it, "Monday" follows a green dot.
     - **Working days** still reads "Mon to Sat".
   - **Notes:**
@@ -244,7 +244,7 @@ Proved by automated tests in `apps/web/src/planning-settings-page.test.tsx`.
   - **Notes:**
 
 - [ ] `7E66` Replace the value with `10`, and press Enter.
-  - **Expected:** **Default buffer** reads "10%" after a hollow yellow dot.
+  - **Expected:** **Default buffer** reads "10%" after a violet ring.
   - **Notes:**
 
 - [ ] `D295` Select the **Change history** page in the left-hand menu.
@@ -272,7 +272,7 @@ Proved by automated tests in `apps/web/src/planning-settings-page.test.tsx`.
   - **Notes:**
 
 - [ ] `DA6A` Replace the value with `4`, and press Enter.
-  - **Expected:** **Hours a day** reads "4" after a hollow yellow dot.
+  - **Expected:** **Hours a day** reads "4" after a violet ring.
   - **Notes:**
 
 - [ ] `6AB7` Run Submit.

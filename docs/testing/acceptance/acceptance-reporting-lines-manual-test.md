@@ -60,29 +60,29 @@ Run the test cases in order, in about 30 minutes, straight after [Setting Up Fat
 
 - [ ] `9C19` Select the **Reports to** cell of `Ada Quill`, press Enter, type `Odile`, and choose `Odile Brandt`.
   - **Expected:**
-    - The **Reports to** cell reads `Odile Brandt`, with a hollow yellow dot before it.
+    - The **Reports to** cell reads `Odile Brandt`, with a violet ring before it.
     - **Reporting since** holds today's date.
   - **Notes:**
 
 - [ ] `66CE` Select the **Reports to** cell of `Dara Finch`, press Enter, type `Odile`, and choose `Odile Brandt`.
-  - **Expected:** The **Reports to** cell of `Dara Finch` reads `Odile Brandt`, with a hollow yellow dot before it.
+  - **Expected:** The **Reports to** cell of `Dara Finch` reads `Odile Brandt`, with a violet ring before it.
   - **Notes:**
 
 - [ ] `32EA` Select the **Reports to** cell of `Emil Stone`, press Enter, type `Odile`, and choose `Odile Brandt`.
-  - **Expected:** The **Reports to** cell of `Emil Stone` reads `Odile Brandt`, with a hollow yellow dot before it.
+  - **Expected:** The **Reports to** cell of `Emil Stone` reads `Odile Brandt`, with a violet ring before it.
   - **Notes:**
 
 - [ ] `BE6A` Select the **Reports to** cell of `Bram Oakes`, press Enter, type `Ada`, and choose `Ada Quill`.
-  - **Expected:** The **Reports to** cell of `Bram Oakes` reads `Ada Quill`, with a hollow yellow dot before it.
+  - **Expected:** The **Reports to** cell of `Bram Oakes` reads `Ada Quill`, with a violet ring before it.
   - **Notes:**
 
 - [ ] `B9D9` Select the **Reports to** cell of `Cleo Marsh`, press Enter, type `Ada`, and choose `Ada Quill`.
-  - **Expected:** The **Reports to** cell of `Cleo Marsh` reads `Ada Quill`, with a hollow yellow dot before it.
+  - **Expected:** The **Reports to** cell of `Cleo Marsh` reads `Ada Quill`, with a violet ring before it.
   - **Notes:**
 
 - [ ] `BDF6` Select the **Reports to** cell of `Freya Holt`, press Enter, type `Ada`, and choose `Ada Quill`.
   - **Expected:**
-    - Each of the six rows reads its new manager, with a hollow yellow dot before it.
+    - Each of the six rows reads its new manager, with a violet ring before it.
     - `Odile Brandt` has no manager.
   - **Notes:**
 
@@ -99,7 +99,7 @@ Run the test cases in order, in about 30 minutes, straight after [Setting Up Fat
   - **Notes:**
 
 - [ ] `3955` Select the word **None** beside **Team name**, type `Keepers`, and press Enter.
-  - **Expected:** **Team name** reads `Keepers`, with a hollow yellow dot before it.
+  - **Expected:** **Team name** reads `Keepers`, with a violet ring before it.
   - **Notes:**
 
 - [ ] `7E5D` Select the details button in the row of `Ada Quill`.
@@ -109,7 +109,7 @@ Run the test cases in order, in about 30 minutes, straight after [Setting Up Fat
   - **Notes:**
 
 - [ ] `1FED` Select the word **None** beside **Team name**, type `Lamp crew`, and press Enter.
-  - **Expected:** **Team name** reads `Lamp crew`, with a hollow yellow dot before it.
+  - **Expected:** **Team name** reads `Lamp crew`, with a violet ring before it.
   - **Notes:**
 
 - [ ] `3B45` Close the details with the **×** at their top right.
@@ -123,31 +123,31 @@ Run the test cases in order, in about 30 minutes, straight after [Setting Up Fat
 **Preconditions:** LINES-02 done. **People** page open.
 
 - [ ] `B58B` Select the **Site** cell of `Odile Brandt`, press Enter, and choose `Harbourside`.
-  - **Expected:** The cell reads `Harbourside`, with a hollow yellow dot before it.
+  - **Expected:** The cell reads `Harbourside`, with a violet ring before it.
   - **Notes:**
 
 - [ ] `A1B3` Select the **Site** cell of `Ada Quill`, press Enter, and choose `Northmere`.
-  - **Expected:** The cell reads `Northmere`, with a hollow yellow dot before it.
+  - **Expected:** The cell reads `Northmere`, with a violet ring before it.
   - **Notes:**
 
 - [ ] `AB90` Select the **Site** cell of `Bram Oakes`, press Enter, and choose `Harbourside`.
-  - **Expected:** The cell reads `Harbourside`, with a hollow yellow dot before it.
+  - **Expected:** The cell reads `Harbourside`, with a violet ring before it.
   - **Notes:**
 
 - [ ] `C20B` Select the **Site** cell of `Cleo Marsh`, press Enter, and choose `Northmere`.
-  - **Expected:** The cell reads `Northmere`, with a hollow yellow dot before it.
+  - **Expected:** The cell reads `Northmere`, with a violet ring before it.
   - **Notes:**
 
 - [ ] `2E88` Select the **Site** cell of `Dara Finch`, press Enter, and choose `Harbourside`.
-  - **Expected:** The cell reads `Harbourside`, with a hollow yellow dot before it.
+  - **Expected:** The cell reads `Harbourside`, with a violet ring before it.
   - **Notes:**
 
 - [ ] `B4C7` Select the **Site** cell of `Emil Stone`, press Enter, and choose `Harbourside`.
-  - **Expected:** The cell reads `Harbourside`, with a hollow yellow dot before it.
+  - **Expected:** The cell reads `Harbourside`, with a violet ring before it.
   - **Notes:**
 
 - [ ] `93E7` Select the **Site** cell of `Freya Holt`, press Enter, and choose `Northmere`.
-  - **Expected:** Each of the seven rows reads its site, with a hollow yellow dot before it.
+  - **Expected:** Each of the seven rows reads its site, with a violet ring before it.
   - **Notes:**
 
 ### LINES-04: A Planned Hire Is Added
@@ -188,8 +188,8 @@ Run the test cases in order, in about 30 minutes, straight after [Setting Up Fat
   - **Expected:**
     - The panel shows `Fictional tide engineer`.
     - Its row reads "Request to hire" in **State** and `Ada Quill` in **Reports to**.
-    - Its row has a hollow yellow dot in its slot.
-    - The Publish button reads **Publish 8 changes**.
+    - Its row has a violet ring in its slot.
+    - The Private button reads **Private (8)**.
   - **Notes:**
 
 ### LINES-05: The End of a Probation Is Worked Out From the Start
@@ -215,7 +215,7 @@ Run the test cases in order, in about 30 minutes, straight after [Setting Up Fat
 - [ ] `2200` Select **Add column**.
   - **Expected:**
     - The dialog closes.
-    - A **Probation** column is at the right end of the table, with a hollow yellow dot before its name.
+    - A **Probation** column is at the right end of the table, with a violet ring before its name.
   - **Notes:**
 
 - [ ] `AC21` Select **New column**.
@@ -243,7 +243,7 @@ Run the test cases in order, in about 30 minutes, straight after [Setting Up Fat
 - [ ] `F857` Select **Add column**.
   - **Expected:**
     - The dialog closes.
-    - A **Probation ends** column is at the right end of the table, after **Probation**, with a hollow yellow dot before its name.
+    - A **Probation ends** column is at the right end of the table, after **Probation**, with a violet ring before its name.
     - The **Probation ends** column's name has an eye with a line through it before it.
   - **Notes:**
 
@@ -251,7 +251,7 @@ Run the test cases in order, in about 30 minutes, straight after [Setting Up Fat
   - **Expected:**
     - The cell reads "6 mo".
     - The **Probation ends** cell of `Fictional tide engineer` reads the last day of eight months from now, such as "Jul 31, 2027".
-    - The Publish button reads **Publish 10 changes**.
+    - The Private button reads **Private (10)**.
   - **Notes:**
 
 **Afterwards:** Run [Feature Teams](acceptance-feature-teams-manual-test.md) next, staying signed in, without publishing. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).

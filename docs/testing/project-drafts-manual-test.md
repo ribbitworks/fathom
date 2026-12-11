@@ -64,9 +64,9 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `4BC5` Select **Add**.
   - **Expected:**
     - The side panel is now headed `Testing Customer`.
-    - A hollow yellow dot is before the heading.
+    - A violet ring is before the heading.
     - The table has a row for it.
-    - The row has a hollow yellow dot in its slot.
+    - The row has a violet ring in its slot.
   - **Notes:**
 
 ### PROJ-03: The Product Manager Adds a Proposal and Changes Its Status
@@ -93,14 +93,14 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `880E` Select **Add**.
   - **Expected:**
     - The side panel is headed `Testing Proposal`.
-    - A hollow yellow dot is before the heading.
+    - A violet ring is before the heading.
     - **Status** reads "Open".
   - **Notes:**
 
 - [ ] `0B36` In the table, select the **Status** cell of `Testing Proposal`, press Enter, and choose **Won**.
   - **Expected:**
     - The cell reads "Won".
-    - The row's slot still has its hollow yellow dot.
+    - The row's slot still has its violet ring.
     - Pointing at the dot shows "Draft: added".
     - The side panel shows **Status** as "Won".
   - **Notes:**
@@ -144,7 +144,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `82C4` Select **Add**.
   - **Expected:**
     - The side panel is headed `Testing Project`.
-    - A hollow yellow dot is before the heading.
+    - A violet ring is before the heading.
     - It shows the person picked as **Owner**, `Testing Customer` and `Testing Proposal`.
     - **First milestone**, **Last milestone** and **Next delivery** read "None".
     - Under **Milestones** are "None" and an **Add milestone** button.
@@ -171,7 +171,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:**
     - The dialog closes.
     - Under **Milestones**, `Pilot` shows on one line.
-    - A hollow yellow dot is before `Pilot`.
+    - A violet ring is before `Pilot`.
     - Under `Pilot`, the date for `2030-03-15` and ", customer delivery".
     - The **⋯** button is at the right of the panel.
   - **Notes:**
@@ -244,7 +244,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:**
     - The form closes, and the side panel shows `Sign-off`'s details.
     - `Sign-off` is added.
-    - It has a hollow yellow dot in its slot.
+    - It has a violet ring in its slot.
   - **Notes:**
 
 - [ ] `456E` Select the **×** on the "Project: TP-1 Testing Project" pill.
@@ -360,9 +360,9 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `9BE4` Select **Save**.
   - **Expected:**
-    - A hollow yellow dot is before `Sign-off`.
+    - A violet ring is before `Sign-off`.
     - **Last milestone** shows the date for `2030-10-15`.
-    - A hollow yellow dot is before that date.
+    - A violet ring is before that date.
     - Under it is the date for `2030-09-01`.
     - A green dot is before the date for `2030-09-01`.
   - **Notes:**
@@ -373,14 +373,14 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `D9DC` In the ⋯ menu of `Testing Project`, select **Remove project**.
   - **Expected:**
-    - A hollow yellow dot is in `Testing Project`'s slot.
+    - A violet ring is in `Testing Project`'s slot.
     - The row is struck through.
     - Its cells no longer open for editing.
   - **Notes:**
 
 - [ ] `7BA7` Open the ⋯ menu of `Testing Project` again.
   - **Expected:**
-    - The menu offers **Publish draft…** and **Discard draft**.
+    - The menu offers **Submit for approval…** and **Discard private change**.
     - It has no **Remove project**.
   - **Notes:**
 

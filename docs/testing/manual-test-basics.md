@@ -186,10 +186,10 @@ This deletes the installation's containers, its database, its secrets and its fo
   - A job's links: the link beside a job or task opens the page where it is done, and its **Help** link opens its section of the role's Help page.
 - **Appearance menu:** the choices **System**, **Light** and **Dark** under **Appearance** in the account menu.
 - **Role menu:** the choices under **Role** in the account menu, one for each role the account holds, shown only for an account with more than one role.
-- **Publish button:** the button in the top bar that reads **Publish** followed by the number of changes waiting, such as **Publish 4 changes**.
+- **Private button:** the button in the top bar, after a violet ring, that reads **Private** followed by the number of the account's private changes, such as **Private (4)**. It opens a menu listing the changes, then **Submit 4 for approval…**, **Show on Drafts** and **Discard 4…**.
 - **Mark:** a dot just before what a draft changes, such as a record's name, a value, a part such as a team's member, or a column's name, with no words beside it. Pointing at a dot shows its words, such as **Draft: added**.
   - Yellow: while the draft waits for approval.
-  - Hollow yellow: for the account's own unpublished changes.
+  - Violet ring: for the account's own private changes, which tint nothing.
   - Red in a ring: once the draft is rejected.
   - Green: marks a live value, the record as it is now, in a Live row or under a drafted value, and, under **Live only**, what a waiting draft would change.
   - Struck through: a removed record or part is struck through after its dot.
@@ -213,7 +213,7 @@ This deletes the installation's containers, its database, its secrets and its fo
   - While the rows are grouped: the two orders the headings can run in, such as **Earliest first** and **Latest first**, follow the groupings, under a line, and the menu ends with **Clear grouping**.
 - **Group heading:** the full-width row above each group of rows in a grouped table, naming the group, with how many rows it holds at its right.
 - **Column menu:** the menu that opens from a column's name in a table's header.
-- **⋯ menu:** the menu that opens from a **⋯** button, such as the one at the end of a table row, beside a list's name at the top of its panel, or beside the Publish button.
+- **⋯ menu:** the menu that opens from a **⋯** button, such as the one at the end of a table row, or beside a list's name at the top of its panel.
   - **A table row's:** it also opens from the **⋯** after its details button, or from a right-click anywhere on the row.
   - **A side panel's:** the **⋯** at the top of a side panel, just before its **×**, opens the same menu, less **Show details**.
 - **Details button:** the small button drawn as a box with a line down its right side, at the right of a row's **Name** cell, or its first cell where that column has no heading, with a **⋯** button after it, both shown while the row is pointed at.

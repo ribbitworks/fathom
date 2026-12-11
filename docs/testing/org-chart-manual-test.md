@@ -39,7 +39,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Restore t
 
 ## Terms
 
-[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as the chart, the finder, cards, bands, marks and the Publish button. This test adds:
+[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as the chart, the finder, cards, bands, marks and the Private button. This test adds:
 
 - **Date row:** the row between the finder and the chart, holding a **Date** box, a left arrow, a timeline, a right arrow and **Today**.
 - **Colour square:** the small rounded square of a team's colour just before its name on a card or in the **Teams** panel.
@@ -262,7 +262,7 @@ Proved by automated tests in `apps/server/src/org-chart.test.ts` and `apps/web/s
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, changed from ORG-09.
 
-**Preconditions:** Signed in with this account. **Org chart** page open from the left-hand menu, with **Reporting teams** chosen in the teams switch. The number on the Publish button written down.
+**Preconditions:** Signed in with this account. **Org chart** page open from the left-hand menu, with **Reporting teams** chosen in the teams switch. The number on the Private button written down.
 
 - [ ] `F922` On the card for 'Silje Holm-Schrøder', select the teal colour square before 'Platform team'.
   - **Expected:**
@@ -277,7 +277,7 @@ Proved by automated tests in `apps/server/src/org-chart.test.ts` and `apps/web/s
     - A notification says "Platform team now has the colour Grape.", with **Undo**.
     - The colour square before 'Platform team' is grape (purple).
     - The bands of the eight cards under her and the lines to them are grape.
-    - The Publish button's number is the one written down.
+    - The Private button's number is the one written down.
   - **Notes:**
 
 **Afterwards:** Run Restore the Seed Data.
@@ -286,7 +286,7 @@ Proved by automated tests in `apps/server/src/org-chart.test.ts` and `apps/web/s
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as ORG-10.
 
-**Preconditions:** Signed in with this account. **Org chart** page open from the left-hand menu, with **Reporting teams** chosen in the teams switch. The number on the Publish button written down.
+**Preconditions:** Signed in with this account. **Org chart** page open from the left-hand menu, with **Reporting teams** chosen in the teams switch. The number on the Private button written down.
 
 - [ ] `1CCE` On the card for 'Silje Holm-Schrøder', select 'Platform team'.
   - **Expected:**
@@ -303,11 +303,11 @@ Proved by automated tests in `apps/server/src/org-chart.test.ts` and `apps/web/s
   - **Expected:**
     - The box closes.
     - A notification says "Draft saved. The team's name becomes Platform crew once approved."
-    - The Publish button's number is one more than the number written down.
-    - The card is tinted faint yellow.
+    - The Private button's number is one more than the number written down.
+    - The card isn't tinted.
     - The card is taller.
     - It reads `Platform crew`.
-    - A hollow yellow dot is before it.
+    - A violet ring is before it.
     - Under that, a green dot before 'Platform team', in grey.
   - **Notes:**
 
@@ -318,7 +318,7 @@ Proved by automated tests in `apps/server/src/org-chart.test.ts` and `apps/web/s
     - Each team has "Led by" and its manager's name under it.
     - Each team whose name is approved has a square button before it holding its colour square, or a dashed square where it has no colour.
     - Each unnamed team reads "Add a name", with no square button; among them is the team led by 'Lorenza Thiel'.
-    - `Platform crew` has a hollow yellow dot before it.
+    - `Platform crew` has a violet ring before it.
     - Under `Platform crew`, a green dot before 'Platform team', in grey.
     - 'Observability team' has a yellow dot before it, and no square button.
   - **Notes:**
@@ -467,11 +467,11 @@ Proved by automated tests in `apps/server/src/org-chart.test.ts`.
 - [ ] `DEBB` Select the change button beside **Reports to**, and choose 'Max Munk'.
   - **Expected:**
     - In the panel, **Reports to** reads 'Max Munk'.
-    - A hollow yellow dot is before it.
+    - A violet ring is before it.
     - **Reporting since** reads the first day of last month, such as "Oct 1, 2026".
     - On the chart, the card for 'Candice Swift' is under 'Max Munk'.
-    - That card is tinted faint yellow.
-    - It has a hollow yellow dot before the name.
+    - That card isn't tinted.
+    - It has a violet ring before the name.
     - It has no date.
     - A light green copy of her card is under 'Lorenza Thiel'.
     - On that copy, a green dot before her name.
@@ -480,7 +480,7 @@ Proved by automated tests in `apps/server/src/org-chart.test.ts`.
 - [ ] `2AD0` Select **Today** in the date row.
   - **Expected:**
     - **Teams** is back.
-    - On the card for 'Candice Swift' under 'Max Munk', a hollow yellow dot comes before her full name.
+    - On the card for 'Candice Swift' under 'Max Munk', a violet ring comes before her full name.
     - Under 'SDET', a grey line reads "From" and the first day of last month, such as "From Oct 1, 2026".
     - Nothing on the card is cut off.
   - **Notes:**

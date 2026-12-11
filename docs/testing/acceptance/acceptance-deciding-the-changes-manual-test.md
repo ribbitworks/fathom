@@ -86,7 +86,7 @@ Run the test cases in order, in about 35 minutes, straight after [Staffing the W
 - [ ] `ECBC` Select **Save**.
   - **Expected:**
     - The dialog closes.
-    - The panel's heading has a hollow yellow dot before it.
+    - The panel's heading has a violet ring before it.
     - **Cycles** lists next year's first two cycles.
     - **Ships on** reads June 30 of next year.
   - **Notes:**
@@ -145,12 +145,12 @@ Run the test cases in order, in about 35 minutes, straight after [Staffing the W
   - **Notes:**
 
 - [ ] `DA9C` Press Enter again.
-  - **Expected:** The **Features** cell names `Fictional Gauge Alerts`, struck through after a hollow yellow dot, then `Fictional Tide Tables`.
+  - **Expected:** The **Features** cell names `Fictional Gauge Alerts`, struck through after a violet ring, then `Fictional Tide Tables`.
   - **Notes:**
 
 - [ ] `F142` Select **Show details** in the ⋯ menu of `Fictional Harbour Bid`.
   - **Expected:**
-    - Under **Scope history**, the first row has a hollow yellow dot, then `Fictional Gauge Alerts`.
+    - Under **Scope history**, the first row has a violet ring, then `Fictional Gauge Alerts`.
     - Its next line reads "Removed" and today's date, in grey.
   - **Notes:**
 
@@ -162,25 +162,25 @@ Run the test cases in order, in about 35 minutes, straight after [Staffing the W
   - **Expected:** The first row's last line reads "Reason: Fictional reason: the bid covers tide times only".
   - **Notes:**
 
-- [ ] `14CB` Select **Publish 3 changes** in the top bar.
+- [ ] `14CB` Select **Private (3)** in the top bar, then **Submit 3 changes for approval…**.
   - **Expected:**
-    - A dialog titled "Publish 3 changes?" opens.
+    - A dialog titled "Submit 3 changes?" opens.
     - Its first line reads "Tomas Reed changed 1 of these values since."
     - The next names `Fictional Pier Lights` and **Owner**, then "· was Odile Brandt" in grey.
-    - Under it, two sides: `Ada Quill`, with "Unpublished" under the name, and `Dara Finch`, with "Tomas Reed, waiting" under the name.
-    - **Publish 3 changes** is greyed out.
+    - Under it, two sides: `Ada Quill`, with "Private" under the name, and `Dara Finch`, with "Tomas Reed, waiting" under the name.
+    - **Submit 3 changes** is greyed out.
   - **Notes:**
 
 - [ ] `5B14` Select the side that reads `Dara Finch`.
   - **Expected:**
     - That side is filled in blue.
-    - **Publish 3 changes** is no longer greyed out.
+    - **Submit 3 changes** is no longer greyed out.
   - **Notes:**
 
-- [ ] `AEBC` Select **Publish 3 changes** in the dialog.
+- [ ] `AEBC` Select **Submit 3 changes** in the dialog.
   - **Expected:**
-    - A notification says "Published 2 changes."
-    - The Publish button is gone.
+    - A notification says "Submitted 2 changes."
+    - The Private button is gone.
   - **Notes:**
 
 ### DECIDE-03: The Product Manager Approves the Others' Drafts of the Plan

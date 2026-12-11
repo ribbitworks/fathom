@@ -34,7 +34,7 @@ This test uses [Submit](../manual-test-basics.md#submit). [Start Again](../manua
 
 ## Terms
 
-[Manual Test Basics](../manual-test-basics.md#terms) defines the terms every test uses, such as marks, a row's slot, the Publish button, the tick box, the Group by menu and the Views menu.
+[Manual Test Basics](../manual-test-basics.md#terms) defines the terms every test uses, such as marks, a row's slot, the Private button, the tick box, the Group by menu and the Views menu.
 
 ## Test Cases
 
@@ -51,11 +51,11 @@ Run the test cases in order, in about 30 minutes, straight after [Feature Teams]
   - **Notes:**
 
 - [ ] `42AD` Select the **State** cell of `Fictional tide engineer`, press Enter, and choose **Approved to hire**.
-  - **Expected:** The cell reads "Approved to hire", with a hollow yellow dot before it.
+  - **Expected:** The cell reads "Approved to hire", with a violet ring before it.
   - **Notes:**
 
 - [ ] `4DE1` Run Submit.
-  - **Expected:** The Publish button is gone.
+  - **Expected:** The Private button is gone.
   - **Notes:**
 
 - [ ] `5BAF` Select the **Drafts** page in the left-hand menu.
@@ -107,12 +107,12 @@ Run the test cases in order, in about 30 minutes, straight after [Feature Teams]
 
 - [ ] `0B9F` Select **Fill** at the foot of the panel.
   - **Expected:**
-    - The panel is headed with a hollow yellow dot before `Gil Ashby`.
-    - The row of `Fictional tide engineer` has no **Fill** button, and has a hollow yellow dot in its slot.
+    - The panel is headed with a violet ring before `Gil Ashby`.
+    - The row of `Fictional tide engineer` has no **Fill** button, and has a violet ring in its slot.
   - **Notes:**
 
 - [ ] `C8A9` Run Submit.
-  - **Expected:** The Publish button is gone.
+  - **Expected:** The Private button is gone.
   - **Notes:**
 
 - [ ] `26A1` Select the **Drafts** page in the left-hand menu.
@@ -145,7 +145,7 @@ Run the test cases in order, in about 30 minutes, straight after [Feature Teams]
 
 - [ ] `8F34` Select the **Reports to** cell of `Emil Stone`, press Enter, type `Ada`, and choose `Ada Quill`.
   - **Expected:**
-    - The cell reads `Ada Quill`, with a hollow yellow dot before it.
+    - The cell reads `Ada Quill`, with a violet ring before it.
     - **Reporting team** reads `Lamp crew`.
   - **Notes:**
 
@@ -155,12 +155,12 @@ Run the test cases in order, in about 30 minutes, straight after [Feature Teams]
 
 - [ ] `3A86` Select **Show levels**, then **All levels**.
   - **Expected:**
-    - Under `Ada Quill`, a card for `Emil Stone` has a hollow yellow dot before his name.
+    - Under `Ada Quill`, a card for `Emil Stone` has a violet ring before his name.
     - Under `Odile Brandt`, a faded light green card with a dashed edge shows where `Emil Stone` is now.
   - **Notes:**
 
 - [ ] `92BF` Run Submit.
-  - **Expected:** The Publish button is gone.
+  - **Expected:** The Private button is gone.
   - **Notes:**
 
 - [ ] `4DFF` Select the **Drafts** page in the left-hand menu.
@@ -205,7 +205,7 @@ Run the test cases in order, in about 30 minutes, straight after [Feature Teams]
   - **Expected:**
     - The dialog closes.
     - `Sites` reads an eye with a line through it, then **Personal**.
-    - The Publish button doesn't appear.
+    - The Private button doesn't appear.
   - **Notes:**
 
 - [ ] `EE9D` Select the **Access history** page in the left-hand menu.

@@ -77,7 +77,7 @@ To run the test again, first select **Remove column** in the **Background** colu
   - **Expected:**
     - The dialog closes.
     - A **Background** column is at the end of the table.
-    - A hollow yellow dot is before its name.
+    - A violet ring is before its name.
   - **Notes:**
 
 - [ ] `3A7D` Run Submit.
@@ -201,7 +201,7 @@ To run the test again, first select **Remove column** in the **Background** colu
     - The panel slides out smoothly to the right over the table, with no jump.
     - The table is already full width.
     - The cell shows the note's words on one line, cut short where they do not fit.
-    - A hollow yellow dot is before the cell's words.
+    - A violet ring is before the cell's words.
   - **Notes:**
 
 ### NOTE-03: Text Is Pasted From Another App

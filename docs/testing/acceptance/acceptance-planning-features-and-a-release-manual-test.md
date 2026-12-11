@@ -71,7 +71,7 @@ Run the test cases in order, in about 30 minutes, straight after [Planning Proje
 
 - [ ] `C373` Paste.
   - **Expected:**
-    - Three rows are added, each with its description and a hollow yellow dot in its slot.
+    - Three rows are added, each with its description and a violet ring in its slot.
     - **Status** reads "Planned" for `Fictional Tide Tables` and `Fictional Gauge Alerts`, and "Possible" for `Fictional Lamp Schedule`.
     - The **Feature team** cell of each "Planned" feature shows **No feature team** in red.
     - The count reads "3 features".
@@ -126,7 +126,7 @@ Run the test cases in order, in about 30 minutes, straight after [Planning Proje
 - [ ] `404F` Select **Add column**.
   - **Expected:**
     - The dialog closes.
-    - A **Depends on** column is at the right end of the table, with a hollow yellow dot before its name.
+    - A **Depends on** column is at the right end of the table, with a violet ring before its name.
   - **Notes:**
 
 - [ ] `3C39` Select the **Projects** page in the left-hand menu.
@@ -150,7 +150,7 @@ Run the test cases in order, in about 30 minutes, straight after [Planning Proje
   - **Notes:**
 
 - [ ] `D383` Select the details button at the right of the **Name** cell of `Fictional Lamp Room`.
-  - **Expected:** Under **Scope history**, `Fictional Tide Tables` and `Fictional Lamp Schedule` are listed, each with a hollow yellow dot before it, and "Added" and today's date in grey.
+  - **Expected:** Under **Scope history**, `Fictional Tide Tables` and `Fictional Lamp Schedule` are listed, each with a violet ring before it, and "Added" and today's date in grey.
   - **Notes:**
 
 - [ ] `CECB` Select the **Proposals** tab.
@@ -206,7 +206,7 @@ Run the test cases in order, in about 30 minutes, straight after [Planning Proje
 - [ ] `E09E` Select **Make release**.
   - **Expected:**
     - A notification says "Drafted the new release."
-    - The side panel is headed with a hollow yellow dot before `Fictional Spring`.
+    - The side panel is headed with a violet ring before `Fictional Spring`.
   - **Notes:**
 
 - [ ] `F21E` Select the **⋯** button at the right of the first cell of the row for `Fictional Spring`, then **Add note…**.
@@ -240,7 +240,7 @@ Run the test cases in order, in about 30 minutes, straight after [Planning Proje
   - **Notes:**
 
 - [ ] `CBCB` Run Submit.
-  - **Expected:** The Publish button is gone.
+  - **Expected:** The Private button is gone.
   - **Notes:**
 
 - [ ] `E108` Select the **Projects** page in the left-hand menu, then the **Projects** tab.
@@ -250,7 +250,7 @@ Run the test cases in order, in about 30 minutes, straight after [Planning Proje
 - [ ] `FC12` Select the **Owner** cell of `Fictional Pier Lights`, press Enter, type `Ada`, and choose `Ada Quill`.
   - **Expected:**
     - The cell reads `Ada Quill`.
-    - The Publish button reads **Publish 1 change**.
+    - The Private button reads **Private (1)**.
   - **Notes:**
 
 **Afterwards:** Run [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md) next, on this installation, without publishing. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).

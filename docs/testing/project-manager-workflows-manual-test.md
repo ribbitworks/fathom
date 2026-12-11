@@ -39,7 +39,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Da
 
 ## Terms
 
-[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as marks, the Publish button, the Group by menu, the details button, the side panel, tabs and seeded dates. This test adds:
+[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as marks, the Private button, the Group by menu, the details button, the side panel, tabs and seeded dates. This test adds:
 
 - **Typed dates:** unlike the Basics' dates, this test's steps type dates as digits with no separators, such as `20300315`.
 
@@ -85,7 +85,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `B1A3` Leave **Customer delivery** unticked, and select **Add milestone** in the dialog.
   - **Expected:**
-    - Under **Milestones**, a hollow yellow dot before `Fictional site survey`.
+    - Under **Milestones**, a violet ring before `Fictional site survey`.
     - Under it, the date for `2030-03-15`.
   - **Notes:**
 
@@ -102,7 +102,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Notes:**
 
 - [ ] `C73C` Run Submit.
-  - **Expected:** The Publish button is gone.
+  - **Expected:** The Private button is gone.
   - **Notes:**
 
 ### PROJECT-02: Who Works on What, by Month and by Team
@@ -245,7 +245,7 @@ Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-
 
 - [ ] `668E` Select **Add**.
   - **Expected:**
-    - The side panel is headed with a hollow yellow dot before `Fictional Lighthouse Proposal`.
+    - The side panel is headed with a violet ring before `Fictional Lighthouse Proposal`.
     - **Status** reads "Open".
   - **Notes:**
 
@@ -270,7 +270,7 @@ Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-
   - **Notes:**
 
 - [ ] `AB6F` Run Submit.
-  - **Expected:** The Publish button is gone.
+  - **Expected:** The Private button is gone.
   - **Notes:**
 
 ### PROJECT-06: A Feature and a Milestone Move When Dates Change
@@ -293,12 +293,12 @@ Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-
 
 - [ ] `F5F8` Select its **Target cycle** cell, press Enter, and choose the cycle listed after the one it shows.
   - **Expected:**
-    - **Target cycle** reads the cycle chosen, with a hollow yellow dot before it.
+    - **Target cycle** reads the cycle chosen, with a violet ring before it.
     - **Release** names 'Harbor 3'.
   - **Notes:**
 
 - [ ] `4D28` Run Submit.
-  - **Expected:** The Publish button is gone.
+  - **Expected:** The Private button is gone.
   - **Notes:**
 
 - [ ] `4EAA` Select the **Releases** page in the left-hand menu, then the **Releases** tab.
@@ -338,11 +338,11 @@ Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-
   - **Expected:**
     - The dialog closes.
     - Under **Milestones**, `Fictional site survey` shows the date for `2030-04-15`.
-    - A hollow yellow dot is before `Fictional site survey`.
+    - A violet ring is before `Fictional site survey`.
   - **Notes:**
 
 - [ ] `4F1A` Run Submit.
-  - **Expected:** The Publish button is gone.
+  - **Expected:** The Private button is gone.
   - **Notes:**
 
 ### PROJECT-07: A Release Is Made, With a Note
@@ -374,7 +374,7 @@ Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-
 - [ ] `C642` Select **Make release**.
   - **Expected:**
     - A notification says "Drafted the new release."
-    - The side panel is headed with a hollow yellow dot before `Fictional Harbor 4`.
+    - The side panel is headed with a violet ring before `Fictional Harbor 4`.
   - **Notes:**
 
 - [ ] `67E5` Select the **⋯** button at the right of the first cell of the row for `Fictional Harbor 4`, then **Add note…**.
@@ -395,7 +395,7 @@ Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-
   - **Notes:**
 
 - [ ] `FF3E` Run Submit.
-  - **Expected:** The Publish button is gone.
+  - **Expected:** The Private button is gone.
   - **Notes:**
 
 - [ ] `3DB5` Sign out, and sign in as the Product Manager, `product.manager@fathom.test`.

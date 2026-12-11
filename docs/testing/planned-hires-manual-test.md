@@ -43,7 +43,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the 
 
 ## Terms
 
-[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as marks, the Publish button, searching for text and the ⋯ menu. This test adds:
+[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as marks, the Private button, searching for text and the ⋯ menu. This test adds:
 
 - **Hire rows:** the rows at the bottom of the People table whose **ID** is a requisition, such as 'REQ-2042', or starts with "TBD-".
 - **Fill button:** the button reading **Fill** at the right of an approved hire row's **Name** cell.
@@ -118,7 +118,7 @@ Covered by [HIRE-10](#hire-10-a-person-who-has-left-shows-left).
   - **Expected:**
     - The row is added with an ID starting with "TBD-".
     - Its **Name** reads "SDET, TBD-" followed by the number in its ID, in grey italics.
-    - The row has a hollow yellow dot in its slot.
+    - The row has a violet ring in its slot.
   - **Notes:**
 
 ### HIRE-05: Planned Hires Are Pasted From a Text Editor
@@ -143,7 +143,7 @@ Covered by [HIRE-10](#hire-10-a-person-who-has-left-shows-left).
     - `Fictional pasted hire`, with ID `REQ-3001`
     - "Software Engineer, REQ-3002", in grey italics
     - Each reads "Request to hire" in **State**
-    - Each has a hollow yellow dot in its slot
+    - Each has a violet ring in its slot
   - **Notes:**
 
 **Afterwards:** Run Discard the Private Changes.
@@ -285,13 +285,13 @@ Covered by [HIRE-07](#hire-07-a-feature-lead-sees-placeholders-only).
   - **Expected:**
     - The form closes.
     - The panel is headed `Fictional new starter`.
-    - A hollow yellow dot is before the heading.
+    - A violet ring is before the heading.
     - The 'Backend engineer 2' row no longer has a **Fill** button.
-    - The 'Backend engineer 2' row has a hollow yellow dot in its slot.
+    - The 'Backend engineer 2' row has a violet ring in its slot.
   - **Notes:**
 
-- [ ] `B81E` Select the Publish button.
-  - **Expected:** A notification says "Published 2 changes."
+- [ ] `B81E` Select the Private button.
+  - **Expected:** A notification says "Submitted 2 changes."
   - **Notes:**
 
 - [ ] `6F7D` Sign in as the Engineering Director, `engineering.director@fathom.test`, changing account.
@@ -383,9 +383,9 @@ Covered by [HIRE-07](#hire-07-a-feature-lead-sees-placeholders-only).
     - The form closes.
     - The panel is headed with the person chosen in Step `70EB`.
     - Its **Reports to** row reads the name the **Reports to** row showed in Step `70EB`.
-    - A hollow yellow dot is before the **Reports to** row.
+    - A violet ring is before the **Reports to** row.
     - Its **Position** row reads the planned hire's position.
-    - A hollow yellow dot is before the **Position** row.
+    - A violet ring is before the **Position** row.
   - **Notes:**
 
 ### HIRE-15: Filling a Planned Manager Moves Its Planned Hires
@@ -468,10 +468,10 @@ Covered by the UI test `apps/web/e2e/fill-hire-teams.test.ts`.
 - [ ] `81F0` Select **Fill** at the foot of the panel.
   - **Expected:**
     - The form closes.
-    - The panel is headed `Fictional joiner`, after a hollow yellow dot.
+    - The panel is headed `Fictional joiner`, after a violet ring.
   - **Notes:**
 
-- [ ] `F7E2` Select the Publish button.
+- [ ] `F7E2` Select the Private button.
   - **Expected:** A notification says "Published" followed by the number of changes.
   - **Notes:**
 
@@ -562,7 +562,7 @@ Covered by the UI test `apps/web/e2e/fill-hire-teams.test.ts`.
   - **Expected:** The form closes, and the panel is headed `Fictional team lead`.
   - **Notes:**
 
-- [ ] `A7F5` Select the Publish button.
+- [ ] `A7F5` Select the Private button.
   - **Expected:** A notification says "Published" followed by the number of changes.
   - **Notes:**
 

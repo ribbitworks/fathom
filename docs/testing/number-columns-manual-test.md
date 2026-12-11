@@ -66,7 +66,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - The dialog closes.
     - A **Score** column is at the right end of the table.
     - Its cells are empty.
-    - A hollow yellow dot is before **Score** in the header.
+    - A violet ring is before **Score** in the header.
   - **Notes:**
 
 ### NUM-02: Numbers Read Well in Cells
@@ -78,19 +78,19 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `6A37` In the first row's Score cell, type `1234.5` and press Enter.
   - **Expected:**
     - The cell reads "1,234.5", or as the browser's language writes it.
-    - It has a hollow yellow dot before it.
+    - It has a violet ring before it.
   - **Notes:**
 
 - [ ] `1E4A` In the second row's Score cell, type `-7` and press Enter.
   - **Expected:**
     - The cell reads "-7", or as the browser's language writes it.
-    - It has a hollow yellow dot before it.
+    - It has a violet ring before it.
   - **Notes:**
 
 - [ ] `B00C` In the third row's Score cell, type `0` and press Enter.
   - **Expected:**
     - The cell reads "0", or as the browser's language writes it.
-    - It has a hollow yellow dot before it.
+    - It has a violet ring before it.
   - **Notes:**
 
 - [ ] `F1A2` In the fourth row's Score cell, type `abc` and press Enter.

@@ -181,7 +181,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:**
     - The dialog closes
     - No notification shows
-    - The Publish button doesn't appear
+    - The Private button doesn't appear
     - **Start date**'s class is an open eye, then **General**
   - **Notes:**
 
@@ -241,11 +241,11 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:**
     - The dialog closes
     - A **Portfolio** column is at the right end of the table
-    - A hollow yellow dot is before its name
+    - A violet ring is before its name
   - **Notes:**
 
-- [ ] `71F0` Select the Publish button.
-  - **Expected:** A notification says "Published 1 change."
+- [ ] `71F0` Select the Private button.
+  - **Expected:** A notification says "Submitted 1 change."
   - **Notes:**
 
 - [ ] `525B` Open the **Portfolio** column menu, and select **Approve…**.
@@ -315,7 +315,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:**
     - The dialog closes
     - A **Portfolio** column is at the right end of the table
-    - A hollow yellow dot is before its name, with no class symbol
+    - A violet ring is before its name, with no class symbol
   - **Notes:**
 
 - [ ] `924D` Open the **Portfolio** column menu, and select **Change class…**.
@@ -331,16 +331,16 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `A21F` Select **Change**.
   - **Expected:**
     - The dialog closes
-    - The hollow yellow dot, then a lock with a keyhole, are before **Portfolio** in its heading
+    - The violet ring, then a lock with a keyhole, are before **Portfolio** in its heading
   - **Notes:**
 
 - [ ] `2D81` Select the **Drafts** page in the left-hand menu.
   - **Expected:** The **Drafts** page opens, with **To decide** chosen.
   - **Notes:**
 
-- [ ] `4AD8` Select **Not published** beside the page's title.
+- [ ] `4AD8` Select **Private** beside the page's title.
   - **Expected:**
-    - A row's **Record** reads `Portfolio`, after a hollow yellow dot
+    - A row's **Record** reads `Portfolio`, after a violet ring
     - Its **Change** reads "Added", and its **Type** "Column"
     - Its **What changes** gives **Class** as "Confidential"
   - **Notes:**

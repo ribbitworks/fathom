@@ -85,12 +85,12 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 - [ ] `3FC5` Select **Add**.
   - **Expected:**
     - The panel shows `Fictional mobile tester`.
-    - Its row in the table has a hollow yellow dot in its slot.
+    - Its row in the table has a violet ring in its slot.
     - The row reads "Request to hire" in **State**.
   - **Notes:**
 
 - [ ] `A6B1` Run Submit.
-  - **Expected:** The Publish button is gone.
+  - **Expected:** The Private button is gone.
   - **Notes:**
 
 ### WORKFORCE-02: A Hire's State and a Leaving Date Are Drafted
@@ -116,12 +116,12 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `485E` Select her **End** cell, press Enter, type `20301231`, and press Enter.
   - **Expected:**
-    - The cell reads the date typed, with a hollow yellow dot before it.
+    - The cell reads the date typed, with a violet ring before it.
     - The row is faintly yellow.
   - **Notes:**
 
 - [ ] `3D16` Run Submit.
-  - **Expected:** The Publish button is gone.
+  - **Expected:** The Private button is gone.
   - **Notes:**
 
 ### WORKFORCE-03: A New Manager Moves Someone to Their Team
@@ -138,7 +138,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `8DC0` Select the row's **Reports to** cell, press Enter, type `Max`, and choose 'Max Munk'.
   - **Expected:**
-    - The **Reports to** cell reads 'Max Munk', with a hollow yellow dot before it.
+    - The **Reports to** cell reads 'Max Munk', with a violet ring before it.
     - The **Reporting team** cell reads 'Mobile team'.
     - The **Reporting since** cell holds today's date.
     - The row is faintly yellow.
@@ -146,12 +146,12 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `24E9` Select the row's details button, and read **Reports to** in the **Details** section.
   - **Expected:**
-    - **Reports to** reads 'Max Munk', with a hollow yellow dot before it.
+    - **Reports to** reads 'Max Munk', with a violet ring before it.
     - Under it, 'Atmananda Ganaka' in grey, with a green dot before it.
   - **Notes:**
 
 - [ ] `3D5D` Run Submit.
-  - **Expected:** The Publish button is gone.
+  - **Expected:** The Private button is gone.
   - **Notes:**
 
 - [ ] `809A` Sign out, and sign in as the Engineering Director, `engineering.director@fathom.test`.
@@ -210,12 +210,12 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `F7D1` Type `Long shot` in the empty row's **Name** box, and press Enter.
   - **Expected:**
-    - A row `Long shot` appears above the empty row, with a hollow yellow dot in its slot.
+    - A row `Long shot` appears above the empty row, with a violet ring in its slot.
     - "Possible" is at the end of the row.
   - **Notes:**
 
 - [ ] `CCC8` Run Submit.
-  - **Expected:** The Publish button is gone.
+  - **Expected:** The Private button is gone.
   - **Notes:**
 
 - [ ] `A33C` Sign out, and sign in as the Project Manager, `project.manager@fathom.test`.
@@ -252,7 +252,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `A06F` Select **Retire**.
   - **Expected:**
-    - **Possible** stays where it is, with a hollow yellow dot in its slot.
+    - **Possible** stays where it is, with a violet ring in its slot.
     - A yellow **Retired** box is after its name.
   - **Notes:**
 
@@ -288,8 +288,8 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `C94D` Press Delete.
   - **Expected:**
-    - The row is tinted faint yellow.
-    - In the cell and every cell to its right, 'Identity' has a hollow yellow dot before it, and is struck through.
+    - The row isn't tinted.
+    - In the cell and every cell to its right, 'Identity' has a violet ring before it, and is struck through.
     - The current month's cell names 'Identity', with no dot.
   - **Notes:**
 
@@ -300,12 +300,12 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 - [ ] `704F` Type `Pay`, then press Tab.
   - **Expected:**
     - The team list closes.
-    - From the cell selected on, each cell names 'Payments core' after a hollow yellow dot.
+    - From the cell selected on, each cell names 'Payments core' after a violet ring.
     - A light green Live row is under the mover's row.
   - **Notes:**
 
 - [ ] `CA86` Run Submit.
-  - **Expected:** The **Publish** button is gone.
+  - **Expected:** The **Private** button is gone.
   - **Notes:**
 
 ### WORKFORCE-07: The Move Is Approved and Shows on Capacity
@@ -373,7 +373,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `71EA` Replace the value with `4`, and press Enter.
   - **Expected:**
-    - **Hours a day** reads "4" after a hollow yellow dot.
+    - **Hours a day** reads "4" after a violet ring.
     - Under it, "8" follows a green dot.
   - **Notes:**
 

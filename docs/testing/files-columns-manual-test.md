@@ -50,7 +50,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `ABF1` Select **New column**, type `Papers` in **Name**, choose **Files** in **Type**, then select **Add column**.
   - **Expected:**
     - The dialog closes.
-    - A **Papers** column is at the right end of the table, with a hollow yellow dot before its name.
+    - A **Papers** column is at the right end of the table, with a violet ring before its name.
   - **Notes:**
 
 ### FIL-02: Files Are Added in a Person's Details

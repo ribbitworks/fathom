@@ -46,7 +46,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `5E2A` Select **New column**, type `Directions` in **Name**, choose **Text** in **Type**, then select **Add column**.
   - **Expected:**
     - The dialog closes.
-    - A **Directions** column is at the right end of the table, with a hollow yellow dot before its name.
+    - A **Directions** column is at the right end of the table, with a violet ring before its name.
     - Each of its cells is empty.
   - **Notes:**
 
@@ -58,7 +58,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `B47D` Select the first row's Directions cell, type `Take the east stairs to the fourth floor, then the second door on the left past the kitchen`, then press Enter.
   - **Expected:**
-    - The cell shows the text on one line, cut short where the column ends, with a hollow yellow dot before it.
+    - The cell shows the text on one line, cut short where the column ends, with a violet ring before it.
     - The row is no taller than the rows around it.
     - The table doesn't scroll further right than its last column.
   - **Notes:**
@@ -76,7 +76,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 **Preconditions:** As TXT-02, in Safari, with the first row's **Directions** holding the text TXT-02 saved. **People** page open from the left-hand menu.
 
 - [ ] `3D5C` Scroll the table down to its last row, select that row's Directions cell, type `Lift to the roof`, then press Enter.
-  - **Expected:** The cell shows `Lift to the roof` with a hollow yellow dot before it.
+  - **Expected:** The cell shows `Lift to the roof` with a violet ring before it.
   - **Notes:**
 
 - [ ] `9B17` Turn VoiceOver on with Cmd+F5, then select the same cell again.

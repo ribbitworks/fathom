@@ -83,7 +83,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `5CFC` In the first row, type `20990112` in the Award cell and `1 wk` in the After cell, pressing Enter after each.
   - **Expected:**
     - The Kick-off cell reads "Jan 18, 2099".
-    - It has a hollow yellow dot before it.
+    - It has a violet ring before it.
   - **Notes:**
 
 - [ ] `CCAB` In the second row, type `-2 wk` in the After cell and press Enter.

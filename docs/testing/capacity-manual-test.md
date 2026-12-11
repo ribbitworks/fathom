@@ -445,7 +445,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 - [ ] `7FF4` Choose a feature in **Work**, choose **50%**, and select **Add**.
   - **Expected:**
     - The form closes.
-    - The person's row shows the feature at 50% from the current month on, each with a hollow yellow dot before it.
+    - The person's row shows the feature at 50% from the current month on, each with a violet ring before it.
     - A light green Live row sits under it.
   - **Notes:**
 
@@ -497,7 +497,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 - [ ] `DE7D` Choose **50%** and select **Save**.
   - **Expected:**
     - **Change allocation** closes; the details stay open.
-    - The row shows the feature at 50% from the current month, with a hollow yellow dot before it, and a light green Live row under it.
+    - The row shows the feature at 50% from the current month, with a violet ring before it, and a light green Live row under it.
     - **Months** lists the run before the current month at its first percentage, then the current month on at 50%.
     - A grey line under them starts "Live:", with the run as it was.
   - **Notes:**

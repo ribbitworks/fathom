@@ -176,13 +176,13 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `94A2` Select her **Reports to** cell, press Enter, and choose 'Max Munk'.
   - **Expected:**
     - Her **Reports to** reads 'Max Munk'.
-    - A hollow yellow dot is before it.
+    - A violet ring is before it.
     - Her **Reporting since** reads the first day of last month, such as "Oct 1, 2026".
   - **Notes:**
 
 - [ ] `C079` Select **Today** in the date row.
   - **Expected:**
-    - Her **Reports to** reads 'Max Munk', after a hollow yellow dot.
+    - Her **Reports to** reads 'Max Munk', after a violet ring.
     - Her **Reporting since** still reads the first day of last month.
   - **Notes:**
 
@@ -317,7 +317,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `9B23` Select the **Reports to** cell of 'Candice Swift', press Enter, and choose 'Max Munk'.
   - **Expected:**
-    - **Reports to** reads 'Max Munk', after a hollow yellow dot.
+    - **Reports to** reads 'Max Munk', after a violet ring.
     - **Reporting since** reads the date shown, such as "Mar 1, 2027".
   - **Notes:**
 
@@ -325,7 +325,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - **Reports to** reads 'Lorenza Thiel' alone, with no dot.
     - **Reporting since** reads the date noted in `F7A0`.
-    - **Next change**, after **End**, reads the date chosen, after a hollow yellow dot.
+    - **Next change**, after **End**, reads the date chosen, after a violet ring.
   - **Notes:**
 
 - [ ] `98EB` Point at the dot before the **Next change** of 'Candice Swift'.
@@ -336,11 +336,11 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - In the details, **Reports to** reads 'Lorenza Thiel', with no dot.
     - Then, in grey, 'Max Munk from' the date chosen.
-    - **Next change** reads the date chosen, after a hollow yellow dot.
+    - **Next change** reads the date chosen, after a violet ring.
   - **Notes:**
 
 - [ ] `5E21` Select **Show timeline** at the end of the details.
-  - **Expected:** Above the red line, on the date chosen: a hollow yellow dot, then "**Reports to** Max Munk changed from Lorenza Thiel".
+  - **Expected:** Above the red line, on the date chosen: a violet ring, then "**Reports to** Max Munk changed from Lorenza Thiel".
   - **Notes:**
 
 - [ ] `B7D4` Select **Drafts & Live** above the table, then **Live only**.
@@ -348,17 +348,17 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `C38A` Select **Live only** above the table, then **Drafts & Live**.
-  - **Expected:** The day chosen is back above the red line, after a hollow yellow dot.
+  - **Expected:** The day chosen is back above the red line, after a violet ring.
   - **Notes:**
 
-- [ ] `9A40` Open **Drafts** from the left-hand menu, then **Not published**.
+- [ ] `9A40` Open **Drafts** from the left-hand menu, then **Private**.
   - **Expected:** The row of 'Candice Swift' reads, under **What changes**, "**Reports to** from Lorenza Thiel to Max Munk on" the date chosen.
   - **Notes:**
 
-- [ ] `825D` Select **Publish 4 changes** at the top right.
+- [ ] `825D` Select **Private (4)** at the top right, then **Submit 4 changes for approval…**.
   - **Expected:**
-    - The Publish button is gone.
-    - **Not published** lists nothing.
+    - The Private button is gone.
+    - **Private** lists nothing.
   - **Notes:**
 
 ### PEOPLE-TIME-09: A Planned Change Approved, Then Read on Its Date
@@ -456,14 +456,14 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `54D0` Select the **Reports to** cell of 'Candice Swift', press Enter, and choose 'Lorenza Thiel'.
-  - **Expected:** **Reports to** reads 'Lorenza Thiel', after a hollow yellow dot.
+  - **Expected:** **Reports to** reads 'Lorenza Thiel', after a violet ring.
   - **Notes:**
 
 - [ ] `E46F` Select **Today** in the date row, then the details button of 'Candice Swift', then **Show timeline** at the end of the details.
-  - **Expected:** Above the red line, on the date chosen: a hollow yellow dot, then "**Reports to** Max Munk changed from Lorenza Thiel", struck through.
+  - **Expected:** Above the red line, on the date chosen: a violet ring, then "**Reports to** Max Munk changed from Lorenza Thiel", struck through.
   - **Notes:**
 
-- [ ] `7CE6` Open **Drafts** from the left-hand menu, then **Not published**.
+- [ ] `7CE6` Open **Drafts** from the left-hand menu, then **Private**.
   - **Expected:** The row of 'Candice Swift' reads, under **What changes**, "**Reports to** from Max Munk to Lorenza Thiel on" the date chosen.
   - **Notes:**
 
@@ -504,20 +504,20 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `09DB` Select the **Position** cell of 'Candice Swift', press Enter, and choose another position, such as 'Test Engineer'.
-  - **Expected:** **Position** reads the position chosen, after a hollow yellow dot.
+  - **Expected:** **Position** reads the position chosen, after a violet ring.
   - **Notes:**
 
 - [ ] `E955` Select **Today** in the date row.
-  - **Expected:** **Position** reads the position noted in `294A` alone, after a hollow yellow dot.
+  - **Expected:** **Position** reads the position noted in `294A` alone, after a violet ring.
   - **Notes:**
 
 - [ ] `A288` Select the details button of 'Candice Swift'.
   - **Expected:** In the details, **Position**:
-    - Reads the position noted in `294A`, after a hollow yellow dot.
+    - Reads the position noted in `294A`, after a violet ring.
     - Then, in grey, the position chosen and "from" the date chosen.
   - **Notes:**
 
-- [ ] `26A5` Open **Drafts** from the left-hand menu, then **Not published**.
+- [ ] `26A5` Open **Drafts** from the left-hand menu, then **Private**.
   - **Expected:** The row of 'Candice Swift' reads, under **What changes**, "**Position** from" the position noted "to" the position chosen "on" the date chosen.
   - **Notes:**
 

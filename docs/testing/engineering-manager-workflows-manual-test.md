@@ -76,7 +76,7 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
 - [ ] `03CF` Type `Payments`, and press Tab.
   - **Expected:**
     - The team list closes.
-    - From the cell selected on, each cell names 'Payments core' after a hollow yellow dot.
+    - From the cell selected on, each cell names 'Payments core' after a violet ring.
     - The cells before the one selected name no team.
     - The row is faintly yellow.
     - A light green Live row is under it.
@@ -93,12 +93,12 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
 - [ ] `D737` Select the Feature teams button, then 'Payments core'.
   - **Expected:**
     - The team panel is titled 'Payments core'.
-    - 'Candice Swift' is in the **Members** row, with a hollow yellow dot before her name.
+    - 'Candice Swift' is in the **Members** row, with a violet ring before her name.
     - Her name is followed in grey by "from" and the first day of the month two months after the current one.
   - **Notes:**
 
 - [ ] `F14B` Run Submit.
-  - **Expected:** The Publish button is gone.
+  - **Expected:** The Private button is gone.
   - **Notes:**
 
 - [ ] `EF8B` Sign out, and sign in as the Project Manager, `project.manager@fathom.test`.
@@ -195,7 +195,7 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
   - **Notes:**
 
 - [ ] `AFF1` Select its **Effort** cell, type `120`, and press Enter.
-  - **Expected:** The cell reads "120 h", with a hollow yellow dot before it.
+  - **Expected:** The cell reads "120 h", with a violet ring before it.
   - **Notes:**
 
 - [ ] `92C3` Clear the search box.
@@ -229,11 +229,11 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
   - **Notes:**
 
 - [ ] `4D8E` Select the **Feature team** cell of 'Scheduler API', press Enter, and choose 'Mobile apps'.
-  - **Expected:** The cell reads 'Mobile apps', with a hollow yellow dot before it.
+  - **Expected:** The cell reads 'Mobile apps', with a violet ring before it.
   - **Notes:**
 
 - [ ] `A043` Run Submit.
-  - **Expected:** The Publish button is gone.
+  - **Expected:** The Private button is gone.
   - **Notes:**
 
 ### MANAGER-04: An Engineering Manager Reads a Note Beside the Chart
@@ -315,12 +315,12 @@ Covered by [METRICS-05](metrics-manual-test.md#metrics-05-metrics-show-live-figu
 
 - [ ] `13BA` Type `Lorenza`, and select 'Lorenza Thiel'.
   - **Expected:**
-    - **Feature lead** reads 'Lorenza Thiel', with a hollow yellow dot before it.
+    - **Feature lead** reads 'Lorenza Thiel', with a violet ring before it.
     - Under it, 'Gilda Effertz' shows, with a green dot before it.
   - **Notes:**
 
 - [ ] `9C8F` Run Submit.
-  - **Expected:** The Publish button is gone.
+  - **Expected:** The Private button is gone.
   - **Notes:**
 
 ### MANAGER-10: Someone Under Allocated Is Given More Work From a Month's Cell
@@ -362,13 +362,13 @@ Covered by [METRICS-05](metrics-manual-test.md#metrics-05-metrics-show-live-figu
 - [ ] `E4DD` Select **Add**.
   - **Expected:**
     - **New allocation** closes.
-    - Her cell in the current month's column lists 'Mobile Approvals' at "50%", and 'Offline Sync' at "50%" after a hollow yellow dot.
+    - Her cell in the current month's column lists 'Mobile Approvals' at "50%", and 'Offline Sync' at "50%" after a violet ring.
     - The cell has no "Under" line.
     - A light green Live row is under her row.
   - **Notes:**
 
 - [ ] `83F5` Run Submit.
-  - **Expected:** The Publish button is gone.
+  - **Expected:** The Private button is gone.
   - **Notes:**
 
 **Afterwards:** Run Reset the Database.

@@ -81,7 +81,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `E20E` In the first row's Notice cell, type `3 months` and press Enter.
   - **Expected:**
     - The cell reads "3 mo".
-    - It has a hollow yellow dot before it.
+    - It has a violet ring before it.
   - **Notes:**
 
 - [ ] `7B7E` In the second row's Notice cell, type `10` and press Enter.

@@ -57,18 +57,18 @@ Run the test cases in order, in about 30 minutes, straight after [Private Pages]
 
 - [ ] `3BB9` Select the **Position** cell of `Dara Finch`, press Enter, type `Engineering M`, and choose **Engineering Manager**.
   - **Expected:**
-    - The cell reads "Engineering Manager", with a hollow yellow dot before it.
+    - The cell reads "Engineering Manager", with a violet ring before it.
     - A Live row under it reads "Software Engineer".
   - **Notes:**
 
 - [ ] `01B6` Click once in the **Has reports** cell of `Dara Finch`, above its Live row.
   - **Expected:**
-    - Her box is checked, with a hollow yellow dot before it.
+    - Her box is checked, with a violet ring before it.
     - The Live row's box is still clear.
   - **Notes:**
 
 - [ ] `4560` Run Submit.
-  - **Expected:** The Publish button is gone.
+  - **Expected:** The Private button is gone.
   - **Notes:**
 
 - [ ] `77E0` Select the **Drafts** page in the left-hand menu.
@@ -149,19 +149,19 @@ Run the test cases in order, in about 30 minutes, straight after [Private Pages]
 
 - [ ] `0E6E` Select the **Reports to** cell of `Emil Stone`, press Enter, type `Dara`, and choose `Dara Finch`.
   - **Expected:**
-    - The cell reads `Dara Finch`, with a hollow yellow dot before it.
+    - The cell reads `Dara Finch`, with a violet ring before it.
     - A Live row under it reads `Ada Quill`.
   - **Notes:**
 
 - [ ] `2F3A` Select **Today** in the date row.
   - **Expected:**
     - The **Date** box shows today.
-    - The **Reports to** cell of `Emil Stone` reads `Ada Quill` alone, with a hollow yellow dot before it.
+    - The **Reports to** cell of `Emil Stone` reads `Ada Quill` alone, with a violet ring before it.
     - A Live row under it reads `Ada Quill`, with nothing after it.
   - **Notes:**
 
 - [ ] `5900` Run Submit.
-  - **Expected:** The Publish button is gone.
+  - **Expected:** The Private button is gone.
   - **Notes:**
 
 - [ ] `5A1E` Select the **Drafts** page in the left-hand menu.
@@ -230,7 +230,7 @@ Run the test cases in order, in about 30 minutes, straight after [Private Pages]
 - [ ] `F264` Select the **End** cell of `Freya Holt`, press Enter, type yesterday's date, and press Enter.
   - **Expected:**
     - `Freya Holt`'s row leaves the table.
-    - The Publish button reads **Publish 1 change**.
+    - The Private button reads **Private (1)**.
   - **Notes:**
 
 - [ ] `0F70` Open the Views menu.
@@ -240,7 +240,7 @@ Run the test cases in order, in about 30 minutes, straight after [Private Pages]
 - [ ] `1DC3` Select **Show departed (1)**.
   - **Expected:**
     - `Freya Holt`'s row is back, with **State** reading "Left".
-    - Her **End** reads yesterday, with a hollow yellow dot before it.
+    - Her **End** reads yesterday, with a violet ring before it.
     - A Live row under it has an empty **End**.
   - **Notes:**
 
@@ -249,7 +249,7 @@ Run the test cases in order, in about 30 minutes, straight after [Private Pages]
     - **End** is empty.
     - **State** reads "Hired".
     - The Live row is gone.
-    - The Publish button is gone.
+    - The Private button is gone.
   - **Notes:**
 
 - [ ] `8F8F` Open the Views menu, and select **Show departed (0)**.
