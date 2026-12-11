@@ -7,6 +7,11 @@ import { z } from "zod";
 import type { DraftKind } from "./drafts.ts";
 import { capitalized } from "./text.ts";
 
+// Whether text could be a record's or column's identifier, so anything else is answered as missing
+// unread, or taken as a built-in column's key.
+export const isId = (value: string): boolean =>
+  z.uuid().safeParse(value).success;
+
 // Each kind is its word in lower case, as a link names it. The migration that numbers records names
 // the same kinds.
 export const recordKeyKinds = [

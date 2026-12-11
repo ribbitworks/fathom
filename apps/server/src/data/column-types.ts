@@ -35,6 +35,7 @@ import {
 } from "@fathom/shared";
 import { type fieldValues, linkedTableRows } from "@fathom/db";
 import { storedTier } from "../access.ts";
+import { text as textOf } from "./reporting.ts";
 
 // The settings a column keeps that depend on its type.
 export interface TypeSettings {
@@ -48,9 +49,14 @@ export interface TypeSettings {
   unit: DurationUnit | null;
   // How a calculated column works out its values; null for every other type.
   calculation: Calculation | null;
+  // The Record column a lookup follows and the column it shows; null for every other type.
+  lookupVia: string | null;
+  lookupShows: string | null;
 }
 
 const noLinkedTable = { linkedTable: null } as const;
+
+const noLookup = { lookupVia: null, lookupShows: null } as const;
 
 // A record's values as a draft shows them live: choices, and each map's values, by column.
 export interface LiveValues extends ColumnValues {
@@ -100,6 +106,7 @@ const choice: ColumnType = {
     ...noLinkedTable,
     unit: null,
     calculation: null,
+    ...noLookup,
   }),
   tier: ({ listId }, listTier) => listTier(String(listId)),
   count: (value) => choices(value).length,
@@ -132,7 +139,16 @@ const withOwnVisibility = (
         ? (durationUnitSchema.safeParse(field.unit).data ?? null)
         : null,
     calculation: calculationSchema.safeParse(field.calculation).data ?? null,
-    ...noLinkedTable,
+    ...(type === "lookup"
+      ? {
+          // A lookup keeps its Record column's linked table, so it is seen as that column is; none
+          // until the server has found that column.
+          linkedTable:
+            linkedTableSchema.safeParse(field.linkedTable).data ?? null,
+          lookupVia: textOf(field.lookupVia),
+          lookupShows: textOf(field.lookupShows),
+        }
+      : { ...noLinkedTable, ...noLookup }),
   }),
   tier: ({ visibility }) => storedTier(visibility),
 });
@@ -372,6 +388,7 @@ const record: ColumnType = {
     multiple: field.multiple === true,
     unit: null,
     calculation: null,
+    ...noLookup,
     linkedTable: linkedTableSchema.parse(field.linkedTable),
   }),
   tier: ({ visibility }) => storedTier(visibility),
@@ -426,6 +443,7 @@ const files: ColumnType = {
     multiple: true,
     unit: null,
     calculation: null,
+    ...noLookup,
     ...noLinkedTable,
   }),
   tier: ({ visibility }) => storedTier(visibility),
@@ -465,9 +483,10 @@ const effort = holdingOne({
   row: ({ hours }) => ({ number: hours }),
 });
 
-// A calculated column holds no values, working them out from other columns' instead.
-const calculated = (
-  type: "calculated_date" | "calculated_duration",
+// A calculated column holds no values, working them out from other columns' instead, and a lookup
+// shows another table's.
+const holdingNone = (
+  type: "calculated_date" | "calculated_duration" | "lookup",
 ): ColumnType => ({
   type,
   ...withOwnVisibility(type),
@@ -489,8 +508,9 @@ export const columnTypes: Readonly<Record<FieldType, ColumnType>> = {
   files,
   duration,
   effort,
-  calculated_date: calculated("calculated_date"),
-  calculated_duration: calculated("calculated_duration"),
+  calculated_date: holdingNone("calculated_date"),
+  calculated_duration: holdingNone("calculated_duration"),
+  lookup: holdingNone("lookup"),
 };
 
 // The type of column that holds a recorded value, which the value says, or undefined for none.

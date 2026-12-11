@@ -107,8 +107,8 @@ export const canBeRequiredOn = (table: ColumnTable, type: FieldType): boolean =>
   // eslint-disable-next-line security/detect-object-injection
   !(type === "note" && columnTablePolicies[table].addedInDialog === true);
 
-// The table a new Record column on each table links to until another is chosen: its own, or, for
-// Activities, which no column links to, Features. The others' columns link to no table.
+// The table a new Record column on each table links to until another is chosen. The other tables'
+// columns link to no table.
 export const firstLinkedTables: Readonly<
   Partial<Record<ColumnTable, LinkedTable>>
 > = {

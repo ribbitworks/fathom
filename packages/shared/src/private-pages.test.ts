@@ -78,6 +78,20 @@ describe("privateColumnRequestSchema", () => {
     expect(privateColumnRequestSchema.parse(mentor)).toMatchObject(mentor);
   });
 
+  it("refuses a lookup", () => {
+    expect(
+      messages(
+        privateColumnRequestSchema.safeParse({
+          name: "Mentor's name",
+          type: "lookup",
+          visibility: "general",
+          lookupVia: randomUUID(),
+          lookupShows: "preferredName",
+        }),
+      ),
+    ).toEqual(["A page's columns can't be lookups"]);
+  });
+
   it("refuses a calculated column", () => {
     expect(
       messages(

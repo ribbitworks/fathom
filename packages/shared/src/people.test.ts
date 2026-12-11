@@ -97,6 +97,29 @@ describe("fieldRequestSchema", () => {
     ).toEqual(["Only a calculated column has a start"]);
   });
 
+  it("asks a lookup for the Record column it follows and the column it shows, and no other column for them", () => {
+    const ask = (type: string, settings: object) =>
+      messages(
+        fieldRequestSchema.safeParse({
+          name: "Mentor's name",
+          type,
+          visibility: "general",
+          ...settings,
+        }),
+      );
+    const lookupVia = "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f60";
+    expect(ask("lookup", {})).toEqual([
+      "Choose a Record column",
+      "Choose a column to show",
+    ]);
+    expect(ask("lookup", { lookupVia, lookupShows: "preferredName" })).toEqual(
+      [],
+    );
+    expect(ask("text", { lookupShows: "preferredName" })).toEqual([
+      "Only a lookup column follows a Record column",
+    ]);
+  });
+
   it("asks a choice column for a list, or a new one, not both", () => {
     expect(messages(fieldRequestSchema.safeParse({ name: "Site" }))).toEqual([
       "Choose a list",
@@ -278,10 +301,16 @@ describe("checkbox columns", () => {
     ).toBe(false);
   });
 
-  it("are, with the calculated types, which are worked out, the types that can't be required", () => {
+  it("are, with the calculated types and lookups, which are worked out, the types that can't be required", () => {
     expect(
       fieldTypeSchema.options.filter((type) => !canBeRequired(type)),
-    ).toEqual(["flag", "files", "calculated_date", "calculated_duration"]);
+    ).toEqual([
+      "flag",
+      "files",
+      "calculated_date",
+      "calculated_duration",
+      "lookup",
+    ]);
   });
 });
 

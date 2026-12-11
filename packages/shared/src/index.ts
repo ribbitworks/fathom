@@ -67,6 +67,7 @@ export {
 export {
   builtInColumnNeeds,
   builtInColumnTiers,
+  classifiedColumns,
   builtInColumnsFrom,
   seesBuiltInColumn,
   type BuiltInTiers,
@@ -357,6 +358,7 @@ export {
   parseRecordLink,
   recordKey,
   type RecordKeyKind,
+  isId,
   recordKeyKinds,
   recordKeyKindSchema,
   recordLinkPath,
@@ -686,6 +688,7 @@ export {
   featureTeamChangeSchema,
   type FeatureTeamDraft,
   featureTeamDraftSchema,
+  featureTeamColumnNames,
   featureTeamLengths,
   type FeatureTeamRequest,
   featureTeamRequestSchema,

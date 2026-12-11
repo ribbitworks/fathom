@@ -63,6 +63,8 @@ export const fieldFields = [
   "required",
   "unit",
   "calculation",
+  "lookupVia",
+  "lookupShows",
 ] as const;
 
 export const fieldChanges = (

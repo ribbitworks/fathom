@@ -14,6 +14,7 @@ import {
   notTakenType,
   seesColumnOf,
   type Tier,
+  isId,
 } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { type Actor, storedTier } from "../access.ts";
@@ -22,7 +23,7 @@ import { columnAsSeenBy, noField } from "./column-state.ts";
 import { typeOf } from "./column-types.ts";
 import { readFileBytes, startFile, storeFileBytes } from "./files.ts";
 import { recordSensitiveRead } from "./record-views.ts";
-import { isId, type ShownKind, shownRecord } from "./shown-records.ts";
+import { type ShownKind, shownRecord } from "./shown-records.ts";
 import { readColumnsById } from "./values.ts";
 
 export const noFile = "There is no such file";

@@ -35,6 +35,7 @@ import {
   weekdayNames,
   weekdaySchema,
   weekdayShortNames,
+  featureTeamColumnNames,
   releaseColumnNames,
   scheduleColumnNames,
 } from "@fathom/shared";
@@ -97,6 +98,8 @@ const fieldNames = new Map([
   ["length", "Length"],
   ["unit", "Unit"],
   ["calculation", "Calculation"],
+  ["lookupVia", "Record column"],
+  ["lookupShows", "Shows"],
   ["naming", "Names"],
   ["firstCycle", "First cycle"],
   ["lastCycle", "Last cycle"],
@@ -110,7 +113,7 @@ const fieldNames = new Map([
   ["targetDate", "Start"],
   ["filledBy", "Filled by"],
   // A feature team's lead and members, and the days people and planned hires join or leave.
-  ["leadId", "Feature lead"],
+  ["leadId", featureTeamColumnNames.leadId],
   ["members", "Members"],
   ["memberFrom", "Joining and leaving dates"],
   ["hireFrom", "Joining and leaving dates"],

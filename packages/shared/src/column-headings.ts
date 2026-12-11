@@ -67,52 +67,69 @@ export const scheduleColumnNames: Record<
 
 type PlanKey = keyof typeof planColumnNames;
 
-const planned = (keys: readonly PlanKey[]) =>
-  // eslint-disable-next-line security/detect-object-injection -- the keys are the plan's own
-  keys.map((key) => planColumnNames[key]);
-
-// A project's or proposal's own ID is named for its kind.
-const withId = (
+// The plan's columns of the keys, by key, a project's or proposal's own ID named for its kind.
+const planned = (
   keys: readonly (PlanKey | "externalId")[],
-  id: string,
-): string[] =>
-  // eslint-disable-next-line security/detect-object-injection -- the keys are the plan's own
-  keys.map((key) => (key === "externalId" ? id : planColumnNames[key]));
+  id = "",
+): ReadonlyMap<string, string> =>
+  new Map(
+    keys.map((key) => [
+      key,
+      // eslint-disable-next-line security/detect-object-injection -- the keys are the plan's own
+      key === "externalId" ? id : planColumnNames[key],
+    ]),
+  );
+
+// Each table's built-in columns kept on its records, by key, with their headings, in the order the
+// table shows them.
+export const builtInColumnsOf: Record<
+  ColumnTable,
+  ReadonlyMap<string, string>
+> = {
+  people: builtInColumnNames,
+  features: planned([...featureColumnKeys, "projectIds", "proposalIds"]),
+  activities: planned(activityColumnKeys),
+  proposals: planned(proposalColumnKeys, planIdNames.proposal),
+  projects: planned(projectColumnKeys, planIdNames.project),
+  customers: planned([
+    ...customerColumnKeys,
+    "projectIds",
+    "proposalIds",
+    "featureIds",
+  ]),
+  milestones: planned(milestoneColumnKeys),
+  releases: new Map(Object.entries(releaseColumnNames)),
+  schedules: new Map(Object.entries(scheduleColumnNames)),
+};
+
+// The headings of a table's built-in columns, then those worked out from other records.
+const headingsOf = (table: ColumnTable, ...shown: string[]) => [
+  // eslint-disable-next-line security/detect-object-injection -- the table is one of columnTables
+  ...builtInColumnsOf[table].values(),
+  ...shown,
+  ...everyTable,
+];
 
 export const builtInHeadings: Record<ColumnTable, readonly string[]> = {
-  people: [...builtInColumnNames.values(), ...everyTable],
-  features: [
-    ...planned(featureColumnKeys),
-    ...planned(["projectIds", "proposalIds"]),
+  people: headingsOf("people"),
+  features: headingsOf(
+    "features",
     shownColumnNames.release,
     shownColumnNames.staffed,
-    ...everyTable,
-  ],
-  activities: [
-    ...planned(activityColumnKeys),
-    shownColumnNames.staffed,
-    ...everyTable,
-  ],
-  proposals: [
-    ...withId(proposalColumnKeys, planIdNames.proposal),
-    ...everyTable,
-  ],
-  projects: [
-    ...withId(projectColumnKeys, planIdNames.project),
+  ),
+  activities: headingsOf("activities", shownColumnNames.staffed),
+  proposals: headingsOf("proposals"),
+  projects: headingsOf(
+    "projects",
     shownColumnNames.activityIds,
     shownColumnNames.first,
     shownColumnNames.last,
     shownColumnNames.nextDelivery,
-    ...everyTable,
-  ],
-  customers: [
-    ...planned(customerColumnKeys),
-    ...planned(["projectIds", "proposalIds", "featureIds"]),
-    ...everyTable,
-  ],
-  milestones: [...planned(milestoneColumnKeys), ...everyTable],
-  releases: [...Object.values(releaseColumnNames), ...everyTable],
-  schedules: [...Object.values(scheduleColumnNames), ...everyTable],
+  ),
+  customers: headingsOf("customers"),
+  milestones: headingsOf("milestones"),
+  releases: headingsOf("releases"),
+  schedules: headingsOf("schedules"),
 };
 
 // The built-in column on the table, or on a private page, whose only ones are Key and Actions, named

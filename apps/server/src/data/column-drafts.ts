@@ -65,6 +65,7 @@ import {
   refuseRemovingUsed,
   refuseUnusableColumns,
 } from "./calculated-columns.ts";
+import { withLookupTable } from "./lookup-columns.ts";
 import { checkValuesFit, fieldChanges } from "./fields.ts";
 import { unseenDetails } from "./lists.ts";
 import { discardingNewList, draftNewList } from "./new-lists.ts";
@@ -116,6 +117,8 @@ const requested = (request: FieldRequest, tableName: unknown): Recorded => ({
   required: request.required,
   unit: request.unit ?? null,
   calculation: request.calculation ?? null,
+  lookupVia: request.lookupVia ?? null,
+  lookupShows: request.lookupShows ?? null,
 });
 
 const sameType = "A column's type cannot change";
@@ -231,9 +234,12 @@ export async function createField(
             tableName,
           );
     const id = randomUUID();
-    const field = requested(
-      newList === undefined ? request : { ...request, listId: newList.id },
-      tableName,
+    const field = withLookupTable(
+      state,
+      requested(
+        newList === undefined ? request : { ...request, listId: newList.id },
+        tableName,
+      ),
     );
     refuseUnseenTier(actor, state, field);
     // A new list is General, as drafted above, and isn't in the state read before it.
@@ -341,6 +347,7 @@ export async function checkColumnSettings(
     throw new ConflictError(duplicateField, columnNameField);
   }
   refuseRequiredNote(after);
+  refuseUnseenLinkedTable(actor, after);
   const wanted = columnRow(id, after);
   // The live values are checked against the live column, so a change already drafted is checked
   // again here.
@@ -371,10 +378,13 @@ async function changeField(
   if (kept.type !== request.type) {
     throw new BadRequestError(sameType);
   }
-  if (kept.linkedTable !== (request.linkedTable ?? null)) {
+  const after = withLookupTable(state, {
+    ...field,
+    ...requested(request, field.tableName),
+  });
+  if (kept.type === "record" && kept.linkedTable !== after.linkedTable) {
     throw new BadRequestError(sameTable);
   }
-  const after = { ...field, ...requested(request, field.tableName) };
   await checkColumnSettings(
     transaction,
     actor,
@@ -433,7 +443,8 @@ async function classifyAddedField(
   columnEditor(actor, columnTableOf(field.tableName));
   const row = columnRow(id, field);
   if (row.visibility === null) throw new BadRequestError(takesListsClass);
-  const { unit, calculation } = typeOf(field).settings(field);
+  const { unit, calculation, lookupVia, lookupShows } =
+    typeOf(field).settings(field);
   const { changeSetId } = await changeField(
     transaction,
     actor,
@@ -450,6 +461,8 @@ async function classifyAddedField(
       required: row.required,
       ...(unit === null ? {} : { unit }),
       ...(calculation === null ? {} : { calculation }),
+      ...(lookupVia === null ? {} : { lookupVia }),
+      ...(lookupShows === null ? {} : { lookupShows }),
     },
     columnTableOf(row.tableName),
   );

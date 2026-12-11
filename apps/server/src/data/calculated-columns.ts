@@ -1,19 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The columns a calculated column works out from, and the classes they keep it in. Part of the
-// data access layer.
+// The columns a calculated column works out from, and a lookup follows and shows, and the classes
+// they keep it in. Part of the data access layer.
 
 import {
   builtInDayOf,
+  builtInShownTier,
   type ClassifiedField,
   type ColumnTable,
+  classifiedColumns,
   classifiedFieldNames,
   classNames,
   columnsUsed,
   type DataClasses,
   type DaySource,
+  isAddedColumnId,
   isBuiltInDay,
   type LengthSource,
+  linkedTableSchema,
+  lookupShowable,
   type Tier,
 } from "@fathom/shared";
 import { mostSensitive } from "../access.ts";
@@ -29,16 +34,31 @@ import {
 import { typeOf } from "./column-types.ts";
 import { lockDrafts } from "./drafts.ts";
 import type { Recorded } from "./draft-records.ts";
+import { type ListsState, listTier } from "./list-state.ts";
+import { refuseUnusableLookup } from "./lookup-columns.ts";
 
 const calculationOf = (field: Recorded) =>
   typeOf(field).settings(field).calculation;
 
-const uses = (field: Recorded | undefined, id: string) => {
-  const calculation = field === undefined ? null : calculationOf(field);
-  return calculation !== null && columnsUsed(calculation).includes(id);
-};
+// The columns a column follows: those a calculation works out from, or the Record column a lookup
+// follows and the column it shows. Built-in columns are named by key.
+export function columnsFollowed(field: Recorded): string[] {
+  const { calculation, lookupVia, lookupShows } = typeOf(field).settings(field);
+  if (calculation !== null) return columnsUsed(calculation);
+  return lookupVia === null || lookupShows === null
+    ? []
+    : [lookupVia, lookupShows];
+}
 
-// Each calculated column, as it is live and as its draft makes it, that works out from a column.
+const uses = (field: Recorded | undefined, id: string) =>
+  field !== undefined && columnsFollowed(field).includes(id);
+
+// How a refusal says a column follows another: a lookup follows its Record column and the column it
+// shows, and a calculated column works out from its inputs.
+const follows = (field: Recorded) =>
+  field.type === "lookup" ? "follows" : "works out from";
+
+// Each calculated column or lookup, as it is live and as its draft makes it, that follows a column.
 function usersOf(state: ColumnsState, id: string): Recorded[] {
   const ids = new Set([...state.fields.keys(), ...state.fieldDrafts.keys()]);
   return [...ids].flatMap((other) =>
@@ -54,6 +74,7 @@ export function refuseUnusableColumns(
   state: ColumnsState,
   field: Recorded,
 ): void {
+  refuseUnusableLookup(state, field);
   const calculation = calculationOf(field);
   if (calculation === null) return;
   const needs = (
@@ -85,8 +106,8 @@ export function refuseUnusableColumns(
   }
 }
 
-// Refuses removing a column, or discarding one drafted to be added, while a calculated column, live
-// or as its draft makes it, works out from it.
+// Refuses removing a column, or discarding one drafted to be added, while a calculated column or a
+// lookup, live or as its draft makes it, follows it.
 export function refuseRemovingUsed(
   state: ColumnsState,
   id: string,
@@ -96,26 +117,26 @@ export function refuseRemovingUsed(
   if (user !== undefined) {
     const called = String(user.name);
     throw new ConflictError(
-      `${called} works out from ${String(name)}, so change or remove ${called} first`,
+      `${called} ${follows(user)} ${String(name)}, so change or remove ${called} first`,
     );
   }
 }
 
-// Refuses approving a calculated column while a column it uses isn't live, nor approved with it.
+// Refuses approving a calculated column or lookup while an added column it follows isn't live, nor
+// approved with it.
 export function refuseUnapprovedInputs(
   state: ColumnsState,
   field: Recorded,
   approvedWith: readonly string[],
 ): void {
-  const calculation = calculationOf(field);
-  for (const id of calculation === null ? [] : columnsUsed(calculation)) {
-    // People's own dates are always there.
-    if (isBuiltInDay(id)) continue;
+  for (const id of columnsFollowed(field)) {
+    // Built-in columns are always there.
+    if (!isAddedColumnId(id)) continue;
     if (!state.fields.has(id) && !approvedWith.includes(id)) {
       // The column exists as a draft, as refuseUnusableColumns has checked.
       const name = String(draftedField(state, id)?.name);
       throw new ConflictError(
-        `${String(field.name)} works out from ${name}, which isn't approved yet, so approve ${name} first or with it`,
+        `${String(field.name)} ${follows(field)} ${name}, which isn't approved yet, so approve ${name} first or with it`,
       );
     }
   }
@@ -143,14 +164,45 @@ function refuseLooserUser(
   );
   if (user !== undefined) {
     throw new ConflictError(
-      `${String(user.name)} works out from ${input}, so give ${String(user.name)} that class first`,
+      `${String(user.name)} ${follows(user)} ${input}, so give ${String(user.name)} that class first`,
     );
   }
 }
 
-// A calculation's input by name and class: People's own date as the Data classes page names it, or
-// the column as its drafts make it; none for a column gone.
-function inputOf(state: ColumnsState, used: string, dataClasses: DataClasses) {
+// The class of a built-in list's values, as drafted or live, whichever is more sensitive, or, as for
+// any list the state doesn't hold, the most sensitive. Read from the lists the columns state holds,
+// as an added column's list is, rather than live as builtInTier reads it, so a drafted move counts.
+const builtInListTier = (lists: ListsState, key: string): Tier =>
+  listTier(
+    lists,
+    String(
+      new Map([...lists.builtIn].map(([id, builtIn]) => [builtIn, id])).get(
+        key,
+      ),
+    ),
+  );
+
+// A column a calculation or lookup follows, by name and class: People's own date as the Data classes
+// page names it, a built-in column a lookup shows as its table heads it, or an added column as its
+// drafts make it; none for a column gone.
+function inputOf(
+  state: ColumnsState,
+  field: Recorded,
+  used: string,
+  dataClasses: DataClasses,
+) {
+  if (field.type === "lookup" && !isAddedColumnId(used)) {
+    const linked = linkedTableSchema.parse(field.linkedTable);
+    return {
+      // eslint-disable-next-line security/detect-object-injection -- one of the fixed linked tables
+      name: String(lookupShowable[linked].get(used)),
+      tier: builtInShownTier(linked, used, {
+        positionTier: builtInListTier(state.lists, "positions"),
+        stateTier: builtInListTier(state.lists, "hiring-states"),
+        dataClasses,
+      }),
+    };
+  }
   if (isBuiltInDay(used)) {
     const { detail, tier } = builtInDayOf(used, dataClasses);
     return { name: detail, tier };
@@ -161,9 +213,9 @@ function inputOf(state: ColumnsState, used: string, dataClasses: DataClasses) {
   );
 }
 
-// Refuses a column's class where a calculated column would show values of a stricter class than
-// its own: one of the column's own inputs, People's own dates among them, or the column itself,
-// used by a calculated column.
+// Refuses a column's class where a calculated column or lookup would show values of a stricter
+// class than its own: one of the columns it follows, built-in ones among them, or the column
+// itself, followed by a calculated column or lookup.
 export function refuseClassGap(
   state: ColumnsState,
   id: string,
@@ -171,9 +223,8 @@ export function refuseClassGap(
   dataClasses: DataClasses,
 ): void {
   const tier = columnTier(state, field);
-  const calculation = calculationOf(field);
-  for (const used of calculation === null ? [] : columnsUsed(calculation)) {
-    const input = inputOf(state, used, dataClasses);
+  for (const used of columnsFollowed(field)) {
+    const input = inputOf(state, field, used, dataClasses);
     if (input !== undefined && looser(tier, input.tier)) {
       throw needsStricter(input.name, input.tier, field.name);
     }
@@ -181,20 +232,79 @@ export function refuseClassGap(
   refuseLooserUser(state, id, String(field.name), tier);
 }
 
-// Refuses moving one of People's own dates to a class stricter than a calculated column that works
-// out from it, which would then show its values to readers who can't see them. Drafting and
-// approving columns take the drafts' lock, so neither passes beside the move.
-export async function refuseBuiltInDayClass(
+// Refuses moving a built-in detail or list of People to a class stricter than a calculated column
+// or lookup that follows one of People's columns holding it, which would then show its values to
+// readers who can't see them. Drafting and approving columns take the drafts' lock, so neither
+// passes beside the move.
+async function refuseBuiltInClass(
+  transaction: Transaction,
+  columnsOf: (state: ColumnsState) => readonly string[],
+  name: string,
+  to: Tier,
+  viewer: string,
+): Promise<void> {
+  await lockDrafts(transaction);
+  // The mover's own unpublished drafts among them; another editor's are checked once approved.
+  const state = await readColumnsState(transaction, viewer);
+  for (const column of columnsOf(state)) {
+    refuseLooserUser(state, column, name, to);
+  }
+}
+
+// The move of one of People's classified details, whose columns are its own date, or the column
+// holding it.
+export const refuseBuiltInDetailClass = (
   transaction: Transaction,
   key: ClassifiedField,
   to: Tier,
   viewer: string,
+): Promise<void> =>
+  refuseBuiltInClass(
+    transaction,
+    () => [
+      ...new Set([
+        ...(isBuiltInDay(key) ? [key] : []),
+        ...[...classifiedColumns]
+          .filter(([, detail]) => detail === key)
+          .map(([column]) => column),
+      ]),
+    ],
+    // The key is always one of the fixed details.
+    // eslint-disable-next-line security/detect-object-injection
+    classifiedFieldNames[key],
+    to,
+    viewer,
+  );
+
+// People's built-in columns whose values come from a built-in list, by the list's key.
+const listColumns: ReadonlyMap<string, string> = new Map([
+  ["positions", "positionId"],
+  ["hiring-states", "stateId"],
+]);
+
+// The move of a list: a built-in one People's columns draw on, or one added columns draw on.
+export function refuseListClass(
+  transaction: Transaction,
+  list: { id: string; name: string; builtIn: string | null },
+  to: Tier,
+  viewer: string,
 ): Promise<void> {
-  if (!isBuiltInDay(key)) return;
-  await lockDrafts(transaction);
-  // The mover's own unpublished drafts among them; another editor's are checked once approved.
-  const state = await readColumnsState(transaction, viewer);
-  // The key is always one of the fixed dates.
-  // eslint-disable-next-line security/detect-object-injection
-  refuseLooserUser(state, key, classifiedFieldNames[key], to);
+  const builtIn =
+    list.builtIn === null ? undefined : listColumns.get(list.builtIn);
+  return refuseBuiltInClass(
+    transaction,
+    (state) => [
+      ...(builtIn === undefined ? [] : [builtIn]),
+      ...[
+        ...new Set([...state.fields.keys(), ...state.fieldDrafts.keys()]),
+      ].filter((id) =>
+        [state.fields.get(id), draftedField(state, id)].some(
+          (version) => version?.listId === list.id,
+        ),
+      ),
+    ],
+    list.name,
+    to,
+    viewer,
+  );
 }

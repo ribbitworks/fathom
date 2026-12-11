@@ -74,6 +74,7 @@ import {
   refuseWeightMisfit,
 } from "./list-rules.ts";
 import { refuseDiscardingOthers } from "./record-discards.ts";
+import { refuseListClass } from "./calculated-columns.ts";
 import {
   addedChoices,
   choiceChanges,
@@ -401,6 +402,7 @@ export async function moveListClass(
     requireMove(actor, from, to);
     if (from === to) return null;
     await refuseSensitivePlanList(transaction, id, to, actor.user.id);
+    await refuseListClass(transaction, row, to, actor.user.id);
     await transaction
       .update(lists)
       .set({ visibility: to })

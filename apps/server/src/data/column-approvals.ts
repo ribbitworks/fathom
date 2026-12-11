@@ -43,6 +43,7 @@ import {
   refuseUnapprovedInputs,
   refuseUnusableColumns,
 } from "./calculated-columns.ts";
+import { withLookupTable } from "./lookup-columns.ts";
 import { checkValuesFit, deleteLiveField, fieldChanges } from "./fields.ts";
 
 export type ColumnSelection = Pick<DraftsRequest, "columns">;
@@ -101,7 +102,9 @@ export async function approveColumnDrafts(
   const addedTo = new Set<string>();
   for (const id of approved) {
     const live = state.fields.get(id);
-    const field = draftedField(state, id);
+    const drafted = draftedField(state, id);
+    // A lookup goes live linking to its Record column's table as approved, whatever its draft held.
+    const field = drafted && withLookupTable(state, drafted);
     if (field === undefined) {
       refuseRemovingUsed(state, id, live?.name);
       if (await draftsUse(transaction, { column: id }, undefined)) {
@@ -162,6 +165,9 @@ export async function approveColumnDrafts(
         required,
         unit,
         calculation,
+        linkedTable,
+        lookupVia,
+        lookupShows,
       } = after;
       await transaction
         .update(fields)
@@ -173,6 +179,9 @@ export async function approveColumnDrafts(
           required,
           unit,
           calculation,
+          linkedTable,
+          lookupVia,
+          lookupShows,
         })
         .where(eq(fields.id, id));
       made.push(...fieldChanges(id, "changed", before, after));

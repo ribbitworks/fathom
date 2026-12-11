@@ -95,6 +95,9 @@ export const kindOf = (type: FieldType): Kind => {
       return "duration";
     case "effort":
       return "number";
+    // Empty until a lookup's values are worked out from the table it follows.
+    case "lookup":
+      return "text";
     case "text":
     case "number":
     case "date":
@@ -119,7 +122,9 @@ export const addedColumn = <Rec extends CellRecord, Change extends CellChange>(
   { linkable = {}, conversions }: AddedColumnSources = {},
 ): Column<Rec, Change> => {
   const list = lists.find(({ id }) => id === field.listId);
-  const linksTo = field.linkedTable ?? undefined;
+  // A lookup keeps its Record column's table, but names no records of its own.
+  const linksTo =
+    field.type === "lookup" ? undefined : (field.linkedTable ?? undefined);
   const column: Column<Rec, Change> = {
     ...cellColumn<Rec, Change>(field.id, kindOf(field.type), {
       label: field.name,
@@ -289,6 +294,7 @@ function ownSettings<Rec extends CellRecord>(
     case "record":
     case "calculated_duration":
     case "files":
+    case "lookup":
       return {};
   }
 }

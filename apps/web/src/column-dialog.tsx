@@ -68,14 +68,16 @@ const typeNames: Record<FieldType, string> = {
   files: "Files",
   calculated_date: "Calculated date",
   calculated_duration: "Calculated duration",
+  lookup: "Lookup",
 };
 
-export const typesOffered = Object.entries(typeNames).map(
-  ([option, label]) => ({
+// Lookup waits until its cells show the values of the table it follows.
+export const typesOffered = Object.entries(typeNames)
+  .filter(([option]) => option !== "lookup")
+  .map(([option, label]) => ({
     value: fieldTypeSchema.parse(option),
     label,
-  }),
-);
+  }));
 
 const firstType = fieldTypeSchema.parse(typesOffered[0]?.value);
 

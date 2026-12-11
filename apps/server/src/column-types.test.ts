@@ -55,6 +55,8 @@ describe("choice columns", () => {
       multiple: false,
       unit: null,
       calculation: null,
+      lookupVia: null,
+      lookupShows: null,
       linkedTable: null,
     });
   });
@@ -119,6 +121,8 @@ describe("web link columns", () => {
       multiple: false,
       unit: null,
       calculation: null,
+      lookupVia: null,
+      lookupShows: null,
       linkedTable: null,
     });
   });
@@ -173,6 +177,8 @@ describe("note columns", () => {
       multiple: false,
       unit: null,
       calculation: null,
+      lookupVia: null,
+      lookupShows: null,
       linkedTable: null,
     });
   });
@@ -225,6 +231,8 @@ describe("number columns", () => {
       multiple: false,
       unit: null,
       calculation: null,
+      lookupVia: null,
+      lookupShows: null,
       linkedTable: null,
     });
   });
@@ -268,6 +276,8 @@ describe("checkbox columns", () => {
       multiple: false,
       unit: null,
       calculation: null,
+      lookupVia: null,
+      lookupShows: null,
       linkedTable: null,
     });
   });
@@ -310,6 +320,8 @@ describe("text columns", () => {
       multiple: false,
       unit: null,
       calculation: null,
+      lookupVia: null,
+      lookupShows: null,
       linkedTable: null,
     });
   });
@@ -354,6 +366,8 @@ describe("date columns", () => {
       multiple: false,
       unit: null,
       calculation: null,
+      lookupVia: null,
+      lookupShows: null,
       linkedTable: null,
     });
   });
@@ -408,6 +422,8 @@ describe("link columns", () => {
       multiple: true,
       unit: null,
       calculation: null,
+      lookupVia: null,
+      lookupShows: null,
       linkedTable: "features",
     });
   });
@@ -475,6 +491,8 @@ describe("files columns", () => {
       multiple: true,
       unit: null,
       calculation: null,
+      lookupVia: null,
+      lookupShows: null,
       linkedTable: null,
     });
   });
@@ -520,6 +538,8 @@ describe("Duration columns", () => {
       multiple: false,
       unit: "wd",
       calculation: null,
+      lookupVia: null,
+      lookupShows: null,
       linkedTable: null,
     });
   });
@@ -554,6 +574,8 @@ describe("calculated columns", () => {
       unit: null,
       calculation,
       linkedTable: null,
+      lookupVia: null,
+      lookupShows: null,
     });
     expect(calculatedDate.count({ date: "2026-03-14" })).toBe(0);
     expect(
@@ -571,6 +593,40 @@ describe("calculated columns", () => {
   it("keep no calculation for one recorded without a known one", () => {
     expect(
       calculatedDate.settings({ calculation: { start: "today" } }).calculation,
+    ).toBeNull();
+  });
+});
+
+describe("lookups", () => {
+  const { lookup } = columnTypes;
+  const via = "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f61";
+
+  it("keep what they follow and show, their Record column's table, and hold no value", () => {
+    expect(
+      lookup.settings({
+        visibility: "personal",
+        linkedTable: "people",
+        lookupVia: via,
+        lookupShows: "preferredName",
+      }),
+    ).toEqual({
+      type: "lookup",
+      listId: null,
+      visibility: "personal",
+      multiple: false,
+      unit: null,
+      calculation: null,
+      linkedTable: "people",
+      lookupVia: via,
+      lookupShows: "preferredName",
+    });
+    expect(lookup.count({ text: "Desk" })).toBe(0);
+  });
+
+  it("link to no table until the server has found their Record column", () => {
+    expect(
+      lookup.settings({ lookupVia: via, lookupShows: "preferredName" })
+        .linkedTable,
     ).toBeNull();
   });
 });
@@ -613,6 +669,7 @@ describe("the values table's rows", () => {
       ["effort", held(10, [{ number: 12.5 }])],
       ["calculated_date", holdsNone],
       ["calculated_duration", holdsNone],
+      ["lookup", holdsNone],
     ]);
   });
 });

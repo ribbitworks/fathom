@@ -8,6 +8,7 @@ import {
   type Choice,
   type FeatureTeam,
   type FeatureTeamDraft,
+  featureTeamColumnNames,
   featureTeamLengths,
   type FeatureTeamRequest,
   type OrgChartPerson,
@@ -198,7 +199,7 @@ function teamColumns(
   const filledIn = hireMadeName(people);
   return {
     name: fieldColumn("name", "text", {
-      label: "Name",
+      label: featureTeamColumnNames.name,
       required: true,
       choices: [],
       multiple: false,
@@ -207,7 +208,7 @@ function teamColumns(
     }),
     leadId: {
       ...fieldColumn<FeatureTeam, TeamChange>("leadId", "choice", {
-        label: "Feature lead",
+        label: featureTeamColumnNames.leadId,
         required: false,
         choices,
         multiple: false,
