@@ -112,16 +112,16 @@ function teamSizeTip(size: TeamSize): string {
 // and empty without effort or a span; its tip says what it was worked out over.
 export function teamSizeColumn<Rec extends Planned>(
   settings: TeamSizeSettings,
-  spanOf: (record: Partial<Rec>) => TeamSpan | undefined,
+  spanOf: (record: Rec) => TeamSpan | undefined,
   changesWith: readonly string[],
 ): Column<Rec, PlanChange> {
-  const sizeOf = (record: Partial<Rec>) => {
+  const sizeOf = (record: Rec) => {
     const span = spanOf(record);
     return span === undefined
       ? undefined
-      : teamSize(record.estimateHours ?? null, span, settings);
+      : teamSize(record.estimateHours, span, settings);
   };
-  const shown = (record: Partial<Rec>) => {
+  const shown = (record: Rec) => {
     const size = sizeOf(record);
     return size === undefined ? "" : String(size.people);
   };
@@ -131,8 +131,7 @@ export function teamSizeColumn<Rec extends Planned>(
     }),
     changesWith,
     value: shown,
-    live: (draft, record) =>
-      shown({ ...record, ...draft.live } as Partial<Rec>),
+    live: (draft, record) => shown({ ...record, ...draft.live } as Rec),
     change: () => ({}),
     content: (record) => {
       const size = sizeOf(record);
