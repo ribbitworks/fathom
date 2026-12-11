@@ -337,6 +337,24 @@ describe("the Org chart opening on the view it last showed", () => {
     expect(address().get("day")).toBe(day);
     expect(address().get("teams")).toBeNull();
   });
+  it("opens on the day its last view kept, with no saved view", async () => {
+    const day = "2027-01-01";
+    const chart = () => Response.json({ people: [], drafted: [] });
+    const { address } = openOn(
+      "/org-chart",
+      "org-chart",
+      { table: "org-chart", definition: { day } },
+      ["people:view", "feature-teams:view", "personal:view"],
+      {
+        ...onePerson,
+        "GET /api/org-chart": chart,
+        [`GET /api/org-chart?on=${day}`]: chart,
+      },
+    );
+
+    await screen.findByRole("heading", { name: "Org chart" });
+    expect(address().get("day")).toBe(day);
+  });
 });
 
 describe("a page with tabs opening from a link", () => {

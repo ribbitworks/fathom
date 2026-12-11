@@ -605,7 +605,7 @@ export const chartChoiceKeys = ["teams", "departed", "team", "levels"] as const;
 export function chartAddressOf(
   written: ViewSearch & Record<string, unknown>,
 ): ChartSearch {
-  const { show, view, teams, departed, team, levels } = written;
+  const { show, view, day, teams, departed, team, levels } = written;
   const counted = chartLevelsSchema.safeParse(levels);
   const shown: ChartLevels | undefined = !counted.success
     ? undefined
@@ -615,6 +615,7 @@ export function chartAddressOf(
   return {
     show,
     view,
+    day,
     teams: teams === "feature" ? teams : undefined,
     departed: departed === "shown" ? departed : undefined,
     team: typeof team === "string" ? team : undefined,
