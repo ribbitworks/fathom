@@ -10,7 +10,13 @@ import { createDataAccess } from "@fathom/server/data";
 import { and, eq, gt, inArray, sql } from "drizzle-orm";
 import type { Actor } from "@fathom/server/access";
 import { accountDomain } from "./accounts.ts";
-import { actorOf, addedAt, discardAsMaker, skilledFor } from "./drafts.ts";
+import {
+  actorOf,
+  addedAt,
+  discardAsMaker,
+  publishMade,
+  skilledFor,
+} from "./drafts.ts";
 
 const editorEmail = `engineering.operations.manager@${accountDomain}`;
 const secondEditorEmail = `engineering.operations.manager.2@${accountDomain}`;
@@ -158,7 +164,7 @@ export async function seedListDrafts(
     choiceCalled(teamRoles, "Design Authority"),
     { retired: true },
   );
-  await data.unpublished.publish(editor);
+  await publishMade(database, editor);
   const second = await actorOf(database, secondEditorEmail);
   await data.lists.updateChoice(
     second,
@@ -171,7 +177,7 @@ export async function seedListDrafts(
     description: "",
     visibility: "general",
   });
-  await data.unpublished.publish(second);
+  await publishMade(database, second);
   const certifications = listCalled(organization, "Certifications");
   const languages = listCalled(organization, "Languages");
   await data.lists.delete(editor, certifications.id);
@@ -194,7 +200,7 @@ export async function seedListDrafts(
     description: "The jobs people hold.",
     visibility: "general",
   });
-  await data.unpublished.publish(editor);
+  await publishMade(database, editor);
   await data.drafts.reject(
     approver,
     {
@@ -205,8 +211,6 @@ export async function seedListDrafts(
     },
     listRejection,
   );
-  // Sent again on its own, so it waits on Harbourside, which stays rejected.
-  await data.lists.resubmitDraft(second, { kind: "order", listId: sites.id });
   await seedColumnDrafts(database, organization, editor, approver);
   if (skills !== undefined) {
     await seedSkills(
@@ -250,7 +254,7 @@ async function seedColumnDrafts(
     multiple: false,
     required: false,
   });
-  await data.unpublished.publish(editor);
+  await publishMade(database, editor);
   const second = await actorOf(database, secondEditorEmail);
   await data.people.updateField(second, level, {
     type: "choice",
@@ -259,12 +263,12 @@ async function seedColumnDrafts(
     multiple: false,
     required: true,
   });
-  await data.unpublished.publish(second);
+  await publishMade(database, second);
   await data.people.deleteField(
     editor,
     columnCalled(organization, "Role on team"),
   );
-  await data.unpublished.publish(editor);
+  await publishMade(database, editor);
   await data.drafts.reject(
     approver,
     { columns: [previousSite.id] },
@@ -293,7 +297,7 @@ async function seedSkills(
   await data.people.update(editor, skilledFor(organization).id, {
     values: { [column.id]: [rustId] },
   });
-  await data.unpublished.publish(editor);
+  await publishMade(database, editor);
 }
 
 // Drafts adding the Equipment list with one choice, as the Engineering Operations Manager, left

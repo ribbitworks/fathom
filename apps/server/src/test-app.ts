@@ -25,7 +25,11 @@ import type {
   PrivateConflicts,
   Role,
 } from "@fathom/shared";
-import { draftsAskedOf, startingRoles, type Unpublished } from "@fathom/shared";
+import {
+  startingRoles,
+  submittingAllButRejected,
+  type Unpublished,
+} from "@fathom/shared";
 import {
   createTestCertificate,
   startTestDatabase,
@@ -242,6 +246,20 @@ export async function approvedPerson(
   return id;
 }
 
+// Rejects a published draft where it stands, seen by everyone, as one no account made still is and as
+// every rejection was before rejections gave drafts back to their makers: what Resubmit sends again.
+export const rejectedInPlace = (
+  test: Pick<TestApp, "connection">,
+  record: { type: string; id: string },
+  reason: string,
+) =>
+  test.connection
+    .update(drafts)
+    .set({ state: "rejected", reason })
+    .where(
+      and(eq(drafts.recordType, record.type), eq(drafts.recordId, record.id)),
+    );
+
 const conflict = 409;
 
 // Publishes the user's unpublished changes after a change they send, as they would, so tests of
@@ -260,18 +278,13 @@ export async function publishingAfter(
     url: "/api/unpublished",
     headers,
   });
-  const changes =
-    listed.statusCode === 200 ? listed.json<Unpublished>().changes : [];
-  const rejected = changes.some(({ reason }) => reason !== undefined);
-  const chosen = changes
-    .filter(({ reason }) => reason === undefined)
-    .map(({ key }) => key);
-  if (rejected && chosen.length === 0) return;
   const published = await app.inject({
     method: "POST",
     url: "/api/unpublished/publish",
     headers,
-    ...(rejected ? { payload: { drafts: draftsAskedOf(chosen) } } : {}),
+    payload: submittingAllButRejected(
+      listed.statusCode === 200 ? listed.json<Unpublished>().changes : [],
+    ),
   });
   if (published.statusCode === conflict) {
     throw new Error(

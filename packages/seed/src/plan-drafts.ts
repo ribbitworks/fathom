@@ -27,7 +27,13 @@ import {
 } from "@fathom/shared";
 import { and, eq, gt, inArray, sql } from "drizzle-orm";
 import { accountDomain } from "./accounts.ts";
-import { actorOf, addedAt, discardAsMaker, rejection } from "./drafts.ts";
+import {
+  actorOf,
+  addedAt,
+  discardAsMaker,
+  publishMade,
+  rejection,
+} from "./drafts.ts";
 import { seededFeatures } from "./features.ts";
 import {
   customerId,
@@ -260,9 +266,9 @@ async function draftReleases(
     ...releaseRequest(refused),
     colour: refusedReleaseColour,
   });
-  await data.unpublished.publish(editor);
+  await publishMade(database, editor);
   await data.releases.updateStream(configurer, patches.id, { retired: true });
-  await data.unpublished.publish(configurer);
+  await publishMade(database, configurer);
   return [{ type: "release", id: refused.id }];
 }
 
@@ -330,7 +336,7 @@ async function draftProjects(
     type: "project",
     request: { ...projectRequest(refused), name: `${refused.name} Phase 2` },
   });
-  await data.unpublished.publish(editor);
+  await publishMade(database, editor);
   return [{ type: "project", id: refused.id }];
 }
 
@@ -376,7 +382,7 @@ async function draftFeatures(
       },
     ],
   });
-  await data.unpublished.publish(editor);
+  await publishMade(database, editor);
   return true;
 }
 
@@ -412,7 +418,7 @@ async function draftFeatureTeams(
     add: [teamless(organization).id],
     remove: [present(leaving?.personId, "member to take off a team")],
   });
-  await data.unpublished.publish(editor);
+  await publishMade(database, editor);
   return true;
 }
 

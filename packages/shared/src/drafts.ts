@@ -454,6 +454,19 @@ export const unpublishedSchema = z.object({
 
 export type Unpublished = z.infer<typeof unpublishedSchema>;
 
+// What submitting someone's unpublished changes asks for when the rejected changes given back to
+// them are to stay with them: every change when none is rejected.
+export function submittingAllButRejected(changes: Unpublished["changes"]): {
+  drafts?: DraftsAsked;
+} {
+  const chosen = changes
+    .filter(({ reason }) => reason === undefined)
+    .map(({ key }) => key);
+  return chosen.length === changes.length
+    ? {}
+    : { drafts: draftsAskedOf(chosen) };
+}
+
 // A field the user changed privately that someone else changed since, or with no field a record one
 // of them removed, which the role in use no longer sees, so publishing gives it up, keeping the
 // other side, rather than ask about what the user can't see.
