@@ -470,6 +470,12 @@ tr:is(.draftRow, .recordLiveRow) > td:is(.draftColumn, .liveColumn) {
   border-bottom-style: dashed;
 }
 
+/* A private change's row, joined to the published draft's row under it as one record seen another
+   way. */
+.recordTable tr:has(+ .draftRow.sharedRow) > td {
+  border-bottom-style: dashed;
+}
+
 .recordLiveRow {
   --row-tint: var(--mantine-color-green-0);
 

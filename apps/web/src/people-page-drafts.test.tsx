@@ -563,6 +563,7 @@ describe("unpublished and held changes", () => {
     const waitingRow = rows.at(own + 1) as Element;
     const liveRow = rows.at(own + 2) as Element;
     expect(waitingRow.className).toContain("draftRow");
+    expect(waitingRow.className).toContain("sharedRow");
     expect(waitingRow.getAttribute("aria-hidden")).toBe("true");
     expect(waitingRow.textContent).toContain("Blake Waiting");
     expect(waitingRow.textContent).toContain("Harbour");

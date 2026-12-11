@@ -237,6 +237,7 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
         key={`${key}-shared`}
         className={[
           recordTableClasses.draftRow,
+          recordTableClasses.sharedRow,
           rejected ? recordTableClasses.rejectedRow : "",
         ].join(" ")}
         aria-hidden="true"
