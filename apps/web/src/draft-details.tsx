@@ -80,10 +80,8 @@ function reportingValues(
   }
 }
 
-// A change to a value coming on a later day in words, as other changes read, with its day after, such
-// as Position from Engineer to Senior Engineer on Mar 1, 2027; a draft moving only the day says the
-// days, such as Position Senior Engineer moved from Feb 1, 2027 to Mar 1, 2027. Whether the value
-// stays is judged by the values, since two the reader can't see share their words.
+// A replaced plan names its own day, since until then today's value holds; whether the value stays is
+// judged by the values, since two the reader can't see share their words.
 function comingChange(
   key: string,
   name: string,
@@ -111,6 +109,12 @@ function comingChange(
   }
   // One side always has a day, since the draft changes when a value comes.
   const day = (draftedFrom ?? liveFrom) as string;
+  const replacedOn =
+    typeof liveFrom === "string" &&
+    typeof draftedFrom === "string" &&
+    liveFrom !== draftedFrom
+      ? ` on ${formatDay(liveFrom)}`
+      : "";
   return {
     key,
     field: { field: key, oldValue: before, newValue: after },
@@ -118,7 +122,7 @@ function comingChange(
       { strong: name },
       " from ",
       { value: before },
-      " to ",
+      `${replacedOn} to `,
       { value: after },
       ` on ${formatDay(day)}`,
     ],
