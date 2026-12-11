@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-product-manager.md", "docs/product/roles.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-11"
 ---
 
 # Manual Test: Product Manager Workflows
@@ -17,7 +17,7 @@ Verifies the workflows of [Working as a Product Manager](../help/working-as-a-pr
 - Keeping customers, proposals, projects and milestones current.
 - Choosing a project's features and taking one off a proposal with a reason, as the scope history shows.
 - Approving and rejecting others' drafts on the Drafts page, with the Product Manager's own approved by a Project Manager.
-- Following a rejected and resubmitted draft in the change history.
+- Following a rejected draft, submitted again, in the change history.
 
 ## Test Environment
 
@@ -344,7 +344,7 @@ Covered by [PROJECT-07](project-manager-workflows-manual-test.md#project-07-a-re
     - The table reads "No matching drafts".
   - **Notes:**
 
-### PRODUCT-07: A Rejected Change Is Resubmitted and Approved
+### PRODUCT-07: A Rejected Change Is Submitted Again and Approved
 
 **Account:** Feature Lead, `feature.lead@fathom.test`, changed from PRODUCT-06. Step `4F03` signs in as another account.
 
@@ -356,11 +356,12 @@ Covered by [PROJECT-07](project-manager-workflows-manual-test.md#project-07-a-re
     - The row is faintly red.
     - The menu's draft section is headed by a red dot in a ring and "Rejected".
     - Under the heading, it reads "Reason: Fictional reason: wait for the customer day."
-    - The menu offers **Resubmit** and **Discard draft**.
+    - The menu offers **Submit for approval…** and **Discard private change**.
   - **Notes:**
 
-- [ ] `6A10` Select **Resubmit**.
+- [ ] `6A10` Select **Submit for approval…**.
   - **Expected:**
+    - A notice reads "Submitted 1 change."
     - The dot before "Planned" is solid yellow.
     - The row is faintly yellow.
   - **Notes:**
@@ -410,7 +411,7 @@ Covered by [PROJECT-07](project-manager-workflows-manual-test.md#project-07-a-re
 - [ ] `E6DA` Search for `Partner Portal`.
   - **Expected:** The entries, newest first, say that:
     - "Product Manager" approved changes to 'Partner Portal'.
-    - "Feature Lead" sent the draft of 'Partner Portal' for approval again.
+    - "Feature Lead" drafted changes to 'Partner Portal' once more, changing **Status** from "Possible" to "Planned".
     - "Product Manager" rejected the draft of 'Partner Portal', with the **Reason** "Fictional reason: wait for the customer day."
     - "Feature Lead" drafted changes to 'Partner Portal', changing **Status** from "Possible" to "Planned".
   - **Notes:**

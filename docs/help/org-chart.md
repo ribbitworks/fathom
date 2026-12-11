@@ -101,7 +101,7 @@ To add a feature team:
 
 To remove a feature team, select **Remove feature team** at the foot of its panel.
 
-The foot of the panel also has **Discard private change** while the team has your private change, **Discard draft** while it has a draft you changed, and **Resubmit** once a draft is rejected.
+The foot of the panel also has **Discard private change** while the team has your private change, **Discard draft** while it has a draft you changed, and **Resubmit** for a rejected draft that went back to nobody, such as one Fathom made.
 
 You're done when the change shows in the team's panel. A change of colour applies straight away; any other change is a draft until it's approved.
 

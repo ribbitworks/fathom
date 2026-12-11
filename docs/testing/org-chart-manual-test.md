@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/org-chart*", "apps/server/src/data/org-chart.ts", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/org-chart.md"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-11"
 ---
 
 # Manual Test: Org Chart
@@ -374,11 +374,8 @@ Proved by automated tests in `apps/server/src/org-chart.test.ts` and `apps/web/s
 - [ ] `EA3D` Type `우아`, and select '우아현'.
   - **Expected:**
     - The card for '우아현' is in the middle of the panel.
-    - The card is tinted faint red.
-    - 'Test Engineer' is under the name.
-    - A red dot in a ring is before it.
-    - Under that, a green dot before 'Software Engineer', in grey.
-    - The card is taller than the card for '西尾 亮' under it.
+    - The card has no tint.
+    - 'Software Engineer' is under the name, with no dot, since the rejected draft went back to its maker.
     - Nothing on the card is cut off.
   - **Notes:**
 

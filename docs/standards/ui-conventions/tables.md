@@ -45,7 +45,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
     - **The table's own:** items such as Add note….
     - **Deciding:** Approve draft… and Reject draft…, to a role that decides its draft now.
     - **Submit for approval…:** For the user's own private change. It submits it with the changes it must go with, as [Submitting](entering-and-saving.md#submitting) sets out.
-    - **Resubmit:** For a rejected draft.
+    - **Resubmit:** For a draft rejected with no maker to give it back to. A change rejected back to its maker offers Submit for approval… instead.
     - **Discard private change or Discard draft:** Discard private change for the user's own private change; Discard draft for a submitted or rejected draft the user may change and may discard, as the server marks it: one they changed since it was last approved or discarded. Others who disagree with it reject it. A draft of a schedule's cycles, and the drafts bound to it, are the exception: any role that changes cycles discards them, as [Roles](../../product/roles.md#approving) sets out.
     - **Remove:** Such as Remove person, for a record the user may change that its draft neither adds nor removes. A record that can never be removed, such as a list Fathom builds in, offers none.
   - **Focus after an item:** Once Submit for approval…, either Discard or Remove acts, or the question Submit for approval… asks closes, focus goes back to the row's cell. It goes back there too when a dialog opened by one of the table's own items closes, such as Edit… on Roles or Change class… on Data classes.

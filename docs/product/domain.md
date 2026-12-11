@@ -4,7 +4,7 @@ category: "Domain"
 audience: "Contributors"
 applies_to: ["**/*"]
 dependencies: ["docs/design/domain-model.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-11"
 ---
 
 # Fathom: Domain Concepts
@@ -60,7 +60,7 @@ The terms Fathom uses, defined so they fit any software organization, whatever i
   - **Records and metrics:** its search, filters, sort, grouping, which version of each record it shows, its metrics, and any of the page's own choices of which records show, such as Show retired.
   - **Columns:** which of its first columns are frozen, staying in view while the rest scroll sideways, the order of its columns, which are hidden, the widths set for them, and the units and decimal places they are shown in.
 - **Metrics:** Counts of a table's rows shown, broken down by the values of one column, or of two crossed, each with its share of those rows, and, for a number column such as Effort, each group's total and average.
-- **Draft row:** A row to be added, changed, or removed, waiting for an Approver to approve it, which makes it live, or reject it, which marks it Rejected, with a reason, until it is changed or discarded.
+- **Draft row:** A row to be added, changed, or removed, waiting for an Approver to approve it, which makes it live, or reject it, which gives it back to its makers as their private changes, marked Rejected with the reason, until they change, submit or discard them.
 - **Live:** Approved, and so part of the plan everyone works from.
 - **Approver:** Anyone whose role lets them approve drafts of that data. Not a role of its own.
 - **Saved view:** A view of one table saved under a name, personal to the user who saved it or shared with everyone who opens the table's page, and applied again from the table's Views menu.
