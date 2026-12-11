@@ -703,13 +703,15 @@ export async function rejectDrafts(
       reason,
       readPlan,
     );
-    if (asksForLists(asked)) {
-      made.push(...(await rejectListDrafts(transaction, actor, asked, reason)));
-    }
+    // Columns first: a column's check reads the drafts of the lists it draws on, which rejecting
+    // gives back to their makers.
     if (asksForColumns(asked)) {
       made.push(
         ...(await rejectColumnDrafts(transaction, actor, asked, reason)),
       );
+    }
+    if (asksForLists(asked)) {
+      made.push(...(await rejectListDrafts(transaction, actor, asked, reason)));
     }
     if (seen !== undefined) {
       made.push(
@@ -738,7 +740,7 @@ export async function rejectDrafts(
 }
 
 // The rejections of the drafts of people asked for, each recorded at its draft's tier, judged with
-// the columns drafted to be added, since rejecting leaves those columns' drafts in place.
+// the columns drafted to be added as they were seen before any draft was given back.
 async function rejectPeopleIn(
   transaction: Transaction,
   actor: Actor,
