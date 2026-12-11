@@ -575,13 +575,10 @@ export function MenuTitle({ children }: { children: ReactNode }) {
 export function MenuDraftLines({
   draft,
   lines,
-  waiting = [],
   divider = true,
 }: {
   draft: DraftLike;
   lines: readonly Phrase[];
-  // For a private change over a published draft, what that draft changes, dimmed after its lines.
-  waiting?: readonly Phrase[];
   // Set apart from the items after them, when there are any.
   divider?: boolean;
 }) {
@@ -607,18 +604,6 @@ export function MenuDraftLines({
           fz="xs"
           px="sm"
           pb={4}
-          className={changeWordClasses.draftLine}
-        >
-          <PhraseText phrase={line} />
-        </Text>
-      ))}
-      {waiting.map((line) => (
-        <Text
-          key={`waiting ${phraseText(line)}`}
-          fz="xs"
-          px="sm"
-          pb={4}
-          c="dimmed"
           className={changeWordClasses.draftLine}
         >
           <PhraseText phrase={line} />

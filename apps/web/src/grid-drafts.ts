@@ -13,7 +13,7 @@ import {
   draftFilterKey,
 } from "@fathom/shared";
 import { configDraftFields, draftLines } from "./draft-details.tsx";
-import { type DraftSelection, decidable } from "./drafts.ts";
+import { type DraftSelection, decidable, sameValue } from "./drafts.ts";
 import type { Phrase } from "./phrase.tsx";
 import type { AnyColumn, GridDraft, GridRecord } from "./record-table.ts";
 import { besideLive, marksIn } from "./status-mark.tsx";
@@ -302,3 +302,21 @@ export const renamedWas = (
     renamed?.was ??
       cellKinds[column.kind].inWords(withLiveNames(column, renamings), value),
   );
+
+// Under a private change over a published draft, whether a column's value comes from that draft:
+// it changes the value, and the private change leaves it as that draft has it.
+export const fromShared = <Rec>(
+  column: { value: (record: Rec) => unknown },
+  record: Rec,
+  shared: Rec,
+  live: Rec,
+): boolean =>
+  sameValue(column.value(record), column.value(shared)) &&
+  sharedChanges(column, shared, live);
+
+// Whether a published draft a private change stands over changes a column's value.
+export const sharedChanges = <Rec>(
+  column: { value: (record: Rec) => unknown },
+  shared: Rec,
+  live: Rec,
+): boolean => !sameValue(column.value(shared), column.value(live));

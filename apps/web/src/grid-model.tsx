@@ -41,7 +41,12 @@ import {
 } from "./grid-drafts.ts";
 import type { Row } from "./grid-places.ts";
 import { liveLists } from "./lists.ts";
-import { liveFields, recordsAsShown, shownSchema } from "./live-records.ts";
+import {
+  liveFields,
+  recordsAsShown,
+  shownSchema,
+  withPrivateUndone,
+} from "./live-records.ts";
 import { recordTableClasses } from "./page-styles.ts";
 import { CopyLinkItem } from "./record-key.tsx";
 import { type MenuPlace, menuPlace } from "./menu-offer.ts";
@@ -314,6 +319,19 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
   const liveById = new Map(
     table.liveRecords(everyone).map((record) => [record.id, record]),
   );
+  // Each record with a private change over a published draft, as that draft has it.
+  const overShared = everyone.filter(
+    ({ draft }) => draft?.unpublished === true && draft.shared !== undefined,
+  );
+  // Most tables have none, so live records aren't worked out again for nothing.
+  const sharedById = new Map(
+    overShared.length === 0
+      ? []
+      : withPrivateUndone(overShared, table.liveRecords).map((record) => [
+          record.id,
+          record,
+        ]),
+  );
   // Each record's draft, whatever the view, which its marks are worked out from, so the Draft view
   // decides how they show.
   const draftById = new Map(
@@ -567,6 +585,7 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
     recordDraft,
     marksRows,
     liveById,
+    sharedById,
     draftById,
     cellDraftsById,
     renamings,

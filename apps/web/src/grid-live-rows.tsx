@@ -1,12 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The shared table's rows beside its records' own: the Live row under a record whose draft changes
-// it, each column's live copy beside it, and the total rows.
+// it, the published draft under a private change over one, each column's live copy beside it, and
+// the total rows.
 
 import { Table } from "@mantine/core";
 import { ColouredName } from "./colour-swatch.tsx";
-import { centred, isEmpty, liveContent } from "./grid-columns.tsx";
-import { changedIn, type Renaming, wholeCellDraft } from "./grid-drafts.ts";
+import {
+  cellContent,
+  centred,
+  isEmpty,
+  liveContent,
+  shown,
+} from "./grid-columns.tsx";
+import {
+  changedBy,
+  changedIn,
+  type Renaming,
+  sharedChanges,
+  wholeCellDraft,
+} from "./grid-drafts.ts";
 import type { PanelGrid } from "./grid-panels.tsx";
 import { recordTableClasses } from "./page-styles.ts";
 import {
@@ -16,7 +29,8 @@ import {
   type GridRecord,
   type RowTotals,
 } from "./record-table.ts";
-import { FilledIn, MarkedItem } from "./status-mark.tsx";
+import { DraftedItem, FilledIn, MarkedItem } from "./status-mark.tsx";
+import { wasWords } from "./draft-marks.ts";
 import { EmptyCell, unlessWarned } from "./grid-cell-parts.tsx";
 
 export function gridLiveRows<Rec extends GridRecord, Change, Request>(
@@ -218,5 +232,76 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
       </Table.Tr>
     );
   };
-  return { liveCellBeside, totalRow, liveRow };
+  // Under a private change over a published draft, the record as that draft has it, as everyone
+  // else sees it, its marks on the values that draft changes. Assistive technology hears the
+  // private row and the Live values instead.
+  const sharedRow = (key: string, shared: Rec, liveRecord: Rec) => {
+    const draft = shared.draft as DraftOf<Rec>;
+    const rejected = draft.state === "rejected";
+    return (
+      <Table.Tr
+        key={`${key}-shared`}
+        className={[
+          recordTableClasses.draftRow,
+          rejected ? recordTableClasses.rejectedRow : "",
+        ].join(" ")}
+        aria-hidden="true"
+      >
+        {columns.flatMap((column, columnIndex) => {
+          const changes = sharedChanges(column, shared, liveRecord);
+          const value = column.value(shared);
+          const frozenAt = frozenCell(columnIndex);
+          return [
+            <Table.Td
+              key={column.key}
+              className={[
+                recordTableClasses.recordCell,
+                changes
+                  ? rejected
+                    ? recordTableClasses.rejectedCell
+                    : recordTableClasses.draftCell
+                  : "",
+                frozenAt.className,
+              ].join(" ")}
+              style={frozenAt.style}
+              data-centred={centred(column) ? "" : undefined}
+            >
+              <DraftedItem
+                slot={columnIndex === 0}
+                draft={columnIndex === 0 ? recordDraft(draft) : undefined}
+              >
+                <DraftedItem
+                  draft={changes ? wholeCellDraft(draft, column) : undefined}
+                  by={changes ? changedBy(draft, column) : undefined}
+                  was={
+                    changes
+                      ? wasWords(shown(liveColumn(column), column.live(draft)))
+                      : undefined
+                  }
+                >
+                  <MarkedItem tone={undefined} empty={isEmpty(value)}>
+                    <ColouredName
+                      colour={isEmpty(value) ? null : colourOf(column, shared)}
+                      keepsPlace={column.keepsColourPlace === true}
+                    >
+                      {column.content
+                        ? column.content(shared)
+                        : cellContent(column, value)}
+                    </ColouredName>
+                  </MarkedItem>
+                </DraftedItem>
+              </DraftedItem>
+            </Table.Td>,
+            liveCellBeside(shared, column, columnIndex),
+          ];
+        })}
+        {withActions ? (
+          <Table.Td className={recordTableClasses.recordCell} />
+        ) : (
+          <EmptyCell />
+        )}
+      </Table.Tr>
+    );
+  };
+  return { liveCellBeside, totalRow, liveRow, sharedRow };
 }

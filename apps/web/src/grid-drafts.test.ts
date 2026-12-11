@@ -10,9 +10,11 @@ import {
   cellDraftOf,
   choiceRenamings,
   draftColumn,
+  fromShared,
   renamedValue,
   renamedWas,
   rowState,
+  sharedChanges,
   waitingDrafts,
 } from "./grid-drafts.ts";
 import type { GridDraft, GridRecord } from "./record-table.ts";
@@ -326,5 +328,36 @@ describe("the Draft filter's state of a record", () => {
       draftColumn.value(rejectedOwn),
       draftColumn.value(record("r2", { draft: undefined })),
     ]).toEqual([["waiting"], []]);
+  });
+});
+
+describe("a private change over a published draft", () => {
+  type Rec = GridRecord & { site: string; level: string };
+  const site = { value: (record: Rec): CellValue => record.site };
+  const level = { value: (record: Rec): CellValue => record.level };
+  const record = (values: { site: string; level: string }): Rec => ({
+    id: "kai",
+    ...values,
+  });
+  const live = record({ site: "Leeds", level: "L3" });
+  const shared = record({ site: "Porto", level: "L4" });
+
+  it("takes a value from the published draft where the private change leaves it", () => {
+    const mine = record({ site: "Porto", level: "L5" });
+    expect(fromShared(site, mine, shared, live)).toBe(true);
+    expect(fromShared(level, mine, shared, live)).toBe(false);
+  });
+
+  it("takes nothing from it where it leaves the live value", () => {
+    const sharedLive = record({ site: "Leeds", level: "L4" });
+    const mine = record({ site: "Leeds", level: "L5" });
+    expect(fromShared(site, mine, sharedLive, live)).toBe(false);
+  });
+
+  it("marks in the published draft's row only the values it changes", () => {
+    expect(sharedChanges(site, shared, live)).toBe(true);
+    expect(
+      sharedChanges(site, record({ site: "Leeds", level: "L4" }), live),
+    ).toBe(false);
   });
 });
