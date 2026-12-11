@@ -34,6 +34,7 @@ import {
   type ReleaseStreams,
 } from "@fathom/shared";
 import { addedClass, describeField, describeValue } from "./changes.ts";
+import { takesBack } from "./draft-marks.ts";
 import { fieldPhrase, personDraftFields } from "./draft-details.tsx";
 import type { DraftPlace } from "./draft-places.ts";
 import { type DraftTarget, targetSelection } from "./draft-targets.ts";
@@ -109,6 +110,8 @@ export interface Entry {
   reason: string | undefined;
   // The user's own changes, which nobody may decide until they publish them.
   unpublished: boolean;
+  // Set on the user's own change taking back the published draft under it.
+  takesBack?: true;
   // Changed by this user, whose role does not let them approve their own drafts.
   needsOtherApprover: boolean;
   // Whether the user may discard it, as the server says.
@@ -133,6 +136,8 @@ function entry(
     discardable?: boolean | undefined;
     madeWith?: ColumnTable | undefined;
     saving?: boolean | undefined;
+    changed?: readonly string[] | undefined;
+    shared?: unknown;
   },
   kind: DraftKind,
   name: string,
@@ -159,6 +164,7 @@ function entry(
     details,
     reason: draft.state === "rejected" ? draft.reason : undefined,
     unpublished: draft.unpublished === true,
+    ...(takesBack(draft) ? { takesBack: true as const } : {}),
     needsOtherApprover: draft.needsOtherApprover === true,
     discardable: draft.discardable === true,
     target,
