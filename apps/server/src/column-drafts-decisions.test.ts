@@ -8,7 +8,7 @@ import { drafts, lists } from "@fathom/db";
 import { type List } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { generalApprover, unique } from "./test-app.ts";
+import { generalApprover, rejectedInPlace, unique } from "./test-app.ts";
 import {
   test,
   approver,
@@ -102,31 +102,34 @@ describe("discarding and sending drafts of columns again", () => {
 });
 
 describe("rejected drafts of columns", () => {
-  it("are waiting again once changed or discarded, and show their reasons meanwhile", async () => {
+  it("are back with their maker, with the reason, until submitted again", async () => {
     const { list } = await liveList(["A"]);
     const field = await liveColumn(list.id);
+    const draftOf = async () =>
+      (await readPeople()).fields.find(({ id }) => id === field.id)?.draft;
     await send("PUT", `/api/people/columns/${field.id}`, {
       name: unique("Fictional Renamed"),
       listId: list.id,
     });
     await decide("rejection", { columns: [field.id], reason: "First" });
-    await decide("rejection", { columns: [field.id], reason: "Second" });
+    expect(await draftOf()).toMatchObject({
+      state: "rejected",
+      reason: "First",
+    });
     expect(
-      (await readPeople()).fields.find(({ id }) => id === field.id),
-    ).toMatchObject({ draft: { state: "rejected", reason: "Second" } });
+      (await decide("rejection", { columns: [field.id], reason: "Second" }))
+        .statusCode,
+    ).toBe(404);
     await send("PUT", `/api/people/columns/${field.id}`, {
       name: unique("Fictional Renamed"),
       listId: list.id,
     });
-    expect(
-      (await readPeople()).fields.find(({ id }) => id === field.id),
-    ).toMatchObject({ draft: { state: "waiting" } });
-    await decide("rejection", { columns: [field.id], reason: "Third" });
-    // Rejecting it again for the same reason changes nothing.
-    expect(
-      (await decide("rejection", { columns: [field.id], reason: "Third" }))
-        .statusCode,
-    ).toBe(200);
+    expect(await draftOf()).toMatchObject({
+      state: "rejected",
+      reason: "First",
+    });
+    await send("POST", "/api/unpublished/publish");
+    expect(await draftOf()).toMatchObject({ state: "waiting" });
     await send("DELETE", `/api/people/columns/${field.id}/draft`);
   });
 });
@@ -301,7 +304,7 @@ describe("columns drawing on lists drafted to be added", () => {
     ).toBe(400);
   });
 
-  it("rejects the list only together with the column, and approves neither while the list is rejected", async () => {
+  it("rejects the list only together with the column, and approves neither while the list is rejected where it stands", async () => {
     const { list } = await addedList();
     const { field } = await draftColumn(list.id);
     const alone = await decide("rejection", {
@@ -321,10 +324,11 @@ describe("columns drawing on lists drafted to be added", () => {
         })
       ).statusCode,
     ).toBe(200);
-    expect(
-      (await send("DELETE", `/api/people/columns/${field.id}/draft/rejection`))
-        .statusCode,
-    ).toBe(200);
+    expect((await decide("approval", { columns: [field.id] })).statusCode).toBe(
+      404,
+    );
+    await send("POST", "/api/unpublished/publish");
+    await rejectedInPlace(test, { type: "list", id: list.id }, "Not yet");
     const approved = await decide("approval", { columns: [field.id] });
     expect(approved.statusCode).toBe(409);
     expect(approved.json<{ error: string }>().error).toContain("rejected");

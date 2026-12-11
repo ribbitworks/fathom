@@ -18,7 +18,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { findStartingRole } from "./data/roles.ts";
-import { unique } from "./test-app.ts";
+import { rejectedInPlace, unique } from "./test-app.ts";
 import {
   approver,
   changeSetOf,
@@ -177,14 +177,15 @@ describe("rejecting drafts of lists", () => {
     expect(read?.choices[0]?.draft).toMatchObject({ state: "rejected" });
   });
 
-  it("approves a choice only once the rejected list it is added to is sent again", async () => {
+  it("approves a choice only once the list rejected where it stands it is added to is sent again", async () => {
     const list = await draftList();
     const [choice] = await draftChoices(list.id, ["North"]);
-    await decide("rejection", {
-      lists: [list.id],
-      choices: [String(choice?.id)],
-      reason: "Not yet",
-    });
+    await rejectedInPlace(test, { type: "list", id: list.id }, "Not yet");
+    await rejectedInPlace(
+      test,
+      { type: "list-item", id: String(choice?.id) },
+      "Not yet",
+    );
     await test.request(
       editor.cookie,
       "DELETE",
@@ -216,8 +217,8 @@ describe("rejecting drafts of lists", () => {
     });
     const resubmitted = await test.request(
       editor.cookie,
-      "DELETE",
-      `/api/lists/${list.id}/draft/rejection`,
+      "POST",
+      "/api/unpublished/publish",
     );
     expect(resubmitted.statusCode).toBe(200);
     expect((await readList(list.id))?.draft).toMatchObject({
@@ -292,10 +293,14 @@ describe("names and removals in drafts", () => {
 });
 
 describe("discarding drafts and sending them again", () => {
-  it("sends a rejected order again, discards it, and refuses drafts that are not there", async () => {
+  it("sends an order rejected where it stands again, discards it, and refuses drafts that are not there", async () => {
     const { list, choices } = await liveList(["A", "B"]);
     await move(list.id, String(choices[1]?.id), null);
-    await decide("rejection", { orders: [list.id], reason: "Not now" });
+    await rejectedInPlace(
+      test,
+      { type: "choice-order", id: list.id },
+      "Not now",
+    );
     const order = `/api/lists/${list.id}/order/draft`;
     expect((await send("DELETE", `${order}/rejection`)).statusCode).toBe(200);
     expect((await readList(list.id))?.orderDraft?.state).toBe("waiting");
@@ -516,8 +521,14 @@ describe("approving and rejecting drafts of lists, refused", () => {
     ).toBe(409);
   });
 
-  it("records nothing when rejecting again for the same reason, and the old reason for another", async () => {
-    const list = await draftList();
+  it("records nothing when rejecting a draft no one made again for the same reason, and the old reason for another", async () => {
+    const { list } = await liveList(["A"]);
+    await test.connection.insert(drafts).values({
+      recordType: "list",
+      recordId: list.id,
+      action: "changed",
+      fields: { name: unique("Fictional Unmade") },
+    });
     const reject = (reason: string) =>
       decide("rejection", { lists: [list.id], reason });
     await reject("First");
@@ -528,6 +539,7 @@ describe("approving and rejecting drafts of lists, refused", () => {
       oldValue: "First",
       newValue: "Second",
     });
+    await test.connection.delete(drafts).where(eq(drafts.recordId, list.id));
   });
 });
 
@@ -569,10 +581,15 @@ describe("drafts of lists, further cases", () => {
     expect(ids).toEqual([plain.id, accented.id].sort());
   });
 
-  it("clears a rejection when the draft is changed again, discarded, or its order moved again", async () => {
+  it("keeps a rejection while the draft is changed again or its order moved again, until submitted or discarded", async () => {
     const list = await draftList();
     await decide("rejection", { lists: [list.id], reason: "Rename it" });
     await send("PUT", `/api/lists/${list.id}`, { name: unique("Renamed") });
+    expect((await readList(list.id))?.draft).toMatchObject({
+      state: "rejected",
+      reason: "Rename it",
+    });
+    await send("POST", "/api/unpublished/publish");
     expect((await readList(list.id))?.draft?.state).toBe("waiting");
     await decide("rejection", { lists: [list.id], reason: "Still no" });
     await send("DELETE", `/api/lists/${list.id}/draft`);
@@ -583,6 +600,8 @@ describe("drafts of lists, further cases", () => {
     await move(live.list.id, c as string, null);
     await decide("rejection", { orders: [live.list.id], reason: "Not so" });
     await move(live.list.id, b as string, null);
+    expect((await readList(live.list.id))?.orderDraft?.state).toBe("rejected");
+    await send("POST", "/api/unpublished/publish");
     expect((await readList(live.list.id))?.orderDraft?.state).toBe("waiting");
   });
 
