@@ -95,14 +95,14 @@ export const teamSizeColumnKey = "teamSize";
 const counted = (count: number, one: string) =>
   `${String(count)} ${one}${count === 1 ? "" : "s"}`;
 
-// What a team size was worked out over, such as Apr 1, 2027 to Sep 30, 2027: 6 months at 128 h.
-// Includes a 10% buffer.
+// What a team size was worked out over, such as Apr 1, 2027 to Sep 30, 2027: 6 months at 128 h a
+// month. Includes a 10% buffer.
 function teamSizeTip(size: TeamSize): string {
   const units =
     "months" in size
-      ? counted(size.months, "month")
-      : counted(size.workingDays, "working day");
-  const span = `${formatDay(size.first)} to ${formatDay(size.last)}: ${units} at ${String(size.hoursEach)} h`;
+      ? `${counted(size.months, "month")} at ${String(size.hoursEach)} h a month`
+      : `${counted(size.workingDays, "working day")} at ${String(size.hoursEach)} h a day`;
+  const span = `${formatDay(size.first)} to ${formatDay(size.last)}: ${units}`;
   return size.bufferPercent === 0
     ? span
     : `${span}. Includes a ${String(size.bufferPercent)}% buffer`;

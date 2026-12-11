@@ -102,16 +102,12 @@ describe("a feature's Start cycle", () => {
     ).toEqual(["s1 2027-04-01"]);
   });
 
-  it("offers only the Target cycle's schedule's cycles", () => {
+  it("offers only the Target cycle's schedule's cycles up to the Target cycle", () => {
     const offered = (record: Feature | undefined) =>
       cycles
         .filter((choice) => start.pickableOn?.(choice, record, "") ?? true)
         .map(({ id }) => id);
-    expect(offered(planned())).toEqual([
-      "s1 2027-01-01",
-      "s1 2027-04-01",
-      "s1 2027-07-01",
-    ]);
+    expect(offered(planned())).toEqual(["s1 2027-01-01", "s1 2027-04-01"]);
     expect(offered(feature())).toEqual(cycles.map(({ id }) => id));
     expect(offered(undefined)).toEqual(cycles.map(({ id }) => id));
   });
@@ -222,7 +218,7 @@ describe("a feature's Team size", () => {
       </MantineProvider>,
     );
     expect(screen.getByText("2.9").getAttribute(tipAttribute)).toBe(
-      "Jan 1, 2027 to Jun 30, 2027: 6 months at 128 h. Includes a 10% buffer",
+      "Jan 1, 2027 to Jun 30, 2027: 6 months at 128 h a month. Includes a 10% buffer",
     );
   });
 });

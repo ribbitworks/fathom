@@ -237,6 +237,8 @@ describe("a schedule's draft in its row's menu", () => {
                 links: {},
                 targetStreamId: streamId,
                 targetCycle: "2027-07-01",
+                startStreamId: null,
+                startCycle: null,
                 estimateHours: null,
                 featureTeamId: null,
                 description: null,

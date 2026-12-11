@@ -24,6 +24,7 @@ import {
 import { size, sizes } from "./test-feature-columns.tsx";
 import {
   bodyOf,
+  fictionalFeature,
   noPlanColumns,
   sitesList,
   teamsList,
@@ -102,28 +103,7 @@ describe("a change to a feature", () => {
       [`PUT /api/features/${featureId}/projects-and-proposals`]: saved,
       [`PUT /api/features/${featureId}`]: saved,
     });
-    const feature = {
-      id: featureId,
-      keyNumber: 1,
-      name: "Fictional Feature",
-      statusId: "possible",
-      priorityId: null,
-      sizeId: null,
-      riskId: null,
-      neededBy: null,
-      customerIds: [],
-      targetStreamId: null,
-      targetCycle: null,
-      estimateHours: null,
-      featureTeamId: null,
-      description: null,
-      note: null,
-      values: {},
-      links: {},
-      staffed: false,
-      staffedLive: false,
-      colour: null,
-    };
+    const feature = fictionalFeature({ id: featureId, statusId: "possible" });
     await operationsOf("feature").change(feature, {
       proposalIds: [otherId],
       name: "Renamed",

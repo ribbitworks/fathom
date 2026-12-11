@@ -87,7 +87,7 @@ const startOf = (feature: Partial<Feature>): string[] =>
   cycleIn(feature.startStreamId, feature.startCycle);
 
 // The cycle a feature starts in: by default its target cycle, which an empty one stands in with. It
-// is chosen from the target's schedule, or from any while the target is empty.
+// is chosen from the target's schedule up to the target, or from any while the target is empty.
 function startColumn(cycles: readonly Choice[]): Column<Feature, PlanChange> {
   const labelOf = new Map(cycles.map(({ id, label }) => [id, label]));
   return {
@@ -106,9 +106,17 @@ function startColumn(cycles: readonly Choice[]): Column<Feature, PlanChange> {
       const [target] = cycleOf(feature);
       return target === undefined ? "" : (labelOf.get(target) ?? "");
     },
-    pickableOn: (choice, feature) =>
-      feature?.targetStreamId == null ||
-      targetOf(choice.id).targetStreamId === feature.targetStreamId,
+    pickableOn: (choice, feature) => {
+      if (feature?.targetStreamId == null || feature.targetCycle == null) {
+        return true;
+      }
+      const { targetStreamId, targetCycle } = targetOf(choice.id);
+      return (
+        targetStreamId === feature.targetStreamId &&
+        targetCycle !== null &&
+        targetCycle <= feature.targetCycle
+      );
+    },
   };
 }
 

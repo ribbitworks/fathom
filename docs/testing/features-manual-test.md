@@ -608,17 +608,17 @@ Covered by [FEAT-17](#feat-17-an-approver-approves-a-column-on-features), with w
 - [ ] `A21C` Close the details. Select the **Start cycle** cell of 'Report Builder', and press Enter.
   - **Expected:**
     - A list of choices opens, with **None** first.
-    - It offers only **Platform** cycles, such as "Platform: 28.1", and no **Field Apps** cycle.
+    - It offers only **Platform** cycles up to "Platform: 27.3", its **Target cycle**, and no **Field Apps** cycle.
   - **Notes:**
 
-- [ ] `B872` Choose **Platform: 28.1**.
+- [ ] `B872` Press Esc. Select the **Target cycle** cell of 'Offline Sync', press Enter, and choose **Platform: 26.2**.
   - **Expected:**
-    - "Start cycle is after the Target cycle" shows in red under 'Report Builder'.
+    - "Target cycle is before the Start cycle" shows in red under 'Offline Sync'.
     - No violet ring marks the row.
   - **Notes:**
 
 - [ ] `3F68` Press Esc.
-  - **Expected:** The **Start cycle** cell of 'Report Builder' reads "Platform: 27.1" again.
+  - **Expected:** The **Target cycle** cell of 'Offline Sync' reads "Platform: 26.4" again.
   - **Notes:**
 
 ### FEAT-37: A Feature's Team Size Shows to Those Who See the Planning Settings
@@ -634,7 +634,7 @@ Covered by [FEAT-17](#feat-17-an-approver-approves-a-column-on-features), with w
 - [ ] `80E8` Point at the **Team size** cell of 'Offline Sync'.
   - **Expected:**
     - The cell reads "1.3".
-    - A tip reads "Jul 1, 2026 to Dec 31, 2026: 6 months at 128 h".
+    - A tip reads "Jul 1, 2026 to Dec 31, 2026: 6 months at 128 h a month".
   - **Notes:**
 
 - [ ] `01FC` Look at the **Team size** cell of 'Scheduler API'.
