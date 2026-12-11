@@ -17,6 +17,7 @@ Verifies the Features page:
 - Adding and changing features as drafts, a month typed in **Needed by**, the **Risk** list, and effort shown and typed in the unit chosen.
 - A feature's own colour, chosen at once in its details, or in New feature, by those who edit feature teams.
 - A note written in New feature, in a panel under it.
+- A feature's Start cycle, shown as its Target cycle while empty and refused after it, and its Team size, shown only to roles that see the planning settings.
 - A column added to Features and its approval, and a column added with a new list made in its dialog.
 
 [Feature Links](feature-links-manual-test.md) verifies the projects and proposals that name a feature.
@@ -587,3 +588,61 @@ Covered by [FEAT-17](#feat-17-an-approver-approves-a-column-on-features), with w
   - **Notes:**
 
 **Afterwards:** Run Discard the Private Changes.
+
+### FEAT-36: A Feature's Start Cycle Stands In With Its Target
+
+**Account:** Product Manager, `product.manager@fathom.test`.
+
+**Preconditions:** **Features** page open, with the seed data restored.
+
+- [ ] `639E` Look at the **Start cycle** cells of 'Offline Sync' and 'Scheduler API'.
+  - **Expected:**
+    - 'Offline Sync' reads "Platform: 26.3", in plain type, and its **Target cycle** reads "Platform: 26.4".
+    - 'Scheduler API' reads "Platform: 27.1" in grey italics, the same as its **Target cycle**.
+  - **Notes:**
+
+- [ ] `25E1` Choose **Show details** in the ⋯ menu of 'Scheduler API'.
+  - **Expected:** Under **Planning**, **Start cycle** reads "Platform: 27.1" in grey italics, just above **Target cycle**.
+  - **Notes:**
+
+- [ ] `A21C` Close the details. Select the **Start cycle** cell of 'Report Builder', and press Enter.
+  - **Expected:**
+    - A list of choices opens, with **None** first.
+    - It offers only **Platform** cycles, such as "Platform: 28.1", and no **Field Apps** cycle.
+  - **Notes:**
+
+- [ ] `B872` Choose **Platform: 28.1**.
+  - **Expected:**
+    - "Start cycle is after the Target cycle" shows in red under 'Report Builder'.
+    - No violet ring marks the row.
+  - **Notes:**
+
+- [ ] `3F68` Press Esc.
+  - **Expected:** The **Start cycle** cell of 'Report Builder' reads "Platform: 27.1" again.
+  - **Notes:**
+
+### FEAT-37: A Feature's Team Size Shows to Those Who See the Planning Settings
+
+**Account:** Product Manager, `product.manager@fathom.test`, the account FEAT-36 ended with.
+
+**Preconditions:** **Features** page open, as FEAT-36 leaves it.
+
+- [ ] `88AA` Look at the column headings.
+  - **Expected:** **Team size** is between **Feature team** and **Staffed**.
+  - **Notes:**
+
+- [ ] `80E8` Point at the **Team size** cell of 'Offline Sync'.
+  - **Expected:**
+    - The cell reads "1.3".
+    - A tip reads "Jul 1, 2026 to Dec 31, 2026: 6 months at 128 h".
+  - **Notes:**
+
+- [ ] `01FC` Look at the **Team size** cell of 'Scheduler API'.
+  - **Expected:** It is empty, since 'Scheduler API' has no **Effort**.
+  - **Notes:**
+
+- [ ] `CCD2` Sign out, sign in as the Feature Lead, `feature.lead@fathom.test`, and open **Features**.
+  - **Expected:**
+    - No **Team size** column shows.
+    - **Staffed** follows **Feature team**.
+  - **Notes:**

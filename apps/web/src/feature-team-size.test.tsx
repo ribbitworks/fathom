@@ -118,9 +118,12 @@ describe("a feature's Start cycle", () => {
 });
 
 describe("a feature's cycles out of order", () => {
-  const values = (startCycle: string[], targetCycle: string[]) => ({
-    startCycle,
-    targetCycle,
+  const values = (
+    startCycle: readonly string[],
+    targetCycle: readonly string[],
+  ) => ({
+    startCycle: [...startCycle],
+    targetCycle: [...targetCycle],
   });
 
   it("refuses a Start cycle after the Target cycle, under Start cycle", () => {
@@ -154,7 +157,7 @@ describe("a feature's cycles out of order", () => {
       [["s1 2027-04-01"], ["s1 2027-04-01"]],
       [[], ["s1 2027-01-01"]],
       [["s1 2027-07-01"], []],
-    ]) {
+    ] as const) {
       expect(
         featureRecordProblem(values(first, last), () => [], "startCycle"),
       ).toBeUndefined();
