@@ -13,7 +13,8 @@ import { CountedList } from "./counted-list.tsx";
 import { DialogActions, useDialogState } from "./dialog-actions.tsx";
 import { notifyFailure } from "./notices.tsx";
 import { PhraseText } from "./phrase.tsx";
-import { unpublishedQuery, useUnpublishedActions } from "./unpublished.tsx";
+import { useUnpublishedActions } from "./unpublished.tsx";
+import { unpublishedQuery } from "./unpublished-read.ts";
 import {
   changeCount,
   changeWords,

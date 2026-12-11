@@ -76,7 +76,7 @@ import {
 } from "./releases.ts";
 import { focusWhereOpened } from "./details-focus.ts";
 import { useNarrow } from "./side-panel.tsx";
-import { unpublishedQuery } from "./unpublished.tsx";
+import { unpublishedQuery } from "./unpublished-read.ts";
 import { today } from "./today.ts";
 import type { ChangeView } from "./table-view-changes.ts";
 import { useSavedViews } from "./saved-views.tsx";

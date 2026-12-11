@@ -21,7 +21,7 @@ import { changeMade, notifyFailure, notifySuccess } from "./notices.tsx";
 import classes from "./org-chart.module.css";
 import { orgChartQuery } from "./org-chart.ts";
 import { peopleQuery, updatePerson } from "./people.ts";
-import { unpublishedQuery } from "./unpublished.tsx";
+import { unpublishedQuery } from "./unpublished-read.ts";
 
 export function TeamNameEditor({
   managerId,
