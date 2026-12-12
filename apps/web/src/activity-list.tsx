@@ -17,7 +17,7 @@ import {
   recordsColumn,
 } from "./plan-table.tsx";
 import type { Column, GridRecord, ShowOn } from "./record-table.ts";
-import { isPending } from "./grid-drafts.ts";
+import { isPending, takesBackAdding } from "./grid-drafts.ts";
 import { ShortList } from "./short-list.tsx";
 import type { FormValues } from "./new-record-panel.tsx";
 import type { View } from "./table-view.ts";
@@ -219,7 +219,10 @@ export const listingActivities = <Rec extends GridRecord, Change>(
               )}
               onShow={row.onShow}
               onAdd={
-                row.mayAdd && !isPending(record) && !row.takesNoActivity(record)
+                row.mayAdd &&
+                !isPending(record) &&
+                !takesBackAdding(record.draft) &&
+                !row.takesNoActivity(record)
                   ? () => {
                       row.of.add(row.idOf(record));
                     }

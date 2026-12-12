@@ -412,6 +412,34 @@ describe("a release's activities on Releases", () => {
     ).toBeNull();
   });
 
+  it("offers no Add activity on a waiting new release under the user's private discard", async () => {
+    await openRelease(
+      inStream(
+        fictionalRelease({
+          draft: recordDraft({
+            changed: [],
+            live: {},
+            unpublished: true,
+            takesBack: true,
+            shared: {
+              action: "created",
+              state: "waiting",
+              fields: { name: "Fictional One", values: {}, links: {} },
+              changed: ["name"],
+            },
+          }),
+        }),
+      ),
+      { answers: plan(twoAndAnother) },
+    );
+
+    expect(
+      within(await activitiesRow()).queryByRole("button", {
+        name: "Add activity",
+      }),
+    ).toBeNull();
+  });
+
   it("offers no Add activity on a retired schedule's release", async () => {
     await openRelease(
       [fictionalStream({ releases: [release], retired: true })],
