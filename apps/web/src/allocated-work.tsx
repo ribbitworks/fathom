@@ -18,7 +18,7 @@ import {
   type WorkEffort,
 } from "@fathom/shared";
 import { Text, VisuallyHidden } from "@mantine/core";
-import { formatMonth } from "./day-formats.ts";
+import { formatMonthRange } from "./day-formats.ts";
 import { decimal, decimalTo, percentage } from "./numbers.ts";
 import { recordTableClasses } from "./page-styles.ts";
 import { spanEndWords, teamSizeTip } from "./planning-columns.tsx";
@@ -103,7 +103,7 @@ function countedTip({ firstMonth, lastMonth, ends }: WorkEffort): string {
   const pause = "cycle" in ends.start ? "," : "";
   const from =
     start === end ? `its ${end}` : `its ${start}${pause} to its ${end}`;
-  return `${formatMonth(firstMonth)} to ${formatMonth(lastMonth)}: ${from}`;
+  return `${formatMonthRange(firstMonth, lastMonth)}: ${from}`;
 }
 
 const tenths = (value: number) => decimalTo(value, 1);

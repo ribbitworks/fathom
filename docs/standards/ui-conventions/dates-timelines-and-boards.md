@@ -22,6 +22,9 @@ Part of [UI Conventions](../ui-conventions.md): how days and months are shown an
 - **Months:** A month shows as a short month and its year, such as Mar 2027.
   - **Drawn by:** `formatMonth` in `apps/web/src/day-formats.ts`.
   - **Example:** Offline Sync's Needed by.
+- **Ranges of months:** Two months show as one range, such as Jan 2027 to Mar 2027, each with its year, and one month alone when both are it. "to" joins them, never a dash. A span counted in whole months names its months, not its first and last days.
+  - **Drawn by:** `formatMonthRange` in `apps/web/src/day-formats.ts`.
+  - **Example:** A feature's Team size tip, such as Apr 2027 to Sep 2027: 6 months at 128 h a month each.
 - **Typing a day or month:** Days and months are typed as digits, laid out as typed, such as 2026-10-31 and 2027-03, whatever the reader's language.
   - **Correcting a digit:** A key in the middle, such as deleting a digit, leaves the other digits and dashes where they were, with the cursor in the gap, so another digit can be typed there: deleting the 6 of 2026-11-08 leaves 202-11-08. Typing or pasting at the end lays the digits out again.
   - **In the middle:** A paste in the middle stays where it goes, as pasted, as a key there does. A digit typed or pasted in the middle of a day or month that already holds all its digits is ignored, and the cursor stays where it was.

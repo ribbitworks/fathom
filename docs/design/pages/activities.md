@@ -31,7 +31,7 @@ Activities lists the work releases and projects need that isn't a feature, such 
 - **Start:** the month work starts, typed and shown as Needed by is, such as Apr 2027, counting from the month's first day. It has no default, since an activity follows no cycle and a default would make up a plan.
 - **Team size:** read only, worked out with Features' shared team-size rule from Effort, with the buffer, from the Start month's first day to the activity's end, to one decimal. Empty without Effort, Start or an end.
   - **Its end:** as Allocations reads it, by one shared rule: the end of its Needed by month, else its project's last milestone, else the end of its release's last cycle. Over whole months it counts months at the planning settings' hours a month after focus, and to a milestone's day it counts working days at a day's hours after focus.
-  - **Its tip:** the span, which end it is, and the months or working days, hours and buffer, such as "Jan 1, 2027 to May 31, 2027 (Needed by): 5 months at 128 h a month each. Includes a 10% buffer".
+  - **Its tip:** the span, which end it is, and the months or working days, hours and buffer, such as "Jan 2027 to May 2027 (Needed by): 5 months at 128 h a month each. Includes a 10% buffer".
   - **Who sees it:** only readers who view the planning settings, as on [Features](features.md#columns).
 - **Staffed:** read only, as a feature's is: for Planned or In progress activities, Yes when any allocation gives them a month, a planned hire's included.
 - **Release and Project:** exactly one is filled.

@@ -124,7 +124,9 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `0432` Point at the 'Cabin Wi-Fi Refresh' row's Team needed cell.
   - **Expected:**
-    - A tip reads the row's Kick-off date, " to ", its Delivery date, ": ", a whole number, then " working days at 6.4 h a day each", such as "Apr 30, 2027 to Oct 27, 2027: 128 working days at 6.4 h a day each".
+    - A tip reads the row's Kick-off and Delivery dates joined by " to ".
+    - The year shows once when both dates share it.
+    - After the dates, the tip reads ": ", a whole number, then " working days at 6.4 h a working day each", such as "Apr 30 to Oct 27, 2027: 128 working days at 6.4 h a working day each".
     - No sentence naming a buffer follows.
   - **Notes:**
 

@@ -241,15 +241,19 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `3C71` Select the **Activities** page in the left-hand menu, then point at the **Team size** cell of 'Data migration'.
   - **Expected:**
     - The cell reads "1.3".
-    - A tip names the first day of last month, then the last day of the month two months from now, then "(Needed by): 4 months at 128 h a month each".
+    - A tip starts with last month " to " the month two months from now.
+    - It goes on "(Needed by): 4 months at 128 h a month each".
   - **Notes:**
 
 - [ ] `9E0B` Point at the **Team size** cell of 'Warranty support'.
-  - **Expected:** A tip names the first day of next month, then a day about seven months from now, then "(project's last milestone):", then a number of working days at "6.4 h a day each".
+  - **Expected:** A tip names the first day of next month, then a day about seven months from now, then "(project's last milestone):", then a number of working days at "6.4 h a working day each".
   - **Notes:**
 
 - [ ] `D25A` Point at the **Team size** cell of the 'Release testing' whose **Release** reads 'Platform: Harbor 2 LTS'.
-  - **Expected:** A tip names the first day of this month, then "(release's last cycle, " followed by the cycle's name and a closing bracket, then the months at "128 h a month each".
+  - **Expected:**
+    - A tip starts with this month " to " the release's last month.
+    - It goes on "(release's last cycle, ", the cycle's name and a closing bracket.
+    - It ends with the months at "128 h a month each".
   - **Notes:**
 
 - [ ] `6B48` Look at the **Start** and **Team size** cells of 'Depot rollout'.

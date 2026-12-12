@@ -11,6 +11,7 @@ import {
   isCommitted,
   knownColour,
   type Meaning,
+  monthOf,
   needsFeatureTeam,
   paletteColours,
   planColumnNames,
@@ -22,7 +23,11 @@ import {
   type TeamSpan,
   teamSize,
 } from "@fathom/shared";
-import { formatDay, formatMonth } from "./day-formats.ts";
+import {
+  formatDayRange,
+  formatMonth,
+  formatMonthRange,
+} from "./day-formats.ts";
 import { effortColumn } from "./effort-column.tsx";
 import { choice } from "./lists.ts";
 import {
@@ -117,16 +122,22 @@ export function spanEndWords(name: SpanEndName): string {
   }
 }
 
-// What a team size was worked out over, such as Apr 1, 2027 to Sep 30, 2027: 6 months at 128 h a
-// month. Includes a 10% buffer.
+// What a team size was worked out over, such as Apr 2027 to Sep 2027: 6 months at 128 h a month
+// each. Includes a 10% buffer.
 export function teamSizeTip(size: TeamSize, endsWith?: string): string {
   const hours = decimal(size.hoursEach);
-  const units =
+  const [over, units] =
     "months" in size
-      ? `${lengthWords(size.months, "months")} at ${hours} h a month each`
-      : `${count(size.workingDays)} working ${cycleUnitWords(size.workingDays, "days")} at ${hours} h a day each`;
+      ? [
+          formatMonthRange(monthOf(size.first), monthOf(size.last)),
+          `${lengthWords(size.months, "months")} at ${hours} h a month each`,
+        ]
+      : [
+          formatDayRange(size.first, size.last),
+          `${count(size.workingDays)} working ${cycleUnitWords(size.workingDays, "days")} at ${hours} h a working day each`,
+        ];
   const ends = endsWith === undefined ? "" : ` (${endsWith})`;
-  const span = `${formatDay(size.first)} to ${formatDay(size.last)}${ends}: ${units}`;
+  const span = `${over}${ends}: ${units}`;
   return size.bufferPercent === 0
     ? span
     : `${span}. Includes a ${percentage(size.bufferPercent)} buffer`;

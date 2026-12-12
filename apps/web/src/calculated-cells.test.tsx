@@ -85,7 +85,7 @@ describe("a team size's or end date's cell, with the planning settings", () => {
     // 64 h + 10% = 70.4 h ÷ (5 × 6.4 h) = 2.2.
     expect(needed.value(record)).toBe("2.2");
     expect(tipOf(needed)).toBe(
-      "Apr 5, 2027 to Apr 9, 2027: 5 working days at 6.4 h a day each. Includes a 10% buffer",
+      "Apr 5 to Apr 9, 2027: 5 working days at 6.4 h a working day each. Includes a 10% buffer",
     );
   });
 

@@ -96,3 +96,10 @@ export const expectedWords = ({ expected, undated }: Expected): string =>
 // What marks a planned hire, with when it is expected.
 export const plannedWords = (planned: Expected): string =>
   `Planned, ${expectedWords(planned)}`;
+
+// Two months as people read them, such as Jan 2027 to Mar 2027, or the one month when both are it.
+export function formatMonthRange(first: string, last: string): string {
+  return first === last
+    ? formatMonth(first)
+    : `${formatMonth(first)} to ${formatMonth(last)}`;
+}
