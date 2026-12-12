@@ -67,6 +67,7 @@ import {
   choiceRenamings,
   heldBack,
   isPendingId,
+  markingDraft,
 } from "./grid-drafts.ts";
 import { shownSchema } from "./live-records.ts";
 import { colourOf } from "./record-table.ts";
@@ -465,7 +466,7 @@ export function PersonPanel({
   // The person's draft, whatever the view, which marks them and the values it changes, so the Draft
   // view decides how they show.
   // The person shown is found by the drafted person's id, so is always one.
-  const ownDraft = (drafted as Person).draft;
+  const ownDraft = markingDraft((drafted as Person).draft, show);
   // How a Record column's records are followed: a person's details here, or any other record on its
   // own page.
   const linkedPageOf = linkedRecords({

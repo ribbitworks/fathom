@@ -69,7 +69,7 @@ import { RecordKey } from "./record-key.tsx";
 import type { SidePanel } from "./side-panel.tsx";
 import type { View } from "./table-view.ts";
 import type { Saving } from "./saving.ts";
-import { isPending } from "./grid-drafts.ts";
+import { isPending, markingDraft } from "./grid-drafts.ts";
 
 export const panelId = "project-record-panel";
 export const panelTitleId = "project-record-panel-title";
@@ -178,7 +178,14 @@ export function recordPanel({
       ).find(({ id }) => id === open) ?? (show === "live" ? undefined : held);
     return record === undefined
       ? undefined
-      : { type, record, held, columns, ownDraft: held.draft, recordProblem };
+      : {
+          type,
+          record,
+          held,
+          columns,
+          ownDraft: markingDraft(held.draft, show),
+          recordProblem,
+        };
   };
   const shownFrom: Readonly<Record<PlanTab, () => ReturnType<typeof shownOf>>> =
     {

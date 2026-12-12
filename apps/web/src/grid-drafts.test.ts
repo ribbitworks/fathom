@@ -13,6 +13,7 @@ import {
   draftColumn,
   fromShared,
   liveRowDraft,
+  markingDraft,
   ownChanges,
   renamedValue,
   renamedWas,
@@ -424,6 +425,25 @@ describe("a private change over a published draft", () => {
       changed: ["level"],
     };
     expect(liveRowDraft(plain)).toBe(plain);
+  });
+
+  it("marks values live only by the drafts the Live row does, and otherwise by the draft itself", () => {
+    const discarding: GridDraft = {
+      ...waiting,
+      action: "changed",
+      changed: [],
+      takesBack: true,
+      unpublished: true,
+      shared: {
+        action: "changed",
+        state: "waiting",
+        fields: {},
+        changed: ["site"],
+      },
+    };
+    expect(markingDraft(discarding, "live")?.changed).toEqual(["site"]);
+    expect(markingDraft(discarding, "both")).toBe(discarding);
+    expect(markingDraft(undefined, "live")).toBeUndefined();
   });
 
   it("marks in the published draft's row only the values it changes", () => {
