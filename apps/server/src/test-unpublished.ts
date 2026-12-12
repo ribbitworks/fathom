@@ -14,7 +14,7 @@ import {
   type Unpublished,
 } from "@fathom/shared";
 import { eq } from "drizzle-orm";
-import { expect } from "vitest";
+import { expect, onTestFinished } from "vitest";
 import {
   type Method,
   startTestApp,
@@ -22,6 +22,7 @@ import {
   testPosition,
   unique,
   publishKeeping,
+  rejectedInPlace,
 } from "./test-app.ts";
 
 export interface User {
@@ -165,6 +166,23 @@ export async function livePeople(total: number): Promise<string[]> {
   await publish(alice);
   expect((await decide("approval", { people: ids })).statusCode).toBe(200);
   return ids;
+}
+
+// Alice's removal of a live person or list, submitted and rejected where it stands, so a private
+// change over it is free to submit and asked about. She discards it once the test ends, where it
+// still stands, since a rejected list draft stops every list from being approved together.
+export async function removalRejectedInPlace(
+  type: "person" | "list",
+  id: string,
+): Promise<void> {
+  const url = type === "person" ? `/api/people/${id}` : `/api/lists/${id}`;
+  await saved(alice, "DELETE", url);
+  await publish(alice);
+  await rejectedInPlace(test, { type, id }, "Fictional reason");
+  onTestFinished(async () => {
+    await send(alice, "DELETE", `${url}/draft`);
+    await publish(alice);
+  });
 }
 
 // A live list with live choices, drafted, published, and approved.

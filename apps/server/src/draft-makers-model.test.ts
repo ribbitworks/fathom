@@ -3,10 +3,11 @@
 // A smoke check that the routes and a reference model agree on who changed a draft, over a handful
 // of seeded random sequences of steps through the routes; the rule's cases are unit tests.
 
-import { type PrivateConflicts } from "@fathom/shared";
+import { draftKeyParts, type PrivateConflicts } from "@fathom/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type Method, testPosition, unique } from "./test-app.ts";
 import {
+  changesOf,
   closeUnpublishedTests,
   personOf,
   send,
@@ -207,6 +208,13 @@ function steps(
     publish: async () => {
       if (held.size === 0) return undefined;
       const keep = anyOf(["mine", "theirs"] as const);
+      // Changes another's waiting draft holds stay private. The model doesn't judge which, so the
+      // lock's own tests are its only check, and the model reads them from the server.
+      const locked = new Set(
+        (await changesOf(who)).flatMap(({ key, heldBy }) =>
+          heldBy === undefined ? [] : [draftKeyParts(key).id],
+        ),
+      );
       const asked = await send(who, "POST", "/api/unpublished/publish");
       if (asked.statusCode === 409) {
         const { conflicts = [] } = asked.json<Partial<PrivateConflicts>>();
@@ -240,6 +248,7 @@ function steps(
       }
       model.pending.set(name, []);
       for (const [id, each] of held) {
+        if (locked.has(id)) continue;
         const published = model.records.get(id) as RecordModel;
         if (each.draftOnly === true) {
           if (!published.live) {
@@ -257,7 +266,9 @@ function steps(
         published.standing.push({ maker: name, at });
         published.draft = each.removal ? "removal" : "change";
       }
-      held.clear();
+      for (const id of [...held.keys()]) {
+        if (!locked.has(id)) held.delete(id);
+      }
       return clashed
         ? `${name} publishes over a clash, keeping ${keep}`
         : `${name} publishes`;
@@ -501,8 +512,8 @@ describe("who counts as having changed a draft, against a model replaying each r
   );
 
   it("agrees after a give-up following a discard by choice of a record with no draft", async () => {
-    // Uma renames Mo, discards that by choice, renames it again; Ann renames Mo and publishes; Uma
-    // publishes over the clash, keeping Ann's name; Uma approves Mo.
+    // Uma renames Mo, discards that by choice, renames it again; Ann renames Mo and publishes; Dan
+    // approves Ann's name; Uma publishes over the clash with it, keeping Ann's name.
     const world = await newWorld();
     const [, mo = ""] = world.recordIds;
     const pick = (person: string, record: string) => {
@@ -522,8 +533,8 @@ describe("who counts as having changed a draft, against a model replaying each r
       ["uma", "rename"],
       ["ann", "rename"],
       ["ann", "publish"],
+      ["dan", "approve"],
       ["uma", "publish"],
-      ["uma", "approve"],
     ] as const) {
       await replay(world, chosen, pick(person, mo), done);
     }

@@ -32,6 +32,16 @@ const togetherOf = new Map<DraftKind, readonly (readonly string[])[]>([
   ["person", changedTogether],
 ]);
 
+// Whose each value of a draft of the kind given is: each maker with the values they put in it, by
+// the rule a rejection gives them back by.
+export const valuesOf = (
+  recordType: DraftKind,
+  draft: Pick<Draft, "action" | "fields">,
+  maker: GivenMaker | undefined,
+  receives?: (userId: string) => boolean,
+): Map<string, Recorded> =>
+  givenBackTo(draft, maker, receives, togetherOf.get(recordType) ?? []);
+
 type GivenMaker = Pick<Maker, "fieldEditorIds" | "editorIds" | "firstEditorId">;
 
 // Whom a rejected draft goes back to, with the fields each gets, among the makers who may have it
@@ -290,11 +300,11 @@ export async function rejectedIn(
   const giving: Giving[] = [];
   for (const id of found) {
     const draft = published.get(id) as Draft;
-    for (const [userId, fields] of givenBackTo(
+    for (const [userId, fields] of valuesOf(
+      recordType,
       draft,
       makers.get(id),
       receives,
-      togetherOf.get(recordType) ?? [],
     )) {
       giving.push({ id, userId, action: draft.action, fields });
     }

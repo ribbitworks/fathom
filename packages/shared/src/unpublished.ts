@@ -26,6 +26,12 @@ export const unpublishedSchema = z.object({
       discarded: z.boolean().optional(),
       // Why an approver rejected the draft this change came back from, until it is submitted again.
       reason: z.string().optional(),
+      // Whose waiting draft holds a value this change changes, so it can't be submitted until that
+      // draft is approved, rejected or its discard is submitted, with when it was submitted; no
+      // names where the user isn't told who made it.
+      heldBy: z
+        .object({ names: z.array(z.string()), submittedAt: z.string() })
+        .optional(),
       // The change's draft, by its key, and the user's other changes it goes together with: those it
       // uses, and those saved with it or in the same fill, which the page ticks with it.
       key: z.string(),
@@ -70,6 +76,8 @@ export const unpublishedDoneSchema = z.object({ total: z.number().int() });
 // that may.
 export const unpublishedPublishedSchema = unpublishedDoneSchema.extend({
   left: z.number().int(),
+  // How many changes it left private, since another account's waiting draft holds them.
+  waiting: z.number().int().optional(),
   // The fields given up, since the role in use no longer sees them or their column was removed, when
   // there are any.
   givenUp: z.array(blindFieldSchema).optional(),

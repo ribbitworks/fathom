@@ -5,7 +5,7 @@
 
 import {
   type BlindField,
-  type DraftKind,
+  draftKey,
   type PrivateConflict,
   type Resolution,
 } from "@fathom/shared";
@@ -15,7 +15,7 @@ import { type Actor } from "../access.ts";
 import { RequestError } from "../errors.ts";
 import { type StoredChange, type Transaction } from "./changes.ts";
 import { shownChanges } from "./change-history.ts";
-import { draftMakers, type Maker } from "./draft-makers.ts";
+import { publishedMakers } from "./draft-makers.ts";
 import type { Recorded } from "./draft-records.ts";
 import { peopleDaysOf, withOwnDays } from "./feature-team-later.ts";
 import { readColumnTables, showsChange } from "./history-visibility.ts";
@@ -98,8 +98,6 @@ const changeTo = (
   peopleDays,
 });
 
-const recordKey = (kind: string, id: string) => JSON.stringify([kind, id]);
-
 type Shows = ReturnType<typeof showsChange>;
 
 // A token for each clash's other side as the role is shown it: the change set that last made that
@@ -146,34 +144,6 @@ async function readTokens(
     );
     return sides.at(-1)?.changeSetId ?? "none";
   };
-}
-
-// Who changed the published drafts of the records given, of the changes the actor may see by the
-// history's rules, read once for each kind.
-async function publishedMakers(
-  transaction: Transaction,
-  unresolved: readonly Unresolved[],
-  actor: Actor,
-  shows: Shows,
-): Promise<Map<string, Maker>> {
-  const byKind = new Map<DraftKind, Set<string>>();
-  for (const { row, kind } of unresolved) {
-    byKind.set(kind, (byKind.get(kind) ?? new Set()).add(row.recordId));
-  }
-  const found = new Map<string, Maker>();
-  for (const [kind, ids] of byKind) {
-    const makers = await draftMakers(
-      transaction,
-      kind,
-      [...ids],
-      (field, tier, recordId) =>
-        shows({ recordType: kind, recordId, field, tier }),
-      actor,
-      new Set(),
-    );
-    for (const [id, maker] of makers) found.set(recordKey(kind, id), maker);
-  }
-  return found;
 }
 
 // A side of a clash, or a field of a private change, by a key that names it.
@@ -338,7 +308,16 @@ export async function withValuesKept(
   if (settled.unresolved.length > 0) {
     // Every clash is named, those with a side kept too, so the page asks about what stands now.
     const asked = clashes.filter((each) => !asShown.blind(each));
-    const makers = await publishedMakers(transaction, asked, actor, shows);
+    const makers = await publishedMakers(
+      transaction,
+      actor,
+      asked.map(({ kind, row }) => ({
+        recordType: kind,
+        recordId: row.recordId,
+      })),
+      (kind) => (field, tier, recordId) =>
+        shows({ recordType: kind, recordId, field, tier }),
+    );
     const began = await beganAt(
       transaction,
       actor.user.id,
@@ -356,7 +335,7 @@ export async function withValuesKept(
           sides(each),
           otherMaker(
             each,
-            makers.get(recordKey(kind, row.recordId)),
+            makers.get(draftKey(kind, row.recordId)),
             began.get(changeKey(row)),
             live,
           ),
