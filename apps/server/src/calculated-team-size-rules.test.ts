@@ -222,13 +222,13 @@ describe("refuseWorkingFromItself", () => {
   it("refuses a column that works from itself through another", () => {
     const columns = state([[ids.finish, finishFrom(ids.size)]]);
     expect(refusalOfLoop(ids.size, sizeFrom(ids.finish), columns)).toBe(
-      "Team needed would work from itself",
+      "Team needed would work from itself.",
     );
   });
 
   it("refuses a column that names itself", () => {
     expect(refusalOfLoop(ids.size, sizeFrom(ids.size), state())).toBe(
-      "Team needed would work from itself",
+      "Team needed would work from itself.",
     );
   });
 
@@ -293,14 +293,14 @@ describe("refuseBringingBackLoop", () => {
     expect(refusal(ids.size, sizeEndingOn(ids.finish), columns)).toEqual({
       status: 409,
       message:
-        "Done by works out from Team needed, so change or discard Done by first",
+        "Done by works out from Team needed, so change or discard Done by first.",
     });
   });
 
   it("refuses settings put back that name their own column", () => {
     expect(refusal(ids.size, sizeEndingOn(ids.size), state())).toEqual({
       status: 409,
-      message: "Team needed would work from itself",
+      message: "Team needed would work from itself.",
     });
   });
 

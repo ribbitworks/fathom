@@ -110,6 +110,8 @@ The column and its values are removed. A notification says so, with **Undo** to 
 
 You're done when the column is gone from the table.
 
+While a calculated column or a lookup works out from the column, **Remove column…** is turned off, naming it, such as "Chase by works out from Raised". Change or remove that column first.
+
 ### Rename a Page
 
 1. Select the **⋯** at the right of the page's heading.

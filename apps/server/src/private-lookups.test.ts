@@ -131,7 +131,7 @@ describe("a lookup on a private page", () => {
     // Then it is refused, naming the lookup
     expect(moved.statusCode).toBe(409);
     expect(errorOf(moved)).toBe(
-      `${column.name} follows Mentor, so give ${column.name} that class first`,
+      `${column.name} follows Mentor, so give ${column.name} that class first.`,
     );
   });
 
@@ -155,7 +155,7 @@ describe("a lookup on a private page", () => {
     // Then each is refused, naming the lookup
     expect(removed.statusCode).toBe(409);
     expect(errorOf(removed)).toBe(
-      `${column.name} follows Mentor, so change or remove ${column.name} first`,
+      `${column.name} follows Mentor, so change or remove ${column.name} first.`,
     );
     expect(undoneVia.statusCode).toBe(409);
   });

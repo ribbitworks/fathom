@@ -55,7 +55,7 @@ export function RightReasonLine(props: ReasonLineProps) {
 }
 
 // A control with its reason line under it, lined up at the start of the control.
-function WithReason({ children }: { children: ReactNode }) {
+export function WithReason({ children }: { children: ReactNode }) {
   return (
     <Stack gap={reasonGap} align="flex-start">
       {children}

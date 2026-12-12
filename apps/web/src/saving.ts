@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   ApiError,
   describeProblem,
+  isRefused,
   notFoundStatus,
   type Refusal,
   refusalOf,
@@ -131,6 +132,8 @@ export function isUndo(event: KeyboardEvent): boolean {
 interface Waiting {
   merges: ((data: unknown) => unknown)[];
   rereads: boolean;
+  // Whether a save may have changed what the server holds: any but one it refused.
+  changed: boolean;
   // The changes shown that the server hasn't answered yet, in the order made.
   unanswered: Set<Unanswered>;
 }
@@ -150,6 +153,7 @@ function waitingFor(client: QueryClient, queryKey: QueryKey): Waiting {
   const waiting = byKey.get(key) ?? {
     merges: [],
     rereads: false,
+    changed: false,
     unanswered: new Set(),
   };
   byKey.set(key, waiting);
@@ -269,7 +273,11 @@ export function useSaving<Data, Row = never>({
     },
     onError: (error, { failure, onFailed, onRefused, about }, context) => {
       settleShown(queryClient, (context as { shown: Unanswered }).shown);
-      waitingFor(queryClient, queryKey).rereads = true;
+      if (!isRefused(error)) {
+        const waiting = waitingFor(queryClient, queryKey);
+        waiting.rereads = true;
+        waiting.changed = true;
+      }
       queryClient.setQueryData(queryKey, (context as { before: Data }).before);
       onFailed?.();
       const refusal = refusalOf(error, about);
@@ -285,6 +293,7 @@ export function useSaving<Data, Row = never>({
       savedLast.current = made;
       const { changeSetId, rows, data: answered } = answerOf(saved);
       const waiting = waitingFor(queryClient, queryKey);
+      waiting.changed = true;
       if (answered !== undefined) {
         waiting.merges.push(() => answered);
       } else if (merge !== undefined && rows !== undefined) {
@@ -297,10 +306,13 @@ export function useSaving<Data, Row = never>({
     onSettled: async () => {
       if (queryClient.isMutating({ mutationKey: changeKey }) > 1) return;
       const waiting = waitingFor(queryClient, queryKey);
-      const { merges } = waiting;
+      const { merges, changed } = waiting;
       const rereads = waiting.rereads || beingRead(queryClient, queryKey);
       waiting.merges = [];
       waiting.rereads = false;
+      waiting.changed = false;
+      // A save the server refused is put back as it was, so nothing need be read again.
+      if (!changed && !rereads) return;
       if (!rereads) {
         queryClient.setQueryData(queryKey, (data: unknown) =>
           data === undefined

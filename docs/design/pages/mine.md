@@ -61,7 +61,7 @@ One dialog, titled New page, in two steps: the name, then the columns.
   - **An empty page:** the table's header and its empty row alone, with no space under them. Rows pasted together are saved one after another, each as its own change, so Undo takes back the last. They are kept all or none: if one is refused, those already saved are removed again.
   - **At 5,000 rows:** new rows typed or pasted past it are refused together under the first, naming how many fit, such as "A page holds at most 5,000 rows, so 2 more fit.", and none is sent. The refusal goes once anything changes, and is worked out again on the next try.
   - **Removing a row:** Remove row in the row's menu acts at once, with a notification saying Removed and the row's name, with Undo.
-  - **Removing a column:** Remove column… in a column's menu, for any column but the first, asks Remove the Due column?, then removes it with its values, saying so with Undo.
+  - **Removing a column:** Remove column… in a column's menu, for any column but the first, asks Remove the Due column?, then removes it with its values, saying so with Undo. While a calculated column or lookup follows it, the item is turned off, with a line naming the left-most such column, such as Chase by works out from Raised.
   - **Keys:** each row has a random key, such as #ROW-4X9T, in a Key column hidden at first; its menu offers Copy link, whose link opens the page with the row's details, for its maker alone.
   - **A row's details:** open beside the table, as on every table, from the details button, Show details in the row's menu, or its name on the timeline. Every column is under Details, in the page's order, changed in place and saved at once. `privateRowPanel` in `apps/web/src/private-row-panel.tsx` draws them, on `ColumnDetails` in `apps/web/src/column-details.tsx`, which the plan's records share.
   - **Saved views:** each page has its own, personal only, so the Save view dialog offers no sharing. The page opens from Mine on its last view, as [every page with saved views](../../standards/ui-conventions/tables.md#tables) does.
@@ -72,7 +72,7 @@ One dialog, titled New page, in two steps: the name, then the columns.
   - **Lists:** those already on Lists, with no New list, since a list is shared.
   - **Required:** not offered, since only the first column is required, and always.
   - **Class:** offered to a role with Classify data, with each class it can't see turned off; anyone else's columns are General. Change class… in a column's menu, for the same roles, can be undone.
-  - **Remove column…:** in Edit column, for any column but the first, asking as the column's menu does.
+  - **Remove column…:** in Edit column, for any column but the first, asking as the column's menu does, and turned off as it is, with the same line under it.
 
 ## Decisions
 

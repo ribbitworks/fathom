@@ -181,7 +181,7 @@ describe("a calculated date", () => {
     // Then it is refused, naming the column that uses it
     expect(removed.statusCode).toBe(409);
     expect(errorOf(removed)).toBe(
-      `${field.name} works out from ${award.name}, so change or remove ${field.name} first`,
+      `${field.name} works out from ${award.name}, so change or remove ${field.name} first.`,
     );
   });
 
@@ -210,7 +210,7 @@ describe("a calculated date", () => {
     // Then it is refused, naming the column that uses it
     expect(undone.statusCode).toBe(409);
     expect(errorOf(undone)).toBe(
-      `${field.name} works out from ${award.name}, so change or remove ${field.name} first`,
+      `${field.name} works out from ${award.name}, so change or remove ${field.name} first.`,
     );
   });
 
@@ -428,7 +428,7 @@ describe("the columns a calculated column uses", () => {
       { dataClass: "confidential" },
     );
     expect(errorOf(raised)).toBe(
-      `${field.name} works out from ${general.name}, so give ${field.name} that class first`,
+      `${field.name} works out from ${general.name}, so give ${field.name} that class first.`,
     );
   });
 });

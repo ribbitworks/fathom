@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI tests of a private page's columns: New column's refusals, with focus where they are, a column
-// added, undone and filled in, a column changed and removed from its menu, and New column turned
-// off on a page of the most columns.
+// added, undone and filled in, a column changed and removed from its menu, removing one a calculated
+// column works out from turned off, and New column turned off on a page of the most columns.
 
 import {
   mostColumnsAtOnce,
@@ -191,4 +191,45 @@ test("turns off New column on a page of the most columns, saying why", async ({
   // Then New column is turned off, with the reason above the table
   await expect(page.getByRole("button", { name: "New column" })).toBeDisabled();
   await expect(page.getByText(tooManyColumns)).toBeVisible();
+});
+
+test("turns off removing a column a calculated column works out from, saying which", async ({
+  page,
+}) => {
+  // Given a page whose Chase by works out from its Raised
+  const { id, columnIds } = await openNewPage(page, made, pageName(), [
+    { name: "Item", type: "text" },
+    { name: "Raised", type: "date" },
+  ]);
+  const answer = await send(page, "POST", `/api/private-pages/${id}/columns`, {
+    name: "Chase by",
+    type: "calculated_date",
+    visibility: "general",
+    calculation: {
+      start: { column: columnIds.at(1) },
+      add: { length: { amount: 10, unit: "wd" } },
+    },
+  });
+  expect(answer.ok, JSON.stringify(answer.body)).toBe(true);
+  await page.reload();
+
+  // When Raised's menu is opened
+  await page.getByRole("button", { name: "Raised column" }).click();
+
+  // Then Remove column… is turned off, saying which column works out from it
+  const remove = page.getByRole("menuitem", { name: "Remove column…" });
+  await expect(remove).toHaveAttribute("aria-disabled", "true");
+  await expect(remove).toHaveAccessibleDescription(
+    "Chase by works out from Raised",
+  );
+
+  // And so is the button in its dialog
+  await page.getByRole("menuitem", { name: "Edit column…" }).click();
+  const button = page
+    .getByRole("dialog", { name: "Edit column" })
+    .getByRole("button", { name: "Remove column…" });
+  await expect(button).toBeDisabled();
+  await expect(button).toHaveAccessibleDescription(
+    "Chase by works out from Raised",
+  );
 });

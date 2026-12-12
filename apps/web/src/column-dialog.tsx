@@ -49,6 +49,8 @@ import {
   picksOf,
 } from "./calculation-fields.tsx";
 import { TeamFields } from "./team-fields.tsx";
+import { removalBlockedBy } from "./column-followers.ts";
+import { WithReason, useTurnedOff } from "./turned-off.tsx";
 import {
   LookupFields,
   recordColumnsOf,
@@ -289,6 +291,9 @@ export function ColumnDialog({
       onSaved(saved, changeSetId);
     },
   });
+  const removal = useTurnedOff(
+    field === undefined ? undefined : removalBlockedBy(fields, field),
+  );
   const taken = fields.some(
     (other) => other.id !== field?.id && sameName(other.name, name),
   );
@@ -612,16 +617,20 @@ export function ColumnDialog({
         )}
         <Group gap="xs" mt="xs">
           {field && onDelete && (
-            <Button
-              variant="outline"
-              color="red"
-              disabled={saving.isPending}
-              onClick={() => {
-                onDelete(field);
-              }}
-            >
-              {place.savesAtOnce ? "Remove column…" : "Remove column"}
-            </Button>
+            <WithReason>
+              <Button
+                variant="outline"
+                color="red"
+                {...removal.control}
+                disabled={saving.isPending || removal.control.disabled}
+                onClick={() => {
+                  onDelete(field);
+                }}
+              >
+                {place.savesAtOnce ? "Remove column…" : "Remove column"}
+              </Button>
+              {removal.line}
+            </WithReason>
           )}
           <Group gap="xs" ml="auto">
             <Button
