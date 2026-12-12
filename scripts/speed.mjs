@@ -245,7 +245,7 @@ async function timeDiscard(page, row, { edited }) {
 }
 
 // Times submitting a private change from the Private menu until its cell shows it waiting, then
-// takes the draft back: discarding a waiting draft is a private change submitted in turn.
+// takes the draft back, submitting the discard too for a base that still keeps it private.
 async function timeSubmit(page, row, { edited, draftOf }) {
   const { id, record } = await changePrivately(page, row, edited);
   const submit = await choosePrivate(page, /^Submit /u);
