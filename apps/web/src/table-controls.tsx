@@ -35,6 +35,7 @@ import { pageClasses, recordTableClasses } from "./page-styles.ts";
 import { FilterWords } from "./filter-words.tsx";
 import { classWords } from "./status-mark.tsx";
 import { count } from "./numbers.ts";
+import { HiddenCount } from "./hidden-rows-shown.tsx";
 import { DraftMenu } from "./draft-menu.tsx";
 import { BarFilterButton } from "./table-filters.tsx";
 import { TableSearch } from "./table-search.tsx";
@@ -226,6 +227,7 @@ export function ViewBar({
   total,
   counted,
   countedNarrowed,
+  hiddenRows,
   onLeave,
   saved,
   draftItems,
@@ -255,6 +257,9 @@ export function ViewBar({
   counted?: ReactNode;
   // The count while something narrows the rows, where the page words it its own way.
   countedNarrowed?: ReactNode;
+  // How many rows the role can't see, said after the count unless the page words its count its own
+  // way, as it then says them itself.
+  hiddenRows?: number | undefined;
   // What the rows can be grouped by, for a table that groups them.
   groupings?: readonly GroupingChoice[] | undefined;
   // False for rows drawn their own way, such as a board's, or made for their grouping.
@@ -384,8 +389,18 @@ export function ViewBar({
         className={pageClasses.figures}
       >
         {narrowed
-          ? (countedNarrowed ?? `${count(shown)} of ${count(total)}`)
-          : (counted ?? `${count(total)} ${total === 1 ? one : noun}`)}
+          ? (countedNarrowed ?? (
+              <>
+                {count(shown)} of {count(total)}
+                <HiddenCount hidden={hiddenRows} />
+              </>
+            ))
+          : (counted ?? (
+              <>
+                {count(total)} {total === 1 ? one : noun}
+                <HiddenCount hidden={hiddenRows} />
+              </>
+            ))}
       </Text>
       {(narrowed || setsApart(view)) && (
         <Button

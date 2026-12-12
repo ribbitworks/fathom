@@ -4,14 +4,14 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Exports
 
 ## Scope
 
-Verifies what only a person can judge of exporting a table: the Export menu, the question asked before exporting Personal data, and how a saved file reads when opened in a spreadsheet.
+Verifies what only a person can judge of exporting a table: the Export menu, the question asked before exporting Personal data, how a saved file reads when opened in a spreadsheet, and what the page says of rows a role can't see.
 
 ## Test Environment
 
@@ -24,6 +24,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 - **Engineering Director:** `engineering.director@fathom.test`, who sees Personal and Confidential data
 - **Administrator:** `fathom.administrator@fathom.test`, shown in Fathom as "Fathom Administrator", who sees the access history
 - **Product Manager:** `product.manager@fathom.test`
+- **Team Member:** `team.member@fathom.test`, who doesn't see Personal data, so misses people who haven't started yet
 
 ## Common Procedures
 
@@ -135,4 +136,42 @@ Run EXP-01 in Chrome or Edge, and EXP-02 in Safari or Firefox where one is at ha
   - **Expected:**
     - **Draft** is empty on every row.
     - A feature with a green dot on the table has words in **Change**, such as "A change is waiting for approval."
+  - **Notes:**
+
+### EXP-04: Hidden Rows Are Said
+
+**Account:** Team Member, `team.member@fathom.test`, changed from EXP-03. Step `4429` signs in as another account.
+
+**Preconditions:** Signed in with this account. **People** page open from the left-hand menu, with no search or filter.
+
+- [ ] `14B0` Point at the brackets in the count after the bar's buttons.
+  - **Expected:**
+    - The count reads like "134 people (5 hidden) and 11 planned hires on", then today's date.
+    - A tip reads like "5 rows are hidden.", with the number in the brackets.
+  - **Notes:**
+
+- [ ] `AD31` Select **Metrics**.
+  - **Expected:** The panel ends with a grey line, such as "5 hidden rows aren't counted.", with the number in the brackets.
+  - **Notes:**
+
+- [ ] `70D5` Select the **Position** header, then **Filter…**.
+  - **Expected:** The filter opens, listing the positions.
+  - **Notes:**
+
+- [ ] `98B7` Tick **SDET**.
+  - **Expected:** The count reads like "3 of 146 (5 hidden)": the rows shown, of every row the page lists, then the same brackets.
+  - **Notes:**
+
+- [ ] `3F9F` Select **Clear all**.
+  - **Expected:** The count reads as at step `14B0`, with the same brackets, and no new rows show.
+  - **Notes:**
+
+- [ ] `3597` Select the Export button.
+  - **Expected:** The menu lists **CSV file** and **TSV file**, then, under a line, words such as "5 hidden rows aren't exported.", with the number in the brackets.
+  - **Notes:**
+
+- [ ] `4429` Sign out, and sign in as the Engineering Director, `engineering.director@fathom.test`, then open the **People** page from the left-hand menu.
+  - **Expected:**
+    - The count has no brackets.
+    - The Export button's menu lists only **CSV file** and **TSV file**.
   - **Notes:**

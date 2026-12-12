@@ -15,6 +15,7 @@ import { daySchema, monthSchema } from "./days.ts";
 import { timelineChangeSchema } from "./timeline.ts";
 import { columnTableSchema } from "./column-tables.ts";
 import { draftActionSchema, draftShape, sharedDraftOf } from "./drafts.ts";
+import { hiddenRowsShape } from "./hidden-rows.ts";
 import {
   changedColumnValues,
   requestedColumnValues,
@@ -319,6 +320,8 @@ export const peopleSchema = peopleColumnsSchema.extend({
   people: z.array(personSchema),
   // Set for users who cannot see the Positions list's tier, who see no Position column.
   positionHidden: z.literal(true).optional(),
+  // Today, how many people yet to start the user's role can't see.
+  ...hiddenRowsShape,
   // Today, for users who see the hiring plan, the person each filled planned hire gave way to, by
   // hire, among the people sent, so a link to the hire names and opens them.
   hiresFilled: z.record(z.string(), z.string()).optional(),

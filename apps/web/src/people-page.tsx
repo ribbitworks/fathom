@@ -86,7 +86,8 @@ import {
 import { focusWhereOpened } from "./details-focus.ts";
 import { focusTableOrHeading } from "./grid-row.tsx";
 import { fillHire } from "./hires.ts";
-import { isHire, noticeName, peopleAndHires } from "./people-rows.ts";
+import { isHire, noticeName, peopleAndHiresParts } from "./people-rows.ts";
+import { HiddenCount } from "./hidden-rows-shown.tsx";
 import {
   type PeopleData,
   peopleQuery,
@@ -156,10 +157,21 @@ export function PeoplePage({
   ) {
     setShownDay(day);
   }
+  const hiddenRows = query.data?.hiddenRows;
+  // The people hidden from the role are said after the count of people, which comes first.
   const countOn = useCallback(
-    (rows: readonly Person[]) =>
-      `${peopleAndHires(isHire)(rows)} on ${formatDay(shownDay ?? opened)}`,
-    [shownDay, opened],
+    (rows: readonly Person[]) => {
+      const [first, ...rest] = peopleAndHiresParts(isHire, rows);
+      return (
+        <>
+          {first}
+          <HiddenCount hidden={hiddenRows} />
+          {rest.map((part) => ` and ${part}`).join("")} on{" "}
+          {formatDay(shownDay ?? opened)}
+        </>
+      );
+    },
+    [shownDay, opened, hiddenRows],
   );
   const linked = useLinkable(query.data?.fields, {
     people: query.data?.people,
@@ -522,6 +534,7 @@ export function PeoplePage({
             teamColourOf={teamColourOf}
             day={shownDay ?? opened}
             count={countOn}
+            hiddenRows={hiddenRows}
             dataClasses={access.dataClasses}
             withDrafts={withDrafts}
             lookups={lookups}

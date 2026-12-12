@@ -20,6 +20,9 @@ People lists everyone employed, one row each, with planned hires beside them. It
 ## Rows
 
 - **People who have left:** Left out while their end date has passed by the day shown, and shown with **Show departed** in the Views menu, as Releases' shipped releases are with Show shipped ([What the Views menu holds](../../standards/ui-conventions/tables.md#tables)). On another day, People lists only those employed then, so nobody listed has left.
+- **Hidden rows:** A reader who doesn't see Personal details misses those yet to start today. The server sends only how many, and the count says so, such as 135 people (5 hidden) and 11 planned hires on Dec 11, 2026, with the tip 5 rows are hidden. A filter's count reads 3 of 146 (5 hidden), its "of" counting only the rows the reader sees. Metrics ends with 5 hidden rows aren't counted., and the Export menu with 5 hidden rows aren't exported. With none hidden, nothing is said.
+  - **Not counted:** Those who have left, which every reader's People leaves out until Show departed, and other days, which list those employed then.
+  - **Other pages:** The Org chart says nothing, having no count. Capacity hides nobody, since its readers see People and its months show everyone employed in them.
 - **Still reachable:** A link to someone who has left, such as from Reports to, the history or a timeline, opens their details beside the table, whether their row shows or not.
 
 ## Columns

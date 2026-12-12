@@ -27,6 +27,7 @@ import type {
   TeamMonths,
 } from "@fathom/shared";
 import {
+  hiddenRowsOf,
   recordsReads,
   rowsTouched,
   seesEmployment,
@@ -67,6 +68,7 @@ export interface PeopleAccess {
     order: string[];
     positionHidden?: true;
     hiresFilled?: Record<string, string>;
+    hiddenRows?: number;
   }>;
   // Today's reporting lines as approved, with General details only, each person's draft of their
   // manager and team name beside, and the chart as drafts make it, as the reader may see them.
@@ -388,6 +390,7 @@ export function createPeopleAccess(database: Database): PeopleAccess {
         fields: read.fields,
         order: read.order,
         ...(read.positionHidden ? { positionHidden: true as const } : {}),
+        ...hiddenRowsOf(read.hiddenRows),
         ...(read.hiresFilled === undefined
           ? {}
           : { hiresFilled: read.hiresFilled }),

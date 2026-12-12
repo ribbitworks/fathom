@@ -160,6 +160,7 @@ export async function readPeople(cookie: string) {
     people: Person[];
     fields: Field[];
     order: string[];
+    hiddenRows?: number;
   }>();
 }
 

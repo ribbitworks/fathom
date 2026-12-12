@@ -90,7 +90,7 @@ import {
   seesPersonField,
   unseenColumnFields,
 } from "./person-tiers.ts";
-import { listedToday } from "./listed-people.ts";
+import { listedToday, notStarted } from "./listed-people.ts";
 import { shownStateOf, withStateMoved } from "./shown-states.ts";
 import { currentOn, readLive } from "./people-reads.ts";
 import { nextChangeOf } from "./next-change.ts";
@@ -103,6 +103,9 @@ export interface PeopleRead {
   columns: ColumnInfo[];
   // Whether the actor cannot see the Positions list's tier, so the people read have no positions.
   positionHidden: boolean;
+  // Today, how many people yet to start the reader's dates hide from People. Those who have left
+  // aren't counted: every reader's People leaves them out until Show departed brings them back.
+  hiddenRows: number;
   // Today, for those who see the hiring plan: who filled each hire left out because its person is
   // read instead, by hire.
   hiresFilled?: Record<string, string>;
@@ -441,6 +444,7 @@ async function readPeopleIn(
   const shownState = (person: Recorded, before: Recorded | undefined) =>
     reading && shownStateOf(person, before, reading);
   const keys = await readKeyNumbers(database, "person", ids);
+  let hiddenRows = 0;
   const shown = ids.flatMap((id): Person[] => {
     const before = live.get(id);
     const draft = rowDrafts.get(id);
@@ -450,13 +454,11 @@ async function readPeopleIn(
     // Another day lists those employed then; today lists whom the reader's dates allow, judged by the
     // live dates while a draft waits, so a draft changing only Personal dates reveals nothing.
     const dates = before ?? person;
-    if (
-      on === undefined
-        ? !listedToday(seesPersonal, dates, day)
-        : !currentOn(dates, day)
-    ) {
+    if (on === undefined && !listedToday(seesPersonal, dates, day)) {
+      if (notStarted(dates, day)) hiddenRows += 1;
       return [];
     }
+    if (on !== undefined && !currentOn(dates, day)) return [];
     const seen = draft && seenDraft(id, before, draft);
     return [
       {
@@ -669,6 +671,7 @@ async function readPeopleIn(
       .map(markedBeyondSight),
     columns,
     positionHidden: !shownFields.has("positionId"),
+    hiddenRows,
     ...(fillsShown ? { hiresFilled } : {}),
     viewsOf: (sent, filled) =>
       peopleViewsOf(

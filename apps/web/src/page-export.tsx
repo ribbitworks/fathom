@@ -15,6 +15,7 @@ import {
 } from "react";
 import { AppMenu } from "./app-menu.tsx";
 import { type ExportFormat, exportFormats, formatLabel } from "./exports.ts";
+import { hiddenRowWords } from "./hidden-rows.ts";
 import { Icon } from "./icons.tsx";
 import { HiddenReasonLine, useTurnedOff } from "./turned-off.tsx";
 
@@ -28,7 +29,13 @@ interface PageExport {
   offered: boolean;
   // Whether the table offering its export shows no rows.
   empty: boolean;
-  offer: (exporter: Exporter | undefined, empty?: boolean) => void;
+  // How many rows the role can't see, which no file holds.
+  hidden: number | undefined;
+  offer: (
+    exporter: Exporter | undefined,
+    empty?: boolean,
+    hidden?: number,
+  ) => void;
   exportAs: Exporter;
 }
 
@@ -39,6 +46,7 @@ const PageExportContext = createContext<PageExport>({
   person: "",
   offered: false,
   empty: false,
+  hidden: undefined,
   offer: nothing,
   exportAs: nothing,
 });
@@ -54,18 +62,23 @@ export function PageExportProvider({
   const exporter = useRef<Exporter | undefined>(undefined);
   const [offered, setOffered] = useState(false);
   const [empty, setEmpty] = useState(false);
+  const [hidden, setHidden] = useState<number>();
   // Kept the same while the page is shown, so a table offering its export again doesn't withdraw it.
-  const offer = useCallback((next: Exporter | undefined, isEmpty = false) => {
-    exporter.current = next;
-    setOffered(next !== undefined);
-    setEmpty(isEmpty);
-  }, []);
+  const offer = useCallback(
+    (next: Exporter | undefined, isEmpty = false, hiddenRows?: number) => {
+      exporter.current = next;
+      setOffered(next !== undefined);
+      setEmpty(isEmpty);
+      setHidden(hiddenRows);
+    },
+    [],
+  );
   const exportAs = useCallback((format: ExportFormat) => {
     exporter.current?.(format);
   }, []);
   const value = useMemo(
-    (): PageExport => ({ person, offered, empty, offer, exportAs }),
-    [person, offered, empty, offer, exportAs],
+    (): PageExport => ({ person, offered, empty, hidden, offer, exportAs }),
+    [person, offered, empty, hidden, offer, exportAs],
   );
   return (
     <PageExportContext.Provider value={value}>
@@ -79,14 +92,15 @@ export const useExportingPerson = (): string =>
   useContext(PageExportContext).person;
 
 // Offers a table's export to its page's header while the table is shown, for a table that has one,
-// saying whether the table shows no rows.
+// saying whether the table shows no rows, and how many rows the role can't see.
 export function useOfferedExport(
   exporter: Exporter | undefined,
   empty: boolean,
+  hidden?: number,
 ): void {
   const { offer } = useContext(PageExportContext);
   useEffect(() => {
-    offer(exporter, empty);
+    offer(exporter, empty, hidden);
   });
   useEffect(
     () => () => {
@@ -100,7 +114,8 @@ export function useOfferedExport(
 // The Export icon in a page's header, shown while a table on the page offers its export, and turned
 // off while the table shows no rows.
 export function PageExportMenu() {
-  const { offered, empty, exportAs } = useContext(PageExportContext);
+  const { offered, empty, hidden, exportAs } = useContext(PageExportContext);
+  const hiddenWords = hiddenRowWords(hidden);
   const turnedOff = useTurnedOff(
     empty ? nothingToExport : undefined,
     HiddenReasonLine,
@@ -144,6 +159,12 @@ export function PageExportMenu() {
             {formatLabel(format)}
           </Menu.Item>
         ))}
+        {hiddenWords !== undefined && (
+          <>
+            <Menu.Divider />
+            <Menu.Label>{hiddenWords.notExported}</Menu.Label>
+          </>
+        )}
       </AppMenu.Dropdown>
     </AppMenu>
   );
