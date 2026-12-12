@@ -310,6 +310,11 @@ function asEveryoneSees(drafted: Allocation): Allocation {
       };
 }
 
+const madePercentage = (allocation: Allocation, month: string) =>
+  isDrafted(allocation)
+    ? draftedPercentage(allocation, month)
+    : percentageIn(allocation.months, month);
+
 // The draft a month's line is marked with: the published draft a private change stands over, in a
 // month the change leaves as that draft has it, else the allocation's own.
 function lineDraft(allocation: Drafted, month: string): AllocationDraft {
@@ -396,33 +401,37 @@ function withAllocations(
   const withoutDraftShown = allocations.filter(
     (allocation) => !withDraftShown.some(({ id }) => id === allocation.id),
   );
+  const changes = (allocation: Allocation, month: string) =>
+    madePercentage(allocation, month) !==
+    percentageIn(allocation.months, month);
   const changed = months.filter((month) =>
-    withDraftShown.some(
-      (allocation) =>
-        draftedPercentage(allocation, month) !==
-        percentageIn(allocation.months, month),
-    ),
+    withDraftShown.some((allocation) => changes(allocation, month)),
   );
   // The row as everyone else sees it, where it holds the user's private change over a published
   // draft, made by this same code.
+  const seenBoth = allocations.map(
+    (allocation) => [allocation, asEveryoneSees(allocation)] as const,
+  );
+  const everyoneSees = seenBoth.map(([, seen]) => seen);
   const shared = allocations.some(
     ({ draft }) => draft?.unpublished === true && draft.shared !== undefined,
   )
-    ? withAllocations(
-        base,
-        allocations.map(asEveryoneSees),
-        works,
-        allMonths,
-        show,
-      )
+    ? withAllocations(base, everyoneSees, works, allMonths, show)
     : undefined;
   if (changed.length === 0 && shared?.draft === undefined) return live;
+  // A private row that changes nothing here would only repeat the published draft's.
+  if (
+    shared?.draft !== undefined &&
+    months.every((month) =>
+      seenBoth.every(
+        ([own, seen]) =>
+          madePercentage(own, month) === madePercentage(seen, month),
+      ),
+    )
+  )
+    return shared;
   const changing = withDraftShown.filter((allocation) =>
-    changed.some(
-      (month) =>
-        draftedPercentage(allocation, month) !==
-        percentageIn(allocation.months, month),
-    ),
+    changed.some((month) => changes(allocation, month)),
   );
   const draftedWork = changing.map((allocation): DraftedWork => {
     const workId = String(allocation.featureId ?? allocation.activityId);

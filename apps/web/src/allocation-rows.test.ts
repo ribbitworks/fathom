@@ -200,6 +200,46 @@ describe("a private change over a waiting draft", () => {
     ]);
   });
 
+  it("gives the waiting draft's row alone where the private change leaves every month as that draft has it", () => {
+    const row = casey(
+      rowsOf([
+        allocation({
+          months: { "2027-02": 50 },
+          draft: draft({
+            months: { "2027-02": 50, "2027-03": 70 },
+            unpublished: true,
+            shared: {
+              action: "changed",
+              state: "waiting",
+              fields: { months: { "2027-02": 50, "2027-03": 70 } },
+              changed: ["months"],
+            },
+          }),
+        }),
+        allocation({
+          id: "a-2",
+          featureId: "f-billing",
+          months: { "2027-03": 30 },
+        }),
+      ]),
+    );
+
+    expect([
+      row.draft?.unpublished,
+      row.draft?.state,
+      row.shared,
+      marked(row, "2027-03"),
+    ]).toEqual([
+      undefined,
+      "waiting",
+      undefined,
+      [
+        [30, undefined],
+        [70, "waiting"],
+      ],
+    ]);
+  });
+
   it("has no waiting version where no private change stands over a published draft", () => {
     expect(
       casey(rowsOf([allocation({ draft: draft() })])).shared,

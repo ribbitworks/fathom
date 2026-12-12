@@ -222,6 +222,36 @@ describe("Allocations under a private change over a waiting draft", () => {
     ]);
   });
 
+  it("shows the waiting draft's row and Live alone where the private change leaves every month as that draft has it", async () => {
+    // Given the private change making March on 40%, as the waiting draft does
+    openAllocations("", {
+      allocationsAnswer: () =>
+        Response.json(
+          overPublished(
+            { "2027-03": 50, "2027-04": 50 },
+            {
+              action: "changed",
+              state: "waiting",
+              months: { "2027-03": 40 },
+            },
+          ),
+        ),
+    });
+    await grid();
+
+    // Then Casey has the waiting draft's row, unmarked as private, then Live
+    expect([
+      caseyRows().slice(0, 2),
+      recordCell("p-casey", "2027-03")?.querySelector('[class*="privateMark"]'),
+    ]).toEqual([
+      [
+        [false, ["40%", "40%"]],
+        [false, ["50%", "50%"]],
+      ],
+      null,
+    ]);
+  });
+
   it("shows the live row alone under Live only", async () => {
     openAllocations("?show=live", {
       allocationsAnswer: () => Response.json(overWaiting),

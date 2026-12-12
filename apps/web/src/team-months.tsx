@@ -539,6 +539,16 @@ function draftedLabels(
   ].sort(byName);
 }
 
+// Drafted months' teams in one order, to tell whether two hold the same teams in the same months.
+const monthTeamsKey = (teams: Drafted["teams"]) =>
+  Object.entries(teams)
+    .map(([month, teamIds]) => `${month}:${[...teamIds].sort().join()}`)
+    .sort()
+    .join(";");
+
+const sameMonthTeams = (first: Drafted["teams"], second: Drafted["teams"]) =>
+  monthTeamsKey(first) === monthTeamsKey(second);
+
 // A team draft as the published one the user's private change stands over, where it is one.
 const publishedOf = (draft: TeamDraft): TeamDraft =>
   draft.shared === undefined ? draft : asPublishedDraft(draft, draft.shared);
@@ -732,14 +742,17 @@ export function teamMonthRecords(
       months.drafted &&
       draftsApplied(months.drafted, months.teams, drafts, show);
     const sharedMonths = months.drafted?.shared;
-    const shared =
-      sharedMonths === undefined
-        ? undefined
-        : draftOf(live, sharedMonths, teamsOf, publishedDrafts);
-    const record: PersonMonths =
-      drafted === undefined
-        ? live
+    const recordOf = (): PersonMonths => {
+      if (drafted === undefined) return live;
+      if (sharedMonths === undefined)
+        return draftOf(live, drafted, teamsOf, drafts);
+      const shared = draftOf(live, sharedMonths, teamsOf, publishedDrafts);
+      // A private row that changes nothing here would only repeat the published draft's.
+      return sameMonthTeams(drafted.teams, sharedMonths.teams)
+        ? shared
         : draftOf(live, drafted, teamsOf, drafts, shared);
+    };
+    const record = recordOf();
     if (grouping !== featureTeamGrouping) return [record];
     const teamsInAnyMonth = teamsAcross(
       new Map(

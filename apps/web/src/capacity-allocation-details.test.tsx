@@ -207,6 +207,43 @@ describe("An allocation's details", () => {
     expect(panel.getByRole("button", { name: "End" })).toBeTruthy();
   });
 
+  it("opens the user's private change from the line of a row drawn as the waiting draft it repeats", async () => {
+    // Given Casey's private change making Checkout 40% from March, as another's waiting draft does
+    const repeated = {
+      action: "changed" as const,
+      state: "waiting" as const,
+      months: { "2027-03": 40 },
+    };
+    open(allocates, {
+      answer: {
+        ...allocations,
+        allocations: allocations.allocations.map((allocation) =>
+          allocation.id === "a-1"
+            ? {
+                ...allocation,
+                draft: {
+                  ...repeated,
+                  madeBy: "Engineering Operations Manager",
+                  madeAt: null,
+                  unpublished: true,
+                  shared: {
+                    action: repeated.action,
+                    state: repeated.state,
+                    fields: { months: repeated.months },
+                    changed: ["months"],
+                  },
+                },
+              }
+            : allocation,
+        ),
+      },
+    });
+
+    // Then its line opens Checkout's details, at the share the private change gives
+    const panel = within(await openDetails());
+    expect(panel.getAllByText(/40%/u).length).toBeGreaterThan(0);
+  });
+
   it("offers no Change or End until the work to allocate to is read", async () => {
     open(allocates, { projects: () => new Promise<Response>(() => undefined) });
     const panel = within(await openDetails());

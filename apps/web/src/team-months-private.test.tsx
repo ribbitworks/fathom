@@ -155,6 +155,45 @@ describe("a person's months under a private change over a waiting team draft", (
     ]);
   });
 
+  it("gives the waiting draft's row alone where the private change leaves every month as that draft has it", () => {
+    const [record] = teamMonthRecords(
+      {
+        ...data,
+        people: data.people.map((person) => ({
+          ...person,
+          drafted: {
+            teams: {
+              "2027-03": [mobile.id],
+              "2027-04": [search.id, mobile.id],
+            },
+            by: [mobile.id],
+            shared: {
+              teams: {
+                "2027-04": [mobile.id, search.id],
+                "2027-03": [mobile.id],
+              },
+              by: [mobile.id],
+            },
+          },
+        })),
+      },
+      undefined,
+      "both",
+    );
+
+    expect([
+      record?.draft?.unpublished,
+      record?.draft?.state,
+      record?.shared,
+      record?.teamsIn.get("2027-03"),
+    ]).toEqual([
+      undefined,
+      "waiting",
+      undefined,
+      [{ ...mobile, drafted: "added", draftedBy: waiting }],
+    ]);
+  });
+
   it("keeps the waiting version under each team when grouped by feature team", () => {
     const records = teamMonthRecords(data, "feature-team", "both");
 

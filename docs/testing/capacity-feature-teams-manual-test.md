@@ -492,10 +492,9 @@ Proved by automated tests in `apps/server/src/feature-teams-months.test.ts`.
 
 - [ ] `0782` Type `Atmananda` in the search box.
   - **Expected:**
-    - Three rows name 'Atmananda Ganaka'.
-    - First row: 'Mobile apps' after a yellow dot from the current month on.
-    - Second row, faint yellow: 'Mobile apps' after a yellow dot in the same months.
-    - Third row, light green: no team in those months.
+    - Two rows name 'Atmananda Ganaka'.
+    - First row, faint yellow: 'Mobile apps' after a yellow dot from the current month on.
+    - Second row, light green: no team in those months.
   - **Notes:**
 
 - [ ] `DE93` Clear the search box, and type `Silje` in it.
