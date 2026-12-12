@@ -257,10 +257,8 @@ async function timeSubmit(page, row, { edited, draftOf }) {
   return time;
 }
 
-// Times typing # and a letter in a message until the list of records to link shows, then clears
-// the message, so nothing is posted. The page reads the records as # is typed, so the read is done
-// by the time a person types the letter; the letter waits for it, so the time is what they see, not
-// the server's read racing a keystroke no one types that fast.
+// Clears the message after, so nothing is posted. The letter waits for the records # reads, as a
+// person's next keystroke finds them in, so the read racing a keystroke isn't timed.
 async function timeRecordList(page) {
   await page.getByRole("button", { name: "Open Discussion" }).click();
   await page.getByRole("button", { name: "Add message" }).click();

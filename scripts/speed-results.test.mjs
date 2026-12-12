@@ -3,6 +3,7 @@
 // Tests for how the speed check judges an action's times, and what it reports.
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   failures,
@@ -63,6 +64,50 @@ test("fails an action past its reference at the runner's speed by more than 50 m
   });
   assert.equal(onSlowRunner.expected, 120);
   assert.equal(onSlowRunner.aboveReference, false);
+});
+
+test("allows an action 50 ms or 5% past its reference at the runner's speed, whichever is larger", () => {
+  const judged = (head, budget = 100) =>
+    judgeTwice([action([head], [head], budget)], [], {
+      reference: { "Open a row's menu": 100 },
+      speeds: { actions: 1, "first paints": 20 },
+    })[0].aboveReference;
+  assert.equal(judged(150), false);
+  assert.equal(judged(151), true);
+  assert.equal(judged(2100, 600), false);
+  assert.equal(judged(2101, 600), true);
+});
+
+test("fails an action whose kind has no runner speed, as one with no reference", () => {
+  const [unspeeded] = judgeTwice([action([50], [50])], [], {
+    reference: { "Open a row's menu": 50 },
+    speeds: { "first paints": 1 },
+  });
+  assert.equal(unspeeded.expected, undefined);
+  assert.equal(unspeeded.unreferenced, true);
+  assert.equal(failures([unspeeded]).length, 1);
+});
+
+test("holds a second set of times to its reference at the first set's speeds", () => {
+  const judging = {
+    reference: { "Open a row's menu": 100 },
+    speeds: { actions: 1 },
+  };
+  const creeping = action([140], [160], 200);
+  const steady = action([140], [145], 200);
+  assert.equal(failures(judgeTwice([creeping], [creeping], judging)).length, 1);
+  const [again] = judgeTwice([creeping], [steady], judging);
+  assert.equal(again.after, 145);
+  assert.equal(again.aboveReference, false);
+});
+
+test("takes a reference that gives every action a time in milliseconds", () => {
+  const reference = JSON.parse(
+    readFileSync(new URL("speed-reference.json", import.meta.url), "utf8"),
+  );
+  assert.ok(Object.keys(reference).length > 0);
+  for (const [name, time] of Object.entries(reference))
+    assert.ok(Number.isInteger(time) && time > 0, name);
 });
 
 test("fails an action that has no reference, so its line is added with it", () => {
