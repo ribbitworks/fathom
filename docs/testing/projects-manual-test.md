@@ -78,6 +78,12 @@ To run the test again, run Restore the Seed Data first.
     - 'Ore Sorting Study''s **Effort** reads "2,000 h", in grey italics.
   - **Notes:**
 
+- [ ] `5C2A` Point at 'Ore Sorting Study''s **Effort**.
+  - **Expected:**
+    - A tip reads "Features: 2,000 hours".
+    - On the line after, it reads "Partner Portal 2,000".
+  - **Notes:**
+
 - [ ] `E116` Select the **Customers** tab.
   - **Expected:** A table with **Name**, **Description**, **Notes**, **Projects**, **Proposals** and **Features**.
   - **Notes:**
@@ -648,20 +654,24 @@ Proved by automated tests in `apps/web/src/projects-metrics.test.tsx` and `apps/
   - **Expected:**
     - The side panel opens, headed 'Ore Sorting Study'.
     - **Effort** follows **Features** under **Details**.
-    - **Effort** reads "2,000 hours", in grey italics.
+    - **Effort** reads "Features: 2,000 hours", in grey italics.
+  - **Notes:**
+
+- [ ] `D48E` Point at **Effort**'s "Features: 2,000 hours".
+  - **Expected:** A tip reads "Partner Portal 2,000".
   - **Notes:**
 
 - [ ] `EBF9` Select **Effort**, type `2500` and press Enter.
   - **Expected:**
     - **Effort** reads "2,500 hours", in plain text, with a hollow violet dot before it.
-    - Under it, in grey, is "Features: 2,000 hours".
+    - Under it, after a green dot, is "Features: 2,000 hours", in grey italics.
     - The row's **Effort** cell reads "2,500 h", in plain text.
   - **Notes:**
 
 - [ ] `9DE9` Select the × in the field, then press Enter.
   - **Expected:**
-    - **Effort** reads "2,000 hours", in grey italics.
-    - No "Features:" line shows under it.
+    - **Effort** reads "Features: 2,000 hours", in grey italics.
+    - No other "Features:" line shows under it.
     - The row's **Effort** cell reads "2,000 h", in grey italics.
   - **Notes:**
 

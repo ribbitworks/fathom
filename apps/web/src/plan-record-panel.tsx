@@ -17,7 +17,12 @@ import {
   featureColumns,
   featureRecordProblem,
 } from "./feature-table.tsx";
-import { livePlanRecords, type PlanChange, savedKind } from "./plan-table.tsx";
+import {
+  choicesAs,
+  livePlanRecords,
+  type PlanChange,
+  savedKind,
+} from "./plan-table.tsx";
 import {
   featureTeamColour,
   type Planned,
@@ -166,7 +171,14 @@ export function recordPanel({
     type: PlanRecordKind,
     records: readonly PlanRecord[],
     columns: () => readonly Column<never, PlanChange>[],
-    recordProblem?: RecordTable<never, PlanChange, unknown>["recordProblem"],
+    {
+      recordProblem,
+      liveColumns,
+    }: {
+      recordProblem?: RecordTable<never, PlanChange, unknown>["recordProblem"];
+      // The columns as they are live, for a kind whose details fill in a value on a Live line.
+      liveColumns?: () => readonly Column<never, PlanChange>[];
+    } = {},
   ) => {
     const held = records.find(({ id }) => id === open);
     if (held === undefined) return undefined;
@@ -185,6 +197,7 @@ export function recordPanel({
           columns,
           ownDraft: markingDraft(held.draft, show),
           recordProblem,
+          liveColumns,
         };
   };
   const shownFrom: Readonly<Record<PlanTab, () => ReturnType<typeof shownOf>>> =
@@ -212,8 +225,14 @@ export function recordPanel({
           ),
         ),
       proposals: () =>
-        shownOf("proposal", plan.proposals, () =>
-          proposalColumns(choices, showFeatures),
+        shownOf(
+          "proposal",
+          plan.proposals,
+          () => proposalColumns(choices, showFeatures),
+          {
+            liveColumns: () =>
+              proposalColumns(choicesAs(choices, true), showFeatures),
+          },
         ),
       customers: () =>
         shownOf("customer", plan.customers, () =>
@@ -232,7 +251,7 @@ export function recordPanel({
               editsCommitments: editsKind("project"),
               editsFeatureTeams,
             }),
-          featureRecordProblem,
+          { recordProblem: featureRecordProblem },
         ),
       activities: () =>
         shownOf("activity", plan.activities, () =>
@@ -248,7 +267,20 @@ export function recordPanel({
     )
     .find((one) => one !== undefined);
   if (found === undefined) return undefined;
-  const { type, record: shown, held, ownDraft, recordProblem } = found;
+  const {
+    type,
+    record: shown,
+    held,
+    ownDraft,
+    recordProblem,
+    liveColumns,
+  } = found;
+  const liveRecord =
+    liveColumns === undefined ? undefined : livePlanRecords([held]).at(0);
+  const liveShown =
+    liveColumns === undefined || liveRecord === undefined
+      ? undefined
+      : { record: liveRecord, columns: liveColumns() };
   const columns = withAdding(found.columns(), adds(type));
   const canEdit = editsKind(type);
   // Projects and proposals, which name features, show their scope history to those who see them,
@@ -330,6 +362,7 @@ export function recordPanel({
           // Each record's details start in the units the table shows.
           key={shown.id}
           columns={columns}
+          liveShown={liveShown}
           units={units}
           record={shown}
           kind={savedKind}

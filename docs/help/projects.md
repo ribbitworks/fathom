@@ -131,7 +131,7 @@ You're done when the reason shows on the removal's row.
 
 ### Give a Proposal an Effort of Its Own
 
-A proposal's **Effort** is its features' total, in grey italics, until someone whose role edits the plan types one. Features with no effort aren't counted, and with none to count, **Effort** is empty.
+A proposal's **Effort** is its features' total, in grey italics, until someone whose role edits the plan types one. Point at the total to see each feature's effort; in the details it reads, for example, "Features: 2,000 hours". Features with no effort aren't counted, and with none to count, **Effort** is empty.
 
 1. Open the proposal's details and select **Effort**.
 1. Type the effort, in the unit chosen beside it.

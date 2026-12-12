@@ -361,8 +361,19 @@ export const proposalColumnGroups: readonly ColumnGroup[] = [
 // own.
 function featuresStandIn(features: readonly Feature[]): EffortStandIn {
   const byId = new Map(features.map((feature) => [feature.id, feature]));
-  const effortOf = (holder: object) =>
-    featuresEffort((holder as Pick<Proposal, "featureIds">).featureIds, byId);
+  // Kept per proposal, as a filled-in cell reads its hours, its amount and its parts.
+  const worked = new WeakMap<object, ReturnType<typeof featuresEffort>>();
+  const effortOf = (holder: object) => {
+    let effort = worked.get(holder);
+    if (effort === undefined) {
+      effort = featuresEffort(
+        (holder as Pick<Proposal, "featureIds">).featureIds,
+        byId,
+      );
+      worked.set(holder, effort);
+    }
+    return effort;
+  };
   return {
     hoursIn: (holder) => effortOf(holder).hours,
     from: planColumnNames.featureIds,

@@ -114,11 +114,47 @@ describe("a proposal's Effort", () => {
     );
   });
 
-  it("shows the total alone in grey in the details where none is typed", async () => {
+  it("says in a filled-in total's tip where it comes from, naming each feature's effort", async () => {
+    await openPage(inDays(), efforts());
+    await userEvent.hover(within(effortCell(proposalId)).getByText("222.5 PD"));
+    expect((await screen.findByRole("tooltip")).textContent).toBe(
+      "Features: 222.5 person-days\nFictional Approvals 70, Fictional Notes 152.5",
+    );
+  });
+
+  it("rounds a filled-in total in its tip as its cell does", async () => {
+    // Given a proposal whose one feature is an hour, an eighth of a person-day, shown to no places
+    const hour = { ...feature("Fictional Hour", null), estimateHours: 1 };
+    await openPage(
+      inDays(
+        `&places=${encodeURIComponent(JSON.stringify({ estimateHours: 0 }))}`,
+      ),
+      plan({
+        features: [hour],
+        proposals: [proposal({ featureIds: [hour.id] })],
+      }),
+    );
+    // When its total, rounded up to 1 PD, is pointed at
+    await userEvent.hover(
+      await waitFor(() => within(effortCell(proposalId)).getByText("1 PD")),
+    );
+
+    // Then its tip names the same amount, its parts rounded as it is
+    expect((await screen.findByRole("tooltip")).textContent).toBe(
+      "Features: 1 person-day\nFictional Hour 1",
+    );
+  });
+
+  it("shows the total in grey in the details where none is typed, saying where it comes from", async () => {
     await openPage(inDays(`&open=${proposalId}`), efforts());
     const effort = await effortRow();
-    expect(filledIn(effort)).toBe("222.5 person-days (1,780 hours)");
-    expect(effort.textContent).not.toContain("Features:");
+    expect(filledIn(effort)).toBe("Features: 222.5 person-days");
+    await userEvent.hover(
+      within(effort).getByText("Features: 222.5 person-days"),
+    );
+    expect((await screen.findByRole("tooltip")).textContent).toBe(
+      "Fictional Approvals 70, Fictional Notes 152.5",
+    );
   });
 
   it("shows none in the details where no feature has an effort", async () => {
@@ -183,22 +219,33 @@ describe("a proposal's Effort", () => {
     expect(screen.queryByText("222.5 PD")).toBeNull();
   });
 
-  it("puts its features' total after a drafted typed one's Live line in the details", async () => {
-    await openPage(
-      inDays(`&open=${proposalId}`),
-      drafted({
-        estimateHours: 2400,
-        draft: featureDraft({
-          action: "changed",
-          changed: ["estimateHours"],
-          live: { estimateHours: null },
-        }),
+  const typedOver = (live: number | null) =>
+    drafted({
+      estimateHours: 2400,
+      draft: featureDraft({
+        action: "changed",
+        changed: ["estimateHours"],
+        live: { estimateHours: live },
       }),
-    );
+    });
+
+  it("shows the features' live total on a drafted typed one's Live line, saying where it comes from", async () => {
+    await openPage(inDays(`&open=${proposalId}`), typedOver(null));
     const effort = await effortRow();
-    expect(effort.lastElementChild?.textContent).toBe(
-      "Features: 222.5 person-days",
+    const live = within(effort).getByText("Features: 172.5 person-days");
+    expect(live.closest("[style*='italic']")).not.toBeNull();
+    await userEvent.hover(live);
+    expect((await screen.findByRole("tooltip")).textContent).toBe(
+      "Fictional Approvals 20, Fictional Notes 152.5",
     );
+    expect(effort.textContent.match(/Features:/g)).toHaveLength(1);
+  });
+
+  it("shows no features' total under a drafted typed one whose live one is typed too", async () => {
+    await openPage(inDays(`&open=${proposalId}`), typedOver(1600));
+    const effort = await effortRow();
+    expect(effort.textContent).toContain("1,600 h, live");
+    expect(effort.textContent).not.toContain("Features:");
   });
 
   it("adds up the features' live efforts in a drafted proposal's Live row", async () => {

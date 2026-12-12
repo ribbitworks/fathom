@@ -42,6 +42,7 @@ import {
   DraftedItem,
   EmptyLive,
   EmptySide,
+  FilledIn,
   MarkedItem,
   MarkRow,
   useBesideLive,
@@ -215,24 +216,42 @@ export function inUnitsWords(
     : `${spelledOut(shown.column, shown.unit, shownValue)} (${kept})`;
 }
 
-// For a column whose stand-in a typed value replaces, the stand-in as a record's details name it
-// under the typed value, in the unit the table shows, such as Features: 222.5 person-days, and the
-// tip naming its parts.
-export function standInBeneath(
+// What a column's stand-in comes from, with its amount in the unit given, such as Features: 222.5
+// person-days, and a tip naming its parts, in one form wherever it is said, so the table and the
+// details never word it apart.
+export interface StandInSource {
+  words: string;
+  tip: string;
+}
+export function standInSource(
+  column: Column<never>,
+  unit: ColumnUnit,
+  record: object,
+): StandInSource | undefined {
+  const from = column.standInFrom;
+  const value = standInRead(column, record);
+  if (from === undefined || value === "") return undefined;
+  return {
+    words: `${from.label}: ${spelledOut(column, unit, value)}`,
+    tip: from.tip(record as never),
+  };
+}
+
+// A stand-in's source in words, its parts in its tip.
+export const StandInWords = ({ source }: { source: StandInSource }) => (
+  <Tipped tip={source.tip}>{source.words}</Tipped>
+);
+
+// A column's stand-in source in the unit the table shows.
+export function standInInView(
   column: Column<never>,
   view: Pick<View, "units" | "places">,
   record: object,
-): { words: string; tip: string } | undefined {
+): StandInSource | undefined {
   const { units } = column;
   if (units === undefined) return undefined;
   const shown = shownInView(column, units, view);
-  const from = shown.column.standInFrom;
-  const value = standInRead(shown.column, record);
-  if (from === undefined || value === "") return undefined;
-  return {
-    words: `${from.label}: ${spelledOut(shown.column, shown.unit, value)}`,
-    tip: from.tip(record as never),
-  };
+  return standInSource(shown.column, shown.unit, record);
 }
 
 // What a row's change button is, named Change and the row's label, for a row's own control, such as a
@@ -305,6 +324,9 @@ export function Row({
         liveContent?: ReactNode;
         // The draft's change in words, where the value doesn't say what the draft does.
         named?: string | undefined;
+        // What Fathom fills in for an empty live value, such as a proposal's features' total as
+        // they are live, which shows in its place.
+        liveFilledIn?: StandInSource | undefined;
       }
     | undefined;
   editing?: Editing | undefined;
@@ -325,9 +347,9 @@ export function Row({
   warning?: { words: string; spoken?: string } | undefined;
   // The class the value is kept in, where it isn't its record's, marked before its label.
   dataClass?: Tier | undefined;
-  // A line in grey under the value, shown while it is changed too, with a tip, such as what a typed
-  // value stands in place of.
-  beneath?: { words: string; tip: string } | undefined;
+  // A line in grey under the value, with a tip, such as what a typed value stands in place of, shown
+  // only where there's no Live line, so the details never say it twice.
+  beneath?: StandInSource | undefined;
 }) {
   const renamings = useContext(ChoiceRenamings);
   const show = useDraftView();
@@ -344,10 +366,12 @@ export function Row({
     besideLive && changed?.live !== undefined
       ? { ...changed, live: changed.live }
       : undefined;
-  // An empty live value is Live's dot alone, unless a warning stands in its place.
+  // An empty live value is Live's dot alone, unless a warning or a value filled in stands in its
+  // place.
   const liveEmpty =
     liveUnder !== undefined &&
     liveUnder.warning === undefined &&
+    liveUnder.liveFilledIn === undefined &&
     !neverEmpty(column) &&
     isEmpty(liveUnder.live);
   const start = editing?.open === true ? undefined : editing?.onStart;
@@ -515,6 +539,10 @@ export function Row({
                 >
                   {liveEmpty ? (
                     <EmptySide />
+                  ) : liveUnder.liveFilledIn !== undefined ? (
+                    <FilledIn>
+                      <StandInWords source={liveUnder.liveFilledIn} />
+                    </FilledIn>
                   ) : (
                     (liveUnder.liveContent ?? (
                       <Value
@@ -531,9 +559,9 @@ export function Row({
             {liveEmpty && <EmptyLive />}
           </MarkRow>
         )}
-        {beneath !== undefined && (
+        {beneath !== undefined && liveUnder === undefined && (
           <Text c="dimmed" size="sm">
-            <Tipped tip={beneath.tip}>{beneath.words}</Tipped>
+            <StandInWords source={beneath} />
           </Text>
         )}
       </dd>
