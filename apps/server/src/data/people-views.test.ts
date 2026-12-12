@@ -3,10 +3,10 @@
 // Tests for what the access history records of a People answer: each view only where a row it
 // sends, or who filled a hire, carries it, whatever else the read holds.
 
-import type { Person } from "@fathom/shared";
+import type { HireTeam, Person } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
-import type { Revealed } from "./data/next-change.ts";
-import { type PeopleSight, peopleViewsOf } from "./data/people-views.ts";
+import type { Revealed } from "./next-change.ts";
+import { type PeopleSight, peopleViewsOf } from "./people-views.ts";
 
 const row = (id: string, more: object = {}) => ({ id, ...more }) as Person;
 const ann = row("p1");
@@ -35,12 +35,28 @@ describe("the views a People answer records", () => {
     expect(peopleViewsOf(sight(), [])).toEqual(none);
   });
 
-  it("record Personal details for a person's row, but no hiring plan", () => {
-    // When an answer sends a person's row alone
-    const views = peopleViewsOf(sight(), [ann]);
+  it("record Personal details for a person's row, but no hiring plan, where the row holds them", () => {
+    // When an answer sends a person's row alone, to a reader who sees Personal details in it and to
+    // one who doesn't
+    const views = [
+      peopleViewsOf(sight(), [ann]),
+      peopleViewsOf(sight({ personalInPeople: false }), [ann]),
+    ];
 
-    // Then it records Personal details alone
-    expect(views).toEqual({ ...none, personal: true });
+    // Then only the first records Personal details, and neither the hiring plan
+    expect(views).toEqual([{ ...none, personal: true }, none]);
+  });
+
+  it("record Personal details for a hire's row where it holds them", () => {
+    // When an answer sends a hire's row alone, to a reader who sees Personal details in it and to
+    // one who doesn't
+    const views = [
+      peopleViewsOf(sight(), [hire]),
+      peopleViewsOf(sight({ personalInHires: false }), [hire]),
+    ];
+
+    // Then only the first records Personal details
+    expect(views.map(({ personal }) => personal)).toEqual([true, false]);
   });
 
   it("record the hiring plan for a hire's row, or who filled a hire", () => {
@@ -54,19 +70,28 @@ describe("the views a People answer records", () => {
     expect(views.map(({ hiringPlan }) => hiringPlan)).toEqual([true, true]);
   });
 
-  it("record Personal details for a hire's row carrying the days a team lead changes, where those are Personal", () => {
-    // Given a hire whose row holds nothing Personal but the team days it carries
-    const carrying = row(hire.id, { teamsCarried: [{ teamId: "t1" }] });
+  it("record Personal details for a hire's row carrying the days a team lead changes, where those are seen and Personal", () => {
+    // Given a hire whose row holds nothing Personal but the teams it carries: one led from a day,
+    // and one with its membership alone
+    const from = { member: true, fromDate: "2099-01-01" };
+    const team = (leads: HireTeam["leads"]): HireTeam => ({
+      team: { id: "t1", name: "Fictional Team", colour: null },
+      memberships: [from],
+      leads,
+    });
+    const led = row(hire.id, { teamsCarried: [team([from])] });
+    const member = row(hire.id, { teamsCarried: [team([])] });
     const reader = sight({ personalInHires: false, personalInTeamDays: true });
 
-    // When an answer sends it, and when the days aren't Personal
+    // When an answer sends each, and the led one where the days aren't seen and Personal
     const views = [
-      peopleViewsOf(reader, [carrying]),
-      peopleViewsOf({ ...reader, personalInTeamDays: false }, [carrying]),
+      peopleViewsOf(reader, [led]),
+      peopleViewsOf(reader, [member]),
+      peopleViewsOf({ ...reader, personalInTeamDays: false }, [led]),
     ];
 
     // Then only the first records Personal details
-    expect(views.map(({ personal }) => personal)).toEqual([true, false]);
+    expect(views.map(({ personal }) => personal)).toEqual([true, false, false]);
   });
 
   it("record reorganizations and planned values only for rows sent holding them", () => {
@@ -91,7 +116,7 @@ describe("the views a People answer records", () => {
     ]);
   });
 
-  it("record what a Next change reveals only for the person sent with it", () => {
+  it("record what a Next change reveals, drafted or live, only for the person sent with it", () => {
     // Given a person whose Next change reveals every view
     const every = new Set<Revealed>([
       "hiringPlan",
@@ -101,17 +126,26 @@ describe("the views a People answer records", () => {
     const reader = sight({
       nexts: new Map([
         [ann.id, { revealedDrafted: every, revealedLive: new Set() }],
+        ["p5", { revealedDrafted: new Set(), revealedLive: every }],
       ]),
     });
 
-    // When one answer sends them, and another someone else
+    // When one answer sends them, one a person whose live Next change reveals them, and another
+    // someone else
     const views = [
       peopleViewsOf(reader, [ann]),
+      peopleViewsOf(reader, [row("p5")]),
       peopleViewsOf(reader, [row("p4")]),
     ];
 
-    // Then only the first records what it reveals
+    // Then only the first two record what they reveal
     expect(views).toEqual([
+      {
+        personal: true,
+        hiringPlan: true,
+        reorganizations: true,
+        plannedValues: true,
+      },
       {
         personal: true,
         hiringPlan: true,

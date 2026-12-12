@@ -680,7 +680,9 @@ async function readPeopleIn(
               recordsReads(allColumns.positionTier)) ||
             (seesStates && recordsReads(statesTier)),
           personalInHires: hiring.includedPersonal,
-          personalInTeamDays: recordsReads(access.dataClasses.featureTeamDates),
+          personalInTeamDays:
+            seesField(access, "featureTeamDates") &&
+            recordsReads(access.dataClasses.featureTeamDates),
           wholePlan: hiring.wholePlan,
           hires: new Set(hiring.hires.map(({ id }) => id)),
           nexts,
