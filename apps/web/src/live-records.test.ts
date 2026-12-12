@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   countedRecords,
   discardedRecord,
+  keptWhenApplied,
   liveFields,
   withLiveHeld,
   withPrivateUndone,
@@ -549,6 +550,30 @@ describe("the live columns", () => {
       { ...column, name: "Level", required: false },
       { ...column, id: "f4" },
       { ...column, id: "f3" },
+    ]);
+  });
+});
+
+describe("the records left once drafts apply", () => {
+  it("leave out those a draft removes and a waiting addition the user's private discard takes back", () => {
+    const takenBack = gadget("g2", {
+      draft: {
+        ...waiting,
+        action: "changed",
+        unpublished: true,
+        takesBack: true,
+        shared: {
+          action: "created",
+          state: "waiting",
+          fields: {},
+          changed: [],
+        },
+      },
+    });
+    const removed = gadget("g3", { draft: { ...waiting, action: "deleted" } });
+
+    expect(keptWhenApplied([gadget("g1"), takenBack, removed])).toEqual([
+      gadget("g1"),
     ]);
   });
 });
