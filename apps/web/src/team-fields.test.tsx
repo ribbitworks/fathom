@@ -113,6 +113,17 @@ describe("a Calculated end date's fields", () => {
     );
   });
 
+  it("offer an activity's Start and Needed by as its Start", async () => {
+    const dialog = dialogOn("activities", plans);
+    await choose(dialog, "Type", "Calculated end date");
+    expect(await optionsOf(dialog, "Start")).toEqual([
+      "Start",
+      "Needed by",
+      "A fixed date",
+      "Today",
+    ]);
+  });
+
   it("offer the Effort columns as its Effort, and Number columns or a fixed number as its Team size", async () => {
     const dialog = dialogOn("features", plans, [effort, crew]);
     await choose(dialog, "Type", "Calculated end date");

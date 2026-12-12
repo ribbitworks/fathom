@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/design/pages/features.md", "docs/help/activities.md"]
-last_updated: "2026-12-11"
+last_updated: "2026-12-12"
 ---
 
 # Fathom: Activities Page
@@ -25,7 +25,7 @@ Activities lists the work releases and projects need that isn't a feature, such 
 ## Columns
 
 - **Order:** Name, Status, Description, Notes, Release, Project, Priority, Start, Needed by, Effort, Size, Risk, Feature team, Team size, Staffed, then added columns.
-- **Added columns:** Activities' own, added with its own New column in the shared column dialog, with New list last in a choice column's List picker, and approved by those who approve features. An added Effort column, and a Calculated team size or end date, are as on [Features](features.md#columns), an activity's Needed by being the month of its own a calculation works from. At 100 added columns, drafts included, New column is turned off, with "The Activities table holds at most 100 added columns." above the table. It counts only the columns the reader's role sees; the server counts every one, and its refusal shows at the foot of the column dialog.
+- **Added columns:** Activities' own, added with its own New column in the shared column dialog, with New list last in a choice column's List picker, and approved by those who approve features. An added Effort column, and a Calculated team size or end date, are as on [Features](features.md#columns), an activity's Start and Needed by being the months of its own a calculation works from. At 100 added columns, drafts included, New column is turned off, with "The Activities table holds at most 100 added columns." above the table. It counts only the columns the reader's role sees; the server counts every one, and its refusal shows at the foot of the column dialog.
 - **Shared with Features:** every column but Release, Project and Start is Features' own, drawn by the same code, with the same rules, such as No feature team for a Planned or In progress activity with none.
 - **Colour:** as a feature's: its square before its name in the table and the details' title, named in the details under Feature team and in New activity, and changed by those who edit activities.
 - **Start:** the month work starts, typed and shown as Needed by is, such as Apr 2027, counting from the month's first day. It has no default, since an activity follows no cycle and a default would make up a plan.

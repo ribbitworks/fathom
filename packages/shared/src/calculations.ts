@@ -40,6 +40,7 @@ export const builtInDayOf = (key: BuiltInDay, dataClasses: DataClasses) => ({
 export const planSpanColumns = [
   "startCycle",
   "targetCycle",
+  "startMonth",
   "neededBy",
 ] as const;
 

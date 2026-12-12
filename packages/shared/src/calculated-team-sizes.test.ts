@@ -84,6 +84,8 @@ describe("a team size or end date calculation", () => {
       effort: { column: "estimateHours" },
     };
     expect(calculationSchema.parse(planned)).toEqual(planned);
+    const activity = { ...planned, start: { column: "startMonth" } };
+    expect(calculationSchema.parse(activity)).toEqual(activity);
   });
 
   it("refuses a team of no one, and an effort that isn't a column", () => {
@@ -135,6 +137,7 @@ describe("a team size or end date calculation", () => {
       "targetCycle",
       "neededBy",
     ]);
+    expect(spanColumnsOf("activities")).toEqual(["startMonth", "neededBy"]);
     expect(spanColumnsOf("people")).toEqual(["startDate", "endDate"]);
     expect(spanColumnsOf("planned_hires")).toEqual(["startDate", "endDate"]);
     expect(spanColumnsOf("milestones")).toEqual(["date"]);
@@ -305,6 +308,15 @@ describe("a team size or end date calculation in words", () => {
         effort: { column: "estimateHours" },
       },
       "Start cycle to Needed by for Effort",
+    ],
+    [
+      "an activity's own months, as they are named",
+      {
+        start: { column: "startMonth" },
+        end: { column: "neededBy" },
+        effort: { column: "estimateHours" },
+      },
+      "Start to Needed by for Effort",
     ],
   ])("names %s", (_name, calculation, words) => {
     expect(calculationInWords(calculation, name)).toBe(words);

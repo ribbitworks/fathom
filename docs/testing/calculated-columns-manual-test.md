@@ -4,14 +4,14 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/db/migrations/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-11"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Calculated Columns
 
 ## Scope
 
-Verifies what only a person can judge of calculated columns: on the People table, how the column dialog offers a Calculated date's and duration's Start, Add and End, how a pair that could never change is refused, and how worked-out days and lengths read in cells; on Proposals and Features, how a Calculated team size and end date read, with their tips, how the dialog offers their inputs, and who sees them.
+Verifies what only a person can judge of calculated columns: on the People table, how the column dialog offers a Calculated date's and duration's Start, Add and End, how a pair that could never change is refused, and how worked-out days and lengths read in cells; on Proposals, Features and Activities, how a Calculated team size and end date read, with their tips, how the dialog offers their inputs, and who sees them.
 
 ## Test Environment
 
@@ -264,6 +264,51 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `8419` Open **Features** from the left-hand menu, select **New column**, then open **Type**.
   - **Expected:** **Calculated duration** is last in the list, with no **Calculated team size** or **Calculated end date**.
+  - **Notes:**
+
+**Afterwards:** Run Reset the Database.
+
+### CALC-07: A Team Size From an Activity's Start
+
+**Account:** Product Manager, `product.manager@fathom.test`, changed from CALC-06.
+
+**Preconditions:** Signed in with this account, the **Activities** page open from the left-hand menu.
+
+- [ ] `E15B` Select **New column**.
+  - **Expected:** A **New column** dialog opens.
+  - **Notes:**
+
+- [ ] `2E9F` Type `Crew check` in **Name**.
+  - **Expected:** **Name** reads "Crew check".
+  - **Notes:**
+
+- [ ] `D84A` Choose **Calculated team size** in **Type**.
+  - **Expected:** **Start**, **End** and **Effort** fields follow **Type**, each empty.
+  - **Notes:**
+
+- [ ] `92C4` Open **Start**.
+  - **Expected:**
+    - **Start** and **Needed by** come first, under a **Month columns** heading.
+    - **A fixed date** follows, then **Today**, last.
+  - **Notes:**
+
+- [ ] `3F8E` Choose **Start**.
+  - **Expected:** **Start** reads "Start".
+  - **Notes:**
+
+- [ ] `6B3C` Choose **Needed by** in **End**.
+  - **Expected:** **End** reads "Needed by".
+  - **Notes:**
+
+- [ ] `A52E` Choose **Effort** in **Effort**.
+  - **Expected:** **Effort** reads "Effort".
+  - **Notes:**
+
+- [ ] `B6D1` Select **Add column**.
+  - **Expected:**
+    - The dialog closes.
+    - A **Crew check** column is at the right end of the table.
+    - In the 'Data migration' row, its cell reads the same number as the **Team size** cell.
   - **Notes:**
 
 **Afterwards:** Run Reset the Database.
