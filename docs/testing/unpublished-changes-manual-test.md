@@ -17,7 +17,7 @@ Verifies:
 - That the top bar's **Private** menu submits and discards them all.
 - That submitting leaves the changes the role in use can't make.
 - That one record's change is submitted from its row's menu and discarded from the menu in its details.
-- That submitting leaves a change private while someone else's waiting draft changes the same value.
+- That Submit waits while someone else's draft of the same value waits, and goes once that draft is approved or rejected.
 
 [Drafts](drafts-manual-test.md) verifies drafts on the People and Lists pages, and [Drafts Page](drafts-page-manual-test.md) submitting and discarding chosen changes on the Drafts page.
 
@@ -277,7 +277,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Afterwards:** Run Restore the Seed Data.
 
-### DRAFT-35: Submitting Leaves a Change Waiting for Another's Draft
+### DRAFT-35: Submit Waits for Another's Draft
 
 **Account:** Second Workforce Administrator, `engineering.operations.manager.2@fathom.test`. The seed data gives this account a private change to Viktoria Holmberg's **Position**, and the Workforce Administrator a submitted one to the same value since.
 
@@ -291,9 +291,30 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - The top bar shows **Private (3)**.
   - **Notes:**
 
-- [ ] `E858` Select **Private (3)** in the top bar, then **Submit 3 changes for approval…**.
+- [ ] `DE98` Point at the violet ring before her **Position**.
+  - **Expected:** A tip says what the change is, and ends "Engineering Operations Manager's draft is waiting."
+  - **Notes:**
+
+- [ ] `A2CB` Select the **⋯** at the end of her first row.
   - **Expected:**
-    - A notification reads "Submitted 2 changes. 1 waits for another's draft."
+    - **Submit for approval…** is greyed out.
+    - Under it, in small grey text: "Engineering Operations Manager's draft is waiting."
+    - **Discard private change** is not greyed out.
+  - **Notes:**
+
+- [ ] `8C96` Press Escape.
+  - **Expected:** The menu closes.
+  - **Notes:**
+
+- [ ] `2C5F` Select **Private (3)** in the top bar.
+  - **Expected:**
+    - The menu offers **Submit 2 changes for approval…**, not greyed out.
+    - Under it, in small grey text: "1 waits for Engineering Operations Manager's draft."
+  - **Notes:**
+
+- [ ] `E858` Select **Submit 2 changes for approval…**.
+  - **Expected:**
+    - A notification reads "Submitted 2 changes. 1 waits for another draft."
     - The top bar shows **Private (1)**.
   - **Notes:**
 
@@ -301,6 +322,129 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - Her **Position** is still after a violet ring, and is semibold.
     - Under her row is the faint yellow row, with the other position after a yellow dot.
+  - **Notes:**
+
+- [ ] `31A9` Select **Private (1)** in the top bar.
+  - **Expected:**
+    - **Submit 1 change for approval…** is greyed out.
+    - Under it, in small grey text: "Engineering Operations Manager's draft is waiting."
+  - **Notes:**
+
+- [ ] `E606` Select **Show on Drafts**.
+  - **Expected:**
+    - The **Drafts** page opens on **Private**.
+    - The row of 'Viktoria Holmberg' has **Reason** "Engineering Operations Manager's draft is waiting."
+  - **Notes:**
+
+- [ ] `AED4` Point at that **Reason**.
+  - **Expected:** A tip reads "Submitted", then a day.
+  - **Notes:**
+
+- [ ] `E2E4` Tick the box before 'Viktoria Holmberg'.
+  - **Expected:**
+    - At the right of the page's heading, **Submit 1 change…** is greyed out.
+    - Under it, in small grey text: "Engineering Operations Manager's draft is waiting."
+  - **Notes:**
+
+### DRAFT-36: Submitting Once the Other Draft Is Approved Asks Which to Keep
+
+**Account:** Second Workforce Administrator, `engineering.operations.manager.2@fathom.test`, the same as DRAFT-35. Step `C538` signs in as another account, and step `4C0A` back.
+
+**Preconditions:** DRAFT-35 done. Signed in with this account. Write down the position after the violet ring and the one after the yellow dot in DRAFT-35 `A11B`.
+
+- [ ] `C538` Sign out, and sign in as the Engineering Director, `engineering.director@fathom.test`.
+  - **Expected:** The top bar's right end reads "Engineering Director".
+  - **Notes:**
+
+- [ ] `26B3` Select the **Drafts** page in the left-hand menu, then **To decide** beside the page's title.
+  - **Expected:** **To decide** is chosen.
+  - **Notes:**
+
+- [ ] `A19C` Search for `Viktoria Holmberg`.
+  - **Expected:** One row is shown, whose **Record** reads 'Viktoria Holmberg'.
+  - **Notes:**
+
+- [ ] `1FB6` Tick the box before 'Viktoria Holmberg'.
+  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 1 draft…**.
+  - **Notes:**
+
+- [ ] `C7E7` Select **Approve 1 draft…**.
+  - **Expected:** A dialog asks to approve the draft.
+  - **Notes:**
+
+- [ ] `B57D` Select **Approve**.
+  - **Expected:** The row leaves **To decide**.
+  - **Notes:**
+
+- [ ] `4C0A` Sign out, and sign in as the Second Workforce Administrator, `engineering.operations.manager.2@fathom.test`.
+  - **Expected:** The top bar shows **Private (1)**.
+  - **Notes:**
+
+- [ ] `179B` Select **Private (1)** in the top bar.
+  - **Expected:** **Submit 1 change for approval…** is not greyed out, with no line under it.
+  - **Notes:**
+
+- [ ] `DD93` Select **Submit 1 change for approval…**.
+  - **Expected:**
+    - A dialog titled "Submit 1 change?" opens.
+    - Its first line reads "Someone else also changed Viktoria Holmberg's Position."
+    - On the left, the position after the violet ring, with "Private" under it.
+    - On the right, the position after the yellow dot, with "Live" under it.
+    - **Submit 1 change** is greyed out.
+  - **Notes:**
+
+- [ ] `B613` Select **Cancel**.
+  - **Expected:** The dialog closes, and the top bar still shows **Private (1)**.
+  - **Notes:**
+
+**Afterwards:** Run Restore the Seed Data.
+
+### DRAFT-37: Rejecting the Other Draft Frees the Value
+
+**Account:** Second Workforce Administrator, `engineering.operations.manager.2@fathom.test`, the same as DRAFT-36. Step `C903` signs in as another account, and step `973C` back.
+
+**Preconditions:** DRAFT-36's Afterwards done. Signed in with this account.
+
+- [ ] `C903` Sign out, and sign in as the Engineering Director, `engineering.director@fathom.test`.
+  - **Expected:** The top bar's right end reads "Engineering Director".
+  - **Notes:**
+
+- [ ] `A048` Select the **Drafts** page in the left-hand menu, then **To decide** beside the page's title.
+  - **Expected:** **To decide** is chosen.
+  - **Notes:**
+
+- [ ] `E793` Search for `Viktoria Holmberg`.
+  - **Expected:** One row is shown, whose **Record** reads 'Viktoria Holmberg'.
+  - **Notes:**
+
+- [ ] `8BDE` Tick the box before 'Viktoria Holmberg'.
+  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 1 draft…**.
+  - **Notes:**
+
+- [ ] `D77D` Select **Reject…**.
+  - **Expected:** A dialog asks for a **Reason**.
+  - **Notes:**
+
+- [ ] `20A8` Type `Keep her position until the review.` in **Reason**.
+  - **Expected:** **Reason** reads `Keep her position until the review.`
+  - **Notes:**
+
+- [ ] `986E` Select **Reject**.
+  - **Expected:** The row leaves **To decide**.
+  - **Notes:**
+
+- [ ] `973C` Sign out, and sign in as the Second Workforce Administrator, `engineering.operations.manager.2@fathom.test`.
+  - **Expected:** The top bar shows **Private (3)**.
+  - **Notes:**
+
+- [ ] `F035` Select **Private (3)** in the top bar.
+  - **Expected:** **Submit 3 changes for approval…** is not greyed out, with no line under it.
+  - **Notes:**
+
+- [ ] `25B5` Select **Submit 3 changes for approval…**.
+  - **Expected:**
+    - A notification reads "Submitted 3 changes."
+    - **Private** is gone from the top bar.
   - **Notes:**
 
 **Afterwards:** Run Restore the Seed Data.

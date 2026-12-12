@@ -162,9 +162,15 @@ Run the test cases in order, in about 35 minutes, straight after [Staffing the W
   - **Expected:** The first row's last line reads "Reason: Fictional reason: the bid covers tide times only".
   - **Notes:**
 
-- [ ] `377A` Select **Private (3)** in the top bar, then **Submit 3 changes for approval…**.
+- [ ] `F818` Select **Private (3)** in the top bar.
   - **Expected:**
-    - A notification reads "Submitted 2 changes. 1 waits for another's draft."
+    - The menu offers **Submit 2 changes for approval…**, not greyed out.
+    - Under it, in small grey text: "1 waits for Tomas Reed's draft."
+  - **Notes:**
+
+- [ ] `377A` Select **Submit 2 changes for approval…**.
+  - **Expected:**
+    - A notification reads "Submitted 2 changes. 1 waits for another draft."
     - The top bar shows **Private (1)**.
   - **Notes:**
 
