@@ -266,12 +266,18 @@ async function pageColumnTiersNow(
   return new Map(columns.map(({ id, tier }) => [id, tier]));
 }
 
+// Each column's tier now, read when first asked for.
+export type TierNow = () => Promise<(field: string) => Tier>;
+
+const isHire = ({ recordType }: StoredChange): boolean =>
+  recordType === "planned-hire";
+
 // Whether a change is judged by its column's tier now: a person's details, a private row's values,
 // and a hire's values.
 const judgedByColumn = (row: StoredChange): boolean =>
   row.recordType === "person" ||
   row.recordType === "private-row" ||
-  (row.recordType === "planned-hire" && fieldOfValue(row.field) !== null);
+  (isHire(row) && fieldOfValue(row.field) !== null);
 
 // Leaves out the changes the actor may not see: those to kinds of record their role does not cover,
 // those kept with another user's personal saved view, and those in tiers they do not see, as sensitive as
@@ -282,7 +288,7 @@ export async function visibleRows(
   actor: Actor,
   rows: readonly StoredChange[],
   facts: Facts,
-  tierNow: () => Promise<(field: string) => Tier>,
+  tierNow: TierNow,
   rejected: ReadonlyMap<number, readonly StoredChange[]>,
   // The record each message is on, whose discussion's class now its changes need.
   subjects: ReadonlyMap<string, { kind: DiscussedKind }>,
@@ -292,9 +298,7 @@ export async function visibleRows(
   // Each read only when a change judged needs it, since each reads every column.
   const judged = [...rows, ...[...rejected.values()].flat()];
   const columnTier = judged.some(judgedByColumn) ? await tierNow() : undefined;
-  const hireTierNow = judged.some(
-    ({ recordType }) => recordType === "planned-hire",
-  )
+  const hireTierNow = judged.some(isHire)
     ? await readHireTier(database)
     : undefined;
   // A person's details are as sensitive as they are now, such as a position as its list, their
@@ -379,7 +383,7 @@ export async function visibleRows(
     ...(row.recordType === "private-column"
       ? [pageColumnTier.get(row.recordId)].filter((tier) => tier !== undefined)
       : []),
-    ...(row.recordType === "planned-hire"
+    ...(isHire(row)
       ? // Read above, since this row is a hire's.
         [(hireTierNow as HireTier)(row.field)]
       : []),
@@ -393,9 +397,7 @@ export async function visibleRows(
     also: readonly Tier[] = [],
   ): Sensitivity[] => {
     const tiers = [storedTier(row.tier), ...tiersNow(row), ...also];
-    return row.recordType === "planned-hire"
-      ? hireSensitivities(row.field, tiers)
-      : tiers;
+    return isHire(row) ? hireSensitivities(row.field, tiers) : tiers;
   };
   return rows.flatMap((row) => {
     if (![row, ...(rejected.get(row.id) ?? [])].every(linksSeen)) return [];

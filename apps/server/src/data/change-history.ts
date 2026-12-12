@@ -74,6 +74,7 @@ import {
   namedInDraft,
   ownersNamedBy,
   peopleNamedBy,
+  type TierNow,
   type Unseen,
   unseenIn,
   visibleRows,
@@ -227,10 +228,8 @@ async function asToldTo(
   );
 }
 
-type TierNow = () => Promise<(field: string) => Tier>;
-
 // Each column's tier now, read only when a change in a column is judged, and then once.
-const columnTiersNow = (database: HistoryReader): TierNow =>
+export const columnTiersNow = (database: HistoryReader): TierNow =>
   readOnce(async () =>
     personTier(await columnsWithAdded(database, undefined), []),
   );
@@ -344,15 +343,16 @@ async function unseenBy(
 
 // The drafts, by record, of which the actor doesn't see every change, and so not the reason a
 // rejection gives for it, by the history's own rules: each change shown, and nobody named whom the
-// actor doesn't see.
+// actor doesn't see, given each column's tier now, read once for every actor judged.
 export async function draftsNotSeenWhole(
   database: HistoryReader,
   actor: Actor,
   drafts: ReadonlyMap<string, readonly StoredChange[]>,
   tables: ReadonlyMap<string, ColumnTable>,
+  tierNow: TierNow,
 ): Promise<Set<string>> {
   const all = [...drafts.values()].flat();
-  const shown = await shownChanges(database, actor, all, tables);
+  const shown = await shownChanges(database, actor, all, tables, tierNow);
   const hidden = await unseenBy(
     database,
     actor,
@@ -377,8 +377,8 @@ export async function shownChanges(
   actor: Actor,
   rows: readonly StoredChange[],
   tables: ReadonlyMap<string, ColumnTable>,
+  tierNow: TierNow = columnTiersNow(database),
 ): Promise<Map<StoredChange, ChangedField | undefined>> {
-  const tierNow = columnTiersNow(database);
   const told = await asToldTo(
     database,
     actor,
