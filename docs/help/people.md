@@ -435,6 +435,10 @@ To remove a row:
 
 You're done when the row is struck through. It's removed once the removal is approved. The removal can't be approved while any of their allocations has a draft, or while a **Record** column links to them.
 
+## Hidden Rows
+
+Some roles can't see every row. The count above the table says how many rows are hidden, such as *135 people (5 hidden)*. Metrics doesn't count hidden rows, and exports leave them out. A filter's count, such as *3 of 146*, counts only the rows shown. **Clear all** doesn't show hidden rows.
+
 ## Marks and Terms
 
 - **A planned hire with no name** shows its position and ID in grey, such as **SDET, TBD-5**. **TBD-** and a number is a temporary ID, used until the hire has its own.

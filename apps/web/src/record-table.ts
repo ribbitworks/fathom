@@ -601,6 +601,9 @@ export interface RecordGridProps<Rec extends GridRecord, Change, Request> {
   // words it its own way rather than as how many of all are shown.
   countNarrowed?:
     ((records: readonly Rec[], shown: readonly Rec[]) => ReactNode) | undefined;
+  // How many rows the role can't see, as the server counts them, which the count above the table,
+  // Metrics and the Export menu say. A page giving its own count shows them in it with HiddenCount.
+  hiddenRows?: number | undefined;
   // How Save view names the page's own choices kept outside the Views menu, such as Features' Board.
   pageParts?: PageParts | undefined;
   // A filter of the page's own, kept among its choices, while it is in use.

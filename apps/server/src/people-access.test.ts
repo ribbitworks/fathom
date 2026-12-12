@@ -262,6 +262,28 @@ describe("who is listed and what each user sees", () => {
     ]);
   });
 
+  it("counts the people yet to start hidden from users who cannot see Personal details, and none for others", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() });
+    const { cookie } = await editor();
+    const viewer = await test.signedIn(generalReader);
+    const hiddenBefore = (await readPeople(viewer.cookie)).hiddenRows ?? 0;
+
+    // Given someone who has left and someone yet to start
+    await addPeople(cookie, [
+      { startDate: "2020-01-01", endDate: "2021-01-01" },
+      { startDate: "2999-01-01" },
+      { startDate: "2020-01-01" },
+    ]);
+
+    // Then the general reader is told one more is hidden, not the one who has left, which People
+    // leaves out for everyone, and the manager, who sees everyone, none
+    const manager = await test.signedIn("engineering-manager");
+    expect([
+      ((await readPeople(viewer.cookie)).hiddenRows ?? 0) - hiddenBefore,
+      (await readPeople(manager.cookie)).hiddenRows,
+    ]).toEqual([1, undefined]);
+  });
+
   it("records a view when the only Personal details are in a column, and not when there is no one", async () => {
     const leadership = await test.signedIn("executive");
     const { cookie } = await editor();

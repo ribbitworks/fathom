@@ -37,6 +37,7 @@ export function useTableExport<
   liveColumn,
   saved,
   withDrafts,
+  hiddenRows,
 }: {
   table: Pick<RecordTable<Rec, never, never>, "label" | "exported"> & {
     liveRecords: (records: readonly Rec[]) => Rec[];
@@ -50,6 +51,8 @@ export function useTableExport<
   saved: SavedViews | undefined;
   // False for a table whose records never have drafts, whose file says nothing of drafts.
   withDrafts: boolean;
+  // How many rows the role can't see, which the Export menu says the file leaves out.
+  hiddenRows?: number | undefined;
 }): ReactNode {
   const dialog = useDialogState<{
     question: ExportQuestionWords;
@@ -101,6 +104,7 @@ export function useTableExport<
         }
       }),
     shown.length === 0,
+    hiddenRows,
   );
   return (
     <ExportQuestion

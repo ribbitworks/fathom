@@ -69,6 +69,7 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
     | "viewChoices"
     | "count"
     | "countNarrowed"
+    | "hiddenRows"
     | "pageParts"
     | "pageFilter"
     | "above"
@@ -119,6 +120,7 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
     viewChoices,
     count,
     countNarrowed,
+    hiddenRows,
     pageParts,
     pageFilter,
     above,
@@ -197,6 +199,7 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
       one={table.one}
       noun={table.noun}
       countKinds={table.countKinds}
+      hiddenRows={hiddenRows}
       {...countedRecords(
         withDrafts ? view.show : "live",
         countedOnce(shownRecords),
@@ -304,6 +307,7 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
     liveColumn,
     saved,
     withDrafts,
+    hiddenRows,
   });
   const viewBar = (
     <ViewBar
@@ -318,6 +322,7 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
       total={staying.length}
       counted={count?.(staying) ?? table.countKinds?.(staying)}
       countedNarrowed={countNarrowed?.(staying, stayingOnce(shownRecords))}
+      hiddenRows={hiddenRows}
       groupings={table.groupings}
       nests={nests}
       laysOutColumns={laysOutColumns}

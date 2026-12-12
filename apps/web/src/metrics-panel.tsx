@@ -12,6 +12,7 @@ import {
 } from "@mantine/core";
 import { type ReactNode, useState } from "react";
 import { inSentence } from "./draft-marks.ts";
+import { NotCountedNote } from "./hidden-rows-shown.tsx";
 import { RecordName } from "./record-details.tsx";
 import {
   type DraftLike,
@@ -162,6 +163,7 @@ export function MetricsPanel<Row>({
   one,
   noun,
   countKinds,
+  hiddenRows,
   rows,
   live,
   drafted,
@@ -181,6 +183,8 @@ export function MetricsPanel<Row>({
   // For rows of several kinds, how many of each a count holds, such as "150 people and 6 planned
   // hires".
   countKinds?: ((rows: readonly Row[]) => string) | undefined;
+  // How many rows the role can't see, which no figure counts.
+  hiddenRows?: number | undefined;
   // The columns rows may be broken down by.
   offered: readonly TableColumn<Row>[];
   breakdown: readonly string[];
@@ -526,6 +530,7 @@ export function MetricsPanel<Row>({
           })}
       </div>
       {body}
+      <NotCountedNote hidden={hiddenRows} />
     </SidePanelFrame>
   );
 }
