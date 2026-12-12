@@ -36,6 +36,7 @@ import {
   setStreamEnd,
   shipsOffCycle,
   cycleRunWords,
+  discardSubject,
   withDraftDiscarded,
 } from "./releases.ts";
 import {
@@ -692,6 +693,20 @@ describe("streams once a draft is discarded, before the server answers", () => {
   };
   const discarded = (type: RecordRef["type"], id: string) =>
     withDraftDiscarded(data, { type, id }).streams;
+
+  it("names a discard by the record's name, or its schedule's for cycles, saying adding where it goes", () => {
+    const subject = (type: RecordRef["type"], id: string) =>
+      discardSubject(data, { type, id });
+    expect(subject("release", renamed.id)).toBe("the draft of Fictional 2 LTS");
+    expect(subject("release", added.id)).toBe("the draft adding Fictional 4");
+    expect(subject("release-stream", drafted.id)).toBe(
+      "the draft of Fictional Majors Renamed",
+    );
+    expect(subject("cycle-pattern", lengthened.id)).toBe(
+      "the draft of Fictional Majors Renamed",
+    );
+    expect(subject("release", "release-unknown")).toBe("the draft");
+  });
 
   it("shows a release as it is live once discarded, keeping the rest", () => {
     const [shown, unchanged] = discarded("release", renamed.id);

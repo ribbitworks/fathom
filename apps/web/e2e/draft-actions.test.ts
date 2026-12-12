@@ -113,7 +113,7 @@ test("publishes a change from its row, then discards it from its details, puttin
   // Then it is submitted alone, with no question, and focus is back in its row
   await expect(nameCell(page, renamedTo)).toBeFocused();
 
-  // When its details are opened, and Discard draft is chosen in the details' menu
+  // When its details are opened, and Discard draft… is chosen in the details' menu and answered
   await (
     await openRowMenu(page, renamedTo)
   )
@@ -133,6 +133,10 @@ test("publishes a change from its row, then discards it from its details, puttin
       response.url().endsWith("/draft"),
   );
   await panelMenu.getByRole("menuitem", { name: "Discard draft…" }).click();
+  await page
+    .getByRole("dialog", { name: `Discard the draft of ${renamedTo}?` })
+    .getByRole("button", { name: "Discard" })
+    .click();
   expect((await discarded).ok()).toBe(true);
 
   // Then the name is as it was, also once the page is loaded again

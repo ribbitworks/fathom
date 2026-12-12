@@ -3,11 +3,8 @@
 // Adding, changing and deleting a table's added columns in the column dialog, and discarding or
 // sending again a column's draft.
 
-import {
-  type AskDiscard,
-  discardedWords,
-  draftSubject,
-} from "./discard-draft.tsx";
+import { discardedWords, draftSubject } from "./draft-marks.ts";
+import { type AskDiscard } from "./discard-draft.tsx";
 import type {
   ClassAccess,
   ColumnTable,

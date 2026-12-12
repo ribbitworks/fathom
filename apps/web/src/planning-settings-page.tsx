@@ -3,11 +3,8 @@
 // The Planning settings page, for those who see configuration: the working time effort is converted
 // with, the working week and the defaults forecasts start from.
 
-import {
-  discardedWords,
-  draftSubject,
-  useAskDiscard,
-} from "./discard-draft.tsx";
+import { discardedWords, draftSubject } from "./draft-marks.ts";
+import { useAskDiscard } from "./discard-draft.tsx";
 import {
   type Asking,
   type DecidedKind,

@@ -3,11 +3,8 @@
 // What People's table and details panel do to its rows: add, change, remove, discard and resubmit
 // people and planned hires, and ask to decide their drafts.
 
-import {
-  type AskDiscard,
-  discardedWords,
-  draftSubject,
-} from "./discard-draft.tsx";
+import { discardedWords, draftSubject } from "./draft-marks.ts";
+import { type AskDiscard } from "./discard-draft.tsx";
 import { discardRemoves } from "./grid-drafts.ts";
 import {
   askedAsShown,

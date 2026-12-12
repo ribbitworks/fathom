@@ -2,11 +2,8 @@
 
 // The Lists page: every list in one table, and the selected list's choices in a side panel.
 
-import {
-  discardedWords,
-  draftSubject,
-  useAskDiscard,
-} from "./discard-draft.tsx";
+import { discardedWords, draftSubject } from "./draft-marks.ts";
+import { useAskDiscard } from "./discard-draft.tsx";
 import { LoadProblem } from "./load-problem.tsx";
 import {
   type Choice,
