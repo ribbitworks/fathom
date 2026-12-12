@@ -61,6 +61,28 @@ const refused = (
 const featureLead = () => test.signedIn("feature-lead");
 const projectManager = () => test.signedIn("project-manager");
 
+// A Date and an Effort column, an end date from them for a fixed team of 2, and a team size from
+// the same start to that end date or to today.
+const teamAndEndDate = async (cookie: string, endsOn: "finish" | "today") => {
+  const kickOff = await add(cookie, "proposals", "date");
+  const effort = await add(cookie, "proposals", "effort");
+  const finish = await add(cookie, "proposals", "calculated_end_date", {
+    calculation: {
+      start: { column: kickOff.id },
+      effort: { column: effort.id },
+      team: { people: 2 },
+    },
+  });
+  const needed = await add(cookie, "proposals", "calculated_team_size", {
+    calculation: {
+      start: { column: kickOff.id },
+      end: endsOn === "finish" ? { column: finish.id } : { today: true },
+      effort: { column: effort.id },
+    },
+  });
+  return { kickOff, effort, finish, needed };
+};
+
 describe("a Calculated team size", () => {
   it("runs from a feature's own cycles and months, for its own Effort", async () => {
     const { cookie } = await featureLead();
@@ -161,22 +183,10 @@ describe("a Calculated end date", () => {
   it("refuses a team size that works from the end date itself", async () => {
     // Given an end date, and a team size that runs to it
     const { cookie } = await projectManager();
-    const kickOff = await add(cookie, "proposals", "date");
-    const effort = await add(cookie, "proposals", "effort");
-    const finish = await add(cookie, "proposals", "calculated_end_date", {
-      calculation: {
-        start: { column: kickOff.id },
-        effort: { column: effort.id },
-        team: { people: 2 },
-      },
-    });
-    const needed = await add(cookie, "proposals", "calculated_team_size", {
-      calculation: {
-        start: { column: kickOff.id },
-        end: { column: finish.id },
-        effort: { column: effort.id },
-      },
-    });
+    const { kickOff, effort, finish, needed } = await teamAndEndDate(
+      cookie,
+      "finish",
+    );
 
     // When the end date's team size is changed to that team size
     const changed = await test.request(
@@ -202,22 +212,10 @@ describe("a Calculated end date", () => {
   it("refuses publishing a draft that, with another editor's published draft, works from itself", async () => {
     // Given a live end date and a live team size, on fixed inputs
     const { cookie } = await projectManager();
-    const kickOff = await add(cookie, "proposals", "date");
-    const effort = await add(cookie, "proposals", "effort");
-    const finish = await add(cookie, "proposals", "calculated_end_date", {
-      calculation: {
-        start: { column: kickOff.id },
-        effort: { column: effort.id },
-        team: { people: 2 },
-      },
-    });
-    const needed = await add(cookie, "proposals", "calculated_team_size", {
-      calculation: {
-        start: { column: kickOff.id },
-        end: { today: true },
-        effort: { column: effort.id },
-      },
-    });
+    const { kickOff, effort, finish, needed } = await teamAndEndDate(
+      cookie,
+      "today",
+    );
     await test.approveLists();
 
     // When one editor drafts the team size to end on the end date, another, before it's published,
@@ -271,22 +269,10 @@ describe("a loop brought back", () => {
   // loop while the team size's change stands.
   const live = async () => {
     const { cookie } = await projectManager();
-    const kickOff = await add(cookie, "proposals", "date");
-    const effort = await add(cookie, "proposals", "effort");
-    const finish = await add(cookie, "proposals", "calculated_end_date", {
-      calculation: {
-        start: { column: kickOff.id },
-        effort: { column: effort.id },
-        team: { people: 2 },
-      },
-    });
-    const needed = await add(cookie, "proposals", "calculated_team_size", {
-      calculation: {
-        start: { column: kickOff.id },
-        end: { column: finish.id },
-        effort: { column: effort.id },
-      },
-    });
+    const { kickOff, effort, finish, needed } = await teamAndEndDate(
+      cookie,
+      "finish",
+    );
     await test.approveLists();
     const change = (
       who: string,
