@@ -20,6 +20,7 @@ import {
   draftBetween,
   type Draft,
   drafted,
+  shownDrafted,
   type Recorded,
 } from "./draft-records.ts";
 import type { KeyNumbers } from "./record-keys.ts";
@@ -142,14 +143,14 @@ export const versionOf = (
   // eslint-disable-next-line security/detect-object-injection
   drafted(state[type].live.get(id), state[type].drafts.get(id));
 
-// A record as it is shown: as its draft makes it, or, for a draft that removes it, as it is.
+// A record as it is shown, as shownDrafted has it.
 export const shownVersion = (
   state: RecordsState,
   type: RecordType,
   id: string,
 ): Recorded | undefined =>
   // eslint-disable-next-line security/detect-object-injection
-  versionOf(state, type, id) ?? state[type].live.get(id);
+  shownDrafted(state[type].live.get(id), state[type].drafts.get(id));
 
 // A record as it stays once drafts are applied: as its draft makes it, or as it is live while its
 // removal is rejected, since a rejected draft goes back to its makers.
@@ -160,7 +161,7 @@ export const keptVersion = (
 ): Recorded | undefined =>
   removedWhenApplied({ draft: stateOf(state, type).drafts.get(id) })
     ? undefined
-    : shownVersion(state, type, id);
+    : (versionOf(state, type, id) ?? stateOf(state, type).live.get(id));
 
 // Whether a role holds a permission records of the kind are read with, which an editor's refusal
 // tells apart from missing the classes of data the kind's view needs.

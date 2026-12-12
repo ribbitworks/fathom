@@ -37,10 +37,40 @@ export const isPendingId = (id: string) => id.startsWith(pendingPrefix);
 
 export const isPending = (record: GridRecord) => isPendingId(record.id);
 
+// A draft as far as telling whether it leaves its record not live.
+type AddingDraft =
+  | {
+      action: string;
+      takesBack?: boolean | undefined;
+      shared?: { action: string } | undefined;
+      unpublished?: boolean | undefined;
+    }
+  | undefined;
+
+// Whether a draft is the user's private discard of a published draft adding its record, which is
+// still not live.
+export const takesBackAdding = (draft: AddingDraft): boolean =>
+  draft?.takesBack === true && draft.shared?.action === "created";
+
+// Whether a record is only drafted to be added, so not live: by its own draft, or by the waiting
+// draft the user's private discard takes back.
+export const notYetLive = (draft: AddingDraft): boolean =>
+  draft?.action === "created" || takesBackAdding(draft);
+
+// Whether discarding a draft takes its record away: the user's own addition, with no published one
+// under it to show.
+export const discardRemoves = (draft: AddingDraft): boolean =>
+  draft?.action === "created" &&
+  draft.unpublished === true &&
+  draft.shared === undefined;
+
 // Whether a record's values cannot change for now, whoever may change it: while it is drafted to be
-// removed, until the draft is discarded, or while it is being added.
+// removed, until the draft is discarded; while it is being added; or while the user's private
+// discard of its waiting addition leaves nothing of theirs to change.
 export const heldBack = (record: GridRecord) =>
-  record.draft?.action === "deleted" || isPending(record);
+  record.draft?.action === "deleted" ||
+  takesBackAdding(record.draft) ||
+  isPending(record);
 
 // Whether a draft changing a record names a column, or the column its values follow from.
 export const changedIn = (
@@ -363,11 +393,9 @@ export const ownChanges = <Rec, Change extends { key: string }>(
         );
       });
 
-// Whether a published draft a private change stands over changes a column's value: every one, where
-// it adds the record.
+// Whether a published draft a private change stands over changes a column's value.
 export const sharedChanges = <Rec>(
   column: { value: (record: Rec) => unknown },
   shared: Rec,
-  live: Rec | undefined,
-): boolean =>
-  live === undefined || !sameValue(column.value(shared), column.value(live));
+  live: Rec,
+): boolean => !sameValue(column.value(shared), column.value(live));

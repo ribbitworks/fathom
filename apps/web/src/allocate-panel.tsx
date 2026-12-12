@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// New allocation, in the panel beside Capacity's Allocations: someone's share of a month, from a
-// month on, of a feature or an activity, saved as its draft. The person is filled in; the work is
-// picked from the features and activities, grouped, each with its feature team, and an activity's
-// release or project, dimmed under it.
+// New allocation, beside Capacity's Allocations: someone's monthly share of a feature or an activity
+// from a month on, saved as its draft. The work is picked from features and activities, grouped,
+// each with its feature team, and an activity's release or project dimmed under it.
 
 import {
   type AllocationChange,
@@ -34,7 +33,7 @@ import classes from "./record-details.module.css";
 import { noOthers } from "./record-table.ts";
 import { type Editing, labelId } from "./record-editing.tsx";
 import type { EmploymentAhead } from "./allocation-rows.ts";
-import { addedOnly } from "./live-records.ts";
+import { notYetLive } from "./grid-drafts.ts";
 
 // A feature or an activity that can be allocated, as the picker offers it.
 export interface WorkOption {
@@ -77,7 +76,7 @@ export function workOptions({
   const nameOf = (named: readonly Named[], id: string | null) =>
     named.find((each) => each.id === id)?.name;
   const live = <Work extends PlanWork>(works: readonly Work[]) =>
-    works.filter((work) => !addedOnly(work.draft));
+    works.filter((work) => !notYetLive(work.draft));
   const described = (...parts: (string | undefined)[]) =>
     parts.filter((part) => part !== undefined).join(", ");
   return [

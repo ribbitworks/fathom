@@ -11,7 +11,7 @@ import {
   comingKeys,
   liveWithComing,
 } from "./coming-manager.tsx";
-import { isPending } from "./grid-drafts.ts";
+import { isPending, notYetLive } from "./grid-drafts.ts";
 import { choice } from "./lists.ts";
 import type { Column } from "./people-grid.tsx";
 import { managersNamed } from "./people-live.ts";
@@ -26,7 +26,6 @@ import {
 import { leftWarning } from "./status-mark.tsx";
 import type { CellValue } from "./table-view.ts";
 import { madeOnce } from "./made-once.ts";
-import { addedOnly } from "./live-records.ts";
 
 // What a planned hire has but a person does not.
 export const hiresOnly = (kind: string) => kind === hireKind;
@@ -45,7 +44,7 @@ const markedLive = (person: Person) =>
 // such as loops.
 const mayManage = (person: Person, today: string) =>
   !removedWhenApplied(person) &&
-  !addedOnly(person.draft) &&
+  !notYetLive(person.draft) &&
   !isPending(person) &&
   markedLive(person) &&
   !leftBy(person, today);

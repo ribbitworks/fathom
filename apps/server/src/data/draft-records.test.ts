@@ -12,6 +12,7 @@ import {
   rejectedField,
   rejectionChange,
   requireRejected,
+  shownDrafted,
   startedFrom,
   withOwnFields,
 } from "./draft-records.ts";
@@ -257,5 +258,28 @@ describe("the values a private change started from", () => {
         undefined,
       ),
     ).toEqual({ name: "Fictional First", size: null });
+  });
+});
+
+describe("a record as a read shows it", () => {
+  const added: Draft = { ...waiting, action: "created" };
+  const takingBack: Draft = {
+    action: "changed",
+    fields: {},
+    state: "waiting",
+    reason: null,
+    sequence: 2,
+    unpublished: true,
+    shared: added,
+  };
+
+  it("is, under the viewer's discard of a waiting addition, as that addition makes it", () => {
+    expect(shownDrafted(undefined, takingBack)).toEqual(added.fields);
+  });
+
+  it("is as it is live under a draft removing it, and nothing under a change with nothing live", () => {
+    const live = { name: "Fictional Live" };
+    expect(shownDrafted(live, { ...waiting, action: "deleted" })).toBe(live);
+    expect(shownDrafted(undefined, waiting)).toBeUndefined();
   });
 });

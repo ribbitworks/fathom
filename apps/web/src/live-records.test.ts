@@ -4,7 +4,6 @@
 
 import { describe, expect, it } from "vitest";
 import {
-  addedOnly,
   countedRecords,
   discardedRecord,
   liveFields,
@@ -232,6 +231,38 @@ describe("a record once its draft is discarded", () => {
       state: "waiting",
     });
     expect(shared?.draft?.takesBack).toBeUndefined();
+  });
+
+  it("is, under a private change over a published draft adding it, as that draft adds it under the user's taking back of it", () => {
+    // Given g1 only drafted to be added, published with c2, and the user's private change giving it c3
+    const changing = gadget("g1", {
+      values: { f1: ["c3"] },
+      draft: {
+        ...waiting,
+        action: "created",
+        changed: ["f1"],
+        live: { values: {}, links: {} },
+        unpublished: true,
+        shared: {
+          action: "created",
+          state: "waiting",
+          fields: { values: { f1: ["c2"] }, links: {} },
+          changed: ["f1"],
+        },
+      },
+    });
+
+    // When the user discards the private change
+    const taken = discardedRecord(changing, liveGadgets);
+
+    // Then it shows as the published draft adds it, under the user's taking back of that draft
+    expect(taken?.values).toEqual({ f1: ["c2"] });
+    expect(taken?.draft).toMatchObject({
+      action: "changed",
+      changed: [],
+      takesBack: true,
+      shared: { action: "created" },
+    });
   });
 
   it("is none where the records as they are live leave it out", () => {
@@ -519,20 +550,5 @@ describe("the live columns", () => {
       { ...column, id: "f4" },
       { ...column, id: "f3" },
     ]);
-  });
-});
-
-describe("whether a record is only drafted to be added", () => {
-  it("is, under a draft adding it or the user's private discard of a waiting addition, and not otherwise", () => {
-    const discarding = (action: "created" | "changed") => ({
-      action: "changed",
-      takesBack: true,
-      shared: { action },
-    });
-    expect(addedOnly({ action: "created" })).toBe(true);
-    expect(addedOnly(discarding("created"))).toBe(true);
-    expect(addedOnly(discarding("changed"))).toBe(false);
-    expect(addedOnly({ action: "changed" })).toBe(false);
-    expect(addedOnly(undefined)).toBe(false);
   });
 });

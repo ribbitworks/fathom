@@ -147,7 +147,7 @@ export function draftsOfKind(
 }
 
 // The viewer's private changes taking back a published draft, over that draft, which rules see as no
-// draft; one taking back an added record is left out, having no live version to show.
+// draft.
 export function takingBackOfKind(
   recordType: DraftKind,
   rows: { published: readonly DraftRow[]; own: readonly PrivateRow[] },

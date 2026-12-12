@@ -42,7 +42,7 @@ import {
 } from "./values.ts";
 import {
   type Draft,
-  drafted,
+  shownDrafted,
   draftFields,
   listedDraft,
   type Recorded,
@@ -244,7 +244,7 @@ export async function readHiresIn(
   const versions = ids.map((id) => {
     const before = live.get(id);
     const draft = draftsNow.get(id);
-    const hire = (drafted(before, draft) ?? before) as Recorded;
+    const hire = shownDrafted(before, draft) as Recorded;
     return { id, before, draft, hire };
   });
   // Readers who cannot see start and end dates see only people who have started, so a hire names its

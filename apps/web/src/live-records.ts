@@ -17,15 +17,18 @@ import {
 } from "@fathom/shared";
 import { columnValueFields, withoutColumnValues } from "./added-columns.ts";
 import { addedByDraft, pendingDraft } from "./drafts.ts";
-import { ownChanges } from "./grid-drafts.ts";
+import {
+  discardRemoves,
+  notYetLive,
+  ownChanges,
+  takesBackAdding,
+} from "./grid-drafts.ts";
 import { draftedLists, liveLists } from "./lists.ts";
 import type { CountedDrafts } from "./metrics-panel.tsx";
 import type { CellRecord, GridRecord } from "./record-table.ts";
 import { besideLive } from "./status-mark.tsx";
 import type { TableColumn } from "./table-view.ts";
 
-// Records as they are live, without drafts: those only drafted to be added are left out, and each
-// built-in detail, by the keys given, and each added column a draft changes has its live value back.
 // A record with a draft that can be undone: what it does, and the fields it changes.
 interface Undoable {
   draft?:
@@ -38,25 +41,8 @@ interface Undoable {
     | undefined;
 }
 
-// Whether a draft is the user's private discard of a published draft adding its record, which is
-// still not live.
-// A draft as far as telling whether it leaves its record not live.
-type AddingDraft =
-  | {
-      action: string;
-      takesBack?: boolean | undefined;
-      shared?: { action: string } | undefined;
-    }
-  | undefined;
-
-export const takesBackAdding = (draft: AddingDraft): boolean =>
-  draft?.takesBack === true && draft.shared?.action === "created";
-
-// Whether a record is only drafted to be added, so not live: by its own draft, or by the waiting
-// draft the user's private discard takes back.
-export const addedOnly = (draft: AddingDraft): boolean =>
-  draft?.action === "created" || takesBackAdding(draft);
-
+// Records as they are live, without drafts: those only drafted to be added are left out, and each
+// built-in detail, by the keys given, and each added column a draft changes has its live value back.
 export function liveRecordsBy<Rec extends Undoable>(
   records: readonly Rec[],
   whenChanged: (
@@ -68,7 +54,7 @@ export function liveRecordsBy<Rec extends Undoable>(
   return records.flatMap((record): Rec[] => {
     const { draft, ...rest } = record;
     if (draft === undefined) return [record];
-    if (addedOnly(draft)) return [];
+    if (notYetLive(draft)) return [];
     if (draft.action === "deleted") return [rest as Rec];
     return [whenChanged(record, draft, rest as Rec)];
   });
@@ -297,13 +283,14 @@ export function recordsAsShown<Rec extends GridRecord>(
 ): Rec[] {
   if (show === "live") return liveRecords(records);
   if (besideLive(show)) return [...records];
+  // A waiting addition the user's private discard takes back is gone once that discard applies.
   return withoutRemovals(
     withDraftsUndone(
       records,
       (draft) => draft.state === "rejected",
       liveRecords,
     ),
-  );
+  ).filter(({ draft }) => !takesBackAdding(draft));
 }
 
 // The records with the drafts chosen taken back, each as it is live, and those the drafts add left
@@ -410,10 +397,10 @@ function draftValues(
 }
 
 // A record once the user discards its draft, shown at once as the server will answer: gone where the
-// draft adds it privately; as it is live where the draft is a private change over no published
-// draft; with the published draft back where it is the user's taking back of that draft; and
-// otherwise as it is live, or as a published draft adding it has it, under the user's private
-// change taking back the published draft.
+// draft adds it privately over no published addition; as it is live where the draft is a private
+// change over no published draft; with the published draft back where it is the user's taking back
+// of that draft; and otherwise as it is live, or as a published draft adding it has it, under the
+// user's private change taking back the published draft.
 export function discardedRecord<
   Rec extends GridRecord & { draft?: { live: object } | undefined },
 >(
@@ -421,13 +408,16 @@ export function discardedRecord<
   liveRecords: (records: readonly Rec[]) => Rec[],
 ): Rec | undefined {
   const { draft } = record;
-  if (draft?.action === "created" && draft.unpublished === true) {
-    return undefined;
-  }
+  if (discardRemoves(draft)) return undefined;
   if (draft?.takesBack === true) {
     return withPrivateUndone([record], liveRecords)[0];
   }
-  const [live] = draft?.action === "created" ? [record] : liveRecords([record]);
+  const [live] =
+    draft?.action !== "created"
+      ? liveRecords([record])
+      : draft.unpublished === true
+        ? withPrivateUndone([record], liveRecords)
+        : [record];
   if (draft === undefined || live === undefined) return live;
   const shared =
     draft.unpublished === true

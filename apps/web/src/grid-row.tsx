@@ -30,6 +30,7 @@ import {
   renamedWas,
   fromShared,
   rowState,
+  takesBackAdding,
 } from "./grid-drafts.ts";
 import { NamedWithOthers } from "./grid-groups.tsx";
 import type { Row } from "./grid-places.ts";
@@ -44,7 +45,6 @@ import { blockAttribute } from "./rows-in-view.tsx";
 import { RowTick } from "./row-ticks.tsx";
 import { besideLive, DraftedItem } from "./status-mark.tsx";
 import { tintsBeside } from "./draft-marks.ts";
-import { takesBackAdding } from "./live-records.ts";
 import {
   EmptyCell,
   FirstValue,
