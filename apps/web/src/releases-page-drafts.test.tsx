@@ -15,6 +15,7 @@ import {
 } from "./test-releases.ts";
 import {
   bodyOf,
+  detailValue,
   featureDraft,
   fictionalUser,
   noPlanColumns,
@@ -204,6 +205,34 @@ describe("a schedule's draft in its row's menu", () => {
     );
     await chooseRowAction("Discard draft");
     expect(await detailsOf("Fictional Earlier")).toBeDefined();
+  });
+
+  it("marks the schedule's details, live only, as its Live row, under a private discard of its waiting draft", async () => {
+    serverAnswers({
+      "GET /api/session": signedIn,
+      "GET /api/release-streams": streamsAnswer([
+        fictionalStream({
+          draft: recordDraft({
+            changed: [],
+            live: { name: "Fictional Majors" },
+            unpublished: true,
+            takesBack: true,
+            shared: {
+              action: "changed",
+              state: "waiting",
+              fields: { name: "Fictional Majors Two", values: {}, links: {} },
+              changed: ["name"],
+            },
+          }),
+        }),
+      ]),
+    });
+    renderApp(`/releases/${streamId}?show=live`);
+    await screen.findByRole("heading", { level: 2, name: "Fictional Majors" });
+    const marked =
+      "Fictional Majors, Live. A private change isn't submitted yet.";
+    expect(cellOf("Fictional Majors", 0).textContent).toContain(marked);
+    expect(detailValue("Schedule", panel())).toBe(marked);
   });
 
   it("resubmits a rejected draft", async () => {

@@ -58,6 +58,7 @@ const shownCycles = 6;
 
 export function ScheduleDetails({
   rows: { shown, drafted, live, cyclesDraft },
+  draft,
   day,
   canEdit,
   onChange,
@@ -66,6 +67,8 @@ export function ScheduleDetails({
   showIn,
 }: {
   rows: ScheduleRows;
+  // Marks the values as the view's rows mark them, so under Live only as the Live row does.
+  draft: ScheduleRows["drafted"]["draft"];
   day: string;
   canEdit: boolean;
   onChange: (change: ScheduleChange) => void;
@@ -73,7 +76,6 @@ export function ScheduleDetails({
   onFeatures: (at: FeaturesAt) => void;
   showIn: ShowIn;
 }) {
-  const { draft } = drafted;
   const pencil = (label: string, change: ScheduleChange) =>
     canEdit ? (
       <ActionIcon

@@ -29,6 +29,7 @@ import {
 } from "./releases.ts";
 import { type AddedToTable, ReleasesTabTable } from "./releases-tab-table.tsx";
 import { hiddenUnlessShown, retiredChoice } from "./view-choices.ts";
+import { markingDraft } from "./grid-drafts.ts";
 import {
   ownDraftActions,
   type TabChanges,
@@ -135,6 +136,7 @@ function StreamPanel({
   onClose: () => void;
 }) {
   const editable = actions.changeable(stream);
+  const ownDraft = markingDraft(rows.drafted.draft, view.show);
   const onChange = (change: ScheduleChange) => {
     actions.onChange(stream, change);
   };
@@ -168,6 +170,7 @@ function StreamPanel({
       <ScheduleDetails
         key={`details-${stream.id}`}
         rows={rows}
+        draft={ownDraft}
         day={day}
         canEdit={editable}
         onChange={onChange}
@@ -180,7 +183,7 @@ function StreamPanel({
         added={added}
         view={view}
         record={rows.shown}
-        ownDraft={rows.drafted.draft}
+        ownDraft={ownDraft}
         canEdit={editable}
         onChange={onValue}
         notes={notes}
