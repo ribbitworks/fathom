@@ -185,6 +185,27 @@ describe("a schedule's draft in its row's menu", () => {
     expect(items(await screen.findByRole("menu"))).not.toContain("Retire");
   });
 
+  it("shows the schedule as it is live at once, before the server answers", async () => {
+    await openStream(
+      [
+        fictionalStream({
+          draft: recordDraft({
+            changed: ["name"],
+            live: { name: "Fictional Earlier" },
+          }),
+        }),
+      ],
+      {
+        can: editsAll,
+        answers: {
+          [`DELETE ${draftPath}`]: () => new Promise<Response>(() => undefined),
+        },
+      },
+    );
+    await chooseRowAction("Discard draft");
+    expect(await detailsOf("Fictional Earlier")).toBeDefined();
+  });
+
   it("resubmits a rejected draft", async () => {
     const { fetch } = await openStream(
       [

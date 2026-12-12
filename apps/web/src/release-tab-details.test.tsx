@@ -292,6 +292,7 @@ describe("a release's note", () => {
             under={[]}
             onChange={vi.fn()}
             run={vi.fn()}
+            discard={vi.fn()}
             decide={vi.fn()}
           />
         </MantineProvider>

@@ -49,12 +49,13 @@ import {
 } from "./record-drafts.ts";
 import { withRetiring } from "./lists.ts";
 import {
+  discardedRecord,
   keptWhenApplied,
   liveRecordsOf,
   undoDrafts,
   withDraftsUndone,
 } from "./live-records.ts";
-import type { CellRecord } from "./record-table.ts";
+import type { CellRecord, GridRecord } from "./record-table.ts";
 import { withCellChange } from "./added-columns.ts";
 import type { CellChange } from "./cell-kinds.tsx";
 import { recordMark } from "./draft-marks.ts";
@@ -411,6 +412,48 @@ export const draftedStreams = (
     patterns: keptWhenApplied(undoDrafts(stream.patterns, rejected)),
     releases: keptWhenApplied(undoReleases(stream.releases, rejected)),
   }));
+
+const withDiscarded = <
+  Rec extends GridRecord & { draft?: { live: object } | undefined },
+>(
+  records: readonly Rec[],
+  id: string,
+  liveRecords: (records: readonly Rec[]) => Rec[],
+): Rec[] =>
+  records.flatMap((record) => {
+    if (record.id !== id) return [record];
+    const shown = discardedRecord(record, liveRecords);
+    return shown === undefined ? [] : [shown];
+  });
+
+// The schedules once the user discards a record's draft, shown at once as the server will answer.
+// Cycles are worked out by the server, so they follow on the next read.
+export const withDraftDiscarded = (
+  data: ReleaseStreams,
+  { type, id }: RecordRef,
+): ReleaseStreams => ({
+  ...data,
+  streams: (type === "release-stream"
+    ? withDiscarded(data.streams, id, (streams) =>
+        undoStreams(streams, everyDraft),
+      )
+    : data.streams
+  ).map((stream) => ({
+    ...stream,
+    patterns:
+      type === "cycle-pattern"
+        ? withDiscarded(stream.patterns, id, (patterns) =>
+            undoDrafts(patterns, everyDraft),
+          )
+        : stream.patterns,
+    releases:
+      type === "release"
+        ? withDiscarded(stream.releases, id, (releases) =>
+            undoReleases(releases, everyDraft),
+          )
+        : stream.releases,
+  })),
+});
 
 // The tables sent with the schedules that take added columns, by where the data holds them.
 const columnsHeldAs = {

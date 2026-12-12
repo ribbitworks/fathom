@@ -31,6 +31,7 @@ import { type AddedToTable, ReleasesTabTable } from "./releases-tab-table.tsx";
 import { hiddenUnlessShown, retiredChoice } from "./view-choices.ts";
 import {
   ownDraftActions,
+  type TabChanges,
   type FeaturesAt,
   type PlannedFeatures,
   markOpener,
@@ -72,7 +73,8 @@ export interface ScheduleActions {
   changeable: (stream: ReleaseStream) => boolean;
   // Asks for a change from a schedule's details.
   onChange: (stream: ReleaseStream, change: ScheduleChange) => void;
-  run: (work: () => Promise<unknown>, done: string) => void;
+  run: TabChanges["run"];
+  discard: TabChanges["discard"];
 }
 
 // Retires a schedule, or restores one retired, from its menu.
@@ -375,7 +377,7 @@ export function SchedulesTable({
       canEditColumns={columns.canEdit}
       actions={{
         ...noRecordActions<StreamRow, never, undefined>(decide),
-        ...ownDraftActions("release-stream", actions.run),
+        ...ownDraftActions("release-stream", actions),
         ...columns.actions,
       }}
       view={view}

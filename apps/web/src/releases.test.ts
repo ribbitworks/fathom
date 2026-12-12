@@ -3,6 +3,7 @@
 // Tests for release streams through the server's API, with its answers simulated: where each change
 // is sent and what it says, and how streams, their cycles, and their releases are named and dated.
 
+import type { RecordRef } from "@fathom/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createStream,
@@ -35,6 +36,7 @@ import {
   setStreamEnd,
   shipsOffCycle,
   cycleRunWords,
+  withDraftDiscarded,
 } from "./releases.ts";
 import {
   fictionalPattern,
@@ -45,6 +47,7 @@ import {
 import {
   featureDraft,
   fictionalFeature,
+  noPlanColumns,
   recordDraft,
   serverAnswers,
 } from "./test-support.tsx";
@@ -646,6 +649,83 @@ describe("streams as each Draft view shows them", () => {
       draftedStreams([
         fictionalStream({ draft: recordDraft({ action: "deleted" }) }),
       ]),
+    ).toEqual([]);
+  });
+});
+
+describe("streams once a draft is discarded, before the server answers", () => {
+  const renamed = fictionalRelease({
+    id: "release-renamed",
+    name: "Fictional 2 LTS",
+    draft: recordDraft({ changed: ["name"], live: { name: "Fictional 2" } }),
+  });
+  const added = fictionalRelease({
+    id: "release-added",
+    name: "Fictional 4",
+    draft: recordDraft({ action: "created" }),
+  });
+  const lengthened = fictionalPattern({
+    length: 4,
+    draft: recordDraft({ changed: ["length"], live: { length: 3 } }),
+  });
+  const drafted = fictionalStream({
+    name: "Fictional Majors Renamed",
+    draft: recordDraft({
+      changed: ["name"],
+      live: { name: "Fictional Majors" },
+    }),
+    patterns: [lengthened],
+    releases: [renamed, added],
+  });
+  const data = {
+    streams: [drafted],
+    releaseColumns: noPlanColumns,
+    scheduleColumns: noPlanColumns,
+    canEditStreams: true,
+    canEditReleases: true,
+  };
+  const discarded = (type: RecordRef["type"], id: string) =>
+    withDraftDiscarded(data, { type, id }).streams;
+
+  it("shows a release as it is live under the discard, and leaves out one the draft adds, keeping the rest", () => {
+    const [shown] = discarded("release", renamed.id);
+    expect(
+      shown?.releases.map(({ name, draft }) => [name, draft?.takesBack]),
+    ).toEqual([
+      ["Fictional 2", true],
+      ["Fictional 4", undefined],
+    ]);
+    expect(discarded("release", added.id)[0]?.releases).toEqual([renamed]);
+    expect(shown?.name).toBe("Fictional Majors Renamed");
+  });
+
+  it("shows a cycle pattern as it is live under the discard", () => {
+    const [shown] = discarded("cycle-pattern", lengthened.id);
+    expect(
+      shown?.patterns.map(({ length, draft }) => [length, draft?.takesBack]),
+    ).toEqual([[3, true]]);
+    expect(shown?.releases).toEqual([renamed, added]);
+  });
+
+  it("shows a schedule as it is live under the discard, its releases' and patterns' drafts kept", () => {
+    const [shown] = discarded("release-stream", streamId);
+    expect(shown?.name).toBe("Fictional Majors");
+    expect(shown?.draft?.takesBack).toBe(true);
+    expect(shown?.releases).toEqual([renamed, added]);
+    expect(shown?.patterns).toEqual([lengthened]);
+  });
+
+  it("leaves out a schedule the draft adds", () => {
+    expect(
+      withDraftDiscarded(
+        {
+          ...data,
+          streams: [
+            fictionalStream({ draft: recordDraft({ action: "created" }) }),
+          ],
+        },
+        { type: "release-stream", id: streamId },
+      ).streams,
     ).toEqual([]);
   });
 });
