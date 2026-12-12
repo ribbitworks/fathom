@@ -15,6 +15,7 @@ import {
 } from "@fathom/db";
 import {
   calculationSchema,
+  isCalculatedType,
   isPrivateTable,
   makesPrivatePages,
   privateRecordKinds,
@@ -36,6 +37,7 @@ import { seesLinksTo, seesPrivateColumn } from "./column-types.ts";
 import { checkLiveLists } from "./fields.ts";
 import { withoutGoneFiles } from "./files-asked.ts";
 import { withoutGoneLinks } from "./linked-records.ts";
+import { columnsFollowed } from "./calculated-columns.ts";
 import {
   checkedPageColumn,
   refuseRemovingFollowed,
@@ -114,13 +116,16 @@ export function requirePrivateUndo(actor: Actor, madeBy: string | null): void {
   }
 }
 
-// A page's lookups come after its other columns, so each is put back after the Record column it
-// follows.
-const isLookup = (record: Undone) => record.old.get("type") === "lookup";
+// A page's lookups and calculated columns come after its other columns, so each is put back after
+// the columns it follows, which are never lookups or calculated columns themselves.
+const follows = (record: Undone) => {
+  const type = String(record.old.get("type"));
+  return type === "lookup" || isCalculatedType(type);
+};
 const byKind = (first: Undone, second: Undone) =>
   privateRecordKinds.indexOf(first.recordType as PrivateRecordKind) -
     privateRecordKinds.indexOf(second.recordType as PrivateRecordKind) ||
-  Number(isLookup(first)) - Number(isLookup(second));
+  Number(follows(first)) - Number(follows(second));
 
 const text = (value: unknown) => String(value);
 // A removed page's order of its columns, as its history kept it.
@@ -164,7 +169,8 @@ const valuesBefore = (record: Undone) =>
       : valueRows(record.id, fieldId, value, "private-row");
   });
 
-// Who undoes, and the page's lookups taken off hidden from them, which are put back hidden.
+// Who undoes, and the page's lookups and calculated columns taken off hidden from them, which are
+// put back hidden.
 interface PuttingBack {
   actor: Actor;
   keptHidden: ReadonlySet<string>;
@@ -259,7 +265,11 @@ const undoers: Readonly<Record<PrivateRecordKind, PrivateUndo>> = {
             lookupShows: asText("lookupShows"),
             dated: false,
           },
-          keptHidden.has(record.id),
+          {
+            adding: true,
+            keptHidden: keptHidden.has(record.id),
+            undoing: true,
+          },
         ),
       );
     },
@@ -295,6 +305,7 @@ const undoers: Readonly<Record<PrivateRecordKind, PrivateUndo>> = {
             text,
           ),
         },
+        { undoing: true },
       );
       await checkColumnFits(transaction, current, wanted);
       await transaction
@@ -307,6 +318,7 @@ const undoers: Readonly<Record<PrivateRecordKind, PrivateUndo>> = {
           unit: wanted.unit,
           linkedTable: wanted.linkedTable,
           lookupVia: wanted.lookupVia,
+          calculation: wanted.calculation,
           lookupShows: wanted.lookupShows,
         })
         .where(eq(fields.id, record.id));
@@ -474,27 +486,22 @@ export async function undoPrivateChanges(
       .map(({ recordId }) => recordId),
   );
   const changed = recordsOf(made);
-  // Only a page's lookups taken off hidden with the Record column they follow, by this change set,
-  // may be unseen; they are put back hidden with it.
-  const recordColumnsRemoved = new Set(
-    changed
-      .filter(
-        (record) =>
-          record.recordType === "private-column" &&
-          record.action === "deleted" &&
-          record.old.get("type") === "record",
-      )
-      .map(({ id }) => id),
+  // Only a page's lookups and calculated columns taken off hidden with a column they follow, by this
+  // change set, may be unseen; they are put back hidden with it.
+  const columnsRemoved = changed.filter(
+    (record) =>
+      record.recordType === "private-column" && record.action === "deleted",
   );
+  const removedIds = new Set(columnsRemoved.map(({ id }) => id));
   const keptHidden = new Set(
-    changed
+    columnsRemoved
       .filter(
         (record) =>
           unseen.has(record.id) &&
-          record.recordType === "private-column" &&
-          record.action === "deleted" &&
-          isLookup(record) &&
-          recordColumnsRemoved.has(String(record.old.get("lookupVia"))),
+          follows(record) &&
+          columnsFollowed(Object.fromEntries(record.old)).some((id) =>
+            removedIds.has(id),
+          ),
       )
       .map(({ id }) => id),
   );
