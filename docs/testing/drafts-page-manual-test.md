@@ -75,7 +75,7 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
 **Preconditions:** DRAFT-12 done. **Drafts** page open, on **All drafts**, with the search box empty.
 
 - [ ] `485D` Search for `Harbourside`.
-  - **Expected:** The table reads "No drafts", since the rejected choice and order went back to their maker.
+  - **Expected:** The table reads "No matching drafts", since the rejected choice and order went back to their maker.
   - **Notes:**
 
 - [ ] `1B99` Clear the search box.
