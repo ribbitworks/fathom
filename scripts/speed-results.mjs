@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Judges the times 'scripts/speed.mjs' takes: whether an action is slower than on the base, or over
-// its budget, and the report that says so.
+// Judges the times 'scripts/speed.mjs' takes: whether an action is slower than on the base, past its
+// reference or over its budget, and the report that says so.
 
 export const budgets = { paint: 600, action: 100 };
 
-// How far past another a time must be to count, whichever is larger. Between two versions, the most
-// the same code read on one runner in six timed runs was 31 ms, so 50 ms is past that chance and
-// still less than a person notices. A budget keeps its own 10 ms.
+// How far past another a time must be to count, whichever is larger: 50 ms is past the runner's
+// chance and still less than a person notices. A budget is a fixed number, so it keeps its own 10 ms.
 const noticeable = { share: 0.05, ms: 50 };
 const budgetMargin = { share: 0.05, ms: 10 };
 
@@ -23,15 +22,16 @@ export function median(times) {
 }
 
 // First paints and other actions, which a slower runner slows by different shares.
+const kinds = { paint: "first paints", action: "actions" };
 const kindOf = ({ budget }) =>
-  budget === budgets.paint ? "first paints" : "actions";
+  budget === budgets.paint ? kinds.paint : kinds.action;
 
 // How much slower this runner is than the one the reference was taken on, for each kind of action:
 // the middle of the base's times over their references, so one action's change in the base barely
 // moves it.
 export function runnerSpeed(actions, reference) {
   const speeds = {};
-  for (const kind of ["first paints", "actions"]) {
+  for (const kind of Object.values(kinds)) {
     const ratios = actions
       .filter((action) => kindOf(action) === kind)
       .filter(({ name }) => Object.hasOwn(reference, name))
@@ -67,14 +67,22 @@ const failed = ({ slower, aboveReference, overBudget, unreferenced }) =>
   slower || aboveReference || overBudget || unreferenced === true;
 
 // Judges each action by its first times and, where those fail, by a second set alone, so one noisy
-// minute on a shared runner fails nothing. Without a reference given, none is judged.
-export function judgeTwice(first, second = [], { reference, speeds } = {}) {
-  const expectedOf = (action) =>
-    reference !== undefined && Object.hasOwn(reference, action.name)
-      ? // eslint-disable-next-line security/detect-object-injection -- an own key, checked above
-        reference[action.name] * speeds[kindOf(action)]
+// minute on a shared runner fails nothing. Without a reference given, none is judged. The second set
+// is held to the first set's speeds, since its few pages are too few to take a speed from.
+export function judgeTwice(
+  first,
+  second = [],
+  { reference, speeds = {} } = {},
+) {
+  const expectedOf = (action) => {
+    const speed = speeds[kindOf(action)];
+    return reference !== undefined &&
+      Object.hasOwn(reference, action.name) &&
+      speed !== undefined
+      ? reference[action.name] * speed
       : undefined;
-  const judged = (action) => {
+  };
+  const judgedWithReference = (action) => {
     const expected = expectedOf(action);
     return {
       ...judge(action, expected),
@@ -82,9 +90,11 @@ export function judgeTwice(first, second = [], { reference, speeds } = {}) {
     };
   };
   return first.map((action) => {
-    const verdict = judged(action);
+    const verdict = judgedWithReference(action);
     const again = second.find(({ name }) => name === action.name);
-    return failed(verdict) && again !== undefined ? judged(again) : verdict;
+    return failed(verdict) && again !== undefined
+      ? judgedWithReference(again)
+      : verdict;
   });
 }
 
