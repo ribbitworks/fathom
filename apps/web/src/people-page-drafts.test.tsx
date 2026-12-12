@@ -502,6 +502,32 @@ describe("drafts", () => {
     });
   });
 
+  it("takes away at once someone the user only added privately, on discarding the draft", async () => {
+    await openPeople({
+      "GET /api/people": () =>
+        Response.json({
+          people: [
+            avery,
+            {
+              ...blake,
+              draft: draftOf({ action: "created", unpublished: true }),
+            },
+          ],
+          fields: [site, role],
+          order,
+        }),
+      "DELETE /api/people/p2/draft": () =>
+        new Promise<Response>(() => undefined),
+    });
+    await userEvent.click(rowActions("Blake Fictional"));
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Discard private change" }),
+    );
+    await waitFor(() => {
+      expect(screen.queryByText("Blake Fictional")).toBeNull();
+    });
+  });
+
   it("opens a person's menu from its button and with the menu key", async () => {
     await openPeople();
     await userEvent.click(rowActions("Avery Fictional"));
