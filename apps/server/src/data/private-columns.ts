@@ -71,6 +71,7 @@ const columnFields = [
   "multiple",
   "required",
   "unit",
+  "calculation",
   "lookupVia",
   "lookupShows",
 ] as const;
@@ -109,6 +110,7 @@ const requestedRow = (
     multiple: request.multiple,
     required,
     unit: request.unit ?? null,
+    calculation: request.calculation ?? null,
     lookupVia: request.lookupVia ?? null,
     lookupShows: request.lookupShows ?? null,
   }),
@@ -264,6 +266,7 @@ export async function changeColumn(
         visibility: after.visibility,
         multiple: after.multiple,
         unit: after.unit,
+        calculation: after.calculation,
         linkedTable: after.linkedTable,
         lookupVia: after.lookupVia,
         lookupShows: after.lookupShows,

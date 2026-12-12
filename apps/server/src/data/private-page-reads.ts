@@ -132,6 +132,7 @@ const columnOut = (column: ColumnInfo): PrivateColumn => {
     linkedTable,
     multiple,
     unit,
+    calculation,
     lookupVia,
     lookupShows,
   } = typeOf(column).settings({ ...column });
@@ -144,6 +145,7 @@ const columnOut = (column: ColumnInfo): PrivateColumn => {
     linkedTable,
     multiple,
     unit,
+    calculation,
     lookupVia,
     lookupShows,
   };

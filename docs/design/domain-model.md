@@ -4,7 +4,7 @@ category: "Domain"
 audience: "Contributors"
 applies_to: ["packages/shared/src/**", "packages/db/**", "apps/server/src/**"]
 dependencies: ["docs/product/domain.md", "docs/product/roles.md"]
-last_updated: "2026-12-11"
+last_updated: "2026-12-12"
 ---
 
 # Fathom: Domain Model
@@ -305,7 +305,7 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
   - **Required of whom:** a required column on People, Features or Activities is required only of an editor who sees it, since nobody else can give it a value, and is never named to anyone else. Approving a person's draft, or undoing a change to one, judges it by the sight of whoever last changed the draft, or of whoever undoes it.
   - **Duration:** names the unit a bare number takes: calendar days, working days, weeks or months.
   - **Effort:** an amount of work, kept in hours as an [estimate](#estimate) is, with the same limits, and shown in the unit a view picks. Metrics can add it up, and it counts in no capacity.
-  - **Calculated date and Calculated duration:** hold no values; each works out its values from the record's other fields. A Calculated date is a Start plus an Add, and a Calculated duration runs from a Start to an End. A Start or End is a Date field of the same table, on People a person's own Start or End date, a fixed day or today, and an Add a Duration field of the same table or a fixed length. At least one is a field, but today may go with a fixed day or length. A calculated field is never a Calculated date's or duration's input, a field one uses can't be removed while it does, and its class is at least as strict as theirs. None is required, nor offered on a private page.
+  - **Calculated date and Calculated duration:** hold no values; each works out its values from the record's other fields. A Calculated date is a Start plus an Add, and a Calculated duration runs from a Start to an End. A Start or End is a Date field of the same table, on People a person's own Start or End date, a fixed day or today, and an Add a Duration field of the same table or a fixed length. At least one is a field, but today may go with a fixed day or length. A calculated field is never a Calculated date's or duration's input, a field one uses can't be removed while it does, and its class is at least as strict as theirs. None is required. On a private page, a Calculated date or duration works out from that page's own fields alone, and a Calculated team size or end date isn't offered.
   - **Calculated team size and Calculated end date:** hold no values, and work out their values by the [team-size rule](#planning-settings) a feature's Team size uses, in `calculatedTeamSize` and `calculatedEndDay` in `packages/shared/src/team-size.ts`. Their inputs are checked by `refuseUnusableColumns` in `apps/server/src/data/calculated-columns.ts`:
     - **Start and End:** a day, month or cycle of the same table, or a Lookup showing one of the linked table's; or a fixed day or today. These are a Date, Calculated date or Calculated end date field, a feature's Start cycle, Target cycle or Needed by, an activity's Needed by, a person's or planned hire's own Start or End date, a milestone's day, a release's Ships on, and a schedule's Cycle starts, Cycle ends, Ships on and Schedule ends. A cycle or month counts from its first day as a start and to its last day as an end.
     - **Effort:** an Effort field of the same table, or a feature's or activity's own Effort.

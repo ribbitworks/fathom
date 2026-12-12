@@ -90,6 +90,7 @@ describe("reading a page", () => {
         linkedTable: null,
         multiple: false,
         unit: null,
+        calculation: null,
         lookupVia: null,
         lookupShows: null,
       },

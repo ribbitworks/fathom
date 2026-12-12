@@ -3,7 +3,7 @@
 // Tests for adding and changing a column on a page under Mine, with the server's responses
 // simulated: the types and classes offered, what each change sends, and Undo.
 
-import type { PrivateColumn } from "@fathom/shared";
+import type { Calculation, PrivateColumn } from "@fathom/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -87,7 +87,7 @@ const fromDueMenu = async (item: string) => {
 };
 
 describe("New column on a page under Mine", () => {
-  it("offers every type but the calculated ones", async () => {
+  it("offers Calculated date and duration, but no team size or end date", async () => {
     await openPage();
     const dialog = await newColumn();
     await userEvent.click(
@@ -96,8 +96,75 @@ describe("New column on a page under Mine", () => {
     const types = (await screen.findAllByRole("option")).map(
       ({ textContent }) => textContent,
     );
-    expect(types).toContain("Duration");
-    expect(types.filter((type) => /calculated/iu.test(type))).toEqual([]);
+    expect(types).toEqual(
+      expect.arrayContaining([
+        "Duration",
+        "Calculated date",
+        "Calculated duration",
+      ]),
+    );
+    expect(types).not.toContain("Calculated team size");
+    expect(types).not.toContain("Calculated end date");
+  });
+
+  it("adds a Calculated date from the page's Due column, which its rows then show", async () => {
+    // Given a row due Jan 4, 2027, and New column as a Calculated date
+    const calculation: Calculation = {
+      start: { column: dueField },
+      add: { length: { amount: 2, unit: "wk" } },
+    };
+    const dated = followUps([
+      row("r1", "Check offline conflicts", "2027-01-04"),
+    ]);
+    let page = dated;
+    const fetch = serverAnswers({
+      ...pageAnswers(dated),
+      [`GET ${pagePath}`]: () => Response.json(page),
+      [`POST ${pagePath}/columns`]: () => {
+        page = {
+          ...dated,
+          columns: [
+            ...dated.columns,
+            {
+              id: "follow-up",
+              name: "Follow up",
+              type: "calculated_date",
+              listId: null,
+              visibility: "general",
+              multiple: false,
+              calculation,
+            },
+          ],
+        };
+        return Response.json({ page, changeSetId });
+      },
+    });
+    renderApp(`/mine/${pageId}`);
+    await screen.findByRole("grid", { name: "Follow-ups" });
+    const dialog = await newColumn();
+    await userEvent.type(within(dialog).getByLabelText("Name"), "Follow up");
+    await chooseIn(dialog, "Type", "Calculated date");
+
+    // When it starts from Due, adds two weeks, and is added
+    await chooseIn(dialog, "Start", "Due");
+    await chooseIn(dialog, "Add", "A fixed duration");
+    await userEvent.type(within(dialog).getByLabelText("Duration"), "2 wk");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Add column" }),
+    );
+
+    // Then it asks for the calculation, and the row shows the end of two weeks from its Due
+    await waitFor(() => {
+      expect(changesSent(fetch)).toEqual([
+        [
+          `${pagePath}/columns`,
+          expect.objectContaining({ type: "calculated_date", calculation }),
+        ],
+      ]);
+    });
+    expect(
+      await within(screen.getByRole("grid")).findByText("Jan 17, 2027"),
+    ).toBeDefined();
   });
 
   it("offers a lookup only the linked table's live columns, as a page shows nothing drafted", async () => {

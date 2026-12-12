@@ -20,6 +20,7 @@ export {
   type DaySource,
   isBuiltInDay,
   isCalculatedType,
+  isTeamCalculatedType,
   type LengthSource,
   planSpanColumns,
   type RowInputs,
