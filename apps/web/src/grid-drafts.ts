@@ -50,6 +50,16 @@ export const changedIn = (
   draft.changed.includes(column.key) ||
   (column.changesWith?.some((key) => draft.changed.includes(key)) ?? false);
 
+// The draft a Live row marks the live values of. A private discard lists no changes of its own, so the
+// values its published draft changes, still waiting, are marked as well.
+export const liveRowDraft = <Draft extends GridDraft>(draft: Draft): Draft =>
+  draft.shared === undefined
+    ? draft
+    : {
+        ...draft,
+        changed: [...new Set([...draft.changed, ...draft.shared.changed])],
+      };
+
 // Whether a draft gives a column a new value: every column of a record added, and those a change
 // names. A removal shows the record as it is.
 export function draftChanges(
