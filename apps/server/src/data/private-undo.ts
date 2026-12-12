@@ -116,16 +116,42 @@ export function requirePrivateUndo(actor: Actor, madeBy: string | null): void {
   }
 }
 
-// A page's lookups and calculated columns come after its other columns, so each is put back after
-// the columns it follows, which are never lookups or calculated columns themselves.
+// Whether a page's column follows others: a lookup or a calculated column.
 const follows = (record: Undone) => {
   const type = String(record.old.get("type"));
   return type === "lookup" || isCalculatedType(type);
 };
+const followedBy = (record: Undone) =>
+  record.recordType === "private-column" && follows(record)
+    ? columnsFollowed(Object.fromEntries(record.old))
+    : [];
 const byKind = (first: Undone, second: Undone) =>
   privateRecordKinds.indexOf(first.recordType as PrivateRecordKind) -
-    privateRecordKinds.indexOf(second.recordType as PrivateRecordKind) ||
-  Number(follows(first)) - Number(follows(second));
+  privateRecordKinds.indexOf(second.recordType as PrivateRecordKind);
+
+// The records by kind, pages first, each column after those of the change set it follows, which may
+// themselves follow others, so each is checked against its page with them in place. Loops are
+// refused when made, so the walk ends.
+function inputsFirst(records: readonly Undone[]): Undone[] {
+  const columns = new Map(
+    records
+      .filter(({ recordType }) => recordType === "private-column")
+      .map((record) => [record.id, record]),
+  );
+  const placed = new Set<Undone>();
+  const ordered: Undone[] = [];
+  const place = (record: Undone) => {
+    if (placed.has(record)) return;
+    placed.add(record);
+    for (const id of followedBy(record)) {
+      const input = columns.get(id);
+      if (input !== undefined) place(input);
+    }
+    ordered.push(record);
+  };
+  for (const record of [...records].sort(byKind)) place(record);
+  return ordered;
+}
 
 const text = (value: unknown) => String(value);
 // A removed page's order of its columns, as its history kept it.
@@ -498,10 +524,7 @@ export async function undoPrivateChanges(
       .filter(
         (record) =>
           unseen.has(record.id) &&
-          follows(record) &&
-          columnsFollowed(Object.fromEntries(record.old)).some((id) =>
-            removedIds.has(id),
-          ),
+          followedBy(record).some((id) => removedIds.has(id)),
       )
       .map(({ id }) => id),
   );
@@ -514,7 +537,7 @@ export async function undoPrivateChanges(
     await withoutGoneLinks(transaction, made),
   );
   const records = recordsOf(rows);
-  const ascending = [...records].sort(byKind);
+  const ascending = inputsFirst(records);
   const recreated = ascending.filter(({ action }) => action === "deleted");
   for (const record of recreated) {
     await undoerOf(record).recreate(transaction, record, putting);

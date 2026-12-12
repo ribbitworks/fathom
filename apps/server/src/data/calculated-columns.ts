@@ -8,6 +8,7 @@ import {
   builtInShownTier,
   type ClassifiedField,
   type ColumnTable,
+  columnTables,
   classifiedColumns,
   classifiedFieldNames,
   classNames,
@@ -123,8 +124,7 @@ export function refuseUnusableColumns(
   if (calculation === null) return;
   const table = field.tableName as ColumnTable;
   if ("effort" in calculation) {
-    // A private page has no built-in columns to offer.
-    const own = field.tableName === privateTable ? undefined : table;
+    const own = columnTables.find((each) => each === field.tableName);
     refuseUnusableTeamInputs(state, table, own, calculation, refusal);
     return;
   }
@@ -246,6 +246,9 @@ export function refuseBringingBackLoop(
   state: ColumnsState,
   id: string,
   settings: Recorded,
+  // How the closing column is let go: a draft discarded, or on a private page, which has none, the
+  // column removed.
+  letGo: "discard" | "remove" = "discard",
 ): void {
   const reached = columnsReachedFrom(state, id, settings);
   if (!reached.has(id)) return;
@@ -261,7 +264,7 @@ export function refuseBringingBackLoop(
   }
   const by = String(closing.name);
   throw new ConflictError(
-    `${by} works out from ${name}, so change or discard ${by} first`,
+    `${by} works out from ${name}, so change or ${letGo} ${by} first`,
   );
 }
 

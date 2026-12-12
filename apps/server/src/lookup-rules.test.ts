@@ -37,6 +37,7 @@ const ids = {
   start: "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f64",
   name: "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f65",
   featureSponsor: "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f66",
+  headcount: "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f67",
 };
 
 const column = (fields: Recorded): Recorded => ({
@@ -62,6 +63,7 @@ const state: ColumnsState = {
       column({ tableName: "features", name: "Theme", type: "text" }),
     ],
     [ids.start, column({ name: "Award", type: "date" })],
+    [ids.headcount, column({ name: "Headcount", type: "number" })],
     [
       ids.featureSponsor,
       column({
@@ -377,6 +379,42 @@ describe("a lookup or calculated column on a private page", () => {
     expect(refusalOfPage(added, twoWeeksAfter(start))).toBe(
       "Start needs to be a Date column",
     );
+  });
+
+  const endDateFrom = (start: string, effort: string, team: object) =>
+    onPage({
+      name: "Done by",
+      type: "calculated_end_date",
+      calculation: {
+        start: { column: start },
+        effort: { column: effort },
+        team,
+      },
+    });
+
+  it.each([
+    [
+      "a plan's own Effort",
+      endDateFrom(page.due, "estimateHours", { people: 2 }),
+      "Effort needs to be an Effort column",
+    ],
+    [
+      "a plan's own Start cycle",
+      endDateFrom("startCycle", page.estimate, { people: 2 }),
+      "Start needs to be a date, month or cycle column",
+    ],
+    [
+      "a Date column of People",
+      endDateFrom(ids.start, page.estimate, { people: 2 }),
+      "Start needs to be a date, month or cycle column",
+    ],
+    [
+      "a Number column of People as its team",
+      endDateFrom(page.due, page.estimate, { column: ids.headcount }),
+      "Team size needs to be a Number or Calculated team size column",
+    ],
+  ])("refuses an end date working from %s", (_, field, refusal) => {
+    expect(refusalOfPage(added, field)).toBe(refusal);
   });
 
   it("takes a team size from the page's lookup showing a Date column of the linked table", () => {

@@ -271,13 +271,13 @@ describe("a lookup on a private page", () => {
     );
 
     // Then the lookup is left out of their page and its history, and undoing its rename is
-    // refused without naming the column it shows
+    // refused as a conflict without naming the column it shows
     const names = (await read(as, page)).columns.map(({ name }) => name);
     expect(names).toEqual(["Number", "Mentor"]);
     const history = await sent<object>(as, "GET", "/api/changes");
     expect(JSON.stringify(history)).not.toContain(column.name);
     const undoing = await undo(as, renamed.changeSetId);
-    expect(undoing.statusCode).toBe(400);
+    expect(undoing.statusCode).toBe(409);
     expect(errorOf(undoing)).toBe("Choose a column of the table it links to");
   });
 
@@ -363,8 +363,8 @@ describe("a lookup on a private page", () => {
     // When its removal is undone
     const undoing = await undo(as, removed.changeSetId);
 
-    // Then it is refused, naming no column
-    expect(undoing.statusCode).toBe(400);
+    // Then it is refused as a conflict, naming no column
+    expect(undoing.statusCode).toBe(409);
     expect(errorOf(undoing)).toBe("Choose a column of the table it links to");
   });
 });

@@ -102,7 +102,7 @@ const fromDueMenu = async (item: string) => {
 
 describe("New column on a page under Mine", () => {
   it("offers Calculated date and duration, but no team size or end date without an Effort column", async () => {
-    await openPage();
+    await openPage({}, ["configuration:view"]);
     const dialog = await newColumn();
     await userEvent.click(
       within(dialog).getByRole("combobox", { name: "Type" }),
@@ -456,6 +456,22 @@ const teamAnswers = {
   "GET /api/effort-conversions": () => Response.json(startingEffortConversions),
 };
 
+// A team size from Kick-off to Due with the Estimate.
+const team: PrivateColumn = {
+  id: "30000000-0000-4000-8000-000000000005",
+  name: "Team",
+  type: "calculated_team_size",
+  ...general,
+  calculation: {
+    start: { column: kickOffField },
+    end: { column: dueField },
+    effort: { column: estimateField },
+  },
+};
+
+const readsChoices = (fetch: ReturnType<typeof serverAnswers>) =>
+  fetch.mock.calls.some(([url]) => url.endsWith("/api/projects/choices"));
+
 describe("a team size or end date on a page under Mine", () => {
   it("is offered once the page has an Effort column, to a role that sees the planning settings", async () => {
     // Given a page with an Effort column, opened by a role that sees the planning settings
@@ -481,17 +497,6 @@ describe("a team size or end date on a page under Mine", () => {
 
   it("shows a team size worked out with the planning settings", async () => {
     // Given 128 h from Mon Jan 4 to Fri Jan 15, 2027: ten working days of 6.4 h each
-    const team: PrivateColumn = {
-      id: "30000000-0000-4000-8000-000000000005",
-      name: "Team",
-      type: "calculated_team_size",
-      ...general,
-      calculation: {
-        start: { column: kickOffField },
-        end: { column: dueField },
-        effort: { column: estimateField },
-      },
-    };
     const sized = {
       ...row("r1", "Check offline conflicts", "2027-01-15"),
       efforts: { [estimateField]: 128 },
@@ -510,5 +515,90 @@ describe("a team size or end date on a page under Mine", () => {
         name: "2",
       }),
     ).toBeDefined();
+  });
+
+  it("keeps the table drawn while a page's first team size waits for the planning settings", async () => {
+    // Given a page with an Effort column whose planning settings take a while to read
+    const fetch = await openPage(
+      { [`POST ${pagePath}/columns`]: planned([team]) },
+      ["configuration:view"],
+      {
+        start: planned(),
+        answers: {
+          ...teamAnswers,
+          "GET /api/projects/choices": () =>
+            new Promise<Response>(() => {}) as unknown as Response,
+        },
+      },
+    );
+
+    // When a team size is added
+    const dialog = await newColumn();
+    await userEvent.type(within(dialog).getByLabelText("Name"), "Team");
+    await chooseIn(dialog, "Type", "Calculated team size");
+    await chooseIn(dialog, "Start", "Kick-off");
+    await chooseIn(dialog, "End", "Due");
+    await chooseIn(dialog, "Effort", "Estimate");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Add column" }),
+    );
+
+    // Then the table stays, waiting for nothing, while the settings are read
+    await waitFor(() => {
+      expect(readsChoices(fetch)).toBe(true);
+    });
+    expect(screen.getByRole("grid", { name: "Follow-ups" })).toBeDefined();
+    expect(screen.queryByRole("status", { name: "Loading" })).toBeNull();
+  });
+
+  it("says the page couldn't load when the planning settings fail to be read, reading them again on Try again", async () => {
+    // Given a page with a team size, whose planning settings fail to be read at first
+    let failing = true;
+    serverAnswers({
+      ...pageAnswers(planned([team])),
+      ...teamAnswers,
+      "GET /api/session": () =>
+        Response.json({
+          ...maker,
+          permissions: [...maker.permissions, "configuration:view"],
+        }),
+      "GET /api/projects/choices": () =>
+        failing
+          ? Response.json({ error: "Down" }, { status: 500 })
+          : teamAnswers["GET /api/projects/choices"](),
+    });
+
+    // When it is opened, then read again
+    renderApp(`/mine/${pageId}`);
+    expect(await screen.findByText(/could not load the page/u)).toBeDefined();
+    failing = false;
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    // Then the page shows its team size
+    await screen.findByRole("grid", { name: "Follow-ups" });
+    expect(screen.getByRole("columnheader", { name: /^Team/u })).toBeDefined();
+  });
+
+  it("shows no team size to a role refused the plan's choices", async () => {
+    // Given a page with a team size, opened by a role refused the plan's choices
+    await openPage({}, [], {
+      start: planned([team]),
+      answers: {
+        ...teamAnswers,
+        "GET /api/projects/choices": () =>
+          Response.json({ error: "No" }, { status: 403 }),
+      },
+    });
+
+    // Then the page shows without it
+    expect(screen.queryByRole("columnheader", { name: /^Team/u })).toBeNull();
+  });
+
+  it("reads no planning settings for a page with no team size or end date", async () => {
+    const fetch = await openPage({}, ["configuration:view"], {
+      start: planned(),
+      answers: teamAnswers,
+    });
+    expect(readsChoices(fetch)).toBe(false);
   });
 });
