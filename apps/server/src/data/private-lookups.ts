@@ -30,6 +30,7 @@ import {
   fieldRecord,
   readColumnsState,
 } from "./column-state.ts";
+import { readPageColumnOrder } from "./column-order.ts";
 import { seesPrivateColumn } from "./column-types.ts";
 import { readDataClasses } from "./data-classes.ts";
 import type { Recorded } from "./draft-records.ts";
@@ -222,10 +223,18 @@ export async function refuseRemovingFollowed(
   actor: Actor,
   column: Pick<ColumnInfo, "id" | "name" | "pageId">,
 ): Promise<void> {
+  const pageId = String(column.pageId);
   refuseRemovingUsed(
     await readColumnsState(transaction),
     column.id,
     column.name,
-    idsOf(await hiddenFollowersOf(transaction, actor, column)),
+    {
+      hiddenUsers: idsOf(await hiddenFollowersOf(transaction, actor, column)),
+      order: await readPageColumnOrder(
+        transaction,
+        pageId,
+        (await readPageColumns(transaction, pageId)).map(({ id }) => id),
+      ),
+    },
   );
 }

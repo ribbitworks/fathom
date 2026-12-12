@@ -269,14 +269,25 @@ export function refuseBringingBackLoop(
 }
 
 // Refuses removing a column, or discarding one drafted to be added, while a calculated column or a
-// lookup, live or as its draft makes it, follows it; one hidden from the remover is not named.
+// lookup, live or as its draft makes it, follows it; one hidden from the remover is not named. Of
+// several, it names the left-most by the table's order, so the refusal reads the same on every seed;
+// a table's added columns that order doesn't name stand in the order they are read, as they show.
 export function refuseRemovingUsed(
   state: ColumnsState,
   id: string,
   name: unknown,
-  hiddenUsers: ReadonlySet<string> = new Set(),
+  {
+    hiddenUsers = new Set(),
+    order = state.liveOrder,
+  }: { hiddenUsers?: ReadonlySet<string>; order?: readonly string[] } = {},
 ): void {
-  const [found] = usersOf(state, id);
+  const placeOf = (user: { id: string }) => {
+    const place = order.indexOf(user.id);
+    return place === -1 ? order.length : place;
+  };
+  const [found] = usersOf(state, id).toSorted(
+    (one, other) => placeOf(one) - placeOf(other),
+  );
   if (found !== undefined) {
     if (hiddenUsers.has(found.id)) throw hiddenFollows(name);
     const user = found.version;

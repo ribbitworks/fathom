@@ -4,7 +4,9 @@
 // wiring of their checks on adding a column that works out from the page's own columns, never given
 // a value, the columns they use kept while they do, and undoing changes to them.
 
+import { columnOrders } from "@fathom/db";
 import { type PrivatePage, startingRoles } from "@fathom/shared";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   errorOf,
@@ -176,6 +178,44 @@ describe("a calculated date on a private page", () => {
       409,
       `${String(field?.name)} works out from Award, so change or remove ${String(field?.name)} first`,
     ]);
+  });
+
+  it("names the left-most of the columns using it, whatever their identifiers", async () => {
+    // Given two calculated dates from a page's Date column, placed against their identifiers' order
+    const as = await maker();
+    const { page, award } = await datedPage(as);
+    const ids: string[] = [];
+    for (const weeks of [2, 3]) {
+      const { page: now } = await added(as, page, weeksAfter(award, { weeks }));
+      ids.push(String(now.columns.at(-1)?.id));
+    }
+    const [first, second] = ids.toSorted().toReversed();
+    await test.connection
+      .update(columnOrders)
+      .set({
+        keys: [
+          String(page.columns[0]?.id),
+          award,
+          String(first),
+          String(second),
+        ],
+      })
+      .where(eq(columnOrders.tableName, `private:${page.id}`));
+    const named = (await read(as, page)).columns.find(
+      ({ id }) => id === first,
+    )?.name;
+
+    // When the Date column is removed
+    const removed = await test.request(
+      as.cookie,
+      "DELETE",
+      `${pageUrl(page)}/columns/${award}`,
+    );
+
+    // Then it is refused, naming the left-most
+    expect(errorOf(removed)).toBe(
+      `${String(named)} works out from Award, so change or remove ${String(named)} first`,
+    );
   });
 });
 

@@ -530,12 +530,9 @@ describe("a lookup or calculated column on a private page", () => {
       refuseRemovingUsed(pageState, page.mentor, "Mentor");
     }).toThrow("Mentor's desk follows Mentor");
     expect(() => {
-      refuseRemovingUsed(
-        pageState,
-        page.mentor,
-        "Mentor",
-        new Set([page.name]),
-      );
+      refuseRemovingUsed(pageState, page.mentor, "Mentor", {
+        hiddenUsers: new Set([page.name]),
+      });
     }).toThrow("A column on this page follows Mentor, so remove Mentor first");
   });
 
@@ -551,5 +548,42 @@ describe("a lookup or calculated column on a private page", () => {
         defaultClasses,
       );
     }).not.toThrow();
+  });
+});
+
+describe("a column several others work out from", () => {
+  const earlier = "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f68";
+  const later = "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f69";
+  const fromAward = (name: string) =>
+    column({
+      name,
+      type: "calculated_date",
+      calculation: {
+        start: { column: ids.start },
+        add: { length: { amount: 2, unit: "wk" } },
+      },
+    });
+  // Placed against the order of their identifiers, so only the table's order puts Chase by first.
+  const followed: ColumnsState = {
+    ...state,
+    fields: new Map([
+      ...state.fields,
+      [earlier, fromAward("Open for")],
+      [later, fromAward("Chase by")],
+    ]),
+    liveOrder: [ids.start, later, earlier],
+  };
+
+  it("names the left-most of them by the table's order, whatever their identifiers", () => {
+    const named =
+      "Chase by works out from Award, so change or remove Chase by first";
+    expect(() => {
+      refuseRemovingUsed(followed, ids.start, "Award");
+    }).toThrow(named);
+    expect(() => {
+      refuseRemovingUsed({ ...followed, liveOrder: [] }, ids.start, "Award", {
+        order: [later, earlier],
+      });
+    }).toThrow(named);
   });
 });
