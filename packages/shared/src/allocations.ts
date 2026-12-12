@@ -9,6 +9,7 @@ import { monthSchema } from "./days.ts";
 import { draftActionSchema, draftShape, recordDraftSchema } from "./drafts.ts";
 import { type Meaning, meaningSchema } from "./lists.ts";
 import { paletteColourSchema } from "./palette.ts";
+import { teamSizeSchema } from "./team-size-schema.ts";
 
 // The percentages of a month offered when allocating; filling a planned hire can make others, such
 // as 35%, by adding two together.
@@ -196,11 +197,33 @@ export const summedCapacity = (capacities: readonly Capacity[]): Capacity =>
     noCapacity,
   );
 
+// What one end of a work's span is read from, with the cycle's name where it is a cycle's: a
+// feature's Start cycle, or its Target cycle as its start too without one, an activity's Start, its
+// Needed by, its project's last milestone, or its release's last cycle.
+const spanEndNameSchema = z.union([
+  z.object({
+    field: z.enum(["startCycle", "targetCycle", "release"]),
+    cycle: z.string(),
+  }),
+  z.object({ field: z.enum(["startMonth", "neededBy", "project"]) }),
+]);
+
+export type SpanEndName = z.infer<typeof spanEndNameSchema>;
+
 export const workEffortSchema = z.object({
   estimate: z.number().nullable(),
   needed: z.number().nullable(),
+  // The first month of its span, its Start cycle's or Start, which its allocations' hours are
+  // counted from; none without one, when each allocation counts from its own first month.
+  firstMonth: monthSchema.nullable(),
   // The month its allocations' hours are counted to; none for work with no dates.
   lastMonth: monthSchema.nullable(),
+  // What its span's first and last months are read from; none without both.
+  ends: z
+    .object({ start: spanEndNameSchema, end: spanEndNameSchema })
+    .nullable(),
+  // Its team size over its span, by the shared rule; none without effort or a span.
+  team: teamSizeSchema.nullable(),
 });
 
 export type WorkEffort = z.infer<typeof workEffortSchema>;
@@ -287,6 +310,9 @@ export const allocationsSchema = z.object({
   // The planning settings' Default buffer, as approved, which the hours a work needs include; sent
   // only to a reader who sees the planning settings.
   bufferPercent: z.number().optional(),
+  // The hours a whole month of someone's time gives, after focus, which the people allocated to a
+  // work are worked out from; sent only to a reader who sees the planning settings.
+  monthHours: allocationHoursSchema.optional(),
 });
 
 export type Allocations = z.infer<typeof allocationsSchema>;

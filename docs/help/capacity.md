@@ -58,8 +58,14 @@ On **Allocations**, grouped by **Manager**, someone who changed manager has a ro
 Grouped by **Allocated to**, each feature or activity is a heading, an activity's naming its project or release, and someone has a row under each one they're allocated to, showing it alone; those allocated to nothing come last, under **Not allocated**. The heading reads its hours:
 
 - **Effort:** its estimate.
-- **Allocated:** the hours its allocations give it, after focus, each from its first month to the work's end: a feature's target cycle's last month, else its **Needed by**; an activity's **Needed by**, else its project's last milestone or its release's last cycle. For work with none of these, through this month.
+- **Allocated:** the hours its allocations give it, after focus, over the work's span: a feature's runs from its **Start cycle**, or its **Target cycle** without one, to the end of its **Target cycle**; an activity's from its **Start** to its **Needed by**, else its project's last milestone or its release's last cycle. An activity with no **Start** counts each allocation from its own first month. For work with no end, a feature with no **Target cycle** included, each allocation counts through this month. Point at its hours to see the span.
 - **Remaining:** Effort with the buffer the planning settings add, less Allocated. Past what it needs, it reads in red with a minus sign, such as **−6 h**. It reads **None** for done or cancelled work. While the planning settings add a buffer, pointing at **Remaining** names it, such as "Includes a 10% buffer".
+
+Work with a **Team size** over its span, as on **Features** and **Activities**, then reads:
+
+- **Team size:** the people its effort needs over the span.
+- **Allocated** in people: the hours allocated over the span as people, such as **Allocated 2.5 people**. Point at it to see the sum, such as "1,920 h ÷ (6 months × 128 h)".
+- **Short** or **Over**, in red, with how far the people allocated fall short of the team size or go over it, such as **Short −0.4**. Nothing shows when they match, or for done or cancelled work.
 
 Work with no estimate reads **Allocated** alone.
 

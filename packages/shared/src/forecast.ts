@@ -105,26 +105,32 @@ export const cycleMonthsOf = (
 ): string[] | undefined =>
   cycleOf(streamId, cycle, streams)?.months.map(({ month }) => month);
 
-// Where a work's months come from, in the order tried: its target cycle's months, then from the
-// current month to the month it is needed by. A work with neither has no months planned.
+// A work's span by its months: its first month, such as a feature's Start cycle's or an activity's
+// Start, and its last, such as its Target cycle's or its end; either may be missing.
 export interface WorkPlan {
-  cycleMonths?: readonly string[] | undefined;
-  neededBy?: string | null | undefined;
+  firstMonth?: string | null | undefined;
+  lastMonth?: string | null | undefined;
 }
 
-// The months a work is planned in: its target cycle's, or from the current month to Needed by, the
-// current month alone once Needed by has passed; none with neither.
+// The months a work is planned in: its span's, from its first month to its last, or from the
+// current month to its last month without a first month before it, the current month alone once it
+// has passed; none without a last month.
 export function plannedMonths(
   plan: WorkPlan,
   currentMonth: string,
 ): string[] | undefined {
-  if (plan.cycleMonths !== undefined && plan.cycleMonths.length > 0) {
-    return [...plan.cycleMonths];
+  const { firstMonth, lastMonth } = plan;
+  if (lastMonth === null || lastMonth === undefined) return undefined;
+  if (
+    firstMonth !== null &&
+    firstMonth !== undefined &&
+    firstMonth <= lastMonth
+  ) {
+    return monthsBetween(firstMonth, lastMonth);
   }
-  if (plan.neededBy === null || plan.neededBy === undefined) return undefined;
-  return plan.neededBy < currentMonth
+  return lastMonth < currentMonth
     ? [currentMonth]
-    : monthsBetween(currentMonth, plan.neededBy);
+    : monthsBetween(currentMonth, lastMonth);
 }
 
 // A month of a work: the hours allocated in it, and, in a planned month from the current one on,

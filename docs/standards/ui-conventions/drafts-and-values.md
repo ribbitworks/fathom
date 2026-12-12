@@ -129,8 +129,8 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
   - **No value before it:** A warning with no value before it, in an empty cell or on a line of its own, is its words in red in the value's place, with no box, read aloud the same way. Examples are No feature team in a Feature team cell and Not staffed on a card.
   - **A draft emptying or filling the value:** Where a draft empties or fills a value whose words for none are the warning's own, the warning stands alone in the empty side's place, after the draft's dot or in the Live row, so the same words never show twice.
   - **The red:** Box and words use a red dark enough to read on a draft's tinted row.
-  - **A status isn't a warning:** A status a value is in, such as Over and Under on Capacity's Allocations, isn't a warning, and isn't read aloud with why.
-    - **How it shows:** In words, in red with no box, with how far it is from what is expected beside it, such as Over +25%, and its figures, such as Total 125%, in a tooltip.
+  - **A status isn't a warning:** A status a value is in, such as Over and Under on Capacity's Allocations, or Short and Over against a work's Team size in its Allocated to heading, isn't a warning, and isn't read aloud with why.
+    - **How it shows:** In words, in red with no box, with how far it is from what is expected beside it, such as Over +25% or Short −0.4, and its figures, such as Total 125% or Team size 2.9, 2.5 allocated, in a tooltip.
   - **Drawn by:** `MarkedItem` with the `warning` tone, in `apps/web/src/status-mark.tsx`, with `empty` for a warning in an empty value's place.
   - **Example:** No feature team, in Scheduler API's Feature team cell.
 - **Values in units:** An amount shows its unit's code in a table, such as 2.5 PD, and spells the unit out in a panel, such as 2.5 person-days (20 hours). Totals of one unit, such as the capacity totals on Capacity's Allocations, name it once in their heading, spelled out, such as Total, person-months, while their cells keep the numbers alone.

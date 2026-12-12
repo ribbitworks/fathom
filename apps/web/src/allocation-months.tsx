@@ -47,7 +47,7 @@ import { recordTableClasses } from "./page-styles.ts";
 import type { RecordTable, RowGrouping, RowTotals } from "./record-table.ts";
 import { rankOfNone } from "./row-groups.ts";
 import { draftedWorkPhrase } from "./allocation-draft-words.ts";
-import { allocatedHours, countedTo, WorkFacts } from "./allocated-work.tsx";
+import { allocatedHours, countedOver, WorkFacts } from "./allocated-work.tsx";
 import { ColouredName } from "./colour-swatch.tsx";
 import { formatMonth } from "./day-formats.ts";
 import {
@@ -356,6 +356,7 @@ export function allocationMonthsTable({
   byWork,
   offersWork,
   bufferPercent,
+  monthHours,
   onLine,
 }: {
   // Opens an allocation's details from a click on its line, for those who allocate.
@@ -367,6 +368,8 @@ export function allocationMonthsTable({
   allocations: readonly Allocation[];
   // The planning settings' Default buffer, which Remaining includes, for a reader sent it.
   bufferPercent?: number | undefined;
+  // The hours a whole month gives, which the people allocated to a work are worked out from.
+  monthHours?: number | undefined;
   // Whether the rows are grouped by what each is allocated to, whose totals are hours.
   byWork: boolean;
   // Whether it may be, for a reader who sees the planning settings, since its hours tell them.
@@ -425,12 +428,13 @@ export function allocationMonthsTable({
                       : allocatedHours(
                           allocations,
                           work.id,
-                          countedTo(work.effort, show, currentMonth),
+                          countedOver(work.effort, show, currentMonth),
                           show,
                         )
                   }
                   show={show}
                   bufferPercent={bufferPercent}
+                  monthHours={monthHours}
                 />
               )),
             ]
