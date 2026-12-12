@@ -170,7 +170,7 @@ Run the test cases in order, in about 35 minutes, straight after [Staffing the W
 
 - [ ] `377A` Select **Submit 2 changes for approval…**.
   - **Expected:**
-    - A notification reads "Submitted 2 changes. 1 waits for another draft."
+    - A notification reads "Submitted 2 changes. 1 waits for Tomas Reed's draft."
     - The top bar shows **Private (1)**.
   - **Notes:**
 

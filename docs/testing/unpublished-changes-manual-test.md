@@ -298,7 +298,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `A2CB` Select the **⋯** at the end of her first row.
   - **Expected:**
     - **Submit for approval…** is greyed out.
-    - Above the table, in grey text: "Engineering Operations Manager's draft is waiting."
+    - Under it, in small grey text: "Engineering Operations Manager's draft is waiting."
     - **Discard private change** is not greyed out.
   - **Notes:**
 
@@ -314,7 +314,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `E858` Select **Submit 2 changes for approval…**.
   - **Expected:**
-    - A notification reads "Submitted 2 changes. 1 waits for another draft."
+    - A notification reads "Submitted 2 changes. 1 waits for Engineering Operations Manager's draft."
     - The top bar shows **Private (1)**.
   - **Notes:**
 
@@ -327,7 +327,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `31A9` Select **Private (1)** in the top bar.
   - **Expected:**
     - **Submit 1 change for approval…** is greyed out.
-    - Above the table, in grey text: "Engineering Operations Manager's draft is waiting."
+    - Under it, in small grey text: "Engineering Operations Manager's draft is waiting."
   - **Notes:**
 
 - [ ] `E606` Select **Show on Drafts**.
@@ -361,7 +361,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `A19C` Search for `Viktoria Holmberg`.
-  - **Expected:** One row is shown, whose **Record** reads 'Viktoria Holmberg'.
+  - **Expected:** Two rows are shown, whose **Record** reads 'Viktoria Holmberg' and 'Simone Jean'.
   - **Notes:**
 
 - [ ] `1FB6` Tick the box before 'Viktoria Holmberg'.
