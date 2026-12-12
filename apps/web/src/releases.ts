@@ -54,6 +54,7 @@ import {
   liveRecordsOf,
   undoDrafts,
   withDraftsUndone,
+  withRecordChanged,
 } from "./live-records.ts";
 import type { CellRecord, GridRecord } from "./record-table.ts";
 import { withCellChange } from "./added-columns.ts";
@@ -413,47 +414,62 @@ export const draftedStreams = (
     releases: keptWhenApplied(undoReleases(stream.releases, rejected)),
   }));
 
-const withDiscarded = <
-  Rec extends GridRecord & { draft?: { live: object } | undefined },
->(
-  records: readonly Rec[],
-  id: string,
-  liveRecords: (records: readonly Rec[]) => Rec[],
-): Rec[] =>
-  records.flatMap((record) => {
-    if (record.id !== id) return [record];
-    const shown = discardedRecord(record, liveRecords);
-    return shown === undefined ? [] : [shown];
-  });
+const discarding =
+  <Rec extends GridRecord & { draft?: { live: object } | undefined }>(
+    liveRecords: (records: readonly Rec[]) => Rec[],
+  ) =>
+  (records: readonly Rec[], id: string): Rec[] =>
+    withRecordChanged(records, id, (record) =>
+      discardedRecord(record, liveRecords),
+    );
+
+const discardedStreams = discarding<ReleaseStream>((streams) =>
+  undoStreams(streams, everyDraft),
+);
+const discardedPatterns = discarding<CyclePattern>((patterns) =>
+  undoDrafts(patterns, everyDraft),
+);
+const discardedReleases = discarding<Release>((releases) =>
+  undoReleases(releases, everyDraft),
+);
 
 // The schedules once the user discards a record's draft, shown at once as the server will answer.
 // Cycles are worked out by the server, so they follow on the next read.
 export const withDraftDiscarded = (
   data: ReleaseStreams,
   { type, id }: RecordRef,
-): ReleaseStreams => ({
-  ...data,
-  streams: (type === "release-stream"
-    ? withDiscarded(data.streams, id, (streams) =>
-        undoStreams(streams, everyDraft),
-      )
-    : data.streams
-  ).map((stream) => ({
-    ...stream,
-    patterns:
-      type === "cycle-pattern"
-        ? withDiscarded(stream.patterns, id, (patterns) =>
-            undoDrafts(patterns, everyDraft),
-          )
-        : stream.patterns,
-    releases:
-      type === "release"
-        ? withDiscarded(stream.releases, id, (releases) =>
-            undoReleases(releases, everyDraft),
-          )
-        : stream.releases,
-  })),
-});
+): ReleaseStreams => {
+  const has = (records: readonly { id: string }[]) =>
+    records.some((record) => record.id === id);
+  const inHolder = (
+    holds: (stream: ReleaseStream) => boolean,
+    change: (stream: ReleaseStream) => ReleaseStream,
+  ): ReleaseStreams => ({
+    ...data,
+    streams: data.streams.map((stream) =>
+      holds(stream) ? change(stream) : stream,
+    ),
+  });
+  if (type === "release-stream") {
+    return { ...data, streams: discardedStreams(data.streams, id) };
+  }
+  if (type === "cycle-pattern") {
+    return inHolder(
+      ({ patterns }) => has(patterns),
+      (stream) => ({
+        ...stream,
+        patterns: discardedPatterns(stream.patterns, id),
+      }),
+    );
+  }
+  return inHolder(
+    ({ releases }) => has(releases),
+    (stream) => ({
+      ...stream,
+      releases: discardedReleases(stream.releases, id),
+    }),
+  );
+};
 
 // The tables sent with the schedules that take added columns, by where the data holds them.
 const columnsHeldAs = {

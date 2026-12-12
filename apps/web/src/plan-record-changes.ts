@@ -18,7 +18,7 @@ import { withPendingChange } from "./pending-changes.ts";
 import { noValues, withCellChange } from "./added-columns.ts";
 import type { CellChange, CellSource } from "./cell-kinds.tsx";
 import { pendingDraft, unsavedKeyNumber } from "./drafts.ts";
-import { discardedRecord } from "./live-records.ts";
+import { discardedRecord, withRecordChanged } from "./live-records.ts";
 import { livePlanRecords, type PlanChange } from "./plan-table.tsx";
 import {
   namersIn,
@@ -76,14 +76,7 @@ export function withRecord(
   change: (record: PlanRecord) => PlanRecord | undefined,
 ): ProjectPlan {
   const { all, withAll } = operationsOf(kind);
-  return withAll(
-    plan,
-    all(plan).flatMap((record) => {
-      if (record.id !== id) return [record];
-      const next = change(record);
-      return next === undefined ? [] : [next];
-    }),
-  );
+  return withAll(plan, withRecordChanged(all(plan), id, change));
 }
 
 export function withAdded(
