@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI test of discarding someone else's waiting draft privately: the row shows the account's own
-// change, ringed, saying what it does, above the waiting draft and Live.
+// change, ringed, saying what it does, above the waiting draft and Live, which marks the live values
+// the waiting draft changes.
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
@@ -26,7 +27,7 @@ test("shows a private discard of a waiting draft on its row, ringed, above the d
   await page.getByRole("menuitem", { name: "Discard draft" }).click();
 
   // Then the account's own change comes first, ringed, saying it discards the draft, then the
-  // waiting draft, then Live
+  // waiting draft, then Live, marking the live value the waiting draft changes
   await expect(rows).toHaveCount(3);
   await expect(rows.first()).toContainText("Discards the draft, private");
   await expect(rows.first().locator("[class*=privateMark]")).toHaveCount(1);
@@ -38,6 +39,16 @@ test("shows a private discard of a waiting draft on its row, ringed, above the d
   await expect(description).toContainText("Draft: filled in");
   await expect(rows.nth(1)).not.toContainText("Discards the draft");
   await expect(rows.nth(2)).toHaveClass(/recordLiveRow/u);
-
+  await expect(
+    rows.nth(2).locator("td", { hasText: "Mar 2027" }),
+  ).toContainText("live");
   expect(await settleChangesSince(page, noted, "discard")).toBe(true);
+
+  // And under Live only, the value the waiting draft changes is marked as live
+  await page.goto("/features?show=live");
+  const live = grid.getByRole("row", { name: /Mobile Approvals/u });
+  await expect(live).toHaveCount(1);
+  await expect(live.getByRole("gridcell", { name: /Mar 2027/u })).toContainText(
+    "A change is waiting for approval",
+  );
 });

@@ -5,12 +5,14 @@
 
 import type { Choice, Field, List, Show } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
+import { recordMark } from "./draft-marks.ts";
 import { type DraftSelection, decidable, noDrafts } from "./drafts.ts";
 import {
   cellDraftOf,
   choiceRenamings,
   draftColumn,
   fromShared,
+  liveRowDraft,
   ownChanges,
   renamedValue,
   renamedWas,
@@ -388,6 +390,40 @@ describe("a private change over a published draft", () => {
     expect(ownChanges(changed, columns, mine, undefined, live)).toEqual(
       changed,
     );
+  });
+
+  it("marks as live the values a published draft changes under a private discard of it", () => {
+    const published = {
+      action: "changed" as const,
+      state: "waiting" as const,
+      fields: {},
+      changed: ["site", "level"],
+    };
+    const discarding: GridDraft = {
+      ...waiting,
+      action: "changed",
+      changed: [],
+      takesBack: true,
+      unpublished: true,
+      shared: published,
+    };
+    const marking = liveRowDraft(discarding);
+    expect(marking.changed).toEqual(["site", "level"]);
+    expect(recordMark(marking, new Set(["site", "level"]))).toBeUndefined();
+    const changing: GridDraft = {
+      ...waiting,
+      action: "changed",
+      changed: ["site", "level"],
+      unpublished: true,
+      shared: published,
+    };
+    expect(liveRowDraft(changing).changed).toEqual(["site", "level"]);
+    const plain: GridDraft = {
+      ...waiting,
+      action: "changed",
+      changed: ["level"],
+    };
+    expect(liveRowDraft(plain)).toBe(plain);
   });
 
   it("marks in the published draft's row only the values it changes", () => {
