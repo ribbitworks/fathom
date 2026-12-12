@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI tests of a Calculated end date on Proposals: each field it needs named, a fixed team of no one
-// refused, and the column added once its team is a number of people, working out each day.
+// refused, and the column added once its team is a number of people, working out each day; and a
+// team size's End offering all but its Start's column.
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
@@ -72,4 +73,35 @@ test("names each field needed, refuses no people, then adds an end date for a fi
   await expect(row.getByRole("gridcell").nth(column)).toHaveText(
     /^[A-Z][a-z]{2} \d{1,2}, \d{4}$/u,
   );
+});
+
+test("offers in a team size's End all but the column chosen in its Start", async ({
+  page,
+}) => {
+  // Given the Product Manager in New column on Proposals, adding a Calculated team size from Kick-off
+  await page.goto("/projects");
+  await page.getByRole("tab", { name: "Proposals" }).click();
+  await expect(page.getByRole("grid", { name: "Proposals" })).toBeVisible();
+  await page.getByRole("button", { name: "New column" }).click();
+  const dialog = page.getByRole("dialog", { name: "New column" });
+  const choose = async (label: string, option: string) => {
+    await dialog.getByRole("combobox", { name: label, exact: true }).click();
+    await page.getByRole("option", { name: option, exact: true }).click();
+  };
+  await choose("Type", "Calculated team size");
+  await choose("Start", "Kick-off");
+
+  // When End is opened
+  await dialog.getByRole("combobox", { name: "End", exact: true }).click();
+
+  // Then Kick-off isn't offered, but A fixed date and Today are
+  await expect(
+    page.getByRole("option", { name: "Today", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("option", { name: "A fixed date", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("option", { name: "Kick-off", exact: true }),
+  ).toHaveCount(0);
 });

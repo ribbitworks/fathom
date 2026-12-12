@@ -334,7 +334,7 @@ describe("the New column dialog", () => {
     ]);
   });
 
-  it("offers in End all but the column chosen in Start, and A fixed date and Today in both", async () => {
+  it("offers in End all but the column chosen in Start, with A fixed date and Today", async () => {
     // Given a Calculated duration starting on Contract award
     const { dialog } = await openNewColumn({
       "GET /api/people": peopleHolding(people, fields),

@@ -87,7 +87,7 @@ describe("a calculated cell in the shared table", () => {
     ]);
   });
 
-  it("is marked under Live only only by a draft changing what it shows", () => {
+  it("is marked under Live only just by a draft changing what it shows", () => {
     // When the gadgets are shown live only
     const cells = openForCells("live");
 

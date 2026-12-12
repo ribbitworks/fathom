@@ -302,7 +302,7 @@ A calculated column works out each person's value from their other columns, so y
 
 1. Choose **Start**: a person's own **Start** or **End**, one of the table's **Date** columns, **A fixed date**, which you then type, or **Today**. For example, **Start** plus `3 mo` gives the end of a probation.
 1. For a **Calculated date**, choose **Add**: one of the table's **Duration** columns, or **A fixed duration**: type its number in **Duration**, such as `10`, and choose its unit beside it, such as **Working days**.
-1. For a **Calculated duration**, choose **End**, from the same choices as **Start** but the one chosen there.
+1. For a **Calculated duration**, choose **End**, from the same choices as **Start** but the column chosen there.
 
 At least one of the two must be a column, since the same value on every row would never change. **Today** with a fixed date or a fixed duration is allowed, as it changes each day.
 
