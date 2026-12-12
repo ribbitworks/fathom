@@ -176,7 +176,7 @@ describe("a calculated date on a private page", () => {
     // Then it is refused, naming the column that uses it
     expect([removed.statusCode, errorOf(removed)]).toEqual([
       409,
-      `${String(field?.name)} works out from Award, so change or remove ${String(field?.name)} first`,
+      `${String(field?.name)} works out from Award, so change or remove ${String(field?.name)} first.`,
     ]);
   });
 
@@ -214,7 +214,7 @@ describe("a calculated date on a private page", () => {
 
     // Then it is refused, naming the left-most
     expect(errorOf(removed)).toBe(
-      `${String(named)} works out from Award, so change or remove ${String(named)} first`,
+      `${String(named)} works out from Award, so change or remove ${String(named)} first.`,
     );
   });
 });
@@ -347,7 +347,7 @@ describe("a private page's Date column used by a calculated column", () => {
     // Then it is refused, naming the calculated date
     expect([moved.statusCode, errorOf(moved)]).toEqual([
       409,
-      `${column.name} works out from Award, so give ${column.name} that class first`,
+      `${column.name} works out from Award, so give ${column.name} that class first.`,
     ]);
   });
 });
@@ -459,7 +459,7 @@ describe("a team size or end date on a private page", () => {
     // Then it is refused, naming it
     expect([changed.statusCode, errorOf(changed)]).toEqual([
       400,
-      `${ending.name} would work from itself`,
+      `${ending.name} would work from itself.`,
     ]);
   });
 
@@ -524,7 +524,7 @@ describe("a team size or end date on a private page", () => {
     // Then it is refused, naming the end date
     expect([undoing.statusCode, errorOf(undoing)]).toEqual([
       409,
-      `${ending.name} works out from ${sizing.name}, so change or remove ${ending.name} first`,
+      `${ending.name} works out from ${sizing.name}, so change or remove ${ending.name} first.`,
     ]);
   });
 

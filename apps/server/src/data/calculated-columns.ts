@@ -107,8 +107,8 @@ const hiddenFollows = (
   const called = String(name);
   return new ConflictError(
     columnTableName(state, id) === privateTable
-      ? `A column on this page follows ${called}, so remove ${called} first`
-      : `A column you can't see follows ${called}, so ${called} ${stays}`,
+      ? `A column on this page follows ${called}, so remove ${called} first.`
+      : `A column you can't see follows ${called}, so ${called} ${stays}.`,
   );
 };
 
@@ -250,7 +250,7 @@ export function refuseWorkingFromItself(
     new BadRequestError(message),
 ): void {
   if (columnsReachedFrom(state, id, field).has(id)) {
-    throw refusal(`${String(field.name)} would work from itself`);
+    throw refusal(`${String(field.name)} would work from itself.`);
   }
 }
 
@@ -280,11 +280,11 @@ export function refuseBringingBackLoop(
       (field) => field !== undefined && columnsFollowed(field).includes(id),
     );
   if (closing === undefined) {
-    throw new ConflictError(`${name} would work from itself`);
+    throw new ConflictError(`${name} would work from itself.`);
   }
   const by = String(closing.name);
   throw new ConflictError(
-    `${by} works out from ${name}, so change or ${letGo} ${by} first`,
+    `${by} works out from ${name}, so change or ${letGo} ${by} first.`,
   );
 }
 
@@ -315,7 +315,7 @@ export function refuseRemovingUsed(
     const user = found.version;
     const called = String(user.name);
     throw new ConflictError(
-      `${called} ${follows(user)} ${String(name)}, so change or remove ${called} first`,
+      `${called} ${follows(user)} ${String(name)}, so change or remove ${called} first.`,
     );
   }
 }
@@ -334,7 +334,7 @@ export function refuseUnapprovedInputs(
       // The column exists as a draft, as refuseUnusableColumns has checked.
       const name = String(draftedField(state, id)?.name);
       throw new ConflictError(
-        `${String(field.name)} ${follows(field)} ${name}, which isn't approved yet, so approve ${name} first or with it`,
+        `${String(field.name)} ${follows(field)} ${name}, which isn't approved yet, so approve ${name} first or with it.`,
       );
     }
   }
@@ -367,7 +367,7 @@ function refuseLooserUser(
     }
     const user = found.version;
     throw new ConflictError(
-      `${String(user.name)} ${follows(user)} ${input}, so give ${String(user.name)} that class first`,
+      `${String(user.name)} ${follows(user)} ${input}, so give ${String(user.name)} that class first.`,
     );
   }
 }

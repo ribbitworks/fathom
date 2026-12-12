@@ -204,6 +204,10 @@ const tooManyRequests = 429;
 // The server's answers refusing the values given, such as a name another record has.
 const refusedValues = new Set([400, 409]);
 
+// Whether the server refused a request for its values, changing nothing.
+export const isRefused = (error: unknown): boolean =>
+  error instanceof ApiError && refusedValues.has(error.status);
+
 // A value the server refused: why, and the field it is about.
 export interface Refusal {
   reason: string;

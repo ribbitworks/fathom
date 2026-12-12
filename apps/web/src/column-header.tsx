@@ -21,6 +21,7 @@ import {
 } from "./drafts.ts";
 import { focusSoon } from "./focus.ts";
 import { frozenAfterMove } from "./frozen-columns.ts";
+import { removalBlockedBy } from "./column-followers.ts";
 import { breaksDown, centred } from "./grid-columns.tsx";
 import { fieldDraftLines } from "./grid-drafts.ts";
 import type { EditingGrid } from "./grid-editing.tsx";
@@ -463,8 +464,13 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
                     Edit column…
                   </Menu.Item>
                   {removesColumn && (
-                    <Menu.Item
+                    <ReasonedItem
                       color="red"
+                      reason={removalBlockedBy(
+                        draftedFields,
+                        field,
+                        tableOrder,
+                      )}
                       onClick={() => {
                         const removed = () => {
                           focusBeside(index);
@@ -480,7 +486,7 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
                       {actions.removeColumnAsks === true
                         ? "Remove column…"
                         : "Remove column"}
-                    </Menu.Item>
+                    </ReasonedItem>
                   )}
                 </>
               )}

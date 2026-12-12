@@ -259,7 +259,7 @@ describe("the columns a lookup follows", () => {
       );
       expect(removed.statusCode).toBe(409);
       expect(errorOf(removed)).toBe(
-        `${field.name} follows ${followed.name}, so change or remove ${field.name} first`,
+        `${field.name} follows ${followed.name}, so change or remove ${field.name} first.`,
       );
     }
   });
@@ -343,10 +343,10 @@ describe("a lookup's class", () => {
     const refusedSites = await moved(sites);
     expect(refusedSites.statusCode).toBe(409);
     expect(errorOf(refusedSites)).toBe(
-      `${sited.name} follows ${sites.name}, so give ${sited.name} that class first`,
+      `${sited.name} follows ${sites.name}, so give ${sited.name} that class first.`,
     );
     expect(errorOf(await moved(positions))).toBe(
-      `${positioned.name} follows ${String(positions?.name)}, so give ${positioned.name} that class first`,
+      `${positioned.name} follows ${String(positions?.name)}, so give ${positioned.name} that class first.`,
     );
   });
 
@@ -373,7 +373,7 @@ describe("a lookup's class", () => {
 
     // Then each move is refused, naming the lookup
     expect(errorOf(await move(`/api/columns/${note.id}/class`))).toBe(
-      `${name(note.id)} follows ${note.name}, so give ${name(note.id)} that class first`,
+      `${name(note.id)} follows ${note.name}, so give ${name(note.id)} that class first.`,
     );
     expect(errorOf(await move("/api/data-classes/startDate"))).toContain(
       `${name("startDate")} follows `,

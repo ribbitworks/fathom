@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for saving changes on a page: that only the latest change made offers Undo, even when an
-// earlier one finishes saving after a later one was made, and which fields leave Cmd+Z to their own
-// undo.
+// earlier one finishes saving after a later one was made, a refused one read again only where it
+// could have changed something, and which fields leave Cmd+Z to their own undo.
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
@@ -294,6 +294,54 @@ describe("a change the server refuses", () => {
     const onRefused = await refusedWith(error);
     expect(onRefused).not.toHaveBeenCalled();
     expect(notifyFailure).toHaveBeenCalledOnce();
+  });
+});
+
+describe("what a change the server refuses reads again", () => {
+  // The reads asked for once a change failed with the error given, and the data shown then.
+  async function readsAfter(error: Error) {
+    const client = new QueryClient();
+    const invalidated = vi.spyOn(client, "invalidateQueries");
+    const { result } = renderHook(
+      () =>
+        useSaving({ queryKey, removed: "Removed elsewhere.", blocked: false }),
+      { wrapper: wrapperFor(client) },
+    );
+    act(() => {
+      result.current.save({
+        next: () => ({ items: [] }),
+        save: () => Promise.reject(error),
+        failure: "Could not save.",
+      });
+    });
+    await waitFor(() => {
+      expect(client.isMutating()).toBe(0);
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    return {
+      reads: invalidated.mock.calls.length,
+      data: client.getQueryData(queryKey),
+    };
+  }
+
+  it("is nothing for a refusal, the data shown as it was", async () => {
+    // When a change is refused as conflicting
+    const after = await readsAfter(
+      new ApiError(409, "Chase by works out from Raised."),
+    );
+
+    // Then nothing is read again, and the data is as it was before the change
+    expect(after).toEqual({ reads: 0, data: { items: ["one"] } });
+  });
+
+  it("is the data and what it changes, for a server error", async () => {
+    // When a change fails on the server
+    const after = await readsAfter(new ApiError(500));
+
+    // Then the data is read again
+    expect(after.reads).toBeGreaterThan(0);
   });
 });
 

@@ -64,7 +64,7 @@ describe("People's own dates in a calculation", () => {
     // Then it's refused, naming the column; moving it to General isn't
     expect(moved.statusCode).toBe(409);
     expect(errorOf(moved)).toBe(
-      `${field.name} works out from Start date, so give ${field.name} that class first`,
+      `${field.name} works out from Start date, so give ${field.name} that class first.`,
     );
     await ok(
       await test.request(cookie, "PUT", "/api/data-classes/startDate", {

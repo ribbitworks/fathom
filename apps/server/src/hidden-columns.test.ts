@@ -162,7 +162,7 @@ describe("a refusal naming no column the actor doesn't see", () => {
         });
       }),
     ).toBe(
-      "Chase by works out from Raised, so change or remove Chase by first",
+      "Chase by works out from Raised, so change or remove Chase by first.",
     );
     expect(
       refusal(() => {
@@ -170,7 +170,7 @@ describe("a refusal naming no column the actor doesn't see", () => {
           hiddenUsers: hiddenColumns(state, general),
         });
       }),
-    ).toBe("A column you can't see follows Raised, so Raised can't be removed");
+    ).toBe("A column you can't see follows Raised, so Raised can't be removed.");
   });
 
   it("refuses moving a column past a follower it doesn't see without naming it", () => {
@@ -205,7 +205,7 @@ describe("a refusal naming no column the actor doesn't see", () => {
         );
       }),
     ).toBe(
-      "A column you can't see follows Raised, so Raised can't take that class",
+      "A column you can't see follows Raised, so Raised can't take that class.",
     );
   });
 
@@ -272,7 +272,7 @@ describe("a refusal naming no column the actor doesn't see", () => {
         refuseBringingBackLoop(state, ids.raised, fromChaseBy);
       }),
     ).toBe(
-      "Chase by works out from Raised, so change or discard Chase by first",
+      "Chase by works out from Raised, so change or discard Chase by first.",
     );
     expect(
       refusal(() => {
@@ -284,6 +284,6 @@ describe("a refusal naming no column the actor doesn't see", () => {
           hiddenColumns(state, general),
         );
       }),
-    ).toBe("Raised would work from itself");
+    ).toBe("Raised would work from itself.");
   });
 });
