@@ -58,7 +58,7 @@ import {
   slotDraft,
 } from "./releases.ts";
 import { ReleasesTabTable } from "./releases-tab-table.tsx";
-import { heldBack } from "./grid-drafts.ts";
+import { heldBack, markingDraft } from "./grid-drafts.ts";
 import { listingFeatures } from "./release-features.tsx";
 import {
   type FeaturesAt,
@@ -97,6 +97,7 @@ const isPart = (key: string): key is ReleasePart => parts.has(key);
 function ReleaseDetails({
   streams,
   rows: { shown, drafted, live },
+  draft,
   canEdit,
   onChange,
   note,
@@ -113,13 +114,14 @@ function ReleaseDetails({
   onFeatures: (at: FeaturesAt) => void;
   showIn: ShowIn;
   rows: ReleaseDetailRows;
+  // The draft the release's values are marked by in the view.
+  draft: ReleaseRow["draft"];
   canEdit: boolean;
   onChange: (part: ReleasePart) => void;
   // What writing the release's note needs, which opens in a panel of its own that the page holds.
   note: ReleaseNote;
   notes: NoteOpening;
 }) {
-  const { draft } = drafted;
   const { closeStale, editingOf } = useRecordEditing<
     ReleaseRow,
     never,
@@ -245,6 +247,8 @@ function ReleasePanel({
   notes: NoteOpening;
   onClose: () => void;
 }) {
+  const ownDraft = markingDraft(rows.drafted.draft, view.show);
+  const slot = markingDraft(release.draft, view.show);
   return (
     <RecordPanel
       id={panelId}
@@ -256,16 +260,17 @@ function ReleasePanel({
       }
       narrow={narrow}
       draft={slotDraft(
-        release.draft,
+        slot,
         new Set([...releaseRowFields, ...added.fields.map(({ id }) => id)]),
       )}
-      nameDraft={release.draft}
+      nameDraft={slot}
       onClose={onClose}
     >
       <ReleaseDetails
         key={release.id}
         streams={streams}
         rows={rows}
+        draft={ownDraft}
         canEdit={canEdit}
         onChange={onChange}
         note={note}
@@ -280,7 +285,7 @@ function ReleasePanel({
         added={added}
         view={view}
         record={rows.shown}
-        ownDraft={rows.drafted.draft}
+        ownDraft={ownDraft}
         canEdit={canEdit}
         onChange={onValue}
         notes={notes}
