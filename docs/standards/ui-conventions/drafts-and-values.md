@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-11"
+last_updated: "2026-12-12"
 ---
 
 # Drafts, Values and Access
@@ -63,7 +63,7 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
 - **Live:** Beside live, a record or value as it is now is drawn under its draft, after a green dot whose tip is Live. It is a light green Live row under a table's row, a Live line under a panel's value or a column's name, and a Live card on the org chart.
   - **A Live row:** A Live row is read only and skipped when moving between cells. It marks each live value under a changed one, rejected drafts' included.
   - **Over a published draft:** A private change to a record whose published draft is waiting or rejected has three rows beside live: the private row, then the published draft's row as everyone else sees it, tinted, with its dots on the values it changes, then the Live row. The private row rings only the values the private change makes; a value the published draft gives keeps that draft's dot and tip. The published draft's row is read only and not heard; Drafts applied shows the private row alone, and Live only the live one.
-    - **A private discard:** A private change discarding the published draft has the same three rows: the private row shows the record as it is live, its ring's tip Discards the draft, private. The published draft still waits, so its Live row, and Live only, mark the live values that draft changes. Discarding a published draft, or a private change over one, shows these rows at once; discarding the private discard itself puts the published draft back.
+    - **A private discard:** A private change discarding the published draft has the same three rows: the private row shows the record as it is live, its ring's tip Discards the draft, private. The published draft still waits, so its Live row, and Live only, mark the live values that draft changes. A private discard of a waiting new record has two rows, since the record is not live: the private row, drawn from the waiting draft with its ring alone, then that draft's row, with no Live row, and Live only leaves it out. Discarding a published draft, or a private change over one, shows these rows at once; discarding the private discard itself puts the published draft back.
     - **Drawn by:** `sharedRow` in `apps/web/src/grid-live-rows.tsx`, from `sharedById` in `apps/web/src/grid-model.tsx`, with `fromShared`, `sharedChanges` and `liveRowDraft` in `apps/web/src/grid-drafts.ts`, and, before the server answers a discard, `discardedRecord` in `apps/web/src/live-records.ts`.
   - **Its facts:** A Live row or line shows the live value's facts, such as Expected after a planned hire's Start, as its draft does.
   - **Drawn by:** `LiveRowMarks` and `LiveLine` in `apps/web/src/status-mark.tsx`, `LiveValue` in `apps/web/src/drafted-value.tsx`, the table's rows in `apps/web/src/grid-row.tsx`, and `Row`'s `liveFacts` in `apps/web/src/record-details.tsx`, each from the column's `facts` of the live record, and in a panel its `detailFacts` too, through `factsInDetails` there.

@@ -293,6 +293,47 @@ describe("a read-only table of drafts", () => {
     expect(rejectedRow.querySelector('[class*="rejectedCell"]')).not.toBeNull();
   });
 
+  it("shows a published draft adding a record under its maker's private discard, with no Live row", () => {
+    // Given g1 only drafted to be added, published, and its maker's private discard of it
+    renderReadOnly({
+      gadgets: [
+        gadget("g1", {
+          code: "NEW",
+          draft: {
+            ...waiting,
+            action: "changed",
+            changed: [],
+            live: { values: {}, links: {} },
+            unpublished: true,
+            takesBack: true,
+            shared: {
+              action: "created",
+              state: "waiting",
+              fields: {
+                name: "Gadget g1",
+                code: "NEW",
+                values: {},
+                links: {},
+              },
+              changed: ["name", "code"],
+            },
+          },
+        }),
+      ],
+    });
+
+    // Then its own row is followed by the published draft's, marking every value, and nothing more
+    const own = cellOf("g1", "code").closest("tr") as HTMLElement;
+    expect(own.className).not.toMatch(/draftRow/);
+    const sharedRow = own.nextElementSibling as HTMLElement;
+    expect(sharedRow.className).toMatch(/sharedRow/);
+    expect(sharedRow.textContent).toContain("NEW");
+    expect(sharedRow.querySelectorAll('[class*="draftCell"]').length).toBe(
+      sharedRow.querySelectorAll("td").length - 1,
+    );
+    expect(sharedRow.nextElementSibling).toBeNull();
+  });
+
   it("works out a published draft's live value under a private change with that draft's record", () => {
     const shown = gadgetTable();
     const live = (_: unknown, one?: Gadget) => `from ${one?.code ?? "nothing"}`;

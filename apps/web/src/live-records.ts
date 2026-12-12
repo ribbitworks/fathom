@@ -32,9 +32,30 @@ interface Undoable {
     | {
         action: "created" | "changed" | "deleted";
         changed: readonly string[];
+        takesBack?: boolean | undefined;
+        shared?: { action: "created" | "changed" | "deleted" } | undefined;
       }
     | undefined;
 }
+
+// Whether a draft is the user's private discard of a published draft adding its record, which is
+// still not live.
+// A draft as far as telling whether it leaves its record not live.
+type AddingDraft =
+  | {
+      action: string;
+      takesBack?: boolean | undefined;
+      shared?: { action: string } | undefined;
+    }
+  | undefined;
+
+export const takesBackAdding = (draft: AddingDraft): boolean =>
+  draft?.takesBack === true && draft.shared?.action === "created";
+
+// Whether a record is only drafted to be added, so not live: by its own draft, or by the waiting
+// draft the user's private discard takes back.
+export const addedOnly = (draft: AddingDraft): boolean =>
+  draft?.action === "created" || takesBackAdding(draft);
 
 export function liveRecordsBy<Rec extends Undoable>(
   records: readonly Rec[],
@@ -47,7 +68,7 @@ export function liveRecordsBy<Rec extends Undoable>(
   return records.flatMap((record): Rec[] => {
     const { draft, ...rest } = record;
     if (draft === undefined) return [record];
-    if (draft.action === "created") return [];
+    if (addedOnly(draft)) return [];
     if (draft.action === "deleted") return [rest as Rec];
     return [whenChanged(record, draft, rest as Rec)];
   });
@@ -340,9 +361,10 @@ export function withPrivateUndone<Rec extends GridRecord>(
     ).map((record) => [record.id, record]),
   );
   return records.flatMap((record) => {
-    const back = undone.get(record.id);
-    if (back === undefined) return [];
     const over = overShared(record);
+    // Taking back an addition changes nothing of the record, so it is as the addition has it.
+    const back = takesBackAdding(record.draft) ? record : undone.get(record.id);
+    if (back === undefined) return [];
     if (over === undefined) return [back];
     const { shared } = over;
     // The shared draft, no longer the user's: what it does, its state, reason and who changed each
@@ -388,9 +410,10 @@ function draftValues(
 }
 
 // A record once the user discards its draft, shown at once as the server will answer: gone where the
-// draft adds it; as it is live where the draft is a private change over no published draft; with
-// the published draft back where it is the user's taking back of that draft; and otherwise as it is
-// live, under the user's private change taking back the published draft.
+// draft adds it privately; as it is live where the draft is a private change over no published
+// draft; with the published draft back where it is the user's taking back of that draft; and
+// otherwise as it is live, or as a published draft adding it has it, under the user's private
+// change taking back the published draft.
 export function discardedRecord<
   Rec extends GridRecord & { draft?: { live: object } | undefined },
 >(
@@ -398,11 +421,13 @@ export function discardedRecord<
   liveRecords: (records: readonly Rec[]) => Rec[],
 ): Rec | undefined {
   const { draft } = record;
-  if (draft?.action === "created") return undefined;
+  if (draft?.action === "created" && draft.unpublished === true) {
+    return undefined;
+  }
   if (draft?.takesBack === true) {
     return withPrivateUndone([record], liveRecords)[0];
   }
-  const [live] = liveRecords([record]);
+  const [live] = draft?.action === "created" ? [record] : liveRecords([record]);
   if (draft === undefined || live === undefined) return live;
   const shared =
     draft.unpublished === true

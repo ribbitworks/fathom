@@ -69,7 +69,7 @@ import {
   isPendingId,
   markingDraft,
 } from "./grid-drafts.ts";
-import { shownSchema } from "./live-records.ts";
+import { addedOnly, shownSchema } from "./live-records.ts";
 import { colourOf } from "./record-table.ts";
 import {
   besideLive,
@@ -659,7 +659,7 @@ export function PersonPanel({
           )}
           {timeline !== undefined &&
             !isHire(person) &&
-            ownDraft?.action !== "created" && (
+            !addedOnly(ownDraft) && (
               <TimelinePreview
                 personId={person.id}
                 shownOn={shownOn}

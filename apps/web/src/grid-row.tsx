@@ -44,6 +44,7 @@ import { blockAttribute } from "./rows-in-view.tsx";
 import { RowTick } from "./row-ticks.tsx";
 import { besideLive, DraftedItem } from "./status-mark.tsx";
 import { tintsBeside } from "./draft-marks.ts";
+import { takesBackAdding } from "./live-records.ts";
 import {
   EmptyCell,
   FirstValue,
@@ -254,7 +255,9 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     // Under a private change over a published draft, the record as that draft has it, which marks
     // the values the private change leaves as it has them.
     const sharedRecord =
-      record !== undefined && liveRecord !== undefined && draft?.unpublished
+      record !== undefined &&
+      draft?.unpublished === true &&
+      (liveRecord !== undefined || takesBackAdding(draft))
         ? sharedById.get(record.id)
         : undefined;
     const sharedDraftIn = (column: Column<Rec, Change>) =>
@@ -681,7 +684,6 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
         )}
       </Table.Tr>,
       sharedRecord !== undefined &&
-        liveRecord !== undefined &&
         besideLive(view.show) &&
         sharedRow(key, sharedRecord, liveRecord),
       record !== undefined &&

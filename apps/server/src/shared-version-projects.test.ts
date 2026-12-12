@@ -6,10 +6,12 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { unique } from "./test-app.ts";
 import {
+  addCustomer,
   addProject,
   approve,
   closeProjectTests,
   projectNamed,
+  readPlan,
   send,
   startProjectTests,
 } from "./test-projects.ts";
@@ -46,6 +48,39 @@ describe("a private change to a project over a published draft", () => {
       takesBack: true,
       shared: {
         fields: expect.objectContaining({ name: published }) as unknown,
+      },
+    });
+    await send("POST", "/api/unpublished/discard");
+  });
+
+  it("comes as taking a waiting new record back, once its maker discards it privately", async () => {
+    // Given a customer the planner adds, published and waiting
+    const customer = await addCustomer();
+
+    // When the planner discards it privately
+    const discarded = await send(
+      "DELETE",
+      `/api/records/customer/${customer.id}/draft`,
+      undefined,
+      { publish: false },
+    );
+    expect(discarded.statusCode, discarded.body).toBe(200);
+
+    // Then the planner still reads it, as taking back the published addition
+    const read = (await readPlan()).customers.find(
+      ({ id }) => id === customer.id,
+    );
+    expect(read).toMatchObject({
+      name: customer.name,
+      draft: {
+        action: "changed",
+        changed: [],
+        unpublished: true,
+        takesBack: true,
+        shared: {
+          action: "created",
+          fields: expect.objectContaining({ name: customer.name }) as unknown,
+        },
       },
     });
     await send("POST", "/api/unpublished/discard");

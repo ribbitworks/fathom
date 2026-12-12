@@ -160,7 +160,7 @@ export function takingBackOfKind(
   return new Map(
     takingBack.flatMap((row): [string, Draft][] => {
       const shared = published.get(row.recordId);
-      return shared === undefined || shared.action === "created"
+      return shared === undefined
         ? []
         : [[row.recordId, { ...toUnpublished(row), shared }]];
     }),

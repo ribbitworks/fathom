@@ -201,6 +201,10 @@ export function drafted(
 ): Recorded | undefined {
   if (draft === undefined) return live;
   if (draft.action === "created") return draft.fields;
+  // Taking back a waiting addition leaves the record as that addition makes it until published.
+  if (live === undefined && takesBack(draft)) {
+    return drafted(live, draft.shared);
+  }
   // A change or removal of someone no longer live, as when seed data is removed, makes no one.
   if (draft.action === "deleted" || live === undefined) return undefined;
   return tidy({ ...live, ...draft.fields });

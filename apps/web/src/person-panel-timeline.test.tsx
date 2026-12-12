@@ -524,6 +524,35 @@ describe("a person's timeline", () => {
     expect(document.getElementById("person-timeline")).toBeNull();
   });
 
+  it("isn't there for a person whose waiting addition its maker discards privately", async () => {
+    const taken = person("8", "Fictional Newcomer", {
+      draft: {
+        action: "changed",
+        changed: [],
+        live: { values: {}, links: {} },
+        state: "waiting",
+        madeBy: "Fictional Editor",
+        madeAt: null,
+        unpublished: true,
+        takesBack: true,
+        shared: {
+          action: "created",
+          state: "waiting",
+          fields: { preferredName: "Fictional Newcomer", values: {} },
+          changed: ["preferredName"],
+        },
+      },
+    });
+    editAnswers({
+      "GET /api/feature-teams": () => Response.json({ teams: [] }),
+      "GET /api/people": peopleAnswer([robin, sasha, uma, taken]),
+    });
+    renderApp("/people?open=E8");
+    await panel("Fictional Newcomer");
+
+    expect(document.getElementById("person-timeline")).toBeNull();
+  });
+
   it("isn't there for a role that doesn't see start and end dates", async () => {
     open({
       "GET /api/session": session(["people:view", "plan:view"]),

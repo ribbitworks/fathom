@@ -16,7 +16,7 @@ import { Icon } from "./icons.tsx";
 import details from "./record-details.module.css";
 import type { LinkedPageOf } from "./column-details.tsx";
 import { releaseColumnKey } from "./feature-table.tsx";
-import { withDraftsUndone, withOwnDrafts } from "./live-records.ts";
+import { addedOnly, withDraftsUndone, withOwnDrafts } from "./live-records.ts";
 import { livePlanRecords } from "./plan-table.tsx";
 import {
   dayOrEmpty,
@@ -253,7 +253,7 @@ export function ProjectMilestones({
                   >
                     Edit…
                   </Menu.Item>
-                  {milestone.draft?.action !== "created" && (
+                  {!addedOnly(milestone.draft) && (
                     <Menu.Item
                       color="red"
                       onClick={() => {
