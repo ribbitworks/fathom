@@ -236,6 +236,32 @@ describe("accepting connections from the proxy", () => {
     }
   });
 
+  it("refuses a connection whose header arrives before the proxy's lookup ends", async () => {
+    // Given a front whose lookup of the proxy answers only once a connection's header has arrived
+    let answer: (addresses: string[]) => void = () => undefined;
+    const url = await frontFor({
+      resolveProxy: () =>
+        new Promise((resolve) => {
+          answer = resolve;
+        }),
+    });
+    const front = fronts.at(-1);
+    front?.once("connection", (serverSide: Socket) => {
+      serverSide.once("data", () => {
+        answer(["192.0.2.1"]);
+      });
+    });
+    let passedOn = false;
+    const passing = () => (passedOn = true);
+    httpsServer.on("connection", passing);
+
+    // Then the connection, from elsewhere, is closed rather than passed on
+    const closed = await refused(url);
+    httpsServer.off("connection", passing);
+    expect(closed).toBe(true);
+    expect(passedOn).toBe(false);
+  });
+
   it("keeps the proxy's known address when a later lookup fails", async () => {
     let lookups = 0;
     const url = await frontFor(
