@@ -241,7 +241,7 @@ Each row's **⋯** menu, and the **⋯** at the top of its details, offers:
 
 - **Submit for approval…** for your own private change.
 - **Discard private change** for your own private change, and **Discard draft** for your own draft, or for a release a change to its schedule's cycles moves, which anyone who changes schedules can discard.
-- **Resubmit** for a rejected draft that couldn't go back to its maker, such as one Fathom made. A rejected draft of yours is your private change again, to submit or discard.
+- **Resubmit** for a rejected draft that couldn't go back to its maker, such as one whose maker's account was deactivated. A rejected draft of yours is your private change again, to submit or discard.
 
 On **Cycles**, a cycle's menu names the change behind it, such as a change to its schedule's cycles, and acts on that change. See [Drafts](drafts.md#submit-or-discard-one-change).
 

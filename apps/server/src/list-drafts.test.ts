@@ -180,10 +180,12 @@ describe("rejecting drafts of lists", () => {
   it("approves a choice only once the list rejected where it stands it is added to is sent again", async () => {
     const list = await draftList();
     const [choice] = await draftChoices(list.id, ["North"]);
-    await rejectedInPlace(test, { type: "list", id: list.id }, "Not yet");
     await rejectedInPlace(
       test,
-      { type: "list-item", id: String(choice?.id) },
+      [
+        { type: "list", id: list.id },
+        { type: "list-item", id: String(choice?.id) },
+      ],
       "Not yet",
     );
     await test.request(
@@ -325,10 +327,11 @@ describe("discarding drafts and sending them again", () => {
     const { list, choices } = await liveList(["A"]);
     const choice = `/api/lists/${list.id}/choices/${String(choices[0]?.id)}`;
     await send("PUT", choice, { label: "Alpha" });
-    await decide("rejection", {
-      choices: [String(choices[0]?.id)],
-      reason: "Keep A",
-    });
+    await rejectedInPlace(
+      test,
+      { type: "list-item", id: String(choices[0]?.id) },
+      "Keep A",
+    );
     expect((await send("DELETE", `${choice}/draft/rejection`)).statusCode).toBe(
       200,
     );

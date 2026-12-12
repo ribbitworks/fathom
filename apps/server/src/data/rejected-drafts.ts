@@ -3,39 +3,34 @@
 // Rejecting drafts: each goes back to its makers as their own private changes, for the approver's
 // reason, and nobody else sees it any more. Part of the data access layer.
 
+import { inChunks, privateChanges, userRoles, users } from "@fathom/db";
+import { type DraftKind, type Tier } from "@fathom/shared";
+import { and, eq, inArray, isNotNull, or } from "drizzle-orm";
+import { type Actor, actorWith } from "../access.ts";
+import { changesBetween, type Change, type Transaction } from "./changes.ts";
 import {
-  changes,
-  changeSets,
-  inChunks,
-  privateChanges,
-  rolePermissions,
-  userRoles,
-  users,
-} from "@fathom/db";
-import {
-  type DraftKind,
-  mostSensitive,
-  seesClass,
-  type Tier,
-  withImplied,
-} from "@fathom/shared";
-import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
-import { type Actor, storedTier } from "../access.ts";
-import {
-  changesBetween,
-  recordChangesAs,
-  type Change,
-  type Transaction,
-} from "./changes.ts";
-import { draftMakers, everything, type Maker } from "./draft-makers.ts";
+  draftMakers,
+  everything,
+  type Maker,
+  readGranted,
+} from "./draft-makers.ts";
 import { asDraft, type Draft, type Recorded } from "./draft-records.ts";
 import {
   deleteDrafts,
-  keepUnpublished,
+  keepGivenBack,
   readDrafts,
   setRejection,
 } from "./drafts.ts";
+import { seesWholeDraft } from "./change-history.ts";
+import { readDraftNow, type DraftNow } from "./draft-now.ts";
+import { readColumnTables } from "./history-visibility.ts";
 import { changedTogether } from "./person-fields.ts";
+import { recordTakingBack } from "./private-withdrawals.ts";
+
+// The fields of each kind that change together, so go back to one maker.
+const togetherOf = new Map<DraftKind, readonly (readonly string[])[]>([
+  ["person", changedTogether],
+]);
 
 type GivenMaker = Pick<Maker, "fieldEditorIds" | "editorIds" | "firstEditorId">;
 
@@ -48,6 +43,7 @@ export function givenBackTo(
   draft: Pick<Draft, "action" | "fields">,
   maker: GivenMaker | undefined,
   receives: (userId: string) => boolean = () => true,
+  together: readonly (readonly string[])[] = [],
 ): Map<string, Recorded> {
   const editors = (maker?.editorIds ?? []).filter(
     (editor): editor is string => editor !== null && receives(editor),
@@ -67,8 +63,8 @@ export function givenBackTo(
       return [field, editor != null && receives(editor) ? editor : last];
     }),
   );
-  for (const together of changedTogether) {
-    const held = together.filter((field) => ownerOf.has(field));
+  for (const group of together) {
+    const held = group.filter((field) => ownerOf.has(field));
     const latest = held
       .map((field) => ownerOf.get(field) as string)
       .sort(
@@ -109,59 +105,6 @@ export function withGivenBack(
   };
 }
 
-// What the history of the records' drafts says of them: the tier each field was last recorded at,
-// whoever changed it, and the role each user last changed each record as.
-interface DraftHistory {
-  tierOf: (id: string) => (field: string) => Tier;
-  roleOf: (id: string, userId: string) => string | null;
-}
-
-async function readDraftHistory(
-  transaction: Transaction,
-  recordType: DraftKind,
-  ids: readonly string[],
-): Promise<DraftHistory> {
-  const tiers = new Map<string, Map<string, Tier>>();
-  const roles = new Map<string, string | null>();
-  for (const chunk of inChunks([...ids])) {
-    const rows = await transaction
-      .select({
-        recordId: changes.recordId,
-        field: changes.field,
-        tier: changes.tier,
-        madeBy: changeSets.madeBy,
-        roleId: changeSets.madeAsRoleId,
-      })
-      .from(changes)
-      .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
-      .where(
-        and(
-          eq(changes.recordType, recordType),
-          inArray(changes.recordId, chunk),
-          eq(changes.draft, true),
-        ),
-      )
-      .orderBy(desc(changeSets.madeAt), desc(changes.id));
-    for (const { recordId, field, tier, madeBy, roleId } of rows) {
-      const fields = tiers.get(recordId) ?? new Map<string, Tier>();
-      if (!fields.has(field)) fields.set(field, storedTier(tier));
-      tiers.set(recordId, fields);
-      const key = `${recordId} ${String(madeBy)}`;
-      if (!roles.has(key)) roles.set(key, roleId);
-    }
-  }
-  return {
-    tierOf: (id) => {
-      const fields = tiers.get(id) ?? new Map<string, Tier>();
-      // A field the history never named, such as one Fathom set, is as sensitive as the most
-      // sensitive the draft holds, rather than trusted to be General.
-      const most = mostSensitive([...fields.values()]);
-      return (field) => fields.get(field) ?? most;
-    },
-    roleOf: (id, userId) => roles.get(`${id} ${userId}`) ?? null,
-  };
-}
-
 // Of the users given, those whose accounts are deactivated, who can no longer have a draft back.
 async function readDeactivated(
   transaction: Transaction,
@@ -194,26 +137,6 @@ async function readHeldRoles(
     }
   }
   return held;
-}
-
-// The permissions each role given grants.
-async function readGranted(
-  transaction: Transaction,
-  roleIds: readonly string[],
-): Promise<Map<string, string[]>> {
-  const granted = new Map<string, string[]>(roleIds.map((id) => [id, []]));
-  for (const chunk of inChunks([...roleIds])) {
-    for (const { roleId, permission } of await transaction
-      .select({
-        roleId: rolePermissions.roleId,
-        permission: rolePermissions.permission,
-      })
-      .from(rolePermissions)
-      .where(inArray(rolePermissions.roleId, chunk))) {
-      granted.get(roleId)?.push(permission);
-    }
-  }
-  return granted;
 }
 
 // The changes a maker's private change set records for what a rejection gives back: each field
@@ -259,29 +182,75 @@ function givenBackChanges(
   );
 }
 
-// What came back was the maker's own, so it starts from the live record, not from the published
-// draft that is gone; a change kept whole starts from nothing, as it did.
-function rebased(
-  startedFrom: Recorded,
-  fields: Recorded,
-  live: Recorded | undefined,
-): Recorded {
-  if (Object.keys(startedFrom).length === 0) return startedFrom;
-  return {
-    ...startedFrom,
-    ...Object.fromEntries(
-      // The fields are the draft's own, just given back.
-      // eslint-disable-next-line security/detect-object-injection
-      Object.keys(fields).map((field) => [field, live?.[field] ?? null]),
-    ),
-  };
-}
-
 interface Giving {
   id: string;
   userId: string;
   action: Draft["action"];
   fields: Recorded;
+}
+
+// The records whose drafts some maker given part back doesn't see whole, by the history's rules,
+// which then stay rejected where they stand: neither a value nor a reason that may repeat one goes
+// to a maker who can't see it. Each maker is judged as the role they last changed the record as, or,
+// with none recorded, as the seed's, as every role they hold.
+async function notSeenWhole(
+  transaction: Transaction,
+  actor: Actor,
+  recordType: DraftKind,
+  giving: readonly Giving[],
+  draftNow: DraftNow,
+): Promise<Set<string>> {
+  const held = await readHeldRoles(
+    transaction,
+    giving
+      .filter(({ id, userId }) => draftNow.roleOf(id, userId) === null)
+      .map(({ userId }) => userId),
+  );
+  const rolesOf = ({ id, userId }: Giving) => {
+    const roleId = draftNow.roleOf(id, userId);
+    return roleId === null ? (held.get(userId) ?? []) : [roleId];
+  };
+  const granted = await readGranted(transaction, [
+    ...new Set(giving.flatMap(rolesOf)),
+  ]);
+  const tables =
+    recordType === "field"
+      ? await readColumnTables(
+          transaction,
+          giving.map(({ id }) => id),
+        )
+      : new Map();
+  const judged = new Map<
+    string,
+    { userId: string; roles: string[]; ids: string[] }
+  >();
+  for (const one of giving) {
+    const roles = rolesOf(one);
+    const key = `${one.userId} ${roles.join(" ")}`;
+    const same = judged.get(key) ?? { userId: one.userId, roles, ids: [] };
+    same.ids.push(one.id);
+    judged.set(key, same);
+  }
+  const unseen = new Set<string>();
+  for (const { userId, roles, ids } of judged.values()) {
+    const [onlyRole] = roles;
+    const maker = actorWith(
+      { id: userId, name: "", email: "" },
+      roles.flatMap((roleId) => granted.get(roleId) ?? []),
+      roles.length === 1 && onlyRole !== undefined ? onlyRole : null,
+      actor.dataClasses,
+    );
+    const sees = (records: readonly string[]) =>
+      seesWholeDraft(
+        transaction,
+        maker,
+        records.flatMap(draftNow.changesOf),
+        tables,
+      );
+    if (await sees(ids)) continue;
+    for (const id of ids) if (!(await sees([id]))) unseen.add(id);
+  }
+  return unseen;
 }
 
 // Rejects the published drafts of the records of one kind given for a reason: each goes back to its
@@ -314,7 +283,7 @@ export async function rejectedIn(
       ),
     ),
   ]);
-  const history = await readDraftHistory(transaction, recordType, found);
+  const draftNow = await readDraftNow(transaction, recordType, found);
   const receives = (userId: string) => !deactivated.has(userId);
   const giving: Giving[] = [];
   for (const id of found) {
@@ -323,39 +292,17 @@ export async function rejectedIn(
       draft,
       makers.get(id),
       receives,
+      togetherOf.get(recordType) ?? [],
     )) {
       giving.push({ id, userId, action: draft.action, fields });
     }
   }
-  const adders = giving.filter(({ action }) => action === "created");
-  // A change recorded as no role, such as the seed's, is judged by every role its maker holds.
-  const held = await readHeldRoles(
+  const unseen = await notSeenWhole(
     transaction,
-    adders
-      .filter(({ id, userId }) => history.roleOf(id, userId) === null)
-      .map(({ userId }) => userId),
-  );
-  const rolesOf = (id: string, userId: string) => {
-    const roleId = history.roleOf(id, userId);
-    return roleId === null ? (held.get(userId) ?? []) : [roleId];
-  };
-  const granted = await readGranted(transaction, [
-    ...new Set(adders.flatMap(({ id, userId }) => rolesOf(id, userId))),
-  ]);
-  // An addition holding a value its adder's role doesn't see stays rejected where it stands, so
-  // the value is neither shown to them nor lost when they submit it.
-  const unseen = new Set(
-    adders
-      .filter(({ id, userId, fields }) => {
-        const permissions = withImplied(
-          rolesOf(id, userId).flatMap((roleId) => granted.get(roleId) ?? []),
-        );
-        const tierOf = history.tierOf(id);
-        return Object.keys(fields).some(
-          (field) => !seesClass(permissions, tierOf(field)),
-        );
-      })
-      .map(({ id }) => id),
+    actor,
+    recordType,
+    giving,
+    draftNow,
   );
   const going = giving.filter(({ id }) => !unseen.has(id));
   const goingIds = [...new Set(going.map(({ id }) => id))];
@@ -374,72 +321,44 @@ export async function rejectedIn(
       before.set(`${row.recordId} ${row.userId}`, row);
     }
   }
+  await keepGivenBack(
+    transaction,
+    recordType,
+    going.map(({ id, userId, action, fields }) => {
+      const kept = before.get(`${id} ${userId}`);
+      return {
+        userId,
+        id,
+        fields,
+        draft: withGivenBack(action, fields, kept),
+        kept,
+        live: liveOf(id),
+      };
+    }),
+    reason,
+  );
   const byMaker = new Map<string, Giving[]>();
   for (const one of going) {
     byMaker.set(one.userId, [...(byMaker.get(one.userId) ?? []), one]);
   }
   for (const [userId, given] of byMaker) {
-    const made: Change[] = [];
-    for (const { id, action, fields } of given) {
-      const live = liveOf(id);
-      const kept = before.get(`${id} ${userId}`);
-      await keepUnpublished(
-        transaction,
-        userId,
+    const made = given.flatMap(({ id, action, fields }) =>
+      givenBackChanges(
         recordType,
         id,
-        withGivenBack(action, fields, kept),
-        live,
-      );
-      made.push(
-        ...givenBackChanges(
-          recordType,
-          id,
-          { action, fields },
-          live,
-          history.tierOf(id),
-        ),
-      );
-    }
-    // One change set for each maker, as the role they last changed the first record as.
-    const [first] = given as [Giving];
-    await recordChangesAs(
-      transaction,
-      { userId, roleId: history.roleOf(first.id, userId) },
-      asDraft(made),
-      "given-back",
-      true,
+        { action, fields },
+        liveOf(id),
+        draftNow.tierOf(id),
+      ),
     );
-  }
-  const goingByKey = new Map(
-    going.map((one) => [`${one.id} ${one.userId}`, one]),
-  );
-  for (const chunk of inChunks(goingIds)) {
-    for (const row of await transaction
-      .select()
-      .from(privateChanges)
-      .where(
-        and(
-          eq(privateChanges.recordType, recordType),
-          inArray(privateChanges.recordId, chunk),
-        ),
-      )) {
-      const given = goingByKey.get(`${row.recordId} ${row.userId}`);
-      if (given === undefined) continue;
-      await transaction
-        .update(privateChanges)
-        .set({
-          reason,
-          startedFrom: rebased(row.startedFrom, given.fields, liveOf(given.id)),
-        })
-        .where(
-          and(
-            eq(privateChanges.recordType, recordType),
-            eq(privateChanges.recordId, row.recordId),
-            eq(privateChanges.userId, row.userId),
-          ),
-        );
-    }
+    // One change set for each maker, as the role they last changed the first record as, with the
+    // access history taking the values back writes.
+    const [first] = given as [Giving];
+    await recordTakingBack(
+      transaction,
+      { userId, roleId: draftNow.roleOf(first.id, userId) },
+      [{ kind: "given-back", changes: asDraft(made) }],
+    );
   }
   const goneIds = new Set(goingIds);
   await setRejection(
@@ -448,4 +367,37 @@ export async function rejectedIn(
     ids.filter((id) => !goneIds.has(id)),
     { state: "rejected", reason },
   );
+}
+
+// Of the records given, each maker's that a rejection has given back to them, as "user kind id".
+export async function readGivenBack(
+  transaction: Transaction,
+  refs: readonly { recordType: string; recordId: string }[],
+): Promise<Set<string>> {
+  const found = new Set<string>();
+  for (const chunk of inChunks([...refs])) {
+    for (const { userId, recordType, recordId } of await transaction
+      .select({
+        userId: privateChanges.userId,
+        recordType: privateChanges.recordType,
+        recordId: privateChanges.recordId,
+      })
+      .from(privateChanges)
+      .where(
+        and(
+          isNotNull(privateChanges.reason),
+          or(
+            ...chunk.map((ref) =>
+              and(
+                eq(privateChanges.recordType, ref.recordType),
+                eq(privateChanges.recordId, ref.recordId),
+              ),
+            ),
+          ),
+        ),
+      )) {
+      found.add(`${userId} ${recordType} ${recordId}`);
+    }
+  }
+  return found;
 }

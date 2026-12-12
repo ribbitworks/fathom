@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Approving and rejecting drafts, one at a time or several at once, all in one change set. Part of
-// the data access layer.
+// Approving drafts, one at a time or several at once, all in one change set, with the checks
+// rejecting them shares. Part of the data access layer.
 
 import { checkAllocationsAsked, removeAllocationsOf } from "./allocations.ts";
 import { checkRecordsAsked } from "./projects.ts";
@@ -21,12 +21,11 @@ import {
 import {
   type Asking,
   draftKeysOf,
-  draftKey,
   draftKeyParts,
   type DraftsRequest,
   seesEmployment,
 } from "@fathom/shared";
-import { and, eq, inArray, or, sql } from "drizzle-orm";
+import { and, eq, inArray, or } from "drizzle-orm";
 import {
   type Actor,
   requireAnyPermission,
@@ -37,15 +36,12 @@ import { type Change, recordChanges, type Transaction } from "./changes.ts";
 import {
   type Draft,
   drafted,
-  draftTier,
   fitsColumns,
   type Recorded,
   refuseRejected,
-  rejectionChange,
   unseenDraft,
 } from "./draft-records.ts";
 import { lockDrafts, readPersonDrafts } from "./drafts.ts";
-import { rejectedIn } from "./rejected-drafts.ts";
 import {
   draftKeys,
   readDraftAuthors,
@@ -60,24 +56,12 @@ import {
 import { readDecided, refuseBeyondRole } from "./draft-deciders.ts";
 import { currentOn, readLive } from "./people-reads.ts";
 import { personChanges, recordSensitiveChanges } from "./person-fields.ts";
-import { requiredOf, seesPersonField, draftTiers } from "./person-tiers.ts";
-import {
-  approveColumnDrafts,
-  asksForColumns,
-  rejectColumnDrafts,
-} from "./column-approvals.ts";
+import { requiredOf, seesPersonField } from "./person-tiers.ts";
+import { approveColumnDrafts, asksForColumns } from "./column-approvals.ts";
 import { columnsWithAdded } from "./added-columns.ts";
-import {
-  refuseTakenAlongBeyondRole,
-  refuseUsedAcross,
-  withUsedAcross,
-} from "./draft-uses.ts";
+import { refuseTakenAlongBeyondRole, withUsedAcross } from "./draft-uses.ts";
 import { teamsBeforeFills, withFills } from "./fills.ts";
-import {
-  approveTeamsIn,
-  checkTeamsAsked,
-  rejectTeamsIn,
-} from "./feature-team-decisions.ts";
+import { approveTeamsIn, checkTeamsAsked } from "./feature-team-decisions.ts";
 import {
   onTeamsRefusals,
   refuseRemovingOnTeams,
@@ -88,12 +72,8 @@ import {
   refuseRemovingManagers,
   refuseUnmarkingManagers,
 } from "./reporting-refusals.ts";
-import {
-  approveListDrafts,
-  asksForLists,
-  rejectListDrafts,
-} from "./list-approvals.ts";
-import { approveRecordDrafts, rejectRecordDrafts } from "./record-decisions.ts";
+import { approveListDrafts, asksForLists } from "./list-approvals.ts";
+import { approveRecordDrafts } from "./record-decisions.ts";
 import { readOnce } from "./planning-records.ts";
 import { kindOf, readRecordsState, refuseRemovingNamed } from "./records.ts";
 import {
@@ -115,11 +95,7 @@ import {
   refuseRemovingHiresPeople,
   refuseUnmarkingHireManagers,
 } from "./hire-checks.ts";
-import {
-  approveHiresIn,
-  checkHiresAsked,
-  rejectHiresIn,
-} from "./hire-approvals.ts";
+import { approveHiresIn, checkHiresAsked } from "./hire-approvals.ts";
 import {
   discardPrivateOfGone,
   publishedDraftsOf,
@@ -136,7 +112,7 @@ const noDraft = "One of these people has no draft; refresh to see the latest";
 // see, is answered as one that does not exist, so asking reveals nothing; one they see only part of
 // is refused. Values in columns drafted to be added are judged by those columns' tiers, so this is
 // checked before the drafts the people use are read or approved.
-async function seenAsked(
+export async function seenAsked(
   transaction: Transaction,
   actor: Actor,
   ids: readonly string[],
@@ -176,7 +152,7 @@ async function seenAsked(
   return { columns, found, live };
 }
 
-type Seen = Awaited<ReturnType<typeof seenAsked>>;
+export type Seen = Awaited<ReturnType<typeof seenAsked>>;
 
 const sameIds = (first: readonly string[], second: readonly string[]) =>
   first.length === second.length && first.every((id) => second.includes(id));
@@ -457,11 +433,11 @@ async function approvePeopleIn(
   return made;
 }
 
-const allocationIds = (asked: DraftsRequest): string[] =>
+export const allocationIds = (asked: DraftsRequest): string[] =>
   asked.records.flatMap(({ type, id }) => (type === "allocation" ? [id] : []));
 
 // Checks the actor may approve or reject the drafts asked for, after every other change to drafts.
-async function deciding(
+export async function deciding(
   transaction: Transaction,
   actor: Actor,
   asked: DraftsRequest,
@@ -653,166 +629,4 @@ export async function approveDrafts(
     }
     throw error;
   }
-}
-
-// Rejects the drafts asked for, and the rest of any fill they belong to, with a reason, and returns
-// the change set that recorded it: one for the drafts given back to their makers, which starts
-// again who made them, else one for those rejected where they stand.
-export async function rejectDrafts(
-  database: Database,
-  actor: Actor,
-  requested: DraftsRequest,
-  reason: string,
-  asOf?: string,
-): Promise<string | null> {
-  const today = asOf ?? (await readToday(database));
-  return database.transaction(async (transaction) => {
-    await deciding(transaction, actor, requested, "reject");
-    // Dated before what each maker gets back, so starting again who made a draft comes first.
-    const {
-      rows: [decided],
-    } = await transaction.execute<{ at: string }>(
-      sql`SELECT clock_timestamp()::text AS at`,
-    );
-    const madeAt = sql`${String(decided?.at)}::timestamptz`;
-    // A fill is rejected whole, so every area its drafts belong to must be one the actor approves.
-    const asked = await withFills(transaction, actor, requested, today);
-    refuseBeyondRole(
-      actor,
-      (await readDecided(transaction, draftKeysOf(asked))).values(),
-      "reject",
-    );
-    const seen =
-      asked.people.length > 0
-        ? await seenAsked(transaction, actor, asked.people, today)
-        : undefined;
-    await checkAllocationsAsked(
-      transaction,
-      actor,
-      allocationIds(asked),
-      today,
-      "reject",
-    );
-    // Nothing is written before the records' drafts are rejected, so one read serves every step.
-    const readPlan = readOnce(() => readRecordsState(transaction));
-    await checkRecordsAsked(
-      transaction,
-      actor,
-      asked.records,
-      today,
-      "reject",
-      readPlan,
-    );
-    await refuseUsedAcross(transaction, asked, readPlan);
-    // Read before rejecting, so a record whose addition goes back to its maker is taken back from
-    // everyone else's private changes to it as they were.
-    const privateBefore = await readPrivateBefore(
-      transaction,
-      await publishedDraftsOf(
-        transaction,
-        "created",
-        draftKeysOf(asked).map((key) => {
-          const { kind, id } = draftKeyParts(key);
-          return { recordType: kind, recordId: id };
-        }),
-      ),
-    );
-    const made = await rejectRecordDrafts(
-      transaction,
-      actor,
-      asked.records,
-      reason,
-      readPlan,
-    );
-    // Columns first: a column's check reads the drafts of the lists it draws on, which rejecting
-    // gives back to their makers.
-    if (asksForColumns(asked)) {
-      made.push(
-        ...(await rejectColumnDrafts(transaction, actor, asked, reason)),
-      );
-    }
-    if (asksForLists(asked)) {
-      made.push(...(await rejectListDrafts(transaction, actor, asked, reason)));
-    }
-    if (seen !== undefined) {
-      made.push(
-        ...(await rejectPeopleIn(
-          transaction,
-          actor,
-          asked.people,
-          seen,
-          reason,
-        )),
-      );
-    }
-    made.push(
-      ...(await rejectHiresIn(transaction, actor, asked.plannedHires, reason)),
-      ...(await rejectTeamsIn(
-        transaction,
-        actor,
-        asked.featureTeams,
-        reason,
-        today,
-      )),
-    );
-    await recordHiringChanges(transaction, actor.user.id, made);
-    const left = await draftKeys(transaction, made);
-    const stands = (change: Change) =>
-      left.has(draftKey(change.recordType, change.recordId));
-    const inPlace = made.filter(stands);
-    const givenBack = made.filter((change) => !stands(change));
-    const rejected =
-      inPlace.length > 0
-        ? await recordChanges(
-            transaction,
-            actor,
-            inPlace,
-            "rejection",
-            undefined,
-            madeAt,
-          )
-        : null;
-    const gaveBack =
-      givenBack.length > 0
-        ? await recordChanges(
-            transaction,
-            actor,
-            givenBack,
-            "giving-back",
-            undefined,
-            madeAt,
-          )
-        : null;
-    await discardPrivateOfGone(transaction, actor.dataClasses, privateBefore);
-    return gaveBack ?? rejected;
-  });
-}
-
-// The rejections of the drafts of people asked for, each recorded at its draft's tier, judged with
-// the columns drafted to be added as they were seen before any draft was given back.
-async function rejectPeopleIn(
-  transaction: Transaction,
-  actor: Actor,
-  ids: readonly string[],
-  { columns, found, live }: Seen,
-  reason: string,
-): Promise<Change[]> {
-  const made: Change[] = [];
-  for (const id of ids) {
-    const draft = found.get(id) as Draft;
-    const before = live.get(id);
-    made.push(
-      ...rejectionChange(
-        "person",
-        id,
-        draft,
-        reason,
-        draftTier(draftTiers(columns, before, draft), before, draft),
-      ),
-    );
-  }
-  await rejectedIn(transaction, actor, "person", ids, reason, (id) =>
-    live.get(id),
-  );
-  return made;
 }

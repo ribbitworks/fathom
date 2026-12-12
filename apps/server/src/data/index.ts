@@ -60,7 +60,8 @@ import {
   requireAnyPermission,
   requirePermission,
 } from "../access.ts";
-import { approveDrafts, rejectDrafts } from "./approvals.ts";
+import { approveDrafts } from "./approvals.ts";
+import { rejectDrafts } from "./rejections.ts";
 import {
   changePlanningSettings,
   readEffortConversions,

@@ -7,11 +7,15 @@ import { type Database } from "@fathom/db";
 import type { DraftKind } from "@fathom/shared";
 
 import { type Actor } from "../access.ts";
-import { ConflictError, NotFoundError } from "../errors.ts";
+import { NotFoundError } from "../errors.ts";
 import { type Change, recordChanges } from "./changes.ts";
 import { setRejection } from "./drafts.ts";
 import { refuseDiscardingOthers } from "./record-discards.ts";
-import { clearedRejection, type Draft } from "./draft-records.ts";
+import {
+  clearedRejection,
+  type Draft,
+  requireRejected,
+} from "./draft-records.ts";
 import {
   refuseIfDraftsChoose,
   refuseIfUsed,
@@ -118,9 +122,7 @@ export async function resubmitListDraft(
   return drafting(database, maker.user.id, async (transaction, state) => {
     const draft = draftOf(state, kind, listId, choiceId);
     refuseUnseenList(maker, state, listId);
-    if (draft.state !== "rejected") {
-      throw new ConflictError("Only a rejected draft can be resubmitted");
-    }
+    requireRejected(draft);
     const recordType = draftTypeOf(kind);
     const id = kind === "choice" ? (choiceId as string) : listId;
     await setRejection(transaction, recordType, [id], {

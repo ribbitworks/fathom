@@ -394,6 +394,33 @@ function editorSet(transaction: Transaction, editor: string): Promise<string> {
 // make two requests wait on each other in turn.
 const sinceNow = sql`clock_timestamp()`;
 
+// The values of an editor's private change holding the draft given, over what they kept before. A
+// change kept from before own fields were recorded holds its whole draft, so what its maker saw is
+// taken as the published draft, and every field they changed from it becomes theirs.
+function privateValues(
+  row: Pick<Draft, "action" | "fields">,
+  kept: PrivateRow | undefined,
+  published: Draft | undefined,
+  live: Recorded | undefined,
+) {
+  const seen =
+    kept === undefined || Object.keys(kept.startedFrom).length === 0
+      ? published
+      : withOwnFields(published, kept);
+  return {
+    action: row.action,
+    fields: row.fields,
+    writtenAt: new Date(),
+    startedFrom: startedFrom(
+      kept?.startedFrom ?? {},
+      row,
+      seen,
+      published,
+      live,
+    ),
+  };
+}
+
 // Keeps the draft the editor intends for a record as their unpublished draft: none at all when it
 // is the published draft, and one that wants no draft when the editor wants none but there is a
 // published one. It keeps, for each field the editor changes, the value it started from.
@@ -415,29 +442,11 @@ export async function keepUnpublished(
     await transaction.delete(privateChanges).where(editors);
     return;
   }
-  const row = draft ?? noDraft;
   const [kept] = await broughtUpToDate(
     transaction,
     await transaction.select().from(privateChanges).where(editors),
   );
-  // A change kept from before own fields were recorded holds its whole draft, so what its maker saw
-  // is taken as the published draft, and every field they changed from it becomes theirs.
-  const seen =
-    kept === undefined || Object.keys(kept.startedFrom).length === 0
-      ? published
-      : withOwnFields(published, kept);
-  const values = {
-    action: row.action,
-    fields: row.fields,
-    writtenAt: new Date(),
-    startedFrom: startedFrom(
-      kept?.startedFrom ?? {},
-      row,
-      seen,
-      published,
-      live,
-    ),
-  };
+  const values = privateValues(draft ?? noDraft, kept, published, live);
   const setId = await editorSet(transaction, editor);
   await transaction
     .insert(privateChanges)
@@ -569,3 +578,89 @@ export const addPersonDrafts = (
     "person",
     added.map(({ id, fields }) => ({ id, fields: tidy(fields) })),
   );
+
+// What a rejection gives one maker back of a record, over the private change they kept before.
+export interface GivenBack {
+  userId: string;
+  id: string;
+  // The fields given back, and the draft the maker keeps with them.
+  fields: Recorded;
+  draft: Pick<Draft, "action" | "fields">;
+  kept: PrivateRow | undefined;
+  live: Recorded | undefined;
+}
+
+// Keeps what a rejection gives each maker back as their private change, rejected for the reason,
+// written for many records at once once their published drafts are gone. What came back was the
+// maker's own, so each field given back starts from its live value, not from the draft that is gone.
+export async function keepGivenBack(
+  transaction: Transaction,
+  recordType: DraftKind,
+  given: readonly GivenBack[],
+  reason: string,
+): Promise<void> {
+  const brought = new Map(
+    (
+      await broughtUpToDate(
+        transaction,
+        given.flatMap(({ kept }) => (kept === undefined ? [] : [kept])),
+      )
+    ).map((row) => [`${row.recordId} ${row.userId}`, row]),
+  );
+  const rows = [];
+  for (const { userId, id, fields, draft, live } of given) {
+    const values = privateValues(
+      draft,
+      brought.get(`${id} ${userId}`),
+      undefined,
+      live,
+    );
+    rows.push({
+      recordType,
+      recordId: id,
+      userId,
+      setId: await editorSet(transaction, userId),
+      since: sinceNow,
+      reason,
+      ...values,
+      startedFrom: fromLive(values.startedFrom, fields, live),
+    });
+  }
+  for (const chunk of inChunks(rows)) {
+    await transaction
+      .insert(privateChanges)
+      .values(chunk)
+      .onConflictDoUpdate({
+        target: [
+          privateChanges.recordType,
+          privateChanges.recordId,
+          privateChanges.userId,
+        ],
+        set: {
+          action: sql`excluded.action`,
+          fields: sql`excluded.fields`,
+          writtenAt: sql`excluded.written_at`,
+          startedFrom: sql`excluded.started_from`,
+          reason: sql`excluded.reason`,
+        },
+      });
+  }
+}
+
+// Where a change starts from once the fields given came back from a draft that is gone: each from
+// its live value. A change kept whole starts from nothing, as it did.
+function fromLive(
+  started: Recorded,
+  fields: Recorded,
+  live: Recorded | undefined,
+): Recorded {
+  if (Object.keys(started).length === 0) return started;
+  return {
+    ...started,
+    ...Object.fromEntries(
+      // The fields are the draft's own, just given back.
+      // eslint-disable-next-line security/detect-object-injection
+      Object.keys(fields).map((field) => [field, live?.[field] ?? null]),
+    ),
+  };
+}

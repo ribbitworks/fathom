@@ -516,7 +516,7 @@ export function namedInDraft(change: StoredChange): string[] {
 }
 
 // The owners a change to a draft names, with the people a Record column of the plan adds or removes.
-const ownersInDraft = (change: StoredChange): string[] =>
+export const ownersInDraft = (change: StoredChange): string[] =>
   linksOnPlan(change)
     ? linkedPeopleChanged(change.oldValue, change.newValue)
     : ownersNamedBy(change);

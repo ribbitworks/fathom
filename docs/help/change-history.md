@@ -25,6 +25,7 @@ When a save changed many records, a button such as **Show 3 more** lists the res
 
 - **Undoing a change** adds a new entry that puts the old values back. Nothing is ever taken out of the history.
 - **A rejection** is left out when the draft it rejected held details you can't see, or named someone you don't see, since its reason may repeat them.
+- **A rejected draft given back** to you shows as rejected, then as your own change again, which only you see. Once you submit it, it shows as your change a second time, as any submitted change does.
 
 ## Where Changes Go
 

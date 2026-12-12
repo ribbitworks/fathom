@@ -290,6 +290,7 @@ Run the test cases in order, in about 35 minutes, straight after [Staffing the W
   - **Expected:** The entries read, newest first:
     - `Odile Brandt` "approved 5 drafts", with a line for the release `Fictional Spring`
     - `Priya Lund` "drafted changes to the release Fictional Spring in Fictional Mainline"
+    - `Priya Lund` "drafted adding the release Fictional Spring in Fictional Mainline"
     - `Tomas Reed` "rejected the draft of" the release, with the reason "Fictional reason: ship it at the end of the second cycle."
     - `Priya Lund`'s entries from [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md), among them "drafted adding the release Fictional Spring in Fictional Mainline"
   - **Notes:**

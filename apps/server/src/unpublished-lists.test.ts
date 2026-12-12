@@ -5,7 +5,7 @@
 
 import { type Choice, type Field, type List } from "@fathom/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { unique } from "./test-app.ts";
+import { rejectedInPlace, unique } from "./test-app.ts";
 import {
   test,
   alice,
@@ -101,8 +101,12 @@ describe("drafts of lists and choices, until published", () => {
     expect(await listOf(approver, list.id)).toMatchObject({ name: renamed });
 
     // The published drafts are decided while others are still changing them.
+    await rejectedInPlace(
+      test,
+      { type: "list", id: list.id },
+      "Fictional reason",
+    );
     for (const [asking, asked] of [
-      ["rejection", { lists: [list.id] }],
       ["approval", { choices: [first.id] }],
       ["approval", { orders: [list.id] }],
     ] as const) {
