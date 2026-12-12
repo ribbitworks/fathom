@@ -156,6 +156,41 @@ describe("a read-only table's rows under a private change over a published draft
     expect(rejectedRow.querySelector('[class*="rejectedCell"]')).not.toBeNull();
   });
 
+  it("leaves a value kept from a rejected published draft only semibold on the private row", () => {
+    // Given g1's private change to its code over a rejected published draft that renamed it too
+    renderReadOnly({
+      gadgets: [
+        gadget("g1", {
+          code: "MINE",
+          name: "Theirs",
+          draft: {
+            ...waiting,
+            action: "changed",
+            changed: ["code", "name"],
+            live: { code: "OLD", name: "Gadget g1", values: {}, links: {} },
+            unpublished: true,
+            shared: {
+              action: "changed",
+              state: "rejected",
+              fields: { code: "THEIRS", name: "Theirs", values: {}, links: {} },
+              changed: ["code", "name"],
+            },
+          },
+        }),
+      ],
+    });
+
+    // Then the private row keeps the rejected draft's dot on the name, untinted, and the rejected
+    // draft's row tints it
+    expect([
+      marksOf(cellOf("g1", "name")),
+      marksOf(sharedCellOf("g1", "name")),
+    ]).toEqual([
+      ["changedValue", "draftRejected"],
+      ["rejectedCell", "draftRejected"],
+    ]);
+  });
+
   it("keeps another record's draft's mark on the published draft's row, on a value neither changes", () => {
     // Given g1's private change over its published draft, both changing its code, and another
     // record's waiting draft changing the name g1 shows
@@ -183,12 +218,13 @@ describe("a read-only table's rows under a private change over a published draft
       ],
     });
 
-    // Then the published draft's row marks the name as its own row does
+    // Then both rows mark the name with that draft's dot, tinted on the published draft's row and
+    // only semibold on the untinted private row
     expect([
       marksOf(cellOf("g1", "name")),
       marksOf(sharedCellOf("g1", "name")),
     ]).toEqual([
-      ["draftCell", "draftMark"],
+      ["changedValue", "draftMark"],
       ["draftCell", "draftMark"],
     ]);
   });
@@ -254,7 +290,7 @@ describe("a read-only table's rows under a private change over a published draft
     ]);
   });
 
-  it("tints another record's draft on the published draft's row by its state, as the own row does", () => {
+  it("tints another record's draft on the published draft's row by its state, and leaves it only semibold on the private row", () => {
     // Given g1's private change over its published draft, both changing its code, with another
     // record's draft changing its name, rejected, and the user's own private draft
     const withNameDraft = (other: Partial<GridDraft>) => {
@@ -286,13 +322,14 @@ describe("a read-only table's rows under a private change over a published draft
       return marks;
     };
 
-    // Then both rows mark the rejected one as rejected, and leave the private one only semibold
+    // Then the published draft's row marks the rejected one as rejected, the untinted private row
+    // only semibold with its red dot, and both leave the private one only semibold
     expect([
       withNameDraft({ state: "rejected" }),
       withNameDraft({ unpublished: true }),
     ]).toEqual([
       [
-        ["rejectedCell", "draftRejected"],
+        ["changedValue", "draftRejected"],
         ["rejectedCell", "draftRejected"],
       ],
       [
@@ -413,6 +450,42 @@ describe("a read-only table's rows under a private change over a published draft
       ],
     });
     expect(cellOf("g1", "code").textContent).toContain("from THEIRS");
+  });
+
+  it("leaves unmarked on the published draft's row a value only the private change makes", () => {
+    renderReadOnly({
+      gadgets: [
+        gadget("g1", {
+          code: "MINE",
+          name: "Mine",
+          draft: {
+            ...waiting,
+            action: "changed",
+            changed: ["code", "name"],
+            live: { code: "OLD", name: "Gadget g1", values: {}, links: {} },
+            unpublished: true,
+            // As the server names them: every field the private change makes.
+            shared: {
+              action: "changed",
+              state: "waiting",
+              fields: {
+                code: "THEIRS",
+                name: "Gadget g1",
+                values: {},
+                links: {},
+              },
+              changed: ["code", "name"],
+            },
+          },
+        }),
+      ],
+    });
+
+    expect(marksOf(sharedCellOf("g1", "code"))).toEqual([
+      "draftCell",
+      "draftMark",
+    ]);
+    expect(marksOf(sharedCellOf("g1", "name"))).toEqual([undefined, undefined]);
   });
 
   it("leaves a row the user's private change makes untinted", () => {

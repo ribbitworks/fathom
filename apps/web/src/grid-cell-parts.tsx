@@ -108,13 +108,16 @@ export function FirstValue({
 }
 
 // A value its marking draft changes, beside live: tinted in that draft's state, or, for a private
-// change, only semibold.
-export const markedCellClass = (cellDraft: GridDraft) =>
-  cellDraft.state === "rejected"
-    ? recordTableClasses.rejectedCell
-    : tintsBeside(cellDraft)
-      ? recordTableClasses.draftCell
-      : recordTableClasses.changedValue;
+// change, only semibold. In a private row, another draft's value is only semibold whatever its
+// state, as a renamed choice is; the row's own is faint red where a rejection gave it back.
+export const markedCellClass = (cellDraft: GridDraft, rowDraft?: GridDraft) =>
+  rowDraft !== undefined && !tintsBeside(rowDraft) && cellDraft !== rowDraft
+    ? recordTableClasses.changedValue
+    : cellDraft.state === "rejected"
+      ? recordTableClasses.rejectedCell
+      : tintsBeside(cellDraft)
+        ? recordTableClasses.draftCell
+        : recordTableClasses.changedValue;
 
 // A value another draft changes, by renaming a choice it holds or as another record's draft: in a
 // tinted row, tinted as that draft's state; else only semibold.

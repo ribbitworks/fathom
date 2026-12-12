@@ -510,7 +510,7 @@ Covered by [FT-13](#ft-13-people-grouped-by-feature-teams).
     - **Members** doesn't list "SDET, TBD-".
     - A **Planned hires** row under **Members** lists "SDET, TBD-" and its number, in grey italics, after a hollow violet dot, followed by "#HIRE-" and a number.
     - Under it, in small grey text, it reads "No target date".
-    - The **Private** button reads "Private (1)".
+    - The **Private** button reads "Private (3)".
   - **Notes:**
 
 - [ ] `2D6E` Select the change button in the **Feature lead** row, type `TBD-`, and choose "SDET, TBD-" and its number.

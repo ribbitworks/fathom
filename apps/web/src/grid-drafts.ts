@@ -397,3 +397,21 @@ export const sharedChanges = <Rec>(
   shared: Rec,
   live: Rec,
 ): boolean => !sameValue(column.value(shared), column.value(live));
+
+// What a row's private change stands over, for a table that makes the row as everyone else sees it
+// itself: that row's draft, with its values shaped as the row's live ones; none without a draft.
+export const sharedBeside = (
+  draft: GridDraft | undefined,
+  fields: NonNullable<GridDraft["shared"]>["fields"],
+): Pick<GridDraft, "shared"> =>
+  draft === undefined
+    ? {}
+    : {
+        shared: {
+          action: draft.action,
+          state: draft.state,
+          fields,
+          changed: draft.changed,
+          reason: draft.reason,
+        },
+      };

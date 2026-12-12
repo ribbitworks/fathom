@@ -128,6 +128,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     | "columns"
     | "view"
     | "recordDraft"
+    | "sharedNamesChanges"
     | "marksRows"
     | "withDrafts"
     | "liveById"
@@ -508,7 +509,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                   cellDraft !== undefined &&
                   besideLive(view.show) &&
                   marksRows
-                    ? markedCellClass(cellDraft)
+                    ? markedCellClass(cellDraft, draft)
                     : "",
                   // In a tinted row, as a value another draft changes; else only semibold.
                   !changes && besideLive(view.show) && marksRows

@@ -104,8 +104,12 @@ const monthTeams = z.record(monthSchema, z.array(z.string()));
 
 // Each month whose teams a draft changes, with the teams then, and the teams whose drafts change
 // those months.
-const draftedMonths = z
-  .object({ teams: monthTeams, by: z.array(z.string()) })
+const monthsDrafted = z.object({ teams: monthTeams, by: z.array(z.string()) });
+
+// Those months as the reader's view of drafts makes them, and, where the reader's private change
+// stands over a published draft changing them, as the published drafts make them.
+const draftedMonths = monthsDrafted
+  .extend({ shared: monthsDrafted.optional() })
   .optional();
 
 // Who was on which team, month by month, as approved, people and planned hires. Which teams someone
@@ -157,6 +161,16 @@ export const teamMonthsSchema = z.object({
       madeBy: draftShape.madeBy,
       madeAs: draftShape.madeAs,
       madeAt: draftShape.madeAt,
+      // The published draft the reader's private change stands over, and who last changed it.
+      shared: z
+        .object({
+          action: draftActionSchema,
+          state: draftShape.state,
+          madeBy: draftShape.madeBy,
+          madeAs: draftShape.madeAs,
+          madeAt: draftShape.madeAt,
+        })
+        .optional(),
     }),
   ),
 });

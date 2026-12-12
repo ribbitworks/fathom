@@ -40,6 +40,8 @@ import { groupedRowId, rankOfNone } from "./row-groups.ts";
 import { type DraftLike, takenBackIn } from "./draft-marks.ts";
 import { type DraftedLabel, TeamLabels } from "./team-labels.tsx";
 import type { TableColumn } from "./table-view.ts";
+import { sharedBeside } from "./grid-drafts.ts";
+import { asPublishedDraft } from "./published-drafts.ts";
 
 type MonthTeam = TeamMonths["teams"][number];
 type TeamDraft = NonNullable<TeamMonths["drafts"]>[number];
@@ -76,6 +78,9 @@ export interface PersonMonths extends MonthRow {
   teamsIn: ReadonlyMap<string, MonthLabel[]>;
   // The person as approved, when a draft changes their months.
   live?: PersonMonths | undefined;
+  // The person as everyone else sees them, where the user's private change stands over a published
+  // team draft changing their months: as the published drafts make them.
+  shared?: PersonMonths | undefined;
 }
 
 type Table = RecordTable<PersonMonths, CellChange, CellChange>;
@@ -191,7 +196,10 @@ export const anyMonthKey = "any-month";
 // whose cells show what the content gives, shaded outside someone's employment.
 
 export function monthGridTable<
-  Rec extends MonthRow & { live?: Rec | undefined },
+  Rec extends MonthRow & {
+    live?: Rec | undefined;
+    shared?: Rec | undefined;
+  },
 >({
   months,
   currentMonth,
@@ -311,6 +319,10 @@ export function monthGridTable<
     countedAs: ({ personId }) => personId,
     columnsFor: () => columns,
     liveRecords: (records) => records.map((record) => record.live ?? record),
+    sharedRecords: (records) =>
+      records
+        .map(({ shared }) => shared)
+        .filter((shared): shared is Rec => shared !== undefined),
     drafts: () => noDrafts(),
     groupings,
     oneLevel: true,
@@ -498,11 +510,12 @@ export function personDraft(
   };
 }
 
-// A month's teams as a draft makes them, with those it adds and those it takes away marked.
+// A month's teams as a draft makes them, with those it adds and those it takes away marked, each
+// by the draft that marks it.
 function draftedLabels(
   live: readonly MonthTeam[],
   drafted: readonly MonthTeam[],
-  draft: DraftLike,
+  draftOfLabel: (teamId: string, change: DraftedLabel) => DraftLike,
 ): MonthLabel[] {
   const liveIds = new Set(live.map(({ id }) => id));
   const draftedIds = new Set(drafted.map(({ id }) => id));
@@ -510,29 +523,46 @@ function draftedLabels(
     ...drafted.map((team): MonthLabel =>
       liveIds.has(team.id)
         ? team
-        : { ...team, drafted: "added", draftedBy: draft },
+        : {
+            ...team,
+            drafted: "added",
+            draftedBy: draftOfLabel(team.id, "added"),
+          },
     ),
     ...live
       .filter(({ id }) => !draftedIds.has(id))
       .map((team): MonthLabel => ({
         ...team,
         drafted: "removed",
-        draftedBy: draft,
+        draftedBy: draftOfLabel(team.id, "removed"),
       })),
   ].sort(byName);
 }
 
+// A team draft as the published one the user's private change stands over, where it is one.
+const publishedOf = (draft: TeamDraft): TeamDraft =>
+  draft.shared === undefined ? draft : asPublishedDraft(draft, draft.shared);
+
 // A person's row as drafts change their months, with the teams added and taken away marked, and
-// the person as approved kept for the Live row.
+// the person as approved kept for the Live row. Under a private change over a published draft, the
+// row as that draft makes it is given too: a team the private change leaves as it has it keeps its
+// mark.
 function draftOf(
   live: PersonMonths,
-  drafted: Drafted,
+  drafted: Pick<Drafted, "teams" | "by">,
   teamsOf: (teamIds: readonly string[]) => MonthTeam[],
   drafts: ReadonlyMap<string, TeamDraft>,
+  published?: PersonMonths,
 ): PersonMonths {
   const draftedMonths = Object.entries(drafted.teams);
   const teamDrafts = drafted.by.map((teamId) => teamDraftOf(drafts, teamId));
   const draft = personDraft(teamDrafts);
+  const labelDraft =
+    (month: string) => (teamId: string, change: DraftedLabel) =>
+      published?.teamsIn
+        .get(month)
+        ?.find(({ id, drafted: was }) => id === teamId && was === change)
+        ?.draftedBy ?? draft;
   return {
     ...live,
     values: { ...live.values, ...drafted.teams },
@@ -540,7 +570,11 @@ function draftOf(
       ...live.teamsIn,
       ...draftedMonths.map(([month, teamIds]): [string, MonthLabel[]] => [
         month,
-        draftedLabels(live.teamsIn.get(month) ?? [], teamsOf(teamIds), draft),
+        draftedLabels(
+          live.teamsIn.get(month) ?? [],
+          teamsOf(teamIds),
+          labelDraft(month),
+        ),
       ]),
     ]),
     draft: {
@@ -549,8 +583,13 @@ function draftOf(
       live: { values: live.values, links: {} },
       ...draft,
       ...lastMaker(teamDrafts),
+      ...sharedBeside(published?.draft, {
+        values: published?.values,
+        links: {},
+      }),
     },
     live: withLiveMarks(live, new Map(draftedMonths), draft),
+    ...(published === undefined ? {} : { shared: published }),
   };
 }
 
@@ -650,6 +689,9 @@ export function teamMonthRecords(
 ): PersonMonths[] {
   const teams = new Map(data.teams.map((team) => [team.id, team]));
   const drafts = new Map(data.drafts.map((draft) => [draft.teamId, draft]));
+  const publishedDrafts = new Map(
+    data.drafts.map((draft) => [draft.teamId, publishedOf(draft)]),
+  );
   // The server lists every team a person's or planned hire's months name.
   const teamsOf = (teamIds: readonly string[]) =>
     teamIds.map((teamId) => teams.get(teamId) as MonthTeam).sort(byName);
@@ -689,8 +731,15 @@ export function teamMonthRecords(
     const drafted =
       months.drafted &&
       draftsApplied(months.drafted, months.teams, drafts, show);
+    const sharedMonths = months.drafted?.shared;
+    const shared =
+      sharedMonths === undefined
+        ? undefined
+        : draftOf(live, sharedMonths, teamsOf, publishedDrafts);
     const record: PersonMonths =
-      drafted === undefined ? live : draftOf(live, drafted, teamsOf, drafts);
+      drafted === undefined
+        ? live
+        : draftOf(live, drafted, teamsOf, drafts, shared);
     if (grouping !== featureTeamGrouping) return [record];
     const teamsInAnyMonth = teamsAcross(
       new Map(
@@ -710,6 +759,9 @@ export function teamMonthRecords(
             ...(record.live === undefined
               ? {}
               : { live: { ...record.live, id, group } }),
+            ...(record.shared === undefined
+              ? {}
+              : { shared: { ...record.shared, id, group } }),
           };
         });
   });

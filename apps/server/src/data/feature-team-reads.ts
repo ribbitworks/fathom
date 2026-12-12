@@ -335,6 +335,8 @@ export interface DraftedTeam extends ReturnType<typeof madeOf> {
   action: Draft["action"];
   state: Draft["state"];
   unpublished: boolean;
+  // The published draft the viewer's private change stands over, and who last changed it.
+  shared?: Pick<Draft, "action" | "state"> & ReturnType<typeof madeOf>;
 }
 
 // The team drafts a viewer sees, with who last changed each as they may see it, and the membership
@@ -344,7 +346,12 @@ export async function readDraftedMemberships(
   reader: Reader,
   viewer: Actor,
   today: string,
-): Promise<{ teams: DraftedTeam[]; records: DraftedMembership[] }> {
+): Promise<{
+  teams: DraftedTeam[];
+  records: DraftedMembership[];
+  // The records the published drafts the viewer's private changes stand over would make.
+  shared: DraftedMembership[];
+}> {
   const draftsNow = await readTeamDrafts(reader, undefined, viewer.user.id);
   const makers = await draftMakers(
     reader,
@@ -358,17 +365,36 @@ export async function readDraftedMemberships(
   });
   const versions = [...draftsNow].map(([teamId, draft]) => {
     const before = live.teams.get(teamId);
-    return { teamId, draft, before, after: drafted(before, draft) };
+    const published = draft.unpublished === true ? draft.shared : undefined;
+    return {
+      teamId,
+      draft,
+      before,
+      after: drafted(before, draft),
+      published,
+      publishedAfter: drafted(before, published),
+    };
   });
   const everyone = await readMembers(
     reader,
-    versions.flatMap(({ after }) => peopleNamed(after)),
+    versions.flatMap(({ after, published, publishedAfter }) => [
+      ...peopleNamed(after),
+      ...(published === undefined ? [] : peopleNamed(publishedAfter)),
+    ]),
     today,
     viewer.user.id,
   );
   const teams: DraftedTeam[] = [];
   const records: DraftedMembership[] = [];
-  for (const { teamId, draft, before, after } of versions) {
+  const shared: DraftedMembership[] = [];
+  for (const {
+    teamId,
+    draft,
+    before,
+    after,
+    published,
+    publishedAfter,
+  } of versions) {
     // A draft adds a team, or changes or removes a live one.
     const named = (after ?? before) as Recorded;
     teams.push({
@@ -378,7 +404,26 @@ export async function readDraftedMemberships(
       state: draft.state,
       unpublished: draft.unpublished === true,
       ...madeOf(makers.get(teamId)),
+      ...(published === undefined
+        ? {}
+        : {
+            shared: {
+              action: published.action,
+              state: published.state,
+              ...madeOf(makers.get(teamId)?.published),
+            },
+          }),
     });
+    if (published !== undefined && publishedAfter !== undefined) {
+      shared.push(
+        ...membershipChanges(
+          teamId,
+          before,
+          withoutLeavers(publishedAfter, everyone),
+          today,
+        ).records,
+      );
+    }
     if (after === undefined) continue;
     records.push(
       ...membershipChanges(
@@ -389,7 +434,7 @@ export async function readDraftedMemberships(
       ).records,
     );
   }
-  return { teams, records };
+  return { teams, records, shared };
 }
 
 // The records approving a team's draft makes: each member it adds joins, and each it removes

@@ -72,6 +72,8 @@ export interface Maker {
   // For a record the viewer changed privately, who last changed each field of the published draft
   // their change stands over, as everyone else sees it.
   sharedFieldEditors?: Map<string, string | null>;
+  // Who last changed that published draft, with the role they acted as and when.
+  published?: Pick<Maker, "madeBy" | "madeAs" | "madeAt">;
 }
 
 // For readers who see every field of a draft, such as those of lists and columns, which are
@@ -312,7 +314,9 @@ export function sharedVersion<Values>(
 }
 
 // Who last changed a draft, with the role they acted as and when, as every read of one names them.
-export const madeOf = (maker: Maker | undefined) => ({
+export const madeOf = (
+  maker: Pick<Maker, "madeBy" | "madeAs" | "madeAt"> | undefined,
+) => ({
   madeBy: maker?.madeBy ?? null,
   madeAs: maker?.madeAs ?? null,
   madeAt: maker?.madeAt.toISOString() ?? null,
@@ -501,7 +505,11 @@ export async function draftMakers(
         recordId,
         sharedMaker === undefined
           ? maker
-          : { ...maker, sharedFieldEditors: sharedMaker.fieldEditors },
+          : {
+              ...maker,
+              sharedFieldEditors: sharedMaker.fieldEditors,
+              published: sharedMaker,
+            },
       );
     }
   }

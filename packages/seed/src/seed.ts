@@ -40,6 +40,7 @@ import { pathToFileURL } from "node:url";
 import { seedAccounts, unseedAccounts } from "./accounts.ts";
 import { seedDiscussions, unseedDiscussions } from "./discussions.ts";
 import { seedPrivatePages, unseedPrivatePages } from "./private-pages.ts";
+import { seedPrivateOverWaiting } from "./private-over-waiting.ts";
 import { seedSavedViews, unseedSavedViews } from "./saved-views.ts";
 import {
   seedDrafts,
@@ -417,10 +418,12 @@ export async function seedCommand(
       // After every published draft, so publishing them leaves these unpublished.
       const people = await seedUnpublishedPeople(database, organization);
       const plan = await seedUnpublishedPlan(database, organization);
+      const overWaiting = await seedPrivateOverWaiting(database, organization);
       if (
         (await seedUnpublishedList(database, organization)) ||
         people ||
-        plan
+        plan ||
+        overWaiting
       ) {
         console.log("Added unpublished changes made by the personas");
       }

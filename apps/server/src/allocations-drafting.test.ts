@@ -481,6 +481,43 @@ describe("unpublished changes", () => {
     }
     await test.request(manager.cookie, "POST", "/api/unpublished/discard");
   });
+
+  it("send the waiting draft they stand over to their maker alone, as it makes the months", async () => {
+    // Given a live allocation of 25% whose waiting draft makes it 50% from next month, and the
+    // Engineering Manager's change to 75% from the month after, not published
+    const { personId, featureId } = await liveAllocation({
+      from: 0,
+      percentage: 25,
+    });
+    await changed({ personId, featureId, percentage: 50, from: month(1) });
+    const response = await change(
+      { personId, featureId, percentage: 75, from: month(2) },
+      manager,
+      false,
+    );
+    expect(response.statusCode, response.body).toBe(200);
+
+    // Then their draft has the waiting one beside it, and the allocator's has none
+    const [theirs, others] = [
+      (await allocationOf({ personId }, featureId, manager))?.draft,
+      (await allocationOf({ personId }, featureId))?.draft,
+    ];
+    expect([theirs, others?.shared]).toEqual([
+      expect.objectContaining({
+        unpublished: true,
+        months: { [month(0)]: 25, [month(1)]: 50, [month(2)]: 75 },
+        shared: {
+          action: "changed",
+          state: "waiting",
+          fields: { months: { [month(0)]: 25, [month(1)]: 50 } },
+          changed: ["months"],
+          changedBy: { months: expect.any(String) as unknown },
+        },
+      }),
+      undefined,
+    ]);
+    await test.request(manager.cookie, "POST", "/api/unpublished/discard");
+  });
 });
 
 describe("employment dates", () => {

@@ -324,7 +324,7 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
   );
   // Each record with a private change over a published draft, as that draft has it. Kept between
   // draws, since working it out makes the records live again; most tables have none.
-  const { liveRecords } = table;
+  const { liveRecords, sharedRecords } = table;
   const sharedById = useMemo(() => {
     const overShared = everyone.filter(
       ({ draft }) => draft?.unpublished === true && draft.shared !== undefined,
@@ -332,12 +332,12 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
     return new Map(
       overShared.length === 0
         ? []
-        : withPrivateUndone(overShared, liveRecords).map((record) => [
-            record.id,
-            record,
-          ]),
+        : (
+            sharedRecords?.(overShared) ??
+            withPrivateUndone(overShared, liveRecords)
+          ).map((record) => [record.id, record]),
     );
-  }, [everyone, liveRecords]);
+  }, [everyone, liveRecords, sharedRecords]);
   // Each record's draft, whatever the view, which its marks are worked out from, so the Draft view
   // decides how they show.
   const draftById = new Map(
@@ -592,6 +592,9 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
     marksRows,
     liveById,
     sharedById,
+    // A table that works out its own waiting rows names in each exactly what the published draft
+    // changes, so what it names marks a value even where the value leaves the change out.
+    sharedNamesChanges: sharedRecords !== undefined,
     draftById,
     cellDraftsById,
     renamings,

@@ -6,7 +6,12 @@
 import { z } from "zod";
 import { addToMonth } from "./cycles.ts";
 import { monthSchema } from "./days.ts";
-import { draftActionSchema, draftShape, recordDraftSchema } from "./drafts.ts";
+import {
+  draftActionSchema,
+  draftShape,
+  recordDraftSchema,
+  sharedDraftOf,
+} from "./drafts.ts";
 import { type Meaning, meaningSchema } from "./lists.ts";
 import { paletteColourSchema } from "./palette.ts";
 import { spanEndNameSchema, teamSizeSchema } from "./team-size-schema.ts";
@@ -268,6 +273,9 @@ export type AllocatedActivity = z.infer<typeof allocatedActivitySchema>;
 export const allocationDraftSchema = z.object({
   action: draftActionSchema,
   months: allocationMonthsSchema,
+  // The published draft the user's private change stands over, as it makes the months, sent to
+  // the private change's maker alone.
+  shared: sharedDraftOf(z.object({ months: allocationMonthsSchema })),
   ...draftShape,
 });
 

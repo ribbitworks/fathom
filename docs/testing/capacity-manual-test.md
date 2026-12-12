@@ -590,3 +590,32 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 - [ ] `4312` Open the **Draft** menu.
   - **Expected:** **Approve** and **Reject** offer the one allocation draft still waiting.
   - **Notes:**
+
+### CAP-25: A Private Change Over a Waiting Allocation Draft
+
+**Account:** Engineering Manager, `engineering.manager@fathom.test`, changed from CAP-24. The seed data gives this account a private change to 'Yara Habel' on 'Usage Alerts', over the Engineering Director's waiting draft of it.
+
+**Preconditions:** Run Restore the Seed Data. Signed in with this account. **Capacity** open, with the **Allocations** tab chosen, no grouping, nothing in the search box and no filters.
+
+- [ ] `1E36` Type `Yara Habel` in the search box.
+  - **Expected:**
+    - Three rows name 'Yara Habel'.
+    - First row: 'Usage Alerts', cut short, at "75%" after a yellow dot in the month after the current one, then at "50%" after a hollow violet dot in each of the two months after that.
+    - Second row, faint yellow: 'Usage Alerts', cut short, at "75%" after a yellow dot in each of those three months.
+    - Third row, light green: 'Usage Alerts', cut short, at "100%" after a green dot in each of those three months.
+    - The top bar shows **Private (2)**.
+  - **Notes:**
+
+- [ ] `2324` Open the Draft menu and select **Drafts applied**.
+  - **Expected:**
+    - One row names 'Yara Habel'.
+    - 'Usage Alerts', cut short, reads "75%" after a yellow dot in the month after the current one, then "50%" after a hollow violet dot in each of the two months after that.
+  - **Notes:**
+
+- [ ] `8917` Open the Draft menu and select **Live only**.
+  - **Expected:**
+    - One row names 'Yara Habel'.
+    - 'Usage Alerts' reads "100%" after a green dot in each of those three months.
+  - **Notes:**
+
+**Afterwards:** Open the Draft menu and select **Drafts & Live**, then clear the search box.

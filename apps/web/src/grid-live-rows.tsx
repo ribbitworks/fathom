@@ -45,6 +45,7 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
     | "withActions"
     | "frozenCell"
     | "recordDraft"
+    | "sharedNamesChanges"
   >,
 ) {
   const {
@@ -55,6 +56,7 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
     withActions,
     frozenCell,
     recordDraft,
+    sharedNamesChanges,
   } = grid;
   const liveCellBeside = (
     record: Rec | undefined,
@@ -267,13 +269,17 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
         {columns.flatMap((column, columnIndex) => {
           // Another record's draft marks a value it changes first, as in the record's own row. With
           // no live record, the published draft adds it, so what it changes is as any addition's.
+          // Else, where the table names exactly what the published draft changes, what it names
+          // counts too, for a column's value that leaves the change out, such as a month grid's
+          // percentages.
           const cellDraft = cellDraftOf(cellDrafts, column) ?? draft;
           const changes =
             cellDraft !== draft
               ? draftChanges(cellDraft, column)
               : liveRecord === undefined
                 ? draftChanges(draft, column)
-                : sharedChanges(column, shared, liveRecord);
+                : sharedChanges(column, shared, liveRecord) ||
+                  (sharedNamesChanges && draftChanges(draft, column));
           const marking = changes ? cellDraft : undefined;
           const value = column.value(shared);
           const renamed = renamedIn(column, marking);

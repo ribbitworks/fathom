@@ -51,10 +51,12 @@ const draftOf = (
     teamId = team,
     state = "waiting",
     unpublished = false,
+    shared,
   }: {
     teamId?: string;
     state?: DraftedTeam["state"];
     unpublished?: boolean;
+    shared?: DraftedTeam["shared"];
   } = {},
 ): DraftedTeam => ({
   teamId,
@@ -63,7 +65,18 @@ const draftOf = (
   state,
   unpublished,
   ...maker,
+  ...(shared === undefined ? {} : { shared }),
 });
+
+// The reader's private change to the team, over a published draft that does the action given.
+const privateOver = (
+  action: DraftedTeam["action"],
+  state: DraftedTeam["state"] = "waiting",
+) =>
+  draftOf("changed", {
+    unpublished: true,
+    shared: { action, state, ...maker, madeBy: "Fictional Publisher" },
+  });
 
 function grid(
   read: Partial<TeamMonthsRead>,
@@ -403,6 +416,153 @@ describe("what the reader's drafts would change", () => {
     expect(rowOf(made)?.drafted).toBeUndefined();
     expect(made.drafts).toEqual([]);
     expect(made.teams.map(({ id }) => id)).toEqual([team]);
+  });
+});
+
+describe("the reader's private change over a published draft", () => {
+  it("gives the months as everyone else sees them, as the published draft makes them", () => {
+    // Given a published draft adding the member from February 15, and the private change moving
+    // that to March 15
+    const made = grid(
+      {
+        drafts: {
+          teams: [privateOver("changed")],
+          records: [joins("2025-03-15")],
+          shared: [joins("2025-02-15")],
+        },
+      },
+      ["2025-03", "2025-04"],
+    );
+
+    expect(rowOf(made)?.drafted).toEqual({
+      teams: { "2025-04": [team] },
+      by: [team],
+      shared: { teams: { "2025-03": [team], "2025-04": [team] }, by: [team] },
+    });
+  });
+
+  it("gives them where the private change takes back what the published draft changes", () => {
+    const made = grid(
+      {
+        drafts: {
+          teams: [privateOver("changed")],
+          records: [],
+          shared: [joins("2025-02-15")],
+        },
+      },
+      ["2025-03"],
+    );
+
+    expect(rowOf(made)?.drafted).toEqual({
+      teams: {},
+      by: [team],
+      shared: { teams: { "2025-03": [team] }, by: [team] },
+    });
+  });
+
+  it("takes a team the published draft removes out of every month as everyone else sees them", () => {
+    const made = grid(
+      {
+        memberships: [joins("2025-01-15")],
+        drafts: { teams: [privateOver("deleted")], records: [], shared: [] },
+      },
+      ["2025-02"],
+    );
+
+    expect(rowOf(made)?.drafted?.shared?.teams).toEqual({ "2025-02": [] });
+  });
+
+  it("names the private change's team beside another's draft, and lists its draft", () => {
+    // Given another's waiting draft adding the member to the other team, and the private change
+    // taking them back out of the team's published draft
+    const made = grid(
+      {
+        drafts: {
+          teams: [
+            draftOf("changed", { teamId: otherTeam }),
+            privateOver("changed"),
+          ],
+          records: [joins("2025-02-15", otherTeam)],
+          shared: [joins("2025-02-15")],
+        },
+      },
+      ["2025-03"],
+    );
+
+    expect(rowOf(made)?.drafted).toEqual({
+      teams: { "2025-03": [otherTeam] },
+      by: [otherTeam, team],
+      shared: {
+        teams: { "2025-03": [team, otherTeam] },
+        by: [team, otherTeam],
+      },
+    });
+    expect(made.drafts.map(({ teamId }) => teamId)).toEqual([otherTeam, team]);
+  });
+
+  it("gives nothing where the published draft changes no month shown", () => {
+    const made = grid(
+      {
+        drafts: {
+          teams: [privateOver("changed")],
+          records: [],
+          shared: [joins("2025-09-01")],
+        },
+      },
+      ["2025-03"],
+    );
+
+    expect([rowOf(made)?.drafted, made.drafts]).toEqual([undefined, []]);
+  });
+
+  it("gives none where the private change stands over no published draft, beside another's draft", () => {
+    const made = grid(
+      {
+        drafts: {
+          teams: [
+            draftOf("changed"),
+            draftOf("changed", { teamId: otherTeam, unpublished: true }),
+          ],
+          records: [joins("2025-02-15"), joins("2025-02-15", otherTeam)],
+          shared: [],
+        },
+      },
+      ["2025-03"],
+    );
+
+    expect(rowOf(made)?.drafted).toEqual({
+      teams: { "2025-03": [team, otherTeam] },
+      by: [team, otherTeam],
+    });
+  });
+
+  it("gives the published draft's action, state and maker, rejected as well as waiting", () => {
+    const made = grid(
+      {
+        drafts: {
+          teams: [privateOver("changed", "rejected")],
+          records: [],
+          shared: [joins("2025-02-15")],
+        },
+      },
+      ["2025-03"],
+    );
+
+    expect(made.drafts).toEqual([
+      {
+        teamId: team,
+        action: "changed",
+        state: "waiting",
+        unpublished: true,
+        ...maker,
+        shared: {
+          action: "changed",
+          state: "rejected",
+          ...maker,
+          madeBy: "Fictional Publisher",
+        },
+      },
+    ]);
   });
 });
 
