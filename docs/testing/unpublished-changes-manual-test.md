@@ -333,11 +333,11 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `E606` Select **Show on Drafts**.
   - **Expected:**
     - The **Drafts** page opens on **Private**.
-    - The row of 'Viktoria Holmberg' has **Reason** "Engineering Operations Manager's draft is waiting."
+    - The row of 'Viktoria Holmberg' has a yellow dot in **Reason**, then words beginning "Engineering Operations Manager's".
   - **Notes:**
 
 - [ ] `AED4` Point at that **Reason**.
-  - **Expected:** A tip reads "Submitted", then a day.
+  - **Expected:** A tip reads "Engineering Operations Manager's draft is waiting. Submitted", then a day.
   - **Notes:**
 
 - [ ] `E2E4` Tick the box before 'Viktoria Holmberg'.
