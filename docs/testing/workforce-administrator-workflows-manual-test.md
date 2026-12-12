@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-workforce-administrator.md", "docs/product/roles.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Workforce Administrator Workflows
@@ -85,7 +85,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 - [ ] `3FC5` Select **Add**.
   - **Expected:**
     - The panel shows `Fictional mobile tester`.
-    - Its row in the table has a violet ring in its slot.
+    - Its row in the table has a hollow violet dot in its slot.
     - The row reads "Request to hire" in **State**.
   - **Notes:**
 
@@ -116,7 +116,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `485E` Select her **End** cell, press Enter, type `20301231`, and press Enter.
   - **Expected:**
-    - The cell reads the date typed, with a violet ring before it.
+    - The cell reads the date typed, with a hollow violet dot before it.
     - The row is faintly yellow.
   - **Notes:**
 
@@ -138,7 +138,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `8DC0` Select the row's **Reports to** cell, press Enter, type `Max`, and choose 'Max Munk'.
   - **Expected:**
-    - The **Reports to** cell reads 'Max Munk', with a violet ring before it.
+    - The **Reports to** cell reads 'Max Munk', with a hollow violet dot before it.
     - The **Reporting team** cell reads 'Mobile team'.
     - The **Reporting since** cell holds today's date.
     - The row is faintly yellow.
@@ -146,7 +146,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `24E9` Select the row's details button, and read **Reports to** in the **Details** section.
   - **Expected:**
-    - **Reports to** reads 'Max Munk', with a violet ring before it.
+    - **Reports to** reads 'Max Munk', with a hollow violet dot before it.
     - Under it, 'Atmananda Ganaka' in grey, with a green dot before it.
   - **Notes:**
 
@@ -210,7 +210,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `F7D1` Type `Long shot` in the empty row's **Name** box, and press Enter.
   - **Expected:**
-    - A row `Long shot` appears above the empty row, with a violet ring in its slot.
+    - A row `Long shot` appears above the empty row, with a hollow violet dot in its slot.
     - "Possible" is at the end of the row.
   - **Notes:**
 
@@ -252,7 +252,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `A06F` Select **Retire**.
   - **Expected:**
-    - **Possible** stays where it is, with a violet ring in its slot.
+    - **Possible** stays where it is, with a hollow violet dot in its slot.
     - A yellow **Retired** box is after its name.
   - **Notes:**
 
@@ -289,7 +289,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 - [ ] `C94D` Press Delete.
   - **Expected:**
     - The row isn't tinted.
-    - In the cell and every cell to its right, 'Identity' has a violet ring before it, and is struck through.
+    - In the cell and every cell to its right, 'Identity' has a hollow violet dot before it, and is struck through.
     - The current month's cell names 'Identity', with no dot.
   - **Notes:**
 
@@ -300,7 +300,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 - [ ] `704F` Type `Pay`, then press Tab.
   - **Expected:**
     - The team list closes.
-    - From the cell selected on, each cell names 'Payments core' after a violet ring.
+    - From the cell selected on, each cell names 'Payments core' after a hollow violet dot.
     - A light green Live row is under the mover's row.
   - **Notes:**
 
@@ -373,7 +373,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `71EA` Replace the value with `4`, and press Enter.
   - **Expected:**
-    - **Hours a day** reads "4" after a violet ring.
+    - **Hours a day** reads "4" after a hollow violet dot.
     - Under it, "8" follows a green dot.
   - **Notes:**
 

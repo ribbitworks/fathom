@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/db/migrations/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-11"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Calculated Columns
@@ -86,7 +86,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `5CFC` In the first row, type `20990112` in the Award cell and `1 wk` in the After cell, pressing Enter after each.
   - **Expected:**
     - The Kick-off cell reads "Jan 18, 2099".
-    - It has a violet ring before it.
+    - It has a hollow violet dot before it.
   - **Notes:**
 
 - [ ] `CCAB` In the second row, type `-2 wk` in the After cell and press Enter.
@@ -135,7 +135,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `A24A` In the 'Harbour Cranes Upgrade' row, clear the Team size cell, type `4` and press Enter.
   - **Expected:**
     - The Finish cell reads an earlier date than before.
-    - It has a violet ring before it.
+    - It has a hollow violet dot before it.
   - **Notes:**
 
 ### CALC-04: The Dialog Offers a Team's Inputs

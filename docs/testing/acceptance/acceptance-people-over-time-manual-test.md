@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-private-pages-manual-test.md", "docs/help/people.md"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Acceptance, People Over Time
@@ -57,13 +57,13 @@ Run the test cases in order, in about 30 minutes, straight after [Private Pages]
 
 - [ ] `3BB9` Select the **Position** cell of `Dara Finch`, press Enter, type `Engineering M`, and choose **Engineering Manager**.
   - **Expected:**
-    - The cell reads "Engineering Manager", with a violet ring before it.
+    - The cell reads "Engineering Manager", with a hollow violet dot before it.
     - A Live row under it reads "Software Engineer".
   - **Notes:**
 
 - [ ] `01B6` Click once in the **Has reports** cell of `Dara Finch`, above its Live row.
   - **Expected:**
-    - Her box is checked, with a violet ring before it.
+    - Her box is checked, with a hollow violet dot before it.
     - The Live row's box is still clear.
   - **Notes:**
 
@@ -149,14 +149,14 @@ Run the test cases in order, in about 30 minutes, straight after [Private Pages]
 
 - [ ] `0E6E` Select the **Reports to** cell of `Emil Stone`, press Enter, type `Dara`, and choose `Dara Finch`.
   - **Expected:**
-    - The cell reads `Dara Finch`, with a violet ring before it.
+    - The cell reads `Dara Finch`, with a hollow violet dot before it.
     - A Live row under it reads `Ada Quill`.
   - **Notes:**
 
 - [ ] `2F3A` Select **Today** in the date row.
   - **Expected:**
     - The **Date** box shows today.
-    - The **Reports to** cell of `Emil Stone` reads `Ada Quill` alone, with a violet ring before it.
+    - The **Reports to** cell of `Emil Stone` reads `Ada Quill` alone, with a hollow violet dot before it.
     - A Live row under it reads `Ada Quill`, with nothing after it.
   - **Notes:**
 
@@ -240,7 +240,7 @@ Run the test cases in order, in about 30 minutes, straight after [Private Pages]
 - [ ] `1DC3` Select **Show departed (1)**.
   - **Expected:**
     - `Freya Holt`'s row is back, with **State** reading "Left".
-    - Her **End** reads yesterday, with a violet ring before it.
+    - Her **End** reads yesterday, with a hollow violet dot before it.
     - A Live row under it has an empty **End**.
   - **Notes:**
 

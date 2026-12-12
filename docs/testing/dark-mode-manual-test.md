@@ -953,7 +953,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `A65D` Replace the value with `4`, and press Enter.
   - **Expected:**
-    - The violet ring before "4" is easy to see.
+    - The hollow violet dot before "4" is easy to see.
     - Under it, the green dot before "8" and the "8" are easy to see.
   - **Notes:**
 
@@ -1124,7 +1124,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `09ED` Type `Mariana Metz` in the search box.
-  - **Expected:** The violet ring before her new **Site** is easy to see.
+  - **Expected:** The hollow violet dot before her new **Site** is easy to see.
   - **Notes:**
 
 - [ ] `D6E1` Select the **Lists** page in the left-hand menu, then the details button of 'Sites'.
@@ -1132,7 +1132,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `C86D` Type `Dark Harbour` in the empty row's **Name** box and press Enter.
-  - **Expected:** 'Dark Harbour' is listed, after a violet ring.
+  - **Expected:** 'Dark Harbour' is listed, after a hollow violet dot.
   - **Notes:**
 
 - [ ] `8D22` Select the **People** page in the left-hand menu.
@@ -1144,7 +1144,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `A4B2` Select the **Site** cell in her row, press Enter, and choose 'Dark Harbour'.
-  - **Expected:** Her **Site** reads 'Dark Harbour', after a violet ring.
+  - **Expected:** Her **Site** reads 'Dark Harbour', after a hollow violet dot.
   - **Notes:**
 
 - [ ] `E490` Select the **⋯** button at the end of her row, then **Submit for approval…**.
@@ -1199,7 +1199,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `7315` Select **Private (3)** in the top bar, then **Submit 3 changes for approval…**.
   - **Expected:**
-    - The menu, its violet ring and its red **Discard 3 changes…** are easy to read.
+    - The menu, its hollow violet dot and its red **Discard 3 changes…** are easy to read.
     - A dialog titled "Submit 3 changes?" opens.
     - Its words, the two sides under "Viktoria Holmberg: **Position**", their marks, and the greyed **Submit 3 changes** button with the line under it, are easy to read.
   - **Notes:**

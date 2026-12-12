@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["packages/shared/src/access.ts", "packages/shared/src/page-access.ts", "apps/web/src/layout.tsx", "apps/web/src/router.tsx", "apps/web/src/signed-in-route.tsx", "apps/web/src/plan-routes.tsx", "apps/web/src/*-page.tsx", "apps/server/src/access.ts", "apps/server/src/data/**", "apps/server/src/routes/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/testing/roles-manual-test.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: What Each Permission Allows
@@ -102,12 +102,12 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `98AC` In the row whose **Name** cell reads 'Max Munk', select the **Start** cell, type `2010-01-04`, and press Enter.
   - **Expected:**
-    - The cell reads "Jan 4, 2010", with a violet ring before it
+    - The cell reads "Jan 4, 2010", with a hollow violet dot before it
     - The Private button reads **Private (1)**
   - **Notes:**
 
-- [ ] `4B7E` In the row whose **Name** cell reads 'Max Munk' and whose **Start** has a violet ring before it, select the **Compensation band** cell, press Enter, and choose 'Band 6'.
-  - **Expected:** The cell reads 'Band 6', with a violet ring before it.
+- [ ] `4B7E` In the row whose **Name** cell reads 'Max Munk' and whose **Start** has a hollow violet dot before it, select the **Compensation band** cell, press Enter, and choose 'Band 6'.
+  - **Expected:** The cell reads 'Band 6', with a hollow violet dot before it.
   - **Notes:**
 
 - [ ] `D42A` Search for 'Backend engineer 2'.
@@ -115,7 +115,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Notes:**
 
 - [ ] `47A7` Select that row's **Name** cell, press Enter, replace the text with `Backend engineer 3`, and press Enter.
-  - **Expected:** The cell reads `Backend engineer 3`, with a violet ring before it.
+  - **Expected:** The cell reads `Backend engineer 3`, with a hollow violet dot before it.
   - **Notes:**
 
 - [ ] `50F5` Run Discard the Private Changes.

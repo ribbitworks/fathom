@@ -20,7 +20,7 @@ A draft goes through these stages:
   - When several people changed the draft, each gets back the values they changed, with the one reason. A new record goes back whole to whoever added it, and a removal to whoever removed it.
   - Rejecting a new list, column or choice also rejects the drafts that depend on it.
 - **Discarded:** the draft is removed, and the record stays as it was.
-  - Discarding a submitted draft is a change to submit too. Others still see the draft until you select **Private** in the top bar, then **Submit**. Until then, the record's row has the violet ring, whose tip reads **Discards the draft**, with the draft others see under it. To keep the draft after all, select **Discard private change** in the row's **⋯** menu.
+  - Discarding a submitted draft is a change to submit too. Others still see the draft until you select **Private** in the top bar, then **Submit**. Until then, the record's row has the hollow violet dot, whose tip reads **Discards the draft**, with the draft others see under it. To keep the draft after all, select **Discard private change** in the row's **⋯** menu.
   - Only someone who changed the draft since it was last approved or discarded can discard it. If you disagree with someone else's draft, ask an approver to reject it.
   - A change to a schedule's cycles is the exception, which anyone who changes schedules can discard. Only they can discard a draft that goes with it, such as a release that a change of length moves.
   - Discarding a new record, or removing a project, also discards the new records that go with it, whoever made them, such as a new list's choices or a removed project's new milestones.
@@ -51,7 +51,7 @@ A rejected draft is your private change again, so the menu offers **Submit for a
 
 A rejected draft that couldn't go back to its maker, such as one whose maker's account was deactivated, stays where everyone who sees the record sees it. Its menu offers **Resubmit**, to send it for approval again unchanged.
 
-You're done when the record's violet ring turns into a yellow dot, once submitted, or is gone, once discarded.
+You're done when the record's hollow violet dot turns into a yellow dot, once submitted, or is gone, once discarded.
 
 ## When Someone Else Changed It Too
 
@@ -71,7 +71,7 @@ You're done when the notification says your changes were submitted.
 
 ## Marks
 
-- **A violet ring** marks a change only you see. Nobody else sees it until you submit it.
+- **A hollow violet dot** marks a change only you see. Nobody else sees it until you submit it.
 - **A yellow dot** marks a change waiting for approval. It comes before what changed: at the start of the row, for a record that's added, removed or moved, or before each value that changed. Point at the dot to see what the change is, and what the value was.
 - **A name struck through**, after its dot, is removed once the draft is approved.
 - **In a list of records**, such as a project's customers, each record is marked on its own: one the draft adds has a dot before it, one it takes away has a dot and is struck through, and the rest have no mark.
@@ -88,7 +88,7 @@ You're done when the notification says your changes were submitted.
 
 Each table of records, such as People or Features, has a **Draft** menu, which chooses how drafts show. Its button names the choice, such as **Drafts & Live**:
 
-- **Drafts & Live** shows each draft next to how the record is now. If you changed a record whose submitted draft is waiting or rejected, three rows show: yours, the submitted draft as everyone else sees it, then Live. Yours rings only the values you changed. A value the submitted draft changed, and you left as it is, keeps that draft's dot.
+- **Drafts & Live** shows each draft next to how the record is now. If you changed a record whose submitted draft is waiting or rejected, three rows show: yours, the submitted draft as everyone else sees it, then Live. Yours marks only the values you changed. A value the submitted draft changed, and you left as it is, keeps that draft's dot.
 - **Drafts applied** shows everything as it will be once the waiting drafts are approved. You see the drafts' dots, but no tints, bold or Live rows.
 - **Live only** shows everything as it is now. A green dot marks each record or value a waiting draft would change. Point at it to see what kind of change is waiting.
 

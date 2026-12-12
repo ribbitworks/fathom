@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-product-manager.md", "docs/product/roles.md"]
-last_updated: "2026-12-11"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Product Manager Workflows
@@ -70,8 +70,8 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
 
 - [ ] `79BF` Select **Add**.
   - **Expected:**
-    - The side panel is headed with a violet ring before `Fictional Ferry Co-op`.
-    - The table has a row for it, with a violet ring in its slot.
+    - The side panel is headed with a hollow violet dot before `Fictional Ferry Co-op`.
+    - The table has a row for it, with a hollow violet dot in its slot.
   - **Notes:**
 
 - [ ] `90B4` Select the **Proposals** tab, then **New proposal**.
@@ -84,7 +84,7 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
 
 - [ ] `52A3` Select **Add**.
   - **Expected:**
-    - The side panel is headed with a violet ring before `Fictional Ferry Proposal`.
+    - The side panel is headed with a hollow violet dot before `Fictional Ferry Proposal`.
     - **Status** reads "Open".
   - **Notes:**
 
@@ -118,7 +118,7 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
 
 - [ ] `73F0` Select **Add**.
   - **Expected:**
-    - The side panel is headed with a violet ring before `Fictional Harbour Lights`.
+    - The side panel is headed with a hollow violet dot before `Fictional Harbour Lights`.
     - **First milestone**, **Last milestone** and **Next delivery** read "None".
     - Under **Milestones**, "None" and an **Add milestone** button.
   - **Notes:**
@@ -141,7 +141,7 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
 
 - [ ] `2A4D` Select **Add milestone** in the dialog.
   - **Expected:**
-    - Under **Milestones**, a violet ring before `Pilot`.
+    - Under **Milestones**, a hollow violet dot before `Pilot`.
     - Under `Pilot`, the date for `2030-03-15` and ", customer delivery".
     - **First milestone**, **Last milestone** and **Next delivery** each show the date for `2030-03-15`.
     - The table's row for `Fictional Harbour Lights` shows the date for `2030-03-15` as **First milestone**, **Last milestone** and **Next delivery**.
@@ -192,7 +192,7 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
   - **Notes:**
 
 - [ ] `D041` Press Enter.
-  - **Expected:** The feature's details show beside the table, headed with a violet ring before `Fictional Atlas`.
+  - **Expected:** The feature's details show beside the table, headed with a hollow violet dot before `Fictional Atlas`.
   - **Notes:**
 
 - [ ] `D82C` Run Submit.
@@ -236,13 +236,13 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
   - **Notes:**
 
 - [ ] `D603` Press Enter.
-  - **Expected:** The **Features** cell names `Fictional Atlas`, with a violet ring before it.
+  - **Expected:** The **Features** cell names `Fictional Atlas`, with a hollow violet dot before it.
   - **Notes:**
 
 - [ ] `067B` Select the details button at the right of the **Name** cell of `Fictional Harbour Lights`.
   - **Expected:**
     - The side panel is headed `Fictional Harbour Lights`.
-    - Under **Scope history**, `Fictional Atlas` has a violet ring before it.
+    - Under **Scope history**, `Fictional Atlas` has a hollow violet dot before it.
     - It is followed in grey by "Added" and today's date.
   - **Notes:**
 
@@ -260,13 +260,13 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
 
 - [ ] `7E49` Press Enter.
   - **Expected:** The **Features** cell names, from left to right:
-    - a violet ring, then 'Audit Export', struck through
+    - a hollow violet dot, then 'Audit Export', struck through
     - 'Offline Sync'
   - **Notes:**
 
 - [ ] `28F2` Select **Show details** in the **⋯** menu of 'Harbour Cranes Upgrade'.
   - **Expected:**
-    - Under **Scope history**, the first row has a violet ring, then 'Audit Export'.
+    - Under **Scope history**, the first row has a hollow violet dot, then 'Audit Export'.
     - Its next line reads "Removed" and today's date, in grey.
     - A change button is at the row's right.
   - **Notes:**
@@ -299,7 +299,7 @@ Covered by [PROJECT-07](project-manager-workflows-manual-test.md#project-07-a-re
 
 - [ ] `189B` In the row 'Partner Portal', select the **Status** cell, press Enter, and choose **Planned**.
   - **Expected:**
-    - The cell reads "Planned", with a violet ring before it.
+    - The cell reads "Planned", with a hollow violet dot before it.
     - The row is faintly yellow.
     - Its **Feature team** cell shows "No feature team" in red, with no box.
     - A Live row under it reads "Possible".
@@ -352,9 +352,9 @@ Covered by [PROJECT-07](project-manager-workflows-manual-test.md#project-07-a-re
 
 - [ ] `1ADD` Open the ⋯ menu of 'Partner Portal'.
   - **Expected:**
-    - In the 'Partner Portal' row, "Planned" has a red dot in a ring and then a violet ring before it.
+    - In the 'Partner Portal' row, "Planned" has a red dot in a ring and then a hollow violet dot before it.
     - The **Status** cell is faintly red, and the row is untinted.
-    - The menu's draft section is headed by a red dot in a ring, a violet ring and "Rejected".
+    - The menu's draft section is headed by a red dot in a ring, a hollow violet dot and "Rejected".
     - Under the heading, it reads "Reason: Fictional reason: wait for the customer day."
     - The menu offers **Submit for approval…** and **Discard private change**.
   - **Notes:**
@@ -446,7 +446,7 @@ Covered by [PROJ-06](project-drafts-manual-test.md#proj-06-the-project-manager-a
   - **Expected:**
     - The dialog closes.
     - A `Fictional Reach` column is at the right end of the table.
-    - A violet ring is before `Fictional Reach` in its header.
+    - A hollow violet dot is before `Fictional Reach` in its header.
   - **Notes:**
 
 - [ ] `AA60` Search for `Report Builder`.
@@ -454,7 +454,7 @@ Covered by [PROJ-06](project-drafts-manual-test.md#proj-06-the-project-manager-a
   - **Notes:**
 
 - [ ] `D13D` Select its `Fictional Reach` cell, type `40`, and press Enter.
-  - **Expected:** The cell reads "40", with a violet ring before it.
+  - **Expected:** The cell reads "40", with a hollow violet dot before it.
   - **Notes:**
 
 - [ ] `292D` Run Submit.

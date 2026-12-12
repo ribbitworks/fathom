@@ -97,8 +97,8 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
 - [ ] `DEC9` Select **Add schedule**.
   - **Expected:**
     - The dialog closes, and a notification says "Drafted the new schedule."
-    - The schedules table shows one row, `Testing Schedule`, with a violet ring in its slot.
-    - The side panel opens on the right, headed by a violet ring and `Testing Schedule`.
+    - The schedules table shows one row, `Testing Schedule`, with a hollow violet dot in its slot.
+    - The side panel opens on the right, headed by a hollow violet dot and `Testing Schedule`.
     - Under **Cycles**, it reads "None".
   - **Notes:**
 
@@ -230,7 +230,7 @@ Covered by [REL-32](#rel-32-a-schedules-details-follow-its-row), which reads a s
   - **Expected:**
     - The dialog closes, and a notification says "Drafted the change to the cycles."
     - In the **Cycles** table, `Sprint 1` and `Sprint 2` have no dot, and their **Duration** reads "2 weeks".
-    - `Sprint 3` and the cycles after it have a violet ring before their names, and their **Duration** reads "4 weeks".
+    - `Sprint 3` and the cycles after it have a hollow violet dot before their names, and their **Duration** reads "4 weeks".
   - **Notes:**
 
 - [ ] `53D1` Run Discard the Private Changes.
@@ -254,11 +254,11 @@ Proved by automated tests in `apps/web/src/releases-page-schedule-details.test.t
 - [ ] `9ABF` Select the **⋯** at the right of the first cell of the row for `Testing Schedule`, then **Retire**.
   - **Expected:**
     - A notification says "Drafted retiring Testing Schedule."
-    - The side panel's heading shows a violet ring, `Testing Schedule`, then the yellow **Retired** box.
-    - In the table, `Testing Schedule` is still the first row, with a violet ring in its slot and the yellow **Retired** box after its name.
+    - The side panel's heading shows a hollow violet dot, `Testing Schedule`, then the yellow **Retired** box.
+    - In the table, `Testing Schedule` is still the first row, with a hollow violet dot in its slot and the yellow **Retired** box after its name.
   - **Notes:**
 
-- [ ] `F297` Select the **⋯** at the right of the first cell of the row for `Testing Schedule`, then **Discard draft**.
+- [ ] `F297` Select the **⋯** at the right of the first cell of the row for `Testing Schedule`, then **Discard private change**.
   - **Expected:**
     - `Testing Schedule` has no dot and no **Retired** box.
   - **Notes:**

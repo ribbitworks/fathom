@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-planning-features-and-a-release-manual-test.md", "docs/help/working-as-a-project-manager.md", "docs/help/drafts-page.md", "docs/help/discussions.md", "docs/help/keys-and-links.md", "docs/help/mentions.md", "docs/product/roles.md"]
-last_updated: "2026-12-11"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Acceptance, Reviewing the Plan
@@ -123,7 +123,7 @@ Run the test cases in order, in about 25 minutes, straight after [Planning Featu
 
 - [ ] `1D65` Select the **Owner** cell of `Fictional Pier Lights`, press Enter, type `Dara`, and choose `Dara Finch`.
   - **Expected:**
-    - The cell reads `Dara Finch`, with a violet ring before it.
+    - The cell reads `Dara Finch`, with a hollow violet dot before it.
     - A Live row under it reads `Odile Brandt`.
   - **Notes:**
 
@@ -153,7 +153,7 @@ Run the test cases in order, in about 25 minutes, straight after [Planning Featu
 
 - [ ] `9E0E` Select **Add milestone** in the dialog.
   - **Expected:**
-    - `Keepers trained` is listed after `Lamps lit`, with a violet ring before it.
+    - `Keepers trained` is listed after `Lamps lit`, with a hollow violet dot before it.
     - **Last milestone** shows September 1, 2030.
   - **Notes:**
 

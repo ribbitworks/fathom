@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-an-engineering-manager.md", "docs/product/roles.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Engineering Manager Workflows
@@ -76,7 +76,7 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
 - [ ] `03CF` Type `Payments`, and press Tab.
   - **Expected:**
     - The team list closes.
-    - From the cell selected on, each cell names 'Payments core' after a violet ring.
+    - From the cell selected on, each cell names 'Payments core' after a hollow violet dot.
     - The cells before the one selected name no team.
     - The row is faintly yellow.
     - A light green Live row is under it.
@@ -93,7 +93,7 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
 - [ ] `D737` Select the Feature teams button, then 'Payments core'.
   - **Expected:**
     - The team panel is titled 'Payments core'.
-    - 'Candice Swift' is in the **Members** row, with a violet ring before her name.
+    - 'Candice Swift' is in the **Members** row, with a hollow violet dot before her name.
     - Her name is followed in grey by "from" and the first day of the month two months after the current one.
   - **Notes:**
 
@@ -195,7 +195,7 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
   - **Notes:**
 
 - [ ] `AFF1` Select its **Effort** cell, type `120`, and press Enter.
-  - **Expected:** The cell reads "120 h", with a violet ring before it.
+  - **Expected:** The cell reads "120 h", with a hollow violet dot before it.
   - **Notes:**
 
 - [ ] `92C3` Clear the search box.
@@ -229,7 +229,7 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
   - **Notes:**
 
 - [ ] `4D8E` Select the **Feature team** cell of 'Scheduler API', press Enter, and choose 'Mobile apps'.
-  - **Expected:** The cell reads 'Mobile apps', with a violet ring before it.
+  - **Expected:** The cell reads 'Mobile apps', with a hollow violet dot before it.
   - **Notes:**
 
 - [ ] `A043` Run Submit.
@@ -315,7 +315,7 @@ Covered by [METRICS-05](metrics-manual-test.md#metrics-05-metrics-show-live-figu
 
 - [ ] `13BA` Type `Lorenza`, and select 'Lorenza Thiel'.
   - **Expected:**
-    - **Feature lead** reads 'Lorenza Thiel', with a violet ring before it.
+    - **Feature lead** reads 'Lorenza Thiel', with a hollow violet dot before it.
     - Under it, 'Gilda Effertz' shows, with a green dot before it.
   - **Notes:**
 
@@ -362,7 +362,7 @@ Covered by [METRICS-05](metrics-manual-test.md#metrics-05-metrics-show-live-figu
 - [ ] `E4DD` Select **Add**.
   - **Expected:**
     - **New allocation** closes.
-    - Her cell in the current month's column lists 'Mobile Approvals' at "50%", and 'Offline Sync' at "50%" after a violet ring.
+    - Her cell in the current month's column lists 'Mobile Approvals' at "50%", and 'Offline Sync' at "50%" after a hollow violet dot.
     - The cell has no "Under" line.
     - A light green Live row is under her row.
   - **Notes:**

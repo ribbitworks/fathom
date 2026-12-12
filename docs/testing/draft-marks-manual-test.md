@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/standards/ui-conventions.md", "docs/design/visual-design.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-11"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Draft Marks
@@ -312,14 +312,14 @@ Covered by the [Dark Mode](dark-mode-manual-test.md) manual test.
 
 - [ ] `2E8A` Type `Ophélie Roussel` in the search box.
   - **Expected:** In the row of 'Ophélie Roussel':
-    - A red dot in a ring, then a violet ring, in the slot
+    - A red dot in a ring, then a hollow violet dot, in the slot
     - The row faintly red
   - **Notes:**
 
 - [ ] `2E8B` Type `우아현` in the search box.
   - **Expected:** In the row of '우아현':
     - Nothing in the slot
-    - A red dot in a ring, then a violet ring, before the **Position** value
+    - A red dot in a ring, then a hollow violet dot, before the **Position** value
     - The **Position** value in semibold, faintly red
     - The red dot in a ring centred on the centreline of the **Position** value's capital letters
   - **Notes:**
@@ -327,7 +327,7 @@ Covered by the [Dark Mode](dark-mode-manual-test.md) manual test.
 - [ ] `2E90` Type `Mariana Metz` in the search box.
   - **Expected:** In the row of 'Mariana Metz':
     - Nothing in the slot
-    - A violet ring before the new **Site**
+    - A hollow violet dot before the new **Site**
     - No yellow in the row or the cell
   - **Notes:**
 
@@ -336,5 +336,5 @@ Covered by the [Dark Mode](dark-mode-manual-test.md) manual test.
   - **Notes:**
 
 - [ ] `F1E1` Type `Equipment` in the search box.
-  - **Expected:** In the row of 'Equipment', a violet ring in the slot, and no yellow in the row.
+  - **Expected:** In the row of 'Equipment', a hollow violet dot in the slot, and no yellow in the row.
   - **Notes:**

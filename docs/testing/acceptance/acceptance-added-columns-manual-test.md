@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-deciding-the-changes-manual-test.md", "docs/help/projects.md", "docs/help/releases.md", "docs/help/activities.md", "docs/help/keys-and-links.md"]
-last_updated: "2026-12-04"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Acceptance, Added Columns
@@ -39,7 +39,7 @@ For the name and type a step gives, on the tab it names:
 1. Select **New column**, at the right of the page's heading.
 2. Type the name in **Name**, and choose the type in **Type**.
 3. Select **Add column**.
-4. Confirm that the table's last column is headed with the name, after a violet ring.
+4. Confirm that the table's last column is headed with the name, after a hollow violet dot.
 
 ## Terms
 
@@ -68,7 +68,7 @@ Run the test cases in order, in about 30 minutes, straight after [Deciding the C
   - **Notes:**
 
 - [ ] `18B3` Select the `Fictional support` cell of `Fictional Lamp Room`, type `40`, and press Enter.
-  - **Expected:** The cell reads "40 h", after a violet ring.
+  - **Expected:** The cell reads "40 h", after a hollow violet dot.
   - **Notes:**
 
 - [ ] `3EC4` Select the **Customers** tab.
@@ -80,7 +80,7 @@ Run the test cases in order, in about 30 minutes, straight after [Deciding the C
   - **Notes:**
 
 - [ ] `73A3` Select the `Fictional berths` cell of `Fictional Ferry Co-op`, type `12`, and press Enter.
-  - **Expected:** The cell reads "12", after a violet ring.
+  - **Expected:** The cell reads "12", after a hollow violet dot.
   - **Notes:**
 
 - [ ] `0F90` Select the **Milestones** tab.
@@ -92,7 +92,7 @@ Run the test cases in order, in about 30 minutes, straight after [Deciding the C
   - **Notes:**
 
 - [ ] `5C85` Select the `Fictional sign-off` cell of `Lamp trial`.
-  - **Expected:** Its box is ticked, after a violet ring.
+  - **Expected:** Its box is ticked, after a hollow violet dot.
   - **Notes:**
 
 ### ADDED-02: Columns Are Added to Releases and Schedules
@@ -116,7 +116,7 @@ Run the test cases in order, in about 30 minutes, straight after [Deciding the C
   - **Notes:**
 
 - [ ] `C895` Select the pencil at the right of the **Fictional notice** row, type `https://example.com/notice`, and press Enter.
-  - **Expected:** The row reads `example.com`, as a link, after a violet ring.
+  - **Expected:** The row reads `example.com`, as a link, after a hollow violet dot.
   - **Notes:**
 
 - [ ] `58A6` Select the **Schedules** tab.
@@ -134,7 +134,7 @@ Run the test cases in order, in about 30 minutes, straight after [Deciding the C
   - **Notes:**
 
 - [ ] `D24C` Select the pencil at the right of the **Fictional review** row, type `2030-03-01`, and press Enter.
-  - **Expected:** The row reads the date for `2030-03-01`, after a violet ring.
+  - **Expected:** The row reads the date for `2030-03-01`, after a hollow violet dot.
   - **Notes:**
 
 ### ADDED-03: A Feature Is Estimated
@@ -148,7 +148,7 @@ Run the test cases in order, in about 30 minutes, straight after [Deciding the C
   - **Notes:**
 
 - [ ] `D2FA` Select the **Effort** cell of `Fictional Tide Tables`, type `400`, and press Enter.
-  - **Expected:** The cell reads "400 h", after a violet ring.
+  - **Expected:** The cell reads "400 h", after a hollow violet dot.
   - **Notes:**
 
 ### ADDED-04: An Activity Is Added to a Project
@@ -175,8 +175,8 @@ Run the test cases in order, in about 30 minutes, straight after [Deciding the C
 
 - [ ] `E7D0` Select **Add**.
   - **Expected:**
-    - The side panel is headed with a violet ring before `Fictional keeper briefing`.
-    - The table lists `Fictional keeper briefing`, with a violet ring in its slot.
+    - The side panel is headed with a hollow violet dot before `Fictional keeper briefing`.
+    - The table lists `Fictional keeper briefing`, with a hollow violet dot in its slot.
   - **Notes:**
 
 ### ADDED-05: The Additions Are Submitted

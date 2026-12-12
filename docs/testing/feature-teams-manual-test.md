@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/org-chart*", "apps/web/src/people-grid.tsx", "apps/web/src/feature-team*", "apps/web/src/choice-picker.tsx", "apps/server/src/data/feature-teams.ts", "apps/server/src/data/feature-team-days.ts", "apps/server/src/data/feature-team-rules.ts", "apps/server/src/data/feature-team-held-changes.ts", "apps/server/src/data/feature-team-sight.ts", "apps/server/src/data/feature-team-reads.ts", "apps/server/src/data/feature-team-records.ts", "apps/server/src/data/feature-team-decisions.ts", "apps/server/src/data/feature-team-undo.ts", "apps/server/src/data/feature-team-removals.ts", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/org-chart.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Feature Teams
@@ -141,7 +141,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `B682` Type `Polly`, and select 'Polly Smith'.
   - **Expected:**
     - **Feature lead** reads 'Polly Smith'.
-    - A violet ring is before it.
+    - A hollow violet dot is before it.
     - Under it, a green dot alone.
     - On the chart, the card reading 'Platform reliability' and "No feature lead" is gone.
     - The card of 'Polly Smith' is at the top of the team in its place.
@@ -182,7 +182,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `492D` Select **Add**.
   - **Expected:**
-    - The panel's title is a violet ring, then `Fictional data team`.
+    - The panel's title is a hollow violet dot, then `Fictional data team`.
     - On the chart, a card for 'Branson O'Keefe' is named `Fictional data team`.
   - **Notes:**
 
@@ -192,17 +192,17 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `3A39` Select **Remove feature team**, under the **Members** section.
   - **Expected:**
-    - The panel's title is a violet ring, then 'Data pipeline'.
+    - The panel's title is a hollow violet dot, then 'Data pipeline'.
     - No row has a change button.
-    - **Discard draft** is under the **Members** section.
+    - **Discard private change** is under the **Members** section.
     - **Remove feature team** is gone.
   - **Notes:**
 
-- [ ] `9CE3` Select **Discard draft**.
+- [ ] `9CE3` Select **Discard private change**.
   - **Expected:**
     - The panel's title, 'Data pipeline', has no dot.
     - **Remove feature team** is back.
-    - **Discard draft** is gone.
+    - **Discard private change** is gone.
   - **Notes:**
 
 **Afterwards:** Run Discard the Private Changes.
@@ -276,12 +276,12 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The list closes.
     - **Members** lists 'Rosendo Champlin'.
-    - A violet ring is before his name.
+    - A hollow violet dot is before his name.
     - The outline is on the change button in the **Members** row.
   - **Notes:**
 
-- [ ] `5EC4` Press Tab until **Discard draft** has the outline.
-  - **Expected:** **Discard draft** has a visible outline.
+- [ ] `5EC4` Press Tab until **Discard private change** has the outline.
+  - **Expected:** **Discard private change** has a visible outline.
   - **Notes:**
 
 - [ ] `01D7` Press Enter.
@@ -356,20 +356,20 @@ Proved by automated tests in `apps/web/src/org-chart-page-feature-team-changes.t
 - [ ] `E1AE` Press Enter.
   - **Expected:**
     - 'Branson O'Keefe' is in the list of members.
-    - A violet ring is before his name.
+    - A hollow violet dot is before his name.
     - No date is after his name.
     - On the chart, a card for 'Branson O'Keefe' is under the team.
-    - That card has a violet ring before his name.
+    - That card has a hollow violet dot before his name.
   - **Notes:**
 
 - [ ] `F487` Select **Today**.
   - **Expected:**
     - 'Branson O'Keefe' is still in the team panel's list of members.
-    - A violet ring is before his name.
+    - A hollow violet dot is before his name.
     - After his name, in grey, "from" and the first day of next month, such as "from Dec 1, 2026".
   - **Notes:**
 
-- [ ] `77F1` Select **Discard draft**, under the **Members** section.
+- [ ] `77F1` Select **Discard private change**, under the **Members** section.
   - **Expected:**
     - No dot is in the panel.
     - 'Branson O'Keefe' is not in the list of members.
@@ -508,14 +508,14 @@ Covered by [FT-13](#ft-13-people-grouped-by-feature-teams).
   - **Expected:**
     - The list closes.
     - **Members** doesn't list "SDET, TBD-".
-    - A **Planned hires** row under **Members** lists "SDET, TBD-" and its number, in grey italics, after a hollow dot, followed by "#HIRE-" and a number.
+    - A **Planned hires** row under **Members** lists "SDET, TBD-" and its number, in grey italics, after a hollow violet dot, followed by "#HIRE-" and a number.
     - Under it, in small grey text, it reads "No target date".
     - The **Private** button reads "Private (1)".
   - **Notes:**
 
 - [ ] `2D6E` Select the change button in the **Feature lead** row, type `TBD-`, and choose "SDET, TBD-" and its number.
   - **Expected:**
-    - **Feature lead** reads "SDET, TBD-" and its number, in grey italics, after a hollow dot, followed by "#HIRE-" and a number.
+    - **Feature lead** reads "SDET, TBD-" and its number, in grey italics, after a hollow violet dot, followed by "#HIRE-" and a number.
     - Under it, in small grey text, it reads "No target date".
     - Under that, a line after a green dot reads 'Susan Corwin'.
   - **Notes:**
@@ -543,7 +543,7 @@ Covered by [FT-13](#ft-13-people-grouped-by-feature-teams).
   - **Notes:**
 
 - [ ] `C9E1` Select the change button in the **Members** row, type `SDET, TBD`, select "SDET, TBD-" and its number, and press Enter.
-  - **Expected:** **Planned hires** lists "SDET, TBD-" and its number, after a hollow dot.
+  - **Expected:** **Planned hires** lists "SDET, TBD-" and its number, after a hollow violet dot.
   - **Notes:**
 
 - [ ] `0A5D` Select **Today**.
@@ -591,7 +591,7 @@ Covered by [FT-13](#ft-13-people-grouped-by-feature-teams).
 - [ ] `0F6A` Select the change button in the **Members** row, type `Platform engineer`, select it, and press Enter.
   - **Expected:**
     - No red line shows under **Members**.
-    - **Planned hires** lists 'Platform engineer', after a hollow dot, followed by "#HIRE-" and a number.
+    - **Planned hires** lists 'Platform engineer', after a hollow violet dot, followed by "#HIRE-" and a number.
   - **Notes:**
 
 **Afterwards:** Run Discard the Private Changes, then select **Today**.

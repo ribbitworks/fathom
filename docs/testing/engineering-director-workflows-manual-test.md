@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-an-engineering-director.md", "docs/product/roles.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Engineering Director Workflows
@@ -85,9 +85,9 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `E41B` Select **Fill** at the foot of the panel.
   - **Expected:**
-    - The panel is headed with a violet ring before `Fictional new starter`.
+    - The panel is headed with a hollow violet dot before `Fictional new starter`.
     - The 'Backend engineer 2' row has no **Fill** button.
-    - The 'Backend engineer 2' row has a violet ring in its slot.
+    - The 'Backend engineer 2' row has a hollow violet dot in its slot.
   - **Notes:**
 
 - [ ] `28AB` Run Submit.
@@ -142,11 +142,11 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Notes:**
 
 - [ ] `B78A` Select her **Reports to** cell, press Enter, type `Max`, and choose 'Max Munk'.
-  - **Expected:** The cell reads 'Max Munk', with a violet ring before it.
+  - **Expected:** The cell reads 'Max Munk', with a hollow violet dot before it.
   - **Notes:**
 
 - [ ] `6F4A` Select her **Reporting since** cell, type the first day of last month, such as `20261001`, and press Enter.
-  - **Expected:** The cell reads the date typed, with a violet ring before it.
+  - **Expected:** The cell reads the date typed, with a hollow violet dot before it.
   - **Notes:**
 
 - [ ] `AE1B` Select the **Org chart** page in the left-hand menu.
@@ -154,7 +154,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Notes:**
 
 - [ ] `FAD3` Select **Show levels**, then **All levels**.
-  - **Expected:** On the card for 'Candice Swift' under 'Max Munk', a violet ring comes before her name.
+  - **Expected:** On the card for 'Candice Swift' under 'Max Munk', a hollow violet dot comes before her name.
   - **Notes:**
 
 - [ ] `8672` Type `Candice` in the finder, and choose 'Candice Swift'.
@@ -258,7 +258,7 @@ Covered by [VIEW-13](saved-views-manual-test.md#view-13-a-view-on-features-is-sh
 
 - [ ] `2384` Select that row's **State** cell, press Enter, and choose **Approved to hire**.
   - **Expected:**
-    - The cell reads "Approved to hire", with a violet ring before it.
+    - The cell reads "Approved to hire", with a hollow violet dot before it.
     - The row is faintly yellow.
   - **Notes:**
 
@@ -312,7 +312,7 @@ Covered by [VIEW-13](saved-views-manual-test.md#view-13-a-view-on-features-is-sh
 
 - [ ] `219B` Select her **End** cell, press Enter, type `20301231`, and press Enter.
   - **Expected:**
-    - The cell reads the date typed, with a violet ring before it.
+    - The cell reads the date typed, with a hollow violet dot before it.
     - The row is faintly yellow.
   - **Notes:**
 

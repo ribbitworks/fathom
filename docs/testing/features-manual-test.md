@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/features.md"]
-last_updated: "2026-12-04"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Features
@@ -107,7 +107,7 @@ Covered by [FEAT-01](#feat-01-the-table-reads-well).
 
 - [ ] `D7BE` In the empty row at the end of the table, type `Fictional Reports` in **Name**, then press Enter.
   - **Expected:**
-    - A violet ring is in the row's slot.
+    - A hollow violet dot is in the row's slot.
     - The row isn't tinted.
     - **Status** reads "Possible".
   - **Notes:**
@@ -118,7 +118,7 @@ Covered by [FEAT-01](#feat-01-the-table-reads-well).
 
 - [ ] `F7F1` Choose another cycle from the list.
   - **Expected:**
-    - The new cycle has a violet ring before it.
+    - The new cycle has a hollow violet dot before it.
     - A light green Live row under the row shows the old cycle, with a green dot before it.
   - **Notes:**
 
@@ -189,7 +189,7 @@ Proved by automated tests in `apps/server/src/feature-column-values.test.ts` and
     - The dialog closes.
     - A `Fictional Score` column is added at the right end of the table, after **Kind**.
     - The column isn't tinted.
-    - A violet ring is before `Fictional Score` in its header.
+    - A hollow violet dot is before `Fictional Score` in its header.
   - **Notes:**
 
 - [ ] `933E` Run Submit.
@@ -271,7 +271,7 @@ Proved by automated tests in `apps/web/src/projects-page-feature-columns.test.ts
 
 - [ ] `886E` Select **Add** at the foot of the **New feature** panel.
   - **Expected:**
-    - The feature's details show beside the table, with a violet ring before `Fictional Atlas Two`.
+    - The feature's details show beside the table, with a hollow violet dot before `Fictional Atlas Two`.
     - `First words` is under **Notes**.
   - **Notes:**
 
@@ -321,7 +321,7 @@ Proved by automated tests in `apps/web/src/projects-page-feature-columns.test.ts
 
 - [ ] `45AB` In the row 'Scheduler API', select the **Effort** cell, type `2.2`, then press Enter.
   - **Expected:**
-    - The cell reads "2.5 PD", with a violet ring before it.
+    - The cell reads "2.5 PD", with a hollow violet dot before it.
     - A light green Live row under the row shows an empty **Effort**.
   - **Notes:**
 
@@ -522,7 +522,7 @@ Covered by [PROJ-17](projects-manual-test.md#proj-17-the-product-manager-adds-a-
 - [ ] `C79F` Select **Add column**.
   - **Expected:**
     - The dialog closes.
-    - A `Fictional Tier` column is added at the right end of the table, with a violet ring before its name in its header.
+    - A `Fictional Tier` column is added at the right end of the table, with a hollow violet dot before its name in its header.
   - **Notes:**
 
 **Afterwards:** Run Discard the Private Changes.
@@ -583,7 +583,7 @@ Covered by [FEAT-17](#feat-17-an-approver-approves-a-column-on-features), with w
 
 - [ ] `02F7` Select **Add**.
   - **Expected:**
-    - 'Fictional Coloured' is added, with a violet ring.
+    - 'Fictional Coloured' is added, with a hollow violet dot.
     - Its details' **Colour** reads "Teal".
   - **Notes:**
 
@@ -626,7 +626,7 @@ Covered by [FEAT-17](#feat-17-an-approver-approves-a-column-on-features), with w
 - [ ] `8870` Choose the cycle before the **Start cycle** of 'Offline Sync'.
   - **Expected:**
     - "Target cycle is before the Start cycle" shows in red under 'Offline Sync'.
-    - No violet ring marks the row.
+    - No hollow violet dot marks the row.
   - **Notes:**
 
 - [ ] `3F68` Press Esc.

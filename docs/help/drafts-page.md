@@ -121,7 +121,7 @@ You're done when the changes leave **Private**. The records are back as they wer
 
 ## Marks and Terms
 
-- **A mark** before a record's name marks its draft: a yellow dot while it waits, a violet ring while it's your own private change, and a red dot in a ring once rejected. A rejected draft back with you has the red dot in a ring, then the violet ring. The rows have no other draft marks. See [Drafts](drafts.md#marks).
+- **A mark** before a record's name marks its draft: a yellow dot while it waits, a hollow violet dot while it's your own private change, and a red dot in a ring once rejected. A rejected draft back with you has the red dot in a ring, then the hollow violet dot. The rows have no other draft marks. See [Drafts](drafts.md#marks).
 - **Waits on a rejected draft**, in a grey box after the name, means the draft depends on one that was rejected. It can't be decided until that one is sent for approval again.
 - **Needs another approver**, in a grey box after the name, marks a draft you changed yourself. Someone else must approve it, though you can still reject it. A role with **Approve own drafts**, such as the Engineering Director, can approve its own.
 - **Needs another approver** can also mark a draft you didn't change, after someone undoes a change to the same record. Another approver can approve it. If there isn't one, ask whoever made the draft to discard it and draft it again, or ask an administrator to give your role **Approve own drafts**.

@@ -128,8 +128,8 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
 - [ ] `CDF0` Select **Change length**.
   - **Expected:**
     - The dialog closes, and a notification says "Drafted the new length."
-    - In the side panel, **Duration** reads "2 months", after a violet ring.
-    - In the table, the cycle's row has a violet ring in its slot, and its **Ends** is the cycle's new last day, such as "Feb 28, 2027".
+    - In the side panel, **Duration** reads "2 months", after a hollow violet dot.
+    - In the table, the cycle's row has a hollow violet dot in its slot, and its **Ends** is the cycle's new last day, such as "Feb 28, 2027".
   - **Notes:**
 
 - [ ] `4CBE` Run Submit.
@@ -166,7 +166,7 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
 - [ ] `B25E` Select the **⋯** at the right of the first cell of the row for 'Patches', then **Discard draft**.
   - **Expected:**
     - There is no notification.
-    - The first row for 'Patches' has a violet ring in its slot and no **Retired** box.
+    - The first row for 'Patches' has a hollow violet dot in its slot and no **Retired** box.
   - **Notes:**
 
 - [ ] `B1A5` Select the **Cycles** tab.
@@ -319,16 +319,16 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
 - [ ] `DA6C` Select **Change length**.
   - **Expected:**
     - The dialog closes.
-    - **Duration** in the side panel reads "5 months", after a hollow dot.
-    - In the table, the cycle's row has a hollow dot in its slot.
+    - **Duration** in the side panel reads "5 months", after a hollow violet dot.
+    - In the table, the cycle's row has a hollow violet dot in its slot.
   - **Notes:**
 
 - [ ] `965D` Select **⋯** at the right of the first cell of the cycle's row.
   - **Expected:**
-    - The menu's heading names the draft after a hollow dot.
+    - The menu's heading names the draft after a hollow violet dot.
     - Under it, a line reads "Part of a change to the cycles of Field Apps from" and the cycle's name.
     - Lines under it name **Ends** and **Duration**, each with its value before and after.
-    - It offers **Discard draft**.
+    - It offers **Discard private change**.
   - **Notes:**
 
 **Afterwards:** Run Discard the Private Changes.

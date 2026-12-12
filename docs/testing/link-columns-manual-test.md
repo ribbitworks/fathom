@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-08"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Link Columns
@@ -68,7 +68,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - The class choices follow, then **Required**, unticked.
   - **Notes:**
 - [ ] `193E` Select **Add column**.
-  - **Expected:** The dialog closes, and a **Mentor** column is at the right end of the table, with a violet ring before its name.
+  - **Expected:** The dialog closes, and a **Mentor** column is at the right end of the table, with a hollow violet dot before its name.
   - **Notes:**
 - [ ] `7229` Type `Samuel Richter` in **Search people**.
   - **Expected:** The table shows only the row of 'Samuel Richter'.
@@ -80,7 +80,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:** The list offers 'Lorenza Thiel'.
   - **Notes:**
 - [ ] `CDE9` Press Enter.
-  - **Expected:** The cell reads "Lorenza Thiel", with a violet ring before it.
+  - **Expected:** The cell reads "Lorenza Thiel", with a hollow violet dot before it.
   - **Notes:**
 
 ### LINK-02: A Linked Name Opens the Person
@@ -187,13 +187,13 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:** **Table** reads **Features**.
   - **Notes:**
 - [ ] `D16A` Select **Add column**.
-  - **Expected:** The dialog closes, and a **Main feature** column is at the right end of the table, with a violet ring before its name.
+  - **Expected:** The dialog closes, and a **Main feature** column is at the right end of the table, with a hollow violet dot before its name.
   - **Notes:**
 - [ ] `52F8` Type `Samuel Richter` in **Search people**.
   - **Expected:** The table shows only the row of 'Samuel Richter'.
   - **Notes:**
 - [ ] `A7D3` Choose 'Barcode Scanning' in the row's Main feature cell.
-  - **Expected:** The cell reads "Barcode Scanning", with a violet ring before it.
+  - **Expected:** The cell reads "Barcode Scanning", with a hollow violet dot before it.
   - **Notes:**
 - [ ] `6B1E` Open 'Samuel Richter''s details from the row's details button.
   - **Expected:** Under **Columns**, **Main feature** reads "Barcode Scanning", as a link.

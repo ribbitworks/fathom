@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-feature-teams-manual-test.md", "docs/help/working-as-an-engineering-director.md", "docs/product/roles.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Acceptance, Hiring and Who Sees What
@@ -51,7 +51,7 @@ Run the test cases in order, in about 30 minutes, straight after [Feature Teams]
   - **Notes:**
 
 - [ ] `42AD` Select the **State** cell of `Fictional tide engineer`, press Enter, and choose **Approved to hire**.
-  - **Expected:** The cell reads "Approved to hire", with a violet ring before it.
+  - **Expected:** The cell reads "Approved to hire", with a hollow violet dot before it.
   - **Notes:**
 
 - [ ] `4DE1` Run Submit.
@@ -107,8 +107,8 @@ Run the test cases in order, in about 30 minutes, straight after [Feature Teams]
 
 - [ ] `0B9F` Select **Fill** at the foot of the panel.
   - **Expected:**
-    - The panel is headed with a violet ring before `Gil Ashby`.
-    - The row of `Fictional tide engineer` has no **Fill** button, and has a violet ring in its slot.
+    - The panel is headed with a hollow violet dot before `Gil Ashby`.
+    - The row of `Fictional tide engineer` has no **Fill** button, and has a hollow violet dot in its slot.
   - **Notes:**
 
 - [ ] `C8A9` Run Submit.
@@ -145,7 +145,7 @@ Run the test cases in order, in about 30 minutes, straight after [Feature Teams]
 
 - [ ] `8F34` Select the **Reports to** cell of `Emil Stone`, press Enter, type `Ada`, and choose `Ada Quill`.
   - **Expected:**
-    - The cell reads `Ada Quill`, with a violet ring before it.
+    - The cell reads `Ada Quill`, with a hollow violet dot before it.
     - **Reporting team** reads `Lamp crew`.
   - **Notes:**
 
@@ -155,7 +155,7 @@ Run the test cases in order, in about 30 minutes, straight after [Feature Teams]
 
 - [ ] `3A86` Select **Show levels**, then **All levels**.
   - **Expected:**
-    - Under `Ada Quill`, a card for `Emil Stone` has a violet ring before his name.
+    - Under `Ada Quill`, a card for `Emil Stone` has a hollow violet dot before his name.
     - Under `Odile Brandt`, a faded light green card with a dashed edge shows where `Emil Stone` is now.
   - **Notes:**
 

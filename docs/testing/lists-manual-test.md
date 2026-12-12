@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/db/migrations/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/administration.md"]
-last_updated: "2026-12-11"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: The Lists Table, Built-in Lists and Lists with Meanings
@@ -105,7 +105,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `F477` Type `Fictional Interviewing` in the empty row's **Name** box and press Enter.
   - **Expected:**
     - A row `Fictional Interviewing` appears above the empty row
-    - It has a violet ring in its slot
+    - It has a hollow violet dot in its slot
     - It has "Open" at the end of the row
     - The empty row is empty again
     - Its meaning menu still reads "Open"
@@ -136,7 +136,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `CD6E` Select the **⋯** button at the end of the **Approved to hire** row, then select **Retire**.
   - **Expected:** The **Approved to hire** row:
     - Stays where it is
-    - Has a violet ring in its slot
+    - Has a hollow violet dot in its slot
     - Has a yellow **Retired** box after its name
   - **Notes:**
 
@@ -265,7 +265,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `A8B2` Replace `2` with `2.5` and press Enter.
   - **Expected:**
     - The **M** row ends with `2.5`
-    - It has a violet ring in its slot
+    - It has a hollow violet dot in its slot
     - A light green Live row under it ends with `2`
   - **Notes:**
 
@@ -279,7 +279,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `C962` Type `6` in the empty row's weight box and press Enter.
   - **Expected:**
     - A row `Fictional XXL` appears above the empty row
-    - It has a violet ring in its slot
+    - It has a hollow violet dot in its slot
     - It ends with `6`
     - The empty row is empty again
   - **Notes:**
@@ -333,7 +333,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `270A` Double-click the name **Levels**, replace it with `Fictional pay levels`, and press Enter.
   - **Expected:**
-    - The row's name reads **Fictional pay levels**, after a violet ring
+    - The row's name reads **Fictional pay levels**, after a hollow violet dot
     - A light green Live row under it reads **Levels**
   - **Notes:**
 

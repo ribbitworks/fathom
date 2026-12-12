@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-11"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Lookup Columns
@@ -87,7 +87,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `8CA4` Select **Add column**.
   - **Expected:**
     - The dialog closes.
-    - A **Customer name** column is at the right end of the table, with a hollow yellow dot before its name.
+    - A **Customer name** column is at the right end of the table, with a hollow violet dot before its name.
     - 'Data migration''s Customer name cell reads "Bluefin Harbour Authority".
   - **Notes:**
 - [ ] `71CA` Select 'Data migration''s Customer name cell, and type `x`.
@@ -102,7 +102,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `B9C4` Choose 'Cedar Valley Clinics' in 'Data migration''s For customer cell.
   - **Expected:**
-    - The Draft row reads, each after a hollow yellow dot and in semibold:
+    - The Draft row reads, each after a hollow violet dot and in semibold:
       - For customer: "Cedar Valley Clinics"
       - Customer description: "Group of six rural clinics sharing one booking system.", cut short where the column is too narrow
       - Customer name: "Cedar Valley Clinics"
@@ -111,14 +111,14 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
       - Customer description: "Port operator running two container terminals and a ferry quay.", cut short where the column is too narrow
     - The Live row's Customer name cell shows a green dot alone.
   - **Notes:**
-- [ ] `3A97` Point at the hollow yellow dot in the Draft row's Customer name cell.
+- [ ] `3A97` Point at the hollow violet dot in the Draft row's Customer name cell.
   - **Expected:** A tip reads "Draft: filled in, private, by Product Manager".
   - **Notes:**
 - [ ] `7411` Open 'Data migration''s details from the Draft row's details button.
   - **Expected:** Under **Columns**, in order:
-    - **For customer** reads "Cedar Valley Clinics" after a hollow yellow dot, with "Bluefin Harbour Authority" under it after a green dot.
-    - **Customer description** reads "Group of six rural clinics sharing one booking system." after a hollow yellow dot, with "Port operator running two container terminals and a ferry quay." under it after a green dot.
-    - **Customer name** reads "Cedar Valley Clinics" after a hollow yellow dot, with a green dot alone under it.
+    - **For customer** reads "Cedar Valley Clinics" after a hollow violet dot, with "Bluefin Harbour Authority" under it after a green dot.
+    - **Customer description** reads "Group of six rural clinics sharing one booking system." after a hollow violet dot, with "Port operator running two container terminals and a ferry quay." under it after a green dot.
+    - **Customer name** reads "Cedar Valley Clinics" after a hollow violet dot, with a green dot alone under it.
     - Only **For customer** has a pencil.
   - **Notes:**
 
@@ -228,13 +228,13 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 **Preconditions:** Run Restore the Seed Data. Signed in with this account, with **Drafts & Live** chosen in the Draft menu.
 
 - [ ] `1373` Open **Projects** from the left-hand menu, select the **Customers** tab, and change the **Description** of 'Marlow City Transit' to `Regional bus operator with displays at every stop.`
-  - **Expected:** The Description reads "Regional bus operator with displays at every stop.", after a violet ring.
+  - **Expected:** The Description reads "Regional bus operator with displays at every stop.", after a hollow violet dot.
   - **Notes:**
 - [ ] `2A9F` Open **Activities** from the left-hand menu, and find 'Warranty support''s Customer description cell.
   - **Expected:**
-    - It reads "Regional bus operator with displays at every stop.", after a violet ring and in semibold, cut short where the column is too narrow.
+    - It reads "Regional bus operator with displays at every stop.", after a hollow violet dot and in semibold, cut short where the column is too narrow.
     - 'Warranty support''s row has no tint and no Live row.
-    - Pointing at the violet ring shows a tip that reads "Draft: changed from “City bus and tram operator with displays at every stop.”, private, by Product Manager", cut short where it is long.
+    - Pointing at the hollow violet dot shows a tip that reads "Draft: changed from “City bus and tram operator with displays at every stop.”, private, by Product Manager", cut short where it is long.
   - **Notes:**
 - [ ] `4504` Choose **Live only** in the Draft menu.
   - **Expected:** 'Warranty support''s Customer description cell reads "City bus and tram operator with displays at every stop.", with no mark.
