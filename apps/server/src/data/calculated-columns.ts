@@ -93,8 +93,10 @@ const hiddenFollows = (name: unknown) =>
 export function refuseUnusableColumns(
   state: ColumnsState,
   field: Recorded,
+  refusal: (message: string) => Error = (message) =>
+    new BadRequestError(message),
 ): void {
-  refuseUnusableLookup(state, field);
+  refuseUnusableLookup(state, field, refusal);
   const calculation = calculationOf(field);
   if (calculation === null) return;
   const needs = (
@@ -106,7 +108,7 @@ export function refuseUnusableColumns(
     // People's own dates are offered on People alone, and only as a day.
     if (isBuiltInDay(source.column)) {
       if (type !== "date" || field.tableName !== "people") {
-        throw new BadRequestError(problem);
+        throw refusal(problem);
       }
       return;
     }
@@ -116,7 +118,7 @@ export function refuseUnusableColumns(
       source.column,
       field.tableName as ColumnTable,
     );
-    if (used?.type !== type || !onTable) throw new BadRequestError(problem);
+    if (used?.type !== type || !onTable) throw refusal(problem);
   };
   needs(calculation.start, "date", "Start needs to be a Date column");
   if ("add" in calculation) {

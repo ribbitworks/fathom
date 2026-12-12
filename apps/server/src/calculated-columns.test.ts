@@ -8,6 +8,7 @@
 import type { Field } from "@fathom/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { errorOf, ok, startTestApp, type TestApp, unique } from "./test-app.ts";
+import { changedSince } from "./data/undo-records.ts";
 import { addedColumnTests, type ColumnKind } from "./test-added-columns.ts";
 
 let test: TestApp;
@@ -194,6 +195,65 @@ describe("a calculated date", () => {
     expect(errorOf(undone)).toBe(
       `${field.name} works out from ${award.name}, so change or remove ${field.name} first`,
     );
+  });
+
+  it("refuses an undo bringing back a calculated date from a column drafted to be removed since", async () => {
+    // Given a calculated date from an approved Date column, whose draft was discarded
+    const { cookie } = await editor();
+    const award = await dates.column(cookie);
+    await test.approveLists();
+    const { field } = await ok<{ field: Field }>(
+      await calculated(cookie, "calculated_date", {
+        start: { column: award.id },
+        add: { length: { amount: 2, unit: "wk" } },
+      }),
+      201,
+    );
+    const { changeSetId } = await ok<{ changeSetId: string }>(
+      await send(cookie, "DELETE", `/api/people/columns/${field.id}/draft`),
+    );
+
+    // And the Date column drafted to be removed since
+    await ok(await send(cookie, "DELETE", `/api/people/columns/${award.id}`));
+
+    // When the discard is undone, which would draft the calculated date again
+    const undone = await send(cookie, "POST", `/api/undo/${changeSetId}`);
+
+    // Then it is refused, as changed since
+    expect([undone.statusCode, errorOf(undone)]).toEqual([409, changedSince]);
+  });
+
+  it("refuses an undo bringing back a calculated date looser than its column has become", async () => {
+    // Given a General calculated date from an approved Date column, whose draft was discarded
+    const { cookie } = await editor();
+    const award = await dates.column(cookie);
+    await test.approveLists();
+    const { field } = await ok<{ field: Field }>(
+      await calculated(cookie, "calculated_date", {
+        start: { column: award.id },
+        add: { length: { amount: 2, unit: "wk" } },
+      }),
+      201,
+    );
+    const { changeSetId } = await ok<{ changeSetId: string }>(
+      await send(cookie, "DELETE", `/api/people/columns/${field.id}/draft`),
+    );
+
+    // And the Date column made Confidential since
+    await ok(
+      await send(cookie, "PUT", `/api/columns/${award.id}/class`, {
+        dataClass: "confidential",
+      }),
+    );
+
+    // When the discard is undone, which would draft the calculated date again
+    const undone = await send(cookie, "POST", `/api/undo/${changeSetId}`);
+
+    // Then it is refused, naming the class it needs
+    expect([undone.statusCode, errorOf(undone)]).toEqual([
+      400,
+      `${award.name} is Confidential, so ${field.name} needs that class or a stricter one`,
+    ]);
   });
 });
 

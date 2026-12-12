@@ -46,16 +46,18 @@ export function withLookupTable(
 export function refuseUnusableLookup(
   state: ColumnsState,
   field: Recorded,
+  refusal: (message: string) => Error = (message) =>
+    new BadRequestError(message),
 ): void {
   const { lookupShows } = typeOf(field).settings(field);
   if (lookupShows === null) return;
   const via = viaOf(state, field);
-  if (via === undefined) throw new BadRequestError(chooseRecordColumn);
+  if (via === undefined) throw refusal(chooseRecordColumn);
   const linked = linkedTableSchema.parse(via.linkedTable);
   if (!isAddedColumnId(lookupShows)) {
     // eslint-disable-next-line security/detect-object-injection -- one of the fixed linked tables
     if (!lookupShowable[linked].has(lookupShows)) {
-      throw new BadRequestError(chooseShown);
+      throw refusal(chooseShown);
     }
     return;
   }
@@ -69,6 +71,6 @@ export function refuseUnusableLookup(
     shown.type === "lookup" ||
     shown.type === "record"
   ) {
-    throw new BadRequestError(chooseShown);
+    throw refusal(chooseShown);
   }
 }
