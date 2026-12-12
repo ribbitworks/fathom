@@ -147,6 +147,38 @@ describe("a fill's draft", () => {
     ).toBe(200);
   });
 
+  it("is refused where its maker has private changes to another record of the fill", async () => {
+    // Given a hire filled by a transfer, submitted, and the editor's private change to the hire
+    const transfer = await person({ isManager: false });
+    const id = await hire({ isManager: true, managerId: await person() });
+    await filled(id, existing(transfer));
+    const targetDate = "2099-07-01";
+    await ok(
+      await test.request(
+        editor.cookie,
+        "PATCH",
+        `/api/planned-hires/${id}`,
+        { targetDate },
+        { publish: false },
+      ),
+    );
+
+    // When the editor discards the transfer's draft
+    const response = await send(
+      editor,
+      "DELETE",
+      `/api/people/${transfer}/draft`,
+    );
+
+    // Then it is refused, and the private change to the hire stays the editor's alone
+    expect([response.statusCode, errorOf(response)]).toEqual([
+      409,
+      "This discard changes others in its fill you have private changes to; submit or discard those first",
+    ]);
+    expect((await hireOf(id))?.targetDate).toBe(targetDate);
+    await ok(await send(editor, "POST", "/api/unpublished/discard"));
+  });
+
   it("is undone whole after any part is discarded, the drafts it kept included", async () => {
     // Given a planned manager whose own draft moves its target date, filled by a transfer, and the
     // transfer's draft discarded

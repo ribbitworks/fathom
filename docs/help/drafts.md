@@ -45,7 +45,9 @@ To submit your change to one record:
 1. Select **Submit for approval…**. A change that goes alone is submitted at once.
 1. If other changes must go with it, such as a new choice it uses, Fathom names them and asks first. Select **Submit** to submit them all.
 
-To throw your change away instead, select **Discard private change** in the same menu. The record goes back to how it was. If you had already submitted part of the draft, that part stays, waiting for approval. A draft that was submitted offers **Discard draft…** instead, which asks first, since others see it go.
+To throw your change away instead, select **Discard private change** in the same menu. The record goes back to how it was. A draft that was submitted offers **Discard draft…** instead, which asks first, since others see it go.
+
+If you had already submitted part of the draft, that part is discarded too. To keep it, discard your change from the [Drafts page](drafts-page.md#discard-some-of-your-changes).
 
 A rejected draft is your private change again, so the menu offers **Submit for approval…** for it. The menu also offers **Approve draft…** and **Reject draft…** if your role approves the draft.
 

@@ -56,11 +56,14 @@ describe("discarding a published draft", () => {
     expect(left.json<{ changes: unknown[] }>().changes).toEqual([]);
   });
 
-  it("drops only its maker's private change over it, leaving the draft waiting", async () => {
+  it("takes it away with its maker's private change over it", async () => {
     // Given a live feature the approver renames, published, then changes again privately
     const feature = await liveFeature();
-    const name = unique("Fictional Published");
-    await put(feature.id, { name }, approver.cookie);
+    await put(
+      feature.id,
+      { name: unique("Fictional Published") },
+      approver.cookie,
+    );
     const changed = await test.request(
       approver.cookie,
       "PUT",
@@ -70,7 +73,7 @@ describe("discarding a published draft", () => {
     );
     expect(changed.statusCode, changed.body).toBe(200);
 
-    // When the approver discards their private change
+    // When the approver discards the draft
     const discarded = await test.request(
       approver.cookie,
       "DELETE",
@@ -80,14 +83,9 @@ describe("discarding a published draft", () => {
     );
     expect(discarded.statusCode, discarded.body).toBe(200);
 
-    // Then the planner still reads the published rename waiting, and the approver has nothing left
-    expect(await draftOf(feature.id, planner.cookie)).toMatchObject({
-      state: "waiting",
-    });
-    const read = (await readPlan(planner.cookie)).features.find(
-      ({ id }) => id === feature.id,
-    );
-    expect(read?.name).toBe(name);
+    // Then neither reads a draft, and the approver has nothing left to submit
+    expect(await draftOf(feature.id, planner.cookie)).toBeUndefined();
+    expect(await draftOf(feature.id, approver.cookie)).toBeUndefined();
     const left = await test.request(approver.cookie, "GET", "/api/unpublished");
     expect(left.json<{ changes: unknown[] }>().changes).toEqual([]);
   });

@@ -4,7 +4,13 @@
 // that report to it. Part of the data access layer.
 
 import { refuseFillingAllocated } from "./allocations.ts";
-import { type Database, type Reader, type Transactor } from "@fathom/db";
+import {
+  type Database,
+  privateChanges,
+  type Reader,
+  type Transactor,
+} from "@fathom/db";
+import { and, eq, inArray, or } from "drizzle-orm";
 import {
   decidersOf,
   decides,
@@ -504,6 +510,41 @@ async function refuseDiscardingAsked(
   }
 }
 
+// Refuses taking a submitted fill out of records the user has private changes to, since the discard
+// is submitted at once and would submit those changes with it.
+async function refuseOwnChangesAlong(
+  transaction: Transaction,
+  actor: Actor,
+  asked: Asked,
+  along: readonly { kind: Asked["kind"]; ids: readonly string[] }[],
+): Promise<void> {
+  if (!(await readDrafts(transaction, asked.kind, [asked.id])).has(asked.id)) {
+    return;
+  }
+  const [held] = await transaction
+    .select({ id: privateChanges.recordId })
+    .from(privateChanges)
+    .where(
+      and(
+        eq(privateChanges.userId, actor.user.id),
+        or(
+          ...along.map(({ kind, ids }) =>
+            and(
+              eq(privateChanges.recordType, kind),
+              inArray(privateChanges.recordId, [...ids]),
+            ),
+          ),
+        ),
+      ),
+    )
+    .limit(1);
+  if (held !== undefined) {
+    throw new ConflictError(
+      "This discard changes others in its fill you have private changes to; submit or discard those first",
+    );
+  }
+}
+
 // Discards the draft asked for, and takes its fill, if any, out of the drafts of the fill's other
 // records, keeping their other changes: the hire's filler and manager, its person's position,
 // manager, Has reports and line, and the hires moved to them, put back as they are live. A person
@@ -520,6 +561,10 @@ async function discardWithFill(
   if (fill === undefined) return discardIn(transaction, actor, asked);
   const others = (kind: Asked["kind"], ids: readonly string[]) =>
     ids.filter((id) => !(asked.kind === kind && asked.id === id));
+  await refuseOwnChangesAlong(transaction, actor, asked, [
+    { kind: "planned-hire", ids: others("planned-hire", fill.plannedHires) },
+    { kind: "person", ids: others("person", fill.people) },
+  ]);
   const made = await discardIn(transaction, actor, asked);
   for (const id of others("planned-hire", fill.plannedHires)) {
     made.push(

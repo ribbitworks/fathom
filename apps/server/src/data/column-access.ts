@@ -36,15 +36,11 @@ export function createColumnAccess(
     remove: async (actor, id) =>
       columnDrafts.deleteField(database, editor(actor), id, table),
     discardDraft: async (actor, id) =>
-      discardAtOnce(
-        database,
-        editor(actor),
-        { kind: "field", id },
-        (transactor) =>
-          columnDrafts.discardColumnDraft(transactor, editor(actor), {
-            id,
-            table,
-          }),
+      discardAtOnce(database, editor(actor), (transactor) =>
+        columnDrafts.discardColumnDraft(transactor, editor(actor), {
+          id,
+          table,
+        }),
       ),
     resubmitDraft: async (actor, id) =>
       columnDrafts.resubmitColumnDraft(database, editor(actor), { id, table }),

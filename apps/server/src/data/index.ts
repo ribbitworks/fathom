@@ -85,7 +85,10 @@ import { readHistory, recordPersonalView } from "./history.ts";
 import { resubmitRecordDraft } from "./record-decisions.ts";
 import type { ChangeSetId, Saved } from "./changes.ts";
 import { undoChangeSet } from "./undo.ts";
-import { discardUnpublished } from "./private-discards.ts";
+import {
+  discardWithTakingBack,
+  discardUnpublished,
+} from "./private-discards.ts";
 import { publishUnpublished, readUnpublished } from "./unpublished.ts";
 import {
   type ActorAccess,
@@ -410,7 +413,9 @@ export function createDataAccess(
     },
     records: {
       discardDraft: async (actor, type, id) =>
-        discardRecordAtOnce(database, recordEditor(actor, type), type, id),
+        discardWithTakingBack(database, actor, { kind: type, id }, () =>
+          discardRecordAtOnce(database, recordEditor(actor, type), type, id),
+        ),
       resubmitDraft: async (actor, type, id) =>
         resubmitRecordDraft(database, recordEditor(actor, type), type, id),
     },

@@ -12,11 +12,7 @@ import type {
   RetiredRequest,
 } from "@fathom/shared";
 import { type Actor, requirePermission } from "../access.ts";
-import {
-  discardListDraft,
-  draftTypeOf,
-  resubmitListDraft,
-} from "./list-draft-decisions.ts";
+import { discardListDraft, resubmitListDraft } from "./list-draft-decisions.ts";
 import * as lists from "./lists.ts";
 import type { Saved, ChangeSetId } from "./changes.ts";
 import { seenLists } from "./page-reads.ts";
@@ -101,21 +97,14 @@ export function createListAccess(database: Database): ListAccess {
     deleteChoice: async (actor, listId, id) =>
       lists.deleteChoice(database, editor(actor), listId, id),
     discardDraft: async (actor, target) =>
-      discardAtOnce(
-        database,
-        editor(actor),
-        {
-          kind: draftTypeOf(target.kind),
-          id: target.kind === "choice" ? target.choiceId : target.listId,
-        },
-        (transactor) =>
-          discardListDraft(
-            transactor,
-            editor(actor),
-            target.kind,
-            target.listId,
-            target.kind === "choice" ? target.choiceId : undefined,
-          ),
+      discardAtOnce(database, editor(actor), (transactor) =>
+        discardListDraft(
+          transactor,
+          editor(actor),
+          target.kind,
+          target.listId,
+          target.kind === "choice" ? target.choiceId : undefined,
+        ),
       ),
     resubmitDraft: async (actor, target) =>
       resubmitListDraft(

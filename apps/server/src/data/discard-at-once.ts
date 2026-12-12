@@ -2,29 +2,18 @@
 
 // Discarding a published draft at once, for every kind of record. Part of the data access layer.
 
-import { type Database, privateChanges, type Transactor } from "@fathom/db";
+import { type Database, type Transactor } from "@fathom/db";
 import {
-  type DraftKind,
   draftKey,
   draftsAskedOf,
   draftsRequestSchema,
   type RecordType,
 } from "@fathom/shared";
-import { eq } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 import { ConflictError } from "../errors.ts";
 import { type ChangeSetId, type Transaction } from "./changes.ts";
-import { draftKeys } from "./draft-makers.ts";
-import { lockDrafts } from "./drafts.ts";
-import { discardUnpublished } from "./private-discards.ts";
 import { discardRecordDraft } from "./record-decisions.ts";
 import { publishUnpublished, stillPrivateIn } from "./unpublished.ts";
-
-// The record whose draft a discard is asked for.
-export interface DiscardAsked {
-  kind: DraftKind;
-  id: string;
-}
 
 const keysOf = (
   rows: readonly { recordType: string; recordId: string }[],
@@ -38,9 +27,10 @@ const askedOf = (keys: readonly string[]) =>
   draftsRequestSchema.parse(draftsAskedOf(keys));
 
 // Submits at once the user's private changes a change set made, with nothing else of theirs,
-// keeping their own side wherever someone else changed a value since. Refused where any would stay
-// private, held by another account's waiting draft or left for another of the user's roles, since
-// the change set would then wait where nobody sees it.
+// keeping their own side wherever someone else changed a value since. Refused where any is left for
+// another of the user's roles, since the change set would then wait where nobody sees it. A change
+// another account's waiting draft holds, such as taking a fill out of that draft, stays private
+// until that draft is decided, as Submit leaves it.
 export async function submittedAtOnce(
   transaction: Transaction,
   actor: Actor,
@@ -50,15 +40,15 @@ export async function submittedAtOnce(
     await stillPrivateIn(transaction, actor.user.id, changeSetId),
   );
   if (keys.length === 0) return;
-  const { left, waiting = 0 } = await publishUnpublished(
+  const { left } = await publishUnpublished(
     transaction,
     actor,
     { drafts: askedOf(keys) },
     "mine",
   );
-  if (left > 0 || waiting > 0) {
+  if (left > 0) {
     throw new ConflictError(
-      "Part of this is held by another draft, or was made as another role, so it can't take effect at once",
+      "Part of this was made as another role, so it can't take effect at once",
     );
   }
 }
@@ -76,47 +66,16 @@ function inDiscardWords(error: unknown): unknown {
   );
 }
 
-// Makes the discard given, then submits what it changed, all together or none. Where the user has
-// their own private change over the published draft asked about, only that private change goes, as
-// its menu says. Refused where the discard changes another record the user has private changes to,
-// since submitting it would submit those too.
+// Makes the discard given, then submits what it changed, all together or none, so a discard whose
+// submitting is refused changes nothing. Returns the change set that made it.
 export function discardAtOnce(
   database: Database,
   actor: Actor,
-  asked: DiscardAsked,
   discard: (transactor: Transactor) => Promise<ChangeSetId>,
 ): Promise<ChangeSetId> {
   return database.transaction(async (transaction) => {
-    await lockDrafts(transaction);
-    const key = draftKey(asked.kind, asked.id);
-    const privateBefore = new Set(
-      keysOf(
-        await transaction
-          .select({
-            recordType: privateChanges.recordType,
-            recordId: privateChanges.recordId,
-          })
-          .from(privateChanges)
-          .where(eq(privateChanges.userId, actor.user.id)),
-      ),
-    );
-    const published = await draftKeys(transaction, [
-      { recordType: asked.kind, recordId: asked.id },
-    ]);
-    if (privateBefore.has(key) && published.has(key)) {
-      await discardUnpublished(transaction, actor, askedOf([key]));
-      return null;
-    }
     const changeSetId = await discard(transaction);
     if (changeSetId === null) return null;
-    const touched = keysOf(
-      await stillPrivateIn(transaction, actor.user.id, changeSetId),
-    );
-    if (touched.some((one) => one !== key && privateBefore.has(one))) {
-      throw new ConflictError(
-        "This discard changes records you have private changes to; submit or discard those first",
-      );
-    }
     try {
       await submittedAtOnce(transaction, actor, changeSetId);
     } catch (error) {
@@ -132,6 +91,6 @@ export const discardRecordAtOnce = (
   type: RecordType,
   id: string,
 ): Promise<ChangeSetId> =>
-  discardAtOnce(database, maker, { kind: type, id }, (transactor) =>
+  discardAtOnce(database, maker, (transactor) =>
     discardRecordDraft(transactor, maker, type, id),
   );
