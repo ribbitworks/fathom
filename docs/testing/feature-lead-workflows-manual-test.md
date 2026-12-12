@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-feature-lead.md", "docs/product/roles.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Feature Lead Workflows
@@ -369,7 +369,8 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 - [ ] `39E5` Select the **⋯** button at the right of the first cell of the row for `Fictional Side Schedule`, then **Discard draft**.
   - **Expected:**
     - A notification says "Discarded the draft."
-    - The `Fictional Side Schedule` row is gone.
+    - The `Fictional Side Schedule` row has a violet ring before its name.
+    - Under it, a faint yellow row for `Fictional Side Schedule` has a yellow dot before its name. No row for it is tinted green.
   - **Notes:**
 
 - [ ] `04D0` Choose **Feature Lead** in the role menu.

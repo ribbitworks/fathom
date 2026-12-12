@@ -208,7 +208,7 @@ export function countedRecords<
     liveRecords,
   );
   return {
-    rows: withoutRemovals(shown),
+    rows: keptWhenApplied(shown),
     drafted: {
       published: { rows: withoutRemovals(published), columns: [...columns] },
       waiting: { rows: withoutRemovals(waiting), columns: [...columns] },
@@ -283,15 +283,21 @@ export function recordsAsShown<Rec extends GridRecord>(
 ): Rec[] {
   if (show === "live") return liveRecords(records);
   if (besideLive(show)) return [...records];
-  // A waiting addition the user's private discard takes back is gone once that discard applies.
-  return withoutRemovals(
+  return keptWhenApplied(
     withDraftsUndone(
       records,
       (draft) => draft.state === "rejected",
       liveRecords,
     ),
-  ).filter(({ draft }) => !takesBackAdding(draft));
+  );
 }
+
+// The records left once drafts apply: none a draft removes, nor a waiting addition the user's
+// private discard takes back.
+export const keptWhenApplied = <Rec extends GridRecord>(
+  records: readonly Rec[],
+): Rec[] =>
+  withoutRemovals(records).filter(({ draft }) => !takesBackAdding(draft));
 
 // The records with the drafts chosen taken back, each as it is live, and those the drafts add left
 // out. Made from every record, since a record's live form can depend on others, such as its live

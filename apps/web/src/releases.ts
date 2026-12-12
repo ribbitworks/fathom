@@ -35,7 +35,6 @@ import {
   planAnswerSchema,
   savedSchema,
   type Show,
-  withoutRemovals,
   withSchedule,
 } from "@fathom/shared";
 import { queryOptions } from "@tanstack/react-query";
@@ -49,7 +48,12 @@ import {
   recordNode,
 } from "./record-drafts.ts";
 import { withRetiring } from "./lists.ts";
-import { liveRecordsOf, undoDrafts, withDraftsUndone } from "./live-records.ts";
+import {
+  keptWhenApplied,
+  liveRecordsOf,
+  undoDrafts,
+  withDraftsUndone,
+} from "./live-records.ts";
 import type { CellRecord } from "./record-table.ts";
 import { withCellChange } from "./added-columns.ts";
 import type { CellChange } from "./cell-kinds.tsx";
@@ -402,10 +406,10 @@ export const liveStreams = (
 export const draftedStreams = (
   streams: readonly ReleaseStream[],
 ): ReleaseStream[] =>
-  withoutRemovals(undoStreams(streams, rejected)).map((stream) => ({
+  keptWhenApplied(undoStreams(streams, rejected)).map((stream) => ({
     ...stream,
-    patterns: withoutRemovals(undoDrafts(stream.patterns, rejected)),
-    releases: withoutRemovals(undoReleases(stream.releases, rejected)),
+    patterns: keptWhenApplied(undoDrafts(stream.patterns, rejected)),
+    releases: keptWhenApplied(undoReleases(stream.releases, rejected)),
   }));
 
 // The tables sent with the schedules that take added columns, by where the data holds them.
@@ -520,14 +524,16 @@ export function cycleNamed(stream: ReleaseStream, startsOn: string): string {
   );
 }
 
-// A stream's releases, leaving out those a draft removes, unless the removal was rejected.
+// A stream's releases, leaving out those a draft removes, unless the removal was rejected, and those
+// whose waiting addition the user's private discard takes back.
 export const keptReleases = (stream: Pick<ReleaseStream, "releases">) =>
-  withoutRemovals(stream.releases);
+  keptWhenApplied(stream.releases);
 
-// A stream's patterns, leaving out those a draft removes, unless the removal was rejected.
+// A stream's patterns, leaving out those a draft removes, unless the removal was rejected, and those
+// whose waiting addition the user's private discard takes back.
 export const keptPatterns = (
   stream: Pick<ReleaseStream, "patterns">,
-): CyclePattern[] => withoutRemovals(stream.patterns);
+): CyclePattern[] => keptWhenApplied(stream.patterns);
 
 // The patterns a change of cycles starts among: the stream's kept patterns but the one changed.
 export const otherPatterns = (
