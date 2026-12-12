@@ -53,6 +53,7 @@ import {
   keptWhenApplied,
   liveRecordsOf,
   undoDrafts,
+  undoneToShared,
   withDraftsUndone,
   withRecordChanged,
 } from "./live-records.ts";
@@ -442,19 +443,8 @@ export const sharedRelease = (
   if (draft?.unpublished !== true || draft.shared === undefined) {
     return undefined;
   }
-  const { shared } = draft;
   return undoReleases(
-    [
-      {
-        ...live,
-        draft: {
-          ...draft,
-          action: "changed",
-          changed: shared.changed,
-          live: shared.fields,
-        },
-      },
-    ],
+    [{ ...live, draft: undoneToShared(draft, draft.shared) }],
     everyDraft,
   )[0];
 };
