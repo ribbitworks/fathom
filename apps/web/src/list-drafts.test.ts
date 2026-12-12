@@ -10,6 +10,7 @@ import {
   draftItemsOffer,
   listMark,
   madeWords,
+  marksOwnRejected,
   movedChoices,
   type DraftOn,
   ordinal,
@@ -115,6 +116,45 @@ describe("the mark beside a list", () => {
         }),
       ),
     ).toEqual({ state: "rejected" });
+  });
+
+  it("marks the choices with the user's own changes a rejection gave back, over others' waiting drafts", () => {
+    const given = { ...waiting, state: "rejected" as const, unpublished: true };
+    const others = {
+      ...choice("north"),
+      draft: { ...waiting, action: "changed" as const, changed: [], live: {} },
+    };
+    const added = {
+      ...choice("harbour"),
+      draft: { ...given, action: "created" as const, changed: [], live: {} },
+    };
+    const reordered = { ...given, live: [] };
+    expect(
+      marksOwnRejected(
+        plain("l1", { choices: [others, added], orderDraft: reordered }),
+      ),
+    ).toEqual({ action: "changed", state: "rejected" });
+    expect(
+      marksOwnRejected(
+        plain("l1", { choices: [others], orderDraft: reordered }),
+      ),
+    ).toEqual({ state: "rejected" });
+    expect(
+      marksOwnRejected(
+        plain("l1", {
+          choices: [others],
+          orderDraft: { ...waiting, unpublished: true, live: [] },
+        }),
+      ),
+    ).toBeUndefined();
+    expect(
+      marksOwnRejected(
+        plain("l1", {
+          choices: [others],
+          orderDraft: { ...waiting, state: "rejected", live: [] },
+        }),
+      ),
+    ).toBeUndefined();
   });
 
   it("is waiting while anything in the list waits, and leaves out rejected drafts when asked", () => {
