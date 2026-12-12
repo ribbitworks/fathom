@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for a choice's rejected draft on the Lists page: its reason in its menu, and resubmitting it,
-// a removal included.
+// Tests for a choice's rejected draft on the Lists page: its reason in its menu, resubmitting it, a
+// removal included, and its list's mark under Drafts applied.
 
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
@@ -145,8 +145,8 @@ describe("a choice's rejected draft on the Lists page", () => {
     const cell = (await within(table).findByText(/Northmere Labs/u)).closest(
       "[role=gridcell]",
     );
-    expect(
-      cell?.querySelector("[data-tip]")?.getAttribute("data-tip"),
-    ).toMatch(/^Draft/u);
+    expect(cell?.querySelector("[data-tip]")?.getAttribute("data-tip")).toBe(
+      "Draft",
+    );
   });
 });
