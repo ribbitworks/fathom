@@ -80,6 +80,7 @@ You're done when the row is gone from the table.
 1. To let a row name more than one record, tick **Several records**.
 1. If you chose **Lookup**, choose the page's **Record column** it follows, and what it **Shows** of the records that column links to. **Lookup** is offered once the page has a **Record** column. See [People](people.md#show-a-linked-records-column).
 1. If you chose **Calculated date** or **Calculated duration**, choose what it works out from: the page's own **Date** and **Duration** columns, **A fixed date**, **A fixed duration** or **Today**. See [People](people.md#work-out-a-date-or-length).
+1. If you chose **Calculated team size** or **Calculated end date**, choose its **Start**, its **End** or **Team size**, and its **Effort**, from the page's own columns, a lookup's among them, or a fixed value. They're offered once the page has an **Effort** column, and only if your role sees the planning settings. See [Work Out a Team](features.md#work-out-a-team).
 1. If **Class** shows, choose the column's class. It shows only if your role can set classes. See [Data classes](data-classes.md).
 1. Select **Add column**.
 
