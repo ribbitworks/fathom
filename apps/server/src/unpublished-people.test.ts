@@ -194,6 +194,22 @@ describe("drafts of people, until published", () => {
     await discard(alice);
   });
 
+  it("put the published draft back once its maker discards their taking back of it", async () => {
+    const [person = ""] = await livePeople(1);
+    await saved(alice, "PATCH", `/api/people/${person}`, {
+      values: { [siteColumn.id]: [north.id] },
+    });
+    await publish(alice);
+    await saved(alice, "DELETE", `/api/people/${person}/draft`);
+
+    await saved(alice, "DELETE", `/api/people/${person}/draft`);
+
+    const draft = (await personOf(alice, person))?.draft;
+    expect(draft).toMatchObject({ changed: [siteColumn.id] });
+    expect(draft?.unpublished).toBeUndefined();
+    await discard(alice);
+  });
+
   it("are discarded all at once, privately, and the discard can be undone", async () => {
     const [person = ""] = await livePeople(1);
     const published = unique("Fictional Published");
