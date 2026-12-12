@@ -559,6 +559,29 @@ describe("changing a record from its row", () => {
     ).toBeTruthy();
   });
 
+  it("takes away at once a record the user only added privately, on discarding the draft", async () => {
+    await openPage(
+      "/projects?tab=customers",
+      plan({
+        customers: [
+          customer({
+            id: newId,
+            name: "Only Drafted",
+            draft: recordDraft({ action: "created", unpublished: true }),
+          }),
+        ],
+      }),
+      {
+        [`DELETE /api/records/customer/${newId}/draft`]: () =>
+          new Promise<Response>(() => undefined),
+      },
+    );
+    await chooseFrom(await rowMenu("Only Drafted"), "Discard private change");
+    await waitFor(() => {
+      expect(screen.queryByText("Only Drafted")).toBeNull();
+    });
+  });
+
   it("sends a rejected draft for approval again", async () => {
     const start = plan({
       customers: [
