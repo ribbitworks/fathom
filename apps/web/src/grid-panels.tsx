@@ -25,6 +25,7 @@ import type { Column, GridRecord } from "./record-table.ts";
 import { type SidePanel, WithSidePanel } from "./side-panel.tsx";
 import { DecideAllItems } from "./draft-menu.tsx";
 import { ViewBar } from "./table-controls.tsx";
+import { HiddenCount } from "./hidden-rows-shown.tsx";
 import { useTableExport } from "./table-export.tsx";
 
 export const noPanels: readonly SidePanel[] = [];
@@ -320,7 +321,15 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
       onView={onView}
       shown={stayingOnce(shownRecords).length}
       total={staying.length}
-      counted={count?.(staying) ?? table.countKinds?.(staying)}
+      counted={
+        count?.(staying) ??
+        (table.countKinds === undefined ? undefined : (
+          <>
+            {table.countKinds(staying)}
+            <HiddenCount hidden={hiddenRows} />
+          </>
+        ))
+      }
       countedNarrowed={countNarrowed?.(staying, stayingOnce(shownRecords))}
       hiddenRows={hiddenRows}
       groupings={table.groupings}

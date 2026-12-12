@@ -131,24 +131,41 @@ export function addedNames(requests: readonly RowRequest[]): string {
     : "the people and planned hires";
 }
 
-// How many of each kind some counts hold, such as "150 people" and "6 planned hires".
-const eachKind = (counts: Counts): string[] =>
-  named(counts, counts).map(
+// How many of each kind given some counts hold, such as "150 people" and "6 planned hires".
+const kindWords = (kinds: readonly Kind[], counts: Counts): string[] =>
+  kinds.map(
     (kind) => `${count(kind.of(counts))} ${kind.noun(kind.of(counts))}`,
   );
 
-// How many of each kind some rows are, in order, such as "150 people" and "6 planned hires".
-export const peopleAndHiresParts = <Row>(
+const eachKind = (counts: Counts): string[] =>
+  kindWords(named(counts, counts), counts);
+
+// How many people some rows are, then how many planned hires, as peopleAndHires words them, such as
+// "150 people" then " and 6 planned hires". With people hidden, the people are named even when no
+// row is one, as "0 people", so what says they are hidden follows them.
+export function peopleFirst<Row>(
   isPlanned: (row: Row) => boolean,
   rows: readonly Row[],
-): string[] => eachKind(kindsOf(rows, isPlanned));
+  peopleHidden = false,
+): { people: string; rest: string } {
+  const counts = kindsOf(rows, isPlanned);
+  const kinds = named(counts, counts);
+  const shown =
+    peopleHidden && !kinds.includes(people) ? [people, ...kinds] : kinds;
+  const words = kindWords(shown, counts);
+  const joined = words.join(" and ");
+  const first = shown[0] === people ? words.slice(0, 1).join("") : "";
+  return { people: first, rest: joined.slice(first.length) };
+}
 
 // How many people and planned hires some rows are, for Metrics and the count above a table, such as
 // "150 people and 6 planned hires".
 export const peopleAndHires =
   <Row>(isPlanned: (row: Row) => boolean) =>
-  (rows: readonly Row[]): string =>
-    peopleAndHiresParts(isPlanned, rows).join(" and ");
+  (rows: readonly Row[]): string => {
+    const { people: counted, rest } = peopleFirst(isPlanned, rows);
+    return counted + rest;
+  };
 
 // The same under a group's heading, such as "2 people, 1 planned hire", as a month's count names them.
 export const peopleAndHiresInGroup =

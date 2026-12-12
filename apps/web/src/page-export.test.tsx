@@ -23,7 +23,7 @@ interface Offered {
 }
 
 function Table({ onExport, empty = false }: Offered) {
-  useOfferedExport(onExport, empty);
+  useOfferedExport(onExport, { empty });
   return <p>Fictional table</p>;
 }
 

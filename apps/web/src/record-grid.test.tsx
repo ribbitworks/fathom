@@ -666,3 +666,31 @@ describe("what a table can ask of its columns and rows", () => {
     });
   });
 });
+
+describe("rows hidden from the role", () => {
+  const gadgets = [gadget("g1", { name: "Sprocket" }), gadget("g2")];
+  const status = () => screen.getByRole("status").textContent;
+
+  it("are said after the table's count", () => {
+    renderGadgets({ gadgets, hiddenRows: 3 });
+    expect(status()).toBe("2 gadgets (3 hidden)");
+  });
+
+  it("are said after a narrowed count's of, which counts only the rows the role sees", () => {
+    renderGadgets({
+      gadgets,
+      hiddenRows: 1,
+      view: { ...emptyView, search: "sprocket" },
+    });
+    expect(status()).toBe("1 of 2 (1 hidden)");
+  });
+
+  it("are said after the count a table words by its kinds", () => {
+    renderGadgets({
+      gadgets,
+      hiddenRows: 2,
+      table: { ...gadgetTable(), countKinds: () => "2 kinds of gadget" },
+    });
+    expect(status()).toBe("2 kinds of gadget (2 hidden)");
+  });
+});

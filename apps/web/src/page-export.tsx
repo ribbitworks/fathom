@@ -9,6 +9,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -23,6 +24,12 @@ type Exporter = (format: ExportFormat) => void;
 
 export const nothingToExport = "There's nothing to export";
 
+// Whether the table offering its export shows no rows, and how many rows the role can't see.
+interface Offered {
+  empty: boolean;
+  hidden?: number | undefined;
+}
+
 interface PageExport {
   // Who is signed in, whom an exported file's name names.
   person: string;
@@ -31,11 +38,7 @@ interface PageExport {
   empty: boolean;
   // How many rows the role can't see, which no file holds.
   hidden: number | undefined;
-  offer: (
-    exporter: Exporter | undefined,
-    empty?: boolean,
-    hidden?: number,
-  ) => void;
+  offer: (exporter: Exporter | undefined, shown?: Offered) => void;
   exportAs: Exporter;
 }
 
@@ -65,11 +68,11 @@ export function PageExportProvider({
   const [hidden, setHidden] = useState<number>();
   // Kept the same while the page is shown, so a table offering its export again doesn't withdraw it.
   const offer = useCallback(
-    (next: Exporter | undefined, isEmpty = false, hiddenRows?: number) => {
+    (next: Exporter | undefined, shown: Offered = { empty: false }) => {
       exporter.current = next;
       setOffered(next !== undefined);
-      setEmpty(isEmpty);
-      setHidden(hiddenRows);
+      setEmpty(shown.empty);
+      setHidden(shown.hidden);
     },
     [],
   );
@@ -91,16 +94,14 @@ export function PageExportProvider({
 export const useExportingPerson = (): string =>
   useContext(PageExportContext).person;
 
-// Offers a table's export to its page's header while the table is shown, for a table that has one,
-// saying whether the table shows no rows, and how many rows the role can't see.
+// Offers a table's export to its page's header while the table is shown, for a table that has one.
 export function useOfferedExport(
   exporter: Exporter | undefined,
-  empty: boolean,
-  hidden?: number,
+  shown: Offered,
 ): void {
   const { offer } = useContext(PageExportContext);
   useEffect(() => {
-    offer(exporter, empty, hidden);
+    offer(exporter, shown);
   });
   useEffect(
     () => () => {
@@ -116,6 +117,8 @@ export function useOfferedExport(
 export function PageExportMenu() {
   const { offered, empty, hidden, exportAs } = useContext(PageExportContext);
   const hiddenWords = hiddenRowWords(hidden);
+  // Arrow keys pass over a label, so each choice names the note as its description.
+  const noteId = useId();
   const turnedOff = useTurnedOff(
     empty ? nothingToExport : undefined,
     HiddenReasonLine,
@@ -152,6 +155,7 @@ export function PageExportMenu() {
         {exportFormats.map((format) => (
           <Menu.Item
             key={format}
+            aria-describedby={hiddenWords === undefined ? undefined : noteId}
             onClick={() => {
               exportAs(format);
             }}
@@ -162,7 +166,7 @@ export function PageExportMenu() {
         {hiddenWords !== undefined && (
           <>
             <Menu.Divider />
-            <Menu.Label>{hiddenWords.notExported}</Menu.Label>
+            <Menu.Label id={noteId}>{hiddenWords.notExported}</Menu.Label>
           </>
         )}
       </AppMenu.Dropdown>

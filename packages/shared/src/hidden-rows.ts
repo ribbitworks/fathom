@@ -9,6 +9,5 @@ export const hiddenRowsShape = {
   hiddenRows: z.number().int().positive().optional(),
 };
 
-// The count to send: none when nothing is hidden.
 export const hiddenRowsOf = (hidden: number): { hiddenRows?: number } =>
   hidden > 0 ? { hiddenRows: hidden } : {};

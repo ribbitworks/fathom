@@ -111,6 +111,7 @@ The classes, and each built-in detail's default class, are set out in the [Domai
 ## Who Sees Which People
 
 - **Who is listed:** People not started yet, and people who have left, are hidden from roles that don't see both Start date's and End date's classes, so a start date isn't revealed early. Both are judged by the live dates while a draft waits, so a future end date shows nothing until it passes.
+- **How many are hidden:** Roles that don't see both classes are told how many people People hides from them today, as [Tables](../standards/ui-conventions/tables.md#tables) sets out, but never who. The number leaves out someone whose filled hire stands in for them, so each future employee counts once.
 - **New employees:** A person may be added before their start date. Roles that see Personal data see them marked as not yet started.
   - **Other roles:** Other roles keep seeing the placeholder of the planned hire the person filled until the start date, even if it moves, and don't see a future starter who filled no hire. Until the person starts, those roles see none of their changes.
   - **Who fills a hire:** Shown only to roles that see Personal data, since it reveals a reporting line to come.

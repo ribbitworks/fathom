@@ -116,6 +116,15 @@ export const listedToday = (
   today: string,
 ): boolean => seesDates || !hiddenWithoutDates(person, "people", today);
 
+// Whether People counts a person it doesn't list today as hidden from a reader: someone yet to start,
+// as they are live, to a reader who doesn't see dates. Someone only drafted is no row yet, and those
+// who have left are listed to no reader unless Show departed brings them back, which needs dates.
+export const countedHidden = (
+  seesDates: boolean,
+  live: Recorded | undefined,
+  today: string,
+): boolean => !seesDates && live !== undefined && notStarted(live, today);
+
 // The people among those given whom a table hides from a reader, as hiddenWithoutDates sets out.
 export async function hiddenPeople(
   reader: Reader,

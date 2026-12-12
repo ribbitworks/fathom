@@ -170,10 +170,12 @@ export async function readHires(
 }
 
 // The hires read, and, for those who see the whole plan, who filled each hire left out because its
-// person is shown instead: the person's identifier, by hire.
+// person is shown instead: the person's identifier, by hire. Then who filled each hire kept as a
+// placeholder until they start, whom People doesn't list beside it.
 export type HiresRead = Hires & {
   includedPersonal: boolean;
   filled: ReadonlyMap<string, string>;
+  standingIn: ReadonlySet<string>;
 };
 
 // The hires the actor may see, as readHires sets out, read within a transaction of the caller's.
@@ -288,6 +290,7 @@ export async function readHiresIn(
   );
   const keys = await readKeyNumbers(transaction, "hire");
   const filled = new Map<string, string>();
+  const standingIn = new Set<string>();
   const hires = versions.flatMap(({ id, before, draft, hire }): Hire[] => {
     const filledBy = text(before?.filledBy);
     const filler = filledBy === null ? undefined : named.get(filledBy);
@@ -303,6 +306,7 @@ export async function readHiresIn(
       if (wholePlan) filled.set(id, filledBy);
       return [];
     }
+    if (filledBy !== null) standingIn.add(filledBy);
     const managerId = text(hire.managerId);
     const managingHire =
       managerId === null ? undefined : hireManagers.get(managerId);
@@ -442,7 +446,7 @@ export async function readHiresIn(
     ((seesPositions && recordsReads(tierOf("positionId"))) ||
       (seesStates && recordsReads(tierOf("stateId"))) ||
       shownColumns.some(({ tier }) => recordsReads(tier)));
-  return { hires, wholePlan, includedPersonal, filled };
+  return { hires, wholePlan, includedPersonal, filled, standingIn };
 }
 
 // A hire as a row of the People table: its name, if any, as its preferred name, its requisition or

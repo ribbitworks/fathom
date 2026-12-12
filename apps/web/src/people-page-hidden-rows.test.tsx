@@ -6,7 +6,7 @@
 import { screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { renderApp, serverAnswers } from "./test-support.tsx";
+import { renderApp, serverAnswers, wholeText } from "./test-support.tsx";
 import {
   avery,
   blake,
@@ -17,16 +17,29 @@ import {
   viewer,
 } from "./test-people-page.tsx";
 
+const hire = {
+  ...avery,
+  id: "h1",
+  kind: "planned-hire" as const,
+  preferredName: "",
+  employeeId: "REQ-1",
+  startDate: null,
+  expected: "2027-01",
+};
+
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function openPeopleHiding(hiddenRows?: number) {
+function openPeopleHiding(
+  hiddenRows?: number,
+  people: readonly object[] = [avery, blake],
+) {
   serverAnswers({
     "GET /api/session": viewer,
     "GET /api/people": () =>
       Response.json({
-        people: [avery, blake],
+        people,
         fields: [site, role],
         order,
         ...(hiddenRows === undefined ? {} : { hiddenRows }),
@@ -36,15 +49,8 @@ function openPeopleHiding(hiddenRows?: number) {
   renderApp("/people");
 }
 
-// The count above the table, whose words the hidden rows' brackets split across elements.
-const countReading = (words: RegExp) =>
-  screen.findByText(
-    (_, element) =>
-      words.test(element?.textContent ?? "") &&
-      ![...(element?.children ?? [])].some((child) =>
-        words.test(child.textContent),
-      ),
-  );
+// The count above the table, whose words the brackets split across elements.
+const countReading = (words: RegExp) => screen.findByText(wholeText(words));
 
 describe("rows hidden from the reader on People", () => {
   it("says how many after the count, with the sentence as its tip", async () => {
@@ -85,10 +91,25 @@ describe("rows hidden from the reader on People", () => {
       ),
     ).toBeDefined();
 
-    // And the Export menu says they aren't exported
+    // And the Export menu's choices say they aren't exported
     await userEvent.click(screen.getByRole("button", { name: "Export" }));
+    for (const name of ["CSV file", "TSV file"]) {
+      expect(
+        await screen.findByRole("menuitem", {
+          name,
+          description: "3 hidden rows aren't exported.",
+        }),
+      ).toBeDefined();
+    }
+  });
+
+  it("names the people hidden when only planned hires are shown", async () => {
+    // Given a reader from whom two people are hidden, who sees only a planned hire
+    openPeopleHiding(2, [hire]);
+
+    // Then the count names the people, none shown, with the hidden ones after them
     expect(
-      await screen.findByText("3 hidden rows aren't exported."),
+      await countReading(/^0 people \(2 hidden\) and 1 planned hire on /u),
     ).toBeDefined();
   });
 

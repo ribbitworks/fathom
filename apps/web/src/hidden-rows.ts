@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// What a page says about the rows a role can't see, which the server counts for any table: in the
-// count above the table, its tip, at the foot of Metrics and in the Export menu. A row hidden is
-// never named, so the same words serve every reason it is.
+// The words for how many rows a role can't see, which the server counts for any table. They never
+// say why, so the same words serve every reason a row is hidden.
 
 import { count } from "./numbers.ts";
 
@@ -13,7 +12,6 @@ export interface HiddenRowWords {
   notExported: string;
 }
 
-// None when no row is hidden, so nothing is shown.
 export function hiddenRowWords(
   hidden: number | undefined,
 ): HiddenRowWords | undefined {

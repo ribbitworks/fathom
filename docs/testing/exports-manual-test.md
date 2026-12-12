@@ -159,7 +159,7 @@ Run EXP-01 in Chrome or Edge, and EXP-02 in Safari or Firefox where one is at ha
   - **Notes:**
 
 - [ ] `98B7` Tick **SDET**.
-  - **Expected:** The count reads like "3 of 146 (5 hidden)": the rows shown, of every row the page lists, then the same brackets.
+  - **Expected:** The count reads like "3 of 145 (5 hidden)": the rows shown, of the people and planned hires step `14B0` counts, then the same brackets.
   - **Notes:**
 
 - [ ] `3F9F` Select **Clear all**.

@@ -11,6 +11,8 @@ import {
   addedNames,
   monthCount,
   noticeName,
+  peopleAndHires,
+  peopleFirst,
   personOnly,
   plannedHireName,
   rowName,
@@ -296,6 +298,45 @@ describe("a month's count of people and planned hires", () => {
   it("names planned hires when a month has no people and none of its rows are shown", () => {
     expect(counted(rows(0, 2), rows(0, 0))).toBe(
       "Nov 2026: 0 of 2 planned hires",
+    );
+  });
+});
+
+describe("a count of people, then of planned hires", () => {
+  const rows = (people: number, hires: number) => [
+    ...Array.from({ length: people }, () => ({ hire: false })),
+    ...Array.from({ length: hires }, () => ({ hire: true })),
+  ];
+  const isHire = ({ hire }: { hire: boolean }) => hire;
+
+  it.each([
+    [
+      "both",
+      rows(3, 2),
+      false,
+      { people: "3 people", rest: " and 2 planned hires" },
+    ],
+    ["people only", rows(1, 0), false, { people: "1 person", rest: "" }],
+    [
+      "planned hires only",
+      rows(0, 2),
+      false,
+      { people: "", rest: "2 planned hires" },
+    ],
+    [
+      "planned hires only, with people hidden",
+      rows(0, 2),
+      true,
+      { people: "0 people", rest: " and 2 planned hires" },
+    ],
+    ["neither", rows(0, 0), false, { people: "0 people", rest: "" }],
+  ])("splits %s after the people", (_, given, peopleHidden, expected) => {
+    expect(peopleFirst(isHire, given, peopleHidden)).toEqual(expected);
+  });
+
+  it("joins them for Metrics and the count above a table", () => {
+    expect(peopleAndHires(isHire)(rows(150, 6))).toBe(
+      "150 people and 6 planned hires",
     );
   });
 });
