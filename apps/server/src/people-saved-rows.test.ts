@@ -3,7 +3,7 @@
 // Integration tests for the rows People's saves answer with, against a migrated PostgreSQL server:
 // every row of the table a save changed, as the table now shows it, such as those reporting to a
 // manager renamed, the rows it no longer shows named as gone, and a view of Personal details or the
-// hiring plan recorded as reading the table records one.
+// hiring plan recorded only where the answer sends it.
 
 import { accessHistory } from "@fathom/db";
 import type { Person, SavedPeople } from "@fathom/shared";
@@ -196,12 +196,12 @@ describe("the views People's saves record", () => {
         )
     ).length;
 
-  it("records a view of Personal details and of the hiring plan as reading the table does", async () => {
+  it("records a view of Personal details alone where its answer sends no hire", async () => {
     // Given a live person, and a Workforce Administrator who hasn't read the table today
     const id = await person();
     const reader = await test.signedIn("workforce-administrator");
 
-    // When they rename the person
+    // When they rename the person, the answer sending only that person's row
     await ok(
       await save(
         "PATCH",
@@ -211,9 +211,9 @@ describe("the views People's saves record", () => {
       ),
     );
 
-    // Then both views are recorded, as reading the table records them
+    // Then the view of Personal details is recorded, but not one of the hiring plan
     expect(await viewsBy(reader.id, "personal-viewed")).toBe(1);
-    expect(await viewsBy(reader.id, "hiring-plan-viewed")).toBe(1);
+    expect(await viewsBy(reader.id, "hiring-plan-viewed")).toBe(0);
   });
 
   it("records a view of the hiring plan when a planned hire is changed", async () => {
