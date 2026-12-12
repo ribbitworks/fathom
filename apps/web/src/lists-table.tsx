@@ -72,6 +72,8 @@ export interface ListRow extends GridRecord, ListValues {
   // worked out from.
   list: List;
   original: List;
+  // The mark of its choices' drafts and its order's, leaving out rejected ones where the view does.
+  choicesMark: DraftLike | undefined;
   live: boolean;
 }
 
@@ -110,9 +112,9 @@ function rowDraft(
   original: List,
   live: ListValues,
   leaveOutRejected: boolean,
+  parts: DraftLike | undefined,
 ): Pick<ListRow, "draft" | "cellDrafts"> {
   const keeps = counted(leaveOutRejected);
-  const parts = choicesMark(original, leaveOutRejected);
   if (parts === undefined) {
     return keeps(original.draft)
       ? {
@@ -155,6 +157,7 @@ export function listRows(lists: readonly List[], show: Show): ListRow[] {
     const [list = original] = leaveOutRejected ? draftedLists([original]) : [];
     const [live] = liveLists([original]);
     const values = valuesOf(list);
+    const parts = choicesMark(original, leaveOutRejected);
     return {
       id: original.id,
       ...values,
@@ -162,9 +165,11 @@ export function listRows(lists: readonly List[], show: Show): ListRow[] {
         original,
         live === undefined ? values : valuesOf(live),
         leaveOutRejected,
+        parts,
       ),
       list,
       original,
+      choicesMark: parts,
       live: false,
     };
   });
@@ -186,13 +191,14 @@ const liveRows = (rows: readonly ListRow[]): ListRow[] =>
 // A list's choices: how many, then their names, those a draft removes struck through, after the
 // mark of their drafts, or, in its Live row, as they are live.
 function ChoicesCell({ row }: { row: ListRow }) {
-  const mark = choicesMark(row.original, false);
   if (row.live) {
-    return <LiveParts marked={mark !== undefined} names={row.choices} />;
+    return (
+      <LiveParts marked={row.choicesMark !== undefined} names={row.choices} />
+    );
   }
   return (
     <Parts
-      mark={mark}
+      mark={row.choicesMark}
       parts={offered(row.list.choices).map((choice) => ({
         id: choice.id,
         name: choice.label,
