@@ -152,16 +152,18 @@ export function takingBackOfKind(
   recordType: DraftKind,
   rows: { published: readonly DraftRow[]; own: readonly PrivateRow[] },
 ): Map<string, Draft> {
+  const takingBack = rows.own.filter(
+    (row) => row.recordType === recordType && wantsNoDraft(row),
+  );
+  if (takingBack.length === 0) return new Map();
   const published = draftsOfKind(recordType, { ...rows, own: [] });
   return new Map(
-    rows.own
-      .filter((row) => row.recordType === recordType && wantsNoDraft(row))
-      .flatMap((row): [string, Draft][] => {
-        const shared = published.get(row.recordId);
-        return shared === undefined || shared.action === "created"
-          ? []
-          : [[row.recordId, { ...toUnpublished(row), shared }]];
-      }),
+    takingBack.flatMap((row): [string, Draft][] => {
+      const shared = published.get(row.recordId);
+      return shared === undefined || shared.action === "created"
+        ? []
+        : [[row.recordId, { ...toUnpublished(row), shared }]];
+    }),
   );
 }
 
