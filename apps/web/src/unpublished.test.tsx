@@ -5,7 +5,7 @@
 // naming them, submitting them, showing them on Drafts, and discarding them, which asks first and
 // puts focus back on the menu's button once cancelled.
 
-import { cleanup, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -66,6 +66,20 @@ const posted = (fetch: ReturnType<typeof serverAnswers>, url: string) =>
   );
 
 describe("private changes", () => {
+  // First in the file, since a read left running by an earlier test's app reaches whatever answers
+  // the page now has.
+  it("reads none for those who may not make drafts", async () => {
+    const viewer = serverAnswers({
+      "GET /api/session": () => Response.json(fictionalUser),
+    });
+    renderApp("/help/drafts");
+    await screen.findAllByRole("heading", { name: "Drafts", level: 1 });
+    expect(screen.queryByRole("button", { name: /^Private/ })).toBeNull();
+    expect(viewer.mock.calls.some(([url]) => url === "/api/unpublished")).toBe(
+      false,
+    );
+  });
+
   it("says what each change does, as a record's menu does", async () => {
     await openHelp({
       "GET /api/unpublished": () =>
@@ -294,7 +308,7 @@ describe("private changes", () => {
     ).toBeDefined();
   });
 
-  it("shows nothing without changes, or to those who may not make drafts", async () => {
+  it("shows nothing without changes", async () => {
     const fetch = await openHelp({ "GET /api/unpublished": changes(0) });
     await waitFor(() => {
       expect(fetch.mock.calls.some(([url]) => url === "/api/unpublished")).toBe(
@@ -302,16 +316,5 @@ describe("private changes", () => {
       );
     });
     expect(screen.queryByRole("button", { name: /^Private/ })).toBeNull();
-    // The first app goes, so its reads can't reach the second's answers.
-    cleanup();
-    vi.unstubAllGlobals();
-    const viewer = serverAnswers({
-      "GET /api/session": () => Response.json(fictionalUser),
-    });
-    renderApp("/help/drafts");
-    await screen.findAllByRole("heading", { name: "Drafts", level: 1 });
-    expect(viewer.mock.calls.some(([url]) => url === "/api/unpublished")).toBe(
-      false,
-    );
   });
 });
