@@ -6,8 +6,7 @@
 import { planLinkable } from "./linkable-records.ts";
 import {
   type Activity,
-  activityEnd,
-  type ActivityEnd,
+  activitySpanEnd,
   activityOwnerProblem,
   cycleOf,
   ownersAfter,
@@ -76,52 +75,35 @@ const noOwner = "None";
 
 type EndChoices = Pick<TableChoices, "projects" | "streams">;
 
-// Where an activity's team size ends, and what that end is: a project's last milestone, as the view
-// shows the project's dates, ends on its day, and a release's last cycle with its last month; none
-// where the project has no milestone.
-function spanEnd(
-  end: ActivityEnd,
+// Where an activity's team size ends, by the rule Allocations shares: a project's last milestone,
+// as the view shows the project's dates, and a release's last cycle, as its schedule shows it.
+const spanEnd = (
+  activity: Activity,
   { projects, streams }: EndChoices,
-): Pick<TeamSizeSpan, "end" | "endsWith"> | undefined {
-  switch (end.from) {
-    case "neededBy":
-      return {
-        end: { month: end.month },
-        endsWith: spanEndWords({ field: "neededBy" }),
-      };
-    case "project": {
-      const last = projects.find(({ id }) => id === end.projectId)?.dates.last;
-      return last === undefined || last === null
-        ? undefined
-        : { end: { day: last }, endsWith: spanEndWords({ field: "project" }) };
-    }
-    case "release": {
+): Pick<TeamSizeSpan, "end" | "endsWith"> | undefined => {
+  const ending = activitySpanEnd(activity, {
+    projectLastDay: (projectId) =>
+      projects.find(({ id }) => id === projectId)?.dates.last,
+    releaseLastCycle: (releaseId) => {
       const scheduled = scheduledReleases(streams).find(
-        ({ release }) => release.id === end.releaseId,
+        ({ release }) => release.id === releaseId,
       );
-      const cycle =
-        scheduled === undefined
-          ? undefined
-          : cycleOf(scheduled.stream.id, scheduled.release.lastCycle, streams);
-      const month = cycle?.months.at(-1)?.month;
-      return cycle === undefined || month === undefined
-        ? undefined
-        : {
-            end: { month },
-            endsWith: spanEndWords({ field: "release", cycle: cycle.name }),
-          };
-    }
-  }
-}
+      return (
+        scheduled &&
+        cycleOf(scheduled.stream.id, scheduled.release.lastCycle, streams)
+      );
+    },
+  });
+  return ending && { end: ending.end, endsWith: spanEndWords(ending.name) };
+};
 
 // The span an activity's team size is worked out over: from its start month to its end, as
 // Allocations reads it; none without either.
 const activitySpan =
   (choices: EndChoices) =>
   (activity: Activity): TeamSizeSpan | undefined => {
-    const end = activityEnd(activity);
-    if (activity.startMonth === null || end === undefined) return undefined;
-    const ends = spanEnd(end, choices);
+    if (activity.startMonth === null) return undefined;
+    const ends = spanEnd(activity, choices);
     return ends === undefined
       ? undefined
       : { start: { month: activity.startMonth }, ...ends };

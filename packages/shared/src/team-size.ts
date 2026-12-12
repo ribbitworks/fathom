@@ -3,10 +3,11 @@
 // A work's team size, the rule every table showing one shares.
 
 import { lastDayOfMonth } from "./cycles.ts";
-import { monthNumber } from "./days.ts";
+import { type Activity, activityEnd } from "./activities.ts";
+import { monthNumber, monthOf } from "./days.ts";
 import { allocationHours, effortNeeded, focusedHours } from "./forecast.ts";
 import type { TeamSizeSettings } from "./planning-settings.ts";
-import type { TeamSize } from "./team-size-schema.ts";
+import type { SpanEndName, TeamSize } from "./team-size-schema.ts";
 import { workingDaysBetween } from "./working-week.ts";
 
 // One end of a span: a whole month, such as a cycle's or Needed by's, or a day. A month counts from
@@ -19,7 +20,11 @@ export interface TeamSpan {
 }
 
 // A team size, with what it was worked out over, as the schema sent with it gives it.
-export { type TeamSize, teamSizeSchema } from "./team-size-schema.ts";
+export {
+  type SpanEndName,
+  type TeamSize,
+  teamSizeSchema,
+} from "./team-size-schema.ts";
 
 // Team sizes are shown to one decimal.
 const tenths = 10;
@@ -83,6 +88,46 @@ export function cycleSpan(
   return first === undefined || last === undefined
     ? undefined
     : { start: { month: first }, end: { month: last } };
+}
+
+// Where an activity's records say its end falls, as the reader reads them: its project's last
+// milestone's day, none without one or for a reader who can't read it, and its release's last cycle.
+export interface ActivityEndSources {
+  projectLastDay: (projectId: string) => string | null | undefined;
+  releaseLastCycle: (
+    releaseId: string,
+  ) => { name: string; endsOn: string } | undefined;
+}
+
+// Where an activity's span ends, and what that end is read from: the month it is needed by, else
+// its project's last milestone's day, else its release's last cycle's last month; none with
+// neither, or where that project or release gives no end.
+export function activitySpanEnd(
+  activity: Pick<Activity, "neededBy" | "projectId" | "releaseId">,
+  sources: ActivityEndSources,
+): { end: SpanEnd; name: SpanEndName } | undefined {
+  const end = activityEnd(activity);
+  switch (end?.from) {
+    case undefined:
+      return undefined;
+    case "neededBy":
+      return { end: { month: end.month }, name: { field: "neededBy" } };
+    case "project": {
+      const day = sources.projectLastDay(end.projectId);
+      return day === null || day === undefined
+        ? undefined
+        : { end: { day }, name: { field: "project" } };
+    }
+    case "release": {
+      const cycle = sources.releaseLastCycle(end.releaseId);
+      return cycle === undefined
+        ? undefined
+        : {
+            end: { month: monthOf(cycle.endsOn) },
+            name: { field: "release", cycle: cycle.name },
+          };
+    }
+  }
 }
 
 // The people some hours allocated over a span of whole months give, after focus, to one decimal,

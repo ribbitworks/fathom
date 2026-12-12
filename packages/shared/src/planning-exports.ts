@@ -19,6 +19,8 @@ export {
   remainingHours,
 } from "./forecast.ts";
 export {
+  type ActivityEndSources,
+  activitySpanEnd,
   cycleSpan,
   peopleAllocated,
   type SpanEnd,

@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { startingPlanningSettings } from "./planning-settings.ts";
 import {
   cycleSpan,
+  activitySpanEnd,
   peopleAllocated,
   teamGap,
   teamSize,
@@ -216,5 +217,52 @@ describe("a team size sent", () => {
     );
     expect(teamSizeSchema.parse(months)).toEqual(months);
     expect(teamSizeSchema.parse(days)).toEqual(days);
+  });
+});
+
+describe("where an activity's span ends", () => {
+  const sources = {
+    projectLastDay: (projectId: string) =>
+      projectId === "p-dated" ? "2027-08-20" : null,
+    releaseLastCycle: (releaseId: string) =>
+      releaseId === "r-1" ? { name: "27.2", endsOn: "2027-06-30" } : undefined,
+  };
+  const ending = (fields: {
+    neededBy?: string;
+    projectId?: string;
+    releaseId?: string;
+  }) =>
+    activitySpanEnd(
+      { neededBy: null, projectId: null, releaseId: null, ...fields },
+      sources,
+    );
+
+  it("is the month it is needed by, before its project's", () => {
+    expect(ending({ neededBy: "2027-07", projectId: "p-dated" })).toEqual({
+      end: { month: "2027-07" },
+      name: { field: "neededBy" },
+    });
+  });
+
+  it("is its project's last milestone's day", () => {
+    expect(ending({ projectId: "p-dated" })).toEqual({
+      end: { day: "2027-08-20" },
+      name: { field: "project" },
+    });
+  });
+
+  it("is its release's last cycle's last month, named", () => {
+    expect(ending({ releaseId: "r-1" })).toEqual({
+      end: { month: "2027-06" },
+      name: { field: "release", cycle: "27.2" },
+    });
+  });
+
+  it("is none without an end, or where its project or release gives none", () => {
+    expect([
+      ending({}),
+      ending({ projectId: "p-undated" }),
+      ending({ releaseId: "r-2" }),
+    ]).toEqual([undefined, undefined, undefined]);
   });
 });
