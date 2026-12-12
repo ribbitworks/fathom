@@ -12,6 +12,7 @@ import {
 } from "@fathom/shared";
 import { describe, expect, it, vi } from "vitest";
 import { cellKinds } from "./cell-kinds.tsx";
+import { withPrivateUndone } from "./live-records.ts";
 import {
   releaseDetailColumns,
   releaseDetailRows,
@@ -175,6 +176,45 @@ describe("the releases as they are live", () => {
       "Fictional One",
       true,
       undefined,
+    ]);
+  });
+
+  it("show a release under the user's private discard as the published draft makes it, with its marks", () => {
+    // Given a release whose published draft moves its last cycle on, which the user discards
+    // privately, so it is as it is live
+    const stream = inStream(
+      fictionalRelease({
+        lastCycle: "2027-01-01",
+        draft: recordDraft({
+          changed: ["lastCycle"],
+          live: { lastCycle: "2027-01-01" },
+          unpublished: true,
+          takesBack: true,
+          shared: {
+            action: "changed",
+            state: "waiting",
+            fields: { values: {}, lastCycle: "2027-04-01" },
+            changed: ["lastCycle"],
+          },
+        }),
+      }),
+    );
+
+    // When it is shown as everyone else sees it
+    const [waiting] = withPrivateUndone(
+      rowsOf(stream),
+      table([stream]).liveRecords,
+    );
+
+    // Then it ships and runs as the published draft has it, each marked
+    expect([
+      waiting?.shipsOn,
+      waiting?.cycles,
+      waiting?.draft?.changed,
+    ]).toEqual([
+      "2027-06-30",
+      [`${streamId} 2027-01-01`, `${streamId} 2027-04-01`],
+      ["shipsOn", "cycles"],
     ]);
   });
 
