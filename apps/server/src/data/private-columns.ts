@@ -143,7 +143,11 @@ export async function addColumns(
 ): Promise<Change[]> {
   const rows: FieldRow[] = [];
   for (const row of asked) {
-    rows.push(await checkedPageColumn(transaction, actor, pageId, row));
+    rows.push(
+      await checkedPageColumn(transaction, actor, pageId, row, {
+        adding: true,
+      }),
+    );
   }
   await checkLiveLists(
     transaction,

@@ -4,7 +4,7 @@ category: "Guide"
 audience: "Contributors"
 applies_to: ["package.json", "scripts/**", ".github/**"]
 dependencies: ["docs/design/architecture.md", "docs/standards/testing.md", "docs/design/checks-and-ci.md"]
-last_updated: "2026-12-11"
+last_updated: "2026-12-12"
 ---
 
 # Fathom: Development Setup
@@ -337,6 +337,7 @@ See [Releases](#releases) for the steps.
   - Discussions by personas on a feature, a project, a customer, a release, a schedule, a person and a planned hire, one message edited, one deleted and five mentioning another persona. The Engineering Director is mentioned three times, once on the person's discussion, which they have read since, so their Mentions page, sidebar count and Overview card show new and read mentions alike.
   - A planned reorganization: two people moving to the manager at the top from the first day of next quarter, one approved and one waiting.
   - Two views the Engineering Director shares: Next reorganization on People, kept on the planned reorganization's first day, and Next quarter on Capacity's Feature teams, grouped by manager and kept on next quarter's first month.
+  - A private page the Engineering Manager keeps, Follow-ups: Item and Raised on three rows, with Chase by, a Calculated date ten working days after Raised, and Open for, a Calculated duration from Raised to today.
 - **New seed data:** A database seeded before the seed data changed keeps its old data. `pnpm db:reseed` or `pnpm dev:reset` brings in the new.
 - **New PostgreSQL version:** A database made with another major version doesn't start. `pnpm dev:reset` deletes it and makes a new one.
 - **Removing it:** `pnpm db:unseed` removes the seed's records and every draft of them, keeps what was added by hand, unless it only changes a seed record, deactivates the accounts and forgets the view each last showed on each page and its settings, such as the sidebar's folds. It keeps a seed record that something added by hand still uses, and says so.

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The checks on a private page's lookups and the Record columns they follow. Part of the data access
-// layer.
+// The checks on a private page's lookups and calculated columns, and the columns they follow. Part of
+// the data access layer.
 
 import {
   type ClassAccess,
@@ -13,8 +13,9 @@ import {
 import { fields } from "@fathom/db";
 import { inArray } from "drizzle-orm";
 import type { Actor } from "../access.ts";
-import { BadRequestError } from "../errors.ts";
+import { BadRequestError, ConflictError } from "../errors.ts";
 import {
+  columnsFollowed,
   refuseClassGap,
   refuseLooserThan,
   refuseRemovingUsed,
@@ -44,12 +45,15 @@ export function checkedPageField(
   asked: Recorded,
   options: {
     viaOnPage: boolean;
-    onPage: ReadonlySet<string>;
+    pageColumnIds: ReadonlySet<string>;
     access: ClassAccess;
     dataClasses: DataClasses;
-    // The page's lookups following this column that its maker no longer sees.
+    // The page's columns following this column that its maker no longer sees.
     hiddenUsers: ReadonlySet<string>;
     keptHidden: boolean;
+    // How a calculated column's unusable input is refused: as a bad request, or, putting one back,
+    // as a conflict with what has changed since.
+    refusal?: (message: string) => Error;
   },
 ): Recorded {
   const field = withLookupTable(state, asked);
@@ -85,26 +89,39 @@ export function checkedPageField(
     if (!seen) throw new BadRequestError(chooseShown);
   }
   if (isCalculatedType(String(field.type))) {
-    refuseUnusableColumns(pageOnly(state, options.onPage), field);
+    refuseUnusableColumns(
+      pageOnly(state, options.pageColumnIds),
+      field,
+      options.refusal,
+    );
   }
   refuseClassGap(state, id, field, options.dataClasses, options.hiddenUsers);
   return field;
 }
 
-// The lookups on a page following its Record column that its maker no longer sees.
-async function hiddenFollowersOf(
-  transaction: Transaction,
+// The lookups and calculated columns among a page's columns following one of them that its maker
+// no longer sees.
+const hiddenAmong = (
+  pageColumns: readonly ColumnInfo[],
   actor: Actor,
-  column: Pick<FieldRow, "id" | "pageId" | "type">,
-): Promise<ColumnInfo[]> {
-  if (column.type !== "record") return [];
-  return (await readPageColumns(transaction, String(column.pageId))).filter(
+  id: string,
+): ColumnInfo[] =>
+  pageColumns.filter(
     (other) =>
-      other.type === "lookup" &&
-      other.lookupVia === column.id &&
+      columnsFollowed(fieldRecord(other)).includes(id) &&
       !seesPrivateColumn(actor, other),
   );
-}
+
+const hiddenFollowersOf = async (
+  transaction: Transaction,
+  actor: Actor,
+  column: Pick<FieldRow, "id" | "pageId">,
+): Promise<ColumnInfo[]> =>
+  hiddenAmong(
+    await readPageColumns(transaction, String(column.pageId)),
+    actor,
+    column.id,
+  );
 
 const idsOf = (columns: readonly ColumnInfo[]) =>
   new Set(columns.map(({ id }) => id));
@@ -112,21 +129,27 @@ const idsOf = (columns: readonly ColumnInfo[]) =>
 // The columns state with only a page's own columns, which are never drafted.
 const pageOnly = (
   state: ColumnsState,
-  onPage: ReadonlySet<string>,
+  pageColumnIds: ReadonlySet<string>,
 ): ColumnsState => ({
   ...state,
-  fields: new Map([...state.fields].filter(([id]) => onPage.has(id))),
+  fields: new Map([...state.fields].filter(([id]) => pageColumnIds.has(id))),
   fieldDrafts: new Map(),
 });
 
-// A page's column as asked for, checked by checkedPageField.
+// A page's column as asked for, checked by checkedPageField. A column being added, or put back, is
+// followed by none yet, so only one that follows others is checked then.
 export async function checkedPageColumn(
   transaction: Transaction,
   actor: Actor,
   pageId: string,
   row: FieldRow,
-  keptHidden = false,
+  { adding = false, keptHidden = false, undoing = false } = {},
 ): Promise<FieldRow> {
+  const follows =
+    row.type === "lookup" ||
+    row.type === "record" ||
+    isCalculatedType(row.type);
+  if (adding && !follows) return row;
   const pageColumns = await readPageColumns(transaction, pageId);
   const { linkedTable } = checkedPageField(
     await readColumnsState(transaction),
@@ -136,11 +159,12 @@ export async function checkedPageColumn(
       viaOnPage: pageColumns.some(
         ({ id, type }) => id === row.lookupVia && type === "record",
       ),
-      onPage: idsOf(pageColumns),
+      pageColumnIds: idsOf(pageColumns),
       access: actor,
       dataClasses: await readDataClasses(transaction),
-      hiddenUsers: idsOf(await hiddenFollowersOf(transaction, actor, row)),
+      hiddenUsers: idsOf(hiddenAmong(pageColumns, actor, row.id)),
       keptHidden,
+      ...(undoing && { refusal: (message) => new ConflictError(message) }),
     },
   );
   return {
@@ -149,8 +173,8 @@ export async function checkedPageColumn(
   };
 }
 
-// Takes off, before its Record column is removed, the lookups on a page following it that its maker
-// can neither see nor change, and gives them, so their removal is recorded with it.
+// Takes off, before a page's column is removed, the lookups and calculated columns following it that
+// its maker can neither see nor change, and gives them, so their removal is recorded with it.
 export async function takeOffHiddenFollowers(
   transaction: Transaction,
   actor: Actor,
@@ -169,7 +193,7 @@ export async function takeOffHiddenFollowers(
 export async function refuseRemovingFollowed(
   transaction: Transaction,
   actor: Actor,
-  column: Pick<ColumnInfo, "id" | "name" | "pageId" | "type">,
+  column: Pick<ColumnInfo, "id" | "name" | "pageId">,
 ): Promise<void> {
   refuseRemovingUsed(
     await readColumnsState(transaction),

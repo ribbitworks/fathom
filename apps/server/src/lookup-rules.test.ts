@@ -256,7 +256,7 @@ describe("a lookup's change in the history", () => {
   });
 });
 
-describe("a lookup on a private page", () => {
+describe("a lookup or calculated column on a private page", () => {
   const page = {
     mentor: "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f70",
     name: "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f71",
@@ -324,7 +324,7 @@ describe("a lookup on a private page", () => {
   ) =>
     checkedPageField(pageState, id, field, {
       viaOnPage: options.viaOnPage ?? true,
-      onPage: new Set(Object.values(page)),
+      pageColumnIds: new Set(Object.values(page)),
       access: access(options.permissions),
       dataClasses: defaultClasses,
       hiddenUsers: options.hiddenUsers ?? new Set(),
@@ -356,8 +356,12 @@ describe("a lookup on a private page", () => {
     );
   });
 
-  it("refuses a calculated date working out from another page's Date column", () => {
-    expect(refusalOfPage(added, twoWeeksAfter(otherPageDue))).toBe(
+  it.each([
+    ["another page's Date column", otherPageDue],
+    ["People's own Start date", "startDate"],
+    ["a Date column of People", ids.start],
+  ])("refuses a calculated date working out from %s", (_, start) => {
+    expect(refusalOfPage(added, twoWeeksAfter(start))).toBe(
       "Start needs to be a Date column",
     );
   });
@@ -440,7 +444,7 @@ describe("a lookup on a private page", () => {
         pageLookup(page.confidential),
         {
           viaOnPage: true,
-          onPage: new Set(Object.values(page)),
+          pageColumnIds: new Set(Object.values(page)),
           access: access(),
           dataClasses: defaultClasses,
           hiddenUsers: new Set(),
