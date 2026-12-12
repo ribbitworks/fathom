@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Cycles
@@ -165,8 +165,8 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
 
 - [ ] `B25E` Select the **⋯** at the right of the first cell of the row for 'Patches', then **Discard draft**.
   - **Expected:**
-    - A notification says "Discarded the draft."
-    - 'Patches' has no **Retired** box.
+    - There is no notification.
+    - The first row for 'Patches' has a violet ring in its slot and no **Retired** box.
   - **Notes:**
 
 - [ ] `B1A5` Select the **Cycles** tab.
@@ -219,7 +219,7 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
 **Preconditions:** Run after REL-25. **Releases** page open on the **Cycles** tab, grouped by **Schedule**, as REL-25 leaves it.
 
 - [ ] `BC43` Select the **⋯** at the right of the first cell of the row under 'Patches' after the cycle REL-25 changed, then **Discard draft**.
-  - **Expected:** A notification says "Discarded the draft."
+  - **Expected:** The menu closes, with no notification.
   - **Notes:**
 
 - [ ] `0DE5` Read the rows under 'Patches'.

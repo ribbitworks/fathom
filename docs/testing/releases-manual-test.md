@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-11"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Releases
@@ -304,7 +304,6 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
 
 - [ ] `5D17` Select the **⋯** at the right of the first cell of the row for `Lantern Three`, then **Discard draft**.
   - **Expected:**
-    - A notification says "Discarded the draft."
     - The row reads 'Lantern 3', with no dot.
     - Its **Ships on** is the last day of its cycle again, such as "Dec 31, 2027".
     - On the timeline, its diamond is under the right end of its strip, with no dashed line.

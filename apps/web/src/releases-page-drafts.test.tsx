@@ -143,8 +143,9 @@ describe("a schedule's draft in its row's menu", () => {
       { can: editsAll, answers: { [`DELETE ${draftPath}`]: savedAs } },
     );
     await chooseRowAction("Discard draft");
-    expect(await screen.findByText("Discarded the draft.")).toBeDefined();
-    expect(calls(fetch, "DELETE")).toEqual([draftPath]);
+    await waitFor(() => {
+      expect(calls(fetch, "DELETE")).toEqual([draftPath]);
+    });
   });
 
   it("offers no change to a waiting new schedule under the user's private discard, in its row or its details", async () => {

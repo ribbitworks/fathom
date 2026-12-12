@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Schedules
@@ -260,7 +260,6 @@ Proved by automated tests in `apps/web/src/releases-page-schedule-details.test.t
 
 - [ ] `F297` Select the **⋯** at the right of the first cell of the row for `Testing Schedule`, then **Discard draft**.
   - **Expected:**
-    - A notification says "Discarded the draft."
     - `Testing Schedule` has no dot and no **Retired** box.
   - **Notes:**
 
