@@ -25,7 +25,9 @@ A Product Manager adds the feature and plans it, and adds the project that needs
 1. Type part of the feature's name.
 1. Press Enter to pick it.
 1. Press Enter again to finish.
-1. Select **Private** in the top bar, then **Submit**.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
 
 The changes are now drafts that others can see, each with a yellow dot. See [Features](features.md) for more.
 
@@ -54,7 +56,9 @@ An Engineering Manager gives the feature to the feature team that builds it, and
 1. Press Enter. The team list opens.
 1. Type part of the team's name, and press Tab.
 1. Do the same for each person.
-1. Select **Private** in the top bar, then **Submit**.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
 
 A Project Manager or the Engineering Director then approves the feature's and the team's changes on the **Drafts** page, the same way as above. See [Capacity](capacity.md#put-someone-on-a-feature-team-from-a-month) for more.
 

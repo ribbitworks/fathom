@@ -355,7 +355,11 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The row of 'Candice Swift' reads, under **What changes**, "**Reports to** from Lorenza Thiel to Max Munk on" the date chosen.
   - **Notes:**
 
-- [ ] `825D` Select **Private (4)** at the top right, then **Submit 4 changes for approval…**.
+- [ ] `FA7C` Tick the box in the heading of the table.
+  - **Expected:** At the right of the page's heading: **Discard 4 changes…** and **Submit 4 changes…**.
+  - **Notes:**
+
+- [ ] `825D` Select **Submit 4 changes…**.
   - **Expected:**
     - The Private button is gone.
     - **Private** lists nothing.

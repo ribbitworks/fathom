@@ -14,7 +14,7 @@ last_updated: "2026-12-12"
 Verifies:
 
 - That changes are private, seen only by the person who made them, until they're submitted.
-- That the top bar's **Private** menu submits and discards them all.
+- That the top bar's **Private** opens them on the **Drafts** page, where they are submitted or discarded all at once.
 - That submitting leaves the changes the role in use can't make.
 - That one record's change is submitted from its row's menu and discarded from the menu in its details.
 - That Submit waits while someone else's draft of the same value waits, and goes once that draft is approved or rejected.
@@ -54,22 +54,18 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `AC61` Look at the top bar, beside the account's name.
   - **Expected:**
-    - It shows **Private (3)**, after a hollow violet dot.
+    - It shows **Private (11)**, after a hollow violet dot.
   - **Notes:**
 
-- [ ] `3DBD` Select **Private (3)**.
-  - **Expected:** The menu shows, in order:
-    - "Private changes", then a divider.
-    - "Nobody else sees these changes until they're submitted."
-    - "Added" the choice 'Laptop' in 'Equipment'.
-    - "Added" the list 'Equipment'.
-    - "Changed" 'Mariana Metz'.
-    - **Submit 3 changes for approval…** and **Show on Drafts**.
-    - **Discard 3 changes…**, in red.
+- [ ] `3DBD` Select **Private (11)**.
+  - **Expected:**
+    - The **Drafts** page opens, with **Private** chosen beside its title.
+    - The table has 11 rows, among them three whose **State** reads **Private**: 'Laptop in Equipment', 'Equipment' and 'Mariana Metz'.
+    - The top bar still shows **Private (11)**.
   - **Notes:**
 
-- [ ] `61B5` Press Esc.
-  - **Expected:** The menu closes.
+- [ ] `DA47` Select the **People** page in the left-hand menu.
+  - **Expected:** The People table shows.
   - **Notes:**
 
 - [ ] `D8C1` Type `Mariana Metz` in the search box above the table.
@@ -109,7 +105,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - The cell reads `E20002`.
     - A hollow violet dot is before it.
     - The cell is semibold, not yellow.
-    - The top bar shows **Private (4)**.
+    - The top bar shows **Private (12)**.
   - **Notes:**
 
 - [ ] `A1FC` Sign out, and sign in as the Engineering Director, `engineering.director@fathom.test`.
@@ -132,10 +128,22 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** DRAFT-17 done. Signed in with this account. **People** page open.
 
-- [ ] `E65D` Select **Private (4)** in the top bar, then **Submit 4 changes for approval…**.
+- [ ] `E65D` Select **Private (12)** in the top bar.
+  - **Expected:** The **Drafts** page opens, with **Private** chosen beside its title.
+  - **Notes:**
+
+- [ ] `A4EF` Tick the box in the heading of the table.
+  - **Expected:** At the right of the page's heading: **Discard 12 changes…** and **Submit 12 changes…**.
+  - **Notes:**
+
+- [ ] `718F` Select **Submit 12 changes…**.
   - **Expected:**
-    - A notice reads "Submitted 4 changes."
+    - A notice reads "Submitted 12 changes."
     - **Private** is gone from the top bar.
+  - **Notes:**
+
+- [ ] `5DB8` Select the **People** page in the left-hand menu.
+  - **Expected:** The People table shows.
   - **Notes:**
 
 - [ ] `FA4F` Clear the search box, and type `Mariana Metz` in it.
@@ -158,21 +166,29 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Afterwards:** Run Restore the Seed Data.
 
-### DRAFT-19: Discarding From the Top Bar Removes Every Private Change
+### DRAFT-19: Discarding Every Private Change at Once
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, changed from DRAFT-18.
 
 **Preconditions:** Signed in with this account. **People** page open.
 
-- [ ] `711C` Select **Private (3)** in the top bar, then **Discard 3 changes…**.
+- [ ] `C839` Select **Private (11)** in the top bar.
+  - **Expected:** The **Drafts** page opens, with **Private** chosen beside its title.
+  - **Notes:**
+
+- [ ] `A2F1` Tick the box in the heading of the table.
+  - **Expected:** At the right of the page's heading: **Discard 11 changes…** and **Submit 11 changes…**.
+  - **Notes:**
+
+- [ ] `711C` Select **Discard 11 changes…**.
   - **Expected:**
-    - A dialog titled "Discard 3 changes?" opens.
-    - It reads "The private changes are discarded. This cannot be undone."
+    - A dialog titled "Discard 11 changes?" opens.
+    - It reads "The chosen changes are discarded. This cannot be undone."
   - **Notes:**
 
 - [ ] `AB77` Select **Discard**.
   - **Expected:**
-    - A notice reads "Discarded 3 changes."
+    - A notice reads "Discarded 11 changes."
     - **Private** is gone from the top bar.
   - **Notes:**
 
@@ -196,7 +212,15 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The top bar still shows **Private (1)**.
   - **Notes:**
 
-- [ ] `E61F` Select **Private (1)**, then **Submit 1 change for approval…**.
+- [ ] `2AB6` Select **Private (1)** in the top bar.
+  - **Expected:** The **Drafts** page opens, with **Private** chosen beside its title.
+  - **Notes:**
+
+- [ ] `125E` Tick the box in the heading of the table.
+  - **Expected:** At the right of the page's heading: **Discard 1 change…** and **Submit 1 change…**.
+  - **Notes:**
+
+- [ ] `E61F` Select **Submit 1 change…**.
   - **Expected:**
     - A notice reads "Nothing was submitted. 1 change needs another role."
     - The top bar still shows **Private (1)**.
@@ -206,7 +230,11 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The top bar's right end still reads "Feature Lead", the account's name.
   - **Notes:**
 
-- [ ] `D85C` Select **Private (1)**, then **Submit 1 change for approval…**.
+- [ ] `2CCA` Tick the box in the heading of the table.
+  - **Expected:** At the right of the page's heading: **Discard 1 change…** and **Submit 1 change…**.
+  - **Notes:**
+
+- [ ] `D85C` Select **Submit 1 change…**.
   - **Expected:**
     - A notice reads "Submitted 1 change."
     - **Private** is gone from the top bar.
@@ -239,7 +267,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - No dialog opens.
     - A notice reads "Submitted 1 change.", with no **Undo**.
     - A yellow dot before her new **Site**.
-    - The top bar shows **Private (2)**.
+    - The top bar shows **Private (10)**.
   - **Notes:**
 
 **Afterwards:** Run Restore the Seed Data.
@@ -272,7 +300,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The side panel stays open.
     - Her **Site** has no mark before it, in the table and in the side panel.
-    - The top bar shows **Private (2)**.
+    - The top bar shows **Private (10)**.
   - **Notes:**
 
 **Afterwards:** Run Restore the Seed Data.
@@ -308,31 +336,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `2C5F` Select **Private (3)** in the top bar.
   - **Expected:**
-    - The menu offers **Submit 2 changes for approval…**, not greyed out.
-    - Under it, in small grey text: "1 waits for Engineering Operations Manager's draft."
-  - **Notes:**
-
-- [ ] `E858` Select **Submit 2 changes for approval…**.
-  - **Expected:**
-    - A notification reads "Submitted 2 changes. 1 waits for Engineering Operations Manager's draft."
-    - The top bar shows **Private (1)**.
-  - **Notes:**
-
-- [ ] `2C64` Clear the search box above the table, and type `Viktoria Holmberg` in it.
-  - **Expected:**
-    - Her **Position** is still after a hollow violet dot, and is semibold.
-    - Under her row is the faint yellow row, with the other position after a yellow dot.
-  - **Notes:**
-
-- [ ] `31A9` Select **Private (1)** in the top bar.
-  - **Expected:**
-    - **Submit 1 change for approval…** is greyed out.
-    - Under it, in small grey text: "Engineering Operations Manager's draft is waiting."
-  - **Notes:**
-
-- [ ] `E606` Select **Show on Drafts**.
-  - **Expected:**
-    - The **Drafts** page opens on **Private**.
+    - The **Drafts** page opens, with **Private** chosen beside its title.
     - The row of 'Viktoria Holmberg' has a yellow dot in **Reason**, then words beginning "Engineering Operations Manager's".
   - **Notes:**
 
@@ -340,10 +344,32 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** A tip reads "Engineering Operations Manager's draft is waiting. Submitted", then a day.
   - **Notes:**
 
+- [ ] `C66D` Tick the box in the heading of the table.
+  - **Expected:**
+    - At the right of the page's heading, **Submit 2 changes…** is not greyed out.
+    - Above the table, in grey text: "1 waits for Engineering Operations Manager's draft."
+  - **Notes:**
+
+- [ ] `E858` Select **Submit 2 changes…**.
+  - **Expected:**
+    - A notification reads "Submitted 2 changes. 1 waits for Engineering Operations Manager's draft."
+    - The top bar shows **Private (1)**.
+  - **Notes:**
+
 - [ ] `E2E4` Tick the box before 'Viktoria Holmberg'.
   - **Expected:**
     - At the right of the page's heading, **Submit 1 change…** is greyed out.
     - Above the table, in grey text: "Engineering Operations Manager's draft is waiting."
+  - **Notes:**
+
+- [ ] `4BC7` Select the **People** page in the left-hand menu.
+  - **Expected:** The People table shows, with `Viktoria Holmberg` in the search box.
+  - **Notes:**
+
+- [ ] `2C64` Clear the search box above the table, and type `Viktoria Holmberg` in it.
+  - **Expected:**
+    - Her **Position** is still after a hollow violet dot, and is semibold.
+    - Under her row is the faint yellow row, with the other position after a yellow dot.
   - **Notes:**
 
 ### DRAFT-36: Submitting Once the Other Draft Is Approved Asks Which to Keep
@@ -383,10 +409,14 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `179B` Select **Private (1)** in the top bar.
-  - **Expected:** **Submit 1 change for approval…** is not greyed out, with no line under it.
+  - **Expected:** The **Drafts** page opens, with **Private** chosen beside its title.
   - **Notes:**
 
-- [ ] `DD93` Select **Submit 1 change for approval…**.
+- [ ] `66C0` Tick the box before 'Viktoria Holmberg'.
+  - **Expected:** At the right of the page's heading, **Submit 1 change…** is not greyed out, with no line above the table.
+  - **Notes:**
+
+- [ ] `DD93` Select **Submit 1 change…**.
   - **Expected:**
     - A dialog titled "Submit 1 change?" opens.
     - Its first line reads "Someone else also changed Viktoria Holmberg's Position."
@@ -442,10 +472,14 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `F035` Select **Private (3)** in the top bar.
-  - **Expected:** **Submit 3 changes for approval…** is not greyed out, with no line under it.
+  - **Expected:** The **Drafts** page opens, with **Private** chosen beside its title.
   - **Notes:**
 
-- [ ] `25B5` Select **Submit 3 changes for approval…**.
+- [ ] `B78A` Tick the box in the heading of the table.
+  - **Expected:** At the right of the page's heading, **Submit 3 changes…** is not greyed out, with no line above the table.
+  - **Notes:**
+
+- [ ] `25B5` Select **Submit 3 changes…**.
   - **Expected:**
     - A notification reads "Submitted 3 changes."
     - **Private** is gone from the top bar.

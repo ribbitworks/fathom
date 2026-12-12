@@ -17,7 +17,6 @@ import {
   type Answers,
   openDrafts,
   entries,
-  submitFromTopBar,
 } from "./test-drafts-page.tsx";
 
 afterEach(() => {
@@ -522,44 +521,6 @@ describe("publishing and discarding one's own changes on the Drafts page", () =>
     expect(box("Equipment").getAttribute("aria-description")).toBe(
       "Linked to the changes to Laptop in Equipment, Monitor in Equipment, Dock in Equipment and 2 more",
     );
-  });
-
-  it("settles with nothing ticked once the changes ticked are published from the top bar", async () => {
-    // Given the list and its choice ticked
-    let published = false;
-    await openOwn(["Laptop"], {
-      "GET /api/unpublished": () =>
-        published ? Response.json({ changes: [] }) : linked(["Laptop"])(),
-      "GET /api/lists": () =>
-        Response.json({
-          lists: published ? [sites] : [sites, equipment(["Laptop"])],
-        }),
-      "POST /api/unpublished/publish": () => {
-        published = true;
-        return Response.json({ total: 4, left: 0 });
-      },
-    });
-    await userEvent.click(
-      await screen.findByRole("checkbox", {
-        name: "Select the change to Equipment",
-      }),
-    );
-
-    // When every change is published from the top bar
-    await submitFromTopBar(4);
-
-    // Then the page settles, with nothing left to publish from its heading
-    expect(await screen.findByText("Submitted 4 changes.")).toBeDefined();
-    await waitFor(() => {
-      expect(
-        screen.queryByRole("checkbox", {
-          name: "Select the change to Equipment",
-        }),
-      ).toBeNull();
-    });
-    expect(
-      screen.queryByRole("button", { name: "Submit 2 changes…" }),
-    ).toBeNull();
   });
 
   it("can't tick a change whose linked change the search hides, and says so", async () => {

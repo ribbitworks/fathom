@@ -8,7 +8,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import {
-  privateButton,
+  privateLink,
   send,
   settleChangesSince,
   unpublishedKeys,
@@ -75,7 +75,7 @@ test("names the team the hire's person joins, from the start entered, and saves 
 
   // Then the form closes on the person, drafted
   await expect(form).toHaveCount(0);
-  await expect(privateButton(page)).toBeVisible();
+  await expect(privateLink(page)).toBeVisible();
 });
 
 test("asks for a required amount of work, saving it in the unit chosen beside it", async ({

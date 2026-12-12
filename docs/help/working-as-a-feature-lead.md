@@ -18,7 +18,9 @@ Your team's features are those whose **Feature team** names your team. To give a
 1. On **Features**, select the feature's **Status** cell.
 1. Press Enter.
 1. Choose the status the work has reached, and press Enter.
-1. Select **Private** in the top bar, then **Submit**.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
 
 See [Features](features.md#change-a-feature).
 
@@ -27,7 +29,9 @@ See [Features](features.md#change-a-feature).
 1. Select the feature's **Effort** cell.
 1. Type a number, in the unit the column shows.
 1. Press Enter.
-1. Select **Private** in the top bar, then **Submit**.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
 
 To show another unit, open the **Effort** column's menu, and choose one under **Show in**. See [Features](features.md#give-an-estimate).
 
@@ -37,7 +41,9 @@ To show another unit, open the **Effort** column's menu, and choose one under **
 1. If it already says something, select **Editor**.
 1. Write the note.
 1. Select **Save**.
-1. Select **Private** in the top bar, then **Submit**.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
 
 See [Features](features.md#write-a-note).
 
@@ -69,7 +75,9 @@ See [Features](features.md#see-features-as-a-board).
 1. Press Enter to finish.
 1. To change the lead, point at **Feature lead** in the panel, and select the pencil at its right.
 1. Choose the new lead.
-1. Select **Private** in the top bar, then **Submit**.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
 
 See [Org chart](org-chart.md#change-a-feature-team).
 

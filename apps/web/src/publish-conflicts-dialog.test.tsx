@@ -7,14 +7,8 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  bodyOf,
-  fictionalUser,
-  renderApp,
-  serverAnswers,
-  wholeText,
-} from "./test-support.tsx";
-import { submitFromTopBar } from "./test-drafts-page.tsx";
+import { bodyOf, fictionalUser, wholeText } from "./test-support.tsx";
+import { ownChangeTo, submitAllOnDrafts } from "./test-drafts-page.tsx";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -89,14 +83,17 @@ function inTurn(answers: (() => Response)[]) {
   };
 }
 
+const people = [
+  ownChangeTo("kai", "Kai Lindqvist"),
+  ownChangeTo("noor", "Noor Haddad"),
+];
+
 async function publish(answers: (() => Response)[]) {
-  const fetch = serverAnswers({
+  const { fetch } = await submitAllOnDrafts(people, {
     "GET /api/session": editor,
     "GET /api/unpublished": changes,
     "POST /api/unpublished/publish": inTurn(answers),
   });
-  renderApp("/help/drafts");
-  await submitFromTopBar(2);
   return fetch;
 }
 
@@ -154,6 +151,16 @@ describe("publishing over a value someone else changed since", () => {
     await userEvent.click(publish);
     expect(await screen.findByText("Submitted 2 changes.")).toBeDefined();
     expect(bodyOf(fetch, "POST", "/api/unpublished/publish").at(-1)).toEqual({
+      drafts: {
+        people: ["kai", "noor"],
+        plannedHires: [],
+        featureTeams: [],
+        lists: [],
+        choices: [],
+        orders: [],
+        columns: [],
+        records: [],
+      },
       resolutions: [
         {
           recordType: "person",
@@ -311,7 +318,7 @@ describe("publishing over a value someone else changed since", () => {
   });
 
   it("says so when the changes can't be read again to ask", async () => {
-    serverAnswers({
+    await submitAllOnDrafts(people, {
       "GET /api/session": editor,
       "GET /api/unpublished": inTurn([
         changes,
@@ -319,8 +326,6 @@ describe("publishing over a value someone else changed since", () => {
       ]),
       "POST /api/unpublished/publish": refused({ conflicts: [clash] }),
     });
-    renderApp("/help/drafts");
-    await submitFromTopBar(2);
     expect(
       await screen.findByText("Fathom could not submit the changes."),
     ).toBeDefined();

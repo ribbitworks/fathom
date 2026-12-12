@@ -163,12 +163,16 @@ Run the test cases in order, in about 35 minutes, straight after [Staffing the W
   - **Notes:**
 
 - [ ] `F818` Select **Private (3)** in the top bar.
-  - **Expected:**
-    - The menu offers **Submit 2 changes for approval…**, not greyed out.
-    - Under it, in small grey text: "1 waits for Tomas Reed's draft."
+  - **Expected:** The **Drafts** page opens, with **Private** chosen beside its title.
   - **Notes:**
 
-- [ ] `377A` Select **Submit 2 changes for approval…**.
+- [ ] `8A90` Tick the box in the heading of the table.
+  - **Expected:**
+    - At the right of the page's heading, **Submit 2 changes…** is not greyed out.
+    - Above the table, in grey text: "1 waits for Tomas Reed's draft."
+  - **Notes:**
+
+- [ ] `377A` Select **Submit 2 changes…**.
   - **Expected:**
     - A notification reads "Submitted 2 changes. 1 waits for Tomas Reed's draft."
     - The top bar shows **Private (1)**.
@@ -221,7 +225,15 @@ Run the test cases in order, in about 35 minutes, straight after [Staffing the W
     - The two rows of the Product Manager's own drafts are left.
   - **Notes:**
 
-- [ ] `4E85` Select **Private (1)** in the top bar, then **Submit 1 change for approval…**.
+- [ ] `E502` Select **Private (1)** in the top bar.
+  - **Expected:** **Private** is chosen beside the page's title, with one row.
+  - **Notes:**
+
+- [ ] `60F6` Tick the box in the heading of the table.
+  - **Expected:** At the right of the page's heading, **Submit 1 change…** is not greyed out.
+  - **Notes:**
+
+- [ ] `4E85` Select **Submit 1 change…**.
   - **Expected:**
     - A dialog titled "Submit 1 change?" opens.
     - Its first line reads "Someone else also changed the project Fictional Pier Lights's Owner.", then "It was Odile Brandt." in grey.

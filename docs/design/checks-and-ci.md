@@ -124,7 +124,7 @@ The Speed workflow times a few main actions on a pull request's production build
 - **What it times,** with less motion:
   - **Every table:** the first paint of People, Features and Capacity's Allocations, then opening a row's ⋯ and its details.
   - **Drafts and Change history:** their first paint alone. Drafts waits on several of the slowest reads at once, and Change history has no rows to open or edit.
-  - **People and Features:** opening and closing the record's discussion, and editing a cell until its draft's mark shows. From the **Private** menu, discarding that private change until its mark is gone, and submitting it until its waiting draft's mark shows.
+  - **People and Features:** opening and closing the record's discussion, and editing a cell until its draft's mark shows. From the row's **⋯** menu, discarding that private change until its mark is gone, and submitting it until its waiting draft's mark shows.
   - **Typing # and a letter:** in a message, until the list of records to link shows. The letter is timed alone, once the records # reads are in, as a person's next keystroke finds them.
   - **Features:** opening and closing a note's panel.
   - **Panels:** opening and closing them is timed so a panel that draws the page again fails.

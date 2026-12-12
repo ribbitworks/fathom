@@ -98,10 +98,10 @@ A rejected draft that couldn't go back to its maker stays under **All drafts**. 
 
 ### Submit Some of Your Changes
 
-**Submit for approval…**, under **Private** in the top bar, submits all your changes at once, except changes you made under another role that your current role can't make. To submit only some of them:
+**Private** in the top bar opens the **Private** tab, which lists all your changes. To submit them, all or some:
 
-1. Select **Private**.
-1. Tick each change you want to submit. Changes that must go with it are ticked too. To see which changes a tick box is linked to, point at it.
+1. Select **Private** in the top bar, or the **Private** tab.
+1. Tick each change you want to submit, or the tick box in the table's heading to tick them all. Changes that must go with it are ticked too. To see which changes a tick box is linked to, point at it.
 1. Select the **Submit** button at the right of the page's heading. It names how many of the ticked changes it submits, such as **Submit 2 changes…**, and a line above the table says how many wait for someone else's draft.
 
 Changes are linked when one uses another, such as a new choice in a new list, or when you made them in one step, such as filling a planned hire. If a linked change is hidden by your search or filter, you can't tick the change until you show it.
@@ -112,8 +112,8 @@ You're done when the changes leave **Private**. They now wait for approval, unde
 
 ### Discard Some of Your Changes
 
-1. Select **Private**.
-1. Tick each change you want to discard. Changes that must go with it are ticked too.
+1. Select **Private** in the top bar, or the **Private** tab.
+1. Tick each change you want to discard, or the tick box in the table's heading to tick them all. Changes that must go with it are ticked too.
 1. Select the **Discard** button at the right of the page's heading, such as **Discard 2 changes…**.
 1. Select **Discard**. Discarding can't be undone.
 

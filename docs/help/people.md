@@ -65,7 +65,9 @@ You can choose someone as a manager only once their **Has reports** tick is appr
 First, make them a manager:
 
 1. Tick **Has reports** on their row.
-1. Select **Private** in the top bar, then **Submit**.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
 1. Ask your approver to approve it on the **Drafts** page.
 
 Once it's approved, give the person their new manager:
@@ -73,7 +75,9 @@ Once it's approved, give the person their new manager:
 1. On the person's row, choose the manager in **Reports to**.
    - Each manager shows their position under their name, then the name of the team they're on, or who they report to if that team has no name. That way you can tell apart two people with the same name.
 1. If the change happened before today, type the day it took effect in **Reporting since**.
-1. Select **Private** in the top bar, then **Submit**, and ask your approver to approve it.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading, and ask your approver to approve it.
 
 You're done once it's approved. The person's **Reporting team** then shows their new manager's team.
 
@@ -144,7 +148,9 @@ Fathom doesn't move a planned hire's allocations to the person. An allocation is
 1. Fill in the form, which opens in the hire's details beside the table.
 1. If the hire is on a feature team, check **Feature teams** and **Leads**. They list the teams the person joins and leads, as if the fill were approved today, with the day for any that start later. Until the person starts, the hire stays on those teams, listed under **Planned hires** in a team's panel as **Filled by** and the person, then the day they start.
 1. Select **Fill** under the form.
-1. Select **Private** in the top bar, then **Submit**, and ask your approver to approve it.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading, and ask your approver to approve it.
 
 For a new person, the form also asks for any required column you added that the hire left empty.
 

@@ -43,7 +43,11 @@ A column that uses a list takes the list's class. A calculated column's class st
 
 A person's **Position** and **State** can only be choices that are approved. So if you added positions or hiring states, get them approved before you add anyone:
 
-1. Select **Private** in the top bar, then **Submit**.
+1. Select **Private** in the top bar.
+
+1. Tick the box in the table's heading, to tick all your changes.
+
+1. Select **Submit** at the right of the page's heading.
 1. Ask your approver to approve the changes on the **Drafts** page.
 
 ## Add the People
@@ -55,7 +59,9 @@ The quickest way to add everyone is to paste them in from a spreadsheet.
 1. On **People**, select the **Name** cell of the empty row at the end of the table, and paste the rows there.
 1. Tick **Has reports** for everyone who manages others.
 1. Add your planned hires: the jobs you plan to fill. Give each one a hiring state in **State**, such as **Request to hire**.
-1. Select **Private** in the top bar, then **Submit**, and ask your approver to approve the changes on the **Drafts** page.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading, and ask your approver to approve the changes on the **Drafts** page.
 
 Fathom only lets you choose a manager once their **Has reports** tick is approved. So once it is:
 
@@ -77,7 +83,11 @@ See [Releases](releases.md), [Planning settings](planning-settings.md) and [Org 
 
 ## Get the Changes Approved
 
-1. Select **Private** in the top bar, which shows how many changes are waiting, then **Submit**.
+1. Select **Private** in the top bar.
+
+1. Tick the box in the table's heading, to tick all your changes.
+
+1. Select **Submit** at the right of the page's heading.
 1. Ask your approver, such as a Project Manager or the Engineering Director, to approve them on the **Drafts** page. See [Drafts page](drafts-page.md#approve-drafts).
 
 Some changes skip the draft and take effect straight away: the colour of a team, a feature or an activity, and a change of class.

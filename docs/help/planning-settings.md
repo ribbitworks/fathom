@@ -16,7 +16,9 @@ See [Drafts](drafts.md) for more.
 
 1. Select the setting's value.
 1. Type the new value, and press Enter.
-1. Select **Private** in the top bar, then **Submit**.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
 1. Ask someone whose role approves configuration to approve it.
 
 To leave the value as it was, press Esc instead of Enter. If Fathom can't take a value, it stays in its field, with the reason in red under it.
@@ -28,7 +30,9 @@ You're done once it's approved, and the setting shows its new value with no dot.
 1. Select the value of **Working days**. A box shows for each day of the week, the working days tinted.
 1. Select a day to tick it, or select it again to untick it.
 1. Press Enter.
-1. Select **Private** in the top bar, then **Submit**.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
 
 From the keyboard, the arrow keys move between the days, and Space ticks one.
 
@@ -40,7 +44,9 @@ You're done when **Working days** names your days, such as **Mon to Fri**.
 
 1. Select the value of **Week starts on**.
 1. Choose the day.
-1. Select **Private** in the top bar, then **Submit**.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
 
 The days under **Working days** then start on it.
 

@@ -39,10 +39,10 @@ import {
   couldNotPublish,
 } from "./unpublished-words.ts";
 
-// What publishing was refused for: the changes asked for, or every one, those going, those someone
-// else changed since, and those it gives up.
+// What publishing was refused for: the changes asked for, those going, those someone else changed
+// since, and those it gives up.
 export interface Clashing {
-  drafts: DraftsAsked | undefined;
+  drafts: DraftsAsked;
   going: Unpublished["changes"];
   clashes: PrivateConflict[];
   givenUp: BlindField[];
@@ -258,10 +258,7 @@ export function usePublishQuestion(onAsk?: () => void) {
     }: {
       pending: boolean;
       error: Error | null;
-      onPublish: (
-        drafts: DraftsAsked | undefined,
-        resolutions: Resolution[],
-      ) => void;
+      onPublish: (drafts: DraftsAsked, resolutions: Resolution[]) => void;
       onCancel: () => void;
     }) => (
       <PublishConflictsModal

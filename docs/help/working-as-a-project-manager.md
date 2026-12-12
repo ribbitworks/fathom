@@ -12,7 +12,7 @@ As a Project Manager, you see projects through to delivery: their milestones, th
 
 ## Keep Projects and Proposals Current
 
-Once you've made your changes, select **Private** in the top bar, then **Submit**.
+Once you've made your changes, submit them from **Private** in the top bar.
 
 ### Add Customers, Proposals and Projects
 
@@ -49,7 +49,7 @@ You can fill its cells straight away. To add one to **Projects**, **Customers** 
 
 ## Tie Features to Projects and Proposals
 
-Once you've made your changes, select **Private** in the top bar, then **Submit**.
+Once you've made your changes, submit them from **Private** in the top bar.
 
 ### Choose the Features a Project Needs
 
@@ -69,7 +69,7 @@ Select **Show on Features** in the project's **⋯** menu. **Features** opens, s
 
 ## Plan the Features
 
-Once you've made your changes, select **Private** in the top bar, then **Submit**.
+Once you've made your changes, submit them from **Private** in the top bar.
 
 ### Add a Column to Features
 
@@ -91,7 +91,7 @@ You can fill its cells straight away. See [Activities](activities.md#add-a-colum
 
 ## Move Work When Dates Change
 
-Once you've made your changes, select **Private** in the top bar, then **Submit**.
+Once you've made your changes, submit them from **Private** in the top bar.
 
 ### Move a Feature to Another Cycle
 
@@ -108,7 +108,7 @@ See [Projects](projects.md#add-a-milestone-to-a-project).
 
 ## Ship Features in Releases
 
-Once you've made your changes, select **Private** in the top bar, then **Submit**.
+Once you've made your changes, submit them from **Private** in the top bar.
 
 ### Make a Release
 

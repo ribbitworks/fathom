@@ -141,10 +141,10 @@ export async function settleChangesSince(
   );
 }
 
-// The top bar's Private button, which names how many changes the account has, and that name for a
+// The top bar's Private link, which names how many changes the account has, and that name for a
 // count.
-export const privateButton = (page: Page) =>
-  page.getByRole("button", { name: /^Private \(\d+\)$/u });
+export const privateLink = (page: Page) =>
+  page.getByRole("link", { name: /^Private \(\d+\)$/u });
 export const privateNamed = (count: number) => `Private (${String(count)})`;
 
 // The server's answer to what the page sends to an address, by default adding, as a New form

@@ -14,10 +14,10 @@ last_updated: "2026-12-12"
 Verifies drafts on the People and Lists pages:
 
 - How drafts of people, columns, lists, choices, and choice orders are shown.
-- What a Workforce Administrator, an Engineering Director and a Project Manager can do with them, there and from the top bar, including drafts that use drafts of another kind.
+- What a Workforce Administrator, an Engineering Director and a Project Manager can do with them, there and from the **Drafts** page, including drafts that use drafts of another kind.
 - That nobody approves drafts they changed unless their role grants it, as [Roles](../product/roles.md#what-each-role-can-do) sets out, shown here with a feature's draft.
 
-The Drafts page has [Drafts Page](drafts-page-manual-test.md), and publishing or discarding every change from the top bar has [Private Changes](unpublished-changes-manual-test.md).
+The Drafts page has [Drafts Page](drafts-page-manual-test.md), and publishing or discarding every change at once has [Private Changes](unpublished-changes-manual-test.md).
 
 ## Test Environment
 
@@ -33,7 +33,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data) and [Reset the Database](manual-test-basics.md#reset-the-database).
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data), [Reset the Database](manual-test-basics.md#reset-the-database) and [Submit](manual-test-basics.md#submit).
 
 ## Terms
 
@@ -344,8 +344,12 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - The top bar shows **Private (2)**.
   - **Notes:**
 
-- [ ] `6E2B` Select **Private (2)** in the top bar, then **Submit 2 changes for approval…**.
+- [ ] `6E2B` Run Submit.
   - **Expected:** **Private** is gone from the top bar.
+  - **Notes:**
+
+- [ ] `5FB1` Select the **Features** page in the left-hand menu.
+  - **Expected:** The Features table shows.
   - **Notes:**
 
 - [ ] `8A3F` Select the **⋯** button at the end of the row of `Scheduler Service`.
