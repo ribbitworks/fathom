@@ -160,7 +160,8 @@ export function DraftsPage({
   let counts: ReadonlyMap<DraftsTab, number> | undefined;
   // Whether the draft the address opens is no longer listed, such as once decided.
   let openGone = false;
-  if (entries.state === "loading") {
+  // The held reasons are read before the table, so its Reason column is measured with them.
+  if (entries.state === "loading" || (makesDrafts && unpublished.isPending)) {
     content = <Loader role="status" aria-label="Loading" />;
   } else if (entries.state === "failed") {
     content = <LoadProblem what="the drafts" onRetry={entries.retry} />;

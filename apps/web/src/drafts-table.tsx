@@ -25,7 +25,7 @@ import {
   type RecordTable,
 } from "./record-table.ts";
 import { byChoice } from "./choice-grouping.ts";
-import { factBoxes } from "./status-mark.tsx";
+import { factBoxes, WaitingDot } from "./status-mark.tsx";
 import type { View } from "./table-view.ts";
 import { streamNames } from "./releases.ts";
 import { dayOf } from "./today.ts";
@@ -247,13 +247,17 @@ export function draftColumns(
     },
     {
       ...column("reason", "Reason", "text"),
+      // A column cut at its widest still names the waiting draft in full in the tip.
       content: ({ reason, heldAt }) =>
         heldAt === undefined ? (
           reason
         ) : (
           <span
-            {...{ [tipAttribute]: `Submitted ${formatDay(dayOf(heldAt))}` }}
+            {...{
+              [tipAttribute]: `${reason} Submitted ${formatDay(dayOf(heldAt))}.`,
+            }}
           >
+            <WaitingDot />
             {reason}
           </span>
         ),

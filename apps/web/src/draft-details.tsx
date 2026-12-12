@@ -557,9 +557,12 @@ const describers = new Map<string, (field: ChangedField) => Phrase>([
 // given its identifier, as ReasonedItem gives it.
 export function MenuNote({
   id,
+  under = false,
   children,
 }: {
   id?: string | undefined;
+  // Whether it is the line of the item just above it, so it sits close under that item's words.
+  under?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -568,6 +571,7 @@ export function MenuNote({
       fz="xs"
       px="sm"
       pb={4}
+      mt={under ? -6 : 0}
       className={changeWordClasses.draftLine}
     >
       {children}
@@ -584,6 +588,10 @@ export const waitingSentence = (drafts: number) =>
     : "These drafts can't be decided until the rejected drafts they wait on are resubmitted.";
 export const unpublishedWords =
   "Nobody else sees these changes until they're submitted.";
+
+const ItemNote = (props: { id: string; children: ReactNode }) => (
+  <MenuNote {...props} under />
+);
 
 // A menu's item, turned off while it has a reason, with the reason in a line under it that describes
 // it, or while a line elsewhere in the menu, with the identifier given, says why. Without a reason, a
@@ -605,7 +613,7 @@ export function ReasonedItem({
   onClick?: () => void;
   children: ReactNode;
 } & Omit<MenuItemProps, "children">) {
-  const { line, control } = useTurnedOff(reason, MenuNote);
+  const { line, control } = useTurnedOff(reason, ItemNote);
   const reasonId = control["aria-describedby"] ?? describedBy;
   const noteId = useId();
   const noted = reason === undefined ? note : undefined;
@@ -631,7 +639,7 @@ export function ReasonedItem({
         {children}
       </Menu.Item>
       {line}
-      {noted !== undefined && <MenuNote id={noteId}>{noted}</MenuNote>}
+      {noted !== undefined && <ItemNote id={noteId}>{noted}</ItemNote>}
     </>
   );
 }
