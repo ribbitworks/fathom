@@ -11,7 +11,8 @@ import {
   type Proposal,
 } from "@fathom/shared";
 import type { PageFilter } from "./filter-pills.tsx";
-import { type View, withChoice } from "./table-view.ts";
+import { type View } from "./table-view.ts";
+import { withChoice } from "./view-with.ts";
 
 export const customerChoiceKey = "customer";
 

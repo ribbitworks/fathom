@@ -82,6 +82,7 @@ export const proposalRequest = (proposal: Proposal): ProposalRequest => ({
   customerIds: proposal.customerIds,
   statusId: proposal.statusId,
   featureIds: proposal.featureIds,
+  estimateHours: proposal.estimateHours,
   ...columnValuesChanged(),
 });
 
@@ -309,6 +310,7 @@ const planRecordOperations: Readonly<
       customerIds: [],
       statusId: "",
       featureIds: [],
+      estimateHours: null,
       removalReasons: {},
       values: {},
       links: {},

@@ -69,6 +69,7 @@ const plan = (): ProjectPlan => ({
       ...namer("proposal", [featureId]),
       link: null,
       statusId: "open",
+      estimateHours: null,
       removalReasons: {},
     },
   ],

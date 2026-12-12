@@ -5,6 +5,7 @@
 import { type ActivityRequest, activitySchema } from "./activities.ts";
 import { z } from "zod";
 import { daySchema } from "./days.ts";
+import { effortHoursSchema } from "./effort.ts";
 import {
   featureLengths,
   type FeatureRequest,
@@ -187,6 +188,7 @@ export const proposalColumnKeys = [
   "customerIds",
   "statusId",
   "featureIds",
+  "estimateHours",
 ] as const;
 
 export const proposalSchema = z.object({
@@ -202,6 +204,8 @@ export const proposalSchema = z.object({
   statusId: z.string(),
   // The features it proposes.
   featureIds: z.array(z.string()),
+  // The effort typed for it, in hours, or null for its features' total.
+  estimateHours: z.number().nullable(),
   // The reason given for removing each feature from it, by feature, while that feature is not in it.
   removalReasons: z.record(z.string(), z.string()),
 });
@@ -426,6 +430,7 @@ export const proposalRequestSchema = z.object({
   customerIds: picked,
   statusId: z.uuid().optional(),
   featureIds: picked,
+  estimateHours: effortHoursSchema.nullable().default(null),
   ...plannedColumnValues,
 });
 

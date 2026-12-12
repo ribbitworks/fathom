@@ -28,16 +28,18 @@ import {
   viewProps,
   type ViewSearch,
   viewSearchSchema,
+  withHidden,
+  orderAfterMove,
+  standInOf,
+} from "./table-view.ts";
+import {
   widthWithin,
   withPlaces,
   withChoice,
   withUnit,
   withoutFilters,
-  withHidden,
   withWidth,
-  orderAfterMove,
-  standInOf,
-} from "./table-view.ts";
+} from "./view-with.ts";
 import { applyView } from "./table-rows.ts";
 import { type Row, columns, rows, view, ids } from "./test-table-view.ts";
 

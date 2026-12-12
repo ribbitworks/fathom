@@ -577,7 +577,9 @@ export {
   monthsInQuarter,
   shownEffort,
   startingEffortConversions,
+  totalEffortHours,
 } from "./effort.ts";
+export { featuresEffort, type FeaturesEffort } from "./proposal-effort.ts";
 export {
   effortConversionsOf,
   percentSettingFields,

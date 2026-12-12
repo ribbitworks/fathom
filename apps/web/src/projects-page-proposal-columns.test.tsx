@@ -109,7 +109,7 @@ describe("the columns added to Proposals", () => {
       .getAllByRole("term")
       .map(({ textContent }) => textContent);
     expect(terms.at(0)).toBe("Name");
-    expect(terms.slice(-2)).toEqual(["Features", "Discussion"]);
+    expect(terms.slice(-3)).toEqual(["Features", "Effort", "Discussion"]);
     expect(terms).not.toContain("Fictional Tier");
   });
 

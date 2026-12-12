@@ -12,7 +12,11 @@ import type {
   ProjectPlan,
   ReleaseStream,
 } from "@fathom/shared";
-import { addedColumnsRefusal, cardPartSchema } from "@fathom/shared";
+import {
+  addedColumnsRefusal,
+  cardPartSchema,
+  hasPlannedEffort,
+} from "@fathom/shared";
 import { Loader, Stack } from "@mantine/core";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
 import { holdsEffort, useEffortConversions } from "./effort.ts";
@@ -155,7 +159,7 @@ export function ProjectsPage({
   });
   const effort = useEffortConversions(
     query.data && planned.columns(query.data).fields,
-    { always: page.loadsEffort, table: tab },
+    { always: page.loadsEffort || hasPlannedEffort(tab), table: tab },
   );
   // Read for the tab's forms alone, into the same cache, so it never holds up or fails a tab.
   useEffortConversions(undefined, {

@@ -104,6 +104,7 @@ describe("adding a record in the side panel", () => {
               customerIds: [],
               statusId,
               featureIds: [],
+              estimateHours: null,
               values: {},
               links: {},
             },

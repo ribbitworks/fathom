@@ -19,7 +19,12 @@ import {
   RecordName,
   RecordSection,
 } from "./record-details.tsx";
-import { inUnitsWords, Row } from "./record-detail-row.tsx";
+import {
+  inUnitsWords,
+  Row,
+  standInBeneath,
+  standInRead,
+} from "./record-detail-row.tsx";
 import {
   changeId,
   type Editing,
@@ -208,10 +213,15 @@ function DetailRow<Change>({
     column.parts === undefined
       ? undefined
       : partsShown(column.parts(record as never), show);
-  // An empty value a column fills in shows in its place.
+  // An empty value a column fills in shows in its place, with its units spelled out where it has
+  // them; a typed one shows what it replaces under it.
   const standIn = isEmpty(value)
-    ? standInOf(column, record as never)
+    ? (inUnitsWords(column, units, record, standInRead) ??
+      standInOf(column, record as never))
     : undefined;
+  const beneath = isEmpty(value)
+    ? undefined
+    : standInBeneath(column, units, record);
   const shown =
     column.details !== undefined ? (
       column.details(record as never)
@@ -265,6 +275,7 @@ function DetailRow<Change>({
       // Closed, the buttons under the list stand in for the pencil.
       editing={listed ? undefined : editing}
       showOn={column.showOn?.(record as never)}
+      beneath={beneath}
     >
       {listed ? (
         <Stack gap="xs" align="flex-start">

@@ -15,6 +15,7 @@ import {
   customerColumnKeys,
   type CustomerRequest,
   type Feature,
+  featuresEffort,
   type Milestone,
   milestoneColumnKeys,
   planColumnNames,
@@ -31,7 +32,9 @@ import {
 import { Menu } from "@mantine/core";
 import type { AddedColumns } from "./added-columns.ts";
 import type { DraftField } from "./draft-details.tsx";
+import type { EffortStandIn } from "./effort-column.tsx";
 import { featureColumns } from "./feature-table.tsx";
+import { estimateColumn } from "./planning-columns.tsx";
 import {
   type MilestoneAdding,
   type PlanRecord,
@@ -82,13 +85,19 @@ const thenAdded = <Rec extends PlanRecord>(
   shown: AddedColumns,
   choices: Pick<TableChoices, "effortConversions" | "lookups"> &
     Partial<Pick<TableChoices, "teamSize" | "streams">>,
-) =>
-  inGroupsThenAdded(builtIn, groups, {
+  standIn?: EffortStandIn,
+) => {
+  const team = teamSourcesOf(choices);
+  return inGroupsThenAdded(builtIn, groups, {
     ...shown,
     conversions: choices.effortConversions,
     lookups: choices.lookups,
-    team: teamSourcesOf(choices),
+    team:
+      team === undefined || standIn === undefined
+        ? team
+        : { ...team, standInEffort: standIn.hoursIn },
   });
+};
 
 // A customer's columns in the headed groups its details show them in, as a feature's are.
 export const customerColumnGroups: readonly ColumnGroup[] = [
@@ -348,6 +357,19 @@ export const proposalColumnGroups: readonly ColumnGroup[] = [
   { title: "Details", keys: proposalColumnKeys },
 ];
 
+// A proposal's features' total effort, which stands in for Effort nobody typed, and each feature's
+// own.
+function featuresStandIn(features: readonly Feature[]): EffortStandIn {
+  const byId = new Map(features.map((feature) => [feature.id, feature]));
+  const effortOf = (holder: object) =>
+    featuresEffort((holder as Pick<Proposal, "featureIds">).featureIds, byId);
+  return {
+    hoursIn: (holder) => effortOf(holder).hours,
+    from: planColumnNames.featureIds,
+    parts: (holder) => effortOf(holder).parts,
+  };
+}
+
 // A proposal's columns, then those added to Proposals; its Features shows on Features, filtered to
 // it, while it names any.
 export function proposalColumns(
@@ -355,6 +377,7 @@ export function proposalColumns(
   onFeatures?: (proposal: Proposal) => void,
   shown: AddedColumns = choices.proposalColumns,
 ): Column<Proposal, PlanChange>[] {
+  const standIn = featuresStandIn(choices.featuresShown ?? choices.features);
   const builtIn: Column<Proposal, PlanChange>[] = [
     nameColumn(),
     idColumn<Proposal>(planIdNames.proposal),
@@ -379,8 +402,12 @@ export function proposalColumns(
       chooseWords: "Choose features",
       showOn: (proposal: Proposal) => featuresShowOn(onFeatures, proposal),
     },
+    estimateColumn<Proposal>(choices.effortConversions, {
+      addedUpAtFirst: false,
+      standIn,
+    }),
   ];
-  return thenAdded(builtIn, proposalColumnGroups, shown, choices);
+  return thenAdded(builtIn, proposalColumnGroups, shown, choices, standIn);
 }
 
 export function proposalTable(

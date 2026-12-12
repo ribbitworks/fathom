@@ -31,12 +31,8 @@ import {
 } from "./record-table.ts";
 import flagClasses from "./flag-field.module.css";
 import classes from "./record-details.module.css";
-import {
-  type CellValue,
-  emptyView,
-  type View,
-  withUnit,
-} from "./table-view.ts";
+import { type CellValue, emptyView, type View } from "./table-view.ts";
+import { withUnit } from "./view-with.ts";
 import { LengthEditor, TextEditor } from "./value-editors.tsx";
 
 type Keyed = Pick<Column<never>, "key">;

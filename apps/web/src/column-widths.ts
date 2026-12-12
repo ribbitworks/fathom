@@ -12,7 +12,8 @@ import {
   widestFrozen,
 } from "./frozen-columns.ts";
 import type { DragPoint } from "./resize-edge.tsx";
-import { type View, widthStep, widthWithin, withWidth } from "./table-view.ts";
+import { type View } from "./table-view.ts";
+import { widthStep, widthWithin, withWidth } from "./view-with.ts";
 
 // The CSS variable on the table holding a column's width, by its place among the table's columns,
 // so a drag can change it in place.

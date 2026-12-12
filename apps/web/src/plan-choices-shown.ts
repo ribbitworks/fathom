@@ -40,6 +40,7 @@ export function planChoicesAsShown(
     ...tableChoices(plan, picks, streams, effort, view),
     projects: asShown(plan.projects),
     proposals: asShown(plan.proposals),
+    featuresShown: asShown(plan.features),
     ...(withActivities ? { activities: asShown(plan.activities) } : {}),
     releaseChanges: releaseChanges(streams, view),
     renamings,

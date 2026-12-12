@@ -7,8 +7,8 @@ import {
   isActive,
   type TableColumn,
   type View,
-  withoutFilters,
 } from "./table-view.ts";
+import { withoutFilters } from "./view-with.ts";
 import type { GroupsHold } from "./row-groups.ts";
 
 // Changes the view, replacing the current address rather than adding to its history when asked, and

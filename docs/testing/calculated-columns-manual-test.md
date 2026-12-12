@@ -117,7 +117,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `A811` Open **Projects** from the left-hand menu, select the **Proposals** tab, and scroll right to the end of the table.
   - **Expected:**
-    - The last columns are **Estimate**, **Kick-off**, **Delivery**, **Team size**, **Team needed** and **Finish**, in that order.
+    - The last columns are **Kick-off**, **Delivery**, **Team size**, **Team needed** and **Finish**, in that order.
     - In the 'Cabin Wi-Fi Refresh' row, the Team needed cell reads a number with one decimal place, and the Finish cell is empty.
     - In the 'Harbour Cranes Upgrade' row, the Finish cell reads a date, and the Team needed cell is empty.
   - **Notes:**
@@ -173,11 +173,11 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Notes:**
 
 - [ ] `DB3A` Open **Effort**.
-  - **Expected:** **Estimate** is the only choice, under an **Effort columns** heading.
+  - **Expected:** **Effort** is the only choice, under an **Effort columns** heading.
   - **Notes:**
 
-- [ ] `D869` Choose **Estimate**.
-  - **Expected:** **Effort** reads "Estimate".
+- [ ] `D869` Choose **Effort** in the list.
+  - **Expected:** The **Effort** field reads "Effort".
   - **Notes:**
 
 - [ ] `03A0` Open **Team size**.
@@ -260,7 +260,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `3CD0` Open **Projects** from the left-hand menu, select the **Proposals** tab, and scroll right to the end of the table.
   - **Expected:**
-    - The last columns are **Estimate**, **Kick-off**, **Delivery** and **Team size**, in that order.
+    - The last columns are **Kick-off**, **Delivery** and **Team size**, in that order.
     - No **Team needed** or **Finish** column is shown.
   - **Notes:**
 

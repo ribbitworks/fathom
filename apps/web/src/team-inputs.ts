@@ -48,6 +48,8 @@ export interface TeamSources {
   settings: TeamSizeSettings;
   streams: readonly Pick<ReleaseStream, "id" | "cycles" | "liveCycles">[];
   lookups?: LookupTexts | undefined;
+  // What stands in for an Effort nobody typed, such as a proposal's features' total.
+  standInEffort?: ((source: object) => number | undefined) | undefined;
 }
 
 const ownCycleKeys = new Set(["startCycle", "targetCycle"]);
@@ -95,7 +97,7 @@ export const followedIn =
 export function teamInputsOf(
   source: CellSource,
   fields: readonly Field[],
-  { settings, streams, lookups }: TeamSources,
+  { settings, streams, lookups, standInEffort }: TeamSources,
 ): TeamInputs {
   const fieldOf = (column: string | null | undefined) =>
     column == null ? undefined : byId(fields).get(column);
@@ -187,7 +189,7 @@ export function teamInputsOf(
       if (column === "estimateHours") {
         return typeof source.estimateHours === "number"
           ? source.estimateHours
-          : undefined;
+          : standInEffort?.(source);
       }
       const field = fieldOf(column);
       switch (field?.type) {

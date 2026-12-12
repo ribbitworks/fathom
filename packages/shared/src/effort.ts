@@ -94,6 +94,18 @@ const fromHundredths = (hundredths: number): number =>
 const toNearestHundredth = (hours: number): number =>
   fromHundredths(toHundredths(hours));
 
+// The efforts given added up, exactly to the hundredth of an hour; none when none is given.
+export function totalEffortHours(
+  hours: readonly (number | null | undefined)[],
+): number | undefined {
+  const given = hours.filter((held) => typeof held === "number");
+  return given.length === 0
+    ? undefined
+    : fromHundredths(
+        given.reduce((total, held) => total + toHundredths(held), 0),
+      );
+}
+
 // Effort asked for, in hours, kept to the hundredths of an hour the database keeps exactly.
 export const effortHoursSchema = z
   .number()

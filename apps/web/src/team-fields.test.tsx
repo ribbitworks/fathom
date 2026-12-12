@@ -88,14 +88,20 @@ describe("the team types in the column dialog", () => {
     expect(await optionsOf(dialog, "Type")).not.toContain(teamTypes[0]);
   });
 
-  it("are offered on Proposals only once it has an Effort column", async () => {
-    expect(await optionsOf(dialogOn("proposals"), "Type")).not.toContain(
+  it("are offered on Projects only once it has an Effort column", async () => {
+    expect(await optionsOf(dialogOn("projects"), "Type")).not.toContain(
       teamTypes[0],
     );
     document.body.replaceChildren();
     expect(
-      await optionsOf(dialogOn("proposals", plans, [effort]), "Type"),
+      await optionsOf(dialogOn("projects", plans, [effort]), "Type"),
     ).toContain(teamTypes[0]);
+  });
+
+  it("are offered on Proposals, whose own Effort is the features' total", async () => {
+    expect(await optionsOf(dialogOn("proposals"), "Type")).toContain(
+      teamTypes[0],
+    );
   });
 });
 
@@ -303,10 +309,10 @@ describe("a Calculated team size's lists", () => {
 });
 
 describe("an Effort on Proposals", () => {
-  it("is one of its Effort columns, as it has no Effort of its own", async () => {
+  it("is its own Effort, then the Effort columns added to it", async () => {
     const dialog = dialogOn("proposals", plans, [effort]);
     await choose(dialog, "Type", "Calculated end date");
-    expect(await optionsOf(dialog, "Effort")).toEqual([effort.name]);
+    expect(await optionsOf(dialog, "Effort")).toEqual(["Effort", effort.name]);
   });
 });
 

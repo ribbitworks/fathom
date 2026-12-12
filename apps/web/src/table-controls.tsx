@@ -25,9 +25,8 @@ import {
   narrowsWith,
   setsApart,
   type View,
-  withPlaces,
-  withUnit,
 } from "./table-view.ts";
+import { withPlaces, withUnit } from "./view-with.ts";
 import type { GroupingChoice, GroupsHold } from "./row-groups.ts";
 import { AppMenu, MenuChoices } from "./app-menu.tsx";
 import type { ColumnUnits } from "./record-table.ts";

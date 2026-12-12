@@ -58,7 +58,8 @@ A feature needs none of these links: one with no project or proposal is an idea 
 ### Proposal
 
 - **What it is:** work offered or requested that may become a project, such as a bid or a customer request. Projects link to proposals; a proposal is never made into a project, and nothing marks it Won.
-- **Fields:** a name, required and unique ignoring letter case, and a status, required, starting as the first status offered, Open to start. Optionally a Proposal ID, unique ignoring letter case when entered, a web link, an owner, who is a person, and customers, picked directly from Customers.
+- **Fields:** a name, required and unique ignoring letter case, and a status, required, starting as the first status offered, Open to start. Optionally a Proposal ID, unique ignoring letter case when entered, a web link, an owner, who is a person, customers, picked directly from Customers, and an Effort, in hours as a feature's estimate is.
+- **Effort:** the one typed, or else the total of its features' estimates, those with none left out; none when no feature has one. The total is worked out where it is shown, never kept.
 - **Status:** a choice of the built-in Proposal statuses, with no rules tied to them, so any status may follow any other.
 - **Scope:** the features it proposes, which count toward the forecast by their own status. Each change, from either side, is a draft of the proposal. It keeps the reason given for each feature removed from it while that feature is not in it.
 - **Its own columns:** columns added to Proposals hold values of their own, approved with the proposal, as those added to Projects, Customers and Milestones are with theirs. Like Features' and Activities', they are General, and shown to everyone who sees the plan.
@@ -108,7 +109,7 @@ A feature needs none of these links: one with no project or proposal is an idea 
 
 ### Estimate
 
-- **What it is:** a feature's one estimate, its total effort, kept as one value in hours and shown in the unit the reader picks, so the unit is not part of the data.
+- **What it is:** a feature's, an activity's or a proposal's one estimate, its total effort, kept as one value in hours and shown in the unit the reader picks, so the unit is not part of the data.
 - **Units:** hours, the default, person-days, person-weeks, person-months, and person-quarters, always three person-months. There are no person-cycles, since cycle lengths differ between schedules and change over time.
 - **Conversions:** the [planning settings](#planning-settings) convert between units. A changed conversion keeps each estimate's hours, so what it shows in other units changes.
 - **Apart from Size:** a feature's Size is a rough size, never converted to effort. Marking an estimate as a ROM or a SWAG is a column users add.

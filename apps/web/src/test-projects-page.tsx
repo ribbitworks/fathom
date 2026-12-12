@@ -90,6 +90,7 @@ export const proposal = (more: Partial<Plan["proposals"][number]> = {}) => ({
   customerIds: [customerId],
   statusId,
   featureIds: [],
+  estimateHours: null,
   removalReasons: {},
   values: {},
   links: {},
@@ -160,6 +161,8 @@ export async function openPage(
         sizes: [],
         risks: [],
       }),
+    "GET /api/effort-conversions": () =>
+      Response.json(startingEffortConversions),
     ...answers,
   });
   const history = renderApp(path);

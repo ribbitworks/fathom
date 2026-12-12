@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Fictional columns on Proposals working out a team: an Estimate, a Kick-off and a Delivery date, and
-// a Calculated team size between them; and a Team size, with a Calculated end date from the
+// Fictional columns on Proposals working out a team from its Effort: a Kick-off and a Delivery date,
+// and a Calculated team size between them; and a Team size, with a Calculated end date from the
 // Kick-off for that team. Adding them, with some proposals' values, and removing them. A
 // development-only package, never in the runtime image.
 
@@ -21,7 +21,6 @@ import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { proposalId } from "./projects.ts";
 import { recorded } from "./recorded.ts";
 
-export const effortColumnId = fictionalId("field:proposal-effort");
 export const kickOffColumnId = fictionalId("field:proposal-kick-off");
 export const deliveryColumnId = fictionalId("field:proposal-delivery");
 export const teamNeededColumnId = fictionalId("field:proposal-team-needed");
@@ -37,7 +36,6 @@ const onProposals = {
 
 // Each column with its settings, those a calculation works from before it.
 const seededColumns = [
-  { id: effortColumnId, name: "Estimate", type: "effort" },
   { id: kickOffColumnId, name: "Kick-off", type: "date" },
   { id: deliveryColumnId, name: "Delivery", type: "date" },
   { id: teamSizeColumnId, name: "Team size", type: "number" },
@@ -48,7 +46,7 @@ const seededColumns = [
     calculation: {
       start: { column: kickOffColumnId },
       end: { column: deliveryColumnId },
-      effort: { column: effortColumnId },
+      effort: { column: "estimateHours" },
     },
   },
   {
@@ -57,7 +55,7 @@ const seededColumns = [
     type: "calculated_end_date",
     calculation: {
       start: { column: kickOffColumnId },
-      effort: { column: effortColumnId },
+      effort: { column: "estimateHours" },
       team: { column: teamSizeColumnId },
     },
   },
@@ -65,17 +63,23 @@ const seededColumns = [
 
 const seededColumnIds = seededColumns.map(({ id }) => id);
 
-// Each proposal's values, by its key: its Effort in hours, and its dates as days from the reference
-// date. One has a Delivery, for the team it needs; another a Team size, for the day it finishes.
+// Those removed with them: theirs, and the Estimate seeded before Proposals had an Effort of its
+// own, which a database seeded then still holds.
+const removedColumnIds = [
+  ...seededColumnIds,
+  fictionalId("field:proposal-effort"),
+];
+
+// Each proposal's values, by its key: its dates as days from the reference date. One has a
+// Delivery, for the team it needs; another a Team size, for the day it finishes.
 export const seededTeamValues: readonly {
   proposal: string;
-  effortHours: number;
   kickOff: number;
   delivery?: number;
   teamSize?: number;
 }[] = [
-  { proposal: "wifi", effortHours: 2400, kickOff: 140, delivery: 320 },
-  { proposal: "cranes", effortHours: 1200, kickOff: 90, teamSize: 2 },
+  { proposal: "wifi", kickOff: 140, delivery: 320 },
+  { proposal: "cranes", kickOff: 90, teamSize: 2 },
 ];
 
 const valuesOf = (referenceDate: string) =>
@@ -83,7 +87,6 @@ const valuesOf = (referenceDate: string) =>
     const owner = { proposalId: proposalId(held.proposal) };
     const day = (days: number) => addDays(referenceDate, days);
     return [
-      { ...owner, fieldId: effortColumnId, number: held.effortHours },
       { ...owner, fieldId: kickOffColumnId, date: day(held.kickOff) },
       ...(held.delivery === undefined
         ? []
@@ -135,12 +138,12 @@ export async function unseedTeamSize(database: Database): Promise<void> {
           or(
             and(
               eq(table.recordType, "field"),
-              inArray(table.recordId, seededColumnIds),
+              inArray(table.recordId, removedColumnIds),
             ),
             and(
               eq(table.recordType, "proposal"),
               or(
-                ...seededColumnIds.map(
+                ...removedColumnIds.map(
                   (id) => sql`${table.fields} ? ${valueField(id)}::text`,
                 ),
               ),
@@ -148,7 +151,7 @@ export async function unseedTeamSize(database: Database): Promise<void> {
           ),
         );
     }
-    for (const columnId of seededColumnIds) {
+    for (const columnId of removedColumnIds) {
       const [column] = await transaction
         .delete(fields)
         .where(eq(fields.id, columnId))

@@ -93,6 +93,7 @@ export const proposalKind: RecordKind = {
     "customerIds",
     "statusId",
     "featureIds",
+    "estimateHours",
     "removalReasons",
   ],
   links: { customerIds: "customer", featureIds: "feature" },

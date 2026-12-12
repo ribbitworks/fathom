@@ -111,7 +111,9 @@ export function CellValueMarks<Rec extends GridRecord, Change>({
                   : cellContent(column, value)}
               </ColouredName>
             ) : (
-              <FilledIn>{standIn}</FilledIn>
+              <FilledIn>
+                {(record && column.standInContent?.(record)) ?? standIn}
+              </FilledIn>
             ))}
       </MarkedItem>
     </DraftedItem>

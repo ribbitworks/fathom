@@ -16,7 +16,8 @@ import {
 } from "./project-grids.tsx";
 import { planNodes } from "./projects.ts";
 import { usedRecords } from "./record-drafts.ts";
-import { size, sizes } from "./test-feature-columns.tsx";
+import { standInBeneath } from "./record-detail-row.tsx";
+import { columnsOf, size, sizes } from "./test-feature-columns.tsx";
 import {
   customer,
   milestone,
@@ -28,6 +29,7 @@ import {
   feature,
   featureDraft,
   recordDraft,
+  teamSizeSettings,
 } from "./test-support.tsx";
 
 function milestoneColumn(key: string) {
@@ -117,6 +119,7 @@ describe("a column of features picked", () => {
     customerIds: [],
     statusId: "s1",
     featureIds,
+    estimateHours: null,
     removalReasons: {},
     values: {},
     links: {},
@@ -153,6 +156,7 @@ describe("the columns' values", () => {
     customerIds: [],
     statusId: "s1",
     featureIds: [],
+    estimateHours: null,
     removalReasons: {},
     values: {},
     links: {},
@@ -179,6 +183,59 @@ describe("the columns' values", () => {
         featureIds: ["f1"],
       }),
     ).toBeUndefined();
+  });
+
+  describe("a proposal's Effort", () => {
+    const features = [
+      feature({ id: "f1", name: "Fictional Sized", estimateHours: 40 }),
+      feature({ id: "f2", name: "Fictional Unsized", estimateHours: null }),
+    ];
+    const effort = proposalColumn("estimateHours", choices({ features }));
+    const named = { ...proposal, link: null, featureIds: ["f1", "f2", "gone"] };
+    const unsized = { ...proposal, link: null, featureIds: ["f2"] };
+    const inHours = { units: {}, places: {} };
+
+    it("fills an empty one with its features' total, its tip naming each with one", () => {
+      expect(effort.standIn?.(named)).toBe("40");
+      expect(effort.standInFrom?.tip(named)).toBe("Fictional Sized 40");
+    });
+
+    it("fills none in where no feature has an effort", () => {
+      expect(effort.standIn?.(unsized)).toBe("");
+      expect(effort.standInContent?.(unsized)).toBeNull();
+      expect(
+        standInBeneath(effort as never, inHours, {
+          ...unsized,
+          estimateHours: 8,
+        }),
+      ).toBeUndefined();
+    });
+
+    it("is what a Calculated team size on Proposals works from", () => {
+      const needed = {
+        ...size,
+        id: "10000000-0000-4000-8000-0000000000e9",
+        name: "Fictional Team",
+        type: "calculated_team_size" as const,
+        listId: null,
+        table: "proposals" as const,
+        calculation: {
+          start: { day: "2027-04-05" },
+          end: { day: "2027-06-30" },
+          effort: { column: "estimateHours" },
+        },
+      };
+      const team = proposalColumn(
+        needed.id,
+        choices({
+          features,
+          teamSize: teamSizeSettings,
+          proposalColumns: columnsOf([needed]),
+        }),
+      );
+      expect(team.value(named)).not.toBe("");
+      expect(team.value(unsized)).toBe("");
+    });
   });
 
   it("starts a proposal with no status when none is offered", () => {
@@ -335,6 +392,7 @@ describe("what a draft changes, in words", () => {
           customerIds: [],
           statusId: "s1",
           featureIds: [],
+          estimateHours: null,
           removalReasons: {},
           values: {},
           links: {},
