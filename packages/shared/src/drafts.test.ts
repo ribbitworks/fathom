@@ -29,6 +29,7 @@ import {
   removedWhenApplied,
   withNeeded,
   withoutRemovals,
+  publishableAmong,
   withUsers,
 } from "./drafts.ts";
 
@@ -402,4 +403,46 @@ describe("unseenMark", () => {
       expect(unseenMark(sight, approves)).toEqual(mark);
     },
   );
+});
+
+// A list, a choice added to it, and a person given the choice, each using the one before.
+const chained = new Map([
+  ["list sites", []],
+  ["list-item north", ["list sites"]],
+  ["person avery", ["list-item north"]],
+  ["person blake", []],
+]);
+
+describe("the changes a role may publish", () => {
+  const all = [...chained.keys()];
+
+  it("publishes every change when none is refused", () => {
+    expect([...publishableAmong(chained, all, [])].sort()).toEqual(
+      [...all].sort(),
+    );
+  });
+
+  it("leaves a change refused", () => {
+    expect(
+      [...publishableAmong(chained, all, ["person avery"])].sort(),
+    ).toEqual(["list sites", "list-item north", "person blake"]);
+  });
+
+  it("leaves the changes that use a change refused, the whole way along", () => {
+    expect([...publishableAmong(chained, all, ["list sites"])]).toEqual([
+      "person blake",
+    ]);
+  });
+
+  it("leaves the changes saved together with a change refused", () => {
+    // Saved together, each links to the other.
+    const together = new Map([
+      ["cycle-pattern p", ["release r"]],
+      ["release r", ["cycle-pattern p"]],
+      ["person blake", []],
+    ]);
+    expect([
+      ...publishableAmong(together, [...together.keys()], ["release r"]),
+    ]).toEqual(["person blake"]);
+  });
 });

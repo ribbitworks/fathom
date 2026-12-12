@@ -43,7 +43,6 @@ export interface DraftRow extends GridRecord {
   madeBy: string;
   drafted: string;
   reason: string;
-  // When the waiting draft that holds the user's private change was submitted.
   heldAt?: string | undefined;
   state: string;
   entry: Entry;
@@ -152,7 +151,9 @@ export function draftRows(
       area: areaOf(one.decided),
       madeBy: one.who,
       drafted: one.madeAt === null ? "" : dayOf(one.madeAt),
-      reason: waiting?.reason ?? one.reason ?? "",
+      reason: [waiting?.reason, one.reason]
+        .filter((part) => part !== undefined && part !== "")
+        .join(" "),
       heldAt: waiting?.submittedAt,
       state: stateOf(one),
       entry: one,
@@ -246,7 +247,6 @@ export function draftColumns(
     },
     {
       ...column("reason", "Reason", "text"),
-      // A held change's reason tells, in its tip, when the draft holding it was submitted.
       content: ({ reason, heldAt }) =>
         heldAt === undefined ? (
           reason

@@ -212,7 +212,7 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
       - **Area:** The areas whose Approvers decide it.
       - **Made by:** Left out on Private.
       - **Drafted:** The day.
-      - **Reason:** A rejection's reason.
+      - **Reason:** A rejection's reason, after, for a private change another account's waiting draft holds, whose draft is waiting, with when it was submitted in its tip.
       - **Key:** The key of the draft's record, hidden at first, empty for the planning settings, which have none.
     - **Row menu and grouping:** A row's menu offers Copy link to the record. Group by offers Change, State, Type, Area and Made by.
       - **Discard and Resubmit:** On To decide and All drafts, a row's menu also offers Discard draft, and Resubmit once rejected, for a draft the user may discard, as [The menu](../standards/ui-conventions/tables.md#tables) sets out. Private leaves them to its own buttons, since a change there goes with those linked to it.
@@ -220,7 +220,7 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
     - **Ticks:** Rows can be ticked on To decide and Private; All drafts has no ticks.
       - **On To decide:** Each draft the role may decide now can be ticked, as [Ticking rows](../standards/ui-conventions/tables.md#tables) sets out. A row's menu on To decide offers Approve draft… and Reject draft… too.
       - **To decide's buttons:** At the heading's right, while rows are ticked, are Reject… and Approve n drafts…, counting only the ticked drafts this account may approve, with a dimmed line before them saying how many need another approver. Approve is greyed out only while every ticked draft does.
-      - **On Private:** Each change can be ticked, with the changes it must go with ticked alongside. At the heading's right, while rows are ticked, are Discard n changes…, which asks first, and Submit n changes…, which asks only when someone else changed a value since.
+      - **On Private:** Each change can be ticked, with the changes it must go with ticked alongside. At the heading's right, while rows are ticked, are Discard n changes…, which asks first, and Submit n changes…, which asks only when someone else changed a value since. Submit counts only the changes that go, with a dimmed line under it saying how many wait for another account's draft, and is greyed out, saying whose draft is waiting, while every ticked change does.
     - **Details:** A draft's details open beside the table from the details button over its Record cell, or Show details in its menu, as [A draft's details](../standards/ui-conventions/pages-and-panels.md#details-panels) sets out, with its record's key under its title.
       - **Its menu:** The ⋯ at the top of the details holds the row's menu, less Show details.
       - **Show on:** Under the title and key are Show on and the record's page, such as Show on Releases, opening a release's draft on Releases' Releases tab, and a schedule's or cycle pattern's on its Schedules tab, with its details open.

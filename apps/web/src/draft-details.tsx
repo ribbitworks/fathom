@@ -8,6 +8,7 @@ import {
   builtInFieldNames,
   type ChangedField,
   type ChangeValue,
+  type DraftsAsked,
   columnOfComing,
   columnValueMaps,
   comingDayField,
@@ -19,7 +20,7 @@ import {
   type PersonDraft,
 } from "@fathom/shared";
 import { Menu, type MenuItemProps, Text } from "@mantine/core";
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import {
   effortInDetail,
   kindOf,
@@ -32,7 +33,8 @@ import { changeWordClasses } from "./page-styles.ts";
 import { type Phrase, PhraseText, phraseText } from "./phrase.tsx";
 import { DraftDot } from "./status-mark.tsx";
 import { useTurnedOff } from "./turned-off.tsx";
-import { type DraftLike, draftHeading } from "./draft-marks.ts";
+import { type DraftLike, draftHeading, submitWords } from "./draft-marks.ts";
+import { useHeldReason } from "./held-context.tsx";
 import { type DetailKey } from "./people-rows.ts";
 import { linkablePeople } from "./linkable-records.ts";
 import { newPersonId, teamsTakenOn } from "./hire-fill.ts";
@@ -584,11 +586,13 @@ export const unpublishedWords =
   "Nobody else sees these changes until they're submitted.";
 
 // A menu's item, turned off while it has a reason, with the reason in a line under it that describes
-// it, or while a line elsewhere in the menu, with the identifier given, says why. It is marked turned
+// it, or while a line elsewhere in the menu, with the identifier given, says why. Without a reason, a
+// note given is the line under it instead, describing it while it stays on. It is marked turned
 // off rather than disabled, since the menu's arrow keys skip disabled items, and a screen reader
 // would never reach it to hear why.
 export function ReasonedItem({
   reason,
+  note,
   describedBy,
   onClick,
   className,
@@ -596,18 +600,25 @@ export function ReasonedItem({
   ...item
 }: {
   reason?: string | undefined;
+  note?: string | undefined;
   describedBy?: string | undefined;
   onClick?: () => void;
   children: ReactNode;
-} & Omit<MenuItemProps, "children" | "disabled">) {
+} & Omit<MenuItemProps, "children">) {
   const { line, control } = useTurnedOff(reason, MenuNote);
   const reasonId = control["aria-describedby"] ?? describedBy;
+  const noteId = useId();
+  const noted = reason === undefined ? note : undefined;
   return (
     <>
       <Menu.Item
         {...item}
         {...(reasonId === undefined
-          ? { onClick, className }
+          ? {
+              onClick,
+              className,
+              "aria-describedby": noted === undefined ? undefined : noteId,
+            }
           : {
               "aria-disabled": true,
               "aria-describedby": reasonId,
@@ -620,6 +631,7 @@ export function ReasonedItem({
         {children}
       </Menu.Item>
       {line}
+      {noted !== undefined && <MenuNote id={noteId}>{noted}</MenuNote>}
     </>
   );
 }
@@ -634,6 +646,22 @@ export const approveTurnedOff = ({
   othersApprove?: boolean;
 }): string | undefined =>
   waits ? waitingWords : othersApprove ? otherApproverWords : undefined;
+
+// Submit for approval… for the user's own draft asked for, turned off, saying why, while another
+// account's waiting draft holds it.
+export function SubmitItem({
+  asked,
+  onClick,
+}: {
+  asked: DraftsAsked;
+  onClick: () => void;
+}) {
+  return (
+    <ReasonedItem reason={useHeldReason()?.(asked)} onClick={onClick}>
+      {submitWords}
+    </ReasonedItem>
+  );
+}
 
 // In the menu of a record whose draft holds the user's own unpublished changes, which nobody can
 // approve until they publish them.

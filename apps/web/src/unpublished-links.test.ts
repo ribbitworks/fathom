@@ -1,11 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for which of the user's unpublished changes are asked for, and which publishing them takes
-// along.
+// Tests for which of the user's private changes are asked for, which go along with them, and which
+// Submit leaves private.
 
 import { describe, expect, it } from "vitest";
 import { noDrafts } from "./drafts.ts";
-import { askedAmong, heldAmong, publishedAlong } from "./unpublished-links.ts";
+import {
+  askedAmong,
+  goingKeys,
+  heldAmong,
+  heldByKey,
+  publishedAlong,
+} from "./unpublished-links.ts";
 
 // A list, a choice added to it, a person given the choice, and a feature saved with nothing else.
 const changes = [
@@ -72,12 +78,12 @@ describe("the changes asked for", () => {
   });
 });
 
-describe("the changes Submit leaves private", () => {
-  const held = (names: string[]) => ({
-    names,
-    submittedAt: "2026-12-11T10:00:00Z",
-  });
+const held = (names: string[]) => ({
+  names,
+  submittedAt: "2026-12-11T10:00:00Z",
+});
 
+describe("the changes Submit leaves private", () => {
   it("are those another's waiting draft holds and those that use them, with whose drafts", () => {
     const listed = changes.map((change) =>
       change.key === "list-item c1"
@@ -88,7 +94,7 @@ describe("the changes Submit leaves private", () => {
     const left = heldAmong(listed, ["person p1", "list-item c1", "list l1"]);
 
     expect([...left.keys]).toEqual(["person p1", "list-item c1"]);
-    expect(left.holders).toEqual({ names: ["Ana Brandt"], unnamed: false });
+    expect(left.holders).toEqual({ names: ["Ana Brandt"], unnamed: 0 });
   });
 
   it("are none of those not going", () => {
@@ -100,7 +106,7 @@ describe("the changes Submit leaves private", () => {
 
     expect(heldAmong(listed, ["person p1"])).toEqual({
       keys: new Set(),
-      holders: { names: [], unnamed: false },
+      holders: { names: [], unnamed: 0 },
     });
   });
 
@@ -120,6 +126,29 @@ describe("the changes Submit leaves private", () => {
         listed,
         listed.map(({ key }) => key),
       ).holders,
-    ).toEqual({ names: ["Ana Brandt", "Kai Lindqvist"], unnamed: true });
+    ).toEqual({ names: ["Ana Brandt", "Kai Lindqvist"], unnamed: 1 });
+  });
+});
+
+describe("why each change stays private", () => {
+  it("names every holder of the changes it uses, its own first", () => {
+    const listed = changes.map((change) =>
+      change.key === "list-item c1"
+        ? { ...change, heldBy: held(["Ana Brandt"]) }
+        : change.key === "person p1"
+          ? { ...change, heldBy: held(["Kai Lindqvist"]) }
+          : change,
+    );
+
+    expect(heldByKey(listed).get("person p1")?.holders).toEqual({
+      names: ["Kai Lindqvist", "Ana Brandt"],
+      unnamed: 0,
+    });
+  });
+});
+
+describe("the changes Submit sends", () => {
+  it("are every change where none is asked for", () => {
+    expect(goingKeys(changes)).toEqual(changes.map(({ key }) => key));
   });
 });

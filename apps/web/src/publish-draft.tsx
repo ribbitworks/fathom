@@ -19,9 +19,11 @@ import {
   changeCount,
   changeWords,
   couldNotPublish,
+  heldReasons,
   heldSubmit,
 } from "./unpublished-words.ts";
-import { askedAmong, publishedAlong } from "./unpublished-links.ts";
+import { askedAmong, goingKeys, publishedAlong } from "./unpublished-links.ts";
+import { type Held, HeldContext } from "./held-context.tsx";
 
 // Publishes the draft asked for, with those that go with it. Where it asks first, focus goes back
 // to where the caller says once the question closes, or else to where it was as the question opened.
@@ -32,20 +34,16 @@ const PublishDraftContext = createContext<PublishDraft | undefined>(undefined);
 // How the user's own draft is published from a record's menu, or none where it can't be.
 export const usePublishDraft = () => useContext(PublishDraftContext);
 
-type HeldReason = (asked: DraftsAsked) => string | undefined;
-
-const HeldReasonContext = createContext<HeldReason | undefined>(undefined);
-
-// Why Submit of the user's own draft asked for is turned off, given what it asks for: another
-// account's waiting draft holds it, or one it goes with. None where the user makes no drafts.
-export const useHeldReason = () => useContext(HeldReasonContext);
-
-// The same, from the user's private changes as last read.
-function heldReasonIn(changes: Unpublished["changes"]): HeldReason {
-  return (asked) => {
-    const chosen = askedAmong(changes, asked).map(({ key }) => key);
-    const along = publishedAlong(changes, asked).map(({ key }) => key);
-    return heldSubmit(changes, [...chosen, ...along], chosen).reason;
+// Why the user's private changes wait for another's draft, from the changes as last read.
+function heldIn(changes: Unpublished["changes"]): Held {
+  return {
+    reasonOf: (asked) =>
+      heldSubmit(
+        changes,
+        goingKeys(changes, asked),
+        askedAmong(changes, asked).map(({ key }) => key),
+      ).reason,
+    reasons: heldReasons(changes),
   };
 }
 
@@ -96,14 +94,14 @@ export function PublishDraftProvider({
   // the address changes.
   const publishDraft = useSteady(publishing);
   const { data } = useQuery({ ...unpublishedQuery, enabled: publishes });
-  const heldReason = useMemo(() => heldReasonIn(data?.changes ?? []), [data]);
+  const held = useMemo(() => heldIn(data?.changes ?? []), [data]);
   const asking = question.dialog;
   const along = asking?.along ?? [];
   return (
     <PublishDraftContext.Provider value={publishes ? publishDraft : undefined}>
-      <HeldReasonContext.Provider value={publishes ? heldReason : undefined}>
+      <HeldContext.Provider value={publishes ? held : undefined}>
         {children}
-      </HeldReasonContext.Provider>
+      </HeldContext.Provider>
       <Modal
         opened={question.opened}
         onClose={question.close}

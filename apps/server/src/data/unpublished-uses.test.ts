@@ -10,56 +10,7 @@ import { type ColumnsState, emptyColumns } from "./column-state.ts";
 import type { Draft, Recorded } from "./draft-records.ts";
 import { emptyLists, type ListsState } from "./list-state.ts";
 import { emptyRecords, type RecordsState } from "./record-state.ts";
-import {
-  fillKeys,
-  type OwnDrafts,
-  publishableAmong,
-  usesAmong,
-} from "./unpublished-uses.ts";
-
-// A list, a choice added to it, and a person given the choice, each using the one before.
-const uses = new Map([
-  ["list sites", []],
-  ["list-item north", ["list sites"]],
-  ["person avery", ["list-item north"]],
-  ["person blake", []],
-]);
-
-describe("the changes a role may publish", () => {
-  const all = [...uses.keys()];
-
-  it("publishes every change when none is refused", () => {
-    expect([...publishableAmong(uses, all, [])].sort()).toEqual(
-      [...all].sort(),
-    );
-  });
-
-  it("leaves a change refused", () => {
-    expect([...publishableAmong(uses, all, ["person avery"])].sort()).toEqual([
-      "list sites",
-      "list-item north",
-      "person blake",
-    ]);
-  });
-
-  it("leaves the changes that use a change refused, the whole way along", () => {
-    expect([...publishableAmong(uses, all, ["list sites"])]).toEqual([
-      "person blake",
-    ]);
-  });
-
-  it("leaves the changes saved together with a change refused", () => {
-    // Saved together, each links to the other.
-    const together = new Map([
-      ["cycle-pattern p", ["release r"]],
-      ["release r", ["cycle-pattern p"]],
-      ["person blake", []],
-    ]);
-    expect([
-      ...publishableAmong(together, [...together.keys()], ["release r"]),
-    ]).toEqual(["person blake"]);
-  });
-});
+import { fillKeys, type OwnDrafts, usesAmong } from "./unpublished-uses.ts";
 
 describe("which of a user's changes use which", () => {
   // Only fills are read for the kinds below, with no draft of the person or hire.

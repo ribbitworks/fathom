@@ -565,6 +565,47 @@ describe("a draft of the settings", () => {
     ).toEqual([[{ type: "planning-settings", id: "planning-settings" }]]);
   });
 
+  it("turns Submit off in a changed row's menu while another's waiting draft holds it, saying whose", async () => {
+    // Given the user's own change, held by another account's waiting draft
+    serverAnswers({
+      "GET /api/session": sessionWith(...editor),
+      [`GET ${path}`]: () =>
+        Response.json({
+          ...drafted,
+          draft: { ...drafted.draft, unpublished: true },
+        }),
+      "GET /api/unpublished": () =>
+        Response.json({
+          changes: [
+            {
+              subject: "the planning settings",
+              action: "changed",
+              key: "planning-settings planning-settings",
+              linked: [],
+              heldBy: {
+                names: ["Ana Brandt"],
+                submittedAt: "2026-12-11T10:00:00Z",
+              },
+            },
+          ],
+        }),
+    });
+    await openSettings();
+
+    // Then Submit for approval… in its row's menu is turned off, saying why under it
+    const menu = await openRowMenu();
+    await waitFor(() => {
+      const submit = within(menu).getByRole("menuitem", {
+        name: "Submit for approval…",
+      });
+      expect([
+        submit.getAttribute("aria-disabled"),
+        document.getElementById(submit.getAttribute("aria-describedby") ?? "")
+          ?.textContent,
+      ]).toEqual(["true", "Ana Brandt's draft is waiting."]);
+    });
+  });
+
   it("offers no row menus under Live only", async () => {
     draftServer(approver);
     await openSettings();

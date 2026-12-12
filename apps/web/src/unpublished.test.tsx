@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for the user's private changes in the top bar, with the server's responses simulated: shown
-// only while there are any, to those who may make drafts, as Private and its count, with a menu
-// naming them, submitting them, showing them on Drafts, and discarding them, which asks first and
-// puts focus back on the menu's button once cancelled.
+// Tests for the user's private changes in the top bar, with the server's responses simulated.
 
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";

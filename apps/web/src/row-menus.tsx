@@ -3,7 +3,7 @@
 // A row's menu in the shared table, from its ⋯ buttons or a right-click, the controls over its Name
 // cell, and the same menu's items for the ⋯ in the record's details panel.
 
-import type { Asking } from "@fathom/shared";
+import { type Asking, draftKeysOf } from "@fathom/shared";
 import { Menu } from "@mantine/core";
 import { Fragment, type MouseEvent, type ReactNode } from "react";
 import {
@@ -18,6 +18,7 @@ import {
   MenuDraftLines,
   MenuTitle,
   ReasonedItem,
+  SubmitItem,
   UnpublishedNote,
 } from "./draft-details.tsx";
 import { type DraftSelection, draftTotal } from "./drafts.ts";
@@ -39,7 +40,7 @@ import { focusSoon } from "./focus.ts";
 import { besideOnTimeline } from "./timeline-row-name.tsx";
 import { focusRecordCell } from "./grid-row.tsx";
 import { panelMenuId } from "./panel-menu.tsx";
-import { discardWords, submitWords } from "./draft-marks.ts";
+import { discardWords } from "./draft-marks.ts";
 
 // A table's own item in a record's menu, by its words and what it does to the record, given where
 // focus goes once it has acted, or left out where it does nothing; turned off, with why under it,
@@ -166,9 +167,8 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     | "liveById"
     | "sharedById"
   > & {
-    // How the user publishes their own draft, where they can, and why they can't yet.
+    // How the user publishes their own draft, where they can.
     publishDraft: PublishDraft | undefined;
-    heldReason: ((asked: DraftSelection) => string | undefined) | undefined;
   },
 ) {
   const {
@@ -204,7 +204,6 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     liveById,
     sharedById,
     publishDraft,
-    heldReason,
   } = grid;
   // Whether a row has a menu: a record with anything in it to offer, or a new row with something in
   // it to clear.
@@ -327,8 +326,8 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
             {ownDraft !== undefined &&
               publishDraft !== undefined &&
               offer.publish && (
-                <ReasonedItem
-                  reason={heldReason?.(publishedOf(record, ownDraft))}
+                <SubmitItem
+                  asked={publishedOf(record, ownDraft)}
                   onClick={() => {
                     publishDraft(
                       publishedOf(record, ownDraft),
@@ -336,9 +335,7 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
                     );
                     backToTable();
                   }}
-                >
-                  {submitWords}
-                </ReasonedItem>
+                />
               )}
             {ownDraft !== undefined && offer.resubmit && (
               <Menu.Item
@@ -559,17 +556,15 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     setPointedAt(opened);
     setMenuFor(opened);
   };
-  // Why the user's own private change of a record can't be submitted yet, as its marks' tips add.
-  const heldOf = (record: Rec): string | undefined => {
-    const own = ownDraftOf(record);
-    return own?.unpublished === true
-      ? heldReason?.(publishedOf(record, own))
+  // The key of the user's own private change to a record, whose marks' tips say why it waits.
+  const heldKeyOf = (record: Rec): string | undefined =>
+    ownDraftOf(record)?.unpublished === true
+      ? draftKeysOf(ownSelectionOf(record))[0]
       : undefined;
-  };
 
   return {
     hasRowMenu,
-    heldOf,
+    heldKeyOf,
     rowMenuItems,
     panelMenuItems,
     rowMenu,
