@@ -12,7 +12,6 @@ import {
   type Sensitivity,
 } from "../access.ts";
 import {
-  builtInTier,
   type ColumnInfo,
   type FieldValue,
   fieldOfValue,
@@ -20,6 +19,7 @@ import {
   readColumns,
   valueField,
   recordedValues,
+  type TableColumns,
   valueFieldsIn,
 } from "./values.ts";
 import { type Change, changesBetween } from "./changes.ts";
@@ -107,20 +107,16 @@ export const rejectionTier =
 // live columns unless others are; and a draft's rejection adds no tier to those it is recorded at.
 export async function readHireTier(
   reader: Reader,
-  columns?: readonly ColumnInfo[],
+  columns?: TableColumns,
 ): Promise<HireTier> {
-  const positions = await builtInTier(reader, "positions");
-  const states = await builtInTier(reader, "hiring-states");
+  const read = columns ?? (await readColumns(reader));
   const valueTiers = new Map(
-    (columns ?? (await readColumns(reader))).map((column) => [
-      valueField(column.id),
-      column.tier,
-    ]),
+    read.map((column) => [valueField(column.id), column.tier]),
   );
   return (field) => {
     if (field === "name" || field === rejectedField) return "general";
-    if (field === "positionId") return positions;
-    if (field === "stateId") return states;
+    if (field === "positionId") return read.positionTier;
+    if (field === "stateId") return read.stateTier;
     return valueTiers.get(field) ?? "confidential";
   };
 }
