@@ -9,6 +9,7 @@ import { Menu } from "@mantine/core";
 import {
   MenuDraftLines,
   MenuTitle,
+  ReasonedItem,
   UnpublishedNote,
 } from "./draft-details.tsx";
 import { decidable, type DraftSelection, noDrafts } from "./drafts.ts";
@@ -18,6 +19,7 @@ import type { GridDraft } from "./record-table.ts";
 import { withRetiring } from "./lists.ts";
 import { recordTableClasses } from "./page-styles.ts";
 import { PanelMoreMenu } from "./panel-menu.tsx";
+import { useHeldReason } from "./publish-draft.tsx";
 import { DecideItems } from "./row-menus.tsx";
 import {
   discardWords,
@@ -239,6 +241,7 @@ export function ListDraftMenu({
   const { draft, orderDraft } = list;
   const on = { kind: "list" as const, list };
   const order = { kind: "order" as const, list };
+  const heldReason = useHeldReason();
   return (
     <PanelMoreMenu label={`Drafts of ${list.name}`}>
       <MenuTitle>{list.name}</MenuTitle>
@@ -265,6 +268,7 @@ export function ListDraftMenu({
               actions.decide("reject", on);
             }}
             onPublish={publishing(actions, draft, on)}
+            publishReason={heldReason?.(selectionOf(on))}
             onResubmit={() => {
               actions.resubmit(on);
             }}
@@ -299,6 +303,7 @@ export function ListDraftMenu({
               actions.decide("reject", order);
             }}
             onPublish={publishing(actions, orderDraft, order)}
+            publishReason={heldReason?.(selectionOf(order))}
             onResubmit={() => {
               actions.resubmit(order);
             }}
@@ -377,6 +382,7 @@ export function DraftItems({
   onApprove,
   onReject,
   onPublish,
+  publishReason,
   onResubmit,
   onDiscard,
 }: {
@@ -393,6 +399,8 @@ export function DraftItems({
   onReject: () => void;
   // Where the user's own private draft can be submitted from the menu.
   onPublish?: (() => void) | undefined;
+  // Why it can't be submitted yet.
+  publishReason?: string | undefined;
   onResubmit: () => void;
   onDiscard: () => void;
 }) {
@@ -419,7 +427,14 @@ export function DraftItems({
         />
       )}
       {offer.publish && (
-        <Menu.Item onClick={onPublish}>{submitWords}</Menu.Item>
+        <ReasonedItem
+          reason={publishReason}
+          onClick={() => {
+            onPublish?.();
+          }}
+        >
+          {submitWords}
+        </ReasonedItem>
       )}
       {offer.resubmit && <Menu.Item onClick={onResubmit}>Resubmit</Menu.Item>}
       {offer.discard && <Menu.Item onClick={onDiscard}>{discard}</Menu.Item>}

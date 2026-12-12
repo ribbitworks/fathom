@@ -19,6 +19,7 @@ import type { Phrase } from "./phrase.tsx";
 import type { RecordNode } from "./record-drafts.ts";
 import { discardWords } from "./draft-marks.ts";
 import { PanelMoreMenu } from "./panel-menu.tsx";
+import { useHeldReason } from "./publish-draft.tsx";
 import { actionsFor } from "./row-controls.tsx";
 
 export interface RecordMenuActions {
@@ -53,6 +54,7 @@ export function RecordMenu({
 }) {
   const { draft, ref } = node;
   const { publish } = actions;
+  const heldReason = useHeldReason();
   const waits =
     draft?.state === "waiting" &&
     waitsForRejected({ ...noDrafts(), records: [ref] }, [], {
@@ -95,6 +97,7 @@ export function RecordMenu({
                   }
                 : undefined
             }
+            publishReason={heldReason?.({ ...noDrafts(), records: [ref] })}
             onResubmit={() => {
               actions.resubmit(ref);
             }}

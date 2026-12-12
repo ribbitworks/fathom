@@ -109,6 +109,17 @@ export function PrivateRing({ spoken = false }: { spoken?: boolean }) {
   );
 }
 
+// Why the user's private change in the row being drawn can't be submitted yet, which its marks'
+// tips add.
+export const HeldTip = createContext<string | undefined>(undefined);
+
+// A draft's words with why the user's private change can't be submitted yet, where it can't.
+function withHeld(words: string, draft: DraftLike, held: string | undefined) {
+  return draft.unpublished === true && held !== undefined
+    ? `${words}. ${held}`
+    : words;
+}
+
 // A draft's dot, offering its words as its tip, with the violet ring after it when a rejected draft
 // holds the user's private changes, since a rejected dot cannot also be a ring.
 export function DraftDot({
@@ -121,11 +132,16 @@ export function DraftDot({
 }: {
   draft: DraftLike;
 } & Change) {
+  const held = useContext(HeldTip);
   return (
     <>
       <Dot
         tone={draftTone(draft)}
-        tip={draftTip(draft, { from, by, was, emptied, named })}
+        tip={withHeld(
+          draftTip(draft, { from, by, was, emptied, named }),
+          draft,
+          held,
+        )}
       />
       {draft.state === "rejected" && draft.unpublished === true && (
         <Dot tone="private" tip={privateWord} />
@@ -277,6 +293,7 @@ export function DraftedItem({
   children: ReactNode;
 }) {
   const show = useDraftView();
+  const held = useContext(HeldTip);
   const { draft: shown, live } = viewedDraft(draft, show);
   const ownUnpublished =
     draft === undefined && unpublished !== false && show !== "live"
@@ -310,7 +327,13 @@ export function DraftedItem({
     ...(shown === undefined
       ? []
       : part === undefined
-        ? [draftTip(shown, { from, by, was, emptied, named })]
+        ? [
+            withHeld(
+              draftTip(shown, { from, by, was, emptied, named }),
+              shown,
+              held,
+            ),
+          ]
         : // A part says what the draft does to it before this, and only whether it was rejected here.
           shown.state === "rejected"
           ? ["rejected"]

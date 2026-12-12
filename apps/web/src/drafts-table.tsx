@@ -29,6 +29,8 @@ import { factBoxes } from "./status-mark.tsx";
 import type { View } from "./table-view.ts";
 import { streamNames } from "./releases.ts";
 import { dayOf } from "./today.ts";
+import { formatDay } from "./day-formats.ts";
+import { tipAttribute } from "./table-tips.tsx";
 import { privateWord } from "./draft-marks.ts";
 
 export interface DraftRow extends GridRecord {
@@ -41,6 +43,8 @@ export interface DraftRow extends GridRecord {
   madeBy: string;
   drafted: string;
   reason: string;
+  // When the waiting draft that holds the user's private change was submitted.
+  heldAt?: string | undefined;
   state: string;
   entry: Entry;
   // Why the draft can't be decided now, beyond whose it is, shown after its record.
@@ -109,55 +113,62 @@ export function draftRows(
     choosable,
     unseen,
     needsOtherApproval,
+    held = new Map(),
   }: Record<
     "waits" | "choosable" | "needsOtherApproval",
     (one: Entry) => boolean
   > & {
     unseen: (one: Entry) => string | undefined;
+    // Why each of the user's private changes waits for another's draft, by key.
+    held?: ReadonlyMap<string, { reason: string; submittedAt: string }>;
   },
 ): DraftRow[] {
-  return entries.map((one) => ({
-    id: one.key,
-    draft: {
-      // A new order changes the list it orders.
-      action: one.action ?? "changed",
-      changed: [],
-      state: one.state,
-      reason: one.reason,
-      unpublished: one.unpublished,
-      takesBack: one.takesBack === true,
+  return entries.map((one) => {
+    const waiting = one.unpublished ? held.get(one.key) : undefined;
+    return {
+      id: one.key,
+      draft: {
+        // A new order changes the list it orders.
+        action: one.action ?? "changed",
+        changed: [],
+        state: one.state,
+        reason: one.reason,
+        unpublished: one.unpublished,
+        takesBack: one.takesBack === true,
+        madeBy: one.who,
+        needsOtherApprover: one.needsOtherApprover,
+        discardable: one.discardable,
+        live: {},
+      },
+      record: one.name,
+      change:
+        one.takesBack === true
+          ? changeNames.discarded
+          : one.action === undefined
+            ? changeNames.reordered
+            : changeNames[one.action],
+      changes: one.details.map(phraseText).join("; "),
+      type: typeNames[one.kind],
+      area: areaOf(one.decided),
       madeBy: one.who,
-      needsOtherApprover: one.needsOtherApprover,
-      discardable: one.discardable,
-      live: {},
-    },
-    record: one.name,
-    change:
-      one.takesBack === true
-        ? changeNames.discarded
-        : one.action === undefined
-          ? changeNames.reordered
-          : changeNames[one.action],
-    changes: one.details.map(phraseText).join("; "),
-    type: typeNames[one.kind],
-    area: areaOf(one.decided),
-    madeBy: one.who,
-    drafted: one.madeAt === null ? "" : dayOf(one.madeAt),
-    reason: one.reason ?? "",
-    state: stateOf(one),
-    entry: one,
-    facts:
-      one.state === "waiting" && !one.unpublished && choosable(one)
-        ? [
-            ...(waits(one) ? [waitingWords] : []),
-            ...(one.needsOtherApprover ||
-            unseen(one) !== undefined ||
-            needsOtherApproval(one)
-              ? [otherApproverWords]
-              : []),
-          ]
-        : [],
-  }));
+      drafted: one.madeAt === null ? "" : dayOf(one.madeAt),
+      reason: waiting?.reason ?? one.reason ?? "",
+      heldAt: waiting?.submittedAt,
+      state: stateOf(one),
+      entry: one,
+      facts:
+        one.state === "waiting" && !one.unpublished && choosable(one)
+          ? [
+              ...(waits(one) ? [waitingWords] : []),
+              ...(one.needsOtherApprover ||
+              unseen(one) !== undefined ||
+              needsOtherApproval(one)
+                ? [otherApproverWords]
+                : []),
+            ]
+          : [],
+    };
+  });
 }
 
 const inOrderSeen = (values: readonly string[]) => [...new Set(values)];
@@ -233,7 +244,20 @@ export function draftColumns(
       required: false,
       breaksDown: false,
     },
-    column("reason", "Reason", "text"),
+    {
+      ...column("reason", "Reason", "text"),
+      // A held change's reason tells, in its tip, when the draft holding it was submitted.
+      content: ({ reason, heldAt }) =>
+        heldAt === undefined ? (
+          reason
+        ) : (
+          <span
+            {...{ [tipAttribute]: `Submitted ${formatDay(dayOf(heldAt))}` }}
+          >
+            {reason}
+          </span>
+        ),
+    },
   ];
 }
 

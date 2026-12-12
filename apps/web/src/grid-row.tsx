@@ -43,7 +43,7 @@ import { CellValueMarks } from "./grid-cell-value.tsx";
 import { offsetsOf } from "./drawn-range.ts";
 import { blockAttribute } from "./rows-in-view.tsx";
 import { RowTick } from "./row-ticks.tsx";
-import { besideLive, DraftedItem } from "./status-mark.tsx";
+import { besideLive, DraftedItem, HeldTip } from "./status-mark.tsx";
 import { tintsBeside } from "./draft-marks.ts";
 import {
   EmptyCell,
@@ -171,6 +171,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     | "measured"
     | "added"
     | "shownAs"
+    | "heldOf"
   >,
   // Whether the line of an empty table shows above the rows.
   noneShown: boolean,
@@ -233,6 +234,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     measured,
     added,
     shownAs,
+    heldOf,
   } = grid;
   const { liveCellBeside, totalRow, liveRow, sharedRow } = gridLiveRows(grid);
   const drawRow = (row: Row<Rec>, rowIndex: number) => {
@@ -364,325 +366,337 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
           </Table.Th>
         </Table.Tr>
       )),
-      <Table.Tr
+      <HeldTip.Provider
         key={key}
-        aria-rowindex={ariaStart + rowHeadings.length}
-        {...block(rowHeadings.length)}
-        className={
-          isSelected ? [rowClass, listClasses.selectedRow].join(" ") : rowClass
-        }
-        aria-current={isSelected || undefined}
-        // A menu opened by a right-click hangs from no control in the row, so the row
-        // says it has one open, keeping its controls shown and others' hidden.
-        data-menu-open={menuFor?.key === key || undefined}
-        aria-label={row.newRow ? table.newRowLabel(rowKind(row)) : undefined}
-        onContextMenu={(event) => {
-          onRowContextMenu(event, row);
-        }}
-        // Where records have no drafts, a new row filled in is added once focus leaves it, by Tab past
-        // its end, another row or anything else on the page, as every value there saves at once. It
-        // waits for the cell being left to put its value in the row first.
-        {...(!withDrafts && row.newRow
-          ? {
-              onBlur: (event: FocusEvent<HTMLTableRowElement>) => {
-                if (event.currentTarget.contains(event.relatedTarget)) return;
-                setTimeout(() => {
-                  submitNewRows(latestNewRows.current);
-                }, 0);
-              },
-            }
-          : {})}
+        value={record === undefined ? undefined : heldOf(record)}
       >
-        {columns.flatMap((column, columnIndex) => {
-          const cell = { row: rowIndex, column: columnIndex };
-          const has = offered(column, rowKind(row));
-          const editingHere =
-            editing?.row === rowIndex &&
-            editing.column === columnIndex &&
-            inPanel === undefined;
-          // A value another record's draft changes is marked by that draft, not the row's.
-          // Only while the row shows a draft, so a row shown live, as under Live only, has none.
-          const cellDraft =
-            (draft === undefined
-              ? undefined
-              : cellDraftOf(record?.cellDrafts, column)) ??
-            sharedDraftIn(column) ??
-            draft;
-          const cellMarked = cellMarkedIn(column);
-          const renamed = editingHere ? undefined : renamedIn(column);
-          // A new row being filled in is marked in its first cell's slot until added.
-          const newRowMarked =
-            columnIndex === 0 &&
-            filling === true &&
-            rowProblem === undefined &&
-            !editingHere;
-          const warning =
-            record === undefined || editingHere
-              ? undefined
-              : column.status?.(record);
-          const standIn = unlessWarned(standInAt(row, column), warning);
-          // A list of records marks each record a change adds or takes away, so its cell is not
-          // marked as changed as a whole; a new record's cells all are.
-          const changes =
-            draftChanges(cellDraft, column) &&
-            !(column.parts !== undefined && cellDraft?.action === "changed");
-          const mark = row.record && !editingHere && column.mark?.(row.record);
-          // Why this record's cell can't be changed, as its tip, where the column says.
-          const readOnlyWhy =
-            row.record === undefined
-              ? undefined
-              : column.readOnlyIn?.(row.record);
-          const facts =
-            row.record && !editingHere && column.facts?.(row.record);
-          const namedMark = column.key === table.nameColumn ? mark : undefined;
-          const frozenAt = frozenCell(columnIndex);
-          const value = shownAt(row, column);
-          const live =
-            changes && cellDraft?.action === "changed"
-              ? shown(liveColumn(column), liveOf(cellDraft, column)) || "empty"
-              : undefined;
-          return [
-            <SelectableCell
-              key={column.key}
-              id={cellId(rowIndex, columnIndex)}
-              {...(record === undefined
-                ? {}
-                : {
-                    [recordCellAttribute]: recordCellOf(record.id, column.key),
-                  })}
-              role="gridcell"
-              aria-colindex={columnIndex + 1}
-              // A cell that opens a form names itself to the grid's one pencil, drawn in it while
-              // it's pointed at or has focus.
-              {...(row.record !== undefined &&
-              !editingHere &&
-              column.opens?.offered(row.record) === true
-                ? opensAttributes(cell, column.opens.label(row.record))
-                : {})}
-              activeAt={activeAt}
-              columnBorders={columnBorders}
-              isSelectedAt={(place) => {
-                const selected = activeOf(place);
-                return (
-                  selected.row === rowIndex && selected.column === columnIndex
-                );
-              }}
-              aria-invalid={
-                (columnIndex === 0 && rowProblem !== undefined) ||
-                problemIn(cell) !== undefined
-                  ? true
-                  : undefined
+        <Table.Tr
+          aria-rowindex={ariaStart + rowHeadings.length}
+          {...block(rowHeadings.length)}
+          className={
+            isSelected
+              ? [rowClass, listClasses.selectedRow].join(" ")
+              : rowClass
+          }
+          aria-current={isSelected || undefined}
+          // A menu opened by a right-click hangs from no control in the row, so the row
+          // says it has one open, keeping its controls shown and others' hidden.
+          data-menu-open={menuFor?.key === key || undefined}
+          aria-label={row.newRow ? table.newRowLabel(rowKind(row)) : undefined}
+          onContextMenu={(event) => {
+            onRowContextMenu(event, row);
+          }}
+          // Where records have no drafts, a new row filled in is added once focus leaves it, by Tab past
+          // its end, another row or anything else on the page, as every value there saves at once. It
+          // waits for the cell being left to put its value in the row first.
+          {...(!withDrafts && row.newRow
+            ? {
+                onBlur: (event: FocusEvent<HTMLTableRowElement>) => {
+                  if (event.currentTarget.contains(event.relatedTarget)) return;
+                  setTimeout(() => {
+                    submitNewRows(latestNewRows.current);
+                  }, 0);
+                },
               }
-              className={[
-                recordTableClasses.recordCell,
-                columnTint(column),
-                changes && besideLive(view.show) && marksRows
-                  ? cellDraft?.state === "rejected"
-                    ? recordTableClasses.rejectedCell
-                    : cellDraft !== undefined && !tintsBeside(cellDraft)
-                      ? recordTableClasses.changedValue
-                      : recordTableClasses.draftCell
-                  : "",
-                // In a tinted row, as a value another draft changes; else only semibold.
-                renamed !== undefined &&
-                !changes &&
-                besideLive(view.show) &&
-                marksRows
-                  ? draft === undefined ||
-                    !tintsBeside(draft) ||
-                    !tintsBeside(renamed.draft)
-                    ? recordTableClasses.changedValue
-                    : renamed.draft.state === "rejected"
+            : {})}
+        >
+          {columns.flatMap((column, columnIndex) => {
+            const cell = { row: rowIndex, column: columnIndex };
+            const has = offered(column, rowKind(row));
+            const editingHere =
+              editing?.row === rowIndex &&
+              editing.column === columnIndex &&
+              inPanel === undefined;
+            // A value another record's draft changes is marked by that draft, not the row's.
+            // Only while the row shows a draft, so a row shown live, as under Live only, has none.
+            const cellDraft =
+              (draft === undefined
+                ? undefined
+                : cellDraftOf(record?.cellDrafts, column)) ??
+              sharedDraftIn(column) ??
+              draft;
+            const cellMarked = cellMarkedIn(column);
+            const renamed = editingHere ? undefined : renamedIn(column);
+            // A new row being filled in is marked in its first cell's slot until added.
+            const newRowMarked =
+              columnIndex === 0 &&
+              filling === true &&
+              rowProblem === undefined &&
+              !editingHere;
+            const warning =
+              record === undefined || editingHere
+                ? undefined
+                : column.status?.(record);
+            const standIn = unlessWarned(standInAt(row, column), warning);
+            // A list of records marks each record a change adds or takes away, so its cell is not
+            // marked as changed as a whole; a new record's cells all are.
+            const changes =
+              draftChanges(cellDraft, column) &&
+              !(column.parts !== undefined && cellDraft?.action === "changed");
+            const mark =
+              row.record && !editingHere && column.mark?.(row.record);
+            // Why this record's cell can't be changed, as its tip, where the column says.
+            const readOnlyWhy =
+              row.record === undefined
+                ? undefined
+                : column.readOnlyIn?.(row.record);
+            const facts =
+              row.record && !editingHere && column.facts?.(row.record);
+            const namedMark =
+              column.key === table.nameColumn ? mark : undefined;
+            const frozenAt = frozenCell(columnIndex);
+            const value = shownAt(row, column);
+            const live =
+              changes && cellDraft?.action === "changed"
+                ? shown(liveColumn(column), liveOf(cellDraft, column)) ||
+                  "empty"
+                : undefined;
+            return [
+              <SelectableCell
+                key={column.key}
+                id={cellId(rowIndex, columnIndex)}
+                {...(record === undefined
+                  ? {}
+                  : {
+                      [recordCellAttribute]: recordCellOf(
+                        record.id,
+                        column.key,
+                      ),
+                    })}
+                role="gridcell"
+                aria-colindex={columnIndex + 1}
+                // A cell that opens a form names itself to the grid's one pencil, drawn in it while
+                // it's pointed at or has focus.
+                {...(row.record !== undefined &&
+                !editingHere &&
+                column.opens?.offered(row.record) === true
+                  ? opensAttributes(cell, column.opens.label(row.record))
+                  : {})}
+                activeAt={activeAt}
+                columnBorders={columnBorders}
+                isSelectedAt={(place) => {
+                  const selected = activeOf(place);
+                  return (
+                    selected.row === rowIndex && selected.column === columnIndex
+                  );
+                }}
+                aria-invalid={
+                  (columnIndex === 0 && rowProblem !== undefined) ||
+                  problemIn(cell) !== undefined
+                    ? true
+                    : undefined
+                }
+                className={[
+                  recordTableClasses.recordCell,
+                  columnTint(column),
+                  changes && besideLive(view.show) && marksRows
+                    ? cellDraft?.state === "rejected"
                       ? recordTableClasses.rejectedCell
-                      : recordTableClasses.draftCell
-                  : "",
-                // While edited, the editor is marked instead.
-                problemIn(cell) === undefined || editingHere
-                  ? ""
-                  : recordTableClasses.recordProblemCell,
-                frozenAt.className,
-              ].join(" ")}
-              style={frozenAt.style}
-              data-centred={centred(column) ? "" : undefined}
-              data-shaded={
-                (row.record && column.shaded?.(row.record)) || undefined
-              }
-              {...{ [tipAttribute]: readOnlyWhy }}
-              aria-readonly={
-                readOnlyInCell(column, rowKind(row)) ||
-                (row.record && table.readOnlyRecord?.(row.record)) ||
-                readOnlyWhy !== undefined ||
-                draft?.action === "deleted" ||
-                (row.record && isPending(row.record))
-                  ? true
-                  : undefined
-              }
-              onKeyDown={(event) => {
-                onCellKey(event, cell);
-              }}
-              onPaste={(event) => {
-                onPaste(event, cell);
-              }}
-              onFocus={(event) => {
-                if (event.target === event.currentTarget) {
-                  setActive(cell);
+                      : cellDraft !== undefined && !tintsBeside(cellDraft)
+                        ? recordTableClasses.changedValue
+                        : recordTableClasses.draftCell
+                    : "",
+                  // In a tinted row, as a value another draft changes; else only semibold.
+                  renamed !== undefined &&
+                  !changes &&
+                  besideLive(view.show) &&
+                  marksRows
+                    ? draft === undefined ||
+                      !tintsBeside(draft) ||
+                      !tintsBeside(renamed.draft)
+                      ? recordTableClasses.changedValue
+                      : renamed.draft.state === "rejected"
+                        ? recordTableClasses.rejectedCell
+                        : recordTableClasses.draftCell
+                    : "",
+                  // While edited, the editor is marked instead.
+                  problemIn(cell) === undefined || editingHere
+                    ? ""
+                    : recordTableClasses.recordProblemCell,
+                  frozenAt.className,
+                ].join(" ")}
+                style={frozenAt.style}
+                data-centred={centred(column) ? "" : undefined}
+                data-shaded={
+                  (row.record && column.shaded?.(row.record)) || undefined
                 }
-              }}
-              onClick={() => {
-                const kind = kindOf(column);
-                if (kind.toggled !== undefined || kind.inPanel === true) {
-                  startEdit(cell);
+                {...{ [tipAttribute]: readOnlyWhy }}
+                aria-readonly={
+                  readOnlyInCell(column, rowKind(row)) ||
+                  (row.record && table.readOnlyRecord?.(row.record)) ||
+                  readOnlyWhy !== undefined ||
+                  draft?.action === "deleted" ||
+                  (row.record && isPending(row.record))
+                    ? true
+                    : undefined
                 }
-              }}
-              onDoubleClick={() => {
-                if (kindOf(column).toggled === undefined) {
-                  startEdit(cell);
-                }
-              }}
-            >
-              <FirstValue
-                first={columnIndex === 0}
-                clipped={rowProblem !== undefined}
-              >
-                {columnIndex === 0 &&
-                  ticks !== undefined &&
-                  record !== undefined && (
-                    <RowTick
-                      label={ticks.label(record)}
-                      tip={ticks.tip?.(record, shownIds)}
-                      checked={ticks.ticked.has(record.id)}
-                      disabled={!ticks.tickable(record, shownIds)}
-                      onChange={(on) => {
-                        ticks.onTick([record.id], on);
-                      }}
-                    />
-                  )}
-                <NamedWithOthers
-                  others={
-                    column.key === table.nameColumn && !editingHere
-                      ? (row.others ?? [])
-                      : []
+                onKeyDown={(event) => {
+                  onCellKey(event, cell);
+                }}
+                onPaste={(event) => {
+                  onPaste(event, cell);
+                }}
+                onFocus={(event) => {
+                  if (event.target === event.currentTarget) {
+                    setActive(cell);
                   }
-                  after={namedMark}
+                }}
+                onClick={() => {
+                  const kind = kindOf(column);
+                  if (kind.toggled !== undefined || kind.inPanel === true) {
+                    startEdit(cell);
+                  }
+                }}
+                onDoubleClick={() => {
+                  if (kindOf(column).toggled === undefined) {
+                    startEdit(cell);
+                  }
+                }}
+              >
+                <FirstValue
+                  first={columnIndex === 0}
+                  clipped={rowProblem !== undefined}
                 >
-                  <DraftedItem
-                    facts={facts}
-                    slot={columnIndex === 0 && !editingHere}
-                    draft={
-                      columnIndex === 0 && !editingHere
-                        ? recordDraft(marked)
-                        : undefined
+                  {columnIndex === 0 &&
+                    ticks !== undefined &&
+                    record !== undefined && (
+                      <RowTick
+                        label={ticks.label(record)}
+                        tip={ticks.tip?.(record, shownIds)}
+                        checked={ticks.ticked.has(record.id)}
+                        disabled={!ticks.tickable(record, shownIds)}
+                        onChange={(on) => {
+                          ticks.onTick([record.id], on);
+                        }}
+                      />
+                    )}
+                  <NamedWithOthers
+                    others={
+                      column.key === table.nameColumn && !editingHere
+                        ? (row.others ?? [])
+                        : []
                     }
-                    unpublished={
-                      newRowMarked &&
-                      newRowWords(
-                        columnsOn(allColumns, rowKind(row))
-                          .filter(
-                            (other) =>
-                              other.required &&
-                              isEmpty(newValue(row.newRow, other)),
-                          )
-                          .map(({ label }) => label),
-                        row.newRow.soFar?.message,
-                      )
-                    }
+                    after={namedMark}
                   >
-                    <CellValueMarks
-                      column={column}
-                      liveColumn={liveColumn(column)}
-                      record={row.record}
-                      value={value}
-                      cellDraft={cellDraft}
-                      cellMarked={cellMarked}
-                      renamed={renamed}
-                      renamedWas={
-                        renamed === undefined
-                          ? undefined
-                          : renamedWas(column, value, renamings, renamed)
-                      }
-                      liveValue={(shownDraft) => liveOf(shownDraft, column)}
-                      warning={warning}
-                      standIn={standIn}
-                      // The empty row's cells stay blank, so an unticked box isn't taken for a
-                      // record's No.
-                      shownValue={
-                        has && !(row.newRow && !filling && isEmpty(value))
-                      }
-                      editing={
-                        editingHere
-                          ? editor(
-                              cell,
-                              onRow(
-                                column,
-                                row.record,
-                                rowKind(row),
-                                row.newRow?.values,
-                              ),
-                              valueAt(row, column),
-                            )
+                    <DraftedItem
+                      facts={facts}
+                      slot={columnIndex === 0 && !editingHere}
+                      draft={
+                        columnIndex === 0 && !editingHere
+                          ? recordDraft(marked)
                           : undefined
                       }
-                    />
-                  </DraftedItem>
-                </NamedWithOthers>
-              </FirstValue>
-              {column.key === table.nameColumn &&
-                !editingHere &&
-                nameCellControls(row)}
-              {column.key !== table.nameColumn && mark}
-              {changes && !editingHere && marksRows && (
-                <VisuallyHidden>
-                  {live === undefined ? ", draft" : `, draft, live ${live}`}
-                </VisuallyHidden>
-              )}
-              {newRowMarked && (
-                <NewRowWrong
-                  wrong={row.newRow.soFar?.message}
-                  id={`${cellId(rowIndex, 0)}-problem`}
-                />
-              )}
-              {columnIndex === 0 && rowProblem !== undefined && (
-                <span
-                  id={`${cellId(rowIndex, 0)}-problem`}
-                  className={[
-                    recordTableClasses.recordProblem,
-                    editingHere
-                      ? recordTableClasses.recordProblemUnderEditor
-                      : "",
-                  ].join(" ")}
-                  style={
-                    column.keepsColourPlace === true
-                      ? ({
-                          "--colour-place": colourPlaceWidth,
-                        } as CSSProperties)
-                      : undefined
-                  }
-                  role="alert"
-                >
-                  {rowProblem}
-                </span>
-              )}
-            </SelectableCell>,
-            liveCellBeside(row.record, column, columnIndex),
-          ];
-        })}
-        {withActions ? (
-          <Table.Td
-            aria-colindex={columns.length + 1}
-            className={[
-              recordTableClasses.recordCell,
-              recordTableClasses.recordActionsCell,
-            ].join(" ")}
-          >
-            {hasRowMenu(row) &&
-              rowMenu(rowKey(row), "end", rowMoreButton(row), () =>
-                rowMenuItems(row),
-              )}
-          </Table.Td>
-        ) : (
-          <EmptyCell />
-        )}
-      </Table.Tr>,
+                      unpublished={
+                        newRowMarked &&
+                        newRowWords(
+                          columnsOn(allColumns, rowKind(row))
+                            .filter(
+                              (other) =>
+                                other.required &&
+                                isEmpty(newValue(row.newRow, other)),
+                            )
+                            .map(({ label }) => label),
+                          row.newRow.soFar?.message,
+                        )
+                      }
+                    >
+                      <CellValueMarks
+                        column={column}
+                        liveColumn={liveColumn(column)}
+                        record={row.record}
+                        value={value}
+                        cellDraft={cellDraft}
+                        cellMarked={cellMarked}
+                        renamed={renamed}
+                        renamedWas={
+                          renamed === undefined
+                            ? undefined
+                            : renamedWas(column, value, renamings, renamed)
+                        }
+                        liveValue={(shownDraft) => liveOf(shownDraft, column)}
+                        warning={warning}
+                        standIn={standIn}
+                        // The empty row's cells stay blank, so an unticked box isn't taken for a
+                        // record's No.
+                        shownValue={
+                          has && !(row.newRow && !filling && isEmpty(value))
+                        }
+                        editing={
+                          editingHere
+                            ? editor(
+                                cell,
+                                onRow(
+                                  column,
+                                  row.record,
+                                  rowKind(row),
+                                  row.newRow?.values,
+                                ),
+                                valueAt(row, column),
+                              )
+                            : undefined
+                        }
+                      />
+                    </DraftedItem>
+                  </NamedWithOthers>
+                </FirstValue>
+                {column.key === table.nameColumn &&
+                  !editingHere &&
+                  nameCellControls(row)}
+                {column.key !== table.nameColumn && mark}
+                {changes && !editingHere && marksRows && (
+                  <VisuallyHidden>
+                    {live === undefined ? ", draft" : `, draft, live ${live}`}
+                  </VisuallyHidden>
+                )}
+                {newRowMarked && (
+                  <NewRowWrong
+                    wrong={row.newRow.soFar?.message}
+                    id={`${cellId(rowIndex, 0)}-problem`}
+                  />
+                )}
+                {columnIndex === 0 && rowProblem !== undefined && (
+                  <span
+                    id={`${cellId(rowIndex, 0)}-problem`}
+                    className={[
+                      recordTableClasses.recordProblem,
+                      editingHere
+                        ? recordTableClasses.recordProblemUnderEditor
+                        : "",
+                    ].join(" ")}
+                    style={
+                      column.keepsColourPlace === true
+                        ? ({
+                            "--colour-place": colourPlaceWidth,
+                          } as CSSProperties)
+                        : undefined
+                    }
+                    role="alert"
+                  >
+                    {rowProblem}
+                  </span>
+                )}
+              </SelectableCell>,
+              liveCellBeside(row.record, column, columnIndex),
+            ];
+          })}
+          {withActions ? (
+            <Table.Td
+              aria-colindex={columns.length + 1}
+              className={[
+                recordTableClasses.recordCell,
+                recordTableClasses.recordActionsCell,
+              ].join(" ")}
+            >
+              {hasRowMenu(row) &&
+                rowMenu(rowKey(row), "end", rowMoreButton(row), () =>
+                  rowMenuItems(row),
+                )}
+            </Table.Td>
+          ) : (
+            <EmptyCell />
+          )}
+        </Table.Tr>
+      </HeldTip.Provider>,
       sharedRecord !== undefined &&
         besideLive(view.show) &&
         sharedRow(key, sharedRecord, liveRecord),
