@@ -11,9 +11,10 @@ A draft goes through these stages:
   - **Show on Drafts** opens them on the [Drafts page](drafts-page.md).
   - **Discard…**, such as **Discard 3 changes…**, throws them all away, after asking you first.
   - Changes you made under another role that your current role can't make stay private. Switch roles to submit them.
+  - Changes waiting for someone else's draft stay private too. **Submit for approval…** counts only the changes it submits, and a line under it says how many wait, such as "1 waits for Ana Brandt's draft." See [When Someone Else Changes It Too](drafts.md#when-someone-else-changes-it-too).
   - To submit or discard one record's change, use the record's [**⋯** menu](drafts.md#submit-or-discard-one-change).
   - To submit or discard several, use the **Private** tab of the [Drafts page](drafts-page.md#submit-some-of-your-changes).
-- **Submitted:** the draft waits for an approver, someone whose role approves that kind of change. If someone else changes it, only they see their changes until they submit them.
+- **Submitted:** the draft waits for an approver, someone whose role approves that kind of change. Others can still change it, but can't submit their change to the same value until it's approved, rejected or discarded. Only they see their changes until they submit them.
 - **Gone:** if a record is gone before you submit your change to it, such as when its removal is approved, your change is thrown away, and your Change history shows it taken back.
 - **Approved:** the change goes live. Any new list, column or choice it depends on is approved with it. Approving can't be undone.
 - **Rejected:** the draft goes back to whoever made it, as their private change, with the approver's reason. Nobody else sees it any more. They can change it, submit it again, or discard it.
@@ -53,11 +54,17 @@ A rejected draft that couldn't go back to its maker, such as one whose maker's a
 
 You're done when the record's violet ring turns into a yellow dot, once submitted, or is gone, once discarded.
 
-## When Someone Else Changed It Too
+## When Someone Else Changes It Too
 
-Others can change a record while you change it. If someone else's draft of the same value is waiting for approval, your change stays under **Private** when you submit, and the notification says how many wait for another's draft. Submit it again once that draft is approved, rejected or discarded.
+Others can change a record while you change it.
 
-If someone else's change to the same value was approved, or rejected where it stands, after you made your change, submitting asks which to keep before it submits anything. For each value, it says what else changed, such as "Someone else also changed Kai Lindqvist's Site.", then shows two sides: yours on the left, marked **Private**, and theirs on the right, marked **Live**, or with who changed it and **rejected**.
+**While their draft waits:** if someone else's submitted draft changes the same value as your change, **Submit for approval…** is turned off and says whose draft is waiting, such as "Ana Brandt's draft is waiting." Your change stays private, and you can still change it. Changes to other values still go. Point at the violet ring on your value to see the same line.
+
+**Once it's approved:** if the value that went live isn't the one your change started from, submitting asks which to keep before it submits anything. The same happens if their draft was rejected where it stands, such as when its maker's account was deactivated. For each value, it says what else changed, such as "Someone else also changed Kai Lindqvist's Site.", then shows two sides: yours on the left, marked **Private**, and theirs on the right, marked **Live**, or with who changed it and **rejected**.
+
+Once their draft is rejected or discarded instead, your change submits as any other, and whoever submits first holds the value.
+
+To submit once their draft is decided:
 
 1. Submit, from **Private** in the top bar, a record's **⋯** menu or the **Drafts** page.
 1. For each value, select the one to keep. If one of you removed the record, choose between the removal and the other's change.

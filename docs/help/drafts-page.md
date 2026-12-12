@@ -102,11 +102,11 @@ A rejected draft that couldn't go back to its maker stays under **All drafts**. 
 
 1. Select **Private**.
 1. Tick each change you want to submit. Changes that must go with it are ticked too. To see which changes a tick box is linked to, point at it.
-1. Select the **Submit** button at the right of the page's heading. It names how many are ticked, such as **Submit 2 changes…**.
+1. Select the **Submit** button at the right of the page's heading. It names how many of the ticked changes it submits, such as **Submit 2 changes…**, and a line under it says how many wait for someone else's draft.
 
 Changes are linked when one uses another, such as a new choice in a new list, or when you made them in one step, such as filling a planned hire. If a linked change is hidden by your search or filter, you can't tick the change until you show it.
 
-If someone else's draft of the same value is waiting for approval, your change stays under **Private**. If their change was approved meanwhile, Fathom asks which to keep. See [Drafts](drafts.md#when-someone-else-changed-it-too).
+If someone else's draft of the same value is waiting for approval, your change stays under **Private**, and its **Reason** says whose draft is waiting. Point at the reason to see when that draft was submitted. If every change you ticked waits, **Submit** is turned off. If their change was approved meanwhile, Fathom asks which to keep. See [Drafts](drafts.md#when-someone-else-changes-it-too).
 
 You're done when the changes leave **Private**. They now wait for approval, under **All drafts**, rejected ones included. A change you made under another role that your current role can't make stays under **Private**; switch roles to submit it.
 
