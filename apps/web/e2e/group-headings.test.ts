@@ -4,25 +4,58 @@
 // line within the table's visible width, nothing in them past its edge.
 
 import { expect, test } from "./test-fixtures.ts";
+import type { Page } from "@playwright/test";
 import { signedInAs } from "./test-accounts.ts";
 
 test.use({ storageState: signedInAs("engineeringDirector") });
+
+const groupedByAllocatedTo = async (page: Page, width: number) => {
+  await page.setViewportSize({ width, height: 900 });
+  await page.goto("/capacity?mode=allocations");
+  const grid = page.getByRole("grid", { name: "Allocations by month" });
+  await expect(grid).toBeVisible();
+  await page.getByRole("button", { name: /^Group by/u }).click();
+  await page.getByRole("menuitem", { name: /Allocated to/u }).click();
+  await expect(
+    grid
+      .getByRole("rowheader")
+      .filter({ hasText: "Audit Export" })
+      .getByText(/Remaining/u),
+  ).toBeVisible();
+};
+
+test('spaces the "·" after a heading\'s count as those between its facts', async ({
+  page,
+}) => {
+  // Given Allocations grouped by what each person is allocated to, on a wide window
+  await groupedByAllocatedTo(page, 1440);
+
+  // When the gaps before and between Audit Export's first facts are measured
+  const gaps = await page.evaluate(`(() => {
+    const label = [...document.querySelectorAll("[aria-label='Allocations by month'] th[scope=row] > span")]
+      .find((one) => one.textContent.startsWith("Audit Export"));
+    const name = label?.firstElementChild?.firstElementChild?.getBoundingClientRect();
+    const [first, second] = [...(label?.querySelectorAll("[class*=recordGroupFact]:not([class*=recordGroupFacts])") ?? [])]
+      .map((fact) => fact.getBoundingClientRect());
+    return name === undefined || first === undefined || second === undefined
+      ? undefined
+      : { afterCount: Math.round(first.left - name.right), betweenFacts: Math.round(second.left - first.right) };
+  })()`);
+
+  // Then they are alike
+  const { afterCount, betweenFacts } = gaps as {
+    afterCount: number;
+    betweenFacts: number;
+  };
+  expect(Math.abs(afterCount - betweenFacts)).toBeLessThanOrEqual(1);
+});
 
 for (const width of [760, 390]) {
   test(`keeps each group heading whole within the table's width at ${String(width)} pixels`, async ({
     page,
   }) => {
     // Given Allocations grouped by what each person is allocated to, on a narrow window
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/capacity?mode=allocations");
-    const grid = page.getByRole("grid", { name: "Allocations by month" });
-    await expect(grid).toBeVisible();
-    await page.getByRole("button", { name: /^Group by/u }).click();
-    await page.getByRole("menuitem", { name: /Allocated to/u }).click();
-    const auditExport = grid
-      .getByRole("rowheader")
-      .filter({ hasText: "Audit Export" });
-    await expect(auditExport.getByText(/Remaining/u)).toBeVisible();
+    await groupedByAllocatedTo(page, width);
 
     // When each heading drawn is measured
     const measured = await page.evaluate(`(() => {

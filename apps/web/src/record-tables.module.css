@@ -255,7 +255,8 @@ th[data-centred] .headerMarks:empty {
    narrow. Each part keeps a gap before it for the "·" between them, which the label clips at a
    line's start, so a second level's indent is a margin, outside the clip. */
 .recordGroupLabel {
-  --group-fact-gap: 1rem;
+  /* As wide as the facts' own " · " between each other, so every "·" in a heading is spaced alike. */
+  --group-fact-gap: 0.7rem;
 
   position: sticky;
   left: calc(var(--group-inset) + var(--group-indent, 0px));
