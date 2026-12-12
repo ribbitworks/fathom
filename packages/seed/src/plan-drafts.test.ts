@@ -44,6 +44,7 @@ import {
   type SeedTestDatabase,
   startSeedTestDatabase,
   type TestSeedCommand,
+  wholeSeedWork,
 } from "./test-seed-command.ts";
 
 let database: SeedTestDatabase;
@@ -235,23 +236,27 @@ describe("the seed's drafts of the plan and feature teams", () => {
     );
   });
 
-  it("are discarded when the seed data is removed, unpublished changes included", async () => {
-    // Given the seed data, with its drafts
-    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
-    expect(await seedCommand(["seed"], command.environment())).toBe(0);
-    expect(await planDrafts()).toHaveLength(13);
-    log.mockClear();
+  it(
+    "are discarded when the seed data is removed, unpublished changes included",
+    wholeSeedWork,
+    async () => {
+      // Given the seed data, with its drafts
+      const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+      expect(await seedCommand(["seed"], command.environment())).toBe(0);
+      expect(await planDrafts()).toHaveLength(13);
+      log.mockClear();
 
-    // When the seed data is removed
-    expect(await seedCommand(["unseed"], command.environment())).toBe(0);
+      // When the seed data is removed
+      expect(await seedCommand(["unseed"], command.environment())).toBe(0);
 
-    // Then it says what it discarded, and leaves no draft or unpublished change of the plan
-    expect(log.mock.calls.map(([line]) => line as string)).toContain(
-      "Discarded 13 drafts of releases, projects, features, and feature teams",
-    );
-    expect(await planDrafts()).toEqual([]);
-    expect(await holders()).toEqual([]);
-  });
+      // Then it says what it discarded, and leaves no draft or unpublished change of the plan
+      expect(log.mock.calls.map(([line]) => line as string)).toContain(
+        "Discarded 13 drafts of releases, projects, features, and feature teams",
+      );
+      expect(await planDrafts()).toEqual([]);
+      expect(await holders()).toEqual([]);
+    },
+  );
 });
 
 describe("a seeded record the drafts need", () => {
