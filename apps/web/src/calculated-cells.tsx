@@ -24,6 +24,7 @@ import {
 } from "@fathom/shared";
 import type { CellChange, CellSource } from "./cell-kinds.tsx";
 import { formatDay } from "./day-formats.ts";
+import { cellDraftOf } from "./grid-drafts.ts";
 import { amountText } from "./duration-cells.ts";
 import { decimal, decimalTo, percentage } from "./numbers.ts";
 import { teamSizeTip } from "./planning-columns.tsx";
@@ -168,12 +169,28 @@ function teamColumn<Rec extends CellRecord, Change extends CellChange>(
 }
 
 // A column of a calculated type, its cells worked out from those of the columns it uses, whose
-// drafts mark it too, and never changed. A team size's or end date's cells stay empty without the
-// planning settings.
+// drafts mark it only where they change its value, and never changed. A team size's or end date's
+// cells stay empty without the planning settings.
 export function calculatedColumn<
   Rec extends CellRecord,
   Change extends CellChange,
 >(
+  column: Column<Rec, Change>,
+  calculation: Calculation,
+  fields: readonly Field[],
+  team?: TeamSources,
+): Column<Rec, Change> & { spanShown?: SpanShown<Rec> } {
+  const worked = workedOutColumn(column, calculation, fields, team);
+  return {
+    ...worked,
+    keepsLive: (record) =>
+      record.draft?.action === "changed" &&
+      cellDraftOf(record.cellDrafts, worked) === undefined &&
+      worked.value(record) === worked.live(record.draft, record),
+  };
+}
+
+function workedOutColumn<Rec extends CellRecord, Change extends CellChange>(
   column: Column<Rec, Change>,
   calculation: Calculation,
   fields: readonly Field[],

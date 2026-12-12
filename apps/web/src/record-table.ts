@@ -184,6 +184,9 @@ export interface Column<
   readOnly?: boolean;
   // The keys of the columns whose drafts change this one's values, when others' do.
   changesWith?: readonly string[];
+  // Whether a record's drafts leave the value shown as it is live, so they don't mark it, for a
+  // worked-out value marked only when it changes.
+  keepsLive?: (record: Rec) => boolean;
   // Set to depart from the kind's rule, such as false for a column with a choice for each record, or
   // "unless required" for an added text column, which the built-in ones of its kind don't share.
   breaksDown?: boolean | "unless required";

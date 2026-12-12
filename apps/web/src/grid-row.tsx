@@ -25,6 +25,7 @@ import {
   draftChanges,
   isPending,
   liveRowDraft,
+  markedFor,
   markingDraft,
   renamedValue,
   renamedWas,
@@ -416,7 +417,8 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
               }
             : {})}
         >
-          {columns.flatMap((column, columnIndex) => {
+          {columns.flatMap((listed, columnIndex) => {
+            const column = markedFor(listed, record);
             const cell = { row: rowIndex, column: columnIndex };
             const has = offered(column, rowKind(row));
             const editingHere =
