@@ -386,13 +386,16 @@ Covered by [PROJECT-07](project-manager-workflows-manual-test.md#project-07-a-re
 - [ ] `4F42` Select the **⋯** at the right of the first cell of the row for 'Harbor 3', then **Discard draft**.
   - **Expected:**
     - The menu closes, with no notification.
-    - The first row for 'Harbor 3' has a violet ring before its name, with **Ships on** "Dec 31, 2027" and **Cycles** "27.1 to 27.3".
-    - Under it, a faint yellow row for 'Harbor 3' has **Ships on** "Jun 30, 2028" and **Cycles** "27.2 to 28.1", each after a yellow dot.
-    - Under that, a light green **Live** row has **Ships on** "Dec 31, 2027" and **Cycles** "27.1 to 27.3".
+    - The first row for 'Harbor 3' has a violet ring before its name. Its **Ships on** is a day, such as "Dec 31, 2027", and its **Cycles** name its first and last cycles, such as "27.1 to 27.3".
+    - Under it, a faint yellow row for 'Harbor 3' has a later **Ships on**, such as "Jun 30, 2028", and later **Cycles**, such as "27.2 to 28.1", each after a yellow dot.
+    - Under that, a light green **Live** row has the same **Ships on** and **Cycles** as the first row.
   - **Notes:**
 
-- [ ] `DECE` Select **Releases** in the left-hand menu.
-  - **Expected:** The same three rows for 'Harbor 3' show, in the same order.
+- [ ] `DECE` Select the **Releases** page in the left-hand menu.
+  - **Expected:**
+    - The first row for 'Harbor 3' has a violet ring before its name, with the earlier **Ships on** and **Cycles**.
+    - Under it, the faint yellow row has the later **Ships on** and **Cycles**, each after a yellow dot.
+    - Under that is the light green **Live** row.
   - **Notes:**
 
 **Afterwards:** Run Discard the Private Changes.
