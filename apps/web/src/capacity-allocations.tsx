@@ -337,12 +337,28 @@ export function CapacityAllocations({
     ],
   );
   const grouping = activeGrouping(view, table?.groupings)?.key;
+  // Everyone's whole row, kept as the grouping changes between none and by work, since grouping by
+  // work takes each row's marks from them.
+  const wholeNeeded = grouping === undefined || byWork;
+  const wholeRecords = useMemo(
+    () =>
+      sources === undefined || !wholeNeeded
+        ? undefined
+        : allocationMonthRecords({
+            ...sources,
+            grouping: undefined,
+            show: view.show,
+          }),
+    [sources, view.show, wholeNeeded],
+  );
   const records = useMemo(
     () =>
       sources === undefined
         ? []
-        : allocationMonthRecords({ ...sources, grouping, show: view.show }),
-    [sources, grouping, view.show],
+        : grouping === undefined
+          ? (wholeRecords as AllocationRow[])
+          : allocationMonthRecords({ ...sources, grouping, show: view.show }),
+    [sources, grouping, view.show, wholeRecords],
   );
   // Each row's marks, worked out once for both choices and kept while the view changes otherwise.
   // A row for one feature holds part of someone's month, so it takes the marks of their whole row.
@@ -350,15 +366,10 @@ export function CapacityAllocations({
     if (sources === undefined) return new Map<AllocationRow, Set<LoadMark>>();
     const marksOf = (row: AllocationRow) =>
       marksFrom(row, sources.teamMonths.months, currentMonth, view.show);
-    const wholeRows = byWork
-      ? new Map(
-          allocationMonthRecords({
-            ...sources,
-            grouping: undefined,
-            show: view.show,
-          }).map((row) => [row.personId, marksOf(row)]),
-        )
-      : undefined;
+    const wholeRows =
+      byWork && wholeRecords !== undefined
+        ? new Map(wholeRecords.map((row) => [row.personId, marksOf(row)]))
+        : undefined;
     return new Map(
       records.map((row) => [
         row,
@@ -368,7 +379,7 @@ export function CapacityAllocations({
             (wholeRows.get(row.personId) as ReadonlySet<LoadMark>),
       ]),
     );
-  }, [sources, records, currentMonth, view.show, byWork]);
+  }, [sources, records, wholeRecords, currentMonth, view.show, byWork]);
   const overOn = overChoice.on(view);
   const underOn = underChoice.on(view);
   const warningsOn = warningsChoice.on(view);
