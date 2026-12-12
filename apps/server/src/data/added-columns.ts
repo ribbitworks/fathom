@@ -36,8 +36,8 @@ export async function columnsWithAdded(
   viewer: Viewer,
   lock = false,
   table: ColumnTable = "people",
-  // The columns and lists as the same viewer sees them, when the caller has read them already.
-  read?: ColumnsState,
+  // The column drafts and lists as the same viewer sees them, when the caller has read them already.
+  read?: Pick<ColumnsState, "fieldDrafts" | "lists">,
 ): Promise<TableColumns> {
   const live = await readColumns(reader, lock, table);
   const fieldDrafts =

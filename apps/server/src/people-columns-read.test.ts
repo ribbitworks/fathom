@@ -3,7 +3,6 @@
 // Integration tests that reading People, its planned hires included, reads the columns and the
 // built-in lists once, against a migrated PostgreSQL server.
 
-import { createDatabase } from "@fathom/db";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { actorFor } from "./access.ts";
 import { createPeopleAccess } from "./data/people-access.ts";
@@ -15,6 +14,7 @@ import {
   startHireTests,
   test,
 } from "./test-hires.ts";
+import { countingQueries, readsDraftsOf } from "./test-queries.ts";
 
 beforeAll(startHireTests);
 
@@ -27,24 +27,10 @@ const administrator = () =>
     "workforce-administrator",
   );
 
-// A database that keeps every query made through it, with its parameters.
-function counting() {
-  const queries: { text: string; params: unknown[] }[] = [];
-  const database = createDatabase(test.connection.$client, {
-    logQuery: (text, params) => {
-      queries.push({ text, params });
-    },
-  });
-  return { database, queries };
-}
-
-const readsDrafts = (text: string) =>
-  /^select .* from "[a-z_]+"\."drafts"/u.test(text);
-
 it("reads the columns once for everyone and every planned hire", async () => {
   // Given a planned hire
   await draftHire();
-  const { database, queries } = counting();
+  const { database, queries } = countingQueries(test.connection.$client);
 
   // When People is read
   const read = await readPeople(database, administrator());
@@ -59,7 +45,7 @@ it("reads the columns once for everyone and every planned hire", async () => {
 it("reads each built-in list's visibility once for everyone and every planned hire", async () => {
   // Given a planned hire
   await draftHire();
-  const { database, queries } = counting();
+  const { database, queries } = countingQueries(test.connection.$client);
 
   // When People is read
   await readPeople(database, administrator());
@@ -77,19 +63,28 @@ it("reads each built-in list's visibility once for everyone and every planned hi
 it("reads People's rows and columns as of one moment, the columns' drafts once", async () => {
   // Given a planned hire
   await draftHire();
-  const { database, queries } = counting();
+  const { database, queries } = countingQueries(test.connection.$client);
 
   // When People's page reads its rows and columns
-  const read = await createPeopleAccess(database).read(administrator());
+  await createPeopleAccess(database).read(administrator());
 
   // Then both come from one read-only transaction, which read the columns' drafts once
-  expect(read.order.length).toBeGreaterThan(0);
   expect(
     queries.filter(({ text }) => text.startsWith("begin isolation level")),
   ).toHaveLength(1);
-  expect(
-    queries.filter(
-      ({ text, params }) => readsDrafts(text) && params.includes("field"),
-    ),
-  ).toHaveLength(1);
+  expect(queries.filter(readsDraftsOf("field"))).toHaveLength(1);
+});
+
+it("sends with People's rows the columns and order its columns read sends", async () => {
+  // Given a planned hire
+  await draftHire();
+  const people = createPeopleAccess(test.connection);
+
+  // When People's page reads its rows and columns
+  const read = await people.read(administrator());
+
+  // Then its columns and their order are those People's columns are read as
+  const { fields, order } = await people.readColumns(administrator());
+  expect(read.fields).toEqual(fields);
+  expect(read.order).toEqual(order);
 });
