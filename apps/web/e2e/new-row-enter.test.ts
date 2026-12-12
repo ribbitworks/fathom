@@ -5,6 +5,7 @@
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
+import { expectAddedRow } from "./test-new-rows.ts";
 import { settleChangesSince, unpublishedKeys } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("productManager") });
@@ -34,9 +35,7 @@ test("opens a cell of a half-filled new row with Enter, and adds the row with En
 
   // Then Enter in the editor adds the customer with both
   await page.keyboard.press("Enter");
-  await expect(
-    table.getByRole("row", { name: /^Fictional Jetty.*Fictional ferries/u }),
-  ).toBeVisible();
+  await expectAddedRow(table, /^Fictional Jetty.*Fictional ferries/u);
   await expect
     .poll(async () => (await unpublishedKeys(page)).size)
     .toBe(noted.size + 1);

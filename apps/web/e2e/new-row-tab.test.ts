@@ -5,6 +5,7 @@
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
+import { expectAddedRow } from "./test-new-rows.ts";
 import { settleChangesSince, unpublishedKeys } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("productManager") });
@@ -34,8 +35,6 @@ test("types a new feature across its row, past its Note, and adds it with Enter"
   await page.keyboard.press("Escape");
   await page.keyboard.press("Enter");
   await page.keyboard.press("Enter");
-  await expect(
-    table.getByRole("row", { name: /^Fictional Tabbed/u }),
-  ).toBeVisible();
+  await expectAddedRow(table, /^Fictional Tabbed/u);
   expect(await settleChangesSince(page, noted, "discard")).toBe(true);
 });
