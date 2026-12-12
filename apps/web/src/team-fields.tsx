@@ -126,6 +126,9 @@ export function TeamFields({
       <DayField
         label="Start"
         data={days}
+        chosenElsewhere={
+          type === "calculated_team_size" ? picks.second : undefined
+        }
         pick={picks.start}
         day={picks.startDay}
         tried={tried}
@@ -140,6 +143,7 @@ export function TeamFields({
         <DayField
           label="End"
           data={days}
+          chosenElsewhere={picks.start}
           pick={picks.second}
           day={picks.secondDay}
           tried={tried}

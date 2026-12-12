@@ -21,7 +21,13 @@ import {
   type Tier,
   typedNumber,
 } from "@fathom/shared";
-import { type ComboboxData, Input, Select } from "@mantine/core";
+import {
+  type ComboboxData,
+  type ComboboxItem,
+  type ComboboxItemGroup,
+  Input,
+  Select,
+} from "@mantine/core";
 import { DayInput } from "./day-input.tsx";
 import {
   chooseLengthUnit,
@@ -275,11 +281,27 @@ const columnsOf = (
 export const neededWords = (tried: boolean, pick: string, label: string) =>
   tried && pick === "" ? `${label} needed` : undefined;
 
-// A day a calculation starts or ends on, chosen from the list given, and for A fixed date the date
-// typed under it.
+// The columns offered less the one chosen in the other field, as a span from a column to itself
+// means nothing. A fixed date and Today stand outside the columns' groups, offered in both.
+export function withoutChosen(
+  data: ComboboxData,
+  chosen: string | undefined,
+): ComboboxData {
+  return (
+    data as readonly (ComboboxItem | ComboboxItemGroup<ComboboxItem>)[]
+  ).flatMap((choice): (ComboboxItem | ComboboxItemGroup<ComboboxItem>)[] => {
+    if (!("group" in choice)) return [choice];
+    const items = choice.items.filter(({ value }) => value !== chosen);
+    return items.length === 0 ? [] : [{ ...choice, items }];
+  });
+}
+
+// A day a calculation starts or ends on, chosen from the list given, less the column chosen in the
+// other field, and for A fixed date the date typed under it.
 export function DayField({
   label,
   data,
+  chosenElsewhere,
   pick,
   day,
   tried,
@@ -288,6 +310,7 @@ export function DayField({
 }: {
   label: string;
   data: ComboboxData;
+  chosenElsewhere?: string | undefined;
   pick: string;
   day: string | undefined;
   // Whether the dialog was submitted, so a missing field is named.
@@ -302,7 +325,7 @@ export function DayField({
         // A choice once made can only be changed for another, so each is always one.
         allowDeselect={false}
         label={label}
-        data={data}
+        data={withoutChosen(data, chosenElsewhere)}
         value={pick === "" ? null : pick}
         error={neededWords(tried, pick, label)}
         onChange={(value) => {
@@ -351,6 +374,7 @@ export function CalculationFields({
       <DayField
         label="Start"
         data={days}
+        chosenElsewhere={adds ? undefined : picks.second}
         pick={picks.start}
         day={picks.startDay}
         tried={tried}
@@ -380,6 +404,7 @@ export function CalculationFields({
         <DayField
           label="End"
           data={days}
+          chosenElsewhere={picks.start}
           pick={picks.second}
           day={picks.secondDay}
           tried={tried}

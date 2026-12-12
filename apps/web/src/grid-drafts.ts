@@ -78,6 +78,28 @@ export const changedIn = (
   draft.changed.includes(column.key) ||
   (column.changesWith?.some((key) => draft.changed.includes(key)) ?? false);
 
+// A column's copy no draft marks, kept so each column has one.
+const unmarkedCopies = new WeakMap<object, object>();
+
+// The column as a record's cell is marked by it: with nothing its value changes with where the
+// record's drafts leave the value shown as it is live.
+export function markedFor<
+  Rec,
+  Col extends {
+    changesWith?: readonly string[] | undefined;
+    keepsLive?: ((record: Rec) => boolean) | undefined;
+  },
+>(column: Col, record: Rec | undefined): Col {
+  if (record === undefined || column.keepsLive?.(record) !== true) {
+    return column;
+  }
+  const known = unmarkedCopies.get(column);
+  if (known !== undefined) return known as Col;
+  const unmarked = { ...column, changesWith: [] };
+  unmarkedCopies.set(column, unmarked);
+  return unmarked;
+}
+
 // The draft a Live row marks the live values of. A private discard lists no changes of its own, so the
 // values its published draft changes, still waiting, are marked as well.
 export const liveRowDraft = <Draft extends GridDraft>(draft: Draft): Draft =>

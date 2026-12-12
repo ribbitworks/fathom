@@ -10,6 +10,7 @@ import type { Calculation, Field } from "@fathom/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { calculatedColumn } from "./calculated-cells.tsx";
 import type { CellChange } from "./cell-kinds.tsx";
+import { changedIn, markedFor } from "./grid-drafts.ts";
 import type { CellRecord, Column } from "./record-table.ts";
 import { TableTips, tipAttribute } from "./table-tips.tsx";
 import { teamSizeSettings, testTheme } from "./test-support.tsx";
@@ -228,6 +229,37 @@ describe("a calculated column working out from others", () => {
         row,
       ),
     ).toBe("2027-04-07");
+  });
+
+  it("is marked by a draft only where it changes the value shown", () => {
+    // Given an end date from 2027-04-05 for 2 people, worked out from a drafted Effort
+    const finishing = teamOf({
+      start: { day: "2027-04-05" },
+      effort: { column: build },
+      team: { people: 2 },
+    });
+    const drafted = (efforts: object, live: object) =>
+      ({
+        id: "p1",
+        efforts,
+        draft: {
+          ...draftOf([build], { id: "p1", efforts: live }),
+          action: "changed",
+        },
+      }) as unknown as CellRecord;
+    // 64 h and 60 h, with the buffer, each take 6 working days for 2 people; 32 h takes 3
+    const same = drafted({ [build]: 64 }, { [build]: 60 });
+    const moved = drafted({ [build]: 64 }, { [build]: 32 });
+    const changed = (record: CellRecord) =>
+      changedIn(
+        record.draft as NonNullable<CellRecord["draft"]>,
+        markedFor(finishing, record),
+      );
+
+    // Then a draft leaving the day as it is live doesn't mark it, and one moving it does
+    expect(finishing.value(same)).toBe("2027-04-12");
+    expect(changed(same)).toBe(false);
+    expect(changed(moved)).toBe(true);
   });
 
   it("works out a draft row's live value from changed links", () => {

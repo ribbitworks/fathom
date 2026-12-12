@@ -12,6 +12,7 @@ import {
   type Renaming,
   cellDraftOf,
   draftChanges,
+  markedFor,
   renamedWas,
   sharedChanges,
   wholeCellDraft,
@@ -161,7 +162,8 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
             emptyStandInOf(liveColumn(column), liveRecord),
             liveWarning(column),
           );
-          const liveShown = changedIn(draft, column)
+          const marks = markedFor(column, record);
+          const liveShown = changedIn(draft, marks)
             ? column.live(draft, record)
             : liveColumn(column).value(liveRecord);
           const frozenAt = frozenCell(columnIndex);
@@ -185,7 +187,7 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
               >
                 <MarkedItem
                   tone={
-                    wholeCellDraft(draft, column) === undefined &&
+                    wholeCellDraft(draft, marks) === undefined &&
                     renamedIn(column) === undefined
                       ? undefined
                       : "live"
