@@ -24,7 +24,7 @@ import {
 } from "@fathom/shared";
 import type { CellChange, CellSource } from "./cell-kinds.tsx";
 import { formatDay } from "./day-formats.ts";
-import { cellDraftOf } from "./grid-drafts.ts";
+import { cellDraftOf, liveRowDraft } from "./grid-drafts.ts";
 import { amountText } from "./duration-cells.ts";
 import { decimal, decimalTo, percentage } from "./numbers.ts";
 import { teamSizeTip } from "./planning-columns.tsx";
@@ -189,14 +189,16 @@ export function calculatedColumn<
     fields,
     team,
   );
-  // Another record's draft, or a published one under the record's own, holds values other than
-  // the record's, so it marks as the columns it follows do.
+  // Compared with the record live as its Live row has it, without a published draft under a
+  // private change too. Another record's draft, or a private discard of a published one, holds
+  // values other than the record's, so it marks as the columns it follows do.
   const keepsLive = keptFor(
     (record: Rec) =>
       record.draft?.action === "changed" &&
-      record.draft.shared === undefined &&
+      record.draft.takesBack !== true &&
       cellDraftOf(record.cellDrafts, worked) === undefined &&
-      shownOf(record) === shownOf(liveSource(record.draft, record)),
+      shownOf(record) ===
+        shownOf(liveSource(liveRowDraft(record.draft), record)),
   );
   return { ...worked, keepsLive };
 }

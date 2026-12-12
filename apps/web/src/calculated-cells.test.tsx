@@ -10,7 +10,7 @@ import type { Calculation, Field } from "@fathom/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { calculatedColumn } from "./calculated-cells.tsx";
 import type { CellChange } from "./cell-kinds.tsx";
-import { changedIn, markedFor } from "./grid-drafts.ts";
+import { changedIn, liveRowDraft, markedFor } from "./grid-drafts.ts";
 import type { CellRecord, Column } from "./record-table.ts";
 import { TableTips, tipAttribute } from "./table-tips.tsx";
 import { teamSizeSettings, testTheme } from "./test-support.tsx";
@@ -359,16 +359,38 @@ describe("a calculated column's marks", () => {
     expect([kickOff.value(longer), marked]).toEqual(["", true]);
   });
 
-  it("mark as they would any cell under a private change over a published draft", () => {
-    // Given a week later, as above, under a private change over a published draft
+  it("leave a cell unmarked under a private change over a published draft leaving it as it is live", () => {
+    // Given a week later, as above, under a private change over a published draft moving Opens
     const over = drafted(
       days("2027-04-12", "2027-04-16"),
       days("2027-04-05", "2027-04-09"),
-      { shared: { action: "changed", changed: [opens], fields: {} } },
+      { changed: [closes], shared: { action: "changed", changed: [opens] } },
     );
 
     // When its marks are worked out
     const marked = marks(openFor, over);
+
+    // Then the cell has none, both drafts' days taken as they are live
+    expect(marked).toBe(false);
+  });
+
+  it("mark as they would any cell under a private discard of a published draft", () => {
+    // Given the record as it is live, under a private discard of a published draft moving Opens
+    const discard = drafted(
+      days("2027-04-05", "2027-04-09"),
+      days("2027-04-05", "2027-04-09"),
+      {
+        changed: [],
+        takesBack: true,
+        shared: { action: "changed", changed: [opens] },
+      },
+    );
+
+    // When its marks are worked out from the Live row's draft
+    const marked = changedIn(
+      liveRowDraft(discard.draft as NonNullable<CellRecord["draft"]>),
+      markedFor(openFor, discard),
+    );
 
     // Then the cell is marked, as the Live row marks the published draft's values
     expect(marked).toBe(true);
