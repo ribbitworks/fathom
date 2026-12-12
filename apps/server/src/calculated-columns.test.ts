@@ -54,6 +54,23 @@ const calculated = async (
     calculation,
   });
 
+const discardedCalculatedDate = async () => {
+  const { cookie } = await editor();
+  const award = await dates.column(cookie);
+  await test.approveLists();
+  const { field } = await ok<{ field: Field }>(
+    await calculated(cookie, "calculated_date", {
+      start: { column: award.id },
+      add: { length: { amount: 2, unit: "wk" } },
+    }),
+    201,
+  );
+  const { changeSetId } = await ok<{ changeSetId: string }>(
+    await send(cookie, "DELETE", `/api/people/columns/${field.id}/draft`),
+  );
+  return { cookie, award, field, changeSetId };
+};
+
 describe("a calculated date", () => {
   it("is added with its start and length, and keeps them once approved", async () => {
     // Given a Date column and a Duration column on People
@@ -199,19 +216,7 @@ describe("a calculated date", () => {
 
   it("refuses an undo bringing back a calculated date from a column drafted to be removed since", async () => {
     // Given a calculated date from an approved Date column, whose draft was discarded
-    const { cookie } = await editor();
-    const award = await dates.column(cookie);
-    await test.approveLists();
-    const { field } = await ok<{ field: Field }>(
-      await calculated(cookie, "calculated_date", {
-        start: { column: award.id },
-        add: { length: { amount: 2, unit: "wk" } },
-      }),
-      201,
-    );
-    const { changeSetId } = await ok<{ changeSetId: string }>(
-      await send(cookie, "DELETE", `/api/people/columns/${field.id}/draft`),
-    );
+    const { cookie, award, changeSetId } = await discardedCalculatedDate();
 
     // And the Date column drafted to be removed since
     await ok(await send(cookie, "DELETE", `/api/people/columns/${award.id}`));
@@ -225,19 +230,8 @@ describe("a calculated date", () => {
 
   it("refuses an undo bringing back a calculated date looser than its column has become", async () => {
     // Given a General calculated date from an approved Date column, whose draft was discarded
-    const { cookie } = await editor();
-    const award = await dates.column(cookie);
-    await test.approveLists();
-    const { field } = await ok<{ field: Field }>(
-      await calculated(cookie, "calculated_date", {
-        start: { column: award.id },
-        add: { length: { amount: 2, unit: "wk" } },
-      }),
-      201,
-    );
-    const { changeSetId } = await ok<{ changeSetId: string }>(
-      await send(cookie, "DELETE", `/api/people/columns/${field.id}/draft`),
-    );
+    const { cookie, award, field, changeSetId } =
+      await discardedCalculatedDate();
 
     // And the Date column made Confidential since
     await ok(
