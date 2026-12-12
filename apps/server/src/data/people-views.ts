@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// What the access history records of a People answer, worked out from the rows it sends: the whole
-// table, or only the rows a save touched.
+// What the access history records of a People answer, worked out from the rows it sends.
 
 import type { Person } from "@fathom/shared";
 import { hiringPlanShown } from "./hires-filled.ts";
@@ -23,7 +22,8 @@ export interface PeopleSight {
   personalInPeople: boolean;
   // Whether a hire's row holds Personal details for the reader.
   personalInHires: boolean;
-  // Whether the days a team lead changes, which a hire's row carries, are Personal for the reader.
+  // Whether the days a team lead changes, which a hire's row carries, are seen and Personal for the
+  // reader.
   personalInTeamDays: boolean;
   // Whether the reader sees the whole hiring plan.
   wholePlan: boolean;
@@ -75,7 +75,9 @@ export function peopleViewsOf(
       (people.length > 0 && sight.personalInPeople) ||
       (hires.length > 0 && sight.personalInHires) ||
       (sight.personalInTeamDays &&
-        hires.some(({ teamsCarried }) => (teamsCarried?.length ?? 0) > 0)),
+        hires.some(({ teamsCarried }) =>
+          (teamsCarried ?? []).some(({ leads }) => leads.length > 0),
+        )),
     hiringPlan:
       hiringPlanShown({
         wholePlan: sight.wholePlan,

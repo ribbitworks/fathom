@@ -341,7 +341,7 @@ const savedRowsOf =
     database: Database,
     kinds: readonly DraftKind[],
     // The table's rows, and, for a table whose reads are recorded by what they send, how to record
-    // the rows the answer keeps.
+    // the rows the answer sends.
     read: (actor: Actor) => Promise<{
       rows: readonly Row[];
       recordSent?: (sent: readonly Row[]) => Promise<void>;
