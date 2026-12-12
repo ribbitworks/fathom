@@ -22,3 +22,16 @@ export const teamSizeSchema = z.union([
 ]);
 
 export type TeamSize = z.infer<typeof teamSizeSchema>;
+
+// What one end of a work's span is read from, with the cycle's name where it is a cycle's: a
+// feature's Start cycle, or its Target cycle as its start too without one, an activity's Start, its
+// Needed by, its project's last milestone, or its release's last cycle.
+export const spanEndNameSchema = z.union([
+  z.object({
+    field: z.enum(["startCycle", "targetCycle", "release"]),
+    cycle: z.string(),
+  }),
+  z.object({ field: z.enum(["startMonth", "neededBy", "project"]) }),
+]);
+
+export type SpanEndName = z.infer<typeof spanEndNameSchema>;

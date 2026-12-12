@@ -9,7 +9,7 @@ import { monthSchema } from "./days.ts";
 import { draftActionSchema, draftShape, recordDraftSchema } from "./drafts.ts";
 import { type Meaning, meaningSchema } from "./lists.ts";
 import { paletteColourSchema } from "./palette.ts";
-import { teamSizeSchema } from "./team-size-schema.ts";
+import { spanEndNameSchema, teamSizeSchema } from "./team-size-schema.ts";
 
 // The percentages of a month offered when allocating; filling a planned hire can make others, such
 // as 35%, by adding two together.
@@ -197,18 +197,7 @@ export const summedCapacity = (capacities: readonly Capacity[]): Capacity =>
     noCapacity,
   );
 
-// What one end of a work's span is read from, with the cycle's name where it is a cycle's: a
-// feature's Start cycle, or its Target cycle as its start too without one, an activity's Start, its
-// Needed by, its project's last milestone, or its release's last cycle.
-const spanEndNameSchema = z.union([
-  z.object({
-    field: z.enum(["startCycle", "targetCycle", "release"]),
-    cycle: z.string(),
-  }),
-  z.object({ field: z.enum(["startMonth", "neededBy", "project"]) }),
-]);
-
-export type SpanEndName = z.infer<typeof spanEndNameSchema>;
+export { type SpanEndName } from "./team-size-schema.ts";
 
 export const workEffortSchema = z.object({
   estimate: z.number().nullable(),

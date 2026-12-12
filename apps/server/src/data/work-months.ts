@@ -4,13 +4,12 @@
 // team size is worked out over.
 
 import {
-  activityEnd,
+  activitySpanEnd,
   type Cycle,
   cyclesOf,
   featureCycles,
   monthOf,
   projectDates,
-  type SpanEnd,
   type SpanEndName,
   type TeamSpan,
 } from "@fathom/shared";
@@ -109,50 +108,37 @@ export function featureSpan(
   };
 }
 
-// An activity's end, as the shared rule reads it, with what it is read from: the month it is needed
-// by, else its project's last milestone's day, for a reader who reads projects, or its release's
-// last cycle's month; none with neither, or for one drafted to be added.
-function activityEndIn(
+// An activity's end as the shared rule reads it, from its records approved or as drafts make them:
+// a project's last milestone only for a reader who reads projects.
+const activityEndIn = (
   state: RecordsState,
   activity: Recorded | undefined,
   side: Side,
   { readsProjects, today }: { readsProjects: boolean; today: string },
-): { end: SpanEnd; name: SpanEndName } | undefined {
-  const end = activityEnd({
-    neededBy: text(activity?.neededBy),
-    projectId: text(activity?.projectId),
-    releaseId: text(activity?.releaseId),
-  });
-  switch (end?.from) {
-    case undefined:
-      return undefined;
-    case "neededBy":
-      return { end: { month: end.month }, name: { field: "neededBy" } };
-    case "project": {
-      if (!readsProjects) return undefined;
-      const { live, drafted } = milestoneDays(state, end.projectId);
-      const last = projectDates(side === "live" ? live : drafted, today).last;
-      return last === null
-        ? undefined
-        : { end: { day: last }, name: { field: "project" } };
-    }
-    case "release": {
-      const release = recordIn(state, "release", end.releaseId, side);
-      const cycle = cycleIn(
-        state,
-        text(release?.streamId),
-        text(release?.lastCycle),
-        side,
-      );
-      return cycle === undefined
-        ? undefined
-        : {
-            end: { month: lastMonthOf(cycle) },
-            name: { field: "release", cycle: cycle.name },
-          };
-    }
-  }
-}
+) =>
+  activitySpanEnd(
+    {
+      neededBy: text(activity?.neededBy),
+      projectId: text(activity?.projectId),
+      releaseId: text(activity?.releaseId),
+    },
+    {
+      projectLastDay: (projectId) => {
+        if (!readsProjects) return undefined;
+        const { live, drafted } = milestoneDays(state, projectId);
+        return projectDates(side === "live" ? live : drafted, today).last;
+      },
+      releaseLastCycle: (releaseId) => {
+        const release = recordIn(state, "release", releaseId, side);
+        return cycleIn(
+          state,
+          text(release?.streamId),
+          text(release?.lastCycle),
+          side,
+        );
+      },
+    },
+  );
 
 // An activity's span, from its Start month to its end; a Start after its end is left out, as the
 // forecast leaves it out.
