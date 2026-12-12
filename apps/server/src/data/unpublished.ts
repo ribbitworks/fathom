@@ -47,6 +47,7 @@ import {
   type Versions,
 } from "./private-versions.ts";
 import { withValuesKept } from "./private-conflict-answers.ts";
+import { type SidesKept } from "./private-resolutions.ts";
 import { refuseMisfits } from "./publish-checks.ts";
 import { readToday } from "./settings.ts";
 import {
@@ -130,25 +131,32 @@ export async function readUnpublished(
     { isolationLevel: "repeatable read", accessMode: "read only" },
   );
 }
+// The records a change set changed the drafts of that the user still has private changes to.
+export const stillPrivateIn = (
+  reader: Reader,
+  userId: string,
+  changeSetId: string | typeof changeSets.id,
+) =>
+  reader
+    .select({
+      recordType: privateChanges.recordType,
+      recordId: privateChanges.recordId,
+    })
+    .from(changes)
+    .innerJoin(
+      privateChanges,
+      and(
+        eq(privateChanges.recordType, changes.recordType),
+        eq(privateChanges.recordId, changes.recordId),
+        eq(privateChanges.userId, userId),
+      ),
+    )
+    .where(and(eq(changes.changeSetId, changeSetId), eq(changes.draft, true)));
+
 // The user's open change sets with no change to a draft they still have unpublished changes to, so
 // a change set saved with changes to several records is published once all of them are.
 const noneStillUnpublished = (reader: Reader, userId: string) =>
-  notExists(
-    reader
-      .select({ id: changes.id })
-      .from(changes)
-      .innerJoin(
-        privateChanges,
-        and(
-          eq(privateChanges.recordType, changes.recordType),
-          eq(privateChanges.recordId, changes.recordId),
-          eq(privateChanges.userId, userId),
-        ),
-      )
-      .where(
-        and(eq(changes.changeSetId, changeSets.id), eq(changes.draft, true)),
-      ),
-  );
+  notExists(stillPrivateIn(reader, userId, changeSets.id));
 
 // Those of the changes going that the actor's role may publish and no other account's waiting draft
 // holds, with every change each needs, how many are left for a role that may, and how many wait for
@@ -205,8 +213,9 @@ export async function publishUnpublished(
   database: Transactor,
   actor: Actor,
   chosen?: UnpublishedPublish,
-  // Whether the user's own side of every clash is kept, as a change submitted at once keeps it.
-  keepingMine = false,
+  // The sides kept of each clash, where not those the request chose, such as the user's own for a
+  // change submitted at once.
+  sides?: SidesKept,
 ): Promise<UnpublishedPublished> {
   requireDrafting(actor);
   return database.transaction(async (transaction) => {
@@ -245,7 +254,7 @@ export async function publishUnpublished(
       actor,
       current.versions,
       current.rows,
-      keepingMine ? "mine" : (chosen?.resolutions ?? []),
+      sides ?? chosen?.resolutions ?? [],
       current.givenUp,
     );
     await refuseMisfits(transaction, actor, kept.versions, kept.rows);
