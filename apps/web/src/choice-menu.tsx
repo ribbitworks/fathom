@@ -21,12 +21,12 @@ import {
 } from "./draft-details.tsx";
 import { decidable, type DraftSelection, noDrafts } from "./drafts.ts";
 import { focusSoon } from "./focus.ts";
-import type { ListDraftActions } from "./list-drafts.tsx";
+import { type ListDraftActions, publishing } from "./list-drafts.tsx";
 import { withRetiring } from "./lists.ts";
 import { draftOffer, offersDraft } from "./menu-offer.ts";
 import { shortcutsFor } from "./menu-shortcuts.ts";
 import { MoveItems } from "./move-items.tsx";
-import { discardWords } from "./draft-marks.ts";
+import { discardWords, submitWords } from "./draft-marks.ts";
 import { actionsFor, MoreButton } from "./row-controls.tsx";
 
 const shortcuts = shortcutsFor(navigator.userAgent);
@@ -98,6 +98,10 @@ export function ChoiceMenu({
   // A choice added to a list whose addition was rejected waits for the list to be resubmitted.
   const choiceWaits = waits({ ...noDrafts(), choices: [choice.id] });
   const on = { kind: "choice" as const, list, choice };
+  const submit =
+    choiceDraft === undefined
+      ? undefined
+      : publishing(draftActions, choiceDraft, on);
   // A choice a draft removes offers only what can be done with the draft.
   const editable = canEdit && !removedChoice(choice);
   const keptFor = lastKept(list, choice);
@@ -109,7 +113,7 @@ export function ChoiceMenu({
     editsDraft: mayEdit,
     discardable: choiceDraft?.discardable === true,
     decides: canApprove && decidable(choice),
-    publishes: false,
+    publishes: submit !== undefined,
   });
   // Each item closes the menu and moves focus itself, so focus never stays on the menu's button.
   const act = (run: () => void) => () => {
@@ -205,6 +209,9 @@ export function ChoiceMenu({
         {choiceDraft && (
           <>
             {editable && <Menu.Divider />}
+            {choiceOffer.publish && submit !== undefined && (
+              <Menu.Item onClick={act(submit)}>{submitWords}</Menu.Item>
+            )}
             {choiceOffer.resubmit && (
               <Menu.Item
                 onClick={act(() => {
