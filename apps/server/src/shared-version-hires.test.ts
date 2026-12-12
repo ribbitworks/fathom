@@ -80,4 +80,27 @@ describe("a private change to a planned hire over a published draft", () => {
     });
     await send(editor, "POST", "/api/unpublished/discard");
   });
+
+  it("puts the published draft back once its maker discards their taking back of it", async () => {
+    // Given a hire whose published target date the editor has taken back privately
+    const id = await liveHire();
+    await send(editor, "PATCH", `/api/planned-hires/${id}`, {
+      targetDate: "2027-05-01",
+    });
+    const discard = () =>
+      send(editor, "DELETE", `/api/planned-hires/${id}/draft`, undefined, {
+        publish: false,
+      });
+    expect((await discard()).statusCode).toBe(200);
+
+    // When the editor discards that again
+    const again = await discard();
+
+    // Then the published date is back, with no change of their own
+    expect(again.statusCode, again.body).toBe(200);
+    const draft = (await hireSeen(id, editor))?.draft;
+    expect(draft).toMatchObject({ changed: ["targetDate"] });
+    expect(draft?.unpublished).toBeUndefined();
+    await send(editor, "POST", "/api/unpublished/discard");
+  });
 });

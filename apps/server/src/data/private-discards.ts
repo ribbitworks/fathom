@@ -4,9 +4,17 @@
 // record back. Part of the data access layer.
 
 import { type Database } from "@fathom/db";
-import { type DraftsRequest } from "@fathom/shared";
+import {
+  type DraftKind,
+  draftKey,
+  draftsAskedOf,
+  type DraftsRequest,
+  draftsRequestSchema,
+} from "@fathom/shared";
 import { type Actor } from "../access.ts";
 import { draftKeys } from "./draft-makers.ts";
+import { NotFoundError } from "../errors.ts";
+import { type ChangeSetId } from "./changes.ts";
 import { lockDrafts } from "./drafts.ts";
 import { changeKey } from "./unpublished-uses.ts";
 import { readGoing, requireDrafting } from "./private-versions.ts";
@@ -66,4 +74,33 @@ export async function discardUnpublished(
     );
     return rows.length;
   });
+}
+
+// Discards a record's draft as the discard given does; where that finds no draft, the actor's own
+// private change taking back the published draft, which rules see as none, is discarded instead, as
+// the Private menu does, putting that draft back with nothing to undo.
+export async function discardWithTakingBack(
+  database: Database,
+  actor: Actor,
+  draft: { kind: DraftKind; id: string },
+  discard: () => Promise<ChangeSetId>,
+): Promise<ChangeSetId> {
+  try {
+    return await discard();
+  } catch (error) {
+    if (!(error instanceof NotFoundError)) throw error;
+    const asked = draftsAskedOf([draftKey(draft.kind, draft.id)]);
+    try {
+      await discardUnpublished(
+        database,
+        actor,
+        draftsRequestSchema.parse(asked),
+      );
+    } catch {
+      // The actor has no private change of the record to discard, or may make none, so the record
+      // has no draft of theirs at all.
+      throw error;
+    }
+    return null;
+  }
 }

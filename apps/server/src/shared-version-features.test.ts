@@ -121,4 +121,44 @@ describe("a private change to a feature over a published draft", () => {
       },
     });
   });
+
+  it("refuses discarding a feature with no draft, nor any change of the user's own", async () => {
+    const feature = await liveFeature();
+    const discarded = await test.request(
+      approver.cookie,
+      "DELETE",
+      `/api/records/feature/${feature.id}/draft`,
+      undefined,
+      { publish: false },
+    );
+    expect(discarded.statusCode, discarded.body).toBe(404);
+  });
+
+  it("puts the published draft back once its maker discards their taking back of it", async () => {
+    // Given a feature whose published rename the approver has taken back privately
+    const feature = await liveFeature();
+    const published = unique("Fictional Published");
+    await put(feature.id, { name: published }, approver.cookie);
+    const discard = () =>
+      test.request(
+        approver.cookie,
+        "DELETE",
+        `/api/records/feature/${feature.id}/draft`,
+        undefined,
+        { publish: false },
+      );
+    expect((await discard()).statusCode).toBe(200);
+
+    // When the approver discards that again
+    const again = await discard();
+
+    // Then the published rename is back, with no change of their own
+    expect(again.statusCode, again.body).toBe(200);
+    const draft = (await readPlan(approver.cookie)).features.find(
+      ({ id }) => id === feature.id,
+    )?.draft;
+    expect(draft).toMatchObject({ action: "changed", changed: ["name"] });
+    expect(draft?.unpublished).toBeUndefined();
+    expect(draft?.shared).toBeUndefined();
+  });
 });

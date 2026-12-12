@@ -42,6 +42,7 @@ import { readOrgChart, readOrgChartOn, setTeamColour } from "./org-chart.ts";
 import * as hireData from "./hires.ts";
 import * as hireReads from "./hire-reads.ts";
 import * as fills from "./fills.ts";
+import { discardWithTakingBack } from "./private-discards.ts";
 import * as featureTeamData from "./feature-teams.ts";
 import { readFeatureTeams } from "./feature-team-reads.ts";
 import { namesFillerAbovePersonal } from "./feature-team-sight.ts";
@@ -263,7 +264,9 @@ export function createHireAccess(database: Database): HireAccess {
       hireData.updateHire(database, actor, id, change),
     delete: async (actor, id) => hireData.deleteHire(database, actor, id),
     discardDraft: async (actor, id) =>
-      fills.discardDraft(database, actor, { kind: "planned-hire", id }),
+      discardWithTakingBack(database, actor, { kind: "planned-hire", id }, () =>
+        fills.discardDraft(database, actor, { kind: "planned-hire", id }),
+      ),
     resubmitDraft: async (actor, id) =>
       fills.resubmitDraft(database, actor, { kind: "planned-hire", id }),
     fill: async (actor, id, fill) => fills.fillHire(database, actor, id, fill),
@@ -427,7 +430,9 @@ export function createPeopleAccess(database: Database): PeopleAccess {
       peopleData.updatePerson(database, actor, id, change),
     delete: async (actor, id) => peopleData.deletePerson(database, actor, id),
     discardDraft: async (actor, id) =>
-      fills.discardDraft(database, actor, { kind: "person", id }),
+      discardWithTakingBack(database, actor, { kind: "person", id }, () =>
+        fills.discardDraft(database, actor, { kind: "person", id }),
+      ),
     resubmitDraft: async (actor, id) =>
       fills.resubmitDraft(database, actor, { kind: "person", id }),
     savedRows: savedPeople(database),
