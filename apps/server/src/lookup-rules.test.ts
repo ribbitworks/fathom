@@ -263,6 +263,8 @@ describe("a lookup or calculated column on a private page", () => {
     confidential: "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f72",
     award: "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f73",
     due: "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f74",
+    mentorAward: "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f76",
+    estimate: "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f77",
   };
   const otherPageDue = "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f75";
   const onPage = (fields: Recorded) =>
@@ -302,6 +304,17 @@ describe("a lookup or calculated column on a private page", () => {
       ],
       [page.due, onPage({ name: "Due", type: "date" })],
       [otherPageDue, onPage({ name: "Due", type: "date" })],
+      [
+        page.mentorAward,
+        onPage({
+          name: "Mentor's award",
+          type: "lookup",
+          linkedTable: "people",
+          lookupVia: page.mentor,
+          lookupShows: ids.start,
+        }),
+      ],
+      [page.estimate, onPage({ name: "Estimate", type: "effort" })],
     ]),
   };
   const everything = permissionSchema.options;
@@ -364,6 +377,19 @@ describe("a lookup or calculated column on a private page", () => {
     expect(refusalOfPage(added, twoWeeksAfter(start))).toBe(
       "Start needs to be a Date column",
     );
+  });
+
+  it("takes a team size from the page's lookup showing a Date column of the linked table", () => {
+    const sized = onPage({
+      name: "Team",
+      type: "calculated_team_size",
+      calculation: {
+        start: { column: page.mentorAward },
+        end: { column: page.due },
+        effort: { column: page.estimate },
+      },
+    });
+    expect(checked(added, sized).type).toBe("calculated_team_size");
   });
 
   it("takes a lookup following the page's Record column, keeping the table it links to", () => {
