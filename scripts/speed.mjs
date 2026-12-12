@@ -38,6 +38,8 @@ const pages = [
   },
   // A month's cell opens a form rather than being edited in place.
   { name: "Allocations", path: "/capacity?mode=allocations" },
+  // Waits on several of the slowest reads at once, and its rows are other pages' records.
+  { name: "Drafts", path: "/drafts", firstPaintOnly: true },
   // A page of entries, with no rows to open or edit.
   {
     name: "Change history",
