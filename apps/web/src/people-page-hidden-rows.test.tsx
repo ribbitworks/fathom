@@ -101,6 +101,12 @@ describe("rows hidden from the reader on People", () => {
         }),
       ).toBeDefined();
     }
+    // Then the note under them is a menu line, not a menu heading
+    expect(
+      screen
+        .getByText("3 hidden rows aren't exported.")
+        .closest(".mantine-Menu-label"),
+    ).toBeNull();
   });
 
   it("names the people hidden when only planned hires are shown", async () => {
