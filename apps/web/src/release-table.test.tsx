@@ -218,6 +218,39 @@ describe("the releases as they are live", () => {
     ]);
   });
 
+  it("show a release under the user's private discard in the colour the published draft gives it", () => {
+    // Given a release whose published draft colours it grape, which the user discards privately
+    const stream = inStream(
+      fictionalRelease({
+        colour: null,
+        draft: recordDraft({
+          changed: ["colour"],
+          live: { colour: null },
+          unpublished: true,
+          takesBack: true,
+          shared: {
+            action: "changed",
+            state: "waiting",
+            fields: { values: {}, colour: "grape" },
+            changed: ["colour"],
+          },
+        }),
+      }),
+    );
+
+    // When it is shown as everyone else sees it
+    const releases = table([stream]);
+    const [waiting] = withPrivateUndone(rowsOf(stream), releases.liveRecords);
+    const [name] = releases.columnsFor([], [], [], []);
+
+    // Then its square and its Colour are grape, each marked
+    expect([
+      name?.colour?.(waiting as ReleaseRow),
+      waiting?.colour,
+      waiting?.draft?.changed,
+    ]).toEqual(["grape", "Grape", ["colour"]]);
+  });
+
   it("leave out a release only drafted to be added", () => {
     const stream = inStream(
       fictionalRelease({ draft: recordDraft({ action: "created" }) }),

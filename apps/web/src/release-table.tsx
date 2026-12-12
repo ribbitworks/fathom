@@ -5,6 +5,7 @@
 import {
   type Activity,
   type Choice,
+  knownColour,
   type RecordKeyOf,
   type Release,
   releaseKeptBy,
@@ -180,6 +181,8 @@ export function releaseRows(
               ...valuesOf(live.stream, live.release, day),
               ...heldValues(live.release),
             },
+        // In the schedule as shown, since the server sends its cycles only as live and as the
+        // user's drafts make them.
         shared === undefined
           ? undefined
           : { ...valuesOf(stream, shared, day), ...heldValues(shared) },
@@ -264,7 +267,9 @@ const column = (
     ...(emptyLabel === undefined ? {} : { emptyLabel }),
   });
 
-const releaseColour = (row: ReleaseRow) => shownColour(row.release.colour);
+// From the row's own value, which a waiting row holds as the published draft makes it.
+const releaseColour = (row: ReleaseRow) =>
+  shownColour(knownColour(row.colour.toLowerCase()));
 
 // The table's columns, in its order, which a release's details show first too, given every schedule
 // and the releases the table can show, which the Release and Cycles filters offer, and the features
