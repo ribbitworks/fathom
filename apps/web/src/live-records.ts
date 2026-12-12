@@ -402,6 +402,19 @@ function draftValues(
   );
 }
 
+// The records with one changed, left out where the change gives none, such as a draft's discard
+// taking away the record it added.
+export const withRecordChanged = <Rec extends { id: string }>(
+  records: readonly Rec[],
+  id: string,
+  change: (record: Rec) => Rec | undefined,
+): Rec[] =>
+  records.flatMap((record) => {
+    if (record.id !== id) return [record];
+    const next = change(record);
+    return next === undefined ? [] : [next];
+  });
+
 // A record once the user discards its draft, shown at once as the server will answer: gone where the
 // draft adds it privately over no published addition; as it is live where the draft is a private
 // change over no published draft; with the published draft back where it is the user's taking back

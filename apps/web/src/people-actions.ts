@@ -24,7 +24,7 @@ import {
   hireRequest,
   resubmitHireDraft,
 } from "./hires.ts";
-import { discardedRecord } from "./live-records.ts";
+import { discardedRecord, withRecordChanged } from "./live-records.ts";
 import { liveAmong } from "./people-departed.ts";
 import type { PeopleActions } from "./people-grid.tsx";
 import {
@@ -225,13 +225,11 @@ export function peopleRecordActions({
       save({
         next: (data) => ({
           ...data,
-          people: data.people.flatMap((other) => {
-            if (other.id !== person.id) return [other];
-            const shown = discardedRecord(other, (records) =>
+          people: withRecordChanged(data.people, person.id, (other) =>
+            discardedRecord(other, (records) =>
               liveAmong(data.people, records),
-            );
-            return shown === undefined ? [] : [shown];
-          }),
+            ),
+          ),
         }),
         save: () =>
           isHire(person)

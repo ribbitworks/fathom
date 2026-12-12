@@ -677,8 +677,14 @@ describe("streams once a draft is discarded, before the server answers", () => {
     patterns: [lengthened],
     releases: [renamed, added],
   });
+  // Holds none of the records discarded, so it stays the same object.
+  const other = fictionalStream({
+    id: "stream-other",
+    name: "Fictional Minors",
+    patterns: [],
+  });
   const data = {
-    streams: [drafted],
+    streams: [drafted, other],
     releaseColumns: noPlanColumns,
     scheduleColumns: noPlanColumns,
     canEditStreams: true,
@@ -687,16 +693,20 @@ describe("streams once a draft is discarded, before the server answers", () => {
   const discarded = (type: RecordRef["type"], id: string) =>
     withDraftDiscarded(data, { type, id }).streams;
 
-  it("shows a release as it is live under the discard, and leaves out one the draft adds, keeping the rest", () => {
-    const [shown] = discarded("release", renamed.id);
+  it("shows a release as it is live under the discard, keeping the rest", () => {
+    const [shown, unchanged] = discarded("release", renamed.id);
     expect(
       shown?.releases.map(({ name, draft }) => [name, draft?.takesBack]),
     ).toEqual([
       ["Fictional 2", true],
       ["Fictional 4", undefined],
     ]);
-    expect(discarded("release", added.id)[0]?.releases).toEqual([renamed]);
     expect(shown?.name).toBe("Fictional Majors Renamed");
+    expect(unchanged).toBe(other);
+  });
+
+  it("leaves out a release the draft adds", () => {
+    expect(discarded("release", added.id)[0]?.releases).toEqual([renamed]);
   });
 
   it("shows a cycle pattern as it is live under the discard", () => {
@@ -705,6 +715,7 @@ describe("streams once a draft is discarded, before the server answers", () => {
       shown?.patterns.map(({ length, draft }) => [length, draft?.takesBack]),
     ).toEqual([[3, true]]);
     expect(shown?.releases).toEqual([renamed, added]);
+    expect(discarded("cycle-pattern", lengthened.id)[1]).toBe(other);
   });
 
   it("shows a schedule as it is live under the discard, its releases' and patterns' drafts kept", () => {
