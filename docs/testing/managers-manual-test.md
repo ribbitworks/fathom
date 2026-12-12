@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/people.md"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Managers and Teams on People
@@ -117,7 +117,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `9A02` Click once in the row's **Has reports** cell.
   - **Expected:**
     - The box is checked.
-    - A violet ring is before it.
+    - A hollow violet dot is before it.
     - The cell turns yellow.
   - **Notes:**
 
@@ -226,13 +226,13 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The **Reports to** cell reads 'Max Munk'.
     - The **Reports to** cell is yellow.
-    - A violet ring is before 'Max Munk'.
+    - A hollow violet dot is before 'Max Munk'.
     - The **Reporting team** cell reads 'Mobile team'.
     - The **Reporting team** cell is yellow.
     - The **Reporting since** cell holds today's date.
   - **Notes:**
 
-- [ ] `15AF` Select the **⋯** button at the end of the row, then **Discard draft**.
+- [ ] `15AF` Select the **⋯** button at the end of the row, then **Discard private change**.
   - **Expected:**
     - The **Reports to** cell reads 'Atmananda Ganaka' again.
     - The **Reporting team** cell reads 'Payments team'.
@@ -255,10 +255,10 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `B395` Select the word **None** beside **Team name**, type `Fictional Crew`, and press Enter.
   - **Expected:**
     - **Team name** reads `Fictional Crew`.
-    - A violet ring is before `Fictional Crew`.
+    - A hollow violet dot is before `Fictional Crew`.
   - **Notes:**
 
-- [ ] `B0E1` In the table, select the **⋯** button at the end of the 'Lorenza Thiel' row, then **Discard draft**.
+- [ ] `B0E1` In the table, select the **⋯** button at the end of the 'Lorenza Thiel' row, then **Discard private change**.
   - **Expected:**
     - In the details, **Team name** reads "None".
     - The row has no dot.

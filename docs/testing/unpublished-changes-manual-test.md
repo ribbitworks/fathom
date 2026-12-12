@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-11"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Private Changes
@@ -54,7 +54,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `AC61` Look at the top bar, beside the account's name.
   - **Expected:**
-    - It shows **Private (3)**, after a violet ring.
+    - It shows **Private (3)**, after a hollow violet dot.
   - **Notes:**
 
 - [ ] `3DBD` Select **Private (3)**.
@@ -75,7 +75,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `D8C1` Type `Mariana Metz` in the search box above the table.
   - **Expected:** In her row:
     - Nothing in the slot
-    - A violet ring before the new **Site**
+    - A hollow violet dot before the new **Site**
     - The **Site** cell semibold, not yellow
   - **Notes:**
 
@@ -107,7 +107,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `84D8` Select that person's **ID** cell, type `E20002`, and press Enter.
   - **Expected:**
     - The cell reads `E20002`.
-    - A violet ring is before it.
+    - A hollow violet dot is before it.
     - The cell is semibold, not yellow.
     - The top bar shows **Private (4)**.
   - **Notes:**
@@ -221,7 +221,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 **Preconditions:** DRAFT-32's Afterwards done. Signed in with this account. **People** page open.
 
 - [ ] `3D15` Clear the search box above the table, and type `Mariana Metz` in it.
-  - **Expected:** A violet ring before her new **Site**.
+  - **Expected:** A hollow violet dot before her new **Site**.
   - **Notes:**
 
 - [ ] `5B9B` Select the **⋯** button at the end of her row.
@@ -251,7 +251,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 **Preconditions:** DRAFT-33's Afterwards done. Signed in with this account. **People** page open.
 
 - [ ] `05E2` Clear the search box above the table, and type `Mariana Metz` in it.
-  - **Expected:** A violet ring before her new **Site**.
+  - **Expected:** A hollow violet dot before her new **Site**.
   - **Notes:**
 
 - [ ] `10DC` Select the details button in her row.
@@ -285,7 +285,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `A11B` Select **Views**, then **Show departed**. Clear the search box above the table, and type `Viktoria Holmberg` in it.
   - **Expected:**
-    - Her **Position** is after a violet ring, and is semibold, with no yellow.
+    - Her **Position** is after a hollow violet dot, and is semibold, with no yellow.
     - Under her row is a faint yellow row: her name, then another position after a yellow dot.
     - Under that is the light green Live row, with a third position after a green dot.
     - The top bar shows **Private (3)**.
@@ -320,7 +320,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `2C64` Clear the search box above the table, and type `Viktoria Holmberg` in it.
   - **Expected:**
-    - Her **Position** is still after a violet ring, and is semibold.
+    - Her **Position** is still after a hollow violet dot, and is semibold.
     - Under her row is the faint yellow row, with the other position after a yellow dot.
   - **Notes:**
 

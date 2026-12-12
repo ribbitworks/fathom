@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-11"
+last_updated: "2026-12-12"
 ---
 
 # Entering and Saving Data
@@ -95,7 +95,7 @@ Part of [UI Conventions](../ui-conventions.md): fields, choices, entering data f
   - **Drawn by:** `gridEditing` in `apps/web/src/grid-editing.tsx`, with pasting in `apps/web/src/grid-saving.ts`.
   - **Example:** People, Features, and each table on Projects.
 - **The empty row:** Empty rows at the end take new records, their cells blank until something is typed in one, so they aren't taken for records.
-  - **While it's filled in:** A row being filled in has the violet ring in its slot, with no tint, as the private change it will be. The dot's tip and spoken words say New, not saved yet, and what is wrong so far or which required columns are still empty; what is wrong also shows in red after the first value.
+  - **While it's filled in:** A row being filled in has the hollow violet dot in its slot, with no tint, as the private change it will be. The dot's tip and spoken words say New, not saved yet, and what is wrong so far or which required columns are still empty; what is wrong also shows in red after the first value.
   - **Tab:** Tab and Shift+Tab go on to the next cell the role can give a value to, skipping cells it can't change, worked-out ones, such as Release on Features or Team on People, and cells that open a form beside the table. A cell typed in opens for typing; a checkbox or a note takes focus without opening, so Tab never leaves the row for a side panel. On a table with drafts, Tab past the last such cell stays on it, and Enter adds the row.
   - **Enter:** Opens the cell, as in any row, and Enter in the cell's editor adds the row. In a cell with nothing to open, such as a checkbox, Enter adds the row.
   - **On a table without drafts:** No tint, and the dot is in the private violet. The row is added on Enter, on Tab from the last cell Tab goes to, or when focus leaves the row, since there is no draft to keep it in.
@@ -195,7 +195,7 @@ Part of [UI Conventions](../ui-conventions.md): fields, choices, entering data f
 ## Submitting
 
 - **Private until submitted:** A person's changes are private, theirs alone, until they submit them for approval. Others may change the same record meanwhile. Submitting leaves a change private while another account's waiting draft changes the same value, and asks which value to keep where the other is live, or rejected where it stands.
-  - **The top bar:** While they have any, the top bar shows an outlined Private button with the violet ring and how many, such as Private (3). It opens a menu headed Private changes, listing up to ten and how many more, then Submit 3 changes for approval…, Show on Drafts, which opens the Drafts page's Private tab, and, last, in red, Discard 3 changes…, which asks first.
+  - **The top bar:** While they have any, the top bar shows an outlined Private button with the hollow violet dot and how many, such as Private (3). It opens a menu headed Private changes, listing up to ten and how many more, then Submit 3 changes for approval…, Show on Drafts, which opens the Drafts page's Private tab, and, last, in red, Discard 3 changes…, which asks first.
   - **Submit:** Submit submits them all and confirms it in a notification without Undo, such as Submitted 3 changes.
     - **While it submits:** The changes being submitted leave Private as soon as Submit is selected, and Private goes with them when none is left. It comes back, with focus, if submitting fails, asks which value to keep, or leaves changes for another role or another's draft, and, once submitting has taken a second, shows that it is busy. Submit and Discard are turned off meanwhile.
   - **Changes needing another role:** Changes made under another of the user's roles that the role in use can't make stay private, with those that go with them.

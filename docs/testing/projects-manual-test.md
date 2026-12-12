@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/projects.md"]
-last_updated: "2026-12-07"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Projects, Proposals, Customers and Milestones
@@ -180,7 +180,7 @@ Moved to [Drafts of Projects, Proposals, Customers and Milestones](project-draft
 - [ ] `C8EB` Clear the box, type `PRO-9000` and press Enter.
   - **Expected:**
     - **Proposal ID** shows `PRO-9000`.
-    - A violet ring is before `PRO-9000`.
+    - A hollow violet dot is before `PRO-9000`.
     - Under it is 'PR-101'.
     - A green dot is before 'PR-101'.
     - The proposal's row in the table shows `PRO-9000` too.
@@ -256,7 +256,7 @@ Moved to [Drafts of Projects, Proposals, Customers and Milestones](project-draft
   - **Expected:**
     - The list closes.
     - The cell names both features.
-    - The feature just picked has a violet ring before it.
+    - The feature just picked has a hollow violet dot before it.
     - 'Usage Alerts' has no dot before it.
     - The row isn't tinted.
     - Under it, a light green Live row's **Features** cell names 'Usage Alerts' alone.
@@ -329,7 +329,7 @@ Moved to [Drafts of Projects, Proposals, Customers and Milestones](project-draft
 - [ ] `C8D4` Select **Add**.
   - **Expected:**
     - The **New customer** panel is gone.
-    - The **Customers** row names `Testing Ferries`, with a violet ring before it.
+    - The **Customers** row names `Testing Ferries`, with a hollow violet dot before it.
     - The change button in the **Customers** row has focus.
   - **Notes:**
 
@@ -499,8 +499,8 @@ Covered by [PROJ-01](#proj-01-a-team-member-sees-the-projects-read-only).
 - [ ] `0E93` Type `Fictional Quay Lights` in **Name**, and select **Add**.
   - **Expected:**
     - The **New feature** panel closes.
-    - **Features** names 'Fictional Quay Lights' last, with a violet ring before it.
-    - The header's 'Harbour Cranes Upgrade' has a violet ring before it.
+    - **Features** names 'Fictional Quay Lights' last, with a hollow violet dot before it.
+    - The header's 'Harbour Cranes Upgrade' has a hollow violet dot before it.
     - Focus is on **New feature**.
   - **Notes:**
 
@@ -526,11 +526,11 @@ Covered by [PROJ-01](#proj-01-a-team-member-sees-the-projects-read-only).
   - **Expected:**
     - The dialog closes.
     - A `Fictional Region` column is added at the right end of the table, after **Features**.
-    - A violet ring is before `Fictional Region` in its header.
+    - A hollow violet dot is before `Fictional Region` in its header.
   - **Notes:**
 
 - [ ] `A039` Select the `Fictional Region` cell of 'Harbour Cranes Upgrade', type `North Sea` and press Enter.
-  - **Expected:** The cell reads `North Sea`, with a violet ring before it.
+  - **Expected:** The cell reads `North Sea`, with a hollow violet dot before it.
   - **Notes:**
 
 - [ ] `B3E8` Point at 'Harbour Cranes Upgrade' and select the details button at the right of its **Name** cell.
@@ -607,7 +607,7 @@ Proved by automated tests in `apps/web/src/projects-metrics.test.tsx` and `apps/
 
 - [ ] `139F` Select the change button beside **Name**, type a space and `passed` at the end, and press Enter.
   - **Expected:**
-    - **Name** shows 'Factory test passed', with a violet ring before it.
+    - **Name** shows 'Factory test passed', with a hollow violet dot before it.
     - Under it is 'Factory test'.
     - The milestone's row in the table shows the new name too.
   - **Notes:**

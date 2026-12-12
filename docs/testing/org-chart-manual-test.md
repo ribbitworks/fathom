@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/org-chart*", "apps/server/src/data/org-chart.ts", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/org-chart.md"]
-last_updated: "2026-12-11"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Org Chart
@@ -307,7 +307,7 @@ Proved by automated tests in `apps/server/src/org-chart.test.ts` and `apps/web/s
     - The card isn't tinted.
     - The card is taller.
     - It reads `Platform crew`.
-    - A violet ring is before it.
+    - A hollow violet dot is before it.
     - Under that, a green dot before 'Platform team', in grey.
   - **Notes:**
 
@@ -318,7 +318,7 @@ Proved by automated tests in `apps/server/src/org-chart.test.ts` and `apps/web/s
     - Each team has "Led by" and its manager's name under it.
     - Each team whose name is approved has a square button before it holding its colour square, or a dashed square where it has no colour.
     - Each unnamed team reads "Add a name", with no square button; among them is the team led by 'Lorenza Thiel'.
-    - `Platform crew` has a violet ring before it.
+    - `Platform crew` has a hollow violet dot before it.
     - Under `Platform crew`, a green dot before 'Platform team', in grey.
     - 'Observability team' has a yellow dot before it, and no square button.
   - **Notes:**
@@ -464,11 +464,11 @@ Proved by automated tests in `apps/server/src/org-chart.test.ts`.
 - [ ] `DEBB` Select the change button beside **Reports to**, and choose 'Max Munk'.
   - **Expected:**
     - In the panel, **Reports to** reads 'Max Munk'.
-    - A violet ring is before it.
+    - A hollow violet dot is before it.
     - **Reporting since** reads the first day of last month, such as "Oct 1, 2026".
     - On the chart, the card for 'Candice Swift' is under 'Max Munk'.
     - That card isn't tinted.
-    - It has a violet ring before the name.
+    - It has a hollow violet dot before the name.
     - It has no date.
     - A light green copy of her card is under 'Lorenza Thiel'.
     - On that copy, a green dot before her name.
@@ -477,7 +477,7 @@ Proved by automated tests in `apps/server/src/org-chart.test.ts`.
 - [ ] `2AD0` Select **Today** in the date row.
   - **Expected:**
     - **Teams** is back.
-    - On the card for 'Candice Swift' under 'Max Munk', a violet ring comes before her full name.
+    - On the card for 'Candice Swift' under 'Max Munk', a hollow violet dot comes before her full name.
     - Under 'SDET', a grey line reads "From" and the first day of last month, such as "From Oct 1, 2026".
     - Nothing on the card is cut off.
   - **Notes:**

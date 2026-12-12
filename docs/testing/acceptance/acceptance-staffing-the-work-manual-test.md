@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-reviewing-the-plan-manual-test.md", "docs/help/working-as-a-feature-lead.md", "docs/help/working-as-an-engineering-manager.md", "docs/product/roles.md"]
-last_updated: "2026-12-04"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Acceptance, Staffing the Work
@@ -80,21 +80,21 @@ Run the test cases in order, in about 35 minutes, straight after [Reviewing the 
   - **Notes:**
 
 - [ ] `6B1E` Select the **Feature team** cell of `Fictional Gauge Alerts`, press Enter, and choose `Harbour team`.
-  - **Expected:** The cell reads `Harbour team`, with a violet ring before it.
+  - **Expected:** The cell reads `Harbour team`, with a hollow violet dot before it.
   - **Notes:**
 
 - [ ] `085F` Select the **Status** cell of `Fictional Gauge Alerts`, press Enter, and choose **In progress**.
   - **Expected:**
-    - The cell reads "In progress", with a violet ring before it.
+    - The cell reads "In progress", with a hollow violet dot before it.
     - A Live row under it reads "Planned".
   - **Notes:**
 
 - [ ] `12D0` Select the **Effort** cell of `Fictional Gauge Alerts`, above its Live row, type `40`, and press Enter.
-  - **Expected:** The cell reads "40 h", with a violet ring before it.
+  - **Expected:** The cell reads "40 h", with a hollow violet dot before it.
   - **Notes:**
 
 - [ ] `3F4F` Select the **Depends on** cell of `Fictional Gauge Alerts`, above its Live row, press Enter, type `Tide`, and press Enter.
-  - **Expected:** The cell reads `Fictional Tide Tables`, with a violet ring before it.
+  - **Expected:** The cell reads `Fictional Tide Tables`, with a hollow violet dot before it.
   - **Notes:**
 
 ### STAFF-03: The Feature Lead Adds a Member to Her Team
@@ -127,7 +127,7 @@ Run the test cases in order, in about 35 minutes, straight after [Reviewing the 
 
 - [ ] `D59F` Press Enter.
   - **Expected:**
-    - **Members** lists `Bram Oakes`, with a violet ring before his name.
+    - **Members** lists `Bram Oakes`, with a hollow violet dot before his name.
     - On the chart, a card for `Bram Oakes` is under `Harbour team`, and his card under `Tide team` is still there.
   - **Notes:**
 
@@ -180,7 +180,7 @@ Run the test cases in order, in about 35 minutes, straight after [Reviewing the 
 - [ ] `A184` Type `Tide`, and press Tab.
   - **Expected:**
     - The team list closes.
-    - From next month on, each cell names `Tide team` after a violet ring.
+    - From next month on, each cell names `Tide team` after a hollow violet dot.
     - The current month's cell names no team.
   - **Notes:**
 
@@ -204,9 +204,9 @@ Run the test cases in order, in about 35 minutes, straight after [Reviewing the 
 
 - [ ] `DB6C` Select the change button in the **Feature lead** row, type `Ada`, and press Enter.
   - **Expected:**
-    - **Feature lead** reads `Ada Quill`, with a violet ring before it.
+    - **Feature lead** reads `Ada Quill`, with a hollow violet dot before it.
     - Under it, a green dot with nothing after it.
-    - In the **Members** row, `Freya Holt` has a violet ring before her name, followed in grey by "from" and the first day of next month.
+    - In the **Members** row, `Freya Holt` has a hollow violet dot before her name, followed in grey by "from" and the first day of next month.
   - **Notes:**
 
 ### STAFF-07: Two Features Are Given Their Team, and One Is Estimated
@@ -222,17 +222,17 @@ Run the test cases in order, in about 35 minutes, straight after [Reviewing the 
   - **Notes:**
 
 - [ ] `5F2A` Select the **Feature team** cell of `Fictional Tide Tables`, press Enter, and choose `Tide team`.
-  - **Expected:** The cell reads `Tide team`, with a violet ring before it.
+  - **Expected:** The cell reads `Tide team`, with a hollow violet dot before it.
   - **Notes:**
 
 - [ ] `C3D8` Select the **Feature team** cell of `Fictional Lamp Schedule`, press Enter, and choose `Tide team`.
   - **Expected:**
-    - The cell reads `Tide team`, with a violet ring before it.
+    - The cell reads `Tide team`, with a hollow violet dot before it.
     - No **Feature team** cell shows **No feature team**, apart from the Live rows'.
   - **Notes:**
 
 - [ ] `EC4D` Select the **Effort** cell of `Fictional Lamp Schedule`, type `80`, and press Enter.
-  - **Expected:** The cell reads "80 h", with a violet ring before it.
+  - **Expected:** The cell reads "80 h", with a hollow violet dot before it.
   - **Notes:**
 
 - [ ] `B422` Run Submit.
@@ -287,7 +287,7 @@ Run the test cases in order, in about 35 minutes, straight after [Reviewing the 
 - [ ] `27E1` Select **Add**.
   - **Expected:**
     - The form closes.
-    - In the row under `Tide team`, from next month on, each cell reads `Fictional Tide Tables` after a violet ring, with "100%" at its right.
+    - In the row under `Tide team`, from next month on, each cell reads `Fictional Tide Tables` after a hollow violet dot, with "100%" at its right.
     - The current month's cell still reads "Not allocated".
     - A light green Live row is under that row.
   - **Notes:**

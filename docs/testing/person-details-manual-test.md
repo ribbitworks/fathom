@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/person-panel*", "apps/web/src/person-change.ts", "apps/web/src/people-grid.tsx", "apps/web/src/org-chart-page.tsx", "apps/web/src/org-chart-cards.tsx", "apps/web/src/org-chart-canvas.tsx", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/people.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Person Details
@@ -267,7 +267,7 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
 - [ ] `069B` Select 'Kestrel Bay'.
   - **Expected:**
     - **Site** reads 'Kestrel Bay'.
-    - A violet ring is before it.
+    - A hollow violet dot is before it.
     - Under it, a green dot, then 'Corran Quay' in grey.
     - Her **Site** cell in the table reads 'Kestrel Bay' too.
     - Focus is on the change button beside **Site**.
@@ -281,7 +281,7 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
 - [ ] `73E5` Type `Harbour team`, and press Enter.
   - **Expected:**
     - **Team name** reads `Harbour team`.
-    - A violet ring is before it.
+    - A hollow violet dot is before it.
     - Under it, a green dot, then "None" in grey.
   - **Notes:**
 
@@ -301,7 +301,7 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
   - **Expected:**
     - The list closes.
     - **Position** reads 'SDET'.
-    - A violet ring is before it.
+    - A hollow violet dot is before it.
     - 'SDET' under the heading at the top of the panel follows it.
     - Focus is on the change button beside **Position**.
   - **Notes:**
@@ -348,7 +348,7 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
   - **Expected:**
     - The details panel shows 'Lorenza Thiel'.
     - **Team name** reads `Harbour team`.
-    - A violet ring is before it.
+    - A hollow violet dot is before it.
     - Her card shows `Harbour team` too.
   - **Notes:**
 
@@ -457,11 +457,11 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
 
 - [ ] `6D1F` Select **Add**.
   - **Expected:**
-    - The panel's heading: a violet ring, then `Fictional Newcomer`.
+    - The panel's heading: a hollow violet dot, then `Fictional Newcomer`.
     - 'Software Engineer' is under the heading.
     - Change buttons show beside its values.
     - Her row is in the table.
-    - Her row has a violet ring in its slot.
+    - Her row has a hollow violet dot in its slot.
   - **Notes:**
 
 ### DETAILS-12: State Decides Whether a Person or a Planned Hire Is Added

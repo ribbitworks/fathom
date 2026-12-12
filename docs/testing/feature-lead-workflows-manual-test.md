@@ -75,7 +75,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `62AD` Select the change button in the **Feature lead** row, type `Polly`, and press Enter.
   - **Expected:**
-    - **Feature lead** reads 'Polly Smith', with a violet ring before it.
+    - **Feature lead** reads 'Polly Smith', with a hollow violet dot before it.
     - On the chart, the card reading 'Platform reliability' and "No feature lead" is gone.
     - The card of 'Polly Smith' is at the top of the team in its place.
     - 'Platform reliability' is under her position.
@@ -94,8 +94,8 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `34DE` Press Enter.
   - **Expected:**
-    - **Members** lists 'Rosendo Champlin', with a violet ring before his name.
-    - On the chart, a card for him is under 'Polly Smith', with a violet ring before his name.
+    - **Members** lists 'Rosendo Champlin', with a hollow violet dot before his name.
+    - On the chart, a card for him is under 'Polly Smith', with a hollow violet dot before his name.
     - His card in 'Mobile apps' is still there.
   - **Notes:**
 
@@ -166,19 +166,19 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `7E95` Select the row's **Status** cell, press Enter, and choose **In progress**.
   - **Expected:**
-    - The cell reads "In progress", with a violet ring before it.
+    - The cell reads "In progress", with a hollow violet dot before it.
     - The row is faintly yellow.
     - A Live row under it reads "Planned".
   - **Notes:**
 
 - [ ] `41D5` Select the **Effort** cell of the row, above the Live row, type `40`, and press Enter.
-  - **Expected:** The cell reads "40 h", with a violet ring before it.
+  - **Expected:** The cell reads "40 h", with a hollow violet dot before it.
   - **Notes:**
 
 - [ ] `8F31` Open the column menu of **Effort**, and select **Person-days (8 hours)** under **Show in**.
   - **Expected:**
     - The menu closes.
-    - The **Effort** cell of the row above the Live row reads "5 PD", with a violet ring before it.
+    - The **Effort** cell of the row above the Live row reads "5 PD", with a hollow violet dot before it.
   - **Notes:**
 
 - [ ] `D2D0` Open the column menu of **Effort**, and select **Hours** under **Show in**.
@@ -186,7 +186,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Notes:**
 
 - [ ] `7C31` Select the row's **Feature team** cell, press Enter, and choose 'Platform reliability'.
-  - **Expected:** The cell reads 'Platform reliability', with a violet ring before it.
+  - **Expected:** The cell reads 'Platform reliability', with a hollow violet dot before it.
   - **Notes:**
 
 - [ ] `AA36` Select the **Notes** cell of the row, above the Live row.
@@ -202,7 +202,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 - [ ] `BE5C` Select **Save**.
   - **Expected:**
     - The panel closes.
-    - The **Notes** cell reads `Fictional retention note`, with a violet ring before it.
+    - The **Notes** cell reads `Fictional retention note`, with a hollow violet dot before it.
   - **Notes:**
 
 - [ ] `B465` Run Submit.
@@ -345,7 +345,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 - [ ] `3712` Select **Add schedule**.
   - **Expected:**
     - A notification says "Drafted the new schedule."
-    - The table has a `Fictional Side Schedule` row, with a violet ring in its slot.
+    - The table has a `Fictional Side Schedule` row, with a hollow violet dot in its slot.
   - **Notes:**
 
 - [ ] `CB6B` Run Submit.
@@ -369,7 +369,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 - [ ] `39E5` Select the **⋯** button at the right of the first cell of the row for `Fictional Side Schedule`, then **Discard draft**.
   - **Expected:**
     - The menu closes, with no notification.
-    - The `Fictional Side Schedule` row has a violet ring before its name.
+    - The `Fictional Side Schedule` row has a hollow violet dot before its name.
     - Under it, a faint yellow row for `Fictional Side Schedule` has a yellow dot before its name. No row for it is tinted green.
   - **Notes:**
 

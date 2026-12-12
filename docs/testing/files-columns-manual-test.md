@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "apps/server/src/routes/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Files Columns
@@ -50,7 +50,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `ABF1` Select **New column**, type `Papers` in **Name**, choose **Files** in **Type**, then select **Add column**.
   - **Expected:**
     - The dialog closes.
-    - A **Papers** column is at the right end of the table, with a violet ring before its name.
+    - A **Papers** column is at the right end of the table, with a hollow violet dot before its name.
   - **Notes:**
 
 ### FIL-02: Files Are Added in a Person's Details

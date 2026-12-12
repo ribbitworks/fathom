@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/features.md", "docs/standards/ui-conventions.md"]
-last_updated: "2026-12-11"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Features Board
@@ -196,7 +196,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The button reads **Columns: Patches cycles**.
     - The columns are Patches' cycles, the current one second, named such as "Cycle P26.13", each four weeks long.
-    - The second and third columns are each headed with the same patch release: a red dot in a ring and a violet ring, since its rejected draft is back with this account, then a red square and its name, such as "Patch Dec".
+    - The second and third columns are each headed with the same patch release: a red dot in a ring and a hollow violet dot, since its rejected draft is back with this account, then a red square and its name, such as "Patch Dec".
     - No column other than "Later" holds a card.
     - "Later" holds 'Partner Portal', 'Voice Notes' and 'Shift Handover Notes'.
   - **Notes:**
@@ -309,12 +309,12 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `5229` Choose, in the **Target cycle** cell of 'Scheduler API', the cycle after the one it holds.
-  - **Expected:** The cell shows the cycle chosen, with a violet ring before it.
+  - **Expected:** The cell shows the cycle chosen, with a hollow violet dot before it.
   - **Notes:**
 
 - [ ] `B431` Select **Board** in the Table and Board switch.
   - **Expected:**
-    - 'Scheduler API' is in the fourth column, with a violet ring before its name and a yellow **Moved** box after it.
+    - 'Scheduler API' is in the fourth column, with a hollow violet dot before its name and a yellow **Moved** box after it.
     - The card isn't tinted.
     - In the third column, a dimmed card 'Scheduler API' has a green dot before its name.
   - **Notes:**

@@ -12,7 +12,7 @@ A few ideas come up on every step.
 - **Lists:** many columns don't take free text. You pick the value from a list instead, such as a position from the list of positions, so everyone's values are spelled the same way.
 - **Classes:** each list and column has a class, which decides who sees it. **General** is seen by everyone who can open the page. **Personal** is for people's private and HR details, and **Confidential** is for business data not yet announced; only roles allowed to see them do.
 - **Details:** to open something in a table, such as a list, a person or a schedule, point at its row and select the small box beside its name. Its details open beside the table.
-- **Drafts:** most changes you make are drafts. Nobody else sees them until you submit them from **Private** in the top bar, and they go live once someone approves them. A violet ring marks a change only you see, and a yellow dot one that's waiting for approval.
+- **Drafts:** most changes you make are drafts. Nobody else sees them until you submit them from **Private** in the top bar, and they go live once someone approves them. A hollow violet dot marks a change only you see, and a yellow dot one that's waiting for approval.
 
 Because columns pick from lists, you set things up in this order: the lists, then the columns that use them, then the people. New positions and hiring states need approving before anyone can be given them.
 

@@ -24,7 +24,7 @@ See [Drafts](drafts.md) for more.
 
 If your role can't classify data, the list is **General**.
 
-You're done when the list shows in the table, with a violet ring until you submit it from **Private** in the top bar.
+You're done when the list shows in the table, with a hollow violet dot until you submit it from **Private** in the top bar.
 
 ### Add Choices
 
@@ -39,7 +39,7 @@ To add many at once, paste lines into the empty row, one choice per line. A tab 
 
 In **Feature sizes**, also type each size's **Weight**, such as `2.5`. Pasted lines all take the weight typed in the empty row, and the meaning chosen there, in a list with meanings.
 
-You're done when the panel lists your choices, each with a violet ring until you submit them from **Private** in the top bar.
+You're done when the panel lists your choices, each with a hollow violet dot until you submit them from **Private** in the top bar.
 
 ### Change a Choice
 
@@ -47,7 +47,7 @@ You're done when the panel lists your choices, each with a violet ring until you
 1. Make your change.
 1. Press Enter to keep it, or Esc to leave the choice as it was.
 
-You're done when the choice shows a violet ring.
+You're done when the choice shows a hollow violet dot.
 
 ### Put the Choices in Order
 
@@ -83,7 +83,7 @@ To retire or remove a list:
 
 You can also select **Retire list** or **Remove list** at the foot of the **Edit list** dialog. Fathom refuses to retire or remove a list while a column uses it. **Used by** names the approved columns that use it; a column that's still a draft counts too. To bring a retired list back, select **Show retired** in the **Views** menu, then **Restore** in the list's menu.
 
-You're done when the list shows your change: a violet ring, a **Retired** box, or its name struck through.
+You're done when the list shows your change: a hollow violet dot, a **Retired** box, or its name struck through.
 
 ### Change a List's Class
 

@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/people.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Planned Hires on People
@@ -118,7 +118,7 @@ Covered by [HIRE-10](#hire-10-a-person-who-has-left-shows-left).
   - **Expected:**
     - The row is added with an ID starting with "TBD-".
     - Its **Name** reads "SDET, TBD-" followed by the number in its ID, in grey italics.
-    - The row has a violet ring in its slot.
+    - The row has a hollow violet dot in its slot.
   - **Notes:**
 
 ### HIRE-05: Planned Hires Are Pasted From a Text Editor
@@ -143,7 +143,7 @@ Covered by [HIRE-10](#hire-10-a-person-who-has-left-shows-left).
     - `Fictional pasted hire`, with ID `REQ-3001`
     - "Software Engineer, REQ-3002", in grey italics
     - Each reads "Request to hire" in **State**
-    - Each has a violet ring in its slot
+    - Each has a hollow violet dot in its slot
   - **Notes:**
 
 **Afterwards:** Run Discard the Private Changes.
@@ -285,9 +285,9 @@ Covered by [HIRE-07](#hire-07-a-feature-lead-sees-placeholders-only).
   - **Expected:**
     - The form closes.
     - The panel is headed `Fictional new starter`.
-    - A violet ring is before the heading.
+    - A hollow violet dot is before the heading.
     - The 'Backend engineer 2' row no longer has a **Fill** button.
-    - The 'Backend engineer 2' row has a violet ring in its slot.
+    - The 'Backend engineer 2' row has a hollow violet dot in its slot.
   - **Notes:**
 
 - [ ] `B81E` Select the Private button.
@@ -383,9 +383,9 @@ Covered by [HIRE-07](#hire-07-a-feature-lead-sees-placeholders-only).
     - The form closes.
     - The panel is headed with the person chosen in Step `70EB`.
     - Its **Reports to** row reads the name the **Reports to** row showed in Step `70EB`.
-    - A violet ring is before the **Reports to** row.
+    - A hollow violet dot is before the **Reports to** row.
     - Its **Position** row reads the planned hire's position.
-    - A violet ring is before the **Position** row.
+    - A hollow violet dot is before the **Position** row.
   - **Notes:**
 
 ### HIRE-15: Filling a Planned Manager Moves Its Planned Hires
@@ -468,7 +468,7 @@ Covered by the UI test `apps/web/e2e/fill-hire-teams.test.ts`.
 - [ ] `81F0` Select **Fill** at the foot of the panel.
   - **Expected:**
     - The form closes.
-    - The panel is headed `Fictional joiner`, after a violet ring.
+    - The panel is headed `Fictional joiner`, after a hollow violet dot.
   - **Notes:**
 
 - [ ] `F7E2` Select the Private button.

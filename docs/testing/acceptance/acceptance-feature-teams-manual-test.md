@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-reporting-lines-manual-test.md", "docs/help/setting-up-fathom.md", "docs/product/roles.md"]
-last_updated: "2026-12-02"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Acceptance, Feature Teams
@@ -108,8 +108,8 @@ Run the test cases in order, in about 30 minutes, straight after [Reporting Line
 
 - [ ] `F9E7` Select **Add**.
   - **Expected:**
-    - The panel is titled `Tide team`, with a violet ring before it.
-    - **Members** lists `Ada Quill`, `Bram Oakes` and `Cleo Marsh`, each with a violet ring before the name.
+    - The panel is titled `Tide team`, with a hollow violet dot before it.
+    - **Members** lists `Ada Quill`, `Bram Oakes` and `Cleo Marsh`, each with a hollow violet dot before the name.
     - On the chart, a card named `Tide team` reads "No feature lead".
   - **Notes:**
 
@@ -145,7 +145,7 @@ Run the test cases in order, in about 30 minutes, straight after [Reporting Line
 
 - [ ] `688D` Select **Add**.
   - **Expected:**
-    - The panel is titled `Harbour team`, with a violet ring before it.
+    - The panel is titled `Harbour team`, with a hollow violet dot before it.
     - **Feature lead** reads `Dara Finch`.
     - **Members** lists `Dara Finch` and `Emil Stone`.
   - **Notes:**

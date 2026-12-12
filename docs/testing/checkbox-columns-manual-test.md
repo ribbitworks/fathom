@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/db/migrations/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-11-28"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Checkbox Columns
@@ -46,7 +46,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `D6B8` Select **New column**, type `First aider` in **Name**, choose **Checkbox** in **Type**, then select **Add column**.
   - **Expected:**
     - The dialog closes.
-    - A **First aider** column is at the right end of the table, with a violet ring before its name.
+    - A **First aider** column is at the right end of the table, with a hollow violet dot before its name.
     - Each of its cells holds an empty box.
   - **Notes:**
 
@@ -58,7 +58,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `91F4` Select the first row's First aider cell.
   - **Expected:**
-    - The box is ticked, with a violet ring before it.
+    - The box is ticked, with a hollow violet dot before it.
     - It is the same size and colour as a ticked box in the **Has reports** column.
   - **Notes:**
 

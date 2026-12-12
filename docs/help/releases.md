@@ -99,7 +99,7 @@ To change or remove a column later, select its heading, then **Edit column…**.
 
 Each table can have up to 100 added columns, counting drafts to add one. Once it has 100, **New column** is greyed out, saying why. There is room again once a column's removal is approved, or a draft adding one is discarded.
 
-You're done when the new column shows in the table, with a violet ring until you submit it.
+You're done when the new column shows in the table, with a hollow violet dot until you submit it.
 
 ### Change or Remove a Release
 

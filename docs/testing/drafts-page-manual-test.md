@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-11"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Drafts Page
@@ -197,20 +197,20 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
 - [ ] `191C` Read the table.
   - **Expected:**
     - Eleven rows are shown.
-    - The rows of 'Laptop in Equipment', 'Equipment' and 'Mariana Metz' each start with a violet ring, and their **State** reads "Private".
-    - The other eight each start with a red dot in a ring, then a violet ring, and their **State** reads "Rejected". They are the seed's rejected drafts, back with this account.
+    - The rows of 'Laptop in Equipment', 'Equipment' and 'Mariana Metz' each start with a hollow violet dot, and their **State** reads "Private".
+    - The other eight each start with a red dot in a ring, then a hollow violet dot, and their **State** reads "Rejected". They are the seed's rejected drafts, back with this account.
   - **Notes:**
 
 - [ ] `6CC0` Select the details button of the row of 'Equipment'.
   - **Expected:**
-    - The details panel's title reads 'Equipment', after a violet ring.
+    - The details panel's title reads 'Equipment', after a hollow violet dot.
     - Under **Linked to**, **Change** reads 'Laptop in Equipment', as a link, after a small grey key starting `#LIST-`.
     - A dimmed line reads "Nobody else sees these changes until they're submitted."
     - Under it comes the link **Show on Lists**.
   - **Notes:**
 
 - [ ] `53B1` Search for `Harbourside`.
-  - **Expected:** A row's **Record** reads 'Harbourside in Sites', after a red dot in a ring and a violet ring.
+  - **Expected:** A row's **Record** reads 'Harbourside in Sites', after a red dot in a ring and a hollow violet dot.
   - **Notes:**
 
 - [ ] `5374` Select the details button of that row.

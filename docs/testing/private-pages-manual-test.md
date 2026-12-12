@@ -169,16 +169,16 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `4A1E` Type `Review the export`, and press Tab.
   - **Expected:**
     - The **Due** cell of the row being typed in is selected.
-    - A violet ring shows before 'Review the export', with no tint on the row.
+    - A hollow violet dot shows before 'Review the export', with no tint on the row.
   - **Notes:**
 
-- [ ] `4B57` Point at the violet ring before 'Review the export'.
+- [ ] `4B57` Point at the hollow violet dot before 'Review the export'.
   - **Expected:** A tip reads "New, not saved yet".
   - **Notes:**
 
 - [ ] `4C93` Select the **Search** box above the table.
   - **Expected:**
-    - A third row reads 'Review the export', with no ring.
+    - A third row reads 'Review the export', with no dot.
     - A new empty row shows under it.
   - **Notes:**
 

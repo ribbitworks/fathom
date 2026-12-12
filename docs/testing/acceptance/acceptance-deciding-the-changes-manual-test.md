@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-staffing-the-work-manual-test.md", "docs/help/how-work-moves-between-roles.md", "docs/help/working-as-a-product-manager.md", "docs/help/working-as-an-engineering-director.md", "docs/help/mentions.md", "docs/help/discussions.md", "docs/help/keys-and-links.md", "docs/product/roles.md"]
-last_updated: "2026-12-11"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Acceptance, Deciding the Changes
@@ -145,12 +145,12 @@ Run the test cases in order, in about 35 minutes, straight after [Staffing the W
   - **Notes:**
 
 - [ ] `DA9C` Press Enter again.
-  - **Expected:** The **Features** cell names `Fictional Gauge Alerts`, struck through after a violet ring, then `Fictional Tide Tables`.
+  - **Expected:** The **Features** cell names `Fictional Gauge Alerts`, struck through after a hollow violet dot, then `Fictional Tide Tables`.
   - **Notes:**
 
 - [ ] `F142` Select **Show details** in the ⋯ menu of `Fictional Harbour Bid`.
   - **Expected:**
-    - Under **Scope history**, the first row has a violet ring, then `Fictional Gauge Alerts`.
+    - Under **Scope history**, the first row has a hollow violet dot, then `Fictional Gauge Alerts`.
     - Its next line reads "Removed" and today's date, in grey.
   - **Notes:**
 

@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/db/migrations/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-02"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Effort Columns
@@ -73,7 +73,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `2D96` In the first row's Handover cell, type `20` and press Enter.
   - **Expected:**
     - The cell reads "20 h".
-    - It has a violet ring before it.
+    - It has a hollow violet dot before it.
   - **Notes:**
 
 - [ ] `91C4` In the second row's Handover cell, type `-4` and press Enter.
@@ -94,7 +94,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `0F6E` Point at the first row, and select the details button at the right of its **Name** cell.
   - **Expected:**
     - The person's details open beside the table.
-    - Under **Columns**, **Handover** reads "20 hours", with a violet ring before it.
+    - Under **Columns**, **Handover** reads "20 hours", with a hollow violet dot before it.
   - **Notes:**
 
 ### EFF-03: Show In and Metrics

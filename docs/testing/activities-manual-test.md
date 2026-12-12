@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/pages/activities.md", "docs/design/pages/capacity.md"]
-last_updated: "2026-12-11"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Activities
@@ -100,7 +100,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `45A2` Select **Add**.
   - **Expected:**
     - The form closes, and the side panel shows the details of 'Cutover rehearsal'.
-    - 'Cutover rehearsal' shows in the table with a violet ring before its name.
+    - 'Cutover rehearsal' shows in the table with a hollow violet dot before its name.
     - Its **Project** reads 'P-2001 Crane Control'.
     - Its **Status** reads **Possible**.
   - **Notes:**
@@ -113,8 +113,8 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `E450` Select the **Release** cell of 'Operator training', press Enter, and choose 'Platform: Harbor 1'.
   - **Expected:**
-    - **Release** reads 'Platform: Harbor 1' after a violet ring.
-    - **Project** shows a violet ring and nothing after it.
+    - **Release** reads 'Platform: Harbor 1' after a hollow violet dot.
+    - **Project** shows a hollow violet dot and nothing after it.
     - A light green **Live** row under it shows a green dot and nothing after it under **Release**, and 'P-2001 Crane Control' under **Project**.
   - **Notes:**
 
@@ -185,12 +185,12 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `6A1E` Select the **Release** cell of 'Operator training', press Enter, and choose 'Platform: Harbor 1'.
-  - **Expected:** **Release** reads 'Platform: Harbor 1' after a violet ring.
+  - **Expected:** **Release** reads 'Platform: Harbor 1' after a hollow violet dot.
   - **Notes:**
 
 - [ ] `694C` Point at the 'Operator training' row and select the details button at the right of its **Name** cell.
   - **Expected:**
-    - **Release** reads 'Platform: Harbor 1' as a link, after a violet ring.
+    - **Release** reads 'Platform: Harbor 1' as a link, after a hollow violet dot.
     - Under it, the live value reads **None**.
   - **Notes:**
 
@@ -258,8 +258,8 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `41F7` Double-click the **Start** cell of 'Depot rollout', type this year and month, such as `2026-12`, and press **Enter**.
   - **Expected:**
-    - **Start** reads this month, such as "Dec 2026", after a violet ring.
-    - **Team size** reads "0.5", after a violet ring.
+    - **Start** reads this month, such as "Dec 2026", after a hollow violet dot.
+    - **Team size** reads "0.5", after a hollow violet dot.
   - **Notes:**
 
 - [ ] `E5A0` Run Discard the Private Changes.

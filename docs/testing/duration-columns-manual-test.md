@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/db/migrations/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-01"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Duration Columns
@@ -81,7 +81,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `E20E` In the first row's Notice cell, type `3 months` and press Enter.
   - **Expected:**
     - The cell reads "3 mo".
-    - It has a violet ring before it.
+    - It has a hollow violet dot before it.
   - **Notes:**
 
 - [ ] `7B7E` In the second row's Notice cell, type `10` and press Enter.

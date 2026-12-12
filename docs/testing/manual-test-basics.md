@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["docs/testing/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-09"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test Basics
@@ -186,10 +186,10 @@ This deletes the installation's containers, its database, its secrets and its fo
   - A job's links: the link beside a job or task opens the page where it is done, and its **Help** link opens its section of the role's Help page.
 - **Appearance menu:** the choices **System**, **Light** and **Dark** under **Appearance** in the account menu.
 - **Role menu:** the choices under **Role** in the account menu, one for each role the account holds, shown only for an account with more than one role.
-- **Private button:** the button in the top bar, after a violet ring, that reads **Private** followed by the number of the account's private changes, such as **Private (4)**. It opens a menu listing the changes, then **Submit 4 for approval…**, **Show on Drafts** and **Discard 4…**.
+- **Private button:** the button in the top bar, after a hollow violet dot, that reads **Private** followed by the number of the account's private changes, such as **Private (4)**. It opens a menu listing the changes, then **Submit 4 for approval…**, **Show on Drafts** and **Discard 4…**.
 - **Mark:** a dot just before what a draft changes, such as a record's name, a value, a part such as a team's member, or a column's name, with no words beside it. Pointing at a dot shows its words, such as **Draft: added**.
   - Yellow: while the draft waits for approval.
-  - Violet ring: for the account's own private changes, which tint nothing.
+  - Hollow violet dot: for the account's own private changes, which tint nothing.
   - Red in a ring: once the draft is rejected.
   - Green: marks a live value, the record as it is now, in a Live row or under a drafted value, and, under **Live only**, what a waiting draft would change.
   - Struck through: a removed record or part is struck through after its dot.

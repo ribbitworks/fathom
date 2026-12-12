@@ -37,7 +37,7 @@ You're done when the page opens, and shows last under **Mine**.
 1. Open the page from **Mine**.
 1. Type the first column's value in the empty row at the end of the table, and press Enter.
 
-   The row is also saved when you Tab out of its last cell, or select anywhere outside it. Until it's saved, a violet ring before it says it's new.
+   The row is also saved when you Tab out of its last cell, or select anywhere outside it. Until it's saved, a hollow violet dot before it says it's new.
 1. To change a value, select its cell.
 1. Start typing, or press Enter to change what's there.
 1. Press Enter to keep the change.

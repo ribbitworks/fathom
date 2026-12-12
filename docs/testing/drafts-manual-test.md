@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-11"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Drafts of People, Lists and Columns
@@ -62,7 +62,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `3D34` Look at the last two column headers.
   - **Expected:**
-    - A red dot in a ring and a violet ring before **Previous site**
+    - A red dot in a ring and a hollow violet dot before **Previous site**
     - A yellow dot before **Skills**
   - **Notes:**
 
@@ -176,7 +176,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `67D6` Select the **Previous site** column name to open its column menu.
   - **Expected:**
-    - A red dot in a ring and a violet ring, then **Rejected, added**
+    - A red dot in a ring and a hollow violet dot, then **Rejected, added**
     - Under them, **Reason:** 'Fictional reason: a previous site is not needed yet.'
     - **Discard private change**
     - No **Approve…** and no **Reject…**
@@ -214,8 +214,8 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `4C9E` Select the details button of 'Positions'.
   - **Expected:**
     - A panel opens with 'Positions' at the top.
-    - A red dot in a ring and a violet ring are before the description under it.
-    - 'Engineering Manager', the first choice, has a red dot in a ring and a violet ring before it.
+    - A red dot in a ring and a hollow violet dot are before the description under it.
+    - 'Engineering Manager', the first choice, has a red dot in a ring and a hollow violet dot before it.
     - That choice has no box.
     - 'Architect': a yellow dot, then its name struck through.
   - **Notes:**
@@ -295,7 +295,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `5C1A` In the row 'Scheduler API', select the **Name** cell, replace its text with `Scheduler Service`, then press Enter.
   - **Expected:**
-    - The cell reads `Scheduler Service`, with a violet ring before it.
+    - The cell reads `Scheduler Service`, with a hollow violet dot before it.
     - The top bar shows **Private (2)**.
   - **Notes:**
 

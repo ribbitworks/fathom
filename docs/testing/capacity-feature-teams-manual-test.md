@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/capacity-feature-teams*", "apps/web/src/team-months*", "apps/web/src/team-labels*", "apps/server/src/data/feature-team-held-changes.ts", "apps/server/src/data/feature-team-month-cells.ts", "apps/server/src/data/feature-team-undo.ts", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/capacity.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Capacity's Feature Teams
@@ -243,7 +243,7 @@ Covered by [CAP-14](capacity-manual-test.md#cap-14-a-role-that-sees-no-tab-has-n
 - [ ] `F1A6` Press Enter.
   - **Expected:**
     - 'Christiano Schweisfurth' is still in the list of members.
-    - A violet ring is before his name.
+    - A hollow violet dot is before his name.
     - His name is struck through.
   - **Notes:**
 
@@ -256,7 +256,7 @@ Covered by [CAP-14](capacity-manual-test.md#cap-14-a-role-that-sees-no-tab-has-n
     - The row of 'Christiano Schweisfurth' isn't tinted.
     - A light green Live row is under it.
     - In that row, the cell two months ago names 'Payments core' with no dot.
-    - From last month on, the cells name 'Payments core' after a violet ring.
+    - From last month on, the cells name 'Payments core' after a hollow violet dot.
     - Those names are struck through.
     - In the light green row, from last month on, each 'Payments core' has a green dot before its square.
   - **Notes:**
@@ -320,7 +320,7 @@ Covered by [CAP-14](capacity-manual-test.md#cap-14-a-role-that-sees-no-tab-has-n
     - The row isn't tinted.
     - A light green Live row is under it.
     - The cells before the one selected name no team.
-    - From the cell selected on, each cell names 'Payments core' after a violet ring.
+    - From the cell selected on, each cell names 'Payments core' after a hollow violet dot.
   - **Notes:**
 
 - [ ] `D42A` Select the **Org chart** page in the left-hand menu.
@@ -335,7 +335,7 @@ Covered by [CAP-14](capacity-manual-test.md#cap-14-a-role-that-sees-no-tab-has-n
   - **Expected:**
     - The team panel opens, titled 'Payments core'.
     - 'Delbert Heidenreich' is in the **Members** row.
-    - A violet ring is before his name.
+    - A hollow violet dot is before his name.
     - After his name, in grey, "from" and the first day of the month two months after the current one, such as "from Jan 1, 2027".
   - **Notes:**
 
@@ -352,7 +352,7 @@ Covered by [CAP-14](capacity-manual-test.md#cap-14-a-role-that-sees-no-tab-has-n
 - [ ] `8E9A` Press Delete.
   - **Expected:**
     - The row isn't tinted.
-    - In the cell and every cell to its right, 'Payments core' has a violet ring before its square.
+    - In the cell and every cell to its right, 'Payments core' has a hollow violet dot before its square.
     - Those names are struck through.
   - **Notes:**
 
@@ -477,7 +477,7 @@ Proved by automated tests in `apps/server/src/feature-teams-months.test.ts`.
 
 - [ ] `A0D8` Select its cell in the first month not shaded, press Enter, type `Pay`, then press Tab.
   - **Expected:**
-    - That cell and each later one name 'Payments core', after a hollow dot.
+    - That cell and each later one name 'Payments core', after a hollow violet dot.
     - The shaded cells stay empty.
     - The **Private** button reads "Private (1)".
   - **Notes:**
