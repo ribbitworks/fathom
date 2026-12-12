@@ -96,6 +96,30 @@ describe("a hire's draft", () => {
     ).toBe(409);
   });
 
+  it("shows another editor its draft rejected where it stands, with the reason, beside their private change", async () => {
+    const id = await liveHire();
+    await changed(id, { requisition: unique("Fictional-In-Place") });
+    await rejectedInPlace(
+      test,
+      { type: "planned-hire", id },
+      "Fictional reason",
+    );
+    const other = await test.signedIn("workforce-administrator");
+    await ok(
+      await send(
+        other,
+        "PATCH",
+        `/api/planned-hires/${id}`,
+        { stateId: recruiting },
+        { publish: false },
+      ),
+    );
+    expect((await hireSeen(id, other))?.draft?.shared).toMatchObject({
+      state: "rejected",
+      reason: "Fictional reason",
+    });
+  });
+
   it("is decided only by Approvers who see people and Confidential data, and only when there", async () => {
     const id = await liveHire();
     await changed(id, { stateId: open });

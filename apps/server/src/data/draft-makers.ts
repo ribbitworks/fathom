@@ -625,31 +625,27 @@ export async function readDraftAuthors(
       .orderBy(...publishedInOrder);
     for (const { recordId, roleId } of rows) roleOf.set(recordId, roleId);
   }
-  const granted = await readGranted(
-    reader,
-    [...roleOf.values()].filter((roleId): roleId is string => roleId !== null),
-  );
+  const granted = await readGranted(reader, [...roleOf.values()]);
   return new Map(
     [...roleOf].map(([recordId, roleId]) => [
       recordId,
-      {
-        permissions: withImplied(
-          roleId === null ? [] : (granted.get(roleId) ?? []),
-        ),
-      },
+      // Every role asked for is read.
+      { permissions: withImplied(granted.get(roleId) as string[]) },
     ]),
   );
 }
 
-// The permissions each role given grants, read once for them all.
+// The permissions each role given grants, read once for them all, and none for no role, as a change
+// the seed made records.
 export async function readGranted(
   reader: Pick<Database, "select">,
-  roleIds: readonly string[],
-): Promise<Map<string, string[]>> {
-  const granted = new Map<string, string[]>(
+  roleIds: readonly (string | null)[],
+): Promise<Map<string | null, string[]>> {
+  const granted = new Map<string | null, string[]>(
     [...new Set(roleIds)].map((id) => [id, []]),
   );
-  for (const chunk of inChunks([...granted.keys()])) {
+  const asked = [...granted.keys()].filter((id): id is string => id !== null);
+  for (const chunk of inChunks(asked)) {
     for (const { roleId, permission } of await reader
       .select({
         roleId: rolePermissions.roleId,
@@ -657,7 +653,7 @@ export async function readGranted(
       })
       .from(rolePermissions)
       .where(inArray(rolePermissions.roleId, chunk))) {
-      granted.get(roleId)?.push(permission);
+      (granted.get(roleId) as string[]).push(permission);
     }
   }
   return granted;

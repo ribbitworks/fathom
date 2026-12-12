@@ -12,6 +12,7 @@ import { type Change, recordChanges } from "./changes.ts";
 import { setRejection } from "./drafts.ts";
 import { refuseDiscardingOthers } from "./record-discards.ts";
 import {
+  allGeneral,
   clearedRejection,
   type Draft,
   requireRejected,
@@ -132,7 +133,7 @@ export async function resubmitListDraft(
     return recordChanges(
       transaction,
       maker,
-      clearedRejection(id, () => "general", undefined, draft, recordType),
+      clearedRejection(id, allGeneral, undefined, draft, recordType),
       "resubmission",
     );
   });
