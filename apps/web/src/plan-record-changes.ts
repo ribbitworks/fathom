@@ -18,6 +18,7 @@ import { withPendingChange } from "./pending-changes.ts";
 import { noValues, withCellChange } from "./added-columns.ts";
 import type { CellChange, CellSource } from "./cell-kinds.tsx";
 import { pendingDraft, unsavedKeyNumber } from "./drafts.ts";
+import { discardedRecord } from "./live-records.ts";
 import { livePlanRecords, type PlanChange } from "./plan-table.tsx";
 import {
   namersIn,
@@ -144,6 +145,4 @@ export const removing = (record: PlanRecord): PlanRecord => ({
 });
 
 export const discarded = (record: PlanRecord): PlanRecord | undefined =>
-  record.draft?.action === "created"
-    ? undefined
-    : livePlanRecords([record]).at(0);
+  discardedRecord(record, livePlanRecords);

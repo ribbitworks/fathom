@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import {
   countedRecords,
+  discardedRecord,
   liveFields,
   withLiveHeld,
   withPrivateUndone,
@@ -94,6 +95,111 @@ describe("the records as everyone else sees them", () => {
     expect(shared?.draft).toMatchObject({ changed: ["f1"], state: "waiting" });
     expect(shared?.draft?.takesBack).toBeUndefined();
     expect(shared?.draft?.unpublished).toBeUndefined();
+  });
+});
+
+describe("a record once its draft is discarded", () => {
+  const drafted = gadget("g1", {
+    values: { f1: ["c2"], f2: ["c3"] },
+    draft: {
+      ...waiting,
+      action: "changed",
+      changed: ["f1"],
+      live: { values: { f1: ["c1"] }, links: {} },
+      changedBy: { f1: "Fictional Maker" },
+    },
+  });
+
+  it("is, under a published draft, live under the user's taking back of it, holding only what it changes", () => {
+    const taken = discardedRecord(drafted, liveGadgets);
+    expect(taken?.values).toEqual({ f1: ["c1"], f2: ["c3"] });
+    expect(taken?.draft).toMatchObject({
+      changed: [],
+      unpublished: true,
+      takesBack: true,
+    });
+    expect(taken?.draft).not.toHaveProperty("uses");
+    expect(taken?.draft?.shared).toEqual({
+      action: "changed",
+      state: "waiting",
+      fields: { values: { f1: ["c2"] }, links: {} },
+      changed: ["f1"],
+      changedBy: { f1: "Fictional Maker" },
+      reason: undefined,
+    });
+  });
+
+  const publishedDraft = {
+    action: "changed" as const,
+    state: "waiting" as const,
+    fields: { values: { f1: ["c2"] }, links: {} },
+    changed: ["f1"],
+  };
+  const privately = (more: object) =>
+    gadget("g1", {
+      values: { f1: ["c1"] },
+      draft: {
+        ...waiting,
+        action: "changed",
+        changed: [],
+        live: { values: { f1: ["c1"] }, links: {} },
+        unpublished: true,
+        shared: publishedDraft,
+        ...more,
+      },
+    });
+
+  it("is, under the user's taking back of a published draft, as that draft makes it", () => {
+    const back = discardedRecord(privately({ takesBack: true }), liveGadgets);
+    expect(back?.values).toEqual({ f1: ["c2"] });
+    expect(back?.draft).toMatchObject({ changed: ["f1"], state: "waiting" });
+    expect(back?.draft?.unpublished).toBeUndefined();
+  });
+
+  it("is, under a private change over a published draft, live under the user's taking back of that draft", () => {
+    const taken = discardedRecord(
+      privately({ changed: ["f1"], values: { f1: ["c3"] } }),
+      liveGadgets,
+    );
+    expect(taken?.draft).toMatchObject({ changed: [], takesBack: true });
+    expect(taken?.draft?.shared).toBe(publishedDraft);
+  });
+
+  it("is, under a private change over no published draft, as it is live", () => {
+    const record = gadget("g1", {
+      values: { f1: ["c3"] },
+      draft: {
+        ...waiting,
+        action: "changed",
+        changed: ["f1"],
+        live: { values: { f1: ["c1"] }, links: {} },
+        unpublished: true,
+      },
+    });
+    const live = discardedRecord(record, liveGadgets);
+    expect(live?.values).toEqual({ f1: ["c1"] });
+    expect(live?.draft).toBeUndefined();
+  });
+
+  it("is as it is with no draft", () => {
+    const record = gadget("g1", {});
+    expect(discardedRecord(record, liveGadgets)).toEqual(record);
+  });
+
+  it("is none where the draft only adds it", () => {
+    const added = gadget("g1", {
+      draft: {
+        ...waiting,
+        action: "created",
+        changed: [],
+        live: { values: {}, links: {} },
+      },
+    });
+    expect(discardedRecord(added, liveGadgets)).toBeUndefined();
+  });
+
+  it("is none where the records as they are live leave it out", () => {
+    expect(discardedRecord(drafted, () => [])).toBeUndefined();
   });
 });
 

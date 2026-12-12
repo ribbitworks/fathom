@@ -6,16 +6,12 @@
 import {
   askedAsShown,
   type ColumnValue,
-  type ColumnValueMap,
-  columnValueMaps,
   columnValueMapsOf,
   type DecidedKind,
   type List,
   type Person,
-  type PersonDraft,
   type ShownAsAskedMap,
   shownAsAskedMaps,
-  type SomeColumnValues,
   type SomeRequestedColumnValues,
 } from "@fathom/shared";
 import { kept, withoutColumnValues } from "./added-columns.ts";
@@ -28,7 +24,8 @@ import {
   hireRequest,
   resubmitHireDraft,
 } from "./hires.ts";
-import { withLiveValues } from "./live-records.ts";
+import { discardedRecord } from "./live-records.ts";
+import { liveAmong } from "./people-departed.ts";
 import type { PeopleActions } from "./people-grid.tsx";
 import {
   addedNames,
@@ -73,31 +70,6 @@ function adding(id: string, request: RowRequest): Person {
     // A draft adding someone changes everything, so names nothing in particular.
     draft: pendingDraft("created", { values: {}, links: {} }),
   };
-}
-
-// A person as they are live, without their draft. A web link column the draft changes that is not
-// in the live links had no link.
-function asLive(person: Person, draft: PersonDraft): Person {
-  const held: SomeColumnValues = person;
-  const drafted: SomeColumnValues = draft.live;
-  const live: Person = {
-    ...person,
-    ...(withoutColumnValues(draft.live) as Partial<Person>),
-    values: { ...person.values, ...draft.live.values },
-    ...columnValueMapsOf(
-      columnValueMaps,
-      <Name extends ColumnValueMap>(map: Name) =>
-        /* eslint-disable security/detect-object-injection -- the map is one of the person's own */
-        withLiveValues<ColumnValue<Name>>(
-          held[map],
-          draft.changed,
-          drafted[map],
-        ),
-      /* eslint-enable security/detect-object-injection */
-    ),
-  };
-  delete live.draft;
-  return live;
 }
 
 // A person drafted to be removed, as the table shows it before it is saved.
@@ -253,11 +225,13 @@ export function peopleRecordActions({
       save({
         next: (data) => ({
           ...data,
-          people: gone
-            ? data.people.filter((other) => other.id !== person.id)
-            : data.people.map((other) =>
-                other.id === person.id ? asLive(other, draft) : other,
-              ),
+          people: data.people.flatMap((other) => {
+            if (other.id !== person.id) return [other];
+            const shown = discardedRecord(other, (records) =>
+              liveAmong(data.people, records),
+            );
+            return shown === undefined ? [] : [shown];
+          }),
         }),
         save: () =>
           isHire(person)
