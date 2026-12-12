@@ -218,7 +218,7 @@ Run the test cases in order, in about 35 minutes, straight after [Staffing the W
 - [ ] `4E85` Select **Private (1)** in the top bar, then **Submit 1 change for approval…**.
   - **Expected:**
     - A dialog titled "Submit 1 change?" opens.
-    - Its first line reads "Someone else also changed Fictional Pier Lights's Owner.", then "It was Odile Brandt." in grey.
+    - Its first line reads "Someone else also changed the project Fictional Pier Lights's Owner.", then "It was Odile Brandt." in grey.
     - Under it, two sides: `Ada Quill`, with "Private" under the name, and `Dara Finch`, with "Live" under the name.
     - **Submit 1 change** is greyed out.
   - **Notes:**
