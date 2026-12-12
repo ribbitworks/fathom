@@ -48,6 +48,13 @@ export const discardWords = (
 ): string =>
   draft?.unpublished === true ? "Discard private change" : "Discard draft…";
 
+// The draft a discard is about, in the words its question and its notification share.
+export const draftSubject = (name: string, adding: boolean): string =>
+  adding ? `the draft adding ${name}` : `the draft of ${name}`;
+
+export const discardedWords = (subject: string): string =>
+  `Discarded ${subject}.`;
+
 // What a draft does to its item, in a word, where it does more than change a value.
 type ChangeWord =
   "moved" | "added" | "removed" | "reordered" | "retired" | "restored";

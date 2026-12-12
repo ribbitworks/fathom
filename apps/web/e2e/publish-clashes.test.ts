@@ -38,11 +38,10 @@ const ok = async (sent: Promise<{ ok: boolean; body: unknown }>) => {
   expect(answer.ok, JSON.stringify(answer.body)).toBe(true);
 };
 
-// The person's draft taken back, by one who changed it, published, so the next run starts from the
-// person as they are live.
+// The person's draft taken back, by one who changed it, which a discard does for everyone at once,
+// so the next run starts from the person as they are live.
 async function discardDraft(page: Page, id: string) {
   await send(page, "DELETE", `/api/people/${id}/draft`);
-  await send(page, "POST", "/api/unpublished/publish", personOnly(id));
 }
 
 // The Workforce Administrator's private rename of someone with no draft, and the Engineering

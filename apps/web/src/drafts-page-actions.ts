@@ -3,6 +3,7 @@
 // What the Drafts page's menus do to a published draft: discard it, or resubmit it once rejected,
 // through its kind's own requests, each undone as any change is.
 
+import { discardedWords, draftSubject } from "./draft-marks.ts";
 import { useState } from "react";
 import { draftedReads } from "./drafted-reads.ts";
 import {
@@ -10,13 +11,8 @@ import {
   discardUndoable,
   resubmitTarget,
 } from "./draft-targets.ts";
-import {
-  discardedWords,
-  draftSubject,
-  useAskDiscard,
-} from "./discard-draft.tsx";
+import { notifyDiscarded, useAskDiscard } from "./discard-draft.tsx";
 import { discardRemoves } from "./grid-drafts.ts";
-import { notifySuccess } from "./notices.tsx";
 import type { DraftRow } from "./drafts-table.tsx";
 import { withTicks } from "./row-ticks.tsx";
 import { useSaving } from "./saving.ts";
@@ -80,7 +76,7 @@ export function useDraftsPageActions({
           },
           onSaved: (changeSetId, before) => {
             if (!undoable) {
-              if (changeSetId !== null) notifySuccess(discardedWords(subject));
+              notifyDiscarded(subject, changeSetId);
               return;
             }
             done(

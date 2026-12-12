@@ -3,6 +3,7 @@
 // What the plan's tables and details panels do to their records: add, change, remove, discard and
 // resubmit them, and ask to decide their drafts.
 
+import { draftSubject } from "./draft-marks.ts";
 import type {
   Asking,
   DecidedKind,
@@ -15,13 +16,8 @@ import type {
 } from "@fathom/shared";
 import { allOf, withRemovalReason } from "@fathom/shared";
 import type { CellChange } from "./cell-kinds.tsx";
-import {
-  type AskDiscard,
-  discardedWords,
-  draftSubject,
-} from "./discard-draft.tsx";
+import { type AskDiscard, notifyDiscarded } from "./discard-draft.tsx";
 import { discardRemoves } from "./grid-drafts.ts";
-import { notifySuccess } from "./notices.tsx";
 import { type Decision, decisionFor } from "./draft-decisions.ts";
 import { draftSentAgain, type DraftSelection, noDrafts } from "./drafts.ts";
 import type { MilestoneMenu } from "./plan-record-details.tsx";
@@ -98,7 +94,7 @@ export function planRecordActions({
         failure: `Fathom could not discard the draft of ${record.name}.`,
         onSaved: (changeSetId, before) => {
           undoable(null, before);
-          if (changeSetId !== null) notifySuccess(discardedWords(subject));
+          notifyDiscarded(subject, changeSetId);
         },
       });
     });

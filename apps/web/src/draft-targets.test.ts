@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   type DraftTarget,
   discardTarget,
+  discardUndoable,
   resubmitTarget,
   targetSelection,
 } from "./draft-targets.ts";
@@ -80,4 +81,18 @@ describe("a draft named by its record", () => {
       expect(await resubmitTarget(target)).toBe(changeSetId);
     },
   );
+});
+
+describe("whether a discard can be undone", () => {
+  it("can be for people, lists, columns and the planning settings, but not the plan's records", () => {
+    expect(discardUndoable({ kind: "person", id: "p1" })).toBe(true);
+    expect(discardUndoable({ kind: "list", listId: "l1" })).toBe(true);
+    expect(
+      discardUndoable({
+        kind: "record",
+        ref: { type: "planning-settings", id: "s1" },
+      }),
+    ).toBe(true);
+    expect(discardUndoable({ kind: "record", ref })).toBe(false);
+  });
 });

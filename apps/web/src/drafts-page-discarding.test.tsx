@@ -7,15 +7,23 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { notAllowedMessage } from "./api.ts";
-import { confirmDiscard } from "./test-support.tsx";
+import {
+  fictionalRelease,
+  fictionalStream,
+  streamsAnswer,
+} from "./test-releases.ts";
+import { confirmDiscard, recordDraft } from "./test-support.tsx";
 import { draftPanelId } from "./drafts-panel.tsx";
 import {
   draft,
   openDrafts,
   peopleWith,
+  noPlan,
+  noPlanChoices,
   person,
   rejected,
   s1,
+  session,
 } from "./test-drafts-page.tsx";
 
 afterEach(() => {
@@ -256,5 +264,40 @@ describe("a published draft on the Drafts page", () => {
     expect(await rowMenuItems("Avery Fictional")).not.toContain(
       "Discard draft…",
     );
+  });
+
+  it("says a release's draft is discarded, offering no Undo, since the server can't undo it", async () => {
+    // Given a release's draft the user may discard
+    const release = fictionalRelease({ draft: recordDraft() });
+    const { fetch } = await openDrafts(
+      {
+        "GET /api/session": session([
+          "features:edit",
+          "features:view",
+          "plan:view",
+        ]),
+        "GET /api/projects": noPlan,
+        "GET /api/projects/choices": noPlanChoices,
+        "GET /api/release-streams": streamsAnswer([
+          fictionalStream({ releases: [release] }),
+        ]),
+        [`DELETE /api/records/release/${release.id}/draft`]: saved,
+      },
+      "/drafts?tab=all",
+    );
+
+    // When it is discarded from its row
+    await discardFromRow("Fictional One in Fictional Majors");
+
+    // Then the notification says so, with no Undo
+    expect(
+      await screen.findByText(
+        "Discarded the draft of Fictional One in Fictional Majors.",
+      ),
+    ).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+    expect(sentTo(fetch, "DELETE")).toEqual([
+      `/api/records/release/${release.id}/draft`,
+    ]);
   });
 });

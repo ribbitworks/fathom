@@ -59,7 +59,7 @@ import {
 import type { CellRecord, GridRecord } from "./record-table.ts";
 import { withCellChange } from "./added-columns.ts";
 import type { CellChange } from "./cell-kinds.tsx";
-import { recordMark } from "./draft-marks.ts";
+import { recordMark, draftSubject } from "./draft-marks.ts";
 
 export const releaseStreamsQuery = queryOptions({
   queryKey: ["release-streams"],
@@ -471,30 +471,22 @@ export const withDraftDiscarded = (
   );
 };
 
-const namedOfKind = (
-  streams: readonly ReleaseStream[],
-  type: RecordRef["type"],
-): readonly { id: string; name: string }[] => {
-  if (type === "release-stream") return streams;
-  return type === "release" ? streams.flatMap(({ releases }) => releases) : [];
-};
-
-// The name a discard of a record's draft gives it, and whether the discard takes it away: a
-// schedule's or release's own, or, for cycles, their schedule's.
-export function discardNaming(
-  data: ReleaseStreams,
-  ref: RecordRef,
-): { name: string; adding: boolean } | undefined {
+// The words a discard of a record's draft names it by: a schedule's or release's own name, or, for
+// cycles, their schedule's, saying whether the discard takes the record away.
+export function discardSubject(data: ReleaseStreams, ref: RecordRef): string {
   const named = (streams: readonly ReleaseStream[]) =>
     ref.type === "cycle-pattern"
       ? streams.find(({ patterns }) => patterns.some(({ id }) => id === ref.id))
-      : namedOfKind(streams, ref.type).find(({ id }) => id === ref.id);
+      : (ref.type === "release-stream"
+          ? streams
+          : streams.flatMap(({ releases }) => releases)
+        ).find(({ id }) => id === ref.id);
   const before = named(data.streams);
-  if (before === undefined) return undefined;
+  if (before === undefined) return "the draft";
   const adding =
     ref.type !== "cycle-pattern" &&
     named(withDraftDiscarded(data, ref).streams) === undefined;
-  return { name: before.name, adding };
+  return draftSubject(before.name, adding);
 }
 
 // The tables sent with the schedules that take added columns, by where the data holds them.
