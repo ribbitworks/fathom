@@ -321,6 +321,18 @@ export function withDraftsUndone<
   });
 }
 
+// A private change made to undo to the published draft it stands over: undoing a change whose live
+// values are that draft's puts those back.
+export const undoneToShared = <Draft extends object>(
+  draft: Draft,
+  shared: { changed: string[]; fields: object },
+) => ({
+  ...draft,
+  action: "changed" as const,
+  changed: shared.changed,
+  live: shared.fields,
+});
+
 // The records as everyone else sees them: each the user changed privately put back as the published
 // draft it stands over makes it, keeping that draft, or as it is live where it stands over none.
 export function withPrivateUndone<Rec extends GridRecord>(
@@ -331,20 +343,11 @@ export function withPrivateUndone<Rec extends GridRecord>(
     draft?.unpublished === true && draft.shared !== undefined
       ? { draft, shared: draft.shared }
       : undefined;
-  // Undoing a change whose live values are the shared draft's puts those back.
   const asShared = records.map((record) => {
     const over = overShared(record);
     return over === undefined
       ? record
-      : {
-          ...record,
-          draft: {
-            ...over.draft,
-            action: "changed",
-            changed: over.shared.changed,
-            live: over.shared.fields,
-          },
-        };
+      : { ...record, draft: undoneToShared(over.draft, over.shared) };
   });
   const undone = new Map(
     withDraftsUndone(
