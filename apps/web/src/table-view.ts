@@ -114,6 +114,9 @@ export interface TableColumn<Row> {
   // from other details or a proposal's features' total effort, which sorting, filtering, and
   // searching take as its value.
   standIn?: (row: Row) => string;
+  // A cell's words in an exported file, where its value alone would lose what the cell shows, such
+  // as a month's allocations with their percentages.
+  inFile?: (row: Row) => string;
   // For choice columns: the choices an empty cell shows in grey in their place, which sorting,
   // filtering, and searching take as its value, since a reader can't tell them from chosen ones.
   filledIn?: (row: Row) => string[];

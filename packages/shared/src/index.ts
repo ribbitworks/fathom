@@ -537,6 +537,12 @@ export {
   heldData,
   heldTiers,
   isFixedClassTable,
+  isMonthGridTable,
+  classedDetails,
+  monthGridColumnSchema,
+  type MonthGridTable,
+  monthGridTables,
+  monthGridTableSchema,
 } from "./exports.ts";
 export {
   isNumberValue,

@@ -105,6 +105,15 @@ See [Saved views](saved-views.md#save-a-view).
 
 You're done when the **Views** button shows the view's name.
 
+### Export the Grid
+
+1. Select the **Export** button at the right of the page's heading. Its icon is an arrow pointing down to a line.
+1. Choose **CSV file** or **TSV file**.
+1. If Fathom asks first, select **Export**. It asks when the months hold Personal or Confidential data: people's start and end dates, on **Feature teams** their feature team dates, and the hiring plan when planned hires are in the file.
+1. Choose where to save it, if your browser asks.
+
+The file has a row per person and planned hire, and a column per month of the grid. A month names the person's feature teams, or what they're allocated to with its share, such as Checkout 50%, and starts with Not employed in a month outside their employment. You're done when the file is saved. See [People](people.md#export-people) for the rest of what a file holds.
+
 ### Put Someone on a Feature Team From a Month
 
 1. In **Feature teams**, select the person's cell in the month the change starts.

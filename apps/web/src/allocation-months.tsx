@@ -3,6 +3,7 @@
 // The allocations grid: who is allocated to what, month by month, with each month's total against
 // the time available.
 
+import { joiner } from "./exports.ts";
 import {
   type Allocation,
   allocatedTotal,
@@ -414,6 +415,16 @@ export function allocationMonthsTable({
             outside={outsideWords(row, teamMonths.months, month)}
           />
         ),
+      // Each work with its percentage, less work a draft takes off, which the cell strikes through.
+      inFile: (row, month) =>
+        row.allocated
+          .get(month)
+          ?.filter(
+            ({ drafted, shownLive }) =>
+              drafted !== "removed" || shownLive === true,
+          )
+          .map(({ name, percentage }) => `${name} ${String(percentage)}%`)
+          .join(joiner) ?? "",
       readOnly: () => true,
       groupings: [
         ...monthGroupings<AllocationRow>(managers, teamMonths),

@@ -50,10 +50,14 @@ import {
   quarterSteps,
 } from "./month-strip.ts";
 import type { MonthRow } from "./team-months.tsx";
+import type { GridExportAccess } from "./month-grid-export.ts";
 import { quarterWords, stillChosen, TimelineStrip } from "./timeline-strip.tsx";
 
 // What a page gives the grid it shows.
 export interface MonthGridProps {
+  // The class of each classified detail, and whether the reader is sent the hiring plan, which an
+  // export's question names the details its file holds by.
+  exportAccess: GridExportAccess;
   // Whether the reader may group rows by manager, which shows later months' managers.
   byManager: boolean;
   // Whether the reader may group Allocations by what each is allocated to, whose hours tell the
@@ -187,7 +191,10 @@ export function MonthGrid<Rec extends MonthRow>({
   rowActions = false,
   panels,
   approves,
+  exported,
 }: {
+  // What an export of the grid holds and is recorded as; a grid without it offers no export.
+  exported?: RecordTable<Rec, CellChange, CellChange>["exported"];
   // The kinds of draft the reader's role approves and rejects, offered from each row's menu and the
   // Draft menu.
   approves?: readonly DecidedKind[] | undefined;
@@ -219,8 +226,14 @@ export function MonthGrid<Rec extends MonthRow>({
   // beside the grid, so its rows needn't be drawn again.
   const view = useSteadyValue(asked);
   const countedTable = useMemo(
-    () => (table === undefined ? undefined : countedAsPeople(table)),
-    [table],
+    () =>
+      table === undefined
+        ? undefined
+        : {
+            ...countedAsPeople(table),
+            ...(exported === undefined ? {} : { exported }),
+          },
+    [table, exported],
   );
   const count = useCallback(
     (rows: readonly Rec[], shown?: readonly Rec[]) => (

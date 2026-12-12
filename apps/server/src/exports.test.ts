@@ -3,7 +3,18 @@
 // Tests for recording exports through the API, against a PostgreSQL server of their own.
 
 import { accessHistory, dataClasses } from "@fathom/db";
-import type { Field, Permission } from "@fathom/shared";
+import {
+  defaultClasses,
+  type Field,
+  monthGridTables,
+  monthGridTableSchema,
+  type Permission,
+  roleSchema,
+  seesHiringPlan,
+  seesView,
+  startingRoles,
+  withImplied,
+} from "@fathom/shared";
 import { and, desc, eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { startTestApp, type TestApp, unique } from "./test-app.ts";
@@ -398,5 +409,197 @@ describe("recording an export of Accounts", () => {
 
     expect(response.statusCode).toBe(409);
     expect(await exportsBy(administrator.id)).toEqual([]);
+  });
+});
+
+describe("recording an export of Capacity's month grids", () => {
+  const gridColumns = ["name", "2026-11", "2026-12"];
+  const employment = ["startDate", "endDate"];
+
+  it("records the details Allocations' months hold, each by its class", async () => {
+    // Given start dates moved to Confidential
+    const director = await test.signedIn("engineering-director");
+    await test.request(director.cookie, "PUT", "/api/data-classes/startDate", {
+      dataClass: "confidential",
+    });
+    const manager = await test.signedIn("engineering-manager");
+
+    // When Allocations is exported
+    const response = await exported(
+      manager.cookie,
+      gridColumns,
+      "allocations",
+      employment,
+    );
+
+    // Then the export names each detail under its class, and no column
+    expect(response.json()).toEqual({ recorded: true });
+    const [entry] = await exportsBy(manager.id);
+    expect(entry?.details).toEqual({
+      exported: "Allocations",
+      personalColumns: ["End date"],
+      confidentialColumns: ["Start date"],
+    });
+  });
+
+  it("records Feature teams' team dates too", async () => {
+    const manager = await test.signedIn("engineering-manager");
+
+    await exported(manager.cookie, gridColumns, "feature-teams", [
+      ...employment,
+      "featureTeamDates",
+    ]);
+
+    const [entry] = await exportsBy(manager.id);
+    expect(entry?.details).toEqual({
+      exported: "Feature teams",
+      personalColumns: ["Start date", "End date", "Feature team dates"],
+    });
+  });
+
+  it("records the grid's details though the page names none, since every row's months hold them", async () => {
+    const manager = await test.signedIn("engineering-manager");
+
+    await exported(manager.cookie, gridColumns, "allocations", []);
+
+    const [entry] = await exportsBy(manager.id);
+    expect(entry?.details).toEqual({
+      exported: "Allocations",
+      personalColumns: ["Start date", "End date"],
+    });
+  });
+
+  it("records the hiring plan, by its class, where the page says planned hires' rows are in the file", async () => {
+    const director = await test.signedIn("engineering-director");
+
+    await exported(director.cookie, gridColumns, "allocations", ["hiringPlan"]);
+
+    const [entry] = await exportsBy(director.id);
+    expect(entry?.details).toEqual({
+      exported: "Allocations",
+      personalColumns: ["Start date", "End date"],
+      confidentialColumns: ["Hiring plan"],
+    });
+  });
+
+  it("records nothing where Data classes make the grid's details General", async () => {
+    const director = await test.signedIn("engineering-director");
+    for (const field of employment) {
+      await test.request(director.cookie, "PUT", `/api/data-classes/${field}`, {
+        dataClass: "general",
+      });
+    }
+    const manager = await test.signedIn("engineering-manager");
+
+    const response = await exported(manager.cookie, gridColumns, "allocations");
+
+    expect(response.json()).toEqual({ recorded: false });
+    expect(await exportsBy(manager.id)).toEqual([]);
+  });
+
+  // The access control pattern: every role on its own, allowed exactly when it holds what shows the
+  // grid and sees the classes its months are made from.
+  it.each(
+    roleSchema.options.flatMap((role) =>
+      monthGridTableSchema.options.map((grid) => [grid, role] as const),
+    ),
+  )(
+    "records an export of %s by a %s only if the role sees it",
+    async (grid, role) => {
+      // The role is one of the starting roles, each a key of them.
+      // eslint-disable-next-line security/detect-object-injection
+      const permissions = withImplied(startingRoles[role].permissions);
+      // The grid is one of the typed grids, each a key of the grids.
+      // eslint-disable-next-line security/detect-object-injection
+      const { needs, view } = monthGridTables[grid];
+      const reader = await test.signedIn(role);
+
+      const response = await exported(reader.cookie, gridColumns, grid);
+
+      const sees =
+        needs.every((permission) => permissions.includes(permission)) &&
+        seesView(view, { permissions, dataClasses: defaultClasses });
+      expect(response.statusCode).toBe(sees ? 200 : 403);
+      expect(await exportsBy(reader.id)).toHaveLength(sees ? 1 : 0);
+    },
+  );
+
+  it.each(roleSchema.options)(
+    "takes the hiring plan from a %s only if the role is sent the plan",
+    async (role) => {
+      // The role is one of the starting roles, each a key of them.
+      // eslint-disable-next-line security/detect-object-injection
+      const permissions = withImplied(startingRoles[role].permissions);
+      const reader = await test.signedIn(role);
+
+      const response = await exported(
+        reader.cookie,
+        gridColumns,
+        "feature-teams",
+        ["hiringPlan"],
+      );
+
+      const access = { permissions, dataClasses: defaultClasses };
+      const sees =
+        monthGridTables["feature-teams"].needs.every((permission) =>
+          permissions.includes(permission),
+        ) &&
+        seesView("featureAssignments", access) &&
+        seesHiringPlan(access);
+      expect(response.statusCode).toBe(sees ? 200 : 403);
+    },
+  );
+
+  it("refuses the hiring plan to a role that sees the grid but isn't sent the plan, recording nothing", async () => {
+    // Given a role seeing Feature teams' Personal and Confidential data, but not the hiring plan
+    const reader = await test.signedIn([
+      "feature-teams:view",
+      "people:view",
+      "personal:view",
+      "confidential:view",
+    ]);
+
+    const response = await exported(
+      reader.cookie,
+      gridColumns,
+      "feature-teams",
+      ["hiringPlan"],
+    );
+
+    expect(response.statusCode).toBe(403);
+    expect(await exportsBy(reader.id)).toEqual([]);
+  });
+
+  it("refuses an export from someone signed out", async () => {
+    const response = await exported("", gridColumns, "allocations");
+
+    expect(response.statusCode).toBe(401);
+  });
+
+  it("refuses a detail the grid doesn't hold, recording nothing", async () => {
+    const manager = await test.signedIn("engineering-manager");
+
+    const response = await exported(
+      manager.cookie,
+      gridColumns,
+      "allocations",
+      ["featureTeamDates"],
+    );
+
+    expect(response.statusCode).toBe(400);
+    expect(await exportsBy(manager.id)).toEqual([]);
+  });
+
+  it("refuses a column that isn't a month, recording nothing", async () => {
+    const manager = await test.signedIn("engineering-manager");
+
+    const response = await exported(
+      manager.cookie,
+      ["name", "salary"],
+      "allocations",
+    );
+
+    expect(response.statusCode).toBe(409);
+    expect(await exportsBy(manager.id)).toEqual([]);
   });
 });

@@ -7,22 +7,19 @@
 
 import {
   type Allocation,
-  type AllocationMonths,
-  type Allocations,
   type DecidedKind,
   type LoadMark,
   monthOf,
   monthsBetween,
 } from "@fathom/shared";
-import {
-  type HeldAllocation,
-  useAllocationDeciding,
-} from "./allocation-deciding.tsx";
+import { useAllocationDeciding } from "./allocation-deciding.tsx";
+import { allocatedOf, allocationsByPerson } from "./allocation-holders.ts";
+import { monthGridExport } from "./month-grid-export.ts";
 import { holderOf, workIdOf } from "./allocation-draft-words.ts";
 import { Menu } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { type Allocated, allocationIds } from "./allocate-panel.tsx";
+import { allocationIds } from "./allocate-panel.tsx";
 import {
   AllocationPanel,
   OfferedWork,
@@ -115,54 +112,10 @@ interface Showing {
   opening: number;
 }
 
-// The months an allocation holds as its draft leaves them, as the server changes them.
-const draftedMonths = ({ months, draft }: Allocation): AllocationMonths =>
-  draft === undefined ? months : draft.action === "deleted" ? {} : draft.months;
-
-// Each person's or planned hire's allocations, by the work's name as the Draft view shows it, in
-// the order the work is named, with the months each holds as drafted.
-function allocationsByPerson(
-  named: Allocations,
-): Map<string, HeldAllocation[]> {
-  const held = new Map<string, Map<string, Allocation>>();
-  for (const allocation of named.allocations) {
-    const holder = holderOf(allocation);
-    const works = held.get(holder) ?? new Map<string, Allocation>();
-    works.set(workIdOf(allocation), allocation);
-    held.set(holder, works);
-  }
-  const works = allocatedWork(named);
-  return new Map(
-    [...held].map(([holder, allocations]) => [
-      holder,
-      works.flatMap(({ id, name }) => {
-        const allocation = allocations.get(id);
-        return allocation === undefined
-          ? []
-          : [
-              {
-                workId: id,
-                name,
-                months: draftedMonths(allocation),
-                allocation,
-              },
-            ];
-      }),
-    ]),
-  );
-}
-
-// Who a row allocates: its person, or its planned hire, by the name the row shows.
-const allocatedOf = (row: AllocationRow): Allocated => ({
-  name: row.madeName ?? row.name,
-  ...(row.plannedHire === true
-    ? { plannedHireId: row.personId }
-    : { personId: row.personId }),
-});
-
 export function CapacityAllocations({
   allocates = false,
   byManager,
+  exportAccess,
   groupsByWork = false,
   now,
   view,
@@ -786,11 +739,17 @@ export function CapacityAllocations({
       }),
     [records, marks, overOn, underOn, warningsOn],
   );
+  const { dataClasses, seesHiringPlan } = exportAccess;
+  const exported = useMemo(
+    () => monthGridExport("allocations", { dataClasses, seesHiringPlan }),
+    [dataClasses, seesHiringPlan],
+  );
   return (
     <>
       <ReadsAllocatableWork allocates={allocates} />
       <MonthGrid
         what="the allocations"
+        exported={exported}
         reads={[monthsRead, allocationsRead, chartRead]}
         table={deciding.table}
         records={kept.rows}

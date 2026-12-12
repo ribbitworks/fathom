@@ -25,6 +25,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 - **Administrator:** `fathom.administrator@fathom.test`, shown in Fathom as "Fathom Administrator", who sees the access history
 - **Product Manager:** `product.manager@fathom.test`
 - **Team Member:** `team.member@fathom.test`, who doesn't see Personal data, so misses people who haven't started yet
+- **Engineering Manager:** `engineering.manager@fathom.test`, who sees Capacity
 
 ## Common Procedures
 
@@ -174,4 +175,24 @@ Run EXP-01 in Chrome or Edge, and EXP-02 in Safari or Firefox where one is at ha
   - **Expected:**
     - The count has no brackets.
     - The Export button's menu lists only **CSV file** and **TSV file**.
+  - **Notes:**
+
+### EXP-05: Capacity's Grids Have a Column per Month
+
+**Account:** Engineering Manager, `engineering.manager@fathom.test`, changed from EXP-04.
+
+**Preconditions:** Signed in with this account, in the browser EXP-01 used. **Capacity** open from the left-hand menu, with the **Allocations** tab chosen, nothing chosen in the Group by menu, nothing in the search box and no filters.
+
+- [ ] `37EA` Choose **CSV file** from the Export button's menu, select **Export** in Fathom's question, then open the file in the spreadsheet application.
+  - **Expected:**
+    - The file is named `fathom_allocations-by-month_engineering-manager_drafts-and-live_` and today's date.
+    - After **Draft**, **Change** and **Person**, a column per month of the grid, headed such as **Mar 2027**.
+    - A month's cell names each allocation with its share, such as `Offline Sync 100%`, several separated by `;`.
+    - A month before someone starts or after they leave starts with `Not employed`.
+  - **Notes:**
+
+- [ ] `2A10` Select the **Feature teams** tab, choose **CSV file** from the Export button's menu, select **Export** in Fathom's question, then open the file in the spreadsheet application.
+  - **Expected:**
+    - The file is named `fathom_feature-teams-by-month_engineering-manager_drafts-and-live_` and today's date.
+    - A month's cell names the person's feature teams, several separated by `;`.
   - **Notes:**

@@ -42,6 +42,10 @@ import { type DraftedLabel, TeamLabels } from "./team-labels.tsx";
 import type { TableColumn } from "./table-view.ts";
 import { sharedBeside } from "./grid-drafts.ts";
 import { asPublishedDraft } from "./published-drafts.ts";
+import { exportValue, joiner } from "./exports.ts";
+
+// What a month outside someone's employment says, to a screen reader and in a file.
+const notEmployed = "Not employed";
 
 type MonthTeam = TeamMonths["teams"][number];
 type TeamDraft = NonNullable<TeamMonths["drafts"]>[number];
@@ -206,6 +210,7 @@ export function monthGridTable<
   label,
   choices,
   content,
+  inFile,
   readOnly,
   groupings,
   filter,
@@ -222,6 +227,8 @@ export function monthGridTable<
   // they can't read.
   choiceOf?: (id: string) => string;
   content: (record: Rec, month: string) => ReactNode;
+  // A month's words in an exported file, where its choices alone would lose what the cell shows.
+  inFile?: (record: Rec, month: string) => string;
   readOnly: (month: string) => boolean;
   groupings: readonly RowGrouping<Rec>[];
 }): RecordTable<Rec, CellChange, CellChange> {
@@ -248,11 +255,20 @@ export function monthGridTable<
       choices: monthChoices,
       multiple: true,
     });
+    const value = (record: Rec) => [
+      ...new Set((cell.value(record) as string[]).map(choiceOf)),
+    ];
     return {
       ...cell,
-      value: (record) => [
-        ...new Set((cell.value(record) as string[]).map(choiceOf)),
-      ],
+      value,
+      // A file says when someone wasn't employed, as the cell's shading does.
+      inFile: (record) =>
+        [
+          ...(record.outside.has(month) ? [notEmployed] : []),
+          inFile?.(record, month) ?? exportValue({ ...cell, value }, record),
+        ]
+          .filter((part) => part !== "")
+          .join(joiner),
       live: (draft) => [
         ...new Set((cell.live(draft) as string[]).map(choiceOf)),
       ],
@@ -261,7 +277,7 @@ export function monthGridTable<
       shaded: (record) => record.outside.has(month),
       mark: (record) =>
         record.outside.has(month) ? (
-          <VisuallyHidden>Not employed</VisuallyHidden>
+          <VisuallyHidden>{notEmployed}</VisuallyHidden>
         ) : undefined,
       cellChars: monthCellChars,
       headingCentred: true,
@@ -272,7 +288,7 @@ export function monthGridTable<
       readOnlyIn: (record) => {
         if (!record.outside.has(month)) return undefined;
         return record.expected === undefined
-          ? "Not employed this month"
+          ? `${notEmployed} this month`
           : `Can't join before ${formatMonth(record.expected)}`;
       },
       choiceColour,

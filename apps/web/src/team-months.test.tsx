@@ -127,6 +127,44 @@ describe("the table", () => {
   });
 });
 
+describe("a month in an exported file", () => {
+  it("names the month's teams, and says when someone wasn't employed", () => {
+    // Given someone on Search and Mobile in February, on no team in March, and gone by April
+    const table = teamMonthsTable(
+      {
+        months: ["2027-02", "2027-03", "2027-04"],
+        teams: [
+          { id: "t-search", name: "Search", colour: null },
+          { id: "t-mobile", name: "Mobile", colour: null },
+        ],
+        people: [],
+        drafts: [],
+      },
+      "both",
+      edits,
+      [],
+    );
+    const person: PersonMonths = {
+      id: "p-casey",
+      personId: "p-casey",
+      name: "Casey Fictional",
+      manager: null,
+      values: { "2027-02": ["t-search", "t-mobile"] },
+      links: {},
+      outside: new Set(["2027-04"]),
+      teamsIn: new Map(),
+    };
+
+    // Then each month's words are its teams, nothing, or that they weren't employed
+    expect(
+      table
+        .columnsFor([], [], [], [])
+        .slice(1)
+        .map((column) => column.inFile?.(person)),
+    ).toEqual(["Search; Mobile", "", "Not employed"]);
+  });
+});
+
 describe("the draft of a person's row", () => {
   const waiting = { state: "waiting" as const };
 

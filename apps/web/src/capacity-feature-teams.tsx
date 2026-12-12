@@ -11,6 +11,7 @@ import {
   type MonthGridProps,
   useViewMonths,
 } from "./month-grid.tsx";
+import { monthGridExport } from "./month-grid-export.ts";
 import { orgChartQuery } from "./org-chart.ts";
 import { hireRows, monthManagers } from "./planned-hire-months.ts";
 import { useSavedViews } from "./saved-views.tsx";
@@ -25,6 +26,7 @@ import {
 
 export function CapacityFeatureTeams({
   byManager,
+  exportAccess,
   seesHires,
   editsTeams,
   changesDates,
@@ -86,9 +88,15 @@ export function CapacityFeatureTeams({
           ),
     [loaded, data, chart, grouping, view.show],
   );
+  const { dataClasses, seesHiringPlan } = exportAccess;
+  const exported = useMemo(
+    () => monthGridExport("feature-teams", { dataClasses, seesHiringPlan }),
+    [dataClasses, seesHiringPlan],
+  );
   return (
     <MonthGrid
       what="the feature teams"
+      exported={exported}
       reads={[query, chartRead]}
       table={table}
       records={records}
