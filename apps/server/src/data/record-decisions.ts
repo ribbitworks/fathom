@@ -333,6 +333,7 @@ export async function rejectRecordDrafts(
     const ids = asked
       .filter(({ type }) => type === kind.type)
       .map(({ id }) => id);
+    if (ids.length === 0) continue;
     for (const id of ids) {
       const draft = stateOf(state, kind.type).drafts.get(id) as Draft;
       made.push(...rejectionChange(kind.type, id, draft, reason, "general"));

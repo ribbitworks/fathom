@@ -60,6 +60,7 @@ import {
 import { rejectedField } from "./draft-records.ts";
 import { featureTeamTier } from "./feature-team-sight.ts";
 import {
+  type HireTier,
   hireSensitivities,
   hiringPlanFields,
   readHireTier,
@@ -265,6 +266,13 @@ async function pageColumnTiersNow(
   return new Map(columns.map(({ id, tier }) => [id, tier]));
 }
 
+// Whether a change is judged by its column's tier now: a person's details, a private row's values,
+// and a hire's values.
+const judgedByColumn = (row: StoredChange): boolean =>
+  row.recordType === "person" ||
+  row.recordType === "private-row" ||
+  (row.recordType === "planned-hire" && fieldOfValue(row.field) !== null);
+
 // Leaves out the changes the actor may not see: those to kinds of record their role does not cover,
 // those kept with another user's personal saved view, and those in tiers they do not see, as sensitive as
 // they were when made or are now, whichever is more: a person's choices in a column whose list has
@@ -274,14 +282,21 @@ export async function visibleRows(
   actor: Actor,
   rows: readonly StoredChange[],
   facts: Facts,
-  tierNow: (field: string) => Tier,
+  tierNow: () => Promise<(field: string) => Tier>,
   rejected: ReadonlyMap<number, readonly StoredChange[]>,
   // The record each message is on, whose discussion's class now its changes need.
   subjects: ReadonlyMap<string, { kind: DiscussedKind }>,
 ): Promise<{ row: StoredChange; tier: Tier }[]> {
   const listTier = await listTiersNow(database, facts);
-  const hireTierNow = await readHireTier(database);
   const pageColumnTier = await pageColumnTiersNow(database, rows);
+  // Each read only when a change judged needs it, since each reads every column.
+  const judged = [...rows, ...[...rejected.values()].flat()];
+  const columnTier = judged.some(judgedByColumn) ? await tierNow() : undefined;
+  const hireTierNow = judged.some(
+    ({ recordType }) => recordType === "planned-hire",
+  )
+    ? await readHireTier(database)
+    : undefined;
   // A person's details are as sensitive as they are now, such as a position as its list, their
   // choices, and a planned hire's, as the lists they come from, and as their column's list, even
   // once the column is deleted or draws on another list, and their links as the web link column's
@@ -289,10 +304,12 @@ export async function visibleRows(
   // the same way, by their column's class and list now.
   const valueTiers = (row: StoredChange): Tier[] => {
     const columnId = fieldOfValue(row.field);
-    if (columnId === null) return [tierNow(row.field)];
+    // Read above, since this row is judged by its column.
+    const tierOf = columnTier as (field: string) => Tier;
+    if (columnId === null) return [tierOf(row.field)];
     const visibility = facts.visibilities.get(columnId);
     return [
-      tierNow(row.field),
+      tierOf(row.field),
       listTier(facts.lists.get(columnId)),
       ...(visibility === undefined ? [] : [storedTier(visibility)]),
       ...[row.oldValue, row.newValue]
@@ -355,9 +372,7 @@ export async function visibleRows(
       .map(({ kind }) => discussionClass(actor.dataClasses, kind));
   const tiersNow = (row: StoredChange): Tier[] => [
     ...(row.recordType === "message" ? discussionClassNow(row) : []),
-    ...(row.recordType === "person" || row.recordType === "private-row"
-      ? valueTiers(row)
-      : []),
+    ...(judgedByColumn(row) ? valueTiers(row) : []),
     ...(row.recordType === "feature-team"
       ? [featureTeamTier(actor.dataClasses)(row.field)]
       : []),
@@ -365,10 +380,8 @@ export async function visibleRows(
       ? [pageColumnTier.get(row.recordId)].filter((tier) => tier !== undefined)
       : []),
     ...(row.recordType === "planned-hire"
-      ? [
-          hireTierNow(row.field),
-          ...(fieldOfValue(row.field) === null ? [] : valueTiers(row)),
-        ]
+      ? // Read above, since this row is a hire's.
+        [(hireTierNow as HireTier)(row.field)]
       : []),
   ];
   // What a reader needs to see a change: each tier it was recorded at or has now, since each is its

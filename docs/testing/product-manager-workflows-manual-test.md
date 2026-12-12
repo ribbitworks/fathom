@@ -352,9 +352,9 @@ Covered by [PROJECT-07](project-manager-workflows-manual-test.md#project-07-a-re
 
 - [ ] `1ADD` Open the ⋯ menu of 'Partner Portal'.
   - **Expected:**
-    - In the 'Partner Portal' row, "Planned" has a red dot in a ring before it.
-    - The row is faintly red.
-    - The menu's draft section is headed by a red dot in a ring and "Rejected".
+    - In the 'Partner Portal' row, "Planned" has a red dot in a ring and then a violet ring before it.
+    - The **Status** cell is faintly red, and the row is untinted.
+    - The menu's draft section is headed by a red dot in a ring, a violet ring and "Rejected".
     - Under the heading, it reads "Reason: Fictional reason: wait for the customer day."
     - The menu offers **Submit for approval…** and **Discard private change**.
   - **Notes:**
@@ -411,7 +411,7 @@ Covered by [PROJECT-07](project-manager-workflows-manual-test.md#project-07-a-re
 - [ ] `E6DA` Search for `Partner Portal`.
   - **Expected:** The entries, newest first, say that:
     - "Product Manager" approved changes to 'Partner Portal'.
-    - "Feature Lead" drafted changes to 'Partner Portal' once more, changing **Status** from "Possible" to "Planned".
+    - "Feature Lead" drafted changes to 'Partner Portal', changing **Status** from "Possible" to "Planned".
     - "Product Manager" rejected the draft of 'Partner Portal', with the **Reason** "Fictional reason: wait for the customer day."
     - "Feature Lead" drafted changes to 'Partner Portal', changing **Status** from "Possible" to "Planned".
   - **Notes:**
