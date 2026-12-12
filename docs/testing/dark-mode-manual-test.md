@@ -831,7 +831,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The dialog closes.
   - **Notes:**
 
-- [ ] `071B` Select the **⋯** button at the right of the first cell of the row for 'Patches', then **Discard draft**.
+- [ ] `071B` Select the **⋯** button at the right of the first cell of the row for 'Patches', then **Discard private change**.
   - **Expected:** The menu closes, with no notification.
   - **Notes:**
 
