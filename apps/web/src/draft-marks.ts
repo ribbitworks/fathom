@@ -39,7 +39,7 @@ export const submitWords = "Submit for approval…";
 export const discardWords = (
   draft: Pick<DraftLike, "unpublished"> | undefined,
 ): string =>
-  draft?.unpublished === true ? "Discard private change" : "Discard draft";
+  draft?.unpublished === true ? "Discard private change" : "Discard draft…";
 
 // What a draft does to its item, in a word, where it does more than change a value.
 type ChangeWord =

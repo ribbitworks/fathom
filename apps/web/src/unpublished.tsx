@@ -281,11 +281,11 @@ function focusLeftBehind(focusBack: (() => void) | undefined): void {
   }
 }
 
-// Asks before discarding changes, which cannot be undone.
+// Asks before discarding changes or a draft.
 export function DiscardChangesModal({
   opened,
   returnFocus = true,
-  total,
+  what,
   pending,
   onCancel,
   onDiscard,
@@ -294,12 +294,12 @@ export function DiscardChangesModal({
   opened: boolean;
   // False where the caller puts focus back itself, as useDialogState's focusBack does.
   returnFocus?: boolean;
-  // Such as "3 changes".
-  total: string;
+  // What is discarded, such as "3 changes" or "the draft of Mobile Approvals".
+  what: string;
   pending: boolean;
   onCancel: () => void;
   onDiscard: () => void;
-  // What is discarded, ending with "This cannot be undone."
+  // What happens, ending with "This cannot be undone." unless Undo is offered.
   children: ReactNode;
 }) {
   return (
@@ -307,7 +307,7 @@ export function DiscardChangesModal({
       opened={opened}
       onClose={onCancel}
       returnFocus={returnFocus}
-      title={`Discard ${total}?`}
+      title={`Discard ${what}?`}
       closeOnEscape={!pending}
       closeOnClickOutside={!pending}
       withCloseButton={!pending}
@@ -315,7 +315,12 @@ export function DiscardChangesModal({
       <Stack gap="md">
         <Text fz="sm">{children}</Text>
         <Group justify="flex-end">
-          <Button variant="default" disabled={pending} onClick={onCancel}>
+          <Button
+            variant="default"
+            data-autofocus
+            disabled={pending}
+            onClick={onCancel}
+          >
             Cancel
           </Button>
           <Button color="red" loading={pending} onClick={onDiscard}>
@@ -423,7 +428,7 @@ export function UnpublishedControl() {
           <DiscardChangesModal
             opened={discarding.opened}
             returnFocus={discarding.returnFocus}
-            total={total}
+            what={total}
             // It discards every change, those being submitted too, should that be refused.
             pending={discard.isPending || going.size > 0}
             onCancel={discarding.close}

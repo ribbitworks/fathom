@@ -4,6 +4,7 @@
 // projects, proposals, customers and milestones, the Features page, as a table or a board, and the
 // Activities page.
 
+import { useAskDiscard } from "./discard-draft.tsx";
 import type {
   Customer,
   Milestone,
@@ -234,6 +235,7 @@ export function ProjectsPage({
     canShare: canShareViews,
     blocked: deciding || dialogOpened || columnDialog.opened,
   });
+  const askDiscard = useAskDiscard();
   const changes = useSaving<ProjectPlan>({
     queryKey: projectPlanQuery.queryKey,
     removed: "Someone else has removed this. The plan has been refreshed.",
@@ -261,6 +263,7 @@ export function ProjectsPage({
 
   const { changeReason, actionsFor, milestoneMenu } = planRecordActions({
     changes,
+    askDiscard,
     plan: query.data,
     streams,
     approves,

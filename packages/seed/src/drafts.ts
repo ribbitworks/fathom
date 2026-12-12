@@ -65,7 +65,7 @@ export async function actorOf(
 
 // Discards a draft as the account that last changed it since it was last approved or discarded, as
 // the server counts them, acting with every permission, since only those who changed a draft may
-// discard it, and publishes that. A draft no account changed is left, as no one may discard it.
+// discard it. A draft no account changed is left, as no one may discard it.
 export async function discardAsMaker(
   database: Database,
   recordType: string,
@@ -119,7 +119,6 @@ export async function discardAsMaker(
   for (const account of last) {
     const maker = personaActor(account, "superuser");
     await discard(maker);
-    await publishMade(database, maker);
   }
 }
 

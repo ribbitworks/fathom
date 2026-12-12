@@ -4,12 +4,12 @@
 // private changes to them. Part of the data access layer.
 
 import {
-  type Database,
   drafts,
   inChunks,
   privateChanges,
   privateSetOf,
   type Reader,
+  type Transactor,
 } from "@fathom/db";
 import { type DraftKind } from "@fathom/shared";
 import { and, eq, inArray, isNull, ne, type SQL, sql } from "drizzle-orm";
@@ -346,7 +346,7 @@ export const reopened = (
 // A change of drafts in a transaction of its own, the drafts locked, given the state of the records
 // of its kind as the editor sees them.
 export async function draftingWith<State, Result>(
-  database: Database,
+  database: Transactor,
   editor: string,
   readState: (transaction: Transaction, editor: string) => Promise<State>,
   change: (transaction: Transaction, state: State) => Promise<Result>,

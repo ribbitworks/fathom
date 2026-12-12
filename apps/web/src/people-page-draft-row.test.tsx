@@ -8,6 +8,7 @@ import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   bodyOf,
+  confirmDiscard,
   renderApp,
   rowActions,
   serverAnswers,
@@ -68,12 +69,13 @@ describe("a person's draft from their details and their row", () => {
     // Then it offers what their row's menu does, but Show details, and discards the draft
     expect(itemsIn(await screen.findByRole("menu"))).toEqual([
       "Copy link",
-      "Discard draft",
+      "Discard draft…",
       "Remove person",
     ]);
     await userEvent.click(
-      screen.getByRole("menuitem", { name: "Discard draft" }),
+      screen.getByRole("menuitem", { name: "Discard draft…" }),
     );
+    await confirmDiscard();
     await waitFor(() => {
       expect(
         fetch.mock.calls

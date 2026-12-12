@@ -17,6 +17,7 @@ import {
   detailValue,
   fictionalUser,
   recordDraft,
+  confirmDiscard,
 } from "./test-support.tsx";
 import { turnedOffItem } from "./test-menus.tsx";
 import { activity, plan } from "./test-projects-page.tsx";
@@ -100,18 +101,22 @@ describe("a release's row menu", () => {
 
   const draftPath = `/api/records/release/${release.id}/draft`;
 
-  it("discards the release's draft, saying nothing while the release stays in view", async () => {
+  it("discards the release's draft, saying so with no Undo", async () => {
     const { fetch } = await openPage(
       inStream(fictionalRelease({ draft: recordDraft() })),
       { can: editsReleases, answers: { [`DELETE ${draftPath}`]: savedAs } },
     );
-    await chooseRowAction("Fictional One", "Discard draft");
+    await chooseRowAction("Fictional One", "Discard draft…");
+    await confirmDiscard();
     await waitFor(() => {
       expect(changesSent(fetch, "DELETE").map(([url]) => url)).toEqual([
         draftPath,
       ]);
     });
-    expect(screen.queryByText(/^Discarded the draft/)).toBeNull();
+    expect(
+      await screen.findByText("Discarded the draft of Fictional One."),
+    ).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
   });
 
   it("says so on discarding the user's private draft adding a release, which goes", async () => {
@@ -343,12 +348,13 @@ describe("a release's draft from its details and its row", () => {
     expect(itemsIn(await screen.findByRole("menu"))).toEqual([
       "Copy link",
       "Add note…",
-      "Discard draft",
+      "Discard draft…",
       "Remove release",
     ]);
     await userEvent.click(
-      screen.getByRole("menuitem", { name: "Discard draft" }),
+      screen.getByRole("menuitem", { name: "Discard draft…" }),
     );
+    await confirmDiscard();
 
     // Then the draft is discarded, as from its row
     await waitFor(() => {

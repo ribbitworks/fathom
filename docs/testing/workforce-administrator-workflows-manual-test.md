@@ -394,7 +394,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - A menu headed **Planning settings** opens.
     - Under the heading, a yellow dot and "Waiting for approval".
     - Under that, "Hours a day from 8 to 4, by Engineering Operations Manager".
-    - Then **Approve…** and **Reject…**, with no **Discard draft**.
+    - Then **Approve…** and **Reject…**, with no **Discard draft…**.
   - **Notes:**
 
 - [ ] `C128` Select **Approve…**.

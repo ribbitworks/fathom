@@ -49,6 +49,10 @@ export function targetSelection(target: DraftTarget): DraftSelection {
   }
 }
 
+// Whether a discard of the target's draft can be undone: all but the plan's and the releases'.
+export const discardUndoable = (target: DraftTarget): boolean =>
+  target.kind !== "record" || target.ref.type === "planning-settings";
+
 // Discards the target's draft, giving the change set it was saved in.
 export function discardTarget(target: DraftTarget): Promise<string | null> {
   switch (target.kind) {

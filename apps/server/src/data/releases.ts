@@ -31,7 +31,7 @@ import {
   saveRecordDraft,
   saveRecordDrafts,
 } from "./record-drafting.ts";
-import { discardRecordDraft } from "./record-decisions.ts";
+import { discardRecordAtOnce } from "./discard-at-once.ts";
 import { everything } from "./draft-makers.ts";
 import {
   columnReads,
@@ -416,7 +416,7 @@ export async function removeFromStream(
     },
   );
   if (discards) {
-    return discardRecordDraft(database, maker, type, id);
+    return discardRecordAtOnce(database, maker, type, id);
   }
   return (
     await changingStream(database, maker, streamId, (transaction, state) => {

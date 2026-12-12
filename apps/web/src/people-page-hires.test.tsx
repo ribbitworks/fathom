@@ -11,6 +11,7 @@ import {
   renderApp,
   savedFiles,
   serverAnswers,
+  confirmDiscard,
 } from "./test-support.tsx";
 import {
   s1,
@@ -301,7 +302,8 @@ describe("planned hires", () => {
   it("names an unnamed hire by its position and ID, and changes it through the planned hires' routes", async () => {
     const fetch = await openHires();
     expect(cell("h1", "preferredName").textContent).toContain("Tester, REQ-1");
-    await fromMenu("h2", "Discard draft");
+    await fromMenu("h2", "Discard draft…");
+    await confirmDiscard();
     expect(
       await screen.findByText(
         "Discarded the draft adding the planned hire Fictional hire.",
@@ -326,7 +328,8 @@ describe("planned hires", () => {
       });
     });
     await fromMenu("h1", "Resubmit");
-    await fromMenu("h1", "Discard draft");
+    await fromMenu("h1", "Discard draft…");
+    await confirmDiscard();
     await fromMenu("h1", "Remove planned hire");
     await waitFor(() => {
       expect(

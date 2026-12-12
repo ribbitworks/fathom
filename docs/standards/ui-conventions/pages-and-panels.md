@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-10"
+last_updated: "2026-12-12"
 ---
 
 # Pages and Panels
@@ -138,7 +138,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the pa
   - **Drawn by:** `SidePanelFrame` in `apps/web/src/side-panel.tsx`, through `RecordPanel` in `apps/web/src/record-details.tsx`, whose `subtitle` holds a record's key under its name, with `DetailSections` there spacing the sections.
   - **Example:** Any seeded person's details beside People.
 - **A panel's menu:** A record's details panel has a ⋯ at its top, before its close ×, named Actions for the record.
-  - **The same menu:** it opens the menu of the record's row on its table, less Show details: the same items, words and order, such as Copy link, Approve draft…, Reject draft…, Submit for approval…, Resubmit and Discard draft.
+  - **The same menu:** it opens the menu of the record's row on its table, less Show details: the same items, words and order, such as Copy link, Approve draft…, Reject draft…, Submit for approval…, Resubmit and Discard draft….
   - **Acting:** each item does what it does from the row, and focus stays in the panel: once a dialog one of the table's own items opened closes, such as Edit… or Change class…, it goes back to the ⋯.
   - **A record that goes:** Discarding the draft that added the record takes it away, so focus goes to the table. On the Drafts page, discarding any draft takes its row away, so focus goes to the table too, as it does after Remove row on a private page.
   - **Esc:** Esc closes the menu alone, keeping the panel open, as it does any dropdown open in a panel, such as a select's choices; the next Esc closes the panel. `SidePanelFrame` in `apps/web/src/side-panel.tsx` leaves an Esc that closes a dropdown to it.

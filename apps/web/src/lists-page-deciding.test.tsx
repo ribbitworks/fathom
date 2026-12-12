@@ -6,7 +6,12 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { bodyOf, renderApp, serverAnswers } from "./test-support.tsx";
+import {
+  bodyOf,
+  renderApp,
+  serverAnswers,
+  confirmDiscard,
+} from "./test-support.tsx";
 import { turnedOffItem } from "./test-menus.tsx";
 import {
   editor,
@@ -572,8 +577,9 @@ describe("drafts on the Lists page", () => {
     focusRow("c1");
     await userEvent.keyboard("{ContextMenu}");
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Discard draft" }),
+      await screen.findByRole("menuitem", { name: "Discard draft…" }),
     );
+    await confirmDiscard();
     expect(
       await screen.findByText("Discarded the draft of Kestrel Harbour."),
     ).toBeDefined();
@@ -582,12 +588,14 @@ describe("drafts on the Lists page", () => {
     focusRow("c8");
     await userEvent.keyboard("{ContextMenu}");
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Discard draft" }),
+      await screen.findByRole("menuitem", { name: "Discard draft…" }),
     );
+    await confirmDiscard();
     expect(
-      await screen.findByText("Discarded the draft of Platform."),
+      await screen.findByText("Discarded the draft adding Platform."),
     ).toBeDefined();
-    await chooseInListMenu("Teams", "Discard draft");
+    await chooseInListMenu("Teams", "Discard draft…");
+    await confirmDiscard();
     await waitFor(() => {
       expect(history.location.pathname).toBe("/lists");
     });

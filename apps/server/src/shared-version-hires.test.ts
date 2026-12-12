@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Integration tests for what a private change to a planned hire sends beside the published draft it
-// stands over.
+// stands over, and for that draft's discard, which goes for everyone at once.
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -18,6 +18,10 @@ import {
 beforeAll(startHireTests);
 
 afterAll(closeHireTests);
+
+const unpublishedCount = async () =>
+  (await send(editor, "GET", "/api/unpublished")).json<{ changes: unknown[] }>()
+    .changes.length;
 
 describe("a private change to a planned hire over a published draft", () => {
   it("comes with that draft as everyone else sees it", async () => {
@@ -50,14 +54,14 @@ describe("a private change to a planned hire over a published draft", () => {
     await send(approver, "POST", "/api/unpublished/discard");
   });
 
-  it("comes as taking that draft back, once its maker discards it privately", async () => {
+  it("takes that draft away for everyone at once, once its maker discards it", async () => {
     // Given a live hire whose target date the editor changes, published
     const id = await liveHire();
     await send(editor, "PATCH", `/api/planned-hires/${id}`, {
       targetDate: "2027-05-01",
     });
 
-    // When the editor discards the change privately
+    // When the editor discards the change
     const discarded = await send(
       editor,
       "DELETE",
@@ -67,26 +71,17 @@ describe("a private change to a planned hire over a published draft", () => {
     );
     expect(discarded.statusCode, discarded.body).toBe(200);
 
-    // Then the editor reads a change holding nothing over the published date
-    expect((await hireSeen(id, editor))?.draft).toMatchObject({
-      action: "changed",
-      changed: [],
-      unpublished: true,
-      takesBack: true,
-      shared: {
-        fields: expect.objectContaining({
-          targetDate: "2027-05-01",
-        }) as unknown,
-      },
-    });
-    await send(editor, "POST", "/api/unpublished/discard");
+    // Then neither the editor nor the approver reads a draft, and the editor has nothing to submit
+    expect((await hireSeen(id, editor))?.draft).toBeUndefined();
+    expect((await hireSeen(id, approver))?.draft).toBeUndefined();
+    expect(await unpublishedCount()).toBe(0);
   });
 
-  it("comes as taking a waiting new hire back, once its maker discards it privately", async () => {
+  it("takes a waiting new hire away at once, once its maker discards it", async () => {
     // Given a hire the editor adds, published and waiting
     const { id } = await draftHire({ targetDate: "2027-04-01" });
 
-    // When the editor discards it privately
+    // When the editor discards it
     const discarded = await send(
       editor,
       "DELETE",
@@ -96,40 +91,9 @@ describe("a private change to a planned hire over a published draft", () => {
     );
     expect(discarded.statusCode, discarded.body).toBe(200);
 
-    // Then the editor still reads it, as taking back the published addition
-    expect(await hireSeen(id, editor)).toMatchObject({
-      targetDate: "2027-04-01",
-      draft: {
-        action: "changed",
-        changed: [],
-        unpublished: true,
-        takesBack: true,
-        shared: { action: "created" },
-      },
-    });
-    await send(editor, "POST", "/api/unpublished/discard");
-  });
-
-  it("puts the published draft back once its maker discards their taking back of it", async () => {
-    // Given a hire whose published target date the editor has taken back privately
-    const id = await liveHire();
-    await send(editor, "PATCH", `/api/planned-hires/${id}`, {
-      targetDate: "2027-05-01",
-    });
-    const discard = () =>
-      send(editor, "DELETE", `/api/planned-hires/${id}/draft`, undefined, {
-        publish: false,
-      });
-    expect((await discard()).statusCode).toBe(200);
-
-    // When the editor discards that again
-    const again = await discard();
-
-    // Then the published date is back, with no change of their own
-    expect(again.statusCode, again.body).toBe(200);
-    const draft = (await hireSeen(id, editor))?.draft;
-    expect(draft).toMatchObject({ changed: ["targetDate"] });
-    expect(draft?.unpublished).toBeUndefined();
-    await send(editor, "POST", "/api/unpublished/discard");
+    // Then nobody reads it, and the editor has nothing to submit
+    expect(await hireSeen(id, editor)).toBeUndefined();
+    expect(await hireSeen(id, approver)).toBeUndefined();
+    expect(await unpublishedCount()).toBe(0);
   });
 });

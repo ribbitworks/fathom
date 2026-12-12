@@ -111,23 +111,10 @@ describe("a record once its draft is discarded", () => {
     },
   });
 
-  it("is, under a published draft, live under the user's taking back of it, holding only what it changes", () => {
-    const taken = discardedRecord(drafted, liveGadgets);
-    expect(taken?.values).toEqual({ f1: ["c1"], f2: ["c3"] });
-    expect(taken?.draft).toMatchObject({
-      changed: [],
-      unpublished: true,
-      takesBack: true,
-    });
-    expect(taken?.draft).not.toHaveProperty("uses");
-    expect(taken?.draft?.shared).toEqual({
-      action: "changed",
-      state: "waiting",
-      fields: { values: { f1: ["c2"] }, links: {} },
-      changed: ["f1"],
-      changedBy: { f1: "Fictional Maker" },
-      reason: undefined,
-    });
+  it("is, under a published draft, as it is live, the draft going for everyone at once", () => {
+    const live = discardedRecord(drafted, liveGadgets);
+    expect(live?.values).toEqual({ f1: ["c1"], f2: ["c3"] });
+    expect(live?.draft).toBeUndefined();
   });
 
   const publishedDraft = {
@@ -157,13 +144,13 @@ describe("a record once its draft is discarded", () => {
     expect(back?.draft?.unpublished).toBeUndefined();
   });
 
-  it("is, under a private change over a published draft, live under the user's taking back of that draft", () => {
-    const taken = discardedRecord(
+  it("is, under a private change over a published draft, as it is live, that draft going too", () => {
+    const live = discardedRecord(
       privately({ changed: ["f1"], values: { f1: ["c3"] } }),
       liveGadgets,
     );
-    expect(taken?.draft).toMatchObject({ changed: [], takesBack: true });
-    expect(taken?.draft?.shared).toBe(publishedDraft);
+    expect(live?.values).toEqual({ f1: ["c1"] });
+    expect(live?.draft).toBeUndefined();
   });
 
   it("is, under a private change over no published draft, as it is live", () => {
@@ -205,65 +192,22 @@ describe("a record once its draft is discarded", () => {
     ).toBeUndefined();
   });
 
-  it("is, under a published draft adding it, as that draft adds it under the user's taking back of it", () => {
-    // Given g1 only drafted to be added, published
-    // When its maker discards the draft
-    const taken = discardedRecord(adding(), liveGadgets);
-
-    // Then it stays as the draft adds it, taking back an addition, and is not live
-    expect(taken?.values).toEqual({ f1: ["c2"] });
-    expect(taken?.draft).toMatchObject({
-      action: "changed",
-      changed: [],
-      unpublished: true,
-      takesBack: true,
-      shared: { action: "created", changed: ["name", "f1"] },
-    });
-    expect(liveGadgets(taken === undefined ? [] : [taken])).toEqual([]);
-
-    // And everyone else sees the addition still waiting
-    const [shared] = withPrivateUndone(
-      taken === undefined ? [] : [taken],
-      liveGadgets,
-    );
-    expect(shared?.values).toEqual({ f1: ["c2"] });
-    expect(shared?.draft).toMatchObject({
-      action: "created",
-      state: "waiting",
-    });
-    expect(shared?.draft?.takesBack).toBeUndefined();
+  it("is none under a published draft adding it, which goes for everyone at once", () => {
+    expect(discardedRecord(adding(), liveGadgets)).toBeUndefined();
   });
 
-  it("is, under a private change over a published draft adding it, as that draft adds it under the user's taking back of it", () => {
-    // Given g1 only drafted to be added, published with c2, and the user's private change giving it c3
-    const changing = gadget("g1", {
-      values: { f1: ["c3"] },
-      draft: {
-        ...waiting,
+  it("is none under a private change over a published draft adding it", () => {
+    const changing = adding({
+      unpublished: true,
+      changed: ["f1"],
+      shared: {
         action: "created",
+        state: "waiting",
+        fields: { values: { f1: ["c2"] }, links: {} },
         changed: ["f1"],
-        live: { values: {}, links: {} },
-        unpublished: true,
-        shared: {
-          action: "created",
-          state: "waiting",
-          fields: { values: { f1: ["c2"] }, links: {} },
-          changed: ["f1"],
-        },
       },
     });
-
-    // When the user discards the private change
-    const taken = discardedRecord(changing, liveGadgets);
-
-    // Then it shows as the published draft adds it, under the user's taking back of that draft
-    expect(taken?.values).toEqual({ f1: ["c2"] });
-    expect(taken?.draft).toMatchObject({
-      action: "changed",
-      changed: [],
-      takesBack: true,
-      shared: { action: "created" },
-    });
+    expect(discardedRecord(changing, liveGadgets)).toBeUndefined();
   });
 
   it("is none where the records as they are live leave it out", () => {

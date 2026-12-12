@@ -321,16 +321,12 @@ describe("a live person's draft, changed by two people and discarded by one", ()
       ),
     );
 
-  it("needs another approver when the undo is published after a later draft is approved", async () => {
-    // Given the discard undone but not published, and a third user's draft approved meanwhile
-    const { id, url, changeSetId } = await discarded();
-    await undo(changeSetId, { publish: false });
-    const third = await test.signedIn(permissions);
-    await ok(await send(third, "PATCH", url, { employeeId: unique("FP") }));
-    await ok(await approve(maker, id));
+  it("needs another approver at once when the discard is undone, its maker's change being back for everyone", async () => {
+    // Given the discard
+    const { id, changeSetId } = await discarded();
 
-    // When the undo is published
-    await ok(await send(other, "POST", "/api/unpublished/publish"));
+    // When it is undone, with nothing submitted after
+    await undo(changeSetId, { publish: false });
 
     // Then the maker can't approve their own change, now back
     expect((await approve(maker, id)).statusCode).toBe(403);

@@ -14,6 +14,7 @@ import {
   recordCell,
   renderApp,
   serverAnswers,
+  confirmDiscard,
 } from "./test-support.tsx";
 import {
   added,
@@ -343,10 +344,13 @@ describe("a list's row menu", () => {
     ).toBeNull();
     expect(within(menu).queryByRole("menuitem", { name: "Retire" })).toBeNull();
     await userEvent.click(
-      within(menu).getByRole("menuitem", { name: startsWith("Discard draft") }),
+      within(menu).getByRole("menuitem", {
+        name: startsWith("Discard draft…"),
+      }),
     );
+    await confirmDiscard();
     expect(
-      await screen.findByText("Discarded the draft of Teams."),
+      await screen.findByText("Discarded the draft adding Teams."),
     ).toBeDefined();
     expect(sent(fetch, "DELETE", "/api/lists/l5/draft")).toBe(true);
   });
@@ -375,7 +379,9 @@ describe("a list's row menu", () => {
     const names = itemNames(await rowMenu("Talents"));
 
     // Then Discard draft comes before Remove list
-    const discard = names.findIndex((name) => name.startsWith("Discard draft"));
+    const discard = names.findIndex((name) =>
+      name.startsWith("Discard draft…"),
+    );
     expect(discard).not.toBe(-1);
     expect(names.indexOf("Remove list")).toBeGreaterThan(discard);
   });

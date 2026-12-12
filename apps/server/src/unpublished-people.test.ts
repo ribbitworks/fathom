@@ -169,7 +169,7 @@ describe("drafts of people, until published", () => {
     await discard(bob);
   });
 
-  it("come as taking back the published draft, once its maker discards it privately", async () => {
+  it("take the published draft away for everyone at once, once its maker discards it", async () => {
     const [person = ""] = await livePeople(1);
     await saved(alice, "PATCH", `/api/people/${person}`, {
       values: { [siteColumn.id]: [north.id] },
@@ -177,61 +177,50 @@ describe("drafts of people, until published", () => {
     await publish(alice);
     await saved(alice, "DELETE", `/api/people/${person}/draft`);
 
-    expect((await personOf(alice, person))?.draft).toMatchObject({
-      action: "changed",
-      changed: [],
-      unpublished: true,
-      takesBack: true,
-      shared: {
-        fields: expect.objectContaining({
-          values: { [siteColumn.id]: [north.id] },
-        }) as unknown,
-      },
+    expect((await personOf(alice, person))?.draft).toBeUndefined();
+    expect(
+      (await personOf(approver, person))?.values[siteColumn.id],
+    ).not.toEqual([north.id]);
+    expect(await unpublished(alice)).toEqual([]);
+  });
+
+  it("put the published draft back for everyone once its discard is undone", async () => {
+    // Given Alice's published change to a person's Site, which she discards
+    const [person = ""] = await livePeople(1);
+    await saved(alice, "PATCH", `/api/people/${person}`, {
+      values: { [siteColumn.id]: [north.id] },
     });
-    expect((await personOf(approver, person))?.values[siteColumn.id]).toEqual([
-      north.id,
-    ]);
+    await publish(alice);
+    const { changeSetId } = await saved(
+      alice,
+      "DELETE",
+      `/api/people/${person}/draft`,
+    );
+
+    // When she undoes the discard
+    const undone = await undo(alice, String(changeSetId));
+    expect(undone.statusCode, undone.body).toBeLessThan(300);
+
+    // Then everyone sees the waiting draft again, with nothing of hers left to submit
+    expect((await personOf(approver, person))?.draft).toMatchObject({
+      state: "waiting",
+      changed: [siteColumn.id],
+    });
+    expect(await unpublished(alice)).toEqual([]);
+    await decide("rejection", { people: [person], reason: "Fictional" });
     await discard(alice);
   });
 
-  it("come as taking back a waiting new person, once its maker discards it privately", async () => {
+  it("take a waiting new person away at once, once its maker discards it", async () => {
     const [added = ""] = await draftPeople(alice, [
       "Fictional Waiting Newcomer",
     ]);
     await publish(alice);
     await saved(alice, "DELETE", `/api/people/${added}/draft`);
 
-    expect(await personOf(alice, added)).toMatchObject({
-      preferredName: "Fictional Waiting Newcomer",
-      draft: {
-        action: "changed",
-        changed: [],
-        unpublished: true,
-        takesBack: true,
-        shared: { action: "created" },
-      },
-    });
-    expect((await personOf(approver, added))?.draft).toMatchObject({
-      action: "created",
-      state: "waiting",
-    });
-    await discard(alice);
-  });
-
-  it("put the published draft back once its maker discards their taking back of it", async () => {
-    const [person = ""] = await livePeople(1);
-    await saved(alice, "PATCH", `/api/people/${person}`, {
-      values: { [siteColumn.id]: [north.id] },
-    });
-    await publish(alice);
-    await saved(alice, "DELETE", `/api/people/${person}/draft`);
-
-    await saved(alice, "DELETE", `/api/people/${person}/draft`);
-
-    const draft = (await personOf(alice, person))?.draft;
-    expect(draft).toMatchObject({ changed: [siteColumn.id] });
-    expect(draft?.unpublished).toBeUndefined();
-    await discard(alice);
+    expect(await personOf(alice, added)).toBeUndefined();
+    expect(await personOf(approver, added)).toBeUndefined();
+    expect(await unpublished(alice)).toEqual([]);
   });
 
   it("are discarded all at once, privately, and the discard can be undone", async () => {
@@ -308,7 +297,7 @@ describe("drafts of people, until published", () => {
     expect(await discard(alice)).toBe(1);
   });
 
-  it("discard a published draft once published, and changing back to it leaves nothing to publish", async () => {
+  it("discard a published draft at once, and changing back to it leaves nothing to publish", async () => {
     const [person = ""] = await livePeople(1);
     const original = String((await personOf(alice, person))?.preferredName);
     const name = unique("Fictional Kept");
@@ -317,18 +306,7 @@ describe("drafts of people, until published", () => {
     });
     await publish(alice);
     await saved(alice, "DELETE", `/api/people/${person}/draft`);
-    expect((await personOf(alice, person))?.draft).toMatchObject({
-      changed: [],
-      unpublished: true,
-      takesBack: true,
-    });
-    expect(await unpublished(alice)).toEqual([
-      { subject: original, discarded: true },
-    ]);
-    expect(await personOf(bob, person)).toMatchObject({
-      draft: { action: "changed" },
-    });
-    expect(await publish(alice)).toBe(1);
+    expect(await unpublished(alice)).toEqual([]);
     expect(await personOf(bob, person)).not.toHaveProperty("draft");
     expect(
       await test.connection

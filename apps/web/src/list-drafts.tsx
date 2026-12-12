@@ -292,7 +292,11 @@ export function ListDraftMenu({
             discardable={orderDraft.discardable === true}
             unpublished={orderDraft.unpublished === true}
             waits={orderWaits}
-            discard="Discard new order"
+            discard={
+              orderDraft.unpublished === true
+                ? "Discard new order"
+                : "Discard new order…"
+            }
             onApprove={() => {
               actions.decide("approve", order);
             }}

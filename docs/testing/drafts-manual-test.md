@@ -84,7 +84,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `4D46` Look at the actions in the menu.
   - **Expected:**
-    - **Discard draft** is among them.
+    - **Discard draft…** is among them.
     - **Approve…** and **Reject…** are not.
   - **Notes:**
 
@@ -162,15 +162,60 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - 'TypeScript' has a yellow dot in its slot.
   - **Notes:**
 
-- [ ] `CAE8` Select the **⋯** button at the end of the row of 'Rust', then **Discard draft**.
+- [ ] `CAE8` Select the **⋯** button at the end of the row of 'Rust', then **Discard draft…**.
   - **Expected:**
+    - A dialog titled "Discard the draft adding Rust?" opens.
+    - It says "The draft is discarded."
+    - **Cancel** has the outline.
+  - **Notes:**
+
+- [ ] `95E1` Select **Discard**.
+  - **Expected:**
+    - The dialog closes.
     - A red notice reads "This choice can't be discarded while other drafts depend on it. Discard those drafts, or change them so they no longer use it, then try again."
     - 'Rust' still has a yellow dot in its slot.
   - **Notes:**
 
-### DRAFT-05: A Rejected Column Draft Goes Back to Its Maker
+### DRAFT-27: A Submitted Draft Is Discarded at Once, and Undo Puts It Back
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as DRAFT-22.
+
+**Preconditions:** **People** page open from the left-hand menu.
+
+- [ ] `A10F` Search for `Silje`.
+  - **Expected:** The 'Silje Holm-Schrøder' row has a yellow dot in its slot.
+  - **Notes:**
+
+- [ ] `87EE` Select the **⋯** button at the end of the 'Silje Holm-Schrøder' row, then **Discard draft…**.
+  - **Expected:**
+    - A dialog titled "Discard the draft of Silje Holm-Schrøder?" opens.
+    - It says "The draft is discarded.", with no "This cannot be undone."
+    - **Cancel** has the outline, and **Discard** is red.
+  - **Notes:**
+
+- [ ] `2EBB` Press Esc.
+  - **Expected:**
+    - The dialog closes.
+    - The outline is on a cell in the 'Silje Holm-Schrøder' row, which still has a yellow dot.
+  - **Notes:**
+
+- [ ] `0B49` Select the **⋯** button at the end of the row, then **Discard draft…**.
+  - **Expected:** The dialog opens again.
+  - **Notes:**
+
+- [ ] `B4FA` Select **Discard**.
+  - **Expected:**
+    - A notification says "Discarded the draft of Silje Holm-Schrøder.", with **Undo**.
+    - The row has no dot.
+  - **Notes:**
+
+- [ ] `836D` Select **Undo**.
+  - **Expected:** The row has a yellow dot in its slot again.
+  - **Notes:**
+
+### DRAFT-05: A Rejected Column Draft Goes Back to Its Maker
+
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as DRAFT-27.
 
 **Preconditions:** Signed in with this account. **People** page open.
 

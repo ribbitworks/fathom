@@ -82,7 +82,7 @@ import {
 import { createMentionAccess, type MentionAccess } from "./mentions.ts";
 import { createFileAccess, type FileAccess } from "./file-transfers.ts";
 import { readHistory, recordPersonalView } from "./history.ts";
-import { discardRecordDraft, resubmitRecordDraft } from "./record-decisions.ts";
+import { resubmitRecordDraft } from "./record-decisions.ts";
 import type { ChangeSetId, Saved } from "./changes.ts";
 import { undoChangeSet } from "./undo.ts";
 import {
@@ -134,6 +134,7 @@ import {
   type FeatureTeamAccess,
 } from "./people-access.ts";
 import { createListAccess, type ListAccess } from "./configuration-access.ts";
+import { discardRecordAtOnce } from "./discard-at-once.ts";
 
 export type { PlanAdding, PlanKind, PlanRecordRequest } from "./projects.ts";
 export { firstOffered } from "./built-in-lists.ts";
@@ -413,7 +414,7 @@ export function createDataAccess(
     records: {
       discardDraft: async (actor, type, id) =>
         discardWithTakingBack(database, actor, { kind: type, id }, () =>
-          discardRecordDraft(database, recordEditor(actor, type), type, id),
+          discardRecordAtOnce(database, recordEditor(actor, type), type, id),
         ),
       resubmitDraft: async (actor, type, id) =>
         resubmitRecordDraft(database, recordEditor(actor, type), type, id),

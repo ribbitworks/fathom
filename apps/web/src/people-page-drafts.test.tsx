@@ -6,7 +6,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { bodyOf, rowActions } from "./test-support.tsx";
+import { bodyOf, confirmDiscard, rowActions } from "./test-support.tsx";
 import {
   s1,
   session,
@@ -182,7 +182,7 @@ describe("drafts", () => {
       "Copy link",
       "Add to timeline",
       "Resubmit",
-      "Discard draft",
+      "Discard draft…",
     ]);
     await userEvent.click(screen.getByRole("menuitem", { name: "Resubmit" }));
     await waitFor(() => {
@@ -413,8 +413,9 @@ describe("drafts", () => {
     focusCell("p1", "employeeId");
     await userEvent.keyboard("{Shift>}{F10}{/Shift}");
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Discard draft" }),
+      await screen.findByRole("menuitem", { name: "Discard draft…" }),
     );
+    await confirmDiscard();
     expect(await screen.findByText("Avery Live")).toBeDefined();
     expect(cell("p1", "f1").textContent).toBe("Northmere");
     await waitFor(() => {
@@ -428,7 +429,7 @@ describe("drafts", () => {
     });
   });
 
-  it("shows a person's draft discarded as taken back privately, over it, before the server answers", async () => {
+  it("asks first, then shows a person as they are live before the server answers", async () => {
     await openPeople({
       "GET /api/people": () =>
         Response.json({
@@ -451,14 +452,18 @@ describe("drafts", () => {
     focusCell("p1", "employeeId");
     await userEvent.keyboard("{Shift>}{F10}{/Shift}");
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Discard draft" }),
+      await screen.findByRole("menuitem", { name: "Discard draft…" }),
     );
-    await waitFor(() => {
-      expect(document.body.textContent).toContain(
-        "Discards the draft, private",
-      );
+    const question = await screen.findByRole("dialog", {
+      name: "Discard the draft of Avery Fictional?",
     });
-    expect(screen.getAllByText("Avery Live").length).toBeGreaterThan(0);
+    expect(question.textContent).toContain("The draft is discarded.");
+    expect(question.textContent).not.toContain("This cannot be undone.");
+    await confirmDiscard();
+    await waitFor(() => {
+      expect(screen.getAllByText("Avery Live").length).toBeGreaterThan(0);
+    });
+    expect(document.body.textContent).not.toContain("Discards the draft");
   });
 
   it("discards the draft of someone only drafted to be added, offering Undo", async () => {
@@ -481,11 +486,12 @@ describe("drafts", () => {
       "Show details",
       "Copy link",
       "Add to timeline",
-      "Discard draft",
+      "Discard draft…",
     ]);
     await userEvent.click(
-      screen.getByRole("menuitem", { name: "Discard draft" }),
+      screen.getByRole("menuitem", { name: "Discard draft…" }),
     );
+    await confirmDiscard();
     expect(
       await screen.findByText("Discarded the draft adding Blake Fictional."),
     ).toBeDefined();

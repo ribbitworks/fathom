@@ -87,37 +87,6 @@ describe("a private change to a feature over a published draft", () => {
     });
   });
 
-  it("comes as taking that draft back, once its maker discards it privately", async () => {
-    // Given a live feature the approver renames, published
-    const feature = await liveFeature();
-    const published = unique("Fictional Published");
-    await put(feature.id, { name: published }, approver.cookie);
-
-    // When the approver discards the rename privately
-    const discarded = await test.request(
-      approver.cookie,
-      "DELETE",
-      `/api/records/feature/${feature.id}/draft`,
-      undefined,
-      { publish: false },
-    );
-    expect(discarded.statusCode, discarded.body).toBe(200);
-
-    // Then the approver reads a change holding nothing over the published rename
-    const draft = (await readPlan(approver.cookie)).features.find(
-      ({ id }) => id === feature.id,
-    )?.draft;
-    expect(draft).toMatchObject({
-      action: "changed",
-      changed: [],
-      unpublished: true,
-      takesBack: true,
-      shared: {
-        fields: expect.objectContaining({ name: published }) as unknown,
-      },
-    });
-  });
-
   it("refuses discarding a feature with no draft, nor any change of the user's own", async () => {
     const feature = await liveFeature();
     const discarded = await test.request(
@@ -128,34 +97,6 @@ describe("a private change to a feature over a published draft", () => {
       { publish: false },
     );
     expect(discarded.statusCode, discarded.body).toBe(404);
-  });
-
-  it("puts the published draft back once its maker discards their taking back of it", async () => {
-    // Given a feature whose published rename the approver has taken back privately
-    const feature = await liveFeature();
-    const published = unique("Fictional Published");
-    await put(feature.id, { name: published }, approver.cookie);
-    const discard = () =>
-      test.request(
-        approver.cookie,
-        "DELETE",
-        `/api/records/feature/${feature.id}/draft`,
-        undefined,
-        { publish: false },
-      );
-    expect((await discard()).statusCode).toBe(200);
-
-    // When the approver discards that again
-    const again = await discard();
-
-    // Then the published rename is back, with no change of their own
-    expect(again.statusCode, again.body).toBe(200);
-    const draft = (await readPlan(approver.cookie)).features.find(
-      ({ id }) => id === feature.id,
-    )?.draft;
-    expect(draft).toMatchObject({ action: "changed", changed: ["name"] });
-    expect(draft?.unpublished).toBeUndefined();
-    expect(draft?.shared).toBeUndefined();
   });
 
   it("sends none once a rejection gives that draft back to its maker", async () => {

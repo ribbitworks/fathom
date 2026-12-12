@@ -354,7 +354,9 @@ describe("a feature team's draft in its panel", () => {
       "Blake Fictional",
       "Casey Fictional, added",
     ]);
-    expect(screen.getByRole("button", { name: "Discard draft" })).toBeDefined();
+    expect(
+      screen.getByRole("button", { name: "Discard draft…" }),
+    ).toBeDefined();
     expect(screen.queryByRole("button", { name: "Resubmit" })).toBeNull();
   });
 
@@ -419,7 +421,7 @@ describe("a feature team's draft in its panel", () => {
   it("discards the draft", async () => {
     const { asked } = openPanel({ shown: drafted });
     await userEvent.click(
-      screen.getByRole("button", { name: "Discard draft" }),
+      screen.getByRole("button", { name: "Discard draft…" }),
     );
     expect(asked.discard).toHaveBeenCalledWith(drafted);
   });
@@ -491,7 +493,7 @@ describe("a feature team's panel read only", () => {
       screen.queryByRole("button", {
         name: /^Change (Name|Feature lead|Members)$/,
       }),
-      screen.queryByRole("button", { name: "Discard draft" }),
+      screen.queryByRole("button", { name: "Discard draft…" }),
     ]).toEqual([null, null, null]);
   });
 

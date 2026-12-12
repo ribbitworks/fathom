@@ -323,9 +323,8 @@ describe("everyone's private changes to a record whose added draft goes", () => 
       { after: null },
     );
 
-    // When she discards the list's draft and publishes only that
+    // When she discards the list's draft
     await saved(alice, "DELETE", `/api/lists/${list.id}/draft`);
-    await publish(alice, { lists: [list.id] });
 
     // Then none of her changes is left
     expect(await unpublished(alice)).toEqual([]);

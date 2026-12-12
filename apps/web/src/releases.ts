@@ -479,20 +479,22 @@ const namedOfKind = (
   return type === "release" ? streams.flatMap(({ releases }) => releases) : [];
 };
 
-// The name of the schedule or release that discarding its draft takes out of view: one the user's
-// private draft alone adds, which says so, since nothing in view shows it went. A published addition
-// stays under the discard, which is seen in place.
-export function nameTakenAway(
+// The name a discard of a record's draft gives it, and whether the discard takes it away: a
+// schedule's or release's own, or, for cycles, their schedule's.
+export function discardNaming(
   data: ReleaseStreams,
   ref: RecordRef,
-): string | undefined {
+): { name: string; adding: boolean } | undefined {
   const named = (streams: readonly ReleaseStream[]) =>
-    namedOfKind(streams, ref.type).find(({ id }) => id === ref.id);
+    ref.type === "cycle-pattern"
+      ? streams.find(({ patterns }) => patterns.some(({ id }) => id === ref.id))
+      : namedOfKind(streams, ref.type).find(({ id }) => id === ref.id);
   const before = named(data.streams);
-  return before !== undefined &&
-    named(withDraftDiscarded(data, ref).streams) === undefined
-    ? before.name
-    : undefined;
+  if (before === undefined) return undefined;
+  const adding =
+    ref.type !== "cycle-pattern" &&
+    named(withDraftDiscarded(data, ref).streams) === undefined;
+  return { name: before.name, adding };
 }
 
 // The tables sent with the schedules that take added columns, by where the data holds them.

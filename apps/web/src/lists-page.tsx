@@ -2,6 +2,11 @@
 
 // The Lists page: every list in one table, and the selected list's choices in a side panel.
 
+import {
+  discardedWords,
+  draftSubject,
+  useAskDiscard,
+} from "./discard-draft.tsx";
 import { LoadProblem } from "./load-problem.tsx";
 import {
   type Choice,
@@ -180,6 +185,7 @@ export function ListsPage({
   // Approving or rejecting drafts, which asks first.
   const [decision, setDecision] = useState<Decision>();
   const [deciding, setDeciding] = useState(false);
+  const askDiscard = useAskDiscard();
   const { save, shown, undoable, done } = useSaving<List[], List>({
     queryKey: listsQuery.queryKey,
     merge: mergeRows,
@@ -445,24 +451,35 @@ export function ListsPage({
     discard: (what) => {
       const gone =
         what.kind === "list" && what.list.draft?.action === "created";
-      if (gone) closePanel(what.list);
-      save({
-        next: (current) => withoutDraft(current, what),
-        save: () => discardListDraft(targetOf(what)),
-        failure: `Fathom could not discard the draft of ${draftName(what)}.`,
-        onSaved: (changeSetId, before) => {
-          done(
-            `Discarded the draft of ${draftName(what)}.`,
-            changeSetId,
-            before,
-            undefined,
-            gone
-              ? () => {
-                  openList(what.list);
-                }
-              : undefined,
-          );
-        },
+      const draft =
+        what.kind === "choice"
+          ? what.choice.draft
+          : what.kind === "order"
+            ? what.list.orderDraft
+            : what.list.draft;
+      const adding =
+        what.kind === "choice" ? what.choice.draft?.action === "created" : gone;
+      const subject = draftSubject(draftName(what), adding);
+      askDiscard(draft, { subject, undoable: true }, () => {
+        if (gone) closePanel(what.list);
+        save({
+          next: (current) => withoutDraft(current, what),
+          save: () => discardListDraft(targetOf(what)),
+          failure: `Fathom could not discard the draft of ${draftName(what)}.`,
+          onSaved: (changeSetId, before) => {
+            done(
+              discardedWords(subject),
+              changeSetId,
+              before,
+              undefined,
+              gone
+                ? () => {
+                    openList(what.list);
+                  }
+                : undefined,
+            );
+          },
+        });
       });
     },
     resubmit: (what) => {

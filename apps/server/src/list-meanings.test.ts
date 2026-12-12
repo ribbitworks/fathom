@@ -290,25 +290,13 @@ describe("a list with meanings", () => {
     await test.connection.delete(listItems).where(eq(listItems.id, keptId));
   });
 
-  it("refuses publishing a discard once another editor's published retirement relies on the choice discarded", async () => {
+  it("refuses discarding a choice once another editor's published retirement relies on it", async () => {
     const other = await test.signedIn("workforce-administrator");
     const label = unique("Fictional Interviewing");
     const {
       choices: [added],
     } = await addStates([{ label, meaning: "open" }]);
     const id = String(added?.id);
-    const unpublished = { publish: false };
-    expect(
-      (
-        await send(
-          "DELETE",
-          `${choiceUrl(id)}/draft`,
-          undefined,
-          editor,
-          unpublished,
-        )
-      ).statusCode,
-    ).toBe(200);
     expect(
       (
         await send(
@@ -316,24 +304,19 @@ describe("a list with meanings", () => {
           `${choiceUrl(open)}/retired`,
           { retired: true },
           other,
-          unpublished,
         )
       ).statusCode,
     ).toBe(200);
-    const publish = (who: typeof editor) =>
-      send("POST", "/api/unpublished/publish", undefined, who, unpublished);
-    expect((await publish(other)).statusCode).toBe(200);
-    const refused = await publish(editor);
-    expect(refused.statusCode).toBe(409);
-    expect(errorOf(refused)).toBe(
-      `The choice ${label} in Hiring states: Hiring states needs a choice that means Open.`,
-    );
-    await send(
-      "POST",
-      "/api/unpublished/discard",
+    const refused = await send(
+      "DELETE",
+      `${choiceUrl(id)}/draft`,
       undefined,
       editor,
-      unpublished,
+      { publish: false },
+    );
+    expect(refused.statusCode).toBe(409);
+    expect(errorOf(refused)).toBe(
+      "Hiring states needs a choice that means Open.",
     );
     expect(
       (await send("DELETE", `${choiceUrl(open)}/draft`, undefined, other))

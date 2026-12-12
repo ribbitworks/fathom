@@ -7,6 +7,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { notAllowedMessage } from "./api.ts";
+import { confirmDiscard } from "./test-support.tsx";
 import { draftPanelId } from "./drafts-panel.tsx";
 import {
   draft,
@@ -75,10 +76,11 @@ async function rowMenuItems(record: string) {
 }
 
 async function discardFromRow(record: string) {
-  expect(await rowMenuItems(record)).toContain("Discard draft");
+  expect(await rowMenuItems(record)).toContain("Discard draft…");
   await userEvent.click(
-    screen.getByRole("menuitem", { name: "Discard draft" }),
+    screen.getByRole("menuitem", { name: "Discard draft…" }),
   );
+  await confirmDiscard();
 }
 
 const sentTo = (fetch: ReturnType<typeof vi.fn>, method: string) =>
@@ -169,7 +171,7 @@ describe("a published draft on the Drafts page", () => {
       "/drafts?tab=all",
     );
     expect(await rowMenuItems("Avery Fictional")).not.toContain(
-      "Discard draft",
+      "Discard draft…",
     );
   });
 
@@ -188,8 +190,9 @@ describe("a published draft on the Drafts page", () => {
       }),
     );
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Discard draft" }),
+      await screen.findByRole("menuitem", { name: "Discard draft…" }),
     );
+    await confirmDiscard();
     await waitFor(() => {
       expect(sentTo(fetch, "DELETE")).toEqual(["/api/people/p1/draft"]);
     });
@@ -251,7 +254,7 @@ describe("a published draft on the Drafts page", () => {
       "/drafts?tab=unpublished",
     );
     expect(await rowMenuItems("Avery Fictional")).not.toContain(
-      "Discard draft",
+      "Discard draft…",
     );
   });
 });

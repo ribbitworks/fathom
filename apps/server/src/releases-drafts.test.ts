@@ -7,12 +7,7 @@ import { cyclePatterns } from "@fathom/db";
 import { type ReleaseStream, type Unpublished } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import {
-  type Method,
-  missingRecord as missing,
-  ok,
-  unique,
-} from "./test-app.ts";
+import { type Method, missingRecord as missing, ok } from "./test-app.ts";
 import {
   test,
   configurer,
@@ -260,39 +255,22 @@ describe("unpublished changes to the plan's records", () => {
     ]);
   });
 
-  it("name a record only drafted to be added by its published draft once the user discards it", async () => {
-    const name = unique("Fictional Stream");
-    const { stream } = await ok<{ stream: ReleaseStream }>(
-      await test.request(maker.cookie, "POST", "/api/release-streams", {
-        name,
-      }),
-      201,
-    );
-    await quietly("DELETE", `/api/records/release-stream/${stream.id}/draft`);
-    expect(await subjects()).toEqual([`the schedule ${name}`]);
-  });
-
-  it("show the maker's private discard of a published rename as taking it back", async () => {
+  it("take a published rename away for everyone at once, once its maker discards it", async () => {
     const stream = await liveStream();
-    const renamed = `${stream.name} Published`;
     const published = await test.request(
       maker.cookie,
       "PUT",
       `/api/release-streams/${stream.id}`,
-      { name: renamed },
+      { name: `${stream.name} Published` },
     );
     expect(published.statusCode, published.body).toBe(200);
 
     await quietly("DELETE", `/api/records/release-stream/${stream.id}/draft`);
 
-    expect((await readStream(stream.id, maker.cookie))?.draft).toMatchObject({
-      changed: [],
-      unpublished: true,
-      takesBack: true,
-      shared: {
-        fields: expect.objectContaining({ name: renamed }) as unknown,
-      },
-    });
+    const read = await readStream(stream.id, maker.cookie);
+    expect(read?.name).toBe(stream.name);
+    expect(read?.draft).toBeUndefined();
+    expect(await subjects()).toEqual([]);
   });
 
   it("are taken back, all at once, recording what that changes", async () => {

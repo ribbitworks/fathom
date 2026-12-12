@@ -3,7 +3,7 @@
 // Drafting feature teams: adding, changing, removing, discarding and resubmitting teams' drafts and
 // their colours, and the steps the other feature team files share. Part of the data access layer.
 
-import { type Database, featureTeams } from "@fathom/db";
+import { type Database, featureTeams, type Transactor } from "@fathom/db";
 import {
   type DataClasses,
   type FeatureTeamChange,
@@ -131,7 +131,7 @@ export async function saved(
 // A change of feature teams by someone who may change them, on the day given or today, in a
 // transaction of its own with the drafts locked.
 export async function changingTeams<Result>(
-  database: Database,
+  database: Transactor,
   actor: Actor,
   asOf: string | undefined,
   change: (transaction: Transaction, today: string) => Promise<Result>,
@@ -520,7 +520,7 @@ async function leftByDiscard(
 
 // Discards a team's draft, so it is as it is live, or, for one only drafted to be added, gone.
 export async function discardFeatureTeamDraft(
-  database: Database,
+  database: Transactor,
   actor: Actor,
   id: string,
   asOf?: string,

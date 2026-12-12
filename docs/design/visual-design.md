@@ -178,7 +178,7 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
     - **A list's menu:** Has a short section for its own draft and one for a new order of its choices, each with its mark, who made it, and any reason.
   - **Submitting:** As [Submitting](../standards/ui-conventions/entering-and-saving.md#submitting) sets out, with Private in the top bar beside the user's account.
     - **The user's own draft:** Approvers cannot decide the user's own private change either, whose menu says only they see it until they submit it.
-  - **Actions:** Those who may edit resubmit a rejected draft, and discard one they changed; a new order is discarded with Discard new order. Approvers approve or reject a waiting draft from its menu, when their role approves drafts of its area.
+  - **Actions:** Those who may edit resubmit a rejected draft, and discard one they changed; a new order is discarded with Discard new order…, which asks first once submitted. Approvers approve or reject a waiting draft from its menu, when their role approves drafts of its area.
     - **Rejected drafts:** A rejected draft offers Approvers nothing to decide until it is resubmitted, and a draft that depends on a rejected draft has Approve disabled, with "Waits on a rejected draft" under it.
     - **The account's own changes:** A draft this account changed, when its role does not let it approve its own, has Approve disabled, with "Needs another approver" under it, the same phrase as on the Drafts page; Reject stays.
   - **Deciding several:** The Draft menu offers Approve N drafts… and Reject N drafts… for the waiting drafts shown.
@@ -215,7 +215,7 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
       - **Reason:** A rejection's reason, after, for a private change another account's waiting draft holds, whose draft is waiting, with when it was submitted in its tip.
       - **Key:** The key of the draft's record, hidden at first, empty for the planning settings, which have none.
     - **Row menu and grouping:** A row's menu offers Copy link to the record. Group by offers Change, State, Type, Area and Made by.
-      - **Discard and Resubmit:** On To decide and All drafts, a row's menu also offers Discard draft, and Resubmit once rejected, for a draft the user may discard, as [The menu](../standards/ui-conventions/tables.md#tables) sets out. Private leaves them to its own buttons, since a change there goes with those linked to it.
+      - **Discard and Resubmit:** On To decide and All drafts, a row's menu also offers Discard draft…, and Resubmit once rejected, for a draft the user may discard, as [The menu](../standards/ui-conventions/tables.md#tables) sets out. Private leaves them to its own buttons, since a change there goes with those linked to it.
     - **Draft mark:** The dot in a row's slot is its only draft mark, as [A table of drafts](../standards/ui-conventions/drafts-and-values.md#drafts) sets out.
     - **Ticks:** Rows can be ticked on To decide and Private; All drafts has no ticks.
       - **On To decide:** Each draft the role may decide now can be ticked, as [Ticking rows](../standards/ui-conventions/tables.md#tables) sets out. A row's menu on To decide offers Approve draft… and Reject draft… too.

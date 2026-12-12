@@ -507,7 +507,7 @@ export function DraftsPage({
       {discarding !== undefined && (
         <DiscardChangesModal
           opened
-          total={changeCount(discarding.length)}
+          what={changeCount(discarding.length)}
           pending={sent.discard.isPending}
           onCancel={() => {
             setDiscarding(undefined);

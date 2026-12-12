@@ -24,6 +24,7 @@ import {
   renderApp,
   serverAnswers,
   signedIn,
+  confirmDiscard,
 } from "./test-support.tsx";
 import { turnedOffItem } from "./test-menus.tsx";
 import {
@@ -142,7 +143,8 @@ describe("a schedule's draft in its row's menu", () => {
       [fictionalStream({ draft: recordDraft() })],
       { can: editsAll, answers: { [`DELETE ${draftPath}`]: savedAs } },
     );
-    await chooseRowAction("Discard draft");
+    await chooseRowAction("Discard draft…");
+    await confirmDiscard();
     await waitFor(() => {
       expect(calls(fetch, "DELETE")).toEqual([draftPath]);
     });
@@ -204,11 +206,12 @@ describe("a schedule's draft in its row's menu", () => {
         },
       },
     );
-    await chooseRowAction("Discard draft");
+    await chooseRowAction("Discard draft…");
+    await confirmDiscard();
     expect(await detailsOf("Fictional Earlier")).toBeDefined();
   });
 
-  it("says nothing once the discard of a published addition is saved, since it is seen in place", async () => {
+  it("says once the discard of a published addition is saved, offering no Undo", async () => {
     // Given a schedule only drafted to be added, published and waiting
     const added = fictionalStream({
       draft: recordDraft({ action: "created" }),
@@ -217,14 +220,18 @@ describe("a schedule's draft in its row's menu", () => {
       can: editsAll,
       answers: { [`DELETE ${draftPath}`]: savedAs },
     });
-    await chooseRowAction("Discard draft");
+    await chooseRowAction("Discard draft…");
+    await confirmDiscard();
     // The schedules are read again once the discard is saved.
     await waitFor(() => {
       expect(
         fetch.mock.calls.filter(([url]) => url === "/api/release-streams"),
       ).toHaveLength(2);
     });
-    expect(screen.queryByText(/^Discarded the draft/u)).toBeNull();
+    expect(
+      await screen.findByText("Discarded the draft adding Fictional Majors."),
+    ).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
   });
 
   it("marks the schedule's details, live only, as its Live row, under a private discard of its waiting draft", async () => {
@@ -293,7 +300,7 @@ describe("a schedule's draft in its row's menu", () => {
     // Then its row's menu offers neither Discard draft nor Resubmit
     const menu = await openRowMenu();
     expect([
-      within(menu).queryByRole("menuitem", { name: "Discard draft" }),
+      within(menu).queryByRole("menuitem", { name: "Discard draft…" }),
       within(menu).queryByRole("menuitem", { name: "Resubmit" }),
     ]).toEqual([null, null]);
   });

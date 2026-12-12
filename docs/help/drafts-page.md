@@ -87,10 +87,10 @@ You can discard a draft you changed. See [Drafts](drafts.md#what-happens-to-a-dr
 
 1. Select **To decide** or **All drafts**.
 1. Open the draft's row's **⋯** menu, or the **⋯** at the top of its details.
-1. Select **Discard draft**.
-1. Select **Private** in the top bar, then **Submit**. Others still see the draft until you do, and the **Private** tab lists it as **Discarded**.
+1. Select **Discard draft…**.
+1. Select **Discard**. The draft goes for everyone at once.
 
-You're done when the draft leaves the table, and its record is back as it was. A notice offers **Undo**.
+You're done when the draft leaves the table, and its record is back as it was. A notice says so, and offers **Undo** for all but a draft of the plan or of Releases.
 
 A rejected draft is back under **Private**, as your own change. Submit it again, or discard it, as any change of yours: see [Submit Some of Your Changes](drafts-page.md#submit-some-of-your-changes).
 

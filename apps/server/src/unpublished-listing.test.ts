@@ -148,21 +148,6 @@ describe("the list of unpublished changes", () => {
     expect(subjects.sort()).toEqual(["a change", name].sort());
     expect(await discard(maker)).toBe(2);
   });
-
-  it("names a published draft the user takes back as discarded", async () => {
-    const [person = ""] = await livePeople(1);
-    await saved(alice, "PATCH", `/api/people/${person}`, {
-      preferredName: unique("Fictional Published"),
-    });
-    await publish(alice);
-    await saved(alice, "DELETE", `/api/people/${person}/draft`);
-    // Named as they will be once the draft is discarded: as they are live.
-    const name = String((await personOf(alice, person))?.preferredName);
-    expect(await unpublished(alice)).toEqual([
-      { subject: name, discarded: true },
-    ]);
-    expect(await discard(alice)).toBe(1);
-  });
 });
 
 describe("the change history", () => {

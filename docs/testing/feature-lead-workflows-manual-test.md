@@ -366,11 +366,16 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Expected:** The table lists `Fictional Side Schedule`, with a yellow dot in its slot.
   - **Notes:**
 
-- [ ] `39E5` Select the **⋯** button at the right of the first cell of the row for `Fictional Side Schedule`, then **Discard draft**.
+- [ ] `39E5` Select the **⋯** button at the right of the first cell of the row for `Fictional Side Schedule`, then **Discard draft…**.
   - **Expected:**
-    - The menu closes, with no notification.
-    - The `Fictional Side Schedule` row has a hollow violet dot before its name.
-    - Under it, a faint yellow row for `Fictional Side Schedule` has a yellow dot before its name. No row for it is tinted green.
+    - A dialog titled "Discard the draft adding Fictional Side Schedule?" opens.
+    - It says "The draft is discarded. This cannot be undone."
+  - **Notes:**
+
+- [ ] `0D0D` Select **Discard**.
+  - **Expected:**
+    - A notification says "Discarded the draft adding Fictional Side Schedule.", with no **Undo**.
+    - The table has no `Fictional Side Schedule` row.
   - **Notes:**
 
 - [ ] `04D0` Choose **Feature Lead** in the role menu.

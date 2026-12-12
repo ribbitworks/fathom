@@ -2,6 +2,7 @@
 
 // The People page.
 
+import { useAskDiscard } from "./discard-draft.tsx";
 import { useNewForm } from "./new-form.ts";
 import { LoadProblem } from "./load-problem.tsx";
 import type { PeoplePageProps } from "./people-page-props.ts";
@@ -397,6 +398,7 @@ export function PeoplePage({
     const linked = people.find(({ id }) => id === shownId);
     if (linked !== undefined) onOpen?.(linked.employeeId, true);
   }, [open, query.data, onOpen]);
+  const askDiscard = useAskDiscard();
   const changes = useSaving<PeopleData, Person>({
     queryKey: peopleQueryOn(day).queryKey,
     // The rows a save answers with are today's, so another day's table is read again instead.
@@ -410,13 +412,14 @@ export function PeoplePage({
   const actions: PeopleActions = {
     ...peopleRecordActions({
       changes,
+      askDiscard,
       data: query.data,
       lists: lists.data,
       approves,
       onDecision: decisionDialog.open,
       from,
     }),
-    ...columnDraftActions("people", changes),
+    ...columnDraftActions("people", changes, askDiscard),
     editColumn: (field) => {
       columnDialog.open({ kind: "edit", field });
     },

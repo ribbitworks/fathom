@@ -6,7 +6,12 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { fictionalUser, serverAnswers, changesSent } from "./test-support.tsx";
+import {
+  fictionalUser,
+  serverAnswers,
+  changesSent,
+  confirmDiscard,
+} from "./test-support.tsx";
 import {
   setUpEachTest,
   chartJson,
@@ -641,10 +646,15 @@ describe("feature teams on the org chart", () => {
       },
     });
     const panel = await openTeamPanel(/^Fictional Quay/);
-    for (const action of ["Resubmit", "Discard draft", "Remove feature team"]) {
+    for (const action of [
+      "Resubmit",
+      "Discard draft…",
+      "Remove feature team",
+    ]) {
       await userEvent.click(
         within(panel).getByRole("button", { name: action }),
       );
+      if (action === "Discard draft…") await confirmDiscard();
     }
     await waitFor(() => {
       expect(changesSent(fetch, "DELETE")).toHaveLength(3);

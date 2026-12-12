@@ -115,8 +115,8 @@ describe("a details panel's menu", () => {
 
     // Then the panel's are the row's, Show details left out
     expect([inRow, inPanel]).toEqual([
-      ["Show details", "Copy link", "Discard draft", "Remove gadget"],
-      ["Copy link", "Discard draft", "Remove gadget"],
+      ["Show details", "Copy link", "Discard draft…", "Remove gadget"],
+      ["Copy link", "Discard draft…", "Remove gadget"],
     ]);
   });
 
@@ -139,7 +139,7 @@ describe("a details panel's menu", () => {
 
     await userEvent.click(panelActions("Gadget g1"));
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Discard draft" }),
+      await screen.findByRole("menuitem", { name: "Discard draft…" }),
     );
 
     expect(discard).toHaveBeenCalledWith(

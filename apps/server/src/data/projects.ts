@@ -65,7 +65,7 @@ import {
   type Wanted,
 } from "./record-drafting.ts";
 import { withUsedRecords } from "./bound-drafts.ts";
-import { discardRecordDraft } from "./record-decisions.ts";
+import { discardRecordAtOnce } from "./discard-at-once.ts";
 import { keptNote, noDraft, readRecordsState, recordKinds } from "./records.ts";
 import {
   linkingTableOf,
@@ -731,7 +731,7 @@ export async function removing(
       return Promise.resolve(addedOnly(state, type, id));
     },
   );
-  if (discards) return discardRecordDraft(database, maker, type, id);
+  if (discards) return discardRecordAtOnce(database, maker, type, id);
   return drafting(database, maker.user.id, (transaction, state) => {
     check(state);
     const wanted: Wanted[] = [{ type, id, record: undefined }];

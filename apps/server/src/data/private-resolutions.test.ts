@@ -80,6 +80,15 @@ describe("the private changes going once the values kept are applied", () => {
     });
   });
 
+  it("publish the user's value of every conflict where a discard keeps theirs", () => {
+    const going = resolved([row], () => seen, "mine", asShown);
+
+    expect(going).toEqual({
+      rows: [{ row, publishing: row, givenUp: new Set(), whole: false }],
+      unresolved: [],
+    });
+  });
+
   it("publish the value others see where the user keeps it", () => {
     const going = resolved([row], () => seen, [keeping("theirs")], asShown);
 

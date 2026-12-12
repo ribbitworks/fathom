@@ -3,7 +3,7 @@
 // Discarding, resubmitting, approving and rejecting drafts of the plan's records, with the drafts
 // each one takes along. Part of the data access layer.
 
-import type { Database } from "@fathom/db";
+import type { Database, Transactor } from "@fathom/db";
 import type { RecordRef, RecordType } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import type { Actor } from "../access.ts";
@@ -74,7 +74,7 @@ import { drafting, kindChanges } from "./record-drafting.ts";
 // added that belong to any of them, whoever made them. Refused while other drafts the editor sees
 // use any of them, and to an editor who may not discard the draft asked for.
 export async function discardRecordDraft(
-  database: Database,
+  database: Transactor,
   maker: Actor,
   type: RecordType,
   id: string,

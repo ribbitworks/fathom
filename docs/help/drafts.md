@@ -21,7 +21,8 @@ A draft goes through these stages:
   - When several people changed the draft, each gets back the values they changed, with the one reason. A new record goes back whole to whoever added it, and a removal to whoever removed it.
   - Rejecting a new list, column or choice also rejects the drafts that depend on it.
 - **Discarded:** the draft is removed, and the record stays as it was.
-  - Discarding a submitted draft is a change to submit too. Others still see the draft until you select **Private** in the top bar, then **Submit**. Until then, the record's row has the hollow violet dot, whose tip reads **Discards the draft**, with the draft others see under it. To keep the draft after all, select **Discard private change** in the row's **⋯** menu.
+  - Discarding a submitted draft takes it away for everyone at once, as approving or rejecting it does. Fathom asks you first. A new record goes, and a changed one is back as it is live.
+  - You can undo discarding a draft of a person, a planned hire, a feature team, a list, a column or the planning settings, from the notice or with Cmd+Z or Ctrl+Z.
   - Only someone who changed the draft since it was last approved or discarded can discard it. If you disagree with someone else's draft, ask an approver to reject it.
   - A change to a schedule's cycles is the exception, which anyone who changes schedules can discard. Only they can discard a draft that goes with it, such as a release that a change of length moves.
   - Discarding a new record, or removing a project, also discards the new records that go with it, whoever made them, such as a new list's choices or a removed project's new milestones.
@@ -44,7 +45,7 @@ To submit your change to one record:
 1. Select **Submit for approval…**. A change that goes alone is submitted at once.
 1. If other changes must go with it, such as a new choice it uses, Fathom names them and asks first. Select **Submit** to submit them all.
 
-To throw your change away instead, select **Discard private change** in the same menu. The record goes back to how it was. A draft that was submitted offers **Discard draft** instead.
+To throw your change away instead, select **Discard private change** in the same menu. The record goes back to how it was. A draft that was submitted offers **Discard draft…** instead, which asks first, since others see it go.
 
 If you had already submitted part of the draft, that part is discarded too. To keep it, discard your change from the [Drafts page](drafts-page.md#discard-some-of-your-changes).
 

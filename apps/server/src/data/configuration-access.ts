@@ -16,6 +16,7 @@ import { discardListDraft, resubmitListDraft } from "./list-draft-decisions.ts";
 import * as lists from "./lists.ts";
 import type { Saved, ChangeSetId } from "./changes.ts";
 import { seenLists } from "./page-reads.ts";
+import { discardAtOnce } from "./discard-at-once.ts";
 
 // Which draft of a list: the list's own, one of its choices', or that of its choices' order.
 export type ListDraftTarget =
@@ -96,12 +97,14 @@ export function createListAccess(database: Database): ListAccess {
     deleteChoice: async (actor, listId, id) =>
       lists.deleteChoice(database, editor(actor), listId, id),
     discardDraft: async (actor, target) =>
-      discardListDraft(
-        database,
-        editor(actor),
-        target.kind,
-        target.listId,
-        target.kind === "choice" ? target.choiceId : undefined,
+      discardAtOnce(database, editor(actor), (transactor) =>
+        discardListDraft(
+          transactor,
+          editor(actor),
+          target.kind,
+          target.listId,
+          target.kind === "choice" ? target.choiceId : undefined,
+        ),
       ),
     resubmitDraft: async (actor, target) =>
       resubmitListDraft(

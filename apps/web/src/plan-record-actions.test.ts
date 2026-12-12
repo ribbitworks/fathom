@@ -59,6 +59,7 @@ describe("approving an activity's draft", () => {
     const decisions: Decision[] = [];
     const { decide } = planRecordActions({
       changes: { save: vi.fn(), undoable: vi.fn(), done: vi.fn() },
+      askDiscard: vi.fn(),
       plan: shown,
       streams: [],
       approves: approvableKinds(["features:approve", "people:view"]),
@@ -98,6 +99,7 @@ const decided = (shown: ReturnType<typeof plan>, chosen: DraftSelection) => {
   const decisions: Decision[] = [];
   planRecordActions({
     changes: {} as RecordSaving<ReturnType<typeof plan>>,
+    askDiscard: vi.fn(),
     plan: shown,
     streams: [],
     approves: decidedKinds,

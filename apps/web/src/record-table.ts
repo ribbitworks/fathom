@@ -119,7 +119,7 @@ export interface RecordActions<Rec extends GridRecord, Change, Request> {
   // columns may be in any class.
   moveColumnClass?: ((field: Field, from: Tier) => void) | undefined;
   // Discards a draft of a column, or sends a rejected one again.
-  discardColumn: (id: string, name: string) => void;
+  discardColumn: (field: Pick<Field, "id" | "name" | "draft">) => void;
   resubmitColumn: (id: string) => void;
 }
 

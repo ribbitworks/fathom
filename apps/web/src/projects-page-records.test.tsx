@@ -16,6 +16,7 @@ import {
   featureDraft,
   recordDraft,
   savedFiles,
+  confirmDiscard,
 } from "./test-support.tsx";
 import {
   customerId,
@@ -23,7 +24,6 @@ import {
   projectId,
   milestoneId,
   newId,
-  changeSetId,
   milestone,
   project,
   proposal,
@@ -494,7 +494,7 @@ describe("changing a record from its row", () => {
     });
   });
 
-  it("undoes a change from its notice", async () => {
+  it("says a discard is made, with no Undo, since the plan's cannot be undone", async () => {
     const { fetch, held } = await openPage(
       "/projects?tab=customers",
       plan({
@@ -506,17 +506,18 @@ describe("changing a record from its row", () => {
           }),
         ],
       }),
-      {
-        [`DELETE /api/records/customer/${newId}/draft`]: deleted,
-        [`POST /api/undo/${changeSetId}`]: deleted,
-      },
+      { [`DELETE /api/records/customer/${newId}/draft`]: deleted },
     );
     held.plan = plan({ customers: [] });
-    await chooseFrom(await rowMenu("Only Drafted"), "Discard draft");
-    await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
-    await waitFor(() => {
-      expect(sentTo(fetch)).toContain(`POST /api/undo/${changeSetId}`);
-    });
+    await chooseFrom(await rowMenu("Only Drafted"), "Discard draft…");
+    await confirmDiscard();
+    expect(
+      await screen.findByText("Discarded the draft adding Only Drafted."),
+    ).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+    expect(sentTo(fetch)).toContain(
+      `DELETE /api/records/customer/${newId}/draft`,
+    );
   });
 
   it("discards a draft changing a record", async () => {
@@ -530,7 +531,8 @@ describe("changing a record from its row", () => {
     const { fetch } = await openPage("/projects?tab=customers", start, {
       [`DELETE /api/records/customer/${customerId}/draft`]: deleted,
     });
-    await chooseFrom(await rowMenu("Fictional Customer"), "Discard draft");
+    await chooseFrom(await rowMenu("Fictional Customer"), "Discard draft…");
+    await confirmDiscard();
     await waitFor(() => {
       expect(sentTo(fetch)).toContain(
         `DELETE /api/records/customer/${customerId}/draft`,
@@ -553,7 +555,8 @@ describe("changing a record from its row", () => {
       { [`DELETE /api/records/customer/${newId}/draft`]: deleted },
     );
     held.plan = plan({ customers: [] });
-    await chooseFrom(await rowMenu("Only Drafted"), "Discard draft");
+    await chooseFrom(await rowMenu("Only Drafted"), "Discard draft…");
+    await confirmDiscard();
     expect(
       await screen.findByText("Discarded the draft adding Only Drafted."),
     ).toBeTruthy();

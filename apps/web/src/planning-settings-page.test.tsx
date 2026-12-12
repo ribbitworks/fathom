@@ -21,6 +21,7 @@ import {
   recordDraft,
   renderApp,
   serverAnswers,
+  confirmDiscard,
 } from "./test-support.tsx";
 
 const path = "/api/planning-settings";
@@ -640,14 +641,15 @@ describe("a draft of the settings", () => {
       within(menu).queryByRole("menuitem", { name: "Approve…" }),
     ).toBeNull();
     expect(
-      within(menu).getByRole("menuitem", { name: "Discard draft" }),
+      within(menu).getByRole("menuitem", { name: "Discard draft…" }),
     ).toBeDefined();
   });
 
   it("is discarded from a changed row's menu", async () => {
     const fetch = draftServer(editor);
     await openSettings();
-    await chooseInRowMenu("Discard draft");
+    await chooseInRowMenu("Discard draft…");
+    await confirmDiscard();
     await waitFor(() => {
       expect(
         fetch.mock.calls.some(

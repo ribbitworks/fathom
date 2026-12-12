@@ -23,6 +23,7 @@ import {
   recordCell,
   recordDraft,
   serverAnswers,
+  confirmDiscard,
 } from "./test-support.tsx";
 import { turnedOffItem } from "./test-menus.tsx";
 import {
@@ -102,7 +103,7 @@ describe("a cycle's drafts", () => {
     expect(await rowMenuTexts("Fictional Majors: 27.2")).toEqual(
       expect.arrayContaining([
         "Part of a change to the cycles of Fictional Majors from 27.2",
-        "Discard draft",
+        "Discard draft…",
       ]),
     );
   });
@@ -136,7 +137,8 @@ describe("a cycle's drafts", () => {
         [`DELETE /api/records/cycle-pattern/${patternId}/draft`]: savedAs,
       },
     });
-    await chooseRowAction("Fictional Majors: 27.3", "Discard draft");
+    await chooseRowAction("Fictional Majors: 27.3", "Discard draft…");
+    await confirmDiscard();
     await waitFor(() => {
       expect(
         fetch.mock.calls
@@ -165,7 +167,8 @@ describe("a cycle's drafts", () => {
       },
     );
 
-    await chooseRowAction("Fictional Majors: 27.2", "Discard draft");
+    await chooseRowAction("Fictional Majors: 27.2", "Discard draft…");
+    await confirmDiscard();
 
     await waitFor(() => {
       expect(
@@ -194,7 +197,7 @@ describe("a cycle's drafts", () => {
 
       expect(
         (await rowMenuTexts("Fictional Majors: 27.2")).includes(
-          "Discard draft",
+          "Discard draft…",
         ),
       ).toBe(offered);
     },

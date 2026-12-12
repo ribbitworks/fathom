@@ -4,6 +4,11 @@
 // with, the working week and the defaults forecasts start from.
 
 import {
+  discardedWords,
+  draftSubject,
+  useAskDiscard,
+} from "./discard-draft.tsx";
+import {
   type Asking,
   type DecidedKind,
   type PlanningSettings,
@@ -203,7 +208,8 @@ export function PlanningSettingsPage({
   const settings = useQuery(planningSettingsQuery);
   const [decision, setDecision] = useState<Decision>();
   const [deciding, setDeciding] = useState(false);
-  const { save, undoable } = useSaving<PlanningSettingsShown>({
+  const askDiscard = useAskDiscard();
+  const { save, undoable, done } = useSaving<PlanningSettingsShown>({
     queryKey: planningSettingsQuery.queryKey,
     removed: "Fathom could not find the planning settings. Reload the page.",
     blocked: deciding,
@@ -296,10 +302,17 @@ export function PlanningSettingsPage({
       );
     },
     discard: () => {
-      run(
-        () => changeSetOf(discardRecordDraft(ref)),
-        `Fathom could not discard the draft of ${subject}.`,
-      );
+      const asked = draftSubject(subject, false);
+      askDiscard(draft, { subject: asked, undoable: true }, () => {
+        save({
+          next: (data) => data,
+          save: () => changeSetOf(discardRecordDraft(ref)),
+          failure: `Fathom could not discard the draft of ${subject}.`,
+          onSaved: (changeSetId, before) => {
+            done(discardedWords(asked), changeSetId, before);
+          },
+        });
+      });
     },
   };
   // A changed row's menu, for the draft of the settings as a whole, so it names every change the

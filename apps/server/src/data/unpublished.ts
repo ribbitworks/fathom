@@ -10,6 +10,7 @@ import {
   drafts,
   privateChanges,
   type Reader,
+  type Transactor,
 } from "@fathom/db";
 import {
   draftKey,
@@ -201,9 +202,11 @@ async function publishableBy(
 // another role and how many wait for another's draft. A field someone else changed
 // since the actor's change began is published only once the request says which value to keep.
 export async function publishUnpublished(
-  database: Database,
+  database: Transactor,
   actor: Actor,
   chosen?: UnpublishedPublish,
+  // Whether the user's own side of every clash is kept, as a change submitted at once keeps it.
+  keepingMine = false,
 ): Promise<UnpublishedPublished> {
   requireDrafting(actor);
   return database.transaction(async (transaction) => {
@@ -242,7 +245,7 @@ export async function publishUnpublished(
       actor,
       current.versions,
       current.rows,
-      chosen?.resolutions ?? [],
+      keepingMine ? "mine" : (chosen?.resolutions ?? []),
       current.givenUp,
     );
     await refuseMisfits(transaction, actor, kept.versions, kept.rows);

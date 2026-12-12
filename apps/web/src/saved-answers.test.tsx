@@ -33,6 +33,7 @@ import {
   featureDraft,
   renderApp,
   serverAnswers,
+  confirmDiscard,
 } from "./test-support.tsx";
 
 afterEach(() => {
@@ -93,7 +94,7 @@ describe("a change to a plan record's draft from its row's menu", () => {
   it.each([
     ["Remove feature", later, `DELETE /api/features/${later.id}`],
     [
-      "Discard draft",
+      "Discard draft…",
       drafted("waiting"),
       `DELETE /api/records/feature/${later.id}/draft`,
     ],
@@ -115,6 +116,7 @@ describe("a change to a plan record's draft from its row's menu", () => {
       const before = readsOf(fetch, "/api/projects");
 
       await chooseFrom(await rowMenu(later.name), item);
+      if (item === "Discard draft…") await confirmDiscard();
 
       expect(await screen.findByText("As the server saved it")).toBeDefined();
       expect(readsOf(fetch, "/api/projects")).toBe(before);
