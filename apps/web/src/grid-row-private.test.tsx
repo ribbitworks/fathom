@@ -86,6 +86,96 @@ describe("a read-only table's rows under a private change over a published draft
     expect(rejectedRow.querySelector('[class*="rejectedCell"]')).not.toBeNull();
   });
 
+  it("keeps another record's draft's mark on the published draft's row, on a value neither changes", () => {
+    // Given g1's private change over its published draft, both changing its code, and another
+    // record's waiting draft changing the name g1 shows
+    renderReadOnly({
+      gadgets: [
+        gadget("g1", {
+          code: "MINE",
+          draft: {
+            ...waiting,
+            action: "changed",
+            changed: ["code"],
+            live: { code: "OLD", values: {}, links: {} },
+            unpublished: true,
+            shared: {
+              action: "changed",
+              state: "waiting",
+              fields: { code: "THEIRS", values: {}, links: {} },
+              changed: ["code"],
+            },
+          },
+          cellDrafts: new Map([
+            ["name", { ...waiting, action: "changed", changed: ["name"] }],
+          ]),
+        }),
+      ],
+    });
+
+    // Then the published draft's row marks the name as its own row does
+    const own = cellOf("g1", "name").closest("tr") as HTMLElement;
+    const sharedRow = own.nextElementSibling as HTMLElement;
+    expect(sharedRow.className).toMatch(/sharedRow/);
+    expect(cellOf("g1", "name").className).toContain("draftCell");
+    expect(
+      sharedRow.querySelector("td")?.className.includes("draftCell"),
+    ).toBe(true);
+  });
+
+  it("keeps the mark of a linked record's draft on the published draft's row, as its own row has it", () => {
+    // Given a code another record's waiting draft changes, as a lookup finds it, and g1's private
+    // change over its published draft, both changing only its name
+    const shown = gadgetTable();
+    renderReadOnly({
+      table: {
+        ...shown,
+        columnsFor: (...given) =>
+          shown.columnsFor(...given).map((column) =>
+            column.key === "code"
+              ? {
+                  ...column,
+                  changedElsewhere: () => ({
+                    draft: { ...waiting, action: "changed" as const },
+                    by: "Fictional Editor",
+                    live: undefined,
+                    was: "OLD",
+                  }),
+                }
+              : column,
+          ),
+      },
+      gadgets: [
+        gadget("g1", {
+          name: "Gadget Mine",
+          draft: {
+            ...waiting,
+            action: "changed",
+            changed: ["name"],
+            live: { name: "Gadget g1", values: {}, links: {} },
+            unpublished: true,
+            shared: {
+              action: "changed",
+              state: "waiting",
+              fields: { name: "Gadget Theirs", values: {}, links: {} },
+              changed: ["name"],
+            },
+          },
+        }),
+      ],
+    });
+
+    // Then the published draft's row marks the code with that draft's dot, tinted as it waits
+    const sharedRow = cellOf("g1", "code").closest("tr")
+      ?.nextElementSibling as HTMLElement;
+    expect(sharedRow.className).toMatch(/sharedRow/);
+    const code = sharedRow.querySelectorAll("td")[1] as HTMLElement;
+    expect([
+      code.className.includes("draftCell"),
+      code.querySelector('[class*="draftMark"]') !== null,
+    ]).toEqual([true, true]);
+  });
+
   it("shows a published draft adding a record under its maker's private discard, with no Live row", () => {
     // Given g1 only drafted to be added, published, and its maker's private discard of it
     renderReadOnly({

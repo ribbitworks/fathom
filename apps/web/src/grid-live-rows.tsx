@@ -10,16 +10,19 @@ import { centred, isEmpty, liveContent } from "./grid-columns.tsx";
 import {
   changedIn,
   type Renaming,
+  cellDraftOf,
   draftChanges,
   sharedChanges,
   wholeCellDraft,
 } from "./grid-drafts.ts";
 import type { PanelGrid } from "./grid-panels.tsx";
+import { tintsBeside, type Was } from "./draft-marks.ts";
 import { recordTableClasses } from "./page-styles.ts";
 import {
   type Column,
   colourOf,
   type DraftOf,
+  type GridDraft,
   type GridRecord,
   type RowTotals,
 } from "./record-table.ts";
@@ -27,6 +30,22 @@ import { DraftedItem, FilledIn, MarkedItem } from "./status-mark.tsx";
 import { EmptyCell, unlessWarned } from "./grid-cell-parts.tsx";
 import { CellValueMarks } from "./grid-cell-value.tsx";
 import { emptyStandInOf } from "./grid-saving.ts";
+
+// A value another draft changes, by renaming a choice it holds or as another record's draft: in a
+// tinted row, tinted as that draft's state; else only semibold.
+export const renamedCellClass = (
+  renamed: Renaming | undefined,
+  rowDraft: GridDraft | undefined,
+): string | undefined =>
+  renamed === undefined
+    ? ""
+    : rowDraft === undefined ||
+        !tintsBeside(rowDraft) ||
+        !tintsBeside(renamed.draft)
+      ? recordTableClasses.changedValue
+      : renamed.draft.state === "rejected"
+        ? recordTableClasses.rejectedCell
+        : recordTableClasses.draftCell;
 
 export function gridLiveRows<Rec extends GridRecord, Change, Request>(
   grid: Pick<
@@ -228,9 +247,19 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
     );
   };
   // Under a private change over a published draft, the record as that draft has it, as everyone
-  // else sees it, its marks on the values that draft changes. Assistive technology hears the
-  // private row and the Live values instead.
-  const sharedRow = (key: string, shared: Rec, liveRecord: Rec | undefined) => {
+  // else sees it, its marks on the values that draft changes, and on those another record's draft
+  // changes, as the record's own row has them. Assistive technology hears the private row and the
+  // Live values instead.
+  const sharedRow = (
+    key: string,
+    shared: Rec,
+    liveRecord: Rec | undefined,
+    cellDrafts: ReadonlyMap<string, DraftOf<Rec>> | undefined,
+    renamedOf: (
+      column: Column<Rec, Change>,
+      marking: DraftOf<Rec> | undefined,
+    ) => { renamed: Renaming | undefined; renamedWas: Was | undefined },
+  ) => {
     const draft = shared.draft as DraftOf<Rec>;
     const rejected = draft.state === "rejected";
     return (
@@ -246,10 +275,18 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
         {columns.flatMap((column, columnIndex) => {
           // With no live record, the published draft adds it, so what it changes is as any
           // addition's.
-          const changes =
-            liveRecord === undefined
-              ? draftChanges(draft, column)
-              : sharedChanges(column, shared, liveRecord);
+          const other = cellDraftOf(cellDrafts, column);
+          const marking =
+            other !== undefined && draftChanges(other, column)
+              ? other
+              : (
+                    liveRecord === undefined
+                      ? draftChanges(draft, column)
+                      : sharedChanges(column, shared, liveRecord)
+                  )
+                ? draft
+                : undefined;
+          const { renamed, renamedWas } = renamedOf(column, marking);
           const warning = column.status?.(shared);
           const frozenAt = frozenCell(columnIndex);
           return [
@@ -257,11 +294,11 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
               key={column.key}
               className={[
                 recordTableClasses.recordCell,
-                changes
-                  ? rejected
+                marking === undefined
+                  ? renamedCellClass(renamed, draft)
+                  : marking.state === "rejected"
                     ? recordTableClasses.rejectedCell
-                    : recordTableClasses.draftCell
-                  : "",
+                    : recordTableClasses.draftCell,
                 frozenAt.className,
               ].join(" ")}
               style={frozenAt.style}
@@ -276,8 +313,10 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
                   liveColumn={liveColumn(column)}
                   record={shared}
                   value={column.value(shared)}
-                  cellDraft={changes ? draft : undefined}
-                  cellMarked={changes ? draft : undefined}
+                  cellDraft={marking}
+                  cellMarked={marking}
+                  renamed={renamed}
+                  renamedWas={renamedWas}
                   liveValue={(shownDraft) => column.live(shownDraft, shared)}
                   warning={warning}
                   standIn={unlessWarned(

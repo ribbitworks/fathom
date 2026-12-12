@@ -38,7 +38,7 @@ import type { PanelGrid } from "./grid-panels.tsx";
 import { listClasses, recordTableClasses } from "./page-styles.ts";
 import { type Column, type DraftOf, type GridRecord } from "./record-table.ts";
 import { opensAttributes } from "./cell-opener.tsx";
-import { gridLiveRows } from "./grid-live-rows.tsx";
+import { gridLiveRows, renamedCellClass } from "./grid-live-rows.tsx";
 import { CellValueMarks } from "./grid-cell-value.tsx";
 import { offsetsOf } from "./drawn-range.ts";
 import { blockAttribute } from "./rows-in-view.tsx";
@@ -304,18 +304,25 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
         : cellDraftOf(cellDraftsById.get(record.id), column)) ??
       sharedDraftIn(column) ??
       marked;
-    // A draft renaming a choice the value holds, where no draft the view marks changes the value.
+    // A draft renaming a choice a record's value holds, or another record's draft changing it,
+    // where no draft the view marks changes the value.
+    const renamedOf = (
+      shown: Rec,
+      column: Column<Rec, Change>,
+      marking: DraftOf<Rec> | undefined,
+    ) =>
+      renamedValue(
+        renamings,
+        column,
+        column.value(shown),
+        marking,
+        view.show,
+        column.changedElsewhere?.(shown),
+      );
     const renamedIn = (column: Column<Rec, Change>) =>
       record === undefined
         ? undefined
-        : renamedValue(
-            renamings,
-            column,
-            column.value(record),
-            cellMarkedIn(column),
-            view.show,
-            column.changedElsewhere?.(record),
-          );
+        : renamedOf(record, column, cellMarkedIn(column));
     const runEnded = runEnds.get(key);
     const rowHeadings = headings.get(key) ?? [];
     const ariaStart = ariaStarts.at(rowIndex) as number;
@@ -498,17 +505,8 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                         : recordTableClasses.draftCell
                     : "",
                   // In a tinted row, as a value another draft changes; else only semibold.
-                  renamed !== undefined &&
-                  !changes &&
-                  besideLive(view.show) &&
-                  marksRows
-                    ? draft === undefined ||
-                      !tintsBeside(draft) ||
-                      !tintsBeside(renamed.draft)
-                      ? recordTableClasses.changedValue
-                      : renamed.draft.state === "rejected"
-                        ? recordTableClasses.rejectedCell
-                        : recordTableClasses.draftCell
+                  !changes && besideLive(view.show) && marksRows
+                    ? renamedCellClass(renamed, draft)
                     : "",
                   // While edited, the editor is marked instead.
                   problemIn(cell) === undefined || editingHere
@@ -700,7 +698,27 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
       </HeldKey.Provider>,
       sharedRecord !== undefined &&
         besideLive(view.show) &&
-        sharedRow(key, sharedRecord, liveRecord),
+        sharedRow(
+          key,
+          sharedRecord,
+          liveRecord,
+          cellDraftsById.get(sharedRecord.id),
+          (column, marking) => {
+            const renamed = renamedOf(sharedRecord, column, marking);
+            return {
+              renamed,
+              renamedWas:
+                renamed === undefined
+                  ? undefined
+                  : renamedWas(
+                      column,
+                      column.value(sharedRecord),
+                      renamings,
+                      renamed,
+                    ),
+            };
+          },
+        ),
       record !== undefined &&
         draft?.action === "changed" &&
         liveRecord !== undefined &&
