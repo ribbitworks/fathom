@@ -108,9 +108,9 @@ You're done when the table shows the change.
 
 The column and its values are removed. A notification says so, with **Undo** to bring them back, and Cmd+Z or Ctrl+Z undoes it too.
 
-You're done when the column is gone from the table.
+While a calculated column works out from the column, or a lookup follows it, **Remove column…** is greyed out, naming that column, such as "Chase by works out from Raised." Change or remove that column first.
 
-While a calculated column or a lookup works out from the column, **Remove column…** is turned off, naming it, such as "Chase by works out from Raised". Change or remove that column first.
+You're done when the column is gone from the table.
 
 ### Rename a Page
 

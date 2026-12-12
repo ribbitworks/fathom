@@ -176,6 +176,44 @@ export const columnsUsed = (calculation: Calculation): string[] =>
     "column" in source ? [source.column] : [],
   );
 
+// The columns a column follows, by its settings: those a calculation works out from, or the Record
+// column a lookup follows and the column it shows, once both are set.
+export const columnsFollowedBy = ({
+  calculation,
+  lookupVia,
+  lookupShows,
+}: {
+  calculation?: Calculation | null | undefined;
+  lookupVia?: string | null | undefined;
+  lookupShows?: string | null | undefined;
+}): string[] => {
+  if (calculation != null) return columnsUsed(calculation);
+  return lookupVia == null || lookupShows == null
+    ? []
+    : [lookupVia, lookupShows];
+};
+
+// How a column that follows another says so: a lookup follows its columns, and a calculated column
+// works out from its inputs.
+export const followsLine = (
+  follower: { name?: unknown; type?: unknown },
+  name: unknown,
+): string =>
+  `${String(follower.name)} ${follower.type === "lookup" ? "follows" : "works out from"} ${String(name)}`;
+
+// The first of the columns given by the table's order, those it doesn't name after it in the order
+// given, so a column's followers are named the same wherever they are.
+export function leftMostOf<Column extends { id: string }>(
+  columns: readonly Column[],
+  order: readonly string[],
+): Column | undefined {
+  const placeOf = ({ id }: Column) => {
+    const place = order.indexOf(id);
+    return place === -1 ? order.length : place;
+  };
+  return columns.toSorted((one, other) => placeOf(one) - placeOf(other))[0];
+}
+
 // The columns given, and those each follows in turn, each once, however they loop.
 export function columnsReached(
   columns: readonly string[],

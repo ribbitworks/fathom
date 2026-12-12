@@ -50,7 +50,7 @@ import {
 } from "./calculation-fields.tsx";
 import { TeamFields } from "./team-fields.tsx";
 import { removalBlockedBy } from "./column-followers.ts";
-import { WithReason, useTurnedOff } from "./turned-off.tsx";
+import { ReasonedButton } from "./turned-off.tsx";
 import {
   LookupFields,
   recordColumnsOf,
@@ -134,6 +134,7 @@ export function ColumnDialog({
   place,
   field,
   fields,
+  order,
   lists,
   onSaved,
   onDelete,
@@ -152,6 +153,8 @@ export function ColumnDialog({
   // The column being changed; absent when adding one.
   field?: Field;
   fields: Field[];
+  // The table's order of its columns, by which a removal turned off names the left-most follower.
+  order: readonly string[];
   lists: List[];
   // Given the column as saved, and the change set it was saved in.
   onSaved: (saved: Field, changeSetId: string | null) => void;
@@ -291,9 +294,6 @@ export function ColumnDialog({
       onSaved(saved, changeSetId);
     },
   });
-  const removal = useTurnedOff(
-    field === undefined ? undefined : removalBlockedBy(fields, field),
-  );
   const taken = fields.some(
     (other) => other.id !== field?.id && sameName(other.name, name),
   );
@@ -615,22 +615,19 @@ export function ColumnDialog({
             )}
           </Text>
         )}
-        <Group gap="xs" mt="xs">
+        <Group gap="xs" mt="xs" align="flex-start">
           {field && onDelete && (
-            <WithReason>
-              <Button
-                variant="outline"
-                color="red"
-                {...removal.control}
-                disabled={saving.isPending || removal.control.disabled}
-                onClick={() => {
-                  onDelete(field);
-                }}
-              >
-                {place.savesAtOnce ? "Remove column…" : "Remove column"}
-              </Button>
-              {removal.line}
-            </WithReason>
+            <ReasonedButton
+              variant="outline"
+              color="red"
+              reason={removalBlockedBy(fields, field, order)}
+              disabled={saving.isPending}
+              onClick={() => {
+                onDelete(field);
+              }}
+            >
+              {place.savesAtOnce ? "Remove column…" : "Remove column"}
+            </ReasonedButton>
           )}
           <Group gap="xs" ml="auto">
             <Button

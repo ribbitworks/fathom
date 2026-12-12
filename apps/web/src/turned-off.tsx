@@ -55,7 +55,7 @@ export function RightReasonLine(props: ReasonLineProps) {
 }
 
 // A control with its reason line under it, lined up at the start of the control.
-export function WithReason({ children }: { children: ReactNode }) {
+function WithReason({ children }: { children: ReactNode }) {
   return (
     <Stack gap={reasonGap} align="flex-start">
       {children}
@@ -90,16 +90,19 @@ export function useTurnedOff(
   return { control: { disabled: true, "aria-describedby": id }, line };
 }
 
-// A button turned off while it has a reason, with the reason in a line under it.
+// A button turned off while it has a reason, with the reason in a line under it, or while it is
+// disabled for a reason it needn't say, such as a save under way.
 export function ReasonedButton({
   reason,
   id,
   onClick,
+  disabled = false,
   children,
   ...button
 }: {
   reason: string | undefined;
   id?: string;
+  disabled?: boolean;
   type?: "button" | "submit";
   onClick?: () => void;
   children: ReactNode;
@@ -107,7 +110,13 @@ export function ReasonedButton({
   const { control, line } = useTurnedOff(reason);
   return (
     <WithReason>
-      <Button id={id} {...button} {...control} onClick={onClick}>
+      <Button
+        id={id}
+        {...button}
+        {...control}
+        disabled={disabled || control.disabled}
+        onClick={onClick}
+      >
         {children}
       </Button>
       {line}

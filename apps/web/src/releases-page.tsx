@@ -703,6 +703,8 @@ export function ReleasesPage({
             // eslint-disable-next-line security/detect-object-injection
             fields={addedTo[dialogTable].fields}
             // eslint-disable-next-line security/detect-object-injection
+            order={addedTo[dialogTable].order}
+            // eslint-disable-next-line security/detect-object-injection
             lists={listsToOffer.data ?? addedTo[dialogTable].lists}
             saving={changes}
             access={access}

@@ -135,6 +135,7 @@ describe("a refused Save puts focus in the field refused", () => {
       <ColumnDialog
         place={tablePlace("people")}
         fields={[]}
+        order={[]}
         lists={[]}
         access={{ permissions: [], dataClasses: defaultClasses }}
         onSaved={() => undefined}

@@ -335,7 +335,7 @@ Its class starts at the strictest of its **Record** column's and the column it s
 1. Make your change.
 1. Select **Save**.
 
-To remove the column instead, select **Remove column** in the same menu, or in that dialog. It's removed as a draft, and you can undo it.
+To remove the column instead, select **Remove column** in the same menu, or in that dialog. It's removed as a draft, and you can undo it. While a calculated column works out from the column, or a lookup follows it, **Remove column** is greyed out, naming that column; change or remove that column first.
 
 You're done when the column shows your change, with a hollow violet dot until you submit it.
 

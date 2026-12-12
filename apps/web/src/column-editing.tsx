@@ -140,6 +140,7 @@ export function ColumnModal<Data>({
   state,
   place,
   fields,
+  order,
   lists,
   access,
   saving: { save, shown, undoable, done },
@@ -152,6 +153,8 @@ export function ColumnModal<Data>({
   ownDays?: readonly OwnDay[];
   place: ColumnPlace<Data>;
   fields: Field[];
+  // The table's order of its columns, by which the dialog names a column's left-most follower.
+  order: readonly string[];
   lists: List[];
   // The role's access, which decides the classes a column may be moved to and the tables it may
   // link to.
@@ -265,6 +268,7 @@ export function ColumnModal<Data>({
             place={place}
             {...(dialog.kind === "edit" ? { field: dialog.field } : {})}
             fields={fields}
+            order={order}
             lists={lists}
             onSaved={saved}
             onDelete={

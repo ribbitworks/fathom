@@ -12,7 +12,7 @@ import {
   classifiedColumns,
   classifiedFieldNames,
   classNames,
-  columnsUsed,
+  columnsFollowedBy,
   type DataClasses,
   type DaySource,
   isAddedColumnId,
@@ -23,6 +23,8 @@ import {
   linkedTableSchema,
   fieldTypeSchema,
   type FieldType,
+  followsLine,
+  leftMostOf,
   hasPlannedEffort,
   holdsDays,
   lookupShowable,
@@ -55,21 +57,11 @@ const calculationOf = (field: Recorded) =>
 
 // The columns a column follows: those a calculation works out from, or the Record column a lookup
 // follows and the column it shows. Built-in columns are named by key.
-export function columnsFollowed(field: Recorded): string[] {
-  const { calculation, lookupVia, lookupShows } = typeOf(field).settings(field);
-  if (calculation !== null) return columnsUsed(calculation);
-  return lookupVia === null || lookupShows === null
-    ? []
-    : [lookupVia, lookupShows];
-}
+export const columnsFollowed = (field: Recorded): string[] =>
+  columnsFollowedBy(typeOf(field).settings(field));
 
 const uses = (field: Recorded | undefined, id: string) =>
   field !== undefined && columnsFollowed(field).includes(id);
-
-// How a refusal says a column follows another: a lookup follows its Record column and the column it
-// shows, and a calculated column works out from its inputs.
-const follows = (field: Recorded) =>
-  field.type === "lookup" ? "follows" : "works out from";
 
 // A lookup on a private page follows a column of a shared table without holding it back, since only
 // the page's maker may know of the page; its class follows the shown column's as it is read instead.
@@ -301,21 +293,14 @@ export function refuseRemovingUsed(
     order = state.liveOrder,
   }: { hiddenUsers?: Hidden; order?: readonly string[] } = {},
 ): void {
-  const placeOf = (user: { id: string }) => {
-    const place = order.indexOf(user.id);
-    return place === -1 ? order.length : place;
-  };
-  const [found] = usersOf(state, id).toSorted(
-    (one, other) => placeOf(one) - placeOf(other),
-  );
+  const found = leftMostOf(usersOf(state, id), order);
   if (found !== undefined) {
     if (hiddenUsers.has(found.id)) {
       throw hiddenFollows(state, id, name, "can't be removed");
     }
     const user = found.version;
-    const called = String(user.name);
     throw new ConflictError(
-      `${called} ${follows(user)} ${String(name)}, so change or remove ${called} first.`,
+      `${followsLine(user, name)}, so change or remove ${String(user.name)} first.`,
     );
   }
 }
@@ -334,7 +319,7 @@ export function refuseUnapprovedInputs(
       // The column exists as a draft, as refuseUnusableColumns has checked.
       const name = String(draftedField(state, id)?.name);
       throw new ConflictError(
-        `${String(field.name)} ${follows(field)} ${name}, which isn't approved yet, so approve ${name} first or with it.`,
+        `${followsLine(field, name)}, which isn't approved yet, so approve ${name} first or with it.`,
       );
     }
   }
@@ -367,7 +352,7 @@ function refuseLooserUser(
     }
     const user = found.version;
     throw new ConflictError(
-      `${String(user.name)} ${follows(user)} ${input}, so give ${String(user.name)} that class first.`,
+      `${followsLine(user, input)}, so give ${String(user.name)} that class first.`,
     );
   }
 }
@@ -473,7 +458,7 @@ export function refuseLooserThan(
   }
   if (hidden.has(used)) {
     throw new BadRequestError(
-      `${String(field.name)} ${follows(field)} a column you can't see, so it needs a stricter class`,
+      `${followsLine(field, "a column you can't see")}, so it needs a stricter class`,
     );
   }
   throw needsStricter(input.name, input.tier, field.name);

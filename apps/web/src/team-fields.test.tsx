@@ -40,6 +40,7 @@ function dialogOn(
       place={tablePlace(table)}
       {...(editing === undefined ? {} : { field: editing })}
       fields={fields}
+      order={[]}
       lists={[]}
       access={{ permissions, dataClasses: defaultClasses }}
       onSaved={() => undefined}
