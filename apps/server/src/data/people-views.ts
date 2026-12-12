@@ -1,0 +1,96 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// What the access history records of a People answer, worked out from the rows it sends: the whole
+// table, or only the rows a save touched.
+
+import type { Person } from "@fathom/shared";
+import { hiringPlanShown } from "./hires-filled.ts";
+import type { Revealed } from "./next-change.ts";
+
+// Whether an answer sent anyone's Personal details, planned hires' details beyond their
+// placeholders, planned reorganizations, or planned values, such as a coming Position, each
+// recorded apart.
+export interface PeopleViews {
+  personal: boolean;
+  hiringPlan: boolean;
+  reorganizations: boolean;
+  plannedValues: boolean;
+}
+
+// What a People read knows of the views its rows carry for the reader.
+export interface PeopleSight {
+  // Whether a person's row holds Personal details for the reader, by the columns it sees.
+  personalInPeople: boolean;
+  // Whether a hire's row holds Personal details for the reader.
+  personalInHires: boolean;
+  // Whether the days a team lead changes, which a hire's row carries, are Personal for the reader.
+  personalInTeamDays: boolean;
+  // Whether the reader sees the whole hiring plan.
+  wholePlan: boolean;
+  hires: ReadonlySet<string>;
+  // What each person's Next change reveals, drafted or live.
+  nexts: ReadonlyMap<
+    string,
+    {
+      revealedDrafted: ReadonlySet<Revealed>;
+      revealedLive: ReadonlySet<Revealed>;
+    }
+  >;
+  // On another day, whether the day itself shows planned reorganizations and planned values.
+  onDay?: { reorganizations: boolean; plannedValues: boolean } | undefined;
+}
+
+const comingManager = ({ comingFrom, draft }: Person) =>
+  comingFrom !== undefined || typeof draft?.live.comingFrom === "string";
+
+const comingValues = ({
+  comingPositionFrom,
+  comingIsManagerFrom,
+  comingValuesFrom,
+  draft,
+}: Person) =>
+  comingPositionFrom !== undefined ||
+  comingIsManagerFrom !== undefined ||
+  comingValuesFrom !== undefined ||
+  typeof draft?.live.comingPositionFrom === "string" ||
+  typeof draft?.live.comingIsManagerFrom === "string" ||
+  draft?.live.comingValuesFrom !== undefined;
+
+// The views an answer sending the rows given records, and who filled each hire where it sends that.
+export function peopleViewsOf(
+  sight: PeopleSight,
+  sent: readonly Person[],
+  filled: Readonly<Record<string, string>> = {},
+): PeopleViews {
+  const people = sent.filter(({ id }) => !sight.hires.has(id));
+  const hires = sent.filter(({ id }) => sight.hires.has(id));
+  const nextReveals = (revealed: Revealed) =>
+    people.some(
+      ({ id }) =>
+        sight.nexts.get(id)?.revealedDrafted.has(revealed) === true ||
+        sight.nexts.get(id)?.revealedLive.has(revealed) === true,
+    );
+  return {
+    personal:
+      (people.length > 0 && sight.personalInPeople) ||
+      (hires.length > 0 && sight.personalInHires) ||
+      (sight.personalInTeamDays &&
+        hires.some(({ teamsCarried }) => (teamsCarried?.length ?? 0) > 0)),
+    hiringPlan:
+      hiringPlanShown({
+        wholePlan: sight.wholePlan,
+        hires: hires.length,
+        filled,
+      }) || nextReveals("hiringPlan"),
+    reorganizations:
+      nextReveals("reorganizations") ||
+      (sight.onDay === undefined
+        ? people.some(comingManager)
+        : sight.onDay.reorganizations),
+    plannedValues:
+      nextReveals("plannedValues") ||
+      (sight.onDay === undefined
+        ? people.some(comingValues)
+        : sight.onDay.plannedValues),
+  };
+}
