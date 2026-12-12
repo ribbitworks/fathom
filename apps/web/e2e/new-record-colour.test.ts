@@ -8,7 +8,7 @@ import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { projectDetails } from "./test-projects.ts";
 import {
-  addedAt,
+  answeredAt,
   settleChangesSince,
   unpublishedKeys,
 } from "./test-requests.ts";
@@ -33,7 +33,7 @@ async function add(
   panel: ReturnType<Page["getByRole"]>,
   path: string,
 ) {
-  const saved = addedAt(page, path);
+  const saved = answeredAt(page, path);
   await panel.getByRole("button", { name: "Add", exact: true }).click();
   await expect(panel).toHaveCount(0);
   expect((await saved).ok()).toBe(true);

@@ -120,22 +120,23 @@ export const privateButton = (page: Page) =>
   page.getByRole("button", { name: /^Private \(\d+\)$/u });
 export const privateNamed = (count: number) => `Private (${String(count)})`;
 
-// The server's answer to what the page adds at an address, as a New form closes before it comes.
-export const addedAt = (page: Page, path: string) =>
+// The server's answer to what the page sends to an address, by default adding, as a New form
+// closes before it comes.
+export const answeredAt = (page: Page, path: string, method = "POST") =>
   page.waitForResponse(
     (response) =>
-      response.request().method() === "POST" &&
+      response.request().method() === method &&
       new URL(response.url()).pathname === path,
   );
 
-// Holds what the page adds at an address until the release returned is called.
-export async function holdAdding(page: Page, path: string) {
+// Holds what the page sends to an address, by default adding, until the release returned is called.
+export async function holdSending(page: Page, path: string, method = "POST") {
   let release: () => void = () => undefined;
   const held = new Promise<void>((resolve) => {
     release = resolve;
   });
   await page.route(`**${path}`, async (route) => {
-    if (route.request().method() === "POST") await held;
+    if (route.request().method() === method) await held;
     await route.continue();
   });
   return release;
