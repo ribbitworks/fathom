@@ -224,7 +224,7 @@ describe("a draft's details", () => {
     [
       "rejected",
       { one: entry({ state: "rejected" }) },
-      "Back with Fictional Editor to change and resubmit.",
+      "Rejected until it's resubmitted.",
     ],
     [
       "of an area this role doesn't approve",
@@ -250,9 +250,7 @@ describe("a draft's details", () => {
   it("gives no reason beside a decision this role may make now", () => {
     show({ actions: deciding() });
     expect(
-      screen.queryByText(
-        /another approver|resubmitted|Back with|doesn't approve/u,
-      ),
+      screen.queryByText(/another approver|resubmitted|doesn't approve/u),
     ).toBeNull();
   });
 

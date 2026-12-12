@@ -160,7 +160,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the pa
   1. **Under Details:** The table's columns, with What changes in its full form.
   1. **Under Approved with it, or Waiting on it once rejected:** The other drafts that deciding it takes along.
   1. **On Private, under Linked to:** The user's own changes it is submitted and discarded with.
-  1. **Then Approve draft… and Reject draft…:** While the role may decide it now, or else a dimmed line saying why not, such as Back with its maker to change and resubmit.
+  1. **Then Approve draft… and Reject draft…:** While the role may decide it now, or else a dimmed line saying why not, such as Rejected until it's resubmitted.
   1. **Last:** A link to its record on its own page.
   - **Drawn by:** `DraftPanel` in `apps/web/src/drafts-panel.tsx`, on `RecordSection`, `Row` and `RecordLinkList` in `apps/web/src/record-details.tsx`. The reasons' words come from `apps/web/src/draft-details.tsx`, which the row's menu shares.
   - **Example:** On the Drafts page's To decide tab, the details of Silje Holm-Schrøder's draft, approved with the new list, column and choice it uses.

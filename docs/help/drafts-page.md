@@ -9,12 +9,12 @@ The **Drafts** page, under **History** in the left-hand menu, lists the drafts i
 - **Tabs:** the page has up to three tabs beside its heading. Each tab shows how many drafts it holds.
   - **To decide** holds the drafts you can approve or reject now. Only roles that approve drafts have it.
   - **Private** holds your own changes that you haven't submitted yet, and your drafts that were rejected, which are back with you. Only roles that make changes have it.
-  - **All drafts** holds every submitted draft waiting for approval. Everyone who opens the page has it, and nothing is decided here.
+  - **All drafts** holds every submitted draft waiting for approval, and any rejected draft that couldn't go back to its maker. Everyone who opens the page has it, and nothing is decided here.
 - **Where it opens:** the page opens on the tab you last left it on, or the first time on the first tab your role has.
 - **Rows:** each row is one draft, with these columns:
   - **Record** names what it changes. An allocation is named by its person and work, such as **Casey Fictional on Checkout**.
   - **Change** says whether the draft adds, changes, removes or reorders it.
-  - **State** reads **Waiting**, **Private**, or **Rejected** for a rejected draft back with you.
+  - **State** reads **Waiting**, **Private**, or **Rejected** for a rejected draft, whether it's back with you or couldn't go back to its maker.
   - **What changes** shows each value, such as a new site. Files added and removed are named as the [Change history](change-history.md#read-an-entry) names them. Filling a planned hire also says which feature teams the person joins and leads once it's approved, naming the person and each team.
   - **Type** and **Area** say what kind of record it is, and where in Fathom it lives.
     - A draft of an added column names its table after it, such as **Tier on Proposals**. Its area is that of the table's records, such as **The plan** for a column on **Proposals**, and the same approvers decide it.
@@ -79,7 +79,7 @@ You're done when the drafts leave **To decide**. They're live straight away.
 
 Drafts that use the ones you rejected are rejected with them. Each one goes back to whoever made it, with your reason.
 
-You're done when the drafts leave **To decide**. They're under **All drafts**, with a red dot in a ring and your reason.
+You're done when the drafts leave **To decide**. Each is back under its maker's **Private**, with your reason. A draft that couldn't go back, such as one whose maker's account was deactivated, stays under **All drafts**, with a red dot in a ring and your reason.
 
 ### Discard Your Draft
 
@@ -93,6 +93,8 @@ You can discard a draft you changed. See [Drafts](drafts.md#what-happens-to-a-dr
 You're done when the draft leaves the table, and its record is back as it was. A notice offers **Undo**.
 
 A rejected draft is back under **Private**, as your own change. Submit it again, or discard it, as any change of yours: see [Submit Some of Your Changes](drafts-page.md#submit-some-of-your-changes).
+
+A rejected draft that couldn't go back to its maker stays under **All drafts**. Its **⋯** menu offers **Resubmit**, to send it for approval again unchanged. See [Drafts](drafts.md#what-happens-to-a-draft).
 
 ### Submit Some of Your Changes
 
@@ -119,7 +121,7 @@ You're done when the changes leave **Private**. The records are back as they wer
 
 ## Marks and Terms
 
-- **A mark** before a record's name marks its draft: a yellow dot while it waits, a violet ring while it's your own private change, and a red dot in a ring once rejected. The rows have no other draft marks. See [Drafts](drafts.md#marks).
+- **A mark** before a record's name marks its draft: a yellow dot while it waits, a violet ring while it's your own private change, and a red dot in a ring once rejected. A rejected draft back with you has the red dot in a ring, then the violet ring. The rows have no other draft marks. See [Drafts](drafts.md#marks).
 - **Waits on a rejected draft**, in a grey box after the name, means the draft depends on one that was rejected. It can't be decided until that one is sent for approval again.
 - **Needs another approver**, in a grey box after the name, marks a draft you changed yourself. Someone else must approve it, though you can still reject it. A role with **Approve own drafts**, such as the Engineering Director, can approve its own.
 - **Needs another approver** can also mark a draft you didn't change, after someone undoes a change to the same record. Another approver can approve it. If there isn't one, ask whoever made the draft to discard it and draft it again, or ask an administrator to give your role **Approve own drafts**.
