@@ -38,6 +38,7 @@ import {
   cellOf,
   detailsOf,
   calls,
+  panel,
 } from "./test-releases-page.tsx";
 
 setUpEachTest();
@@ -143,6 +144,45 @@ describe("a schedule's draft in its row's menu", () => {
     await chooseRowAction("Discard draft");
     expect(await screen.findByText("Discarded the draft.")).toBeDefined();
     expect(calls(fetch, "DELETE")).toEqual([draftPath]);
+  });
+
+  it("offers no change to a waiting new schedule under the user's private discard, in its row or its details", async () => {
+    // Given the user's private discard of a schedule only drafted to be added, still waiting
+    await openStream(
+      [
+        fictionalStream({
+          draft: recordDraft({
+            changed: [],
+            live: {},
+            unpublished: true,
+            takesBack: true,
+            shared: {
+              action: "created",
+              state: "waiting",
+              fields: { name: "Fictional Majors", values: {}, links: {} },
+              changed: ["name"],
+            },
+          }),
+        }),
+      ],
+      { can: editsAll },
+    );
+    const items = (menu: HTMLElement) =>
+      within(menu)
+        .getAllByRole("menuitem")
+        .map(({ textContent }) => textContent);
+
+    // Then neither its row's menu nor its details' offers Retire
+    const rowItems = items(await openRowMenu());
+    expect(rowItems).toContain("Discard private change");
+    expect(rowItems).not.toContain("Retire");
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(
+      within(panel()).getByRole("button", {
+        name: "Actions for Fictional Majors",
+      }),
+    );
+    expect(items(await screen.findByRole("menu"))).not.toContain("Retire");
   });
 
   it("resubmits a rejected draft", async () => {

@@ -35,6 +35,7 @@ import { useSaving } from "./saving.ts";
 import { changesOf, PageChanges } from "./saves-settled.ts";
 import { type DraftSelection } from "./drafts.ts";
 import { type Decision, decisionFor } from "./draft-decisions.ts";
+import { heldBack } from "./grid-drafts.ts";
 import { changeMade, notifyFailure, notifySuccess } from "./notices.tsx";
 import { HeadingTabPanel, HeadingTabs, PageHeader } from "./page-header.tsx";
 import { tablePageClasses } from "./page-styles.ts";
@@ -382,9 +383,7 @@ export function ReleasesPage({
     draftOf: (id) => drafts.get(id),
     canEditStreams: canEditStreams && show !== "live",
     changeable: (stream) =>
-      actions.canEditStreams &&
-      stream.draft?.action !== "deleted" &&
-      !stream.retired,
+      actions.canEditStreams && !heldBack(stream) && !stream.retired,
     onChange: (stream, change) => {
       // With the rejected patterns Drafts applied leaves out, since the server counts their days.
       const patterns = all

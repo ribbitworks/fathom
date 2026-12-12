@@ -58,6 +58,7 @@ import {
   slotDraft,
 } from "./releases.ts";
 import { ReleasesTabTable } from "./releases-tab-table.tsx";
+import { heldBack } from "./grid-drafts.ts";
 import { listingFeatures } from "./release-features.tsx";
 import {
   type FeaturesAt,
@@ -379,7 +380,7 @@ export function ReleasesTable({
     };
   }, [streams, view, day]);
   const changeable = (stream: ReleaseStream, release: Release) =>
-    canEdit && release.draft?.action !== "deleted" && !stream.retired;
+    canEdit && !heldBack(release) && !stream.retired;
   // What writing a release's note needs: its note as shown, and, for those who may change the
   // release, saving it as a draft.
   const noteContextOf = (

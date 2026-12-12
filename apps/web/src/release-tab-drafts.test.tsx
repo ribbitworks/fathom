@@ -394,3 +394,48 @@ describe("a release's draft from its details and its row", () => {
     ).toEqual([[{ type: "release", id: release.id }]]);
   });
 });
+
+describe("a waiting new release under the user's private discard", () => {
+  it("offers no change in its row's menu or its details'", async () => {
+    // Given the user's private discard of a release only drafted to be added, still waiting
+    await openRelease(
+      inStream(
+        fictionalRelease({
+          draft: recordDraft({
+            changed: [],
+            live: {},
+            unpublished: true,
+            takesBack: true,
+            shared: {
+              action: "created",
+              state: "waiting",
+              fields: { name: "Fictional One", values: {}, links: {} },
+              changed: ["name"],
+            },
+          }),
+        }),
+      ),
+      { can: editsReleases },
+    );
+    const items = async () =>
+      within(await screen.findByRole("menu"))
+        .getAllByRole("menuitem")
+        .map(({ textContent }) => textContent);
+
+    // Then neither its row's menu nor its details' offers Add note…
+    const [rowMore] = within(
+      screen.getByRole("grid", { name: "Releases" }),
+    ).getAllByRole("button", { name: "Actions for Fictional One" });
+    await userEvent.click(rowMore as HTMLElement);
+    const rowItems = await items();
+    expect(rowItems).toContain("Discard private change");
+    expect(rowItems).not.toContain("Add note…");
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(
+      within(releasePanel()).getByRole("button", {
+        name: "Actions for Fictional One",
+      }),
+    );
+    expect(await items()).not.toContain("Add note…");
+  });
+});
