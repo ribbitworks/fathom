@@ -12,7 +12,7 @@ import {
   send,
   settleChangesSince,
   unpublishedChanges,
-  privateButton,
+  privateLink,
   privateNamed,
   unpublishedKeys,
 } from "./test-requests.ts";
@@ -90,7 +90,7 @@ async function renamed(page: Page): Promise<string> {
   // Publishing takes the changes from a load already under way rather than loading them again, so
   // the page's load after the save must be done before a test answers the next load itself.
   const total = (await unpublishedChanges(page)).length;
-  await expect(privateButton(page)).toHaveText(privateNamed(total));
+  await expect(privateLink(page)).toHaveText(privateNamed(total));
   return name;
 }
 

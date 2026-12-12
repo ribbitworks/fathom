@@ -19,7 +19,7 @@ Verifies the Drafts page:
 - A draft's details.
 - Submitting and discarding chosen changes with the changes they must go with.
 
-[Drafts](drafts-manual-test.md) verifies drafts on the People and Lists pages, and [Private Changes](unpublished-changes-manual-test.md) submitting all changes or discarding them all from the top bar.
+[Drafts](drafts-manual-test.md) verifies drafts on the People and Lists pages, and [Private Changes](unpublished-changes-manual-test.md) the top bar's **Private**, and submitting all changes or discarding them all.
 
 ## Test Environment
 

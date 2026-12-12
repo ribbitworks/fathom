@@ -162,14 +162,17 @@ This deletes the installation's containers, its database, its secrets and its fo
 ### Submit
 
 1. Select the **Private** button in the top bar, which shows the number of changes, such as **Private (4)**.
-2. Select **Submit**, followed by the number of changes and "for approval…".
-3. Confirm that a notification says "Submitted" followed by the number of changes, and that the **Private** button is gone.
+2. Tick the box in the heading of the **Drafts** page's table.
+3. Select **Submit**, followed by the number of changes, such as **Submit 4 changes…**, at the right of the page's heading.
+4. Confirm that a notification says "Submitted" followed by the number of changes, and that the **Private** button is gone.
 
 ### Discard the Private Changes
 
-1. Select the **Private** button in the top bar, then **Discard**, followed by the number of changes, such as **Discard 4 changes…**.
-2. In the dialog titled "Discard" followed by the number of changes and a question mark, such as "Discard 4 changes?", select **Discard**.
-3. Confirm that a notification says "Discarded" followed by the number of changes, and that the **Private** button is gone.
+1. Select the **Private** button in the top bar.
+2. Tick the box in the heading of the **Drafts** page's table.
+3. Select **Discard**, followed by the number of changes, such as **Discard 4 changes…**, at the right of the page's heading.
+4. In the dialog titled "Discard" followed by the number of changes and a question mark, such as "Discard 4 changes?", select **Discard**.
+5. Confirm that a notification says "Discarded" followed by the number of changes, and that the **Private** button is gone.
 
 ## Terms
 
@@ -186,7 +189,7 @@ This deletes the installation's containers, its database, its secrets and its fo
   - A job's links: the link beside a job or task opens the page where it is done, and its **Help** link opens its section of the role's Help page.
 - **Appearance menu:** the choices **System**, **Light** and **Dark** under **Appearance** in the account menu.
 - **Role menu:** the choices under **Role** in the account menu, one for each role the account holds, shown only for an account with more than one role.
-- **Private button:** the button in the top bar, after a hollow violet dot, that reads **Private** followed by the number of the account's private changes, such as **Private (4)**. It opens a menu listing the changes, then **Submit 4 changes for approval…**, **Show on Drafts** and **Discard 4 changes…**.
+- **Private button:** the button in the top bar, after a hollow violet dot, that reads **Private** followed by the number of the account's private changes, such as **Private (4)**. Selecting it opens the **Drafts** page on **Private**, which lists the changes.
 - **Mark:** a dot just before what a draft changes, such as a record's name, a value, a part such as a team's member, or a column's name, with no words beside it. Pointing at a dot shows its words, such as **Draft: added**.
   - Yellow: while the draft waits for approval.
   - Hollow violet dot: for the account's own private changes, which tint nothing.

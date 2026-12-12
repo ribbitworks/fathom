@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The user's private changes: the top bar's Private and its menu, and submitting or discarding the
-// changes chosen on the Drafts page.
+// The user's private changes: the top bar's Private, and submitting or discarding the changes
+// chosen on the Drafts page or from a record's menu.
 
 import {
   type DraftsAsked,
@@ -11,15 +11,15 @@ import {
   unpublishedPublishedSchema,
   type UnpublishedPublished,
 } from "@fathom/shared";
-import { Button, Group, Menu, Modal, Stack, Text } from "@mantine/core";
-import { useNavigate } from "@tanstack/react-router";
+import { Button, Group, Modal, Stack, Text } from "@mantine/core";
+import { Link } from "@tanstack/react-router";
 import {
   useMutation,
   useMutationState,
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { type ReactNode, useEffect, useId, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import {
   ApiError,
   describeProblem,
@@ -27,13 +27,8 @@ import {
   mayHaveBeenDone,
   sendJsonFor,
 } from "./api.ts";
-import { AppMenu } from "./app-menu.tsx";
-import { useDialogState } from "./dialog-actions.tsx";
-import { focusSoon } from "./focus.ts";
-import { MenuTitle, ReasonedItem, UnpublishedNote } from "./draft-details.tsx";
 import { notifyFailure, notifySuccess } from "./notices.tsx";
 import { count } from "./numbers.ts";
-import { PhraseText } from "./phrase.tsx";
 import { usePublishQuestion } from "./publish-conflicts-dialog.tsx";
 import { PrivateDot } from "./status-mark.tsx";
 import { readsTouched } from "./drafted-reads.ts";
@@ -41,19 +36,14 @@ import { goingKeys, heldAmong } from "./unpublished-links.ts";
 import { unpublishedQuery } from "./unpublished-read.ts";
 import {
   changeCount,
-  changeWords,
   couldNotPublish,
-  heldSubmit,
   publishedWords,
 } from "./unpublished-words.ts";
 
-// The most changes the menu names; the rest are counted.
-const named = 10;
-
-// What publishing asks for: the changes chosen, or every one, and the side kept of each value
-// someone else changed since.
+// What publishing asks for: the changes chosen, and the side kept of each value someone else changed
+// since.
 interface Publishing {
-  drafts: DraftsAsked | undefined;
+  drafts: DraftsAsked;
   resolutions: Resolution[];
   // The keys of the changes it publishes, as the page last read them.
   going: readonly string[];
@@ -101,8 +91,8 @@ function clashesIn(error: Error) {
   return refusal.success ? refusal.data : undefined;
 }
 
-// Publishing and discarding the user's changes: every one, or those chosen, with those that go with
-// them, which the server adds. Each says how many it took in a notification, and publishing how
+// Publishing and discarding the user's changes chosen, with those that go with them, which the server
+// adds. Each says how many it took in a notification, and publishing how
 // many it left for another role. Where someone else changed some of them since, publishing asks
 // which value to keep of each, in a question the caller shows.
 export function useUnpublishedActions(onDone: () => void, onAsk?: () => void) {
@@ -122,8 +112,6 @@ export function useUnpublishedActions(onDone: () => void, onAsk?: () => void) {
   const notPublished = (error: unknown) => {
     notifyFailure(describeProblem(error, couldNotPublish));
   };
-  const asked = (drafts?: DraftsAsked) =>
-    drafts === undefined ? {} : { drafts };
   const goingOf = (drafts?: DraftsAsked): string[] => {
     const changes =
       queryClient.getQueryData(unpublishedQuery.queryKey)?.changes ?? [];
@@ -155,10 +143,7 @@ export function useUnpublishedActions(onDone: () => void, onAsk?: () => void) {
         return await sendJsonFor(
           "POST",
           "/api/unpublished/publish",
-          {
-            ...asked(drafts),
-            ...(resolutions.length === 0 ? {} : { resolutions }),
-          },
+          { drafts, ...(resolutions.length === 0 ? {} : { resolutions }) },
           unpublishedPublishedSchema,
           { outlivesPage: true },
         );
@@ -220,7 +205,7 @@ export function useUnpublishedActions(onDone: () => void, onAsk?: () => void) {
     },
   });
   const publish = {
-    mutate: (drafts?: DraftsAsked, focusBack?: () => void) => {
+    mutate: (drafts: DraftsAsked, focusBack?: () => void) => {
       publishing.mutate({
         drafts,
         resolutions: [],
@@ -231,11 +216,11 @@ export function useUnpublishedActions(onDone: () => void, onAsk?: () => void) {
     isPending: publishing.isPending,
   };
   const discard = useMutation({
-    mutationFn: (drafts?: DraftsAsked) =>
+    mutationFn: (drafts: DraftsAsked) =>
       sendJsonFor(
         "POST",
         "/api/unpublished/discard",
-        asked(drafts),
+        { drafts },
         unpublishedDoneSchema,
       ),
     // The changes that use those chosen go too, so every listed change's reads are read again.
@@ -332,115 +317,28 @@ export function DiscardChangesModal({
   );
 }
 
+// The top bar's Private: how many private changes there are, linking to the Drafts page's Private
+// tab. It opens a page, so it is a link, drawn as a button, the one link that is, so its count
+// stands out as something to act on.
 export function UnpublishedControl() {
   const unpublished = useQuery(unpublishedQuery);
-  const discarding = useDialogState<true>();
-  const menuId = useId();
-  const navigate = useNavigate();
-  const { publish, discard, busy, question } = useUnpublishedActions(
-    discarding.finish,
-  );
   const { going, long } = useGoing();
   // Those being submitted go at once, and come back if submitting fails.
-  const changes = (unpublished.data?.changes ?? []).filter(
+  const shown = (unpublished.data?.changes ?? []).filter(
     ({ key }) => long || !going.has(key),
-  );
-  const total = changeCount(changes.length);
-  const held = heldSubmit(
-    changes,
-    changes.map(({ key }) => key),
-  );
-  const backToMenu = () => {
-    focusSoon(menuId);
-  };
-  // The question stays as it is while the rest goes, since it submits too.
+  ).length;
+  if (shown === 0) return null;
   return (
-    <>
-      {changes.length > 0 && (
-        <>
-          {/* Mantine names a menu's button from the menu's identifier, overriding the button's own. */}
-          <AppMenu
-            id={menuId}
-            position="bottom-end"
-            width={300}
-            hideDetached={false}
-          >
-            <AppMenu.Target>
-              <Button variant="default" size="compact-sm" loading={long}>
-                <PrivateDot />
-                Private ({count(changes.length)})
-              </Button>
-            </AppMenu.Target>
-            <AppMenu.Dropdown>
-              <MenuTitle>Private changes</MenuTitle>
-              <UnpublishedNote />
-              {changes.slice(0, named).map((change, index) => (
-                // Two records can share a name, so their place names them.
-                <Text
-                  key={`${String(index)} ${change.subject}`}
-                  fz="xs"
-                  px="sm"
-                  pb={4}
-                >
-                  <PhraseText phrase={changeWords(change)} />
-                </Text>
-              ))}
-              {changes.length > named && (
-                <Text fz="xs" px="sm" pb={4} c="dimmed">
-                  and {count(changes.length - named)} more
-                </Text>
-              )}
-              <Menu.Divider />
-              <ReasonedItem
-                reason={held.reason}
-                note={held.note}
-                disabled={busy}
-                onClick={() => {
-                  publish.mutate(undefined, backToMenu);
-                }}
-              >
-                Submit{" "}
-                {held.reason === undefined ? changeCount(held.goes) : total} for
-                approval…
-              </ReasonedItem>
-              <Menu.Item
-                onClick={() => {
-                  void navigate({
-                    to: "/drafts",
-                    search: { tab: "unpublished" },
-                  });
-                }}
-              >
-                Show on Drafts
-              </Menu.Item>
-              <Menu.Divider />
-              <Menu.Item
-                color="red"
-                disabled={busy}
-                onClick={() => {
-                  discarding.open(true, backToMenu);
-                }}
-              >
-                Discard {total}…
-              </Menu.Item>
-            </AppMenu.Dropdown>
-          </AppMenu>
-          <DiscardChangesModal
-            opened={discarding.opened}
-            returnFocus={discarding.returnFocus}
-            what={total}
-            // It discards every change, those being submitted too, should that be refused.
-            pending={discard.isPending || going.size > 0}
-            onCancel={discarding.close}
-            onDiscard={() => {
-              discard.mutate(undefined);
-            }}
-          >
-            The private changes are discarded. This cannot be undone.
-          </DiscardChangesModal>
-        </>
+    <Button
+      variant="default"
+      size="compact-sm"
+      loading={long}
+      renderRoot={(props) => (
+        <Link {...props} to="/drafts" search={{ tab: "unpublished" }} />
       )}
-      {question}
-    </>
+    >
+      <PrivateDot />
+      Private ({count(shown)})
+    </Button>
   );
 }

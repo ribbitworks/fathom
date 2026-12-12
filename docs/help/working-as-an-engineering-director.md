@@ -19,14 +19,18 @@ A planned hire goes through three rounds, each submitted and approved before the
 1. On **People**, select **New person**.
 1. In **State**, choose **Request to hire**.
 1. Fill in the rest of the details, and select **Add**.
-1. Select **Private** in the top bar, then **Submit**, and approve the draft on the **Drafts** page.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading, and approve the draft on the **Drafts** page.
 
 See [People](people.md#add-a-person-or-a-planned-hire).
 
 ### Mark a Hire Approved
 
 1. Once the hire is agreed, change its **State** on **People** to **Approved to hire**.
-1. Select **Private** in the top bar, then **Submit**, and approve the draft.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading, and approve the draft.
 
 See [People](people.md#change-a-person).
 
@@ -35,7 +39,9 @@ See [People](people.md#change-a-person).
 1. Once someone is hired, select **Fill** in the planned hire's **Name** cell.
 1. Choose **New person**, or **Existing person** for someone already here.
 1. Fill in the form, and select **Fill** under it.
-1. Select **Private** in the top bar, then **Submit**, and approve the draft.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading, and approve the draft.
 
 If the hire has allocations, remove them first, since Fathom doesn't move them to the person. Its feature teams do move: the form lists them under **Feature teams** and **Leads**. See [People](people.md#fill-a-planned-hire).
 
@@ -47,14 +53,18 @@ If the hire has allocations, remove them first, since Fathom doesn't move them t
 1. Submit that, and approve it, in a round of its own.
 1. On the person's row, choose their new manager in **Reports to**.
 1. If the change took effect before today, type that day in **Reporting since**.
-1. Select **Private** in the top bar, then **Submit**, and approve the draft.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading, and approve the draft.
 
 See [People](people.md#give-someone-a-new-manager).
 
 ### Record Someone Leaving
 
 1. On **People**, type the day they leave in the person's **End** cell. Don't remove them, so their row stays.
-1. Select **Private** in the top bar, then **Submit**, and approve the draft.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading, and approve the draft.
 
 Once that day has passed, they show as having left. See [People](people.md#remove-a-person-or-planned-hire).
 
@@ -105,7 +115,11 @@ See [Drafts page](drafts-page.md#approve-drafts).
 
 Other roles need someone else to approve their own drafts. Yours approves its own, since it holds **Approve own drafts**.
 
-1. Select **Private** in the top bar, then **Submit**.
+1. Select **Private** in the top bar.
+
+1. Tick the box in the table's heading, to tick all your changes.
+
+1. Select **Submit** at the right of the page's heading.
 1. On **Drafts**, select **To decide**. Your drafts are there with the rest.
 1. Tick them, then approve them as for any other draft.
 

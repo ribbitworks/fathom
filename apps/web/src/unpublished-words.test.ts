@@ -1,15 +1,54 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Unit tests for what publishing did, and why a change waits, in words.
+// Unit tests for what a change does, what publishing did, and why a change waits, in words.
 
 import { describe, expect, it } from "vitest";
 import {
+  changeWords,
   heldReason,
   heldReasons,
   heldSubmit,
   publishedWords,
   waitsLine,
 } from "./unpublished-words.ts";
+
+describe("what a change does", () => {
+  const change = (fields: object) => ({
+    key: "person p1",
+    linked: [],
+    subject: "Fictional Person",
+    ...fields,
+  });
+
+  it.each([
+    ["created", "Added"],
+    ["changed", "Changed"],
+    ["deleted", "Removed"],
+  ])("says a change %s as %s", (action, verb) => {
+    expect(changeWords(change({ action }))).toEqual([
+      { strong: verb },
+      " Fictional Person",
+    ]);
+  });
+
+  it("says a new order without an action is reordered", () => {
+    expect(changeWords(change({ subject: "the new order for Sites" }))).toEqual(
+      [{ strong: "Reordered" }, " Sites"],
+    );
+  });
+
+  it("says a discard of a draft or of a new order is discarded", () => {
+    expect(changeWords(change({ discarded: true }))).toEqual([
+      { strong: "Discarded" },
+      " the draft of Fictional Person",
+    ]);
+    expect(
+      changeWords(
+        change({ subject: "the new order for Levels", discarded: true }),
+      ),
+    ).toEqual([{ strong: "Discarded" }, " the new order for Levels"]);
+  });
+});
 
 describe("what publishing did", () => {
   it("says nothing was published where all of it was given up", () => {
@@ -42,6 +81,10 @@ describe("what publishing did", () => {
       2,
       "Submitted 1 change. 1 needs another role. 2 wait for another draft.",
     ],
+    [2, 1, 0, "Submitted 2 changes. 1 needs another role."],
+    [1, 2, 0, "Submitted 1 change. 2 need another role."],
+    [0, 1, 0, "Nothing was submitted. 1 change needs another role."],
+    [0, 2, 0, "Nothing was submitted. 2 changes need another role."],
   ])(
     "says it submitted %i, left %i for another role and %i for another draft",
     (total, left, waiting, words) => {

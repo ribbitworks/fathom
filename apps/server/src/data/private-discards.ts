@@ -81,7 +81,7 @@ export async function discardUnpublished(
 
 // Discards a record's draft as the discard given does; where that finds no draft, the actor's own
 // private change taking back the published draft, which rules see as none, is discarded instead, as
-// the Private menu does, putting that draft back with nothing to undo.
+// discarding it on the Drafts page does, putting that draft back with nothing to undo.
 export async function discardWithTakingBack(
   database: Database,
   actor: Actor,

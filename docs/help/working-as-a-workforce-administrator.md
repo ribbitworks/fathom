@@ -16,24 +16,32 @@ As a Workforce Administrator, you keep Fathom's records: its people and planned 
 1. On **People**, select **New person**.
 1. In **State**, choose **Hired**.
 1. Fill in the rest of the details, and select **Add**.
-1. Select **Private** in the top bar, then **Submit**.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
 
 To add several at once, paste them in from a spreadsheet. See [People](people.md#add-a-person-or-a-planned-hire).
 
 ### Record Someone Leaving
 
 1. On **People**, type the day they leave in the person's **End** cell. Don't remove them, so their row stays.
-1. Select **Private** in the top bar, then **Submit**.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
 
 Once that day has passed, they show as having left. See [People](people.md#remove-a-person-or-planned-hire).
 
 ### Give Someone a New Manager
 
 1. If the new manager hasn't managed before, tick their **Has reports** on **People**.
-1. Select **Private** in the top bar, then **Submit**, and wait for it to be approved.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading, and wait for it to be approved.
 1. On the person's row, choose their new manager in **Reports to**.
 1. If the change took effect before today, type that day in **Reporting since**.
-1. Select **Private** in the top bar, then **Submit**.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
 
 See [People](people.md#give-someone-a-new-manager).
 
@@ -46,14 +54,18 @@ A planned hire goes through three rounds, each submitted and approved before the
 1. On **People**, select **New person**.
 1. In **State**, choose **Request to hire**.
 1. Fill in the rest of the details, and select **Add**.
-1. Select **Private** in the top bar, then **Submit**, and wait for the draft to be approved.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading, and wait for the draft to be approved.
 
 See [People](people.md#add-a-person-or-a-planned-hire).
 
 ### Mark a Hire Approved
 
 1. Once the hire is agreed, change its **State** on **People** to **Approved to hire**.
-1. Select **Private** in the top bar, then **Submit**, and wait for the draft to be approved.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading, and wait for the draft to be approved.
 
 See [People](people.md#change-a-person).
 
@@ -62,7 +74,9 @@ See [People](people.md#change-a-person).
 1. Once someone is hired, select **Fill** in the planned hire's **Name** cell.
 1. Choose **New person**, or **Existing person** for someone already here.
 1. Fill in the form, and select **Fill** under it.
-1. Select **Private** in the top bar, then **Submit**.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
 
 If the hire has allocations, remove them first, since Fathom doesn't move them to the person. Its feature teams do move: the form lists them under **Feature teams** and **Leads**. See [People](people.md#fill-a-planned-hire).
 
@@ -76,7 +90,9 @@ If the hire has allocations, remove them first, since Fathom doesn't move them t
 1. Press Enter.
 1. Type part of the new team's name, such as `Pay`.
 1. Press Tab.
-1. Select **Private** in the top bar, then **Submit**.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
 
 The move starts on the first day of the month, or today for the current month. See [Capacity](capacity.md#put-someone-on-a-feature-team-from-a-month).
 
@@ -87,7 +103,7 @@ On the **Org chart**, choose **Feature teams** in the switch beside the heading.
 - **To add a team:** open the **Feature teams** button's menu, and select **New feature team**. Fill in the panel, and select **Add**.
 - **To rename or remove a team:** select the **Feature teams** button, and choose the team. In its panel, change its **Name**, or select **Remove feature team** at its foot.
 
-Then select **Private** in the top bar, then **Submit**.
+Then submit your changes from **Private** in the top bar.
 
 See [Org chart](org-chart.md#change-a-feature-team).
 
@@ -99,7 +115,9 @@ Every change to a list is a draft, which goes live once someone whose role appro
 
 1. On **Lists**, point at the list's row, and select the details button: the small box at the right of its **Name** cell. Its choices open beside the table.
 1. In the empty row at the end, type the choice's **Name**, and press Enter.
-1. Select **Private** in the top bar, then **Submit**.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
 
 To add many at once, paste one choice per line. See [Lists](lists.md#add-choices).
 
@@ -110,7 +128,9 @@ To add many at once, paste one choice per line. See [Lists](lists.md#add-choices
 1. On **Lists**, open the list, such as **Hiring states**.
 1. Select a choice, such as **Request to hire**.
 1. Type its new name, and press Enter.
-1. Select **Private** in the top bar, then **Submit**.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
 
 See [Lists](lists.md#change-a-choice).
 
@@ -118,7 +138,9 @@ See [Lists](lists.md#change-a-choice).
 
 1. In the list's panel, open the choice's **⋯** menu.
 1. Select **Retire**.
-1. Select **Private** in the top bar, then **Submit**.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
 
 The choice stays on the records that hold it, but columns no longer offer it. See [Lists](lists.md#retire-or-remove-a-choice).
 
@@ -129,7 +151,9 @@ The choice stays on the records that hold it, but columns no longer offer it. Se
 1. Choose its **Class**: **Personal** or **Confidential** if its values are private, or **General**.
 1. Select **Create list**.
 1. Add its choices.
-1. Select **Private** in the top bar, then **Submit**.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
 
 To use it on **People**, add a column that picks from it. See [Lists](lists.md#make-a-list).
 
@@ -140,7 +164,9 @@ To use it on **People**, add a column that picks from it. See [Lists](lists.md#m
 1. Open **Planning settings**, under **Administration**.
 1. Select the value of **Hours a day** or **Working days a month**.
 1. Type the new value, and press Enter.
-1. Select **Private** in the top bar, then **Submit**.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
 
 Once it's approved, estimates on **Features** read differently in person-days, weeks and months. To choose which days are working days, select the value of **Working days**, and tick them. See [Planning settings](planning-settings.md#change-a-setting).
 
@@ -155,7 +181,9 @@ A schedule is a repeating set of cycles, such as one product line's quarters.
 1. Type when the **First cycle starts**.
 1. Type how long **Each cycle lasts**.
 1. Select **Set up cycles**.
-1. Select **Private** in the top bar, then **Submit**.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
 
 See [Releases](releases.md#add-a-schedule).
 

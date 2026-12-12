@@ -220,20 +220,20 @@ async function changePrivately(page, row, edited) {
   return { id, record };
 }
 
-// Chooses an item of the Private menu.
-async function choosePrivate(page, item) {
-  await page.getByRole("button", { name: /^Private \(/u }).click();
+// Chooses an item of a row's ⋯ menu.
+async function chooseInRow(page, row, item) {
+  await row.hover();
+  await row
+    .getByRole("button", { name: /^Actions for / })
+    .first()
+    .click();
   return page.getByRole("menuitem", { name: item });
 }
 
-// Times discarding a private change from the Private menu, from the dialog's Discard until its
-// cell's mark is gone.
+// Times discarding a private change from its row's menu until its cell's mark is gone.
 async function timeDiscard(page, row, { edited }) {
   const { id } = await changePrivately(page, row, edited);
-  await (await choosePrivate(page, /^Discard /u)).click();
-  const discard = page
-    .getByRole("dialog")
-    .getByRole("button", { name: /^Discard/u });
+  const discard = await chooseInRow(page, row, "Discard private change");
   return timeUntil(
     page,
     `[id='${id}'] :is(${privateMark})`,
@@ -244,11 +244,11 @@ async function timeDiscard(page, row, { edited }) {
   );
 }
 
-// Times submitting a private change from the Private menu until its cell shows it waiting, then
+// Times submitting a private change from its row's menu until its cell shows it waiting, then
 // takes the draft back, submitting the discard too for a base that still keeps it private.
 async function timeSubmit(page, row, { edited, draftOf }) {
   const { id, record } = await changePrivately(page, row, edited);
-  const submit = await choosePrivate(page, /^Submit /u);
+  const submit = await chooseInRow(page, row, "Submit for approval…");
   const time = await timeUntil(page, `[id='${id}'] [class*=draftMark]`, () =>
     submit.click(),
   );

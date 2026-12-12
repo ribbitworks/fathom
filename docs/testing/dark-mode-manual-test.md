@@ -1197,9 +1197,18 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The page is dark.
   - **Notes:**
 
-- [ ] `7315` Select **Private (3)** in the top bar, then **Submit 3 changes for approval…**.
+- [ ] `7315` Select **Private (3)** in the top bar.
   - **Expected:**
-    - The menu, its hollow violet dot and its red **Discard 3 changes…** are easy to read.
+    - **Private (3)** and its hollow violet dot are easy to read.
+    - The **Drafts** page opens, with **Private** chosen beside its title.
+  - **Notes:**
+
+- [ ] `BCD3` Tick the box in the heading of the table.
+  - **Expected:** **Discard 3 changes…** and **Submit 3 changes…**, at the right of the page's heading, are easy to read.
+  - **Notes:**
+
+- [ ] `B792` Select **Submit 3 changes…**.
+  - **Expected:**
     - A dialog titled "Submit 3 changes?" opens.
     - Its words, the two sides under "Viktoria Holmberg: **Position**", their marks, and the greyed **Submit 3 changes** button with the line under it, are easy to read.
   - **Notes:**

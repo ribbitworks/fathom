@@ -20,7 +20,7 @@ import {
   type PersonDraft,
 } from "@fathom/shared";
 import { Menu, type MenuItemProps, Text } from "@mantine/core";
-import { type ReactNode, useId } from "react";
+import type { ReactNode } from "react";
 import {
   effortInDetail,
   kindOf,
@@ -594,13 +594,11 @@ const ItemNote = (props: { id: string; children: ReactNode }) => (
 );
 
 // A menu's item, turned off while it has a reason, with the reason in a line under it that describes
-// it, or while a line elsewhere in the menu, with the identifier given, says why. Without a reason, a
-// note given is the line under it instead, describing it while it stays on. It is marked turned
+// it, or while a line elsewhere in the menu, with the identifier given, says why. It is marked turned
 // off rather than disabled, since the menu's arrow keys skip disabled items, and a screen reader
 // would never reach it to hear why.
 export function ReasonedItem({
   reason,
-  note,
   describedBy,
   onClick,
   className,
@@ -608,25 +606,18 @@ export function ReasonedItem({
   ...item
 }: {
   reason?: string | undefined;
-  note?: string | undefined;
   describedBy?: string | undefined;
   onClick?: () => void;
   children: ReactNode;
 } & Omit<MenuItemProps, "children">) {
   const { line, control } = useTurnedOff(reason, ItemNote);
   const reasonId = control["aria-describedby"] ?? describedBy;
-  const noteId = useId();
-  const noted = reason === undefined ? note : undefined;
   return (
     <>
       <Menu.Item
         {...item}
         {...(reasonId === undefined
-          ? {
-              onClick,
-              className,
-              "aria-describedby": noted === undefined ? undefined : noteId,
-            }
+          ? { onClick, className }
           : {
               "aria-disabled": true,
               "aria-describedby": reasonId,
@@ -639,7 +630,6 @@ export function ReasonedItem({
         {children}
       </Menu.Item>
       {line}
-      {noted !== undefined && <ItemNote id={noteId}>{noted}</ItemNote>}
     </>
   );
 }

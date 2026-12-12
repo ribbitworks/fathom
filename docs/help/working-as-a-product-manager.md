@@ -12,7 +12,7 @@ Your pages are **Features**, **Activities** and **Projects**, under **Plan** in 
 
 ## Plan the Features
 
-Once you've made your changes, select **Private** in the top bar, then **Submit**.
+Once you've made your changes, submit them from **Private** in the top bar.
 
 ### Add a Feature
 
@@ -54,7 +54,7 @@ You can fill its cells straight away. See [Activities](activities.md#add-a-colum
 
 ## Keep Projects and Proposals Current
 
-Once you've made your changes, select **Private** in the top bar, then **Submit**.
+Once you've made your changes, submit them from **Private** in the top bar.
 
 ### Add Customers, Proposals and Projects
 
@@ -95,7 +95,9 @@ You can fill its cells straight away. To add one to **Projects**, **Customers** 
 1. On **Projects**, select the project's **Features** cell, and press Enter.
 1. Pick each feature the project needs.
 1. Press Enter again to finish.
-1. Select **Private** in the top bar, then **Submit**.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
 
 You choose a proposal's features the same way. See [Projects](projects.md#choose-the-features-a-project-needs).
 

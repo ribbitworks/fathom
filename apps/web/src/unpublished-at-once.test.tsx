@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for the top bar's Private going as soon as Submit is selected, with the server's answers
-// simulated: it comes back when submitting fails or takes long, and an answer lost on the way is
-// found out, so nothing is lost or submitted again.
+// Tests for the top bar's Private going as soon as the Drafts page's Submit is selected, with the
+// server's answers simulated: it comes back when submitting fails or takes long, and an answer lost
+// on the way is found out, so nothing is lost or submitted again.
 
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fictionalUser, renderApp, serverAnswers } from "./test-support.tsx";
+import { fictionalUser } from "./test-support.tsx";
+import { ownChangeTo, submitAllOnDrafts } from "./test-drafts-page.tsx";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -24,31 +25,29 @@ const listed = (...names: string[]) =>
     })),
   });
 
-// Selects Submit, whose answer waits until it is given, with the changes the server then lists.
+// Selects the Drafts page's Submit, whose answer waits until it is given, with the changes the server then lists.
 async function publishing(names: string[]) {
   let answer: (response: Response) => void = () => undefined;
   let lose: (error: Error) => void = () => undefined;
   let left: string[] | undefined = names;
-  const fetch = serverAnswers({
-    "GET /api/session": () =>
-      Response.json({
-        ...fictionalUser,
-        permissions: ["people:view", "people:edit"],
-      }),
-    "GET /api/unpublished": () =>
-      left === undefined ? Response.json({}, { status: 503 }) : listed(...left),
-    "POST /api/unpublished/publish": () =>
-      new Promise<Response>((resolve, reject) => {
-        answer = resolve;
-        lose = reject;
-      }),
-  });
-  renderApp("/help/drafts");
-  await userEvent.click(
-    await screen.findByRole("button", { name: /^Private/ }),
-  );
-  await userEvent.click(
-    await screen.findByRole("menuitem", { name: /^Submit/ }),
+  const { fetch } = await submitAllOnDrafts(
+    names.map((name) => ownChangeTo(name, name)),
+    {
+      "GET /api/session": () =>
+        Response.json({
+          ...fictionalUser,
+          permissions: ["people:view", "people:edit"],
+        }),
+      "GET /api/unpublished": () =>
+        left === undefined
+          ? Response.json({}, { status: 503 })
+          : listed(...left),
+      "POST /api/unpublished/publish": () =>
+        new Promise<Response>((resolve, reject) => {
+          answer = resolve;
+          lose = reject;
+        }),
+    },
   );
   return {
     fetch,
@@ -66,11 +65,11 @@ async function publishing(names: string[]) {
   };
 }
 
-const button = () => screen.queryByRole("button", { name: /^Private/ });
+const link = () => screen.queryByRole("link", { name: /^Private/ });
 
 const gone = () =>
   waitFor(() => {
-    expect(button()).toBeNull();
+    expect(link()).toBeNull();
   });
 
 describe("Private, once Submit is selected", () => {
@@ -80,23 +79,20 @@ describe("Private, once Submit is selected", () => {
     expect(screen.queryByText("Submitted 1 change.")).toBeNull();
     answer(Response.json({ total: 1, left: 0 }), []);
     expect(await screen.findByText("Submitted 1 change.")).toBeDefined();
-    expect(button()).toBeNull();
+    expect(link()).toBeNull();
   });
 
-  it("comes back with focus when the server refuses", async () => {
+  it("comes back when the server refuses", async () => {
     const { answer } = await publishing(["Kai"]);
     await gone();
     answer(Response.json({ error: "No longer fits" }, { status: 409 }));
     expect(await screen.findByText("No longer fits")).toBeDefined();
-    const back = await screen.findByRole("button", {
-      name: "Private (1)",
-    });
-    await waitFor(() => {
-      expect(document.activeElement).toBe(back);
-    });
+    expect(
+      await screen.findByRole("link", { name: "Private (1)" }),
+    ).toBeDefined();
   });
 
-  it("comes back with focus once a question about which value to keep is cancelled", async () => {
+  it("comes back once a question about which value to keep is cancelled", async () => {
     const { answer } = await publishing(["Kai"]);
     await gone();
     answer(
@@ -116,12 +112,9 @@ describe("Private, once Submit is selected", () => {
     await userEvent.click(
       within(question).getByRole("button", { name: "Cancel" }),
     );
-    const back = await screen.findByRole("button", {
-      name: "Private (1)",
-    });
-    await waitFor(() => {
-      expect(document.activeElement).toBe(back);
-    });
+    expect(
+      await screen.findByRole("link", { name: "Private (1)" }),
+    ).toBeDefined();
   });
 
   it("comes back, busy, when submitting takes over a second", async () => {
@@ -129,7 +122,7 @@ describe("Private, once Submit is selected", () => {
     await gone();
     await waitFor(
       () => {
-        expect(button()?.dataset["loading"]).toBe("true");
+        expect(link()?.dataset["loading"]).toBe("true");
       },
       { timeout: 2000 },
     );
@@ -148,7 +141,7 @@ describe("Private, once Submit is selected", () => {
     await gone();
     lose([]);
     expect(await screen.findByText("Submitted 2 changes.")).toBeDefined();
-    expect(button()).toBeNull();
+    expect(link()).toBeNull();
     expect(
       fetch.mock.calls.filter(([url]) => url === "/api/unpublished/publish"),
     ).toHaveLength(1);
@@ -165,7 +158,7 @@ describe("Private, once Submit is selected", () => {
       await screen.findByText("Fathom could not submit the changes."),
     ).toBeDefined();
     expect(
-      await screen.findByRole("button", { name: "Private (2)" }),
+      await screen.findByRole("link", { name: "Private (2)" }),
     ).toBeDefined();
   });
 
@@ -175,7 +168,7 @@ describe("Private, once Submit is selected", () => {
     lose(["Kai", "Noor"]);
     await waitFor(
       () => {
-        expect(button()?.dataset["loading"]).toBe("true");
+        expect(link()?.dataset["loading"]).toBe("true");
       },
       { timeout: 2000 },
     );
@@ -186,7 +179,7 @@ describe("Private, once Submit is selected", () => {
     expect(
       await screen.findByText("Submitted 2 changes.", {}, { timeout: 3000 }),
     ).toBeDefined();
-    expect(button()).toBeNull();
+    expect(link()).toBeNull();
   });
 
   it("finds out once the connection is back, when the changes can't be read at first", async () => {
@@ -195,7 +188,7 @@ describe("Private, once Submit is selected", () => {
     lose(undefined);
     await waitFor(
       () => {
-        expect(button()?.dataset["loading"]).toBe("true");
+        expect(link()?.dataset["loading"]).toBe("true");
       },
       { timeout: 2000 },
     );

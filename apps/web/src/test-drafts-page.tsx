@@ -12,21 +12,10 @@ import {
   serverAnswers,
 } from "./test-support.tsx";
 import { streamsAnswer } from "./test-releases.ts";
+import { changeCount } from "./unpublished-words.ts";
 
 // No schedules, for drafts of other kinds.
 export const noStreams = streamsAnswer([]);
-
-// Submits every private change from the top bar's Private menu, given how many it counts.
-export async function submitFromTopBar(total: number) {
-  await userEvent.click(
-    await screen.findByRole("button", { name: `Private (${String(total)})` }),
-  );
-  await userEvent.click(
-    await screen.findByRole("menuitem", {
-      name: /^Submit .* for approval…$/,
-    }),
-  );
-}
 
 export const s1 = "00000000-0000-4000-8000-000000000001";
 
@@ -169,6 +158,35 @@ export async function openDrafts(answers: Answers = {}, address = "/drafts") {
   const app = renderApp(address);
   await screen.findByRole("heading", { name: "Drafts" });
   return { fetch, app };
+}
+
+// The reader's own private change to a person's name, as the Drafts page lists it.
+export const ownChangeTo = (id: string, preferredName: string) =>
+  person(id, preferredName, {
+    draft: draft({
+      action: "changed",
+      changed: ["preferredName"],
+      live: { preferredName: `${preferredName} Before`, values: {} },
+      unpublished: true,
+    }),
+  });
+
+// Opens the Drafts page's Private tab on the reader's own changes to the people given, ticks them
+// all and submits them.
+export async function submitAllOnDrafts(people: object[], answers: Answers) {
+  const opened = await openDrafts(
+    { "GET /api/people": peopleWith(people), ...answers },
+    "/drafts?tab=unpublished",
+  );
+  await userEvent.click(
+    await screen.findByRole("checkbox", { name: "Select all changes" }),
+  );
+  await userEvent.click(
+    await screen.findByRole("button", {
+      name: `Submit ${changeCount(people.length)}…`,
+    }),
+  );
+  return opened;
 }
 
 // Opens a draft's details from its row, giving where its link to the record's own page leads.

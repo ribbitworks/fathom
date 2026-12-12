@@ -2,7 +2,7 @@
 
 // UI tests of submitting a change someone else changed meanwhile: the question showing both values,
 // Submit turned off with its reason until one is kept, kept from the keyboard, submitting the
-// value kept, and focus back on the top bar's Private once the question is left. Each run renames
+// value kept, and focus back on the Drafts page's Submit once the question is left. Each run renames
 // to names of its own, and submits only that person's draft.
 
 import type { Browser, Page } from "@playwright/test";
@@ -134,38 +134,6 @@ test("asks which name to keep of a person someone else renamed since, and publis
   });
 });
 
-test("puts focus back on Private in the top bar once the question is left", async ({
-  page,
-  browser,
-}) => {
-  // Given the Workforce Administrator's private rename of someone the Engineering Director renamed
-  // since, approved
-  await withClash(page, browser, async () => {
-    await page.reload();
-    const privately = page.getByRole("button", {
-      name: /^Private \(\d+\)$/u,
-    });
-
-    for (const leave of ["Escape", "Cancel", "Close"] as const) {
-      // When the question is opened from the top bar's Private menu, then left
-      await privately.click();
-      await page
-        .getByRole("menuitem", { name: /^Submit .* for approval…$/u })
-        .click();
-      const dialog = page.getByRole("dialog", {
-        name: /^Submit \d+ changes?\?$/u,
-      });
-      await expect(dialog).toBeVisible();
-      if (leave === "Escape") await page.keyboard.press("Escape");
-      else await dialog.getByRole("button", { name: leave }).click();
-
-      // Then focus is back on Private
-      await expect(dialog).toBeHidden();
-      await expect(privately).toBeFocused();
-    }
-  });
-});
-
 test("puts focus back on the Drafts page's Submit once the question is left", async ({
   page,
   browser,
@@ -181,14 +149,17 @@ test("puts focus back on the Drafts page's Submit once the question is left", as
       .check();
     const publish = page.getByRole("button", { name: "Submit 1 change…" });
 
-    // When the question is opened from Submit, then left
-    await publish.click();
-    const dialog = page.getByRole("dialog", { name: "Submit 1 change?" });
-    await expect(dialog).toBeVisible();
-    await dialog.getByRole("button", { name: "Cancel" }).click();
+    for (const leave of ["Escape", "Cancel", "Close"] as const) {
+      // When the question is opened from Submit, then left
+      await publish.click();
+      const dialog = page.getByRole("dialog", { name: "Submit 1 change?" });
+      await expect(dialog).toBeVisible();
+      if (leave === "Escape") await page.keyboard.press("Escape");
+      else await dialog.getByRole("button", { name: leave }).click();
 
-    // Then focus is back on Submit
-    await expect(dialog).toBeHidden();
-    await expect(publish).toBeFocused();
+      // Then focus is back on Submit
+      await expect(dialog).toBeHidden();
+      await expect(publish).toBeFocused();
+    }
   });
 });
