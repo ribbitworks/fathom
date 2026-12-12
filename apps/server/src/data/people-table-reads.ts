@@ -43,7 +43,6 @@ import {
   editorsOf,
   fieldEditorsOf,
   sharedVersion,
-  type Maker,
 } from "./draft-makers.ts";
 import { fillsBeyondSight } from "./fills.ts";
 import { readPersonDrafts } from "./drafts.ts";
@@ -60,13 +59,8 @@ import { readTeamsCarried } from "./feature-team-fills.ts";
 import { readTeamsOfMembers } from "./feature-team-reads.ts";
 import { hireRow, readHiresIn } from "./hire-reads.ts";
 import { keyNumberOf, readKeyNumbers } from "./record-keys.ts";
-import { readLines, shownReporting, text } from "./reporting.ts";
-import {
-  datedDayFieldsOf,
-  detailOfField,
-  valueDayField,
-} from "./dated-changes.ts";
-import { draftsOn } from "./people-drafts-on.ts";
+import { shownReporting, text } from "./reporting.ts";
+import { datedDayFieldsOf, detailOfField } from "./dated-changes.ts";
 import {
   comingColumnValuesShown,
   comingValueFields,
@@ -75,15 +69,9 @@ import {
   readPlannedValues,
   withComingValues,
 } from "./coming-values.ts";
-import {
-  plannedAsComing,
-  withComingLine,
-  daysSeen,
-  withoutUnseenDays,
-} from "./planned-lines.ts";
+import { daysSeen, withoutUnseenDays } from "./planned-lines.ts";
 import { type ColumnInfo, readerKeyOf, valueField } from "./values.ts";
 import {
-  changedTogether,
   personFields,
   personalDetailFields,
   meaningOn,
@@ -99,6 +87,8 @@ import { shownStateOf, withStateMoved } from "./shown-states.ts";
 import { currentOn, readLive } from "./people-reads.ts";
 import { nextChangeOf, type Revealed } from "./next-change.ts";
 import { readTimelines, type TimelineRead } from "./person-timeline-reads.ts";
+import { draftsOn } from "./people-drafts-on.ts";
+import { withComingLines, withLineEditors } from "./people-drafts-shown.ts";
 
 export interface PeopleRead {
   people: Person[];
@@ -163,76 +153,6 @@ export async function readPeopleOn(
   );
   // Another day tells who was or will be employed then, which is Personal.
   return { ...read, includedPersonal: true };
-}
-
-// Each field's editor, with the fields changed together, and Next change credited to whoever changed
-// the day that moved it.
-function withLineEditors(
-  maker: Maker | undefined,
-  nextBy: string | undefined,
-): Maker | undefined {
-  if (maker === undefined) return undefined;
-  const editors = new Map(maker.fieldEditors);
-  // A column's value and day, and its coming value and day today, are one change too.
-  const columnIds = new Set(
-    [...editors.keys()].flatMap(
-      (field) => fieldOfValue(detailOfField(field)) ?? [],
-    ),
-  );
-  for (const keys of [
-    ...changedTogether,
-    ...[...columnIds].map((id) => [
-      valueField(id),
-      valueDayField(id),
-      comingValueField(id),
-      comingDayField(id),
-    ]),
-  ]) {
-    const editor = keys.find((field) => editors.has(field));
-    if (editor === undefined) continue;
-    for (const field of keys) {
-      // The editor is one of the fields held, just found.
-      if (!editors.has(field)) {
-        editors.set(field, editors.get(editor) as string | null);
-      }
-    }
-  }
-  if (nextBy !== undefined) {
-    // The field is one the draft changes, so it has an editor.
-    editors.set("nextChange", editors.get(nextBy) as string | null);
-  }
-  return { ...maker, fieldEditors: editors };
-}
-
-// People and their drafts as today shows them to a reader who sees future reorganizations: each
-// person with their coming manager, and a change of manager planned for a later day as a change to it.
-async function withComingLines(
-  reader: Transaction,
-  live: ReadonlyMap<string, Recorded>,
-  drafts: ReadonlyMap<string, Draft>,
-  today: string,
-): Promise<{ live: Map<string, Recorded>; drafts: Map<string, Draft> }> {
-  const lines = await readLines(reader);
-  const linesOf = (id: string) => lines.get(id) ?? [];
-  return {
-    live: new Map(
-      [...live].map(([id, person]) => [
-        id,
-        withComingLine(person, linesOf(id), today),
-      ]),
-    ),
-    drafts: new Map(
-      [...drafts].map(([id, draft]): [string, Draft] => {
-        const person = live.get(id);
-        return [
-          id,
-          person === undefined
-            ? draft
-            : plannedAsComing(draft, person, linesOf(id), today),
-        ];
-      }),
-    ),
-  };
 }
 
 const fieldOrder = [
