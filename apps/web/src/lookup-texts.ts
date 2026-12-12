@@ -99,7 +99,7 @@ const noWords: LookupWords = () => "";
 interface DraftedColumn {
   key: string;
   changesWith?: readonly string[] | undefined;
-  keepsLive?: ((record: never) => boolean) | undefined;
+  keepsLive?: ((record: GridRecord) => boolean) | undefined;
 }
 
 // The draft that changes a record's value in a column, its own or another record's, and who made
@@ -108,7 +108,7 @@ const draftIn = (
   record: GridRecord,
   column: DraftedColumn,
 ): LinkedDraft | undefined => {
-  const marks = markedFor(column, record as never);
+  const marks = markedFor(column, record);
   const marking = markingDraftOf(record, marks);
   const draft = cellDraft(marking, marks);
   return draft === undefined

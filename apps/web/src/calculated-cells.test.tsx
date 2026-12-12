@@ -364,7 +364,7 @@ describe("a calculated column's marks", () => {
     const over = drafted(
       days("2027-04-12", "2027-04-16"),
       days("2027-04-05", "2027-04-09"),
-      { changed: [closes], shared: { action: "changed", changed: [opens] } },
+      { shared: { action: "changed", changed: [opens] } },
     );
 
     // When its marks are worked out
@@ -396,7 +396,7 @@ describe("a calculated column's marks", () => {
     expect(marked).toBe(true);
   });
 
-  it("mark a team size's or end date's cell by its value", () => {
+  it("mark an end date's cell by its value", () => {
     // Given an end date from 2027-04-05 for 2 people: 64 h and 60 h, with the buffer, each take 6
     // working days; 32 h takes 3
     const finishing = calculatedColumn(
