@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/capacity.md"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Capacity
@@ -427,6 +427,17 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 
 - [ ] `48C3` Scroll the table sideways, keeping a long heading in view.
   - **Expected:** The heading reads whole; the frozen **Person** column's edge doesn't cross it.
+  - **Notes:**
+
+- [ ] `982E` Make the browser window about 760 pixels wide.
+  - **Expected:**
+    - The 'Audit Export' heading shows its name and count on one line.
+    - On the line under them, its facts read whole, from "Effort 316 h" to "Allocated 0.3 people".
+    - Nothing in a heading is cut off at the table's right edge.
+  - **Notes:**
+
+- [ ] `A9B6` Make the browser window at least 1,440 pixels wide.
+  - **Expected:** Each heading's facts follow its count on one line, after a "·".
   - **Notes:**
 
 - [ ] `DBC0` Select **Clear grouping** in the Group by menu.

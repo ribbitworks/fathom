@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/capacity.md"]
-last_updated: "2026-12-10"
+last_updated: "2026-12-12"
 ---
 
 # Fathom: Capacity Page
@@ -92,6 +92,7 @@ Feature teams and Allocations are one month grid, on the shared table, with the 
   - **Team size:** work with a team size over its span, by the rule the Features and Activities tables share, follows Remaining with it, such as Team size 2.9, its tip as in those tables and read aloud after it.
     - **People allocated:** then Allocated in people, such as Allocated 2.5 people: Allocated's hours ÷ (the span's months × the hours a whole month gives after focus), to one decimal, its tip the sum, such as 1,920 h ÷ (6 months × 128 h), read aloud after it.
     - **Short or Over:** then, for work not done or cancelled, how far the people allocated fall short of the team size or go over it, as a [status](../../standards/ui-conventions/drafts-and-values.md#values) in red words, such as Short −0.4 or Over +0.1, with the figures in its tip, such as Team size 2.9, 2.5 allocated. Nothing shows when they match.
+  - **A narrow window:** where a heading's facts don't fit beside its name, they move onto a second line, as [A long heading](../../standards/ui-conventions/tables.md#tables) sets out.
   - **Only with Configuration View:** the server sends each allocation the hours a whole month of its person's time gives, each feature and activity its estimate, the hours it needs, its span and its team size, the Default buffer and the hours a whole month gives, only to roles with Configuration View, since the focus and buffer can be worked out from them.
   - **Load:** a row for one feature or activity holds part of someone's month, so its cells mark no Over, Under or Not allocated; the Over and Under choices keep someone's rows by their whole row's marks.
   - **Totals:** an Allocated row per feature or activity, its hours each month, and an Allocated, all work row at the foot, in place of the person-month rows.

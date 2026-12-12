@@ -157,7 +157,7 @@ describe("a feature's heading facts", () => {
     expect(
       facts({ meaning: "in-progress", effort: effort(320, 384) }, 256)
         .textContent,
-    ).toBe(" · Effort 320 h · Allocated 256 h · Remaining 128 h");
+    ).toBe("Effort 320 h\u00a0· Allocated 256 h\u00a0· Remaining 128 h");
   });
 
   it("says what months Allocated counts", () => {
@@ -197,7 +197,7 @@ describe("a feature's heading facts", () => {
       150,
     );
     expect(over.textContent).toBe(
-      " · Effort 120 h · Allocated 150 h · Remaining −6 h",
+      "Effort 120 h\u00a0· Allocated 150 h\u00a0· Remaining −6 h",
     );
     expect(over.querySelector("[data-over]")?.textContent).toBe("\u22126 h");
   });
@@ -208,8 +208,8 @@ describe("a feature's heading facts", () => {
         .textContent,
       facts({ meaning: "done", effort: effort(100, 120) }, 40).textContent,
     ]).toEqual([
-      " · Allocated 40 h",
-      " · Effort 100 h · Allocated 40 h · Remaining None",
+      "Allocated 40 h",
+      "Effort 100 h\u00a0· Allocated 40 h\u00a0· Remaining None",
     ]);
   });
 
@@ -287,7 +287,7 @@ describe("a work's team size against the people allocated", () => {
     const short = facts(offlineSync, 1920);
 
     expect(short.textContent).toBe(
-      " · Effort 2,000 h · Allocated 1,920 h · Remaining 280 h · Team size 2.9, Apr 1, 2027 to Sep 28, 2027: 6 months at 128 h a month each. Includes a 10% buffer · Allocated 2.5 people, 1,920 h \u00f7 (6 months \u00d7 128 h) Short \u22120.4, team size 2.9, 2.5 allocated",
+      "Effort 2,000 h\u00a0· Allocated 1,920 h\u00a0· Remaining 280 h\u00a0· Team size 2.9, Apr 1, 2027 to Sep 28, 2027: 6 months at 128 h a month each. Includes a 10% buffer\u00a0· Allocated 2.5 people, 1,920 h \u00f7 (6 months \u00d7 128 h) Short \u22120.4, team size 2.9, 2.5 allocated",
     );
     expect(short.querySelector("[data-gap=short]")).not.toBeNull();
     expect(tips(short)).toEqual([

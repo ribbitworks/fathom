@@ -20,6 +20,7 @@ import {
 import { Text, VisuallyHidden } from "@mantine/core";
 import { formatMonth } from "./day-formats.ts";
 import { decimal, decimalTo, percentage } from "./numbers.ts";
+import { recordTableClasses } from "./page-styles.ts";
 import { spanEndWords, teamSizeTip } from "./planning-columns.tsx";
 import { lengthWords } from "./schedules.ts";
 import { tipAttribute } from "./table-tips.tsx";
@@ -145,14 +146,19 @@ function TeamFacts({
   const gapTip = `Team size ${tenths(team.people)}, ${tenths(people)} allocated`;
   return (
     <>
-      {" "}
-      ·{" "}
-      <span {...{ [tipAttribute]: teamTip }}>
+      {"\u00a0· "}
+      <span
+        className={recordTableClasses.recordGroupFact}
+        {...{ [tipAttribute]: teamTip }}
+      >
         Team size {tenths(team.people)}
         <VisuallyHidden>{`, ${teamTip}`}</VisuallyHidden>
-      </span>{" "}
-      ·{" "}
-      <span {...{ [tipAttribute]: peopleTip }}>
+      </span>
+      {"\u00a0· "}
+      <span
+        className={recordTableClasses.recordGroupFact}
+        {...{ [tipAttribute]: peopleTip }}
+      >
         Allocated {tenths(people)} {people === 1 ? "person" : "people"}
         <VisuallyHidden>{`, ${peopleTip}`}</VisuallyHidden>
       </span>
@@ -163,6 +169,7 @@ function TeamFacts({
             component="span"
             inherit
             c="red"
+            className={recordTableClasses.recordGroupFact}
             {...{ [tipAttribute]: gapTip }}
             data-gap={"short" in gap ? "short" : "over"}
           >
@@ -209,6 +216,7 @@ export function WorkFacts({
       : undefined;
   const allocatedFact = (
     <span
+      className={recordTableClasses.recordGroupFact}
       {...{
         [tipAttribute]: countedTip(effort),
       }}
@@ -219,16 +227,22 @@ export function WorkFacts({
   if (estimate === null) {
     return (
       <Text component="span" fz="sm" c="dimmed">
-        {" "}
-        · {allocatedFact}
+        {allocatedFact}
       </Text>
     );
   }
   return (
     <Text component="span" fz="sm" c="dimmed">
-      {" "}
-      · Effort {hours(estimate)} · {allocatedFact} ·{" "}
-      <span {...(bufferTip === undefined ? {} : { [tipAttribute]: bufferTip })}>
+      <span className={recordTableClasses.recordGroupFact}>
+        Effort {hours(estimate)}
+      </span>
+      {"\u00a0· "}
+      {allocatedFact}
+      {"\u00a0· "}
+      <span
+        className={recordTableClasses.recordGroupFact}
+        {...(bufferTip === undefined ? {} : { [tipAttribute]: bufferTip })}
+      >
         Remaining{" "}
         {remaining === undefined ? (
           "None"

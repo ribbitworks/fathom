@@ -43,6 +43,8 @@
 
 /* A cell moved to is never left under the header row, nor under the fade at the table's right edge. */
 .tableScroll {
+  /* Its width, which a group's heading is kept within. */
+  container-type: inline-size;
   min-height: 0;
   overflow: auto;
   scroll-padding-top: var(--fathom-table-head-height);
@@ -212,7 +214,7 @@ th[data-centred] .headerMarks:empty {
 }
 
 .recordSubgroup > .recordGroupLabel {
-  padding-left: var(--mantine-spacing-lg);
+  --group-indent: var(--mantine-spacing-lg);
 }
 
 /* A row summing the rows above it, such as a group's, set apart from them. */
@@ -248,9 +250,56 @@ th[data-centred] .headerMarks:empty {
   padding-left: var(--group-inset);
 }
 
+/* A group's heading stays within the table's visible width, its facts moving onto a second line
+   where they don't fit beside its name, and breaking only between facts where even that line is too
+   narrow. Each part keeps a gap before it for the "·" between them, which the label clips at a
+   line's start, so a second level's indent is a margin, outside the clip. */
 .recordGroupLabel {
+  --group-fact-gap: 1rem;
+
   position: sticky;
-  left: var(--group-inset);
+  left: calc(var(--group-inset) + var(--group-indent, 0px));
+  display: block;
+  width: max-content;
+  max-width: calc(
+    100cqi - 2 * var(--group-inset) - var(--group-indent, 0px) -
+      var(--fathom-scroll-fade-width)
+  );
+  margin-left: var(--group-indent, 0);
+  overflow: hidden;
+  white-space: normal;
+}
+
+.recordGroupLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin-left: calc(-1 * var(--group-fact-gap));
+}
+
+.recordGroupLine > * {
+  padding-left: var(--group-fact-gap);
+}
+
+/* One fact, never broken across lines. */
+.recordGroupFact {
+  white-space: nowrap;
+}
+
+.recordGroupFacts:empty {
+  display: none;
+}
+
+.recordGroupFacts::before {
+  display: inline-block;
+  width: var(--group-fact-gap);
+  margin-left: calc(-1 * var(--group-fact-gap));
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  text-align: center;
+  /* Browsers without alt text for content show the plain one. */
+  content: "·";
+  content: "·" / "";
 }
 
 /* The bar above a table: its saved views, its search, the filters in use, and how many rows are

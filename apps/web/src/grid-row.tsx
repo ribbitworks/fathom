@@ -331,22 +331,28 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
             }
           >
             <span className={recordTableClasses.recordGroupLabel}>
-              <ColouredName colour={heading.colour}>
-                {heading.label}
-              </ColouredName>
-              <Text component="span" fz="sm" c="dimmed" ml="xs">
-                {table.countInGroup === undefined ? (
-                  <>
-                    {heading.records.length}
-                    <VisuallyHidden>
-                      {` ${heading.records.length === 1 ? table.one : table.noun}`}
-                    </VisuallyHidden>
-                  </>
-                ) : (
-                  table.countInGroup(heading.records)
-                )}
-              </Text>
-              {heading.facts}
+              <span className={recordTableClasses.recordGroupLine}>
+                <span>
+                  <ColouredName colour={heading.colour}>
+                    {heading.label}
+                  </ColouredName>
+                  <Text component="span" fz="sm" c="dimmed" ml="xs">
+                    {table.countInGroup === undefined ? (
+                      <>
+                        {heading.records.length}
+                        <VisuallyHidden>
+                          {` ${heading.records.length === 1 ? table.one : table.noun}`}
+                        </VisuallyHidden>
+                      </>
+                    ) : (
+                      table.countInGroup(heading.records)
+                    )}
+                  </Text>
+                </span>
+                <span className={recordTableClasses.recordGroupFacts}>
+                  {heading.facts}
+                </span>
+              </span>
             </span>
           </Table.Th>
         </Table.Tr>
