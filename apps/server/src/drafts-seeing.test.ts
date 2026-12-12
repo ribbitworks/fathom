@@ -223,12 +223,13 @@ describe("changing drafts", () => {
       preferredName: "Fictional Two",
     });
     const other = await test.signedIn("workforce-administrator");
+    const employeeId = unique("E");
     await send(other.cookie, "PATCH", `/api/people/${person.id}`, {
-      preferredName: "Fictional Three",
+      employeeId,
     });
     expect(await draftRow(person.id)).toMatchObject({
       action: "changed",
-      fields: { preferredName: "Fictional Three" },
+      fields: { preferredName: "Fictional Two", employeeId },
     });
     expect((await seen(editor.cookie, person.id))?.draft?.madeBy).toMatch(
       /^Fictional User \d+$/,
@@ -236,16 +237,11 @@ describe("changing drafts", () => {
     expect((await seen(editor.cookie, person.id))?.draft?.madeBy).not.toBe(
       "Fictional User 1",
     );
-    // Changed back to the live value, the draft is gone.
+    // Changed back to the live value, the name leaves the draft.
     await saved("PATCH", `/api/people/${person.id}`, {
       preferredName: "Fictional One",
     });
-    expect(await draftRow(person.id)).toBeUndefined();
-    expect(
-      await saved("PATCH", `/api/people/${person.id}`, {
-        preferredName: "Fictional One",
-      }),
-    ).toBeNull();
+    expect((await draftRow(person.id))?.fields).toEqual({ employeeId });
   });
 
   it("refuses to change a person drafted to be removed, and removes them only once", async () => {

@@ -463,8 +463,9 @@ describe("a maker's other private changes, after one is withdrawn as its record 
     await publish(ben);
     const undone = await undo(ben, added.changeSetId);
     expect(undone.statusCode, undone.body).toBe(200);
-    // Only someone who changed Mo's draft may discard it, so Alice renames Mo first, and the
-    // history names Mo by that name.
+    // Only someone who changed Mo's draft may discard it, so Alice renames Mo first. Ben's waiting
+    // addition leaves that rename private until her discard takes it out, so others see it there,
+    // and Ben, whose undo never saw it, keeps Mo's first name.
     const moRenamed = unique("Fictional Mo Renamed");
     await saved(alice, "PATCH", `/api/people/${mo}`, {
       preferredName: moRenamed,
@@ -495,10 +496,10 @@ describe("a maker's other private changes, after one is withdrawn as its record 
     expect(seenByBen).toHaveLength(4);
     expect(seenByBen).toEqual(
       expect.arrayContaining([
-        ["discard", [moRenamed]],
+        ["discard", [moName]],
         ["edit", [kaiName]],
-        ["edit", [moRenamed]],
-        ["edit", [kaiName, moRenamed].sort()],
+        ["edit", [moName]],
+        ["edit", [kaiName, moName].sort()],
       ]),
     );
   });

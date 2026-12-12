@@ -338,13 +338,13 @@ describe("someone a role doesn't see on People, linked by a Record column", () =
   });
 
   it("hides who linked them in a draft that changes more", async () => {
-    // Given a draft Alice makes of a person, which Bob then links to someone joining
+    // Given a draft Alice makes of a person, which Bob then links, in another column, to someone joining
     const id = await linking(current);
     await saved(
       bob,
       "PATCH",
       `/api/people/${id}`,
-      linkedIn("people", "several", [current, joining]),
+      linkedIn("people", "one", [joining]),
     );
     await publish(bob);
 
@@ -437,9 +437,10 @@ describe("someone a role doesn't see on People, linked by a Record column", () =
     const links = (...ids: string[]) => linkedIn("features", "several", ids);
     await saveFeature(lead, id, name, links(current, other));
 
-    // When someone joining is linked too, published first
+    // When someone joining is linked too, approved first
     await saveFeature(approver, id, name, links(current, joining));
     await publish(approver);
+    await approved({ records: [{ type: "feature", id }] });
     const response = await send(lead, "POST", "/api/unpublished/publish");
 
     // Then both are linked, without asking or giving anything up
@@ -476,6 +477,7 @@ describe("someone a role doesn't see on People, linked by a Record column", () =
     const editor = await user(hireEditor);
     const person = await linking(left);
     const hire = await hireLinking(left);
+    await approved({ people: [person], plannedHires: [hire] });
     const field = valueField(columns.people.several);
     for (const [kind, url, id] of [
       ["person", "people", person],
@@ -521,6 +523,9 @@ describe("someone a role doesn't see on People, linked by a Record column", () =
       await linkTo(editor, [current, other]);
       await linkTo(alice, [current, joining]);
       await publish(alice);
+      await approved(
+        kind === "person" ? { people: [id] } : { plannedHires: [id] },
+      );
       const last = await linkTo(editor, [current, other, third]);
       await publish(editor);
 
@@ -616,9 +621,10 @@ describe("someone a role doesn't see on People, linked by a Record column", () =
     await approved({ people: [id] });
     await saved(editor, "PATCH", url, linkedIn("people", "one", [current]));
 
-    // When someone else replaces them too, published first
+    // When someone else replaces them too, approved first
     await saved(alice, "PATCH", url, linkedIn("people", "one", [other]));
     await publish(alice);
+    await approved({ people: [id] });
 
     // Then the role is asked, and can keep its own
     const asked = await send(editor, "POST", "/api/unpublished/publish");
@@ -646,7 +652,7 @@ describe("someone a role doesn't see on People, linked by a Record column", () =
     expect((await draftOf("feature", id))?.action).toBe("changed");
   });
 
-  it("is kept when a role that can't see them publishes another link", async () => {
+  it("holds a role's own link while a draft linking someone it can't see waits, naming nobody", async () => {
     // Given a role without dates linking someone to the person it sees, unpublished
     const editor = await user(["people:edit"]);
     const [id] = (await livePeople(1)) as [string];
@@ -654,17 +660,23 @@ describe("someone a role doesn't see on People, linked by a Record column", () =
       linked: { [columns.people.one]: [current] },
     });
 
-    // When someone else links them to the one joining, published first
+    // When someone else links them to the one joining, submitted first
     await saved(alice, "PATCH", `/api/people/${id}`, {
       linked: { [columns.people.one]: [joining] },
     });
     await publish(alice);
     const response = await send(editor, "POST", "/api/unpublished/publish");
 
-    // Then the role's own link is given up, without being asked about, and the other stays
+    // Then the role's link stays private, held by a draft it isn't told the maker of
     expect(response.statusCode, response.body).toBe(200);
+    expect(response.json()).toEqual({ total: 0, left: 0, waiting: 1 });
+    const listed = await send(editor, "GET", "/api/unpublished");
+    expect(
+      listed.json<{ changes: { heldBy?: { names: string[] } }[] }>().changes,
+    ).toMatchObject([{ heldBy: { names: [] } }]);
     expect((await draftOf("person", id))?.fields).toMatchObject({
       [valueField(columns.people.one)]: { people: [joining] },
     });
+    await send(editor, "POST", "/api/unpublished/discard");
   });
 });
