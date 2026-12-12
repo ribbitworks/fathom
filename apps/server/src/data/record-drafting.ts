@@ -9,6 +9,7 @@ import { type ClassAccess, type RecordType } from "@fathom/shared";
 import type { Actor } from "../access.ts";
 import { ConflictError, NotFoundError, type RequestError } from "../errors.ts";
 import {
+  allGeneral,
   type Change,
   changesBetween,
   recordChanges,
@@ -16,7 +17,6 @@ import {
 } from "./changes.ts";
 import {
   actionTo,
-  allGeneral,
   asDraft,
   clearedRejection,
   type Recorded,

@@ -217,8 +217,9 @@ export function recordMark<
 }
 
 // The mark of drafts in a record's parts, such as a list's choices or a stream's releases, before
-// them: waiting while any waits, private where those are all the user's own, and rejected only once
-// every one was. Drafts applied leaves rejected drafts out, as it shows them taken back.
+// them: rejected and private where a rejection gave any back to the user, since only they can act on
+// it; otherwise waiting while any waits, private where those are all the user's own, and rejected
+// only once every one was. Drafts applied leaves rejected drafts out, as it shows them taken back.
 export function partsMark(
   drafts: readonly (DraftLike | undefined)[],
   leaveOutRejected = false,
@@ -227,6 +228,13 @@ export function partsMark(
     (draft): draft is DraftLike =>
       draft !== undefined && !(leaveOutRejected && draft.state === "rejected"),
   );
+  if (
+    counted.some(
+      ({ state, unpublished }) => state === "rejected" && unpublished === true,
+    )
+  ) {
+    return { action: "changed", state: "rejected", unpublished: true };
+  }
   const waiting = counted.filter(({ state }) => state === "waiting");
   if (waiting.length > 0) {
     // Private where every part still to come is the user's own private change.

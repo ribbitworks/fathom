@@ -340,19 +340,21 @@ export async function rejectedIn(
   // One change set for each record given back, so each is submitted apart, as the role its maker
   // last changed it as, with the access history taking the values back writes once for each maker and
   // role.
-  const byMaker = new Map<string, { userId: string; given: Giving[] }>();
+  const sets = new Map<
+    string,
+    { userId: string; roleId: string | null; given: Giving[] }
+  >();
   for (const one of going) {
     const roleId = draftNow.roleOf(one.id, one.userId);
     const key = `${one.userId} ${String(roleId)}`;
-    const found = byMaker.get(key) ?? { userId: one.userId, given: [] };
-    found.given.push(one);
-    byMaker.set(key, found);
+    const set = sets.get(key) ?? { userId: one.userId, roleId, given: [] };
+    set.given.push(one);
+    sets.set(key, set);
   }
-  for (const { userId, given } of byMaker.values()) {
-    const [first] = given as [Giving];
+  for (const { userId, roleId, given } of sets.values()) {
     await recordTakingBack(
       transaction,
-      { userId, roleId: draftNow.roleOf(first.id, userId) },
+      { userId, roleId },
       given.map(({ id, action, fields }) => ({
         kind: "given-back" as const,
         changes: asDraft(

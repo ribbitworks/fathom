@@ -89,6 +89,10 @@ export function sameValue(first: unknown, second: unknown): boolean {
   return stableJson(first) === stableJson(second);
 }
 
+// The tier of every value of a kind of record that holds nothing more sensitive than General, such
+// as a list or a column.
+export const allGeneral = (): Tier => "general";
+
 // The changes between two versions of a record, one for each field that differs. A missing version
 // is the record before it was created or after it was deleted. Each field is General unless the
 // record's tiers say otherwise.
@@ -99,7 +103,7 @@ export function changesBetween<Fields extends Record<string, unknown>>(
   before: Fields | undefined,
   after: Fields | undefined,
   fields: readonly (keyof Fields & string)[],
-  tierOf: (field: string) => Tier = () => "general",
+  tierOf: (field: string) => Tier = allGeneral,
 ): Change[] {
   return fields.flatMap((field) => {
     // The field is always one of the fixed fields its caller names.
