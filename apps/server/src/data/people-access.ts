@@ -51,11 +51,8 @@ import { readTeamMonths } from "./team-months.ts";
 import { recordPersonalView } from "./history.ts";
 import { type ChangeSetId, recordsChangedIn, type Saved } from "./changes.ts";
 import { readTimeZone, readToday } from "./settings.ts";
-import {
-  readPeopleColumns,
-  seenPeople,
-  seenPeopleColumns,
-} from "./page-reads.ts";
+import { seenPeople, seenPeopleColumns } from "./page-reads.ts";
+import type { PeopleRead } from "./people-table-reads.ts";
 import { columnEditor } from "./column-state.ts";
 
 export interface PeopleAccess {
@@ -276,8 +273,13 @@ export function createHireAccess(database: Database): HireAccess {
 
 // People's rows as the actor sees them, today or on another day, recording any view of Personal
 // details or of the whole hiring plan.
-async function peopleViewed(database: Database, actor: Actor, on?: string) {
-  const read = await seenPeople(database, actor, on);
+async function peopleViewed(
+  database: Database,
+  actor: Actor,
+  on?: string,
+  withColumns = false,
+) {
+  const read = await seenPeople(database, actor, on, withColumns);
   await recordViews(database, actor, {
     personal: read.includedPersonal,
     hiringPlan: read.hiringPlanViewed,
@@ -367,11 +369,11 @@ export function createPeopleAccess(database: Database): PeopleAccess {
   return {
     readColumns: async (actor) => seenPeopleColumns(database, actor),
     read: async (actor, on) => {
-      const read = await peopleViewed(database, actor, on);
-      const columns = await readPeopleColumns(database, actor);
+      const read = await peopleViewed(database, actor, on, true);
       return {
         people: read.people,
-        ...columns,
+        // Asked for above.
+        ...(read.shownColumns as NonNullable<PeopleRead["shownColumns"]>),
         ...(read.positionHidden ? { positionHidden: true as const } : {}),
         ...(read.hiresFilled === undefined
           ? {}

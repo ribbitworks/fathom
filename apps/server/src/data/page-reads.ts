@@ -61,7 +61,7 @@ export async function seenPlan(
 
 // The columns as their drafts make them, and their order, as the actor may see them, read as of one
 // moment, so an approval saved meanwhile is seen whole or not at all.
-export const readPeopleColumns = (database: Database, actor: Actor) =>
+const readPeopleColumns = (database: Database, actor: Actor) =>
   database.transaction((transaction) => readColumnsOut(transaction, actor), {
     isolationLevel: "repeatable read",
     accessMode: "read only",
@@ -74,9 +74,15 @@ export function seenPeopleColumns(database: Database, actor: Actor) {
 
 export const peopleReader = "people:view" satisfies Permission;
 
-export function seenPeople(database: Database, actor: Actor, on?: string) {
+// People's rows, with the columns People's page shows beside them when asked, read as of one moment.
+export function seenPeople(
+  database: Database,
+  actor: Actor,
+  on?: string,
+  withColumns = false,
+) {
   requirePermission(actor, peopleReader);
   return on === undefined
-    ? peopleReads.readPeople(database, actor)
-    : peopleReads.readPeopleOn(database, actor, on);
+    ? peopleReads.readPeople(database, actor, { withColumns })
+    : peopleReads.readPeopleOn(database, actor, on, { withColumns });
 }

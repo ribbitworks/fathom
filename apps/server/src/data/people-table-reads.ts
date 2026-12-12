@@ -48,6 +48,7 @@ import {
 import { fillsBeyondSight } from "./fills.ts";
 import { readPersonDrafts } from "./drafts.ts";
 import { columnsWithAdded } from "./added-columns.ts";
+import { readColumnsOut, readColumnsState } from "./column-state.ts";
 import {
   type LiveValues,
   noLiveValues,
@@ -91,9 +92,17 @@ import { readTimelines, type TimelineRead } from "./person-timeline-reads.ts";
 import { draftsOn } from "./people-drafts-on.ts";
 import { withComingLines, withLineEditors } from "./people-drafts-shown.ts";
 
+// How People is read: as of another day than today, and with the columns People's page shows.
+interface PeopleAsked {
+  asOf?: string;
+  withColumns?: boolean;
+}
+
 export interface PeopleRead {
   people: Person[];
   columns: ColumnInfo[];
+  // The columns as People's page shows them, and their order, when asked for.
+  shownColumns?: Awaited<ReturnType<typeof readColumnsOut>>;
   // Whether what was read included anyone's Personal details, which the access history records.
   includedPersonal: boolean;
   // Whether the actor cannot see the Positions list's tier, so the people read have no positions.
@@ -121,13 +130,13 @@ const byName = new Intl.Collator("en", { sensitivity: "base" });
 export async function readPeople(
   database: Database,
   actor: Actor,
-  asOf?: string,
+  { asOf, withColumns = false }: PeopleAsked = {},
 ): Promise<PeopleRead> {
   const today = asOf ?? (await readToday(database));
   // People and their drafts are read as of one moment, so an approval saved meanwhile is seen
   // whole or not at all.
   return database.transaction(
-    (transaction) => readPeopleIn(transaction, actor, today),
+    (transaction) => readPeopleIn(transaction, actor, { today, withColumns }),
     { isolationLevel: "repeatable read", accessMode: "read only" },
   );
 }
@@ -140,16 +149,19 @@ export async function readPeopleOn(
   database: Database,
   actor: Actor,
   day: string,
-  asOf?: string,
+  { asOf, withColumns = false }: PeopleAsked = {},
 ): Promise<PeopleRead> {
   const today = asOf ?? (await readToday(database));
-  if (day === today) return readPeople(database, actor, today);
+  if (day === today) {
+    return readPeople(database, actor, { asOf: today, withColumns });
+  }
   requireView(
     actor,
     day > today ? "orgChartFutureDates" : "orgChartOtherDates",
   );
   const read = await database.transaction(
-    (transaction) => readPeopleIn(transaction, actor, today, day),
+    (transaction) =>
+      readPeopleIn(transaction, actor, { today, withColumns }, day),
     { isolationLevel: "repeatable read", accessMode: "read only" },
   );
   // Another day tells who was or will be employed then, which is Personal.
@@ -188,11 +200,21 @@ async function readStates(reader: Reader) {
 async function readPeopleIn(
   database: Transaction,
   actor: Actor,
-  today: string,
+  { today, withColumns }: { today: string; withColumns: boolean },
   on?: string,
 ): Promise<PeopleRead> {
   const day = on ?? today;
-  const allColumns = await columnsWithAdded(database, actor.user.id);
+  // Read once for the rows and the columns sent beside them.
+  const columnsState = withColumns
+    ? await readColumnsState(database, actor.user.id)
+    : undefined;
+  const allColumns = await columnsWithAdded(
+    database,
+    actor.user.id,
+    false,
+    "people",
+    columnsState,
+  );
   // Judged by the classes read with the columns, so rows and their fields follow the same classes.
   const access = {
     permissions: actor.permissions,
@@ -625,6 +647,16 @@ async function readPeopleIn(
           (seesStates && recordsReads(statesTier)))) ||
       hiring.includedPersonal,
     ...(fillsShown ? { hiresFilled } : {}),
+    ...(columnsState === undefined
+      ? {}
+      : {
+          shownColumns: await readColumnsOut(
+            database,
+            actor,
+            "people",
+            columnsState,
+          ),
+        }),
     hiringPlanViewed:
       hiringPlanShown({
         wholePlan: hiring.wholePlan,
