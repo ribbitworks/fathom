@@ -9,6 +9,7 @@ import {
   type Resolution,
   unpublishedDoneSchema,
   unpublishedPublishedSchema,
+  type UnpublishedPublished,
 } from "@fathom/shared";
 import { Button, Group, Menu, Modal, Stack, Text } from "@mantine/core";
 import { useNavigate } from "@tanstack/react-router";
@@ -133,7 +134,10 @@ export function useUnpublishedActions(onDone: () => void, onAsk?: () => void) {
   };
   // What publishing did when its answer was lost on the way, from which changes are still listed, so
   // what was published isn't offered again.
-  const foundOut = async (going: readonly string[], error: unknown) => {
+  const foundOut = async (
+    going: readonly string[],
+    error: unknown,
+  ): Promise<UnpublishedPublished> => {
     for (let time = 0; time < findOutTimes; time += 1) {
       // The connection may still be down, so a failed read is tried again too.
       const read = await queryClient
@@ -167,7 +171,8 @@ export function useUnpublishedActions(onDone: () => void, onAsk?: () => void) {
       }
     },
     onSuccess: async (result, { going, focusBack }) => {
-      if (result.left === 0) {
+      const stayed = result.left + (result.waiting ?? 0);
+      if (stayed === 0) {
         // Gone from the list before it is read again, so the button doesn't come back meanwhile.
         queryClient.setQueryData(
           unpublishedQuery.queryKey,
@@ -179,12 +184,12 @@ export function useUnpublishedActions(onDone: () => void, onAsk?: () => void) {
       }
       await finished(() => {
         // Nothing published is a refusal, kept in view until closed.
-        (result.total === 0 && result.left > 0 ? notifyFailure : notifySuccess)(
+        (result.total === 0 && stayed > 0 ? notifyFailure : notifySuccess)(
           publishedWords(result),
         );
       }, going);
-      // Those left come back once read again, Private with them.
-      if (result.left > 0) focusLeftBehind(focusBack);
+      // Those left or held come back once read again, Private with them.
+      if (stayed > 0) focusLeftBehind(focusBack);
     },
     onError: async (error, { drafts, focusBack }) => {
       const clashing = clashesIn(error);

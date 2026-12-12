@@ -36,9 +36,13 @@ const changes = (total: number) => () =>
   });
 
 const done =
-  (total: number, left = 0) =>
+  (total: number, left = 0, waiting?: number) =>
   () =>
-    Response.json({ total, left });
+    Response.json({
+      total,
+      left,
+      ...(waiting === undefined ? {} : { waiting }),
+    });
 
 async function openHelp(answers: Parameters<typeof serverAnswers>[0]) {
   const fetch = serverAnswers({ "GET /api/session": editor, ...answers });
@@ -134,6 +138,20 @@ describe("private changes", () => {
       expect(await screen.findByText(words)).toBeDefined();
     },
   );
+
+  it("keeps a change another's draft holds listed, saying why nothing was submitted", async () => {
+    await openHelp({
+      "GET /api/unpublished": changes(1),
+      "POST /api/unpublished/publish": done(0, 0, 1),
+    });
+    await choose(1, /^Submit .* for approval…$/);
+    expect(
+      await screen.findByText(
+        "Nothing was submitted. 1 change waits for another's draft.",
+      ),
+    ).toBeDefined();
+    expect(await privateButton(1)).toBeDefined();
+  });
 
   it("names ten and counts the rest, and says one change", async () => {
     await openHelp({ "GET /api/unpublished": changes(12) });

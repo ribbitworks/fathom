@@ -17,7 +17,7 @@ Verifies:
 - That the top bar's **Private** menu submits and discards them all.
 - That submitting leaves the changes the role in use can't make.
 - That one record's change is submitted from its row's menu and discarded from the menu in its details.
-- That submitting asks which value to keep when someone else changed it since, and submits the one kept.
+- That submitting leaves a change private while someone else's waiting draft changes the same value.
 
 [Drafts](drafts-manual-test.md) verifies drafts on the People and Lists pages, and [Drafts Page](drafts-page-manual-test.md) submitting and discarding chosen changes on the Drafts page.
 
@@ -277,7 +277,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Afterwards:** Run Restore the Seed Data.
 
-### DRAFT-35: Submitting Asks Which Value to Keep
+### DRAFT-35: Submitting Leaves a Change Waiting for Another's Draft
 
 **Account:** Second Workforce Administrator, `engineering.operations.manager.2@fathom.test`. The seed data gives this account a private change to Viktoria Holmberg's **Position**, and the Workforce Administrator a submitted one to the same value since.
 
@@ -291,26 +291,16 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - The top bar shows **Private (3)**.
   - **Notes:**
 
-- [ ] `D063` Select **Private (3)** in the top bar, then **Submit 3 changes for approval…**.
+- [ ] `E858` Select **Private (3)** in the top bar, then **Submit 3 changes for approval…**.
   - **Expected:**
-    - A dialog titled "Submit 3 changes?" opens.
-    - Its first line reads "Engineering Operations Manager also changed Viktoria Holmberg's Position.", then "It was" and a position, in grey.
-    - Under that, two sides: on the left, a position after a violet ring, with "Private" under it; on the right, another position, after a yellow dot, with "Engineering Operations Manager, waiting" under it.
-    - Under **Also submitted**, the other 2 changes.
-    - **Submit 3 changes** is greyed out, with "Choose which Position to keep first" under it.
+    - A notification reads "Submitted 2 changes. 1 waits for another's draft."
+    - The top bar shows **Private (1)**.
   - **Notes:**
 
-- [ ] `460B` Select the left side.
+- [ ] `2C64` Clear the search box above the table, and type `Viktoria Holmberg` in it.
   - **Expected:**
-    - The left side is filled in blue.
-    - **Submit 3 changes** is no longer greyed out, and the line under it is gone.
-  - **Notes:**
-
-- [ ] `4309` Select **Submit 3 changes**.
-  - **Expected:**
-    - The dialog closes, and a notification reads "Submitted 3 changes."
-    - Viktoria Holmberg's **Position** is the one from the left side, after a yellow dot.
-    - **Private** is gone from the top bar.
+    - Her **Position** is still after a violet ring, and is semibold.
+    - Under her row is the faint yellow row, with the other position after a yellow dot.
   - **Notes:**
 
 **Afterwards:** Run Restore the Seed Data.
