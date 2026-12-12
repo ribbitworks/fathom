@@ -22,6 +22,7 @@ Verifies the Projects page:
 - A project's activities, and adding one from its details.
 - Adding a customer, a project and a feature from a record's pickers and details.
 - A column added to Proposals, filled in, and approved with the proposal.
+- A proposal's Effort, typed in place of its features' total and cleared back to it.
 - Columns added to Projects and Milestones, as a project's details and a new milestone show them.
 - A milestone's details, opened from its row, its project's details and the timeline, and changed there.
 
@@ -71,7 +72,10 @@ To run the test again, run Restore the Seed Data first.
   - **Notes:**
 
 - [ ] `8FE4` Select the **Proposals** tab.
-  - **Expected:** A table shows **Name**, **Proposal ID**, **Link**, **Owner**, **Customers**, **Status** and **Features**.
+  - **Expected:**
+    - A table shows **Name**, **Proposal ID**, **Link**, **Owner**, **Customers**, **Status**, **Features** and **Effort**.
+    - 'Cabin Wi-Fi Refresh''s **Effort** reads "2,400 h", in plain text.
+    - 'Ore Sorting Study''s **Effort** reads "2,000 h", in grey italics.
   - **Notes:**
 
 - [ ] `E116` Select the **Customers** tab.
@@ -630,6 +634,35 @@ Proved by automated tests in `apps/web/src/projects-metrics.test.tsx` and `apps/
 
 - [ ] `363D` Select 'Factory test passed' on the timeline.
   - **Expected:** The milestone's details open beside the timeline.
+  - **Notes:**
+
+**Afterwards:** Run Discard the Private Changes.
+
+### PROJ-26: The Product Manager Types and Clears a Proposal's Effort
+
+**Account:** Product Manager, `product.manager@fathom.test`, the account PROJ-25 ended with.
+
+**Preconditions:** Signed in with this account. **Projects** page open, **Proposals** tab chosen.
+
+- [ ] `484C` Point at 'Ore Sorting Study' and select the details button at the right of its **Name** cell.
+  - **Expected:**
+    - The side panel opens, headed 'Ore Sorting Study'.
+    - **Effort** follows **Features** under **Details**.
+    - **Effort** reads "2,000 hours", in grey italics.
+  - **Notes:**
+
+- [ ] `EBF9` Select **Effort**, type `2500` and press Enter.
+  - **Expected:**
+    - **Effort** reads "2,500 hours", in plain text, with a hollow violet dot before it.
+    - Under it, in grey, is "Features: 2,000 hours".
+    - The row's **Effort** cell reads "2,500 h", in plain text.
+  - **Notes:**
+
+- [ ] `9DE9` Select the × in the field, then press Enter.
+  - **Expected:**
+    - **Effort** reads "2,000 hours", in grey italics.
+    - No "Features:" line shows under it.
+    - The row's **Effort** cell reads "2,000 h", in grey italics.
   - **Notes:**
 
 **Afterwards:** Run Discard the Private Changes.

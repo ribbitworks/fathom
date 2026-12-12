@@ -69,7 +69,7 @@ You can add your own columns to **Projects**, **Proposals**, **Customers** and *
 1. Select the tab whose table needs the column.
 1. Select **New column**, at the right of the page's heading.
 1. Type the column's **Name**. It can't be the name of another column on the table, including built-in ones such as **Name** and **Key**.
-1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Choice from a list**, **Web link**, **Note**, **Files**, **Calculated date**, **Calculated duration**, **Calculated team size** or **Calculated end date**. The calculated types work out each record's value from its other columns. A team size or end date is offered only on **Projects** and **Proposals**, once the table has an **Effort** column, and only if your role sees the planning settings. See [People](people.md#add-files) for adding files.
+1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Choice from a list**, **Web link**, **Note**, **Files**, **Calculated date**, **Calculated duration**, **Calculated team size** or **Calculated end date**. The calculated types work out each record's value from its other columns. A team size or end date is offered only on **Proposals**, which has an **Effort** of its own, and on **Projects** once its table has an **Effort** column, and only if your role sees the planning settings. See [People](people.md#add-files) for adding files.
 1. If you chose **Duration**, choose its **Unit**: a number typed alone is taken in it while the column shows lengths as typed.
 1. If you chose **Choice from a list**, choose a list. Only lists whose class is **General** are offered, since everyone who sees the plan sees these columns.
 1. If the list you need isn't there, choose **New list**, last under **List**, instead.
@@ -128,6 +128,18 @@ When you take a feature off a proposal, here or on **Features**, it happens stra
 To leave no reason, empty the box before you press Enter. Esc leaves the reason as it was.
 
 You're done when the reason shows on the removal's row.
+
+### Give a Proposal an Effort of Its Own
+
+A proposal's **Effort** is its features' total, in grey italics, until someone whose role edits the plan types one. Features with no effort aren't counted, and with none to count, **Effort** is empty.
+
+1. Open the proposal's details and select **Effort**.
+1. Type the effort, in the unit chosen beside it.
+1. Press Enter.
+
+The features' total shows in grey under your value, such as "Features: 222.5 person-days". Point at it to see each feature's effort. To go back to the total, select **Effort**, select **×** in the field and press Enter.
+
+You're done when **Effort** shows your value without italics, with a hollow violet dot.
 
 ### See How a Project's or Proposal's Scope Changed
 

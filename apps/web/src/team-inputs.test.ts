@@ -256,6 +256,22 @@ describe("a row's amounts for a team size or end date", () => {
     expect(inputs.amount(notes)).toBeUndefined();
     expect(inputs.amount("unknown")).toBeUndefined();
   });
+
+  it("takes what stands in for an Effort nobody typed, and a typed one over it", () => {
+    const standingIn = { ...sources, standInEffort: () => 1780 };
+    expect(
+      teamInputsOf(sourceOf({ id: "p1" }), fields, standingIn).amount(
+        "estimateHours",
+      ),
+    ).toBe(1780);
+    expect(
+      teamInputsOf(
+        sourceOf({ id: "p1", estimateHours: 0 }),
+        fields,
+        standingIn,
+      ).amount("estimateHours"),
+    ).toBe(0);
+  });
 });
 
 describe("a loop of calculated columns", () => {

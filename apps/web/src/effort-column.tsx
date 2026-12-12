@@ -38,6 +38,14 @@ export interface EffortHeld<Change> {
   saved: (hours: number | null) => Change;
 }
 
+// What stands in for effort nobody typed, such as a proposal's features' total: its hours, if any,
+// what it comes from, such as Features, and that source's parts, each with its own hours.
+export interface EffortStandIn {
+  hoursIn: (holder: object) => number | undefined;
+  from: string;
+  parts: (holder: object) => readonly { name: string; hours: number }[];
+}
+
 // A number column of effort, kept in hours and shown in the unit the view names, in which it is typed.
 // Without the conversions, as for a draft's details, it is offered in hours alone, which need none.
 export function effortColumn<
@@ -47,7 +55,10 @@ export function effortColumn<
   column: Column<Rec, Change>,
   { hoursIn, saved }: EffortHeld<Change>,
   conversions: EffortConversions | undefined,
-  { addedUpAtFirst = false }: { addedUpAtFirst?: boolean } = {},
+  {
+    addedUpAtFirst = false,
+    standIn,
+  }: { addedUpAtFirst?: boolean; standIn?: EffortStandIn | undefined } = {},
 ): Column<Rec, Change> {
   const [hours, ...others] = effortColumnUnits;
   const converting = conversions ?? startingEffortConversions;
@@ -59,16 +70,30 @@ export function effortColumn<
       const held = hoursIn(holder);
       return typeof held === "number" ? String(amountOf(held)) : "";
     };
+    const shownAmount = (held: number) =>
+      decimalUpTo(roundedUpTo(amountOf(held), places), places);
+    const cellOf = (held: number) => {
+      const amount = roundedUpTo(amountOf(held), places);
+      const exact = exactEffort(held, effortUnit, converting);
+      return (
+        <EffortCell
+          shown={decimalUpTo(amount, places)}
+          amount={amount}
+          unit={unit}
+          hours={hoursWords(held, Math.abs(amount - exact) > roundingLeft)}
+        />
+      );
+    };
     return {
       ...column,
       unit,
       least: 0,
       most: largestIn(largestEffortHours, effortUnit, converting),
-      // Hours add up, shown in the unit the column is, rounded up as its cells are.
+      // Hours add up, shown in the unit the column is, rounded up as its cells are, those stood in
+      // with those typed, as sorting and filtering take them.
       sum: {
-        amount: (record) => hoursIn(record) ?? null,
-        shown: (total) =>
-          decimalUpTo(roundedUpTo(amountOf(total), places), places),
+        amount: (record) => hoursIn(record) ?? standIn?.hoursIn(record) ?? null,
+        shown: shownAmount,
         ...(addedUpAtFirst ? { atFirst: true } : {}),
       },
       value: inUnit,
@@ -83,18 +108,30 @@ export function effortColumn<
       },
       content: (record) => {
         const held = hoursIn(record);
-        if (typeof held !== "number") return null;
-        const amount = roundedUpTo(amountOf(held), places);
-        const exact = exactEffort(held, effortUnit, converting);
-        return (
-          <EffortCell
-            shown={decimalUpTo(amount, places)}
-            amount={amount}
-            unit={unit}
-            hours={hoursWords(held, Math.abs(amount - exact) > roundingLeft)}
-          />
-        );
+        return typeof held === "number" ? cellOf(held) : null;
       },
+      ...(standIn === undefined
+        ? {}
+        : {
+            standIn: (record: Rec) => {
+              const held = standIn.hoursIn(record);
+              return held === undefined ? "" : String(amountOf(held));
+            },
+            standInContent: (record: Rec) => {
+              const held = standIn.hoursIn(record);
+              return held === undefined ? null : cellOf(held);
+            },
+            standInFrom: {
+              label: standIn.from,
+              tip: (record: Rec) =>
+                standIn
+                  .parts(record)
+                  .map(
+                    ({ name, hours: held }) => `${name} ${shownAmount(held)}`,
+                  )
+                  .join(", "),
+            },
+          }),
     };
   };
   return {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests of the plan against a real PostgreSQL server: release streams, their patterns and releases,
-// and features with their targets, estimates and milestones.
+// features with their targets, estimates and milestones, and proposals' estimates.
 
 import type { Client } from "pg";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
@@ -387,6 +387,19 @@ describe("features", () => {
       expect(await errorCodeOf(addEstimate(client, hours))).toBe(
         checkViolation,
       );
+    });
+  });
+
+  it.each(["-1", "NaN"])("refuses a proposal's estimate %s", async (hours) => {
+    await withClient(database.app, async (client) => {
+      expect(
+        await errorCodeOf(
+          client.query(
+            "INSERT INTO proposals (name, status_id, estimate_hours) SELECT $1, i.id, $2 FROM list_items i JOIN lists l ON l.id = i.list_id WHERE l.built_in = 'proposal-statuses' AND i.label = 'Open'",
+            [`${prefix} Proposal`, hours],
+          ),
+        ),
+      ).toBe(checkViolation);
     });
   });
 

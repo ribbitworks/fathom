@@ -106,6 +106,8 @@ export const seededProposals: readonly {
   owner: number | null;
   // The seeded features it proposes, by key.
   features: readonly string[];
+  // Its Effort, in hours, where it is typed rather than its features' total.
+  estimateHours?: number;
   // A seeded feature it proposed and no longer does, by key, with the reason given for removing it.
   removed?: { feature: string; reason: string };
 }[] = [
@@ -138,6 +140,7 @@ export const seededProposals: readonly {
     customers: ["air"],
     owner: 2,
     features: ["mobile-approvals", "voice-notes"],
+    estimateHours: 2400,
   },
   {
     key: "fleet",
@@ -480,6 +483,7 @@ export async function seedProjects(
         customerIds: customerIds(proposal.customers),
         statusId: String(status(proposal.status)),
         featureIds: featureIds(proposal.features),
+        estimateHours: proposal.estimateHours ?? null,
       };
       const { removed } = proposal;
       const proposed =

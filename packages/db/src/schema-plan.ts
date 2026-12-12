@@ -132,7 +132,8 @@ export const customers = fathomSchema.table(
 // as a list of identifiers, which the server checks name customers, since a proposal picks several
 // and its draft changes them together. The features it proposes are kept and checked the same way.
 // The reasons given for taking features off it are kept by feature, each only while that feature is
-// off it, so approving a removal records its reason in the change history beside it.
+// off it, so approving a removal records its reason in the change history beside it. Its estimate,
+// in hours as a feature's is, is null while its features' total stands in for it.
 export const proposals = fathomSchema.table(
   "proposals",
   {
@@ -154,6 +155,11 @@ export const proposals = fathomSchema.table(
       .array()
       .notNull()
       .default(sql`'{}'`),
+    estimateHours: numeric("estimate_hours", {
+      mode: "number",
+      precision: 12,
+      scale: 2,
+    }),
     removalReasons: jsonb("removal_reasons")
       .$type<Record<string, string>>()
       .notNull()
@@ -166,6 +172,10 @@ export const proposals = fathomSchema.table(
     ),
     index("proposals_owner_index").on(table.ownerId),
     index("proposals_status_index").on(table.statusId),
+    check(
+      "proposals_estimate_not_negative",
+      sql`${table.estimateHours} >= 0 AND ${table.estimateHours} <> 'NaN'`,
+    ),
   ],
 );
 

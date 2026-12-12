@@ -151,7 +151,7 @@ describe("an Effort column on Proposals", () => {
     fetch.mock.calls.some(([url]) => url.endsWith("/api/effort-conversions"));
 
   it.each([
-    ["Proposals with no Effort column", "/projects?tab=proposals", plan],
+    ["Customers with no Effort column", "/projects?tab=customers", plan],
     ["the Projects tab", "/projects", withRework],
   ])("isn't read for %s", async (_case, path, start) => {
     const { fetch } = await openPage(

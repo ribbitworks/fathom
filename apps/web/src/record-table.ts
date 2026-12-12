@@ -249,6 +249,13 @@ export interface Column<
   recordClass?: (record: Rec) => Tier;
   // Facts about a record, such as Built in, in boxes after its value and before its draft's box.
   facts?: (record: Rec) => ReactNode;
+  // For a column with a stand-in: what an empty cell shows in grey in its place where its value's
+  // words aren't enough, such as an amount with its unit.
+  standInContent?: (record: Rec) => ReactNode;
+  // For a column whose stand-in a typed value replaces: what the stand-in comes from, which a
+  // record's details name in grey under the typed value, such as Features under a proposal's
+  // Effort, and a tip naming the stand-in's parts.
+  standInFrom?: { label: string; tip: (record: Rec) => string };
   // Facts shown only in a record's details, after its value, never in a table's cells, such as a
   // value planned for a later day, which a glance at the table shouldn't show.
   detailFacts?: (record: Rec) => ReactNode;

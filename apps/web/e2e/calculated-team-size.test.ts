@@ -36,7 +36,7 @@ test("names each field needed, refuses no people, then adds an end date for a fi
 
   // When its team is a fixed number of no one
   await choose("Start", "Kick-off");
-  await choose("Effort", "Estimate");
+  await choose("Effort", "Effort");
   await choose("Team size", "A fixed number");
   const people = dialog.getByRole("textbox", { name: "People" });
   await people.fill("0");

@@ -124,14 +124,26 @@ describe("a Calculated team size", () => {
       }),
       "Effort needs to be an Effort column",
     );
+    const projectKickOff = await add(cookie, "projects", "date");
     refused(
-      await tried(cookie, "proposals", "calculated_team_size", {
-        start: { column: kickOff.id },
+      await tried(cookie, "projects", "calculated_team_size", {
+        start: { column: projectKickOff.id },
         end: { today: true },
         effort: { column: "estimateHours" },
       }),
       "Effort needs to be an Effort column",
     );
+  });
+
+  it("takes a proposal's own Effort", async () => {
+    const { cookie } = await projectManager();
+    const kickOff = await add(cookie, "proposals", "date");
+    const response = await tried(cookie, "proposals", "calculated_team_size", {
+      start: { column: kickOff.id },
+      end: { today: true },
+      effort: { column: "estimateHours" },
+    });
+    expect(response.statusCode, response.body).toBe(201);
   });
 
   it("refuses a feature's own cycle on a table without one", async () => {

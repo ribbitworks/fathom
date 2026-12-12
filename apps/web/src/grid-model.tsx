@@ -67,8 +67,8 @@ import {
   filtersBesideColumns,
   knownView,
   shownColumnsOf,
-  withoutFilters,
 } from "./table-view.ts";
+import { withoutFilters } from "./view-with.ts";
 
 // A table given none of these keeps the same empty list from one drawing to the next, so its rows
 // can tell it is unchanged.

@@ -190,6 +190,7 @@ const proposalRequest = (proposal: Proposal) => ({
   customerIds: proposal.customerIds,
   statusId: proposal.statusId,
   featureIds: proposal.featureIds,
+  estimateHours: proposal.estimateHours,
   values: {},
   ...noRequestedColumnValues(),
 });

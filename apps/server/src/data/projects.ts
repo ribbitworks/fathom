@@ -387,6 +387,7 @@ async function proposalRecord(
       current?.statusId,
     ),
     featureIds: request.featureIds,
+    estimateHours: request.estimateHours,
     removalReasons: removalReasonsAfter(
       reasonsOf(current),
       linkedIds(current, "featureIds"),

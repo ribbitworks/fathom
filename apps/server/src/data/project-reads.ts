@@ -297,6 +297,10 @@ function proposalOut(
     customerIds: linkedIds(proposal, "customerIds"),
     statusId: String(proposal.statusId),
     featureIds: linkedIds(proposal, "featureIds"),
+    estimateHours:
+      typeof proposal.estimateHours === "number"
+        ? proposal.estimateHours
+        : null,
     removalReasons: reasonsOf(proposal),
     ...valuedOut(state, makers, "proposal", id),
   };

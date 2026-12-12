@@ -154,9 +154,9 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
       >
         {columns.flatMap((column, columnIndex) => {
           const standIn = unlessWarned(
-            // Worked out from the record as it is live, so a stand-in made from other cells uses
-            // their live values too.
-            emptyStandInOf(column, liveRecord),
+            // Worked out from the record and the column as they are live, so a stand-in made from
+            // other cells or other records uses their live values too.
+            emptyStandInOf(liveColumn(column), liveRecord),
             liveWarning(column),
           );
           const liveShown = changedIn(draft, column)
@@ -216,7 +216,10 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
                           liveContent(liveColumn(column), liveShown)}
                       </ColouredName>
                     ) : (
-                      <FilledIn>{standIn}</FilledIn>
+                      <FilledIn>
+                        {liveColumn(column).standInContent?.(liveRecord) ??
+                          standIn}
+                      </FilledIn>
                     )}
                   </MarkedItem>
                   {liveColumn(column).facts?.(liveRecord)}

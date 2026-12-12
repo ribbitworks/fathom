@@ -14,6 +14,7 @@ import {
   monthOf,
   needsFeatureTeam,
   paletteColours,
+  type Proposal,
   planColumnNames,
   shownColourOf,
   shownColumnNames,
@@ -28,7 +29,7 @@ import {
   formatMonth,
   formatMonthRange,
 } from "./day-formats.ts";
-import { effortColumn } from "./effort-column.tsx";
+import { effortColumn, type EffortStandIn } from "./effort-column.tsx";
 import { choice } from "./lists.ts";
 import {
   field,
@@ -51,19 +52,24 @@ import { Tipped } from "./table-tips.tsx";
 // The planned work whose rows these columns draw.
 export type Planned = Feature | Activity;
 
-// The estimate of a feature or an activity, kept in hours and shown in the unit the view names. A
-// record's effort is what its rows are most often added up by.
-export const estimateColumn = <Rec extends Planned>(
+// The estimate of a feature, an activity or a proposal, kept in hours and shown in the unit the view
+// names. A feature's or an activity's effort is what its rows are most often added up by.
+export const estimateColumn = <Rec extends Planned | Proposal>(
   conversions: EffortConversions | undefined,
+  {
+    addedUpAtFirst = true,
+    standIn,
+  }: { addedUpAtFirst?: boolean; standIn?: EffortStandIn | undefined } = {},
 ): Column<Rec, PlanChange> =>
   effortColumn<Rec, PlanChange>(
     field<Rec>("estimateHours", planColumnNames.estimateHours, "number"),
     {
-      hoursIn: (holder) => (holder as Partial<Planned>).estimateHours,
+      hoursIn: (holder) =>
+        (holder as { estimateHours?: number | null }).estimateHours,
       saved: (estimateHours) => ({ estimateHours }),
     },
     conversions,
-    { addedUpAtFirst: true },
+    { addedUpAtFirst, standIn },
   );
 
 export const staffedColumnKey = "staffed";

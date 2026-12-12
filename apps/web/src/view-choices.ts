@@ -5,7 +5,8 @@
 
 import { shownChoiceSchema } from "@fathom/shared";
 import type { ViewChoice } from "./views-menu.tsx";
-import { type View, withChoice } from "./table-view.ts";
+import { type View } from "./table-view.ts";
+import { withChoice } from "./view-with.ts";
 
 // What a view's choice holds while it shows the records it names.
 const shownValue = shownChoiceSchema.value;

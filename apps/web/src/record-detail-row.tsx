@@ -17,6 +17,7 @@ import {
 import { cellKinds, chosenColour, colouredChoices } from "./cell-kinds.tsx";
 import { ColouredName } from "./colour-swatch.tsx";
 import { Icon } from "./icons.tsx";
+import { Tipped } from "./table-tips.tsx";
 import { LinkCell } from "./link-field.tsx";
 import { FoldedNote } from "./folded-note.tsx";
 import { OpenBesideButton } from "./row-controls.tsx";
@@ -186,6 +187,13 @@ function spelledOut(
   return unitAmountWords(shown, amount, unit);
 }
 
+// Where a row's amount is read from: a column's value, or what stands in for an empty one.
+type AmountRead = (column: Column<never>, record: object) => string;
+const valueRead: AmountRead = (column, record) =>
+  column.value(record as never) as string;
+export const standInRead: AmountRead = (column, record) =>
+  column.standIn?.(record as never) ?? "";
+
 // For a column that offers units, a record's value as its row shows it, with the units spelled out:
 // in the unit the table shows, when that is another and the value is more than 0, followed by the
 // value in the column's first unit, as kept, such as 2.5 person-days (20 hours).
@@ -193,17 +201,38 @@ export function inUnitsWords(
   column: Column<never>,
   view: Pick<View, "units" | "places">,
   record: object,
+  read: AmountRead = valueRead,
 ): string | undefined {
   const { units } = column;
   if (units === undefined) return undefined;
-  const value = column.value(record as never) as string;
+  const value = read(column, record);
   if (value === "") return undefined;
   const kept = spelledOut(column, units.offered[0], value);
   const shown = shownInView(column, units, view);
-  const shownValue = shown.column.value(record as never) as string;
+  const shownValue = read(shown.column, record);
   return shown.unit.key === units.offered[0].key || Number(shownValue) <= 0
     ? kept
     : `${spelledOut(shown.column, shown.unit, shownValue)} (${kept})`;
+}
+
+// For a column whose stand-in a typed value replaces, the stand-in as a record's details name it
+// under the typed value, in the unit the table shows, such as Features: 222.5 person-days, and the
+// tip naming its parts.
+export function standInBeneath(
+  column: Column<never>,
+  view: Pick<View, "units" | "places">,
+  record: object,
+): { words: string; tip: string } | undefined {
+  const { units } = column;
+  if (units === undefined) return undefined;
+  const shown = shownInView(column, units, view);
+  const from = shown.column.standInFrom;
+  const value = standInRead(shown.column, record);
+  if (from === undefined || value === "") return undefined;
+  return {
+    words: `${from.label}: ${spelledOut(shown.column, shown.unit, value)}`,
+    tip: from.tip(record as never),
+  };
 }
 
 // What a row's change button is, named Change and the row's label, for a row's own control, such as a
@@ -249,6 +278,7 @@ export function Row({
   facts,
   warning,
   dataClass,
+  beneath,
 }: {
   column: DetailColumn;
   value: CellValue;
@@ -295,6 +325,9 @@ export function Row({
   warning?: { words: string; spoken?: string } | undefined;
   // The class the value is kept in, where it isn't its record's, marked before its label.
   dataClass?: Tier | undefined;
+  // A line in grey under the value, shown while it is changed too, with a tip, such as what a typed
+  // value stands in place of.
+  beneath?: { words: string; tip: string } | undefined;
 }) {
   const renamings = useContext(ChoiceRenamings);
   const show = useDraftView();
@@ -458,6 +491,11 @@ export function Row({
               </Group>
             )}
           </Group>
+        )}
+        {beneath !== undefined && (
+          <Text c="dimmed" size="sm">
+            <Tipped tip={beneath.tip}>{beneath.words}</Tipped>
+          </Text>
         )}
         {editing?.problem !== undefined && (
           <Text id={problemId(column, scope)} c="red" size="sm" mt={4}>

@@ -3,7 +3,7 @@
 // Tests for the fictional team size columns on Proposals, against a migrated PostgreSQL server: what
 // is added, that seeding again adds nothing, and removing them.
 
-import { type Database, fieldValues, fields } from "@fathom/db";
+import { type Database, fieldValues, fields, proposals } from "@fathom/db";
 import {
   calculationProblem,
   calculationSchema,
@@ -14,7 +14,6 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { proposalId, seedProjects, unseedProjects } from "./projects.ts";
 import {
   deliveryColumnId,
-  effortColumnId,
   finishColumnId,
   kickOffColumnId,
   seedTeamSize,
@@ -51,7 +50,6 @@ const referenceDate = "2026-11-08";
 const seedTheProjects = () => seedProjects(connection, referenceDate, [], []);
 
 const columnIds = [
-  effortColumnId,
   kickOffColumnId,
   deliveryColumnId,
   teamSizeColumnId,
@@ -85,7 +83,6 @@ describe("the seeded team size columns", () => {
     const columns = await columnsHeld();
     expect(columns.map(({ name }) => name).toSorted()).toEqual([
       "Delivery",
-      "Estimate",
       "Finish",
       "Kick-off",
       "Team needed",
@@ -105,7 +102,7 @@ describe("the seeded team size columns", () => {
     await seedTheProjects();
     await seedTeamSize(connection, referenceDate);
 
-    // Then Cabin Wi-Fi Refresh has an Effort, a Kick-off and a Delivery, and no Team size
+    // Then Cabin Wi-Fi Refresh has a typed Effort, a Kick-off and a Delivery, and no Team size
 
     const byColumn = async (proposal: string) =>
       new Map(
@@ -115,7 +112,11 @@ describe("the seeded team size columns", () => {
         ]),
       );
     const wifi = await byColumn("wifi");
-    expect(wifi.get(effortColumnId)?.number).toBe(2400);
+    const [typed] = await connection
+      .select({ estimateHours: proposals.estimateHours })
+      .from(proposals)
+      .where(eq(proposals.id, proposalId("wifi")));
+    expect(typed?.estimateHours).toBe(2400);
     expect(wifi.get(kickOffColumnId)?.date).toBe("2027-03-28");
     expect(wifi.get(deliveryColumnId)?.date).toBe("2027-09-24");
     expect(wifi.has(teamSizeColumnId)).toBe(false);
