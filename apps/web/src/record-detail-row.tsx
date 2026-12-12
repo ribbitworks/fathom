@@ -492,11 +492,6 @@ export function Row({
             )}
           </Group>
         )}
-        {beneath !== undefined && (
-          <Text c="dimmed" size="sm">
-            <Tipped tip={beneath.tip}>{beneath.words}</Tipped>
-          </Text>
-        )}
         {editing?.problem !== undefined && (
           <Text id={problemId(column, scope)} c="red" size="sm" mt={4}>
             {editing.problem}
@@ -535,6 +530,11 @@ export function Row({
             </MarkedItem>
             {liveEmpty && <EmptyLive />}
           </MarkRow>
+        )}
+        {beneath !== undefined && (
+          <Text c="dimmed" size="sm">
+            <Tipped tip={beneath.tip}>{beneath.words}</Tipped>
+          </Text>
         )}
       </dd>
     </div>

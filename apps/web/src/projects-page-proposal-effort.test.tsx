@@ -183,6 +183,24 @@ describe("a proposal's Effort", () => {
     expect(screen.queryByText("222.5 PD")).toBeNull();
   });
 
+  it("puts its features' total after a drafted typed one's Live line in the details", async () => {
+    await openPage(
+      inDays(`&open=${proposalId}`),
+      drafted({
+        estimateHours: 2400,
+        draft: featureDraft({
+          action: "changed",
+          changed: ["estimateHours"],
+          live: { estimateHours: null },
+        }),
+      }),
+    );
+    const effort = await effortRow();
+    expect(effort.lastElementChild?.textContent).toBe(
+      "Features: 222.5 person-days",
+    );
+  });
+
   it("adds up the features' live efforts in a drafted proposal's Live row", async () => {
     await openPage(
       inDays(),
