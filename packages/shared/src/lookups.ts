@@ -5,7 +5,7 @@
 
 import type { Tier } from "./access.ts";
 import { builtInColumnNames } from "./changes.ts";
-import { builtInColumnsOf } from "./column-headings.ts";
+import { builtInColumnsOf, spanColumnsOf } from "./column-headings.ts";
 import type { ColumnTable } from "./column-tables.ts";
 import {
   type BuiltInTiers,
@@ -14,7 +14,7 @@ import {
   builtInColumnTiers,
 } from "./data-classes.ts";
 import { featureTeamColumnNames } from "./feature-teams.ts";
-import type { LinkedTable } from "./people.ts";
+import { type FieldType, holdsDays, type LinkedTable } from "./people.ts";
 import { isId } from "./record-keys.ts";
 
 // The table whose added columns each linked table's records hold: People's for planned hires,
@@ -57,6 +57,18 @@ export const lookupShowable: Readonly<
 // Whether a column a lookup or calculation follows is an added column, named by its identifier,
 // rather than a built-in one, named by its key.
 export const isAddedColumnId = isId;
+
+// Whether a lookup shows a day, month or cycle a team size or end date may work from: one of the
+// linked table's own, or its added column holding a day, by that column's type.
+export const lookupShowsSpan = (
+  linked: LinkedTable | undefined,
+  shows: string | null | undefined,
+  shownType: FieldType | undefined,
+): boolean => {
+  if (linked === undefined || shows == null) return false;
+  if (!isAddedColumnId(shows)) return spanColumnsOf(linked).includes(shows);
+  return shownType !== undefined && holdsDays(shownType);
+};
 
 // The class of a built-in column a lookup shows: one of People's, shown for people and planned
 // hires, by its detail or list; any other table's, General, seen with its table.

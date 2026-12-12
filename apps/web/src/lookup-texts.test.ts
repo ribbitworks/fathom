@@ -191,6 +191,14 @@ describe("the words a lookup shows", () => {
     expect(words("activities", "estimateHours", "a1")).toBe("40 h");
   });
 
+  it("gives the value a column holds for a linked record, as its own cell holds it", () => {
+    const valueOf = (table: LinkedTable, shows: string) =>
+      lookupTextsFrom(read, "both", day)(table, shows)?.cellValue;
+    expect(valueOf("activities", "neededBy")?.("a1")).toBe("2027-04");
+    expect(valueOf("releases", "shipsOn")?.("r1")).toBe("2027-03-15");
+    expect(valueOf("activities", "neededBy")?.("unknown")).toBeUndefined();
+  });
+
   it("words a feature team by its name and its lead's", () => {
     expect(words("feature_teams", "name", "t1")).toBe("Fictional Harbour Team");
     expect(words("feature_teams", "leadId", "t1")).toBe("Fictional Lead");

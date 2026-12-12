@@ -4,7 +4,7 @@ category: "Guide"
 audience: "Contributors"
 applies_to: ["package.json", "scripts/**", ".github/**"]
 dependencies: ["docs/design/architecture.md", "docs/standards/testing.md", "docs/design/checks-and-ci.md"]
-last_updated: "2026-12-10"
+last_updated: "2026-12-11"
 ---
 
 # Fathom: Development Setup
@@ -330,6 +330,7 @@ See [Releases](#releases) for the steps.
   - Five customers, most with a description and some with notes, one long enough to fold, one with neither, and two whose notes name a feature, a release and a planned hire by their keys; five projects with milestones and activities, some named General; and proposals in every status.
   - Activities of the Platform schedule's Harbor 1 and Harbor 2 releases, such as Release testing.
   - A For customer column on Activities, a Record column linking to Customers, naming Data migration's, Operator training's and Warranty support's customers, and a Customer description column after it, a lookup showing each one's Description.
+  - Team columns on Proposals: Estimate, an Effort column, then Kick-off, Delivery and Team size, then Team needed, a Calculated team size from Kick-off to Delivery, and Finish, a Calculated end date from Kick-off for the Team size. Cabin Wi-Fi Refresh has an Estimate of 2,400 h, a Kick-off and a Delivery; Harbour Cranes Upgrade an Estimate of 1,200 h, a Kick-off and a Team size of 2.
   - Three schedules, Platform, Patches and Field Apps, each with releases, and features targeting their cycles.
   - Allocations to features and to projects' activities, with people over-allocated, under-allocated and not allocated, and someone leaving allocated past their last month.
   - Drafts by each persona, some approved, some rejected and some left unpublished.

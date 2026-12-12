@@ -11,7 +11,12 @@ import {
   startingEffortConversions,
 } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
-import { addedColumn, kindOf, withCellChange } from "./added-columns.ts";
+import {
+  addedColumn,
+  addedColumnsOf,
+  kindOf,
+  withCellChange,
+} from "./added-columns.ts";
 import { type CellChange, cellKinds } from "./cell-kinds.tsx";
 import { exportText, exportValue } from "./exports.ts";
 import { filesValue } from "./file-values.ts";
@@ -22,8 +27,9 @@ import {
   shownInView,
 } from "./grid-columns.tsx";
 import { pastedRows } from "./grid-saving.ts";
+import type { CellRecord } from "./record-table.ts";
 import { applyView } from "./table-rows.ts";
-import { filesField } from "./test-support.tsx";
+import { filesField, teamSizeSettings } from "./test-support.tsx";
 import { view } from "./test-table-view.ts";
 
 const mentor: Field = {
@@ -318,9 +324,56 @@ describe("a Calculated team size or end date column", () => {
     expect(kindOf("calculated_end_date")).toBe("date");
   });
 
+  it("is counted by month in Metrics as an end date, as a date is", () => {
+    const columnOf = (type: string, calculation: object) =>
+      addedColumn<Person, CellChange>(
+        { ...mentor, type, linkedTable: null, calculation } as Field,
+        [],
+        [],
+      );
+    const start = { day: "2027-04-05" };
+    const effort = { column: "estimateHours" };
+    expect(
+      breaksDown(
+        columnOf("calculated_end_date", { start, effort, team: { people: 2 } }),
+      ),
+    ).toBe(true);
+  });
+
   it("shows a day for exactly the types that hold one", () => {
     for (const type of fieldTypeSchema.options) {
       expect(kindOf(type) === "date", type).toBe(holdsDays(type));
     }
+  });
+});
+
+describe("a table's Calculated team size columns", () => {
+  const needed = {
+    ...mentor,
+    id: "f7",
+    name: "Team needed",
+    type: "calculated_team_size",
+    linkedTable: null,
+    calculation: {
+      start: { day: "2027-04-05" },
+      end: { day: "2027-04-09" },
+      effort: { column: "estimateHours" },
+    },
+  } as Field;
+
+  it("are left out without the planning settings, and worked out with them", () => {
+    const shown = (team?: { settings: typeof teamSizeSettings; streams: [] }) =>
+      addedColumnsOf<CellRecord, CellChange>({
+        fields: [needed],
+        lists: [],
+        order: [],
+        team,
+      });
+    expect(shown()).toEqual([]);
+    const [column] = shown({ settings: teamSizeSettings, streams: [] });
+    // 32 h + 10% = 35.2 h ÷ (5 × 6.4 h) = 1.1.
+    expect(
+      column?.value({ id: "r1", estimateHours: 32 } as unknown as CellRecord),
+    ).toBe("1.1");
   });
 });

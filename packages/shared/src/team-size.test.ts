@@ -8,11 +8,14 @@ import { startingPlanningSettings } from "./planning-settings.ts";
 import {
   cycleSpan,
   activitySpanEnd,
+  featureCycleMonths,
   peopleAllocated,
+  spanOfValue,
   teamEndDay,
   teamGap,
   teamSize,
   teamSizeSchema,
+  widestSpan,
 } from "./team-size.ts";
 import type { TeamSizeSettings } from "./planning-settings.ts";
 
@@ -268,6 +271,56 @@ describe("where an activity's span ends", () => {
   });
 });
 
+describe("a feature's first and last cycles' months", () => {
+  const streamId = "10000000-0000-4000-8000-000000000001";
+  const quarter = (startsOn: string, months: string[]) => ({
+    startsOn,
+    endsOn: startsOn,
+    name: startsOn,
+    months: months.map((month) => ({ month, share: 1 })),
+  });
+  const streams = [
+    {
+      id: streamId,
+      cycles: [
+        quarter("2027-01-01", ["2027-01", "2027-02", "2027-03"]),
+        quarter("2027-04-01", ["2027-04", "2027-05", "2027-06"]),
+      ],
+      liveCycles: [],
+    },
+  ] as unknown as Parameters<typeof featureCycleMonths>[1];
+  const feature = (startCycle: string | null, targetCycle: string | null) => ({
+    startStreamId: startCycle === null ? null : streamId,
+    startCycle,
+    targetStreamId: targetCycle === null ? null : streamId,
+    targetCycle,
+  });
+
+  it("are its start cycle's and target cycle's", () => {
+    expect(
+      featureCycleMonths(feature("2027-01-01", "2027-04-01"), streams),
+    ).toEqual({
+      first: ["2027-01", "2027-02", "2027-03"],
+      last: ["2027-04", "2027-05", "2027-06"],
+    });
+  });
+
+  it("take either cycle alone as both", () => {
+    const start = ["2027-01", "2027-02", "2027-03"];
+    expect(featureCycleMonths(feature("2027-01-01", null), streams)).toEqual({
+      first: start,
+      last: start,
+    });
+  });
+
+  it("are none without a cycle, or for one its schedule doesn't hold", () => {
+    expect(featureCycleMonths(feature(null, null), streams)).toBeUndefined();
+    expect(
+      featureCycleMonths(feature(null, "2031-01-01"), streams),
+    ).toBeUndefined();
+  });
+});
+
 describe("the day a team ends its work", () => {
   it("counts the working days the effort with its buffer takes the team, from the start day as the first", () => {
     // Given 2,400 h, 2,640 h with the buffer, for 3 people at 6.4 h a working day: 137.5 days
@@ -316,5 +369,50 @@ describe("the day a team ends its work", () => {
     expect(teamEndDay(64, start, null, settings)).toBeUndefined();
     expect(teamEndDay(64, start, 0, settings)).toBeUndefined();
     expect(teamEndDay(64, start, -1, settings)).toBeUndefined();
+  });
+});
+
+describe("the span of a column's values", () => {
+  const cycles = new Map([
+    ["s1 2027-04-01", ["2027-04", "2027-05", "2027-06"]],
+  ]);
+  const monthsOf = (value: string) => cycles.get(value);
+
+  it("covers a day, a month or a cycle's months", () => {
+    expect(spanOfValue("2027-04-12", monthsOf)).toEqual({
+      start: { day: "2027-04-12" },
+      end: { day: "2027-04-12" },
+    });
+    expect(spanOfValue("2027-04", monthsOf)).toEqual({
+      start: { month: "2027-04" },
+      end: { month: "2027-04" },
+    });
+    expect(spanOfValue("s1 2027-04-01", monthsOf)).toEqual({
+      start: { month: "2027-04" },
+      end: { month: "2027-06" },
+    });
+  });
+
+  it("covers nothing for any other value", () => {
+    expect(spanOfValue("Harbour", monthsOf)).toBeUndefined();
+  });
+
+  it("runs from the earliest first day to the latest last day of several", () => {
+    // Given a day, a cycle and a month, the month ending last and the day starting first
+    const spans = ["2027-03-15", "s1 2027-04-01", "2027-07"].flatMap(
+      (value) => spanOfValue(value, monthsOf) ?? [],
+    );
+
+    // Then together they run from the day to the month
+    expect(widestSpan(spans)).toEqual({
+      start: { day: "2027-03-15" },
+      end: { month: "2027-07" },
+    });
+    expect(widestSpan([...spans].reverse())).toEqual(widestSpan(spans));
+    expect(widestSpan(spans.slice(1, 2))).toEqual({
+      start: { month: "2027-04" },
+      end: { month: "2027-06" },
+    });
+    expect(widestSpan([])).toBeUndefined();
   });
 });

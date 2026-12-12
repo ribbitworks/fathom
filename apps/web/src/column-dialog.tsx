@@ -4,6 +4,7 @@
 
 import {
   calculationProblem,
+  isCalculatedType,
   type ClassAccess,
   classNames,
   type Field,
@@ -40,12 +41,14 @@ import { ClassChoice } from "./move-class-dialog.tsx";
 import type { ColumnPlace } from "./column-places.ts";
 import {
   CalculationFields,
+  type CalculationPicks,
   type OwnDay,
   calculationFrom,
   classWithPicks,
   forOtherType,
   picksOf,
 } from "./calculation-fields.tsx";
+import { TeamFields } from "./team-fields.tsx";
 import {
   LookupFields,
   recordColumnsOf,
@@ -177,19 +180,28 @@ export function ColumnDialog({
   const recordColumns = recordColumnsOf(
     fields.filter((other) => other.id !== field?.id),
   );
+  const { permissions } = access;
+  // A team size or end date only where it can work: on a table with an Effort column, for those who
+  // see the planning settings it is worked out with.
+  const offersTeam =
+    place.team !== undefined &&
+    permissions.includes("configuration:view") &&
+    (place.team.effort !== undefined ||
+      fields.some(
+        (other) => other.type === "effort" && other.draft?.action !== "deleted",
+      ));
   // Record only where columns may link to records, and Lookup only where one does.
   const types = typesOffered.filter(
     ({ value }) =>
       place.offers(value) &&
-      // Not offered until their effort and team size can be chosen here.
-      value !== "calculated_team_size" &&
-      value !== "calculated_end_date" &&
+      ((value !== "calculated_team_size" && value !== "calculated_end_date") ||
+        offersTeam ||
+        field?.type === value) &&
       (value !== "record" || firstLinked !== undefined) &&
       (value !== "lookup" ||
         recordColumns.length > 0 ||
         field?.type === "lookup"),
   );
-  const { permissions } = access;
   const tables = linkableTables(access);
   const [required, setRequired] = useState(field?.required ?? false);
   // Ticked to start with where it may be, as most of a person's details change over time.
@@ -198,7 +210,11 @@ export function ColumnDialog({
   // The unit a Duration column's bare number takes; weeks to start, as plans are mostly in weeks.
   const [unit, setUnit] = useState<DurationUnit>(field?.unit ?? "wk");
   const [picks, setPicks] = useState(
-    picksOf(field?.calculation, fields, ownDays),
+    picksOf(field?.calculation, fields, [
+      ...ownDays,
+      ...(place.team?.spans ?? []),
+      ...(place.team?.effort === undefined ? [] : [place.team.effort]),
+    ]),
   );
   const lookup = useLookupPicks({
     field,
@@ -208,10 +224,7 @@ export function ColumnDialog({
     liveOnly: place.savesAtOnce,
     chosen: type === "lookup",
   });
-  const calculatedType =
-    type === "calculated_date" || type === "calculated_duration"
-      ? type
-      : undefined;
+  const calculatedType = isCalculatedType(type) ? type : undefined;
   const calculation =
     calculatedType === undefined
       ? undefined
@@ -226,6 +239,13 @@ export function ColumnDialog({
     permissions.includes("data:classify") &&
     (field === undefined || field.draft?.action === "created");
   const [tried, setTried] = useState(false);
+  const choosePicks = (next: CalculationPicks) => {
+    setPicks(next);
+    // Only while Class is offered; otherwise the server says why a column is refused.
+    if (classifies) {
+      setVisibility(classWithPicks(visibility, next, fields, ownDays));
+    }
+  };
   const queryClient = useQueryClient();
   const shown = JSON.stringify({
     name,
@@ -420,24 +440,30 @@ export function ColumnDialog({
             }}
           />
         )}
-        {calculatedType !== undefined && (
+        {(calculatedType === "calculated_date" ||
+          calculatedType === "calculated_duration") && (
           <CalculationFields
             type={calculatedType}
             fields={fields.filter((other) => other.id !== field?.id)}
             ownDays={ownDays}
             picks={picks}
             tried={tried}
-            onPicks={(next) => {
-              setPicks(next);
-              // Only while Class is offered; otherwise the server says why a column is refused.
-              if (classifies) {
-                setVisibility(
-                  classWithPicks(visibility, next, fields, ownDays),
-                );
-              }
-            }}
+            onPicks={choosePicks}
           />
         )}
+        {(calculatedType === "calculated_team_size" ||
+          calculatedType === "calculated_end_date") &&
+          place.team !== undefined && (
+            <TeamFields
+              type={calculatedType}
+              id={field?.id}
+              fields={fields}
+              place={place.team}
+              picks={picks}
+              tried={tried}
+              onPicks={choosePicks}
+            />
+          )}
         {type === "lookup" && (
           <LookupFields
             recordColumns={recordColumns}

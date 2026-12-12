@@ -37,7 +37,11 @@ import {
   teamSizeColumnKey,
   type TeamSizeSpan,
 } from "./planning-columns.tsx";
-import { scheduledReleases, type TableChoices } from "./projects.ts";
+import {
+  scheduledReleases,
+  type TableChoices,
+  teamSourcesOf,
+} from "./projects.ts";
 import type { ActivityFields } from "./plan-record-operations.ts";
 import type {
   Column,
@@ -147,6 +151,7 @@ export function activityColumns(
     linkable: planLinkable(choices),
     conversions: choices.effortConversions,
     lookups: choices.lookups,
+    team: teamSourcesOf(choices),
   });
 }
 

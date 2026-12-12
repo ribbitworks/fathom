@@ -37,6 +37,7 @@ import {
   type PlanRecord,
   type PlanRecordKind,
   type TableChoices,
+  teamSourcesOf,
 } from "./projects.ts";
 import { isPending } from "./grid-drafts.ts";
 import { ownChangesOf } from "./live-records.ts";
@@ -79,15 +80,14 @@ const thenAdded = <Rec extends PlanRecord>(
   builtIn: readonly Column<Rec, PlanChange>[],
   groups: readonly ColumnGroup[],
   shown: AddedColumns,
-  {
-    effortConversions,
-    lookups,
-  }: Pick<TableChoices, "effortConversions" | "lookups">,
+  choices: Pick<TableChoices, "effortConversions" | "lookups"> &
+    Partial<Pick<TableChoices, "teamSize" | "streams">>,
 ) =>
   inGroupsThenAdded(builtIn, groups, {
     ...shown,
-    conversions: effortConversions,
-    lookups,
+    conversions: choices.effortConversions,
+    lookups: choices.lookups,
+    team: teamSourcesOf(choices),
   });
 
 // A customer's columns in the headed groups its details show them in, as a feature's are.

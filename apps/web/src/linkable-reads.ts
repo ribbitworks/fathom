@@ -240,29 +240,36 @@ export function useLookupTexts(
   );
 }
 
-// The columns added to the table a lookup follows, read only while one is being set up.
-export function useLinkedFields(table: LinkedTable | undefined): LinkedFields {
-  const read = table === undefined ? undefined : columnsReadOf(table);
+// The columns added to the tables given, each table's read once and kept, as a lookup's dialog reads
+// them; none until read.
+export function useFieldsOf(tables: readonly LinkedTable[]): readonly Field[] {
+  const reads = new Set(tables.map(columnsReadOf));
   const people = useQuery({
     ...peopleQuery,
-    enabled: read === "people",
+    enabled: reads.has("people"),
     staleTime: freshFor,
   }).data;
   const plan = useQuery({
     ...projectPlanQuery,
-    enabled: read === "plan",
+    enabled: reads.has("plan"),
     staleTime: freshFor,
   }).data;
   const streams = useQuery({
     ...releaseStreamsQuery,
-    enabled: read === "streams",
+    enabled: reads.has("streams"),
     staleTime: freshFor,
   }).data;
-  if (table === undefined) return () => [];
-  const fields = fieldsLookedUp([table], {
-    peopleColumns: people,
-    plan,
-    streamColumns: streams,
-  });
+  return tables.length === 0
+    ? []
+    : fieldsLookedUp(tables, {
+        peopleColumns: people,
+        plan,
+        streamColumns: streams,
+      });
+}
+
+// The columns added to the table a lookup follows, read only while one is being set up.
+export function useLinkedFields(table: LinkedTable | undefined): LinkedFields {
+  const fields = useFieldsOf(table === undefined ? [] : [table]);
   return (asked) => (asked === table ? fields : []);
 }

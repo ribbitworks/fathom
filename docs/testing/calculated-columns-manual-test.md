@@ -4,14 +4,14 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/db/migrations/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-01"
+last_updated: "2026-12-11"
 ---
 
 # Manual Test: Calculated Columns
 
 ## Scope
 
-Verifies what only a person can judge of Calculated date and Calculated duration columns on the People table: how the column dialog offers their Start, Add and End, how a pair that could never change is refused, and how worked-out days and lengths read in cells.
+Verifies what only a person can judge of calculated columns: on the People table, how the column dialog offers a Calculated date's and duration's Start, Add and End, how a pair that could never change is refused, and how worked-out days and lengths read in cells; on Proposals and Features, how a Calculated team size and end date read, with their tips, how the dialog offers their inputs, and who sees them.
 
 ## Test Environment
 
@@ -22,6 +22,8 @@ As [Manual Test Basics](manual-test-basics.md#test-environment) sets out.
 As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test uses:
 
 - **Workforce Administrator:** `engineering.operations.manager@fathom.test`, shown in Fathom as "Engineering Operations Manager"
+- **Product Manager:** `product.manager@fathom.test`, shown in Fathom as "Product Manager"
+- **Feature Lead:** `feature.lead@fathom.test`, shown in Fathom as "Feature Lead"
 
 ## Common Procedures
 
@@ -32,6 +34,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Reset the
 [Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as the column menu. This test adds:
 
 - **Award, After, Kick-off and Award to delivery cells:** cells in the columns of those names, which CALC-01 adds at the right end of the People table; scroll right to reach them.
+- **Team needed and Finish cells:** cells in the seeded columns of those names, at the right end of the Proposals table, as [Development Setup](../design/development-setup.md) lists; scroll right to reach them.
 
 ## Test Cases
 
@@ -102,6 +105,165 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:**
     - Under **Show in**, **Calendar days (d)** is ticked, then **Working days (wd)**, **Weeks (wk)** and **Months (mo)**.
     - **As typed** isn't offered.
+  - **Notes:**
+
+**Afterwards:** Run Reset the Database.
+
+### CALC-03: A Team Size and an End Date Read Well
+
+**Account:** Product Manager, `product.manager@fathom.test`, changed from CALC-02.
+
+**Preconditions:** Signed in with this account, after Reset the Database at the end of CALC-02.
+
+- [ ] `A811` Open **Projects** from the left-hand menu, select the **Proposals** tab, and scroll right to the end of the table.
+  - **Expected:**
+    - The last columns are **Estimate**, **Kick-off**, **Delivery**, **Team size**, **Team needed** and **Finish**, in that order.
+    - In the 'Cabin Wi-Fi Refresh' row, the Team needed cell reads a number with one decimal place, and the Finish cell is empty.
+    - In the 'Harbour Cranes Upgrade' row, the Finish cell reads a date, and the Team needed cell is empty.
+  - **Notes:**
+
+- [ ] `0432` Point at the 'Cabin Wi-Fi Refresh' row's Team needed cell.
+  - **Expected:**
+    - A tip reads the row's Kick-off date, " to ", its Delivery date, ": ", a whole number, then " working days at 6.4 h a day each", such as "Apr 30, 2027 to Oct 27, 2027: 128 working days at 6.4 h a day each".
+    - No sentence naming a buffer follows.
+  - **Notes:**
+
+- [ ] `E022` Point at the 'Harbour Cranes Upgrade' row's Finish cell.
+  - **Expected:** A tip reads the row's Kick-off date, then " + Effort ÷ (2 × 6.4 h a working day)", such as "Mar 11, 2027 + Effort ÷ (2 × 6.4 h a working day)".
+  - **Notes:**
+
+- [ ] `A24A` In the 'Harbour Cranes Upgrade' row, clear the Team size cell, type `4` and press Enter.
+  - **Expected:**
+    - The Finish cell reads an earlier date than before.
+    - It has a violet ring before it.
+  - **Notes:**
+
+### CALC-04: The Dialog Offers a Team's Inputs
+
+**Account:** Product Manager, `product.manager@fathom.test`, the same as CALC-03.
+
+**Preconditions:** As CALC-03, on the **Proposals** tab.
+
+- [ ] `E10C` Select **New column**.
+  - **Expected:** A **New column** dialog opens.
+  - **Notes:**
+
+- [ ] `3FF5` Type `Wrap-up` in **Name**.
+  - **Expected:** **Name** reads "Wrap-up".
+  - **Notes:**
+
+- [ ] `0837` Open **Type**.
+  - **Expected:** **Calculated team size** and **Calculated end date** are last in the list.
+  - **Notes:**
+
+- [ ] `8121` Choose **Calculated end date**.
+  - **Expected:** **Start**, **Effort** and **Team size** fields follow **Type**, each empty.
+  - **Notes:**
+
+- [ ] `2896` Open **Start**.
+  - **Expected:**
+    - **Kick-off**, **Delivery** and **Finish** come first, under a **Date columns** heading.
+    - **A fixed date** follows, then **Today**, last.
+  - **Notes:**
+
+- [ ] `FBD9` Choose **Kick-off**.
+  - **Expected:** **Start** reads "Kick-off".
+  - **Notes:**
+
+- [ ] `DB3A` Open **Effort**.
+  - **Expected:** **Estimate** is the only choice, under an **Effort columns** heading.
+  - **Notes:**
+
+- [ ] `D869` Choose **Estimate**.
+  - **Expected:** **Effort** reads "Estimate".
+  - **Notes:**
+
+- [ ] `03A0` Open **Team size**.
+  - **Expected:**
+    - **Team size** comes first, under a **Number columns** heading.
+    - **Team needed** follows, under a **Calculated team size** heading.
+    - **A fixed number** is last.
+  - **Notes:**
+
+- [ ] `1639` Choose **A fixed number**.
+  - **Expected:** An empty **People** field shows under **Team size**.
+  - **Notes:**
+
+- [ ] `24E1` Select **Add column**.
+  - **Expected:**
+    - The dialog stays open.
+    - "People needed" shows in red under **People**.
+  - **Notes:**
+
+- [ ] `F7E7` Type `2.5` in **People**.
+  - **Expected:** "People needed" is no longer shown.
+  - **Notes:**
+
+- [ ] `9CF7` Select **Add column**.
+  - **Expected:**
+    - The dialog closes.
+    - A **Wrap-up** column is at the right end of the table.
+    - The 'Cabin Wi-Fi Refresh' and 'Harbour Cranes Upgrade' rows' Wrap-up cells each read a date.
+  - **Notes:**
+
+### CALC-05: A Team Size From a Feature's Cycles
+
+**Account:** Product Manager, `product.manager@fathom.test`, the same as CALC-04.
+
+**Preconditions:** Signed in with this account, the **Features** page open from the left-hand menu.
+
+- [ ] `6DCB` Select **New column**.
+  - **Expected:** A **New column** dialog opens.
+  - **Notes:**
+
+- [ ] `8C6B` Type `Team check` in **Name**.
+  - **Expected:** **Name** reads "Team check".
+  - **Notes:**
+
+- [ ] `C63F` Choose **Calculated team size** in **Type**.
+  - **Expected:** **Start**, **End** and **Effort** fields follow **Type**, each empty.
+  - **Notes:**
+
+- [ ] `5D0B` Open **Start**.
+  - **Expected:**
+    - **Start cycle** and **Target cycle** come first, under a **Cycle columns** heading.
+    - **Needed by** follows, under a **Month columns** heading.
+    - **A fixed date** follows, then **Today**, last.
+  - **Notes:**
+
+- [ ] `CADE` Choose **Start cycle**.
+  - **Expected:** **Start** reads "Start cycle".
+  - **Notes:**
+
+- [ ] `B17F` Choose **Target cycle** in **End**.
+  - **Expected:** **End** reads "Target cycle".
+  - **Notes:**
+
+- [ ] `000A` Choose **Effort** in **Effort**.
+  - **Expected:** **Effort** reads "Effort".
+  - **Notes:**
+
+- [ ] `4EFC` Select **Add column**.
+  - **Expected:**
+    - The dialog closes.
+    - A **Team check** column is at the right end of the table.
+    - In the 'Barcode Scanning' row, its cell reads the same number as the **Team size** cell.
+  - **Notes:**
+
+### CALC-06: Only Roles That See the Planning Settings See a Team
+
+**Account:** Feature Lead, `feature.lead@fathom.test`, changed from CALC-05.
+
+**Preconditions:** Signed in with this account.
+
+- [ ] `3CD0` Open **Projects** from the left-hand menu, select the **Proposals** tab, and scroll right to the end of the table.
+  - **Expected:**
+    - The last columns are **Estimate**, **Kick-off**, **Delivery** and **Team size**, in that order.
+    - No **Team needed** or **Finish** column is shown.
+  - **Notes:**
+
+- [ ] `8419` Open **Features** from the left-hand menu, select **New column**, then open **Type**.
+  - **Expected:** **Calculated duration** is last in the list, with no **Calculated team size** or **Calculated end date**.
   - **Notes:**
 
 **Afterwards:** Run Reset the Database.

@@ -6,11 +6,18 @@
 import type { Calculation, DaySource } from "./calculations.ts";
 import { lastDayOfMonth } from "./cycles.ts";
 import { type Activity, activityEnd } from "./activities.ts";
-import { monthNumber, monthOf } from "./days.ts";
+import { isDay, isMonth, monthNumber, monthOf } from "./days.ts";
 import { durationLimit, plusDuration } from "./durations.ts";
-import { allocationHours, effortNeeded, focusedHours } from "./forecast.ts";
+import { type Feature, featureCycles } from "./features.ts";
+import {
+  allocationHours,
+  cycleMonthsOf,
+  effortNeeded,
+  focusedHours,
+} from "./forecast.ts";
 import type { TeamSizeSettings } from "./planning-settings.ts";
 import type { SpanEndName, TeamSize } from "./team-size-schema.ts";
+import type { ReleaseStream } from "./releases.ts";
 import { workingDaysBetween } from "./working-week.ts";
 
 // One end of a span: a whole month, such as a cycle's or Needed by's, or a day. A month counts from
@@ -157,6 +164,24 @@ export function teamGap(
   return gap < 0 ? { short: -gap } : { over: gap };
 }
 
+// A feature's first and last cycles' months, from its start cycle to its target cycle, either alone
+// being both; none without a cycle, or for one its schedule doesn't hold.
+export function featureCycleMonths(
+  feature: Pick<
+    Feature,
+    "startStreamId" | "startCycle" | "targetStreamId" | "targetCycle"
+  >,
+  streams: readonly Pick<ReleaseStream, "id" | "cycles" | "liveCycles">[],
+): { first: string[]; last: string[] } | undefined {
+  const cycles = featureCycles(feature);
+  if (cycles === undefined) return undefined;
+  const first = cycleMonthsOf(cycles.streamId, cycles.firstCycle, streams);
+  const last = cycleMonthsOf(cycles.streamId, cycles.lastCycle, streams);
+  return first === undefined || last === undefined
+    ? undefined
+    : { first, last };
+}
+
 // The day a team of so many people ends a work's effort from a start: the working days the effort
 // with its buffer takes them, any part of one counted whole, from the start day as the first, as a
 // Calculated date counts. None without effort or a team.
@@ -197,6 +222,35 @@ export function teamEndDay(
     hoursEach,
     bufferPercent: settings.bufferPercent,
   };
+}
+
+// The span a column's value covers: a day's own, a month's whole, or a cycle's months, found by its
+// value; none for any other value.
+export function spanOfValue(
+  value: string,
+  cycleMonths: (value: string) => readonly string[] | undefined,
+): TeamSpan | undefined {
+  if (isDay(value)) return { start: { day: value }, end: { day: value } };
+  if (isMonth(value)) {
+    return { start: { month: value }, end: { month: value } };
+  }
+  const months = cycleMonths(value);
+  return months === undefined ? undefined : cycleSpan(months, months);
+}
+
+// The span several values cover together, such as a lookup's: from the earliest first day to the
+// latest last day; none for none.
+export function widestSpan(spans: readonly TeamSpan[]): TeamSpan | undefined {
+  const [first, ...rest] = spans;
+  if (first === undefined) return undefined;
+  return rest.reduce(
+    (wide, span) => ({
+      start:
+        firstDay(span.start) < firstDay(wide.start) ? span.start : wide.start,
+      end: lastDay(span.end) > lastDay(wide.end) ? span.end : wide.end,
+    }),
+    first,
+  );
 }
 
 // A row's values a team size or end date works from: the span each date column covers, as its

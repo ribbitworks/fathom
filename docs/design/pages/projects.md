@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/projects.md"]
-last_updated: "2026-12-07"
+last_updated: "2026-12-11"
 ---
 
 # Fathom: Projects Page
@@ -36,6 +36,7 @@ Projects holds the plan's projects, proposals, customers and milestones, each on
 - **Added columns:** each tab's own, after its built-in columns, added with New column at the right of the heading, for those who edit the plan and see people, in the shared column dialog, with New list last in a choice column's List picker. At 100 added columns, drafts included, New column is turned off, with the reason naming the tab's table, such as "The Projects table holds at most 100 added columns.", above the table. It counts only the columns the reader's role sees; the server counts every one, and its refusal shows at the foot of the column dialog.
   - **Like Features' and Activities':** searched, sorted, filtered, broken down by Metrics, exported and drafted as any added column, and filled in each New form.
   - **Effort columns:** shown in the units Effort is, as [Units](../visual-design.md#components) sets out. A tab reads the conversions only once its table, or one its forms add to, has one.
+  - **Team size and end date:** a Calculated team size or end date is offered on Projects and Proposals once the tab's table has an Effort column, and only to readers who view the planning settings, who alone see them, as [Calculated columns](../visual-design.md#components) sets out. Customers and Milestones have no Effort to work from, so never offer them.
   - **Approval:** by those who approve the plan, with any list made with New list; approving a record with a value in a column only drafted to be added approves the column too.
   - **Links:** a column's link opens its tab with the column's menu open.
 

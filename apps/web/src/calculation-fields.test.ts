@@ -14,6 +14,7 @@ import {
   lengthProblem,
   noPicks,
   peopleOwnDays,
+  peopleTyped,
   picksOf,
 } from "./calculation-fields.tsx";
 
@@ -46,12 +47,38 @@ describe("a calculation in the fields", () => {
       "calculated_duration",
       { start: { column: award }, end: { day: "2027-12-31" } },
     ],
+    [
+      "a team size from a column to a fixed day for the Effort",
+      "calculated_team_size",
+      {
+        start: { column: award },
+        end: { day: "2027-12-31" },
+        effort: { column: "estimateHours" },
+      },
+    ],
+    [
+      "an end date from today for a column's team",
+      "calculated_end_date",
+      {
+        start: { today: true },
+        effort: { column: "estimateHours" },
+        team: { column: after },
+      },
+    ],
+    [
+      "an end date from a column for a fixed team",
+      "calculated_end_date",
+      {
+        start: { column: award },
+        effort: { column: after },
+        team: { people: 2.5 },
+      },
+    ],
   ] as const)(
     "is shown and given back whole: %s",
     (_name, type, calculation) => {
-      expect(calculationFrom(type, picksOf(calculation, fields, []))).toEqual(
-        calculation,
-      );
+      const picks = picksOf(calculation, fields, [{ value: "estimateHours" }]);
+      expect(calculationFrom(type, picks)).toEqual(calculation);
     },
   );
 
@@ -81,17 +108,40 @@ describe("a calculation in the fields", () => {
     expect(picksOf(undefined, fields, [])).toEqual(noPicks);
   });
 
-  it("keeps only the Start of a team size or end date", () => {
+  it("shows a team size's columns, leaving an Effort not offered to be chosen again", () => {
+    const calculation = {
+      start: { column: award },
+      end: { column: after },
+      effort: { column: "estimateHours" },
+    };
+    expect(picksOf(calculation, fields, [])).toEqual({
+      ...noPicks,
+      start: award,
+      second: after,
+    });
+    expect(
+      picksOf(calculation, fields, [{ value: "estimateHours" }]).effort,
+    ).toBe("estimateHours");
+  });
+
+  it("shows an end date's fixed team as a number of people", () => {
     const picks = picksOf(
       {
-        start: { column: award },
-        end: { column: after },
+        start: { day: "2027-02-01" },
         effort: { column: "estimateHours" },
+        team: { people: 3 },
       },
       fields,
-      [],
+      [{ value: "estimateHours" }],
     );
-    expect(picks).toEqual({ ...noPicks, start: award });
+    expect(picks).toEqual({
+      ...noPicks,
+      start: "day",
+      startDay: "2027-02-01",
+      effort: "estimateHours",
+      team: "people",
+      people: "3",
+    });
   });
 
   it("leaves a column not offered to be chosen again", () => {
@@ -133,6 +183,61 @@ describe("a calculation in the fields", () => {
         length: { text: "1.5", unit: "mo" },
       }),
     ).toBeUndefined();
+  });
+
+  it("gives no end date while its team is empty or its people refused", () => {
+    const picks = {
+      ...noPicks,
+      start: "today",
+      effort: "estimateHours",
+      team: "people",
+    };
+    expect(calculationFrom("calculated_end_date", picks)).toBeUndefined();
+    expect(
+      calculationFrom("calculated_end_date", { ...picks, team: "" }),
+    ).toBeUndefined();
+    expect(
+      calculationFrom("calculated_end_date", { ...picks, people: "0" }),
+    ).toBeUndefined();
+    expect(
+      calculationFrom("calculated_team_size", {
+        ...noPicks,
+        start: "today",
+        second: "today",
+      }),
+    ).toBeUndefined();
+    expect(
+      calculationFrom("calculated_team_size", {
+        ...noPicks,
+        start: "today",
+        effort: "estimateHours",
+      }),
+    ).toBeUndefined();
+  });
+
+  it("names a team calculation's Effort and team columns among those picked", () => {
+    expect(
+      columnsPicked({
+        ...noPicks,
+        start: "today",
+        effort: award,
+        team: after,
+      }),
+    ).toEqual([award, after]);
+  });
+});
+
+describe("a fixed team's People", () => {
+  it.each([
+    ["2.5", 2.5],
+    ["3", 3],
+    ["0", undefined],
+    ["-1", undefined],
+    ["0x2", undefined],
+    ["1e1", undefined],
+    ["", undefined],
+  ])("typed as %j is %j", (typed, people) => {
+    expect(peopleTyped(typed)).toBe(people);
   });
 });
 

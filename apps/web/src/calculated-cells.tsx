@@ -5,42 +5,38 @@
 
 import {
   builtInColumnNames,
-  builtInDays,
   type Calculation,
   calculatedDay,
+  calculatedEndDay,
   calculatedSpan,
+  calculatedTeamSize,
+  columnsReached,
   columnsUsed,
   type DaySource,
   daysBetween,
   type DurationUnit,
   type Field,
+  isAddedColumnId,
   isBuiltInDay,
-  type RowInputs,
+  type TeamCalculation,
   type Weekday,
   workingDaysBetween,
 } from "@fathom/shared";
 import type { CellChange, CellSource } from "./cell-kinds.tsx";
 import { formatDay } from "./day-formats.ts";
 import { amountText } from "./duration-cells.ts";
+import { decimal, decimalTo, percentage } from "./numbers.ts";
+import { teamSizeTip } from "./planning-columns.tsx";
 import type { CellRecord, Column } from "./record-table.ts";
 import { FilledIn } from "./status-mark.tsx";
+import { Tipped } from "./table-tips.tsx";
+import {
+  followedIn,
+  rowInputsOf,
+  teamInputsOf,
+  type TeamSources,
+} from "./team-inputs.ts";
 import { theWorkingDays, today } from "./today.ts";
-
-// A row's days and lengths: its Date and Duration columns', and on People its own Start and End,
-// held by their keys.
-const inputsOf = (source: CellSource): RowInputs => {
-  const days = new Map(Object.entries(source.days ?? {}));
-  const lengths = new Map(Object.entries(source.durations ?? {}));
-  const ownDay = (key: string) => {
-    // eslint-disable-next-line security/detect-object-injection -- one of the fixed dates
-    const day = source[key];
-    return typeof day === "string" ? day : undefined;
-  };
-  return {
-    day: (column) => (isBuiltInDay(column) ? ownDay(column) : days.get(column)),
-    length: (column) => lengths.get(column),
-  };
-};
 
 // A record's values as they are live: those its draft changes from the draft, and the rest as the
 // record holds them, or the draft's alone without the record.
@@ -49,25 +45,30 @@ function liveSource(
   record: CellSource | undefined,
 ): CellSource {
   if (record === undefined) return draft.live;
-  const unchanged = <Value,>(held: Readonly<Record<string, Value>> = {}) =>
-    Object.entries(held).filter(([column]) => !draft.changed.includes(column));
+  const merged = <Value,>(
+    held: Readonly<Record<string, Value>> = {},
+    live: Readonly<Record<string, Value>> = {},
+  ) =>
+    Object.fromEntries([
+      ...Object.entries(held).filter(
+        ([column]) => !draft.changed.includes(column),
+      ),
+      ...Object.entries(live),
+    ]);
   return {
     ...record,
-    // People's own dates the draft changes, as they are live.
+    // The record's own values the draft changes, such as People's own dates, as they are live.
     ...Object.fromEntries(
-      builtInDays
-        .filter((key) => draft.changed.includes(key))
-        // eslint-disable-next-line security/detect-object-injection -- one of the fixed dates
+      draft.changed
+        .filter((key) => !isAddedColumnId(key))
+        // eslint-disable-next-line security/detect-object-injection -- one of the record's own values
         .map((key) => [key, draft.live[key]]),
     ),
-    days: Object.fromEntries([
-      ...unchanged(record.days),
-      ...Object.entries(draft.live.days ?? {}),
-    ]),
-    durations: Object.fromEntries([
-      ...unchanged(record.durations),
-      ...Object.entries(draft.live.durations ?? {}),
-    ]),
+    days: merged(record.days, draft.live.days),
+    durations: merged(record.durations, draft.live.durations),
+    efforts: merged(record.efforts, draft.live.efforts),
+    numbers: merged(record.numbers, draft.live.numbers),
+    linked: merged(record.linked, draft.live.linked),
   };
 }
 
@@ -111,8 +112,64 @@ function keptFor<Value>(
   };
 }
 
+// What a Calculated end date was worked out from, such as Apr 1, 2027 + Effort with a 10% buffer ÷
+// (3 × 6.4 h a working day).
+function endDayTip(end: NonNullable<ReturnType<typeof calculatedEndDay>>) {
+  const effort =
+    end.bufferPercent === 0
+      ? "Effort"
+      : `Effort with a ${percentage(end.bufferPercent)} buffer`;
+  return `${formatDay(end.first)} + ${effort} ÷ (${decimal(end.people)} × ${decimal(end.hoursEach)} h a working day)`;
+}
+
+// A team size's or end date's cells, worked out from the row with the planning settings, each with a
+// tip saying what it was worked out from.
+function teamColumn<Rec extends CellRecord, Change extends CellChange>(
+  calculated: Column<Rec, Change>,
+  calculation: TeamCalculation,
+  fields: readonly Field[],
+  team: TeamSources,
+): Column<Rec, Change> {
+  const worked = keptFor((source) => {
+    const inputs = teamInputsOf(source, fields, team);
+    if ("team" in calculation) {
+      const end = calculatedEndDay(calculation, inputs, today(), team.settings);
+      return end === undefined
+        ? undefined
+        : { value: end.day, words: formatDay(end.day), tip: endDayTip(end) };
+    }
+    const size = calculatedTeamSize(
+      calculation,
+      inputs,
+      today(),
+      team.settings,
+    );
+    return size === undefined
+      ? undefined
+      : {
+          value: size.people.toString(),
+          words: decimalTo(size.people, 1),
+          tip: teamSizeTip(size),
+        };
+  });
+  const valueOf = (source: CellSource) => worked(source)?.value ?? "";
+  const shown = (record: Rec) => {
+    const found = worked(record);
+    return found === undefined ? null : (
+      <Tipped tip={found.tip}>{found.words}</Tipped>
+    );
+  };
+  return {
+    ...calculated,
+    value: valueOf,
+    live: (draft, record) => valueOf(liveSource(draft, record)),
+    content: shown,
+  };
+}
+
 // A column of a calculated type, its cells worked out from those of the columns it uses, whose
-// drafts mark it too, and never changed.
+// drafts mark it too, and never changed. A team size's or end date's cells stay empty without the
+// planning settings.
 export function calculatedColumn<
   Rec extends CellRecord,
   Change extends CellChange,
@@ -120,17 +177,27 @@ export function calculatedColumn<
   column: Column<Rec, Change>,
   calculation: Calculation,
   fields: readonly Field[],
+  team?: TeamSources,
 ): Column<Rec, Change> & { spanShown?: SpanShown<Rec> } {
   const calculated = {
     ...column,
     readOnly: true,
-    changesWith: columnsUsed(calculation),
+    // Every column it works out from, through others, as a draft of any changes it.
+    changesWith: columnsReached(columnsUsed(calculation), followedIn(fields)),
   };
-  // A team size's or end date's cells are worked out once the planning settings reach them.
-  if ("effort" in calculation) return { ...calculated, value: () => "" };
+  if ("effort" in calculation) {
+    return team === undefined
+      ? { ...calculated, value: () => "" }
+      : teamColumn(calculated, calculation, fields, team);
+  }
   if ("add" in calculation) {
     const worked = keptFor((source) =>
-      calculatedDay(calculation, inputsOf(source), today(), theWorkingDays()),
+      calculatedDay(
+        calculation,
+        rowInputsOf(source),
+        today(),
+        theWorkingDays(),
+      ),
     );
     const dayOf = (source: CellSource) => {
       const day = worked(source);
@@ -158,7 +225,7 @@ export function calculatedColumn<
   }
   const { start, end } = calculation;
   const span = keptFor((source) =>
-    calculatedSpan(calculation, inputsOf(source), today()),
+    calculatedSpan(calculation, rowInputsOf(source), today()),
   );
   const daysOf = (source: CellSource) => {
     const days = span(source);

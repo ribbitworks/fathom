@@ -16,6 +16,7 @@ import {
   type DaySource,
   isAddedColumnId,
   isBuiltInDay,
+  columnsReached,
   type BuiltInTiers,
   type LengthSource,
   linkedTableSchema,
@@ -24,6 +25,7 @@ import {
   hasPlannedEffort,
   holdsDays,
   lookupShowable,
+  lookupShowsSpan,
   spanColumnsOf,
   type TeamCalculation,
   type Tier,
@@ -164,17 +166,14 @@ function refuseUnusableTeamInputs(
       return false;
     }
     const { lookupShows } = typeOf(used).settings(used);
-    if (lookupShows === null) return false;
-    if (!isAddedColumnId(lookupShows)) {
-      const linked = linkedTableSchema.safeParse(used.linkedTable).data;
-      return (
-        linked !== undefined && spanColumnsOf(linked).includes(lookupShows)
-      );
-    }
-    const shown = fieldTypeSchema.safeParse(
-      draftedField(state, lookupShows)?.type,
-    ).data;
-    return shown !== undefined && holdsDays(shown);
+    return lookupShowsSpan(
+      linkedTableSchema.safeParse(used.linkedTable).data,
+      lookupShows,
+      lookupShows === null
+        ? undefined
+        : fieldTypeSchema.safeParse(draftedField(state, lookupShows)?.type)
+            .data,
+    );
   };
   const needsSpan = (source: DaySource, side: "Start" | "End") => {
     if ("column" in source && !spans(source.column)) {
@@ -207,27 +206,19 @@ function refuseUnusableTeamInputs(
 
 // Every column a column's settings reach through the columns it works out from, as their drafts
 // make them, stopping at the column itself, `id`, so its own draft is never read.
-function columnsReached(
+function columnsReachedFrom(
   state: ColumnsState,
   id: string,
   field: Recorded,
 ): Set<string> {
-  const reached = new Set<string>();
-  const waiting = [...columnsFollowed(field)];
-  for (
-    let column = waiting.pop();
-    column !== undefined;
-    column = waiting.pop()
-  ) {
-    if (reached.has(column)) continue;
-    reached.add(column);
+  const followed = (column: string) => {
     const used =
       column === id || !isAddedColumnId(column)
         ? undefined
         : draftedField(state, column);
-    if (used !== undefined) waiting.push(...columnsFollowed(used));
-  }
-  return reached;
+    return used === undefined ? [] : columnsFollowed(used);
+  };
+  return new Set(columnsReached(columnsFollowed(field), followed));
 }
 
 // Refuses a change making a calculated column work from itself through the columns it works out
@@ -237,7 +228,7 @@ export function refuseWorkingFromItself(
   id: string,
   field: Recorded,
 ): void {
-  if (columnsReached(state, id, field).has(id)) {
+  if (columnsReachedFrom(state, id, field).has(id)) {
     throw new BadRequestError(`${String(field.name)} would work from itself`);
   }
 }
@@ -250,7 +241,7 @@ export function refuseBringingBackLoop(
   id: string,
   settings: Recorded,
 ): void {
-  const reached = columnsReached(state, id, settings);
+  const reached = columnsReachedFrom(state, id, settings);
   if (!reached.has(id)) return;
   const name = String(settings.name);
   const closing = [...reached]

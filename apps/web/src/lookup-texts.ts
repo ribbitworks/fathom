@@ -112,12 +112,14 @@ const draftIn = (
 const drafted = (record: GridRecord) =>
   record.draft !== undefined || (record.cellDrafts?.size ?? 0) > 0;
 
-// Each record's words, and the draft of each that changes the column where drafts are given and
-// any record has one, found once, since a cell asks again on every draw.
+// Each record's words, its value where values are given, and the draft of each that changes the
+// column where drafts are given and any record has one, words and drafts found once, since a cell
+// asks again on every draw.
 function wordsOf<Rec extends GridRecord>(
   byId: ReadonlyMap<string, Rec>,
   columns: ReadonlyMap<string, (record: Rec) => string>,
   draftedColumns?: ReadonlyMap<string, DraftedColumn>,
+  values?: ReadonlyMap<string, (record: Rec) => unknown>,
 ): ColumnWords {
   const anyDrafted =
     draftedColumns !== undefined && [...byId.values()].some(drafted);
@@ -133,6 +135,15 @@ function wordsOf<Rec extends GridRecord>(
       made.set(id, recordWords);
       return recordWords;
     };
+    const valued = values?.get(shows);
+    if (valued !== undefined) {
+      Object.assign(words, {
+        cellValue: (id: string) => {
+          const record = byId.get(id);
+          return record === undefined ? undefined : valued(record);
+        },
+      });
+    }
     const column = draftedColumns?.get(shows);
     if (column === undefined || !anyDrafted) return words;
     const found = new Map<string, LinkedDraft | undefined>();
@@ -214,6 +225,12 @@ function gridWords<Rec extends GridRecord>(
     ),
     // Live, no record has a draft.
     asLive ? undefined : new Map(columns.map((column) => [column.key, column])),
+    new Map(
+      columns.map((column) => [
+        column.key,
+        (record: Rec) => column.value(record),
+      ]),
+    ),
   );
 }
 

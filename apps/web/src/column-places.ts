@@ -12,6 +12,10 @@ import {
   type FieldRequest,
   type FieldType,
   firstLinkedTables,
+  hasPlannedEffort,
+  planColumnNames,
+  planSpanColumns,
+  spanColumnsOf,
   type LinkedTable,
   type Tier,
 } from "@fathom/shared";
@@ -23,6 +27,7 @@ import {
 } from "./column-requests.ts";
 import { moveColumnClass } from "./data-classes.ts";
 import type { Change } from "./saving.ts";
+import type { TeamPlace } from "./team-fields.tsx";
 
 export interface ColumnPlace<Data = never> {
   generalOnly: boolean;
@@ -42,7 +47,37 @@ export interface ColumnPlace<Data = never> {
   savesAtOnce: boolean;
   // The column that can't be removed, as it names each row.
   kept?: string | undefined;
+  // Where a team size or end date may be added: what the table offers one of its own. Only the plan's
+  // tables, whose pages have the planning settings, offer them.
+  team?: TeamPlace | undefined;
 }
+
+const teamTables: ReadonlySet<ColumnTable> = new Set([
+  "features",
+  "activities",
+  "projects",
+  "proposals",
+]);
+
+const cycleColumns: ReadonlySet<string> = new Set([
+  "startCycle",
+  "targetCycle",
+]);
+
+// The table's own cycles and months, and its own Effort, a team size or end date may work from.
+const teamPlaceOf = (table: ColumnTable): TeamPlace => ({
+  spans: planSpanColumns
+    .filter((key) => spanColumnsOf(table).includes(key))
+    .map((key) => ({
+      value: key,
+      // eslint-disable-next-line security/detect-object-injection -- one of the plan's own columns
+      label: planColumnNames[key],
+      group: cycleColumns.has(key) ? "Cycle columns" : "Month columns",
+    })),
+  effort: hasPlannedEffort(table)
+    ? { value: "estimateHours", label: planColumnNames.estimateHours }
+    : undefined,
+});
 
 export function tablePlace(table: ColumnTable): ColumnPlace {
   // The table is always one of the fixed tables.
@@ -61,5 +96,6 @@ export function tablePlace(table: ColumnTable): ColumnPlace {
     moveClass: (field, to) => moveColumnClass(field.id, to),
     remove: (field) => deleteField(field.id, table),
     savesAtOnce: false,
+    team: teamTables.has(table) ? teamPlaceOf(table) : undefined,
   };
 }

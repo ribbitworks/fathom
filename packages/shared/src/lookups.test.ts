@@ -13,6 +13,7 @@ import {
   isAddedColumnId,
   lookupShowable,
   lookupShownTier,
+  lookupShowsSpan,
 } from "./lookups.ts";
 
 const tiers: BuiltInTiers = {
@@ -100,5 +101,29 @@ describe("isAddedColumnId", () => {
   it("tells an added column's identifier from a built-in column's key", () => {
     expect(isAddedColumnId("00000000-0000-4000-8000-000000000001")).toBe(true);
     expect(isAddedColumnId("preferredName")).toBe(false);
+  });
+});
+
+describe("lookupShowsSpan", () => {
+  const added = "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f90";
+
+  it("is true of a linked table's own day, month or cycle, and false of its other columns", () => {
+    expect(lookupShowsSpan("milestones", "date", undefined)).toBe(true);
+    expect(lookupShowsSpan("features", "targetCycle", undefined)).toBe(true);
+    expect(lookupShowsSpan("milestones", "name", undefined)).toBe(false);
+  });
+
+  it("is true of an added column holding a day, by its type", () => {
+    expect(lookupShowsSpan("features", added, "date")).toBe(true);
+    expect(lookupShowsSpan("features", added, "calculated_end_date")).toBe(
+      true,
+    );
+    expect(lookupShowsSpan("features", added, "text")).toBe(false);
+    expect(lookupShowsSpan("features", added, undefined)).toBe(false);
+  });
+
+  it("is false without a linked table or a column shown", () => {
+    expect(lookupShowsSpan(undefined, "date", undefined)).toBe(false);
+    expect(lookupShowsSpan("milestones", null, undefined)).toBe(false);
   });
 });

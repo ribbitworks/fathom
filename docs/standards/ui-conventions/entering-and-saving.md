@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-08"
+last_updated: "2026-12-11"
 ---
 
 # Entering and Saving Data
@@ -54,6 +54,9 @@ Part of [UI Conventions](../ui-conventions.md): fields, choices, entering data f
 - **A list shown whole:** A drop-down list of a few fixed choices, such as New column's Type, shows every choice, never cut with its last half hidden. Where the window has too little room, it is held to the room left and scrolls inside itself, as a menu does.
   - **Drawn by:** `wholeList` in `apps/web/src/theme.ts`, spread on each such `Select`: New column's Type in `apps/web/src/column-dialog.tsx`, and a release's Colour in `apps/web/src/release-dialogs.tsx`. A list someone types into to find a choice, such as a time zone, keeps Mantine's height.
   - **Example:** On People, select New column, then open Type.
+- **Columns grouped by kind:** A list choosing one of a table's columns, such as a calculated column's Start, groups them under headings naming their kind, such as Cycle columns, Month columns and Date columns, each kind's columns in the table's order. Its own values, such as A fixed date and Today, come last, under no heading.
+  - **Drawn by:** `CalculationFields` in `apps/web/src/calculation-fields.tsx` and `TeamFields` in `apps/web/src/team-fields.tsx`.
+  - **Example:** On Features, select New column, choose Calculated team size in Type, then open Start.
 - **A list shut until it's used:** A Select's list opens once the field is clicked or typed in, or opened from the keyboard, such as with the Down arrow, never as the field takes focus, where it would cover the fields and buttons under it.
   - **Drawn by:** The theme, through `Select.extend` in `apps/web/src/theme.ts`.
   - **Example:** On Releases, open Harbor 3's details and select the pencil beside Cycles.

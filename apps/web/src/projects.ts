@@ -700,3 +700,13 @@ export const tableChoices = (
   },
   effortConversions,
 });
+
+// What a plan table's team sizes and end dates work from, where the page has the planning settings
+// and the schedules, and the reader sees the settings.
+export const teamSourcesOf = ({
+  teamSize,
+  streams,
+}: Partial<Pick<TableChoices, "teamSize" | "streams">>) =>
+  teamSize === undefined || streams === undefined
+    ? undefined
+    : { settings: teamSize, streams };
