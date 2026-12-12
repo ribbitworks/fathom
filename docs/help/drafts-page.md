@@ -106,7 +106,7 @@ A rejected draft that couldn't go back to its maker stays under **All drafts**. 
 
 Changes are linked when one uses another, such as a new choice in a new list, or when you made them in one step, such as filling a planned hire. If a linked change is hidden by your search or filter, you can't tick the change until you show it.
 
-If someone else changed the same value meanwhile, Fathom asks which to keep. See [Drafts](drafts.md#when-someone-else-changed-it-too).
+If someone else's draft of the same value is waiting for approval, your change stays under **Private**. If their change was approved meanwhile, Fathom asks which to keep. See [Drafts](drafts.md#when-someone-else-changed-it-too).
 
 You're done when the changes leave **Private**. They now wait for approval, under **All drafts**, rejected ones included. A change you made under another role that your current role can't make stays under **Private**; switch roles to submit it.
 

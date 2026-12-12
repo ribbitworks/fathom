@@ -25,4 +25,21 @@ describe("what publishing did", () => {
       "Nothing was submitted. 1 value was given up, since its column was removed.",
     );
   });
+
+  it.each([
+    [0, 0, 1, "Nothing was submitted. 1 change waits for another's draft."],
+    [0, 0, 2, "Nothing was submitted. 2 changes wait for another's draft."],
+    [2, 0, 1, "Submitted 2 changes. 1 waits for another's draft."],
+    [
+      1,
+      1,
+      2,
+      "Submitted 1 change. 1 needs another role. 2 wait for another's draft.",
+    ],
+  ])(
+    "says it submitted %i, left %i for another role and %i for another's draft",
+    (total, left, waiting, words) => {
+      expect(publishedWords({ total, left, waiting })).toBe(words);
+    },
+  );
 });

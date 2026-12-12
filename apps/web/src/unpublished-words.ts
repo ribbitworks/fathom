@@ -13,22 +13,26 @@ export const changeCount = (total: number) =>
   total === 1 ? "1 change" : `${count(total)} changes`;
 
 // What submitting did, as its notification says, with the changes it left since the acting role
-// may not make them, and those it gave up.
+// may not make them, those another account's waiting draft holds, and those it gave up. After
+// nothing submitted, each count names its changes; after some, the number alone.
 export function publishedWords({
   total,
   left,
+  waiting = 0,
   givenUp = [],
 }: UnpublishedPublished): string {
-  const gaveUp = givenUpSentence(givenUp);
-  if (left === 0) {
-    return total === 0
-      ? `Nothing was submitted.${gaveUp}`
-      : `Submitted ${changeCount(total)}.${gaveUp}`;
-  }
-  if (total === 0) {
-    return `Nothing was submitted. ${left === 1 ? "1 change needs" : `${count(left)} changes need`} another role.${gaveUp}`;
-  }
-  return `Submitted ${changeCount(total)}. ${left === 1 ? "1 needs" : `${count(left)} need`} another role.${gaveUp}`;
+  const counted = (n: number) => (total === 0 ? changeCount(n) : count(n));
+  const done =
+    total === 0 ? "Nothing was submitted." : `Submitted ${changeCount(total)}.`;
+  const needs =
+    left === 0
+      ? ""
+      : ` ${counted(left)} ${left === 1 ? "needs" : "need"} another role.`;
+  const waits =
+    waiting === 0
+      ? ""
+      : ` ${counted(waiting)} ${waiting === 1 ? "waits" : "wait"} for another's draft.`;
+  return `${done}${needs}${waits}${givenUpSentence(givenUp)}`;
 }
 
 const verbs = new Map([

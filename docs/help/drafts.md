@@ -55,7 +55,9 @@ You're done when the record's violet ring turns into a yellow dot, once submitte
 
 ## When Someone Else Changed It Too
 
-Others can change a record while you change it. If someone else changed the same value, and submitted it, after you made your change, submitting asks which to keep before it submits anything. For each value, it says who else changed it, such as "Ana Brandt also changed Kai Lindqvist's Site.", then shows two sides: yours on the left, marked **Private**, and theirs on the right, with who changed it.
+Others can change a record while you change it. If someone else's draft of the same value is waiting for approval, your change stays under **Private** when you submit, and the notification says how many wait for another's draft. Submit it again once that draft is approved, rejected or discarded.
+
+If someone else's change to the same value was approved, or rejected where it stands, after you made your change, submitting asks which to keep before it submits anything. For each value, it says what else changed, such as "Someone else also changed Kai Lindqvist's Site.", then shows two sides: yours on the left, marked **Private**, and theirs on the right, marked **Live**, or with who changed it and **rejected**.
 
 1. Submit, from **Private** in the top bar, a record's **⋯** menu or the **Drafts** page.
 1. For each value, select the one to keep. If one of you removed the record, choose between the removal and the other's change.

@@ -46,7 +46,8 @@ async function discardDraft(page: Page, id: string) {
 }
 
 // The Workforce Administrator's private rename of someone with no draft, and the Engineering
-// Director's rename of them since, published; then the test, then both taken back.
+// Director's rename of them since, published and approved, since a waiting draft would hold the
+// private rename; then the test, then any draft left taken back.
 async function withClash(
   page: Page,
   browser: Browser,
@@ -80,10 +81,13 @@ async function withClash(
     await ok(
       send(director, "POST", "/api/unpublished/publish", personOnly(person.id)),
     );
+    await ok(
+      send(director, "POST", "/api/drafts/approval", { people: [person.id] }),
+    );
     await test({ id: person.id, mine, theirs });
   } finally {
     await send(page, "POST", "/api/unpublished/discard", personOnly(person.id));
-    await discardDraft(director, person.id);
+    await discardDraft(page, person.id);
     await directorContext.close();
   }
 }
@@ -93,7 +97,7 @@ test("asks which name to keep of a person someone else renamed since, and publis
   browser,
 }) => {
   // Given the Workforce Administrator's private rename of someone with no draft, and the
-  // Engineering Director's rename of them since, published
+  // Engineering Director's rename of them since, approved
   await withClash(page, browser, async ({ id, mine, theirs }) => {
     // When Submit for approval… is chosen in the person's row menu
     await page.goto(`/people?search=${encodeURIComponent(mine)}`);
@@ -108,13 +112,13 @@ test("asks which name to keep of a person someone else renamed since, and publis
     // Then a question shows both names, with Submit turned off and why
     const dialog = page.getByRole("dialog", { name: "Submit 1 change?" });
     await expect(dialog).toContainText(
-      /Engineering Director also changed .+'s Name\./u,
+      /Someone else also changed .+'s Name\./u,
     );
     const sides = dialog.getByRole("radiogroup", { name: /^Name of /u });
     await expect(sides).toContainText(mine);
     await expect(sides).toContainText("Private");
     await expect(sides).toContainText(theirs);
-    await expect(sides).toContainText("Engineering Director, waiting");
+    await expect(sides).toContainText("Live");
     const publish = dialog.getByRole("button", { name: "Submit 1 change" });
     await expect(publish).toBeDisabled();
     await expect(publish).toHaveAccessibleDescription(
@@ -161,7 +165,7 @@ test("puts focus back on Private in the top bar once the question is left", asyn
   browser,
 }) => {
   // Given the Workforce Administrator's private rename of someone the Engineering Director renamed
-  // since, published
+  // since, approved
   await withClash(page, browser, async () => {
     await page.reload();
     const privately = page.getByRole("button", {
@@ -193,7 +197,7 @@ test("puts focus back on the Drafts page's Submit once the question is left", as
   browser,
 }) => {
   // Given the Workforce Administrator's private rename of someone the Engineering Director renamed
-  // since, published, ticked on the Drafts page
+  // since, approved, ticked on the Drafts page
   await withClash(page, browser, async ({ mine }) => {
     await page.goto("/drafts?tab=unpublished");
     await page

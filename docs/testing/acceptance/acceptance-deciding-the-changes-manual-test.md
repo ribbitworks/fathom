@@ -122,7 +122,7 @@ Run the test cases in order, in about 35 minutes, straight after [Staffing the W
   - **Expected:** The side panel is headed `Fictional Lamp Schedule`.
   - **Notes:**
 
-### DECIDE-02: A Feature Is Taken Off the Proposal, and Submitting Asks Which Owner to Keep
+### DECIDE-02: A Feature Is Taken Off the Proposal, and Submitting Leaves the Owner Waiting
 
 **Account:** Product Manager, `priya.lund@fathom.test`, the same as DECIDE-06.
 
@@ -162,27 +162,13 @@ Run the test cases in order, in about 35 minutes, straight after [Staffing the W
   - **Expected:** The first row's last line reads "Reason: Fictional reason: the bid covers tide times only".
   - **Notes:**
 
-- [ ] `14CB` Select **Private (3)** in the top bar, then **Submit 3 changes for approval…**.
+- [ ] `377A` Select **Private (3)** in the top bar, then **Submit 3 changes for approval…**.
   - **Expected:**
-    - A dialog titled "Submit 3 changes?" opens.
-    - Its first line reads "Tomas Reed also changed Fictional Pier Lights's Owner.", then "It was Odile Brandt." in grey.
-    - Under it, two sides: `Ada Quill`, with "Private" under the name, and `Dara Finch`, with "Tomas Reed, waiting" under the name.
-    - **Submit 3 changes** is greyed out.
+    - A notification reads "Submitted 2 changes. 1 waits for another's draft."
+    - The top bar shows **Private (1)**.
   - **Notes:**
 
-- [ ] `5B14` Select the side that reads `Dara Finch`.
-  - **Expected:**
-    - That side is filled in blue.
-    - **Submit 3 changes** is no longer greyed out.
-  - **Notes:**
-
-- [ ] `AEBC` Select **Submit 3 changes** in the dialog.
-  - **Expected:**
-    - A notification says "Submitted 2 changes."
-    - The Private button is gone.
-  - **Notes:**
-
-### DECIDE-03: The Product Manager Approves the Others' Drafts of the Plan
+### DECIDE-03: The Product Manager Approves the Others' Drafts of the Plan, Then Is Asked Which Owner to Keep
 
 **Account:** Product Manager, `priya.lund@fathom.test`, the same as DECIDE-02.
 
@@ -227,6 +213,26 @@ Run the test cases in order, in about 35 minutes, straight after [Staffing the W
   - **Expected:**
     - A notification says "Approved 5 drafts."
     - The two rows of the Product Manager's own drafts are left.
+  - **Notes:**
+
+- [ ] `4E85` Select **Private (1)** in the top bar, then **Submit 1 change for approval…**.
+  - **Expected:**
+    - A dialog titled "Submit 1 change?" opens.
+    - Its first line reads "Someone else also changed Fictional Pier Lights's Owner.", then "It was Odile Brandt." in grey.
+    - Under it, two sides: `Ada Quill`, with "Private" under the name, and `Dara Finch`, with "Live" under the name.
+    - **Submit 1 change** is greyed out.
+  - **Notes:**
+
+- [ ] `0A2C` Select the side that reads `Dara Finch`.
+  - **Expected:**
+    - That side is filled in blue.
+    - **Submit 1 change** is no longer greyed out.
+  - **Notes:**
+
+- [ ] `54B5` Select **Submit 1 change** in the dialog.
+  - **Expected:**
+    - A notification says "Nothing was submitted."
+    - The Private button is gone.
   - **Notes:**
 
 ### DECIDE-04: The Engineering Director Approves the Rest
