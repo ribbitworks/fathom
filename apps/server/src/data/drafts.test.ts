@@ -179,13 +179,17 @@ describe("the viewer's taking back of published drafts, as a read shows it", () 
     );
   });
 
-  it("leaves out taking back a published draft that adds the record, which has nothing to show", () => {
+  it("gives taking back a published draft that adds the record, which shows as that draft adds it", () => {
     const rows = {
       published: [{ ...published("release", "r-1", 1), action: "created" }],
       own: [unpublished("release", "r-1", 2, { fields: {} })],
     };
 
-    expect(takingBackOfKind("release", rows).size).toBe(0);
+    expect(takingBackOfKind("release", rows).get("r-1")).toMatchObject({
+      action: "changed",
+      fields: {},
+      shared: { action: "created" },
+    });
   });
 });
 

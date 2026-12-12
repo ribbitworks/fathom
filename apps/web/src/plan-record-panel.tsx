@@ -46,7 +46,7 @@ import {
 } from "./projects.ts";
 import { ScopeHistory } from "./scope-history.tsx";
 import { type AddsByKey, withAdding } from "./add-from-panel.tsx";
-import { recordsAsShown, withOwnDrafts } from "./live-records.ts";
+import { addedOnly, recordsAsShown, withOwnDrafts } from "./live-records.ts";
 import {
   type ActivitiesOf,
   listingActivities,
@@ -376,7 +376,7 @@ function PlanningColourRow({
     !choices.featureTeamColours.has(record.featureTeamId)
       ? undefined
       : featureTeamColour(choices, record.featureTeamId);
-  const settable = draft?.action !== "created" && draft?.action !== "deleted";
+  const settable = !addedOnly(draft) && draft?.action !== "deleted";
   return (
     <ColourRow
       colour={record.colour}

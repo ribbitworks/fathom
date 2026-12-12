@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   approver,
   closeHireTests,
+  draftHire,
   editor,
   hireSeen,
   liveHire,
@@ -76,6 +77,34 @@ describe("a private change to a planned hire over a published draft", () => {
         fields: expect.objectContaining({
           targetDate: "2027-05-01",
         }) as unknown,
+      },
+    });
+    await send(editor, "POST", "/api/unpublished/discard");
+  });
+
+  it("comes as taking a waiting new hire back, once its maker discards it privately", async () => {
+    // Given a hire the editor adds, published and waiting
+    const { id } = await draftHire({ targetDate: "2027-04-01" });
+
+    // When the editor discards it privately
+    const discarded = await send(
+      editor,
+      "DELETE",
+      `/api/planned-hires/${id}/draft`,
+      undefined,
+      { publish: false },
+    );
+    expect(discarded.statusCode, discarded.body).toBe(200);
+
+    // Then the editor still reads it, as taking back the published addition
+    expect(await hireSeen(id, editor)).toMatchObject({
+      targetDate: "2027-04-01",
+      draft: {
+        action: "changed",
+        changed: [],
+        unpublished: true,
+        takesBack: true,
+        shared: { action: "created" },
       },
     });
     await send(editor, "POST", "/api/unpublished/discard");

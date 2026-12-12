@@ -363,9 +363,11 @@ export const ownChanges = <Rec, Change extends { key: string }>(
         );
       });
 
-// Whether a published draft a private change stands over changes a column's value.
+// Whether a published draft a private change stands over changes a column's value: every one, where
+// it adds the record.
 export const sharedChanges = <Rec>(
   column: { value: (record: Rec) => unknown },
   shared: Rec,
-  live: Rec,
-): boolean => !sameValue(column.value(shared), column.value(live));
+  live: Rec | undefined,
+): boolean =>
+  live === undefined || !sameValue(column.value(shared), column.value(live));

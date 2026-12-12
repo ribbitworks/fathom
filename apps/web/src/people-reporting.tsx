@@ -26,6 +26,7 @@ import {
 import { leftWarning } from "./status-mark.tsx";
 import type { CellValue } from "./table-view.ts";
 import { madeOnce } from "./made-once.ts";
+import { addedOnly } from "./live-records.ts";
 
 // What a planned hire has but a person does not.
 export const hiresOnly = (kind: string) => kind === hireKind;
@@ -44,7 +45,7 @@ const markedLive = (person: Person) =>
 // such as loops.
 const mayManage = (person: Person, today: string) =>
   !removedWhenApplied(person) &&
-  person.draft?.action !== "created" &&
+  !addedOnly(person.draft) &&
   !isPending(person) &&
   markedLive(person) &&
   !leftBy(person, today);

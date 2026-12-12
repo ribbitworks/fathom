@@ -34,6 +34,7 @@ import classes from "./record-details.module.css";
 import { noOthers } from "./record-table.ts";
 import { type Editing, labelId } from "./record-editing.tsx";
 import type { EmploymentAhead } from "./allocation-rows.ts";
+import { addedOnly } from "./live-records.ts";
 
 // A feature or an activity that can be allocated, as the picker offers it.
 export interface WorkOption {
@@ -76,7 +77,7 @@ export function workOptions({
   const nameOf = (named: readonly Named[], id: string | null) =>
     named.find((each) => each.id === id)?.name;
   const live = <Work extends PlanWork>(works: readonly Work[]) =>
-    works.filter((work) => work.draft?.action !== "created");
+    works.filter((work) => !addedOnly(work.draft));
   const described = (...parts: (string | undefined)[]) =>
     parts.filter((part) => part !== undefined).join(", ");
   return [

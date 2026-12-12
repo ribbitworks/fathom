@@ -229,7 +229,7 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
   // Under a private change over a published draft, the record as that draft has it, as everyone
   // else sees it, its marks on the values that draft changes. Assistive technology hears the
   // private row and the Live values instead.
-  const sharedRow = (key: string, shared: Rec, liveRecord: Rec) => {
+  const sharedRow = (key: string, shared: Rec, liveRecord: Rec | undefined) => {
     const draft = shared.draft as DraftOf<Rec>;
     const rejected = draft.state === "rejected";
     return (

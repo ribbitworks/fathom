@@ -194,6 +194,30 @@ describe("drafts of people, until published", () => {
     await discard(alice);
   });
 
+  it("come as taking back a waiting new person, once its maker discards it privately", async () => {
+    const [added = ""] = await draftPeople(alice, [
+      "Fictional Waiting Newcomer",
+    ]);
+    await publish(alice);
+    await saved(alice, "DELETE", `/api/people/${added}/draft`);
+
+    expect(await personOf(alice, added)).toMatchObject({
+      preferredName: "Fictional Waiting Newcomer",
+      draft: {
+        action: "changed",
+        changed: [],
+        unpublished: true,
+        takesBack: true,
+        shared: { action: "created" },
+      },
+    });
+    expect((await personOf(approver, added))?.draft).toMatchObject({
+      action: "created",
+      state: "waiting",
+    });
+    await discard(alice);
+  });
+
   it("put the published draft back once its maker discards their taking back of it", async () => {
     const [person = ""] = await livePeople(1);
     await saved(alice, "PATCH", `/api/people/${person}`, {

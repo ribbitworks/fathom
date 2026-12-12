@@ -4,6 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  addedOnly,
   countedRecords,
   discardedRecord,
   liveFields,
@@ -186,16 +187,51 @@ describe("a record once its draft is discarded", () => {
     expect(discardedRecord(record, liveGadgets)).toEqual(record);
   });
 
-  it("is none where the draft only adds it", () => {
-    const added = gadget("g1", {
+  const adding = (more: object = {}) =>
+    gadget("g1", {
+      values: { f1: ["c2"] },
       draft: {
         ...waiting,
         action: "created",
-        changed: [],
+        changed: ["name", "f1"],
         live: { values: {}, links: {} },
+        ...more,
       },
     });
-    expect(discardedRecord(added, liveGadgets)).toBeUndefined();
+
+  it("is none where the draft only adds it privately", () => {
+    expect(
+      discardedRecord(adding({ unpublished: true }), liveGadgets),
+    ).toBeUndefined();
+  });
+
+  it("is, under a published draft adding it, as that draft adds it under the user's taking back of it", () => {
+    // Given g1 only drafted to be added, published
+    // When its maker discards the draft
+    const taken = discardedRecord(adding(), liveGadgets);
+
+    // Then it stays as the draft adds it, taking back an addition, and is not live
+    expect(taken?.values).toEqual({ f1: ["c2"] });
+    expect(taken?.draft).toMatchObject({
+      action: "changed",
+      changed: [],
+      unpublished: true,
+      takesBack: true,
+      shared: { action: "created", changed: ["name", "f1"] },
+    });
+    expect(liveGadgets(taken === undefined ? [] : [taken])).toEqual([]);
+
+    // And everyone else sees the addition still waiting
+    const [shared] = withPrivateUndone(
+      taken === undefined ? [] : [taken],
+      liveGadgets,
+    );
+    expect(shared?.values).toEqual({ f1: ["c2"] });
+    expect(shared?.draft).toMatchObject({
+      action: "created",
+      state: "waiting",
+    });
+    expect(shared?.draft?.takesBack).toBeUndefined();
   });
 
   it("is none where the records as they are live leave it out", () => {
@@ -483,5 +519,20 @@ describe("the live columns", () => {
       { ...column, id: "f4" },
       { ...column, id: "f3" },
     ]);
+  });
+});
+
+describe("whether a record is only drafted to be added", () => {
+  it("is, under a draft adding it or the user's private discard of a waiting addition, and not otherwise", () => {
+    const discarding = (action: "created" | "changed") => ({
+      action: "changed",
+      takesBack: true,
+      shared: { action },
+    });
+    expect(addedOnly({ action: "created" })).toBe(true);
+    expect(addedOnly(discarding("created"))).toBe(true);
+    expect(addedOnly(discarding("changed"))).toBe(false);
+    expect(addedOnly({ action: "changed" })).toBe(false);
+    expect(addedOnly(undefined)).toBe(false);
   });
 });

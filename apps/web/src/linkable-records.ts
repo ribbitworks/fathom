@@ -30,6 +30,7 @@ import {
 } from "./projects.ts";
 import type { LinkableRecords } from "./added-columns.ts";
 import type { GridRecord } from "./record-table.ts";
+import { addedOnly } from "./live-records.ts";
 
 const byName = new Intl.Collator(undefined, { sensitivity: "base" });
 
@@ -51,9 +52,7 @@ export function linkableChoices<Rec extends GridRecord, Offered extends Choice>(
 ): Offered[] {
   return byLabel(
     records
-      .filter(
-        (record) => record.draft?.action !== "created" && !isPending(record),
-      )
+      .filter((record) => !addedOnly(record.draft) && !isPending(record))
       .map((record) =>
         offer(record, record.draft?.action === "deleted" || gone(record)),
       ),
