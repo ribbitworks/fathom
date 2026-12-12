@@ -208,6 +208,25 @@ describe("a schedule's draft in its row's menu", () => {
     expect(await detailsOf("Fictional Earlier")).toBeDefined();
   });
 
+  it("says nothing once the discard of a published addition is saved, since it is seen in place", async () => {
+    // Given a schedule only drafted to be added, published and waiting
+    const added = fictionalStream({
+      draft: recordDraft({ action: "created" }),
+    });
+    const { fetch } = await openStream([added], {
+      can: editsAll,
+      answers: { [`DELETE ${draftPath}`]: savedAs },
+    });
+    await chooseRowAction("Discard draft");
+    // The schedules are read again once the discard is saved.
+    await waitFor(() => {
+      expect(
+        fetch.mock.calls.filter(([url]) => url === "/api/release-streams"),
+      ).toHaveLength(2);
+    });
+    expect(screen.queryByText(/^Discarded the draft/u)).toBeNull();
+  });
+
   it("marks the schedule's details, live only, as its Live row, under a private discard of its waiting draft", async () => {
     serverAnswers({
       "GET /api/session": signedIn,
