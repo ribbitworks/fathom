@@ -178,8 +178,8 @@ export const featuresColumn = <
   };
 };
 
-// How a tab saves a change, saying once saved what it did, and discards a draft, which shows at
-// once.
+// A discard is apart from other changes since it shows the record at once, before the server
+// answers.
 export interface TabChanges {
   run: (work: () => Promise<unknown>, done: string) => void;
   discard: (ref: RecordRef) => void;

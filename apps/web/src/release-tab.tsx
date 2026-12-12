@@ -114,7 +114,7 @@ function ReleaseDetails({
   onFeatures: (at: FeaturesAt) => void;
   showIn: ShowIn;
   rows: ReleaseDetailRows;
-  // The draft the release's values are marked by in the view.
+  // Marks the values as the view's rows mark them, so under Live only as the Live row does.
   draft: ReleaseRow["draft"];
   canEdit: boolean;
   onChange: (part: ReleasePart) => void;
@@ -248,7 +248,6 @@ function ReleasePanel({
   onClose: () => void;
 }) {
   const ownDraft = markingDraft(rows.drafted.draft, view.show);
-  const slot = markingDraft(release.draft, view.show);
   return (
     <RecordPanel
       id={panelId}
@@ -260,10 +259,10 @@ function ReleasePanel({
       }
       narrow={narrow}
       draft={slotDraft(
-        slot,
+        release.draft,
         new Set([...releaseRowFields, ...added.fields.map(({ id }) => id)]),
       )}
-      nameDraft={slot}
+      nameDraft={release.draft}
       onClose={onClose}
     >
       <ReleaseDetails
