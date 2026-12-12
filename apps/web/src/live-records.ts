@@ -15,8 +15,8 @@ import {
   type Show,
   withoutRemovals,
 } from "@fathom/shared";
-import { withoutColumnValues } from "./added-columns.ts";
-import { addedByDraft } from "./drafts.ts";
+import { columnValueFields, withoutColumnValues } from "./added-columns.ts";
+import { addedByDraft, pendingDraft } from "./drafts.ts";
 import { ownChanges } from "./grid-drafts.ts";
 import { draftedLists, liveLists } from "./lists.ts";
 import type { CountedDrafts } from "./metrics-panel.tsx";
@@ -360,6 +360,78 @@ export function withPrivateUndone<Rec extends GridRecord>(
     };
     return [{ ...back, draft }];
   });
+}
+
+// The values a published draft gives a record, laid out as the draft's live ones are: each field it
+// changes, and in each map of added columns' values, the columns it changes.
+function draftValues(
+  record: object,
+  live: object,
+  changed: readonly string[],
+): Record<string, unknown> {
+  const held = new Map<string, unknown>(Object.entries(record));
+  return Object.fromEntries(
+    Object.keys(live).map((key) => {
+      const value = held.get(key);
+      return [
+        key,
+        columnValueFields.has(key)
+          ? Object.fromEntries(
+              Object.entries(value ?? {}).filter(([column]) =>
+                changed.includes(column),
+              ),
+            )
+          : value,
+      ];
+    }),
+  );
+}
+
+// A record once the user discards its draft, shown at once as the server will answer: gone where the
+// draft adds it; as it is live where the draft is a private change over no published draft; with
+// the published draft back where it is the user's taking back of that draft; and otherwise as it is
+// live, under the user's private change taking back the published draft.
+export function discardedRecord<
+  Rec extends GridRecord & { draft?: { live: object } | undefined },
+>(
+  record: Rec,
+  liveRecords: (records: readonly Rec[]) => Rec[],
+): Rec | undefined {
+  const { draft } = record;
+  if (draft?.action === "created") return undefined;
+  if (draft?.takesBack === true) {
+    return withPrivateUndone([record], liveRecords)[0];
+  }
+  const [live] = liveRecords([record]);
+  if (draft === undefined || live === undefined) return live;
+  const shared =
+    draft.unpublished === true
+      ? draft.shared
+      : {
+          action: draft.action,
+          state: draft.state,
+          fields: draftValues(record, draft.live, draft.changed),
+          changed: draft.changed,
+          changedBy: draft.changedBy,
+          reason: draft.reason,
+        };
+  if (shared === undefined) return live;
+  return {
+    ...live,
+    draft: {
+      ...draft,
+      ...pendingDraft("changed", draft.live),
+      // A record as it is live uses nothing a draft adds.
+      ...("uses" in draft ? { uses: [] } : {}),
+      changedBy: Object.fromEntries(draft.changed.map((key) => [key, null])),
+      reason: undefined,
+      needsOtherApprover: undefined,
+      unpublished: true,
+      takesBack: true,
+      discardable: true,
+      shared,
+    },
+  };
 }
 
 // What a record's draft changes itself: for a private change over a published draft, each change

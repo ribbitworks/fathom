@@ -135,6 +135,8 @@ export function withPendingChange<
       changed: [...fields],
       live: Object.fromEntries(live),
       unpublished: true,
+      // A change made under a taking back changes values, so no longer takes the draft back.
+      takesBack: undefined,
       saving: true,
     };
   }

@@ -17,6 +17,7 @@ interface Row {
     action: string;
     state?: string;
     unpublished?: boolean;
+    takesBack?: boolean | undefined;
     changed: readonly string[];
     live: Record<string, unknown>;
   };
@@ -100,6 +101,13 @@ describe("a change to a record with no draft", () => {
 });
 
 describe("a change to the user's own unpublished draft", () => {
+  it("no longer takes back the published draft once it changes a value", () => {
+    const record = row({ draft: { ...own([], {}), takesBack: true } });
+    const draft = drafted(record, { name: "New" }, { name: "New" });
+    expect(draft).toMatchObject({ changed: ["name"], unpublished: true });
+    expect(draft?.takesBack).toBeUndefined();
+  });
+
   it("adds the field, keeping the live value of one already changed", () => {
     const record = row({ name: "New", draft: own(["name"], { name: "Old" }) });
     expect(

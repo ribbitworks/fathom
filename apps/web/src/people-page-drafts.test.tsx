@@ -435,6 +435,39 @@ describe("drafts", () => {
     });
   });
 
+  it("shows a person's draft discarded as taken back privately, over it, before the server answers", async () => {
+    await openPeople({
+      "GET /api/people": () =>
+        Response.json({
+          people: [
+            {
+              ...avery,
+              draft: draftOf({
+                action: "changed",
+                changed: ["preferredName"],
+                live: { preferredName: "Avery Live", values: {} },
+              }),
+            },
+            blake,
+          ],
+          fields: [site, role],
+          order,
+        }),
+      "DELETE /api/people/p1/draft": () => new Promise<Response>(() => {}),
+    });
+    focusCell("p1", "employeeId");
+    await userEvent.keyboard("{Shift>}{F10}{/Shift}");
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Discard draft" }),
+    );
+    await waitFor(() => {
+      expect(document.body.textContent).toContain(
+        "Discards the draft, private",
+      );
+    });
+    expect(screen.getAllByText("Avery Live").length).toBeGreaterThan(0);
+  });
+
   it("discards the draft of someone only drafted to be added, offering Undo", async () => {
     const fetch = await openPeople({
       "GET /api/people": () =>
