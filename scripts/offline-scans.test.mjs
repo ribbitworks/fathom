@@ -120,8 +120,9 @@ function prepared() {
   writeFileSync(join(folder, "security-fixes-date"), "2026-11-07\n");
 }
 
-function run(script, args, environment = {}) {
-  const result = spawnSync("bash", [`scripts/${script}`, ...args], {
+// Runs bash with the arguments given in the throwaway repository, with the stand-ins first on its path.
+function bash(args, environment = {}) {
+  const result = spawnSync("bash", args, {
     cwd: root,
     encoding: "utf8",
     env: {
@@ -133,6 +134,9 @@ function run(script, args, environment = {}) {
   });
   return { ...result, calls: readFileSync(log, "utf8").split("\n") };
 }
+
+const run = (script, args, environment = {}) =>
+  bash([`scripts/${script}`, ...args], environment);
 
 function onlyReport() {
   const reports = join(root, "output", "security");
@@ -247,6 +251,33 @@ describe("the security report offline", () => {
     assert.ok(
       !result.calls.some((call) => call.startsWith("run ")),
       result.calls.join("\n"),
+    );
+  });
+});
+
+describe("the copy the scanners read", () => {
+  // Writes the archive, then a zero block a moment later, as a busy machine's full pipe takes tar's
+  // last record in two parts; reading tar stops at the end of the archive, before the rest.
+  const lateTar = `#!/usr/bin/env bash
+if [[ "$1" == -c* ]]; then
+  /usr/bin/tar "$@"
+  sleep 0.3
+  head -c 512 /dev/zero
+else
+  exec /usr/bin/tar "$@"
+fi
+`;
+
+  it("is made though the end of tar's stream arrives after the archive's end", () => {
+    writeFileSync(join(root, "bin", "tar"), lateTar, { mode: 0o755 });
+    const result = bash([
+      "-c",
+      "set -euo pipefail && source scripts/lib.sh && make_scan_copy",
+    ]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(
+      existsSync(join(result.stdout.trim(), "scripts", "lib.sh")),
+      result.stdout,
     );
   });
 });

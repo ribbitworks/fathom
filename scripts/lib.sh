@@ -531,7 +531,9 @@ make_scan_copy() {
   local copy
   mkdir -p .tmp && chmod 700 .tmp || return 1
   copy="$(mktemp -d "$PWD/.tmp/scan.XXXXXX")" || return 1
-  list_project_files . | tar -cf - -T - | tar -xf - -C "$copy" || {
+  # Reading tar stops at the archive's end, and a writer whose last record a full pipe splits would
+  # find the pipe closed, so what follows the end is read too.
+  list_project_files . | tar -cf - -T - | { tar -xf - -C "$copy" && cat >/dev/null; } || {
     rm -rf "$copy"
     fail "Could not copy the project's files to $copy"
   }
