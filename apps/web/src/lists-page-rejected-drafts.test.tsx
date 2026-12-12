@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for a choice's rejected draft on the Lists page: its reason in its menu, and resubmitting it,
-// a removal included.
+// Tests for a choice's rejected draft on the Lists page: its reason in its menu, resubmitting it, a
+// removal included, and its list's mark under Drafts applied.
 
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
@@ -91,5 +91,62 @@ describe("a choice's rejected draft on the Lists page", () => {
     });
   });
 
-  // Opens the menu of a list's drafts, beside its name in the panel, once no other menu is open.
+  it("marks a list's choices under Drafts applied by the drafts it shows, leaving out those rejected back to the user", async () => {
+    // Given a choice added and a new order, both rejected back to the user, and another's waiting
+    // change to a choice
+    const givenBack = {
+      state: "rejected",
+      reason: "Fictional reason",
+      unpublished: true,
+      madeBy: "Fictional Editor",
+      madeAt: "2026-11-01T10:00:00.000Z",
+    };
+    const sites = {
+      ...locations,
+      choices: [
+        {
+          ...locations.choices[0],
+          draft: {
+            ...givenBack,
+            action: "created",
+            changed: ["label", "description", "retired"],
+            live: {},
+          },
+        },
+        {
+          ...locations.choices[1],
+          label: "Northmere Labs",
+          draft: {
+            state: "waiting",
+            madeBy: "Fictional Approver",
+            madeAt: "2026-11-01T11:00:00.000Z",
+            action: "changed",
+            changed: ["label"],
+            live: { label: "Northmere" },
+          },
+        },
+        ...locations.choices.slice(2),
+      ],
+      orderDraft: {
+        ...givenBack,
+        live: locations.choices.map(({ id }) => id).reverse(),
+      },
+    };
+    serverAnswers({
+      "GET /api/session": editor,
+      "GET /api/lists": () => Response.json({ lists: [sites] }),
+    });
+
+    // When the lists are shown with drafts applied
+    renderApp("/lists?show=drafts");
+    const table = await screen.findByRole("grid", { name: "Lists" });
+
+    // Then the Choices cell is marked as waiting, the rejections taken back
+    const cell = (await within(table).findByText(/Northmere Labs/u)).closest(
+      "[role=gridcell]",
+    );
+    expect(cell?.querySelector("[data-tip]")?.getAttribute("data-tip")).toBe(
+      "Draft",
+    );
+  });
 });

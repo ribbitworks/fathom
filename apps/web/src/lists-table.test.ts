@@ -242,6 +242,42 @@ describe("the rows of lists", () => {
       undefined,
     ]);
   });
+
+  it("marks its choices under Drafts applied by the drafts it shows, leaving out those rejected back to the user", () => {
+    const givenBack = {
+      state: "rejected" as const,
+      reason: "Fictional reason",
+      unpublished: true,
+    };
+    const row = rowOf(
+      list("l1", {
+        choices: [
+          choice("c1", "Harbourside", {
+            draft: addedChoice(
+              "Fictional Editor",
+              "2026-11-01T10:00:00.000Z",
+              givenBack,
+            ),
+          }),
+          choice("c2", "Northmere Labs", {
+            draft: {
+              ...made("Fictional Approver", "2026-11-01T11:00:00.000Z"),
+              action: "changed",
+              changed: ["label"],
+              live: { label: "Northmere" },
+            },
+          }),
+        ],
+        orderDraft: {
+          ...made("Fictional Editor", "2026-11-01T09:00:00.000Z"),
+          ...givenBack,
+          live: ["c2", "c1"],
+        },
+      }),
+      "drafts",
+    );
+    expect(row.choicesMark).toEqual({ action: "changed", state: "waiting" });
+  });
 });
 
 describe("the table's columns", () => {
