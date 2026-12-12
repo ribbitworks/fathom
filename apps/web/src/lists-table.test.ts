@@ -276,10 +276,7 @@ describe("the rows of lists", () => {
       }),
       "drafts",
     );
-    expect([row.draft?.state, row.draft?.unpublished]).toEqual([
-      "waiting",
-      false,
-    ]);
+    expect(row.choicesMark).toEqual({ action: "changed", state: "waiting" });
   });
 });
 
