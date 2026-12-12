@@ -17,13 +17,7 @@ import {
 import { Anchor, Button, Group, Loader, Stack } from "@mantine/core";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import {
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import {
   columnDraftActions,
   columnRemover,
@@ -53,7 +47,6 @@ import {
   usePersonNotes,
   useOpenOnceListed,
   useShownId,
-  useTodaysPeople,
 } from "./person-editing.tsx";
 import { useDiscardQuestion } from "./discard-question.tsx";
 import {
@@ -87,8 +80,8 @@ import {
 import { focusWhereOpened } from "./details-focus.ts";
 import { focusTableOrHeading } from "./grid-row.tsx";
 import { fillHire } from "./hires.ts";
-import { isHire, noticeName, peopleAndHiresParts } from "./people-rows.ts";
-import { HiddenCount } from "./hidden-rows-shown.tsx";
+import { isHire, noticeName } from "./people-rows.ts";
+import { usePeopleDay } from "./people-day.tsx";
 import {
   type PeopleData,
   peopleQuery,
@@ -102,11 +95,9 @@ import { changesOf, PageChanges } from "./saves-settled.ts";
 import { useSteady } from "./steady.ts";
 import { TableReasonLine, useTurnedOff } from "./turned-off.tsx";
 import { useSavedViews } from "./saved-views.tsx";
-import { formatDay } from "./day-formats.ts";
 import { usePersonTimeline } from "./person-timeline.tsx";
 import { usePeopleColumnWords } from "./people-column-words.ts";
 import { today } from "./today.ts";
-import { changesFromDay, changingOnDay } from "./people-live.ts";
 import { peopleOwnDays } from "./calculation-fields.tsx";
 
 const newColumnId = "column-new";
@@ -145,35 +136,17 @@ export function PeoplePage({
   // The timeline shows people as they are today; a day chosen on the table is for the table alone,
   // and its date row is hidden there.
   const day = tableTimeline.shows ? undefined : dates?.day;
-  // Today as the page opened, which People shows until another day is chosen.
-  const [opened] = useState(today);
-  const query = useQuery(peopleQueryOn(day));
-  // The day the people shown are as of, today while undefined, which stays the last one loaded while
-  // another day's loads, so the rows, their count and what may be changed on them all agree.
-  const [shownDay, setShownDay] = useState(day);
-  if (
-    query.data !== undefined &&
-    !query.isPlaceholderData &&
-    shownDay !== day
-  ) {
-    setShownDay(day);
-  }
-  const hiddenRows = query.data?.hiddenRows;
-  // The people hidden from the role are said after the count of people, which comes first.
-  const countOn = useCallback(
-    (rows: readonly Person[]) => {
-      const [first, ...rest] = peopleAndHiresParts(isHire, rows);
-      return (
-        <>
-          {first}
-          <HiddenCount hidden={hiddenRows} />
-          {rest.map((part) => ` and ${part}`).join("")} on{" "}
-          {formatDay(shownDay ?? opened)}
-        </>
-      );
-    },
-    [shownDay, opened, hiddenRows],
-  );
+  const {
+    query,
+    shownDay,
+    opened,
+    countOn,
+    changesRows,
+    changesFrom,
+    todays,
+    changing,
+    from,
+  } = usePeopleDay({ day, dates, canEdit, open });
   const linked = useLinkable(query.data?.fields, {
     people: query.data?.people,
     hiresFilled: query.data?.hiresFilled,
@@ -181,49 +154,6 @@ export function PeoplePage({
   });
   const effort = useEffortConversions(query.data?.fields);
   const teamColourOf = useTeamColours();
-  // Changes to rows, columns, and anything undated are made on today.
-  const changesRows = canEdit && shownDay === undefined;
-  // Not while another day's people stay on screen as the day's load, since a change is dated
-  // against the people shown.
-  const changesFrom =
-    shownDay !== undefined &&
-    canEdit &&
-    dates?.changes === true &&
-    !query.isPlaceholderData
-      ? shownDay
-      : undefined;
-  const todays = useTodaysPeople({
-    day: shownDay,
-    changesFrom,
-    people: query.data?.people,
-    open,
-  });
-  // Kept the same while the same columns change, though the route gives them anew each drawing.
-  const changingKey =
-    dates?.changing === undefined
-      ? undefined
-      : changingOnDay(
-          dates.changing,
-          dates.changesValues === true,
-          query.data?.fields ?? [],
-        ).join(" ");
-  const changing = useMemo(
-    () =>
-      changingKey === undefined
-        ? undefined
-        : changingKey.split(" ").filter((key) => key !== ""),
-    [changingKey],
-  );
-  const from = useMemo(
-    () =>
-      changesFromDay(
-        changesFrom,
-        todays.data?.people,
-        query.data?.people,
-        changing,
-      ),
-    [changesFrom, todays.data, query.data, changing],
-  );
   const narrow = useNarrow();
   const positionHidden = query.data?.positionHidden === true;
   const saving =
@@ -537,7 +467,7 @@ export function PeoplePage({
             teamColourOf={teamColourOf}
             day={shownDay ?? opened}
             count={countOn}
-            hiddenRows={hiddenRows}
+            hiddenRows={query.data.hiddenRows}
             dataClasses={access.dataClasses}
             withDrafts={withDrafts}
             lookups={lookups}

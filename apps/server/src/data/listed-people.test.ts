@@ -1,35 +1,30 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Unit tests for hiddenWithoutDates, whom a table hides from a reader who doesn't see start and end
-// dates.
+// Unit tests for whom People counts as hidden from a reader who doesn't see dates.
 
 import { describe, expect, it } from "vitest";
-import { hiddenWithoutDates } from "./listed-people.ts";
+import { countedHidden } from "./listed-people.ts";
 
-const today = "2026-06-15";
-const current = { startDate: "2025-01-06", endDate: null };
-const left = { startDate: "2025-01-06", endDate: "2026-06-14" };
-const notStarted = { startDate: "2026-06-16", endDate: null };
+const today = "2026-12-11";
 
-describe("whom a table hides from a reader who doesn't see dates", () => {
-  it.each([
-    ["someone current", current, false],
-    ["someone who has left", left, true],
-    ["someone not yet started", notStarted, true],
-    ["someone leaving today", { ...current, endDate: today }, false],
-    ["someone with no dates", {}, false],
-  ])("on People, hides %s", (_, person, hidden) => {
-    expect(hiddenWithoutDates(person, "people", today)).toBe(hidden);
+describe("counting a person People hides", () => {
+  it("counts someone live yet to start, for a reader who doesn't see dates", () => {
+    expect(countedHidden(false, { startDate: "2027-01-04" }, today)).toBe(true);
   });
 
-  it.each([
-    ["someone current", current, false],
-    ["someone who has left", left, false],
-    ["someone not yet started", notStarted, true],
-  ])(
-    "on another table, hides %s only before they start",
-    (_, person, hidden) => {
-      expect(hiddenWithoutDates(person, "projects", today)).toBe(hidden);
-    },
-  );
+  it("counts no one for a reader who sees dates", () => {
+    expect(countedHidden(true, { startDate: "2027-01-04" }, today)).toBe(false);
+  });
+
+  it("counts neither someone current, someone who has left, nor someone only drafted", () => {
+    expect([
+      countedHidden(false, { startDate: today }, today),
+      countedHidden(
+        false,
+        { startDate: "2020-01-01", endDate: "2021-01-01" },
+        today,
+      ),
+      countedHidden(false, undefined, today),
+    ]).toEqual([false, false, false]);
+  });
 });

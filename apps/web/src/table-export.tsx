@@ -103,8 +103,7 @@ export function useTableExport<
           });
         }
       }),
-    shown.length === 0,
-    hiddenRows,
+    { empty: shown.length === 0, hidden: hiddenRows },
   );
   return (
     <ExportQuestion

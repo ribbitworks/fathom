@@ -152,6 +152,7 @@ export function renderGadgets({
   lists = [colours],
   withDrafts = true,
   canEdit = true,
+  hiddenRows,
 }: {
   gadgets: Gadget[];
   fields?: Field[];
@@ -166,6 +167,7 @@ export function renderGadgets({
   ticks?: RowTicks<Gadget> | undefined;
   withDrafts?: boolean;
   canEdit?: boolean;
+  hiddenRows?: number;
 }): RenderResult {
   return render(
     <MantineProvider theme={testTheme}>
@@ -183,6 +185,7 @@ export function renderGadgets({
         actions={given}
         ticks={ticks}
         withDrafts={withDrafts}
+        hiddenRows={hiddenRows}
       />
     </MantineProvider>,
   );

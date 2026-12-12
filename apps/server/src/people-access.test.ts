@@ -266,20 +266,27 @@ describe("who is listed and what each user sees", () => {
     vi.useFakeTimers({ toFake: ["Date"], now: Date.now() });
     const { cookie } = await editor();
     const viewer = await test.signedIn(generalReader);
-    const hiddenBefore = (await readPeople(viewer.cookie)).hiddenRows ?? 0;
+    const hiddenOf = async () =>
+      (await readPeople(viewer.cookie)).hiddenRows ?? 0;
+    const hiddenBefore = await hiddenOf();
 
-    // Given someone who has left and someone yet to start
-    await addPeople(cookie, [
+    // Given someone who has left, someone yet to start and someone current, all live, and someone
+    // yet to start only drafted
+    for (const dates of [
       { startDate: "2020-01-01", endDate: "2021-01-01" },
       { startDate: "2999-01-01" },
       { startDate: "2020-01-01" },
-    ]);
+    ]) {
+      await addLivePerson(cookie, dates);
+    }
+    await addPerson(cookie, { startDate: "2999-01-01" });
 
-    // Then the general reader is told one more is hidden, not the one who has left, which People
-    // leaves out for everyone, and the manager, who sees everyone, none
+    // Then the general reader is told one more is hidden: not the one who has left, whom People
+    // leaves out for everyone, nor the draft, which is no row yet; and the manager, who sees
+    // everyone, is told of none
     const manager = await test.signedIn("engineering-manager");
     expect([
-      ((await readPeople(viewer.cookie)).hiddenRows ?? 0) - hiddenBefore,
+      (await hiddenOf()) - hiddenBefore,
       (await readPeople(manager.cookie)).hiddenRows,
     ]).toEqual([1, undefined]);
   });

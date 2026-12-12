@@ -15,6 +15,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   errorOf,
   generalApprover,
+  generalReader,
   ok,
   testPosition,
   unique,
@@ -144,6 +145,27 @@ describe("filling a planned hire with a new person", () => {
       );
     },
   );
+
+  it("counts as hidden from a reader without Personal details a future starter, but not one their filled hire stands in for", async () => {
+    // Given a reader who doesn't see start dates
+    const reader = await test.signedIn(generalReader);
+    const hiddenNow = async () =>
+      (
+        await ok<{ hiddenRows?: number }>(
+          await send(reader, "GET", "/api/people"),
+        )
+      ).hiddenRows ?? 0;
+    const before = await hiddenNow();
+
+    // When a hire is filled with someone yet to start, and someone else yet to start is added
+    const id = await hire({ managerId: await person() });
+    await filled(id, newPerson());
+    await approved({ plannedHires: [id] });
+    await person({ startDate: "2099-04-01" });
+
+    // Then only the one with no placeholder is counted, the filler being seen as their hire
+    expect((await hiddenNow()) - before).toBe(1);
+  });
 
   it("names who filled a hire on today's read alone", async () => {
     // Given a hire filled with a new person, and approved

@@ -12,7 +12,7 @@ import {
 } from "@mantine/core";
 import { type ReactNode, useState } from "react";
 import { inSentence } from "./draft-marks.ts";
-import { NotCountedNote } from "./hidden-rows-shown.tsx";
+import { hiddenRowWords } from "./hidden-rows.ts";
 import { RecordName } from "./record-details.tsx";
 import {
   type DraftLike,
@@ -132,6 +132,15 @@ function GroupName({ group }: { group: Group }) {
   );
 }
 
+// A dimmed line under the counts, saying what they leave out or count twice.
+function MetricsNote({ children }: { children: ReactNode }) {
+  return (
+    <Text fz="xs" c="dimmed" mt="xs">
+      {children}
+    </Text>
+  );
+}
+
 function CountsInEach({
   one,
   column,
@@ -142,10 +151,10 @@ function CountsInEach({
   const named = inSentence(column.label);
   const things = column.kind === "record" ? "records" : "choices";
   return (
-    <Text fz="xs" c="dimmed" mt="xs">
+    <MetricsNote>
       A {one} in several {isPlural(column.label) ? named : `${named} ${things}`}{" "}
       counts in each.
-    </Text>
+    </MetricsNote>
   );
 }
 
@@ -197,6 +206,7 @@ export function MetricsPanel<Row>({
 } & CountedDrafts<Row>) {
   const narrow = useNarrow();
   const [measure, setMeasure] = useState<Measure>("count");
+  const notCounted = hiddenRowWords(hiddenRows)?.notCounted;
   const by = breakdown.flatMap((key) =>
     offered.filter((column) => column.key === key),
   );
@@ -530,7 +540,7 @@ export function MetricsPanel<Row>({
           })}
       </div>
       {body}
-      <NotCountedNote hidden={hiddenRows} />
+      {notCounted !== undefined && <MetricsNote>{notCounted}</MetricsNote>}
     </SidePanelFrame>
   );
 }
