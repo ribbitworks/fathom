@@ -396,6 +396,29 @@ describe("a calculated column's marks", () => {
     expect(marked).toBe(true);
   });
 
+  it("leave a cell with nothing to show either way unmarked", () => {
+    // Given a Calculated date with no Kick-off after, and a team size without the planning settings
+    const kickOff = columnOf({
+      start: { column: opens },
+      add: { column: after },
+    });
+    const needed = columnOf({
+      start: { column: opens },
+      end: { column: closes },
+      effort: { column: after },
+    });
+    const later = drafted(
+      days("2027-04-12", "2027-04-16"),
+      days("2027-04-05", "2027-04-09"),
+    );
+
+    // When their marks are worked out
+    const marked = [kickOff, needed].map((column) => marks(column, later));
+
+    // Then neither is marked
+    expect(marked).toEqual([false, false]);
+  });
+
   it("mark an end date's cell by its value", () => {
     // Given an end date from 2027-04-05 for 2 people: 64 h and 60 h, with the buffer, each take 6
     // working days; 32 h takes 3
