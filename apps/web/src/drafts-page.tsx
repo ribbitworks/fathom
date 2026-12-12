@@ -50,7 +50,7 @@ import { DiscardChangesModal, useUnpublishedActions } from "./unpublished.tsx";
 import { unpublishedQuery } from "./unpublished-read.ts";
 import { changeCount, heldReasons, heldSubmit } from "./unpublished-words.ts";
 import { goingKeys } from "./unpublished-links.ts";
-import { reasonGap, RightReasonLine, useTurnedOff } from "./turned-off.tsx";
+import { TableReasonLine } from "./turned-off.tsx";
 
 const draftsKey = ["drafts"] as const;
 
@@ -127,6 +127,7 @@ export function DraftsPage({
     [unpublished.data],
   );
   const publishId = useId();
+  const submitLineId = useId();
   const sent = useUnpublishedActions(() => {
     setDiscarding(undefined);
     setTicked(new Set());
@@ -154,6 +155,7 @@ export function DraftsPage({
   let content: ReactNode;
   // What can be done with the rows ticked, among the page's actions in its heading.
   let actions: ReactNode;
+  let submitLine: ReactNode;
   // How many drafts each tab holds, once they have loaded.
   let counts: ReadonlyMap<DraftsTab, number> | undefined;
   // Whether the draft the address opens is no longer listed, such as once decided.
@@ -300,6 +302,11 @@ export function DraftsPage({
       ? chosen.length
       : (approving?.othersLeft?.length ?? 0);
     if (chosen.length > 0 && tab === "unpublished") {
+      const chosenHeld = heldOfChosen(unpublished.data?.changes ?? [], chosen);
+      const heldLine = chosenHeld.reason ?? chosenHeld.note;
+      submitLine = heldLine !== undefined && (
+        <TableReasonLine id={submitLineId}>{heldLine}</TableReasonLine>
+      );
       actions = (
         <>
           <Button
@@ -311,18 +318,23 @@ export function DraftsPage({
           >
             Discard {changeCount(chosen.length)}…
           </Button>
-          <SubmitChosen
+          <Button
             id={publishId}
-            held={heldOfChosen(unpublished.data?.changes ?? [], chosen)}
-            total={chosen.length}
-            disabled={sent.discard.isPending}
+            disabled={chosenHeld.reason !== undefined || sent.discard.isPending}
+            aria-describedby={heldLine === undefined ? undefined : submitLineId}
             loading={sent.publish.isPending}
             onClick={() => {
               sent.publish.mutate(selectionOf(chosen), () => {
                 focusSoon(publishId);
               });
             }}
-          />
+          >
+            Submit{" "}
+            {changeCount(
+              chosenHeld.reason === undefined ? chosenHeld.goes : chosen.length,
+            )}
+            …
+          </Button>
         </>
       );
     } else if (chosen.length > 0 && tab === "decide") {
@@ -357,6 +369,7 @@ export function DraftsPage({
     }
     content = (
       <TableTips>
+        {submitLine}
         <RecordGrid
           records={rows}
           table={table}
@@ -532,43 +545,5 @@ function heldOfChosen(
     changes,
     goingKeys(changes, selectionOf(chosen)),
     chosen.map(({ id }) => id),
-  );
-}
-
-// Submits the changes ticked, counting those that go. It is turned off, saying why under it, where
-// each waits for another's draft, and otherwise names under it those that wait.
-function SubmitChosen({
-  id,
-  held,
-  total,
-  disabled,
-  loading,
-  onClick,
-}: {
-  id: string;
-  held: ReturnType<typeof heldSubmit>;
-  total: number;
-  disabled: boolean;
-  loading: boolean;
-  onClick: () => void;
-}) {
-  const { control, line } = useTurnedOff(
-    held.reason ?? held.note,
-    RightReasonLine,
-  );
-  return (
-    <Stack gap={reasonGap} align="flex-end">
-      <Button
-        id={id}
-        {...(held.reason === undefined
-          ? { disabled, "aria-describedby": control["aria-describedby"] }
-          : control)}
-        loading={loading}
-        onClick={onClick}
-      >
-        Submit {changeCount(held.reason === undefined ? held.goes : total)}…
-      </Button>
-      {line}
-    </Stack>
   );
 }
