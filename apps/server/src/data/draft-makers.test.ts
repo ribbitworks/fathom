@@ -244,6 +244,9 @@ describe("the makers of a draft", () => {
     // Then she made it, and changed it herself
     expect(maker?.madeBy).toBe("uma");
     expect(maker?.editors).toEqual(["uma"]);
+    expect(maker?.editorIds).toEqual(["uma"]);
+    expect(maker?.firstEditorId).toBe("uma");
+    expect(maker?.fieldEditorIds.size).toBe(0);
     expect(maker?.changedByUser).toBe(true);
   });
 });

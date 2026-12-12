@@ -203,6 +203,9 @@ export function makersOf(
         madeAt: row.madeAt,
         editors: [row.madeBy],
         fieldEditors: new Map(),
+        fieldEditorIds: new Map(),
+        editorIds: [row.makerId],
+        firstEditorId: row.makerId,
         needsOtherApprover: false,
         changedByUser: true,
       });
