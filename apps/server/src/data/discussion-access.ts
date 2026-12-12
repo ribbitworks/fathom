@@ -13,8 +13,8 @@ import {
 import { inArray } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 import { NotFoundError } from "../errors.ts";
-import { type PageReads, shownRecord, shownRecords } from "./shown-records.ts";
-import { readByPermissions } from "./permission-readers.ts";
+import { shownRecords } from "./shown-records.ts";
+import { type ReadByRole, readByPermissions } from "./permission-readers.ts";
 
 export const noDiscussion = "There is no such discussion";
 
@@ -38,17 +38,27 @@ export async function requireDiscussion(
   }
 }
 
-// Whether the actor reads one record's discussion, by the same rule, reading that record alone.
+// The rule for one actor, given who reads the record where permissions answer for it, and else
+// whether its page shows it.
+export const readsByRule = async (
+  actor: Actor,
+  kind: DiscussedKind,
+  readBy: ReadByRole | undefined,
+  shownOnPage: () => Promise<boolean>,
+): Promise<boolean> =>
+  readsDiscussionsOf(actor, kind) &&
+  (readBy === undefined ? shownOnPage() : readBy(actor));
+
+// Whether the actor reads one record's discussion.
 export async function readsDiscussion(
   database: Database,
   actor: Actor,
-  { kind, id }: Subject,
+  subject: Subject,
 ): Promise<boolean> {
-  if (!isId(id) || !readsDiscussionsOf(actor, kind)) return false;
-  const readBy = await readByPermissions(database, { kind, id });
-  return readBy === undefined
-    ? (await shownRecord(database, actor, kind, id)) !== undefined
-    : readBy(actor);
+  return (
+    isId(subject.id) &&
+    (await discussionReader(database, actor)([subject])).has(subject)
+  );
 }
 
 // The record each message given is about, for those still in the database.
@@ -74,20 +84,36 @@ export async function subjectsOf(
   return found;
 }
 
-// The same rule for many records at once, reading each kind's page once for all the reads it
-// answers, such as every batch of one read of the change history, and sharing those reads with
-// anything else the request reads, such as the records' names.
+// The rule for many records at once: those given whose discussions the actor reads. Permissions
+// answer with one read for each kind, and a kind's page is read once for every record they can't
+// answer for, however many times the reader is asked.
 export function discussionReader(
   database: Database,
   actor: Actor,
-  reads: PageReads = {},
-): (subject: Subject) => Promise<boolean> {
+): (subjects: readonly Subject[]) => Promise<ReadonlySet<Subject>> {
   const pages = new Map<DiscussedKind, Promise<ReadonlySet<string>>>();
   const pageOf = (kind: DiscussedKind) => {
-    const read = pages.get(kind) ?? shownRecords(database, actor, kind, reads);
+    const read = pages.get(kind) ?? shownRecords(database, actor, kind);
     pages.set(kind, read);
     return read;
   };
-  return async ({ kind, id }) =>
-    readsDiscussionsOf(actor, kind) && (await pageOf(kind)).has(id);
+  return async (subjects) => {
+    const judged = subjects.filter(({ kind }) =>
+      readsDiscussionsOf(actor, kind),
+    );
+    const answered = await readByPermissions(database, judged);
+    const read = await Promise.all(
+      judged.map(async (subject) =>
+        (await readsByRule(
+          actor,
+          subject.kind,
+          answered.get(subject.kind)?.get(subject.id),
+          async () => (await pageOf(subject.kind)).has(subject.id),
+        ))
+          ? [subject]
+          : [],
+      ),
+    );
+    return new Set(read.flat());
+  };
 }
