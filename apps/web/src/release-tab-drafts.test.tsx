@@ -14,6 +14,7 @@ import {
 import {
   bodyOf,
   changesSent,
+  detailValue,
   fictionalUser,
   recordDraft,
 } from "./test-support.tsx";
@@ -30,6 +31,7 @@ import {
   searchOf,
   chooseRowAction,
   openRelease,
+  rowTexts,
   releasePanel,
 } from "./test-release-tab.tsx";
 
@@ -437,5 +439,31 @@ describe("a waiting new release under the user's private discard", () => {
       }),
     );
     expect(await items()).not.toContain("Add note…");
+  });
+});
+
+describe("a release under the user's private discard of its waiting draft", () => {
+  const discarded = fictionalRelease({
+    draft: recordDraft({
+      changed: [],
+      live: { name: "Fictional One" },
+      unpublished: true,
+      takesBack: true,
+      shared: {
+        action: "changed",
+        state: "waiting",
+        fields: { name: "Fictional One LTS", values: {}, links: {} },
+        changed: ["name"],
+      },
+    }),
+  });
+
+  it("marks in its details, live only, the values the waiting draft changes, as its Live row does", async () => {
+    await openRelease(inStream(discarded), {
+      path: `/releases?open=${release.id}&show=live`,
+    });
+    const marked = "Fictional One, Live. A private change isn't submitted yet.";
+    expect(rowTexts()[0]).toContain(marked);
+    expect(detailValue("Release", releasePanel())).toBe(marked);
   });
 });
