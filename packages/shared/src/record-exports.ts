@@ -385,6 +385,7 @@ export {
   builtInShownTier,
   lookupShowable,
   lookupShownTier,
+  lookupShowsSpan,
   isAddedColumnId,
 } from "./lookups.ts";
 export {

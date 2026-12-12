@@ -35,6 +35,7 @@ import {
   textLimit,
 } from "@fathom/shared";
 import { calculatedColumn, type SpanShown } from "./calculated-cells.tsx";
+import type { TeamSources } from "./team-inputs.ts";
 import { type CellChange, type CellSource, cellKinds } from "./cell-kinds.tsx";
 import {
   durationUnitsShown,
@@ -69,6 +70,9 @@ export interface AddedColumnSources {
   linkable?: LinkableRecords | undefined;
   conversions?: EffortConversions | undefined;
   lookups?: LookupTexts | undefined;
+  // Where the reader sees the planning settings: them, and the schedules, for team sizes and end
+  // dates, which aren't shown without them.
+  team?: Omit<TeamSources, "lookups"> | undefined;
 }
 
 // The added columns a table shows, in the order and as the Draft menu's choice makes them.
@@ -125,7 +129,7 @@ export const addedColumn = <Rec extends CellRecord, Change extends CellChange>(
   field: Field,
   lists: readonly List[],
   fields: readonly Field[],
-  { linkable = {}, conversions, lookups }: AddedColumnSources = {},
+  { linkable = {}, conversions, lookups, team }: AddedColumnSources = {},
 ): Column<Rec, Change> => {
   const list = lists.find(({ id }) => id === field.listId);
   // A lookup keeps its Record column's table, but names no records of its own.
@@ -154,6 +158,7 @@ export const addedColumn = <Rec extends CellRecord, Change extends CellChange>(
     linkable,
     conversions,
     lookups,
+    team,
   });
   return addedByDraft(field) ? { ...built, live: column.live } : built;
 };
@@ -165,7 +170,7 @@ const workedOut = <Rec extends CellRecord, Change extends CellChange>(
   field: Field,
   lists: readonly List[],
   fields: readonly Field[],
-  { linkable, conversions, lookups }: AddedColumnSources,
+  { linkable, conversions, lookups, team }: AddedColumnSources,
 ): Column<Rec, Change> => {
   const { calculation, unit } = field;
   if (field.type === "effort")
@@ -182,7 +187,12 @@ const workedOut = <Rec extends CellRecord, Change extends CellChange>(
     );
   }
   if (calculation !== null && calculation !== undefined) {
-    const calculated = calculatedColumn(column, calculation, fields);
+    const calculated = calculatedColumn(
+      column,
+      calculation,
+      fields,
+      team === undefined ? undefined : { ...team, lookups },
+    );
     return calculated.spanShown === undefined
       ? calculated
       : lengthColumn(calculated, "d", calculated.spanShown);
@@ -203,9 +213,13 @@ export const addedColumnsOf = <
   ...sources
 }: AddedColumns): Column<Rec, Change>[] =>
   inOrder(
-    fields.map((field) =>
-      addedColumn<Rec, Change>(field, lists, fields, sources),
-    ),
+    fields
+      .filter(
+        ({ type }) =>
+          sources.team !== undefined ||
+          (type !== "calculated_team_size" && type !== "calculated_end_date"),
+      )
+      .map((field) => addedColumn<Rec, Change>(field, lists, fields, sources)),
     order,
   );
 
@@ -317,6 +331,7 @@ function ownSettings<Rec extends CellRecord>(
       return { maxLength: textLimit, breaksDown: "unless required" };
     case "date":
     case "calculated_date":
+    case "calculated_end_date":
       // Counted by month in Metrics, required or not, as a date always is.
       return { breaksDown: true };
     case "choice":
@@ -328,7 +343,6 @@ function ownSettings<Rec extends CellRecord>(
     case "record":
     case "calculated_duration":
     case "calculated_team_size":
-    case "calculated_end_date":
     case "files":
     case "lookup":
       return {};

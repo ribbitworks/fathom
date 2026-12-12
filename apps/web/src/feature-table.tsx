@@ -5,11 +5,10 @@
 import { planLinkable } from "./linkable-records.ts";
 import {
   type Choice,
-  cycleMonthsOf,
   cycleOrderProblem,
   cycleSpan,
   type Feature,
-  featureCycles,
+  featureCycleMonths,
   featureKeptBy,
   notOfFeatureStream,
   planColumnNames,
@@ -24,6 +23,7 @@ import {
   type ReleaseGroup,
   type TableChoices,
   targetOf,
+  teamSourcesOf,
 } from "./projects.ts";
 import { type FeatureFields } from "./plan-record-operations.ts";
 import { byChoice, holdsChoices } from "./choice-grouping.ts";
@@ -127,13 +127,10 @@ function startColumn(cycles: readonly Choice[]): Column<Feature, PlanChange> {
 // target's, to its target cycle's last; none without a target.
 const featureSpan =
   (streams: TableChoices["streams"]) => (feature: Feature) => {
-    const cycles = featureCycles(feature);
-    if (cycles === undefined || feature.targetCycle === null) return undefined;
-    const first = cycleMonthsOf(cycles.streamId, cycles.firstCycle, streams);
-    const last = cycleMonthsOf(cycles.streamId, cycles.lastCycle, streams);
-    return first === undefined || last === undefined
+    const months = featureCycleMonths(feature, streams);
+    return months === undefined || feature.targetCycle === null
       ? undefined
-      : cycleSpan(first, last);
+      : cycleSpan(months.first, months.last);
   };
 
 // Why a feature's start and target cycles, taken together, can't be so: on different schedules, or a
@@ -295,6 +292,7 @@ export function featureColumns(
     linkable: planLinkable(choices),
     conversions: choices.effortConversions,
     lookups: choices.lookups,
+    team: teamSourcesOf(choices),
   });
 }
 

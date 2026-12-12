@@ -17,6 +17,9 @@ export interface LookupWords {
   (id: string): string;
   // The draft of the record given that changes the column, where the view shows drafts.
   draftOf?: ((id: string) => LinkedDraft | undefined) | undefined;
+  // The value the column holds for the record given, as its own cell holds it, such as a day, for
+  // a calculation working from the lookup.
+  cellValue?: ((id: string) => unknown) | undefined;
 }
 
 // The words of each column a lookup may show, by its table and the column's key or identifier, as the

@@ -121,7 +121,7 @@ You can add your own columns to Features if your role edits features and sees pe
 
 1. Select **New column**, at the right of the page's heading.
 1. Type the column's **Name**. It can't be the name of another column on the table, including built-in ones such as **Name** and **Key**.
-1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Choice from a list**, **Record**, **Web link**, **Note**, **Files**, **Calculated date**, **Calculated duration** or **Lookup**. A **Text** column holds plain text, a **Date** column a day, a **Duration** column a length, such as 2 wk, an **Effort** column an amount of work, such as 2.5 PD, and a **Checkbox** column a tick box, for each feature. See [People](people.md#type-text) for typing text, [People](people.md#type-a-date) for typing a day, [People](people.md#type-a-length) for typing a length, [People](people.md#type-an-amount-of-work) for typing an amount of work, [People](people.md#tick-a-box) for ticking a box, [People](people.md#add-files) for adding files, [People](people.md#work-out-a-date-or-length) for the calculated types, which work out each feature's value from its other columns, and [People](people.md#show-a-linked-records-column) for a lookup.
+1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Choice from a list**, **Record**, **Web link**, **Note**, **Files**, **Calculated date**, **Calculated duration**, **Calculated team size**, **Calculated end date** or **Lookup**. A **Text** column holds plain text, a **Date** column a day, a **Duration** column a length, such as 2 wk, an **Effort** column an amount of work, such as 2.5 PD, and a **Checkbox** column a tick box, for each feature. See [People](people.md#type-text) for typing text, [People](people.md#type-a-date) for typing a day, [People](people.md#type-a-length) for typing a length, [People](people.md#type-an-amount-of-work) for typing an amount of work, [People](people.md#tick-a-box) for ticking a box, [People](people.md#add-files) for adding files, [People](people.md#work-out-a-date-or-length) for a calculated date or duration, which works out each feature's value from its other columns, [Work Out a Team](features.md#work-out-a-team) for a calculated team size or end date, and [People](people.md#show-a-linked-records-column) for a lookup.
 1. If you chose **Duration**, choose its **Unit**: a number typed alone is taken in it while the column shows lengths as typed.
 1. If you chose **Choice from a list**, choose a list. Only lists whose class is **General** are offered, since everyone who sees features sees these columns.
 1. If the list you need isn't there, choose **New list**, last under **List**, instead. Give the list a name, then type each choice in the row that starts with **+** under **Choices**, pressing Enter after each, or paste several, one to a line. To take one out, select **Remove** in its **⋯** menu. The new list is approved with the column.
@@ -139,6 +139,30 @@ Each table can have up to 100 added columns, counting drafts to add one. Once it
 You're done when the new column shows in the table, with a violet ring until you submit it.
 
 You can fill the new column's cells straight away, before it's approved. Approving a feature with a value in the column approves the column too. Whoever approves features, such as a Product Manager, approves their columns too, with any list made with **New list**.
+
+### Work Out a Team
+
+Two calculated types work out a team from an amount of work, as **Team size** does:
+
+- **Calculated team size:** how many people an **Effort** needs from a **Start** to an **End**, such as from a kick-off to a delivery.
+- **Calculated end date:** the day an **Effort** ends for a team of a given size, counting from a **Start**.
+
+Both use the hours a day, the focus and the buffer from **Planning settings**. They're offered on Features, Activities, Projects and Proposals once the table has an **Effort** column, and only if your role sees the planning settings, as the Product Manager's does. Only those roles see these columns.
+
+1. In **New column**, choose **Calculated team size** or **Calculated end date** as its **Type**.
+1. Choose **Start**: a cycle such as **Start cycle**, a month such as **Needed by**, a **Date** column, a calculated date or end date, a lookup showing a day, month or cycle, **A fixed date**, which you then type, or **Today**. A cycle or month starts on its first day.
+1. For a **Calculated team size**, choose **End**, from the same choices. A cycle or month ends on its last day.
+1. Choose **Effort**: the table's own **Effort** or one of its **Effort** columns.
+1. For a **Calculated end date**, choose **Team size**: a **Number** column, a **Calculated team size** column, or **A fixed number**, which you then type under **People**, such as `2.5`.
+1. Select **Add column**.
+
+A team size counts whole months when its start and end are both cycles or months, and working days otherwise. A lookup linking to several records takes the earliest start and the latest end among them. An end date counts its start as the first working day.
+
+Point at a value to see how it was worked out, such as *Apr 1, 2027 + Effort with a 10% buffer ÷ (3 × 6.4 h a working day)*. A cell stays empty until the columns it works from have values.
+
+A column can't work out from itself, so the lists leave out any column that already works out from the one you're changing.
+
+You're done when the column shows in the table, with a value on each row whose columns it works from are filled in.
 
 ### Count Features
 

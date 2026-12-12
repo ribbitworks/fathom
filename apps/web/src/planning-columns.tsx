@@ -119,10 +119,7 @@ export function spanEndWords(name: SpanEndName): string {
 
 // What a team size was worked out over, such as Apr 1, 2027 to Sep 30, 2027: 6 months at 128 h a
 // month. Includes a 10% buffer.
-export function teamSizeTip(
-  size: TeamSize,
-  endsWith: string | undefined,
-): string {
+export function teamSizeTip(size: TeamSize, endsWith?: string): string {
   const hours = decimal(size.hoursEach);
   const units =
     "months" in size

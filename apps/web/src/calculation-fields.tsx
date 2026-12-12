@@ -6,6 +6,7 @@
 import {
   builtInDayOf,
   builtInDays,
+  type CalculatedType,
   type Calculation,
   type DataClasses,
   type DaySource,
@@ -18,8 +19,9 @@ import {
   seesClass,
   parseDuration,
   type Tier,
+  typedNumber,
 } from "@fathom/shared";
-import { Input, Select } from "@mantine/core";
+import { type ComboboxData, Input, Select } from "@mantine/core";
 import { DayInput } from "./day-input.tsx";
 import {
   chooseLengthUnit,
@@ -32,14 +34,18 @@ import {
 import { UnitField } from "./unit-field.tsx";
 import { wholeList } from "./theme.ts";
 
-// What each field holds: a column's identifier, or "day", "today" or "length" for a value of its
-// own, with the day or length typed for it.
+// What each field holds: a column's identifier, or "day", "today", "length" or "people" for a value
+// of its own, with the day, length or number of people typed for it. A team size's or end date's
+// Effort and Team size are a column's identifier, or for Team size "people".
 export interface CalculationPicks {
   start: string;
   startDay: string | undefined;
   second: string;
   secondDay: string | undefined;
   length: TypedLength;
+  effort: string;
+  team: string;
+  people: string;
 }
 
 // One of a table's own dates a calculation may use, such as People's Start, with its class.
@@ -66,29 +72,36 @@ export const noPicks: CalculationPicks = {
   second: "",
   secondDay: undefined,
   length: { text: "", unit: "d" },
+  effort: "",
+  team: "",
+  people: "",
 };
 
-const fixedDay = "day";
-const today = "today";
-const fixedLength = "length";
+export const fixedDayPick = "day";
+export const todayPick = "today";
+const fixedLengthPick = "length";
+export const fixedPeoplePick = "people";
 
 const dayPick = (source: DaySource): [string, string | undefined] =>
   "column" in source
     ? [source.column, undefined]
     : "day" in source
-      ? [fixedDay, source.day]
-      : [today, undefined];
+      ? [fixedDayPick, source.day]
+      : [todayPick, undefined];
 
 // What a column's calculation shows in the fields, or none for one without. A column the fields
-// don't offer, as the reader isn't sent it, is left to be chosen again.
+// don't offer, as the reader isn't sent it, is left to be chosen again. A table's own columns are
+// those offered beside its added ones, such as People's own dates or a feature's Start cycle.
 export function picksOf(
   calculation: Calculation | null | undefined,
   fields: readonly Field[],
-  ownDays: readonly OwnDay[],
+  ownDays: readonly Pick<OwnDay, "value">[],
 ): CalculationPicks {
   if (calculation === null || calculation === undefined) return noPicks;
   const offered = (pick: string) =>
-    [fixedDay, today, fixedLength].includes(pick) ||
+    [fixedDayPick, todayPick, fixedLengthPick, fixedPeoplePick].includes(
+      pick,
+    ) ||
     [
       ...fields.map(({ id }) => id),
       ...ownDays.map(({ value }) => value),
@@ -97,8 +110,22 @@ export function picksOf(
       : "";
   const [start, startDay] = dayPick(calculation.start);
   const picks = { ...noPicks, start: offered(start), startDay };
-  // A team size's or end date's other inputs aren't chosen here yet.
-  if ("effort" in calculation) return picks;
+  if ("effort" in calculation) {
+    const effort = offered(calculation.effort.column);
+    if ("end" in calculation) {
+      const [second, secondDay] = dayPick(calculation.end);
+      return { ...picks, second: offered(second), secondDay, effort };
+    }
+    const { team } = calculation;
+    return "column" in team
+      ? { ...picks, effort, team: offered(team.column) }
+      : {
+          ...picks,
+          effort,
+          team: fixedPeoplePick,
+          people: String(team.people),
+        };
+  }
   if ("end" in calculation) {
     const [second, secondDay] = dayPick(calculation.end);
     return { ...picks, second: offered(second), secondDay };
@@ -108,35 +135,58 @@ export function picksOf(
     ? { ...picks, second: offered(add.column) }
     : {
         ...picks,
-        second: fixedLength,
+        second: fixedLengthPick,
         length: splitLength(durationText(add.length), add.length.unit),
       };
 }
 
-const daySource = (
+export const daySource = (
   pick: string,
   day: string | undefined,
 ): DaySource | undefined => {
-  if (pick === today) return { today: true };
-  if (pick === fixedDay) return day === undefined ? undefined : { day };
+  if (pick === todayPick) return { today: true };
+  if (pick === fixedDayPick) return day === undefined ? undefined : { day };
   return pick === "" ? undefined : { column: pick };
 };
 
 const lengthSource = (picks: CalculationPicks): LengthSource | undefined => {
-  if (picks.second !== fixedLength) {
+  if (picks.second !== fixedLengthPick) {
     return picks.second === "" ? undefined : { column: picks.second };
   }
   const length = readLength(picks.length);
   return length === undefined ? undefined : { length };
 };
 
+// The number of people typed for a fixed team, or none while it isn't a number above 0.
+export const peopleTyped = (typed: string): number | undefined => {
+  const people = typedNumber(typed);
+  return people !== undefined && people > 0 ? people : undefined;
+};
+
 // The calculation the fields give a column of the type, or none while one is missing or refused.
 export function calculationFrom(
-  type: "calculated_date" | "calculated_duration",
+  type: CalculatedType,
   picks: CalculationPicks,
 ): Calculation | undefined {
   const start = daySource(picks.start, picks.startDay);
   if (start === undefined) return undefined;
+  if (type === "calculated_team_size" || type === "calculated_end_date") {
+    if (picks.effort === "") return undefined;
+    const effort = { column: picks.effort };
+    if (type === "calculated_team_size") {
+      const end = daySource(picks.second, picks.secondDay);
+      return end === undefined ? undefined : { start, end, effort };
+    }
+    if (picks.team !== fixedPeoplePick) {
+      return picks.team === ""
+        ? undefined
+        : { start, effort, team: { column: picks.team } };
+    }
+    const people = peopleTyped(picks.people);
+    return people === undefined
+      ? undefined
+      : { start, effort, team: { people } };
+  }
   if (type === "calculated_date") {
     const add = lengthSource(picks);
     return add === undefined ? undefined : { start, add };
@@ -147,8 +197,11 @@ export function calculationFrom(
 
 // The columns picked, whose classes the calculated column's must be at least as strict as.
 export const columnsPicked = (picks: CalculationPicks): string[] =>
-  [picks.start, picks.second].filter(
-    (pick) => ![fixedDay, today, fixedLength, ""].includes(pick),
+  [picks.start, picks.second, picks.effort, picks.team].filter(
+    (pick) =>
+      ![fixedDayPick, todayPick, fixedLengthPick, fixedPeoplePick, ""].includes(
+        pick,
+      ),
   );
 
 // The class a calculated column takes as columns are picked: its own, or the strictest of theirs,
@@ -171,8 +224,8 @@ export const classWithPicks = (
     ),
   ]);
 
-// What the fields hold once the type changes between Calculated date and Calculated duration: the
-// Start, but no longer an Add or End, which differ between them.
+// What the fields hold once the type changes between calculated types: the Start, but no longer the
+// rest, which differ between them.
 export const forOtherType = (picks: CalculationPicks): CalculationPicks => ({
   ...noPicks,
   start: picks.start,
@@ -188,22 +241,85 @@ export function lengthProblem(typed: string): string | undefined {
     : undefined;
 }
 
+// A list's columns under their heading, or nothing without any. Each keeps only its value and label,
+// as a group of its own would otherwise be read into it.
+export const grouped = (
+  heading: string,
+  items: readonly { value: string; label: string }[],
+) =>
+  items.length === 0
+    ? []
+    : [
+        {
+          group: heading,
+          items: items.map(({ value, label }) => ({ value, label })),
+        },
+      ];
+
 const columnsOf = (
   fields: readonly Field[],
   type: "date" | "duration",
   heading: string,
   own: readonly OwnDay[] = [],
-) => {
-  const items = [
-    ...own.map(({ value, label }) => ({ value, label })),
+) =>
+  grouped(heading, [
+    ...own,
     ...fields
       .filter(
         (field) => field.type === type && field.draft?.action !== "deleted",
       )
       .map(({ id, name }) => ({ value: id, label: name })),
-  ];
-  return items.length === 0 ? [] : [{ group: heading, items }];
-};
+  ]);
+
+// What a field left empty says once the dialog is submitted, such as Start needed.
+export const neededWords = (tried: boolean, pick: string, label: string) =>
+  tried && pick === "" ? `${label} needed` : undefined;
+
+// A day a calculation starts or ends on, chosen from the list given, and for A fixed date the date
+// typed under it.
+export function DayField({
+  label,
+  data,
+  pick,
+  day,
+  tried,
+  onPick,
+  onDay,
+}: {
+  label: string;
+  data: ComboboxData;
+  pick: string;
+  day: string | undefined;
+  // Whether the dialog was submitted, so a missing field is named.
+  tried: boolean;
+  onPick: (pick: string) => void;
+  onDay: (day: string | undefined) => void;
+}) {
+  return (
+    <>
+      <Select
+        {...wholeList}
+        // A choice once made can only be changed for another, so each is always one.
+        allowDeselect={false}
+        label={label}
+        data={data}
+        value={pick === "" ? null : pick}
+        error={neededWords(tried, pick, label)}
+        onChange={(value) => {
+          onPick(String(value));
+        }}
+      />
+      {pick === fixedDayPick && (
+        <DayInput
+          label={`${label} date`}
+          value={day}
+          shown={tried}
+          onChange={onDay}
+        />
+      )}
+    </>
+  );
+}
 
 export function CalculationFields({
   type,
@@ -213,7 +329,7 @@ export function CalculationFields({
   tried,
   onPicks,
 }: {
-  type: "calculated_date" | "calculated_duration";
+  type: Extract<CalculatedType, "calculated_date" | "calculated_duration">;
   // The table's other columns, whose Date and Duration columns are offered, and its own dates.
   fields: readonly Field[];
   ownDays: readonly OwnDay[];
@@ -224,67 +340,58 @@ export function CalculationFields({
 }) {
   const days = [
     ...columnsOf(fields, "date", "Date columns", ownDays),
-    { value: fixedDay, label: "A fixed date" },
-    { value: today, label: "Today" },
+    { value: fixedDayPick, label: "A fixed date" },
+    { value: todayPick, label: "Today" },
   ];
   const adds = type === "calculated_date";
   const secondLabel = adds ? "Add" : "End";
   const lengthError = tried ? lengthProblem(picks.length.text) : undefined;
-  const needed = (pick: string, label: string) =>
-    tried && pick === "" ? `${label} needed` : undefined;
   return (
     <>
-      <Select
-        {...wholeList}
-        // A choice once made can only be changed for another, so each is always one.
-        allowDeselect={false}
+      <DayField
         label="Start"
         data={days}
-        value={picks.start === "" ? null : picks.start}
-        error={needed(picks.start, "Start")}
-        onChange={(value) => {
-          onPicks({ ...picks, start: String(value) });
+        pick={picks.start}
+        day={picks.startDay}
+        tried={tried}
+        onPick={(start) => {
+          onPicks({ ...picks, start });
+        }}
+        onDay={(startDay) => {
+          onPicks({ ...picks, startDay });
         }}
       />
-      {picks.start === fixedDay && (
-        <DayInput
-          label="Start date"
-          value={picks.startDay}
-          shown={tried}
-          onChange={(day) => {
-            onPicks({ ...picks, startDay: day });
+      {adds ? (
+        <Select
+          {...wholeList}
+          allowDeselect={false}
+          label={secondLabel}
+          data={[
+            ...columnsOf(fields, "duration", "Duration columns"),
+            { value: fixedLengthPick, label: "A fixed duration" },
+          ]}
+          value={picks.second === "" ? null : picks.second}
+          error={neededWords(tried, picks.second, secondLabel)}
+          onChange={(value) => {
+            onPicks({ ...picks, second: String(value) });
+          }}
+        />
+      ) : (
+        <DayField
+          label="End"
+          data={days}
+          pick={picks.second}
+          day={picks.secondDay}
+          tried={tried}
+          onPick={(second) => {
+            onPicks({ ...picks, second });
+          }}
+          onDay={(secondDay) => {
+            onPicks({ ...picks, secondDay });
           }}
         />
       )}
-      <Select
-        {...wholeList}
-        allowDeselect={false}
-        label={secondLabel}
-        data={
-          adds
-            ? [
-                ...columnsOf(fields, "duration", "Duration columns"),
-                { value: fixedLength, label: "A fixed duration" },
-              ]
-            : days
-        }
-        value={picks.second === "" ? null : picks.second}
-        error={needed(picks.second, secondLabel)}
-        onChange={(value) => {
-          onPicks({ ...picks, second: String(value) });
-        }}
-      />
-      {picks.second === fixedDay && (
-        <DayInput
-          label="End date"
-          value={picks.secondDay}
-          shown={tried}
-          onChange={(day) => {
-            onPicks({ ...picks, secondDay: day });
-          }}
-        />
-      )}
-      {adds && picks.second === fixedLength && (
+      {adds && picks.second === fixedLengthPick && (
         // The label and any problem are the wrapper's, so the menu lines up with the field.
         <Input.Wrapper label="Duration" error={lengthError}>
           <UnitField

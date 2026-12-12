@@ -69,7 +69,7 @@ You can add your own columns to **Projects**, **Proposals**, **Customers** and *
 1. Select the tab whose table needs the column.
 1. Select **New column**, at the right of the page's heading.
 1. Type the column's **Name**. It can't be the name of another column on the table, including built-in ones such as **Name** and **Key**.
-1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Choice from a list**, **Web link**, **Note**, **Files**, **Calculated date** or **Calculated duration**. The calculated types work out each record's value from its other columns. See [People](people.md#add-files) for adding files.
+1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Choice from a list**, **Web link**, **Note**, **Files**, **Calculated date**, **Calculated duration**, **Calculated team size** or **Calculated end date**. The calculated types work out each record's value from its other columns. A team size or end date is offered only on **Projects** and **Proposals**, once the table has an **Effort** column, and only if your role sees the planning settings. See [People](people.md#add-files) for adding files.
 1. If you chose **Duration**, choose its **Unit**: a number typed alone is taken in it while the column shows lengths as typed.
 1. If you chose **Choice from a list**, choose a list. Only lists whose class is **General** are offered, since everyone who sees the plan sees these columns.
 1. If the list you need isn't there, choose **New list**, last under **List**, instead.
@@ -79,7 +79,7 @@ You can add your own columns to **Projects**, **Proposals**, **Customers** and *
 1. Unless it's a **Checkbox**, **Files** or calculated column, tick **Required** if every record must have a value in it.
 1. Select **Add column**.
 
-See People for how to [type text](people.md#type-text), [a date](people.md#type-a-date), [a length](people.md#type-a-length) or [an amount of work](people.md#type-an-amount-of-work), [tick a box](people.md#tick-a-box), and [work out a date or length](people.md#work-out-a-date-or-length).
+See People for how to [type text](people.md#type-text), [a date](people.md#type-a-date), [a length](people.md#type-a-length) or [an amount of work](people.md#type-an-amount-of-work), [tick a box](people.md#tick-a-box), and [work out a date or length](people.md#work-out-a-date-or-length). See Features to [work out a team](features.md#work-out-a-team).
 
 You can fill the new column's cells straight away, before it's approved. A project's, proposal's or customer's details show its added columns under **Columns**. Approving a record with a value in the column approves the column too. Whoever approves the plan approves these columns, with any list made with **New list**.
 

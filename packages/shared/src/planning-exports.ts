@@ -24,8 +24,10 @@ export {
   calculatedEndDay,
   calculatedTeamSize,
   cycleSpan,
+  featureCycleMonths,
   peopleAllocated,
   type SpanEnd,
+  spanOfValue,
   teamGap,
   type TeamGap,
   type TeamInputs,
@@ -34,4 +36,5 @@ export {
   type TeamSize,
   teamSizeSchema,
   type TeamSpan,
+  widestSpan,
 } from "./team-size.ts";

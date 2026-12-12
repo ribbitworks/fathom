@@ -123,7 +123,9 @@ export const calculatedTypes = [
   "calculated_end_date",
 ] as const;
 
-export const isCalculatedType = (type: string): boolean =>
+export type CalculatedType = (typeof calculatedTypes)[number];
+
+export const isCalculatedType = (type: string): type is CalculatedType =>
   (calculatedTypes as readonly string[]).includes(type);
 
 const isColumn = (source: DaySource | LengthSource) => "column" in source;
@@ -168,6 +170,33 @@ export const columnsUsed = (calculation: Calculation): string[] =>
   Object.values(calculation).flatMap((source: CalculationSource) =>
     "column" in source ? [source.column] : [],
   );
+
+// The columns given, and those each follows in turn, each once, however they loop.
+export function columnsReached(
+  columns: readonly string[],
+  followed: (column: string) => readonly string[],
+): string[] {
+  const seen = new Set<string>();
+  const waiting = [...columns];
+  for (
+    let column = waiting.pop();
+    column !== undefined;
+    column = waiting.pop()
+  ) {
+    if (seen.has(column)) continue;
+    seen.add(column);
+    waiting.push(...followed(column));
+  }
+  return [...seen];
+}
+
+// Whether following the columns given, and those each follows in turn, reaches the target column,
+// as a column working from itself would.
+export const leadsTo = (
+  columns: readonly string[],
+  followed: (column: string) => readonly string[],
+  target: string,
+): boolean => columnsReached(columns, followed).includes(target);
 
 // A row's days and lengths in the columns a calculation may use.
 export interface RowInputs {

@@ -13,7 +13,9 @@ import {
   calculationProblem,
   calculationSchema,
   columnsUsed,
+  columnsReached,
   isCalculatedType,
+  leadsTo,
   type RowInputs,
 } from "./calculations.ts";
 import { defaultClasses } from "./data-classes.ts";
@@ -168,6 +170,8 @@ describe("isCalculatedType", () => {
   it("is true of the calculated types alone", () => {
     expect(isCalculatedType("calculated_date")).toBe(true);
     expect(isCalculatedType("calculated_duration")).toBe(true);
+    expect(isCalculatedType("calculated_team_size")).toBe(true);
+    expect(isCalculatedType("calculated_end_date")).toBe(true);
     expect(isCalculatedType("date")).toBe(false);
   });
 });
@@ -186,6 +190,30 @@ describe("columnsUsed", () => {
         add: { length: { amount: 1, unit: "wk" } },
       }),
     ).toEqual([]);
+  });
+});
+
+describe("leadsTo", () => {
+  const follows = new Map([
+    [award, [delivery]],
+    [delivery, [after, award]],
+    [after, []],
+  ]);
+  const followed = (column: string) => follows.get(column) ?? [];
+
+  it("is true where a column used reaches the target through the columns each uses", () => {
+    expect(leadsTo([award], followed, after)).toBe(true);
+    expect(leadsTo([after], followed, award)).toBe(false);
+  });
+
+  it("ends on a loop among the columns followed", () => {
+    expect(leadsTo([award], followed, "estimateHours")).toBe(false);
+  });
+
+  it("reaches each column once, through a loop", () => {
+    expect(columnsReached([award], followed).toSorted()).toEqual(
+      [award, delivery, after].toSorted(),
+    );
   });
 });
 
