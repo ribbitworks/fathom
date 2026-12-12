@@ -590,7 +590,7 @@ describe("streams as each Draft view shows them", () => {
   const added = fictionalRelease({
     id: "release-added",
     name: "Fictional 4",
-    draft: recordDraft({ action: "created" }),
+    draft: recordDraft({ action: "created", unpublished: true }),
   });
   const removed = fictionalRelease({
     id: "release-removed",
@@ -662,7 +662,7 @@ describe("streams once a draft is discarded, before the server answers", () => {
   const added = fictionalRelease({
     id: "release-added",
     name: "Fictional 4",
-    draft: recordDraft({ action: "created" }),
+    draft: recordDraft({ action: "created", unpublished: true }),
   });
   const lengthened = fictionalPattern({
     length: 4,
@@ -705,8 +705,22 @@ describe("streams once a draft is discarded, before the server answers", () => {
     expect(unchanged).toBe(other);
   });
 
-  it("leaves out a release the draft adds", () => {
+  it("leaves out a release the user's private draft adds", () => {
     expect(discarded("release", added.id)[0]?.releases).toEqual([renamed]);
+  });
+
+  it("keeps a release a published draft adds, under the user's private discard", () => {
+    const published = fictionalRelease({
+      id: "release-published",
+      draft: recordDraft({ action: "created" }),
+    });
+    const [shown] = withDraftDiscarded(
+      { ...data, streams: [{ ...drafted, releases: [published] }] },
+      { type: "release", id: published.id },
+    ).streams;
+    expect(
+      shown?.releases.map(({ id, draft }) => [id, draft?.takesBack]),
+    ).toEqual([[published.id, true]]);
   });
 
   it("shows a cycle pattern as it is live under the discard", () => {
@@ -726,18 +740,24 @@ describe("streams once a draft is discarded, before the server answers", () => {
     expect(shown?.patterns).toEqual([lengthened]);
   });
 
-  it("leaves out a schedule the draft adds", () => {
+  const addingSchedule = (draft: ReturnType<typeof recordDraft>) =>
+    withDraftDiscarded(
+      { ...data, streams: [fictionalStream({ draft })] },
+      { type: "release-stream", id: streamId },
+    ).streams;
+
+  it("leaves out a schedule the user's private draft adds", () => {
     expect(
-      withDraftDiscarded(
-        {
-          ...data,
-          streams: [
-            fictionalStream({ draft: recordDraft({ action: "created" }) }),
-          ],
-        },
-        { type: "release-stream", id: streamId },
-      ).streams,
+      addingSchedule(recordDraft({ action: "created", unpublished: true })),
     ).toEqual([]);
+  });
+
+  it("keeps a schedule a published draft adds, under the user's private discard", () => {
+    expect(
+      addingSchedule(recordDraft({ action: "created" })).map(
+        ({ id, draft }) => [id, draft?.takesBack],
+      ),
+    ).toEqual([[streamId, true]]);
   });
 });
 

@@ -479,8 +479,9 @@ const namedOfKind = (
   return type === "release" ? streams.flatMap(({ releases }) => releases) : [];
 };
 
-// The name of the schedule or release that discarding its draft takes out of view, such as one only
-// drafted to be added, which says so, since nothing in view shows it went.
+// The name of the schedule or release that discarding its draft takes out of view: one the user's
+// private draft alone adds, which says so, since nothing in view shows it went. A published addition
+// stays under the discard, which is seen in place.
 export function nameTakenAway(
   data: ReleaseStreams,
   ref: RecordRef,

@@ -114,12 +114,16 @@ describe("a release's row menu", () => {
     expect(screen.queryByText(/^Discarded the draft/)).toBeNull();
   });
 
-  it("says so on discarding the draft of a release only drafted to be added, which goes", async () => {
+  it("says so on discarding the user's private draft adding a release, which goes", async () => {
     await openPage(
-      inStream(fictionalRelease({ draft: recordDraft({ action: "created" }) })),
+      inStream(
+        fictionalRelease({
+          draft: recordDraft({ action: "created", unpublished: true }),
+        }),
+      ),
       { can: editsReleases, answers: { [`DELETE ${draftPath}`]: savedAs } },
     );
-    await chooseRowAction("Fictional One", "Discard draft");
+    await chooseRowAction("Fictional One", "Discard private change");
     expect(
       await screen.findByText("Discarded the draft adding Fictional One."),
     ).toBeDefined();
