@@ -84,7 +84,6 @@ function SideLabel({
         fz="xs"
         span
         className={[classes.sideLine, classes.whose].join(" ")}
-        title={whose}
       >
         {whose}
       </Text>

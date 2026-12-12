@@ -12,9 +12,11 @@
 }
 
 /* Whose a side is, grey until chosen, then in the chosen side's own colour, a little faded, so it
-   stays readable on the fill. */
+   stays readable on the fill. It wraps rather than being cut, so who made it always shows. */
 .whose {
   color: var(--mantine-color-dimmed);
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .chosen .whose {
