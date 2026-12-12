@@ -31,7 +31,7 @@ import { dialogFormModal } from "./dialog-form.tsx";
 import { listsQuery } from "./lists.ts";
 import type { LinkedColumn } from "./record-table.ts";
 import type { AddedToTable } from "./releases-tab-table.tsx";
-import { useSaving } from "./saving.ts";
+import { changeSetOf, useSaving } from "./saving.ts";
 import { changesOf, PageChanges } from "./saves-settled.ts";
 import { type DraftSelection } from "./drafts.ts";
 import { type Decision, decisionFor } from "./draft-decisions.ts";
@@ -412,10 +412,9 @@ export function ReleasesPage({
     discard: (ref) => {
       changes.save({
         next: (data) => withDraftDiscarded(data, ref),
-        save: async () => (await discardRecordDraft(ref)).changeSetId,
+        save: () => changeSetOf(discardRecordDraft(ref)),
         failure: "Fathom could not discard the draft.",
         onSaved: () => {
-          changeMade();
           notifySuccess("Discarded the draft.");
           void queryClient.invalidateQueries({ queryKey: ["changes"] });
         },
