@@ -48,6 +48,29 @@ describe("what publishing did", () => {
       expect(publishedWords({ total, left, waiting })).toBe(words);
     },
   );
+
+  it.each([
+    [
+      ["Ana Brandt"],
+      0,
+      1,
+      "Submitted 2 changes. 1 waits for Ana Brandt's draft.",
+    ],
+    [
+      ["Ana Brandt", "Kai Lindqvist"],
+      0,
+      2,
+      "Submitted 2 changes. 2 wait for drafts by Ana Brandt and Kai Lindqvist.",
+    ],
+    [[], 2, 2, "Submitted 2 changes. 2 wait for other drafts."],
+  ])(
+    "names the drafts by %j and %i others that changes wait for",
+    (names, unnamed, waiting, words) => {
+      expect(
+        publishedWords({ total: 2, left: 0, waiting }, { names, unnamed }),
+      ).toBe(words);
+    },
+  );
 });
 
 describe("why a change waits", () => {

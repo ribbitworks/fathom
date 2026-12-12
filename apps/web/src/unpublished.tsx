@@ -37,7 +37,7 @@ import { PhraseText } from "./phrase.tsx";
 import { usePublishQuestion } from "./publish-conflicts-dialog.tsx";
 import { PrivateDot } from "./status-mark.tsx";
 import { readsTouched } from "./drafted-reads.ts";
-import { goingKeys } from "./unpublished-links.ts";
+import { goingKeys, heldAmong } from "./unpublished-links.ts";
 import { unpublishedQuery } from "./unpublished-read.ts";
 import {
   changeCount,
@@ -169,6 +169,10 @@ export function useUnpublishedActions(onDone: () => void, onAsk?: () => void) {
     },
     onSuccess: async (result, { going, focusBack }) => {
       const stayed = result.left + (result.waiting ?? 0);
+      const { holders } = heldAmong(
+        queryClient.getQueryData(unpublishedQuery.queryKey)?.changes ?? [],
+        going,
+      );
       if (stayed === 0) {
         // Gone from the list before it is read again, so the button doesn't come back meanwhile.
         queryClient.setQueryData(
@@ -182,7 +186,7 @@ export function useUnpublishedActions(onDone: () => void, onAsk?: () => void) {
       await finished(() => {
         // Nothing published is a refusal, kept in view until closed.
         (result.total === 0 && stayed > 0 ? notifyFailure : notifySuccess)(
-          publishedWords(result),
+          publishedWords(result, holders),
         );
       }, going);
       // Those left or held come back once read again, Private with them.
