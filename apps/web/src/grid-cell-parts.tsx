@@ -11,7 +11,10 @@ import {
 } from "react";
 import type { Place, PlaceStore } from "./grid-places.ts";
 import { tableCellClass } from "./mantine-classes.ts";
+import { tintsBeside } from "./draft-marks.ts";
+import type { Renaming } from "./grid-drafts.ts";
 import { recordTableClasses } from "./page-styles.ts";
+import type { GridDraft } from "./record-table.ts";
 
 // An empty value's stand-in, unless a warning in its place says the same, so the words show once.
 export const unlessWarned = (
@@ -103,3 +106,28 @@ export function FirstValue({
     children
   );
 }
+
+// A value its marking draft changes, beside live: tinted in that draft's state, or, for a private
+// change, only semibold.
+export const markedCellClass = (cellDraft: GridDraft) =>
+  cellDraft.state === "rejected"
+    ? recordTableClasses.rejectedCell
+    : tintsBeside(cellDraft)
+      ? recordTableClasses.draftCell
+      : recordTableClasses.changedValue;
+
+// A value another draft changes, by renaming a choice it holds or as another record's draft: in a
+// tinted row, tinted as that draft's state; else only semibold.
+export const renamedCellClass = (
+  renamed: Renaming | undefined,
+  rowDraft: GridDraft | undefined,
+) =>
+  renamed === undefined
+    ? ""
+    : rowDraft === undefined ||
+        !tintsBeside(rowDraft) ||
+        !tintsBeside(renamed.draft)
+      ? recordTableClasses.changedValue
+      : renamed.draft.state === "rejected"
+        ? recordTableClasses.rejectedCell
+        : recordTableClasses.draftCell;
