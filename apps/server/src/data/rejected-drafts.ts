@@ -167,7 +167,8 @@ function givenBackChanges(
       "deleted",
       live,
       undefined,
-      Object.keys(live ?? {}),
+      // Only a live record is drafted to be removed.
+      Object.keys(live as Recorded),
       tierOf,
     );
   }
@@ -233,11 +234,12 @@ async function notSeenWhole(
   }
   const unseen = new Set<string>();
   for (const { userId, roles, ids } of judged.values()) {
-    const [onlyRole] = roles;
+    const [onlyRole = null, ...others] = roles;
     const maker = actorWith(
       { id: userId, name: "", email: "" },
-      roles.flatMap((roleId) => granted.get(roleId) ?? []),
-      roles.length === 1 && onlyRole !== undefined ? onlyRole : null,
+      // Every role asked for is read.
+      roles.flatMap((roleId) => granted.get(roleId) as string[]),
+      others.length === 0 ? onlyRole : null,
       actor.dataClasses,
     );
     const notSeen = await draftsNotSeenWhole(
@@ -335,27 +337,34 @@ export async function rejectedIn(
     }),
     reason,
   );
-  const byMaker = new Map<string, Giving[]>();
+  // One change set for each record given back, so each is submitted apart, as the role its maker
+  // last changed it as, with the access history taking the values back writes once for each maker and
+  // role.
+  const byMaker = new Map<string, { userId: string; given: Giving[] }>();
   for (const one of going) {
-    byMaker.set(one.userId, [...(byMaker.get(one.userId) ?? []), one]);
+    const roleId = draftNow.roleOf(one.id, one.userId);
+    const key = `${one.userId} ${String(roleId)}`;
+    const found = byMaker.get(key) ?? { userId: one.userId, given: [] };
+    found.given.push(one);
+    byMaker.set(key, found);
   }
-  for (const [userId, given] of byMaker) {
-    const made = given.flatMap(({ id, action, fields }) =>
-      givenBackChanges(
-        recordType,
-        id,
-        { action, fields },
-        liveOf(id),
-        draftNow.tierOf(id),
-      ),
-    );
-    // One change set for each maker, as the role they last changed the first record as, with the
-    // access history taking the values back writes.
+  for (const { userId, given } of byMaker.values()) {
     const [first] = given as [Giving];
     await recordTakingBack(
       transaction,
       { userId, roleId: draftNow.roleOf(first.id, userId) },
-      [{ kind: "given-back", changes: asDraft(made) }],
+      given.map(({ id, action, fields }) => ({
+        kind: "given-back" as const,
+        changes: asDraft(
+          givenBackChanges(
+            recordType,
+            id,
+            { action, fields },
+            liveOf(id),
+            draftNow.tierOf(id),
+          ),
+        ),
+      })),
     );
   }
   const goneIds = new Set(goingIds);
