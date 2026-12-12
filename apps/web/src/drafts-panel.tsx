@@ -66,9 +66,7 @@ function whyNot(
   const { entry } = row;
   if (decides) return undefined;
   if (entry.unpublished) return unpublishedWords;
-  if (entry.state === "rejected") {
-    return `Back with ${entry.who} to change and resubmit.`;
-  }
+  if (entry.state === "rejected") return "Rejected until it's resubmitted.";
   if (!approves)
     return `This role doesn't approve ${areaWords(entry.decided)}.`;
   if (unseen !== undefined) {

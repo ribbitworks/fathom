@@ -72,7 +72,7 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
   - **Drawn by:** `columnHeaders` in `apps/web/src/column-header.tsx`, with the live column beside it from `useGridModel` in `apps/web/src/grid-model.tsx`.
   - **Example:** Grade on People, with Level under it.
 - **Tints:** Only beside live, a row, column or org chart card with a draft is faint yellow, or faint red once rejected, and a Live row is light green. Each is darker in the dark scheme, so its text stays readable.
-  - **No tint for private:** A private change, rejected back to its maker or not, tints nothing: its row, column or card has its rings alone, as a new row being filled in has the violet ring, and a value it changes is only semibold.
+  - **No tint for private:** A private change, rejected back to its maker or not, tints no row, column or card: each has its rings alone, as a new row being filled in has the violet ring. A value it changes is only semibold, or faint red where a rejection gave it back.
   - **Drawn by:** `tintsBeside` in `apps/web/src/draft-marks.ts`, for rows in `apps/web/src/grid-row.tsx`, columns in `apps/web/src/grid-model.tsx`, a list's rows and the Board's cards in `apps/web/src/list-drafts.tsx`, and the org chart's cards in `apps/web/src/org-chart-cards.tsx`.
   - **One tint to a row:** A tinted row has its own tint in every cell, where it crosses a tinted column too.
   - **A row's state:** A row whose values other drafts mark, such as a list's choices, is yellow while any of its drafts waits, and red only once every one was rejected, as [A record's parts](#drafts) marks them; one with a part given back to the user is untinted, as a private change is. The Draft menu's Waiting and Rejected filter by the same state.
