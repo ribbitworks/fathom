@@ -20,6 +20,7 @@ import {
   refuseLooserThan,
   refuseRemovingUsed,
   refuseUnusableColumns,
+  refuseWorkingFromItself,
   shownTiers,
 } from "./calculated-columns.ts";
 import type { Transaction } from "./changes.ts";
@@ -32,7 +33,12 @@ import { seesPrivateColumn } from "./column-types.ts";
 import { readDataClasses } from "./data-classes.ts";
 import type { Recorded } from "./draft-records.ts";
 import { chooseShown, withLookupTable } from "./lookup-columns.ts";
-import { type ColumnInfo, type FieldRow, readPageColumns } from "./values.ts";
+import {
+  type ColumnInfo,
+  type FieldRow,
+  privateTable,
+  readPageColumns,
+} from "./values.ts";
 
 export const chooseRecordColumnOnPage = "Choose a Record column on this page";
 
@@ -89,11 +95,9 @@ export function checkedPageField(
     if (!seen) throw new BadRequestError(chooseShown);
   }
   if (isCalculatedType(String(field.type))) {
-    refuseUnusableColumns(
-      pageOnly(state, options.pageColumnIds),
-      field,
-      options.refusal,
-    );
+    const page = pageOnly(state, options.pageColumnIds);
+    refuseUnusableColumns(page, field, options.refusal);
+    refuseWorkingFromItself(page, id, field, options.refusal);
   }
   refuseClassGap(state, id, field, options.dataClasses, options.hiddenUsers);
   return field;
@@ -126,13 +130,19 @@ const hiddenFollowersOf = async (
 const idsOf = (columns: readonly ColumnInfo[]) =>
   new Set(columns.map(({ id }) => id));
 
-// The columns state with only a page's own columns, which are never drafted.
+// The columns state without other pages' columns, as live, since a page shows no drafts. The shared
+// tables' columns stay, so a page's lookup finds the column it shows.
 const pageOnly = (
   state: ColumnsState,
   pageColumnIds: ReadonlySet<string>,
 ): ColumnsState => ({
   ...state,
-  fields: new Map([...state.fields].filter(([id]) => pageColumnIds.has(id))),
+  fields: new Map(
+    [...state.fields].filter(
+      ([id, field]) =>
+        field.tableName !== privateTable || pageColumnIds.has(id),
+    ),
+  ),
   fieldDrafts: new Map(),
 });
 

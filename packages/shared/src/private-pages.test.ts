@@ -131,21 +131,9 @@ describe("privateColumnRequestSchema", () => {
       calculation: calculationOf[type],
     });
 
-  it.each(["calculated_date", "calculated_duration"] as const)(
-    "takes a %s column",
-    (type) => {
-      expect(askedFor(type).success).toBe(true);
-    },
-  );
-
-  it.each(["calculated_team_size", "calculated_end_date"] as const)(
-    "refuses a %s column",
-    (type) => {
-      expect(messages(askedFor(type))).toEqual([
-        "A page's columns can't be a team size or end date",
-      ]);
-    },
-  );
+  it.each(calculatedTypes)("takes a %s column", (type) => {
+    expect(askedFor(type).success).toBe(true);
+  });
 });
 
 describe("privatePageRequestSchema", () => {

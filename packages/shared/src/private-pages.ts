@@ -4,7 +4,7 @@
 // receive them and requests change them.
 
 import { z } from "zod";
-import { calculationSchema, isTeamCalculatedType } from "./calculations.ts";
+import { calculationSchema } from "./calculations.ts";
 import { capped, passesCap } from "./caps.ts";
 import { privateHeadingProblem } from "./column-headings.ts";
 import { durationUnitSchema } from "./durations.ts";
@@ -144,10 +144,6 @@ export const savedPrivatePageSchema = z.object({
 // on Lists, never on a new one, and a page's columns are never offered on planned hires.
 export const privateColumnRequestSchema = fieldRequestSchema
   .refine(({ newList }) => newList === undefined, "Choose a list from Lists")
-  .refine(
-    ({ type }) => !isTeamCalculatedType(type),
-    "A page's columns can't be a team size or end date",
-  )
   .refine(
     ({ dated }) => dated !== true,
     "A page's columns can't change over time",

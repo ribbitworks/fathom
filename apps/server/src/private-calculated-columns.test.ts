@@ -311,3 +311,115 @@ describe("a private page's Date column used by a calculated column", () => {
     ]);
   });
 });
+
+// A page with two Date columns and an Effort column, for a team size or end date.
+async function plannedPage(as: TestUser) {
+  const general = { visibility: "general" };
+  const { page } = await makePage(as, [
+    { name: "Title", type: "text", ...general },
+    { name: "Kick-off", type: "date", ...general },
+    { name: "Finish", type: "date", ...general },
+    { name: "Estimate", type: "effort", ...general },
+  ]);
+  const [, kickOff, finish, estimate] = page.columns.map(({ id }) => id) as [
+    string,
+    string,
+    string,
+    string,
+  ];
+  return { page, kickOff, finish, estimate };
+}
+
+const teamSize = (start: string, end: string, effort: string) => ({
+  name: unique("Fictional Team"),
+  type: "calculated_team_size",
+  visibility: "general",
+  calculation: {
+    start: { column: start },
+    end: { column: end },
+    effort: { column: effort },
+  },
+});
+
+const endDate = (start: string, effort: string, team: object) => ({
+  name: unique("Fictional Done by"),
+  type: "calculated_end_date",
+  visibility: "general",
+  calculation: { start: { column: start }, effort: { column: effort }, team },
+});
+
+describe("a team size or end date on a private page", () => {
+  it("is added from the page's own Date and Effort columns", async () => {
+    // Given a page with two Date columns and an Effort column
+    const as = await maker();
+    const { page, kickOff, finish, estimate } = await plannedPage(as);
+
+    // When a team size between the days, and an end date for two people, are added
+    const sized = await addColumn(
+      as,
+      page,
+      teamSize(kickOff, finish, estimate),
+    );
+    const ended = await addColumn(
+      as,
+      page,
+      endDate(kickOff, estimate, { people: 2 }),
+    );
+
+    // Then the page has both
+    expect([sized.statusCode, ended.statusCode], ended.body).toEqual([
+      201, 201,
+    ]);
+    const { page: after } = ended.json<{ page: PrivatePage }>();
+    expect(after.columns.slice(-2).map(({ type }) => type)).toEqual([
+      "calculated_team_size",
+      "calculated_end_date",
+    ]);
+  });
+
+  it("is refused from another page's Effort column", async () => {
+    // Given two pages, each with an Effort column
+    const as = await maker();
+    const { page, kickOff, finish } = await plannedPage(as);
+    const { estimate: elsewhere } = await plannedPage(as);
+
+    // When a team size on the first works from the second's
+    const added = await addColumn(
+      as,
+      page,
+      teamSize(kickOff, finish, elsewhere),
+    );
+
+    // Then it is refused, naming what its effort needs
+    expect([added.statusCode, errorOf(added)]).toEqual([
+      400,
+      "Effort needs to be an Effort column",
+    ]);
+  });
+
+  it("is refused a change that makes it work from itself", async () => {
+    // Given an end date for two people, and a team size running to it
+    const as = await maker();
+    const { page, kickOff, estimate } = await plannedPage(as);
+    const ending = endDate(kickOff, estimate, { people: 2 });
+    const ends = String(
+      (await added(as, page, ending)).page.columns.at(-1)?.id,
+    );
+    const sized = await added(as, page, teamSize(kickOff, ends, estimate));
+    const size = String(sized.page.columns.at(-1)?.id);
+
+    // When the end date is changed to take its team from that team size
+    const changed = await test.request(
+      as.cookie,
+      "PUT",
+      `${pageUrl(page)}/columns/${ends}`,
+      { ...endDate(kickOff, estimate, { column: size }), name: ending.name },
+    );
+
+    // Then it is refused, naming it
+    expect([changed.statusCode, errorOf(changed)]).toEqual([
+      400,
+      `${ending.name} would work from itself`,
+    ]);
+  });
+});

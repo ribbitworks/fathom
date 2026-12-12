@@ -123,7 +123,9 @@ export function refuseUnusableColumns(
   if (calculation === null) return;
   const table = field.tableName as ColumnTable;
   if ("effort" in calculation) {
-    refuseUnusableTeamInputs(state, table, calculation, refusal);
+    // A private page has no built-in columns to offer.
+    const own = field.tableName === privateTable ? undefined : table;
+    refuseUnusableTeamInputs(state, table, own, calculation, refusal);
     return;
   }
   const needs = (
@@ -155,11 +157,13 @@ export function refuseUnusableColumns(
 function refuseUnusableTeamInputs(
   state: ColumnsState,
   table: ColumnTable,
+  // The table whose built-in columns it may use; none on a private page.
+  own: ColumnTable | undefined,
   calculation: TeamCalculation,
   refusal: (message: string) => Error,
 ): void {
   const spans = (column: string): boolean => {
-    if (spanColumnsOf(table).includes(column)) return true;
+    if (own !== undefined && spanColumnsOf(own).includes(column)) return true;
     if (addedOfType(state, column, table, holdsDays)) return true;
     const used = draftedField(state, column);
     if (used?.type !== "lookup" || !isOnTable(state, column, table)) {
@@ -185,7 +189,7 @@ function refuseUnusableTeamInputs(
   const { column } = calculation.effort;
   const effortOk =
     column === "estimateHours"
-      ? hasPlannedEffort(table)
+      ? own !== undefined && hasPlannedEffort(own)
       : addedOfType(state, column, table, (held) => held === "effort");
   if (!effortOk) throw refusal("Effort needs to be an Effort column");
   if (
@@ -227,9 +231,11 @@ export function refuseWorkingFromItself(
   state: ColumnsState,
   id: string,
   field: Recorded,
+  refusal: (message: string) => Error = (message) =>
+    new BadRequestError(message),
 ): void {
   if (columnsReachedFrom(state, id, field).has(id)) {
-    throw new BadRequestError(`${String(field.name)} would work from itself`);
+    throw refusal(`${String(field.name)} would work from itself`);
   }
 }
 
