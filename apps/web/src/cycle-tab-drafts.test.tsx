@@ -137,12 +137,13 @@ describe("a cycle's drafts", () => {
       },
     });
     await chooseRowAction("Fictional Majors: 27.3", "Discard draft");
-    expect(await screen.findByText("Discarded the draft.")).toBeDefined();
-    expect(
-      fetch.mock.calls
-        .filter(([, init]) => init?.method === "DELETE")
-        .map(([url]) => url),
-    ).toEqual([`/api/records/cycle-pattern/${patternId}/draft`]);
+    await waitFor(() => {
+      expect(
+        fetch.mock.calls
+          .filter(([, init]) => init?.method === "DELETE")
+          .map(([url]) => url),
+      ).toEqual([`/api/records/cycle-pattern/${patternId}/draft`]);
+    });
   });
 
   it("discard a release's own draft from a cycle's menu, as the release's draft", async () => {
@@ -166,12 +167,13 @@ describe("a cycle's drafts", () => {
 
     await chooseRowAction("Fictional Majors: 27.2", "Discard draft");
 
-    expect(await screen.findByText("Discarded the draft.")).toBeDefined();
-    expect(
-      fetch.mock.calls
-        .filter(([, init]) => init?.method === "DELETE")
-        .map(([url]) => url),
-    ).toEqual([`/api/records/release/${renamed.id}/draft`]);
+    await waitFor(() => {
+      expect(
+        fetch.mock.calls
+          .filter(([, init]) => init?.method === "DELETE")
+          .map(([url]) => url),
+      ).toEqual([`/api/records/release/${renamed.id}/draft`]);
+    });
   });
 
   it.each([

@@ -100,13 +100,30 @@ describe("a release's row menu", () => {
 
   const draftPath = `/api/records/release/${release.id}/draft`;
 
-  it("discards the release's draft", async () => {
-    await openPage(inStream(fictionalRelease({ draft: recordDraft() })), {
-      can: editsReleases,
-      answers: { [`DELETE ${draftPath}`]: savedAs },
-    });
+  it("discards the release's draft, saying nothing while the release stays in view", async () => {
+    const { fetch } = await openPage(
+      inStream(fictionalRelease({ draft: recordDraft() })),
+      { can: editsReleases, answers: { [`DELETE ${draftPath}`]: savedAs } },
+    );
     await chooseRowAction("Fictional One", "Discard draft");
-    expect(await screen.findByText("Discarded the draft.")).toBeDefined();
+    await waitFor(() => {
+      expect(changesSent(fetch, "DELETE").map(([url]) => url)).toEqual([
+        draftPath,
+      ]);
+    });
+    expect(screen.queryByText(/^Discarded the draft/)).toBeNull();
+  });
+
+  it("says so on discarding the draft of a release only drafted to be added, which goes", async () => {
+    await openPage(
+      inStream(fictionalRelease({ draft: recordDraft({ action: "created" }) })),
+      { can: editsReleases, answers: { [`DELETE ${draftPath}`]: savedAs } },
+    );
+    await chooseRowAction("Fictional One", "Discard draft");
+    expect(
+      await screen.findByText("Discarded the draft adding Fictional One."),
+    ).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
   });
 
   it("resubmits the release's rejected draft", async () => {
@@ -330,10 +347,11 @@ describe("a release's draft from its details and its row", () => {
     );
 
     // Then the draft is discarded, as from its row
-    expect(await screen.findByText("Discarded the draft.")).toBeDefined();
-    expect(changesSent(fetch, "DELETE").map(([url]) => url)).toEqual([
-      `/api/records/release/${release.id}/draft`,
-    ]);
+    await waitFor(() => {
+      expect(changesSent(fetch, "DELETE").map(([url]) => url)).toEqual([
+        `/api/records/release/${release.id}/draft`,
+      ]);
+    });
   });
 
   it("publishes the release's unpublished draft from its row, asking first since its schedule's change goes with it", async () => {

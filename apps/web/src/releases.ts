@@ -471,6 +471,29 @@ export const withDraftDiscarded = (
   );
 };
 
+const namedOfKind = (
+  streams: readonly ReleaseStream[],
+  type: RecordRef["type"],
+): readonly { id: string; name: string }[] => {
+  if (type === "release-stream") return streams;
+  return type === "release" ? streams.flatMap(({ releases }) => releases) : [];
+};
+
+// The name of the schedule or release that discarding its draft takes out of view, such as one only
+// drafted to be added, which says so, since nothing in view shows it went.
+export function nameTakenAway(
+  data: ReleaseStreams,
+  ref: RecordRef,
+): string | undefined {
+  const named = (streams: readonly ReleaseStream[]) =>
+    namedOfKind(streams, ref.type).find(({ id }) => id === ref.id);
+  const before = named(data.streams);
+  return before !== undefined &&
+    named(withDraftDiscarded(data, ref).streams) === undefined
+    ? before.name
+    : undefined;
+}
+
 // The tables sent with the schedules that take added columns, by where the data holds them.
 const columnsHeldAs = {
   releases: "releaseColumns",

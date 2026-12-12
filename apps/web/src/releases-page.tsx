@@ -65,6 +65,7 @@ import { DiscussionProvider } from "./discussion-row.tsx";
 import {
   columnsWithReleases,
   discardRecordDraft,
+  nameTakenAway,
   withDraftDiscarded,
   saveReleaseValues,
   saveScheduleValues,
@@ -410,12 +411,16 @@ export function ReleasesPage({
         });
     },
     discard: (ref) => {
+      // The server can't undo a discard of these drafts yet, so none is offered.
+      const gone = nameTakenAway(query.data, ref);
       changes.save({
         next: (data) => withDraftDiscarded(data, ref),
         save: () => changeSetOf(discardRecordDraft(ref)),
         failure: "Fathom could not discard the draft.",
         onSaved: () => {
-          notifySuccess("Discarded the draft.");
+          if (gone !== undefined) {
+            notifySuccess(`Discarded the draft adding ${gone}.`);
+          }
           void queryClient.invalidateQueries({ queryKey: ["changes"] });
         },
       });

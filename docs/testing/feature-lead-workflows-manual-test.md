@@ -368,7 +368,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `39E5` Select the **⋯** button at the right of the first cell of the row for `Fictional Side Schedule`, then **Discard draft**.
   - **Expected:**
-    - A notification says "Discarded the draft."
+    - The menu closes, with no notification.
     - The `Fictional Side Schedule` row has a violet ring before its name.
     - Under it, a faint yellow row for `Fictional Side Schedule` has a yellow dot before its name. No row for it is tinted green.
   - **Notes:**

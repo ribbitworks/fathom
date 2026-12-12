@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-11"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Dark Mode
@@ -832,7 +832,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `071B` Select the **⋯** button at the right of the first cell of the row for 'Patches', then **Discard draft**.
-  - **Expected:** A notification says "Discarded the draft."
+  - **Expected:** The menu closes, with no notification.
   - **Notes:**
 
 - [ ] `A5EF` Select **Views**, then **Clear view**.
