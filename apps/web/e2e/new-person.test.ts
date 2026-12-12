@@ -5,7 +5,7 @@
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import { holdAdding } from "./test-requests.ts";
+import { holdSending } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
@@ -25,7 +25,7 @@ test("shows a person's details as soon as New person adds them", async ({
     await form.getByRole("button", { name: required }).click();
     await page.getByRole("listbox").getByRole("option").first().click();
   }
-  const answer = await holdAdding(page, "/api/people");
+  const answer = await holdSending(page, "/api/people");
 
   // When they are added
   await form.getByRole("button", { name: "Add", exact: true }).click();

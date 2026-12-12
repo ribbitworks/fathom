@@ -5,7 +5,7 @@
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import { holdAdding } from "./test-requests.ts";
+import { holdSending } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("productManager") });
 
@@ -25,7 +25,7 @@ test("shows a milestone's details as soon as New milestone adds it", async ({
   const name = `Handover ${String(Date.now())}`;
   await form.getByRole("textbox", { name: "Name" }).fill(name);
   await form.getByRole("textbox", { name: /^Due/ }).fill("2030-09-01");
-  const answer = await holdAdding(page, "/api/milestones");
+  const answer = await holdSending(page, "/api/milestones");
 
   // When it is added
   await form.getByRole("button", { name: "Add", exact: true }).click();
