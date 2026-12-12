@@ -134,7 +134,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     | "withDrafts"
     | "liveById"
     | "sharedById"
-    | "draftById"
+    | "draftedById"
     | "cellDraftsById"
     | "columnBorders"
     | "renamings"
@@ -199,7 +199,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     withDrafts,
     liveById,
     sharedById,
-    draftById,
+    draftedById,
     cellDraftsById,
     columnBorders,
     renamings,
@@ -253,11 +253,13 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
       problem?.row === key ? problem.message : row.newRow?.problem;
     const record = row.record;
     const draft = record?.draft as DraftOf<Rec> | undefined;
-    // The record's draft whatever the view, for its marks.
+    // The record as its draft has it, and its draft, whatever the view, for its marks.
+    const drafted =
+      record === undefined ? undefined : draftedById.get(record.id);
     const marked = markingDraft(
       record === undefined
         ? draft
-        : (draftById.get(record.id) as DraftOf<Rec> | undefined),
+        : (drafted?.draft as DraftOf<Rec> | undefined),
       view.show,
     );
     const liveRecord =
@@ -418,7 +420,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
             : {})}
         >
           {columns.flatMap((listed, columnIndex) => {
-            const column = markedFor(listed, record);
+            const column = markedFor(listed, drafted);
             const cell = { row: rowIndex, column: columnIndex };
             const has = offered(column, rowKind(row));
             const editingHere =

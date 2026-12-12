@@ -184,6 +184,7 @@ function StreamPanel({
         view={view}
         record={rows.shown}
         ownDraft={ownDraft}
+        drafted={rows.drafted}
         canEdit={editable}
         onChange={onValue}
         notes={notes}

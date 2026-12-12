@@ -338,11 +338,11 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
           ).map((record) => [record.id, record]),
     );
   }, [everyone, liveRecords, sharedRecords]);
-  // Each record's draft, whatever the view, which its marks are worked out from, so the Draft view
-  // decides how they show.
-  const draftById = new Map(
+  // Each record with a draft, as its draft has it, whatever the view: its marks are worked out from
+  // it, so the Draft view decides how they show.
+  const draftedById = new Map(
     everyone.flatMap((record) =>
-      record.draft === undefined ? [] : [[record.id, record.draft]],
+      record.draft === undefined ? [] : [[record.id, record]],
     ),
   );
   const cellDraftsById = new Map(
@@ -595,7 +595,7 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
     // A table that works out its own waiting rows names in each exactly what the published draft
     // changes, so what it names marks a value even where the value leaves the change out.
     sharedNamesChanges: sharedRecords !== undefined,
-    draftById,
+    draftedById,
     cellDraftsById,
     renamings,
     canEdit,

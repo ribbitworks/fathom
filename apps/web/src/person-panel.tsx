@@ -521,7 +521,7 @@ export function PersonPanel({
       );
     const draft =
       ownDraft?.action === "changed" &&
-      changedIn(ownDraft, markedFor(column, person))
+      changedIn(ownDraft, markedFor(column, drafted as Person))
         ? ownDraft
         : undefined;
     return (

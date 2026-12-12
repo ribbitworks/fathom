@@ -285,6 +285,7 @@ function ReleasePanel({
         view={view}
         record={rows.shown}
         ownDraft={ownDraft}
+        drafted={rows.drafted}
         canEdit={canEdit}
         onChange={onValue}
         notes={notes}

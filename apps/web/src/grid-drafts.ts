@@ -81,8 +81,8 @@ export const changedIn = (
 // A column's copy no draft marks, kept so each column has one.
 const unmarkedCopies = new WeakMap<object, object>();
 
-// The column as a record's cell is marked by it: with nothing its value changes with where the
-// record's drafts leave the value shown as it is live.
+// The column as it marks a record's cell, given the record as its draft has it: changing with no
+// other column where the draft leaves the value shown as it is live.
 export function markedFor<
   Rec,
   Col extends {
