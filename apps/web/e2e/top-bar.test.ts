@@ -10,6 +10,9 @@ import { signedInAs } from "./test-accounts.ts";
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
 const accountName = "Engineering Operations Manager";
+// The development label names the branch 'pnpm dev' started on, so the tests give it words of a known
+// length: whole at 1000 pixels, cut short at 760.
+const labelWords = "Clone 1 · fix/a-branch-name-of-known-length";
 // The account's avatar in the top bar, which is never cut.
 const avatarSize = 30;
 
@@ -72,6 +75,14 @@ async function openPeopleAt(page: Page, width: number) {
     page.getByRole("banner").getByRole("button", { name: /^Private/ }),
   ).toBeVisible();
   await page.evaluate("document.fonts.ready");
+  // The text node itself is changed, so the page's own copy of it stays in place.
+  await page.evaluate(`(() => {
+    const label = [...document.querySelectorAll("header *")].find(
+      (element) =>
+        element.childElementCount === 0 && element.textContent.startsWith("Clone "),
+    );
+    label.firstChild.data = ${JSON.stringify(labelWords)};
+  })()`);
 }
 
 test("keeps the top bar to one line, cutting the development label short before the account's name", async ({
@@ -122,13 +133,12 @@ test("shows a part's whole text in a tip only while it is cut short", async ({
   // Given People at 760 pixels, where the label is cut short and the name is whole
   await openPeopleAt(page, 760);
   const bar = page.getByRole("banner");
-  const label = bar.getByText(/^Clone \d+ · /);
-  const labelText = (await label.textContent()) ?? "";
+  const label = bar.getByText(labelWords);
 
   // When the label is pointed at, its whole text shows in a tip
   await label.hover();
   await expect(
-    page.getByRole("tooltip").filter({ hasText: labelText }),
+    page.getByRole("tooltip").filter({ hasText: /^Clone \d+ · / }),
   ).toBeVisible();
 
   // And when the whole name is pointed at, no tip shows, since the bar names it in full
