@@ -416,7 +416,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `E793` Search for `Viktoria Holmberg`.
-  - **Expected:** One row is shown, whose **Record** reads 'Viktoria Holmberg'.
+  - **Expected:** Two rows are shown, whose **Record** reads 'Viktoria Holmberg' and 'Simone Jean'.
   - **Notes:**
 
 - [ ] `8BDE` Tick the box before 'Viktoria Holmberg'.
