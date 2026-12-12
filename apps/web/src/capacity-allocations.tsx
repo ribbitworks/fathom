@@ -337,7 +337,7 @@ export function CapacityAllocations({
     ],
   );
   const grouping = activeGrouping(view, table?.groupings)?.key;
-  // Everyone's whole row, kept as the grouping changes between none and by work, since grouping by
+  // Everyone's whole rows, kept as the grouping changes between none and by work, since grouping by
   // work takes each row's marks from them.
   const wholeNeeded = grouping === undefined || byWork;
   const wholeRecords = useMemo(
@@ -353,33 +353,64 @@ export function CapacityAllocations({
   );
   const records = useMemo(
     () =>
-      sources === undefined
-        ? []
-        : grouping === undefined
-          ? (wholeRecords as AllocationRow[])
-          : allocationMonthRecords({ ...sources, grouping, show: view.show }),
+      // Only a table drawn from the sources offers a grouping.
+      grouping === undefined || sources === undefined
+        ? (wholeRecords ?? [])
+        : allocationMonthRecords({ ...sources, grouping, show: view.show }),
     [sources, grouping, view.show, wholeRecords],
   );
-  // Each row's marks, worked out once for both choices and kept while the view changes otherwise.
-  // A row for one feature holds part of someone's month, so it takes the marks of their whole row.
+  // Each whole row's marks, worked out once for both choices, and kept as the grouping changes
+  // between none and by work.
+  const wholeMarks = useMemo(
+    () =>
+      sources === undefined || wholeRecords === undefined
+        ? undefined
+        : new Map(
+            wholeRecords.map((row) => [
+              row,
+              marksFrom(
+                row,
+                sources.teamMonths.months,
+                currentMonth,
+                view.show,
+              ),
+            ]),
+          ),
+    [sources, wholeRecords, currentMonth, view.show],
+  );
+  // Each row's marks, kept while the view changes otherwise. A row for one feature holds part of
+  // someone's month, so it takes the marks of their whole row.
   const marks = useMemo(() => {
-    if (sources === undefined) return new Map<AllocationRow, Set<LoadMark>>();
-    const marksOf = (row: AllocationRow) =>
-      marksFrom(row, sources.teamMonths.months, currentMonth, view.show);
-    const wholeRows =
-      byWork && wholeRecords !== undefined
-        ? new Map(wholeRecords.map((row) => [row.personId, marksOf(row)]))
-        : undefined;
+    if (sources === undefined || grouping === undefined)
+      return wholeMarks ?? new Map<AllocationRow, ReadonlySet<LoadMark>>();
+    if (byWork && wholeRecords !== undefined && wholeMarks !== undefined) {
+      const ofPerson = new Map(
+        wholeRecords.map((row) => [row.personId, wholeMarks.get(row)]),
+      );
+      return new Map(
+        records.map((row) => [
+          row,
+          // Everyone with a row has a whole row too.
+          ofPerson.get(row.personId) as ReadonlySet<LoadMark>,
+        ]),
+      );
+    }
     return new Map(
       records.map((row) => [
         row,
-        wholeRows === undefined
-          ? marksOf(row)
-          : // Everyone with a row has a whole row too.
-            (wholeRows.get(row.personId) as ReadonlySet<LoadMark>),
+        marksFrom(row, sources.teamMonths.months, currentMonth, view.show),
       ]),
     );
-  }, [sources, records, wholeRecords, currentMonth, view.show, byWork]);
+  }, [
+    sources,
+    records,
+    grouping,
+    byWork,
+    wholeRecords,
+    wholeMarks,
+    currentMonth,
+    view.show,
+  ]);
   const overOn = overChoice.on(view);
   const underOn = underChoice.on(view);
   const warningsOn = warningsChoice.on(view);

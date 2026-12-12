@@ -487,6 +487,36 @@ describe("Allocations kept to those over or under", () => {
     expect(screen.queryByText("Casey Fictional")).toBeNull();
   });
 
+  it("keeps the rows of someone over as the grouping moves to what each is allocated to and back", async () => {
+    // Given Allocations with Over chosen, Avery alone over in all
+    openAllocations("?over=shown", { allocationsAnswer: loads });
+    await grid();
+
+    // When it's grouped by what each is allocated to
+    await userEvent.click(screen.getByRole("button", { name: "Group by" }));
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: /Allocated to/u }),
+    );
+
+    // Then each of Avery's rows shows, and no one else's
+    await waitFor(() => {
+      expect(screen.getAllByText("Avery Fictional")).toHaveLength(2);
+    });
+    expect(screen.queryByText("Casey Fictional")).toBeNull();
+
+    // And once the grouping is taken off, Avery's one row shows again
+    await userEvent.click(
+      screen.getByRole("button", { name: "Group by: Allocated to" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "None" }),
+    );
+    await waitFor(() => {
+      expect(screen.getAllByText("Avery Fictional")).toHaveLength(1);
+    });
+    expect(screen.queryByText("Casey Fictional")).toBeNull();
+  });
+
   it("opens on the rows under or not allocated, as the address keeps them, leaving out a whole month", async () => {
     openAllocations("?under=shown", { allocationsAnswer: loads });
     await grid();
