@@ -3,10 +3,18 @@
 // Discarding a user's private changes, all at once or those chosen, recording what takes each
 // record back. Part of the data access layer.
 
-import { type Transactor } from "@fathom/db";
-import { type DraftsRequest } from "@fathom/shared";
+import { type Database } from "@fathom/db";
+import {
+  type DraftKind,
+  draftKey,
+  draftsAskedOf,
+  type DraftsRequest,
+  draftsRequestSchema,
+} from "@fathom/shared";
 import { type Actor } from "../access.ts";
 import { draftKeys } from "./draft-makers.ts";
+import { NotFoundError } from "../errors.ts";
+import { type ChangeSetId } from "./changes.ts";
 import { lockDrafts } from "./drafts.ts";
 import { changeKey } from "./unpublished-uses.ts";
 import { refuseLoopsBroughtBack } from "./column-checks.ts";
@@ -21,7 +29,7 @@ import { withdraw } from "./private-withdrawals.ts";
 // no published draft is left, which no longer credits who changed it, and an edit back to the
 // published draft otherwise, both published with the user's next changes.
 export async function discardUnpublished(
-  database: Transactor,
+  database: Database,
   actor: Actor,
   chosen?: DraftsRequest,
 ): Promise<number> {
@@ -69,4 +77,33 @@ export async function discardUnpublished(
     await refuseLoopsBroughtBack(transaction, userId, idsOf(rows, "field"));
     return rows.length;
   });
+}
+
+// Discards a record's draft as the discard given does; where that finds no draft, the actor's own
+// private change taking back the published draft, which rules see as none, is discarded instead, as
+// the Private menu does, putting that draft back with nothing to undo.
+export async function discardWithTakingBack(
+  database: Database,
+  actor: Actor,
+  draft: { kind: DraftKind; id: string },
+  discard: () => Promise<ChangeSetId>,
+): Promise<ChangeSetId> {
+  try {
+    return await discard();
+  } catch (error) {
+    if (!(error instanceof NotFoundError)) throw error;
+    const asked = draftsAskedOf([draftKey(draft.kind, draft.id)]);
+    try {
+      await discardUnpublished(
+        database,
+        actor,
+        draftsRequestSchema.parse(asked),
+      );
+    } catch {
+      // The actor has no private change of the record to discard, or may make none, so the record
+      // has no draft of theirs at all.
+      throw error;
+    }
+    return null;
+  }
 }

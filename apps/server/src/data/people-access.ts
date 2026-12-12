@@ -42,6 +42,7 @@ import { readOrgChart, readOrgChartOn, setTeamColour } from "./org-chart.ts";
 import * as hireData from "./hires.ts";
 import * as hireReads from "./hire-reads.ts";
 import * as fills from "./fills.ts";
+import { discardWithTakingBack } from "./private-discards.ts";
 import * as featureTeamData from "./feature-teams.ts";
 import { readFeatureTeams } from "./feature-team-reads.ts";
 import { namesFillerAbovePersonal } from "./feature-team-sight.ts";
@@ -218,12 +219,8 @@ export function createFeatureTeamAccess(database: Database): FeatureTeamAccess {
     delete: async (actor, id) =>
       featureTeamData.deleteFeatureTeam(database, actor, id),
     discardDraft: async (actor, id) =>
-      discardAtOnce(
-        database,
-        actor,
-        { kind: "feature-team", id },
-        (transactor) =>
-          featureTeamData.discardFeatureTeamDraft(transactor, actor, id),
+      discardAtOnce(database, actor, (transactor) =>
+        featureTeamData.discardFeatureTeamDraft(transactor, actor, id),
       ),
     resubmitDraft: async (actor, id) =>
       featureTeamData.resubmitFeatureTeamDraft(database, actor, id),
@@ -265,12 +262,10 @@ export function createHireAccess(database: Database): HireAccess {
       hireData.updateHire(database, actor, id, change),
     delete: async (actor, id) => hireData.deleteHire(database, actor, id),
     discardDraft: async (actor, id) =>
-      discardAtOnce(
-        database,
-        actor,
-        { kind: "planned-hire", id },
-        (transactor) =>
+      discardWithTakingBack(database, actor, { kind: "planned-hire", id }, () =>
+        discardAtOnce(database, actor, (transactor) =>
           fills.discardDraft(transactor, actor, { kind: "planned-hire", id }),
+        ),
       ),
     resubmitDraft: async (actor, id) =>
       fills.resubmitDraft(database, actor, { kind: "planned-hire", id }),
@@ -455,8 +450,10 @@ export function createPeopleAccess(database: Database): PeopleAccess {
       peopleData.updatePerson(database, actor, id, change),
     delete: async (actor, id) => peopleData.deletePerson(database, actor, id),
     discardDraft: async (actor, id) =>
-      discardAtOnce(database, actor, { kind: "person", id }, (transactor) =>
-        fills.discardDraft(transactor, actor, { kind: "person", id }),
+      discardWithTakingBack(database, actor, { kind: "person", id }, () =>
+        discardAtOnce(database, actor, (transactor) =>
+          fills.discardDraft(transactor, actor, { kind: "person", id }),
+        ),
       ),
     resubmitDraft: async (actor, id) =>
       fills.resubmitDraft(database, actor, { kind: "person", id }),
@@ -475,12 +472,8 @@ export function createPeopleAccess(database: Database): PeopleAccess {
     },
     discardColumnDraft: async (actor, id) => {
       const maker = columnEditor(actor, "people");
-      return discardAtOnce(
-        database,
-        maker,
-        { kind: "field", id },
-        (transactor) =>
-          columnDrafts.discardColumnDraft(transactor, maker, { id }),
+      return discardAtOnce(database, maker, (transactor) =>
+        columnDrafts.discardColumnDraft(transactor, maker, { id }),
       );
     },
     resubmitColumnDraft: async (actor, id) =>
