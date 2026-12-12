@@ -29,7 +29,10 @@ import {
   type PaletteColour,
   type MonthSpan,
   shownColourOf,
+  teamSize,
+  type TeamSizeSettings,
   withChange,
+  type WorkEffort,
 } from "@fathom/shared";
 import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -47,7 +50,7 @@ import {
 import { type HireFacts, hiresOf } from "./hire-reads.ts";
 import { currentOn, employedMonths, type Employment } from "./people-reads.ts";
 import { planningColour } from "./planning-colours.ts";
-import { readHourSettings } from "./planning-settings.ts";
+import { readTeamSizeSettings } from "./planning-settings.ts";
 import { drafting, saveRecordDraft } from "./record-drafting.ts";
 import {
   type Makers,
@@ -74,9 +77,9 @@ import { featureKind, featureNaming } from "./release-kinds.ts";
 import { text } from "./reporting.ts";
 import { readToday } from "./settings.ts";
 import {
-  activityLastMonth,
+  activitySpan,
   effortSides,
-  featureLastMonth,
+  featureSpan,
   type Side,
 } from "./work-months.ts";
 
@@ -251,7 +254,7 @@ export async function readAllocations(
         employment.get(String(record.personId));
       // The hours, which tell the planning settings, go only to a reader who sees them.
       const settings = actor.permissions.includes("configuration:view")
-        ? await readHourSettings(transaction)
+        ? await readTeamSizeSettings(transaction)
         : undefined;
       const estimateIn = (version: Recorded | undefined) =>
         typeof version?.estimateHours === "number"
@@ -259,25 +262,29 @@ export async function readAllocations(
           : null;
       const readsPlan = readsKind(projectKind, actor);
       const ownerOf = activityOwnersCalled(state, readsPlan);
-      // A work's estimate, the hours it needs, and its last month, from one version of it and the
-      // records its last month is read from as the side gives them.
+      // A work's estimate, the hours it needs, its span and its team size over it, from one version
+      // of it and the records its span is read from as the side gives them.
       const effortIn = (
         type: "feature" | "activity",
         version: Recorded | undefined,
         side: Side,
-        bufferPercent: number,
-      ) => {
+        teamSettings: TeamSizeSettings,
+      ): WorkEffort => {
         const estimate = estimateIn(version);
+        const { firstMonth, lastMonth, span, ends } =
+          type === "feature"
+            ? featureSpan(state, version, side)
+            : activitySpan(state, version, side, {
+                readsProjects: readsPlan,
+                today,
+              });
         return {
           estimate,
-          needed: effortNeeded(estimate, bufferPercent) ?? null,
-          lastMonth:
-            type === "feature"
-              ? featureLastMonth(state, version, side)
-              : activityLastMonth(state, version, side, {
-                  readsProjects: readsPlan,
-                  today,
-                }),
+          needed: effortNeeded(estimate, teamSettings.bufferPercent) ?? null,
+          firstMonth,
+          lastMonth,
+          ends: ends ?? null,
+          team: (span && teamSize(estimate, span, teamSettings)) ?? null,
         };
       };
       // A work's effort, approved and as drafts make it, for a reader who sees the planning settings.
@@ -286,15 +293,14 @@ export async function readAllocations(
         const live = stateOf(state, type).live.get(id);
         const waiting =
           stateOf(state, type).drafts.get(id)?.state === "waiting";
-        const { bufferPercent } = settings;
         return {
           effort: effortSides(
-            effortIn(type, live, "live", bufferPercent),
+            effortIn(type, live, "live", settings),
             effortIn(
               type,
               waiting ? versionOf(state, type, id) : live,
               "drafted",
-              bufferPercent,
+              settings,
             ),
             waiting,
           ),
@@ -427,7 +433,10 @@ export async function readAllocations(
           }),
         ...(settings === undefined
           ? {}
-          : { bufferPercent: settings.bufferPercent }),
+          : {
+              bufferPercent: settings.bufferPercent,
+              monthHours: allocationHours(settings),
+            }),
         includedPersonal: records.some(({ record }) => {
           const person = personOf(record);
           return person !== undefined && !currentOn(person, today);

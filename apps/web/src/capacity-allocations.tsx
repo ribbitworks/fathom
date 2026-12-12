@@ -321,6 +321,7 @@ export function CapacityAllocations({
             onLine: allocates ? openDetails : undefined,
             offersWork: groupsByWork,
             bufferPercent: sources.allocations.bufferPercent,
+            monthHours: sources.allocations.monthHours,
           }),
     // Opening details reads the form's state when a line is clicked.
     // eslint-disable-next-line react-hooks/exhaustive-deps

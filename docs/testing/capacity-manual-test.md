@@ -391,7 +391,31 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 - [ ] `8E98` Find a heading whose Remaining has a minus sign.
   - **Expected:**
     - Its Remaining reads in red, such as "−6 h".
-    - Every other figure in the heading is grey.
+    - The heading's other figures, up to its Team size, are grey.
+  - **Notes:**
+
+- [ ] `8AF4` Point at the hours after "Allocated" in the 'Mobile Approvals' heading.
+  - **Expected:**
+    - The tip names the Target cycle's first and last months, such as "Jan 2027 to Mar 2027".
+    - The tip then reads "its Target cycle" and the cycle's name.
+  - **Notes:**
+
+- [ ] `7F65` Look at the rest of the 'Mobile Approvals' heading.
+  - **Expected:**
+    - After Remaining, it reads "· Team size 1.7".
+    - Then it reads "· Allocated 1.1 people".
+    - Then "Short −0.6" reads in red.
+  - **Notes:**
+
+- [ ] `7B16` Point at "Short" in the 'Mobile Approvals' heading.
+  - **Expected:** The tip reads "Team size 1.7, 1.1 allocated".
+  - **Notes:**
+
+- [ ] `8AE5` Find the 'Usage Alerts' and 'Audit Export' headings.
+  - **Expected:**
+    - The 'Usage Alerts' heading ends with "Over +5", in red.
+    - The 'Audit Export' heading, of done work, ends with "Team size 0.8 · Allocated 0.3 people".
+    - The 'Audit Export' heading has no "Short" or "Over".
   - **Notes:**
 
 - [ ] `1172` Look at the rows under a heading.

@@ -708,6 +708,7 @@ export {
   allocatedFeatureSchema,
   type AllocationHours,
   allocationHoursSchema,
+  type SpanEndName,
   type WorkEffort,
   workEffortSchema,
   type Allocation,

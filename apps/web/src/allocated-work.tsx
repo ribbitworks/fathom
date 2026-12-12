@@ -1,20 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // A feature's or activity's hours on Allocations grouped by what each is allocated to: its effort,
-// the hours its allocations give it to its last month, and what remains.
+// the hours its allocations give it over its span, what remains, and its team size against the
+// people allocated.
 
 import {
   type AllocatedFeature,
   type Allocation,
   hoursAllocated,
   isForecast,
+  type Meaning,
   monthsBetween,
+  peopleAllocated,
   remainingHours,
   type Show,
+  teamGap,
   type WorkEffort,
 } from "@fathom/shared";
 import { Text, VisuallyHidden } from "@mantine/core";
-import { decimal, percentage } from "./numbers.ts";
+import { formatMonth } from "./day-formats.ts";
+import { decimal, decimalTo, percentage } from "./numbers.ts";
+import { spanEndWords, teamSizeTip } from "./planning-columns.tsx";
+import { lengthWords } from "./schedules.ts";
 import { tipAttribute } from "./table-tips.tsx";
 
 // The percentages an allocation gives by month as the Draft menu shows them: as drafted, but for a
@@ -27,12 +34,19 @@ function monthsShown(allocation: Allocation, show: Show) {
   return draft.action === "deleted" ? {} : draft.months;
 }
 
-// The hours a feature's or activity's allocations give it, after focus, each from its
-// first month to the last month given, so they don't depend on how far the grid reaches.
+// The months a work's allocations are counted over: from its span's first month, or each
+// allocation's own first month without one, to its last month.
+export interface Counted {
+  from: string | null;
+  to: string;
+}
+
+// The hours a feature's or activity's allocations give it, after focus, over the months counted, so
+// they don't depend on how far the grid reaches.
 export const allocatedHours = (
   allocations: readonly Allocation[],
   workId: string,
-  lastMonth: string,
+  counted: Counted,
   show: Show,
 ): number =>
   allocations.reduce((total, allocation) => {
@@ -43,18 +57,18 @@ export const allocatedHours = (
       return total;
     }
     const percentages = monthsShown(allocation, show);
-    const first = Object.keys(percentages).sort().at(0);
+    const first = counted.from ?? Object.keys(percentages).sort().at(0);
     return first === undefined
       ? total
       : total +
           hoursAllocated(
             percentages,
             allocation.hours,
-            monthsBetween(first, lastMonth),
+            monthsBetween(first, counted.to),
           );
   }, 0);
 
-// A work's estimate, the hours it needs, and its last month, as the Draft menu shows them.
+// A work's estimate, the hours it needs, its span and its team size, as the Draft menu shows them.
 export const effortShown = (
   effort: NonNullable<AllocatedFeature["effort"]>,
   show: Show,
@@ -63,33 +77,128 @@ export const effortShown = (
     ? effort.drafted
     : effort.live;
 
-// The month a work's allocations are counted to: its last month as shown, or the current month for
-// work with no dates.
-export const countedTo = (
+// The months a work's allocations are counted over, as shown: its span, or each allocation's first
+// month to its last month, or to the current month for work with no dates.
+export function countedOver(
   effort: NonNullable<AllocatedFeature["effort"]>,
   show: Show,
   currentMonth: string,
-): string => effortShown(effort, show).lastMonth ?? currentMonth;
+): Counted {
+  const { firstMonth, lastMonth } = effortShown(effort, show);
+  return lastMonth === null
+    ? { from: null, to: currentMonth }
+    : { from: firstMonth, to: lastMonth };
+}
+
+// What Allocated was counted over, such as Apr 2027 to Sep 2027: its Start cycle, 27.2, to its
+// Target cycle, 27.3.
+function countedTip({ firstMonth, lastMonth, ends }: WorkEffort): string {
+  if (ends === null || firstMonth === null || lastMonth === null) {
+    return "From each allocation's first month to the work's end, or through this month without one";
+  }
+  const start = spanEndWords(ends.start);
+  const end = spanEndWords(ends.end);
+  // A cycle's name ends with a comma before what follows, as in its Start cycle, 27.2, to its...
+  const pause = "cycle" in ends.start ? "," : "";
+  const from =
+    start === end ? `its ${end}` : `its ${start}${pause} to its ${end}`;
+  return `${formatMonth(firstMonth)} to ${formatMonth(lastMonth)}: ${from}`;
+}
+
+const tenths = (value: number) => decimalTo(value, 1);
 
 const hours = (value: number) => `${decimal(value)} h`;
 
-// After a feature's or activity's heading: Effort · Allocated · Remaining. Remaining past what it
-// needs reads in red with a minus sign, and None for done or cancelled work. Work with no estimate
-// shows Allocated alone, and work the reader can't read none of it.
+// Team size, the people allocated over the span, and how far they fall short of it or go over it,
+// in red, for forecast work; none without a team size.
+function TeamFacts({
+  effort,
+  allocated,
+  meaning,
+  monthHours,
+}: {
+  effort: WorkEffort;
+  allocated: number;
+  meaning: Meaning | null;
+  monthHours: number | undefined;
+}) {
+  const { team, ends, firstMonth, lastMonth } = effort;
+  if (
+    team === null ||
+    firstMonth === null ||
+    lastMonth === null ||
+    monthHours === undefined
+  ) {
+    return null;
+  }
+  const months = monthsBetween(firstMonth, lastMonth).length;
+  const people = peopleAllocated(allocated, months, monthHours);
+  if (people === undefined) return null;
+  const gap = isForecast(meaning) ? teamGap(team.people, people) : undefined;
+  const endsWith =
+    ends === null || ends.end.field === "targetCycle"
+      ? undefined
+      : spanEndWords(ends.end);
+  // Each tip is read aloud too, as only one tip shows on focus.
+  const teamTip = teamSizeTip(team, endsWith);
+  const peopleTip = `${hours(allocated)} \u00f7 (${lengthWords(months, "months")} \u00d7 ${hours(monthHours)})`;
+  const gapTip = `Team size ${tenths(team.people)}, ${tenths(people)} allocated`;
+  return (
+    <>
+      {" "}
+      ·{" "}
+      <span {...{ [tipAttribute]: teamTip }}>
+        Team size {tenths(team.people)}
+        <VisuallyHidden>{`, ${teamTip}`}</VisuallyHidden>
+      </span>{" "}
+      ·{" "}
+      <span {...{ [tipAttribute]: peopleTip }}>
+        Allocated {tenths(people)} {people === 1 ? "person" : "people"}
+        <VisuallyHidden>{`, ${peopleTip}`}</VisuallyHidden>
+      </span>
+      {gap !== undefined && (
+        <>
+          {" "}
+          <Text
+            component="span"
+            inherit
+            c="red"
+            {...{ [tipAttribute]: gapTip }}
+            data-gap={"short" in gap ? "short" : "over"}
+          >
+            {"short" in gap
+              ? `Short \u2212${tenths(gap.short)}`
+              : `Over +${tenths(gap.over)}`}
+            <VisuallyHidden>{`, ${gapTip.toLowerCase()}`}</VisuallyHidden>
+          </Text>
+        </>
+      )}
+    </>
+  );
+}
+
+// After a feature's or activity's heading: Effort · Allocated · Remaining, then its team size against
+// the people allocated. Remaining past what it needs reads in red with a minus sign, and None for
+// done or cancelled work. Work with no estimate shows Allocated alone, and work the reader can't
+// read none of it.
 export function WorkFacts({
   work,
   allocated,
   show,
   bufferPercent = 0,
+  monthHours,
 }: {
   work: Pick<AllocatedFeature, "effort" | "unseen" | "meaning">;
   allocated: number;
   show: Show;
   // The planning settings' Default buffer, which the hours remaining include, named in their tip.
   bufferPercent?: number | undefined;
+  // The hours a whole month gives, which the people allocated are worked out from.
+  monthHours?: number | undefined;
 }) {
   if (work.unseen === true || work.effort === undefined) return null;
-  const { estimate, needed } = effortShown(work.effort, show);
+  const effort = effortShown(work.effort, show);
+  const { estimate, needed } = effort;
   const remaining = isForecast(work.meaning)
     ? remainingHours(needed, allocated)
     : undefined;
@@ -101,8 +210,7 @@ export function WorkFacts({
   const allocatedFact = (
     <span
       {...{
-        [tipAttribute]:
-          "From each allocation's first month to the work's end, or to this month if the work has no dates",
+        [tipAttribute]: countedTip(effort),
       }}
     >
       Allocated {hours(allocated)}
@@ -135,6 +243,12 @@ export function WorkFacts({
           <VisuallyHidden>{`, ${bufferTip.toLowerCase()}`}</VisuallyHidden>
         )}
       </span>
+      <TeamFacts
+        effort={effort}
+        allocated={allocated}
+        meaning={work.meaning}
+        monthHours={monthHours}
+      />
     </Text>
   );
 }

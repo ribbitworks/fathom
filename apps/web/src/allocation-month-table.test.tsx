@@ -424,7 +424,14 @@ describe("the table grouped by what each is allocated to", () => {
       ? {
           ...feature,
           effort: {
-            live: { estimate: 200, needed: 240, lastMonth: "2027-06" },
+            live: {
+              estimate: 200,
+              needed: 240,
+              firstMonth: null,
+              lastMonth: "2027-06",
+              ends: null,
+              team: null,
+            },
           },
         }
       : feature,
@@ -532,7 +539,16 @@ describe("the table grouped by what each is allocated to", () => {
   });
   const withActivityEffort = activities.map((activity) => ({
     ...activity,
-    effort: { live: { estimate: 40, needed: 48, lastMonth: null } },
+    effort: {
+      live: {
+        estimate: 40,
+        needed: 48,
+        firstMonth: null,
+        lastMonth: null,
+        ends: null,
+        team: null,
+      },
+    },
   }));
   const tableOfWork = (
     works: Parameters<typeof allocatedWork>[0],

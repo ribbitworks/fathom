@@ -20,8 +20,12 @@ export {
 } from "./forecast.ts";
 export {
   cycleSpan,
+  peopleAllocated,
   type SpanEnd,
+  teamGap,
+  type TeamGap,
   teamSize,
   type TeamSize,
+  teamSizeSchema,
   type TeamSpan,
 } from "./team-size.ts";

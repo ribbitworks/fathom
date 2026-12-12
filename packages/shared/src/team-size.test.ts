@@ -5,7 +5,13 @@
 
 import { describe, expect, it } from "vitest";
 import { startingPlanningSettings } from "./planning-settings.ts";
-import { cycleSpan, teamSize } from "./team-size.ts";
+import {
+  cycleSpan,
+  peopleAllocated,
+  teamGap,
+  teamSize,
+  teamSizeSchema,
+} from "./team-size.ts";
 import type { TeamSizeSettings } from "./planning-settings.ts";
 
 // 8 hours a day at 80% focus: 6.4 h a working day, and 128 h a month of 20 working days.
@@ -166,5 +172,49 @@ describe("the span of a start cycle and a target cycle", () => {
   it("is none for a cycle with no months", () => {
     expect(cycleSpan([], ["2027-07"])).toBeUndefined();
     expect(cycleSpan(["2027-07"], [])).toBeUndefined();
+  });
+});
+
+describe("the people allocated over a span", () => {
+  it("divides the hours by a month's hours for each month of the span, to one decimal", () => {
+    // 1,920 h over April to September, 6 months of 128 h, is 2.5 people.
+    expect(peopleAllocated(1920, 6, 128)).toBe(2.5);
+    // 1,024 h over 6 months of 128 h is 1.33 people.
+    expect(peopleAllocated(1024, 6, 128)).toBe(1.3);
+  });
+
+  it("is none over a span holding no month", () => {
+    expect(peopleAllocated(128, 0, 128)).toBeUndefined();
+  });
+});
+
+describe("a team short or over", () => {
+  it("is short by how many fewer people are allocated than the team size", () => {
+    expect(teamGap(2.9, 2.5)).toEqual({ short: 0.4 });
+  });
+
+  it("is over by how many more people are allocated than the team size", () => {
+    expect(teamGap(1.4, 1.5)).toEqual({ over: 0.1 });
+  });
+
+  it("is neither when the two are equal", () => {
+    expect(teamGap(1.6, 1.6)).toBeUndefined();
+  });
+});
+
+describe("a team size sent", () => {
+  it("is read back as it was worked out, over months or working days", () => {
+    const months = teamSize(
+      2000,
+      { start: { month: "2027-04" }, end: { month: "2027-09" } },
+      settings,
+    );
+    const days = teamSize(
+      176,
+      { start: { month: "2027-06" }, end: { day: "2027-08-13" } },
+      settings,
+    );
+    expect(teamSizeSchema.parse(months)).toEqual(months);
+    expect(teamSizeSchema.parse(days)).toEqual(days);
   });
 });

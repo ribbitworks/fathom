@@ -31,6 +31,7 @@ import {
 import {
   byNeededBy,
   planningColumns,
+  spanEndWords,
   staffedColumnKey,
   colourFormColumn,
   teamSizeColumn,
@@ -86,13 +87,13 @@ function spanEnd(
     case "neededBy":
       return {
         end: { month: end.month },
-        endsWith: "Needed by",
+        endsWith: spanEndWords({ field: "neededBy" }),
       };
     case "project": {
       const last = projects.find(({ id }) => id === end.projectId)?.dates.last;
       return last === undefined || last === null
         ? undefined
-        : { end: { day: last }, endsWith: "project's last milestone" };
+        : { end: { day: last }, endsWith: spanEndWords({ field: "project" }) };
     }
     case "release": {
       const scheduled = scheduledReleases(streams).find(
@@ -107,7 +108,7 @@ function spanEnd(
         ? undefined
         : {
             end: { month },
-            endsWith: `release's last cycle, ${cycle.name}`,
+            endsWith: spanEndWords({ field: "release", cycle: cycle.name }),
           };
     }
   }

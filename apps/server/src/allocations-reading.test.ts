@@ -168,11 +168,14 @@ describe("reading", () => {
     return row as NonNullable<typeof row>;
   }
 
+  // An effort with no span, as for work with no dates.
+  const noSpan = { firstMonth: null, lastMonth: null, ends: null, team: null };
+
   // A reader who sees the planning settings.
   const settingsReader = () =>
     test.signedIn([...generalReader, "personal:view", "configuration:view"]);
 
-  it("gives a reader who sees the planning settings each feature's estimate, the hours it needs with the buffer, and its last month", async () => {
+  it("gives a reader who sees the planning settings each feature's estimate and the hours it needs with the buffer, its Needed by being no end", async () => {
     const personId = await addPerson();
     const featureId = await addFeature();
     await test.connection
@@ -186,7 +189,7 @@ describe("reading", () => {
       live: {
         estimate: 50,
         needed: 50 + (50 * bufferPercent) / 100,
-        lastMonth: month(3),
+        ...noSpan,
       },
     });
   });
@@ -215,11 +218,11 @@ describe("reading", () => {
     const { features: named } = await read(editor);
     const { bufferPercent } = await settings();
     expect(named.find(({ id }) => id === featureId)?.effort).toEqual({
-      live: { estimate: null, needed: null, lastMonth: null },
+      live: { estimate: null, needed: null, ...noSpan },
       drafted: {
         estimate: 80,
         needed: 80 + (80 * bufferPercent) / 100,
-        lastMonth: null,
+        ...noSpan,
       },
     });
   });
@@ -236,9 +239,34 @@ describe("reading", () => {
       live: {
         estimate: 40,
         needed: 40 + (40 * bufferPercent) / 100,
-        lastMonth: null,
+        ...noSpan,
       },
     });
+  });
+
+  it("gives an activity its span, from its Start to its Needed by, and its team size over it", async () => {
+    const { activityId } = await activityAllocation();
+    await test.connection
+      .update(activities)
+      .set({ estimateHours: 1024, startMonth: month(0), neededBy: month(3) })
+      .where(eq(activities.id, activityId));
+    const answer = await read(await settingsReader());
+    const shown = await settings();
+    const needed = 1024 + (1024 * shown.bufferPercent) / 100;
+    expect(
+      answer.activities.find(({ id }) => id === activityId)?.effort,
+    ).toMatchObject({
+      live: {
+        firstMonth: month(0),
+        lastMonth: month(3),
+        ends: { start: { field: "startMonth" }, end: { field: "neededBy" } },
+        team: {
+          months: 4,
+          people: Math.round((needed / (4 * allocationHours(shown))) * 10) / 10,
+        },
+      },
+    });
+    expect(answer.monthHours).toBe(allocationHours(shown));
   });
 
   it("gives a reader who sees the planning settings each allocation's hours, a new starter's at full output, and the Default buffer", async () => {
@@ -263,7 +291,8 @@ describe("reading", () => {
       answer.allocations.find((one) => one.personId === personId)?.hours,
       answer.features.find(({ id }) => id === featureId)?.effort,
       answer.bufferPercent,
-    ]).toEqual([undefined, undefined, undefined]);
+      answer.monthHours,
+    ]).toEqual([undefined, undefined, undefined, undefined]);
   });
 
   it("reads allocations to activities beside a feature's, naming each activity with its project", async () => {

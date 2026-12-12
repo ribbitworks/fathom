@@ -17,6 +17,7 @@ import {
   shownColourOf,
   shownColumnNames,
   type TeamSize,
+  type SpanEndName,
   type TeamSizeSettings,
   type TeamSpan,
   teamSize,
@@ -98,9 +99,30 @@ export const teamSizeColumnKey = "teamSize";
 // as Needed by.
 export type TeamSizeSpan = TeamSpan & { endsWith?: string };
 
+// What one end of a work's span is read from, such as Target cycle, 27.3, or Needed by.
+export function spanEndWords(name: SpanEndName): string {
+  switch (name.field) {
+    case "startCycle":
+      return `Start cycle, ${name.cycle}`;
+    case "targetCycle":
+      return `Target cycle, ${name.cycle}`;
+    case "release":
+      return `release's last cycle, ${name.cycle}`;
+    case "startMonth":
+      return "Start";
+    case "neededBy":
+      return "Needed by";
+    case "project":
+      return "project's last milestone";
+  }
+}
+
 // What a team size was worked out over, such as Apr 1, 2027 to Sep 30, 2027: 6 months at 128 h a
 // month. Includes a 10% buffer.
-function teamSizeTip(size: TeamSize, endsWith: string | undefined): string {
+export function teamSizeTip(
+  size: TeamSize,
+  endsWith: string | undefined,
+): string {
   const hours = decimal(size.hoursEach);
   const units =
     "months" in size

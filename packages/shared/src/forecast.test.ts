@@ -93,32 +93,42 @@ describe("cycleMonthsOf", () => {
 });
 
 describe("plannedMonths", () => {
-  it("takes the target cycle's months first", () => {
+  it("takes the span's months, from its first month to its last", () => {
     expect(
-      plannedMonths(
-        { cycleMonths: ["2027-01", "2027-02", "2027-03"], neededBy: "2027-06" },
-        "2026-11",
-      ),
-    ).toEqual(["2027-01", "2027-02", "2027-03"]);
+      plannedMonths({ firstMonth: "2027-04", lastMonth: "2027-09" }, "2026-11"),
+    ).toEqual([
+      "2027-04",
+      "2027-05",
+      "2027-06",
+      "2027-07",
+      "2027-08",
+      "2027-09",
+    ]);
   });
 
-  it("runs from the current month to Needed by with no cycle", () => {
-    expect(plannedMonths({ neededBy: "2027-01" }, "2026-11")).toEqual([
+  it("runs from the current month to the last month with no first month", () => {
+    expect(plannedMonths({ lastMonth: "2027-01" }, "2026-11")).toEqual([
       "2026-11",
       "2026-12",
       "2027-01",
     ]);
   });
 
-  it("is the current month alone once Needed by has passed", () => {
-    expect(plannedMonths({ neededBy: "2026-06" }, "2026-11")).toEqual([
+  it("runs to the last month alone from a first month after it", () => {
+    expect(
+      plannedMonths({ firstMonth: "2027-06", lastMonth: "2027-01" }, "2026-11"),
+    ).toEqual(["2026-11", "2026-12", "2027-01"]);
+  });
+
+  it("is the current month alone once the last month has passed", () => {
+    expect(plannedMonths({ lastMonth: "2026-06" }, "2026-11")).toEqual([
       "2026-11",
     ]);
   });
 
-  it("is none with no plan", () => {
-    expect(plannedMonths({ cycleMonths: [] }, "2026-11")).toBeUndefined();
-    expect(plannedMonths({ neededBy: null }, "2026-11")).toBeUndefined();
+  it("is none with no last month", () => {
+    expect(plannedMonths({ firstMonth: "2027-01" }, "2026-11")).toBeUndefined();
+    expect(plannedMonths({ lastMonth: null }, "2026-11")).toBeUndefined();
   });
 });
 
@@ -127,7 +137,7 @@ describe("coverageByMonth", () => {
     // Given 120 h needed over January to March, seen in February, with 30 h allocated in January
     const coverage = coverageByMonth({
       effort: 120,
-      plan: { cycleMonths: ["2027-01", "2027-02", "2027-03"] },
+      plan: { firstMonth: "2027-01", lastMonth: "2027-03" },
       allocatedByMonth: new Map([
         ["2027-01", 30],
         ["2027-02", 40],
@@ -149,7 +159,7 @@ describe("coverageByMonth", () => {
   it("spreads the effort over a cycle wholly to come", () => {
     const coverage = coverageByMonth({
       effort: 60,
-      plan: { cycleMonths: ["2027-03", "2027-04"] },
+      plan: { firstMonth: "2027-03", lastMonth: "2027-04" },
       allocatedByMonth: new Map(),
       currentMonth: "2027-01",
     });
@@ -163,7 +173,7 @@ describe("coverageByMonth", () => {
     // Given 90 h planned over January to March, seen in January, with 10 h allocated in June
     const coverage = coverageByMonth({
       effort: 90,
-      plan: { cycleMonths: ["2027-01", "2027-02", "2027-03"] },
+      plan: { firstMonth: "2027-01", lastMonth: "2027-03" },
       allocatedByMonth: new Map([["2027-06", 10]]),
       currentMonth: "2027-01",
     });
@@ -180,7 +190,7 @@ describe("coverageByMonth", () => {
   it("needs nothing more once past months have covered the effort", () => {
     const coverage = coverageByMonth({
       effort: 20,
-      plan: { cycleMonths: ["2027-01", "2027-02"] },
+      plan: { firstMonth: "2027-01", lastMonth: "2027-02" },
       allocatedByMonth: new Map([["2027-01", 30]]),
       currentMonth: "2027-02",
     });
@@ -194,7 +204,7 @@ describe("coverageByMonth", () => {
   it("needs what is left in the current month once the plan has passed", () => {
     const coverage = coverageByMonth({
       effort: 50,
-      plan: { cycleMonths: ["2027-01"] },
+      plan: { firstMonth: "2027-01", lastMonth: "2027-01" },
       allocatedByMonth: new Map([["2027-01", 30]]),
       currentMonth: "2027-04",
     });
@@ -207,7 +217,7 @@ describe("coverageByMonth", () => {
   it("shows allocated hours alone for a work with no effort", () => {
     const coverage = coverageByMonth({
       effort: undefined,
-      plan: { neededBy: "2026-12" },
+      plan: { lastMonth: "2026-12" },
       allocatedByMonth: new Map([["2026-11", 16]]),
       currentMonth: "2026-11",
     });

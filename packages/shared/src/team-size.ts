@@ -6,6 +6,7 @@ import { lastDayOfMonth } from "./cycles.ts";
 import { monthNumber } from "./days.ts";
 import { allocationHours, effortNeeded, focusedHours } from "./forecast.ts";
 import type { TeamSizeSettings } from "./planning-settings.ts";
+import type { TeamSize } from "./team-size-schema.ts";
 import { workingDaysBetween } from "./working-week.ts";
 
 // One end of a span: a whole month, such as a cycle's or Needed by's, or a day. A month counts from
@@ -17,18 +18,13 @@ export interface TeamSpan {
   end: SpanEnd;
 }
 
-// A team size, with what it was worked out over, for its tip: the span's first and last days, and
-// either its whole months or its working days, each worth the hours given after focus.
-export type TeamSize = {
-  people: number;
-  first: string;
-  last: string;
-  hoursEach: number;
-  bufferPercent: number;
-} & ({ months: number } | { workingDays: number });
+// A team size, with what it was worked out over, as the schema sent with it gives it.
+export { type TeamSize, teamSizeSchema } from "./team-size-schema.ts";
 
 // Team sizes are shown to one decimal.
 const tenths = 10;
+
+const toTenths = (value: number) => Math.round(value * tenths) / tenths;
 
 const firstDay = (end: SpanEnd) =>
   "month" in end ? `${end.month}-01` : end.day;
@@ -68,7 +64,7 @@ export function teamSize(
   const units = "months" in count ? count.months : count.workingDays;
   if (units <= 0) return undefined;
   return {
-    people: Math.round((needed / (units * count.hoursEach)) * tenths) / tenths,
+    people: toTenths(needed / (units * count.hoursEach)),
     first: firstDay(span.start),
     last: lastDay(span.end),
     ...count,
@@ -87,4 +83,25 @@ export function cycleSpan(
   return first === undefined || last === undefined
     ? undefined
     : { start: { month: first }, end: { month: last } };
+}
+
+// The people some hours allocated over a span of whole months give, after focus, to one decimal,
+// so they compare with its team size; none over a span holding no month.
+export const peopleAllocated = (
+  hours: number,
+  months: number,
+  monthHours: number,
+): number | undefined =>
+  months <= 0 ? undefined : toTenths(hours / (months * monthHours));
+
+// How far the people allocated fall short of a team size, or go over it; none when they match.
+export type TeamGap = { short: number } | { over: number };
+
+export function teamGap(
+  teamPeople: number,
+  allocated: number,
+): TeamGap | undefined {
+  const gap = toTenths(allocated - teamPeople);
+  if (gap === 0) return undefined;
+  return gap < 0 ? { short: -gap } : { over: gap };
 }
