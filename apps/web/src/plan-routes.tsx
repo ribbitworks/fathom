@@ -14,6 +14,7 @@ import {
   pageNeeds,
   planModeSchema,
   releasesViewChoices,
+  seesHiringPlan,
   seesView,
   sharesViews,
   shownChoiceSchema,
@@ -296,6 +297,10 @@ export const capacityRoute = createRoute({
           });
         }}
         changesDates={editsField(access, "featureTeamDates")}
+        exportAccess={{
+          dataClasses: access.dataClasses,
+          seesHiringPlan: seesHiringPlan(access),
+        }}
         // The tab is always one of the fixed tabs.
         // eslint-disable-next-line security/detect-object-injection
         canShareViews={sharesViews(capacityTables[mode], permissions)}

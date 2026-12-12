@@ -238,6 +238,31 @@ describe("the table", () => {
     expect(monthColumns.map(({ key }) => key)).toEqual(months);
   });
 
+  it("writes each month's work with its percentage in a file", () => {
+    const columns = table.columnsFor([], [], [], rows);
+    const [row] = rows;
+
+    expect(
+      columns.slice(1).map((column) => row && column.inFile?.(row)),
+    ).toEqual(["Not employed", "Checkout 50%", "Checkout 50%"]);
+  });
+
+  it("leaves out of a file work a draft takes off, though its Live row still names it", () => {
+    // Given a draft taking Casey off Checkout
+    const [drafted] = rowsOf([
+      allocation({ draft: draft({ action: "deleted" }) }),
+    ]);
+    const march = table
+      .columnsFor([], [], [], rows)
+      .find(({ key }) => key === "2027-03");
+
+    // Then March's words are empty as drafted, and Checkout as live
+    expect([
+      drafted && march?.inFile?.(drafted),
+      drafted?.live && march?.inFile?.(drafted.live),
+    ]).toEqual(["", "Checkout 50%"]);
+  });
+
   it("offers the features the reader can't read as one choice in each month, its value and live one alike", () => {
     // Given Casey on two features the reader can't read in March
     const hidden = (id: string): AllocatedFeature => ({

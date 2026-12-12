@@ -3,7 +3,9 @@
 // Tests for what the server is told of an export, and the classified data an export holds in words.
 
 import { describe, expect, it } from "vitest";
+import { defaultClasses } from "./data-classes.ts";
 import {
+  classedDetails,
   classifiedData,
   classifiedDataWords,
   exportRequestSchema,
@@ -11,6 +13,8 @@ import {
   heldData,
   heldTiers,
   isFixedClassTable,
+  isMonthGridTable,
+  monthGridColumnSchema,
 } from "./exports.ts";
 
 describe("the classified data an export holds", () => {
@@ -104,5 +108,34 @@ describe("isFixedClassTable", () => {
   it("is true only of a table whose columns' classes are fixed", () => {
     expect(isFixedClassTable("accounts")).toBe(true);
     expect(isFixedClassTable("people")).toBe(false);
+  });
+});
+
+describe("isMonthGridTable", () => {
+  it("is true only of Capacity's month grids", () => {
+    expect(
+      ["allocations", "feature-teams", "people"].map(isMonthGridTable),
+    ).toEqual([true, true, false]);
+  });
+});
+
+describe("monthGridColumnSchema", () => {
+  it("takes the person's column and a month's, and no other", () => {
+    expect(
+      ["name", "2027-03", "2027-13", "salary"].map(
+        (key) => monthGridColumnSchema.safeParse(key).success,
+      ),
+    ).toEqual([true, true, false, false]);
+  });
+});
+
+describe("classedDetails", () => {
+  it("names each detail and gives its class", () => {
+    expect(classedDetails(["startDate", "hiringPlan"], defaultClasses)).toEqual(
+      [
+        { field: "startDate", name: "Start date", dataClass: "personal" },
+        { field: "hiringPlan", name: "Hiring plan", dataClass: "confidential" },
+      ],
+    );
   });
 });

@@ -16,7 +16,7 @@ import type {
   TableKeys,
 } from "@fathom/shared";
 import {
-  classifiedFieldNames,
+  classedDetails,
   builtInColumnNames,
   builtInColumnTiers,
   builtInFieldNames,
@@ -495,32 +495,25 @@ function peopleTable(
       asOn,
       // Planned hires' rows are the hiring plan, whatever columns are exported, to a reader sent the
       // plan; others are sent only approved hires, whose columns carry their own classes.
-      held: (rows, show) => [
-        ...(seesHiringPlan && rows.some(isHire)
-          ? [
-              {
-                field: "hiringPlan" as const,
-                name: classifiedFieldNames.hiringPlan,
-                dataClass: dataClasses.hiringPlan,
-              },
-            ]
-          : []),
-        // A person's drafted manager is a past manager to come, so is as past managers are, though
-        // live managers are General; a planned hire's is the hiring plan's.
-        ...(show !== "live" &&
-        rows.some(
-          (row) =>
-            !isHire(row) && row.draft?.changed.includes("managerId") === true,
-        )
-          ? [
-              {
-                field: "managerHistory" as const,
-                name: classifiedFieldNames.managerHistory,
-                dataClass: dataClasses.managerHistory,
-              },
-            ]
-          : []),
-      ],
+      held: (rows, show) =>
+        classedDetails(
+          [
+            ...(seesHiringPlan && rows.some(isHire)
+              ? (["hiringPlan"] as const)
+              : []),
+            // A person's drafted manager is a past manager to come, so is as past managers are,
+            // though live managers are General; a planned hire's is the hiring plan's.
+            ...(show !== "live" &&
+            rows.some(
+              (row) =>
+                !isHire(row) &&
+                row.draft?.changed.includes("managerId") === true,
+            )
+              ? (["managerHistory"] as const)
+              : []),
+          ],
+          dataClasses,
+        ),
     },
     one: "person",
     noun: "people",

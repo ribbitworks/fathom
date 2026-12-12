@@ -5,7 +5,17 @@
 import { z } from "zod";
 import { type Permission, type Tier, tierSchema } from "./access.ts";
 import { columnTables } from "./column-tables.ts";
-import { classifiedFieldSchema, classNames } from "./data-classes.ts";
+import {
+  allocationsGridPermissions,
+  type ClassifiedField,
+  type ClassifiedView,
+  classifiedFieldNames,
+  classifiedFieldSchema,
+  classNames,
+  type DataClasses,
+  featureTeamsTabPermissions,
+} from "./data-classes.ts";
+import { monthSchema } from "./days.ts";
 import { privateTableSchema } from "./view-tables.ts";
 import { allOf } from "./words.ts";
 
@@ -23,6 +33,61 @@ export const isFixedClassTable = (
   table: ExportedTable,
 ): table is FixedClassTable =>
   (fixedTables as readonly string[]).includes(table);
+
+const monthGrids = ["allocations", "feature-teams"] as const;
+
+export const monthGridTableSchema = z.enum(monthGrids);
+
+export type MonthGridTable = z.infer<typeof monthGridTableSchema>;
+
+// Capacity's month grids, which hold no classified column, only classified details: each person's
+// months of employment, and on Feature teams the days they joined and left teams. What an export of
+// each is recorded as, the permissions and view that show it, and the details every export of it
+// holds. Its planned hires' rows are the hiring plan too, to a reader sent the plan.
+export const monthGridTables: Readonly<
+  Record<
+    MonthGridTable,
+    {
+      name: string;
+      needs: readonly Permission[];
+      view: ClassifiedView;
+      details: readonly ClassifiedField[];
+    }
+  >
+> = {
+  allocations: {
+    name: "Allocations",
+    needs: allocationsGridPermissions,
+    view: "allocations",
+    details: ["startDate", "endDate"],
+  },
+  "feature-teams": {
+    name: "Feature teams",
+    needs: featureTeamsTabPermissions,
+    view: "featureAssignments",
+    details: ["startDate", "endDate", "featureTeamDates"],
+  },
+};
+
+export const isMonthGridTable = (table: string): table is MonthGridTable =>
+  monthGridTableSchema.safeParse(table).success;
+
+// A month grid's columns: the person's, then a month's, such as 2027-03.
+export const monthGridColumnSchema = z.union([z.literal("name"), monthSchema]);
+
+// Built-in details an export holds, each by its name and its class.
+export const classedDetails = (
+  fields: readonly ClassifiedField[],
+  dataClasses: DataClasses,
+) =>
+  fields.map((field) => ({
+    field,
+    // The field is always one of the fixed fields.
+    // eslint-disable-next-line security/detect-object-injection
+    name: classifiedFieldNames[field],
+    // eslint-disable-next-line security/detect-object-injection
+    dataClass: dataClasses[field],
+  }));
 
 // A column by its heading and its class.
 export interface ClassedColumn {
@@ -66,7 +131,11 @@ const keyLength = 100;
 // The columns exported, by key, which the server finds each one's class and name by itself, so an
 // entry in the access history says only what the server holds.
 export const exportRequestSchema = z.object({
-  table: z.union([exportedTableSchema, privateTableSchema]),
+  table: z.union([
+    exportedTableSchema,
+    monthGridTableSchema,
+    privateTableSchema,
+  ]),
   // The classified details the rows hold apart from their columns, such as the hiring plan, which
   // planned hires' rows are.
   details: z

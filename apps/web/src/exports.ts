@@ -62,6 +62,7 @@ export type ExportColumn<Row> = Pick<
   | "lengths"
   | "dataClass"
   | "multiple"
+  | "inFile"
 > & { choices: readonly Choice[] };
 
 // Which form of a record a row of the file is: its draft, its live form under its draft, or the
@@ -76,7 +77,7 @@ export interface ExportRow<Rec> {
 }
 
 // Several values in one cell, such as a person's teams.
-const joiner = "; ";
+export const joiner = "; ";
 
 function exportedLink(value: CellValue): string {
   const link = value as Link | null;
@@ -115,6 +116,7 @@ export const exportHeading = ({
   unit === undefined || unit.code === "" ? label : `${label} (${unit.code})`;
 
 export function exportValue<Row>(column: ExportColumn<Row>, row: Row): string {
+  if (column.inFile !== undefined) return column.inFile(row);
   const exported = exportedByKind[column.kind] as (
     column: ExportColumn<Row>,
     value: CellValue,
@@ -193,8 +195,8 @@ const heldDrafts: Readonly<Record<Show, string>> = {
 };
 
 // A file's name, in lower case, its parts joined by underscores and each part's words by hyphens:
-// Fathom, so it is found among others, the page, the saved view if one is applied, who exported it,
-// the drafts it holds, if any, and the day it shows, such as
+// Fathom, so it is found among others, the table's name, such as People, the saved view if one is
+// applied, who exported it, the drafts it holds, if any, and the day it shows, such as
 // fathom_people_engineers_engineering-director_drafts-and-live_2027-03-31.csv.
 export function exportFileName({
   page,
