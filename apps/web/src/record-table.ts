@@ -55,12 +55,13 @@ export interface GridDraft extends DraftLike, Credited {
   discardable?: boolean | undefined;
   // For the account's own private change over a published draft, that draft as everyone else sees
   // it: what it does, its state and reason, and the fields the change changes as it holds them,
-  // shaped as the live ones.
+  // shaped as the live ones, with their keys.
   shared?:
     | {
         action: "created" | "changed" | "deleted";
         state: DraftState;
         fields: object;
+        changed: string[];
         changedBy?: Record<string, string | null> | undefined;
         reason?: string | undefined;
       }

@@ -116,6 +116,7 @@ function columnDraftOf(draft: RecordDraftOut): ValuedDraft {
           shared: {
             ...shared,
             fields: valuesIn(shared.fields),
+            changed: shared.changed.map(readerKeyOf),
             changedBy: editorsIn(shared.changedBy),
           },
         }),

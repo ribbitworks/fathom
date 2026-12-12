@@ -157,6 +157,7 @@ describe("drafts of people, until published", () => {
       fields: expect.objectContaining({
         values: { [siteColumn.id]: [north.id] },
       }) as unknown,
+      changed: [siteColumn.id],
       changedBy: { [siteColumn.id]: alice.name },
     });
     expect(mine?.live.values[siteColumn.id]).not.toEqual([north.id]);

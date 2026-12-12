@@ -243,12 +243,15 @@ export function sharedVersion<Values>(
   draft: Draft,
   {
     before,
+    changed,
     valuesIn,
     editorsIn,
     maker,
     reasonShown = () => true,
   }: {
     before: Recorded | undefined;
+    // The keys of the fields the values are of, as the reader names them.
+    changed: readonly string[];
     valuesIn: (version: Recorded) => Values;
     editorsIn: (
       editors: ReadonlyMap<string, string | null> | undefined,
@@ -261,6 +264,7 @@ export function sharedVersion<Values>(
     action: Draft["action"];
     state: Draft["state"];
     fields: Values;
+    changed: string[];
     changedBy: Record<string, string | null>;
     reason?: string;
   };
@@ -274,6 +278,7 @@ export function sharedVersion<Values>(
           action: shared.action,
           state: shared.state,
           fields: valuesIn({ ...before, ...shared.fields }),
+          changed: [...changed],
           changedBy: editorsIn(maker?.sharedFieldEditors),
           ...(shared.state === "rejected" &&
           shared.reason !== null &&
