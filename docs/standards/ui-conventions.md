@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/code-review.md", "docs/standards/ui-conventions/drafts-and-values.md", "docs/standards/ui-conventions/dates-timelines-and-boards.md", "docs/standards/ui-conventions/pages-and-panels.md", "docs/standards/ui-conventions/entering-and-saving.md", "docs/standards/ui-conventions/tables.md"]
-last_updated: "2026-12-08"
+last_updated: "2026-12-12"
 ---
 
 # UI Conventions
@@ -34,6 +34,10 @@ These principles come first:
     - **Under its field:** A refusal shown under its own field may be the noun and "needed", such as Name needed, Date needed or Reason needed. A refusal anywhere else, such as in a notice, under a table's row or in a dialog's text, stays a full sentence.
   - **Everyday verbs:** Such as "the column that uses this list", never "the column drawing on it".
   - **Fewest words:** The fewest plain words that say it, such as "Show all features", never "Show all its features". No filler words, and no label that explains its control, such as "Save changes to this project" for "Save".
+- **One fact, one wording:** Wherever two places on screen state the same fact, such as a tip and a notification, a menu and a dialog, or a panel and Help, they use the same words, the same date and number forms, and the same phrase helper, such as `formatDayRange` or `formatMonth`.
+  - **Reuse first:** A new sentence starts from an existing one that says the same thing, reused word for word and through the same code. A pull request that words a fact another way says why.
+  - **Over a mockup:** A later convention, or the wording already on `main`, wins over a mockup's older words. The builder uses `main`'s wording and notes the departure in the pull request.
+  - **Example:** A span of months reads "Jan 2027 to Mar 2027" in every tip, never by days in one tip and by months in the next.
 - **Never the second person:** Nothing on screen, the server's refusals included, says "you" or "your". Say what is so, such as "This role can't choose an earlier date". Help pages are the exception, as [Help Page Standards](help-pages.md) sets out.
 - **Keyboard-first data entry:** Wherever people enter or change data, everything can be done from the keyboard, and adding many items in a row never needs the mouse.
   - **Keys:** Tab moves between fields, Enter saves and starts the next item, Esc cancels, and arrow keys move between items.

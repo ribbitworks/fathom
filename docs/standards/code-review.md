@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["**/*"]
 dependencies: ["docs/standards/core-principles.md", "docs/standards/testing.md", "docs/standards/documentation.md", "docs/standards/markdown-style-guidelines.md", "docs/standards/typescript.md", "docs/standards/shell.md"]
-last_updated: "2026-12-02"
+last_updated: "2026-12-12"
 ---
 
 # Code Review Standards
@@ -174,6 +174,7 @@ When the change affects the user interface:
 - **Behaviour proved:** the changed screens were checked in a browser before the change was committed. The reviewer runs the change's UI tests, and confirms each claim the pull request makes about the screens, such as a path driven or a refusal shown, against a test or by trying it. A claim without proof is a finding.
 - The change follows [UI Conventions](ui-conventions.md), [Visual Design](../design/visual-design.md), and the page's design in `docs/design/pages/`.
 - Read aloud every sentence the change adds or rewords that people see, the server's refusals and the manual tests' expected text included, and flag any that a person would not say, as [UI Conventions § Principles](ui-conventions.md#principles) sets out under "Words people say".
+- Search `main` for each of those sentences by its key words, such as with `rg`, and check that a fact already on screen is said in the same words and through the same helper, as "One fact, one wording" in [UI Conventions § Principles](ui-conventions.md#principles) sets out. A second wording of one fact is a finding.
 
 ### Documentation
 
