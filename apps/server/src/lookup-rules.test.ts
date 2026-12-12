@@ -262,7 +262,9 @@ describe("a lookup on a private page", () => {
     name: "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f71",
     confidential: "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f72",
     award: "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f73",
+    due: "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f74",
   };
+  const otherPageDue = "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f75";
   const onPage = (fields: Recorded) =>
     column({ tableName: "private", ...fields });
   const pageLookup = (shows: unknown, visibility = "general") =>
@@ -298,6 +300,8 @@ describe("a lookup on a private page", () => {
           visibility: "personal",
         }),
       ],
+      [page.due, onPage({ name: "Due", type: "date" })],
+      [otherPageDue, onPage({ name: "Due", type: "date" })],
     ]),
   };
   const everything = permissionSchema.options;
@@ -320,6 +324,7 @@ describe("a lookup on a private page", () => {
   ) =>
     checkedPageField(pageState, id, field, {
       viaOnPage: options.viaOnPage ?? true,
+      onPage: new Set(Object.values(page)),
       access: access(options.permissions),
       dataClasses: defaultClasses,
       hiddenUsers: options.hiddenUsers ?? new Set(),
@@ -334,6 +339,28 @@ describe("a lookup on a private page", () => {
     }
   };
   const added = "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f7f";
+
+  const twoWeeksAfter = (start: string) =>
+    onPage({
+      name: "Kick-off",
+      type: "calculated_date",
+      calculation: {
+        start: { column: start },
+        add: { length: { amount: 2, unit: "wk" } },
+      },
+    });
+
+  it("takes a calculated date working out from a Date column on the page", () => {
+    expect(checked(added, twoWeeksAfter(page.due)).type).toBe(
+      "calculated_date",
+    );
+  });
+
+  it("refuses a calculated date working out from another page's Date column", () => {
+    expect(refusalOfPage(added, twoWeeksAfter(otherPageDue))).toBe(
+      "Start needs to be a Date column",
+    );
+  });
 
   it("takes a lookup following the page's Record column, keeping the table it links to", () => {
     expect(checked(added, pageLookup("preferredName")).linkedTable).toBe(
@@ -413,6 +440,7 @@ describe("a lookup on a private page", () => {
         pageLookup(page.confidential),
         {
           viaOnPage: true,
+          onPage: new Set(Object.values(page)),
           access: access(),
           dataClasses: defaultClasses,
           hiddenUsers: new Set(),

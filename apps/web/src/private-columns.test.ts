@@ -39,7 +39,7 @@ describe("a private page's columns", () => {
     expect(place.kept).toBe(nameField);
   });
 
-  it("keep their unit and table when moved to another class", async () => {
+  it("keep their unit, table and calculation when moved to another class", async () => {
     const fetch = answering(`PUT ${pagePath}/columns/${dueField}`, page);
     const duration = privateField(
       { ...common, name: "Length", type: "duration", unit: "wk" },
@@ -49,14 +49,24 @@ describe("a private page's columns", () => {
       { ...common, name: "Mentor", type: "record", linkedTable: "people" },
       nameField,
     );
+    const calculation = {
+      start: { column: dueField },
+      add: { length: { amount: 2, unit: "wk" as const } },
+    };
+    const followUp = privateField(
+      { ...common, name: "Follow up", type: "calculated_date", calculation },
+      nameField,
+    );
     expect(await place.moveClass(duration, "personal")).toBe(changeSetId);
     await place.moveClass(record, "personal");
+    await place.moveClass(followUp, "personal");
     expect(changesSent(fetch).map(([, request]) => request)).toEqual([
       expect.objectContaining({ unit: "wk", visibility: "personal" }),
       expect.objectContaining({
         linkedTable: "people",
         visibility: "personal",
       }),
+      expect.objectContaining({ calculation, visibility: "personal" }),
     ]);
   });
 

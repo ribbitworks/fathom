@@ -79,10 +79,13 @@ You're done when the row is gone from the table.
 1. If you chose **Record**, choose its **Table**.
 1. To let a row name more than one record, tick **Several records**.
 1. If you chose **Lookup**, choose the page's **Record column** it follows, and what it **Shows** of the records that column links to. **Lookup** is offered once the page has a **Record** column. See [People](people.md#show-a-linked-records-column).
+1. If you chose **Calculated date** or **Calculated duration**, choose what it works out from: the page's own **Date** and **Duration** columns, **A fixed date**, **A fixed duration** or **Today**. See [People](people.md#work-out-a-date-or-length).
 1. If **Class** shows, choose the column's class. It shows only if your role can set classes. See [Data classes](data-classes.md).
 1. Select **Add column**.
 
 A page with a **Date** column can also be shown on a timeline, with **Table** and **Timeline** after its name. See [Timelines](timelines.md).
+
+A calculated column works out each row's value, so you can't type in it. You can't remove a column while a calculated column works out from it, and a calculated column's class can't be less strict than theirs.
 
 You're done when the column shows at the end of the table.
 

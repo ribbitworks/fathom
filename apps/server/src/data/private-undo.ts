@@ -14,6 +14,7 @@ import {
   valueField,
 } from "@fathom/db";
 import {
+  calculationSchema,
   isPrivateTable,
   makesPrivatePages,
   privateRecordKinds,
@@ -125,6 +126,8 @@ const text = (value: unknown) => String(value);
 // A removed page's order of its columns, as its history kept it.
 const recordedOrder = z.array(z.string()).catch([]);
 const flag = (value: unknown) => value === true;
+const calculationOf = (value: unknown) =>
+  calculationSchema.nullable().parse(value);
 
 // A field's value before the change, or as it is now when the change left it alone.
 const putBack = <Value>(
@@ -251,7 +254,7 @@ const undoers: Readonly<Record<PrivateRecordKind, PrivateUndo>> = {
             unit: asText("unit"),
             multiple: flag(record.old.get("multiple")),
             required: flag(record.old.get("required")),
-            calculation: null,
+            calculation: putBack(record, "calculation", null, calculationOf),
             lookupVia: asText("lookupVia"),
             lookupShows: asText("lookupShows"),
             dated: false,
@@ -278,6 +281,12 @@ const undoers: Readonly<Record<PrivateRecordKind, PrivateUndo>> = {
           visibility: putBack(record, "visibility", current.visibility, text),
           multiple: putBack(record, "multiple", current.multiple, flag),
           unit: putBack(record, "unit", current.unit, text),
+          calculation: putBack(
+            record,
+            "calculation",
+            current.calculation,
+            calculationOf,
+          ),
           lookupVia: putBack(record, "lookupVia", current.lookupVia, text),
           lookupShows: putBack(
             record,

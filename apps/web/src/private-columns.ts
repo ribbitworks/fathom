@@ -5,7 +5,7 @@
 import {
   type Field,
   type FieldRequest,
-  isCalculatedType,
+  isTeamCalculatedType,
   type LinkedTable,
   type PrivatePage,
   privateColumnSchema,
@@ -36,7 +36,7 @@ function savedColumn({ page, changeSetId }: SavedPage, id?: string) {
 
 // A column's settings as a request asks for them, in another class.
 const inClass = (
-  { name, type, linkedTable, multiple, unit }: Field,
+  { name, type, linkedTable, multiple, unit, calculation }: Field,
   visibility: NonNullable<Field["visibility"]>,
 ): FieldRequest => ({
   name,
@@ -46,6 +46,7 @@ const inClass = (
   multiple,
   required: false,
   ...(unit ? { unit } : {}),
+  ...(calculation ? { calculation } : {}),
 });
 
 export const pagePlace = (
@@ -57,7 +58,7 @@ export const pagePlace = (
   generalOnly: false,
   newLists: false,
   firstLinked: linkable[0],
-  offers: (type) => !isCalculatedType(type),
+  offers: (type) => !isTeamCalculatedType(type),
   // Only the column naming each row is required, and always.
   canBeRequired: () => false,
   canChangeOverTime: () => false,

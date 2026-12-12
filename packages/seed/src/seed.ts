@@ -39,6 +39,7 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { seedAccounts, unseedAccounts } from "./accounts.ts";
 import { seedDiscussions, unseedDiscussions } from "./discussions.ts";
+import { seedPrivatePages, unseedPrivatePages } from "./private-pages.ts";
 import { seedSavedViews, unseedSavedViews } from "./saved-views.ts";
 import {
   seedDrafts,
@@ -396,6 +397,9 @@ export async function seedCommand(
       if (await seedSavedViews(database, organization)) {
         console.log("Added shared views kept on later days");
       }
+      if (await seedPrivatePages(database, organization)) {
+        console.log("Added a private page with calculated columns");
+      }
       if (await seedDrafts(database, organization)) {
         console.log("Added drafts made by the personas");
       }
@@ -423,6 +427,7 @@ export async function seedCommand(
     } else {
       await unseedDiscussions(database, organization);
       await unseedSavedViews(database, organization);
+      await unseedPrivatePages(database);
       const unpublished = await unseedUnpublished(database, organization);
       if (unpublished > 0) {
         console.log(

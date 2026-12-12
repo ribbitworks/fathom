@@ -4,9 +4,9 @@
 // receive them and requests change them.
 
 import { z } from "zod";
+import { calculationSchema, isTeamCalculatedType } from "./calculations.ts";
 import { capped, passesCap } from "./caps.ts";
 import { privateHeadingProblem } from "./column-headings.ts";
-import { isCalculatedType } from "./calculations.ts";
 import { durationUnitSchema } from "./durations.ts";
 import { type Permission, tierSchema } from "./access.ts";
 import {
@@ -91,6 +91,9 @@ export const privateColumnSchema = z.object({
   linkedTable: linkedTableSchema.nullish(),
   // A Duration column's unit; none for every other type.
   unit: durationUnitSchema.nullish(),
+  // How a calculated column works out its values, from the page's own columns; none for every
+  // other type.
+  calculation: calculationSchema.nullish(),
   // The Record column on the page a lookup follows, and the column it shows; none for every other
   // type.
   lookupVia: z.string().nullish(),
@@ -142,8 +145,8 @@ export const savedPrivatePageSchema = z.object({
 export const privateColumnRequestSchema = fieldRequestSchema
   .refine(({ newList }) => newList === undefined, "Choose a list from Lists")
   .refine(
-    ({ type }) => !isCalculatedType(type),
-    "A page's columns can't be calculated",
+    ({ type }) => !isTeamCalculatedType(type),
+    "A page's columns can't be a team size or end date",
   )
   .refine(
     ({ dated }) => dated !== true,

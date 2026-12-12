@@ -128,6 +128,10 @@ export type CalculatedType = (typeof calculatedTypes)[number];
 export const isCalculatedType = (type: string): type is CalculatedType =>
   (calculatedTypes as readonly string[]).includes(type);
 
+// The calculated types that work from an effort and the planning settings.
+export const isTeamCalculatedType = (type: string): boolean =>
+  type === "calculated_team_size" || type === "calculated_end_date";
+
 const isColumn = (source: DaySource | LengthSource) => "column" in source;
 const isToday = (source: DaySource) => "today" in source;
 

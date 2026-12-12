@@ -122,19 +122,30 @@ describe("privateColumnRequestSchema", () => {
     },
   };
 
-  it.each(calculatedTypes)("refuses a %s column", (type) => {
-    expect(
-      messages(
-        privateColumnRequestSchema.safeParse({
-          name: "Due",
-          type,
-          visibility: "general",
-          // eslint-disable-next-line security/detect-object-injection -- one of the calculated types
-          calculation: calculationOf[type],
-        }),
-      ),
-    ).toEqual(["A page's columns can't be calculated"]);
-  });
+  const askedFor = (type: (typeof calculatedTypes)[number]) =>
+    privateColumnRequestSchema.safeParse({
+      name: "Due",
+      type,
+      visibility: "general",
+      // eslint-disable-next-line security/detect-object-injection -- one of the calculated types
+      calculation: calculationOf[type],
+    });
+
+  it.each(["calculated_date", "calculated_duration"] as const)(
+    "takes a %s column",
+    (type) => {
+      expect(askedFor(type).success).toBe(true);
+    },
+  );
+
+  it.each(["calculated_team_size", "calculated_end_date"] as const)(
+    "refuses a %s column",
+    (type) => {
+      expect(messages(askedFor(type))).toEqual([
+        "A page's columns can't be a team size or end date",
+      ]);
+    },
+  );
 });
 
 describe("privatePageRequestSchema", () => {

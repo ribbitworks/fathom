@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/mine-section.tsx", "apps/web/src/sidebar-group.tsx", "apps/web/src/new-page-dialog.tsx", "apps/web/src/private-page.tsx", "apps/web/src/private-table.ts", "apps/web/src/private-row-panel.tsx", "apps/web/src/private-row-actions.ts", "apps/web/src/private-columns.ts"]
 dependencies: ["docs/standards/testing.md", "docs/design/pages/mine.md", "docs/help/private-pages.md"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-12"
 ---
 
 # Manual Test: Private Pages
@@ -23,6 +23,7 @@ Verifies how a person's own pages under **Mine** look and work:
 - Renaming a page from its **⋯**, and removing it, asking first and offering **Undo** after.
 - Saving a view of a page, which the page opens on.
 - Moving pages under **Mine**, by dragging, from the keyboard and from a page's **⋯**, with **Undo**.
+- Calculated columns on a page, working out from its own columns.
 
 ## Test Environment
 
@@ -35,6 +36,7 @@ As [Manual Test Basics](manual-test-basics.md#test-environment) sets out, with:
 As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test uses:
 
 - **Feature Lead:** `feature.lead@fathom.test`
+- **Engineering Manager:** `engineering.manager@fathom.test`
 - **Team Member:** `team.member@fathom.test`
 
 ## Common Procedures
@@ -490,4 +492,52 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - **Mine** lists **Follow-ups**, then **Contacts**.
     - The **⋯** has focus.
+  - **Notes:**
+
+### PRIV-14: Calculated Columns Work Out From the Page's Own Columns
+
+**Account:** Engineering Manager, `engineering.manager@fathom.test`, in the main window, changed from PRIV-13.
+
+**Preconditions:** The seed data as Restore the Seed Data leaves it, which gives the Engineering Manager a **Follow-ups** page.
+
+- [ ] `C41E` In the main window, sign out, then sign in as the Engineering Manager, `engineering.manager@fathom.test`, and select **Follow-ups** under **Mine**.
+  - **Expected:**
+    - The table's columns are **Item**, **Raised**, **Chase by** and **Open for**.
+    - It has 3 rows: 'Confirm the lab move date', 'Review the on-call rota' and 'Agree the hiring panel'.
+    - Each row's **Chase by** is the tenth working day counting from its **Raised**, such as Dec 22, 2026 for Dec 9, 2026.
+    - Each row's **Open for** counts the days from its **Raised** to today, both included, such as 4 d for a day raised 3 days ago.
+  - **Notes:**
+
+- [ ] `7A30` Select the **Chase by** cell of 'Confirm the lab move date', and press Enter.
+  - **Expected:**
+    - No editor opens.
+    - The cell stays selected.
+  - **Notes:**
+
+- [ ] `5D96` Select the **Raised** cell of 'Confirm the lab move date', type the day a week before the one it shows, such as `2026-12-02` for Dec 9, 2026, and press Enter.
+  - **Expected:**
+    - **Chase by** moves a week earlier, such as to Dec 15, 2026.
+    - **Open for** grows by 7 days.
+  - **Notes:**
+
+- [ ] `0D7B` Select the **Raised** column's heading, then **Remove column…**, then **Remove**.
+  - **Expected:**
+    - A notification says "Chase by works out from Raised, so change or remove Chase by first".
+    - **Raised** is still on the page, with its values.
+  - **Notes:**
+
+- [ ] `B2E8` Select **New column**, open **Type**, and choose **Calculated date**.
+  - **Expected:**
+    - **Type** offers **Calculated date** and **Calculated duration**, after **Files**.
+    - **Start** and **Add** show under **Type**.
+  - **Notes:**
+
+- [ ] `9F04` Open **Start**.
+  - **Expected:** **Start** offers **Raised**, then **A fixed date** and **Today**.
+  - **Notes:**
+
+- [ ] `E6C1` Choose **Raised**, choose **A fixed duration** in **Add**, type `5` in **Duration**, choose **Working days** beside it, type `Remind` in **Name**, then select **Add column**.
+  - **Expected:**
+    - **Remind** is the last column of the table.
+    - Each row's **Remind** is the fifth working day counting from its **Raised**.
   - **Notes:**
