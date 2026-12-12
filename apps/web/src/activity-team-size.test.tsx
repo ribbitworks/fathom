@@ -90,7 +90,7 @@ describe("an activity's Team size", () => {
     // 1,280 h and 10% over 6 months at 128 h each.
     expect(team.value(planned())).toBe("1.8");
     expect(tipOf(planned())).toBe(
-      "Jan 1, 2027 to Jun 30, 2027 (Needed by): 6 months at 128 h a month each. Includes a 10% buffer",
+      "Jan 2027 to Jun 2027 (Needed by): 6 months at 128 h a month each. Includes a 10% buffer",
     );
   });
 
@@ -98,7 +98,7 @@ describe("an activity's Team size", () => {
     // 1,280 h and 10% over the 64 working days from Jan 1 to Mar 31, 2027, at 6.4 h each.
     expect(team.value(planned({ neededBy: null }))).toBe("3.4");
     expect(tipOf(planned({ neededBy: null }))).toBe(
-      "Jan 1, 2027 to Mar 31, 2027 (project's last milestone): 64 working days at 6.4 h a day each. Includes a 10% buffer",
+      "Jan 1 to Mar 31, 2027 (project's last milestone): 64 working days at 6.4 h a working day each. Includes a 10% buffer",
     );
   });
 
@@ -124,7 +124,7 @@ describe("an activity's Team size", () => {
     // 1,280 h and 10% over Jan to Jun 2027 at 128 h a month.
     expect(team.value(ofRelease)).toBe("1.8");
     expect(tipOf(ofRelease)).toBe(
-      "Jan 1, 2027 to Jun 30, 2027 (release's last cycle, 27.2): 6 months at 128 h a month each. Includes a 10% buffer",
+      "Jan 2027 to Jun 2027 (release's last cycle, 27.2): 6 months at 128 h a month each. Includes a 10% buffer",
     );
   });
 

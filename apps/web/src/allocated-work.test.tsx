@@ -287,12 +287,12 @@ describe("a work's team size against the people allocated", () => {
     const short = facts(offlineSync, 1920);
 
     expect(short.textContent).toBe(
-      "Effort 2,000 h\u00a0· Allocated 1,920 h\u00a0· Remaining 280 h\u00a0· Team size 2.9, Apr 1, 2027 to Sep 28, 2027: 6 months at 128 h a month each. Includes a 10% buffer\u00a0· Allocated 2.5 people, 1,920 h \u00f7 (6 months \u00d7 128 h) Short \u22120.4, team size 2.9, 2.5 allocated",
+      "Effort 2,000 h\u00a0· Allocated 1,920 h\u00a0· Remaining 280 h\u00a0· Team size 2.9, Apr 2027 to Sep 2027: 6 months at 128 h a month each. Includes a 10% buffer\u00a0· Allocated 2.5 people, 1,920 h \u00f7 (6 months \u00d7 128 h) Short \u22120.4, team size 2.9, 2.5 allocated",
     );
     expect(short.querySelector("[data-gap=short]")).not.toBeNull();
     expect(tips(short)).toEqual([
       "Apr 2027 to Sep 2027: its Start cycle, 27.2, to its Target cycle, 27.3",
-      "Apr 1, 2027 to Sep 28, 2027: 6 months at 128 h a month each. Includes a 10% buffer",
+      "Apr 2027 to Sep 2027: 6 months at 128 h a month each. Includes a 10% buffer",
       "1,920 h \u00f7 (6 months \u00d7 128 h)",
       "Team size 2.9, 2.5 allocated",
     ]);
@@ -306,7 +306,7 @@ describe("a work's team size against the people allocated", () => {
     );
     expect(tips(over).slice(0, 2)).toEqual([
       "Jan 2027 to May 2027: its Start to its Needed by",
-      "Jan 1, 2027 to May 28, 2027 (Needed by): 5 months at 128 h a month each. Includes a 10% buffer",
+      "Jan 2027 to May 2027 (Needed by): 5 months at 128 h a month each. Includes a 10% buffer",
     ]);
   });
 

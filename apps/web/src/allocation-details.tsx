@@ -13,7 +13,7 @@ import {
 import { Button, Group, Stack, Text } from "@mantine/core";
 import { useEffect, useState } from "react";
 import type { Refusal } from "./api.ts";
-import { formatMonth } from "./day-formats.ts";
+import { formatMonth, formatMonthRange } from "./day-formats.ts";
 import { MonthInput, monthNeeded } from "./day-input.tsx";
 import { focusSoon } from "./focus.ts";
 import { NewRecordPanel } from "./new-record-panel.tsx";
@@ -59,11 +59,7 @@ const overlap = (one: MonthSpan, other: MonthSpan) =>
 // A run in words, such as "Nov 2026 to Jan 2027, 50%" or "From Nov 2026, 50%".
 export const runWords = ({ from, to, percentage }: AllocationRun): string =>
   `${
-    to === undefined
-      ? `From ${formatMonth(from)}`
-      : from === to
-        ? formatMonth(from)
-        : `${formatMonth(from)} to ${formatMonth(to)}`
+    to === undefined ? `From ${formatMonth(from)}` : formatMonthRange(from, to)
   }, ${String(percentage)}%`;
 
 // A run as a phrase, its percentage and months set apart, such as "50% from Dec 2026" or "25% in
