@@ -265,6 +265,111 @@ describe("giving a rejected draft back", () => {
     );
   });
 
+  it("keeps a draft rejected where it stands when a maker given part back doesn't see it whole", async () => {
+    // Given a rename by someone who sees no Personal details, with a Personal value Bob set
+    const { column, choice } = await personalColumn();
+    const [person = ""] = await livePeople(1);
+    const limited = await user(["people:edit", "people:view"]);
+    await saved(bob, "PATCH", `/api/people/${person}`, {
+      values: { [column.id]: [choice.id] },
+    });
+    await publish(bob);
+    await saved(limited, "PATCH", `/api/people/${person}`, {
+      preferredName: unique("Fictional Renamed"),
+    });
+    await publish(limited);
+
+    // When it is rejected
+    await reject({ people: [person] });
+
+    // Then neither maker has it back, and it stands rejected for those who see it
+    expect((await personOf(limited, person))?.draft).toMatchObject({
+      state: "rejected",
+    });
+    expect((await personOf(limited, person))?.draft).not.toHaveProperty(
+      "unpublished",
+    );
+    expect(await changesOf(bob)).toEqual([]);
+    expect(await changesOf(limited)).toEqual([]);
+  });
+
+  it("keeps a draft rejected where it stands when a deactivated editor's value would go to a maker who can't see it", async () => {
+    // Given a Personal value set by an account since deactivated, and a rename by a role that sees
+    // no Personal details
+    const { column, choice } = await personalColumn();
+    const [person = ""] = await livePeople(1);
+    const gone = await user("workforce-administrator");
+    const limited = await user(["people:edit", "people:view"]);
+    await saved(gone, "PATCH", `/api/people/${person}`, {
+      values: { [column.id]: [choice.id] },
+    });
+    await publish(gone);
+    await saved(limited, "PATCH", `/api/people/${person}`, {
+      preferredName: unique("Fictional Renamed"),
+    });
+    await publish(limited);
+    await test.connection
+      .update(users)
+      .set({ deactivatedAt: new Date() })
+      .where(eq(users.id, gone.id));
+
+    // When it is rejected
+    await reject({ people: [person] });
+
+    // Then the Personal value doesn't go to the maker who can't see it
+    expect(await changesOf(limited)).toEqual([]);
+    expect((await personOf(limited, person))?.draft).toMatchObject({
+      state: "rejected",
+    });
+  });
+
+  it("keeps an adder's own later private change to their addition, given back whole", async () => {
+    // Given Alice's submitted addition, which she then renames privately
+    const [added = ""] = await draftPeople(alice, [unique("Fictional Added")]);
+    await publish(alice);
+    const renamed = unique("Fictional Renamed");
+    await saved(alice, "PATCH", `/api/people/${added}`, {
+      preferredName: renamed,
+    });
+
+    // When it is rejected
+    await reject({ people: [added] });
+
+    // Then Alice still has it, with her rename, rejected for the reason
+    expect(await personOf(alice, added)).toMatchObject({
+      preferredName: renamed,
+      draft: { unpublished: true, state: "rejected", reason },
+    });
+    await discard(alice, { people: [added] });
+  });
+
+  it("lets another user submit their own change to the record with no clash and none of the maker's values", async () => {
+    // Given Alice's submitted rename, and Bob's private change to the same person's site
+    const [person = ""] = await livePeople(1);
+    const live = await personOf(reader, person);
+    await saved(alice, "PATCH", `/api/people/${person}`, {
+      preferredName: unique("Fictional Renamed"),
+    });
+    await publish(alice);
+    await saved(bob, "PATCH", `/api/people/${person}`, {
+      values: { [siteColumn.id]: [north.id] },
+    });
+
+    // When it is rejected, and Bob submits his change
+    await reject({ people: [person] });
+    expect(await publish(bob)).toBe(1);
+
+    // Then Bob's draft holds his site alone, with the live name
+    expect(await personOf(bob, person)).toMatchObject({
+      preferredName: live?.preferredName,
+      draft: { state: "waiting" },
+    });
+    expect((await personOf(bob, person))?.values[siteColumn.id]).toEqual([
+      north.id,
+    ]);
+    await discard(alice, { people: [person] });
+  });
+
   it("takes a rejected addition back from everyone else's private changes to it", async () => {
     // Given Alice's submitted addition, which Bob and the approver have each changed privately
     const [added = ""] = await draftPeople(alice, [unique("Fictional Added")]);
@@ -446,6 +551,15 @@ describe("giving a rejected draft back", () => {
     }
     expect(await named(bob)).toBe(before + 1);
     expect(await named(alice)).toBe(before + 2);
+
+    // And its Resubmit is refused, as a person's is
+    await refused(
+      alice,
+      "DELETE",
+      `/api/lists/${list.id}/choices/${String(choice?.id)}/draft/rejection`,
+      undefined,
+      "This rejected change is back with its maker; submit it instead",
+    );
     await discard(alice);
   });
 });

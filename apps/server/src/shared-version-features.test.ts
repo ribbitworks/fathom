@@ -4,7 +4,7 @@
 // stands over: that draft's action, state, values by column, makers, and reason once rejected.
 
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { unique } from "./test-app.ts";
+import { rejectedInPlace, unique } from "./test-app.ts";
 import {
   approver,
   closeFeatureTests,
@@ -60,8 +60,8 @@ describe("a private change to a feature over a published draft", () => {
     });
   });
 
-  it("names the reason once that draft is rejected", async () => {
-    // Given a live feature whose published rename is rejected
+  it("names the reason of that draft rejected where it stands", async () => {
+    // Given a live feature whose published rename is rejected where it stands
     const feature = await liveFeature();
     await put(
       feature.id,
@@ -69,11 +69,7 @@ describe("a private change to a feature over a published draft", () => {
       approver.cookie,
     );
     const reason = "Fictional reason for the rename";
-    const rejected = await decide("rejection", {
-      records: featureRecords(feature.id),
-      reason,
-    });
-    expect(rejected.statusCode, rejected.body).toBe(200);
+    await rejectedInPlace(test, { type: "feature", id: feature.id }, reason);
 
     // When the planner changes it privately
     await test.request(
@@ -160,5 +156,32 @@ describe("a private change to a feature over a published draft", () => {
     expect(draft).toMatchObject({ action: "changed", changed: ["name"] });
     expect(draft?.unpublished).toBeUndefined();
     expect(draft?.shared).toBeUndefined();
+  });
+
+  it("sends none once a rejection gives that draft back to its maker", async () => {
+    // Given a live feature whose published rename is rejected, back with its maker
+    const feature = await liveFeature();
+    await put(
+      feature.id,
+      { name: unique("Fictional Published") },
+      approver.cookie,
+    );
+    const rejected = await decide("rejection", {
+      records: featureRecords(feature.id),
+      reason: "Fictional reason for the rename",
+    });
+    expect(rejected.statusCode, rejected.body).toBe(200);
+
+    // When the planner changes it privately
+    await test.request(
+      planner.cookie,
+      "PUT",
+      `/api/features/${feature.id}`,
+      { name: unique("Fictional Mine") },
+      { publish: false },
+    );
+
+    // Then nothing of the maker's rejected draft comes with it
+    expect(await sharedOf(feature.id)).toBeUndefined();
   });
 });

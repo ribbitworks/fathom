@@ -69,6 +69,7 @@ import {
   notCurrentAmong,
   readRejected,
   draftNamesUnseen,
+  ownersInDraft,
   namedInDraft,
   ownersNamedBy,
   peopleNamedBy,
@@ -281,29 +282,15 @@ async function namedRows(
   // filler, a team's lead, or a project's or proposal's owner naming them, an owner only while not
   // yet started.
   const seesPersonal = seesEmployment(actor);
-  const today = await readToday(database);
-  const hidden: Unseen = seesPersonal
-    ? { people: new Set(), owners: new Set() }
-    : {
-        people: await notCurrentAmong(
-          database,
-          actor,
-          [
-            ...new Set([
-              ...rows.flatMap(peopleNamedBy),
-              ...[...rejected.values()].flat().flatMap(namedInDraft),
-            ]),
-          ],
-          today,
-        ),
-        owners: await hiddenPeople(
-          database,
-          actor,
-          judged.flatMap(ownersNamedBy),
-          "projects",
-          today,
-        ),
-      };
+  const hidden = await unseenBy(
+    database,
+    actor,
+    [
+      ...rows.flatMap(peopleNamedBy),
+      ...[...rejected.values()].flat().flatMap(namedInDraft),
+    ],
+    judged.flatMap(ownersNamedBy),
+  );
   const seenRows = (
     await visibleRows(database, actor, rows, facts, tierNow, rejected, subjects)
   ).filter(
@@ -325,6 +312,41 @@ async function namedRows(
     seesPersonal,
     subjects,
   };
+}
+
+// Of the people and owners named, those the actor doesn't see: none to an actor who sees start
+// and end dates.
+async function unseenBy(
+  database: HistoryReader,
+  actor: Actor,
+  people: readonly string[],
+  owners: readonly string[],
+): Promise<Unseen> {
+  if (seesEmployment(actor)) return { people: new Set(), owners: new Set() };
+  const today = await readToday(database);
+  return {
+    people: await notCurrentAmong(database, actor, [...new Set(people)], today),
+    owners: await hiddenPeople(database, actor, owners, "projects", today),
+  };
+}
+
+// Whether the actor sees every change of a draft, and so the reason a rejection gives for it, by the
+// history's own rules: each change shown, and nobody named whom the actor doesn't see.
+export async function seesWholeDraft(
+  database: HistoryReader,
+  actor: Actor,
+  draft: readonly StoredChange[],
+  tables: ReadonlyMap<string, ColumnTable>,
+): Promise<boolean> {
+  const shown = await shownChanges(database, actor, draft, tables);
+  if (draft.some((change) => !shown.has(change))) return false;
+  const hidden = await unseenBy(
+    database,
+    actor,
+    draft.flatMap(namedInDraft),
+    draft.flatMap(ownersInDraft),
+  );
+  return !draftNamesUnseen(draft, hidden);
 }
 
 // Each of the changes given that the actor may see, by the history's own rules, given the tables of

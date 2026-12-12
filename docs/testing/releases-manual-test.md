@@ -248,7 +248,7 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
 - [ ] `784C` Select **Reject**.
   - **Expected:**
     - A notification says "Rejected 1 draft."
-    - In the table, `Lantern Three` has no dot, since the draft went back to its maker.
+    - In the table, `Lantern Three` has no dot.
   - **Notes:**
 
 #### REL-14: A Rejected Draft Goes Back to Its Maker to Submit Again

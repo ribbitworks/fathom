@@ -108,7 +108,7 @@ Run the test cases in order, in about 25 minutes, straight after [Planning Featu
   - **Notes:**
 
 - [ ] `0B7F` Select **All drafts** beside the page's title.
-  - **Expected:** The table reads "No drafts", since the rejected release went back to its maker.
+  - **Expected:** The table reads "No drafts".
   - **Notes:**
 
 ### REVIEW-03: A Project Is Kept on Track

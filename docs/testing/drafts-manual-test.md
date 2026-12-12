@@ -280,7 +280,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - 'Languages', then a yellow **Retired** box
     - A yellow dot in each of the rows of 'Levels', 'Positions', 'Roles on teams', 'Sites' and 'Skills'
     - No dot in the row of 'Hiring states'
-    - No red dot in a ring in any row, since rejected drafts are back with their maker
+    - No red dot in a ring in any row
   - **Notes:**
 
 - [ ] `E91A` Look at the row under each list.

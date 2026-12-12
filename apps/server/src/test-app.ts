@@ -16,6 +16,7 @@ import {
   privateChanges,
   rolePermissions,
   roles as roleTable,
+  users,
 } from "@fathom/db";
 import type {
   BuiltInList,
@@ -27,6 +28,9 @@ import type {
   Role,
 } from "@fathom/shared";
 import {
+  draftKey,
+  draftsAskedOf,
+  permissionSchema,
   startingRoles,
   submittingAllButRejected,
   type Unpublished,
@@ -37,7 +41,7 @@ import {
   type TestCertificate,
   type TestDatabase,
 } from "@fathom/test-utils";
-import { and, asc, eq, inArray, isNotNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { expect } from "vitest";
 import { actorFor } from "./access.ts";
@@ -247,19 +251,67 @@ export async function approvedPerson(
   return id;
 }
 
-// Rejects a published draft where it stands, seen by everyone, as one no account that may have it
-// back made is: what Resubmit sends again.
-export const rejectedInPlace = (
-  test: Pick<TestApp, "connection">,
-  record: { type: string; id: string },
+// Rejects a published draft where it stands, seen by everyone, as when none of its makers can have
+// it back: its makers are deactivated while an account holding every permission rejects it, then active again, so may
+// Resubmit it.
+const deciders = new WeakMap<object, Promise<{ cookie: string }>>();
+
+interface RecordRef {
+  type: string;
+  id: string;
+}
+
+export async function rejectedInPlace(
+  test: Pick<TestApp, "connection" | "signedIn" | "request">,
+  record: RecordRef | readonly RecordRef[],
   reason: string,
-) =>
-  test.connection
-    .update(drafts)
-    .set({ state: "rejected", reason })
-    .where(
-      and(eq(drafts.recordType, record.type), eq(drafts.recordId, record.id)),
+): Promise<void> {
+  const records = "type" in record ? [record] : record;
+  const decider = deciders.get(test) ?? test.signedIn(permissionSchema.options);
+  deciders.set(test, decider);
+  const { cookie } = await decider;
+  const makers = (
+    await test.connection
+      .selectDistinct({ id: changeSets.madeBy })
+      .from(changes)
+      .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
+      .innerJoin(users, eq(users.id, changeSets.madeBy))
+      .where(
+        and(
+          or(
+            ...records.map(({ type, id }) =>
+              and(eq(changes.recordType, type), eq(changes.recordId, id)),
+            ),
+          ),
+          eq(changes.draft, true),
+          isNull(users.deactivatedAt),
+        ),
+      )
+  ).flatMap(({ id }) => (id === null ? [] : [id]));
+  const active = async (deactivatedAt: Date | null) => {
+    if (makers.length === 0) return;
+    await test.connection
+      .update(users)
+      .set({ deactivatedAt })
+      .where(inArray(users.id, makers));
+  };
+  await active(new Date());
+  try {
+    const response = await test.request(
+      cookie,
+      "POST",
+      "/api/drafts/rejection",
+      {
+        ...draftsAskedOf(records.map(({ type, id }) => draftKey(type, id))),
+        reason,
+      },
+      { publish: false },
     );
+    expect(response.statusCode, response.body).toBe(200);
+  } finally {
+    await active(null);
+  }
+}
 
 const conflict = 409;
 

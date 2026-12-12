@@ -625,13 +625,31 @@ export async function readDraftAuthors(
       .orderBy(...publishedInOrder);
     for (const { recordId, roleId } of rows) roleOf.set(recordId, roleId);
   }
-  const granted = new Map<string | null, string[]>(
-    [...new Set(roleOf.values())].map((roleId) => [roleId, []]),
+  const granted = await readGranted(
+    reader,
+    [...roleOf.values()].filter((roleId): roleId is string => roleId !== null),
   );
-  const roleIds = [...granted.keys()].filter(
-    (roleId): roleId is string => roleId !== null,
+  return new Map(
+    [...roleOf].map(([recordId, roleId]) => [
+      recordId,
+      {
+        permissions: withImplied(
+          roleId === null ? [] : (granted.get(roleId) ?? []),
+        ),
+      },
+    ]),
   );
-  for (const chunk of inChunks(roleIds)) {
+}
+
+// The permissions each role given grants, read once for them all.
+export async function readGranted(
+  reader: Pick<Database, "select">,
+  roleIds: readonly string[],
+): Promise<Map<string, string[]>> {
+  const granted = new Map<string, string[]>(
+    [...new Set(roleIds)].map((id) => [id, []]),
+  );
+  for (const chunk of inChunks([...granted.keys()])) {
     for (const { roleId, permission } of await reader
       .select({
         roleId: rolePermissions.roleId,
@@ -639,13 +657,8 @@ export async function readDraftAuthors(
       })
       .from(rolePermissions)
       .where(inArray(rolePermissions.roleId, chunk))) {
-      (granted.get(roleId) as string[]).push(permission);
+      granted.get(roleId)?.push(permission);
     }
   }
-  return new Map(
-    [...roleOf].map(([recordId, roleId]) => [
-      recordId,
-      { permissions: withImplied(granted.get(roleId) as string[]) },
-    ]),
-  );
+  return granted;
 }

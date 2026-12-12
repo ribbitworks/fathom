@@ -60,9 +60,32 @@ describe("a rejected draft given back", () => {
           ],
           ["ana", "ben"],
         ),
+        () => true,
+        [["managerId", "managerFrom"]],
       ),
     ).toEqual(
       new Map([["ben", { managerId: "m2", managerFrom: "2027-01-04" }]]),
+    );
+  });
+
+  it("gives each field to its own maker where no fields of the kind change together", () => {
+    const draft = published({ managerId: "m2", managerFrom: "2027-01-04" });
+    expect(
+      givenBackTo(
+        draft,
+        maker(
+          [
+            ["managerId", "ana"],
+            ["managerFrom", "ben"],
+          ],
+          ["ana", "ben"],
+        ),
+      ),
+    ).toEqual(
+      new Map([
+        ["ana", { managerId: "m2" }],
+        ["ben", { managerFrom: "2027-01-04" }],
+      ]),
     );
   });
 

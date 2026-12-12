@@ -375,7 +375,7 @@ Proved by automated tests in `apps/server/src/org-chart.test.ts` and `apps/web/s
   - **Expected:**
     - The card for '우아현' is in the middle of the panel.
     - The card has no tint.
-    - 'Software Engineer' is under the name, with no dot, since the rejected draft went back to its maker.
+    - 'Software Engineer' is under the name, with no dot.
     - Nothing on the card is cut off.
   - **Notes:**
 

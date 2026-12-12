@@ -261,6 +261,25 @@ export type PrivateBefore = ReadonlyMap<
   { all: Row[]; versions: Versions }
 >;
 
+// The private changes read before, but each maker's to a record they now hold as their own, or to
+// what goes with it, such as a rejected addition given back to its adder: it went for everyone
+// else, but stays theirs.
+export function exceptOwn(
+  before: PrivateBefore,
+  own: ReadonlySet<string>,
+): PrivateBefore {
+  const ownBy = (userId: string, row: Row) =>
+    [row, ...parentsOf(row)].some((each) =>
+      own.has(`${userId} ${each.recordType} ${each.recordId}`),
+    );
+  return new Map(
+    [...before].map(([userId, { all, versions }]) => [
+      userId,
+      { all: all.filter((row) => !ownBy(userId, row)), versions },
+    ]),
+  );
+}
+
 // Reads, before the records given go, the private changes of everyone, but the user excepted, who
 // changes any of them, or any record that may go with them.
 export async function readPrivateBefore(
