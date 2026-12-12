@@ -10,6 +10,7 @@ import {
 } from "@fathom/shared";
 import { type Actor, seesSensitivity, storedTier } from "../access.ts";
 import { choicesWithAdded } from "./added-columns.ts";
+import { refuseRemovingUsed } from "./calculated-columns.ts";
 import { ConflictError, ForbiddenError } from "../errors.ts";
 import type { Transaction } from "./changes.ts";
 import {
@@ -472,7 +473,9 @@ export async function undoColumnDrafts(
       );
     } else if (live !== undefined) {
       // Putting back a removal: the column's values go once approved, so as when drafting it, no
-      // draft of a person may change it, and the actor must be able to change its values.
+      // column may follow it, no draft of a person may change it, and the actor must be able to
+      // change its values.
+      refuseRemovingUsed(state, record.id, live.name);
       const tier = columnTier(state, live);
       if (
         (await draftsUse(transaction, { column: record.id }, editor)) ||

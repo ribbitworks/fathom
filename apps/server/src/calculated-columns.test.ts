@@ -166,6 +166,35 @@ describe("a calculated date", () => {
       `${field.name} works out from ${award.name}, so change or remove ${field.name} first`,
     );
   });
+
+  it("refuses an undo bringing back a removal of a column it has used since", async () => {
+    // Given an approved Date column whose drafted removal was discarded
+    const { cookie } = await editor();
+    const award = await dates.column(cookie);
+    await test.approveLists();
+    await send(cookie, "DELETE", `/api/people/columns/${award.id}`);
+    const { changeSetId } = await ok<{ changeSetId: string }>(
+      await send(cookie, "DELETE", `/api/people/columns/${award.id}/draft`),
+    );
+
+    // And a calculated date drafted from it since
+    const { field } = await ok<{ field: Field }>(
+      await calculated(cookie, "calculated_date", {
+        start: { column: award.id },
+        add: { length: { amount: 2, unit: "wk" } },
+      }),
+      201,
+    );
+
+    // When the discard is undone, which would draft the removal again
+    const undone = await send(cookie, "POST", `/api/undo/${changeSetId}`);
+
+    // Then it is refused, naming the column that uses it
+    expect(undone.statusCode).toBe(409);
+    expect(errorOf(undone)).toBe(
+      `${field.name} works out from ${award.name}, so change or remove ${field.name} first`,
+    );
+  });
 });
 
 describe("a calculation changed", () => {
