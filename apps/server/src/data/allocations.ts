@@ -42,6 +42,7 @@ import { type Change, changesBetween, type Transaction } from "./changes.ts";
 import { kindMakers } from "./record-makers.ts";
 import { planDiscardRule } from "./record-discards.ts";
 import type { Recorded } from "./draft-records.ts";
+import { editorsOf, sharedVersion } from "./draft-makers.ts";
 import {
   allocationFields,
   allocationKind,
@@ -84,6 +85,9 @@ import {
 } from "./work-months.ts";
 
 const type = "allocation";
+
+// The one field of an allocation a draft changes, as the read names it.
+const draftedFields = ["months"];
 
 const monthsOf = (record: Recorded | undefined): AllocationMonths =>
   (record?.months ?? {}) as AllocationMonths;
@@ -388,6 +392,14 @@ export async function readAllocations(
                   draft: {
                     action: draft.action,
                     months: monthsOf(versionOf(state, type, id)),
+                    ...sharedVersion(draft, {
+                      before: stateOf(state, type).live.get(id),
+                      changed: draftedFields,
+                      valuesIn: (version) => ({ months: monthsOf(version) }),
+                      editorsIn: (editors) =>
+                        editorsOf(editors, draftedFields, (field) => field),
+                      maker: makers.byKind.get(type)?.get(id),
+                    }),
                     ...recordDraftStanding(allocationKind, makers, id, draft),
                   },
                 }),

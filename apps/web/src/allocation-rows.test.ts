@@ -12,7 +12,13 @@ import {
   sideOf,
   warned,
 } from "./allocation-rows.ts";
-import { allocation, casey, draft, rowsOf } from "./test-allocation-months.ts";
+import {
+  allocation,
+  casey,
+  draft,
+  linesIn,
+  rowsOf,
+} from "./test-allocation-months.ts";
 
 describe("percentageOn", () => {
   const line = (fields: Partial<AllocationLine>) => ({
@@ -112,5 +118,124 @@ describe("a row warned of", () => {
   it("holds work in a month outside employment, not merely a month outside it", () => {
     expect(warned(rowWith("2027-02", ["2027-02"]))).toBe(true);
     expect(warned(rowWith("2027-01", ["2027-02", "2027-03"]))).toBe(false);
+  });
+});
+
+describe("a private change over a waiting draft", () => {
+  // Casey on Checkout at 50% from February, whose waiting draft makes it 70% from March, and the
+  // user's private change over it making it 60% from April.
+  const overWaiting = () =>
+    casey(
+      rowsOf([
+        allocation({
+          months: { "2027-02": 50 },
+          draft: draft({
+            months: { "2027-02": 50, "2027-03": 70, "2027-04": 60 },
+            unpublished: true,
+            shared: {
+              action: "changed",
+              state: "waiting",
+              fields: { months: { "2027-02": 50, "2027-03": 70 } },
+              changed: ["months"],
+              changedBy: { months: "Engineering Director" },
+            },
+          }),
+        }),
+      ]),
+    );
+  const marked = (row: AllocationRow, month: string) =>
+    (row.allocated.get(month) ?? []).map(({ percentage, draft: by }) => [
+      percentage,
+      by?.unpublished === true ? "private" : by?.state,
+    ]);
+
+  it("keeps the waiting draft's mark on a month the private change leaves as that draft has it", () => {
+    const row = overWaiting();
+
+    expect([marked(row, "2027-03"), marked(row, "2027-04")]).toEqual([
+      [[70, "waiting"]],
+      [[60, "private"]],
+    ]);
+  });
+
+  it("gives the row the waiting draft beside it, made as that draft makes every month, naming who changed it", () => {
+    const row = overWaiting();
+
+    expect([
+      row.draft?.shared?.state,
+      row.shared?.draft?.unpublished,
+      row.shared && marked(row.shared, "2027-03"),
+      row.shared && marked(row.shared, "2027-04"),
+      Object.values(row.shared?.draft?.changedBy ?? {}),
+    ]).toEqual([
+      "waiting",
+      undefined,
+      [[70, "waiting"]],
+      [[70, "waiting"]],
+      ["Engineering Director"],
+    ]);
+  });
+
+  it("credits the waiting draft to the private change's maker where it names no one", () => {
+    const row = casey(
+      rowsOf([
+        allocation({
+          draft: draft({
+            months: { "2027-03": 60 },
+            unpublished: true,
+            madeBy: "Engineering Manager",
+            shared: {
+              action: "changed",
+              state: "waiting",
+              fields: { months: { "2027-03": 70 } },
+              changed: ["months"],
+            },
+          }),
+        }),
+      ]),
+    );
+
+    expect(Object.values(row.shared?.draft?.changedBy ?? {})).toEqual([
+      "Engineering Manager",
+    ]);
+  });
+
+  it("has no waiting version where no private change stands over a published draft", () => {
+    expect(
+      casey(rowsOf([allocation({ draft: draft() })])).shared,
+    ).toBeUndefined();
+  });
+});
+
+describe("a private change beside a waiting draft of another allocation", () => {
+  it("has no waiting version, since the private change stands over no published draft", () => {
+    // Given Casey's waiting draft on Checkout, and the user's private change adding Billing
+    const row = casey(
+      rowsOf([
+        allocation({ draft: draft() }),
+        allocation({
+          id: "a-2",
+          featureId: "f-billing",
+          months: {},
+          draft: draft({
+            action: "created",
+            months: { "2027-03": 25 },
+            unpublished: true,
+          }),
+        }),
+      ]),
+    );
+
+    // Then the row shows both drafts, with no waiting row beside it
+    expect(row.shared).toBeUndefined();
+    expect(linesIn(row, "2027-03")).toHaveLength(2);
+  });
+
+  it("has no waiting version when every draft is the user's own", () => {
+    const row = casey(
+      rowsOf([allocation({ draft: draft({ unpublished: true }) })]),
+    );
+
+    expect(row.shared).toBeUndefined();
   });
 });

@@ -32,6 +32,8 @@ import {
   personDraft,
   teamMonthRecords,
 } from "./team-months.tsx";
+import { sharedBeside } from "./grid-drafts.ts";
+import { asPublishedDraft } from "./published-drafts.ts";
 
 // A feature or activity as allocation lines name it, counted alike. An activity's tip names its
 // project or release, which tells apart activities of one name.
@@ -103,6 +105,9 @@ export interface AllocationRow extends HeldRow {
   // The allocations the row's draft changes in the months it holds.
   draftedWork?: readonly DraftedWork[];
   live?: AllocationRow | undefined;
+  // The row as everyone else sees it, where the user's private change stands over a published
+  // draft: made as that draft makes the months.
+  shared?: AllocationRow | undefined;
   // Set on a drafted row's Live row; a row with no draft is alike either side.
   side?: Side;
 }
@@ -288,6 +293,34 @@ const isDrafted = (allocation: Allocation): allocation is Drafted =>
 const draftedPercentage = ({ draft }: Drafted, month: string) =>
   draft.action === "deleted" ? null : percentageIn(draft.months, month);
 
+// The allocation as everyone else sees it: the user's private change put back as the published
+// draft it stands over, or as it is where it stands over none.
+function asEveryoneSees(drafted: Allocation): Allocation {
+  if (drafted.draft?.unpublished !== true) return drafted;
+  const { draft, ...allocation } = drafted;
+  const { shared } = draft;
+  return shared === undefined
+    ? allocation
+    : {
+        ...allocation,
+        draft: {
+          ...asPublishedDraft(draft, shared),
+          months: shared.fields.months,
+        },
+      };
+}
+
+// The draft a month's line is marked with: the published draft a private change stands over, in a
+// month the change leaves as that draft has it, else the allocation's own.
+function lineDraft(allocation: Drafted, month: string): AllocationDraft {
+  const published = asEveryoneSees(allocation);
+  return allocation.draft.unpublished === true &&
+    isDrafted(published) &&
+    draftedPercentage(published, month) === draftedPercentage(allocation, month)
+    ? published.draft
+    : allocation.draft;
+}
+
 // A month's allocations as drafts make them, with the features they add, take off, or change
 // marked. With drafts applied, work a draft takes off is gone, rather than struck through.
 function draftedLines(
@@ -298,7 +331,7 @@ function draftedLines(
 ): AllocationLine[] {
   return allocations.flatMap((allocation): AllocationLine[] => {
     const live = percentageIn(allocation.months, month);
-    const { draft } = allocation;
+    const draft = lineDraft(allocation, month);
     const drafted = draftedPercentage(allocation, month);
     const work = workOf(works, allocation);
     if (drafted === null) {
@@ -370,7 +403,20 @@ function withAllocations(
         percentageIn(allocation.months, month),
     ),
   );
-  if (changed.length === 0) return live;
+  // The row as everyone else sees it, where it holds the user's private change over a published
+  // draft, made by this same code.
+  const shared = allocations.some(
+    ({ draft }) => draft?.unpublished === true && draft.shared !== undefined,
+  )
+    ? withAllocations(
+        base,
+        allocations.map(asEveryoneSees),
+        works,
+        allMonths,
+        show,
+      )
+    : undefined;
+  if (changed.length === 0 && shared?.draft === undefined) return live;
   const changing = withDraftShown.filter((allocation) =>
     changed.some(
       (month) =>
@@ -410,9 +456,12 @@ function withAllocations(
       live: { values: live.values, links: {} },
       ...personDraft(drafts),
       ...lastMaker(drafts),
-      // Who made each allocation's draft, by its work, as the row's menu names them.
+      // Who last changed each allocation's draft, by its work, as the row's menu names them.
       changedBy: Object.fromEntries(
-        draftedWork.map(({ workId, draft }) => [workId, draft.madeBy]),
+        draftedWork.map(({ workId, draft }) => [
+          workId,
+          draft.changedBy?.months ?? draft.madeBy,
+        ]),
       ),
       // Why each rejected draft was, naming its work where several are.
       ...(rejected.length === 0
@@ -427,9 +476,11 @@ function withAllocations(
                     )
                     .join("; "),
           }),
+      ...sharedBeside(shared?.draft, { values: shared?.values, links: {} }),
     },
     draftedWork,
     live: withLiveMarks(live, draftedIn),
+    ...(shared?.draft === undefined ? {} : { shared }),
   };
 }
 

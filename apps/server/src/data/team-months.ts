@@ -117,6 +117,8 @@ export interface TeamMonthsRead {
   readonly drafts: {
     readonly teams: readonly DraftedTeam[];
     readonly records: readonly MembershipRecord[];
+    // The records the published drafts the reader's private changes stand over would make.
+    readonly shared?: readonly MembershipRecord[];
   };
 }
 
@@ -133,7 +135,7 @@ export async function readTeamMonths(
       // Drafts show only to readers who see people, as feature teams' drafts do everywhere.
       drafts: actor.permissions.includes("people:view")
         ? await readDraftedMemberships(transaction, actor, today)
-        : { teams: [], records: [] },
+        : { teams: [], records: [], shared: [] },
       rows: await transaction
         .select({
           id: people.id,
@@ -211,6 +213,27 @@ export function teamMonthsFrom(
       ? null
       : { id: managerId, name: nameOf.get(managerId) as string };
   };
+  // The teams the reader has private changes to, those of them standing over a published draft,
+  // each member's records those published drafts would make, and the teams removed as everyone
+  // else sees them.
+  const ownTeams = new Set(
+    drafts.teams
+      .filter(({ unpublished }) => unpublished)
+      .map(({ teamId }) => teamId),
+  );
+  const overPublished = new Set(
+    drafts.teams
+      .filter(({ unpublished, shared }) => unpublished && shared !== undefined)
+      .map(({ teamId }) => teamId),
+  );
+  const sharedOf = bySubject(drafts.shared ?? [], ({ memberId }) => memberId);
+  const removedPublished = new Set(
+    drafts.teams
+      .filter(({ action, unpublished, shared }) =>
+        unpublished ? shared?.action === "deleted" : action === "deleted",
+      )
+      .map(({ teamId }) => teamId),
+  );
   const draftedBy = new Set<string>();
   // A member's teams in each month they are employed in, or a planned hire is expected by, approved
   // and as drafted.
@@ -237,10 +260,56 @@ export function teamMonthsFrom(
       byTeamDrafted === undefined
         ? undefined
         : draftedMonths(shownMonths, approved, byTeamDrafted);
-    for (const teamId of drafted?.by ?? []) draftedBy.add(teamId);
+    // The teams of the reader's private changes over a published draft that could change these
+    // months, as the changes or their published drafts do, such as a change taking someone back
+    // out of a waiting draft.
+    const sharedRecords = sharedOf.get(id) ?? [];
+    const overBy = [
+      ...new Set([
+        ...(drafted?.by ?? []),
+        ...[
+          ...sharedRecords,
+          ...records.filter(({ teamId }) => removedPublished.has(teamId)),
+        ].map(({ teamId }) => teamId),
+      ]),
+    ].filter((teamId) => overPublished.has(teamId));
+    // As everyone else sees them.
+    const asShared =
+      overBy.length === 0
+        ? undefined
+        : draftedMonths(
+            shownMonths,
+            approved,
+            withDrafted(
+              records,
+              [
+                ...draftedRecords.filter(({ teamId }) => !ownTeams.has(teamId)),
+                ...sharedRecords,
+              ],
+              removedPublished,
+            ),
+          );
+    // Of those, the teams whose change or published draft changes a month shown, which mark the
+    // row as drafted by them; the months as everyone else sees them are given only beside one.
+    const ownBy = overBy.filter(
+      (teamId) =>
+        drafted?.by.includes(teamId) === true ||
+        asShared?.by.includes(teamId) === true,
+    );
+    const shared = ownBy.length === 0 ? undefined : asShared;
+    const by = [...new Set([...(drafted?.by ?? []), ...ownBy])];
+    for (const teamId of [...by, ...(shared?.by ?? [])]) draftedBy.add(teamId);
     return {
       teams: Object.fromEntries(approved),
-      ...(drafted === undefined ? {} : { drafted }),
+      ...(drafted === undefined && shared === undefined
+        ? {}
+        : {
+            drafted: {
+              teams: drafted?.teams ?? {},
+              by,
+              ...(shared === undefined ? {} : { shared }),
+            },
+          }),
     };
   };
   const shownPeople = shown.map((person) => {
@@ -300,7 +369,16 @@ export function teamMonthsFrom(
     drafts: drafts.teams
       .filter(({ teamId }) => draftedBy.has(teamId))
       .map(
-        ({ teamId, action, state, unpublished, madeBy, madeAs, madeAt }) => ({
+        ({
+          teamId,
+          action,
+          state,
+          unpublished,
+          madeBy,
+          madeAs,
+          madeAt,
+          shared,
+        }) => ({
           teamId,
           action,
           state,
@@ -308,6 +386,7 @@ export function teamMonthsFrom(
           madeBy,
           madeAs,
           madeAt,
+          ...(shared === undefined ? {} : { shared }),
         }),
       ),
   };

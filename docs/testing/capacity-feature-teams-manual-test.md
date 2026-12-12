@@ -479,7 +479,42 @@ Proved by automated tests in `apps/server/src/feature-teams-months.test.ts`.
   - **Expected:**
     - That cell and each later one name 'Payments core', after a hollow violet dot.
     - The shaded cells stay empty.
-    - The **Private** button reads "Private (1)".
+    - The **Private** button reads "Private (3)".
   - **Notes:**
 
 **Afterwards:** Run Discard the Private Changes, and clear the search box.
+
+### FA-23: A Private Change Over a Waiting Feature Team Draft
+
+**Account:** Engineering Manager, `engineering.manager@fathom.test`, the same as FA-22. The seed data gives this account a private change to 'Mobile apps', adding 'Silje Holm-Schrøder', over the Workforce Administrator's waiting draft adding 'Atmananda Ganaka' and taking 'Priscille Adam' off.
+
+**Preconditions:** Run Restore the Seed Data. **Capacity** open, with the **Feature teams** tab chosen, nothing chosen in the Group by menu, nothing in the search box and no filters.
+
+- [ ] `0782` Type `Atmananda` in the search box.
+  - **Expected:**
+    - Three rows name 'Atmananda Ganaka'.
+    - First row: 'Mobile apps' after a yellow dot from the current month on.
+    - Second row, faint yellow: 'Mobile apps' after a yellow dot in the same months.
+    - Third row, light green: no team in those months.
+  - **Notes:**
+
+- [ ] `DE93` Clear the search box, and type `Silje` in it.
+  - **Expected:**
+    - Two rows name 'Silje Holm-Schrøder'.
+    - First row: 'Mobile apps' after a hollow violet dot, then 'Payments core', from the current month on.
+    - Second row, light green: 'Payments core' alone in those months, with no dot.
+  - **Notes:**
+
+- [ ] `E74B` Open the Draft menu and select **Drafts applied**.
+  - **Expected:**
+    - One row names 'Silje Holm-Schrøder'.
+    - 'Mobile apps' is after a hollow violet dot, then 'Payments core', from the current month on.
+  - **Notes:**
+
+- [ ] `5965` Clear the search box, and type `Atmananda` in it.
+  - **Expected:**
+    - One row names 'Atmananda Ganaka'.
+    - 'Mobile apps' is after a yellow dot from the current month on.
+  - **Notes:**
+
+**Afterwards:** Open the Draft menu and select **Drafts & Live**, then clear the search box.

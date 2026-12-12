@@ -3,7 +3,7 @@
 // Drafts of the fictional plan and feature teams, made through the data access layer as the
 // personas who make, judge and leave them unpublished would.
 
-import { changes, type Database, drafts } from "@fathom/db";
+import { type Database, drafts } from "@fathom/db";
 import {
   type FictionalOrganization,
   type FictionalPerson,
@@ -25,12 +25,12 @@ import {
   type Release,
   type ReleaseStream,
 } from "@fathom/shared";
-import { and, eq, gt, inArray, sql } from "drizzle-orm";
+import { inArray, sql } from "drizzle-orm";
 import { accountDomain } from "./accounts.ts";
 import {
   actorOf,
-  addedAt,
   discardAsMaker,
+  draftedSinceAdded,
   publishMade,
   rejection,
 } from "./drafts.ts";
@@ -132,28 +132,6 @@ function draftedTeams(organization: FictionalOrganization) {
     unpublished: present(featureTeams[2], "third feature team"),
     regrouped: present(featureTeams[3], "fourth feature team"),
   };
-}
-
-// Whether a draft of the record, by anyone, published or not, has been made since the seed data last
-// added it; a record not added counts as drafted, so nothing is drafted of it.
-async function draftedSinceAdded(
-  database: Database,
-  recordId: string,
-): Promise<boolean> {
-  const added = await addedAt(database, recordId);
-  if (added === null) return true;
-  const found = await database
-    .select({ one: sql`1` })
-    .from(changes)
-    .where(
-      and(
-        eq(changes.recordId, recordId),
-        eq(changes.draft, true),
-        gt(changes.id, added),
-      ),
-    )
-    .limit(1);
-  return found.length > 0;
 }
 
 const byId = <Item extends { id: string }>(

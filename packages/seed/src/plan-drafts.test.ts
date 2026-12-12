@@ -186,6 +186,7 @@ describe("the seed's drafts of the plan and feature teams", () => {
     expect(await holders()).toEqual(
       [
         "feature project.manager@fathom.test",
+        "feature-team engineering.manager@fathom.test",
         "feature-team engineering.operations.manager.2@fathom.test",
         `project product.manager@fathom.test ${rejection}`,
         `release product.manager@fathom.test ${rejection}`,

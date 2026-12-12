@@ -239,6 +239,31 @@ export async function addedAt(
   return added?.id ?? null;
 }
 
+// Whether a draft of the record, published or not, has been made since the seed data last added it,
+// by anyone or by the user given; a record not added counts as drafted, so nothing is drafted of it.
+export async function draftedSinceAdded(
+  database: Database,
+  recordId: string,
+  madeBy?: string,
+): Promise<boolean> {
+  const added = await addedAt(database, recordId);
+  if (added === null) return true;
+  const found = await database
+    .select({ one: sql`1` })
+    .from(changes)
+    .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
+    .where(
+      and(
+        eq(changes.recordId, recordId),
+        eq(changes.draft, true),
+        gt(changes.id, added),
+        madeBy === undefined ? undefined : eq(changeSets.madeBy, madeBy),
+      ),
+    )
+    .limit(1);
+  return found.length > 0;
+}
+
 // The last change that added the fictional people, or, with none added yet, the start.
 async function seededAt(
   database: Database,

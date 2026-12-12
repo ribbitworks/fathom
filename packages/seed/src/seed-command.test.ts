@@ -350,7 +350,7 @@ describe("the seed command", () => {
         "Added unpublished changes made by the personas",
         "The fictional data is already in the database",
         "The fictional data is already in the database",
-        "Discarded 18 unpublished changes made by the personas",
+        "Discarded 20 unpublished changes made by the personas",
         "Discarded 2 drafts of planned hires",
         "Discarded 3 drafts made by the personas",
         "Discarded 11 drafts of lists and columns made by the personas",

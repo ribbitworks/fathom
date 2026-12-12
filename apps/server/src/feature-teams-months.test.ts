@@ -398,6 +398,64 @@ describe("feature teams month by month", () => {
       await ok(await send(maker, "POST", "/api/unpublished/discard"));
     });
 
+    it("sends the waiting draft a private change stands over to its maker, as it makes the months it changes", async () => {
+      // Given a waiting draft adding one person to a team, and a private change over it adding
+      // another
+      const maker = await test.signedIn("workforce-administrator");
+      const [waiting, mine] = [await person(), await person()];
+      const id = await liveTeam({ from: "2025-01-15" });
+      await changed(id, { add: [waiting], from: "2025-02-15" });
+      await ok(
+        await change(id, { add: [mine], from: "2025-02-15" }, maker, {
+          publish: false,
+        }),
+      );
+
+      // Then the maker reads the waiting draft's months beside their own for the person it adds,
+      // and the team's draft beside theirs, named by its maker
+      const read = await monthsOf("2025-03", "2025-03", maker);
+      const draftedOf = (member: string) =>
+        read.people.find((one) => one.id === member)?.drafted;
+      expect([draftedOf(waiting), draftedOf(mine)]).toEqual([
+        {
+          teams: { "2025-03": [id] },
+          by: [id],
+          shared: { teams: { "2025-03": [id] }, by: [id] },
+        },
+        { teams: { "2025-03": [id] }, by: [id] },
+      ]);
+      expect(read.drafts.find(({ teamId }) => teamId === id)?.shared).toEqual({
+        action: "changed",
+        state: "waiting",
+        ...(await makerOf(id)),
+      });
+      expect(
+        (await rowOf(waiting, "2025-03", "2025-03"))?.drafted?.shared,
+      ).toBeUndefined();
+      await ok(await send(maker, "POST", "/api/unpublished/discard"));
+    });
+
+    it("sends the waiting draft for someone a private change takes back out of it", async () => {
+      // Given a waiting draft adding two people to a team, and a private change over it taking one
+      // of them back out
+      const maker = await test.signedIn("workforce-administrator");
+      const member = await person();
+      const id = await liveTeam({ from: "2025-01-15" });
+      await changed(id, { add: [member, await person()], from: "2025-02-15" });
+      await ok(
+        await change(id, { remove: [member] }, maker, { publish: false }),
+      );
+
+      // Then the maker's row for them changes nothing, beside the waiting draft's months
+      const read = await monthsOf("2025-03", "2025-03", maker);
+      expect(read.people.find((one) => one.id === member)?.drafted).toEqual({
+        teams: {},
+        by: [id],
+        shared: { teams: { "2025-03": [id] }, by: [id] },
+      });
+      await ok(await send(maker, "POST", "/api/unpublished/discard"));
+    });
+
     it("leaves out someone in a draft who has since left, as approving does", async () => {
       const member = await person();
       const id = await liveTeam({ from: "2025-01-10" });
