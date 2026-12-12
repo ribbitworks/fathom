@@ -10,7 +10,11 @@ import {
 } from "@fathom/shared";
 import { type Actor, seesSensitivity, storedTier } from "../access.ts";
 import { choicesWithAdded } from "./added-columns.ts";
-import { refuseRemovingUsed } from "./calculated-columns.ts";
+import {
+  refuseClassGap,
+  refuseRemovingUsed,
+  refuseUnusableColumns,
+} from "./calculated-columns.ts";
 import { ConflictError, ForbiddenError } from "../errors.ts";
 import type { Transaction } from "./changes.ts";
 import {
@@ -33,7 +37,7 @@ import {
   readColumnsState,
   refuseAddedColumnsPast,
 } from "./column-state.ts";
-import { classifyDraft } from "./data-classes.ts";
+import { classifyDraft, readDataClasses } from "./data-classes.ts";
 import { checkValuesFit } from "./fields.ts";
 import {
   choiceLabelTaken,
@@ -414,14 +418,15 @@ export async function undoListDrafts(
 
 // Puts back the drafts of the columns a change set changed in their drafts, as for lists: the
 // column it drafted adding taken out, the one it drafted removing put back as it was, and the
-// settings it changed put back. Each must still have a name no one else has taken since, and draw
-// on a list that is there.
+// settings it changed put back. Each must still have a name no one else has taken since, draw on a
+// list that is there, follow only columns it can still use, and be of a class no looser than theirs.
 export async function undoColumnDrafts(
   transaction: Transaction,
   actor: Actor,
   records: readonly Undone[],
 ): Promise<void> {
   const editor = actor.user.id;
+  const dataClasses = await readDataClasses(transaction);
   for (const record of records) {
     const state = await readColumnsState(transaction, editor);
     const old = withoutRejection(record.old);
@@ -444,6 +449,12 @@ export async function undoColumnDrafts(
         throw new ConflictError(changedSince);
       }
       refuseSensitivePlanColumn(state, wanted);
+      refuseUnusableColumns(
+        state,
+        wanted,
+        () => new ConflictError(changedSince),
+      );
+      refuseClassGap(state, record.id, wanted, dataClasses);
       if (live === undefined && draft === undefined) {
         refuseAddedColumnsPast(state, columnTableOf(wanted.tableName), 1);
       }
