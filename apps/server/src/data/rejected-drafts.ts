@@ -21,7 +21,7 @@ import {
   readDrafts,
   setRejection,
 } from "./drafts.ts";
-import { draftsNotSeenWhole } from "./change-history.ts";
+import { columnTiersNow, draftsNotSeenWhole } from "./change-history.ts";
 import { readDraftNow, type DraftNow } from "./draft-now.ts";
 import { readColumnTables } from "./history-visibility.ts";
 import { changedTogether } from "./person-fields.ts";
@@ -233,6 +233,7 @@ async function notSeenWhole(
     judged.set(key, same);
   }
   const unseen = new Set<string>();
+  const tierNow = columnTiersNow(transaction);
   for (const { userId, roles, ids } of judged.values()) {
     const [onlyRole = null, ...others] = roles;
     const maker = actorWith(
@@ -247,6 +248,7 @@ async function notSeenWhole(
       maker,
       new Map(ids.map((id) => [id, draftNow.changesOf(id)])),
       tables,
+      tierNow,
     );
     for (const id of notSeen) unseen.add(id);
   }
