@@ -10,6 +10,7 @@ import {
   optionsIn,
   recordCell,
   recordDraft,
+  confirmDiscard,
 } from "./test-support.tsx";
 import { operationsOf } from "./plan-record-operations.ts";
 import {
@@ -198,6 +199,7 @@ describe("the Features page", () => {
       await userEvent.click(
         await screen.findByRole("menuitem", { name: /Discard/ }),
       );
+      await confirmDiscard();
       await waitFor(() => {
         expect(sentTo(fetch)).toContain(path);
       });

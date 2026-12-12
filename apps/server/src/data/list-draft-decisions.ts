@@ -3,7 +3,7 @@
 // Discarding and resubmitting a draft of a list, a choice or a list's order. Part of the data
 // access layer.
 
-import { type Database } from "@fathom/db";
+import { type Database, type Transactor } from "@fathom/db";
 import type { DraftKind } from "@fathom/shared";
 
 import { type Actor } from "../access.ts";
@@ -72,7 +72,7 @@ function draftOf(
 // Discards a draft of a list, a choice, or a list's order, so the record is as it is live, or, for
 // one only drafted to be added, gone, with the drafts of its choices.
 export async function discardListDraft(
-  database: Database,
+  database: Transactor,
   maker: Actor,
   kind: ListDraftKind,
   listId: string,

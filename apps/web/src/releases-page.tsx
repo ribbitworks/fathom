@@ -3,6 +3,11 @@
 // The Releases page, with its Releases, Cycles and Schedules tabs: a table, a timeline and saved
 // views for each, a record's details beside it, and changes to releases, cycles and schedules.
 
+import {
+  discardedWords,
+  draftSubject,
+  useAskDiscard,
+} from "./discard-draft.tsx";
 import { addedColumnsRefusal, editsColumnsOf } from "@fathom/shared";
 import type {
   Asking,
@@ -65,7 +70,7 @@ import { DiscussionProvider } from "./discussion-row.tsx";
 import {
   columnsWithReleases,
   discardRecordDraft,
-  nameTakenAway,
+  discardNaming,
   withDraftDiscarded,
   saveReleaseValues,
   saveScheduleValues,
@@ -250,6 +255,7 @@ export function ReleasesPage({
     canShare: canShareViews,
     blocked,
   });
+  const askDiscard = useAskDiscard();
   const changes = useSaving<ReleaseStreams>({
     queryKey: releaseStreamsQuery.queryKey,
     removed: "Someone else has removed this. The releases have been refreshed.",
@@ -412,17 +418,21 @@ export function ReleasesPage({
     },
     discard: (ref) => {
       // The server can't undo a discard of these drafts yet, so none is offered.
-      const gone = nameTakenAway(query.data, ref);
-      changes.save({
-        next: (data) => withDraftDiscarded(data, ref),
-        save: () => changeSetOf(discardRecordDraft(ref)),
-        failure: "Fathom could not discard the draft.",
-        onSaved: () => {
-          if (gone !== undefined) {
-            notifySuccess(`Discarded the draft adding ${gone}.`);
-          }
-          void queryClient.invalidateQueries({ queryKey: ["changes"] });
-        },
+      const named = discardNaming(query.data, ref);
+      const subject =
+        named === undefined
+          ? "the draft"
+          : draftSubject(named.name, named.adding);
+      askDiscard(drafts.get(ref.id), { subject, undoable: false }, () => {
+        changes.save({
+          next: (data) => withDraftDiscarded(data, ref),
+          save: () => changeSetOf(discardRecordDraft(ref)),
+          failure: "Fathom could not discard the draft.",
+          onSaved: (changeSetId) => {
+            if (changeSetId !== null) notifySuccess(discardedWords(subject));
+            void queryClient.invalidateQueries({ queryKey: ["changes"] });
+          },
+        });
       });
     },
   };
@@ -472,7 +482,7 @@ export function ReleasesPage({
     added: addedTo[table],
     canEdit: editsColumns,
     actions: {
-      ...columnDraftActions(table, changes),
+      ...columnDraftActions(table, changes, askDiscard),
       editColumn: (field) => {
         setDialogTable(table);
         columnDialog.open({ kind: "edit", field });

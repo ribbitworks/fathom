@@ -3,6 +3,7 @@
 // One of the plan's tables on its page, with the columns added to it and the dialog that sets them
 // up.
 
+import { useAskDiscard } from "./discard-draft.tsx";
 import type { ClassAccess, List, PlanTable, ProjectPlan } from "@fathom/shared";
 import {
   columnDraftActions,
@@ -44,6 +45,7 @@ export function PlanGrid<
   listsToOffer: List[] | undefined;
   access: ClassAccess;
 }) {
+  const askDiscard = useAskDiscard();
   const { table, withColumns } = columnsOf;
   const { fields, order, lists } = columnsOf.columns(plan);
   return (
@@ -53,7 +55,7 @@ export function PlanGrid<
           {...props}
           actions={{
             ...actions,
-            ...columnDraftActions(table, changes),
+            ...columnDraftActions(table, changes, askDiscard),
             editColumn: (field) => {
               columnDialog.open({ kind: "edit", field });
             },

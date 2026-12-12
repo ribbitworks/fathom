@@ -54,3 +54,7 @@ export type Database = ReturnType<typeof createDatabase>;
 
 // A database or transaction, where only reading is needed.
 export type Reader = Pick<Database, "select">;
+
+// A database, or a transaction, in which a transaction runs as a savepoint, so work that is all or
+// nothing on its own can be part of a larger change.
+export type Transactor = Pick<Database, "transaction" | "select">;

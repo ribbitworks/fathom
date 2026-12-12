@@ -398,57 +398,6 @@ describe("changing streams, patterns, and releases", () => {
     await test.request(other.cookie, "POST", "/api/unpublished/discard");
   });
 
-  const discardUnpublished = (type: string, id: string) =>
-    test.request(
-      other.cookie,
-      "DELETE",
-      `/api/records/${type}/${id}/draft`,
-      undefined,
-      { publish: false },
-    );
-
-  it("adds to a stream someone else is discarding, unpublished", async () => {
-    const stream = await draftStream();
-    await draftPattern(stream.id);
-    // Only someone who changed the new stream's draft may discard it.
-    await test.request(
-      other.cookie,
-      "PUT",
-      `/api/release-streams/${stream.id}`,
-      {
-        name: unique("Fictional Renamed"),
-      },
-    );
-    const discarding = await discardUnpublished("release-stream", stream.id);
-    expect(discarding.statusCode).toBe(200);
-    const response = await draftRelease(stream.id, {
-      name: "Fictional Beside A Discard",
-      ...firstHalf,
-    });
-    expect(response.statusCode, response.body).toBe(201);
-    await test.request(other.cookie, "POST", "/api/unpublished/discard");
-  });
-
-  it("adds a release on cycles that a change someone else is discarding makes, unpublished", async () => {
-    const stream = await liveStream();
-    await draftPattern(stream.id, {
-      ...quarters,
-      startsOn: "2027-07-01",
-      length: 1,
-    });
-    const pattern = (await readStream(stream.id))?.patterns.find(
-      ({ startsOn }) => startsOn === "2027-07-01",
-    );
-    await discardUnpublished("cycle-pattern", String(pattern?.id));
-    const response = await draftRelease(stream.id, {
-      name: "Fictional Monthly",
-      firstCycle: "2027-08-01",
-      lastCycle: "2027-08-01",
-    });
-    expect(response.statusCode, response.body).toBe(201);
-    await test.request(other.cookie, "POST", "/api/unpublished/discard");
-  });
-
   it("refuses discarding a change to cycles that a release someone drafted relies on", async () => {
     const stream = await liveStream();
     const pattern = String(stream.patterns[0]?.id);

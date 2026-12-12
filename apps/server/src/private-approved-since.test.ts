@@ -187,8 +187,8 @@ describe("a value put back privately as it was live", () => {
     await approving(person);
     await changing({ managerId: second }, person);
 
-    // When its maker takes it back privately, it is approved meanwhile, and they publish
-    await saved(alice, "DELETE", `/api/people/${person}/draft`);
+    // When its maker puts the manager back privately, it is approved meanwhile, and they publish
+    await saved(alice, "PATCH", `/api/people/${person}`, { managerId: first });
     await approving(person);
     expect(await publish(alice)).toBe(1);
 

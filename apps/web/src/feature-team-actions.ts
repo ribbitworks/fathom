@@ -17,6 +17,12 @@ import {
   withSavedTeams,
 } from "./feature-teams.ts";
 import { type Saved, useSaving } from "./saving.ts";
+import {
+  discardedWords,
+  draftSubject,
+  useAskDiscard,
+} from "./discard-draft.tsx";
+import { discardRemoves } from "./grid-drafts.ts";
 
 export function useFeatureTeamActions(
   // Shows the team just added.
@@ -24,7 +30,12 @@ export function useFeatureTeamActions(
   // While another of the page's dialogs is open, which Cmd+Z leaves alone.
   blocked: boolean,
 ): FeatureTeamActions {
-  const { save: saving, undoable } = useSaving<FeatureTeams, FeatureTeam>({
+  const askDiscard = useAskDiscard();
+  const {
+    save: saving,
+    undoable,
+    done,
+  } = useSaving<FeatureTeams, FeatureTeam>({
     queryKey: featureTeamsQuery.queryKey,
     merge: withSavedTeams,
     removed:
@@ -93,10 +104,17 @@ export function useFeatureTeamActions(
       );
     },
     discard: (team) => {
-      saveTeam(
-        () => discardFeatureTeamDraft(team.id),
-        `Fathom could not discard the draft of ${team.name}.`,
-      );
+      const subject = draftSubject(team.name, discardRemoves(team.draft));
+      askDiscard(team.draft, { subject, undoable: true }, () => {
+        saving({
+          next: (data) => data,
+          save: () => discardFeatureTeamDraft(team.id),
+          failure: `Fathom could not discard the draft of ${team.name}.`,
+          onSaved: (changeSetId, before) => {
+            done(discardedWords(subject), changeSetId, before);
+          },
+        });
+      });
     },
     resubmit: (team) => {
       saveTeam(

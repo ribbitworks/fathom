@@ -501,15 +501,17 @@ describe("a record whose waiting addition the user's private discard takes back"
     ).toBe(false);
   });
 
-  it("stays once that discard is discarded, unlike the user's own addition", () => {
-    expect(discardRemoves(discarding.draft)).toBe(false);
+  it("goes once discarded, as the user's own addition and a submitted one do", () => {
+    expect(discardRemoves(discarding.draft)).toBe(true);
     expect(discardRemoves({ action: "created", unpublished: true })).toBe(true);
+    expect(discardRemoves({ action: "created" })).toBe(true);
     expect(
       discardRemoves({
         action: "created",
         unpublished: true,
         shared: { action: "created" },
       }),
-    ).toBe(false);
+    ).toBe(true);
+    expect(discardRemoves({ action: "changed" })).toBe(false);
   });
 });

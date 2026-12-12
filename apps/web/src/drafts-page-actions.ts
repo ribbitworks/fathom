@@ -5,7 +5,18 @@
 
 import { useState } from "react";
 import { draftedReads } from "./drafted-reads.ts";
-import { discardTarget, resubmitTarget } from "./draft-targets.ts";
+import {
+  discardTarget,
+  discardUndoable,
+  resubmitTarget,
+} from "./draft-targets.ts";
+import {
+  discardedWords,
+  draftSubject,
+  useAskDiscard,
+} from "./discard-draft.tsx";
+import { discardRemoves } from "./grid-drafts.ts";
+import { notifySuccess } from "./notices.tsx";
 import type { DraftRow } from "./drafts-table.tsx";
 import { withTicks } from "./row-ticks.tsx";
 import { useSaving } from "./saving.ts";
@@ -24,6 +35,7 @@ export function useDraftsPageActions({
   // Whether a dialog is open, behind which no change is undone.
   blocked: boolean;
 }) {
+  const askDiscard = useAskDiscard();
   const { save, done } = useSaving<undefined>({
     queryKey: draftChangesKey,
     refreshes: draftedReads,
@@ -55,25 +67,33 @@ export function useDraftsPageActions({
     shown: (rows: readonly DraftRow[]) =>
       rows.filter(({ id }) => !leaving.has(id)),
     discard: (row: DraftRow) => {
-      leave(row.id, true);
-      save({
-        next: unchanged,
-        save: () => discardTarget(row.entry.target),
-        failure: `Fathom could not discard the draft of ${row.record}.`,
-        onFailed: () => {
-          leave(row.id, false);
-        },
-        onSaved: (changeSetId, before) => {
-          done(
-            `Discarded the draft of ${row.record}.`,
-            changeSetId,
-            before,
-            undefined,
-            () => {
-              leave(row.id, false);
-            },
-          );
-        },
+      const subject = draftSubject(row.record, discardRemoves(row.draft));
+      const undoable = discardUndoable(row.entry.target);
+      askDiscard(row.draft, { subject, undoable }, () => {
+        leave(row.id, true);
+        save({
+          next: unchanged,
+          save: () => discardTarget(row.entry.target),
+          failure: `Fathom could not discard the draft of ${row.record}.`,
+          onFailed: () => {
+            leave(row.id, false);
+          },
+          onSaved: (changeSetId, before) => {
+            if (!undoable) {
+              if (changeSetId !== null) notifySuccess(discardedWords(subject));
+              return;
+            }
+            done(
+              discardedWords(subject),
+              changeSetId,
+              before,
+              undefined,
+              () => {
+                leave(row.id, false);
+              },
+            );
+          },
+        });
       });
     },
     resubmit: (row: DraftRow) => {

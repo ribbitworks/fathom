@@ -33,6 +33,10 @@ export interface AsShown {
   blind: (each: Unresolved) => boolean;
 }
 
+// The sides kept: those a user chose, or the user's own side of every clash they see, as a discard
+// keeps, since it takes back the whole draft.
+export type SidesKept = readonly Resolution[] | "mine";
+
 // The private changes going, as they publish once the sides kept are applied, and the fields and
 // records someone else changed that no side is kept for yet. A side kept for a field or record that
 // isn't a clash, for another side than the one there now, or for one the role doesn't see, is
@@ -42,15 +46,21 @@ export interface AsShown {
 export function resolved(
   rows: readonly Row[],
   seenOf: (row: Row) => Seen,
-  resolutions: readonly Resolution[],
+  resolutions: SidesKept,
   shown: AsShown,
 ): { rows: Resolved[]; unresolved: Unresolved[] } {
   const keep = new Map(
-    resolutions.map((resolution) => [
-      resolutionKey(resolution),
-      { kept: resolution.keep, token: resolution.token },
-    ]),
+    resolutions === "mine"
+      ? []
+      : resolutions.map((resolution) => [
+          resolutionKey(resolution),
+          { kept: resolution.keep, token: resolution.token },
+        ]),
   );
+  const chosenFor = (each: Unresolved) =>
+    resolutions === "mine"
+      ? { kept: "mine" as const, token: shown.token(each) }
+      : keep.get(clashKey(each));
   const clashes = clashesIn(rows, seenOf);
   const unresolved: Unresolved[] = [];
   const going = rows.map((row): Resolved => {
@@ -58,7 +68,7 @@ export function resolved(
     const theirs = new Set<string>();
     let whole = false;
     for (const each of clashes.filter((clash) => clash.row === row)) {
-      const chosen = keep.get(clashKey(each));
+      const chosen = chosenFor(each);
       // A clash the role doesn't see keeps the other side, whatever was sent for it, and a side
       // kept for what the user was shown no longer holds once the other side changes.
       const kept = shown.blind(each)

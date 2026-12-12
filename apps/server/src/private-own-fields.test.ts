@@ -117,7 +117,7 @@ describe("a private change's own fields", () => {
     expect(await publishedOf(person)).toEqual({ [siteField()]: [north.id] });
   });
 
-  it("take a published draft with a cleared field away whole, once its maker wants none", async () => {
+  it("take a published draft with a cleared field away whole, once its maker discards it", async () => {
     const [person = ""] = await livePeople(1);
     await saved(alice, "PATCH", `/api/people/${person}`, {
       preferredName: unique("Fictional Cleared"),
@@ -132,12 +132,7 @@ describe("a private change's own fields", () => {
 
     await saved(alice, "DELETE", `/api/people/${person}/draft`);
 
-    expect((await personOf(alice, person))?.draft).toMatchObject({
-      changed: [],
-      unpublished: true,
-      takesBack: true,
-    });
-    expect(await publish(alice)).toBe(1);
+    expect((await personOf(alice, person))?.draft).toBeUndefined();
     expect(await publishedOf(person)).toBeUndefined();
   });
 

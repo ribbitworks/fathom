@@ -2,7 +2,7 @@
 
 // Drafting changes to lists of choices and their choices. Part of the data access layer.
 
-import { type Database, lists } from "@fathom/db";
+import { type Database, lists, type Transactor } from "@fathom/db";
 import type {
   Choice,
   ChoiceRequest,
@@ -125,7 +125,7 @@ async function listNow(
 // Runs a change to the editor's drafts of lists, after every other change to drafts, with the lists
 // as they see them.
 export async function drafting<Result>(
-  database: Database,
+  database: Transactor,
   editor: string,
   change: (transaction: Transaction, state: ListsState) => Promise<Result>,
 ): Promise<Result> {

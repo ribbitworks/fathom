@@ -26,6 +26,7 @@ import { kindOf } from "./grid-columns.tsx";
 import { isPending, ownChanges, discardRemoves } from "./grid-drafts.ts";
 import type { SavingGrid } from "./grid-saving.ts";
 import type { MoreButtonPlace, NewRow, Row } from "./grid-places.ts";
+import type { AfterDiscardAsked } from "./discard-draft.tsx";
 import type { PublishDraft } from "./publish-draft.tsx";
 import {
   type MenuPlace,
@@ -169,6 +170,7 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
   > & {
     // How the user publishes their own draft, where they can.
     publishDraft: PublishDraft | undefined;
+    afterDiscardAsked: AfterDiscardAsked;
   },
 ) {
   const {
@@ -204,6 +206,7 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     liveById,
     sharedById,
     publishDraft,
+    afterDiscardAsked,
   } = grid;
   // Whether a row has a menu: a record with anything in it to offer, or a new row with something in
   // it to clear.
@@ -350,9 +353,15 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
               <Menu.Item
                 onClick={() => {
                   actions.discard(record, ownDraft);
-                  backToTable(
-                    discardRemoves(ownDraft) || table.discardTakesRow === true,
-                  );
+                  afterDiscardAsked((discarded) => {
+                    const leaves =
+                      discarded &&
+                      (discardRemoves(ownDraft) ||
+                        table.discardTakesRow === true);
+                    if (leaves || menuPlace(place).backToTable) {
+                      backToTable(leaves);
+                    } else focusSoon(panelMenuId(record.id));
+                  });
                 }}
               >
                 {discardWords(ownDraft)}

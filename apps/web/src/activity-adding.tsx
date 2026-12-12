@@ -4,6 +4,7 @@
 // such as a release's on Releases: the choices a new activity's fields offer, its saving, and the
 // New activity form stacked under the details.
 
+import { useAskDiscard } from "./discard-draft.tsx";
 import type { ProjectPlan, ReleaseStream } from "@fathom/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useAddFromPanel } from "./add-from-panel.tsx";
@@ -39,6 +40,7 @@ export function useActivityAdding({
 }) {
   const choicesQuery = useQuery({ ...planChoicesQuery, enabled: canAdd });
   const effort = useEffortConversions(undefined, { always: canAdd });
+  const askDiscard = useAskDiscard();
   const changes = useSaving<ProjectPlan>({
     queryKey: projectPlanQuery.queryKey,
     removed: "Someone else has removed this. The plan has been refreshed.",
@@ -47,6 +49,7 @@ export function useActivityAdding({
   // Only adding is asked of them here, so the role approves none of the plan's drafts.
   const { actionsFor } = planRecordActions({
     changes,
+    askDiscard,
     plan,
     streams,
     approves: [],

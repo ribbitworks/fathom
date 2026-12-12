@@ -20,6 +20,7 @@ import {
   positions,
   renderApp,
   serverAnswers,
+  confirmDiscard,
 } from "./test-support.tsx";
 import {
   avery,
@@ -472,8 +473,9 @@ describe("a Note column", () => {
     });
     await userEvent.keyboard("{Shift>}{F10}{/Shift}");
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Discard draft" }),
+      await screen.findByRole("menuitem", { name: "Discard draft…" }),
     );
+    await confirmDiscard();
     await waitFor(() => {
       expect(cell("p1").textContent).toBe("Joined from the platform team");
     });

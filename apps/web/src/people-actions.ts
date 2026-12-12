@@ -4,6 +4,12 @@
 // people and planned hires, and ask to decide their drafts.
 
 import {
+  type AskDiscard,
+  discardedWords,
+  draftSubject,
+} from "./discard-draft.tsx";
+import { discardRemoves } from "./grid-drafts.ts";
+import {
   askedAsShown,
   type ColumnValue,
   columnValueMapsOf,
@@ -82,6 +88,7 @@ function drafted(person: Person): Person {
 
 export function peopleRecordActions({
   changes: { save, undoable, done },
+  askDiscard,
   data,
   lists,
   approves,
@@ -89,6 +96,7 @@ export function peopleRecordActions({
   from,
 }: {
   changes: RecordSaving<PeopleData, Person>;
+  askDiscard: AskDiscard;
   // The people and lists as last read, which each action reads only once the page has them.
   data: PeopleData | undefined;
   lists: List[] | undefined;
@@ -221,32 +229,26 @@ export function peopleRecordActions({
       });
     },
     discard: (person, draft) => {
-      const gone = draft.action === "created";
-      save({
-        next: (data) => ({
-          ...data,
-          people: withRecordChanged(data.people, person.id, (other) =>
-            discardedRecord(other, (records) =>
-              liveAmong(data.people, records),
+      const subject = draftSubject(nameOf(person), discardRemoves(draft));
+      askDiscard(draft, { subject, undoable: true }, () => {
+        save({
+          next: (data) => ({
+            ...data,
+            people: withRecordChanged(data.people, person.id, (other) =>
+              discardedRecord(other, (records) =>
+                liveAmong(data.people, records),
+              ),
             ),
-          ),
-        }),
-        save: () =>
-          isHire(person)
-            ? discardHireDraft(person.id)
-            : discardDraft(person.id),
-        failure: `Fathom could not discard the draft of ${nameOf(person)}.`,
-        onSaved: (changeSetId, before) => {
-          if (gone) {
-            done(
-              `Discarded the draft adding ${nameOf(person)}.`,
-              changeSetId,
-              before,
-            );
-          } else {
-            undoable(changeSetId, before);
-          }
-        },
+          }),
+          save: () =>
+            isHire(person)
+              ? discardHireDraft(person.id)
+              : discardDraft(person.id),
+          failure: `Fathom could not discard the draft of ${nameOf(person)}.`,
+          onSaved: (changeSetId, before) => {
+            done(discardedWords(subject), changeSetId, before);
+          },
+        });
       });
     },
   };

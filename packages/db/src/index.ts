@@ -10,6 +10,7 @@ export {
   poolSize,
   type Database,
   type Reader,
+  type Transactor,
 } from "./client.ts";
 export { type DatabaseConfig, loadDatabaseConfig } from "./config.ts";
 export { databaseCodes, describeError, hasDatabaseCode } from "./errors.ts";

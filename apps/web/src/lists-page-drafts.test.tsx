@@ -11,6 +11,7 @@ import {
   fictionalUser,
   renderApp,
   serverAnswers,
+  confirmDiscard,
 } from "./test-support.tsx";
 import {
   viewer,
@@ -73,7 +74,7 @@ describe("drafts on the Lists page", () => {
     expect(opened).toBeDefined();
     expect(within(row("c8")).getByText(/Draft: added/)).toBeDefined();
     // Viewers see the drafts, but nothing to do with them.
-    expect(screen.queryByRole("button", { name: "Discard draft" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Discard draft…" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
   });
 
@@ -139,8 +140,9 @@ describe("drafts on the Lists page", () => {
     );
     const menu = await listMenu("Locations");
     await userEvent.click(
-      within(menu).getByRole("menuitem", { name: "Discard new order" }),
+      within(menu).getByRole("menuitem", { name: "Discard new order…" }),
     );
+    await confirmDiscard();
     expect(
       await screen.findByText("Discarded the draft of the order of Locations."),
     ).toBeDefined();
@@ -322,7 +324,8 @@ describe("drafts on the Lists page", () => {
     await waitFor(() => {
       expect(sent(fetch, "DELETE", "/api/lists/l2/draft/rejection")).toBe(true);
     });
-    await chooseInListMenu("Talents", "Discard draft");
+    await chooseInListMenu("Talents", "Discard draft…");
+    await confirmDiscard();
     expect(
       await screen.findByText("Discarded the draft of Talents."),
     ).toBeDefined();

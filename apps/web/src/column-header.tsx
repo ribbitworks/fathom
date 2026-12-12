@@ -356,7 +356,7 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
                 {columnOffer.discard && (
                   <Menu.Item
                     onClick={() => {
-                      actions.discardColumn(field.id, field.name);
+                      actions.discardColumn(field);
                     }}
                   >
                     {discardWords(field.draft)}

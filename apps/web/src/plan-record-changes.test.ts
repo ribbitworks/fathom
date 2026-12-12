@@ -53,32 +53,9 @@ const rejected = activity({
   draft: published,
 });
 
-it("takes back a rejected draft discarded, under a private change, as the server answers", () => {
-  const taken = discarded(rejected);
-  expect(taken).toMatchObject({
-    name: "Fictional Migration",
-    values: { c2: ["o2"] },
-    draft: {
-      action: "changed",
-      changed: [],
-      state: "waiting",
-      madeBy: null,
-      unpublished: true,
-      takesBack: true,
-      saving: true,
-      uses: [],
-      live: published.live,
-    },
-  });
-  expect(taken?.draft?.changedBy).toEqual({ name: null, c1: null });
-  expect(taken?.draft?.reason).toBeUndefined();
-  expect(taken?.draft?.needsOtherApprover).toBeUndefined();
-  expect(taken?.draft?.shared).toEqual({
-    action: "changed",
-    state: "rejected",
-    reason: "Fictional reason",
-    fields: { ...noValues(), name: "Fictional Rename", values: { c1: ["o1"] } },
-    changed: ["name", "c1"],
-    changedBy: published.changedBy,
-  });
+it("shows a rejected draft discarded as its record is live, as the server answers", () => {
+  const live = discarded(rejected);
+  expect(live).toMatchObject({ name: "Fictional Migration" });
+  expect(live?.values).toEqual({ c2: ["o2"] });
+  expect(live?.draft).toBeUndefined();
 });

@@ -132,7 +132,7 @@ test("publishes a change from its row, then discards it from its details, puttin
       response.request().method() === "DELETE" &&
       response.url().endsWith("/draft"),
   );
-  await panelMenu.getByRole("menuitem", { name: "Discard draft" }).click();
+  await panelMenu.getByRole("menuitem", { name: "Discard draft…" }).click();
   expect((await discarded).ok()).toBe(true);
 
   // Then the name is as it was, also once the page is loaded again

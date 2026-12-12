@@ -7,7 +7,6 @@ import {
   type BlindField,
   draftKey,
   type PrivateConflict,
-  type Resolution,
 } from "@fathom/shared";
 import { changes, changeSets } from "@fathom/db";
 import { and, asc, eq, inArray } from "drizzle-orm";
@@ -39,7 +38,11 @@ import {
 } from "./private-conflicts.ts";
 import { losesHidden } from "./linked-people.ts";
 import { hiddenInClashes, withLinksMerged } from "./private-link-merges.ts";
-import { type AsShown, resolved } from "./private-resolutions.ts";
+import {
+  type AsShown,
+  resolved,
+  type SidesKept,
+} from "./private-resolutions.ts";
 import { giveUp } from "./private-give-ups.ts";
 import { beganAt } from "./private-removals.ts";
 import {
@@ -277,7 +280,7 @@ export async function withValuesKept(
   actor: Actor,
   versionsRead: Versions,
   going: readonly Row[],
-  resolutions: readonly Resolution[],
+  resolutions: SidesKept,
   // What was given up before this, which the answer names too.
   before: readonly BlindField[],
 ): Promise<{ versions: Versions; rows: Row[]; givenUp: BlindField[] }> {

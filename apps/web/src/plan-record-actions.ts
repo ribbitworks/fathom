@@ -15,6 +15,13 @@ import type {
 } from "@fathom/shared";
 import { allOf, withRemovalReason } from "@fathom/shared";
 import type { CellChange } from "./cell-kinds.tsx";
+import {
+  type AskDiscard,
+  discardedWords,
+  draftSubject,
+} from "./discard-draft.tsx";
+import { discardRemoves } from "./grid-drafts.ts";
+import { notifySuccess } from "./notices.tsx";
 import { type Decision, decisionFor } from "./draft-decisions.ts";
 import { draftSentAgain, type DraftSelection, noDrafts } from "./drafts.ts";
 import type { MilestoneMenu } from "./plan-record-details.tsx";
@@ -48,13 +55,15 @@ const planSaved = ({
 }: PlanAnswer): Saved<never, ProjectPlan> => ({ changeSetId, data: plan });
 
 export function planRecordActions({
-  changes: { save, undoable, done },
+  changes: { save, undoable },
+  askDiscard,
   plan,
   streams,
   approves,
   onDecision,
 }: {
   changes: RecordSaving<ProjectPlan>;
+  askDiscard: AskDiscard;
   // The plan as last read, which each action reads only once the page has it.
   plan: ProjectPlan | undefined;
   // The release streams, which name the release an activity is of.
@@ -78,24 +87,20 @@ export function planRecordActions({
     );
   };
 
+  // The plan's discards can't be undone, so none is offered.
   const discard = (type: PlanRecordKind, record: PlanRecord) => {
-    const gone = record.draft?.action === "created";
-    save({
-      next: (plan) => withRecord(plan, type, record.id, discarded),
-      save: async () =>
-        planSaved(await discardRecordDraft({ type, id: record.id })),
-      failure: `Fathom could not discard the draft of ${record.name}.`,
-      onSaved: (changeSetId, before) => {
-        if (gone) {
-          done(
-            `Discarded the draft adding ${record.name}.`,
-            changeSetId,
-            before,
-          );
-        } else {
-          undoable(changeSetId, before);
-        }
-      },
+    const subject = draftSubject(record.name, discardRemoves(record.draft));
+    askDiscard(record.draft, { subject, undoable: false }, () => {
+      save({
+        next: (plan) => withRecord(plan, type, record.id, discarded),
+        save: async () =>
+          planSaved(await discardRecordDraft({ type, id: record.id })),
+        failure: `Fathom could not discard the draft of ${record.name}.`,
+        onSaved: (changeSetId, before) => {
+          undoable(null, before);
+          if (changeSetId !== null) notifySuccess(discardedWords(subject));
+        },
+      });
     });
   };
 

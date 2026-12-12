@@ -9,6 +9,7 @@ import type { Actor } from "../access.ts";
 import type { ChangeSetId, Saved } from "./changes.ts";
 import * as columnDrafts from "./column-drafts.ts";
 import { columnEditor } from "./column-state.ts";
+import { discardAtOnce } from "./discard-at-once.ts";
 
 export interface ColumnAccess {
   create(actor: Actor, request: FieldRequest): Promise<Saved<Field>>;
@@ -35,7 +36,12 @@ export function createColumnAccess(
     remove: async (actor, id) =>
       columnDrafts.deleteField(database, editor(actor), id, table),
     discardDraft: async (actor, id) =>
-      columnDrafts.discardColumnDraft(database, editor(actor), { id, table }),
+      discardAtOnce(database, editor(actor), (transactor) =>
+        columnDrafts.discardColumnDraft(transactor, editor(actor), {
+          id,
+          table,
+        }),
+      ),
     resubmitDraft: async (actor, id) =>
       columnDrafts.resubmitColumnDraft(database, editor(actor), { id, table }),
   };

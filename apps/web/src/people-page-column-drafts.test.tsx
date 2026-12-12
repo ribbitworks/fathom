@@ -10,6 +10,7 @@ import {
   renderApp,
   serverAnswers,
   wholeText,
+  confirmDiscard,
 } from "./test-support.tsx";
 import { turnedOffItem } from "./test-menus.tsx";
 import {
@@ -175,11 +176,12 @@ describe("drafts of columns", () => {
     await userEvent.click(header("Previous site"));
     await userEvent.click(
       within(await screen.findByRole("menu")).getByRole("menuitem", {
-        name: "Discard draft",
+        name: "Discard draft…",
       }),
     );
+    await confirmDiscard();
     expect(
-      await screen.findByText("Discarded the draft of Previous site."),
+      await screen.findByText("Discarded the draft adding Previous site."),
     ).toBeDefined();
   });
 

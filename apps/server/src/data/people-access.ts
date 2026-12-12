@@ -54,6 +54,7 @@ import { readTimeZone, readToday } from "./settings.ts";
 import { seenPeople, seenPeopleColumns, seenPeoplePage } from "./page-reads.ts";
 import type { PeopleRead } from "./people-table-reads.ts";
 import { columnEditor } from "./column-state.ts";
+import { discardAtOnce } from "./discard-at-once.ts";
 
 export interface PeopleAccess {
   // Everyone the actor may see, with the columns whose values they may see, today or on another
@@ -218,7 +219,9 @@ export function createFeatureTeamAccess(database: Database): FeatureTeamAccess {
     delete: async (actor, id) =>
       featureTeamData.deleteFeatureTeam(database, actor, id),
     discardDraft: async (actor, id) =>
-      featureTeamData.discardFeatureTeamDraft(database, actor, id),
+      discardAtOnce(database, actor, (transactor) =>
+        featureTeamData.discardFeatureTeamDraft(transactor, actor, id),
+      ),
     resubmitDraft: async (actor, id) =>
       featureTeamData.resubmitFeatureTeamDraft(database, actor, id),
     savedRows: savedRowsOf(database, ["feature-team"], async (actor) => ({
@@ -260,7 +263,9 @@ export function createHireAccess(database: Database): HireAccess {
     delete: async (actor, id) => hireData.deleteHire(database, actor, id),
     discardDraft: async (actor, id) =>
       discardWithTakingBack(database, actor, { kind: "planned-hire", id }, () =>
-        fills.discardDraft(database, actor, { kind: "planned-hire", id }),
+        discardAtOnce(database, actor, (transactor) =>
+          fills.discardDraft(transactor, actor, { kind: "planned-hire", id }),
+        ),
       ),
     resubmitDraft: async (actor, id) =>
       fills.resubmitDraft(database, actor, { kind: "planned-hire", id }),
@@ -446,7 +451,9 @@ export function createPeopleAccess(database: Database): PeopleAccess {
     delete: async (actor, id) => peopleData.deletePerson(database, actor, id),
     discardDraft: async (actor, id) =>
       discardWithTakingBack(database, actor, { kind: "person", id }, () =>
-        fills.discardDraft(database, actor, { kind: "person", id }),
+        discardAtOnce(database, actor, (transactor) =>
+          fills.discardDraft(transactor, actor, { kind: "person", id }),
+        ),
       ),
     resubmitDraft: async (actor, id) =>
       fills.resubmitDraft(database, actor, { kind: "person", id }),
@@ -463,10 +470,12 @@ export function createPeopleAccess(database: Database): PeopleAccess {
       columnEditor(actor, "people");
       return columnDrafts.deleteField(database, actor, id);
     },
-    discardColumnDraft: async (actor, id) =>
-      columnDrafts.discardColumnDraft(database, columnEditor(actor, "people"), {
-        id,
-      }),
+    discardColumnDraft: async (actor, id) => {
+      const maker = columnEditor(actor, "people");
+      return discardAtOnce(database, maker, (transactor) =>
+        columnDrafts.discardColumnDraft(transactor, maker, { id }),
+      );
+    },
     resubmitColumnDraft: async (actor, id) =>
       columnDrafts.resubmitColumnDraft(
         database,

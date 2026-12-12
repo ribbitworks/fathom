@@ -3,6 +3,11 @@
 // Adding, changing and deleting a table's added columns in the column dialog, and discarding or
 // sending again a column's draft.
 
+import {
+  type AskDiscard,
+  discardedWords,
+  draftSubject,
+} from "./discard-draft.tsx";
 import type {
   ClassAccess,
   ColumnTable,
@@ -52,16 +57,23 @@ export const useColumnDialog = () => useDialogState<Dialog>();
 export function columnDraftActions<Data>(
   table: ColumnTable,
   { save, undoable, done }: ColumnSaving<Data>,
+  askDiscard: AskDiscard,
 ) {
   return {
-    discardColumn: (id: string, name: string) => {
-      save({
-        next: (data) => data,
-        save: () => discardColumnDraft(id, table),
-        failure: `Fathom could not discard the draft of ${name}.`,
-        onSaved: (changeSetId, before) => {
-          done(`Discarded the draft of ${name}.`, changeSetId, before);
-        },
+    discardColumn: (field: Pick<Field, "id" | "name" | "draft">) => {
+      const subject = draftSubject(
+        field.name,
+        field.draft?.action === "created",
+      );
+      askDiscard(field.draft, { subject, undoable: true }, () => {
+        save({
+          next: (data) => data,
+          save: () => discardColumnDraft(field.id, table),
+          failure: `Fathom could not discard the draft of ${field.name}.`,
+          onSaved: (changeSetId, before) => {
+            done(discardedWords(subject), changeSetId, before);
+          },
+        });
       });
     },
     resubmitColumn: (id: string) => {

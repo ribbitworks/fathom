@@ -163,10 +163,16 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
 
 **Preconditions:** Run after REL-24. Signed in with this account. **Releases** page open from the left-hand menu, then the **Schedules** tab.
 
-- [ ] `B25E` Select the **⋯** at the right of the first cell of the row for 'Patches', then **Discard draft**.
+- [ ] `B25E` Select the **⋯** at the right of the first cell of the row for 'Patches', then **Discard draft…**.
   - **Expected:**
-    - There is no notification.
-    - The first row for 'Patches' has a hollow violet dot in its slot and no **Retired** box.
+    - A dialog titled "Discard the draft of Patches?" opens.
+    - It says "The draft is discarded. This cannot be undone."
+  - **Notes:**
+
+- [ ] `4B82` Select **Discard**.
+  - **Expected:**
+    - A notification says "Discarded the draft of Patches.", with no **Undo**.
+    - The row for 'Patches' has no dot and no **Retired** box.
   - **Notes:**
 
 - [ ] `B1A5` Select the **Cycles** tab.
@@ -218,8 +224,15 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
 
 **Preconditions:** Run after REL-25. **Releases** page open on the **Cycles** tab, grouped by **Schedule**, as REL-25 leaves it.
 
-- [ ] `BC43` Select the **⋯** at the right of the first cell of the row under 'Patches' after the cycle REL-25 changed, then **Discard draft**.
-  - **Expected:** The menu closes, with no notification.
+- [ ] `BC43` Select the **⋯** at the right of the first cell of the row under 'Patches' after the cycle REL-25 changed, then **Discard draft…**.
+  - **Expected:**
+    - A dialog titled "Discard the draft of Patches?" opens.
+    - It says "The draft is discarded. This cannot be undone."
+  - **Notes:**
+
+- [ ] `18A3` Select **Discard**.
+  - **Expected:**
+    - A notification says "Discarded the draft of Patches.", with no **Undo**.
   - **Notes:**
 
 - [ ] `0DE5` Read the rows under 'Patches'.

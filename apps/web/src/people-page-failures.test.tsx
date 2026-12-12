@@ -8,7 +8,11 @@ import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { person } from "./test-people-grid.tsx";
 import { openPeopleWith } from "./test-people-page.tsx";
-import { findRowActions, recordDraft } from "./test-support.tsx";
+import {
+  findRowActions,
+  recordDraft,
+  confirmDiscard,
+} from "./test-support.tsx";
 
 const rejected = (changed: string, live: object) =>
   recordDraft({
@@ -62,7 +66,7 @@ describe("what People says when a change to a row fails", () => {
     {
       kind: "a person",
       row: "Avery Fictional",
-      item: "Discard draft",
+      item: "Discard draft…",
       request: "DELETE /api/people/p1/draft",
       notice: "Fathom could not discard the draft of Avery Fictional.",
     },
@@ -85,7 +89,7 @@ describe("what People says when a change to a row fails", () => {
     {
       kind: "a planned hire",
       row: "Fictional Engineer, REQ-1",
-      item: "Discard draft",
+      item: "Discard draft…",
       request: "DELETE /api/planned-hires/h1/draft",
       notice:
         "Fathom could not discard the draft of the planned hire Fictional Engineer, REQ-1.",
@@ -102,6 +106,7 @@ describe("what People says when a change to a row fails", () => {
       await userEvent.click(
         await screen.findByRole("menuitem", { name: item }),
       );
+      if (item === "Discard draft…") await confirmDiscard();
 
       // Then the notice names the row
       expect(await screen.findByText(notice)).toBeDefined();

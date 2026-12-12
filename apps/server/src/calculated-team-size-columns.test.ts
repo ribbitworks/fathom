@@ -385,31 +385,26 @@ describe("a loop brought back", () => {
     refusedNaming(discarded, columns);
   });
 
-  it("refuses publishing a draft taken back once another's published draft would loop", async () => {
-    // Given the team size's published draft, taken back privately by its editor
+  it("refuses discarding a draft once another's published draft would loop, changing nothing", async () => {
+    // Given the team size's published draft, and another editor's published end date taking it
     const columns = await live();
     await ok(await columns.endsToday(columns.cookie));
-    await ok(
-      await test.request(
-        columns.cookie,
-        "DELETE",
-        `/api/proposals/columns/${columns.needed.id}/draft`,
-        undefined,
-        { publish: false },
-      ),
-    );
-
-    // When another editor publishes the end date taking the team size, then the first publishes
     const other = await projectManager();
     await ok(await columns.takesNeeded(other.cookie));
-    const published = await test.request(
+
+    // When the team size's editor discards its draft
+    const discarded = await test.request(
       columns.cookie,
-      "POST",
-      "/api/unpublished/publish",
+      "DELETE",
+      `/api/proposals/columns/${columns.needed.id}/draft`,
+      undefined,
+      { publish: false },
     );
 
-    // Then the taking back is refused, naming the end date
-    refusedNaming(published, columns, `The column ${columns.needed.name}: `);
+    // Then the discard is refused, naming the end date, and leaves nothing to submit
+    refusedNaming(discarded, columns, "");
+    const left = await test.request(columns.cookie, "GET", "/api/unpublished");
+    expect(left.json<{ changes: unknown[] }>().changes).toEqual([]);
   });
 
   it("refuses approving a draft that leaves a loop live while the draft breaking it waits", async () => {

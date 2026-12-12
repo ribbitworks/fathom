@@ -170,10 +170,13 @@ describe("Submit while another's draft waits", () => {
     await discard(alice);
   });
 
-  it("keeps holding the value while the draft's discard is private, and frees it once submitted", async () => {
-    // Given Bob's change held by Alice's draft, and Alice's private discard of it
+  it("frees the value at once once the draft is discarded", async () => {
+    // Given Bob's change held by Alice's draft
     const person = await waitingRename();
     await renamed(bob, person);
+    expect((await heldOf(bob))[0]?.names).toEqual([alice.name]);
+
+    // When Alice discards her draft
     const discarded = await send(
       alice,
       "DELETE",
@@ -181,9 +184,7 @@ describe("Submit while another's draft waits", () => {
     );
     expect(discarded.statusCode, discarded.body).toBeLessThan(300);
 
-    // Then the value is still held until her discard is submitted
-    expect((await heldOf(bob))[0]?.names).toEqual([alice.name]);
-    await publish(alice);
+    // Then nothing holds Bob's change
     expect((await heldOf(bob))[0]?.names).toBeUndefined();
 
     await discard(bob);
@@ -208,22 +209,17 @@ describe("Submit while another's draft waits", () => {
     await discard(bob);
   });
 
-  it("never holds a take-back of the draft, which the discard rule decides", async () => {
-    // Given Bob's private rename, held by Alice's waiting rename, which Bob then takes back
+  it("takes the draft back at once over a change made since, which the discard rule decides", async () => {
+    // Given Bob's private rename, then Alice's waiting rename of the same person
     const person = await bothRename();
+
+    // When Bob discards the draft
     const taken = await send(bob, "DELETE", `/api/people/${person}/draft`);
     expect(taken.statusCode, taken.body).toBeLessThan(300);
 
-    // Then nothing holds it, and Submit asks about Alice's waiting name before taking the draft back
-    expect((await heldOf(bob))[0]?.names).toBeUndefined();
-    const asked = await send(bob, "POST", "/api/unpublished/publish");
-    expect(asked.statusCode, asked.body).toBe(409);
-    expect(
-      asked.json<{ conflicts: { state: string; by: string | null }[] }>()
-        .conflicts,
-    ).toMatchObject([{ state: "waiting", by: alice.name }]);
-    expect((await keepingSide(bob, "mine")).statusCode).toBe(200);
+    // Then it is gone for everyone, with nothing of Bob's left to submit
     expect(await personOf(approver, person)).not.toHaveProperty("draft");
+    expect(await changesOf(bob)).toEqual([]);
   });
 
   it("lets an approver with a change held by the draft still decide it", async () => {

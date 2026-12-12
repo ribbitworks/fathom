@@ -57,12 +57,10 @@ export const takesBackAdding = (draft: AddingDraft): boolean =>
 export const notYetLive = (draft: AddingDraft): boolean =>
   draft?.action === "created" || takesBackAdding(draft);
 
-// Whether discarding a draft takes its record away: the user's own addition, with no published one
-// under it to show.
+// Whether discarding a draft takes its record away: an addition, the user's own or a submitted one,
+// which a discard takes away for everyone at once.
 export const discardRemoves = (draft: AddingDraft): boolean =>
-  draft?.action === "created" &&
-  draft.unpublished === true &&
-  draft.shared === undefined;
+  draft?.action === "created" || draft?.shared?.action === "created";
 
 // Whether a record's values cannot change for now, whoever may change it: while it is drafted to be
 // removed, until the draft is discarded; while it is being added; or while the user's private

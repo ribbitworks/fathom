@@ -13,6 +13,7 @@ import {
   recordDraft,
   renderApp,
   serverAnswers,
+  confirmDiscard,
 } from "./test-support.tsx";
 import {
   customerId,
@@ -500,7 +501,8 @@ describe("the page around its tables", () => {
       }),
       { [`DELETE /api/records/customer/${customerId}/draft`]: deleted },
     );
-    await chooseFrom(await rowMenu("Fictional Customer"), "Discard draft");
+    await chooseFrom(await rowMenu("Fictional Customer"), "Discard draft…");
+    await confirmDiscard();
     await waitFor(() => {
       expect(sentTo(fetch)).toContain(
         `DELETE /api/records/customer/${customerId}/draft`,

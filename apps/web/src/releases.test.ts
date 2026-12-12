@@ -693,13 +693,13 @@ describe("streams once a draft is discarded, before the server answers", () => {
   const discarded = (type: RecordRef["type"], id: string) =>
     withDraftDiscarded(data, { type, id }).streams;
 
-  it("shows a release as it is live under the discard, keeping the rest", () => {
+  it("shows a release as it is live once discarded, keeping the rest", () => {
     const [shown, unchanged] = discarded("release", renamed.id);
     expect(
-      shown?.releases.map(({ name, draft }) => [name, draft?.takesBack]),
+      shown?.releases.map(({ name, draft }) => [name, draft?.action]),
     ).toEqual([
-      ["Fictional 2", true],
-      ["Fictional 4", undefined],
+      ["Fictional 2", undefined],
+      ["Fictional 4", "created"],
     ]);
     expect(shown?.name).toBe("Fictional Majors Renamed");
     expect(unchanged).toBe(other);
@@ -709,7 +709,7 @@ describe("streams once a draft is discarded, before the server answers", () => {
     expect(discarded("release", added.id)[0]?.releases).toEqual([renamed]);
   });
 
-  it("keeps a release a published draft adds, under the user's private discard", () => {
+  it("leaves out a release a published draft adds, which goes for everyone at once", () => {
     const published = fictionalRelease({
       id: "release-published",
       draft: recordDraft({ action: "created" }),
@@ -718,24 +718,22 @@ describe("streams once a draft is discarded, before the server answers", () => {
       { ...data, streams: [{ ...drafted, releases: [published] }] },
       { type: "release", id: published.id },
     ).streams;
-    expect(
-      shown?.releases.map(({ id, draft }) => [id, draft?.takesBack]),
-    ).toEqual([[published.id, true]]);
+    expect(shown?.releases).toEqual([]);
   });
 
-  it("shows a cycle pattern as it is live under the discard", () => {
+  it("shows a cycle pattern as it is live once discarded", () => {
     const [shown] = discarded("cycle-pattern", lengthened.id);
-    expect(
-      shown?.patterns.map(({ length, draft }) => [length, draft?.takesBack]),
-    ).toEqual([[3, true]]);
+    expect(shown?.patterns.map(({ length, draft }) => [length, draft])).toEqual(
+      [[3, undefined]],
+    );
     expect(shown?.releases).toEqual([renamed, added]);
     expect(discarded("cycle-pattern", lengthened.id)[1]).toBe(other);
   });
 
-  it("shows a schedule as it is live under the discard, its releases' and patterns' drafts kept", () => {
+  it("shows a schedule as it is live once discarded, its releases' and patterns' drafts kept", () => {
     const [shown] = discarded("release-stream", streamId);
     expect(shown?.name).toBe("Fictional Majors");
-    expect(shown?.draft?.takesBack).toBe(true);
+    expect(shown?.draft).toBeUndefined();
     expect(shown?.releases).toEqual([renamed, added]);
     expect(shown?.patterns).toEqual([lengthened]);
   });
@@ -752,12 +750,8 @@ describe("streams once a draft is discarded, before the server answers", () => {
     ).toEqual([]);
   });
 
-  it("keeps a schedule a published draft adds, under the user's private discard", () => {
-    expect(
-      addingSchedule(recordDraft({ action: "created" })).map(
-        ({ id, draft }) => [id, draft?.takesBack],
-      ),
-    ).toEqual([[streamId, true]]);
+  it("leaves out a schedule a published draft adds, which goes for everyone at once", () => {
+    expect(addingSchedule(recordDraft({ action: "created" }))).toEqual([]);
   });
 });
 

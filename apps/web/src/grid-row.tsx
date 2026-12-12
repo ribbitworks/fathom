@@ -67,12 +67,17 @@ export const recordCellSelector = (id: string, columnKey: string) =>
 
 const activeCellSelector = '[role="gridcell"][tabindex="0"]';
 
+// Where focus goes when what it was on is gone: the table's active cell, or the page's heading
+// where there is no cell.
+export const tableCellOrHeading = (): HTMLElement | null =>
+  document.querySelector<HTMLElement>(activeCellSelector) ??
+  document.getElementById(pageHeadingId);
+
 // Where focus goes for a record with no cell: its name on the table's timeline, or else the table's
 // active cell, or the page's heading where there is no cell.
 const insteadOfCell = (id: string) => () =>
   document.querySelector<HTMLElement>(timelineNameSelector(id)) ??
-  document.querySelector<HTMLElement>(activeCellSelector) ??
-  document.getElementById(pageHeadingId);
+  tableCellOrHeading();
 
 // Puts focus where it goes for a record the table doesn't hold: the table's active cell once drawn,
 // or the page's heading where there is no cell.

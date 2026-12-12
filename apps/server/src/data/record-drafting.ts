@@ -4,7 +4,7 @@
 // saving it as their draft, and whether a draft still fits once published. Part of the data access
 // layer.
 
-import type { Database } from "@fathom/db";
+import type { Transactor } from "@fathom/db";
 import { type ClassAccess, type RecordType } from "@fathom/shared";
 import type { Actor } from "../access.ts";
 import { ConflictError, NotFoundError, type RequestError } from "../errors.ts";
@@ -46,7 +46,7 @@ import {
 // Runs a change to the editor's drafts of the plan's records, after every other change to drafts,
 // with the records as they see them.
 export const drafting = <Result>(
-  database: Database,
+  database: Transactor,
   editor: string,
   change: (transaction: Transaction, state: RecordsState) => Promise<Result>,
 ) => draftingWith(database, editor, readRecordsState, change);

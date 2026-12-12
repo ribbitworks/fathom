@@ -303,7 +303,7 @@ describe("a read-only table's own drafts", () => {
     await userEvent.click(screen.getByRole("menuitem", { name: "Resubmit" }));
     await menuOf("Gadget g1");
     await userEvent.click(
-      screen.getByRole("menuitem", { name: "Discard draft" }),
+      screen.getByRole("menuitem", { name: "Discard draft…" }),
     );
 
     // Then each reaches the table's actions

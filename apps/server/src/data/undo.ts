@@ -24,6 +24,7 @@ import {
 } from "@fathom/shared";
 import { and, asc, eq, inArray, or, sql } from "drizzle-orm";
 import { madeWithColumn } from "./new-lists.ts";
+import { submittedAtOnce } from "./discard-at-once.ts";
 import { rulesOf } from "./change-set-kinds.ts";
 import { undoMessageChange } from "./message-changes.ts";
 import { seenSets } from "./gone-sets.ts";
@@ -573,6 +574,24 @@ async function changeOfTypeIn(
   return found;
 }
 
+// Whether a change set discarded drafts, and was submitted.
+async function isDiscard(
+  transaction: Transaction,
+  changeSetId: string,
+): Promise<boolean> {
+  const [found] = await transaction
+    .select({ id: changeSets.id })
+    .from(changeSets)
+    .where(
+      and(
+        eq(changeSets.id, changeSetId),
+        eq(changeSets.kind, "discard"),
+        eq(changeSets.private, false),
+      ),
+    );
+  return found !== undefined;
+}
+
 // Undoes a change set the actor made, and returns the change set that undid it.
 export async function undoChangeSet(
   database: Database,
@@ -584,9 +603,14 @@ export async function undoChangeSet(
     if (change !== undefined) return undo(database, actor, change);
   }
   try {
-    return await database.transaction((transaction) =>
-      undoIn(transaction, actor, changeSetId),
-    );
+    return await database.transaction(async (transaction) => {
+      const undoneBy = await undoIn(transaction, actor, changeSetId);
+      // A discard takes effect at once, so undoing it puts the draft back at once too.
+      if (undoneBy !== null && (await isDiscard(transaction, changeSetId))) {
+        await submittedAtOnce(transaction, actor, undoneBy);
+      }
+      return undoneBy;
+    });
   } catch (error) {
     // Something the undo would put back conflicts with a change made since, such as a name now
     // taken or a choice now deleted.

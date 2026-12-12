@@ -22,6 +22,7 @@ import {
   renderApp,
   serverAnswers,
   undoWithKeys,
+  confirmDiscard,
 } from "./test-support.tsx";
 
 const s1 = "00000000-0000-4000-8000-000000000001";
@@ -369,8 +370,9 @@ describe("a web link column", () => {
     });
     await userEvent.keyboard("{Shift>}{F10}{/Shift}");
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Discard draft" }),
+      await screen.findByRole("menuitem", { name: "Discard draft…" }),
     );
+    await confirmDiscard();
     expect(
       await within(cell("p1")).findByRole("link", { name: "Avery's page" }),
     ).toBeDefined();

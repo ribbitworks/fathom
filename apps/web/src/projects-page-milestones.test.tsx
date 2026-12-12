@@ -7,7 +7,7 @@ import { noColumnValues, projectLengths } from "@fathom/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { recordDraft } from "./test-support.tsx";
+import { recordDraft, confirmDiscard } from "./test-support.tsx";
 import {
   addingAnswer,
   projectId,
@@ -291,6 +291,7 @@ describe("a project's milestones in its panel", () => {
     await userEvent.click(
       await screen.findByRole("menuitem", { name: /Discard/ }),
     );
+    await confirmDiscard();
     await waitFor(() => {
       expect(sentTo(fetch)).toContain(
         `DELETE /api/records/milestone/${milestoneId}/draft`,

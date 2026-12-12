@@ -4,7 +4,7 @@
 // and discarding or resubmitting their drafts. The caller checks the actor may set up the column's
 // table.
 
-import { type Database, fields } from "@fathom/db";
+import { type Database, fields, type Transactor } from "@fathom/db";
 import {
   canChangeOverTimeOn,
   columnNameField,
@@ -104,7 +104,7 @@ import {
 import { seesLinksTo } from "./column-types.ts";
 
 const drafting = <Result>(
-  database: Database,
+  database: Transactor,
   editor: string,
   change: (transaction: Transaction, state: ColumnsState) => Promise<Result>,
 ) => draftingWith(database, editor, readColumnsState, change);
@@ -662,7 +662,7 @@ function draftOf(
 
 // Discards a draft of a column.
 export async function discardColumnDraft(
-  database: Database,
+  database: Transactor,
   maker: Actor,
   target: ColumnDraftTarget,
 ): Promise<string | null> {

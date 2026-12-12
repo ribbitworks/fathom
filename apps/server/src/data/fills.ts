@@ -4,7 +4,7 @@
 // that report to it. Part of the data access layer.
 
 import { refuseFillingAllocated } from "./allocations.ts";
-import { type Database, type Reader } from "@fathom/db";
+import { type Database, type Reader, type Transactor } from "@fathom/db";
 import {
   decidersOf,
   decides,
@@ -597,7 +597,7 @@ async function resubmitWithFill(
 
 // Does one of the two to the draft asked for, in one change, recorded as given.
 async function inOneChange(
-  database: Database,
+  database: Transactor,
   actor: Actor,
   asked: Asked,
   how: "discard" | "resubmission",
@@ -617,8 +617,11 @@ async function inOneChange(
 
 // Discards the draft of the person or planned hire asked for, and, when it is part of a fill, takes
 // the fill out of the rest of its records' drafts.
-export const discardDraft = (database: Database, actor: Actor, asked: Asked) =>
-  inOneChange(database, actor, asked, "discard");
+export const discardDraft = (
+  database: Transactor,
+  actor: Actor,
+  asked: Asked,
+) => inOneChange(database, actor, asked, "discard");
 
 // Sends the rejected draft of the person or planned hire asked for for approval again, and, when it
 // is part of a fill, the rest of the fill with it.

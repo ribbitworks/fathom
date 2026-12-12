@@ -175,7 +175,7 @@ describe("a private change", () => {
       discardWords({ ...waiting, unpublished: true }),
       discardWords(rejected),
       discardWords(undefined),
-    ]).toEqual(["Discard private change", "Discard draft", "Discard draft"]);
+    ]).toEqual(["Discard private change", "Discard draft…", "Discard draft…"]);
   });
 });
 

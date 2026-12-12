@@ -77,7 +77,7 @@ describe("a choice's rejected draft on the Lists page", () => {
     await userEvent.keyboard("{ContextMenu}");
     const menu = await screen.findByRole("menu");
     expect(
-      within(menu).getByRole("menuitem", { name: "Discard draft" }),
+      within(menu).getByRole("menuitem", { name: "Discard draft…" }),
     ).toBeDefined();
     await userEvent.click(
       within(menu).getByRole("menuitem", { name: "Resubmit" }),
