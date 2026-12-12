@@ -167,7 +167,7 @@ Run EXP-01 in Chrome or Edge, and EXP-02 in Safari or Firefox where one is at ha
   - **Notes:**
 
 - [ ] `3597` Select the Export button.
-  - **Expected:** The menu lists **CSV file** and **TSV file**, then, under a line, words such as "5 hidden rows aren't exported.", with the number in the brackets.
+  - **Expected:** The menu lists **CSV file** and **TSV file**, then, under a line, a grey line such as "5 hidden rows aren't exported.", with the number in the brackets.
   - **Notes:**
 
 - [ ] `4429` Sign out, and sign in as the Engineering Director, `engineering.director@fathom.test`, then open the **People** page from the left-hand menu.

@@ -15,6 +15,7 @@ import {
   useState,
 } from "react";
 import { AppMenu } from "./app-menu.tsx";
+import { MenuNote } from "./draft-details.tsx";
 import { type ExportFormat, exportFormats, formatLabel } from "./exports.ts";
 import { hiddenRowWords } from "./hidden-rows.ts";
 import { Icon } from "./icons.tsx";
@@ -111,13 +112,12 @@ export function useOfferedExport(
   );
 }
 
-// Its tip shows the reason, so the line is for screen readers alone.
 // The Export icon in a page's header, shown while a table on the page offers its export, and turned
 // off while the table shows no rows.
 export function PageExportMenu() {
   const { offered, empty, hidden, exportAs } = useContext(PageExportContext);
   const hiddenWords = hiddenRowWords(hidden);
-  // Arrow keys pass over a label, so each choice names the note as its description.
+  // Arrow keys pass over the note, so each choice names it as its description.
   const noteId = useId();
   const turnedOff = useTurnedOff(
     empty ? nothingToExport : undefined,
@@ -166,7 +166,7 @@ export function PageExportMenu() {
         {hiddenWords !== undefined && (
           <>
             <Menu.Divider />
-            <Menu.Label id={noteId}>{hiddenWords.notExported}</Menu.Label>
+            <MenuNote id={noteId}>{hiddenWords.notExported}</MenuNote>
           </>
         )}
       </AppMenu.Dropdown>
