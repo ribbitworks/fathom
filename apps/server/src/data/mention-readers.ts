@@ -11,10 +11,9 @@ import {
   userRoles,
   users,
 } from "@fathom/db";
-import { readsDiscussionsOf } from "@fathom/shared";
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import { type Actor, actorWith, noAccount, roleAlone } from "../access.ts";
-import type { Subject } from "./discussion-access.ts";
+import { readsByRule, type Subject } from "./discussion-access.ts";
 import { readDataClasses } from "./data-classes.ts";
 import { type ReadByRole, readByPermissions } from "./permission-readers.ts";
 import { shownRecord } from "./shown-records.ts";
@@ -25,10 +24,13 @@ const readsAsRole = async (
   { kind, id }: Subject,
   readBy: ReadByRole | undefined,
 ): Promise<boolean> =>
-  readsDiscussionsOf(actor, kind) &&
-  (readBy === undefined
-    ? (await shownRecord(database, roleAlone(actor), kind, id)) !== undefined
-    : readBy(actor));
+  readsByRule(
+    actor,
+    kind,
+    readBy,
+    async () =>
+      (await shownRecord(database, roleAlone(actor), kind, id)) !== undefined,
+  );
 
 // Actors whose permissions and classes are the same read the same pages.
 const sameAs = (actor: Actor) =>
@@ -68,7 +70,9 @@ async function readingRoles(
     byRole.set(roleId, held);
   }
   const dataClasses = await readDataClasses(database);
-  const readBy = await readByPermissions(database, subject);
+  const readBy = (await readByPermissions(database, [subject]))
+    .get(subject.kind)
+    ?.get(subject.id);
   const answers = new Map<string, Promise<boolean>>();
   const readByRole = async (actor: Actor): Promise<boolean> => {
     // Kept before anything is awaited, so roles read together with the same permissions share it.

@@ -4,7 +4,7 @@ category: "Guide"
 audience: "Contributors"
 applies_to: ["package.json", "scripts/**", ".github/workflows/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-10"
+last_updated: "2026-12-11"
 ---
 
 # Checks and CI
@@ -122,7 +122,8 @@ The Speed workflow times a few main actions on a pull request's production build
 
 - **When:** the pull request changes the web app, the server, or a package or dependency they use. Tests and documentation alone don't count.
 - **What it times,** with less motion:
-  - **Every page:** the first paint of People, Features and Capacity's Allocations, then opening a row's ⋯ and its details.
+  - **Every table:** the first paint of People, Features and Capacity's Allocations, then opening a row's ⋯ and its details.
+  - **Change history:** its first paint alone, since it has no rows to open or edit.
   - **People and Features:** opening and closing the record's discussion, typing # and a letter in a message until the list of records to link shows, editing a cell until its draft's mark shows, and from the **Private** menu, discarding that private change until its mark is gone and submitting it until its waiting draft's mark shows.
   - **Features:** opening and closing a note's panel.
   - **Panels:** opening and closing them is timed so a panel that draws the page again fails.

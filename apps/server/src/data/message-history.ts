@@ -149,7 +149,7 @@ export async function readMessageRule(
   database: Database,
   actor: Actor,
   rows: readonly StoredChange[],
-  reads: (subject: Subject) => Promise<boolean>,
+  reads: (subjects: readonly Subject[]) => Promise<ReadonlySet<Subject>>,
   visibleAmong: (
     rows: readonly StoredChange[],
   ) => Promise<readonly StoredChange[]>,
@@ -167,10 +167,10 @@ export async function readMessageRule(
         .map((subject) => [subjectKey(subject), subject] as const),
     ).values(),
   ];
-  const readsNow = new Set<string>();
-  for (const subject of judged) {
-    if (await reads(subject)) readsNow.add(subjectKey(subject));
-  }
+  const read = await reads(judged);
+  const readsNow = new Set(
+    judged.filter((subject) => read.has(subject)).map(subjectKey),
+  );
   const gone = await goneAmong(
     database,
     judged.filter((subject) => !readsNow.has(subjectKey(subject))),

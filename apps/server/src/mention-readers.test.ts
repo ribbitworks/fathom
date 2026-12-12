@@ -27,7 +27,11 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { actorWith, noAccount } from "./access.ts";
 import { readDataClasses } from "./data/data-classes.ts";
-import { requireDiscussion, type Subject } from "./data/discussion-access.ts";
+import {
+  discussionReader,
+  requireDiscussion,
+  type Subject,
+} from "./data/discussion-access.ts";
 import { readersOf } from "./data/mention-readers.ts";
 import { shownRecords } from "./data/shown-records.ts";
 import { builtInChoice, testPosition, unique } from "./test-app.ts";
@@ -261,10 +265,12 @@ describe("who reads a record", () => {
       { kind: "milestone", id: milestone },
     ];
 
-    // Then each permission set held by the writer is let in exactly where its page shows the record
+    // Then each permission set held by the writer is let in exactly where its page shows the record,
+    // asked about one record or all together
     for (const permissions of permissionSets) {
       const actor = actorWith(user, permissions, null, dataClasses);
       const reads = {};
+      const shownSubjects: Subject[] = [];
       for (const subject of subjects) {
         const shown =
           readsDiscussionsOf(actor, subject.kind) &&
@@ -284,7 +290,13 @@ describe("who reads a record", () => {
           permissions,
           shown,
         ]);
+        if (shown) shownSubjects.push(subject);
       }
+      const read = await discussionReader(test.connection, actor)(subjects);
+      expect([
+        permissions,
+        subjects.filter((subject) => read.has(subject)),
+      ]).toEqual([permissions, shownSubjects]);
     }
   });
 
@@ -311,5 +323,48 @@ describe("who reads a record", () => {
         true,
       ]);
     }
+  });
+
+  // A look for each kind's records, and for people the day it is.
+  const queriesBesideEachKind = 1;
+
+  it("answers whether a role reads live records' discussions, one of each kind, without reading their pages", async () => {
+    // Given a role and one live record of each kind
+    const actor = actorWith(
+      noAccount,
+      startingRoles["engineering-director"].permissions,
+      null,
+      await readDataClasses(test.connection),
+    );
+    const subjects: Subject[] = pageRecordKinds.map((kind) => ({
+      kind,
+      id: caseOf(kind).id,
+    }));
+    const shown = [];
+    for (const subject of subjects) {
+      if (
+        readsDiscussionsOf(actor, subject.kind) &&
+        (await shownRecords(test.connection, actor, subject.kind)).has(
+          subject.id,
+        )
+      ) {
+        shown.push(subject);
+      }
+    }
+    const queries: string[] = [];
+    const counted = createDatabase(test.connection.$client, {
+      logQuery: (query) => {
+        queries.push(query);
+      },
+    });
+
+    // When the change history's reader is asked about them together
+    const read = await discussionReader(counted, actor)(subjects);
+
+    // Then it answers as their pages do, with a look for each kind
+    expect(subjects.filter((subject) => read.has(subject))).toEqual(shown);
+    expect(queries.length).toBeLessThanOrEqual(
+      pageRecordKinds.length + queriesBesideEachKind,
+    );
   });
 });

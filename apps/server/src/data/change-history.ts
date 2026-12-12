@@ -399,7 +399,7 @@ async function readBatch(
   before: string | undefined,
   limit: number,
   tierNow: (field: string) => Tier,
-  reads: (subject: Subject) => Promise<boolean>,
+  reads: (subjects: readonly Subject[]) => Promise<ReadonlySet<Subject>>,
 ): Promise<Batch> {
   const sets = await database
     .select({
@@ -563,7 +563,7 @@ export async function readChangeHistory(
   const words = searchWords(search);
   // Each column's tier now, read once for every batch.
   const tierNow = personTier(await columnsWithAdded(database, undefined), []);
-  // Each kind's page, read once for every batch.
+  // Who reads each discussion, with any page it needs read once for every batch.
   const reads = discussionReader(database, actor);
   const found: Batch["entries"] = [];
   let next: string | null = before ?? null;

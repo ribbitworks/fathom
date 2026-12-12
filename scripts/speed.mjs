@@ -38,12 +38,29 @@ const pages = [
   },
   // A month's cell opens a form rather than being edited in place.
   { name: "Allocations", path: "/capacity?mode=allocations" },
+  // A page of entries, with no rows to open or edit.
+  {
+    name: "Change history",
+    path: "/changes",
+    shows: "main li > time",
+    firstPaintOnly: true,
+  },
 ];
+
+const gridShows = "main [role=grid] tbody [role=gridcell]";
+
+// What each page shows first, by its path, for the timer each page starts with.
+const shownByPath = Object.fromEntries(
+  pages.map(({ path, shows = gridShows }) => [
+    new URL(path, "https://fathom.test").pathname,
+    shows,
+  ]),
+);
 
 // Times from the press or key that starts an action until what it shows is in the page and laid out,
 // all in the page, so the time taken to drive it isn't counted. It doesn't wait for a frame, which
 // would round every time to 16 ms.
-function installTimer() {
+function installTimer(shownAt) {
   let startedAt;
   for (const event of ["pointerdown", "keydown"])
     document.addEventListener(
@@ -73,10 +90,9 @@ function installTimer() {
     });
   };
   // The page's clock starts with its navigation, so its first paint is timed from 0.
-  window.startTimer(
-    () => document.querySelector("main [role=grid] tbody [role=gridcell]"),
-    0,
-  );
+  const shows = shownAt[window.location.pathname];
+  if (shows !== undefined)
+    window.startTimer(() => document.querySelector(shows), 0);
 }
 
 async function timeTaken(page) {
@@ -254,6 +270,10 @@ async function timeRecordList(page) {
 async function timePage(page, timed) {
   await page.goto(timed.path, { waitUntil: "networkidle" });
   const times = { [firstPaint]: await timeTaken(page) };
+  if (timed.firstPaintOnly) {
+    await page.goto("about:blank");
+    return times;
+  }
 
   const row = page.locator("main [role=grid] tbody tr").nth(rowIndex);
   await row.hover();
@@ -314,7 +334,7 @@ async function open(browser, baseURL, passwordFile) {
   });
   const password = readFileSync(passwordFile, "utf8").trim();
   await signIn(context.request, baseURL, account, password);
-  await context.addInitScript(installTimer);
+  await context.addInitScript(installTimer, shownByPath);
   return context.newPage();
 }
 
