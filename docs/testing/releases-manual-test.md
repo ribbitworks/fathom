@@ -11,7 +11,7 @@ last_updated: "2026-12-12"
 
 ## Scope
 
-Verifies the Releases page's **Releases** tab: its table and a release's details, its activities, making a release, changing a release's name, ship day and colour as drafts, and rejecting a release's draft and submitting it again. [Schedules](release-schedules-manual-test.md) verifies the **Schedules** tab, [Cycles](release-cycles-manual-test.md) the **Cycles** tab, and [Release Timelines and Links](releases-timeline-manual-test.md) the timeline and the links between the tabs.
+Verifies the Releases page's **Releases** tab: its table and a release's details, its activities, making a release, changing a release's name, ship day and colour as drafts, rejecting a release's draft and submitting it again, and a private discard of a waiting draft. [Schedules](release-schedules-manual-test.md) verifies the **Schedules** tab, [Cycles](release-cycles-manual-test.md) the **Cycles** tab, and [Release Timelines and Links](releases-timeline-manual-test.md) the timeline and the links between the tabs.
 
 ## Test Environment
 
@@ -376,3 +376,23 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
 #### REL-27: A Release's Note Is Written Beside Its Details
 
 Covered by [PROJECT-07](project-manager-workflows-manual-test.md#project-07-a-release-is-made-with-a-note) in Project Manager Workflows, which writes a release's note from **Add note…** in its row's ⋯ menu.
+
+#### REL-52: A Private Discard Keeps the Waiting Draft in View
+
+**Account:** Product Manager, `product.manager@fathom.test`, the account REL-51 ended with.
+
+**Preconditions:** Run after REL-51. **Releases** page selected again in the left-hand menu, on the **Releases** tab.
+
+- [ ] `4F42` Select the **⋯** at the right of the first cell of the row for 'Harbor 3', then **Discard draft**.
+  - **Expected:**
+    - The menu closes, with no notification.
+    - The first row for 'Harbor 3' has a violet ring before its name, with **Ships on** "Dec 31, 2027" and **Cycles** "27.1 to 27.3".
+    - Under it, a faint yellow row for 'Harbor 3' has **Ships on** "Jun 30, 2028" and **Cycles** "27.2 to 28.1", each after a yellow dot.
+    - Under that, a light green **Live** row has **Ships on** "Dec 31, 2027" and **Cycles** "27.1 to 27.3".
+  - **Notes:**
+
+- [ ] `DECE` Select **Releases** in the left-hand menu.
+  - **Expected:** The same three rows for 'Harbor 3' show, in the same order.
+  - **Notes:**
+
+**Afterwards:** Run Discard the Private Changes.
