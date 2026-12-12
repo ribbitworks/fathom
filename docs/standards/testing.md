@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["**/*"]
 dependencies: ["docs/standards/code-review.md", "docs/standards/typescript.md", "docs/design/checks-and-ci.md"]
-last_updated: "2026-12-04"
+last_updated: "2026-12-12"
 ---
 
 # Testing Standards
@@ -214,6 +214,7 @@ Rules:
   - 'Single quotes' for seed data, such as people, teams, schedules and releases.
   - **Bold** labels for **Account:**, **Preconditions:**, **Expected:**, **Notes:** and **Afterwards:**.
 - **Must** give every action and expected result precisely enough for a junior test engineer to run and judge without knowing Fathom: what to select, where, and the exact text shown, marked as the rule above sets out.
+  - **Copied from the screen:** Exact text in an **Expected:** line is copied from the running screen, never from the design or a mockup.
   - Every fact a step relies on, such as a URL or a supported browser, comes from the document that owns it, never from assumption.
 - **Must** keep each test case to one behaviour, and make its preconditions enough to start it.
 - **Must** give each step one action: one interaction with one control, such as choosing in a list by opening it, typing and pressing Enter, or a path through menus to one place, when only its end result is checked.
