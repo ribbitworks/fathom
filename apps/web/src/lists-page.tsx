@@ -88,6 +88,7 @@ import { TableTips } from "./table-tips.tsx";
 import { type ChangeView } from "./table-view-changes.ts";
 import { searchFor, type View } from "./table-view.ts";
 import { originalOf } from "./record-drafts.ts";
+import { usePublishDraft } from "./publish-draft.tsx";
 
 const newListId = "list-new";
 const listPanelId = "list-panel";
@@ -434,7 +435,13 @@ export function ListsPage({
     });
   };
 
+  const publishDraft = usePublishDraft();
   const draftActions: ListDraftActions = {
+    publish:
+      publishDraft &&
+      ((what) => {
+        publishDraft(selectionOf(what));
+      }),
     discard: (what) => {
       const gone =
         what.kind === "list" && what.list.draft?.action === "created";

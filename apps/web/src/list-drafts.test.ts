@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for which choices a draft of a list's order marks as moved, and places in words, and for
-// what a list's draft menu offers, by the rule every draft menu shares.
+// what a list's draft menu offers, by the rule every draft menu shares, and when it submits a
+// draft.
 
 import type { List } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
@@ -10,7 +11,9 @@ import {
   listMark,
   madeWords,
   movedChoices,
+  type DraftOn,
   ordinal,
+  publishing,
 } from "./list-drafts.tsx";
 import { liveLists } from "./lists.ts";
 
@@ -275,6 +278,24 @@ describe("a list's draft menu", () => {
       });
     },
   );
+
+  it("submits only the user's own private draft, once saved, and only where the page can submit", () => {
+    const list = listIn(["a"], ["a"]);
+    const on = { kind: "list" as const, list };
+    const asked: unknown[] = [];
+    const actions = {
+      publish: (what: DraftOn) => {
+        asked.push(what);
+      },
+    };
+    publishing(actions, { unpublished: true }, on)?.();
+    expect(asked).toEqual([on]);
+    expect(publishing(actions, { unpublished: false }, on)).toBeUndefined();
+    expect(
+      publishing(actions, { unpublished: true, saving: true }, on),
+    ).toBeUndefined();
+    expect(publishing({}, { unpublished: true }, on)).toBeUndefined();
+  });
 });
 
 describe("a draft's words", () => {

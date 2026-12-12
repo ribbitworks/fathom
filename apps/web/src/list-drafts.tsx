@@ -12,8 +12,9 @@ import {
   UnpublishedNote,
 } from "./draft-details.tsx";
 import { decidable, type DraftSelection, noDrafts } from "./drafts.ts";
-import { draftOffer, offersDraft } from "./menu-offer.ts";
+import { canPublish, draftOffer, offersDraft } from "./menu-offer.ts";
 import { makerNames } from "./names.ts";
+import type { GridDraft } from "./record-table.ts";
 import { withRetiring } from "./lists.ts";
 import { recordTableClasses } from "./page-styles.ts";
 import { PanelMoreMenu } from "./panel-menu.tsx";
@@ -30,6 +31,8 @@ import {
 export interface ListDraftActions {
   discard: (what: DraftOn) => void;
   resubmit: (what: DraftOn) => void;
+  // Submits the user's own private draft, with what goes with it, where it can be.
+  publish?: ((what: DraftOn) => void) | undefined;
   // Asks before approving or rejecting, naming any other drafts included.
   decide: (asking: "approve" | "reject", what: DraftOn) => void;
 }
@@ -199,6 +202,20 @@ export function listMark(
     : partsMark(found, leaveOutRejected);
 }
 
+// How a menu submits the user's own private draft on the Lists page, or undefined where it can't.
+export function publishing(
+  actions: Pick<ListDraftActions, "publish">,
+  draft: Pick<GridDraft, "unpublished" | "saving">,
+  what: DraftOn,
+): (() => void) | undefined {
+  const { publish } = actions;
+  return publish !== undefined && canPublish(draft)
+    ? () => {
+        publish(what);
+      }
+    : undefined;
+}
+
 // The menu of a list's drafts, beside its name in the panel, laid out as a record's menu on the
 // People page: a short section for the list's own draft and one for a new order of its choices,
 // each with its mark, who made it, any reason it was rejected, and what the user may do with it.
@@ -247,6 +264,7 @@ export function ListDraftMenu({
             onReject={() => {
               actions.decide("reject", on);
             }}
+            onPublish={publishing(actions, draft, on)}
             onResubmit={() => {
               actions.resubmit(on);
             }}
@@ -280,6 +298,7 @@ export function ListDraftMenu({
             onReject={() => {
               actions.decide("reject", order);
             }}
+            onPublish={publishing(actions, orderDraft, order)}
             onResubmit={() => {
               actions.resubmit(order);
             }}
