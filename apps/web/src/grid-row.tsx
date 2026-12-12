@@ -25,6 +25,7 @@ import {
   draftChanges,
   isPending,
   liveRowDraft,
+  markingDraft,
   renamedValue,
   renamedWas,
   fromShared,
@@ -240,10 +241,12 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     const record = row.record;
     const draft = record?.draft as DraftOf<Rec> | undefined;
     // The record's draft whatever the view, for its marks.
-    const marked =
+    const marked = markingDraft(
       record === undefined
         ? draft
-        : (draftById.get(record.id) as DraftOf<Rec> | undefined);
+        : (draftById.get(record.id) as DraftOf<Rec> | undefined),
+      view.show,
+    );
     const liveRecord =
       record && draft?.action === "changed"
         ? liveById.get(record.id)

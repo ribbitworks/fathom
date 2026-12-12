@@ -60,6 +60,14 @@ export const liveRowDraft = <Draft extends GridDraft>(draft: Draft): Draft =>
         changed: [...new Set([...draft.changed, ...draft.shared.changed])],
       };
 
+// The draft a record's values are marked by in a view: live only, those of the live values, as its
+// Live row marks them.
+export const markingDraft = <Draft extends GridDraft>(
+  draft: Draft | undefined,
+  show: Show,
+): Draft | undefined =>
+  show === "live" && draft !== undefined ? liveRowDraft(draft) : draft;
+
 // Whether a draft gives a column a new value: every column of a record added, and those a change
 // names. A removal shows the record as it is.
 export function draftChanges(

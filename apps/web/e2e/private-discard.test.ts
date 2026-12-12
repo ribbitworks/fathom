@@ -2,11 +2,17 @@
 
 // UI test of discarding someone else's waiting draft privately: the row shows the account's own
 // change, ringed, saying what it does, above the waiting draft and Live, which marks the live values
-// the waiting draft changes.
+// the waiting draft changes, all before the server answers; discarding that change shows the waiting
+// draft again.
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import { settleChangesSince, unpublishedKeys } from "./test-requests.ts";
+import {
+  answeredAt,
+  holdSending,
+  settleChangesSince,
+  unpublishedKeys,
+} from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("productManager") });
 
@@ -18,13 +24,23 @@ test("shows a private discard of a waiting draft on its row, ringed, above the d
   await page.goto("/features");
   const grid = page.getByRole("grid", { name: "Features" });
   const rows = grid.locator("tbody tr").filter({ hasText: "Mobile Approvals" });
-
-  // When the draft is discarded from the row's menu
-  await grid
-    .getByRole("button", { name: "Actions for Mobile Approvals" })
+  const cell = await rows
     .first()
-    .click();
-  await page.getByRole("menuitem", { name: "Discard draft" }).click();
+    .locator("[data-record-cell]")
+    .first()
+    .getAttribute("data-record-cell");
+  const path = `/api/records/feature/${String(cell?.split(" ")[0])}/draft`;
+  const discard = async (item: string) => {
+    await grid
+      .getByRole("button", { name: "Actions for Mobile Approvals" })
+      .first()
+      .click();
+    await page.getByRole("menuitem", { name: item }).click();
+  };
+
+  // When the draft is discarded from the row's menu, with the server's answer held back
+  const answer = await holdSending(page, path, "DELETE");
+  await discard("Discard draft");
 
   // Then the account's own change comes first, ringed, saying it discards the draft, then the
   // waiting draft, then Live, marking the live value the waiting draft changes
@@ -42,13 +58,45 @@ test("shows a private discard of a waiting draft on its row, ringed, above the d
   await expect(
     rows.nth(2).locator("td", { hasText: "Mar 2027" }),
   ).toContainText("live");
-  expect(await settleChangesSince(page, noted, "discard")).toBe(true);
 
-  // And under Live only, the value the waiting draft changes is marked as live
+  // And once the server answers, the rows stay
+  const answered = answeredAt(page, path, "DELETE");
+  answer();
+  expect((await answered).ok()).toBe(true);
+  await expect(rows).toHaveCount(3);
+  await expect(rows.first()).toContainText("Discards the draft, private");
+
+  // And under Live only, the value the waiting draft changes is marked as live, in its row and its
+  // details, as under any private change over that draft
   await page.goto("/features?show=live");
   const live = grid.getByRole("row", { name: /Mobile Approvals/u });
   await expect(live).toHaveCount(1);
   await expect(live.getByRole("gridcell", { name: /Mar 2027/u })).toContainText(
-    "A change is waiting for approval",
+    "Live. A private change isn't submitted yet.",
   );
+  await live.getByText("Mobile Approvals").hover();
+  await page
+    .getByRole("button", { name: "Show details of Mobile Approvals" })
+    .click();
+  await expect(
+    page
+      .getByRole("region", { name: "Mobile Approvals" })
+      .getByRole("definition")
+      .filter({ hasText: "Mar 2027" }),
+  ).toContainText("Live. A private change isn't submitted yet.");
+
+  // And when the private discard is itself discarded, with the answer held back, the waiting draft
+  // shows again over Live at once
+  await page.goto("/features");
+  await expect(rows).toHaveCount(3);
+  const answerAgain = await holdSending(page, path, "DELETE");
+  await discard("Discard private change");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText("Approve requests from a phone.");
+  await expect(rows.nth(1)).toHaveClass(/recordLiveRow/u);
+  const answeredAgain = answeredAt(page, path, "DELETE");
+  answerAgain();
+  expect((await answeredAgain).ok()).toBe(true);
+  await expect(rows).toHaveCount(2);
+  expect(await settleChangesSince(page, noted, "discard")).toBe(true);
 });
