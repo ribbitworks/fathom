@@ -479,83 +479,73 @@ describe("adding several people at once", () => {
 });
 
 describe("undoing a published change someone else published over since", () => {
-  it.each([
-    ["a change", "PATCH", { preferredName: "Fictional Undone" }],
-    ["a removal", "DELETE", undefined],
-  ] as const)(
-    "is refused for %s, though the other began first",
-    async (_, method, body) => {
-      // Given Bob's private rename, begun before Alice's published change, kept over it and published
-      const [person = ""] = await livePeople(1);
-      const kept = unique("Fictional Kept");
-      await saved(bob, "PATCH", `/api/people/${person}`, {
-        preferredName: kept,
-      });
-      const changeSetId = await changeSetOf(
-        alice,
-        method,
-        `/api/people/${person}`,
-        body,
-      );
-      await publish(alice);
-      const published = await keepingSide(bob, "mine");
-      expect(published.statusCode, published.body).toBe(200);
-
-      // When Alice undoes her change
-      const response = await undo(alice, changeSetId);
-
-      // Then it is refused, so Bob's name stands
-      expect(response.statusCode, response.body).toBe(409);
-      expect((await personOf(alice, person))?.preferredName).toBe(kept);
-    },
-  );
-
-  it("is refused though the other published first, between the change and its publishing", async () => {
-    // Given Alice's private rename, then Bob's, begun before it, published, and hers kept over it
+  it("is refused for a change, though the other began first", async () => {
+    // Given Bob's private change to another detail, begun before Alice's published rename, then published
     const [person = ""] = await livePeople(1);
     const url = `/api/people/${person}`;
-    await saved(bob, "PATCH", url, { preferredName: unique("Fictional Bob") });
+    await saved(bob, "PATCH", url, { employeeId: unique("E") });
+    const changeSetId = await changeSetOf(alice, "PATCH", url, {
+      preferredName: unique("Fictional Undone"),
+    });
+    await publish(alice);
+    await publish(bob);
+
+    // When Alice undoes her change, then it is refused
+    const response = await undo(alice, changeSetId);
+    expect(response.statusCode, response.body).toBe(409);
+  });
+
+  it("is refused though the other published first, between the change and its publishing", async () => {
+    // Given Alice's private rename, then Bob's change to another detail, begun before it and published
+    const [person = ""] = await livePeople(1);
+    const url = `/api/people/${person}`;
+    await saved(bob, "PATCH", url, { employeeId: unique("E") });
     const changeSetId = await changeSetOf(alice, "PATCH", url, {
       preferredName: unique("Fictional Alice"),
     });
     await publish(bob);
-    expect((await keepingSide(alice, "mine")).statusCode).toBe(200);
+    await publish(alice);
 
     expect((await undo(alice, changeSetId)).statusCode).toBe(409);
   });
 
-  it.each([
-    [
-      "gave theirs up on publishing",
-      () => Promise.resolve(),
-      async () => {
-        const published = await keepingSide(bob, "theirs");
-        expect(published.statusCode, published.body).toBe(200);
-      },
-    ],
-    [
-      "undid theirs before publishing",
-      async (changeSetId: string) => {
-        expect((await undo(bob, changeSetId)).statusCode).toBe(200);
-      },
-      async () => {
-        await draftPeople(bob, [unique("Fictional Other")]);
-        await publish(bob);
-      },
-    ],
-  ])("is allowed where the other %s", async (_, next, publishing) => {
+  it("is allowed where the other gave theirs up on publishing", async () => {
+    // Given Bob's private employee ID, another's approved since, and Alice's rename submitted
     const [person = ""] = await livePeople(1);
     const url = `/api/people/${person}`;
-    await next(
-      await changeSetOf(bob, "PATCH", url, {
-        preferredName: unique("Fictional Bob"),
-      }),
+    await saved(bob, "PATCH", url, { employeeId: unique("E") });
+    await saved(approver, "PATCH", url, { employeeId: unique("E") });
+    await publish(approver);
+    expect((await decide("approval", { people: [person] })).statusCode).toBe(
+      200,
     );
     const changeSetId = await changeSetOf(alice, "PATCH", url, {
       preferredName: unique("Fictional Alice"),
     });
     await publish(alice);
-    await publishing();
+
+    // When Bob publishes, giving up his employee ID for the approved one
+    expect((await keepingSide(bob, "theirs")).statusCode).toBe(200);
+
+    // Then Alice may still undo her rename
+    const response = await undo(alice, changeSetId);
+    expect(response.statusCode, response.body).toBe(200);
+    await discard(alice);
+  });
+
+  it("is allowed where the other undid theirs before publishing", async () => {
+    const [person = ""] = await livePeople(1);
+    const url = `/api/people/${person}`;
+    const bobs = await changeSetOf(bob, "PATCH", url, {
+      preferredName: unique("Fictional Bob"),
+    });
+    expect((await undo(bob, bobs)).statusCode).toBe(200);
+    const changeSetId = await changeSetOf(alice, "PATCH", url, {
+      preferredName: unique("Fictional Alice"),
+    });
+    await publish(alice);
+    await draftPeople(bob, [unique("Fictional Other")]);
+    await publish(bob);
 
     const response = await undo(alice, changeSetId);
 

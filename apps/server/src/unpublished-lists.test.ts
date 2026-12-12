@@ -355,16 +355,12 @@ describe("publishing a list's removal", () => {
 
 describe("publishing a change to a list or a column, checked again", () => {
   it("refuses taking back a list's addition once a column draws on it", async () => {
-    // Given Alice's new list, published, Bob's private taking back of it, and Alice's column on it
+    // Given Bob's new list, published, his private taking back of it, and Alice's column on it
     const list = (
-      await saved<{ list: List }>(alice, "POST", "/api/lists", {
+      await saved<{ list: List }>(bob, "POST", "/api/lists", {
         name: unique("Fictional Bands"),
       })
     ).list;
-    await publish(alice);
-    // Only someone who changed a list's draft may take its addition back, so Bob renames it first.
-    const renamed = unique("Fictional Renamed Bands");
-    await saved(bob, "PUT", `/api/lists/${list.id}`, { name: renamed });
     await publish(bob);
     await saved(bob, "DELETE", `/api/lists/${list.id}`);
     const column = (
@@ -380,7 +376,7 @@ describe("publishing a change to a list or a column, checked again", () => {
       "POST",
       "/api/unpublished/publish",
       undefined,
-      `The list ${renamed}: This list cannot be discarded while a column draws on it: ${column.name}`,
+      `The list ${list.name}: This list cannot be discarded while a column draws on it: ${column.name}`,
     );
     await discard(bob);
   });

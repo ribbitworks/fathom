@@ -8,7 +8,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   approvedPerson,
   errorOf,
-  moveClass,
   ok,
   startTestApp,
   type TestApp,
@@ -118,7 +117,11 @@ describe("adding link columns", () => {
       }),
       201,
     );
-    await moveClass(test, `/api/columns/${field.id}/class`, "personal");
+    await ok(
+      await send(cookie, "PUT", `/api/columns/${field.id}/class`, {
+        dataClass: "personal",
+      }),
+    );
     const { fields } = await ok<{ fields: Field[] }>(
       await send(cookie, "GET", "/api/people"),
     );

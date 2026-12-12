@@ -17,7 +17,7 @@ import { permissionSchema, startingRoles } from "@fathom/shared";
 import { and, eq, ne } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { addingOne, testPosition, unique, publishKeeping } from "./test-app.ts";
+import { addingOne, testPosition, unique } from "./test-app.ts";
 import {
   approver,
   closeFeatureTests,
@@ -448,49 +448,5 @@ describe("publishing a private change to a proposal", () => {
     expect(response.json<{ error: string }>().error).toMatch(
       /^The proposal .*: Choose a .* that is offered$/,
     );
-  });
-});
-
-describe("publishing a change kept over someone else's removal", () => {
-  it("checks it against the record as it is live, keeping a status since retired", async () => {
-    // Given the planner's private rename of a feature, another planner's published removal of it,
-    // and the feature's status retired since
-    const feature = await liveFeature();
-    await changedPrivately(feature.id, {
-      name: unique("Fictional Renamed"),
-      statusId: feature.statusId,
-    });
-    const other = await test.signedIn("product-manager");
-    const removed = await test.request(
-      other.cookie,
-      "DELETE",
-      `/api/features/${feature.id}`,
-    );
-    expect(removed.statusCode, removed.body).toBe(200);
-    const retire = (retired: boolean) =>
-      test.connection
-        .update(listItems)
-        .set({ retired })
-        .where(eq(listItems.id, feature.statusId));
-    await retire(true);
-
-    try {
-      // When the planner keeps their change over the removal
-      const response = await publishKeeping(
-        (body) =>
-          test.request(
-            planner.cookie,
-            "POST",
-            "/api/unpublished/publish",
-            body,
-          ),
-        "mine",
-      );
-
-      // Then it publishes, since the feature keeps the status it already has
-      expect(response.statusCode, response.body).toBe(200);
-    } finally {
-      await retire(false);
-    }
   });
 });

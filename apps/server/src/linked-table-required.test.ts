@@ -11,13 +11,20 @@ import {
   type Role,
 } from "@fathom/shared";
 import { and, eq } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+} from "vitest";
 import {
   errorOf,
   ok,
+  publishKeeping,
   testPosition,
   unique,
-  publishKeeping,
 } from "./test-app.ts";
 import {
   addedPerson,
@@ -146,7 +153,44 @@ describe("required columns and fills with a column linking to the other table", 
 
   it("is required of a person's draft by its author, never by a change given up on publishing", async () => {
     // Given an unpublished rename by an editor who sees the column, a rename since by one who
-    // doesn't, published, and the first editor's rename given up as they publish
+    // doesn't, approved, and the first editor's rename given up as they publish
+    const editor = await test.signedIn(["people:edit"]);
+    const id = await addedPerson(editor.cookie);
+    const seeing = await cookieOf(bothEditor);
+    await ok(
+      await send(
+        seeing,
+        "PATCH",
+        `/api/people/${id}`,
+        { preferredName: unique("Fictional Person") },
+        { publish: false },
+      ),
+    );
+    const rename = () =>
+      send(editor.cookie, "PATCH", `/api/people/${id}`, {
+        preferredName: unique("Fictional Person"),
+      });
+    await ok(await rename());
+    await approve({ people: [id] });
+    await ok(
+      await publishKeeping(
+        (body) => send(seeing, "POST", "/api/unpublished/publish", body),
+        "theirs",
+      ),
+    );
+    await ok(await rename());
+    await required(true);
+    try {
+      // When the editor's next rename is approved, then it is, as its author doesn't see the column
+      await approve({ people: [id] });
+    } finally {
+      await required(false);
+    }
+  });
+
+  it("is required of a person's draft by its author, never by a change Submit leaves private", async () => {
+    // Given an unpublished rename by an editor who sees the column, a rename since by one who
+    // doesn't, published, and the first editor's rename left private as they publish
     const editor = await test.signedIn(["people:edit"]);
     const id = await addedPerson(editor.cookie);
     const seeing = await cookieOf(bothEditor);
@@ -164,12 +208,12 @@ describe("required columns and fills with a column linking to the other table", 
         preferredName: unique("Fictional Person"),
       }),
     );
-    await ok(
-      await publishKeeping(
-        (body) => send(seeing, "POST", "/api/unpublished/publish", body),
-        "theirs",
-      ),
-    );
+    expect(
+      await ok(await send(seeing, "POST", "/api/unpublished/publish", {})),
+    ).toMatchObject({ waiting: 1 });
+    onTestFinished(async () => {
+      await ok(await send(seeing, "POST", "/api/unpublished/discard"));
+    });
     await required(true);
     try {
       // When the draft is approved, then it is, as its author doesn't see the column

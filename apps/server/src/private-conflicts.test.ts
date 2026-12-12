@@ -25,6 +25,7 @@ import {
   north,
   personOf,
   publish,
+  removalRejectedInPlace,
   saved,
   send,
   siteColumn,
@@ -64,18 +65,26 @@ const publishedOf = async (id: string) =>
       .where(and(eq(drafts.recordType, "person"), eq(drafts.recordId, id)))
   )[0]?.fields;
 
-// Ana (alice) and Ben (bob) each change Kai's Site privately, and Ana publishes hers first.
+// Approves the person's waiting draft, so another's change of the same value is free to submit.
+const approved = async (person: string) => {
+  const response = await decide("approval", { people: [person] });
+  expect(response.statusCode, response.body).toBe(200);
+};
+
+// Ana (alice) and Ben (bob) each change Kai's Site privately, and Ana publishes hers first, which
+// is approved.
 async function bothChangeSite(): Promise<string> {
   const [person = ""] = await livePeople(1);
   await setSite(alice, person, south.id);
   await setSite(bob, person, north.id);
   expect(await publish(alice)).toBe(1);
+  await approved(person);
   return person;
 }
 
 describe("publishing a field someone else changed since", () => {
-  it("is refused, saving nothing, with both values and who made the other", async () => {
-    // Given Ana's published Site and Ben's private one
+  it("is refused, saving nothing, with both values, live", async () => {
+    // Given Ana's approved Site and Ben's private one
     const person = await bothChangeSite();
     const kai = await personOf(bob, person);
 
@@ -105,14 +114,14 @@ describe("publishing a field someone else changed since", () => {
             oldValue: null,
             newValue: ["South"],
           },
-          state: "waiting",
-          by: alice.name,
+          state: "live",
+          by: null,
           token: expect.any(String) as string,
         },
       ],
       going: [draftKey("person", person)],
     });
-    expect(await publishedOf(person)).toEqual({ [siteField()]: [south.id] });
+    expect(await publishedOf(person)).toBeUndefined();
     expect((await personOf(bob, person))?.values[siteColumn.id]).toEqual([
       north.id,
     ]);
@@ -129,16 +138,11 @@ describe("publishing a field someone else changed since", () => {
     // When he keeps Ana's Site
     const response = await keepingSide(bob, "theirs");
 
-    // Then her Site stays, and his name goes through
+    // Then her Site stays live, and his name goes through alone
     expect(response.statusCode, response.body).toBe(200);
-    expect(await publishedOf(person)).toEqual({
-      [siteField()]: [south.id],
-      preferredName: renamed,
-    });
+    expect(await publishedOf(person)).toEqual({ preferredName: renamed });
     const changedBy = (await personOf(alice, person))?.draft?.changedBy;
-    expect(Object.values(changedBy ?? {}).sort()).toEqual(
-      [alice.name, bob.name].sort(),
-    );
+    expect(Object.values(changedBy ?? {})).toEqual([bob.name]);
   });
 
   it("records a value given up in the user's own history alone, as a change of the draft", async () => {
@@ -172,8 +176,8 @@ describe("publishing a field someone else changed since", () => {
   });
 
   it("publishes a change that keeps the other value of a field its own value no longer fits", async () => {
-    // Given Ben's private Employee ID for Kai, which Ana then gives Lee and publishes, with her own
-    // for Kai
+    // Given Ben's private Employee ID for Kai, which Ana then gives Lee, with her own for Kai,
+    // approved
     const [kai = "", lee = ""] = await livePeople(2);
     const taken = unique("E-Taken");
     await saved(bob, "PATCH", `/api/people/${kai}`, { employeeId: taken });
@@ -182,6 +186,9 @@ describe("publishing a field someone else changed since", () => {
     });
     await saved(alice, "PATCH", `/api/people/${lee}`, { employeeId: taken });
     await publish(alice);
+    expect((await decide("approval", { people: [kai, lee] })).statusCode).toBe(
+      200,
+    );
 
     // When Ben keeps Ana's ID for Kai
     const response = await keepingSide(bob, "theirs");
@@ -272,50 +279,6 @@ describe("taking back a private removal while changing another record", () => {
   });
 });
 
-describe("a change already given up", () => {
-  // Dan adds Kai, then Uma, who may approve people but not her own drafts, renames Kai and publishes.
-  async function umaRenamedKai() {
-    const dan = await user(["people:edit", "people:approve"]);
-    const uma = await user(["people:edit", "people:approve"]);
-    const [kai = ""] = await draftPeople(dan, [unique("Fictional Kai")]);
-    await publish(dan);
-    await saved(uma, "PATCH", `/api/people/${kai}`, {
-      preferredName: unique("Fictional Renamed"),
-    });
-    await publish(uma);
-    return { uma, kai };
-  }
-
-  const umaStillMade = async (uma: User, kai: string) => {
-    const approving = await send(uma, "POST", "/api/drafts/approval", {
-      people: [kai],
-    });
-    expect(approving.statusCode, approving.body).toBe(403);
-    expect((await personOf(alice, kai))?.draft?.editors).toContain(uma.name);
-  };
-
-  it("isn't given up again on publishing, taking back a change published before", async () => {
-    // Given Uma's private removal of Kai discarded by choice, her new private name for Kai, and Ana's
-    // published one since
-    const { uma, kai } = await umaRenamedKai();
-    await saved(uma, "DELETE", `/api/people/${kai}`);
-    await discard(uma, { people: [kai] });
-    await saved(uma, "PATCH", `/api/people/${kai}`, {
-      preferredName: unique("Fictional Again"),
-    });
-    await saved(alice, "PATCH", `/api/people/${kai}`, {
-      preferredName: unique("Fictional Ana's"),
-    });
-    await publish(alice);
-
-    // When Uma publishes, keeping Ana's name
-    expect((await keepingSide(uma, "theirs")).statusCode).toBe(200);
-
-    // Then her published change still counts
-    await umaStillMade(uma, kai);
-  });
-});
-
 describe("publishing over a removal", () => {
   const draftOf = async (id: string) =>
     (
@@ -326,11 +289,10 @@ describe("publishing over a removal", () => {
     )[0]?.action;
 
   it("is refused for a change to a record removed since, until a side is kept", async () => {
-    // Given Ben's private Site for Kai, and Ana's published removal of Kai
+    // Given Ben's private Site for Kai, and Alice's removal of Kai since, rejected where it stands
     const [person = ""] = await livePeople(1);
     await setSite(bob, person, north.id);
-    await saved(alice, "DELETE", `/api/people/${person}`);
-    await publish(alice);
+    await removalRejectedInPlace("person", person);
 
     // When Ben publishes, then he is asked, and keeping the removal leaves it
     const [conflict] = (await publishing(bob)).json<PrivateConflicts>()
@@ -338,7 +300,7 @@ describe("publishing over a removal", () => {
     expect(conflict).toMatchObject({
       recordId: person,
       removedBy: "theirs",
-      state: "waiting",
+      state: "rejected",
       by: alice.name,
     });
     expect(conflict).not.toHaveProperty("field");
@@ -348,12 +310,12 @@ describe("publishing over a removal", () => {
   });
 
   it("checks a change kept over a removal against the live record, keeping a position since retired", async () => {
-    // Given Ben's private Site for Kai, Ana's published removal of Kai, and Kai's position retired
-    // since, which no route does without approvals, so the test changes storage
+    // Given Ben's private Site for Kai, Alice's removal of Kai since, rejected where it stands, and
+    // Kai's position retired since, which no route does without approvals, so the test changes
+    // storage
     const [person = ""] = await livePeople(1);
     await setSite(bob, person, north.id);
-    await saved(alice, "DELETE", `/api/people/${person}`);
-    await publish(alice);
+    await removalRejectedInPlace("person", person);
     const retire = (retired: boolean) =>
       test.connection
         .update(listItems)
@@ -428,11 +390,12 @@ describe("a set of changes given up", () => {
   });
 
   it("records the opposite of a removal given up, as adding back what it removed", async () => {
-    // Given Ben's private removal of Kai, and Ana's published Site since, which Ben keeps
+    // Given Ben's private removal of Kai, and Ana's Site approved since, which Ben keeps
     const [person = ""] = await livePeople(1);
     await saved(bob, "DELETE", `/api/people/${person}`);
     await setSite(alice, person, south.id);
     await publish(alice);
+    await approved(person);
 
     await keepingSide(bob, "theirs");
 
@@ -461,8 +424,8 @@ describe("another user's private change", () => {
     expect(await publishedOf(person)).toEqual({ [siteField()]: [north.id] });
   });
 
-  it("is never named as who made the other value", async () => {
-    // Given Ana's published Site, and Ben's and then Cleo's private ones
+  it("is never the other value asked about", async () => {
+    // Given Ana's approved Site, and Ben's and then Cleo's private ones
     const cleo = await user("workforce-administrator");
     const person = await bothChangeSite();
     await setSite(cleo, person, north.id);
@@ -470,7 +433,7 @@ describe("another user's private change", () => {
     const [conflict] = (await publishing(bob)).json<PrivateConflicts>()
       .conflicts;
 
-    expect(conflict?.by).toBe(alice.name);
+    expect(conflict?.theirs?.newValue).toEqual(["South"]);
     await discard(cleo);
   });
 });

@@ -229,9 +229,7 @@ describe("approving and rejecting", () => {
         own.cookie,
         "PATCH",
         `/api/people/${person.id}`,
-        {
-          preferredName: unique("Fictional"),
-        },
+        { employeeId: unique("E") },
       );
       expect(changed.statusCode, changed.body).toBe(200);
       expect((await approve([person.id], own.cookie)).json()).toEqual(refusal);

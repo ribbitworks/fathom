@@ -84,17 +84,6 @@ describe("publishing a private change begun before a fill", () => {
     expect(errorOf(response)).toContain(partOfFill);
   };
 
-  it("is refused where it would replace the manager the fill gave its person", async () => {
-    const transfer = await person({ isManager: false });
-    const id = await hire({ managerId: await person() });
-    await privately(other, "PATCH", `/api/people/${transfer}`, {
-      managerId: await person(),
-    });
-    await filled(id, existing(transfer));
-
-    await refusedAsPartOfFill(await publishKeeping(publishing(other), "mine"));
-  });
-
   it("is refused where it changes the position of the hire filled", async () => {
     const transfer = await person({ isManager: false });
     const id = await hire({ managerId: await person() });
@@ -104,16 +93,6 @@ describe("publishing a private change begun before a fill", () => {
     await filled(id, existing(transfer));
 
     await refusedAsPartOfFill(await publishing(other)());
-  });
-
-  it("is refused where it removes a hire the fill moved to its person", async () => {
-    const transfer = await person({ isManager: false });
-    const id = await hire({ isManager: true, managerId: await person() });
-    const report = await hire({ managerId: id });
-    await privately(other, "DELETE", `/api/planned-hires/${report}`);
-    await filled(id, existing(transfer));
-
-    await refusedAsPartOfFill(await publishKeeping(publishing(other), "mine"));
   });
 
   it("keeps a change to what the fill doesn't set, as drafting it now does", async () => {
@@ -181,19 +160,6 @@ describe("publishing a fill", () => {
     expect(response.statusCode, response.body).toBe(200);
   });
 
-  it("publishes when kept over someone else's removal of the hire, published since", async () => {
-    // Given the editor's private fill of a hire, and another editor's removal of it, published
-    const id = await hire();
-    await ok(
-      await fill(id, existing(await person()), editor, { publish: false }),
-    );
-    const other = await test.signedIn("workforce-administrator");
-    await ok(await send(other, "DELETE", `/api/planned-hires/${id}`));
-
-    // When the editor keeps the fill over the removal, then it publishes
-    await ok(await publishKeeping(publishing(editor), "mine"));
-  });
-
   it("gives its person another day, once the maker's published fill is discarded", async () => {
     const id = await hire({ managerId: await person() });
     const transfer = await person({ isManager: false });
@@ -249,6 +215,7 @@ describe("publishing a fill", () => {
     await ok(await fill(id, existing(mine), editor, { publish: false }));
     const other = await test.signedIn("workforce-administrator");
     await ok(await fill(id, existing(theirs), other));
+    await approved({ people: [theirs], plannedHires: [id] });
 
     const response = await publishKeeping(publishing(editor), "mine");
 

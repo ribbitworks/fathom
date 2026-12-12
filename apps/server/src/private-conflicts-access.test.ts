@@ -18,20 +18,23 @@ import { unique } from "./test-app.ts";
 import {
   alice,
   closeUnpublishedTests,
+  decide,
   discard,
   keepingSide,
+  listOf,
   liveList,
   livePeople,
-  publish,
-  saved,
   north,
+  publish,
+  removalRejectedInPlace,
+  saved,
   send,
   siteColumn,
   siteList,
   startUnpublishedTests,
   test,
-  user,
   type User,
+  user,
 } from "./test-unpublished.ts";
 
 beforeAll(startUnpublishedTests);
@@ -69,10 +72,16 @@ const withdrawn = (who: User, permissions: readonly Permission[]) =>
       ),
     );
 
+// Approves the drafts asked for, so another's change of the same values is free to submit.
+const approved = async (body: object) => {
+  const response = await decide("approval", body);
+  expect(response.statusCode, response.body).toBe(200);
+};
+
 const rename = (who: User, listId: string, name: string) =>
   saved(who, "PUT", `/api/lists/${listId}`, { name });
 
-// A list Ana and another user each rename privately, Ana publishing hers first.
+// A list Ana and another user each rename privately, Ana's approved first.
 async function bothRename(
   who: User,
 ): Promise<{ listId: string; was: string; theirs: string; mine: string }> {
@@ -82,6 +91,7 @@ async function bothRename(
   await rename(alice, list.id, theirs);
   await rename(who, list.id, mine);
   await publish(alice);
+  await approved({ lists: [list.id] });
   return { listId: list.id, was: list.name, theirs, mine };
 }
 
@@ -92,7 +102,7 @@ describe("a conflict's values", () => {
     const { listId, was, theirs, mine } = await bothRename(dora);
     await withdrawn(dora, ["people:view"]);
 
-    // When it publishes, then both names are shown, with who made the other
+    // When it publishes, then both names are shown
     expect(await conflictsOf(dora)).toEqual([
       {
         recordType: "list",
@@ -101,8 +111,8 @@ describe("a conflict's values", () => {
         field: "name",
         mine: { field: "name", oldValue: was, newValue: mine },
         theirs: { field: "name", oldValue: was, newValue: theirs },
-        state: "waiting",
-        by: alice.name,
+        state: "live",
+        by: null,
         token: expect.any(String) as string,
       },
     ]);
@@ -136,7 +146,8 @@ describe("a conflict's values", () => {
         },
       ],
     });
-    expect(await publishedOf("list", listId)).toMatchObject({ name: theirs });
+    expect(await publishedOf("list", listId)).toBeUndefined();
+    expect((await listOf(alice, listId))?.name).toBe(theirs);
   });
 
   it("are given up, keeping the other, for a role that doesn't see the field's class", async () => {
@@ -151,6 +162,7 @@ describe("a conflict's values", () => {
     await changing(alice, "2031-01-31");
     await changing(ben, "2031-02-28");
     await publish(alice);
+    await approved({ people: [person] });
     const endDate = {
       recordType: "person",
       recordId: person,
@@ -181,13 +193,11 @@ describe("a conflict's values", () => {
     });
     expect(response.statusCode, response.body).toBe(200);
     expect(response.json<{ givenUp: unknown[] }>().givenUp).toEqual([endDate]);
-    expect(await publishedOf("person", person)).toMatchObject({
-      endDate: "2031-01-31",
-    });
+    expect(await publishedOf("person", person)).not.toHaveProperty("endDate");
   });
 
   it("are given up, keeping the removal, for a record removed since whose kind the role no longer sees", async () => {
-    // Given a role that renamed a list Ana then removed, and lost seeing configuration
+    // Given a role that renamed a list whose removal since was rejected where it stands, and lost seeing configuration
     const configuration: Permission[] = [
       "configuration:view",
       "configuration:edit",
@@ -195,8 +205,7 @@ describe("a conflict's values", () => {
     const gus = await user(["people:edit", ...configuration]);
     const { list } = await liveList([]);
     await rename(gus, list.id, unique("Fictional Mine"));
-    await saved(alice, "DELETE", `/api/lists/${list.id}`);
-    await publish(alice);
+    await removalRejectedInPlace("list", list.id);
     await withdrawn(gus, configuration);
 
     // When it publishes
@@ -215,7 +224,8 @@ describe("a conflict's values", () => {
   });
 
   it("are left out of the changes going, when asked about another, where given up whole", async () => {
-    // Given a role that renamed a list Ana then removed, and a person Ana also renamed
+    // Given a role that renamed a list whose removal since was rejected where it stands, and a person whose new name from
+    // Ana was approved since
     const configuration: Permission[] = [
       "configuration:view",
       "configuration:edit",
@@ -230,8 +240,9 @@ describe("a conflict's values", () => {
     await rename(gus, list.id, unique("Fictional Mine"));
     await renamePerson(gus);
     await renamePerson(alice);
-    await saved(alice, "DELETE", `/api/lists/${list.id}`);
     await publish(alice);
+    await approved({ people: [person] });
+    await removalRejectedInPlace("list", list.id);
     await withdrawn(gus, configuration);
 
     // When it publishes
@@ -248,7 +259,7 @@ describe("a conflict's values", () => {
   });
 });
 
-// A People column Ana and another user each rename privately, Ana publishing hers first.
+// A People column Ana and another user each rename privately, Ana's approved first.
 async function bothRenameColumn(who: User): Promise<string> {
   const { field } = await saved<{ field: Field }>(
     alice,
@@ -266,6 +277,7 @@ async function bothRenameColumn(who: User): Promise<string> {
   await renaming(alice);
   await renaming(who);
   await publish(alice);
+  await approved({ columns: [field.id] });
   return field.id;
 }
 
@@ -282,7 +294,7 @@ describe("a column's conflict values", () => {
         field: "name",
         mine: expect.objectContaining({ field: "name" }) as unknown,
         theirs: expect.objectContaining({ field: "name" }) as unknown,
-        by: alice.name,
+        state: "live",
       }),
     ]);
     await discard(eve);
@@ -317,13 +329,15 @@ describe("a clash's token", () => {
       preferredName: unique("Fictional Mine"),
     });
     await test.holdOnly(ben.id, ["people:view", "people:edit"]);
-    const publishing = (fields: object) =>
-      saved(alice, "PATCH", `/api/people/${person}`, fields).then(() =>
-        publish(alice),
-      );
+    const publishing = async (fields: object) => {
+      await saved(alice, "PATCH", `/api/people/${person}`, fields);
+      await publish(alice);
+      await approved({ people: [person] });
+    };
     const tokenNow = async () => (await conflictsOf(ben))[0]?.token;
 
-    // When Ana changes Kai's name, then his End date, a Personal detail, then his name again
+    // When Ana's changes to Kai's name, then his End date, a Personal detail, then his name again,
+    // are each approved
     await publishing({ preferredName: unique("Fictional Named") });
     const named = await tokenNow();
     await publishing({ endDate: "2031-01-31" });
@@ -340,7 +354,7 @@ describe("a clash's token", () => {
 
 describe("keeping a private change over a removal", () => {
   it("publishes the fields the role sees, giving up those it no longer sees", async () => {
-    // Given Ben's private Site and End date for Kai, Ana's published removal of Kai, and Ben's role
+    // Given Ben's private Site and End date for Kai, Alice's removal of Kai since, rejected where it stands, and Ben's role
     // no longer seeing Personal details
     const ben = await user("workforce-administrator");
     const [person = ""] = await livePeople(1);
@@ -348,8 +362,7 @@ describe("keeping a private change over a removal", () => {
       endDate: "2031-02-28",
       values: { [siteColumn.id]: [north.id] },
     });
-    await saved(alice, "DELETE", `/api/people/${person}`);
-    await publish(alice);
+    await removalRejectedInPlace("person", person);
     await test.holdOnly(ben.id, ["people:view", "people:edit"]);
 
     // When Ben keeps his change
@@ -385,6 +398,7 @@ describe("a side kept for a clash the role doesn't see", () => {
     await ending(alice, "2031-01-31");
     await ending(ben, "2031-02-28");
     await publish(alice);
+    await approved({ people: [person] });
     await test.holdOnly(ben.id, ["people:view", "people:edit"]);
 
     // When Ben sends his own End date as kept
@@ -395,15 +409,13 @@ describe("a side kept for a clash the role doesn't see", () => {
       forged("person", person, "endDate"),
     );
 
-    // Then Ana's stays
+    // Then Ana's stays, with nothing of Ben's published
     expect(response.statusCode, response.body).toBe(200);
-    expect(await publishedOf("person", person)).toMatchObject({
-      endDate: "2031-01-31",
-    });
+    expect(await publishedOf("person", person)).toBeUndefined();
   });
 
   it("is ignored for the user's own removal of a record of a kind the role no longer sees", async () => {
-    // Given a role that removed a list privately, Ana's rename published since, and the role no
+    // Given a role that removed a list privately, Ana's rename approved since, and the role no
     // longer seeing configuration
     const configuration: Permission[] = [
       "configuration:view",
@@ -415,6 +427,7 @@ describe("a side kept for a clash the role doesn't see", () => {
     const theirs = unique("Fictional Theirs");
     await rename(alice, list.id, theirs);
     await publish(alice);
+    await approved({ lists: [list.id] });
     await withdrawn(hal, configuration);
 
     // When it sends its removal as kept
@@ -425,15 +438,16 @@ describe("a side kept for a clash the role doesn't see", () => {
       forged("list", list.id),
     );
 
-    // Then Ana's rename stays
+    // Then Ana's rename stays, with nothing of the role's published
     expect(response.statusCode, response.body).toBe(200);
-    expect(await publishedOf("list", list.id)).toMatchObject({ name: theirs });
+    expect(await publishedOf("list", list.id)).toBeUndefined();
+    expect((await listOf(alice, list.id))?.name).toBe(theirs);
   });
 });
 
 describe("a private removal over a field the role doesn't see", () => {
   it("is given up, keeping the other change, whatever side is sent", async () => {
-    // Given Ben's private removal of Kai, Ana's End date for Kai published since, and Ben's role no
+    // Given Ben's private removal of Kai, Ana's End date for Kai approved since, and Ben's role no
     // longer seeing Personal details
     const ben = await user("workforce-administrator");
     const [person = ""] = await livePeople(1);
@@ -442,6 +456,7 @@ describe("a private removal over a field the role doesn't see", () => {
       endDate: "2031-01-31",
     });
     await publish(alice);
+    await approved({ people: [person] });
     await test.holdOnly(ben.id, ["people:view", "people:edit"]);
 
     // When Ben sends his removal as kept
@@ -451,7 +466,7 @@ describe("a private removal over a field the role doesn't see", () => {
       ],
     });
 
-    // Then the removal is given up, named alone, and Ana's End date stays
+    // Then the removal is given up, named alone, with nothing of Ben's published
     expect(response.statusCode, response.body).toBe(200);
     expect(response.json<{ givenUp: unknown[] }>().givenUp).toEqual([
       {
@@ -460,8 +475,6 @@ describe("a private removal over a field the role doesn't see", () => {
         subject: expect.any(String) as string,
       },
     ]);
-    expect(await publishedOf("person", person)).toMatchObject({
-      endDate: "2031-01-31",
-    });
+    expect(await publishedOf("person", person)).toBeUndefined();
   });
 });

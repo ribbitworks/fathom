@@ -218,7 +218,7 @@ describe.each([
   it.each([
     ["published", false, false],
     ["approved", true, false],
-    ["published with another name", false, true],
+    ["approved with another name", true, true],
   ])(
     "keeps a value someone else changed, %s, when renamed by a private change",
     async (_case, approved, clashes) => {
