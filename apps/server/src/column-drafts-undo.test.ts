@@ -14,6 +14,7 @@ import { ConflictError } from "./errors.ts";
 import { testPosition, unique } from "./test-app.ts";
 import {
   test,
+  approver,
   editor,
   editorActor,
   send,
@@ -69,6 +70,42 @@ describe("undoing edits to drafts of columns", () => {
     expect(
       (await send("POST", `/api/undo/${changeSet(thrown)}`)).statusCode,
     ).toBe(409);
+  });
+});
+
+describe("undoing a column draft's discard", () => {
+  it("puts the draft back for everyone at once, leaving its maker nothing to submit", async () => {
+    // Given a live column's rename, waiting, which its maker discards
+    const { list } = await liveList(["A"]);
+    const field = await liveColumn(list.id);
+    const name = unique("Fictional Renamed");
+    await send("PUT", `/api/people/columns/${field.id}`, {
+      name,
+      listId: list.id,
+    });
+    const discarded = await send(
+      "DELETE",
+      `/api/people/columns/${field.id}/draft`,
+    );
+
+    // When its maker undoes the discard, submitting nothing
+    const undone = await test.request(
+      editor.cookie,
+      "POST",
+      `/api/undo/${changeSet(discarded)}`,
+      undefined,
+      { publish: false },
+    );
+
+    // Then the approver reads the rename waiting again, and the maker has nothing to submit
+    expect(undone.statusCode, undone.body).toBe(200);
+    expect(
+      (await readPeople(approver.cookie)).fields.find(
+        ({ id }) => id === field.id,
+      ),
+    ).toMatchObject({ name, draft: { state: "waiting" } });
+    const left = await test.request(editor.cookie, "GET", "/api/unpublished");
+    expect(left.json<{ changes: unknown[] }>().changes).toEqual([]);
   });
 });
 

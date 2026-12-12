@@ -244,6 +244,28 @@ describe.each(kinds)("discarding %s's draft", (_kind, role, draft) => {
   });
 });
 
+describe.each(kinds)("discarding %s's waiting draft", (_kind, role, draft) => {
+  it("takes it away for everyone at once, leaving its maker nothing to submit", async () => {
+    // Given a waiting draft
+    const { maker } = pair(role);
+    const { discard } = await draft(maker);
+    const waiting = (await test.connection.select().from(drafts)).length;
+
+    // When its maker discards it, submitting nothing
+    const response = await send(maker, "DELETE", discard, undefined, {
+      publish: false,
+    });
+
+    // Then the draft is gone, and its maker has no change left to submit
+    expect(response.statusCode, response.body).toBe(200);
+    expect((await test.connection.select().from(drafts)).length).toBeLessThan(
+      waiting,
+    );
+    const left = await send(maker, "GET", "/api/unpublished");
+    expect(left.json<{ changes: unknown[] }>().changes).toEqual([]);
+  });
+});
+
 // A list's order is never only drafted to be added, so is never removed.
 describe.each(kinds.filter(([kind]) => kind !== "a list's order"))(
   "removing %s only drafted to be added",
