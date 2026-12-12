@@ -231,37 +231,6 @@ describe("a calculated column working out from others", () => {
     ).toBe("2027-04-07");
   });
 
-  it("is marked by a draft only where it changes the value shown", () => {
-    // Given an end date from 2027-04-05 for 2 people, worked out from a drafted Effort
-    const finishing = teamOf({
-      start: { day: "2027-04-05" },
-      effort: { column: build },
-      team: { people: 2 },
-    });
-    const drafted = (efforts: object, live: object) =>
-      ({
-        id: "p1",
-        efforts,
-        draft: {
-          ...draftOf([build], { id: "p1", efforts: live }),
-          action: "changed",
-        },
-      }) as unknown as CellRecord;
-    // 64 h and 60 h, with the buffer, each take 6 working days for 2 people; 32 h takes 3
-    const same = drafted({ [build]: 64 }, { [build]: 60 });
-    const moved = drafted({ [build]: 64 }, { [build]: 32 });
-    const changed = (record: CellRecord) =>
-      changedIn(
-        record.draft as NonNullable<CellRecord["draft"]>,
-        markedFor(finishing, record),
-      );
-
-    // Then a draft leaving the day as it is live doesn't mark it, and one moving it does
-    expect(finishing.value(same)).toBe("2027-04-12");
-    expect(changed(same)).toBe(false);
-    expect(changed(moved)).toBe(true);
-  });
-
   it("works out a draft row's live value from changed links", () => {
     // Given a team size ending on the day its linked proposal shows, linked to p2 in the draft
     // and p1 live
@@ -288,5 +257,144 @@ describe("a calculated column working out from others", () => {
     expect(
       needed.live(draftOf([via], { id: "r1", linked: { [via]: ["p1"] } }), row),
     ).toBe("2.2");
+  });
+});
+
+describe("a calculated column's marks", () => {
+  const opens = "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f96";
+  const closes = "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f97";
+  const after = "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f98";
+  const columnOf = (calculation: Calculation) =>
+    calculatedColumn(
+      { key: "f6", label: "Worked out" } as Column<CellRecord, CellChange>,
+      calculation,
+      [],
+    );
+  const openFor = columnOf({
+    start: { column: opens },
+    end: { column: closes },
+  });
+  // A record holding the values given, whose draft changed them from those live.
+  const drafted = (values: object, live: object, more: object = {}) =>
+    ({
+      id: "p1",
+      ...values,
+      draft: {
+        action: "changed",
+        changed: [opens, closes, after],
+        live,
+        ...more,
+      },
+    }) as unknown as CellRecord;
+  const days = (first?: string, last?: string) => ({
+    days: {
+      ...(first === undefined ? {} : { [opens]: first }),
+      ...(last === undefined ? {} : { [closes]: last }),
+    },
+  });
+  // Whether the record's draft marks the column's cell.
+  const marks = (column: Column<CellRecord, CellChange>, record: CellRecord) =>
+    changedIn(
+      record.draft as NonNullable<CellRecord["draft"]>,
+      markedFor(column, record),
+    );
+
+  it("leave a cell a draft leaves as it is live unmarked, in each unit", () => {
+    // Given Mon to Fri drafted a week later, still 5 d and 5 wd
+    const later = drafted(
+      days("2027-04-12", "2027-04-16"),
+      days("2027-04-05", "2027-04-09"),
+    );
+
+    // When its marks are worked out
+    const marked = marks(openFor, later);
+
+    // Then the cell has none
+    expect(marked).toBe(false);
+  });
+
+  it("mark a cell whose length in working days alone changes", () => {
+    // Given Mon to Fri drafted as Wed to Sun: 5 d both, but 3 wd, not 5
+    const shifted = drafted(
+      days("2027-04-07", "2027-04-11"),
+      days("2027-04-05", "2027-04-09"),
+    );
+
+    // When its marks are worked out
+    const marked = marks(openFor, shifted);
+
+    // Then the cell is marked
+    expect([openFor.value(shifted), marked]).toEqual(["5 d", true]);
+  });
+
+  it("mark an empty cell that turns to a warning", () => {
+    // Given no Closes live, and one drafted before Opens
+    const reversed = drafted(
+      days("2027-04-12", "2027-04-05"),
+      days("2027-04-12"),
+    );
+
+    // When its marks are worked out
+    const marked = marks(openFor, reversed);
+
+    // Then the cell, empty both ways, is marked
+    expect([openFor.value(reversed), marked]).toEqual(["", true]);
+  });
+
+  it("mark an empty Calculated date whose stand-in changes", () => {
+    // Given no Opens, and Kick-off after drafted from 2 wk to 3 wk
+    const kickOff = columnOf({
+      start: { column: opens },
+      add: { column: after },
+    });
+    const longer = drafted(
+      { durations: { [after]: { amount: 3, unit: "wk" } } },
+      { durations: { [after]: { amount: 2, unit: "wk" } } },
+    );
+
+    // When its marks are worked out
+    const marked = marks(kickOff, longer);
+
+    // Then the cell, empty both ways, is marked
+    expect([kickOff.value(longer), marked]).toEqual(["", true]);
+  });
+
+  it("mark as they would any cell under a private change over a published draft", () => {
+    // Given a week later, as above, under a private change over a published draft
+    const over = drafted(
+      days("2027-04-12", "2027-04-16"),
+      days("2027-04-05", "2027-04-09"),
+      { shared: { action: "changed", changed: [opens], fields: {} } },
+    );
+
+    // When its marks are worked out
+    const marked = marks(openFor, over);
+
+    // Then the cell is marked, as the Live row marks the published draft's values
+    expect(marked).toBe(true);
+  });
+
+  it("mark a team size's or end date's cell by its value", () => {
+    // Given an end date from 2027-04-05 for 2 people: 64 h and 60 h, with the buffer, each take 6
+    // working days; 32 h takes 3
+    const finishing = calculatedColumn(
+      { key: "f7", label: "Finish" } as Column<CellRecord, CellChange>,
+      {
+        start: { day: "2027-04-05" },
+        effort: { column: after },
+        team: { people: 2 },
+      },
+      [{ id: after, type: "effort" } as Field],
+      { settings: teamSizeSettings, streams: [] },
+    );
+    const effort = (hours: number) => ({ efforts: { [after]: hours } });
+
+    // When a draft changes the Effort from 60 h, then from 32 h, to 64 h
+    const marked = [60, 32].map((live) =>
+      marks(finishing, drafted(effort(64), effort(live))),
+    );
+
+    // Then only the change moving the day marks it
+    expect(marked).toEqual([false, true]);
   });
 });

@@ -239,7 +239,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `E34E` Open **End**.
   - **Expected:**
-    - **Target cycle**, **A fixed date** and **Today** are among the choices.
+    - **Target cycle**, **A fixed date** and **Today** are offered.
     - **Start cycle** isn't offered.
   - **Notes:**
 

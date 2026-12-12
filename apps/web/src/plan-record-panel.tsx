@@ -367,6 +367,7 @@ export function recordPanel({
           record={shown}
           kind={savedKind}
           ownDraft={ownDraft}
+          drafted={held}
           recordProblem={recordProblem}
           canEdit={canEdit}
           linkedPageOf={planLinks(follow)}

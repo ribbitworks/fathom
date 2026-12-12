@@ -334,6 +334,24 @@ describe("the New column dialog", () => {
     ]);
   });
 
+  it("offers in End all but the column chosen in Start, and A fixed date and Today in both", async () => {
+    // Given a Calculated duration starting on Contract award
+    const { dialog } = await openNewColumn({
+      "GET /api/people": peopleHolding(people, fields),
+    });
+    await chooseIn(dialog, "Type", "Calculated duration");
+    await chooseIn(dialog, "Start", "Contract award");
+
+    // When End is opened
+    await userEvent.click(within(dialog).getByLabelText("End"));
+    const options = (await screen.findAllByRole("option")).map(
+      (option) => option.textContent,
+    );
+
+    // Then Contract award isn't offered
+    expect(options).toEqual(["Delivery", "A fixed date", "Today"]);
+  });
+
   it("adds a Calculated date from a Date column plus a fixed duration", async () => {
     const { fetch, dialog } = await openNewColumn({
       "GET /api/people": peopleHolding(people, fields),

@@ -13,6 +13,7 @@ import {
   draftColumn,
   fromShared,
   liveRowDraft,
+  markedFor,
   markingDraft,
   ownChanges,
   renamedValue,
@@ -513,5 +514,36 @@ describe("a record whose waiting addition the user's private discard takes back"
       }),
     ).toBe(true);
     expect(discardRemoves({ action: "changed" })).toBe(false);
+  });
+});
+
+describe("a column as it marks a record's cell", () => {
+  // A column following Start, whose value a record named "kept" keeps as it is live.
+  type Named = { name: string } | undefined;
+  const column = {
+    key: "f1",
+    changesWith: ["start"],
+    keepsLive: (record: Named) => record?.name === "kept",
+  };
+
+  it("follows its columns for a record whose draft changes its value, or none given", () => {
+    // When it marks a record whose draft changes it, and no record
+    const marking = [
+      markedFor(column, { name: "moved" }),
+      markedFor(column, undefined as Named),
+    ];
+
+    // Then it is the column itself
+    expect(marking).toEqual([column, column]);
+  });
+
+  it("follows none for a record whose draft keeps its value, as one copy", () => {
+    // When it marks two records whose drafts keep its value
+    const first = markedFor(column, { name: "kept" });
+    const again = markedFor(column, { name: "kept" });
+
+    // Then each is the same copy, following no column
+    expect(first.changesWith).toEqual([]);
+    expect(again).toBe(first);
   });
 });

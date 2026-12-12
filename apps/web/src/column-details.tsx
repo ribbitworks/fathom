@@ -77,6 +77,7 @@ export function ColumnDetails<Change>({
   record,
   kind = onlyKind,
   ownDraft,
+  drafted = record,
   canEdit,
   linkedPageOf = followsNone,
   onChange,
@@ -98,6 +99,9 @@ export function ColumnDetails<Change>({
   kind?: string | undefined;
   // The record's draft, whatever the Draft view, which decides how its marks show.
   ownDraft: GridRecord["draft"];
+  // The record as its draft has it, whatever the Draft view, which tells whether the draft changes a
+  // worked-out value.
+  drafted?: GridRecord | undefined;
   canEdit: boolean;
   linkedPageOf?: LinkedPageOf | undefined;
   onChange: (change: Change, saving?: Saving) => void;
@@ -166,6 +170,7 @@ export function ColumnDetails<Change>({
         record={record}
         value={column.value(record as never)}
         ownDraft={ownDraft}
+        drafted={drafted}
         editing={editing(edited)}
         linkedPage={linkedPageOf(column)}
         liveSide={liveByKey.get(column.key)}
@@ -225,6 +230,7 @@ function DetailRow<Change>({
   record,
   value,
   ownDraft,
+  drafted,
   editing,
   linkedPage,
   liveSide,
@@ -236,12 +242,13 @@ function DetailRow<Change>({
   record: NamedRecord;
   value: CellValue;
   ownDraft: GridRecord["draft"];
+  drafted: GridRecord;
   editing: Editing | undefined;
   linkedPage: ((id: string) => void) | undefined;
 }) {
   const draft =
     ownDraft?.action === "changed" &&
-    changedIn(ownDraft, markedFor(column, record as never)) &&
+    changedIn(ownDraft, markedFor(column, drafted as never)) &&
     column.marksParts !== true
       ? ownDraft
       : undefined;

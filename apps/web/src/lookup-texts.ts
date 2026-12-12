@@ -31,7 +31,12 @@ import {
   planLinkable,
 } from "./linkable-records.ts";
 import { recordsAsShown, shownSchema } from "./live-records.ts";
-import { cellDraft, changedBy, markingDraftOf } from "./grid-drafts.ts";
+import {
+  cellDraft,
+  changedBy,
+  markedFor,
+  markingDraftOf,
+} from "./grid-drafts.ts";
 import type { LinkedDraft, LookupTexts, LookupWords } from "./lookup-cells.ts";
 import type { PeopleData } from "./people.ts";
 import { columnsFor } from "./people-grid.tsx";
@@ -94,6 +99,7 @@ const noWords: LookupWords = () => "";
 interface DraftedColumn {
   key: string;
   changesWith?: readonly string[] | undefined;
+  keepsLive?: ((record: never) => boolean) | undefined;
 }
 
 // The draft that changes a record's value in a column, its own or another record's, and who made
@@ -102,11 +108,12 @@ const draftIn = (
   record: GridRecord,
   column: DraftedColumn,
 ): LinkedDraft | undefined => {
-  const marking = markingDraftOf(record, column);
-  const draft = cellDraft(marking, column);
+  const marks = markedFor(column, record as never);
+  const marking = markingDraftOf(record, marks);
+  const draft = cellDraft(marking, marks);
   return draft === undefined
     ? undefined
-    : { draft, by: changedBy(marking, column) };
+    : { draft, by: changedBy(marking, marks) };
 };
 
 const drafted = (record: GridRecord) =>

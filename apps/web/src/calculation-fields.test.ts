@@ -16,6 +16,7 @@ import {
   peopleOwnDays,
   peopleTyped,
   picksOf,
+  withoutChosen,
 } from "./calculation-fields.tsx";
 
 // A reader who sees Personal and Confidential data.
@@ -297,5 +298,44 @@ describe("People's own dates", () => {
     );
     expect(calculationFrom("calculated_duration", picks)).toEqual(calculation);
     expect(columnsPicked(picks)).toEqual(["startDate", "endDate"]);
+  });
+});
+
+describe("a day field's choices", () => {
+  const choices = [
+    { group: "Date columns", items: [{ value: "f1", label: "Kick-off" }] },
+    {
+      group: "Month columns",
+      items: [
+        { value: "f2", label: "Needed by" },
+        { value: "f3", label: "Delivered in" },
+      ],
+    },
+    { value: "fixed", label: "A fixed date" },
+    { value: "today", label: "Today" },
+  ];
+
+  it("leave out the column chosen in the other field, and a group it leaves empty", () => {
+    // When Kick-off is chosen in the other field
+    const left = withoutChosen(choices, "f1", "");
+
+    // Then its group goes, and the rest stay
+    expect(left).toEqual(choices.slice(1));
+  });
+
+  it("keep the column chosen in the other field where it is this one's own choice", () => {
+    // When a saved column uses Needed by in both
+    const left = withoutChosen(choices, "f2", "f2");
+
+    // Then each field still offers it
+    expect(left).toEqual(choices);
+  });
+
+  it("keep A fixed date and Today, even when chosen in the other field", () => {
+    // When the other field holds A fixed date
+    const left = withoutChosen(choices, "fixed", "");
+
+    // Then every choice stays
+    expect(left).toEqual(choices);
   });
 });

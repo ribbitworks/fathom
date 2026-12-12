@@ -10,10 +10,11 @@ import {
   leadsTo,
   lookupShowsSpan,
 } from "@fathom/shared";
-import { type ComboboxData, Select, TextInput } from "@mantine/core";
+import { Select, TextInput } from "@mantine/core";
 import {
   type CalculationPicks,
   DayField,
+  type DayChoices,
   fixedDayPick,
   fixedPeoplePick,
   grouped,
@@ -93,7 +94,7 @@ export function TeamFields({
     id === undefined || !leadsTo([field.id], followedIn(fields), id);
   const ofTypes = (...types: readonly string[]) =>
     named(live.filter((field) => types.includes(field.type) && offered(field)));
-  const days: ComboboxData = [
+  const days: DayChoices = [
     ...(["Cycle columns", "Month columns"] as const).flatMap((group) =>
       grouped(
         group,

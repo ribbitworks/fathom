@@ -95,11 +95,11 @@ export type SpanShown<Rec> = (
 
 // Each record's worked-out value, kept while it, today and the working days are the same, since a
 // table asks for every cell's value, words and mark each time it draws.
-function keptFor<Value>(
-  work: (source: CellSource) => Value,
-): (source: CellSource) => Value {
+function keptFor<Source extends object, Value>(
+  work: (source: Source) => Value,
+): (source: Source) => Value {
   const kept = new WeakMap<
-    CellSource,
+    Source,
     { day: string; days: readonly Weekday[]; value: Value }
   >();
   return (source) => {
@@ -130,8 +130,8 @@ function teamColumn<Rec extends CellRecord, Change extends CellChange>(
   calculation: TeamCalculation,
   fields: readonly Field[],
   team: TeamSources,
-): Column<Rec, Change> {
-  const worked = keptFor((source) => {
+): { worked: Column<Rec, Change>; shownOf: (source: CellSource) => string } {
+  const worked = keptFor((source: CellSource) => {
     const inputs = teamInputsOf(source, fields, team);
     if ("team" in calculation) {
       const end = calculatedEndDay(calculation, inputs, today(), team.settings);
@@ -161,15 +161,18 @@ function teamColumn<Rec extends CellRecord, Change extends CellChange>(
     );
   };
   return {
-    ...calculated,
-    value: valueOf,
-    live: (draft, record) => valueOf(liveSource(draft, record)),
-    content: shown,
+    worked: {
+      ...calculated,
+      value: valueOf,
+      live: (draft, record) => valueOf(liveSource(draft, record)),
+      content: shown,
+    },
+    shownOf: valueOf,
   };
 }
 
 // A column of a calculated type, its cells worked out from those of the columns it uses, whose
-// drafts mark it only where they change its value, and never changed. A team size's or end date's
+// drafts mark it only where they change what it shows, and never changed. A team size's or end date's
 // cells stay empty without the planning settings.
 export function calculatedColumn<
   Rec extends CellRecord,
@@ -180,14 +183,22 @@ export function calculatedColumn<
   fields: readonly Field[],
   team?: TeamSources,
 ): Column<Rec, Change> & { spanShown?: SpanShown<Rec> } {
-  const worked = workedOutColumn(column, calculation, fields, team);
-  return {
-    ...worked,
-    keepsLive: (record) =>
+  const { worked, shownOf } = workedOutColumn(
+    column,
+    calculation,
+    fields,
+    team,
+  );
+  // Another record's draft, or a published one under the record's own, holds values other than
+  // the record's, so it marks as the columns it follows do.
+  const keepsLive = keptFor(
+    (record: Rec) =>
       record.draft?.action === "changed" &&
+      record.draft.shared === undefined &&
       cellDraftOf(record.cellDrafts, worked) === undefined &&
-      worked.value(record) === worked.live(record.draft, record),
-  };
+      shownOf(record) === shownOf(liveSource(record.draft, record)),
+  );
+  return { ...worked, keepsLive };
 }
 
 function workedOutColumn<Rec extends CellRecord, Change extends CellChange>(
@@ -195,7 +206,11 @@ function workedOutColumn<Rec extends CellRecord, Change extends CellChange>(
   calculation: Calculation,
   fields: readonly Field[],
   team?: TeamSources,
-): Column<Rec, Change> & { spanShown?: SpanShown<Rec> } {
+): {
+  worked: Column<Rec, Change> & { spanShown?: SpanShown<Rec> };
+  // What a record's cell shows, as one string to compare with its live one's.
+  shownOf: (source: CellSource) => string;
+} {
   const calculated = {
     ...column,
     readOnly: true,
@@ -204,11 +219,11 @@ function workedOutColumn<Rec extends CellRecord, Change extends CellChange>(
   };
   if ("effort" in calculation) {
     return team === undefined
-      ? { ...calculated, value: () => "" }
+      ? { worked: { ...calculated, value: () => "" }, shownOf: () => "" }
       : teamColumn(calculated, calculation, fields, team);
   }
   if ("add" in calculation) {
-    const worked = keptFor((source) =>
+    const worked = keptFor((source: CellSource) =>
       calculatedDay(
         calculation,
         rowInputsOf(source),
@@ -233,15 +248,19 @@ function workedOutColumn<Rec extends CellRecord, Change extends CellChange>(
       );
     };
     return {
-      ...calculated,
-      value: dayOf,
-      live: (draft, record) => dayOf(liveSource(draft, record)),
-      content: shown,
-      liveContent: shown,
+      worked: {
+        ...calculated,
+        value: dayOf,
+        live: (draft, record) => dayOf(liveSource(draft, record)),
+        content: shown,
+        liveContent: shown,
+      },
+      // A day, or the offset an empty one's stand-in shows.
+      shownOf: (source) => JSON.stringify(worked(source) ?? null),
     };
   }
   const { start, end } = calculation;
-  const span = keptFor((source) =>
+  const span = keptFor((source: CellSource) =>
     calculatedSpan(calculation, rowInputsOf(source), today()),
   );
   const daysOf = (source: CellSource) => {
@@ -251,24 +270,33 @@ function workedOutColumn<Rec extends CellRecord, Change extends CellChange>(
       : "";
   };
   return {
-    ...calculated,
-    value: daysOf,
-    live: (draft, record) => daysOf(liveSource(draft, record)),
-    status: (record) =>
-      span(record) === "reversed"
-        ? {
-            words: `${sourceName(end, fields)} is before ${sourceName(start, fields)}`,
-          }
-        : undefined,
-    spanShown: (record, unit, places) => {
-      const days = span(record);
-      return unit === "wd" && typeof days === "object"
-        ? amountText(
-            workingDaysBetween(days.start, days.end, theWorkingDays()),
-            "wd",
-            places,
-          )
-        : undefined;
+    worked: {
+      ...calculated,
+      value: daysOf,
+      live: (draft, record) => daysOf(liveSource(draft, record)),
+      status: (record) =>
+        span(record) === "reversed"
+          ? {
+              words: `${sourceName(end, fields)} is before ${sourceName(start, fields)}`,
+            }
+          : undefined,
+      spanShown: (record, unit, places) => {
+        const days = span(record);
+        return unit === "wd" && typeof days === "object"
+          ? amountText(
+              workingDaysBetween(days.start, days.end, theWorkingDays()),
+              "wd",
+              places,
+            )
+          : undefined;
+      },
+    },
+    // Its length in each unit, or its warning.
+    shownOf: (source) => {
+      const days = span(source);
+      return typeof days === "object"
+        ? `${daysOf(source)} ${String(workingDaysBetween(days.start, days.end, theWorkingDays()))} wd`
+        : String(days);
     },
   };
 }

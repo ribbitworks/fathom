@@ -28,6 +28,8 @@ export function AddedValues({
   record: GridRecord & { name: string };
   // The record's draft, whatever the Draft view.
   ownDraft: GridRecord["draft"];
+  // The record as its draft has it, whatever the Draft view.
+  drafted: GridRecord;
   canEdit: boolean;
   onChange: (change: CellChange) => void;
   notes: NoteOpening;

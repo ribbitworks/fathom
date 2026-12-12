@@ -155,7 +155,7 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
     columns,
     view,
     liveById,
-    draftById,
+    draftedById,
     liveBeside,
     renamedFrom,
     besides,
@@ -200,7 +200,7 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
                   panelOpen,
                   groupOf,
                   groupsReversed: view.groupsReversed === true,
-                  draftOf: (record) => draftById.get(record.id),
+                  draftOf: (record) => draftedById.get(record.id)?.draft,
                   liveOf: (record) => liveById.get(record.id),
                 })}
               </>

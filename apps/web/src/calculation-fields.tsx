@@ -22,7 +22,6 @@ import {
   typedNumber,
 } from "@fathom/shared";
 import {
-  type ComboboxData,
   type ComboboxItem,
   type ComboboxItemGroup,
   Input,
@@ -281,23 +280,29 @@ const columnsOf = (
 export const neededWords = (tried: boolean, pick: string, label: string) =>
   tried && pick === "" ? `${label} needed` : undefined;
 
-// The columns offered less the one chosen in the other field, as a span from a column to itself
-// means nothing. A fixed date and Today stand outside the columns' groups, offered in both.
-export function withoutChosen(
-  data: ComboboxData,
+// The choices of a day a calculation starts or ends on: columns in groups, then A fixed date and
+// Today alone.
+export type DayChoices = readonly (
+  ComboboxItem | ComboboxItemGroup<ComboboxItem>
+)[];
+
+// The columns offered less the one chosen in the other field, unless it is the field's own choice,
+// as a column a saved calculation already uses for both. A fixed date and Today are offered in both.
+export const withoutChosen = (
+  data: DayChoices,
   chosen: string | undefined,
-): ComboboxData {
-  return (
-    data as readonly (ComboboxItem | ComboboxItemGroup<ComboboxItem>)[]
-  ).flatMap((choice): (ComboboxItem | ComboboxItemGroup<ComboboxItem>)[] => {
+  own: string,
+): DayChoices =>
+  data.flatMap((choice): DayChoices => {
     if (!("group" in choice)) return [choice];
-    const items = choice.items.filter(({ value }) => value !== chosen);
+    const items = choice.items.filter(
+      ({ value }) => value !== chosen || value === own,
+    );
     return items.length === 0 ? [] : [{ ...choice, items }];
   });
-}
 
-// A day a calculation starts or ends on, chosen from the list given, less the column chosen in the
-// other field, and for A fixed date the date typed under it.
+// A day a calculation starts or ends on, chosen from the list given, and for A fixed date the date
+// typed under it.
 export function DayField({
   label,
   data,
@@ -309,7 +314,8 @@ export function DayField({
   onDay,
 }: {
   label: string;
-  data: ComboboxData;
+  data: DayChoices;
+  // The column chosen in the other field, not offered here too.
   chosenElsewhere?: string | undefined;
   pick: string;
   day: string | undefined;
@@ -325,7 +331,7 @@ export function DayField({
         // A choice once made can only be changed for another, so each is always one.
         allowDeselect={false}
         label={label}
-        data={withoutChosen(data, chosenElsewhere)}
+        data={withoutChosen(data, chosenElsewhere, pick)}
         value={pick === "" ? null : pick}
         error={neededWords(tried, pick, label)}
         onChange={(value) => {
@@ -361,7 +367,7 @@ export function CalculationFields({
   tried: boolean;
   onPicks: (picks: CalculationPicks) => void;
 }) {
-  const days = [
+  const days: DayChoices = [
     ...columnsOf(fields, "date", "Date columns", ownDays),
     { value: fixedDayPick, label: "A fixed date" },
     { value: todayPick, label: "Today" },
