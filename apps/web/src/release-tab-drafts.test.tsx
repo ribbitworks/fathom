@@ -458,7 +458,7 @@ describe("a waiting new release under the user's private discard", () => {
     ).getAllByRole("button", { name: "Actions for Fictional One" });
     await userEvent.click(rowMore as HTMLElement);
     const rowItems = await items();
-    expect(rowItems).toContain("Discard private change");
+    expect(rowItems).toContain("Discard draft…");
     expect(rowItems).not.toContain("Add note…");
     await userEvent.keyboard("{Escape}");
     await userEvent.click(

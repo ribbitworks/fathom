@@ -178,7 +178,7 @@ describe("a schedule's draft in its row's menu", () => {
 
     // Then neither its row's menu nor its details' offers Retire
     const rowItems = items(await openRowMenu());
-    expect(rowItems).toContain("Discard private change");
+    expect(rowItems).toContain("Discard draft…");
     expect(rowItems).not.toContain("Retire");
     await userEvent.keyboard("{Escape}");
     await userEvent.click(

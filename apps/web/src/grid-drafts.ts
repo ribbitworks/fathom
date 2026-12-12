@@ -38,9 +38,9 @@ export const isPendingId = (id: string) => id.startsWith(pendingPrefix);
 export const isPending = (record: GridRecord) => isPendingId(record.id);
 
 // A draft as far as telling whether it leaves its record not live.
-type AddingDraft =
+export type AddingDraft =
   | {
-      action: string;
+      action?: string | undefined;
       takesBack?: boolean | undefined;
       shared?: { action: string } | undefined;
       unpublished?: boolean | undefined;

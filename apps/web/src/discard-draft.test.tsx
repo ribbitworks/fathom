@@ -34,6 +34,8 @@ const subject = "the draft of Fictional Row";
 interface Asked {
   // The draft's own words, as its menu's item reads them.
   unpublished?: boolean;
+  // Whether a submitted draft stands under the private change.
+  shared?: boolean;
   undoable?: boolean;
   // What becomes of the ⋯ once the draft is discarded: kept, drawn anew, or gone with the draft.
   after?: "kept" | "redrawn" | "gone";
@@ -45,6 +47,7 @@ interface Asked {
 
 function Asking({
   unpublished = false,
+  shared = false,
   undoable = false,
   after = "kept",
   moves,
@@ -56,7 +59,8 @@ function Asking({
   const [drawn, setDrawn] = useState(0);
   const [gone, setGone] = useState(false);
   const ask = () => {
-    askDiscard({ unpublished }, { subject, undoable }, () => {
+    const draft = shared ? { unpublished, shared: {} } : { unpublished };
+    askDiscard(draft, { subject, undoable }, () => {
       onDiscard();
       if (after === "redrawn") setDrawn((count) => count + 1);
       if (after === "gone") setGone(true);
@@ -203,6 +207,13 @@ describe("asking before a submitted draft is discarded", () => {
     await question();
     await answer("Discard");
     expect(moves).toHaveBeenLastCalledWith(true);
+  });
+
+  it("asks before discarding a private change over a submitted draft, which goes too", async () => {
+    const onDiscard = renderAsking({ unpublished: true, shared: true });
+    await chooseDiscard();
+    await question();
+    expect(onDiscard).not.toHaveBeenCalled();
   });
 
   it("discards a private change at once, without asking", async () => {

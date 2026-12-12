@@ -14,7 +14,12 @@ import { type DraftTarget, discardUndoable } from "./draft-targets.ts";
 import { focusFoundSoon, focusOrigin, nowhere } from "./focus.ts";
 import { type AddingDraft, discardRemoves } from "./grid-drafts.ts";
 import { tableCellOrHeading } from "./grid-row.tsx";
-import { discardedWords, draftSubject } from "./draft-marks.ts";
+import {
+  type DiscardedDraft,
+  discardedWords,
+  discardsPrivately,
+  draftSubject,
+} from "./draft-marks.ts";
 import { notifySuccess } from "./notices.tsx";
 import { useSteady } from "./steady.ts";
 import { DiscardChangesModal } from "./unpublished.tsx";
@@ -28,7 +33,7 @@ export interface DiscardAsked {
 
 // Discards a draft, asking first where it is submitted, since that takes it away for everyone.
 export type AskDiscard = (
-  draft: Pick<NonNullable<AddingDraft>, "unpublished"> | undefined,
+  draft: DiscardedDraft,
   asked: DiscardAsked,
   discard: () => void,
 ) => void;
@@ -113,7 +118,7 @@ export function DiscardDraftProvider({ children }: { children: ReactNode }) {
   const question = useDialogState<Asking>();
   const asked = useRef<Answering>(idle);
   const asking: AskDiscard = (draft, subject, discard) => {
-    if (draft?.unpublished === true) {
+    if (discardsPrivately(draft)) {
       discard();
       return;
     }

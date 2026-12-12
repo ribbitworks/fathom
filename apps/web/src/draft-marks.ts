@@ -43,10 +43,19 @@ const rejectedWord = "Rejected";
 // A menu's items for the user's own draft: submitting their private changes, and discarding them,
 // or a rejected draft.
 export const submitWords = "Submit for approval…";
-export const discardWords = (
-  draft: Pick<DraftLike, "unpublished"> | undefined,
-): string =>
-  draft?.unpublished === true ? "Discard private change" : "Discard draft…";
+
+// A draft as far as telling what discarding it takes away: whether it is the user's private change,
+// and the submitted draft it stands over, where the draft names one.
+export type DiscardedDraft =
+  { unpublished?: boolean | undefined; shared?: unknown } | undefined;
+
+// Whether discarding a draft takes away only the user's private change, with no submitted draft
+// under it, which a discard would take away for everyone at once too.
+export const discardsPrivately = (draft: DiscardedDraft): boolean =>
+  draft?.unpublished === true && draft.shared === undefined;
+
+export const discardWords = (draft: DiscardedDraft): string =>
+  discardsPrivately(draft) ? "Discard private change" : "Discard draft…";
 
 // The draft a discard is about, in the words its question and its notification share.
 export const draftSubject = (name: string, adding: boolean): string =>
