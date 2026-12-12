@@ -63,20 +63,6 @@ const posted = (fetch: ReturnType<typeof serverAnswers>, url: string) =>
   );
 
 describe("private changes", () => {
-  // First in the file, since a read left running by an earlier test's app reaches whatever answers
-  // the page now has.
-  it("reads none for those who may not make drafts", async () => {
-    const viewer = serverAnswers({
-      "GET /api/session": () => Response.json(fictionalUser),
-    });
-    renderApp("/help/drafts");
-    await screen.findAllByRole("heading", { name: "Drafts", level: 1 });
-    expect(screen.queryByRole("button", { name: /^Private/ })).toBeNull();
-    expect(viewer.mock.calls.some(([url]) => url === "/api/unpublished")).toBe(
-      false,
-    );
-  });
-
   it("says what each change does, as a record's menu does", async () => {
     await openHelp({
       "GET /api/unpublished": () =>
@@ -235,7 +221,12 @@ describe("private changes", () => {
     expect(within(menu).getByText("and 2 more")).toBeDefined();
     vi.unstubAllGlobals();
     await openHelp({ "GET /api/unpublished": changes(1) });
-    await choose(1, "Submit 1 change for approval…");
+    await userEvent.click(await privateButton(1));
+    expect(
+      await screen.findByRole("menuitem", {
+        name: "Submit 1 change for approval…",
+      }),
+    ).toBeDefined();
   });
 
   it("shows them on the Drafts page's Private tab", async () => {
@@ -371,5 +362,17 @@ describe("private changes", () => {
       );
     });
     expect(screen.queryByRole("button", { name: /^Private/ })).toBeNull();
+  });
+
+  it("reads none for those who may not make drafts", async () => {
+    const viewer = serverAnswers({
+      "GET /api/session": () => Response.json(fictionalUser),
+    });
+    renderApp("/help/drafts");
+    await screen.findAllByRole("heading", { name: "Drafts", level: 1 });
+    expect(screen.queryByRole("button", { name: /^Private/ })).toBeNull();
+    expect(viewer.mock.calls.some(([url]) => url === "/api/unpublished")).toBe(
+      false,
+    );
   });
 });
