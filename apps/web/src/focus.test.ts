@@ -6,6 +6,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  focusOrigin,
   focusFoundSoon,
   focusInViewSoon,
   focusRefusedSoon,
@@ -485,5 +486,15 @@ describe("focusing a control on a page being opened, holding what is typed", () 
     });
     document.dispatchEvent(pressed);
     expect(pressed.defaultPrevented).toBe(false);
+  });
+});
+
+describe("where focus goes back to once a question closes", () => {
+  it("is nowhere where nothing had focus", () => {
+    const active = vi
+      .spyOn(document, "activeElement", "get")
+      .mockReturnValue(null);
+    expect(focusOrigin()()).toBeUndefined();
+    active.mockRestore();
   });
 });

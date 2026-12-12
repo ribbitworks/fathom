@@ -144,13 +144,14 @@ describe("a record once its draft is discarded", () => {
     expect(back?.draft?.unpublished).toBeUndefined();
   });
 
-  it("is, under a private change over a published draft, as it is live, that draft going too", () => {
-    const live = discardedRecord(
+  it("is, under a private change over a published draft, as that draft makes it, only the private change going", () => {
+    const back = discardedRecord(
       privately({ changed: ["f1"], values: { f1: ["c3"] } }),
       liveGadgets,
     );
-    expect(live?.values).toEqual({ f1: ["c1"] });
-    expect(live?.draft).toBeUndefined();
+    expect(back?.values).toEqual({ f1: ["c2"] });
+    expect(back?.draft).toMatchObject({ changed: ["f1"], state: "waiting" });
+    expect(back?.draft?.unpublished).toBeUndefined();
   });
 
   it("is, under a private change over no published draft, as it is live", () => {
@@ -196,7 +197,7 @@ describe("a record once its draft is discarded", () => {
     expect(discardedRecord(adding(), liveGadgets)).toBeUndefined();
   });
 
-  it("is none under a private change over a published draft adding it", () => {
+  it("is, under a private change over a published draft adding it, as that draft adds it", () => {
     const changing = adding({
       unpublished: true,
       changed: ["f1"],
@@ -207,7 +208,11 @@ describe("a record once its draft is discarded", () => {
         changed: ["f1"],
       },
     });
-    expect(discardedRecord(changing, liveGadgets)).toBeUndefined();
+    expect(discardedRecord(changing, liveGadgets)?.draft).toMatchObject({
+      action: "created",
+      state: "waiting",
+      unpublished: undefined,
+    });
   });
 
   it("is none where the records as they are live leave it out", () => {

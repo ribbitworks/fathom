@@ -13,6 +13,7 @@ import {
 } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { DiscardDraftProvider } from "./discard-draft.tsx";
 import { RecordGrid } from "./record-grid.tsx";
 import type { RecordActions, RecordTable } from "./record-table.ts";
 import { type View, emptyView } from "./table-view.ts";
@@ -264,21 +265,23 @@ describe("a read-only table's own drafts", () => {
   }) {
     return render(
       <MantineProvider theme={testTheme}>
-        <RecordGrid
-          records={gadgets}
-          table={table}
-          fields={[]}
-          order={[]}
-          lists={[]}
-          canEdit={false}
-          canAdd={false}
-          rowActions={false}
-          canEditDrafts
-          canEditColumns={false}
-          view={view}
-          onView={noop}
-          actions={given}
-        />
+        <DiscardDraftProvider>
+          <RecordGrid
+            records={gadgets}
+            table={table}
+            fields={[]}
+            order={[]}
+            lists={[]}
+            canEdit={false}
+            canAdd={false}
+            rowActions={false}
+            canEditDrafts
+            canEditColumns={false}
+            view={view}
+            onView={noop}
+            actions={given}
+          />
+        </DiscardDraftProvider>
       </MantineProvider>,
     );
   }

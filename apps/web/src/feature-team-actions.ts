@@ -4,7 +4,6 @@
 // removing members, removing it, discarding or resending its draft, and its colour. Each change
 // saves as a draft, which can be undone.
 
-import { discardedWords, draftSubject } from "./draft-marks.ts";
 import type { FeatureTeam, FeatureTeams } from "@fathom/shared";
 import type { FeatureTeamActions, RefusedIn } from "./feature-team-panel.tsx";
 import {
@@ -18,8 +17,7 @@ import {
   withSavedTeams,
 } from "./feature-teams.ts";
 import { type Saved, useSaving } from "./saving.ts";
-import { useAskDiscard } from "./discard-draft.tsx";
-import { discardRemoves } from "./grid-drafts.ts";
+import { discardAsking, useAskDiscard } from "./discard-draft.tsx";
 
 export function useFeatureTeamActions(
   // Shows the team just added.
@@ -101,17 +99,25 @@ export function useFeatureTeamActions(
       );
     },
     discard: (team) => {
-      const subject = draftSubject(team.name, discardRemoves(team.draft));
-      askDiscard(team.draft, { subject, undoable: true }, () => {
-        saving({
-          next: (data) => data,
-          save: () => discardFeatureTeamDraft(team.id),
-          failure: `Fathom could not discard the draft of ${team.name}.`,
-          onSaved: (changeSetId, before) => {
-            done(discardedWords(subject), changeSetId, before);
+      discardAsking(
+        askDiscard,
+        {
+          draft: team.draft,
+          target: { kind: "feature-team", id: team.id },
+          name: team.name,
+        },
+        {
+          save: (failure, onSaved) => {
+            saving({
+              next: (data) => data,
+              save: () => discardFeatureTeamDraft(team.id),
+              failure,
+              onSaved,
+            });
           },
-        });
-      });
+          done,
+        },
+      );
     },
     resubmit: (team) => {
       saveTeam(

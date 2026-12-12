@@ -2,7 +2,8 @@
 
 // UI test of discarding a submitted draft from a row's menu: it asks first, Cancel and Esc leave the
 // draft and send nothing, and Discard takes the draft away at once, saying so with Undo, which puts
-// it back. Each run renames someone to a name of its own, and takes its draft back afterwards.
+// it back; a private change over a submitted draft is discarded alone, without asking. Each run
+// renames someone to a name of its own, and takes its draft back afterwards.
 
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
@@ -116,6 +117,55 @@ test("asks before discarding a submitted draft, then takes it away at once, with
     await page.getByRole("button", { name: "Undo" }).click();
     await expect.poll(drafted).toMatchObject({ state: "waiting" });
   } finally {
+    await send(page, "DELETE", `/api/people/${id}/draft`);
+  }
+});
+
+test("discards only a private change over a submitted draft, without asking", async ({
+  page,
+}) => {
+  // Given a person whose rename waits for approval, renamed again privately
+  const { id, renamed } = await waitingRename(page);
+  const changedAgain = `${renamed} Private`;
+  try {
+    await ok(
+      send(page, "PATCH", `/api/people/${id}`, { preferredName: changedAgain }),
+    );
+    await page.goto(`/people?search=${encodeURIComponent(renamed)}`);
+    const grid = page.getByRole("grid", { name: "People" });
+    const sent = changesSent(page);
+
+    // When Discard private change is chosen in its row's menu
+    await grid
+      .getByRole("gridcell")
+      .filter({ hasText: changedAgain })
+      .first()
+      .hover();
+    await grid
+      .getByRole("button", { name: `Actions for ${changedAgain}`, exact: true })
+      .first()
+      .click();
+    await page
+      .getByRole("menuitem", { name: "Discard private change" })
+      .click();
+
+    // Then nothing asks, the private name goes, and the submitted rename still waits
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(grid.getByText(changedAgain)).toHaveCount(0);
+    await expect(
+      grid.getByRole("gridcell").filter({ hasText: renamed }).first(),
+    ).toBeVisible();
+    expect(sent).toEqual([`DELETE /api/people/${id}/draft`]);
+    const shown = async () =>
+      (
+        (await send(page, "GET", "/api/people")).body as { people: PersonRow[] }
+      ).people.find((one) => one.id === id);
+    await expect.poll(shown).toMatchObject({
+      preferredName: renamed,
+      draft: { state: "waiting" },
+    });
+  } finally {
+    await send(page, "DELETE", `/api/people/${id}/draft`);
     await send(page, "DELETE", `/api/people/${id}/draft`);
   }
 });

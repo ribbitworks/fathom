@@ -2,8 +2,8 @@
 
 // The Lists page: every list in one table, and the selected list's choices in a side panel.
 
-import { discardedWords, draftSubject } from "./draft-marks.ts";
-import { useAskDiscard } from "./discard-draft.tsx";
+import { discardRemoves } from "./grid-drafts.ts";
+import { discardAsking, useAskDiscard } from "./discard-draft.tsx";
 import { LoadProblem } from "./load-problem.tsx";
 import {
   type Choice,
@@ -446,26 +446,29 @@ export function ListsPage({
         publishDraft(selectionOf(what));
       }),
     discard: (what) => {
-      const gone =
-        what.kind === "list" && what.list.draft?.action === "created";
       const draft =
         what.kind === "choice"
           ? what.choice.draft
           : what.kind === "order"
             ? what.list.orderDraft
             : what.list.draft;
-      const adding =
-        what.kind === "choice" ? what.choice.draft?.action === "created" : gone;
-      const subject = draftSubject(draftName(what), adding);
-      askDiscard(draft, { subject, undoable: true }, () => {
-        if (gone) closePanel(what.list);
-        save({
-          next: (current) => withoutDraft(current, what),
-          save: () => discardListDraft(targetOf(what)),
-          failure: `Fathom could not discard the draft of ${draftName(what)}.`,
-          onSaved: (changeSetId, before) => {
+      const gone = what.kind === "list" && discardRemoves(draft);
+      discardAsking<List[]>(
+        askDiscard,
+        { draft, target: targetOf(what), name: draftName(what) },
+        {
+          save: (failure, onSaved) => {
+            if (gone) closePanel(what.list);
+            save({
+              next: (current) => withoutDraft(current, what),
+              save: () => discardListDraft(targetOf(what)),
+              failure,
+              onSaved,
+            });
+          },
+          done: (words, changeSetId, before) => {
             done(
-              discardedWords(subject),
+              words,
               changeSetId,
               before,
               undefined,
@@ -476,8 +479,8 @@ export function ListsPage({
                 : undefined,
             );
           },
-        });
-      });
+        },
+      );
     },
     resubmit: (what) => {
       save({

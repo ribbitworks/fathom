@@ -7,6 +7,7 @@ import { MantineProvider } from "@mantine/core";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { DiscardDraftProvider } from "./discard-draft.tsx";
 import { RecordPanel } from "./record-details.tsx";
 import { RecordGrid } from "./record-grid.tsx";
 import type { RecordActions, RecordTable } from "./record-table.ts";
@@ -53,37 +54,39 @@ function renderPanel({
 }) {
   return render(
     <MantineProvider theme={testTheme}>
-      <RecordGrid
-        records={gadgets}
-        table={table}
-        fields={[]}
-        order={[]}
-        lists={[]}
-        canEdit={canEdit}
-        canEditColumns={false}
-        view={emptyView}
-        onView={noop}
-        actions={given}
-        panels={[
-          {
-            key: "details",
-            id: "gadget-panel",
-            name: "details",
-            node: (
-              <RecordPanel
-                id="gadget-panel"
-                titleId="gadget-panel-title"
-                recordId={shown}
-                title={`Gadget ${shown}`}
-                narrow={false}
-                onClose={noop}
-              >
-                Details
-              </RecordPanel>
-            ),
-          },
-        ]}
-      />
+      <DiscardDraftProvider>
+        <RecordGrid
+          records={gadgets}
+          table={table}
+          fields={[]}
+          order={[]}
+          lists={[]}
+          canEdit={canEdit}
+          canEditColumns={false}
+          view={emptyView}
+          onView={noop}
+          actions={given}
+          panels={[
+            {
+              key: "details",
+              id: "gadget-panel",
+              name: "details",
+              node: (
+                <RecordPanel
+                  id="gadget-panel"
+                  titleId="gadget-panel-title"
+                  recordId={shown}
+                  title={`Gadget ${shown}`}
+                  narrow={false}
+                  onClose={noop}
+                >
+                  Details
+                </RecordPanel>
+              ),
+            },
+          ]}
+        />
+      </DiscardDraftProvider>
     </MantineProvider>,
   );
 }

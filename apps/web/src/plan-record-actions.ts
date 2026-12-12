@@ -3,7 +3,6 @@
 // What the plan's tables and details panels do to their records: add, change, remove, discard and
 // resubmit them, and ask to decide their drafts.
 
-import { draftSubject } from "./draft-marks.ts";
 import type {
   Asking,
   DecidedKind,
@@ -16,8 +15,7 @@ import type {
 } from "@fathom/shared";
 import { allOf, withRemovalReason } from "@fathom/shared";
 import type { CellChange } from "./cell-kinds.tsx";
-import { type AskDiscard, notifyDiscarded } from "./discard-draft.tsx";
-import { discardRemoves } from "./grid-drafts.ts";
+import { type AskDiscard, discardAsking } from "./discard-draft.tsx";
 import { type Decision, decisionFor } from "./draft-decisions.ts";
 import { draftSentAgain, type DraftSelection, noDrafts } from "./drafts.ts";
 import type { MilestoneMenu } from "./plan-record-details.tsx";
@@ -83,21 +81,29 @@ export function planRecordActions({
     );
   };
 
-  // The plan's discards can't be undone, so none is offered.
   const discard = (type: PlanRecordKind, record: PlanRecord) => {
-    const subject = draftSubject(record.name, discardRemoves(record.draft));
-    askDiscard(record.draft, { subject, undoable: false }, () => {
-      save({
-        next: (plan) => withRecord(plan, type, record.id, discarded),
-        save: async () =>
-          planSaved(await discardRecordDraft({ type, id: record.id })),
-        failure: `Fathom could not discard the draft of ${record.name}.`,
-        onSaved: (changeSetId, before) => {
-          undoable(null, before);
-          notifyDiscarded(subject, changeSetId);
+    discardAsking(
+      askDiscard,
+      {
+        draft: record.draft,
+        target: { kind: "record", ref: { type, id: record.id } },
+        name: record.name,
+      },
+      {
+        save: (failure, onSaved) => {
+          save({
+            next: (plan) => withRecord(plan, type, record.id, discarded),
+            save: async () =>
+              planSaved(await discardRecordDraft({ type, id: record.id })),
+            failure,
+            onSaved: (changeSetId, before) => {
+              undoable(null, before);
+              onSaved(changeSetId, before);
+            },
+          });
         },
-      });
-    });
+      },
+    );
   };
 
   const changeReason = (
