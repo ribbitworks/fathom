@@ -48,6 +48,7 @@ import { hiddenPeople } from "./listed-people.ts";
 import { changeAsToday, teamRowShowsNoOne } from "./feature-team-told.ts";
 import { readToday } from "./settings.ts";
 import { personTier } from "./person-tiers.ts";
+import { readOnce } from "./planning-records.ts";
 import { columnsWithAdded } from "./added-columns.ts";
 import { linkedIdsOf } from "./column-types.ts";
 import {
@@ -211,7 +212,10 @@ async function asToldTo(
   actor: Actor,
   rows: readonly StoredChange[],
 ): Promise<Map<StoredChange, StoredChange>> {
-  if (seesField(actor, "featureTeamDates")) {
+  if (
+    seesField(actor, "featureTeamDates") ||
+    rows.every(({ peopleDays }) => peopleDays == null)
+  ) {
     return new Map(rows.map((row) => [row, row]));
   }
   const today = await readToday(database);
@@ -223,11 +227,19 @@ async function asToldTo(
   );
 }
 
+type TierNow = () => Promise<(field: string) => Tier>;
+
+// Each column's tier now, read only when a change in a column is judged, and then once.
+const columnTiersNow = (database: HistoryReader): TierNow =>
+  readOnce(async () =>
+    personTier(await columnsWithAdded(database, undefined), []),
+  );
+
 async function namedRows(
   database: HistoryReader,
   actor: Actor,
   made: readonly StoredChange[],
-  tierNow: (field: string) => Tier,
+  tierNow: TierNow,
   messages: MessageRule = noMessages,
 ): Promise<Named> {
   const { subjects } = messages;
@@ -366,7 +378,7 @@ export async function shownChanges(
   rows: readonly StoredChange[],
   tables: ReadonlyMap<string, ColumnTable>,
 ): Promise<Map<StoredChange, ChangedField | undefined>> {
-  const tierNow = personTier(await columnsWithAdded(database, undefined), []);
+  const tierNow = columnTiersNow(database);
   const told = await asToldTo(
     database,
     actor,
@@ -428,7 +440,7 @@ async function readBatch(
   mayShow: SQL,
   before: string | undefined,
   limit: number,
-  tierNow: (field: string) => Tier,
+  tierNow: TierNow,
   reads: (subjects: readonly Subject[]) => Promise<ReadonlySet<Subject>>,
 ): Promise<Batch> {
   const sets = await database
@@ -574,7 +586,7 @@ export async function historyShowsRemoval(
     database,
     actor,
     removals.map(({ row }) => row),
-    personTier(await columnsWithAdded(database, undefined), []),
+    columnTiersNow(database),
   );
   return visible.length > 0;
 }
@@ -592,7 +604,7 @@ export async function readChangeHistory(
   const mayShow = changesShownTo(actor);
   const words = searchWords(search);
   // Each column's tier now, read once for every batch.
-  const tierNow = personTier(await columnsWithAdded(database, undefined), []);
+  const tierNow = columnTiersNow(database);
   // Who reads each discussion, with any page it needs read once for every batch.
   const reads = discussionReader(database, actor);
   const found: Batch["entries"] = [];

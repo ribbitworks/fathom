@@ -5,7 +5,7 @@
 
 import { changes, changeSets, inChunks } from "@fathom/db";
 import { type DraftKind, mostSensitive, type Tier } from "@fathom/shared";
-import { and, eq, inArray, notExists, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { storedTier } from "../access.ts";
 import type { StoredChange, Transaction } from "./changes.ts";
@@ -33,6 +33,25 @@ export async function readDraftNow(
   const found = new Map<string, StoredChange[]>();
   const roles = new Map<string, string | null>();
   for (const chunk of inChunks([...ids])) {
+    // Each field's last live change, found once rather than looked for again for every draft change.
+    const lastLive = transaction
+      .selectDistinctOn([live.recordId, live.field], {
+        recordId: live.recordId,
+        field: live.field,
+        madeAt: liveSet.madeAt,
+        id: live.id,
+      })
+      .from(live)
+      .innerJoin(liveSet, eq(liveSet.id, live.changeSetId))
+      .where(
+        and(
+          eq(live.recordType, recordType),
+          inArray(live.recordId, chunk),
+          eq(live.draft, false),
+        ),
+      )
+      .orderBy(live.recordId, live.field, desc(liveSet.madeAt), desc(live.id))
+      .as("last_live");
     const rows = await transaction
       .select({
         change: changes,
@@ -41,6 +60,13 @@ export async function readDraftNow(
       })
       .from(changes)
       .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
+      .leftJoin(
+        lastLive,
+        and(
+          eq(lastLive.recordId, changes.recordId),
+          eq(lastLive.field, changes.field),
+        ),
+      )
       .where(
         and(
           eq(changes.recordType, recordType),
@@ -49,20 +75,9 @@ export async function readDraftNow(
           // Changes nobody else sees yet are no part of the published draft.
           eq(changeSets.private, false),
           notGivenUp,
-          notExists(
-            transaction
-              .select({ one: sql`1` })
-              .from(live)
-              .innerJoin(liveSet, eq(liveSet.id, live.changeSetId))
-              .where(
-                and(
-                  eq(live.recordType, changes.recordType),
-                  eq(live.recordId, changes.recordId),
-                  eq(live.field, changes.field),
-                  eq(live.draft, false),
-                  sql`${placeMade(liveSet.madeAt, live.id)} > ${placeMade(changeSets.madeAt, changes.id)}`,
-                ),
-              ),
+          or(
+            isNull(lastLive.id),
+            sql`${placeMade(lastLive.madeAt, lastLive.id)} < ${placeMade(changeSets.madeAt, changes.id)}`,
           ),
         ),
       )
