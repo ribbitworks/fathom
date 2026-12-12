@@ -849,4 +849,58 @@ describe("a person's draft from their details and their row", () => {
       ).map(({ drafts }) => drafts.people),
     ).toEqual([["p1"]]);
   });
+
+  it("turns Submit off in a person's row while another's waiting draft holds their change, saying whose", async () => {
+    // Given the user's own change to a person, held by another account's waiting draft
+    const fetch = await openPeople({
+      "GET /api/people": () =>
+        Response.json({
+          people: [
+            { ...avery, draft: { ...changedName, unpublished: true } },
+            blake,
+          ],
+          fields: [site, role],
+          order,
+        }),
+      "GET /api/unpublished": () =>
+        Response.json({
+          changes: [
+            {
+              subject: "the person Avery Fictional",
+              action: "changed",
+              key: "person p1",
+              linked: [],
+              heldBy: {
+                names: ["Engineering Operations Manager"],
+                submittedAt: "2026-12-11T10:00:00Z",
+              },
+            },
+          ],
+        }),
+    });
+    const why = "Engineering Operations Manager's draft is waiting.";
+
+    // Then the changed value's ring says so in its tip
+    const row = (await screen.findByText("Avery Fictional")).closest("tr");
+    await waitFor(() => {
+      expect(
+        [...(row?.querySelectorAll("[data-tip]") ?? [])].some((marked) =>
+          marked.getAttribute("data-tip")?.endsWith(`. ${why}`),
+        ),
+      ).toBe(true);
+    });
+
+    // And Submit for approval… in their row's menu is turned off, saying why under it
+    await userEvent.click(rowActions("Avery Fictional"));
+    const submit = await screen.findByRole("menuitem", {
+      name: "Submit for approval…",
+    });
+    expect(submit.getAttribute("aria-disabled")).toBe("true");
+    expect(
+      document.getElementById(submit.getAttribute("aria-describedby") ?? "")
+        ?.textContent,
+    ).toBe(why);
+    await userEvent.click(submit);
+    expect(bodyOf(fetch, "POST", "/api/unpublished/publish")).toEqual([]);
+  });
 });

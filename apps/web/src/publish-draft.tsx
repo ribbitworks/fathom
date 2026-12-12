@@ -5,8 +5,8 @@
 
 import type { DraftsAsked, Unpublished } from "@fathom/shared";
 import { Modal, Stack, Text } from "@mantine/core";
-import { useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, createContext, useContext } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { type ReactNode, createContext, useContext, useMemo } from "react";
 import { useSteady } from "./steady.ts";
 import { describeProblem } from "./api.ts";
 import { CountedList } from "./counted-list.tsx";
@@ -19,6 +19,7 @@ import {
   changeCount,
   changeWords,
   couldNotPublish,
+  heldSubmit,
 } from "./unpublished-words.ts";
 import { askedAmong, publishedAlong } from "./unpublished-links.ts";
 
@@ -30,6 +31,23 @@ const PublishDraftContext = createContext<PublishDraft | undefined>(undefined);
 
 // How the user's own draft is published from a record's menu, or none where it can't be.
 export const usePublishDraft = () => useContext(PublishDraftContext);
+
+type HeldReason = (asked: DraftsAsked) => string | undefined;
+
+const HeldReasonContext = createContext<HeldReason | undefined>(undefined);
+
+// Why Submit of the user's own draft asked for is turned off, given what it asks for: another
+// account's waiting draft holds it, or one it goes with. None where the user makes no drafts.
+export const useHeldReason = () => useContext(HeldReasonContext);
+
+// The same, from the user's private changes as last read.
+function heldReasonIn(changes: Unpublished["changes"]): HeldReason {
+  return (asked) => {
+    const chosen = askedAmong(changes, asked).map(({ key }) => key);
+    const along = publishedAlong(changes, asked).map(({ key }) => key);
+    return heldSubmit(changes, [...chosen, ...along], chosen).reason;
+  };
+}
 
 interface Asking {
   asked: DraftsAsked;
@@ -77,11 +95,15 @@ export function PublishDraftProvider({
   // The same while the page is shown, so the tables that offer it needn't be drawn again whenever
   // the address changes.
   const publishDraft = useSteady(publishing);
+  const { data } = useQuery({ ...unpublishedQuery, enabled: publishes });
+  const heldReason = useMemo(() => heldReasonIn(data?.changes ?? []), [data]);
   const asking = question.dialog;
   const along = asking?.along ?? [];
   return (
     <PublishDraftContext.Provider value={publishes ? publishDraft : undefined}>
-      {children}
+      <HeldReasonContext.Provider value={publishes ? heldReason : undefined}>
+        {children}
+      </HeldReasonContext.Provider>
       <Modal
         opened={question.opened}
         onClose={question.close}

@@ -166,8 +166,9 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     | "liveById"
     | "sharedById"
   > & {
-    // How the user publishes their own draft, where they can.
+    // How the user publishes their own draft, where they can, and why they can't yet.
     publishDraft: PublishDraft | undefined;
+    heldReason: ((asked: DraftSelection) => string | undefined) | undefined;
   },
 ) {
   const {
@@ -203,6 +204,7 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     liveById,
     sharedById,
     publishDraft,
+    heldReason,
   } = grid;
   // Whether a row has a menu: a record with anything in it to offer, or a new row with something in
   // it to clear.
@@ -325,7 +327,8 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
             {ownDraft !== undefined &&
               publishDraft !== undefined &&
               offer.publish && (
-                <Menu.Item
+                <ReasonedItem
+                  reason={heldReason?.(publishedOf(record, ownDraft))}
                   onClick={() => {
                     publishDraft(
                       publishedOf(record, ownDraft),
@@ -335,7 +338,7 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
                   }}
                 >
                   {submitWords}
-                </Menu.Item>
+                </ReasonedItem>
               )}
             {ownDraft !== undefined && offer.resubmit && (
               <Menu.Item
@@ -556,8 +559,17 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     setPointedAt(opened);
     setMenuFor(opened);
   };
+  // Why the user's own private change of a record can't be submitted yet, as its marks' tips add.
+  const heldOf = (record: Rec): string | undefined => {
+    const own = ownDraftOf(record);
+    return own?.unpublished === true
+      ? heldReason?.(publishedOf(record, own))
+      : undefined;
+  };
+
   return {
     hasRowMenu,
+    heldOf,
     rowMenuItems,
     panelMenuItems,
     rowMenu,

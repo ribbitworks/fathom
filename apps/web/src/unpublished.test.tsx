@@ -161,10 +161,55 @@ describe("private changes", () => {
     await choose(1, /^Submit .* for approval…$/);
     expect(
       await screen.findByText(
-        "Nothing was submitted. 1 change waits for another's draft.",
+        "Nothing was submitted. 1 change waits for another draft.",
       ),
     ).toBeDefined();
     expect(await privateButton(1)).toBeDefined();
+  });
+
+  // Changes, the first held by the Engineering Operations Manager's waiting draft.
+  const held = (total: number) => () =>
+    Response.json({
+      changes: Array.from({ length: total }, (_, index) => ({
+        subject: `Fictional Person ${String(index + 1)}`,
+        action: "changed",
+        key: `person p${String(index + 1)}`,
+        linked: [],
+        ...(index === 0 && {
+          heldBy: {
+            names: ["Engineering Operations Manager"],
+            submittedAt: "2026-12-11T10:00:00Z",
+          },
+        }),
+      })),
+    });
+
+  it("counts only the changes Submit sends, naming under it whose draft the rest wait for", async () => {
+    await openHelp({ "GET /api/unpublished": held(3) });
+    await userEvent.click(await privateButton(3));
+    const submit = await screen.findByRole("menuitem", {
+      name: "Submit 2 changes for approval…",
+    });
+    expect(submit.getAttribute("aria-disabled")).toBeNull();
+    const note = screen.getByText(
+      "1 waits for Engineering Operations Manager's draft.",
+    );
+    expect(submit.getAttribute("aria-describedby")).toBe(note.id);
+  });
+
+  it("turns Submit off, saying whose draft is waiting, where every change waits", async () => {
+    const fetch = await openHelp({ "GET /api/unpublished": held(1) });
+    await userEvent.click(await privateButton(1));
+    const submit = await screen.findByRole("menuitem", {
+      name: "Submit 1 change for approval…",
+    });
+    expect(submit.getAttribute("aria-disabled")).toBe("true");
+    const reason = screen.getByText(
+      "Engineering Operations Manager's draft is waiting.",
+    );
+    expect(submit.getAttribute("aria-describedby")).toBe(reason.id);
+    await userEvent.click(submit);
+    expect(posted(fetch, "/api/unpublished/publish")).toBe(false);
   });
 
   it("names ten and counts the rest, and says one change", async () => {

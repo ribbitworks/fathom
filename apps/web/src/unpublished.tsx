@@ -30,7 +30,12 @@ import {
 import { AppMenu } from "./app-menu.tsx";
 import { useDialogState } from "./dialog-actions.tsx";
 import { focusSoon } from "./focus.ts";
-import { MenuTitle, UnpublishedNote } from "./draft-details.tsx";
+import {
+  MenuNote,
+  MenuTitle,
+  ReasonedItem,
+  UnpublishedNote,
+} from "./draft-details.tsx";
 import { notifyFailure, notifySuccess } from "./notices.tsx";
 import { count } from "./numbers.ts";
 import { PhraseText } from "./phrase.tsx";
@@ -43,6 +48,7 @@ import {
   changeCount,
   changeWords,
   couldNotPublish,
+  heldSubmit,
   publishedWords,
 } from "./unpublished-words.ts";
 
@@ -340,6 +346,11 @@ export function UnpublishedControl() {
     ({ key }) => long || !going.has(key),
   );
   const total = changeCount(changes.length);
+  const held = heldSubmit(
+    changes,
+    changes.map(({ key }) => key),
+  );
+  const noteId = useId();
   const backToMenu = () => {
     focusSoon(menuId);
   };
@@ -381,14 +392,28 @@ export function UnpublishedControl() {
                 </Text>
               )}
               <Menu.Divider />
-              <Menu.Item
-                disabled={busy}
-                onClick={() => {
-                  publish.mutate(undefined, backToMenu);
-                }}
-              >
-                Submit {total} for approval…
-              </Menu.Item>
+              {held.reason === undefined ? (
+                <>
+                  <Menu.Item
+                    disabled={busy}
+                    aria-describedby={
+                      held.note === undefined ? undefined : noteId
+                    }
+                    onClick={() => {
+                      publish.mutate(undefined, backToMenu);
+                    }}
+                  >
+                    Submit {changeCount(held.goes)} for approval…
+                  </Menu.Item>
+                  {held.note !== undefined && (
+                    <MenuNote id={noteId}>{held.note}</MenuNote>
+                  )}
+                </>
+              ) : (
+                <ReasonedItem reason={held.reason}>
+                  Submit {total} for approval…
+                </ReasonedItem>
+              )}
               <Menu.Item
                 onClick={() => {
                   void navigate({

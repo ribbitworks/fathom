@@ -28,7 +28,7 @@ import {
 import { useTableNoteAddress } from "./grid-note-address.ts";
 import { firstBodyRow, gridRows } from "./grid-row.tsx";
 import { PanelMenusContext } from "./panel-menu.tsx";
-import { usePublishDraft } from "./publish-draft.tsx";
+import { useHeldReason, usePublishDraft } from "./publish-draft.tsx";
 import { gridSaving } from "./grid-saving.ts";
 import { useRowReuse } from "./grid-row-reuse.ts";
 import {
@@ -131,7 +131,11 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
   const withSaving = { ...saving, ...useFilePasting(saving) };
   const withMenus = {
     ...withSaving,
-    ...rowMenus({ ...withSaving, publishDraft: usePublishDraft() }),
+    ...rowMenus({
+      ...withSaving,
+      publishDraft: usePublishDraft(),
+      heldReason: useHeldReason(),
+    }),
   };
   const withEditing = { ...withMenus, ...gridEditing(withMenus) };
   useTableNoteAddress(withEditing);

@@ -3,7 +3,13 @@
 // Unit tests for what publishing did, in words.
 
 import { describe, expect, it } from "vitest";
-import { publishedWords } from "./unpublished-words.ts";
+import {
+  heldReason,
+  heldReasons,
+  heldSubmit,
+  publishedWords,
+  waitsLine,
+} from "./unpublished-words.ts";
 
 describe("what publishing did", () => {
   it("says nothing was published where all of it was given up", () => {
@@ -27,19 +33,127 @@ describe("what publishing did", () => {
   });
 
   it.each([
-    [0, 0, 1, "Nothing was submitted. 1 change waits for another's draft."],
-    [0, 0, 2, "Nothing was submitted. 2 changes wait for another's draft."],
-    [2, 0, 1, "Submitted 2 changes. 1 waits for another's draft."],
+    [0, 0, 1, "Nothing was submitted. 1 change waits for another draft."],
+    [0, 0, 2, "Nothing was submitted. 2 changes wait for another draft."],
+    [2, 0, 1, "Submitted 2 changes. 1 waits for another draft."],
     [
       1,
       1,
       2,
-      "Submitted 1 change. 1 needs another role. 2 wait for another's draft.",
+      "Submitted 1 change. 1 needs another role. 2 wait for another draft.",
     ],
   ])(
-    "says it submitted %i, left %i for another role and %i for another's draft",
+    "says it submitted %i, left %i for another role and %i for another draft",
     (total, left, waiting, words) => {
       expect(publishedWords({ total, left, waiting })).toBe(words);
     },
   );
+});
+
+describe("why a change waits", () => {
+  it.each([
+    [["Ana Brandt"], false, "Ana Brandt's draft is waiting."],
+    [
+      ["Ana Brandt", "Kai Lindqvist"],
+      false,
+      "Drafts by Ana Brandt and Kai Lindqvist are waiting.",
+    ],
+    [[], true, "Another draft is waiting."],
+    [
+      ["Ana Brandt"],
+      true,
+      "Drafts by Ana Brandt and someone else are waiting.",
+    ],
+  ])("names the holders %j, unnamed %s", (names, unnamed, words) => {
+    expect(heldReason({ names, unnamed })).toBe(words);
+  });
+
+  it.each([
+    [1, ["Ana Brandt"], false, "1 waits for Ana Brandt's draft."],
+    [
+      2,
+      ["Ana Brandt", "Kai Lindqvist"],
+      false,
+      "2 wait for drafts by Ana Brandt and Kai Lindqvist.",
+    ],
+    [1, [], true, "1 waits for another draft."],
+  ])("counts %i waiting for %j, unnamed %s", (total, names, unnamed, words) => {
+    expect(waitsLine(total, { names, unnamed })).toBe(words);
+  });
+});
+
+describe("what a Submit control says of held changes", () => {
+  const change = (key: string, names?: string[]) => ({
+    subject: key,
+    action: "changed" as const,
+    key,
+    linked: [],
+    ...(names === undefined
+      ? {}
+      : { heldBy: { names, submittedAt: "2026-12-11T10:00:00Z" } }),
+  });
+  const changes = [
+    change("person p1", ["Ana Brandt"]),
+    change("person p2"),
+    change("person p3"),
+  ];
+  const keys = changes.map(({ key }) => key);
+
+  it("counts all where none is held", () => {
+    expect(heldSubmit(changes.slice(1), keys.slice(1))).toEqual({ goes: 2 });
+  });
+
+  it("counts those that go, with a note for those that wait", () => {
+    expect(heldSubmit(changes, keys)).toEqual({
+      goes: 2,
+      note: "1 waits for Ana Brandt's draft.",
+    });
+  });
+
+  it("turns it off, saying why, where every change counted waits", () => {
+    expect(heldSubmit(changes, keys, ["person p1"])).toEqual({
+      goes: 0,
+      reason: "Ana Brandt's draft is waiting.",
+    });
+  });
+});
+
+describe("why each change waits", () => {
+  it("names the holder of a held change, and of one a change uses", () => {
+    const at = "2026-12-11T10:00:00Z";
+    const changes = [
+      {
+        subject: "the person Avery Fictional",
+        action: "changed" as const,
+        key: "person p1",
+        linked: ["list-item c1"],
+      },
+      {
+        subject: "the choice North in Sites",
+        action: "created" as const,
+        key: "list-item c1",
+        linked: [],
+        heldBy: { names: ["Ana Brandt"], submittedAt: at },
+      },
+      {
+        subject: "the feature Offline Sync",
+        action: "changed" as const,
+        key: "feature f1",
+        linked: [],
+      },
+    ];
+
+    expect(heldReasons(changes)).toEqual(
+      new Map([
+        [
+          "person p1",
+          { reason: "Ana Brandt's draft is waiting.", submittedAt: at },
+        ],
+        [
+          "list-item c1",
+          { reason: "Ana Brandt's draft is waiting.", submittedAt: at },
+        ],
+      ]),
+    );
+  });
 });

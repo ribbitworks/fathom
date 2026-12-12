@@ -21,7 +21,12 @@ import {
 } from "./draft-details.tsx";
 import { decidable, type DraftSelection, noDrafts } from "./drafts.ts";
 import { focusSoon } from "./focus.ts";
-import { type ListDraftActions, publishing } from "./list-drafts.tsx";
+import {
+  type ListDraftActions,
+  publishing,
+  selectionOf,
+} from "./list-drafts.tsx";
+import { useHeldReason } from "./publish-draft.tsx";
 import { withRetiring } from "./lists.ts";
 import { draftOffer, offersDraft } from "./menu-offer.ts";
 import { shortcutsFor } from "./menu-shortcuts.ts";
@@ -102,6 +107,7 @@ export function ChoiceMenu({
     choiceDraft === undefined
       ? undefined
       : publishing(draftActions, choiceDraft, on);
+  const heldReason = useHeldReason();
   // A choice a draft removes offers only what can be done with the draft.
   const editable = canEdit && !removedChoice(choice);
   const keptFor = lastKept(list, choice);
@@ -210,7 +216,12 @@ export function ChoiceMenu({
           <>
             {editable && <Menu.Divider />}
             {choiceOffer.publish && submit !== undefined && (
-              <Menu.Item onClick={act(submit)}>{submitWords}</Menu.Item>
+              <ReasonedItem
+                reason={heldReason?.(selectionOf(on))}
+                onClick={act(submit)}
+              >
+                {submitWords}
+              </ReasonedItem>
             )}
             {choiceOffer.resubmit && (
               <Menu.Item

@@ -8,6 +8,7 @@ import {
   type Asking,
   draftKeysOf,
   type DraftsTab,
+  type Unpublished,
 } from "@fathom/shared";
 import { Button, Loader, Stack, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
@@ -47,7 +48,9 @@ import { TableTips } from "./table-tips.tsx";
 import type { View } from "./table-view.ts";
 import { DiscardChangesModal, useUnpublishedActions } from "./unpublished.tsx";
 import { unpublishedQuery } from "./unpublished-read.ts";
-import { changeCount } from "./unpublished-words.ts";
+import { changeCount, heldReasons, heldSubmit } from "./unpublished-words.ts";
+import { publishedAlong } from "./unpublished-links.ts";
+import { reasonGap, RightReasonLine, useTurnedOff } from "./turned-off.tsx";
 
 const draftsKey = ["drafts"] as const;
 
@@ -119,6 +122,10 @@ export function DraftsPage({
       ),
     [unpublished.data],
   );
+  const held = useMemo(
+    () => heldReasons(unpublished.data?.changes ?? []),
+    [unpublished.data],
+  );
   const publishId = useId();
   const sent = useUnpublishedActions(() => {
     setDiscarding(undefined);
@@ -157,7 +164,7 @@ export function DraftsPage({
     content = <LoadProblem what="the drafts" onRetry={entries.retry} />;
   } else {
     const { all, drafted } = entries;
-    const every = ownDrafts.shown(draftRows(all, entries));
+    const every = ownDrafts.shown(draftRows(all, { ...entries, held }));
     // Whether the reader may decide a row's draft now.
     const decidesNow = (row: DraftRow) => entries.decidesNow(row.entry);
     const rows = every.filter((row) => isOnTab(tab, row, decidesNow));
@@ -304,8 +311,10 @@ export function DraftsPage({
           >
             Discard {changeCount(chosen.length)}…
           </Button>
-          <Button
+          <SubmitChosen
             id={publishId}
+            held={heldOfChosen(unpublished.data?.changes ?? [], chosen)}
+            total={chosen.length}
             disabled={sent.discard.isPending}
             loading={sent.publish.isPending}
             onClick={() => {
@@ -313,9 +322,7 @@ export function DraftsPage({
                 focusSoon(publishId);
               });
             }}
-          >
-            Submit {changeCount(chosen.length)}…
-          </Button>
+          />
         </>
       );
     } else if (chosen.length > 0 && tab === "decide") {
@@ -512,6 +519,56 @@ export function DraftsPage({
           setTicked(new Set());
         }}
       />
+    </Stack>
+  );
+}
+
+// What Submit says of the changes ticked: how many go, and why the rest wait for another's draft.
+function heldOfChosen(
+  changes: Unpublished["changes"],
+  chosen: readonly DraftRow[],
+) {
+  const ticked = chosen.map(({ id }) => id);
+  const along = publishedAlong(changes, selectionOf(chosen)).map(
+    ({ key }) => key,
+  );
+  return heldSubmit(changes, [...ticked, ...along], ticked);
+}
+
+// Submits the changes ticked, counting those that go. It is turned off, saying why under it, where
+// each waits for another's draft, and otherwise names under it those that wait.
+function SubmitChosen({
+  id,
+  held,
+  total,
+  disabled,
+  loading,
+  onClick,
+}: {
+  id: string;
+  held: ReturnType<typeof heldSubmit>;
+  total: number;
+  disabled: boolean;
+  loading: boolean;
+  onClick: () => void;
+}) {
+  const { control, line } = useTurnedOff(
+    held.reason ?? held.note,
+    RightReasonLine,
+  );
+  return (
+    <Stack gap={reasonGap} align="flex-end">
+      <Button
+        id={id}
+        {...(held.reason === undefined
+          ? { disabled, "aria-describedby": control["aria-describedby"] }
+          : control)}
+        loading={loading}
+        onClick={onClick}
+      >
+        Submit {changeCount(held.reason === undefined ? held.goes : total)}…
+      </Button>
+      {line}
     </Stack>
   );
 }

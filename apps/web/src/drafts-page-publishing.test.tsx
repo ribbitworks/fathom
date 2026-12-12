@@ -187,6 +187,73 @@ describe("publishing and discarding one's own changes on the Drafts page", () =>
     ]);
   });
 
+  // The same, with Blake Fictional's change using a change the page doesn't list, held by another
+  // account's waiting draft.
+  const heldAnswers = (): Answers => ({
+    "GET /api/unpublished": async () => {
+      const listed = (await linked(["Laptop"])().json()) as {
+        changes: { key: string }[];
+      };
+      return Response.json({
+        changes: [
+          ...listed.changes.map((change) =>
+            change.key === `person ${added.id}`
+              ? { ...change, linked: ["planned-hire h-unlisted"] }
+              : change,
+          ),
+          {
+            subject: "a planned hire",
+            action: "changed",
+            key: "planned-hire h-unlisted",
+            linked: [],
+            heldBy: {
+              names: ["Engineering Operations Manager"],
+              submittedAt: "2026-12-11T10:00:00Z",
+            },
+          },
+        ],
+      });
+    },
+  });
+
+  it("says in Reason whose draft holds a change, and when it was submitted in its tip", async () => {
+    await openOwn(["Laptop"], heldAnswers());
+    await screen.findByRole("checkbox", {
+      name: "Select the change to Blake Fictional",
+    });
+    const reason = await screen.findByText(
+      "Engineering Operations Manager's draft is waiting.",
+    );
+    expect(reason.closest("[data-tip]")?.getAttribute("data-tip")).toBe(
+      "Submitted Dec 11, 2026",
+    );
+  });
+
+  it("counts only the ticked changes Submit sends, turning it off where all of them wait", async () => {
+    await openOwn(["Laptop"], heldAnswers());
+    await screen.findByRole("checkbox", {
+      name: "Select the change to Blake Fictional",
+    });
+
+    // When the held change alone is ticked, Submit is turned off, saying why under it
+    await userEvent.click(box("Blake Fictional"));
+    const off = screen.getByRole("button", { name: "Submit 1 change…" });
+    expect(off).toHaveProperty("disabled", true);
+    expect(
+      document.getElementById(off.getAttribute("aria-describedby") ?? "")
+        ?.textContent,
+    ).toBe("Engineering Operations Manager's draft is waiting.");
+
+    // And with the list and its choice ticked too, it counts those two, naming under it the one that waits
+    await userEvent.click(box("Equipment"));
+    const on = screen.getByRole("button", { name: "Submit 2 changes…" });
+    expect(on).toHaveProperty("disabled", false);
+    expect(
+      document.getElementById(on.getAttribute("aria-describedby") ?? "")
+        ?.textContent,
+    ).toBe("1 waits for Engineering Operations Manager's draft.");
+  });
+
   it("ticks a change with every change linked to it, both ways, and unticks them together", async () => {
     // Given a list only drafted to be added, a choice added to it, and an unrelated change
     await openOwn();
