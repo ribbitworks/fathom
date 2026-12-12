@@ -12,6 +12,8 @@ import {
   missingRecord as missing,
   unique,
   errorOf,
+  ok,
+  sender,
 } from "./test-app.ts";
 import {
   test,
@@ -490,6 +492,45 @@ describe("projects", () => {
     await send("DELETE", `/api/projects/${project.id}`);
     await approve([{ type: "project", id: project.id }]);
     expect(await projectNamed(project.id)).toBeUndefined();
+  });
+
+  it("stay private with their milestones while another's waiting draft holds one, counting both as waiting", async () => {
+    // Given a live project whose milestone another account's submitted draft renames
+    const project = await addProject();
+    await addMilestone(project.id, { date: "2027-01-04" });
+    const id = String((await projectNamed(project.id)).milestones[0]?.id);
+    await approve([
+      { type: "project", id: project.id },
+      { type: "milestone", id },
+    ]);
+    const other = await test.signedIn("product-manager");
+    await ok(
+      await sender(() => test)(
+        other,
+        "PUT",
+        `/api/projects/${project.id}/milestones/${id}`,
+        { name: unique("Fictional Milestone"), date: "2027-01-04" },
+      ),
+    );
+
+    // And the project privately removed, with its milestone
+    await ok(
+      await send("DELETE", `/api/projects/${project.id}`, undefined, {
+        publish: false,
+      }),
+    );
+
+    // When the removal is submitted
+    const chosen = {
+      drafts: { records: [{ type: "project", id: project.id }] },
+    };
+    const response = await send("POST", "/api/unpublished/publish", chosen);
+
+    // Then nothing is submitted, and the project waits with the milestone it goes with
+    expect(response.statusCode, response.body).toBe(200);
+    expect(response.json()).toEqual({ total: 0, left: 0, waiting: 2 });
+    await ok(await send("POST", "/api/unpublished/discard", chosen));
+    await approve([{ type: "milestone", id }]);
   });
 
   it("only drafted to be added are discarded with their milestones", async () => {
