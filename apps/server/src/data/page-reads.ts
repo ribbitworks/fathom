@@ -74,15 +74,12 @@ export function seenPeopleColumns(database: Database, actor: Actor) {
 
 export const peopleReader = "people:view" satisfies Permission;
 
-// People's rows, with the columns People's page shows beside them when asked, read as of one moment.
-export function seenPeople(
-  database: Database,
-  actor: Actor,
-  on?: string,
-  withColumns = false,
-) {
+export function seenPeople(database: Database, actor: Actor) {
   requirePermission(actor, peopleReader);
-  return on === undefined
-    ? peopleReads.readPeople(database, actor, { withColumns })
-    : peopleReads.readPeopleOn(database, actor, on, { withColumns });
+  return peopleReads.readPeople(database, actor);
+}
+
+export function seenPeoplePage(database: Database, actor: Actor, on?: string) {
+  requirePermission(actor, peopleReader);
+  return peopleReads.readPeoplePage(database, actor, on);
 }

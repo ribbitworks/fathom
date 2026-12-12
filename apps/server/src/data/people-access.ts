@@ -51,7 +51,7 @@ import { readTeamMonths } from "./team-months.ts";
 import { recordPersonalView } from "./history.ts";
 import { type ChangeSetId, recordsChangedIn, type Saved } from "./changes.ts";
 import { readTimeZone, readToday } from "./settings.ts";
-import { seenPeople, seenPeopleColumns } from "./page-reads.ts";
+import { seenPeople, seenPeopleColumns, seenPeoplePage } from "./page-reads.ts";
 import type { PeopleRead } from "./people-table-reads.ts";
 import { columnEditor } from "./column-state.ts";
 
@@ -273,13 +273,12 @@ export function createHireAccess(database: Database): HireAccess {
 
 // People's rows as the actor sees them, today or on another day, recording any view of Personal
 // details or of the whole hiring plan.
-async function peopleViewed(
+async function peopleViewed<Read extends PeopleRead>(
   database: Database,
   actor: Actor,
-  on?: string,
-  withColumns = false,
+  reading: Promise<Read>,
 ) {
-  const read = await seenPeople(database, actor, on, withColumns);
+  const read = await reading;
   await recordViews(database, actor, {
     personal: read.includedPersonal,
     hiringPlan: read.hiringPlanViewed,
@@ -361,7 +360,8 @@ const savedPeople = (database: Database) =>
   savedRowsOf(
     database,
     ["person", "planned-hire"],
-    async (actor) => (await peopleViewed(database, actor)).people,
+    async (actor) =>
+      (await peopleViewed(database, actor, seenPeople(database, actor))).people,
     (row) => (row.manager ? [row.manager.id] : []),
   );
 
@@ -369,11 +369,15 @@ export function createPeopleAccess(database: Database): PeopleAccess {
   return {
     readColumns: async (actor) => seenPeopleColumns(database, actor),
     read: async (actor, on) => {
-      const read = await peopleViewed(database, actor, on, true);
+      const read = await peopleViewed(
+        database,
+        actor,
+        seenPeoplePage(database, actor, on),
+      );
       return {
         people: read.people,
-        // Asked for above.
-        ...(read.shownColumns as NonNullable<PeopleRead["shownColumns"]>),
+        fields: read.fields,
+        order: read.order,
         ...(read.positionHidden ? { positionHidden: true as const } : {}),
         ...(read.hiresFilled === undefined
           ? {}
