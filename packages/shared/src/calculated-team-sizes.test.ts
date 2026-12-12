@@ -11,6 +11,7 @@ import {
   calculationSchema,
   columnsUsed,
   isCalculatedType,
+  isTeamCalculatedType,
 } from "./calculations.ts";
 import { hasPlannedEffort, spanColumnsOf } from "./column-headings.ts";
 import { holdsDays } from "./people.ts";
@@ -95,9 +96,12 @@ describe("a team size or end date calculation", () => {
     ).toBe(false);
   });
 
-  it("is of a calculated type", () => {
+  it("is of a calculated type, and of the team types alone", () => {
     expect(isCalculatedType("calculated_team_size")).toBe(true);
     expect(isCalculatedType("calculated_end_date")).toBe(true);
+    expect(isTeamCalculatedType("calculated_team_size")).toBe(true);
+    expect(isTeamCalculatedType("calculated_end_date")).toBe(true);
+    expect(isTeamCalculatedType("calculated_date")).toBe(false);
   });
 
   it("is taken only by its own type", () => {

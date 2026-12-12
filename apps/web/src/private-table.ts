@@ -18,6 +18,7 @@ import {
   addedColumn,
   type AddedColumnSources,
   cellRequest,
+  workedOutWith,
 } from "./added-columns.ts";
 import type { CellChange } from "./cell-kinds.tsx";
 import { byChoice, holdsChoices } from "./choice-grouping.ts";
@@ -65,9 +66,11 @@ export function privateTable({
   onOpen: (row: PrivateRecord) => void;
 } & AddedColumnSources): PrivateTable {
   const fields = privateFields(page);
-  const columns = fields.map((field) =>
-    addedColumn<PrivateRecord, CellChange>(field, lists, fields, sources),
-  );
+  const columns = fields
+    .filter(workedOutWith(sources))
+    .map((field) =>
+      addedColumn<PrivateRecord, CellChange>(field, lists, fields, sources),
+    );
   const [first] = columns;
   const groupings = columns
     .filter((column) => holdsChoices(column))

@@ -12,7 +12,7 @@ import {
   monthsInQuarter,
 } from "@fathom/shared";
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useHeldUntilDrawn } from "./drawn-tables.ts";
 import { ApiError, forbidden, freshFor, getJson } from "./api.ts";
 import { decimal } from "./numbers.ts";
 import { type ColumnUnit, unitAmountWords } from "./table-view.ts";
@@ -68,12 +68,11 @@ export function useEffortConversions(
     staleTime: freshFor,
   });
   // The query is shared, so another reader's load or failure counts here only where needed.
-  const missing = needed && query.data === undefined;
-  const [drawnTable, setDrawnTable] = useState<string>();
-  const drawn = fields !== undefined && (drawnTable === table || !missing);
-  const nowDrawn = drawn ? table : undefined;
-  if (nowDrawn !== drawnTable) setDrawnTable(nowDrawn);
-  const holdsUp = missing && !drawn;
+  const holdsUp = useHeldUntilDrawn(
+    fields,
+    table,
+    needed && query.data === undefined,
+  );
   return {
     conversions: query.data ?? undefined,
     loading: holdsUp && query.isPending,

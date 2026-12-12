@@ -19,6 +19,7 @@ import {
   refuseClassGap,
   refuseLooserThan,
   refuseRemovingUsed,
+  refuseBringingBackLoop,
   refuseUnusableColumns,
   refuseWorkingFromItself,
   shownTiers,
@@ -57,14 +58,17 @@ export function checkedPageField(
     // The page's columns following this column that its maker no longer sees.
     hiddenUsers: ReadonlySet<string>;
     keptHidden: boolean;
-    // How a calculated column's unusable input is refused: as a bad request, or, putting one back,
-    // as a conflict with what has changed since.
-    refusal?: (message: string) => Error;
+    // Whether Undo is putting it back, so a refusal is a conflict with what has changed since.
+    undoing?: boolean;
   },
 ): Recorded {
+  const refusal = (message: string) =>
+    options.undoing === true
+      ? new ConflictError(message)
+      : new BadRequestError(message);
   const field = withLookupTable(state, asked);
   if (field.type === "lookup") {
-    if (!options.viaOnPage) throw new BadRequestError(chooseRecordColumnOnPage);
+    if (!options.viaOnPage) throw refusal(chooseRecordColumnOnPage);
     // Put back as it was taken away, it is read at the class of the column it shows, so only what
     // its maker sees is checked: never whether that column is still there, or its class.
     if (options.keptHidden) {
@@ -82,9 +86,9 @@ export function checkedPageField(
       typeof shows !== "string" ||
       (isAddedColumnId(shows) && !state.fields.has(shows))
     ) {
-      throw new BadRequestError(chooseShown);
+      throw refusal(chooseShown);
     }
-    refuseUnusableColumns(state, field);
+    refuseUnusableColumns(state, field, refusal);
     const seen = shownTiers(state, field, shows, options.dataClasses).every(
       (tier) =>
         seesPrivateColumn(options.access, {
@@ -92,12 +96,14 @@ export function checkedPageField(
           linkedTable: field.linkedTable,
         }),
     );
-    if (!seen) throw new BadRequestError(chooseShown);
+    if (!seen) throw refusal(chooseShown);
   }
   if (isCalculatedType(String(field.type))) {
     const page = pageOnly(state, options.pageColumnIds);
-    refuseUnusableColumns(page, field, options.refusal);
-    refuseWorkingFromItself(page, id, field, options.refusal);
+    refuseUnusableColumns(page, field, refusal);
+    if (options.undoing === true)
+      refuseBringingBackLoop(page, id, field, "remove");
+    else refuseWorkingFromItself(page, id, field);
   }
   refuseClassGap(state, id, field, options.dataClasses, options.hiddenUsers);
   return field;
@@ -116,16 +122,26 @@ const hiddenAmong = (
       !seesPrivateColumn(actor, other),
   );
 
-const hiddenFollowersOf = async (
+// The lookups and calculated columns following one of a page's columns that its maker no longer sees,
+// and those following them in turn, which are hidden too, as a column's class is at least as strict
+// as those it follows.
+async function hiddenFollowersOf(
   transaction: Transaction,
   actor: Actor,
   column: Pick<FieldRow, "id" | "pageId">,
-): Promise<ColumnInfo[]> =>
-  hiddenAmong(
-    await readPageColumns(transaction, String(column.pageId)),
-    actor,
-    column.id,
-  );
+): Promise<ColumnInfo[]> {
+  const pageColumns = await readPageColumns(transaction, String(column.pageId));
+  const found = new Map<string, ColumnInfo>();
+  const waiting = [column.id];
+  for (let id = waiting.pop(); id !== undefined; id = waiting.pop()) {
+    for (const hidden of hiddenAmong(pageColumns, actor, id)) {
+      if (found.has(hidden.id)) continue;
+      found.set(hidden.id, hidden);
+      waiting.push(hidden.id);
+    }
+  }
+  return [...found.values()];
+}
 
 const idsOf = (columns: readonly ColumnInfo[]) =>
   new Set(columns.map(({ id }) => id));
@@ -146,8 +162,9 @@ const pageOnly = (
   fieldDrafts: new Map(),
 });
 
-// A page's column as asked for, checked by checkedPageField. A column being added, or put back, is
-// followed by none yet, so only one that follows others is checked then.
+// A page's column as asked for, checked by checkedPageField. No column follows one being added, or
+// put back, yet, so then only a lookup, a calculated column, or a Record column a lookup may follow
+// is checked.
 export async function checkedPageColumn(
   transaction: Transaction,
   actor: Actor,
@@ -155,11 +172,11 @@ export async function checkedPageColumn(
   row: FieldRow,
   { adding = false, keptHidden = false, undoing = false } = {},
 ): Promise<FieldRow> {
-  const follows =
+  const checked =
     row.type === "lookup" ||
     row.type === "record" ||
     isCalculatedType(row.type);
-  if (adding && !follows) return row;
+  if (adding && !checked) return row;
   const pageColumns = await readPageColumns(transaction, pageId);
   const { linkedTable } = checkedPageField(
     await readColumnsState(transaction),
@@ -174,7 +191,7 @@ export async function checkedPageColumn(
       dataClasses: await readDataClasses(transaction),
       hiddenUsers: idsOf(hiddenAmong(pageColumns, actor, row.id)),
       keptHidden,
-      ...(undoing && { refusal: (message) => new ConflictError(message) }),
+      undoing,
     },
   );
   return {

@@ -18,6 +18,7 @@ import {
   type EffortConversions,
   type Field,
   type FieldType,
+  isTeamCalculatedType,
   type LinkedTable,
   type List,
   type DurationUnit,
@@ -202,6 +203,12 @@ const workedOut = <Rec extends CellRecord, Change extends CellChange>(
     : lengthColumn(column, unit);
 };
 
+// A team size or end date is shown only where the table has what it works out from.
+export const workedOutWith =
+  ({ team }: Pick<AddedColumnSources, "team">) =>
+  ({ type }: Pick<Field, "type">): boolean =>
+    team !== undefined || !isTeamCalculatedType(type);
+
 // Every column added to a table, in the order the table shows them.
 export const addedColumnsOf = <
   Rec extends CellRecord,
@@ -214,11 +221,7 @@ export const addedColumnsOf = <
 }: AddedColumns): Column<Rec, Change>[] =>
   inOrder(
     fields
-      .filter(
-        ({ type }) =>
-          sources.team !== undefined ||
-          (type !== "calculated_team_size" && type !== "calculated_end_date"),
-      )
+      .filter(workedOutWith(sources))
       .map((field) => addedColumn<Rec, Change>(field, lists, fields, sources)),
     order,
   );

@@ -2,12 +2,10 @@
 
 // The reads a page's Record columns name their records from, and its lookups word them from: each
 // linked table's own page's read, made only while a column links to the table, or a lookup shows
-// one of its columns, and kept in the browser for every page that makes it; and what a page off the
-// plan works its team sizes and end dates out with.
+// one of its columns, and kept in the browser for every page that makes it.
 
 import {
   type Field,
-  isTeamCalculatedType,
   type LinkedTable,
   linkedTableSchema,
   type ProjectPlan,
@@ -39,11 +37,7 @@ import {
   tablesLookedUp,
 } from "./lookup-texts.ts";
 import { peopleQuery } from "./people.ts";
-import {
-  planChoicesQuery,
-  projectPlanQuery,
-  teamSourcesOf,
-} from "./projects.ts";
+import { planChoicesQuery, projectPlanQuery } from "./projects.ts";
 import { releaseStreamsQuery } from "./releases.ts";
 import { today } from "./today.ts";
 
@@ -278,38 +272,4 @@ export function useFieldsOf(tables: readonly LinkedTable[]): readonly Field[] {
 export function useLinkedFields(table: LinkedTable | undefined): LinkedFields {
   const fields = useFieldsOf(table === undefined ? [] : [table]);
   return (asked) => (asked === table ? fields : []);
-}
-
-// What a page off the plan works its team sizes and end dates out with, read only while it has one:
-// the planning settings, which the plan's choices carry only to a reader who sees them, and the
-// schedules. None without them, so those columns aren't shown, as on the plan's tables.
-export function useTeamSources(
-  fields: readonly Pick<Field, "type">[] | undefined,
-): { team: ReturnType<typeof teamSourcesOf>; loading: boolean } {
-  const needed =
-    fields?.some(({ type }) => isTeamCalculatedType(type)) === true;
-  const choices = useQuery({
-    ...planChoicesQuery,
-    enabled: needed,
-    staleTime: freshFor,
-  });
-  const streams = useQuery({
-    ...releaseStreamsQuery,
-    enabled: needed,
-    staleTime: freshFor,
-  });
-  const settings = choices.data?.teamSize;
-  const shown = streams.data?.streams;
-  const team = useMemo(
-    () =>
-      teamSourcesOf({
-        ...(settings !== undefined && { teamSize: settings }),
-        ...(shown !== undefined && { streams: shown }),
-      }),
-    [settings, shown],
-  );
-  return {
-    team,
-    loading: needed && (choices.isPending || streams.isPending),
-  };
 }

@@ -422,4 +422,119 @@ describe("a team size or end date on a private page", () => {
       `${ending.name} would work from itself`,
     ]);
   });
+
+  it("puts back a removed page whose team columns work from one another", async () => {
+    // Given a team size working from a calculated date, and end dates taking their team from it,
+    // so some are made before what they work from in any order the removal records them
+    const as = await maker();
+    const { page, kickOff, finish, estimate } = await plannedPage(as);
+    const start = (await added(as, page, weeksAfter(kickOff))).page.columns.at(
+      -1,
+    );
+    const sized = await added(
+      as,
+      page,
+      teamSize(String(start?.id), finish, estimate),
+    );
+    const size = String(sized.page.columns.at(-1)?.id);
+    for (let each = 0; each < 6; each++) {
+      await added(as, page, endDate(kickOff, estimate, { column: size }));
+    }
+    const before = namesOf(await read(as, page));
+
+    // When the page is removed, and the removal undone
+    const { changeSetId } = await sent<{ changeSetId: string }>(
+      as,
+      "DELETE",
+      pageUrl(page),
+    );
+    await undone(as, changeSetId);
+
+    // Then the page is back with every column
+    expect(namesOf(await read(as, page))).toEqual(before);
+  });
+
+  it("refuses putting back a change that brings back a loop, naming the column that closes it", async () => {
+    // Given a team size moved from running to an end date to running to Finish, and then the end
+    // date taking its team from it
+    const as = await maker();
+    const { page, kickOff, finish, estimate } = await plannedPage(as);
+    const ending = endDate(kickOff, estimate, { people: 2 });
+    const ends = String(
+      (await added(as, page, ending)).page.columns.at(-1)?.id,
+    );
+    const sizing = teamSize(kickOff, ends, estimate);
+    const size = String(
+      (await added(as, page, sizing)).page.columns.at(-1)?.id,
+    );
+    const { changeSetId } = await sent<SavedPage>(
+      as,
+      "PUT",
+      `${pageUrl(page)}/columns/${size}`,
+      { ...teamSize(kickOff, finish, estimate), name: sizing.name },
+    );
+    await sent<SavedPage>(as, "PUT", `${pageUrl(page)}/columns/${ends}`, {
+      ...endDate(kickOff, estimate, { column: size }),
+      name: ending.name,
+    });
+
+    // When the team size's move is undone
+    const undoing = await undo(as, changeSetId);
+
+    // Then it is refused, naming the end date
+    expect([undoing.statusCode, errorOf(undoing)]).toEqual([
+      409,
+      `${ending.name} works out from ${sizing.name}, so change or remove ${ending.name} first`,
+    ]);
+  });
+
+  it("is taken off with the chain it heads once hidden, and put back hidden by Undo", async () => {
+    // Given a Confidential date and team size from a General Date column, a Confidential end date
+    // from both, and their maker no longer seeing Confidential details
+    const as = await maker();
+    const { page, kickOff, finish, estimate } = await plannedPage(as);
+    const confidential = { visibility: "confidential" };
+    const kickOffAgain = weeksAfter(finish, confidential);
+    const again = String(
+      (await added(as, page, kickOffAgain)).page.columns.at(-1)?.id,
+    );
+    const sizing = { ...teamSize(kickOff, finish, estimate), ...confidential };
+    const size = String(
+      (await added(as, page, sizing)).page.columns.at(-1)?.id,
+    );
+    const ending = {
+      ...endDate(again, estimate, { column: size }),
+      ...confidential,
+    };
+    await added(as, page, ending);
+    const everything = startingRoles["workforce-administrator"].permissions;
+    await test.holdOnly(
+      as.id,
+      everything.filter(
+        (permission) => !permission.startsWith("confidential:"),
+      ),
+    );
+
+    // When Finish is removed, and, once they see Confidential details again, the removal undone
+    const removed = await sent<SavedPage>(
+      as,
+      "DELETE",
+      `${pageUrl(page)}/columns/${finish}`,
+    );
+    await test.holdOnly(as.id, everything);
+    const taken = namesOf(await read(as, page));
+    await undone(as, removed.changeSetId);
+
+    // Then the columns following Finish went with it, and are back with it
+    expect(taken).toEqual(["Title", "Kick-off", "Estimate"]);
+    expect(namesOf(await read(as, page))).toEqual([
+      "Title",
+      "Kick-off",
+      "Finish",
+      "Estimate",
+      kickOffAgain.name,
+      sizing.name,
+      ending.name,
+    ]);
+  });
 });

@@ -17,11 +17,8 @@ import { ColumnModal, useColumnDialog } from "./column-editing.tsx";
 import { useEffortConversions } from "./effort.ts";
 import { focusSoon } from "./focus.ts";
 import { focusWhereOpened } from "./details-focus.ts";
-import {
-  useLinkable,
-  useLookupTexts,
-  useTeamSources,
-} from "./linkable-reads.ts";
+import { useLinkable, useLookupTexts } from "./linkable-reads.ts";
+import { useTeamSources } from "./team-sources.ts";
 import { linkableTables } from "./column-dialog.tsx";
 import { listsQuery, liveLists } from "./lists.ts";
 import { LoadProblem } from "./load-problem.tsx";
@@ -202,13 +199,19 @@ export function PrivatePageScreen({
     TableReasonLine,
   );
   const rows = page.data?.rows;
-  if (rows === undefined || shown === undefined || effort.failed) {
-    return lists.isError || effort.failed ? (
+  if (
+    rows === undefined ||
+    shown === undefined ||
+    effort.failed ||
+    planning.failed
+  ) {
+    return lists.isError || effort.failed || planning.failed ? (
       <LoadProblem
         what="the page"
         onRetry={() => {
           void lists.refetch();
           effort.retry();
+          planning.retry();
         }}
       />
     ) : (
