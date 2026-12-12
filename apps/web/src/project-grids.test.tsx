@@ -16,7 +16,7 @@ import {
 } from "./project-grids.tsx";
 import { planNodes } from "./projects.ts";
 import { usedRecords } from "./record-drafts.ts";
-import { standInBeneath } from "./record-detail-row.tsx";
+import { standInInView } from "./record-detail-row.tsx";
 import { columnsOf, size, sizes } from "./test-feature-columns.tsx";
 import {
   customer,
@@ -204,7 +204,7 @@ describe("the columns' values", () => {
       expect(effort.standIn?.(unsized)).toBe("");
       expect(effort.standInContent?.(unsized)).toBeNull();
       expect(
-        standInBeneath(effort as never, inHours, {
+        standInInView(effort as never, inHours, {
           ...unsized,
           estimateHours: 8,
         }),

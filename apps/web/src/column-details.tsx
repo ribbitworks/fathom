@@ -22,8 +22,9 @@ import {
 import {
   inUnitsWords,
   Row,
-  standInBeneath,
+  standInInView,
   standInRead,
+  StandInWords,
 } from "./record-detail-row.tsx";
 import {
   changeId,
@@ -57,6 +58,18 @@ export type LinkedPageOf = (
 
 const followsNone: LinkedPageOf = () => undefined;
 
+// The record and its table's columns as they are live, for the values Fathom fills in on a Live line.
+export interface LiveShown {
+  record: object;
+  columns: readonly Column<never>[];
+}
+
+// A column as it is live, with the record as it is live.
+interface LiveSide {
+  column: Column<never>;
+  record: object;
+}
+
 // A record's values, as its table shows them, each changed in place as in its cell by those who may.
 export function ColumnDetails<Change>({
   columns,
@@ -74,8 +87,11 @@ export function ColumnDetails<Change>({
   files,
   discussion,
   recordProblem = noRecordProblem,
+  liveShown,
 }: {
   columns: readonly Column<never, Change>[];
+  // The record and its columns as they are live, where a Live line shows a value filled in.
+  liveShown?: LiveShown | undefined;
   units: Pick<View, "units" | "places">;
   record: NamedRecord;
   // The record's kind, as its table's columns tell kinds apart, such as a saved one from a new one.
@@ -136,6 +152,12 @@ export function ColumnDetails<Change>({
   };
   closeStale(context);
   const editing = editingOf(context);
+  const liveByKey = new Map<string, LiveSide>(
+    liveShown?.columns.map((column) => [
+      column.key,
+      { column, record: liveShown.record },
+    ]),
+  );
   const rowOf = ({ column, edited }: (typeof rows)[number]) => (
     <Fragment key={column.key}>
       <DetailRow
@@ -146,6 +168,7 @@ export function ColumnDetails<Change>({
         ownDraft={ownDraft}
         editing={editing(edited)}
         linkedPage={linkedPageOf(column)}
+        liveSide={liveByKey.get(column.key)}
       />
       {after[column.key]}
     </Fragment>
@@ -180,6 +203,22 @@ export function ColumnDetails<Change>({
   );
 }
 
+// A drafted value's live side: its live value, and where that is empty, what Fathom fills in for it,
+// worked out from the record and the column as they are live.
+function changedOf(
+  column: Column<never>,
+  units: Pick<View, "units" | "places">,
+  record: NamedRecord,
+  draft: NonNullable<GridRecord["draft"]>,
+  liveSide: LiveSide | undefined,
+) {
+  const live = column.live(draft as never, record as never);
+  const emptyLive = isEmpty(live) ? liveSide : undefined;
+  const liveFilledIn =
+    emptyLive && standInInView(emptyLive.column, units, emptyLive.record);
+  return { live, draft, liveFilledIn };
+}
+
 function DetailRow<Change>({
   column,
   units,
@@ -188,8 +227,10 @@ function DetailRow<Change>({
   ownDraft,
   editing,
   linkedPage,
+  liveSide,
 }: {
   column: Column<never, Change>;
+  liveSide: LiveSide | undefined;
   // The units and decimal places the table shows its columns in.
   units: Pick<View, "units" | "places">;
   record: NamedRecord;
@@ -213,15 +254,20 @@ function DetailRow<Change>({
     column.parts === undefined
       ? undefined
       : partsShown(column.parts(record as never), show);
-  // An empty value a column fills in shows in its place, with its units spelled out where it has
-  // them; a typed one shows what it replaces under it.
-  const standIn = isEmpty(value)
-    ? (inUnitsWords(column, units, record, standInRead) ??
-      standInOf(column, record as never))
-    : undefined;
-  const beneath = isEmpty(value)
-    ? undefined
-    : standInBeneath(column, units, record);
+  // An empty value a column fills in shows in its place, saying where it comes from where it can,
+  // else with its units spelled out where it has them; a typed one shows what it replaces under it.
+  const source = standInInView(column, units, record);
+  const standIn = !isEmpty(value) ? undefined : source !== undefined ? (
+    <StandInWords source={source} />
+  ) : (
+    (inUnitsWords(column, units, record, standInRead) ??
+    standInOf(column, record as never))
+  );
+  const beneath = isEmpty(value) ? undefined : source;
+  const changed =
+    draft === undefined
+      ? undefined
+      : changedOf(column, units, record, draft, liveSide);
   const shown =
     column.details !== undefined ? (
       column.details(record as never)
@@ -264,11 +310,7 @@ function DetailRow<Change>({
     <Row
       column={column}
       value={value}
-      changed={
-        draft === undefined
-          ? undefined
-          : { live: column.live(draft as never, record as never), draft }
-      }
+      changed={changed}
       marked={ownDraft}
       elsewhere={column.changedElsewhere?.(record as never)}
       warning={column.status?.(record as never)}

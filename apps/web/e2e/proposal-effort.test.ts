@@ -11,11 +11,18 @@ test.use({ storageState: signedInAs("productManager") });
 test("types an Effort over the features' total, then clears it back to the total", async ({
   page,
 }) => {
-  // Given Ore Sorting Study, whose one feature is estimated at 2,000 hours, in its details
+  // Given Ore Sorting Study, whose one feature is estimated at 2,000 hours, its total's tip saying
+  // where it comes from
   await page.goto("/projects");
   await page.getByRole("tab", { name: "Proposals" }).click();
   const row = page.getByRole("row", { name: /Ore Sorting Study/ }).first();
   await expect(row).toContainText("2,000 h");
+  await row.getByText("2,000 h", { exact: true }).hover();
+  await expect(page.getByRole("tooltip")).toHaveText(
+    /^Features: 2,000 hours\s*Partner Portal 2,000$/,
+  );
+
+  // And in its details
   await row.hover();
   await page
     .getByRole("button", { name: "Show details of Ore Sorting Study" })
@@ -25,7 +32,7 @@ test("types an Effort over the features' total, then clears it back to the total
     .getByRole("term")
     .filter({ hasText: /^Effort$/ })
     .locator("xpath=following-sibling::dd[1]");
-  await expect(effort).toHaveText("2,000 hours");
+  await expect(effort).toHaveText("Features: 2,000 hours");
 
   // When 2,400 hours are typed in its place, and Enter pressed
   const saved = () =>
@@ -59,6 +66,6 @@ test("types an Effort over the features' total, then clears it back to the total
   });
 
   // Then the features' total shows again, alone
-  await expect(effort).toHaveText("2,000 hours");
+  await expect(effort).toHaveText("Features: 2,000 hours");
   await expect(row).toContainText("2,000 h");
 });
