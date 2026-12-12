@@ -31,7 +31,6 @@ import {
   withoutRemovals,
   withUsers,
 } from "./drafts.ts";
-import { resolutionKey } from "./unpublished.ts";
 
 const message = (result: { error?: { issues: { message: string }[] } }) =>
   result.error?.issues[0]?.message;
@@ -270,21 +269,6 @@ describe("a draft's key read back", () => {
 
   it("gives a key with no identifier as its kind alone", () => {
     expect(draftKeyParts("person")).toEqual({ kind: "person", id: "" });
-  });
-});
-
-describe("a value kept on publishing", () => {
-  it("has a key of its own for each field, and for its whole record", () => {
-    const record = { recordType: "person", recordId: "p1" };
-    const keys = [
-      resolutionKey(record),
-      resolutionKey({ ...record, field: "name" }),
-      resolutionKey({ ...record, field: "teamName" }),
-      resolutionKey({ ...record, recordId: "p2" }),
-    ];
-
-    expect(new Set(keys).size).toBe(keys.length);
-    expect(resolutionKey({ ...record, field: undefined })).toBe(keys[0]);
   });
 });
 

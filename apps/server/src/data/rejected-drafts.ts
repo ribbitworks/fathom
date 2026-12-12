@@ -21,7 +21,7 @@ import {
   readDrafts,
   setRejection,
 } from "./drafts.ts";
-import { seesWholeDraft } from "./change-history.ts";
+import { draftsNotSeenWhole } from "./change-history.ts";
 import { readDraftNow, type DraftNow } from "./draft-now.ts";
 import { readColumnTables } from "./history-visibility.ts";
 import { changedTogether } from "./person-fields.ts";
@@ -191,8 +191,9 @@ interface Giving {
 
 // The records whose drafts some maker given part back doesn't see whole, by the history's rules,
 // which then stay rejected where they stand: neither a value nor a reason that may repeat one goes
-// to a maker who can't see it. Each maker is judged as the role they last changed the record as, or,
-// with none recorded, as the seed's, as every role they hold.
+// to a maker who can't see it. Each maker is judged as the role they last changed the record as
+// while they still hold it, or else, as with none recorded, such as the seed's, as every role they
+// hold.
 async function notSeenWhole(
   transaction: Transaction,
   actor: Actor,
@@ -202,13 +203,12 @@ async function notSeenWhole(
 ): Promise<Set<string>> {
   const held = await readHeldRoles(
     transaction,
-    giving
-      .filter(({ id, userId }) => draftNow.roleOf(id, userId) === null)
-      .map(({ userId }) => userId),
+    giving.map(({ userId }) => userId),
   );
   const rolesOf = ({ id, userId }: Giving) => {
     const roleId = draftNow.roleOf(id, userId);
-    return roleId === null ? (held.get(userId) ?? []) : [roleId];
+    const holds = held.get(userId) ?? [];
+    return roleId !== null && holds.includes(roleId) ? [roleId] : holds;
   };
   const granted = await readGranted(transaction, [
     ...new Set(giving.flatMap(rolesOf)),
@@ -240,23 +240,21 @@ async function notSeenWhole(
       roles.length === 1 && onlyRole !== undefined ? onlyRole : null,
       actor.dataClasses,
     );
-    const sees = (records: readonly string[]) =>
-      seesWholeDraft(
-        transaction,
-        maker,
-        records.flatMap(draftNow.changesOf),
-        tables,
-      );
-    if (await sees(ids)) continue;
-    for (const id of ids) if (!(await sees([id]))) unseen.add(id);
+    const notSeen = await draftsNotSeenWhole(
+      transaction,
+      maker,
+      new Map(ids.map((id) => [id, draftNow.changesOf(id)])),
+      tables,
+    );
+    for (const id of notSeen) unseen.add(id);
   }
   return unseen;
 }
 
 // Rejects the published drafts of the records of one kind given for a reason: each goes back to its
 // makers as their own private changes, rejected for it, and the published draft goes. A draft stays
-// published, rejected, where no account that may have it back made it, or where whoever added its
-// record would get back a value their role doesn't see.
+// published, rejected, where no account that may have it back made it, or where a maker it would go
+// back to doesn't see all of it.
 export async function rejectedIn(
   transaction: Transaction,
   actor: Actor,

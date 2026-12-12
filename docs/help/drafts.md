@@ -49,7 +49,7 @@ If you had already submitted part of the draft, that part is discarded too. To k
 
 A rejected draft is your private change again, so the menu offers **Submit for approval…** for it. The menu also offers **Approve draft…** and **Reject draft…** if your role approves the draft.
 
-A rejected draft that couldn't go back to its maker, such as one whose maker's account was deactivated, stays where everyone sees it. Its menu offers **Resubmit**, to send it for approval again unchanged.
+A rejected draft that couldn't go back to its maker, such as one whose maker's account was deactivated, stays where everyone who sees the record sees it. Its menu offers **Resubmit**, to send it for approval again unchanged.
 
 You're done when the record's violet ring turns into a yellow dot, once submitted, or is gone, once discarded.
 

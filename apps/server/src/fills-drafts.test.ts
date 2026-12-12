@@ -75,12 +75,14 @@ describe("a fill's draft", () => {
     const body = newPerson();
     await filled(id, body);
     const added = String((await rowNamed(body.preferredName))?.id);
-    for (const record of [
-      { type: "planned-hire", id },
-      { type: "person", id: added },
-    ]) {
-      await rejectedInPlace(test, record, "Fictional reason");
-    }
+    await rejectedInPlace(
+      test,
+      [
+        { type: "planned-hire", id },
+        { type: "person", id: added },
+      ],
+      "Fictional reason",
+    );
 
     await ok(
       await send(editor, "DELETE", `/api/people/${added}/draft/rejection`),

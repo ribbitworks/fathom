@@ -24,7 +24,7 @@ beforeAll(startReleaseTests);
 afterAll(closeReleaseTests);
 
 describe("who may discard and resend drafts of schedules and their cycles", () => {
-  // Another user's draft, rejected where it stands when it is to be resent, as one no account made is.
+  // Another user's draft, rejected where it stands when it is to be resent, as one whose maker is deactivated is.
   const handlings = [
     {
       handling: "discard",

@@ -569,9 +569,9 @@ describe("a Feature Lead discarding a team's draft", () => {
     await ok(await reject(team));
     // The Feature Lead, who doesn't see the later day, gets nothing back and isn't sent the draft
     expect((await teamSeen(team, proposer))?.draft).toBeUndefined();
-    expect((await send(proposer, "GET", "/api/unpublished")).json()).toEqual(
-      [],
-    );
+    expect((await send(proposer, "GET", "/api/unpublished")).json()).toEqual({
+      changes: [],
+    });
     expect((await teamSeen(team))?.draft).toMatchObject({
       state: "rejected",
     });

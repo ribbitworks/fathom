@@ -479,16 +479,24 @@ describe("approving a draft with the drafts it uses", () => {
   it("approves nothing when a draft it uses was rejected where it stands", async () => {
     const { list, choices, field } = await addedColumn();
     const id = await personWith({ [field.id]: choiceIds(choices).slice(0, 1) });
-    for (const record of [
-      { type: "list", id: list.id },
-      ...choiceIds(choices).map((choice) => ({
-        type: "list-item",
-        id: choice,
-      })),
-      { type: "field", id: field.id },
-    ]) {
-      await rejectedInPlace(test, record, "Not this quarter");
-    }
+    await rejectedInPlace(
+      test,
+      [
+        { type: "list", id: list.id },
+        ...choiceIds(choices).map((choice) => ({
+          type: "list-item",
+          id: choice,
+        })),
+        { type: "field", id: field.id },
+        { type: "person", id },
+      ],
+      "Not this quarter",
+    );
+    const resubmitted = await send(
+      "DELETE",
+      `/api/people/${id}/draft/rejection`,
+    );
+    expect(resubmitted.statusCode, resubmitted.body).toBeLessThan(300);
     const refused = await decide("approval", { people: [id] });
     expect(refused.statusCode).toBe(409);
     expect(await isLive(lists, list.id)).toBe(false);
