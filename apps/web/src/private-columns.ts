@@ -5,7 +5,6 @@
 import {
   type Field,
   type FieldRequest,
-  isTeamCalculatedType,
   type LinkedTable,
   type PrivatePage,
   privateColumnSchema,
@@ -58,7 +57,9 @@ export const pagePlace = (
   generalOnly: false,
   newLists: false,
   firstLinked: linkable[0],
-  offers: (type) => !isTeamCalculatedType(type),
+  offers: () => true,
+  // A page has no cycles, months or Effort of its own, only the columns added to it.
+  team: { spans: [], effort: undefined },
   // Only the column naming each row is required, and always.
   canBeRequired: () => false,
   canChangeOverTime: () => false,

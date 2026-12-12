@@ -541,3 +541,23 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - **Remind** is the last column of the table.
     - Each row's **Remind** is the fifth working day counting from its **Raised**.
   - **Notes:**
+
+- [ ] `4B9A` Select **New column**, type `Estimate` in **Name**, choose **Effort** in **Type**, then select **Add column**. Type `64` in the **Estimate** cell of 'Confirm the lab move date', and press Enter.
+  - **Expected:**
+    - **Estimate** is the last column of the table.
+    - The cell shows 64 h.
+  - **Notes:**
+
+- [ ] `D27E` Select **New column**, open **Type**, and choose **Calculated end date**.
+  - **Expected:**
+    - **Type** offers **Calculated team size** and **Calculated end date**, after **Calculated duration**.
+    - **Start**, **Effort** and **Team size** show under **Type**.
+  - **Notes:**
+
+- [ ] `8C51` Choose **Raised** in **Start** and **Estimate** in **Effort**, choose **A fixed number** in **Team size** and type `2` under **People**, type `Done by` in **Name**, then select **Add column**.
+  - **Expected:**
+    - **Done by** is the last column of the table.
+    - 'Confirm the lab move date' shows the fifth working day counting from its **Raised**, such as Dec 8, 2026 for Dec 2, 2026.
+    - The other rows' **Done by** is empty.
+    - Pointing at the day shows a tip such as "Dec 2, 2026 + Effort ÷ (2 × 6.4 h a working day)".
+  - **Notes:**

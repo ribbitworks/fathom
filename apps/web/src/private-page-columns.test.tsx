@@ -3,7 +3,11 @@
 // Tests for adding and changing a column on a page under Mine, with the server's responses
 // simulated: the types and classes offered, what each change sends, and Undo.
 
-import type { Calculation, PrivateColumn } from "@fathom/shared";
+import {
+  type Calculation,
+  type PrivateColumn,
+  startingEffortConversions,
+} from "@fathom/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -17,12 +21,14 @@ import {
   row,
 } from "./test-private-pages.ts";
 import { featurePlan } from "./test-projects-page.tsx";
+import { noStreams } from "./test-drafts-page.tsx";
 import {
   changesSent,
   chooseIn,
   draftToDecide,
   renderApp,
   serverAnswers,
+  teamSizeSettings,
   undoWithKeys,
 } from "./test-support.tsx";
 
@@ -50,10 +56,18 @@ const changedDue = (changes: Partial<PrivateColumn>) =>
 const openPage = async (
   saves: Record<string, ReturnType<typeof followUps>> = {},
   permissions: string[] = [],
+  {
+    start = before,
+    answers = {},
+  }: {
+    start?: ReturnType<typeof followUps>;
+    answers?: Record<string, () => Response>;
+  } = {},
 ) => {
-  let page = before;
+  let page = start;
   const fetch = serverAnswers({
-    ...pageAnswers(before),
+    ...pageAnswers(start),
+    ...answers,
     "GET /api/session": () =>
       Response.json({
         ...maker,
@@ -87,7 +101,7 @@ const fromDueMenu = async (item: string) => {
 };
 
 describe("New column on a page under Mine", () => {
-  it("offers Calculated date and duration, but no team size or end date", async () => {
+  it("offers Calculated date and duration, but no team size or end date without an Effort column", async () => {
     await openPage();
     const dialog = await newColumn();
     await userEvent.click(
@@ -402,5 +416,99 @@ describe("a column's menu on a page under Mine", () => {
     expect(
       within(menu).queryByRole("menuitem", { name: "Change class…" }),
     ).toBeNull();
+  });
+});
+
+const kickOffField = "30000000-0000-4000-8000-000000000003";
+const estimateField = "30000000-0000-4000-8000-000000000004";
+const general = {
+  listId: null,
+  visibility: "general",
+  multiple: false,
+} as const;
+
+// The page with a Kick-off date and an Estimate, and the columns given after them.
+const planned = (more: PrivateColumn[] = [], rows = before.rows) => ({
+  ...withColumns([
+    ...before.columns,
+    { id: kickOffField, name: "Kick-off", type: "date", ...general },
+    { id: estimateField, name: "Estimate", type: "effort", ...general },
+    ...more,
+  ]),
+  rows,
+});
+
+// The planning settings, as the plan's choices carry them to a reader who sees them: 6.4 h a
+// working day, with no buffer.
+const teamAnswers = {
+  "GET /api/projects/choices": () =>
+    Response.json({
+      owners: [],
+      statuses: [],
+      featureStatuses: [],
+      priorities: [],
+      sizes: [],
+      risks: [],
+      featureTeams: [],
+      teamSize: { ...teamSizeSettings, bufferPercent: 0 },
+    }),
+  "GET /api/release-streams": noStreams,
+  "GET /api/effort-conversions": () => Response.json(startingEffortConversions),
+};
+
+describe("a team size or end date on a page under Mine", () => {
+  it("is offered once the page has an Effort column, to a role that sees the planning settings", async () => {
+    // Given a page with an Effort column, opened by a role that sees the planning settings
+    await openPage({}, ["configuration:view"], {
+      start: planned(),
+      answers: teamAnswers,
+    });
+
+    // When New column's types are listed
+    const dialog = await newColumn();
+    await userEvent.click(
+      within(dialog).getByRole("combobox", { name: "Type" }),
+    );
+    const types = (await screen.findAllByRole("option")).map(
+      ({ textContent }) => textContent,
+    );
+
+    // Then a team size and an end date are among them
+    expect(types).toEqual(
+      expect.arrayContaining(["Calculated team size", "Calculated end date"]),
+    );
+  });
+
+  it("shows a team size worked out with the planning settings", async () => {
+    // Given 128 h from Mon Jan 4 to Fri Jan 15, 2027: ten working days of 6.4 h each
+    const team: PrivateColumn = {
+      id: "30000000-0000-4000-8000-000000000005",
+      name: "Team",
+      type: "calculated_team_size",
+      ...general,
+      calculation: {
+        start: { column: kickOffField },
+        end: { column: dueField },
+        effort: { column: estimateField },
+      },
+    };
+    const sized = {
+      ...row("r1", "Check offline conflicts", "2027-01-15"),
+      efforts: { [estimateField]: 128 },
+    };
+    sized.days = { ...sized.days, [kickOffField]: "2027-01-04" };
+
+    // When the page is opened by a role that sees the planning settings
+    await openPage({}, ["configuration:view"], {
+      start: planned([team], [sized]),
+      answers: teamAnswers,
+    });
+
+    // Then the row needs 2 people
+    expect(
+      await within(screen.getByRole("grid")).findByRole("gridcell", {
+        name: "2",
+      }),
+    ).toBeDefined();
   });
 });

@@ -17,7 +17,11 @@ import { ColumnModal, useColumnDialog } from "./column-editing.tsx";
 import { useEffortConversions } from "./effort.ts";
 import { focusSoon } from "./focus.ts";
 import { focusWhereOpened } from "./details-focus.ts";
-import { useLinkable, useLookupTexts } from "./linkable-reads.ts";
+import {
+  useLinkable,
+  useLookupTexts,
+  useTeamSources,
+} from "./linkable-reads.ts";
 import { linkableTables } from "./column-dialog.tsx";
 import { listsQuery, liveLists } from "./lists.ts";
 import { LoadProblem } from "./load-problem.tsx";
@@ -118,6 +122,7 @@ export function PrivatePageScreen({
     }),
   });
   const effort = useEffortConversions(head.data?.columns);
+  const planning = useTeamSources(head.data?.columns);
   const linkable = useLinkable(head.data?.columns);
   // A private page shows no drafts, so its lookups word records as they are live.
   const lookups = useLookupTexts(head.data?.columns, "live", {
@@ -139,7 +144,12 @@ export function PrivatePageScreen({
     });
   });
   const shown = useMemo(() => {
-    if (head.data === undefined || lists.data === undefined || effort.loading) {
+    if (
+      head.data === undefined ||
+      lists.data === undefined ||
+      effort.loading ||
+      planning.loading
+    ) {
       return undefined;
     }
     const live = liveLists(lists.data);
@@ -147,7 +157,12 @@ export function PrivatePageScreen({
       pageId,
       head.data,
       live,
-      { linkable, conversions: effort.conversions, lookups },
+      {
+        linkable,
+        conversions: effort.conversions,
+        lookups,
+        team: planning.team,
+      },
       openRow,
     );
   }, [
@@ -158,6 +173,8 @@ export function PrivatePageScreen({
     lookups,
     effort.loading,
     effort.conversions,
+    planning.loading,
+    planning.team,
     openRow,
   ]);
   const has = (id: string) =>
