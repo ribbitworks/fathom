@@ -6,6 +6,7 @@
 import { type Reader } from "@fathom/db";
 import type { ColumnTable } from "@fathom/shared";
 import { mostSensitive } from "../access.ts";
+import type { ColumnsState } from "./column-state.ts";
 import type { Draft, Viewer } from "./draft-records.ts";
 import { readDrafts } from "./drafts.ts";
 import { typeOf } from "./column-types.ts";
@@ -35,14 +36,17 @@ export async function columnsWithAdded(
   viewer: Viewer,
   lock = false,
   table: ColumnTable = "people",
+  // The columns and lists as the same viewer sees them, when the caller has read them already.
+  read?: ColumnsState,
 ): Promise<TableColumns> {
   const live = await readColumns(reader, lock, table);
-  const fieldDrafts = await readDrafts(reader, "field", undefined, viewer);
+  const fieldDrafts =
+    read?.fieldDrafts ?? (await readDrafts(reader, "field", undefined, viewer));
   const columns = added(fieldDrafts, new Set(live.map(({ id }) => id))).filter(
     ([, draft]) => draft.fields.tableName === table,
   );
   if (columns.length === 0) return live;
-  const lists = await readState(reader, viewer);
+  const lists = read?.lists ?? (await readState(reader, viewer));
   const published = await readState(reader);
   // A column's published draft is read only when the viewer has changed it unpublished.
   const publishedFields = columns.some(([, draft]) => draft.unpublished)
