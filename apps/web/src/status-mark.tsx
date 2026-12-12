@@ -97,6 +97,7 @@ function Dot({
 
 // The violet ring alone, before words that already say it is private, such as a button's.
 export const PrivateDot = () => <Dot tone="private" />;
+export const WaitingDot = () => <Dot tone="draft" />;
 
 // The violet ring before the name of a page only its maker sees, read aloud where nothing else says
 // the page is private.

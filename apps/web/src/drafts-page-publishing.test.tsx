@@ -225,7 +225,7 @@ describe("publishing and discarding one's own changes on the Drafts page", () =>
       "Engineering Operations Manager's draft is waiting.",
     );
     expect(reason.closest("[data-tip]")?.getAttribute("data-tip")).toBe(
-      "Submitted Dec 11, 2026",
+      "Engineering Operations Manager's draft is waiting. Submitted Dec 11, 2026.",
     );
   });
 
