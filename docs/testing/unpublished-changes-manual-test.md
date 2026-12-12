@@ -298,7 +298,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `A2CB` Select the **⋯** at the end of her first row.
   - **Expected:**
     - **Submit for approval…** is greyed out.
-    - Under it, in small grey text: "Engineering Operations Manager's draft is waiting."
+    - Above the table, in grey text: "Engineering Operations Manager's draft is waiting."
     - **Discard private change** is not greyed out.
   - **Notes:**
 
@@ -327,7 +327,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `31A9` Select **Private (1)** in the top bar.
   - **Expected:**
     - **Submit 1 change for approval…** is greyed out.
-    - Under it, in small grey text: "Engineering Operations Manager's draft is waiting."
+    - Above the table, in grey text: "Engineering Operations Manager's draft is waiting."
   - **Notes:**
 
 - [ ] `E606` Select **Show on Drafts**.
@@ -343,7 +343,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `E2E4` Tick the box before 'Viktoria Holmberg'.
   - **Expected:**
     - At the right of the page's heading, **Submit 1 change…** is greyed out.
-    - Under it, in small grey text: "Engineering Operations Manager's draft is waiting."
+    - Above the table, in grey text: "Engineering Operations Manager's draft is waiting."
   - **Notes:**
 
 ### DRAFT-36: Submitting Once the Other Draft Is Approved Asks Which to Keep
