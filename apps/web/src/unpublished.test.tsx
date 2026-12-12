@@ -194,6 +194,19 @@ describe("private changes", () => {
     expect(submit.getAttribute("aria-describedby")).toBe(note.id);
   });
 
+  it("names whose draft the changes Submit left wait for, as Submit did", async () => {
+    await openHelp({
+      "GET /api/unpublished": held(3),
+      "POST /api/unpublished/publish": done(2, 0, 1),
+    });
+    await choose(3, "Submit 2 changes for approval…");
+    expect(
+      await screen.findByText(
+        "Submitted 2 changes. 1 waits for Engineering Operations Manager's draft.",
+      ),
+    ).toBeDefined();
+  });
+
   it("turns Submit off, saying whose draft is waiting, where every change waits", async () => {
     const fetch = await openHelp({ "GET /api/unpublished": held(1) });
     await userEvent.click(await privateButton(1));

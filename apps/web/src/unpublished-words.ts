@@ -18,29 +18,6 @@ export const couldNotPublish = "Fathom could not submit the changes.";
 export const changeCount = (total: number) =>
   total === 1 ? "1 change" : `${count(total)} changes`;
 
-// What submitting did, as its notification says, with the changes it left since the acting role
-// may not make them, those another account's waiting draft holds, and those it gave up. After
-// nothing submitted, each count names its changes; after some, the number alone.
-export function publishedWords({
-  total,
-  left,
-  waiting = 0,
-  givenUp = [],
-}: UnpublishedPublished): string {
-  const counted = (n: number) => (total === 0 ? changeCount(n) : count(n));
-  const done =
-    total === 0 ? "Nothing was submitted." : `Submitted ${changeCount(total)}.`;
-  const needs =
-    left === 0
-      ? ""
-      : ` ${counted(left)} ${left === 1 ? "needs" : "need"} another role.`;
-  const waits =
-    waiting === 0
-      ? ""
-      : ` ${counted(waiting)} ${waiting === 1 ? "waits" : "wait"} for another draft.`;
-  return `${done}${needs}${waits}${givenUpSentence(givenUp)}`;
-}
-
 // Whose waiting drafts hold changes, as a phrase, and whether it names more than one.
 function holdersPhrase({ names, unnamed }: Holders): {
   phrase: string;
@@ -59,6 +36,28 @@ function holdersPhrase({ names, unnamed }: Holders): {
     phrase: `drafts by ${allOf(unnamed > 0 ? [...names, "someone else"] : names)}`,
     several: true,
   };
+}
+
+// What submitting did, as its notification says, with the changes it left since the acting role
+// may not make them, those another account's waiting draft holds, named as Submit named them, and
+// those it gave up. After nothing submitted, each count names its changes; after some, the number
+// alone.
+export function publishedWords(
+  { total, left, waiting = 0, givenUp = [] }: UnpublishedPublished,
+  holders: Holders = { names: [], unnamed: 0 },
+): string {
+  const counted = (n: number) => (total === 0 ? changeCount(n) : count(n));
+  const done =
+    total === 0 ? "Nothing was submitted." : `Submitted ${changeCount(total)}.`;
+  const needs =
+    left === 0
+      ? ""
+      : ` ${counted(left)} ${left === 1 ? "needs" : "need"} another role.`;
+  const waits =
+    waiting === 0
+      ? ""
+      : ` ${counted(waiting)} ${waiting === 1 ? "waits" : "wait"} for ${holdersPhrase(holders).phrase}.`;
+  return `${done}${needs}${waits}${givenUpSentence(givenUp)}`;
 }
 
 // Why Submit is turned off for changes another's waiting draft holds.
