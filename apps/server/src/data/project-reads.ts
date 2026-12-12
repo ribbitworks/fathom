@@ -130,13 +130,6 @@ const seesListDrafts = ({ permissions }: Actor) =>
   permissions.includes("configuration:view") ||
   permissions.includes("people:view");
 
-// Which columns use a list is for Lists alone.
-function withoutUses(list: List): List {
-  const plain = { ...list };
-  delete plain.usedBy;
-  return plain;
-}
-
 function withoutDrafts(list: List): List {
   const plain: List = {
     ...list,
@@ -180,19 +173,23 @@ async function planColumnsOut(
     order,
     lists: lists
       .filter((list) => drawnOn.has(list.id) && list.visibility === "general")
-      .map((list) =>
-        withoutUses(seesListDrafts(viewer) ? list : withoutDrafts(list)),
-      ),
+      .map((list) => (seesListDrafts(viewer) ? list : withoutDrafts(list))),
   };
 }
 
-// The same for each table asked for, the lists read once for all of them.
+// The same for each table asked for, the lists read once for all of them, as the columns read them.
+// Which columns use a list is for Lists alone, so it isn't read.
 export function columnsOutOf(
   transaction: Transaction,
   viewer: Actor,
   state: ColumnsState,
 ): (table: RecordTable) => Promise<PlanColumns> {
-  const readLists = readOnce(() => readListsWithin(transaction, viewer));
+  const readLists = readOnce(() =>
+    readListsWithin(transaction, viewer, {
+      read: state.lists,
+      withUses: false,
+    }),
+  );
   return (table) =>
     planColumnsOut(transaction, viewer, table, state, readLists);
 }

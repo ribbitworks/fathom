@@ -277,12 +277,20 @@ export const usesFor = async (reader: Reader, viewer: Actor) =>
 export async function readListsWithin(
   transaction: Transaction,
   viewer: Actor,
+  {
+    read,
+    withUses = true,
+  }: {
+    // The lists as the same viewer sees them, when the caller has read them already.
+    read?: ListsState;
+    withUses?: boolean;
+  } = {},
 ): Promise<List[]> {
-  const state = await readState(transaction, viewer.user.id);
+  const state = read ?? (await readState(transaction, viewer.user.id));
   return listsOut(
     state,
     await readMakers(transaction, state, viewer),
     await generalOnlyListIds(transaction, viewer.user.id),
-    await usesFor(transaction, viewer),
+    withUses ? await usesFor(transaction, viewer) : undefined,
   );
 }
