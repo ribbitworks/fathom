@@ -328,7 +328,14 @@ describe("columns drawing on lists drafted to be added", () => {
       404,
     );
     await send("POST", "/api/unpublished/publish");
-    await rejectedInPlace(test, { type: "list", id: list.id }, "Not yet");
+    await rejectedInPlace(
+      test,
+      [
+        { type: "list", id: list.id },
+        { type: "field", id: field.id },
+      ],
+      "Not yet",
+    );
     const approved = await decide("approval", { columns: [field.id] });
     expect(approved.statusCode).toBe(409);
     expect(approved.json<{ error: string }>().error).toContain("rejected");

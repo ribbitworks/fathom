@@ -330,23 +330,31 @@ async function unseenBy(
   };
 }
 
-// Whether the actor sees every change of a draft, and so the reason a rejection gives for it, by the
-// history's own rules: each change shown, and nobody named whom the actor doesn't see.
-export async function seesWholeDraft(
+// The drafts, by record, of which the actor doesn't see every change, and so not the reason a
+// rejection gives for it, by the history's own rules: each change shown, and nobody named whom the
+// actor doesn't see.
+export async function draftsNotSeenWhole(
   database: HistoryReader,
   actor: Actor,
-  draft: readonly StoredChange[],
+  drafts: ReadonlyMap<string, readonly StoredChange[]>,
   tables: ReadonlyMap<string, ColumnTable>,
-): Promise<boolean> {
-  const shown = await shownChanges(database, actor, draft, tables);
-  if (draft.some((change) => !shown.has(change))) return false;
+): Promise<Set<string>> {
+  const all = [...drafts.values()].flat();
+  const shown = await shownChanges(database, actor, all, tables);
   const hidden = await unseenBy(
     database,
     actor,
-    draft.flatMap(namedInDraft),
-    draft.flatMap(ownersInDraft),
+    all.flatMap(namedInDraft),
+    all.flatMap(ownersInDraft),
   );
-  return !draftNamesUnseen(draft, hidden);
+  return new Set(
+    [...drafts].flatMap(([id, draft]) =>
+      draft.some((change) => !shown.has(change)) ||
+      draftNamesUnseen(draft, hidden)
+        ? [id]
+        : [],
+    ),
+  );
 }
 
 // Each of the changes given that the actor may see, by the history's own rules, given the tables of

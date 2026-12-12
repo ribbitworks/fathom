@@ -251,16 +251,16 @@ export async function approvedPerson(
   return id;
 }
 
-// Rejects a published draft where it stands, seen by everyone, as when none of its makers can have
-// it back: its makers are deactivated while an account holding every permission rejects it, then active again, so may
-// Resubmit it.
-const deciders = new WeakMap<object, Promise<{ cookie: string }>>();
+const deciders = new WeakMap<object, Promise<{ id: string; cookie: string }>>();
 
 interface RecordRef {
   type: string;
   id: string;
 }
 
+// Rejects published drafts where they stand, seen by everyone, as when none of their makers can have
+// them back: the makers are deactivated while an account holding every permission rejects them, then
+// made active again, so may Resubmit them.
 export async function rejectedInPlace(
   test: Pick<TestApp, "connection" | "signedIn" | "request">,
   record: RecordRef | readonly RecordRef[],
@@ -269,7 +269,7 @@ export async function rejectedInPlace(
   const records = "type" in record ? [record] : record;
   const decider = deciders.get(test) ?? test.signedIn(permissionSchema.options);
   deciders.set(test, decider);
-  const { cookie } = await decider;
+  const { id: deciderId, cookie } = await decider;
   const makers = (
     await test.connection
       .selectDistinct({ id: changeSets.madeBy })
@@ -287,7 +287,7 @@ export async function rejectedInPlace(
           isNull(users.deactivatedAt),
         ),
       )
-  ).flatMap(({ id }) => (id === null ? [] : [id]));
+  ).flatMap(({ id }) => (id === null || id === deciderId ? [] : [id]));
   const active = async (deactivatedAt: Date | null) => {
     if (makers.length === 0) return;
     await test.connection

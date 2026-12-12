@@ -3,7 +3,7 @@
 // Integration tests for a rejected draft, against a PostgreSQL server of its own: it goes back to
 // each of its makers as their own private change, with the approver's reason, seen by nobody else.
 
-import { changeSets, users } from "@fathom/db";
+import { accessHistory, changeSets, userRoles, users } from "@fathom/db";
 import type { Choice, Field, List } from "@fathom/shared";
 import { and, desc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -225,6 +225,16 @@ describe("giving a rejected draft back", () => {
 
     // When it is rejected, and Alice submits it again
     await reject({ people: [added] });
+    const access = await test.connection
+      .select({ subjectId: accessHistory.subjectId })
+      .from(accessHistory)
+      .where(
+        and(
+          eq(accessHistory.actorId, alice.id),
+          eq(accessHistory.action, "personal-changed"),
+        ),
+      );
+    expect(access).toContainEqual({ subjectId: added });
     expect(await publish(alice)).toBe(1);
 
     // Then what came back to Alice is recorded as Personal, and no General reader sees it
@@ -321,6 +331,37 @@ describe("giving a rejected draft back", () => {
     expect((await personOf(limited, person))?.draft).toMatchObject({
       state: "rejected",
     });
+  });
+
+  it("judges a maker by the roles they hold, not one taken from them since", async () => {
+    // Given a rename by a maker who saw Personal details then, with a Personal value Bob set
+    const { column, choice } = await personalColumn();
+    const [person = ""] = await livePeople(1);
+    const demoted = await user("workforce-administrator");
+    await saved(bob, "PATCH", `/api/people/${person}`, {
+      values: { [column.id]: [choice.id] },
+    });
+    await publish(bob);
+    await saved(demoted, "PATCH", `/api/people/${person}`, {
+      preferredName: unique("Fictional Renamed"),
+    });
+    await publish(demoted);
+    const limited = await user(["people:edit", "people:view"]);
+    const [held] = await test.connection
+      .select({ roleId: userRoles.roleId })
+      .from(userRoles)
+      .where(eq(userRoles.userId, limited.id));
+    await test.connection
+      .update(userRoles)
+      .set({ roleId: String(held?.roleId) })
+      .where(eq(userRoles.userId, demoted.id));
+
+    // When it is rejected
+    await reject({ people: [person] });
+
+    // Then the Personal value doesn't go back to the maker who no longer sees it
+    expect(await changesOf(demoted)).toEqual([]);
+    expect(await changesOf(bob)).toEqual([]);
   });
 
   it("keeps an adder's own later private change to their addition, given back whole", async () => {
