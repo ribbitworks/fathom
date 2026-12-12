@@ -3,7 +3,13 @@
 // Integration tests for a rejected draft, against a PostgreSQL server of its own: it goes back to
 // each of its makers as their own private change, with the approver's reason, seen by nobody else.
 
-import { accessHistory, changeSets, userRoles, users } from "@fathom/db";
+import {
+  accessHistory,
+  changes,
+  changeSets,
+  userRoles,
+  users,
+} from "@fathom/db";
 import type { Choice, Field, List } from "@fathom/shared";
 import { and, desc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -351,10 +357,19 @@ describe("giving a rejected draft back", () => {
       .select({ roleId: userRoles.roleId })
       .from(userRoles)
       .where(eq(userRoles.userId, limited.id));
+    const viewing = await user(["people:view"]);
+    const [alsoHeld] = await test.connection
+      .select({ roleId: userRoles.roleId })
+      .from(userRoles)
+      .where(eq(userRoles.userId, viewing.id));
     await test.connection
       .update(userRoles)
       .set({ roleId: String(held?.roleId) })
       .where(eq(userRoles.userId, demoted.id));
+    // Holding two roles, the maker is judged as both together.
+    await test.connection
+      .insert(userRoles)
+      .values({ userId: demoted.id, roleId: String(alsoHeld?.roleId) });
 
     // When it is rejected
     await reject({ people: [person] });
@@ -535,6 +550,88 @@ describe("giving a rejected draft back", () => {
     await discard(alice, { people: [other] });
   });
 
+  it("stays where it stands when its maker holds no role now", async () => {
+    // Given a draft by a maker whose roles are then all taken away
+    const roleless = await user("workforce-administrator");
+    const [person = ""] = await livePeople(1);
+    await saved(roleless, "PATCH", `/api/people/${person}`, {
+      preferredName: unique("Fictional Roleless"),
+    });
+    await publish(roleless);
+    await test.connection
+      .delete(userRoles)
+      .where(eq(userRoles.userId, roleless.id));
+
+    // When it is rejected
+    await reject({ people: [person] });
+
+    // Then it stays where everyone sees it
+    expect(await personOf(reader, person)).toMatchObject({
+      draft: { state: "rejected", reason },
+    });
+  });
+
+  it("goes back with a value changed live since its maker changed it", async () => {
+    // Given Alice's submitted name, changed live since. No route changes a value live under a
+    // waiting draft of it, so that change is written straight to the history.
+    const [person = ""] = await livePeople(1);
+    const renamed = unique("Fictional Renamed");
+    await saved(alice, "PATCH", `/api/people/${person}`, {
+      preferredName: renamed,
+    });
+    await publish(alice);
+    const [set] = await test.connection
+      .insert(changeSets)
+      .values({ madeBy: bob.id })
+      .returning({ id: changeSets.id });
+    await test.connection.insert(changes).values({
+      changeSetId: String(set?.id),
+      recordType: "person",
+      recordId: person,
+      action: "changed",
+      field: "preferredName",
+      tier: "general",
+      oldValue: null,
+      newValue: unique("Fictional Live"),
+      draft: false,
+    });
+
+    // When it is rejected
+    await reject({ people: [person] });
+
+    // Then it goes back to Alice alone
+    expect(await personOf(reader, person)).not.toHaveProperty("draft");
+    expect(await personOf(alice, person)).toMatchObject({
+      draft: { unpublished: true, state: "rejected", reason },
+    });
+    await discard(alice, { people: [person] });
+  });
+
+  it("clears a list's rejection where it stands once another editor changes it", async () => {
+    // Given a list's draft rejected where it stands, since its maker's account is deactivated
+    const gone = await user("workforce-administrator");
+    const { list } = await liveList([]);
+    await saved(gone, "PUT", `/api/lists/${list.id}`, {
+      name: unique("Fictional Gone List"),
+    });
+    await publish(gone);
+    await test.connection
+      .update(users)
+      .set({ deactivatedAt: new Date() })
+      .where(eq(users.id, gone.id));
+    await reject({ lists: [list.id] });
+    expect((await listOf(reader, list.id))?.draft?.state).toBe("rejected");
+
+    // When Alice changes it and submits it
+    await saved(alice, "PUT", `/api/lists/${list.id}`, {
+      name: unique("Fictional Alice List"),
+    });
+    await publish(alice);
+
+    // Then it waits for approval again
+    expect((await listOf(reader, list.id))?.draft?.state).toBe("waiting");
+  });
+
   it("can't be undone by its maker, who changes or discards it instead", async () => {
     const [person = ""] = await livePeople(1);
     await saved(alice, "PATCH", `/api/people/${person}`, {
@@ -601,6 +698,32 @@ describe("giving a rejected draft back", () => {
       undefined,
       "This rejected change is back with its maker; submit it instead",
     );
+    await discard(alice);
+  });
+
+  it("gives back two lists' orders submitted and rejected together as changes apart", async () => {
+    // Given Alice's new orders of two lists, submitted together
+    const first = await liveList(["Fictional A", "Fictional B"]);
+    const second = await liveList(["Fictional C", "Fictional D"]);
+    for (const { list, choices } of [first, second]) {
+      await saved(
+        alice,
+        "PUT",
+        `/api/lists/${list.id}/choices/${String(choices[1]?.id)}/position`,
+        { after: null },
+      );
+    }
+    await publish(alice);
+
+    // When both are rejected together
+    await reject({ orders: [first.list.id, second.list.id] });
+
+    // Then neither goes with the other
+    const keys = [first, second].map(({ list }) => `choice-order ${list.id}`);
+    const given = (await changesOf(alice)).filter(({ key }) =>
+      keys.includes(key),
+    );
+    expect(given.map(({ linked }) => linked)).toEqual([[], []]);
     await discard(alice);
   });
 });
