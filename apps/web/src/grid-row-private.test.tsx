@@ -4,9 +4,12 @@
 // made-up kind of record, gadgets.
 
 import { describe, expect, it } from "vitest";
-import type { RecordTable } from "./record-table.ts";
+import type { Field, List } from "@fathom/shared";
+import type { GridDraft, RecordTable } from "./record-table.ts";
 import { recordCell, waiting } from "./test-support.tsx";
 import {
+  colour,
+  colours,
   type Gadget,
   type GadgetChange,
   gadget,
@@ -21,11 +24,78 @@ describe("a read-only table's rows under a private change over a published draft
   const renderReadOnly = ({
     gadgets,
     table = gadgetTable(),
+    fields = [],
+    lists = [],
   }: {
     gadgets: Gadget[];
     table?: RecordTable<Gadget, GadgetChange, GadgetChange>;
-  }) =>
-    renderGadgets({ gadgets, table, canEdit: false, fields: [], lists: [] });
+    fields?: Field[];
+    lists?: List[];
+  }) => renderGadgets({ gadgets, table, canEdit: false, fields, lists });
+
+  // The same column's cell on the published draft's row, which follows the record's own.
+  const sharedCellOf = (id: string, columnKey: string) => {
+    const own = cellOf(id, columnKey);
+    const row = own.closest("tr") as HTMLElement;
+    expect(row.nextElementSibling?.className).toMatch(/sharedRow/);
+    return row.nextElementSibling?.children[
+      [...row.children].indexOf(own)
+    ] as HTMLElement;
+  };
+  const marksOf = (cell: HTMLElement) => [
+    ["draftCell", "rejectedCell", "changedValue"].find((tint) =>
+      cell.className.includes(tint),
+    ),
+    ["draftMark", "draftRejected", "privateMark"].find(
+      (dot) => cell.querySelector(`[class*="${dot}"]`) !== null,
+    ),
+  ];
+
+  // g1's private change over its published draft, both changing the fields given.
+  const overPublished = (
+    fields: GadgetChange,
+    more: Partial<Gadget> = {},
+  ): Gadget =>
+    gadget("g1", {
+      ...fields,
+      values: fields.values ?? {},
+      ...more,
+      draft: {
+        ...waiting,
+        action: "changed",
+        changed: Object.keys(fields),
+        live: { values: {}, links: {} },
+        unpublished: true,
+        shared: {
+          action: "changed",
+          state: "waiting",
+          fields: { ...fields, values: fields.values ?? {}, links: {} },
+          changed: Object.keys(fields),
+        },
+      },
+    });
+  const codeChangedElsewhere = (
+    state: GridDraft["state"],
+  ): RecordTable<Gadget, GadgetChange, GadgetChange> => {
+    const shown = gadgetTable();
+    return {
+      ...shown,
+      columnsFor: (...given) =>
+        shown.columnsFor(...given).map((column) =>
+          column.key === "code"
+            ? {
+                ...column,
+                changedElsewhere: () => ({
+                  draft: { ...waiting, state, action: "changed" as const },
+                  by: "Fictional Editor",
+                  live: undefined,
+                  was: "OLD",
+                }),
+              }
+            : column,
+        ),
+    };
+  };
 
   it("leaves a value a private change makes untinted, only semibold", () => {
     const changed = (id: string, unpublished: boolean) =>
@@ -114,66 +184,159 @@ describe("a read-only table's rows under a private change over a published draft
     });
 
     // Then the published draft's row marks the name as its own row does
-    const own = cellOf("g1", "name").closest("tr") as HTMLElement;
-    const sharedRow = own.nextElementSibling as HTMLElement;
-    expect(sharedRow.className).toMatch(/sharedRow/);
-    expect(cellOf("g1", "name").className).toContain("draftCell");
-    expect(
-      sharedRow.querySelector("td")?.className.includes("draftCell"),
-    ).toBe(true);
+    expect([
+      marksOf(cellOf("g1", "name")),
+      marksOf(sharedCellOf("g1", "name")),
+    ]).toEqual([
+      ["draftCell", "draftMark"],
+      ["draftCell", "draftMark"],
+    ]);
   });
 
   it("keeps the mark of a linked record's draft on the published draft's row, as its own row has it", () => {
     // Given a code another record's waiting draft changes, as a lookup finds it, and g1's private
     // change over its published draft, both changing only its name
-    const shown = gadgetTable();
     renderReadOnly({
-      table: {
-        ...shown,
-        columnsFor: (...given) =>
-          shown.columnsFor(...given).map((column) =>
-            column.key === "code"
-              ? {
-                  ...column,
-                  changedElsewhere: () => ({
-                    draft: { ...waiting, action: "changed" as const },
-                    by: "Fictional Editor",
-                    live: undefined,
-                    was: "OLD",
-                  }),
-                }
-              : column,
-          ),
-      },
-      gadgets: [
-        gadget("g1", {
-          name: "Gadget Mine",
-          draft: {
-            ...waiting,
-            action: "changed",
-            changed: ["name"],
-            live: { name: "Gadget g1", values: {}, links: {} },
-            unpublished: true,
-            shared: {
-              action: "changed",
-              state: "waiting",
-              fields: { name: "Gadget Theirs", values: {}, links: {} },
-              changed: ["name"],
-            },
-          },
-        }),
-      ],
+      table: codeChangedElsewhere("waiting"),
+      gadgets: [overPublished({ name: "Gadget Theirs" })],
     });
 
     // Then the published draft's row marks the code with that draft's dot, tinted as it waits
-    const sharedRow = cellOf("g1", "code").closest("tr")
-      ?.nextElementSibling as HTMLElement;
-    expect(sharedRow.className).toMatch(/sharedRow/);
-    const code = sharedRow.querySelectorAll("td")[1] as HTMLElement;
+    expect(marksOf(sharedCellOf("g1", "code"))).toEqual([
+      "draftCell",
+      "draftMark",
+    ]);
+  });
+
+  it("marks a value the published draft changes with that draft's dot, over a linked record's draft", () => {
+    // Given a code a rejected draft of another record changes, as a lookup finds it, and g1's
+    // private change over its waiting published draft, both changing that code
+    renderReadOnly({
+      table: codeChangedElsewhere("rejected"),
+      gadgets: [overPublished({ code: "THEIRS" })],
+    });
+
+    // Then the published draft's row tints the code as its own waiting draft
+    expect(marksOf(sharedCellOf("g1", "code"))).toEqual([
+      "draftCell",
+      "draftMark",
+    ]);
+  });
+
+  it("marks a value another record's draft changes with that draft's dot, over the published draft's", () => {
+    // Given g1's private change over its waiting published draft, both changing its code, and
+    // another record's rejected draft changing that code too
+    renderReadOnly({
+      gadgets: [
+        overPublished(
+          { code: "THEIRS" },
+          {
+            cellDrafts: new Map([
+              [
+                "code",
+                {
+                  ...waiting,
+                  state: "rejected",
+                  action: "changed",
+                  changed: ["code"],
+                },
+              ],
+            ]),
+          },
+        ),
+      ],
+    });
+
+    // Then the published draft's row tints the code as the other record's rejected draft
+    expect(marksOf(sharedCellOf("g1", "code"))).toEqual([
+      "rejectedCell",
+      "draftRejected",
+    ]);
+  });
+
+  it("tints another record's draft on the published draft's row by its state, as the own row does", () => {
+    // Given g1's private change over its published draft, both changing its code, with another
+    // record's draft changing its name, rejected, and the user's own private draft
+    const withNameDraft = (other: Partial<GridDraft>) => {
+      const { unmount } = renderReadOnly({
+        gadgets: [
+          overPublished(
+            { code: "THEIRS" },
+            {
+              cellDrafts: new Map([
+                [
+                  "name",
+                  {
+                    ...waiting,
+                    action: "changed",
+                    changed: ["name"],
+                    ...other,
+                  },
+                ],
+              ]),
+            },
+          ),
+        ],
+      });
+      const marks = [
+        marksOf(cellOf("g1", "name")),
+        marksOf(sharedCellOf("g1", "name")),
+      ];
+      unmount();
+      return marks;
+    };
+
+    // Then both rows mark the rejected one as rejected, and leave the private one only semibold
     expect([
-      code.className.includes("draftCell"),
-      code.querySelector('[class*="draftMark"]') !== null,
-    ]).toEqual([true, true]);
+      withNameDraft({ state: "rejected" }),
+      withNameDraft({ unpublished: true }),
+    ]).toEqual([
+      [
+        ["rejectedCell", "draftRejected"],
+        ["rejectedCell", "draftRejected"],
+      ],
+      [
+        ["changedValue", "privateMark"],
+        ["changedValue", "privateMark"],
+      ],
+    ]);
+  });
+
+  it("marks a choice another draft renames on the published draft's row, tinted as that draft", () => {
+    // Given Teal, which a waiting draft renames Sea teal, and g1's private change over its
+    // published draft, both changing its code, the published one holding Teal
+    renderReadOnly({
+      fields: [colour],
+      lists: [
+        {
+          ...colours,
+          choices: [
+            {
+              id: "c1",
+              label: "Sea teal",
+              description: "",
+              retired: false,
+              draft: {
+                ...waiting,
+                madeAt: null,
+                action: "changed",
+                changed: ["label"],
+                changedBy: { label: "Fictional Editor" },
+                live: { label: "Teal" },
+              },
+            },
+          ],
+        },
+      ],
+      gadgets: [overPublished({ code: "THEIRS", values: { f1: ["c1"] } })],
+    });
+
+    // Then the published draft's row shows the new name, tinted as the waiting renaming
+    const shared = sharedCellOf("g1", "f1");
+    expect([
+      shared.textContent.includes("Sea teal"),
+      marksOf(shared)[0],
+    ]).toEqual([true, "draftCell"]);
   });
 
   it("shows a published draft adding a record under its maker's private discard, with no Live row", () => {
