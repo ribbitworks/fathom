@@ -220,7 +220,7 @@ test("turns off removing a column a calculated column works out from, saying whi
   const remove = page.getByRole("menuitem", { name: "Remove column…" });
   await expect(remove).toHaveAttribute("aria-disabled", "true");
   await expect(remove).toHaveAccessibleDescription(
-    "Chase by works out from Raised",
+    "Chase by works out from Raised.",
   );
 
   // And so is the button in its dialog
@@ -230,6 +230,6 @@ test("turns off removing a column a calculated column works out from, saying whi
     .getByRole("button", { name: "Remove column…" });
   await expect(button).toBeDisabled();
   await expect(button).toHaveAccessibleDescription(
-    "Chase by works out from Raised",
+    "Chase by works out from Raised.",
   );
 });

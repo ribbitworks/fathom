@@ -522,7 +522,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `0D7B` Select the **Raised** column's heading, then **Remove column…**.
   - **Expected:**
-    - **Remove column…** is turned off, with "Chase by works out from Raised" under it.
+    - **Remove column…** is turned off, with "Chase by works out from Raised." under it.
     - The menu stays open.
     - **Raised** is still on the page, with its values.
   - **Notes:**

@@ -74,6 +74,7 @@ export function PlanGrid<
         state={columnDialog}
         place={tablePlace(table)}
         fields={fields}
+        order={order}
         lists={listsToOffer ?? lists}
         saving={changes}
         access={access}

@@ -335,6 +335,7 @@ export function PrivatePageScreen({
           state={columnDialog}
           place={place}
           fields={fields}
+          order={order}
           lists={shownLists}
           saving={changes}
           access={access}

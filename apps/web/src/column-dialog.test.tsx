@@ -15,6 +15,7 @@ async function typesOn(table: ColumnTable): Promise<string[]> {
     <ColumnDialog
       place={tablePlace(table)}
       fields={[]}
+      order={[]}
       lists={[]}
       access={{
         permissions: ["people:view", "features:view"],

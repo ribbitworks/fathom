@@ -687,6 +687,7 @@ export function PeoplePage({
           state={columnDialog}
           place={tablePlace("people")}
           fields={query.data.fields}
+          order={query.data.order}
           lists={lists.data}
           saving={changes}
           access={access}
