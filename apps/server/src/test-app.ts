@@ -314,11 +314,13 @@ export async function rejectedInPlace(
 }
 
 const conflict = 409;
+const firstServerError = 500;
 
 // Publishes the user's unpublished changes after a change they send, as they would, so tests of
 // published drafts need not; users who make no drafts are refused, which changes nothing. A change
 // a rejection gave back waits for a test to submit it, as its maker would choose to. A publish
-// refused for a clash or a rule fails the test at the change that led to it.
+// refused for a clash or a rule, or failed by the server, fails the test at the change that led to
+// it, since the change would stay private.
 export async function publishingAfter(
   app: App,
   connection: Database,
@@ -347,6 +349,11 @@ export async function publishingAfter(
   if (published.statusCode === conflict) {
     throw new Error(
       `Publishing after ${method} ${url} was refused: ${published.body}`,
+    );
+  }
+  if (published.statusCode >= firstServerError) {
+    throw new Error(
+      `Publishing after ${method} ${url} failed: ${published.body}`,
     );
   }
 }
