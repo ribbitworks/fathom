@@ -38,7 +38,7 @@ import type { PanelGrid } from "./grid-panels.tsx";
 import { listClasses, recordTableClasses } from "./page-styles.ts";
 import { type Column, type DraftOf, type GridRecord } from "./record-table.ts";
 import { opensAttributes } from "./cell-opener.tsx";
-import { gridLiveRows, renamedCellClass } from "./grid-live-rows.tsx";
+import { gridLiveRows } from "./grid-live-rows.tsx";
 import { CellValueMarks } from "./grid-cell-value.tsx";
 import { offsetsOf } from "./drawn-range.ts";
 import { blockAttribute } from "./rows-in-view.tsx";
@@ -49,6 +49,8 @@ import { tintsBeside } from "./draft-marks.ts";
 import {
   EmptyCell,
   FirstValue,
+  markedCellClass,
+  renamedCellClass,
   newRowWords,
   NewRowWrong,
   SelectableCell,
@@ -497,12 +499,11 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                 className={[
                   recordTableClasses.recordCell,
                   columnTint(column),
-                  changes && besideLive(view.show) && marksRows
-                    ? cellDraft?.state === "rejected"
-                      ? recordTableClasses.rejectedCell
-                      : cellDraft !== undefined && !tintsBeside(cellDraft)
-                        ? recordTableClasses.changedValue
-                        : recordTableClasses.draftCell
+                  changes &&
+                  cellDraft !== undefined &&
+                  besideLive(view.show) &&
+                  marksRows
+                    ? markedCellClass(cellDraft)
                     : "",
                   // In a tinted row, as a value another draft changes; else only semibold.
                   !changes && besideLive(view.show) && marksRows
@@ -703,21 +704,8 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
           sharedRecord,
           liveRecord,
           cellDraftsById.get(sharedRecord.id),
-          (column, marking) => {
-            const renamed = renamedOf(sharedRecord, column, marking);
-            return {
-              renamed,
-              renamedWas:
-                renamed === undefined
-                  ? undefined
-                  : renamedWas(
-                      column,
-                      column.value(sharedRecord),
-                      renamings,
-                      renamed,
-                    ),
-            };
-          },
+          (column, marking) => renamedOf(sharedRecord, column, marking),
+          renamings,
         ),
       record !== undefined &&
         draft?.action === "changed" &&
