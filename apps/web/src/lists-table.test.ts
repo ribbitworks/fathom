@@ -188,6 +188,25 @@ describe("the rows of lists", () => {
     expect(row.draft?.unpublished).toBe(true);
   });
 
+  it("stands its choices' draft rejected and private where a rejection gave the user's own back, beside others' waiting", () => {
+    const row = rowOf(
+      list("l1", {
+        choices: [
+          choice("c1", "Northmere", {
+            draft: addedChoice("Fictional Other", "2026-11-01T10:00:00.000Z"),
+          }),
+          choice("c2", "Harbourside", {
+            draft: addedChoice("Fictional Editor", "2026-11-02T10:00:00.000Z", {
+              state: "rejected",
+              unpublished: true,
+            }),
+          }),
+        ],
+      }),
+    );
+    expect(row.draft).toMatchObject({ state: "rejected", unpublished: true });
+  });
+
   it("keeps a list only drafted to be added's own values as its live ones", () => {
     const row = rowOf(
       list("l1", {

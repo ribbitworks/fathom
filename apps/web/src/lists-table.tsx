@@ -26,7 +26,7 @@ import {
   wordsColumn,
 } from "./grid-columns.tsx";
 import { approvableIn, draftsWaitingIn } from "./list-changes.ts";
-import { listMark, marksOwnRejected } from "./list-drafts.tsx";
+import { listMark } from "./list-drafts.tsx";
 import {
   builtInFirst,
   draftedLists,
@@ -132,7 +132,9 @@ function rowDraft(
     state: parts.state,
     changed: ["choices"],
     ...lastMaker(drafts),
-    unpublished: drafts.every(({ unpublished }) => unpublished === true),
+    unpublished:
+      parts.unpublished === true ||
+      drafts.every(({ unpublished }) => unpublished === true),
     live,
   };
   if (!keeps(original.draft)) return { draft: choices };
@@ -182,11 +184,9 @@ const liveRows = (rows: readonly ListRow[]): ListRow[] =>
   );
 
 // A list's choices: how many, then their names, those a draft removes struck through, after the
-// mark of their drafts, the user's own given back by a rejection first, or, in its Live row, as they
-// are live.
+// mark of their drafts, or, in its Live row, as they are live.
 function ChoicesCell({ row }: { row: ListRow }) {
-  const mark =
-    marksOwnRejected(row.original) ?? choicesMark(row.original, false);
+  const mark = choicesMark(row.original, false);
   if (row.live) {
     return <LiveParts marked={mark !== undefined} names={row.choices} />;
   }

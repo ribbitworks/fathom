@@ -8,11 +8,10 @@ import type { DraftKind } from "@fathom/shared";
 
 import { type Actor } from "../access.ts";
 import { NotFoundError } from "../errors.ts";
-import { type Change, recordChanges } from "./changes.ts";
+import { allGeneral, type Change, recordChanges } from "./changes.ts";
 import { setRejection } from "./drafts.ts";
 import { refuseDiscardingOthers } from "./record-discards.ts";
 import {
-  allGeneral,
   clearedRejection,
   type Draft,
   requireRejected,

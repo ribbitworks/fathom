@@ -219,6 +219,23 @@ describe("which marks a record and its values get", () => {
     expect(partsMark([undefined])).toBeUndefined();
   });
 
+  it("marks parts rejected and private once a rejection gave the user any back", () => {
+    const given = { ...rejected, unpublished: true };
+    expect(partsMark([waiting, given])).toEqual({
+      action: "changed",
+      state: "rejected",
+      unpublished: true,
+    });
+  });
+
+  it("leaves out a rejection given back with the drafts applied", () => {
+    const given = { ...rejected, unpublished: true };
+    expect(partsMark([waiting, given], true)).toEqual({
+      action: "changed",
+      state: "waiting",
+    });
+  });
+
   it("marks parts the user's own private changes alone change as private", () => {
     const mine = { ...waiting, unpublished: true };
     expect(partsMark([undefined, mine])).toEqual({

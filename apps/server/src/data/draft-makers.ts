@@ -635,8 +635,8 @@ export async function readDraftAuthors(
   );
 }
 
-// The permissions each role given grants, read once for them all, and none for no role, as a change
-// the seed made records.
+// The permissions each role given grants, read once for them all. A change recorded with no role,
+// such as the seed's, grants none.
 export async function readGranted(
   reader: Pick<Database, "select">,
   roleIds: readonly (string | null)[],

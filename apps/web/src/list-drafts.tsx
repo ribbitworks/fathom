@@ -202,23 +202,6 @@ export function listMark(
     : partsMark(found, leaveOutRejected);
 }
 
-// The mark of a list's choices and their order where a rejection gave the user's own changes to them
-// back: theirs alone to act on, it stands over others' waiting drafts. Undefined where none came back.
-export function marksOwnRejected(list: List): DraftLike | undefined {
-  const own = <Draft extends DraftLike>(draft: Draft | undefined) =>
-    draft?.unpublished === true ? draft : undefined;
-  const mark = listMark({
-    ...list,
-    draft: undefined,
-    choices: list.choices.map((choice) => ({
-      ...choice,
-      draft: own(choice.draft),
-    })),
-    orderDraft: own(list.orderDraft),
-  });
-  return mark?.state === "rejected" ? mark : undefined;
-}
-
 // How a menu submits the user's own private draft on the Lists page, or undefined where it can't.
 export function publishing(
   actions: Pick<ListDraftActions, "publish">,

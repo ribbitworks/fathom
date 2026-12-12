@@ -724,6 +724,24 @@ describe("giving a rejected draft back", () => {
       keys.includes(key),
     );
     expect(given.map(({ linked }) => linked)).toEqual([[], []]);
+
+    // And each came back in its own change set, as the role Alice changed it as
+    const [role] = await test.connection
+      .select({ roleId: userRoles.roleId })
+      .from(userRoles)
+      .where(eq(userRoles.userId, alice.id));
+    const sets = await test.connection
+      .select({ roleId: changeSets.madeAsRoleId })
+      .from(changeSets)
+      .where(
+        and(eq(changeSets.madeBy, alice.id), eq(changeSets.kind, "given-back")),
+      )
+      .orderBy(desc(changeSets.madeAt))
+      .limit(3);
+    expect(sets.slice(0, 2)).toEqual([
+      { roleId: role?.roleId },
+      { roleId: role?.roleId },
+    ]);
     await discard(alice);
   });
 });

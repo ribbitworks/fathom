@@ -97,6 +97,7 @@ describe("a hire's draft", () => {
   });
 
   it("shows another editor its draft rejected where it stands, with the reason, beside their private change", async () => {
+    // Given a hire's draft rejected where it stands
     const id = await liveHire();
     await changed(id, { requisition: unique("Fictional-In-Place") });
     await rejectedInPlace(
@@ -104,6 +105,8 @@ describe("a hire's draft", () => {
       { type: "planned-hire", id },
       "Fictional reason",
     );
+
+    // When another editor changes the hire privately
     const other = await test.signedIn("workforce-administrator");
     await ok(
       await send(
@@ -114,6 +117,8 @@ describe("a hire's draft", () => {
         { publish: false },
       ),
     );
+
+    // Then they see the published draft rejected, with its reason
     expect((await hireSeen(id, other))?.draft?.shared).toMatchObject({
       state: "rejected",
       reason: "Fictional reason",
