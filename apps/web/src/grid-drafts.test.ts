@@ -23,6 +23,7 @@ import {
   notYetLive,
   heldBack,
   discardRemoves,
+  discardsPrivateOnly,
 } from "./grid-drafts.ts";
 import type { GridDraft, GridRecord } from "./record-table.ts";
 import type { CellValue } from "./table-view.ts";
@@ -501,17 +502,32 @@ describe("a record whose waiting addition the user's private discard takes back"
     ).toBe(false);
   });
 
-  it("goes once discarded, as the user's own addition and a submitted one do", () => {
-    expect(discardRemoves(discarding.draft)).toBe(true);
+  it("stays once discarded, only the user's private discard going", () => {
+    expect(discardsPrivateOnly(discarding.draft)).toBe(true);
+    expect(discardRemoves(discarding.draft)).toBe(false);
+  });
+});
+
+describe("discarding a draft", () => {
+  it("takes away the record its own draft adds, the user's or a submitted one", () => {
     expect(discardRemoves({ action: "created", unpublished: true })).toBe(true);
     expect(discardRemoves({ action: "created" })).toBe(true);
-    expect(
-      discardRemoves({
-        action: "created",
-        unpublished: true,
-        shared: { action: "created" },
-      }),
-    ).toBe(true);
     expect(discardRemoves({ action: "changed" })).toBe(false);
+    expect(discardRemoves(undefined)).toBe(false);
+  });
+
+  it("drops only the user's private change over a submitted draft, which stays", () => {
+    const over = {
+      action: "created",
+      unpublished: true,
+      shared: { action: "created" },
+    };
+    expect(discardsPrivateOnly(over)).toBe(true);
+    expect(discardRemoves(over)).toBe(false);
+    expect(discardsPrivateOnly({ action: "created", unpublished: true })).toBe(
+      false,
+    );
+    expect(discardsPrivateOnly({ action: "changed" })).toBe(false);
+    expect(discardsPrivateOnly(undefined)).toBe(false);
   });
 });

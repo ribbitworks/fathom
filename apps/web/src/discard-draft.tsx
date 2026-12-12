@@ -10,9 +10,11 @@ import {
   useState,
 } from "react";
 import { useDialogState } from "./dialog-actions.tsx";
-import { focusFoundSoon } from "./focus.ts";
+import { type DraftTarget, discardUndoable } from "./draft-targets.ts";
+import { focusFoundSoon, focusOrigin, nowhere } from "./focus.ts";
+import { type AddingDraft, discardRemoves } from "./grid-drafts.ts";
 import { tableCellOrHeading } from "./grid-row.tsx";
-import { type DraftLike, discardedWords } from "./draft-marks.ts";
+import { discardedWords, draftSubject } from "./draft-marks.ts";
 import { notifySuccess } from "./notices.tsx";
 import { useSteady } from "./steady.ts";
 import { DiscardChangesModal } from "./unpublished.tsx";
@@ -26,7 +28,7 @@ export interface DiscardAsked {
 
 // Discards a draft, asking first where it is submitted, since that takes it away for everyone.
 export type AskDiscard = (
-  draft: Pick<DraftLike, "unpublished"> | undefined,
+  draft: Pick<NonNullable<AddingDraft>, "unpublished"> | undefined,
   asked: DiscardAsked,
   discard: () => void,
 ) => void;
@@ -35,17 +37,14 @@ export type AskDiscard = (
 // is open, since it keeps focus until then: told whether the draft was discarded.
 export type AfterDiscardAsked = (move: (discarded: boolean) => void) => void;
 
+const outsideProvider = (): never => {
+  throw new Error("A discard is asked for outside DiscardDraftProvider");
+};
+
 const DiscardDraftContext = createContext<{
   ask: AskDiscard;
   after: AfterDiscardAsked;
-}>({
-  ask: (_draft, _asked, discard) => {
-    discard();
-  },
-  after: (move) => {
-    move(true);
-  },
-});
+}>({ ask: outsideProvider, after: outsideProvider });
 
 export const useAskDiscard = () => useContext(DiscardDraftContext).ask;
 
@@ -59,53 +58,75 @@ export function notifyDiscarded(
   if (changeSetId !== null) notifySuccess(discardedWords(subject));
 }
 
+// A draft to discard, what it is a draft of, and its record's name, or the words naming the draft
+// where a name alone doesn't.
+export type DiscardOf = { draft: AddingDraft; target: DraftTarget } & (
+  { name: string } | { subject: string }
+);
+
+// Saving a discard: the save itself, told its failure's words and what follows once it is saved,
+// and, where the discard can be undone, saying it is done with its Undo.
+export interface DiscardSaving<Before> {
+  save: (
+    failure: string,
+    onSaved: (changeSetId: string | null, before: Before) => void,
+  ) => void;
+  done?: (words: string, changeSetId: string | null, before: Before) => void;
+}
+
+// Discards a record's draft as every page does: asking first where it is submitted, then saving it
+// and saying it is done, with an Undo where the discard can be undone.
+export function discardAsking<Before>(
+  ask: AskDiscard,
+  of: DiscardOf,
+  { save, done }: DiscardSaving<Before>,
+): void {
+  const asked =
+    "subject" in of
+      ? of.subject
+      : draftSubject(of.name, discardRemoves(of.draft));
+  const undoable = discardUndoable(of.target);
+  ask(of.draft, { subject: asked, undoable }, () => {
+    save(`Fathom could not discard ${asked}.`, (changeSetId, before) => {
+      if (undoable && done !== undefined) {
+        done(discardedWords(asked), changeSetId, before);
+      } else notifyDiscarded(asked, changeSetId);
+    });
+  });
+}
+
 interface Asking extends DiscardAsked {
   discard: () => void;
 }
 
-// Where focus goes back to once the question closes, as it would from the menu had nothing been
-// asked: the ⋯ or cell whose menu asked it, since the menu's item is gone by then. It is found again
-// by its name, as the row may be drawn anew once its draft is discarded, and where it went with the
-// draft, focus goes to the table or the page's heading.
-function askedFrom(): () => HTMLElement | undefined {
-  const active = document.activeElement as HTMLElement;
-  const menu = active.closest('[role="menu"]');
-  const opener =
-    (menu &&
-      document.querySelector<HTMLElement>(`[aria-controls="${menu.id}"]`)) ??
-    active;
-  const name = opener.getAttribute("aria-label") ?? "";
-  return () =>
-    opener.isConnected
-      ? opener
-      : (document.querySelector<HTMLElement>(
-          `[aria-label="${CSS.escape(name)}"]`,
-        ) ?? undefined);
+// Where focus goes once the question just opened is answered, as the menu that asked says, or else
+// back where it was asked from.
+interface Answering {
+  asking: boolean;
+  from: () => HTMLElement | undefined;
+  move?: (discarded: boolean) => void;
 }
+
+const idle: Answering = { asking: false, from: nowhere };
 
 export function DiscardDraftProvider({ children }: { children: ReactNode }) {
   const question = useDialogState<Asking>();
-  // Where focus goes once the question just opened is answered, as the menu that asked says, or
-  // else back where it was asked from.
-  const asked = useRef<{
-    from: () => HTMLElement | undefined;
-    move?: (discarded: boolean) => void;
-  }>(undefined);
+  const asked = useRef<Answering>(idle);
   const asking: AskDiscard = (draft, subject, discard) => {
     if (draft?.unpublished === true) {
       discard();
       return;
     }
-    asked.current = { from: askedFrom() };
+    asked.current = { asking: true, from: focusOrigin() };
     question.open({ ...subject, discard });
   };
   const after: AfterDiscardAsked = (move) => {
-    if (asked.current === undefined) move(true);
-    else asked.current.move = move;
+    if (asked.current.asking) asked.current.move = move;
+    else move(true);
   };
   const answered = (discarded: boolean) => {
-    const { from, move } = asked.current as NonNullable<typeof asked.current>;
-    asked.current = undefined;
+    const { from, move } = asked.current;
+    asked.current = idle;
     if (move === undefined) focusFoundSoon(from, tableCellOrHeading);
     else move(discarded);
   };

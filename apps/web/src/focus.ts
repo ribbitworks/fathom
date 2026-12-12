@@ -141,6 +141,29 @@ export function focusFoundSoon(
   soon(find, focus, otherwise);
 }
 
+// No control, for focus to go back to where nothing had focus.
+export const nowhere = (): undefined => undefined;
+
+// Where focus goes back to once a question asked from a menu closes, as it would from the menu had
+// nothing been asked: the control whose menu asked it, since the menu's item is gone by then, or
+// else the control focused. It is found again by its name, as its row may be drawn anew meanwhile.
+export function focusOrigin(): () => HTMLElement | undefined {
+  const active = document.activeElement;
+  if (!(active instanceof HTMLElement)) return nowhere;
+  const menu = active.closest('[role="menu"]');
+  const opener =
+    (menu &&
+      document.querySelector<HTMLElement>(`[aria-controls="${menu.id}"]`)) ??
+    active;
+  const name = opener.getAttribute("aria-label") ?? "";
+  return () =>
+    opener.isConnected
+      ? opener
+      : (document.querySelector<HTMLElement>(
+          `[aria-label="${CSS.escape(name)}"]`,
+        ) ?? undefined);
+}
+
 // Focuses a field opened to change its value, with its text selected, so typing replaces it.
 export function selectSoon(id: string): void {
   soon(firstOf([id]), (element) => {

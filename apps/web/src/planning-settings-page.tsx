@@ -3,8 +3,7 @@
 // The Planning settings page, for those who see configuration: the working time effort is converted
 // with, the working week and the defaults forecasts start from.
 
-import { discardedWords, draftSubject } from "./draft-marks.ts";
-import { useAskDiscard } from "./discard-draft.tsx";
+import { discardAsking, useAskDiscard } from "./discard-draft.tsx";
 import {
   type Asking,
   type DecidedKind,
@@ -299,17 +298,21 @@ export function PlanningSettingsPage({
       );
     },
     discard: () => {
-      const asked = draftSubject(subject, false);
-      askDiscard(draft, { subject: asked, undoable: true }, () => {
-        save({
-          next: (data) => data,
-          save: () => changeSetOf(discardRecordDraft(ref)),
-          failure: `Fathom could not discard the draft of ${subject}.`,
-          onSaved: (changeSetId, before) => {
-            done(discardedWords(asked), changeSetId, before);
+      discardAsking(
+        askDiscard,
+        { draft, target: { kind: "record", ref }, name: subject },
+        {
+          save: (failure, onSaved) => {
+            save({
+              next: (data) => data,
+              save: () => changeSetOf(discardRecordDraft(ref)),
+              failure,
+              onSaved,
+            });
           },
-        });
-      });
+          done,
+        },
+      );
     },
   };
   // A changed row's menu, for the draft of the settings as a whole, so it names every change the

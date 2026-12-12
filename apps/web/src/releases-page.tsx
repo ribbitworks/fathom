@@ -3,7 +3,7 @@
 // The Releases page, with its Releases, Cycles and Schedules tabs: a table, a timeline and saved
 // views for each, a record's details beside it, and changes to releases, cycles and schedules.
 
-import { notifyDiscarded, useAskDiscard } from "./discard-draft.tsx";
+import { discardAsking, useAskDiscard } from "./discard-draft.tsx";
 import { addedColumnsRefusal, editsColumnsOf } from "@fathom/shared";
 import type {
   Asking,
@@ -413,19 +413,27 @@ export function ReleasesPage({
         });
     },
     discard: (ref) => {
-      // The server can't undo a discard of these drafts yet, so none is offered.
-      const subject = discardSubject(query.data, ref);
-      askDiscard(drafts.get(ref.id), { subject, undoable: false }, () => {
-        changes.save({
-          next: (data) => withDraftDiscarded(data, ref),
-          save: () => changeSetOf(discardRecordDraft(ref)),
-          failure: "Fathom could not discard the draft.",
-          onSaved: (changeSetId) => {
-            notifyDiscarded(subject, changeSetId);
-            void queryClient.invalidateQueries({ queryKey: ["changes"] });
+      discardAsking(
+        askDiscard,
+        {
+          draft: drafts.get(ref.id),
+          target: { kind: "record", ref },
+          subject: discardSubject(query.data, ref),
+        },
+        {
+          save: (failure, onSaved) => {
+            changes.save({
+              next: (data) => withDraftDiscarded(data, ref),
+              save: () => changeSetOf(discardRecordDraft(ref)),
+              failure,
+              onSaved: (changeSetId, before) => {
+                onSaved(changeSetId, before);
+                void queryClient.invalidateQueries({ queryKey: ["changes"] });
+              },
+            });
           },
-        });
-      });
+        },
+      );
     },
   };
   // Closes the dialog once its change is saved, saying so, and opens what it added, if anything.

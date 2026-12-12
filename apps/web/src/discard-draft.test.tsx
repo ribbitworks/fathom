@@ -4,12 +4,14 @@
 // once it is answered, and the notification of a discard that can't be undone.
 
 import { MantineProvider, Menu } from "@mantine/core";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, renderHook, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  type AskDiscard,
   DiscardDraftProvider,
+  discardAsking,
   notifyDiscarded,
   useAfterDiscardAsked,
   useAskDiscard,
@@ -88,12 +90,13 @@ function Asking({
   );
 }
 
-function renderAsking(asked: Asked = {}, provided = true) {
+function renderAsking(asked: Asked = {}) {
   const onDiscard = vi.fn();
-  const page = <Asking {...asked} onDiscard={onDiscard} />;
   render(
     <MantineProvider theme={testTheme}>
-      {provided ? <DiscardDraftProvider>{page}</DiscardDraftProvider> : page}
+      <DiscardDraftProvider>
+        <Asking {...asked} onDiscard={onDiscard} />
+      </DiscardDraftProvider>
     </MantineProvider>,
   );
   return onDiscard;
@@ -210,13 +213,115 @@ describe("asking before a submitted draft is discarded", () => {
     expect(moves).toHaveBeenCalledWith(true);
     expect(screen.queryByRole("dialog")).toBeNull();
   });
+});
 
-  it("discards at once where no page asks", async () => {
-    const moves = vi.fn();
-    const onDiscard = renderAsking({ moves }, false);
-    await chooseDiscard();
-    expect(onDiscard).toHaveBeenCalledOnce();
-    expect(moves).toHaveBeenCalledWith(true);
+describe("asking outside the provider", () => {
+  it("is refused, since nothing would ask", () => {
+    const { result } = renderHook(() => ({
+      ask: useAskDiscard(),
+      after: useAfterDiscardAsked(),
+    }));
+    const refusal = "A discard is asked for outside DiscardDraftProvider";
+    expect(() => {
+      result.current.ask(undefined, { subject, undoable: false }, vi.fn());
+    }).toThrow(refusal);
+    expect(() => {
+      result.current.after(vi.fn());
+    }).toThrow(refusal);
+  });
+});
+
+describe("discarding a record's draft as every page does", () => {
+  const asking = vi.fn<AskDiscard>((_draft, _asked, discard) => {
+    discard();
+  });
+  // Saves at once, as the server answers with a change set.
+  const saving = (changeSetId: string | null = "change-1") => ({
+    save: vi.fn(
+      (
+        _failure: string,
+        onSaved: (changeSetId: string | null, before: string) => void,
+      ) => {
+        onSaved(changeSetId, "before");
+      },
+    ),
+    done: vi.fn(),
+  });
+
+  it("asks about the draft of the record named, saying it is done with its Undo", () => {
+    const saved = saving();
+    discardAsking(
+      asking,
+      {
+        draft: { action: "changed" },
+        target: { kind: "person", id: "p1" },
+        name: "Fictional Row",
+      },
+      saved,
+    );
+    expect(asking).toHaveBeenCalledWith(
+      { action: "changed" },
+      { subject, undoable: true },
+      expect.any(Function),
+    );
+    expect(saved.save).toHaveBeenCalledWith(
+      "Fathom could not discard the draft of Fictional Row.",
+      expect.any(Function),
+    );
+    expect(saved.done).toHaveBeenCalledWith(
+      "Discarded the draft of Fictional Row.",
+      "change-1",
+      "before",
+    );
+  });
+
+  it("names a draft adding its record as adding it", () => {
+    const saved = saving();
+    discardAsking(
+      asking,
+      {
+        draft: { action: "created" },
+        target: { kind: "person", id: "p1" },
+        name: "Fictional Row",
+      },
+      saved,
+    );
+    expect(saved.done).toHaveBeenCalledWith(
+      "Discarded the draft adding Fictional Row.",
+      "change-1",
+      "before",
+    );
+  });
+
+  it("says a discard that can't be undone is done, with no Undo, in the words given", () => {
+    const saved = saving();
+    discardAsking(
+      asking,
+      {
+        draft: undefined,
+        target: { kind: "record", ref: { type: "release", id: "r1" } },
+        subject: "the draft of Fictional One in Fictional Majors",
+      },
+      saved,
+    );
+    expect(saved.done).not.toHaveBeenCalled();
+    expect(notifySuccess).toHaveBeenCalledWith(
+      "Discarded the draft of Fictional One in Fictional Majors.",
+    );
+  });
+
+  it("says nothing where an undoable discard has no Undo to give and the server changed nothing", () => {
+    const { save } = saving(null);
+    discardAsking(
+      asking,
+      {
+        draft: undefined,
+        target: { kind: "person", id: "p1" },
+        name: "Fictional Row",
+      },
+      { save },
+    );
+    expect(notifySuccess).not.toHaveBeenCalled();
   });
 });
 

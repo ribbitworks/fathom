@@ -3,9 +3,7 @@
 // What People's table and details panel do to its rows: add, change, remove, discard and resubmit
 // people and planned hires, and ask to decide their drafts.
 
-import { discardedWords, draftSubject } from "./draft-marks.ts";
-import { type AskDiscard } from "./discard-draft.tsx";
-import { discardRemoves } from "./grid-drafts.ts";
+import { type AskDiscard, discardAsking } from "./discard-draft.tsx";
 import {
   askedAsShown,
   type ColumnValue,
@@ -226,27 +224,38 @@ export function peopleRecordActions({
       });
     },
     discard: (person, draft) => {
-      const subject = draftSubject(nameOf(person), discardRemoves(draft));
-      askDiscard(draft, { subject, undoable: true }, () => {
-        save({
-          next: (data) => ({
-            ...data,
-            people: withRecordChanged(data.people, person.id, (other) =>
-              discardedRecord(other, (records) =>
-                liveAmong(data.people, records),
-              ),
-            ),
-          }),
-          save: () =>
-            isHire(person)
-              ? discardHireDraft(person.id)
-              : discardDraft(person.id),
-          failure: `Fathom could not discard the draft of ${nameOf(person)}.`,
-          onSaved: (changeSetId, before) => {
-            done(discardedWords(subject), changeSetId, before);
+      discardAsking(
+        askDiscard,
+        {
+          draft,
+          target: {
+            kind: isHire(person) ? "planned-hire" : "person",
+            id: person.id,
           },
-        });
-      });
+          name: nameOf(person),
+        },
+        {
+          save: (failure, onSaved) => {
+            save({
+              next: (data) => ({
+                ...data,
+                people: withRecordChanged(data.people, person.id, (other) =>
+                  discardedRecord(other, (records) =>
+                    liveAmong(data.people, records),
+                  ),
+                ),
+              }),
+              save: () =>
+                isHire(person)
+                  ? discardHireDraft(person.id)
+                  : discardDraft(person.id),
+              failure,
+              onSaved,
+            });
+          },
+          done,
+        },
+      );
     },
   };
 }
