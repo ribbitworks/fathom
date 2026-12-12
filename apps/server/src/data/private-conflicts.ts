@@ -149,7 +149,7 @@ export const alike = (first: unknown, second: unknown) => {
 // A change that names no field of its own, such as a record its maker adds or a change from before
 // own fields were kept, holds its whole draft, as do a removal and a change of the published
 // draft's action, so none is checked field by field: its maker meant the whole record.
-const checked = (row: Row, published: Draft | undefined) =>
+export const checkedByField = (row: Row, published: Draft | undefined) =>
   Object.keys(row.startedFrom).length > 0 &&
   row.action !== "deleted" &&
   (published === undefined || published.action === row.action);
@@ -158,7 +158,7 @@ const checked = (row: Row, published: Draft | undefined) =>
 // to another value since it began. A field changed to the user's own value too asks nothing.
 export function fieldConflicts(row: Row, seen: Seen): FieldConflict[] {
   const { live, published } = seen;
-  if (!checked(row, published)) return [];
+  if (!checkedByField(row, published)) return [];
   return Object.entries(row.startedFrom).flatMap(([field, was]) => {
     const theirs = valueIn(published?.fields, live, field);
     const mine = valueIn(row.fields, live, field);

@@ -4,26 +4,8 @@
 // changed, or whoever added or removed it.
 
 import { describe, expect, it } from "vitest";
-import type { Maker } from "./draft-makers.ts";
-import { privateChange, published } from "./test-private-changes.ts";
+import { maker, privateChange, published } from "./test-private-changes.ts";
 import { givenBackTo, withGivenBack } from "./rejected-drafts.ts";
-
-const maker = (
-  fieldEditorIds: [string, string | null][],
-  editorIds: (string | null)[],
-  firstEditorId: string | null = editorIds[0] ?? null,
-): Maker => ({
-  madeBy: null,
-  madeAs: null,
-  madeAt: new Date(0),
-  editors: [],
-  fieldEditors: new Map(),
-  fieldEditorIds: new Map(fieldEditorIds),
-  editorIds,
-  firstEditorId,
-  needsOtherApprover: false,
-  changedByUser: false,
-});
 
 describe("a rejected draft given back", () => {
   it("gives each maker the fields they last changed", () => {

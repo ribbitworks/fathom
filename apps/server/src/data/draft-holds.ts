@@ -1,0 +1,156 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// Which of a user's private changes another account's waiting draft holds. Part of the data access
+// layer.
+
+import { users } from "@fathom/db";
+import { type DraftKind, isDraftKind } from "@fathom/shared";
+import { inArray } from "drizzle-orm";
+import { type Actor, seesSensitivity, storedTier } from "../access.ts";
+import type { Transaction } from "./changes.ts";
+import {
+  everything,
+  type Maker,
+  type MakerSight,
+  type MakersTold,
+  publishedMakers,
+} from "./draft-makers.ts";
+import { type Draft, wantsNoDraft } from "./draft-records.ts";
+import { checkedByField, seenByOthers } from "./private-conflicts.ts";
+import type { Row, Versions } from "./private-versions.ts";
+import { valuesOf } from "./rejected-drafts.ts";
+import { changeKey } from "./unpublished-uses.ts";
+
+export type DraftRow = Row & { recordType: DraftKind };
+
+// Whose waiting draft holds a private change, by the names the user is told, none where they are
+// told nobody's, and when that draft was last submitted.
+export interface Hold {
+  names: string[];
+  submittedAt: Date;
+}
+
+// The accounts other than the user whose waiting draft holds the values a private change changes:
+// every one with a value in it where the change, or the draft, means the whole record, such as a
+// removal or an addition, and otherwise those whose values it changes too. A take-back is held by
+// nobody, since who may take a draft back is the discard rule's.
+export function holdersOf(
+  row: DraftRow,
+  waiting: Draft,
+  maker: Maker | undefined,
+  userId: string,
+): string[] {
+  if (wantsNoDraft(row)) return [];
+  const whole = !checkedByField(row, waiting);
+  const changed = new Set(Object.keys(row.startedFrom));
+  return [...valuesOf(row.recordType, waiting, maker)].flatMap(
+    ([holder, fields]) =>
+      holder !== userId &&
+      (whole || Object.keys(fields).some((field) => changed.has(field)))
+        ? [holder]
+        : [],
+  );
+}
+
+interface Waiting {
+  row: DraftRow;
+  draft: Draft;
+}
+
+// The rows given whose record has another's waiting draft, with that draft.
+const waitingAmong = (versions: Versions, rows: readonly Row[]): Waiting[] =>
+  rows.flatMap((row) => {
+    const { published } = seenByOthers(versions, row);
+    return isDraftKind(row.recordType) && published?.state === "waiting"
+      ? [{ row: { ...row, recordType: row.recordType }, draft: published }]
+      : [];
+  });
+
+// The holders of each held change, by change key, from the makers read with the sight given.
+async function holdersRead(
+  transaction: Transaction,
+  actor: Actor,
+  waiting: readonly Waiting[],
+  sight: MakerSight,
+  toldOf: MakersTold,
+): Promise<{ held: Map<string, string[]>; makers: Map<string, Maker> }> {
+  const makers = await publishedMakers(
+    transaction,
+    actor,
+    waiting.map(({ row }) => row),
+    () => sight,
+    toldOf,
+  );
+  const held = new Map(
+    waiting.flatMap(({ row, draft }): [string, string[]][] => {
+      const key = changeKey(row);
+      const found = holdersOf(row, draft, makers.get(key), actor.user.id);
+      return found.length === 0 ? [] : [[key, found]];
+    }),
+  );
+  return { held, makers };
+}
+
+// Everyone's changes to a draft decide whether it holds a change, so a value the user doesn't see,
+// or isn't told of, still holds.
+const holdersAll = (
+  transaction: Transaction,
+  actor: Actor,
+  waiting: readonly Waiting[],
+) => holdersRead(transaction, actor, waiting, everything, "everyone");
+
+// The keys of the private changes given that another account's waiting draft holds.
+export async function heldKeys(
+  transaction: Transaction,
+  actor: Actor,
+  versions: Versions,
+  rows: readonly Row[],
+): Promise<string[]> {
+  const waiting = waitingAmong(versions, rows);
+  if (waiting.length === 0) return [];
+  return [...(await holdersAll(transaction, actor, waiting)).held.keys()];
+}
+
+// The holds on the private changes given, by change key. A holder is named only where the user is
+// told who changed it, so a draft that holds nothing they see names nobody.
+export async function readHolds(
+  transaction: Transaction,
+  actor: Actor,
+  versions: Versions,
+  rows: readonly Row[],
+): Promise<Map<string, Hold>> {
+  const waiting = waitingAmong(versions, rows);
+  if (waiting.length === 0) return new Map();
+  const { held, makers } = await holdersAll(transaction, actor, waiting);
+  const told = (
+    await holdersRead(
+      transaction,
+      actor,
+      waiting,
+      (_field, tier) => seesSensitivity(actor, storedTier(tier)),
+      "viewer",
+    )
+  ).held;
+  const ids = [...new Set([...told.values()].flat())];
+  const names = new Map(
+    ids.length === 0
+      ? []
+      : (
+          await transaction
+            .select({ id: users.id, name: users.name })
+            .from(users)
+            .where(inArray(users.id, ids))
+        ).map(({ id, name }) => [id, name]),
+  );
+  return new Map(
+    [...held.keys()].map((key) => [
+      key,
+      {
+        // Every holder is an account, whose name is read above.
+        names: (told.get(key) ?? []).map((id) => String(names.get(id))),
+        // A change is held only where its draft's makers were read.
+        submittedAt: (makers.get(key) as Maker).madeAt,
+      },
+    ]),
+  );
+}

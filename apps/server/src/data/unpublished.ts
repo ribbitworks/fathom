@@ -58,6 +58,7 @@ import {
   readPrivateBefore,
 } from "./private-gone.ts";
 import { withoutRemovedColumns } from "./private-removed-columns.ts";
+import { heldKeys, readHolds } from "./draft-holds.ts";
 import { refuseColumnsPastCap } from "./column-checks.ts";
 
 // The user's unpublished changes, newest first: by the last change made to each record.
@@ -104,17 +105,29 @@ export async function readUnpublished(
         await ownDrafts(transaction, userId, versions, "publish"),
         newest,
       );
+      const holds = await readHolds(transaction, actor, versions, rows);
       return {
-        changes: linked.map(({ change: row, key, uses }) => ({
-          subject: subjectOf(versions, row, actor),
-          ...(wantsNoDraft(row) ? { discarded: true } : {}),
-          ...(row.reason === null ? {} : { reason: row.reason }),
-          ...(orders.has(row.recordType) || wantsNoDraft(row)
-            ? {}
-            : { action: row.action as Change["action"] }),
-          key,
-          linked: uses,
-        })),
+        changes: linked.map(({ change: row, key, uses }) => {
+          const hold = holds.get(key);
+          return {
+            subject: subjectOf(versions, row, actor),
+            ...(wantsNoDraft(row) ? { discarded: true } : {}),
+            ...(row.reason === null ? {} : { reason: row.reason }),
+            ...(hold === undefined
+              ? {}
+              : {
+                  heldBy: {
+                    names: hold.names,
+                    submittedAt: hold.submittedAt.toISOString(),
+                  },
+                }),
+            ...(orders.has(row.recordType) || wantsNoDraft(row)
+              ? {}
+              : { action: row.action as Change["action"] }),
+            key,
+            linked: uses,
+          };
+        }),
       };
     },
     { isolationLevel: "repeatable read", accessMode: "read only" },
@@ -140,17 +153,18 @@ const noneStillUnpublished = (reader: Reader, userId: string) =>
       ),
   );
 
-// Those of the changes going that the actor's role may publish, with every change each needs, and
-// how many are left for a role that may. A change made as the role in use is its own, with whatever
-// moved with it, such as the releases a cycle's new length moves; one made under another of the
-// user's roles is published only by a role that may make its kind, since a session acts as one role
-// and only that role's permissions apply.
+// Those of the changes going that the actor's role may publish and no other account's waiting draft
+// holds, with every change each needs, how many are left for a role that may, and how many wait for
+// another's draft. A change made as the role in use is its own, with whatever moved with it, such as
+// the releases a cycle's new length moves; one made under another of the user's roles is published
+// only by a role that may make its kind, since a session acts as one role and only that role's
+// permissions apply.
 async function publishableBy(
   transaction: Transaction,
   actor: Actor,
   versions: Versions,
   going: readonly Row[],
-): Promise<{ rows: Row[]; left: number }> {
+): Promise<{ rows: Row[]; left: number; waiting: number }> {
   const open = await openDraftChanges(transaction, actor.user.id);
   const madeAsOther = new Set(
     open
@@ -167,21 +181,28 @@ async function publishableBy(
   const refused = going
     .filter((row) => madeAsOther.has(changeKey(row)) && !mayMake(row))
     .map(changeKey);
-  if (refused.length === 0) return { rows: [...going], left: 0 };
+  const held = await heldKeys(transaction, actor, versions, going);
+  if (refused.length === 0 && held.length === 0) {
+    return { rows: [...going], left: 0, waiting: 0 };
+  }
   const uses = usesAmong(
     await ownDrafts(transaction, actor.user.id, versions, "publish", open),
     going,
   );
-  const kept = publishableAmong(uses, going.map(changeKey), refused);
+  const keys = going.map(changeKey);
+  const mayGo = publishableAmong(uses, keys, refused);
+  const kept = publishableAmong(uses, keys, [...refused, ...held]);
   return {
     rows: going.filter((row) => kept.has(changeKey(row))),
-    left: going.length - kept.size,
+    left: going.length - mayGo.size,
+    waiting: mayGo.size - kept.size,
   };
 }
 
 // Publishes the actor's unpublished drafts a request chooses, with those they use, or every one when
-// it chooses none, all together or none, of those the actor's role may publish, and returns how many
-// records' changes it published and how many it left for another role. A field someone else changed
+// it chooses none, all together or none, of those the actor's role may publish and no other account's
+// waiting draft holds, and returns how many records' changes it published, how many it left for
+// another role and how many wait for another's draft. A field someone else changed
 // since the actor's change began is published only once the request says which value to keep.
 export async function publishUnpublished(
   database: Database,
@@ -206,13 +227,14 @@ export async function publishUnpublished(
       );
       going = await readingGoing();
     }
-    const { rows, left } = await publishableBy(
+    const { rows, left, waiting } = await publishableBy(
       transaction,
       actor,
       going.versions,
       going.rows,
     );
-    if (rows.length === 0) return { total: 0, left };
+    const counts = { left, ...(waiting > 0 ? { waiting } : {}) };
+    if (rows.length === 0) return { total: 0, ...counts };
     const current = await withoutRemovedColumns(
       transaction,
       actor,
@@ -280,7 +302,7 @@ export async function publishUnpublished(
     await discardPrivateOfGone(transaction, actor.dataClasses, privateBefore);
     return {
       total: kept.rows.length,
-      left,
+      ...counts,
       ...(kept.givenUp.length > 0 ? { givenUp: kept.givenUp } : {}),
     };
   });

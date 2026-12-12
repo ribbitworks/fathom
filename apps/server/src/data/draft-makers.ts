@@ -380,6 +380,17 @@ async function changesLinkingUnseen(
   );
 }
 
+// Which of a draft's changes a read of its makers sees, by field, tier and record.
+export type MakerSight = (
+  field: string,
+  tier: Tier,
+  recordId: string,
+) => boolean;
+
+// Whose changes a read of makers counts: those the viewer is told of, as every page shows them, or
+// everyone's, for a rule that holds whatever the viewer is told.
+export type MakersTold = "viewer" | "everyone";
+
 // Who changed each record's draft, and when, from the changes to it the reader may see, so a hidden
 // change reveals nothing: the latest, and everyone since the record's last draft was approved or
 // discarded. Rejecting a draft, or sending it for approval again unchanged, does not change it.
@@ -389,9 +400,10 @@ export async function draftMakers(
   reader: Pick<Database, "select">,
   recordType: DraftKind,
   ids: readonly string[],
-  seen: (field: string, tier: Tier, recordId: string) => boolean,
+  seen: MakerSight,
   viewer: Actor,
   ownRecords?: ReadonlySet<string>,
+  toldOf: MakersTold = "viewer",
 ): Promise<Map<string, Maker>> {
   const makers = new Map<string, Maker>();
   const approvesOwn = viewer.permissions.includes("drafts:approve-own");
@@ -447,7 +459,7 @@ export async function draftMakers(
       )
       .orderBy(...madeInOrder);
     const told =
-      recordType === "feature-team"
+      recordType === "feature-team" && toldOf === "viewer"
         ? await teamFieldsTold(reader, viewer, chunk)
         : new Map<number, string | null>();
     const toldRows = rows.map((row) => {
@@ -457,7 +469,9 @@ export async function draftMakers(
         : row;
     });
     const untold = new Set([
-      ...(await changesLinkingUnseen(reader, viewer, recordType, chunk)),
+      ...(toldOf === "viewer"
+        ? await changesLinkingUnseen(reader, viewer, recordType, chunk)
+        : []),
       // The viewer's own changes are never kept from them, so they can discard their draft.
       ...rows
         .filter(
@@ -492,6 +506,35 @@ export async function draftMakers(
     }
   }
   return makers;
+}
+
+// Who changed the published drafts of the records given, by draft key, read once for each kind with
+// the sight each kind gives.
+export async function publishedMakers(
+  reader: Pick<Database, "select">,
+  viewer: Actor,
+  records: readonly { recordType: DraftKind; recordId: string }[],
+  sightOf: (kind: DraftKind) => MakerSight,
+  toldOf: MakersTold = "viewer",
+): Promise<Map<string, Maker>> {
+  const byKind = new Map<DraftKind, Set<string>>();
+  for (const { recordType, recordId } of records) {
+    byKind.set(recordType, (byKind.get(recordType) ?? new Set()).add(recordId));
+  }
+  const found = new Map<string, Maker>();
+  for (const [kind, ids] of byKind) {
+    const makers = await draftMakers(
+      reader,
+      kind,
+      [...ids],
+      sightOf(kind),
+      viewer,
+      new Set(),
+      toldOf,
+    );
+    for (const [id, maker] of makers) found.set(draftKey(kind, id), maker);
+  }
+  return found;
 }
 
 // The identifiers of the records given, by kind, in chunks small enough for one statement each.
