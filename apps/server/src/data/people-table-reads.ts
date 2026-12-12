@@ -600,6 +600,7 @@ async function readPeopleIn(
       live: liveValues,
       ...sharedVersion(draft, {
         before,
+        changed: fields.map(readerKeyOf),
         valuesIn,
         editorsIn: (editors) => editorsOf(editors, fields, readerKeyOf),
         maker,

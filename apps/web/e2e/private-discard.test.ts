@@ -31,6 +31,12 @@ test("shows a private discard of a waiting draft on its row, ringed, above the d
   await expect(rows.first()).toContainText("Discards the draft, private");
   await expect(rows.first().locator("[class*=privateMark]")).toHaveCount(1);
   await expect(rows.nth(1)).toHaveClass(/sharedRow/u);
+  // The waiting draft's row isn't heard, so its cells are found by their text.
+  const description = rows
+    .nth(1)
+    .locator("td", { hasText: "Approve requests from a phone." });
+  await expect(description).toContainText("Draft: filled in");
+  await expect(rows.nth(1)).not.toContainText("Discards the draft");
   await expect(rows.nth(2)).toHaveClass(/recordLiveRow/u);
 
   expect(await settleChangesSince(page, noted, "discard")).toBe(true);

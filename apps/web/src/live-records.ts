@@ -313,16 +313,23 @@ export function withPrivateUndone<Rec extends GridRecord>(
   records: readonly Rec[],
   liveRecords: (records: readonly Rec[]) => Rec[],
 ): Rec[] {
-  const sharedOf = ({ draft }: Rec) =>
-    draft?.unpublished === true ? draft.shared : undefined;
+  const overShared = ({ draft }: Rec) =>
+    draft?.unpublished === true && draft.shared !== undefined
+      ? { draft, shared: draft.shared }
+      : undefined;
   // Undoing a change whose live values are the shared draft's puts those back.
   const asShared = records.map((record) => {
-    const shared = sharedOf(record);
-    return shared === undefined
+    const over = overShared(record);
+    return over === undefined
       ? record
       : {
           ...record,
-          draft: { ...record.draft, action: "changed", live: shared.fields },
+          draft: {
+            ...over.draft,
+            action: "changed",
+            changed: over.shared.changed,
+            live: over.shared.fields,
+          },
         };
   });
   const undone = new Map(
@@ -335,17 +342,20 @@ export function withPrivateUndone<Rec extends GridRecord>(
   return records.flatMap((record) => {
     const back = undone.get(record.id);
     if (back === undefined) return [];
-    const shared = sharedOf(record);
-    if (shared === undefined) return [back];
+    const over = overShared(record);
+    if (over === undefined) return [back];
+    const { shared } = over;
     // The shared draft, no longer the user's: what it does, its state, reason and who changed each
     // value; who made it last is still named as the private change's maker.
     const draft = {
-      ...record.draft,
+      ...over.draft,
       action: shared.action,
       state: shared.state,
+      changed: shared.changed,
       changedBy: shared.changedBy,
       reason: shared.reason,
       unpublished: undefined,
+      takesBack: undefined,
       shared: undefined,
     };
     return [{ ...back, draft }];

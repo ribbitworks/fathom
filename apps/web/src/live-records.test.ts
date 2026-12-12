@@ -3,7 +3,12 @@
 // Tests for records and columns as they are live, with a made-up kind of record, gadgets.
 
 import { describe, expect, it } from "vitest";
-import { countedRecords, liveFields, withLiveHeld } from "./live-records.ts";
+import {
+  countedRecords,
+  liveFields,
+  withLiveHeld,
+  withPrivateUndone,
+} from "./live-records.ts";
 import { waiting } from "./test-support.tsx";
 import { gadget, gadgetColumns, liveGadgets } from "./test-gadgets.tsx";
 
@@ -56,6 +61,39 @@ describe("the records as they are live", () => {
         }),
       ]),
     ).toEqual([gadget("g1")]);
+  });
+});
+
+describe("the records as everyone else sees them", () => {
+  it("put back a private discard as the published draft it takes back, changing what that draft changes", () => {
+    // Given g1 live with c1, its waiting draft giving it c2, and the user's private discard of that draft
+    const discarding = gadget("g1", {
+      values: { f1: ["c1"] },
+      draft: {
+        ...waiting,
+        action: "changed",
+        changed: [],
+        live: { values: { f1: ["c1"] }, links: {} },
+        unpublished: true,
+        takesBack: true,
+        shared: {
+          action: "changed",
+          state: "waiting",
+          fields: { values: { f1: ["c2"] }, links: {} },
+          changed: ["f1"],
+          changedBy: { f1: "Fictional Maker" },
+        },
+      },
+    });
+
+    // When it is put back as everyone else sees it
+    const [shared] = withPrivateUndone([discarding], liveGadgets);
+
+    // Then it has the draft's value, marked as that draft changes it, not as discarding it
+    expect(shared?.values).toEqual({ f1: ["c2"] });
+    expect(shared?.draft).toMatchObject({ changed: ["f1"], state: "waiting" });
+    expect(shared?.draft?.takesBack).toBeUndefined();
+    expect(shared?.draft?.unpublished).toBeUndefined();
   });
 });
 
@@ -193,6 +231,7 @@ describe("the records the metrics count", () => {
           action: "changed",
           state,
           fields: { values: { f1: ["c2"] }, links: {} },
+          changed: ["f1"],
         },
       });
     const counted = countedRecords(
@@ -226,6 +265,7 @@ describe("the records the metrics count", () => {
             action: "created",
             state: "rejected",
             fields: { values: { f1: ["c2"] }, links: {} },
+            changed: ["f1"],
           },
         }),
       ],
