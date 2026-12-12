@@ -88,20 +88,6 @@ async function settingsRow(reader: Reader) {
   return row;
 }
 
-// The settings the hours an allocation gives are worked out from, as approved, and the buffer the
-// hours a work needs include; a reader who sees the planning settings is sent the hours and the
-// buffer.
-export async function readHourSettings(reader: Reader) {
-  const { hoursPerDay, daysPerMonth, focusPercent, bufferPercent } =
-    await settingsRow(reader);
-  return {
-    hoursPerDay,
-    daysPerMonth,
-    focusPercent,
-    bufferPercent,
-  };
-}
-
 // What a team size is worked out from, as approved.
 export const readTeamSizeSettings = async (
   reader: Reader,
