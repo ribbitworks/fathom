@@ -16,7 +16,7 @@ import { Icon } from "./icons.tsx";
 import details from "./record-details.module.css";
 import type { LinkedPageOf } from "./column-details.tsx";
 import { releaseColumnKey } from "./feature-table.tsx";
-import { addedOnly, withDraftsUndone, withOwnDrafts } from "./live-records.ts";
+import { withDraftsUndone, withOwnDrafts } from "./live-records.ts";
 import { livePlanRecords } from "./plan-table.tsx";
 import {
   dayOrEmpty,
@@ -38,7 +38,7 @@ import {
   viewedDraft,
 } from "./status-mark.tsx";
 import { formatDay } from "./day-formats.ts";
-import { isPending } from "./grid-drafts.ts";
+import { isPending, notYetLive } from "./grid-drafts.ts";
 
 export interface MilestoneMenu {
   decide: (asking: Asking, ref: RecordRef) => void;
@@ -110,7 +110,7 @@ export function ProjectDates({
   return projectDateColumns.map(([key, label]) => {
     const column = projectDateColumn(key, label);
     const live =
-      besideLive(show) && project.draft?.action !== "created"
+      besideLive(show) && !notYetLive(project.draft)
         ? // The key is always one of the fixed dates.
           // eslint-disable-next-line security/detect-object-injection
           project.liveDates?.[key]
@@ -253,7 +253,7 @@ export function ProjectMilestones({
                   >
                     Edit…
                   </Menu.Item>
-                  {!addedOnly(milestone.draft) && (
+                  {!notYetLive(milestone.draft) && (
                     <Menu.Item
                       color="red"
                       onClick={() => {

@@ -14,11 +14,10 @@ import {
   type PersonFeatureTeam,
 } from "@fathom/shared";
 import { isHire, stateMeaning } from "./people-rows.ts";
-import { heldBack } from "./grid-drafts.ts";
+import { heldBack, notYetLive } from "./grid-drafts.ts";
 import type { PeopleData } from "./people.ts";
 import type { FormUnits } from "./record-editing.tsx";
 import type { CellValue } from "./table-view.ts";
-import { addedOnly } from "./live-records.ts";
 
 // A fill being entered in a planned hire's details panel: the hire, whether a new or an existing
 // person fills it, the values entered by column, the units its numbers are in, and whether it is
@@ -76,7 +75,7 @@ export function canFill(hire: Person, lists: readonly List[]): boolean {
     !isHire(hire) ||
     hire.filler !== undefined ||
     heldBack(hire) ||
-    addedOnly(hire.draft) ||
+    notYetLive(hire.draft) ||
     hire.draft?.state === "rejected" ||
     hire.draft?.changed.includes("managerId") === true
   ) {

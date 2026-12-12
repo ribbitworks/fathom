@@ -10,6 +10,7 @@ import { centred, isEmpty, liveContent } from "./grid-columns.tsx";
 import {
   changedIn,
   type Renaming,
+  draftChanges,
   sharedChanges,
   wholeCellDraft,
 } from "./grid-drafts.ts";
@@ -243,7 +244,12 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
         aria-hidden="true"
       >
         {columns.flatMap((column, columnIndex) => {
-          const changes = sharedChanges(column, shared, liveRecord);
+          // With no live record, the published draft adds it, so what it changes is as any
+          // addition's.
+          const changes =
+            liveRecord === undefined
+              ? draftChanges(draft, column)
+              : sharedChanges(column, shared, liveRecord);
           const warning = column.status?.(shared);
           const frozenAt = frozenCell(columnIndex);
           return [

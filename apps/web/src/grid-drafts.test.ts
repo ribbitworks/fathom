@@ -20,6 +20,9 @@ import {
   rowState,
   sharedChanges,
   waitingDrafts,
+  notYetLive,
+  heldBack,
+  discardRemoves,
 } from "./grid-drafts.ts";
 import type { GridDraft, GridRecord } from "./record-table.ts";
 import type { CellValue } from "./table-view.ts";
@@ -450,6 +453,63 @@ describe("a private change over a published draft", () => {
     expect(sharedChanges(site, shared, live)).toBe(true);
     expect(
       sharedChanges(site, record({ site: "Leeds", level: "L4" }), live),
+    ).toBe(false);
+  });
+});
+
+describe("whether a record is only drafted to be added", () => {
+  it("is, under a draft adding it or the user's private discard of a waiting addition, and not otherwise", () => {
+    const discarding = (action: "created" | "changed") => ({
+      action: "changed",
+      takesBack: true,
+      shared: { action },
+    });
+    expect(notYetLive({ action: "created" })).toBe(true);
+    expect(notYetLive(discarding("created"))).toBe(true);
+    expect(notYetLive(discarding("changed"))).toBe(false);
+    expect(notYetLive({ action: "changed" })).toBe(false);
+    expect(notYetLive(undefined)).toBe(false);
+  });
+});
+
+describe("a record whose waiting addition the user's private discard takes back", () => {
+  const discarding: GridRecord = {
+    id: "g1",
+    draft: {
+      action: "changed",
+      changed: [],
+      state: "waiting",
+      madeBy: null,
+      unpublished: true,
+      takesBack: true,
+      shared: { action: "created", state: "waiting", fields: {}, changed: [] },
+    },
+  };
+
+  it("can't be changed, having nothing of the user's own to change", () => {
+    expect(heldBack(discarding)).toBe(true);
+    expect(
+      heldBack({
+        id: "g2",
+        draft: {
+          action: "changed",
+          changed: [],
+          state: "waiting",
+          madeBy: null,
+        },
+      }),
+    ).toBe(false);
+  });
+
+  it("stays once that discard is discarded, unlike the user's own addition", () => {
+    expect(discardRemoves(discarding.draft)).toBe(false);
+    expect(discardRemoves({ action: "created", unpublished: true })).toBe(true);
+    expect(
+      discardRemoves({
+        action: "created",
+        unpublished: true,
+        shared: { action: "created" },
+      }),
     ).toBe(false);
   });
 });

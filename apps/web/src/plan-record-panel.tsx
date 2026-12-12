@@ -46,7 +46,7 @@ import {
 } from "./projects.ts";
 import { ScopeHistory } from "./scope-history.tsx";
 import { type AddsByKey, withAdding } from "./add-from-panel.tsx";
-import { addedOnly, recordsAsShown, withOwnDrafts } from "./live-records.ts";
+import { recordsAsShown, withOwnDrafts } from "./live-records.ts";
 import {
   type ActivitiesOf,
   listingActivities,
@@ -69,7 +69,7 @@ import { RecordKey } from "./record-key.tsx";
 import type { SidePanel } from "./side-panel.tsx";
 import type { View } from "./table-view.ts";
 import type { Saving } from "./saving.ts";
-import { isPending, markingDraft } from "./grid-drafts.ts";
+import { isPending, markingDraft, notYetLive } from "./grid-drafts.ts";
 
 export const panelId = "project-record-panel";
 export const panelTitleId = "project-record-panel-title";
@@ -376,7 +376,7 @@ function PlanningColourRow({
     !choices.featureTeamColours.has(record.featureTeamId)
       ? undefined
       : featureTeamColour(choices, record.featureTeamId);
-  const settable = !addedOnly(draft) && draft?.action !== "deleted";
+  const settable = !notYetLive(draft) && draft?.action !== "deleted";
   return (
     <ColourRow
       colour={record.colour}

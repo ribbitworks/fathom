@@ -16,7 +16,7 @@ import {
 
 const facts = (more: Partial<RecordMenuFacts> = {}): RecordMenuFacts => ({
   ownDraft: undefined,
-  shownAction: undefined,
+  shownDraft: undefined,
   changes: false,
   removable: true,
   editsOwnDraft: false,
@@ -49,7 +49,10 @@ describe("a record's menu offer", () => {
 
   it("offers nothing to a viewer", () => {
     const offer = recordMenuOffer(
-      facts({ ownDraft: { state: "waiting" }, shownAction: "changed" }),
+      facts({
+        ownDraft: { state: "waiting" },
+        shownDraft: { action: "changed" },
+      }),
     );
 
     expect(offer).toEqual(nothing);
@@ -62,7 +65,7 @@ describe("a record's menu offer", () => {
         facts({
           changes: true,
           ownDraft: { state: "waiting", unpublished: true, saving: true },
-          shownAction: "changed",
+          shownDraft: { action: "changed" },
         }),
       ).publish,
     ).toBe(false);
@@ -78,7 +81,7 @@ describe("a record's menu offer", () => {
             unpublished: true,
             discardable: true,
           },
-          shownAction: "changed",
+          shownDraft: { action: "changed" },
         }),
       ),
     ).toEqual({ ...nothing, publish: true, discard: true, remove: true });
@@ -91,7 +94,7 @@ describe("a record's menu offer", () => {
           changes: true,
           publishes: false,
           ownDraft: { state: "waiting", unpublished: true },
-          shownAction: "changed",
+          shownDraft: { action: "changed" },
         }),
       ).publish,
     ).toBe(false);
@@ -103,7 +106,7 @@ describe("a record's menu offer", () => {
         facts({
           changes: true,
           ownDraft: { state: "waiting", discardable: true },
-          shownAction: "changed",
+          shownDraft: { action: "changed" },
         }),
       ),
     ).toEqual({ ...nothing, discard: true, remove: true });
@@ -115,7 +118,7 @@ describe("a record's menu offer", () => {
         facts({
           changes: true,
           ownDraft: { state: "rejected", unpublished: true, discardable: true },
-          shownAction: "changed",
+          shownDraft: { action: "changed" },
         }),
       ),
     ).toEqual({ ...nothing, publish: true, discard: true, remove: true });
@@ -127,7 +130,7 @@ describe("a record's menu offer", () => {
         facts({
           changes: true,
           ownDraft: { state: "rejected", unpublished: true, saving: true },
-          shownAction: "changed",
+          shownDraft: { action: "changed" },
         }),
       ),
     ).toEqual({ ...nothing, remove: true });
@@ -139,7 +142,7 @@ describe("a record's menu offer", () => {
         facts({
           changes: true,
           ownDraft: { state: "rejected", discardable: true },
-          shownAction: "changed",
+          shownDraft: { action: "changed" },
         }),
       ),
     ).toEqual({ ...nothing, resubmit: true, discard: true, remove: true });
@@ -151,7 +154,7 @@ describe("a record's menu offer", () => {
         facts({
           changes: true,
           ownDraft: { state: "rejected" },
-          shownAction: "changed",
+          shownDraft: { action: "changed" },
         }),
       ),
     ).toEqual({ ...nothing, resubmit: true, remove: true });
@@ -159,21 +162,46 @@ describe("a record's menu offer", () => {
 
   it.each(["created", "deleted"] as const)(
     "offers no removing of a record whose draft has %s it",
-    (shownAction) => {
+    (action) => {
       expect(
         recordMenuOffer(
-          facts({ changes: true, ownDraft: { state: "waiting" }, shownAction }),
+          facts({
+            changes: true,
+            ownDraft: { state: "waiting" },
+            shownDraft: { action },
+          }),
         ).remove,
       ).toBe(false);
     },
   );
+
+  it("offers no removing of a record whose waiting addition the user's private discard takes back", () => {
+    expect(
+      recordMenuOffer(
+        facts({
+          changes: true,
+          ownDraft: { state: "waiting", unpublished: true, discardable: true },
+          shownDraft: {
+            action: "changed",
+            takesBack: true,
+            shared: {
+              action: "created",
+              state: "waiting",
+              fields: {},
+              changed: [],
+            },
+          },
+        }),
+      ).remove,
+    ).toBe(false);
+  });
 
   it("offers the draft items alone, with no removing, on a table whose records are changed elsewhere", () => {
     const offer = recordMenuOffer(
       facts({
         editsOwnDraft: true,
         ownDraft: { state: "waiting", unpublished: true, discardable: true },
-        shownAction: "changed",
+        shownDraft: { action: "changed" },
       }),
     );
 

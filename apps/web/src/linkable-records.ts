@@ -17,7 +17,7 @@ import {
   type ProjectPlan,
   type ReleaseStream,
 } from "@fathom/shared";
-import { isPending } from "./grid-drafts.ts";
+import { isPending, notYetLive } from "./grid-drafts.ts";
 import { madeOnce } from "./made-once.ts";
 import type { Identified, IdentifiedChoice } from "./identified.ts";
 import { choice } from "./lists.ts";
@@ -30,7 +30,6 @@ import {
 } from "./projects.ts";
 import type { LinkableRecords } from "./added-columns.ts";
 import type { GridRecord } from "./record-table.ts";
-import { addedOnly } from "./live-records.ts";
 
 const byName = new Intl.Collator(undefined, { sensitivity: "base" });
 
@@ -52,7 +51,7 @@ export function linkableChoices<Rec extends GridRecord, Offered extends Choice>(
 ): Offered[] {
   return byLabel(
     records
-      .filter((record) => !addedOnly(record.draft) && !isPending(record))
+      .filter((record) => !notYetLive(record.draft) && !isPending(record))
       .map((record) =>
         offer(record, record.draft?.action === "deleted" || gone(record)),
       ),

@@ -32,6 +32,7 @@ import type { Transaction } from "./changes.ts";
 import {
   type Draft,
   drafted,
+  shownDrafted,
   draftFields,
   listedDraft,
   type Recorded,
@@ -307,10 +308,7 @@ async function readPeopleIn(
     ...[...draftsNow.keys()].filter((id) => !live.has(id)),
   ];
   const everyone = new Map(
-    ids.map((id) => [
-      id,
-      drafted(live.get(id), draftsNow.get(id)) ?? live.get(id),
-    ]),
+    ids.map((id) => [id, shownDrafted(live.get(id), draftsNow.get(id))]),
   );
   const timelines = nextShown
     ? await readTimelines(
@@ -387,7 +385,7 @@ async function readPeopleIn(
     const before = live.get(id);
     const draft = rowDrafts.get(id);
     // A draft that removes someone shows them as they are; one that adds nobody is never kept.
-    const person = drafted(before, draft) ?? before;
+    const person = shownDrafted(before, draft);
     if (person === undefined) return [];
     // Another day lists those employed then; today lists whom the reader's dates allow, judged by the
     // live dates while a draft waits, so a draft changing only Personal dates reveals nothing.

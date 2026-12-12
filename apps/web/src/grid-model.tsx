@@ -38,11 +38,11 @@ import {
   heldBack,
   isPending,
   liveName,
+  notYetLive,
 } from "./grid-drafts.ts";
 import type { Row } from "./grid-places.ts";
 import { liveLists } from "./lists.ts";
 import {
-  addedOnly,
   liveFields,
   recordsAsShown,
   shownSchema,
@@ -470,7 +470,7 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
   // drafted to be added, or for a new row.
   const liveCell = (record: Rec | undefined, column: Column<Rec, Change>) => {
     const draft = record?.draft as DraftOf<Rec> | undefined;
-    if (record === undefined || addedOnly(draft)) return "";
+    if (record === undefined || notYetLive(draft)) return "";
     return shown(
       // Only changed columns have a live copy beside them.
       liveBeside(column) as Column<Rec, Change>,

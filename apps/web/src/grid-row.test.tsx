@@ -161,7 +161,7 @@ describe("a read-only table of drafts", () => {
   const cellOf = (id: string, columnKey: string) =>
     recordCell(id, columnKey) as HTMLElement;
 
-  function renderReadOnly({
+  const renderReadOnly = ({
     gadgets,
     table = gadgetTable(),
     ticks,
@@ -169,25 +169,15 @@ describe("a read-only table of drafts", () => {
     gadgets: Gadget[];
     table?: RecordTable<Gadget, GadgetChange, GadgetChange>;
     ticks?: RowTicks<Gadget>;
-  }) {
-    return render(
-      <MantineProvider theme={testTheme}>
-        <RecordGrid
-          records={gadgets}
-          table={table}
-          fields={[]}
-          order={[]}
-          lists={[]}
-          canEdit={false}
-          canEditColumns={false}
-          view={emptyView}
-          onView={noop}
-          actions={actions()}
-          ticks={ticks}
-        />
-      </MantineProvider>,
-    );
-  }
+  }) =>
+    renderGadgets({
+      gadgets,
+      table,
+      ticks,
+      canEdit: false,
+      fields: [],
+      lists: [],
+    });
 
   // Ticks that keep their own state, as a page would, with g3 never tickable.
   function Ticked({
@@ -233,164 +223,6 @@ describe("a read-only table of drafts", () => {
       </MantineProvider>
     );
   }
-
-  it("leaves a value a private change makes untinted, only semibold", () => {
-    const changed = (id: string, unpublished: boolean) =>
-      gadget(id, {
-        draft: {
-          ...waiting,
-          action: "changed",
-          changed: ["code"],
-          live: { code: "OLD", values: {}, links: {} },
-          unpublished,
-        },
-      });
-    renderReadOnly({ gadgets: [changed("g1", true), changed("g2", false)] });
-
-    expect(cellOf("g1", "code").className).not.toContain("draftCell");
-    expect(cellOf("g1", "code").className).toContain("changedValue");
-    expect(cellOf("g2", "code").className).toContain("draftCell");
-  });
-
-  it("shows a rejected draft under a private change over it, tinted as rejected where it changes a value", () => {
-    const shown = gadgetTable();
-    renderReadOnly({
-      table: {
-        ...shown,
-        columnsFor: (...given) =>
-          shown
-            .columnsFor(...given)
-            .map((column) =>
-              column.key === "code"
-                ? { ...column, content: (one: Gadget) => `Code ${one.code}` }
-                : column,
-            ),
-      },
-      gadgets: [
-        gadget("g1", {
-          code: "MINE",
-          draft: {
-            ...waiting,
-            action: "changed",
-            changed: ["code"],
-            live: { code: "OLD", values: {}, links: {} },
-            unpublished: true,
-            shared: {
-              action: "changed",
-              state: "rejected",
-              fields: { code: "THEIRS", values: {}, links: {} },
-              changed: ["code"],
-            },
-          },
-        }),
-      ],
-    });
-
-    const rejectedRow = cellOf("g1", "code").closest("tr")
-      ?.nextElementSibling as HTMLElement;
-    expect(rejectedRow.className).toMatch(/rejectedRow/);
-    expect(rejectedRow.textContent).toContain("Code THEIRS");
-    expect(rejectedRow.querySelector('[class*="rejectedCell"]')).not.toBeNull();
-  });
-
-  it("shows a published draft adding a record under its maker's private discard, with no Live row", () => {
-    // Given g1 only drafted to be added, published, and its maker's private discard of it
-    renderReadOnly({
-      gadgets: [
-        gadget("g1", {
-          code: "NEW",
-          draft: {
-            ...waiting,
-            action: "changed",
-            changed: [],
-            live: { values: {}, links: {} },
-            unpublished: true,
-            takesBack: true,
-            shared: {
-              action: "created",
-              state: "waiting",
-              fields: {
-                name: "Gadget g1",
-                code: "NEW",
-                values: {},
-                links: {},
-              },
-              changed: ["name", "code"],
-            },
-          },
-        }),
-      ],
-    });
-
-    // Then its own row is followed by the published draft's, marking every value, and nothing more
-    const own = cellOf("g1", "code").closest("tr") as HTMLElement;
-    expect(own.className).not.toMatch(/draftRow/);
-    const sharedRow = own.nextElementSibling as HTMLElement;
-    expect(sharedRow.className).toMatch(/sharedRow/);
-    expect(sharedRow.textContent).toContain("NEW");
-    expect(sharedRow.querySelectorAll('[class*="draftCell"]').length).toBe(
-      sharedRow.querySelectorAll("td").length - 1,
-    );
-    expect(sharedRow.nextElementSibling).toBeNull();
-  });
-
-  it("works out a published draft's live value under a private change with that draft's record", () => {
-    const shown = gadgetTable();
-    const live = (_: unknown, one?: Gadget) => `from ${one?.code ?? "nothing"}`;
-    renderReadOnly({
-      table: {
-        ...shown,
-        columnsFor: (...given) =>
-          shown
-            .columnsFor(...given)
-            .map((column) =>
-              column.key === "code" ? { ...column, live } : column,
-            ),
-      },
-      gadgets: [
-        gadget("g1", {
-          code: "THEIRS",
-          draft: {
-            ...waiting,
-            action: "changed",
-            changed: ["code"],
-            live: { code: "OLD", values: {}, links: {} },
-            unpublished: true,
-            shared: {
-              action: "changed",
-              state: "waiting",
-              fields: { code: "THEIRS", values: {}, links: {} },
-              changed: ["code"],
-            },
-          },
-        }),
-      ],
-    });
-    expect(cellOf("g1", "code").textContent).toContain("from THEIRS");
-  });
-
-  it("leaves a row the user's private change makes untinted", () => {
-    renderReadOnly({
-      gadgets: [
-        gadget("g1", {
-          draft: {
-            ...waiting,
-            action: "changed",
-            changed: ["code"],
-            unpublished: true,
-          },
-        }),
-        gadget("g2", {
-          draft: { ...waiting, action: "changed", changed: ["code"] },
-        }),
-      ],
-    });
-
-    expect(cellOf("g1", "code").closest("tr")?.className).not.toMatch(
-      /draftRow/,
-    );
-    expect(cellOf("g2", "code").closest("tr")?.className).toMatch(/draftRow/);
-  });
 
   it("marks a row's draft by its slot's dot alone, when the table asks", () => {
     // Given a table whose every row is a draft

@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// UI test of discarding someone else's waiting draft privately: the row shows the account's own
-// change, ringed, saying what it does, above the waiting draft and Live, which marks the live values
-// the waiting draft changes, all before the server answers, with no Live row for a new record;
-// discarding that change shows the waiting draft again.
+// UI test of discarding a waiting draft privately: before the server answers, the account's own
+// change shows ringed above the waiting draft and its Live row, none for a new record, and keeps
+// focus; discarding that change shows the waiting draft again.
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
@@ -133,6 +132,7 @@ test("shows a private discard of a waiting new record on its row, ringed, above 
   // waiting draft, and no Live row, since the record isn't live
   await expect(rows).toHaveCount(2);
   await expect(rows.first()).toContainText("Discards the draft, private");
+  await expect(rows.first().locator(":focus")).toHaveCount(1);
   await expect(rows.first().locator("[class*=privateMark]")).toHaveCount(1);
   await expect(rows.nth(1)).toHaveClass(/sharedRow/u);
   await expect(rows.nth(1)).not.toContainText("Discards the draft");

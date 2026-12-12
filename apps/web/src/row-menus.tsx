@@ -22,7 +22,7 @@ import {
 } from "./draft-details.tsx";
 import { type DraftSelection, draftTotal } from "./drafts.ts";
 import { kindOf } from "./grid-columns.tsx";
-import { isPending, ownChanges } from "./grid-drafts.ts";
+import { isPending, ownChanges, discardRemoves } from "./grid-drafts.ts";
 import type { SavingGrid } from "./grid-saving.ts";
 import type { MoreButtonPlace, NewRow, Row } from "./grid-places.ts";
 import type { PublishDraft } from "./publish-draft.tsx";
@@ -213,7 +213,7 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
   const offerOf = (record: Rec) =>
     recordMenuOffer({
       ownDraft: ownDraftOf(record),
-      shownAction: record.draft?.action,
+      shownDraft: record.draft,
       changes: rowActions && mayChange(record),
       removable: table.removable?.(record) ?? true,
       editsOwnDraft: decidesOwnDraft(record),
@@ -351,8 +351,7 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
                 onClick={() => {
                   actions.discard(record, ownDraft);
                   backToTable(
-                    ownDraft.action === "created" ||
-                      table.discardTakesRow === true,
+                    discardRemoves(ownDraft) || table.discardTakesRow === true,
                   );
                 }}
               >

@@ -151,6 +151,7 @@ export function renderGadgets({
   ticks,
   lists = [colours],
   withDrafts = true,
+  canEdit = true,
 }: {
   gadgets: Gadget[];
   fields?: Field[];
@@ -162,8 +163,9 @@ export function renderGadgets({
   approves?: readonly DecidedKind[];
   canEditColumns?: boolean;
   order?: string[];
-  ticks?: RowTicks<Gadget>;
+  ticks?: RowTicks<Gadget> | undefined;
   withDrafts?: boolean;
+  canEdit?: boolean;
 }): RenderResult {
   return render(
     <MantineProvider theme={testTheme}>
@@ -173,7 +175,7 @@ export function renderGadgets({
         fields={fields}
         order={order}
         lists={lists}
-        canEdit
+        canEdit={canEdit}
         approves={approves}
         canEditColumns={canEditColumns}
         view={view}

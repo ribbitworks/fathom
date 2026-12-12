@@ -4,6 +4,7 @@
 // panel, and a list's.
 
 import type { GridDraft } from "./record-table.ts";
+import { notYetLive } from "./grid-drafts.ts";
 
 // Where a record's menu opens: its row on a table, or its details panel.
 export type MenuPlace = "row" | "panel";
@@ -30,8 +31,8 @@ export interface RecordMenuFacts {
   ownDraft:
     | Pick<GridDraft, "state" | "unpublished" | "discardable" | "saving">
     | undefined;
-  // What the record's draft as shown does, if it has one, which decides whether it can be removed.
-  shownAction: GridDraft["action"] | undefined;
+  // The record's draft as shown, if it has one, which decides whether it can be removed.
+  shownDraft: Pick<GridDraft, "action" | "takesBack" | "shared"> | undefined;
   // Whether the user may change the record from its table now.
   changes: boolean;
   // Whether the record can ever be removed, unlike, say, a list built into Fathom.
@@ -105,7 +106,7 @@ export interface RecordMenuOffer extends DraftOffer {
 // draft may be removed by those who change it, where it can ever be removed.
 export function recordMenuOffer({
   ownDraft,
-  shownAction,
+  shownDraft,
   changes,
   removable,
   editsOwnDraft,
@@ -125,8 +126,8 @@ export function recordMenuOffer({
     remove:
       changes &&
       removable &&
-      shownAction !== "created" &&
-      shownAction !== "deleted",
+      !notYetLive(shownDraft) &&
+      shownDraft?.action !== "deleted",
   };
 }
 

@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { unique } from "./test-app.ts";
 import {
   addCustomer,
+  addMilestone,
   addProject,
   approve,
   closeProjectTests,
@@ -83,6 +84,35 @@ describe("a private change to a project over a published draft", () => {
         },
       },
     });
+    await send("POST", "/api/unpublished/discard");
+  });
+
+  it("leaves a waiting new milestone out of its project's dates, once its maker discards it privately", async () => {
+    // Given a project with no milestones, and a milestone the planner adds to it, published
+    const project = await addProject();
+    await approve([{ type: "project", id: project.id }]);
+    const before = (await projectNamed(project.id)).dates;
+    await addMilestone(project.id, { date: "2027-09-01" });
+    const plan = await readPlan();
+    const milestone = plan.projects
+      .find(({ id }) => id === project.id)
+      ?.milestones.at(0);
+    expect(milestone).toBeDefined();
+    expect((await projectNamed(project.id)).dates).not.toEqual(before);
+
+    // When the planner discards it privately
+    const discarded = await send(
+      "DELETE",
+      `/api/records/milestone/${String(milestone?.id)}/draft`,
+      undefined,
+      { publish: false },
+    );
+    expect(discarded.statusCode, discarded.body).toBe(200);
+
+    // Then the milestone still shows, but the project's dates are as without it
+    const shown = await projectNamed(project.id);
+    expect(shown.milestones.map(({ id }) => id)).toContain(milestone?.id);
+    expect(shown.dates).toEqual(before);
     await send("POST", "/api/unpublished/discard");
   });
 });

@@ -151,17 +151,18 @@ describe("a details panel's menu", () => {
     });
   });
 
-  it("puts focus on the next row once discarding takes away a record its draft added", async () => {
+  it("puts focus on the next row once discarding takes away a record the user's own change added", async () => {
     const added = {
       ...waiting,
       discardable: true,
+      unpublished: true,
       action: "created" as const,
     };
     renderPanel({ gadgets: [gadget("g1", { draft: added }), gadget("g2")] });
 
     await userEvent.click(panelActions("Gadget g1"));
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Discard draft" }),
+      await screen.findByRole("menuitem", { name: "Discard private change" }),
     );
 
     await waitFor(() => {
