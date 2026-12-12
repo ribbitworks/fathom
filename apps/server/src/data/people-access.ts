@@ -221,11 +221,9 @@ export function createFeatureTeamAccess(database: Database): FeatureTeamAccess {
       featureTeamData.discardFeatureTeamDraft(database, actor, id),
     resubmitDraft: async (actor, id) =>
       featureTeamData.resubmitFeatureTeamDraft(database, actor, id),
-    savedRows: savedRowsOf(
-      database,
-      ["feature-team"],
-      async (actor) => (await teamsViewed(database, actor)).teams,
-    ),
+    savedRows: savedRowsOf(database, ["feature-team"], async (actor) => ({
+      rows: (await teamsViewed(database, actor)).teams,
+    })),
     setColour: async (actor, id, colour) => {
       featureTeamData.requireChanging(actor);
       await featureTeamData.setFeatureTeamColour(database, id, colour);
@@ -279,12 +277,11 @@ async function peopleViewed<Read extends PeopleRead>(
   reading: Promise<Read>,
 ) {
   const read = await reading;
-  await recordViews(database, actor, {
-    personal: read.includedPersonal,
-    hiringPlan: read.hiringPlanViewed,
-    reorganizations: read.reorganizationsViewed,
-    plannedValues: read.plannedValuesViewed,
-  });
+  await recordViews(
+    database,
+    actor,
+    read.viewsOf(read.people, read.hiresFilled),
+  );
   return read;
 }
 
@@ -343,25 +340,37 @@ const savedRowsOf =
   <Row extends { id: string }>(
     database: Database,
     kinds: readonly DraftKind[],
-    read: (actor: Actor) => Promise<readonly Row[]>,
+    // The table's rows, and where reading them is recorded by what is sent, how the rows an answer
+    // sends are.
+    read: (actor: Actor) => Promise<{
+      rows: readonly Row[];
+      recordSent?: (sent: readonly Row[]) => Promise<void>;
+    }>,
     shows: (row: Row) => readonly string[] = () => [],
   ): SavedRows<Row> =>
   async (actor, changeSetId, saved) => {
     const changed = await recordsChangedIn(database, changeSetId, kinds);
-    return {
-      changeSetId,
-      rows: rowsTouched(await read(actor), [...saved, ...changed], shows),
-    };
+    const { rows, recordSent } = await read(actor);
+    const touched = rowsTouched(rows, [...saved, ...changed], shows);
+    await recordSent?.(touched.changed);
+    return { changeSetId, rows: touched };
   };
 
 // People's rows, with those naming a person or planned hire saved as their manager, whose name and
 // team they show.
+// The answer sends no hire's filler, which only the whole table's read does.
 const savedPeople = (database: Database) =>
-  savedRowsOf(
+  savedRowsOf<Person>(
     database,
     ["person", "planned-hire"],
-    async (actor) =>
-      (await peopleViewed(database, actor, seenPeople(database, actor))).people,
+    async (actor) => {
+      const read = await seenPeople(database, actor);
+      return {
+        rows: read.people,
+        recordSent: async (sent) =>
+          recordViews(database, actor, read.viewsOf(sent)),
+      };
+    },
     (row) => (row.manager ? [row.manager.id] : []),
   );
 

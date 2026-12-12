@@ -97,23 +97,30 @@ import { readTimelines, type TimelineRead } from "./person-timeline-reads.ts";
 import { draftsOn } from "./people-drafts-on.ts";
 import { withComingLines, withLineEditors } from "./people-drafts-shown.ts";
 
+// What the access history records of a People answer: whether it sent anyone's Personal details,
+// planned hires' details beyond their placeholders, planned reorganizations, or planned values, such
+// as a coming Position, each recorded apart.
+export interface PeopleViews {
+  personal: boolean;
+  hiringPlan: boolean;
+  reorganizations: boolean;
+  plannedValues: boolean;
+}
+
 export interface PeopleRead {
   people: Person[];
   columns: ColumnInfo[];
-  // Whether what was read included anyone's Personal details, which the access history records.
-  includedPersonal: boolean;
   // Whether the actor cannot see the Positions list's tier, so the people read have no positions.
   positionHidden: boolean;
-  // Whether what was read included planned hires' details beyond their placeholders, which the
-  // access history records apart.
-  hiringPlanViewed: boolean;
-  // Whether what was read included planned reorganizations, which the access history records apart.
-  reorganizationsViewed: boolean;
-  // Whether it included planned values, such as a coming Position, which it records apart too.
-  plannedValuesViewed: boolean;
   // Today, for those who see the hiring plan: who filled each hire left out because its person is
   // read instead, by hire.
   hiresFilled?: Record<string, string>;
+  // What the access history records of an answer sending the rows given, of those read, and who
+  // filled each hire where it sends that: the whole read, or only the rows a save touched.
+  viewsOf: (
+    sent: readonly Person[],
+    hiresFilled?: Readonly<Record<string, string>>,
+  ) => PeopleViews;
 }
 
 export type PeoplePageRead = PeopleRead &
@@ -150,7 +157,15 @@ async function peopleAsOf<Read extends PeopleRead>(
     { isolationLevel: "repeatable read", accessMode: "read only" },
   );
   // Another day tells who was or will be employed then, which is Personal.
-  return day === undefined ? read : { ...read, includedPersonal: true };
+  return day === undefined
+    ? read
+    : {
+        ...read,
+        viewsOf: (sent, filled) => ({
+          ...read.viewsOf(sent, filled),
+          personal: true,
+        }),
+      };
 }
 
 const rowsIn: ReadIn<PeopleRead> = (transaction, actor, today, on) =>
@@ -646,13 +661,6 @@ async function readPeopleIn(
           },
         }
       : row;
-  // Whether a Next change shown reveals what the access history records.
-  const nextReveals = (revealed: Revealed) =>
-    shown.some(
-      ({ id }) =>
-        nexts.get(id)?.revealedDrafted.has(revealed) === true ||
-        nexts.get(id)?.revealedLive.has(revealed) === true,
-    );
   return {
     people: [
       ...(stateOf === undefined
@@ -670,47 +678,58 @@ async function readPeopleIn(
       .map(markedBeyondSight),
     columns,
     positionHidden: !shownFields.has("positionId"),
-    includedPersonal:
-      (shown.length > 0 &&
-        (seesPersonal ||
-          columns.some(({ tier }) => recordsReads(tier)) ||
-          (shownFields.has("positionId") &&
-            recordsReads(allColumns.positionTier)) ||
-          (seesStates && recordsReads(statesTier)))) ||
-      hiring.includedPersonal,
     ...(fillsShown ? { hiresFilled } : {}),
-    hiringPlanViewed:
-      hiringPlanShown({
-        wholePlan: hiring.wholePlan,
-        hires: hiring.hires.length,
-        filled: hiresFilled,
-      }) || nextReveals("hiringPlan"),
-    reorganizationsViewed:
-      nextReveals("reorganizations") ||
-      (on === undefined
-        ? shown.some(
-            ({ comingFrom, draft }) =>
-              comingFrom !== undefined ||
-              typeof draft?.live.comingFrom === "string",
-          )
-        : on > today && seesField(access, "futureReorganizations")),
-    plannedValuesViewed:
-      nextReveals("plannedValues") ||
-      (on === undefined
-        ? shown.some(
-            ({
-              comingPositionFrom,
-              comingIsManagerFrom,
-              comingValuesFrom,
-              draft,
-            }) =>
-              comingPositionFrom !== undefined ||
-              comingIsManagerFrom !== undefined ||
-              comingValuesFrom !== undefined ||
-              typeof draft?.live.comingPositionFrom === "string" ||
-              typeof draft?.live.comingIsManagerFrom === "string" ||
-              draft?.live.comingValuesFrom !== undefined,
-          )
-        : on > today && seesField(access, "plannedValues")),
+    viewsOf: (sent, filled = {}) => {
+      const ids = new Set(sent.map(({ id }) => id));
+      const people = shown.filter(({ id }) => ids.has(id));
+      const hires = hiring.hires.filter(({ id }) => ids.has(id)).length;
+      // Whether a Next change sent reveals what the access history records.
+      const nextReveals = (revealed: Revealed) =>
+        people.some(
+          ({ id }) =>
+            nexts.get(id)?.revealedDrafted.has(revealed) === true ||
+            nexts.get(id)?.revealedLive.has(revealed) === true,
+        );
+      return {
+        personal:
+          (people.length > 0 &&
+            (seesPersonal ||
+              columns.some(({ tier }) => recordsReads(tier)) ||
+              (shownFields.has("positionId") &&
+                recordsReads(allColumns.positionTier)) ||
+              (seesStates && recordsReads(statesTier)))) ||
+          (hires > 0 && hiring.includedPersonal),
+        hiringPlan:
+          hiringPlanShown({ wholePlan: hiring.wholePlan, hires, filled }) ||
+          nextReveals("hiringPlan"),
+        reorganizations:
+          nextReveals("reorganizations") ||
+          (on === undefined
+            ? people.some(
+                ({ comingFrom, draft }) =>
+                  comingFrom !== undefined ||
+                  typeof draft?.live.comingFrom === "string",
+              )
+            : on > today && seesField(access, "futureReorganizations")),
+        plannedValues:
+          nextReveals("plannedValues") ||
+          (on === undefined
+            ? people.some(
+                ({
+                  comingPositionFrom,
+                  comingIsManagerFrom,
+                  comingValuesFrom,
+                  draft,
+                }) =>
+                  comingPositionFrom !== undefined ||
+                  comingIsManagerFrom !== undefined ||
+                  comingValuesFrom !== undefined ||
+                  typeof draft?.live.comingPositionFrom === "string" ||
+                  typeof draft?.live.comingIsManagerFrom === "string" ||
+                  draft?.live.comingValuesFrom !== undefined,
+              )
+            : on > today && seesField(access, "plannedValues")),
+      };
+    },
   };
 }
