@@ -10,6 +10,7 @@ import {
   judgeTwice,
   median,
   report,
+  runnerSpeed,
 } from "./speed-results.mjs";
 
 const action = (base, head, budget = 100) => ({
@@ -24,11 +25,53 @@ test("takes the middle time, or the mean of the middle two", () => {
   assert.equal(median([40, 10, 20, 30]), 25);
 });
 
-test("allows 10 ms or 5% more than the base, whichever is larger", () => {
-  assert.equal(judge(action([50], [60])).slower, false);
-  assert.equal(judge(action([50], [61])).slower, true);
-  assert.equal(judge(action([400], [420], 600)).slower, false);
-  assert.equal(judge(action([400], [421], 600)).slower, true);
+test("allows 50 ms or 5% more than the base, whichever is larger", () => {
+  assert.equal(judge(action([50], [100])).slower, false);
+  assert.equal(judge(action([50], [101])).slower, true);
+  assert.equal(judge(action([1200], [1260], 1500)).slower, false);
+  assert.equal(judge(action([1200], [1261], 1500)).slower, true);
+});
+
+test("takes the runner's speed for first paints and for actions as the middle of the base's times over their references", () => {
+  const timed = [
+    { ...action([60], []), name: "A" },
+    { ...action([150], []), name: "B" },
+    { ...action([400], []), name: "C" },
+    { ...action([10], []), name: "Unreferenced" },
+    { ...action([900], [], 600), name: "Paint" },
+  ];
+  assert.deepEqual(runnerSpeed(timed, { A: 50, B: 100, C: 200, Paint: 500 }), {
+    actions: 1.5,
+    "first paints": 1.8,
+  });
+  assert.deepEqual(runnerSpeed(timed, {}), {});
+});
+
+test("fails an action past its reference at the runner's speed by more than 50 ms or 5%, however close to the base", () => {
+  const reference = { "Open a row's menu": 100 };
+  const creeping = action([140], [160], 200);
+  const [past] = judgeTwice([creeping], [], {
+    reference,
+    speeds: { actions: 1 },
+  });
+  assert.equal(past.slower, false);
+  assert.equal(past.expected, 100);
+  assert.equal(past.aboveReference, true);
+  const [onSlowRunner] = judgeTwice([creeping], [], {
+    reference,
+    speeds: { actions: 1.2 },
+  });
+  assert.equal(onSlowRunner.expected, 120);
+  assert.equal(onSlowRunner.aboveReference, false);
+});
+
+test("fails an action that has no reference, so its line is added with it", () => {
+  const [unreferenced] = judgeTwice([action([50], [50])], [], {
+    reference: {},
+    speeds: {},
+  });
+  assert.equal(unreferenced.unreferenced, true);
+  assert.equal(failures([unreferenced]).length, 1);
 });
 
 test("fails an action that goes past its budget by more than is allowed over the base, unless the base was over it already", () => {
@@ -42,26 +85,39 @@ test("fails an action that goes past its budget by more than is allowed over the
 });
 
 test("fails an action only when a second set of times fails too, in either way", () => {
-  const slow = action([50], [80]);
+  const slow = action([50], [120]);
   const same = action([50], [52]);
   assert.equal(failures(judgeTwice([slow], [same])).length, 0);
   assert.equal(failures(judgeTwice([slow], [slow])).length, 1);
   assert.equal(failures(judgeTwice([slow])).length, 1);
   assert.equal(failures(judgeTwice([same])).length, 0);
   const overBudget = action([100], [111]);
-  const slower = action([101], [112]);
+  const slower = action([101], [160]);
   assert.equal(failures(judgeTwice([overBudget], [slower])).length, 1);
 });
 
-test("reports each action's times, budget and result", () => {
-  const verdicts = judgeTwice([
+test("reports each action's times, reference, budget and result", () => {
+  const timed = [
     action([50], [120]),
     action([150], [151]),
     action([50], [50.4]),
+    { ...action([50], [50]), name: "Close a row's menu" },
+  ];
+  const verdicts = judgeTwice(timed, [], {
+    reference: { "Open a row's menu": 50 },
+    speeds: { actions: 1.2 },
+  });
+  const speeds = { "first paints": 1.5, actions: 1.2 };
+  assert.deepEqual(report(verdicts, speeds).split("\n").slice(0, 5), [
+    "Runner speed against the reference: 1.5 for first paints, 1.2 for actions.",
+    "",
+    "| Action | Base | This change | Reference | Budget | Result |",
+    "| --- | --- | --- | --- | --- | --- |",
+    "| Open a row's menu | 50 ms | 120 ms | 60 ms | 100 ms | **Fails:** slower, above its reference, over budget |",
   ]);
-  assert.deepEqual(report(verdicts).split("\n").slice(2), [
-    "| Open a row's menu | 50 ms | 120 ms | 100 ms | **Fails:** slower, over budget |",
-    "| Open a row's menu | 150 ms | 151 ms | 100 ms | Passes; the base is over budget |",
-    "| Open a row's menu | 50 ms | 50 ms | 100 ms | Passes |",
+  assert.deepEqual(report(verdicts, speeds).split("\n").slice(5), [
+    "| Open a row's menu | 150 ms | 151 ms | 60 ms | 100 ms | **Fails:** above its reference |",
+    "| Open a row's menu | 50 ms | 50 ms | 60 ms | 100 ms | Passes |",
+    "| Close a row's menu | 50 ms | 50 ms | none | 100 ms | **Fails:** no reference |",
   ]);
 });
