@@ -9,7 +9,13 @@
 import { appendFileSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { signIn } from "../apps/web/e2e/sign-in.ts";
-import { budgets, failures, judgeTwice, report } from "./speed-results.mjs";
+import {
+  budgets,
+  failures,
+  judgeTwice,
+  report,
+  runnerSpeed,
+} from "./speed-results.mjs";
 
 const { chromium } = createRequire(
   new URL("../apps/web/package.json", import.meta.url),
@@ -398,13 +404,17 @@ try {
     { side: "head", page: await open(browser, headUrl, headPassword) },
   ];
   const first = await timeBoth(copies, pages);
+  const reference = JSON.parse(
+    readFileSync(new URL("speed-reference.json", import.meta.url), "utf8"),
+  );
+  const judging = { reference, speeds: runnerSpeed(first, reference) };
   const doubtful = pages.filter(({ name }) =>
-    failures(judgeTwice(first)).some((action) =>
+    failures(judgeTwice(first, [], judging)).some((action) =>
       action.name.startsWith(`${name}:`),
     ),
   );
-  const verdicts = judgeTwice(first, await timeBoth(copies, doubtful));
-  const table = report(verdicts);
+  const verdicts = judgeTwice(first, await timeBoth(copies, doubtful), judging);
+  const table = report(verdicts, judging.speeds);
   console.log(table);
   if (process.env.GITHUB_STEP_SUMMARY)
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${table}\n`);

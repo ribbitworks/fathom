@@ -124,12 +124,18 @@ The Speed workflow times a few main actions on a pull request's production build
 - **What it times,** with less motion:
   - **Every table:** the first paint of People, Features and Capacity's Allocations, then opening a row's ⋯ and its details.
   - **Drafts and Change history:** their first paint alone. Drafts waits on several of the slowest reads at once, and Change history has no rows to open or edit.
-  - **People and Features:** opening and closing the record's discussion, typing # and a letter in a message until the list of records to link shows, editing a cell until its draft's mark shows, and from the **Private** menu, discarding that private change until its mark is gone and submitting it until its waiting draft's mark shows.
+  - **People and Features:** opening and closing the record's discussion, typing # and a letter in a message until the list of records to link shows, the letter typed once the records # reads are in, as a person's next keystroke finds them, editing a cell until its draft's mark shows, and from the **Private** menu, discarding that private change until its mark is gone and submitting it until its waiting draft's mark shows.
   - **Features:** opening and closing a note's panel.
   - **Panels:** opening and closing them is timed so a panel that draws the page again fails.
 - **How:** one runner builds and serves both versions, each with its own seeded database, and takes turns timing them. Each action's times are compared by their medians.
-- **Fails:** when an action is slower than the base, or goes over its budget, by more than 5% or 10 ms, whichever is larger. The budgets are 100 ms an action and 600 ms for a first paint. It's timed again before it fails.
+- **Fails:** when an action is slower than the base by more than 5% or 50 ms, whichever is larger, or goes over its budget by more than 5% or 10 ms. The budgets are 100 ms an action and 600 ms for a first paint. It's timed again before it fails.
+- **Why 50 ms:** timing the same code on both sides, six runs read the two sides at most 18 ms apart on an action and 31 ms on a first paint, so a smaller step can be chance. 50 ms is past that, and still less than a person notices.
 - **Already over budget:** an action the base takes over its budget on is held only to being no slower.
+- **The reference:** `scripts/speed-reference.json` holds each action's accepted time, so small steps, each within 50 ms of its base, can't pile up. An action also fails when it is past its reference by more than the same 5% or 50 ms, and fails until its line is added when it has none.
+  - **The runner's speed:** runners differ, and the same code read up to 70% slower on one run than another, first paints slowing by a larger share than other actions. So each run takes two speeds, one for first paints and one for the other actions, each the middle of the base's times over their references, and holds each action to its reference times its kind's speed. The summary names both.
+  - **Its limit:** the speeds come from the base, so a slowdown spread evenly over every action of a kind moves that speed too, and the reference doesn't catch it. Slowdowns in some actions, the usual creep, are caught. A fixed task timed in the browser instead, laying out a table of 1,000 rows, tracked the runner within about 7%, but that left first paints up to 125 ms from their reference on the same code, so it isn't used.
+  - **Seeded:** from ten runs of main against itself on 2026-12-12, each action's middle base time.
+  - **Moving it:** only by hand, in a pull request that says which action moves and why; the check never writes it. A pull request that adds an action adds its line.
 - **Results:** the run's summary lists each action's times and result.
 - **Changed seed data** is timed as part of the change, since each version seeds its own.
 

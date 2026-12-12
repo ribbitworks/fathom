@@ -5,12 +5,14 @@
 
 export const budgets = { paint: 600, action: 100 };
 
-const slowerShare = 0.05;
-const slowerMs = 10;
+// How far past another a time must be to count, whichever is larger. Between two versions, the most
+// the same code read on one runner in six timed runs was 31 ms, so 50 ms is past that chance and
+// still less than a person notices. A budget keeps its own 10 ms.
+const noticeable = { share: 0.05, ms: 50 };
+const budgetMargin = { share: 0.05, ms: 10 };
 
-// Whether a time is past another by 5% or 10 ms, whichever is larger, since less may be chance.
-const isPast = (time, limit) =>
-  time - limit > Math.max(limit * slowerShare, slowerMs);
+const isPast = (time, limit, { share, ms }) =>
+  time - limit > Math.max(limit * share, ms);
 
 export function median(times) {
   const sorted = times.toSorted((a, b) => a - b);
@@ -20,9 +22,31 @@ export function median(times) {
     : (sorted.at(middle - 1) + sorted.at(middle)) / 2;
 }
 
+// First paints and other actions, which a slower runner slows by different shares.
+const kindOf = ({ budget }) =>
+  budget === budgets.paint ? "first paints" : "actions";
+
+// How much slower this runner is than the one the reference was taken on, for each kind of action:
+// the middle of the base's times over their references, so one action's change in the base barely
+// moves it.
+export function runnerSpeed(actions, reference) {
+  const speeds = {};
+  for (const kind of ["first paints", "actions"]) {
+    const ratios = actions
+      .filter((action) => kindOf(action) === kind)
+      .filter(({ name }) => Object.hasOwn(reference, name))
+      // eslint-disable-next-line security/detect-object-injection -- an own key, checked above
+      .map(({ name, base }) => median(base) / reference[name]);
+    // eslint-disable-next-line security/detect-object-injection -- one of the two kinds
+    if (ratios.length > 0) speeds[kind] = median(ratios);
+  }
+  return speeds;
+}
+
 // An action the base already takes over its budget on is held only to being no slower, so a change
-// isn't failed for what was slow before it.
-export function judge({ name, budget, base, head }) {
+// isn't failed for what was slow before it. Against its reference, at the runner's speed, it is held
+// however small each step from its base, so small rises can't pile up.
+export function judge({ name, budget, base, head }, expected) {
   const before = median(base);
   const after = median(head);
   return {
@@ -30,43 +54,73 @@ export function judge({ name, budget, base, head }) {
     budget,
     before,
     after,
-    slower: isPast(after, before),
-    overBudget: isPast(after, budget) && before <= budget,
+    expected,
+    slower: isPast(after, before, noticeable),
+    aboveReference:
+      expected !== undefined && isPast(after, expected, noticeable),
+    overBudget: isPast(after, budget, budgetMargin) && before <= budget,
     baseOverBudget: before > budget,
   };
 }
 
-const failed = ({ slower, overBudget }) => slower || overBudget;
+const failed = ({ slower, aboveReference, overBudget, unreferenced }) =>
+  slower || aboveReference || overBudget || unreferenced === true;
 
 // Judges each action by its first times and, where those fail, by a second set alone, so one noisy
-// minute on a shared runner fails nothing.
-export function judgeTwice(first, second = []) {
+// minute on a shared runner fails nothing. Without a reference given, none is judged.
+export function judgeTwice(first, second = [], { reference, speeds } = {}) {
+  const expectedOf = (action) =>
+    reference !== undefined && Object.hasOwn(reference, action.name)
+      ? // eslint-disable-next-line security/detect-object-injection -- an own key, checked above
+        reference[action.name] * speeds[kindOf(action)]
+      : undefined;
+  const judged = (action) => {
+    const expected = expectedOf(action);
+    return {
+      ...judge(action, expected),
+      unreferenced: reference !== undefined && expected === undefined,
+    };
+  };
   return first.map((action) => {
-    const verdict = judge(action);
+    const verdict = judged(action);
     const again = second.find(({ name }) => name === action.name);
-    return failed(verdict) && again !== undefined ? judge(again) : verdict;
+    return failed(verdict) && again !== undefined ? judged(again) : verdict;
   });
 }
 
 export const failures = (verdicts) => verdicts.filter(failed);
 
-function outcome({ slower, overBudget, baseOverBudget }) {
+function outcome({
+  slower,
+  aboveReference,
+  overBudget,
+  unreferenced,
+  baseOverBudget,
+}) {
   const words = [
     ...(slower ? ["slower"] : []),
+    ...(aboveReference ? ["above its reference"] : []),
     ...(overBudget ? ["over budget"] : []),
+    ...(unreferenced ? ["no reference"] : []),
   ];
   if (words.length > 0) return `**Fails:** ${words.join(", ")}`;
   return baseOverBudget ? "Passes; the base is over budget" : "Passes";
 }
 
-export function report(verdicts) {
+export function report(verdicts, speeds) {
   const ms = (time) => `${String(Math.round(time))} ms`;
+  const shown = Object.entries(speeds ?? {}).map(
+    ([kind, speed]) => `${String(Math.round(speed * 100) / 100)} for ${kind}`,
+  );
   return [
-    "| Action | Base | This change | Budget | Result |",
-    "| --- | --- | --- | --- | --- |",
+    ...(shown.length === 0
+      ? []
+      : [`Runner speed against the reference: ${shown.join(", ")}.`, ""]),
+    "| Action | Base | This change | Reference | Budget | Result |",
+    "| --- | --- | --- | --- | --- | --- |",
     ...verdicts.map(
       (verdict) =>
-        `| ${verdict.name} | ${ms(verdict.before)} | ${ms(verdict.after)} | ${ms(verdict.budget)} | ${outcome(verdict)} |`,
+        `| ${verdict.name} | ${ms(verdict.before)} | ${ms(verdict.after)} | ${verdict.expected === undefined ? "none" : ms(verdict.expected)} | ${ms(verdict.budget)} | ${outcome(verdict)} |`,
     ),
   ].join("\n");
 }
