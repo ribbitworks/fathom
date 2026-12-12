@@ -45,6 +45,7 @@ import {
 } from "./data-classes.ts";
 import {
   actionTo,
+  allGeneral,
   asDraft,
   clearedRejection,
   type Draft,
@@ -162,7 +163,7 @@ async function saveFieldDraft(
     ...made,
     ...clearedRejection(
       id,
-      () => "general",
+      allGeneral,
       live,
       state.fieldDrafts.get(id),
       "field",
@@ -568,7 +569,7 @@ function discardingField(state: ColumnsState, id: string): Change[] {
         live && columnRow(id, live),
       ),
     ),
-    ...clearedRejection(id, () => "general", live, draft, "field"),
+    ...clearedRejection(id, allGeneral, live, draft, "field"),
   ];
 }
 
@@ -709,7 +710,7 @@ export async function resubmitColumnDraft(
     return recordChanges(
       transaction,
       maker,
-      clearedRejection(id, () => "general", undefined, draft, "field"),
+      clearedRejection(id, allGeneral, undefined, draft, "field"),
       "resubmission",
     );
   });

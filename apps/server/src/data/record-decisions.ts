@@ -10,6 +10,7 @@ import type { Actor } from "../access.ts";
 import { ConflictError, NotFoundError } from "../errors.ts";
 import { type Change, recordChanges, type Transaction } from "./changes.ts";
 import {
+  allGeneral,
   asDraft,
   clearedRejection,
   type Draft,
@@ -136,7 +137,7 @@ export async function discardRecordDraft(
         ),
         ...clearedRejection(
           ref.id,
-          () => "general",
+          allGeneral,
           live,
           stateOf(state, ref.type).drafts.get(ref.id),
           ref.type,
@@ -172,7 +173,7 @@ export async function resubmitRecordDraft(
     return recordChanges(
       transaction,
       maker,
-      clearedRejection(id, () => "general", undefined, draft, type),
+      clearedRejection(id, allGeneral, undefined, draft, type),
       "resubmission",
     );
   });

@@ -256,6 +256,10 @@ export function draftTier(
   return mostSensitive(draftFields(live, draft).map(tierOf));
 }
 
+// The tier of every value of a kind of record that holds nothing more sensitive than General, such
+// as a list or a column.
+export const allGeneral = (): Tier => "general";
+
 // The changes recorded for a rejected draft whose reason is cleared, as when it is changed again or
 // discarded, so it waits for approval again.
 export function clearedRejection(

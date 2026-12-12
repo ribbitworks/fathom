@@ -39,6 +39,7 @@ import {
   writeDraft,
 } from "./drafts.ts";
 import {
+  allGeneral,
   asDraft,
   clearedRejection,
   type Draft,
@@ -187,7 +188,7 @@ async function saveDraft(
   await writeDraft(transaction, maker.user.id, recordType, id, live, after);
   return recordChanges(transaction, maker, [
     ...made,
-    ...clearedRejection(id, () => "general", live, draft, recordType),
+    ...clearedRejection(id, allGeneral, live, draft, recordType),
   ]);
 }
 
@@ -441,7 +442,7 @@ export function discardingList(state: ListsState, id: string): Change[] {
   const list = draftedList(state, id);
   const made = [
     ...asDraft(listChanges(id, actionTo(list, live), list, live)),
-    ...clearedRejection(id, () => "general", live, draft, "list"),
+    ...clearedRejection(id, allGeneral, live, draft, "list"),
   ];
   if (live !== undefined) return made;
   for (const choiceId of addedChoices(state, id)) {
@@ -466,7 +467,7 @@ export function discardingChoice(state: ListsState, id: string): Change[] {
   const choice = draftedChoice(state, id);
   return [
     ...asDraft(choiceChanges(id, actionTo(choice, live), choice, live)),
-    ...clearedRejection(id, () => "general", live, draft, "list-item"),
+    ...clearedRejection(id, allGeneral, live, draft, "list-item"),
   ];
 }
 
@@ -475,13 +476,7 @@ export function discardingOrder(state: ListsState, listId: string): Change[] {
   const natural = [...liveOrder(state, listId), ...addedChoices(state, listId)];
   return [
     ...asDraft(orderChanges(listId, draftedOrder(state, listId), natural)),
-    ...clearedRejection(
-      listId,
-      () => "general",
-      undefined,
-      draft,
-      "choice-order",
-    ),
+    ...clearedRejection(listId, allGeneral, undefined, draft, "choice-order"),
   ];
 }
 
@@ -730,13 +725,7 @@ export async function moveChoice(
     const draft = state.orderDrafts.get(listId);
     return recordChanges(transaction, maker, [
       ...made,
-      ...clearedRejection(
-        listId,
-        () => "general",
-        undefined,
-        draft,
-        "choice-order",
-      ),
+      ...clearedRejection(listId, allGeneral, undefined, draft, "choice-order"),
     ]);
   });
 }

@@ -16,6 +16,7 @@ import {
 } from "./changes.ts";
 import {
   actionTo,
+  allGeneral,
   asDraft,
   clearedRejection,
   type Recorded,
@@ -198,7 +199,7 @@ export async function saveRecordDrafts(
       ...changes,
       ...clearedRejection(
         id,
-        () => "general",
+        allGeneral,
         live,
         stateOf(state, type).drafts.get(id),
         type,
