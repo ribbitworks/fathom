@@ -30,19 +30,14 @@ import {
 import { AppMenu } from "./app-menu.tsx";
 import { useDialogState } from "./dialog-actions.tsx";
 import { focusSoon } from "./focus.ts";
-import {
-  MenuNote,
-  MenuTitle,
-  ReasonedItem,
-  UnpublishedNote,
-} from "./draft-details.tsx";
+import { MenuTitle, ReasonedItem, UnpublishedNote } from "./draft-details.tsx";
 import { notifyFailure, notifySuccess } from "./notices.tsx";
 import { count } from "./numbers.ts";
 import { PhraseText } from "./phrase.tsx";
 import { usePublishQuestion } from "./publish-conflicts-dialog.tsx";
 import { PrivateDot } from "./status-mark.tsx";
 import { readsTouched } from "./drafted-reads.ts";
-import { askedAmong, publishedAlong } from "./unpublished-links.ts";
+import { goingKeys } from "./unpublished-links.ts";
 import { unpublishedQuery } from "./unpublished-read.ts";
 import {
   changeCount,
@@ -132,11 +127,7 @@ export function useUnpublishedActions(onDone: () => void, onAsk?: () => void) {
   const goingOf = (drafts?: DraftsAsked): string[] => {
     const changes =
       queryClient.getQueryData(unpublishedQuery.queryKey)?.changes ?? [];
-    return (
-      drafts === undefined
-        ? changes
-        : [...askedAmong(changes, drafts), ...publishedAlong(changes, drafts)]
-    ).map(({ key }) => key);
+    return goingKeys(changes, drafts);
   };
   // What publishing did when its answer was lost on the way, from which changes are still listed, so
   // what was published isn't offered again.
@@ -350,7 +341,6 @@ export function UnpublishedControl() {
     changes,
     changes.map(({ key }) => key),
   );
-  const noteId = useId();
   const backToMenu = () => {
     focusSoon(menuId);
   };
@@ -392,28 +382,18 @@ export function UnpublishedControl() {
                 </Text>
               )}
               <Menu.Divider />
-              {held.reason === undefined ? (
-                <>
-                  <Menu.Item
-                    disabled={busy}
-                    aria-describedby={
-                      held.note === undefined ? undefined : noteId
-                    }
-                    onClick={() => {
-                      publish.mutate(undefined, backToMenu);
-                    }}
-                  >
-                    Submit {changeCount(held.goes)} for approval…
-                  </Menu.Item>
-                  {held.note !== undefined && (
-                    <MenuNote id={noteId}>{held.note}</MenuNote>
-                  )}
-                </>
-              ) : (
-                <ReasonedItem reason={held.reason}>
-                  Submit {total} for approval…
-                </ReasonedItem>
-              )}
+              <ReasonedItem
+                reason={held.reason}
+                note={held.note}
+                disabled={busy}
+                onClick={() => {
+                  publish.mutate(undefined, backToMenu);
+                }}
+              >
+                Submit{" "}
+                {held.reason === undefined ? changeCount(held.goes) : total} for
+                approval…
+              </ReasonedItem>
               <Menu.Item
                 onClick={() => {
                   void navigate({

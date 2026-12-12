@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Unit tests for what publishing did, in words.
+// Unit tests for what publishing did, and why a change waits, in words.
 
 import { describe, expect, it } from "vitest";
 import {
@@ -52,34 +52,35 @@ describe("what publishing did", () => {
 
 describe("why a change waits", () => {
   it.each([
-    [["Ana Brandt"], false, "Ana Brandt's draft is waiting."],
+    [["Ana Brandt"], 0, "Ana Brandt's draft is waiting."],
     [
       ["Ana Brandt", "Kai Lindqvist"],
-      false,
+      0,
       "Drafts by Ana Brandt and Kai Lindqvist are waiting.",
     ],
-    [[], true, "Another draft is waiting."],
-    [
-      ["Ana Brandt"],
-      true,
-      "Drafts by Ana Brandt and someone else are waiting.",
-    ],
-  ])("names the holders %j, unnamed %s", (names, unnamed, words) => {
+    [[], 1, "Another draft is waiting."],
+    [[], 2, "Other drafts are waiting."],
+    [["Ana Brandt"], 1, "Drafts by Ana Brandt and someone else are waiting."],
+  ])("names the holders %j, with %i unnamed,", (names, unnamed, words) => {
     expect(heldReason({ names, unnamed })).toBe(words);
   });
 
   it.each([
-    [1, ["Ana Brandt"], false, "1 waits for Ana Brandt's draft."],
+    [1, ["Ana Brandt"], 0, "1 waits for Ana Brandt's draft."],
     [
       2,
       ["Ana Brandt", "Kai Lindqvist"],
-      false,
+      0,
       "2 wait for drafts by Ana Brandt and Kai Lindqvist.",
     ],
-    [1, [], true, "1 waits for another draft."],
-  ])("counts %i waiting for %j, unnamed %s", (total, names, unnamed, words) => {
-    expect(waitsLine(total, { names, unnamed })).toBe(words);
-  });
+    [1, [], 1, "1 waits for another draft."],
+    [2, [], 2, "2 wait for other drafts."],
+  ])(
+    "counts %i waiting for %j, with %i unnamed,",
+    (total, names, unnamed, words) => {
+      expect(waitsLine(total, { names, unnamed })).toBe(words);
+    },
+  );
 });
 
 describe("what a Submit control says of held changes", () => {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The Drafts page: every draft the user may see, on the shared table, under the To decide, Not
-// published and All drafts tabs, where drafts are decided, published and discarded.
+// The Drafts page: every draft the user may see, on the shared table, under the To decide, Private
+// and All drafts tabs, where drafts are decided, published and discarded.
 
 import {
   allOf,
@@ -49,7 +49,7 @@ import type { View } from "./table-view.ts";
 import { DiscardChangesModal, useUnpublishedActions } from "./unpublished.tsx";
 import { unpublishedQuery } from "./unpublished-read.ts";
 import { changeCount, heldReasons, heldSubmit } from "./unpublished-words.ts";
-import { publishedAlong } from "./unpublished-links.ts";
+import { goingKeys } from "./unpublished-links.ts";
 import { reasonGap, RightReasonLine, useTurnedOff } from "./turned-off.tsx";
 
 const draftsKey = ["drafts"] as const;
@@ -528,11 +528,11 @@ function heldOfChosen(
   changes: Unpublished["changes"],
   chosen: readonly DraftRow[],
 ) {
-  const ticked = chosen.map(({ id }) => id);
-  const along = publishedAlong(changes, selectionOf(chosen)).map(
-    ({ key }) => key,
+  return heldSubmit(
+    changes,
+    goingKeys(changes, selectionOf(chosen)),
+    chosen.map(({ id }) => id),
   );
-  return heldSubmit(changes, [...ticked, ...along], ticked);
 }
 
 // Submits the changes ticked, counting those that go. It is turned off, saying why under it, where

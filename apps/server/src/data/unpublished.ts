@@ -13,6 +13,7 @@ import {
 } from "@fathom/db";
 import {
   draftKey,
+  publishableAmong,
   seesField,
   type Unpublished,
   type UnpublishedPublish,
@@ -29,12 +30,7 @@ import { lockDrafts } from "./drafts.ts";
 import { carryDated } from "./feature-team-later.ts";
 import { removeEmptyOrders } from "./lists.ts";
 import { editsDraft } from "./draft-editors.ts";
-import {
-  changeKey,
-  linksAmong,
-  publishableAmong,
-  usesAmong,
-} from "./unpublished-uses.ts";
+import { changeKey, linksAmong, usesAmong } from "./unpublished-uses.ts";
 import {
   openDraftChanges,
   orders,

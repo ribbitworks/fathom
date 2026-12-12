@@ -7,10 +7,8 @@ import {
   capitalized,
   type Unpublished,
   type UnpublishedPublished,
-  withNeeded,
 } from "@fathom/shared";
-import { heldAmong } from "./unpublished-links.ts";
-import type { Holders } from "./unpublished-links.ts";
+import { heldAmong, heldByKey, type Holders } from "./unpublished-links.ts";
 import { count } from "./numbers.ts";
 import type { Phrase } from "./phrase.tsx";
 import { givenUpSentence } from "./publish-conflicts.ts";
@@ -49,12 +47,16 @@ function holdersPhrase({ names, unnamed }: Holders): {
   several: boolean;
 } {
   const [only] = names;
-  if (names.length === 0) return { phrase: "another draft", several: false };
-  if (only !== undefined && names.length === 1 && !unnamed) {
+  if (names.length === 0) {
+    return unnamed > 1
+      ? { phrase: "other drafts", several: true }
+      : { phrase: "another draft", several: false };
+  }
+  if (only !== undefined && names.length === 1 && unnamed === 0) {
     return { phrase: `${only}'s draft`, several: false };
   }
   return {
-    phrase: `drafts by ${allOf(unnamed ? [...names, "someone else"] : names)}`,
+    phrase: `drafts by ${allOf(unnamed > 0 ? [...names, "someone else"] : names)}`,
     several: true,
   };
 }
@@ -86,29 +88,16 @@ export function heldSubmit(
     : { goes, note: waitsLine(waits, holders) };
 }
 
-// Why each of the user's changes waits for another's draft, with when the first draft holding it
-// was submitted: those such a draft holds, and those that use them.
+// Why each of the user's changes waits for another's draft, by key, with when the draft holding it
+// was submitted.
 export function heldReasons(
   changes: Unpublished["changes"],
 ): Map<string, { reason: string; submittedAt: string }> {
-  const links = new Map(changes.map(({ key, linked }) => [key, linked]));
-  const byKey = new Map(changes.map((change) => [change.key, change]));
   return new Map(
-    changes.flatMap(({ key }) => {
-      const needed = [...withNeeded(links, [key])];
-      const { keys, holders } = heldAmong(changes, needed);
-      const first = needed
-        .map((one) => byKey.get(one)?.heldBy)
-        .find((held) => held !== undefined);
-      return keys.has(key) && first !== undefined
-        ? [
-            [
-              key,
-              { reason: heldReason(holders), submittedAt: first.submittedAt },
-            ],
-          ]
-        : [];
-    }),
+    [...heldByKey(changes)].map(([key, { holders, submittedAt }]) => [
+      key,
+      { reason: heldReason(holders), submittedAt },
+    ]),
   );
 }
 

@@ -20,7 +20,7 @@ The **Drafts** page, under **History** in the left-hand menu, lists the drafts i
     - A draft of an added column names its table after it, such as **Tier on Proposals**. Its area is that of the table's records, such as **The plan** for a column on **Proposals**, and the same approvers decide it.
   - **Made by** names who made the draft. The **Private** tab leaves it out, since those are all yours.
   - **Drafted** is the day the draft was made.
-  - **Reason** says why a rejected draft was rejected.
+  - **Reason** says why a rejected draft was rejected. On **Private**, it also says whose draft is waiting when someone else's draft holds the value you changed. Point at it to see when that draft was submitted.
 - **Tick boxes:** you tick rows to act on several at once. The buttons for them show at the right of the page's heading, only while rows are ticked.
 
 ## Main Tasks

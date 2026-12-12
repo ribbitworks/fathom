@@ -16,7 +16,7 @@
 .whose {
   color: var(--mantine-color-dimmed);
   white-space: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .chosen .whose {

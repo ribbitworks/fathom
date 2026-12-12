@@ -12,6 +12,7 @@ import {
 } from "@fathom/shared";
 import { Text, VisuallyHidden } from "@mantine/core";
 import { createContext, type ReactNode, useContext } from "react";
+import { useHeldTip } from "./held-context.tsx";
 import { recordTableClasses } from "./page-styles.ts";
 import marks from "./status-mark.module.css";
 import { Icon, type IconName } from "./icons.tsx";
@@ -109,10 +110,6 @@ export function PrivateRing({ spoken = false }: { spoken?: boolean }) {
   );
 }
 
-// Why the user's private change in the row being drawn can't be submitted yet, which its marks'
-// tips add.
-export const HeldTip = createContext<string | undefined>(undefined);
-
 // A draft's words with why the user's private change can't be submitted yet, where it can't.
 function withHeld(words: string, draft: DraftLike, held: string | undefined) {
   return draft.unpublished === true && held !== undefined
@@ -132,7 +129,7 @@ export function DraftDot({
 }: {
   draft: DraftLike;
 } & Change) {
-  const held = useContext(HeldTip);
+  const held = useHeldTip();
   return (
     <>
       <Dot
@@ -293,7 +290,7 @@ export function DraftedItem({
   children: ReactNode;
 }) {
   const show = useDraftView();
-  const held = useContext(HeldTip);
+  const held = useHeldTip();
   const { draft: shown, live } = viewedDraft(draft, show);
   const ownUnpublished =
     draft === undefined && unpublished !== false && show !== "live"

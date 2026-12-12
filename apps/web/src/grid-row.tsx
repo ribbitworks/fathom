@@ -43,7 +43,8 @@ import { CellValueMarks } from "./grid-cell-value.tsx";
 import { offsetsOf } from "./drawn-range.ts";
 import { blockAttribute } from "./rows-in-view.tsx";
 import { RowTick } from "./row-ticks.tsx";
-import { besideLive, DraftedItem, HeldTip } from "./status-mark.tsx";
+import { besideLive, DraftedItem } from "./status-mark.tsx";
+import { HeldKey } from "./held-context.tsx";
 import { tintsBeside } from "./draft-marks.ts";
 import {
   EmptyCell,
@@ -171,7 +172,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     | "measured"
     | "added"
     | "shownAs"
-    | "heldOf"
+    | "heldKeyOf"
   >,
   // Whether the line of an empty table shows above the rows.
   noneShown: boolean,
@@ -234,7 +235,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     measured,
     added,
     shownAs,
-    heldOf,
+    heldKeyOf,
   } = grid;
   const { liveCellBeside, totalRow, liveRow, sharedRow } = gridLiveRows(grid);
   const drawRow = (row: Row<Rec>, rowIndex: number) => {
@@ -366,9 +367,9 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
           </Table.Th>
         </Table.Tr>
       )),
-      <HeldTip.Provider
+      <HeldKey.Provider
         key={key}
-        value={record === undefined ? undefined : heldOf(record)}
+        value={record === undefined ? undefined : heldKeyOf(record)}
       >
         <Table.Tr
           aria-rowindex={ariaStart + rowHeadings.length}
@@ -696,7 +697,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
             <EmptyCell />
           )}
         </Table.Tr>
-      </HeldTip.Provider>,
+      </HeldKey.Provider>,
       sharedRecord !== undefined &&
         besideLive(view.show) &&
         sharedRow(key, sharedRecord, liveRecord),

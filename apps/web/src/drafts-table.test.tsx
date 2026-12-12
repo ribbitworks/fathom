@@ -125,6 +125,29 @@ describe("a draft's row", () => {
     });
   });
 
+  it("says another's waiting draft holds a private change, before its rejection's reason", () => {
+    const submittedAt = "2026-12-11T10:00:00Z";
+    const [row] = draftRows(
+      [
+        entry("p5", {
+          state: "rejected",
+          unpublished: true,
+          reason: "Fictional reason",
+        }),
+      ],
+      {
+        ...reading,
+        held: new Map([
+          ["p5", { reason: "Ana Brandt's draft is waiting.", submittedAt }],
+        ]),
+      },
+    );
+    expect(row).toMatchObject({
+      reason: "Ana Brandt's draft is waiting. Fictional reason",
+      heldAt: submittedAt,
+    });
+  });
+
   it("says why a draft the role decides can't be decided yet", () => {
     const rows = draftRows(
       [

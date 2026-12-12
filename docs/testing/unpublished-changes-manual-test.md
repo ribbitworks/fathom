@@ -369,11 +369,13 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `C7E7` Select **Approve 1 draft…**.
-  - **Expected:** A dialog asks to approve the draft.
+  - **Expected:** A dialog titled "Approve 1 draft?" opens.
   - **Notes:**
 
 - [ ] `B57D` Select **Approve**.
-  - **Expected:** The row leaves **To decide**.
+  - **Expected:**
+    - A notification says "Approved 1 draft."
+    - The row leaves **To decide**.
   - **Notes:**
 
 - [ ] `4C0A` Sign out, and sign in as the Second Workforce Administrator, `engineering.operations.manager.2@fathom.test`.
@@ -422,15 +424,17 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `D77D` Select **Reject…**.
-  - **Expected:** A dialog asks for a **Reason**.
+  - **Expected:** A dialog titled "Reject 1 draft?" opens, with a **Reason** box.
   - **Notes:**
 
-- [ ] `20A8` Type `Keep her position until the review.` in **Reason**.
-  - **Expected:** **Reason** reads `Keep her position until the review.`
+- [ ] `20A8` Type `Fictional reason: Keep her position until the review.` in **Reason**.
+  - **Expected:** **Reason** reads `Fictional reason: Keep her position until the review.`
   - **Notes:**
 
 - [ ] `986E` Select **Reject**.
-  - **Expected:** The row leaves **To decide**.
+  - **Expected:**
+    - A notification says "Rejected 1 draft."
+    - The row leaves **To decide**.
   - **Notes:**
 
 - [ ] `973C` Sign out, and sign in as the Second Workforce Administrator, `engineering.operations.manager.2@fathom.test`.
