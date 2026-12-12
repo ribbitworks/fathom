@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-11"
+last_updated: "2026-12-12"
 ---
 
 # Tables, Addresses and Search
@@ -170,6 +170,9 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **Not offered:** A page that draws its rows another way, such as a board, or whose rows are made for their grouping, such as the month grids, offers no Then by.
   - **Drawn by:** `GroupingMenu` in `apps/web/src/table-controls.tsx`, the view's `thenBy` read by `activeThenBy` in `apps/web/src/table-view.ts`, and the headings by the table's rows in `apps/web/src/grid-row.tsx`, with a table's `oneLevel`, in `apps/web/src/record-table.ts`, for rows made for their grouping.
   - **Example:** On People, choose Manager in Group by, then open the menu again and choose Site under Then by.
+- **A long heading:** A group's heading stays within the table's visible width, also while the table scrolls sideways. Where its facts, such as a work's Effort and Allocated, don't fit beside its name and count, they move onto a second line, breaking only between facts where that line is too narrow, with nothing cut short and no tip needed. A heading that fits stays on one line.
+  - **Drawn by:** The table's rows in `apps/web/src/grid-row.tsx`, with a group's `facts`, each kept whole by `.recordGroupFact`, and `.recordGroupLabel` in `apps/web/src/record-tables.module.css`.
+  - **Example:** As the Engineering Manager, on Capacity's Allocations, choose Allocated to in Group by and narrow the window to about 760 pixels: Mobile Approvals's facts, ending Short −0.6, read whole on a line under its name.
 
 ## Staying Put
 

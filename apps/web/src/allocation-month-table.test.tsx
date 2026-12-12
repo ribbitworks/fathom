@@ -488,14 +488,13 @@ describe("the table grouped by what each is allocated to", () => {
     render(
       <MantineProvider theme={testTheme}>
         <p data-testid="heading">
-          {group?.label}
-          {group?.facts}
+          {group?.label} {group?.facts}
         </p>
       </MantineProvider>,
     );
 
     expect(screen.getByTestId("heading").textContent).toBe(
-      "Checkout · Effort 200 h · Allocated 160 h · Remaining 80 h",
+      "Checkout Effort 200 h\u00a0· Allocated 160 h\u00a0· Remaining 80 h",
     );
   });
 
@@ -580,8 +579,7 @@ describe("the table grouped by what each is allocated to", () => {
     render(
       <MantineProvider theme={testTheme}>
         <p data-testid="heading">
-          {group?.label}
-          {group?.facts}
+          {group?.label} {group?.facts}
         </p>
       </MantineProvider>,
     );
@@ -590,7 +588,7 @@ describe("the table grouped by what each is allocated to", () => {
       screen.getByTestId("heading").textContent,
       table.totals?.cell(onActivity, "2027-03"),
     ]).toEqual([
-      "General (Crane Control) · Effort 40 h · Allocated 40 h · Remaining 8 h",
+      "General (Crane Control) Effort 40 h\u00a0· Allocated 40 h\u00a0· Remaining 8 h",
       "40 h",
     ]);
   });
