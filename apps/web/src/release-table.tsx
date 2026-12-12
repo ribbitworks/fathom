@@ -40,6 +40,7 @@ import {
   liveStreams,
   releaseDate,
   releaseRowFields,
+  sharedRelease,
   shownColour,
   cycleRunWords,
   releaseListNames,
@@ -102,23 +103,36 @@ function valuesOf(
 // The row's draft, for its marks alone: the release's own, naming the values it changes that the
 // row or the details show, such as a ship day that moves with the release's last cycle, and the
 // fields it changes that neither shows.
+// A published draft under the user's private change is laid out the same way, from the release as
+// that draft makes it, since a waiting row shows it as the row's own values.
 function rowDraft(
   release: Release,
   values: ReleaseValues,
   live: ReleaseValues & CellSource,
+  shared: (ReleaseValues & CellSource) | undefined,
 ): ReleaseRow["draft"] {
   const { draft } = release;
   if (draft === undefined) return undefined;
   const shown = Object.keys(values);
+  const changedOf = (drafted: ReleaseValues, changed: readonly string[]) => [
+    ...differingKeys(drafted, live, shown),
+    ...changed.filter(
+      (field) => !releaseRowFields.has(field) && !shown.includes(field),
+    ),
+  ];
   return {
     ...draft,
-    changed: [
-      ...differingKeys(values, live, shown),
-      ...draft.changed.filter(
-        (field) => !releaseRowFields.has(field) && !shown.includes(field),
-      ),
-    ],
+    changed: changedOf(values, draft.changed),
     live,
+    ...(shared === undefined || draft.shared === undefined
+      ? {}
+      : {
+          shared: {
+            ...draft.shared,
+            fields: shared,
+            changed: changedOf(shared, draft.shared.changed),
+          },
+        }),
   };
 }
 
@@ -153,6 +167,10 @@ export function releaseRows(
     stream.releases.map((release) => {
       const values = valuesOf(stream, release, day);
       const live = liveReleaseOf(lives.get(stream.id), release.id);
+      const shared =
+        live === undefined
+          ? undefined
+          : sharedRelease(live.release, release.draft);
       const draft = rowDraft(
         release,
         values,
@@ -162,6 +180,9 @@ export function releaseRows(
               ...valuesOf(live.stream, live.release, day),
               ...heldValues(live.release),
             },
+        shared === undefined
+          ? undefined
+          : { ...valuesOf(stream, shared, day), ...heldValues(shared) },
       );
       return {
         id: release.id,
@@ -191,8 +212,12 @@ export function liveRows(
       : [
           {
             ...row,
-            ...valuesOf(live.stream, live.release, day),
-            ...heldValues(live.release),
+            // A row's draft holds its live values, which a waiting row's holds as the published
+            // draft makes them.
+            ...(row.draft?.live ?? {
+              ...valuesOf(live.stream, live.release, day),
+              ...heldValues(live.release),
+            }),
             draft: undefined,
             release: live.release,
             stream: live.stream,
