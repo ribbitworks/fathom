@@ -53,6 +53,7 @@ import {
   keptWhenApplied,
   liveRecordsOf,
   undoDrafts,
+  undoneToShared,
   withDraftsUndone,
   withRecordChanged,
 } from "./live-records.ts";
@@ -432,6 +433,21 @@ const discardedPatterns = discarding<CyclePattern>((patterns) =>
 const discardedReleases = discarding<Release>((releases) =>
   undoReleases(releases, everyDraft),
 );
+
+// A release as the published draft under the user's private change makes it, from the release as
+// it is live, where the user has a private change over one.
+export const sharedRelease = (
+  live: Release,
+  draft: Release["draft"],
+): Release | undefined => {
+  if (draft?.unpublished !== true || draft.shared === undefined) {
+    return undefined;
+  }
+  return undoReleases(
+    [{ ...live, draft: undoneToShared(draft, draft.shared) }],
+    everyDraft,
+  )[0];
+};
 
 // The schedules once the user discards a record's draft, shown at once as the server will answer.
 // Cycles are worked out by the server, so they follow on the next read.

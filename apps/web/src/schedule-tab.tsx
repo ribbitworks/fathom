@@ -29,7 +29,7 @@ import {
 } from "./releases.ts";
 import { type AddedToTable, ReleasesTabTable } from "./releases-tab-table.tsx";
 import { hiddenUnlessShown, retiredChoice } from "./view-choices.ts";
-import { markingDraft } from "./grid-drafts.ts";
+import { markingDraft, notYetLive } from "./grid-drafts.ts";
 import {
   ownDraftActions,
   type TabChanges,
@@ -302,8 +302,10 @@ export function SchedulesTable({
         day,
         ...handlers,
         planned,
+        // A record only drafted to be added is never removed or retired; its draft is discarded.
         menuItems: (row) =>
           !row.live &&
+          !notYetLive(row.draft) &&
           actions.changeable({ ...row.stream, retired: false }) && (
             <RetireItem stream={row.stream} run={run} />
           ),

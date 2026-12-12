@@ -187,6 +187,32 @@ describe("a schedule's draft in its row's menu", () => {
     expect(items(await screen.findByRole("menu"))).not.toContain("Retire");
   });
 
+  it("offers no Retire on a schedule only drafted to be added, still waiting, in its row or its details", async () => {
+    // Given a schedule its maker added and submitted, still waiting
+    await openStream(
+      [
+        fictionalStream({
+          draft: recordDraft({ action: "created", state: "waiting" }),
+        }),
+      ],
+      { can: editsAll },
+    );
+    const items = (menu: HTMLElement) =>
+      within(menu)
+        .getAllByRole("menuitem")
+        .map(({ textContent }) => textContent);
+
+    // Then neither its row's menu nor its details' offers Retire
+    expect(items(await openRowMenu())).not.toContain("Retire");
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(
+      within(panel()).getByRole("button", {
+        name: "Actions for Fictional Majors",
+      }),
+    );
+    expect(items(await screen.findByRole("menu"))).not.toContain("Retire");
+  });
+
   it("shows the schedule as it is live at once, before the server answers", async () => {
     await openStream(
       [

@@ -12,6 +12,7 @@ import {
 } from "@fathom/shared";
 import { describe, expect, it, vi } from "vitest";
 import { cellKinds } from "./cell-kinds.tsx";
+import { withPrivateUndone } from "./live-records.ts";
 import {
   releaseDetailColumns,
   releaseDetailRows,
@@ -176,6 +177,78 @@ describe("the releases as they are live", () => {
       true,
       undefined,
     ]);
+  });
+
+  it("show a release under the user's private discard as the published draft makes it, with its marks", () => {
+    // Given a release whose published draft moves its last cycle on, which the user discards
+    // privately, so it is as it is live
+    const stream = inStream(
+      fictionalRelease({
+        lastCycle: "2027-01-01",
+        draft: recordDraft({
+          changed: ["lastCycle"],
+          live: { lastCycle: "2027-01-01" },
+          unpublished: true,
+          takesBack: true,
+          shared: {
+            action: "changed",
+            state: "waiting",
+            fields: { values: {}, lastCycle: "2027-04-01" },
+            changed: ["lastCycle"],
+          },
+        }),
+      }),
+    );
+
+    // When it is shown as everyone else sees it
+    const [waiting] = withPrivateUndone(
+      rowsOf(stream),
+      table([stream]).liveRecords,
+    );
+
+    // Then it ships and runs as the published draft has it, each marked
+    expect([
+      waiting?.shipsOn,
+      waiting?.cycles,
+      waiting?.draft?.changed,
+    ]).toEqual([
+      "2027-06-30",
+      [`${streamId} 2027-01-01`, `${streamId} 2027-04-01`],
+      ["shipsOn", "cycles"],
+    ]);
+  });
+
+  it("show a release under the user's private discard in the colour the published draft gives it", () => {
+    // Given a release whose published draft colours it grape, which the user discards privately
+    const stream = inStream(
+      fictionalRelease({
+        colour: null,
+        draft: recordDraft({
+          changed: ["colour"],
+          live: { colour: null },
+          unpublished: true,
+          takesBack: true,
+          shared: {
+            action: "changed",
+            state: "waiting",
+            fields: { values: {}, colour: "grape" },
+            changed: ["colour"],
+          },
+        }),
+      }),
+    );
+
+    // When it is shown as everyone else sees it
+    const releases = table([stream]);
+    const [waiting] = withPrivateUndone(rowsOf(stream), releases.liveRecords);
+    const [name] = releases.columnsFor([], [], [], []);
+
+    // Then its square and its Colour are grape, each marked
+    expect([
+      name?.colour?.(waiting as ReleaseRow),
+      waiting?.colour,
+      waiting?.draft?.changed,
+    ]).toEqual(["grape", "Grape", ["colour"]]);
   });
 
   it("leave out a release only drafted to be added", () => {
