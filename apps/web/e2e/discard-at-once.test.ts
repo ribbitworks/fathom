@@ -2,8 +2,8 @@
 
 // UI test of discarding a submitted draft from a row's menu: it asks first, Cancel and Esc leave the
 // draft and send nothing, and Discard takes the draft away at once, saying so with Undo, which puts
-// it back; a private change over a submitted draft is discarded alone, without asking. Each run
-// renames someone to a name of its own, and takes its draft back afterwards.
+// it back; a private change over a submitted draft asks too, and goes with it. Each run renames
+// someone to a name of its own, and takes its draft back afterwards.
 
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
@@ -121,7 +121,7 @@ test("asks before discarding a submitted draft, then takes it away at once, with
   }
 });
 
-test("discards only a private change over a submitted draft, without asking", async ({
+test("asks before discarding a private change over a submitted draft, taking both away", async ({
   page,
 }) => {
   // Given a person whose rename waits for approval, renamed again privately
@@ -135,7 +135,7 @@ test("discards only a private change over a submitted draft, without asking", as
     const grid = page.getByRole("grid", { name: "People" });
     const sent = changesSent(page);
 
-    // When Discard private change is chosen in its row's menu
+    // When Discard draft… is chosen in its row's menu
     await grid
       .getByRole("gridcell")
       .filter({ hasText: changedAgain })
@@ -145,27 +145,21 @@ test("discards only a private change over a submitted draft, without asking", as
       .getByRole("button", { name: `Actions for ${changedAgain}`, exact: true })
       .first()
       .click();
-    await page
-      .getByRole("menuitem", { name: "Discard private change" })
-      .click();
+    await page.getByRole("menuitem", { name: "Discard draft…" }).click();
 
-    // Then nothing asks, the private name goes, and the submitted rename still waits
-    await expect(page.getByRole("dialog")).toHaveCount(0);
-    await expect(grid.getByText(changedAgain)).toHaveCount(0);
-    await expect(
-      grid.getByRole("gridcell").filter({ hasText: renamed }).first(),
-    ).toBeVisible();
+    // Then it asks first, and Discard takes away the private change and the submitted rename
+    const question = page.getByRole("dialog", {
+      name: `Discard the draft of ${changedAgain}?`,
+    });
+    await question.getByRole("button", { name: "Discard" }).click();
+    await expect(grid.getByText(renamed)).toHaveCount(0);
     expect(sent).toEqual([`DELETE /api/people/${id}/draft`]);
-    const shown = async () =>
+    const drafted = async () =>
       (
         (await send(page, "GET", "/api/people")).body as { people: PersonRow[] }
-      ).people.find((one) => one.id === id);
-    await expect.poll(shown).toMatchObject({
-      preferredName: renamed,
-      draft: { state: "waiting" },
-    });
+      ).people.find((one) => one.id === id)?.draft;
+    await expect.poll(drafted).toBeUndefined();
   } finally {
-    await send(page, "DELETE", `/api/people/${id}/draft`);
     await send(page, "DELETE", `/api/people/${id}/draft`);
   }
 });
