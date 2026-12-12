@@ -319,7 +319,7 @@ export function CyclesTable({
       canEditColumns={false}
       actions={{
         ...noRecordActions<CycleRow, never, undefined>(decide),
-        ...draftActions(draftRefOf, actions.run),
+        ...draftActions(draftRefOf, actions),
       }}
       view={view}
       onView={onView}

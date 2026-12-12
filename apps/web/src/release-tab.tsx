@@ -63,6 +63,7 @@ import { listingFeatures } from "./release-features.tsx";
 import {
   type FeaturesAt,
   ownDraftActions,
+  type TabChanges,
   drawnAs,
   markOpener,
   type PlannedFeatures,
@@ -310,6 +311,7 @@ export function ReleasesTable({
   addingPanel,
   onChange,
   run,
+  discard,
   decide,
   reason,
   onMakeSchedule,
@@ -355,7 +357,8 @@ export function ReleasesTable({
     release: Release,
     part: ReleasePart,
   ) => void;
-  run: (work: () => Promise<unknown>, done: string) => void;
+  run: TabChanges["run"];
+  discard: TabChanges["discard"];
   decide: (asking: Asking, selection: DraftSelection, all?: boolean) => void;
   // Why New release or New column is turned off, drawn above the table, since the heading stays one
   // line.
@@ -476,7 +479,7 @@ export function ReleasesTable({
         `Drafted removing ${row.name}.`,
       );
     },
-    ...ownDraftActions("release", run),
+    ...ownDraftActions("release", { run, discard }),
     ...columns.actions,
   };
 

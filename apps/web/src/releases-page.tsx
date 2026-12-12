@@ -64,6 +64,8 @@ import { useDiscussionOpening } from "./discussion-opening.tsx";
 import { DiscussionProvider } from "./discussion-row.tsx";
 import {
   columnsWithReleases,
+  discardRecordDraft,
+  withDraftDiscarded,
   saveReleaseValues,
   saveScheduleValues,
   type StreamColumnTable,
@@ -407,6 +409,18 @@ export function ReleasesPage({
           );
         });
     },
+    discard: (ref) => {
+      changes.save({
+        next: (data) => withDraftDiscarded(data, ref),
+        save: async () => (await discardRecordDraft(ref)).changeSetId,
+        failure: "Fathom could not discard the draft.",
+        onSaved: () => {
+          changeMade();
+          notifySuccess("Discarded the draft.");
+          void queryClient.invalidateQueries({ queryKey: ["changes"] });
+        },
+      });
+    },
   };
   // Closes the dialog once its change is saved, saying so, and opens what it added, if anything.
   const saved =
@@ -516,6 +530,7 @@ export function ReleasesPage({
           setDialog({ kind: "release", stream, release, part });
         }}
         run={actions.run}
+        discard={actions.discard}
         decide={decide}
         reason={
           <>

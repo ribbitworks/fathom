@@ -28,7 +28,7 @@ import type {
   GridRecord,
   RowGrouping,
 } from "./record-table.ts";
-import { discardRecordDraft, resubmitRecordDraft } from "./releases.ts";
+import { resubmitRecordDraft } from "./releases.ts";
 
 // Each row's schedule, a choice of every schedule, by its ID in the row's schedule field, which
 // every row has, read only, as on the Releases and Cycles tabs.
@@ -178,14 +178,21 @@ export const featuresColumn = <
   };
 };
 
+// How a tab saves a change, saying once saved what it did, and discards a draft, which shows at
+// once.
+export interface TabChanges {
+  run: (work: () => Promise<unknown>, done: string) => void;
+  discard: (ref: RecordRef) => void;
+}
+
 // A row's menu's discarding, resubmitting and publishing of the draft it shows, given the record
 // each draft is of, as decisions name it.
 export const draftActions = <Row, Draft>(
   refOf: (row: Row, draft: Draft) => RecordRef,
-  run: (work: () => Promise<unknown>, done: string) => void,
+  { run, discard }: TabChanges,
 ) => ({
   discard: (row: Row, draft: Draft) => {
-    run(() => discardRecordDraft(refOf(row, draft)), "Discarded the draft.");
+    discard(refOf(row, draft));
   },
   resubmit: (row: Row, draft: Draft) => {
     run(() => resubmitRecordDraft(refOf(row, draft)), "Resubmitted the draft.");
@@ -208,10 +215,10 @@ const ownRefOf = {
 // A row's menu's discarding and resubmitting of the record's own draft, never its parts'.
 export const ownDraftActions = (
   type: keyof typeof ownRefOf,
-  run: (work: () => Promise<unknown>, done: string) => void,
+  changes: TabChanges,
   // The type is always one of the kinds above.
   // eslint-disable-next-line security/detect-object-injection
-) => draftActions(ownRefOf[type], run);
+) => draftActions(ownRefOf[type], changes);
 
 // A record's rows for its details, by its ID, if its rows hold it: as the Draft view shows it, with
 // its draft whatever the view, which its marks are worked out from, and as it is live, or, while it
