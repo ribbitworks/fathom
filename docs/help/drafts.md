@@ -47,7 +47,7 @@ To submit your change to one record:
 
 To throw your change away instead, select **Discard private change** in the same menu. The record goes back to how it was. A draft that was submitted offers **Discard draft…** instead, which asks first, since others see it go.
 
-If you had already submitted part of the draft, that part is discarded too. To keep it, discard your change from the [Drafts page](drafts-page.md#discard-some-of-your-changes).
+If you had already submitted part of the draft, the menu offers **Discard draft…** instead, which asks first and discards that part too. To keep it, discard your change from the [Drafts page](drafts-page.md#discard-some-of-your-changes).
 
 A rejected draft is your private change again, so the menu offers **Submit for approval…** for it. The menu also offers **Approve draft…** and **Reject draft…** if your role approves the draft.
 
