@@ -395,16 +395,18 @@ test.describe("a file's preview", () => {
       .getByRole("button", { name: "crane-inspection.pdf", exact: true })
       .click();
 
-    // Then its preview draws the first page, and the second once scrolled to; a preview that
-    // couldn't load the PDF or the library that draws it names the files refused, such as
-    // modules a dev server holds out of date after pnpm install until it is restarted
+    // Then its preview draws the first page, and the second once scrolled to, or the failure
+    // names the files refused
     const preview = page.getByRole("region", { name: "crane-inspection.pdf" });
     const first = preview.getByRole("img", { name: "Page 1 of 2" });
-    await expect(first.or(preview.getByRole("alert"))).toBeVisible();
-    expect(
-      await preview.getByRole("alert").count(),
-      `The PDF wasn't drawn. Files refused: ${refused.join("; ") || "none"}`,
-    ).toBe(0);
+    const notDrawn = () =>
+      `The PDF wasn't drawn. Files refused: ${refused.join("; ") || "none"}`;
+    await expect(first.or(preview.getByRole("alert")))
+      .toBeVisible()
+      .catch((error: unknown) => {
+        throw new Error(notDrawn(), { cause: error });
+      });
+    expect(await preview.getByRole("alert").count(), notDrawn()).toBe(0);
     await expect(first).toBeVisible();
     await expect.poll(() => inked(first)).toBe(true);
     const second = preview.getByRole("img", { name: "Page 2 of 2" });

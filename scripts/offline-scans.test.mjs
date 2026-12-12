@@ -257,7 +257,8 @@ describe("the security report offline", () => {
 
 describe("the copy the scanners read", () => {
   // Writes the archive, then a zero block a moment later, as a busy machine's full pipe takes tar's
-  // last record in two parts; reading tar stops at the end of the archive, before the rest.
+  // last record in two parts. The pause is the writer's, not the test's: bsdtar, as on macOS, stops
+  // reading at the archive's end, before the rest.
   const lateTar = `#!/usr/bin/env bash
 if [[ "$1" == -c* ]]; then
   /usr/bin/tar "$@"

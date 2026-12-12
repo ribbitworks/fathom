@@ -256,10 +256,12 @@ describe("accepting connections from the proxy", () => {
     httpsServer.on("connection", passing);
 
     // Then the connection, from elsewhere, is closed rather than passed on
-    const closed = await refused(url);
-    httpsServer.off("connection", passing);
-    expect(closed).toBe(true);
-    expect(passedOn).toBe(false);
+    try {
+      expect(await refused(url)).toBe(true);
+      expect(passedOn).toBe(false);
+    } finally {
+      httpsServer.off("connection", passing);
+    }
   });
 
   it("keeps the proxy's known address when a later lookup fails", async () => {
