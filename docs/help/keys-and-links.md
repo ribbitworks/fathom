@@ -6,7 +6,7 @@ Most records in Fathom have a key. You can copy a link to a record and send it t
 
 - **Key:** a record's short name in Fathom. It's the word for its kind, a hyphen and a number, after a **#**, such as **#FEATURE-123**.
 - **What has a key:** features, activities, projects, proposals, customers, milestones, releases, schedules, people, planned hires, feature teams, lists, columns, accounts and roles have keys. Cycles don't, since they're named after their schedule, and neither do allocations.
-- **Private pages' keys:** the rows of your [private pages](private-pages.md) have keys too, but with four or five letters and digits chosen at random in place of a number, such as **#ROW-4X9T**. So a key never says how many rows anyone has made.
+- **Private pages' keys:** your [private pages](private-pages.md) and their rows have keys too, but with four or five letters and digits chosen at random in place of a number, such as **#ROW-4X9T**. So a key never says how many pages or rows anyone has made.
 - **A key stays the same:** renaming, retiring or removing a record doesn't change its key, and no other record ever gets it. It's Fathom's own, apart from your organization's IDs, such as a Project ID or an Employee ID.
 - **Link:** a link opens the page that shows the record, with its details open. It opens only for someone whose role sees that page and that record. Anyone else sees "Nothing found for" and the key, so a link never shows that a record exists.
 
@@ -39,6 +39,7 @@ You can copy a link from these menus too:
 - **A card on the Features Board:** the card's **⋯**, or a right-click on the card.
 - **A card on the Org chart:** a right-click on the card, or Shift+F10 once it has focus.
 - **A column you added:** the menu on the column's heading.
+- **A private page:** the **⋯** at the right of the page's heading, which also has **Copy key**.
 
 You're done when a notification says "Link copied." or "Key copied."
 
