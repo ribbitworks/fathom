@@ -98,7 +98,12 @@ export async function readLiveTeams(
   {
     ids,
     employmentDay = day,
-  }: { ids?: readonly string[]; employmentDay?: string } = {},
+    known,
+  }: {
+    ids?: readonly string[];
+    employmentDay?: string;
+    known?: readonly Membership[];
+  } = {},
 ): Promise<LiveTeams> {
   const rows: (typeof featureTeams.$inferSelect)[] = [];
   const leadRecords: (LeadRecord & { teamId: string })[] = [];
@@ -134,10 +139,13 @@ export async function readLiveTeams(
   };
   if (ids === undefined) await read();
   else for (const chunk of inChunks([...ids])) await read(chunk);
-  const everyDay = await readMemberships(
-    reader,
-    ids === undefined ? {} : { teams: ids },
-  );
+  // Membership is worked out from every allocation, so a read of some teams that already has it
+  // passes it on.
+  const asked = new Set(ids);
+  const everyDay =
+    known === undefined
+      ? await readMemberships(reader, ids === undefined ? {} : { teams: ids })
+      : known.filter(({ teamId }) => asked.has(teamId));
   const memberships = everyDay.filter(({ fromDate }) => fromDate <= day);
   // Each member's latest record for a team, as of the day, says whether they are on it, and the
   // record that put them back on it after a leave, the day they joined.
@@ -467,6 +475,7 @@ export async function readFeatureTeams(
           ? live
           : await readLiveTeams(transaction, today, {
               ids: [...draftsNow.keys()],
+              known: live.memberships,
             });
       const makers = await draftMakers(
         transaction,
