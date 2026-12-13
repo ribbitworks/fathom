@@ -223,18 +223,20 @@ export function employmentDayRefusal(
   return undefined;
 }
 
-// The days a new lead is checked against their employment from: the day the change gives, or today,
-// since a lead need not be on the team, so nothing else checks they have started. Someone who has
-// left, given no day, is refused by leadRefusal when drafted and left out when approved.
+// The days a new lead is checked against their employment from: the day the change gives, or today
+// for a planned hire, whose expected month is General. A person given no day isn't checked: one
+// who has left is refused by leadRefusal, and one yet to start may be drafted to lead, as Personal
+// data that only readers who see people are told of.
 export function leadDaysChecked(
   teamId: string,
   { leadId, day }: { leadId: string | null; day: string | undefined },
   everyone: Everyone,
   today: string,
 ): LeadDay[] {
-  return leadId === null || (day === undefined && hasLeft(everyone.get(leadId)))
-    ? []
-    : [{ teamId, memberId: leadId, from: day ?? today }];
+  return leadId !== null &&
+    (day !== undefined || isPlannedHire(everyone, leadId))
+    ? [{ teamId, memberId: leadId, from: day ?? today }]
+    : [];
 }
 
 // Why a team's lead can't change from a day, which must be after the team's latest change of lead.
