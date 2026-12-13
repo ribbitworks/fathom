@@ -8,7 +8,34 @@ import {
   unpublishedPublishedSchema,
   unpublishedSchema,
 } from "@fathom/shared";
-import type { Page, Request } from "@playwright/test";
+import { expect, type Page, type Request } from "@playwright/test";
+
+// A person as the server lists them, by what the tests read.
+export interface PersonRow {
+  id: string;
+  preferredName: string;
+  draft?: unknown;
+}
+
+// The changes to one person, as publishing and discarding ask for them.
+export const personOnly = (id: string) => ({
+  drafts: {
+    people: [id],
+    plannedHires: [],
+    featureTeams: [],
+    lists: [],
+    choices: [],
+    orders: [],
+    columns: [],
+    records: [],
+  },
+});
+
+// Expects a request sent from the page to have been done, naming its answer where it wasn't.
+export const ok = async (sent: Promise<{ ok: boolean; body: unknown }>) => {
+  const answer = await sent;
+  expect(answer.ok, JSON.stringify(answer.body)).toBe(true);
+};
 
 // A request sent from the page, signed in as it is, answering whether it was done and its body.
 export const send = (page: Page, method: string, path: string, body?: object) =>

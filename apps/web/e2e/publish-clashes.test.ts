@@ -9,34 +9,9 @@ import type { Browser, Page } from "@playwright/test";
 import { expect, keepViewsInBrowser, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { contrastOf } from "./test-contrast.ts";
-import { send } from "./test-requests.ts";
+import { ok, type PersonRow, personOnly, send } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
-
-interface PersonRow {
-  id: string;
-  preferredName: string;
-  draft?: unknown;
-}
-
-// The changes to one person, as publishing and discarding ask for them.
-const personOnly = (id: string) => ({
-  drafts: {
-    people: [id],
-    plannedHires: [],
-    featureTeams: [],
-    lists: [],
-    choices: [],
-    orders: [],
-    columns: [],
-    records: [],
-  },
-});
-
-const ok = async (sent: Promise<{ ok: boolean; body: unknown }>) => {
-  const answer = await sent;
-  expect(answer.ok, JSON.stringify(answer.body)).toBe(true);
-};
 
 // The person's draft taken back, by one who changed it, which a discard does for everyone at once,
 // so the next run starts from the person as they are live.

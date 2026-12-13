@@ -8,33 +8,15 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import { changesSent, send } from "./test-requests.ts";
+import {
+  changesSent,
+  ok,
+  type PersonRow,
+  personOnly,
+  send,
+} from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
-
-interface PersonRow {
-  id: string;
-  preferredName: string;
-  draft?: unknown;
-}
-
-const personOnly = (id: string) => ({
-  drafts: {
-    people: [id],
-    plannedHires: [],
-    featureTeams: [],
-    lists: [],
-    choices: [],
-    orders: [],
-    columns: [],
-    records: [],
-  },
-});
-
-const ok = async (sent: Promise<{ ok: boolean; body: unknown }>) => {
-  const answer = await sent;
-  expect(answer.ok, JSON.stringify(answer.body)).toBe(true);
-};
 
 // Someone with no draft, renamed and submitted, so their draft waits.
 async function waitingRename(page: Page) {
