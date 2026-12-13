@@ -375,35 +375,18 @@ export function ListsPage({
     );
   };
 
-  // A list only drafted to be added goes, with its choices; a live one stays, struck through, until
-  // its draft is approved, with focus kept in its panel, or on its row when removed from there.
+  // Focus stays in the list's panel, or on its row when removed from there.
   const removeList = (list: List, fromRow = false) => {
     closeDialog();
-    if (list.draft?.action !== "created") {
-      changeList(
-        list,
-        (current) => drafting(current, [], "deleted"),
-        () => deleteList(list.id),
-        `Fathom could not remove ${list.name}.`,
-        fromRow ? {} : { focus: titleId },
-      );
-      // From its row, the row's menu puts focus back on the row, as on every table.
-      if (!fromRow) focusSoon(titleId);
-      return;
-    }
-    closePanel(list);
-    focusSoon(newListId);
-    save({
-      next: (current) => current.filter((other) => other.id !== list.id),
-      save: () => deleteList(list.id),
-      failure: `Fathom could not remove ${list.name}.`,
-      onSaved: (changeSetId, before) => {
-        // Undoing brings the list back as it was, and opens it again.
-        done(`Discarded ${list.name}.`, changeSetId, before, undefined, () => {
-          openList(list);
-        });
-      },
-    });
+    changeList(
+      list,
+      (current) => drafting(current, [], "deleted"),
+      () => deleteList(list.id),
+      `Fathom could not remove ${list.name}.`,
+      fromRow ? {} : { focus: titleId },
+    );
+    // From its row, the row's menu puts focus back on the row, as on every table.
+    if (!fromRow) focusSoon(titleId);
   };
 
   const targetOf = (what: DraftOn): ListDraftTarget => {

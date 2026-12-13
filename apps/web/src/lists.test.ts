@@ -154,7 +154,7 @@ describe("what a list's row offers", () => {
   it.each([
     ["a live list", {}, ["retire", "remove"]],
     ["a retired list", { retired: true }, ["restore", "remove"]],
-    ["a list only drafted to be added", { draft: added }, ["remove"]],
+    ["a list only drafted to be added", { draft: added }, []],
     ["a list Fathom builds in", { builtIn: "positions" }, []],
     ["a list drafted to be removed", { draft: removed }, []],
   ] as const)("offers what may be done to %s", (_name, given, actions) => {

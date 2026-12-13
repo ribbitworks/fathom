@@ -75,6 +75,7 @@ import {
   refuseWeightMisfit,
 } from "./list-rules.ts";
 import { refuseDiscardingOthers } from "./record-discards.ts";
+import { notAddedYet } from "./record-drafting.ts";
 import { refuseListClass } from "./calculated-columns.ts";
 import {
   addedChoices,
@@ -418,7 +419,8 @@ export async function moveListClass(
   });
 }
 
-// Drafts retiring or restoring a list. A list cannot be retired while a column draws on it.
+// Drafts retiring or restoring a list. A list cannot be retired while a column draws on it, nor
+// before it is live.
 export async function setListRetired(
   database: Database,
   maker: Actor,
@@ -427,6 +429,7 @@ export async function setListRetired(
 ): Promise<string | null> {
   return (
     await changeList(database, maker, id, async (transaction, state, list) => {
+      if (!state.lists.has(id)) throw notAddedYet("list");
       const after = { ...list, retired };
       await checkListSettings(transaction, maker, state, id, list, after);
       return after;
@@ -691,10 +694,10 @@ export async function setChoiceRetired(
   retired: boolean,
 ): Promise<string | null> {
   return (
-    await changeChoice(database, maker, listId, id, (_state, choice) => ({
-      ...choice,
-      retired,
-    }))
+    await changeChoice(database, maker, listId, id, (state, choice) => {
+      if (!state.choices.has(id)) throw notAddedYet("choice");
+      return { ...choice, retired };
+    })
   ).changeSetId;
 }
 

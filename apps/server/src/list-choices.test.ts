@@ -315,6 +315,7 @@ describe("retiring and restoring choices", () => {
     const editor = await signedIn(editorRole);
     const created = await createList(editor.cookie);
     const [first] = await addChoices(editor.cookie, created.id, ["A", "B"]);
+    await test.approveLists();
     const set = (payload: object) =>
       request(
         editor.cookie,
@@ -324,6 +325,22 @@ describe("retiring and restoring choices", () => {
       );
     return { editor, created, first, set };
   }
+
+  it("refuses retiring or restoring a choice only drafted to be added", async () => {
+    const editor = await signedIn(editorRole);
+    const created = await createList(editor.cookie);
+    await test.approveLists();
+    const [added] = await addChoices(editor.cookie, created.id, ["A"]);
+    const url = `/api/lists/${created.id}/choices/${String(added?.id)}/retired`;
+    for (const retired of [true, false]) {
+      const response = await request(editor.cookie, "PUT", url, { retired });
+      expect(response.statusCode).toBe(409);
+      expect(response.json()).toEqual({
+        error:
+          "This choice is only drafted to be added, so it can't be retired or restored until it's approved",
+      });
+    }
+  });
 
   it("retires a choice, keeping it in the list, and records it", async () => {
     const { editor, created, first, set } = await retiredSetUp();
@@ -345,8 +362,9 @@ describe("retiring and restoring choices", () => {
 
   it("records nothing when a choice is already in the state asked for", async () => {
     const { first, set } = await retiredSetUp();
+    const recorded = (await historyOf(String(first?.id))).length;
     await set({ retired: false });
-    expect(await historyOf(String(first?.id))).toHaveLength(4);
+    expect(await historyOf(String(first?.id))).toHaveLength(recorded);
   });
 
   it("restores a choice to its place in the list", async () => {

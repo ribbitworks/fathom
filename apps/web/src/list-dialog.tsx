@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The dialog for creating a list or editing one: its name, description, and, for a list not yet
-// approved and a role with Classify data, the class of the values chosen from it; an approved list
-// changes class from its panel instead. Editing also offers retiring or restoring the list, and
-// removing it, except for a built-in list, which is kept. The name is checked against the other
-// lists as it is typed. The dialog cannot be closed while a change is being saved.
+// The dialog for creating a list or editing one: its name, description and class, and retiring,
+// restoring or removing it.
 
 import {
   type List,
@@ -19,7 +16,12 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { describeProblem, isConflict } from "./api.ts";
 import { focusRefusedSoon } from "./focus.ts";
-import { createList, takenNameProblem, updateList } from "./lists.ts";
+import {
+  createList,
+  listActions,
+  takenNameProblem,
+  updateList,
+} from "./lists.ts";
 import { CountedInput } from "./counted-input.tsx";
 import { ClassChoice } from "./move-class-dialog.tsx";
 import { pageClasses } from "./page-styles.ts";
@@ -46,7 +48,7 @@ export function ListDialog({
   onCancel: () => void;
   onBusy: (busy: boolean) => void;
 }) {
-  const builtIn = Boolean(list?.builtIn);
+  const actions = list === undefined ? [] : listActions(list);
   const classifies =
     permissions.includes("data:classify") &&
     (list === undefined || list.draft?.action === "created");
@@ -153,29 +155,33 @@ export function ListDialog({
           </Text>
         )}
         <Group gap="xs" mt="xs">
-          {list && !builtIn && (
-            <>
-              <Button
-                variant="default"
-                disabled={saving.isPending}
-                onClick={() => {
-                  onRetire(list);
-                }}
-              >
-                {list.retired ? "Restore list" : "Retire list"}
-              </Button>
-              <Button
-                variant="outline"
-                color="red"
-                disabled={saving.isPending}
-                onClick={() => {
-                  onDelete(list);
-                }}
-              >
-                Remove list
-              </Button>
-            </>
-          )}
+          {list &&
+            actions.map((action) =>
+              action === "remove" ? (
+                <Button
+                  key={action}
+                  variant="outline"
+                  color="red"
+                  disabled={saving.isPending}
+                  onClick={() => {
+                    onDelete(list);
+                  }}
+                >
+                  Remove list
+                </Button>
+              ) : (
+                <Button
+                  key={action}
+                  variant="default"
+                  disabled={saving.isPending}
+                  onClick={() => {
+                    onRetire(list);
+                  }}
+                >
+                  {action === "retire" ? "Retire list" : "Restore list"}
+                </Button>
+              ),
+            )}
           <Group gap="xs" ml="auto">
             <Button
               variant="default"
