@@ -4,7 +4,7 @@ category: "Guide"
 audience: "Contributors"
 applies_to: ["package.json", "scripts/**", ".github/workflows/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Checks and CI
@@ -71,7 +71,7 @@ flowchart TD
     AffectsContainers -- Yes --> TestContainers["pnpm test:containers"]
     AffectsContainers -- No --> FormChange{"Does it change a form's behaviour?"}
     TestContainers --> FormChange
-    FormChange -- Yes --> TestUi["pnpm test:ui, with pnpm dev running"]
+    FormChange -- Yes --> TestUi["pnpm test:ui with the change's files, with pnpm dev running"]
     FormChange -- No --> LocalPassed{"Did everything pass?"}
     TestUi --> LocalPassed
     LocalPassed -- No --> Fix["A round of fixes"]
@@ -88,7 +88,9 @@ flowchart TD
 ```
 
 - **When:** these checks run before the code review and before a push. Each round of fixes, from a review or from the maintainer's feedback, runs `pnpm test:changed --unit`.
-- **UI tests:** a change that alters a form's behaviour also runs `pnpm test:ui`. Neither `pnpm check:push` nor the Check workflow runs it, as [ADR 0013](../adr/0013-ui-tests.md) sets out.
+- **UI tests:** a change that alters a form's behaviour also runs `pnpm test:ui` with only its own files listed after it, such as `pnpm test:ui e2e/lists-rename.test.ts`. Neither `pnpm check:push` nor the Check workflow runs them, as [ADR 0013](../adr/0013-ui-tests.md) sets out.
+  - **Its files:** those in `apps/web/e2e/` for each page and shared piece the change touches, such as a dialog or the table. Search them for the page's address, its name and its `test-*.ts` helper, since some open their page only through a helper, and for the shared piece's name.
+  - **The full set:** runs before a release instead, as [Making a Release](development-setup.md#making-a-release) and [Making a Release Candidate](development-setup.md#making-a-release-candidate) set out.
   - **With `pnpm dev --built`:** the top bar's tests wait for the development label, which the built copy doesn't show, so they fail there. Run `pnpm test:ui` with plain `pnpm dev`.
 - **Help pages:** a change to a Help page isn't documentation alone, since Help is built into Fathom, so it runs `pnpm test:changed`, and every check on GitHub.
 
@@ -232,7 +234,7 @@ flowchart TD
     AffectsContainers -- Yes --> TestContainers["pnpm test:containers"]
     AffectsContainers -- No --> FormChange{"Does it change a form's behaviour?"}
     TestContainers --> FormChange
-    FormChange -- Yes --> TestUi["pnpm test:ui, with pnpm dev running"]
+    FormChange -- Yes --> TestUi["pnpm test:ui with the change's files, with pnpm dev running"]
     FormChange -- No --> LocalPassed{"Did everything pass?"}
     TestUi --> LocalPassed
     LocalPassed -- No --> Fix["A round of fixes"]
