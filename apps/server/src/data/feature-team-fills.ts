@@ -19,7 +19,7 @@ import {
   type HireTeam,
   inForceOrLater,
   type LeadWritten,
-  onTeamTodayOrLater,
+  leadsTodayOrLater,
 } from "@fathom/shared";
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import type { Actor } from "../access.ts";
@@ -53,7 +53,7 @@ const asHireLeads = (
 ): HireOnTeam[] =>
   records.map(({ teamId, leadId, fromDate }) => ({
     teamId,
-    member: leadId === hireId,
+    leading: leadId === hireId,
     fromDate,
   }));
 
@@ -93,9 +93,9 @@ export async function readTeamsCarried(
         hireId,
       );
       // Another lead's days before the hire first leads carry nothing.
-      const firstLed = leads.findIndex(({ member }) => member);
+      const firstLed = leads.findIndex(({ leading }) => leading);
       return firstLed === -1 ||
-        !onTeamTodayOrLater(asHireLeads(records, hireId), today)
+        !leadsTodayOrLater(asHireLeads(records, hireId), today)
         ? []
         : [{ hireId, teamId, leads: leads.slice(firstLed) }];
     }),
@@ -120,7 +120,7 @@ export async function readTeamsCarried(
       {
         // A lead record's team is live, since removing a team removes its lead records.
         team: named.get(teamId) as HireTeam["team"],
-        leads: leads.map(({ member, fromDate }) => ({ member, fromDate })),
+        leads: leads.map(({ leading, fromDate }) => ({ leading, fromDate })),
       },
     ]);
   }
@@ -143,7 +143,7 @@ export async function teamsLedBy(
   const led = new Map<string, string[]>();
   for (const hireId of hireIds) {
     const teams = [...byTeam].flatMap(([teamId, records]) =>
-      onTeamTodayOrLater(asHireLeads(records, hireId), today) ? [teamId] : [],
+      leadsTodayOrLater(asHireLeads(records, hireId), today) ? [teamId] : [],
     );
     if (teams.length > 0) led.set(hireId, teams);
   }
@@ -179,7 +179,7 @@ export async function refuseFillingInTeamDrafts(
 }
 
 // Whether filling the hire carries a team to its person: it leads one today or later.
-export const carriesTeams = async (
+export const carriesLeads = async (
   reader: Reader,
   hireId: string,
   today: string,
@@ -236,7 +236,7 @@ async function readCarried(
 }
 
 // Refuses a fill that would have its person lead one of the hire's teams after their end date.
-export async function refuseJoiningAfterEnd(
+export async function refuseLeadingAfterEnd(
   reader: Reader,
   hireId: string,
   filler: Filler,
@@ -252,14 +252,14 @@ export async function refuseJoiningAfterEnd(
 
 // Carries the filled hire's leads to its person, from the latest of the hire's days, their start
 // date and today, ends the hire's own from those days, and returns the changes recording it.
-export async function carryTeamsOnFill(
+export async function carryLeadsOnFill(
   transaction: Transaction,
   actor: Actor,
   hireId: string,
   filler: Filler,
   today: string,
 ): Promise<Change[]> {
-  await refuseJoiningAfterEnd(transaction, hireId, filler, today);
+  await refuseLeadingAfterEnd(transaction, hireId, filler, today);
   const carried = await readCarried(transaction, hireId, filler, today);
   const { leadsEnded, leads } = carried;
   if (leadsEnded.length === 0) return [];

@@ -8,12 +8,11 @@ import {
   changeSets,
   type Database,
   datedValues,
-  featureTeamLeads,
   featureTeams,
-  inChunks,
   listItems,
   people,
   plannedHires,
+  readInChunks,
   reportingLines,
 } from "@fathom/db";
 import {
@@ -30,6 +29,7 @@ import { type Actor, seesSensitivity } from "../access.ts";
 import { NotFoundError } from "../errors.ts";
 import type { Transaction } from "./changes.ts";
 import { readMemberships } from "./feature-team-memberships.ts";
+import { readLeadsOfTeamsLedBy } from "./feature-team-reads.ts";
 import { ledTeamMembers, reportsOf } from "./manager-timeline.ts";
 import {
   leadingDays,
@@ -283,21 +283,18 @@ async function teamsOf(
     }),
   );
   const leadRecords = seesField(actor, "featureTeamDates")
-    ? await leadsOfTeamsLedBy(reader, ids)
+    ? await readLeadsOfTeamsLedBy(reader, ids)
     : [];
   const teamIds = [
     ...new Set([...records, ...leadRecords].map(({ teamId }) => teamId)),
   ];
   if (teamIds.length === 0) return new Map();
-  const names = new Map<string, string>();
-  for (const chunk of inChunks(teamIds)) {
-    for (const { id, name } of await reader
-      .select({ id: featureTeams.id, name: featureTeams.name })
+  const names = await readInChunks(teamIds, (chunk) =>
+    reader
+      .select({ id: featureTeams.id, value: featureTeams.name })
       .from(featureTeams)
-      .where(inArray(featureTeams.id, chunk))) {
-      names.set(id, name);
-    }
-  }
+      .where(inArray(featureTeams.id, chunk)),
+  );
   const teamOf = (teamId: string) => ({
     id: teamId,
     name: String(names.get(teamId)),
@@ -325,37 +322,6 @@ async function teamsOf(
       },
     ]),
   );
-}
-
-// Every lead record of the teams any of those given ever led.
-async function leadsOfTeamsLedBy(
-  reader: Transaction,
-  ids: readonly string[],
-): Promise<{ teamId: string; leadId: string | null; fromDate: string }[]> {
-  const led = new Set<string>();
-  for (const chunk of inChunks([...ids])) {
-    for (const { teamId } of await reader
-      .selectDistinct({ teamId: featureTeamLeads.teamId })
-      .from(featureTeamLeads)
-      .where(inArray(featureTeamLeads.leadId, chunk))) {
-      led.add(teamId);
-    }
-  }
-  const found: { teamId: string; leadId: string | null; fromDate: string }[] =
-    [];
-  for (const chunk of inChunks([...led])) {
-    found.push(
-      ...(await reader
-        .select({
-          teamId: featureTeamLeads.teamId,
-          leadId: featureTeamLeads.leadId,
-          fromDate: featureTeamLeads.fromDate,
-        })
-        .from(featureTeamLeads)
-        .where(inArray(featureTeamLeads.teamId, chunk))),
-    );
-  }
-  return found;
 }
 
 // The planned hires each person filled, each on the day its fill was last approved, for a role that

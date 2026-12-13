@@ -8,7 +8,7 @@ import {
   carriedByFill,
   carriedOnFill,
   ledByFill,
-  onTeamTodayOrLater,
+  leadsTodayOrLater,
 } from "./fill-carries.ts";
 
 const today = "2026-06-15";
@@ -19,12 +19,12 @@ const person = "person-filling";
 
 const on = (fromDate: string, teamId = team) => ({
   teamId,
-  member: true,
+  leading: true,
   fromDate,
 });
 const off = (fromDate: string, teamId = team) => ({
   teamId,
-  member: false,
+  leading: false,
   fromDate,
 });
 const personOn = (fromDate: string, teamId = team) => ({
@@ -35,17 +35,13 @@ const personOff = (fromDate: string, teamId = team) => ({
   ...off(fromDate, teamId),
   memberId: person,
 });
-const ended = (fromDate: string, wasOn: boolean, teamId = team) => ({
-  teamId,
-  fromDate,
-  wasOn,
-});
+const ended = (fromDate: string, teamId = team) => ({ teamId, fromDate });
 
 describe("what filling a planned hire carries to its person", () => {
   it("moves a record in force today to the person's start, ending the hire's there", () => {
     expect(carriedOnFill([on("2026-04-01")], person, start, today)).toEqual({
       person: [personOn(start)],
-      ended: [ended(start, true)],
+      ended: [ended(start)],
     });
   });
 
@@ -54,28 +50,28 @@ describe("what filling a planned hire carries to its person", () => {
       carriedOnFill([on("2026-06-01")], person, "2026-03-01", today),
     ).toEqual({
       person: [personOn(today)],
-      ended: [ended(today, true)],
+      ended: [ended(today)],
     });
   });
 
   it("keeps the day of a record the person's start comes on", () => {
     expect(carriedOnFill([on(start)], person, start, today)).toEqual({
       person: [personOn(start)],
-      ended: [ended(start, false)],
+      ended: [ended(start)],
     });
   });
 
   it("keeps the day of a later record after the person's start", () => {
     expect(carriedOnFill([on("2026-10-01")], person, start, today)).toEqual({
       person: [personOn("2026-10-01")],
-      ended: [ended("2026-10-01", false)],
+      ended: [ended("2026-10-01")],
     });
   });
 
   it("moves a later record before the person's start to it", () => {
     expect(carriedOnFill([on("2026-07-01")], person, start, today)).toEqual({
       person: [personOn(start)],
-      ended: [ended(start, true)],
+      ended: [ended(start)],
     });
   });
 
@@ -89,7 +85,7 @@ describe("what filling a planned hire carries to its person", () => {
       ),
     ).toEqual({
       person: [personOn(start), personOff("2026-12-01")],
-      ended: [ended(start, true)],
+      ended: [ended(start)],
     });
   });
 
@@ -123,7 +119,7 @@ describe("what filling a planned hire carries to its person", () => {
         start,
         today,
       ),
-    ).toEqual({ person: [personOn(start)], ended: [ended(start, true)] });
+    ).toEqual({ person: [personOn(start)], ended: [ended(start)] });
   });
 
   it("leaves the hire's records before the one in force today with the hire", () => {
@@ -136,21 +132,21 @@ describe("what filling a planned hire carries to its person", () => {
       ),
     ).toEqual({
       person: [personOn(today)],
-      ended: [ended(today, true)],
+      ended: [ended(today)],
     });
   });
 
   it("moves a record in force today to today when the person has no start date", () => {
     expect(carriedOnFill([on("2026-01-01")], person, null, today)).toEqual({
       person: [personOn(today)],
-      ended: [ended(today, true)],
+      ended: [ended(today)],
     });
   });
 
   it("keeps a later record's day when the person has no start date", () => {
     expect(carriedOnFill([on("2026-07-01")], person, null, today)).toEqual({
       person: [personOn("2026-07-01")],
-      ended: [ended("2026-07-01", false)],
+      ended: [ended("2026-07-01")],
     });
   });
 
@@ -174,7 +170,7 @@ describe("what filling a planned hire carries to its person", () => {
         personOff("2026-12-01"),
         personOn("2026-10-01", otherTeam),
       ],
-      ended: [ended(start, true), ended("2026-10-01", false, otherTeam)],
+      ended: [ended(start), ended("2026-10-01", otherTeam)],
     });
   });
 
@@ -185,7 +181,7 @@ describe("what filling a planned hire carries to its person", () => {
     // Then the person leads from their start, until December
     expect(carriedOnFill(leads, person, start, today)).toEqual({
       person: [personOn(start), personOff("2026-12-01")],
-      ended: [ended(start, true)],
+      ended: [ended(start)],
     });
   });
 
@@ -201,28 +197,28 @@ describe("what filling a planned hire carries to its person", () => {
   });
 });
 
-describe("whether a planned hire is on a team today or later", () => {
-  const joins = (fromDate: string) => ({ member: true, fromDate });
-  const leaves = (fromDate: string) => ({ member: false, fromDate });
+describe("whether a planned hire leads a team today or later", () => {
+  const starts = (fromDate: string) => ({ leading: true, fromDate });
+  const stops = (fromDate: string) => ({ leading: false, fromDate });
 
   it.each([
-    ["it joined before today", [joins("2026-01-01")]],
-    ["it joins later", [joins("2099-01-01")]],
-    ["it leaves later", [joins("2026-01-01"), leaves("2099-01-01")]],
+    ["it started before today", [starts("2026-01-01")]],
+    ["it starts later", [starts("2099-01-01")]],
+    ["it stops later", [starts("2026-01-01"), stops("2099-01-01")]],
     [
-      "it left and joins again later, whatever order its records come in",
-      [joins("2099-01-01"), leaves("2026-02-01"), joins("2026-01-01")],
+      "it stopped and starts again later, whatever order its records come in",
+      [starts("2099-01-01"), stops("2026-02-01"), starts("2026-01-01")],
     ],
   ])("is when %s", (_, records) => {
-    expect(onTeamTodayOrLater(records, today)).toBe(true);
+    expect(leadsTodayOrLater(records, today)).toBe(true);
   });
 
   it.each([
-    ["it left today", [joins("2026-01-01"), leaves(today)]],
-    ["it left before today", [joins("2026-01-01"), leaves("2026-02-01")]],
+    ["it stopped today", [starts("2026-01-01"), stops(today)]],
+    ["it stopped before today", [starts("2026-01-01"), stops("2026-02-01")]],
     ["it has no records", []],
   ])("isn't when %s", (_, records) => {
-    expect(onTeamTodayOrLater(records, today)).toBe(false);
+    expect(leadsTodayOrLater(records, today)).toBe(false);
   });
 });
 
@@ -235,7 +231,7 @@ describe("what a fill carries", () => {
         today,
       ),
     ).toEqual({
-      leadsEnded: [ended(start, true)],
+      leadsEnded: [ended(start)],
       leads: [{ teamId: team, fromDate: start, leadId: person }],
     });
   });

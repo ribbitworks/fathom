@@ -62,6 +62,19 @@ export function inChunks<Row>(rows: readonly Row[], size = 1000): Row[][] {
   );
 }
 
+// A value for each of the ids given, read a chunk of them a statement.
+export async function readInChunks<Value>(
+  ids: Iterable<string>,
+  read: (chunk: string[]) => Promise<readonly { id: string; value: Value }[]>,
+  size?: number,
+): Promise<Map<string, Value>> {
+  const found = new Map<string, Value>();
+  for (const chunk of inChunks([...new Set(ids)], size)) {
+    for (const { id, value } of await read(chunk)) found.set(id, value);
+  }
+  return found;
+}
+
 // Who made a change set: the user, and the role they were acting as, which is null only for an actor
 // that reads no role from the database, as some tests make.
 export interface ChangeMaker {

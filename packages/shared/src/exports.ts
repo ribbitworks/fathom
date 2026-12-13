@@ -43,9 +43,8 @@ export const monthGridTableSchema = z.enum(monthGrids);
 export type MonthGridTable = z.infer<typeof monthGridTableSchema>;
 
 // Capacity's month grids, which hold no classified column, only classified details: each person's
-// months of employment, and on Feature teams the days they joined and left teams. What an export of
-// each is recorded as, the permissions and view that show it, and the details every export of it
-// holds. Its planned hires' rows are the hiring plan too, to a reader sent the plan.
+// months of employment. What an export of each is recorded as, the permissions and view that show
+// it, and the details every export of it holds. Its planned hires' rows are the hiring plan too, to a reader sent the plan.
 export const monthGridTables: Readonly<
   Record<
     MonthGridTable,

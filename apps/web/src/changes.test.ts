@@ -557,7 +557,7 @@ describe("the planning settings in the change history", () => {
 });
 
 describe("a feature team's changes in the change history", () => {
-  it("names its lead, members, and the days they join or leave", () => {
+  it("names its lead and members", () => {
     expect([
       describeField({
         field: "leadId",
@@ -569,12 +569,7 @@ describe("a feature team's changes in the change history", () => {
         oldValue: ["Avery Fictional"],
         newValue: ["Avery Fictional", "Blake Fictional"],
       })[0],
-      describeField({ field: "memberFrom", oldValue: null, newValue: null }),
-    ]).toEqual([
-      { strong: "Feature lead" },
-      { strong: "Members" },
-      [{ strong: "Joining and leaving dates" }, " changed"],
-    ]);
+    ]).toEqual([{ strong: "Feature lead" }, { strong: "Members" }]);
   });
 
   it("words a value of a record added or removed, or nothing without one", () => {

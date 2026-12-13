@@ -171,7 +171,7 @@ export const headingRow = () =>
 // What a row of the panel reads, by its label: its value, and any marks and live value under it.
 export const rowText = (label: string) => detailValue(label);
 
-// The members listed, each with what screen readers hear of a draft's change to them.
+// The members listed.
 export const memberLines = () =>
   within(detailRow("Members"))
     .getAllByRole("listitem")

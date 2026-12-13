@@ -6,7 +6,7 @@
 import { lockHireDiscussion, moveHireDiscussion } from "./message-changes.ts";
 import { refuseFillingAllocated, removeAllocationsOf } from "./allocations.ts";
 import {
-  carryTeamsOnFill,
+  carryLeadsOnFill,
   refuseFillingInTeamDrafts,
 } from "./feature-team-fills.ts";
 import {
@@ -197,7 +197,7 @@ export async function approveHiresIn(
         );
       }
       made.push(
-        ...(await carryTeamsOnFill(transaction, actor, id, filler, today)),
+        ...(await carryLeadsOnFill(transaction, actor, id, filler, today)),
       );
     }
     // The state may have come to mean Hired or Left since the draft was made.

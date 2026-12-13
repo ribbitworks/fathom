@@ -10,6 +10,7 @@ import {
   inChunks,
   people,
   type Reader,
+  readInChunks,
 } from "@fathom/db";
 import {
   byName,
@@ -59,7 +60,10 @@ import { notStarted } from "./people-reads.ts";
 import { type KeyNumbers, keyNumberOf, readKeyNumbers } from "./record-keys.ts";
 import { readToday } from "./settings.ts";
 import { builtInTier } from "./values.ts";
-import { readMemberships } from "./feature-team-memberships.ts";
+import {
+  type Membership,
+  readMemberships,
+} from "./feature-team-memberships.ts";
 import { recordType } from "./feature-team-records.ts";
 
 // Whom a lead record names: its person or its planned hire, or null for no lead.
@@ -75,6 +79,8 @@ interface LiveTeams {
   colours: Map<string, string | null>;
   // By team, the day each member on it then joined it, and the day its lead then started to lead it.
   since: Map<string, TeamDays>;
+  // The teams' memberships on every day, as read, for what else the read works out from them.
+  memberships: Membership[];
 }
 
 interface TeamDays {
@@ -127,9 +133,11 @@ export async function readLiveTeams(
   };
   if (ids === undefined) await read();
   else for (const chunk of inChunks([...ids])) await read(chunk);
-  const memberships = (
-    await readMemberships(reader, ids === undefined ? {} : { teams: ids })
-  ).filter(({ fromDate }) => fromDate <= day);
+  const everyDay = await readMemberships(
+    reader,
+    ids === undefined ? {} : { teams: ids },
+  );
+  const memberships = everyDay.filter(({ fromDate }) => fromDate <= day);
   // Each member's latest record for a team, as of the day, says whether they are on it, and the
   // record that put them back on it after a leave, the day they joined.
   const latest = new Map<string, Map<string, boolean>>();
@@ -178,6 +186,7 @@ export async function readLiveTeams(
     members,
     colours: new Map(rows.map(({ id, colour }) => [id, colour])),
     since,
+    memberships: everyDay,
   };
 }
 
@@ -331,24 +340,21 @@ async function removalsDrafted(
   );
 }
 
-// The month each team disbands from, which depends on when people and planned hires join and leave
-// teams and on people's end dates, so only those who see Personal details are told it. A planned
-// hire has no end date.
+// The month each team disbands from, by the memberships given, which depends on when people and
+// planned hires join and leave teams, which is General, and on people's end dates, so only those
+// who see end dates are told it. A planned hire has no end date.
 async function readDisbandedMonths(
   reader: Reader,
+  memberships: readonly Membership[],
 ): Promise<Map<string, string>> {
-  const memberships = await readMemberships(reader);
-  const endDates = new Map<string, string | null>();
-  for (const chunk of inChunks([
-    ...new Set(memberships.flatMap(({ personId }) => personId ?? [])),
-  ])) {
-    for (const { id, endDate } of await reader
-      .select({ id: people.id, endDate: people.endDate })
-      .from(people)
-      .where(inArray(people.id, chunk))) {
-      endDates.set(id, endDate);
-    }
-  }
+  const endDates = await readInChunks(
+    memberships.flatMap(({ personId }) => personId ?? []),
+    (chunk) =>
+      reader
+        .select({ id: people.id, value: people.endDate })
+        .from(people)
+        .where(inArray(people.id, chunk)),
+  );
   const records = memberships.map((record) => ({
     ...record,
     endDate: endDates.get(record.memberId) ?? null,
@@ -515,10 +521,9 @@ export async function readFeatureTeams(
       const sight = teamSight(actor, everyone, { day, today });
       const { shown } = sight;
       // Disbanded months are worked out from the months allocations end.
-      const disbanded =
-        sight.seesPeople && sight.seesDays
-          ? await readDisbandedMonths(transaction)
-          : new Map<string, string>();
+      const disbanded = sight.seesPeople
+        ? await readDisbandedMonths(transaction, live.memberships)
+        : new Map<string, string>();
       const keys = await readKeyNumbers(transaction, "team");
       const teams = versions.flatMap(
         ({ id, before, teamToday, draft, after, team }): FeatureTeam[] => {

@@ -20,6 +20,7 @@ export {
   type ChangeSetKind,
   fieldOfValue,
   inChunks,
+  readInChunks,
   recordChanges,
   valueField,
 } from "./history.ts";

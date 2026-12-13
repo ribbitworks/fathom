@@ -22,8 +22,8 @@ setUpEachTest();
 const harbour = { id: "t1", name: "Fictional Harbour", colour: null };
 const pier = { id: "t2", name: "Fictional Pier", colour: "teal" };
 
-const on = (fromDate: string) => ({ member: true, fromDate });
-const off = (fromDate: string) => ({ member: false, fromDate });
+const on = (fromDate: string) => ({ leading: true, fromDate });
+const off = (fromDate: string) => ({ leading: false, fromDate });
 
 // A hire leading Fictional Harbour from early 2030 until April, and Fictional Pier from June.
 const leading = hire({

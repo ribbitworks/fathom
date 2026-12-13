@@ -5,34 +5,33 @@
 
 import { bySubject, inForceOrLater } from "./in-force.ts";
 
-// Whether someone is on a team today or will be, by their records on it: the one in force today
-// has them on it, or a later one does.
-export function onTeamTodayOrLater(
-  records: readonly { member: boolean; fromDate: string }[],
+// Whether a planned hire leads a team today or will, by its lead records on it: the one in force
+// today has it leading, or a later one does.
+export function leadsTodayOrLater(
+  records: readonly { leading: boolean; fromDate: string }[],
   today: string,
 ): boolean {
   const earliestFirst = [...records].sort((one, other) =>
     one.fromDate.localeCompare(other.fromDate),
   );
   return earliestFirst.some(
-    (record) => record.member && inForceOrLater(record, earliestFirst, today),
+    (record) => record.leading && inForceOrLater(record, earliestFirst, today),
   );
 }
 
-// A record of a planned hire on a team from a day: as its lead, leading or, as another lead's record,
+// A lead record of a team from a day, as a planned hire's: it leading, or, as another lead's record,
 // no longer.
 export interface HireOnTeam {
   teamId: string;
-  member: boolean;
+  leading: boolean;
   fromDate: string;
 }
 
 export interface CarriedOnFill {
   // The records the person takes, on the teams the hire leads today or later.
   person: (HireOnTeam & { memberId: string })[];
-  // For each team carried, the day the hire's records end, from which the person takes its place,
-  // and whether the hire is on the team, or leads it, just before.
-  ended: { teamId: string; fromDate: string; wasOn: boolean }[];
+  // For each team carried, the day the hire's records end, from which the person takes its place.
+  ended: { teamId: string; fromDate: string }[];
 }
 
 // What filling a planned hire carries to its person: each of the hire's records in force today or
@@ -53,27 +52,22 @@ export function carriedOnFill(
     for (const record of records) {
       if (!inForceOrLater(record, records, today)) continue;
       const day = record.fromDate < earliest ? earliest : record.fromDate;
-      byDay.set(day, record.member);
+      byDay.set(day, record.leading);
     }
     const days = [...byDay];
-    const firstOn = days.findIndex(([, member]) => member);
-    if (firstOn === -1) continue;
-    const kept = days.slice(firstOn);
+    const firstLed = days.findIndex(([, leading]) => leading);
+    if (firstLed === -1) continue;
+    const kept = days.slice(firstLed);
     const [from] = kept[0] as [string, boolean];
     carried.person.push(
-      ...kept.map(([fromDate, member]) => ({
+      ...kept.map(([fromDate, leading]) => ({
         teamId,
         memberId: person,
-        member,
+        leading,
         fromDate,
       })),
     );
-    carried.ended.push({
-      teamId,
-      fromDate: from,
-      wasOn:
-        records.findLast((record) => record.fromDate < from)?.member === true,
-    });
+    carried.ended.push({ teamId, fromDate: from });
   }
   return carried;
 }
@@ -102,8 +96,8 @@ export function carriedByFill(
   const leads = carriedOnFill(hire.leads, person.id, person.startDate, today);
   return {
     leadsEnded: leads.ended,
-    leads: leads.person.flatMap(({ teamId, fromDate, member }) =>
-      member ? [{ teamId, fromDate, leadId: person.id }] : [],
+    leads: leads.person.flatMap(({ teamId, fromDate, leading }) =>
+      leading ? [{ teamId, fromDate, leadId: person.id }] : [],
     ),
   };
 }

@@ -223,19 +223,18 @@ export function employmentDayRefusal(
   return undefined;
 }
 
-// The days a new lead is checked against their employment from: the day the change gives, or today
-// for a planned hire, whose expected month is General. A person leading from today is checked by
-// leadRefusal alone, and no lead by nothing.
+// The days a new lead is checked against their employment from: the day the change gives, or today,
+// since a lead need not be on the team, so nothing else checks they have started. Someone who has
+// left, given no day, is refused by leadRefusal when drafted and left out when approved.
 export function leadDaysChecked(
   teamId: string,
   { leadId, day }: { leadId: string | null; day: string | undefined },
   everyone: Everyone,
   today: string,
 ): LeadDay[] {
-  return leadId !== null &&
-    (day !== undefined || isPlannedHire(everyone, leadId))
-    ? [{ teamId, memberId: leadId, from: day ?? today }]
-    : [];
+  return leadId === null || (day === undefined && hasLeft(everyone.get(leadId)))
+    ? []
+    : [{ teamId, memberId: leadId, from: day ?? today }];
 }
 
 // Why a team's lead can't change from a day, which must be after the team's latest change of lead.
@@ -257,8 +256,7 @@ export interface NextTeamDraft {
 }
 
 // A team's draft with a change made, from the day given, or from today when none is: the team as it
-// is live, before, and as its draft makes it now. Its members are left as they are, since only
-// allocations change them.
+// is live, before, and as its draft makes it now.
 export function nextTeamDraft(
   { before, team }: { before: Recorded | undefined; team: Recorded },
   change: FeatureTeamChange,

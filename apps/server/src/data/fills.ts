@@ -30,8 +30,8 @@ import {
 import { ConflictError, ForbiddenError, NotFoundError } from "../errors.ts";
 import { columnsWithAdded } from "./added-columns.ts";
 import {
-  carriesTeams,
-  refuseJoiningAfterEnd,
+  carriesLeads,
+  refuseLeadingAfterEnd,
   teamDraftsBeforeFill,
   teamsLedBy,
   refuseFillingInTeamDrafts,
@@ -223,7 +223,7 @@ export async function withFills(
           : "This draft is part of filling a planned hire, which this role can't decide",
       );
     }
-    if ((await carriesTeams(reader, fill.hireId, today)) && !decidesAll(true)) {
+    if ((await carriesLeads(reader, fill.hireId, today)) && !decidesAll(true)) {
       throw new ForbiddenError(
         "This fill moves the planned hire's feature teams to its person, so an Approver who sees feature teams and Personal details must decide it",
       );
@@ -400,7 +400,7 @@ export async function fillHire(
       // The refusal would tell when the person leaves, so a drafter who doesn't see end dates leaves
       // it to the Approver, who must.
       if (seesField(actor, "endDate")) {
-        await refuseJoiningAfterEnd(
+        await refuseLeadingAfterEnd(
           transaction,
           hireId,
           {

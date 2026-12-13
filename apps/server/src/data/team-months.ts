@@ -14,6 +14,7 @@ import {
   bySubject,
   currentRecordOn,
   inForceOn,
+  type WorkedOutMembership,
 } from "@fathom/shared";
 import { isNull } from "drizzle-orm";
 import { type Actor, requirePermission, requireView } from "../access.ts";
@@ -31,15 +32,7 @@ function employedIn(person: Employment, month: string): boolean {
   );
 }
 
-// A record of a person or planned hire joining or leaving a team from a day.
-interface MembershipRecord {
-  teamId: string;
-  memberId: string;
-  member: boolean;
-  fromDate: string;
-}
-
-type Membership = Omit<MembershipRecord, "memberId">;
+type Membership = Omit<WorkedOutMembership, "memberId">;
 
 // The identifiers of the teams someone is on on a day, from their records by team, sorted.
 const teamsOn = (byTeam: ReadonlyMap<string, Membership[]>, day: string) =>
@@ -65,7 +58,7 @@ export interface TeamMonthsRead {
     name: string;
     colour: string | null;
   }[];
-  readonly memberships: readonly MembershipRecord[];
+  readonly memberships: readonly WorkedOutMembership[];
 }
 
 export async function readTeamMonths(

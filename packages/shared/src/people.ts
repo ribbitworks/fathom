@@ -215,7 +215,7 @@ export type PersonFeatureTeam = z.infer<typeof personFeatureTeamSchema>;
 
 // A planned hire's record on a feature team from a day: leading it, or from then not.
 export const hireTeamRecordSchema = z.object({
-  member: z.boolean(),
+  leading: z.boolean(),
   fromDate: daySchema,
 });
 

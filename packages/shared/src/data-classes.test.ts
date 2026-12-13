@@ -461,6 +461,14 @@ describe("whether a role sees a view", () => {
       seesView("allocations", access(personal, { endDate: "confidential" })),
     ).toBe(false);
   });
+
+  it("shows the month grids though lead days move above the role's access", () => {
+    const leadDaysAbove = access(personal, {
+      featureTeamDates: "confidential",
+    });
+    expect(seesView("allocations", leadDaysAbove)).toBe(true);
+    expect(seesView("featureAssignments", leadDaysAbove)).toBe(true);
+  });
 });
 
 describe("why a view is missing", () => {

@@ -27,6 +27,7 @@ const otherTeam = "team-2";
 const lead = "person-lead";
 const other = "person-other";
 const hire = "hire-open";
+const left = "person-left";
 
 describe("a team's draft with a change made", () => {
   const live = { name: "Fictional Team", leadId: lead };
@@ -265,6 +266,7 @@ describe("the day someone becomes a team's lead", () => {
   const everyone: Everyone = new Map<string, Member>([
     [other, someone({ startDate: "2025-03-01", endDate: "2098-06-30" })],
     [hire, plannedHire()],
+    [left, someone({ endDate: "2025-12-31", left: true })],
   ]);
   const refusal = (from: string, memberId = other) =>
     employmentDayRefusal(
@@ -277,8 +279,9 @@ describe("the day someone becomes a team's lead", () => {
     leadDaysChecked(team, { leadId, day }, everyone, "2026-06-15");
 
   it.each([
-    ["the day given, for a person", other, "2027-03-01", "2027-03-01"],
+    ["the day given", other, "2027-03-01", "2027-03-01"],
     ["the day given, for a planned hire", hire, "2027-03-01", "2027-03-01"],
+    ["today, given no day", other, undefined, "2026-06-15"],
     ["today, for a planned hire given no day", hire, undefined, "2026-06-15"],
   ])("is checked from %s", (_, leadId, day, from) => {
     expect(checked(leadId, day)).toEqual([
@@ -287,7 +290,7 @@ describe("the day someone becomes a team's lead", () => {
   });
 
   it.each([
-    ["a person given no day, left to the lead's own refusal", other],
+    ["someone who has left, given no day, left out", left],
     ["no lead", null],
   ])("is not checked for %s", (_, leadId) => {
     expect(checked(leadId, undefined)).toEqual([]);
