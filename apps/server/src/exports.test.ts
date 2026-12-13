@@ -5,10 +5,13 @@
 import { accessHistory, dataClasses } from "@fathom/db";
 import {
   defaultClasses,
+  draftsColumnClasses,
   type Field,
   monthGridTables,
   monthGridTableSchema,
+  pageNeeds,
   type Permission,
+  reaches,
   roleSchema,
   seesHiringPlan,
   seesView,
@@ -409,6 +412,111 @@ describe("recording an export of Accounts", () => {
 
     expect(response.statusCode).toBe(409);
     expect(await exportsBy(administrator.id)).toEqual([]);
+  });
+});
+
+describe("recording an export of Drafts", () => {
+  const draftsColumns = Object.keys(draftsColumnClasses);
+
+  it("records What changes and Reason as every class the role sees, since a draft's words can hold any", async () => {
+    // Given a reader of Personal and Confidential details
+    const reader = await test.signedIn(seesBoth);
+
+    // When they export every column of Drafts
+    const response = await exported(reader.cookie, draftsColumns, "drafts");
+
+    // Then What changes and Reason are recorded under both classes
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ recorded: true });
+    const [entry] = await exportsBy(reader.id);
+    expect(entry?.details).toEqual({
+      exported: "Drafts",
+      personalColumns: ["What changes", "Reason"],
+      confidentialColumns: ["What changes", "Reason"],
+    });
+  });
+
+  it("records What changes and Reason under only the classes the role sees", async () => {
+    const reader = await test.signedIn(seesPersonal);
+
+    await exported(reader.cookie, ["record", "reason"], "drafts");
+
+    const [entry] = await exportsBy(reader.id);
+    expect(entry?.details).toEqual({
+      exported: "Drafts",
+      personalColumns: ["Reason"],
+    });
+  });
+
+  it("records nothing for one without What changes or Reason", async () => {
+    const reader = await test.signedIn(seesBoth);
+
+    const response = await exported(
+      reader.cookie,
+      ["record", "state"],
+      "drafts",
+    );
+
+    expect(response.json()).toEqual({ recorded: false });
+    expect(await exportsBy(reader.id)).toEqual([]);
+  });
+
+  it("records nothing for a role that sees only General data", async () => {
+    const reader = await test.signedIn(seesPeople);
+
+    const response = await exported(reader.cookie, draftsColumns, "drafts");
+
+    expect(response.json()).toEqual({ recorded: false });
+    expect(await exportsBy(reader.id)).toEqual([]);
+  });
+
+  it("refuses a role that doesn't see Drafts", async () => {
+    const reader = await test.signedIn(["personal:view"]);
+
+    const response = await exported(reader.cookie, draftsColumns, "drafts");
+
+    expect(response.statusCode).toBe(403);
+    expect(await exportsBy(reader.id)).toEqual([]);
+  });
+
+  it.each(roleSchema.options)(
+    "takes Drafts from a %s only if the role sees the Drafts page",
+    async (role) => {
+      // The role is one of the starting roles, each a key of them.
+      // eslint-disable-next-line security/detect-object-injection
+      const permissions = withImplied(startingRoles[role].permissions);
+      const reader = await test.signedIn(role);
+
+      const response = await exported(reader.cookie, draftsColumns, "drafts");
+
+      expect(response.statusCode).toBe(
+        reaches(pageNeeds.drafts, permissions) ? 200 : 403,
+      );
+    },
+  );
+
+  it("refuses details, since drafts' rows hold none apart from their columns", async () => {
+    const reader = await test.signedIn(seesBoth);
+
+    const response = await exported(reader.cookie, draftsColumns, "drafts", [
+      "hiringPlan",
+    ]);
+
+    expect(response.statusCode).toBe(400);
+    expect(await exportsBy(reader.id)).toEqual([]);
+  });
+
+  it("refuses a column Drafts doesn't have", async () => {
+    const reader = await test.signedIn(seesBoth);
+
+    const response = await exported(
+      reader.cookie,
+      ["record", "salary"],
+      "drafts",
+    );
+
+    expect(response.statusCode).toBe(409);
+    expect(await exportsBy(reader.id)).toEqual([]);
   });
 });
 

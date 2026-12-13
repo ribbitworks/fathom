@@ -286,6 +286,23 @@ describe("the question asked before exporting", () => {
     });
   });
 
+  it("names a column under each class its table says it holds, in place of its own", () => {
+    const reason = column({ key: "reason", label: "Reason", kind: "text" });
+    expect(
+      exportQuestion(
+        classifiedColumns([name, reason, home], [], (key) =>
+          key === "reason" ? ["personal", "confidential"] : undefined,
+        ),
+      ),
+    ).toEqual({
+      title: "Export Confidential and Personal data?",
+      held: [
+        { dataClass: "confidential", columns: ["Reason"] },
+        { dataClass: "personal", columns: ["Reason", "Home address"] },
+      ],
+    });
+  });
+
   it("names a column by its heading in the file", () => {
     const effort = column({
       label: "Effort",

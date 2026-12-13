@@ -28,6 +28,7 @@ import {
   editsField,
   hiringPlanWithoutClass,
   seesClass,
+  classesSeen,
   seesEmployment,
   seesNextChange,
   seesField,
@@ -61,6 +62,16 @@ describe("seesClass", () => {
     ["Confidential, without it", personal, "confidential", false],
   ] as const)("%s", (_, permissions, dataClass, expected) => {
     expect(seesClass(permissions, dataClass)).toBe(expected);
+  });
+});
+
+describe("classesSeen", () => {
+  it("lists the classes beyond General a role sees", () => {
+    expect(classesSeen(["people:view"])).toEqual([]);
+    expect(classesSeen(["personal:view", "confidential:view"])).toEqual([
+      "personal",
+      "confidential",
+    ]);
   });
 });
 

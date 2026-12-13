@@ -9,6 +9,7 @@ import {
   lastAccountManagerWords,
   newAccountSchema,
   type RoleSummary,
+  type Permission,
 } from "@fathom/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -557,6 +558,7 @@ function DialogContent({ dialog, ...props }: DialogProps & { dialog: Dialog }) {
 
 export function AccountsPage({
   user,
+  permissions,
   canManage,
   view,
   onView,
@@ -569,6 +571,7 @@ export function AccountsPage({
   onMode,
 }: TableModeProps & {
   user: SignedInUser;
+  permissions: readonly Permission[];
   canManage: boolean;
   view: View;
   onView: (view: View, replace?: boolean) => void;
@@ -668,6 +671,7 @@ export function AccountsPage({
   const table = accountsTable({
     accounts: all,
     ownId: user.id,
+    permissions,
     onOpen: (account) => {
       onOpen(account.id);
     },

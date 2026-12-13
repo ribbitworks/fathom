@@ -315,17 +315,23 @@ export interface HeldDetail {
 }
 
 // The Personal and Confidential data an export holds: the details its rows hold, then its columns,
-// by heading.
+// by heading, each column by its own class or, for a table that gives them, the classes it says the
+// column holds.
 export const classifiedColumns = (
-  columns: readonly Pick<ExportColumn<never>, "label" | "unit" | "dataClass">[],
+  columns: readonly Pick<
+    ExportColumn<never>,
+    "key" | "label" | "unit" | "dataClass"
+  >[],
   held: readonly HeldDetail[] = [],
+  classesOf?: (key: string) => readonly Tier[] | undefined,
 ): ClassifiedColumns =>
   classifiedOf([
     ...held,
-    ...columns.map((column) => ({
-      name: exportHeading(column),
-      dataClass: column.dataClass ?? "general",
-    })),
+    ...columns.flatMap((column) =>
+      (classesOf?.(column.key) ?? [column.dataClass ?? "general"]).map(
+        (dataClass) => ({ name: exportHeading(column), dataClass }),
+      ),
+    ),
   ]);
 
 // What a row's draft does, such as Added or Changed, saying so when it is the exporter's own private

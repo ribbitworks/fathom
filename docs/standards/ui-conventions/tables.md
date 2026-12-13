@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Tables, Addresses and Search
@@ -223,6 +223,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
     - **A table without drafts:** Such as Accounts or a private page, its file has no Draft or Change column, and its name says nothing of drafts.
   - **As on:** On a page with a date control, such as People, every row starts with an As on column, the day shown as 2027-03-31, so a file says when its data was true.
   - **Fixed classes:** A table whose columns' classes are fixed rather than set on Data classes, such as Accounts', gives each column its class for the file. Accounts' Name and Email address are Personal, so the file asks and is recorded, but is never refused for the class, since everyone who sees accounts sees them.
+  - **The Drafts page:** Its What changes and Reason can name or repeat any detail a draft changes, so each counts as every class the role sees, Personal and Confidential to a role that sees both. An export holding either asks first and is recorded as of Drafts; one with both hidden, or by a role that sees only General data, saves at once. Made by stays General, though it names account holders, so a file without the two is General.
   - **Rows:** Always flat, whatever the grouping, since spreadsheets filter and sort only rows without headings. Total rows are left out; a record under several headings is in the file once.
   - **Values:** Numbers without their unit, which the heading names, such as Effort (PD); days as 2027-03-31; several values joined by a semicolon and a space; notes as plain text in one cell; checkboxes as Yes or No; a link as its address, or its text and its address in brackets.
     - **Values a spreadsheet would run:** A value other than a number that starts with =, +, -, @, a tab or a carriage return gets an apostrophe before it, so a spreadsheet shows it rather than running it.
@@ -233,7 +234,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **Rows a role can't see:** Under its choices, after a line, the Export menu reads 5 hidden rows aren't exported., or 1 hidden row isn't exported., dimmed, which each choice gives as its description for screen readers.
   - **Nothing to export:** While the table shows no rows, the Export icon is greyed out, its tip reading There's nothing to export, tied to it for screen readers.
   - **Saving:** The browser's Save dialog opens with the name filled in where the browser offers one, as Chromium browsers do; Safari and Firefox follow their download settings. Cancelling saves and records nothing.
-  - **Drawn by:** `PageExportMenu` and `useOfferedExport` in `apps/web/src/page-export.tsx`, its note with `MenuNote` in `apps/web/src/draft-details.tsx`, offered for a table by `useTableExport` in `apps/web/src/table-export.tsx` from the table's `exported` in `apps/web/src/record-table.ts` (`generalExport` there for a table whose data is all General, `classOf` for fixed classes and `asOn` for the day shown), `ExportQuestion` in `apps/web/src/export-question.tsx`, and the file from `apps/web/src/exports.ts`, a cell's words from a column's `inFile` in `apps/web/src/table-view.ts` where they differ from what it shows, as the month grids' `monthGridTable` in `apps/web/src/team-months.tsx` gives them; the server records the month grids' details with `recordMonthGridExport` in `apps/server/src/data/exports.ts`.
+  - **Drawn by:** `PageExportMenu` and `useOfferedExport` in `apps/web/src/page-export.tsx`, its note with `MenuNote` in `apps/web/src/draft-details.tsx`, offered for a table by `useTableExport` in `apps/web/src/table-export.tsx` from the table's `exported` in `apps/web/src/record-table.ts` (`generalExport` there for a table whose data is all General, `fixedClassExport` for Accounts' and Drafts' fixed classes, and `asOn` for the day shown), `ExportQuestion` in `apps/web/src/export-question.tsx`, and the file from `apps/web/src/exports.ts`, a cell's words from a column's `inFile` in `apps/web/src/table-view.ts` where they differ from what it shows, as the month grids' `monthGridTable` in `apps/web/src/team-months.tsx` gives them; the server records the month grids' details with `recordMonthGridExport` in `apps/server/src/data/exports.ts`, and fixed classes with `recordFixedExport` there, from `fixedClassesOf` in `packages/shared/src/exports.ts`.
   - **Example:** On People, as the Engineering Director, choose the Export icon, then CSV file.
 
 ## Search

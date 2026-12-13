@@ -197,6 +197,15 @@ export function seesClass(
   return permissions.includes(classPermissions[dataClass].view);
 }
 
+// The classes beyond General a role sees.
+export const classesSeen = (
+  permissions: readonly Permission[],
+): Exclude<Tier, "general">[] =>
+  tierSchema.options.filter(
+    (dataClass): dataClass is Exclude<Tier, "general"> =>
+      dataClass !== "general" && seesClass(permissions, dataClass),
+  );
+
 // Whether permissions let a role change data of a class, beyond the area holding it, which General
 // data needs alone.
 export function editsClass(

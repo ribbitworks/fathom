@@ -18,7 +18,10 @@ import type {
   Show,
   LinkedTable,
   Tier,
+  FixedClassTable,
+  Permission,
 } from "@fathom/shared";
+import { fixedClassesOf } from "@fathom/shared";
 import type { ReactNode } from "react";
 import { type CellSource, chosenColour } from "./cell-kinds.tsx";
 import type { Credited, DraftField } from "./draft-details.tsx";
@@ -488,9 +491,10 @@ export interface RecordTable<Rec extends GridRecord, Change, Request> {
     recordedAs?: ExportRequest["table"];
     held?: (rows: readonly Rec[], show: Show) => readonly HeldDetail[];
     // For a table whose columns' classes are fixed rather than set on Data classes, such as
-    // Accounts': each column's class in the file, by key. Not the column's own class, which would
-    // mark its heading, though every reader of the table sees the column.
-    classOf?: (key: string) => Tier | undefined;
+    // Accounts', or hold whatever its records' words name, such as Drafts': the classes each column
+    // holds in the file, by key. Not the column's own class, which would mark its heading, though
+    // every reader of the table sees the column.
+    classesOf?: (key: string) => readonly Tier[] | undefined;
     // For a page with a date control: the day shown, as YYYY-MM-DD, which every row of the file
     // starts with, so a file says when its data was true.
     asOn?: string;
@@ -690,6 +694,15 @@ export const noOthers = () => [];
 
 // The export of a table whose data is all General: saved at once, asking and recording nothing.
 export const generalExport = {};
+
+// The export of a table whose columns' classes are fixed, read with these permissions.
+export const fixedClassExport = (
+  table: FixedClassTable,
+  permissions: readonly Permission[],
+) => ({
+  recordedAs: table,
+  classesOf: (key: string) => fixedClassesOf(table, key, permissions),
+});
 
 // What a record added from a picker goes to: the saved record the picker was for, by its identifier,
 // or the new row it fills.

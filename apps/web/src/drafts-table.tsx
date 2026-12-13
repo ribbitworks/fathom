@@ -9,7 +9,10 @@ import {
   type DecidedKind,
   type DraftKind,
   type DraftsTab,
+  type DraftsColumn,
+  draftsColumnClasses,
   draftsTabSchema,
+  type Permission,
 } from "@fathom/shared";
 import { otherApproverWords, waitingWords } from "./draft-details.tsx";
 import { joined, noDrafts } from "./drafts.ts";
@@ -21,6 +24,7 @@ import {
   type Column,
   type GridDraft,
   type GridRecord,
+  fixedClassExport,
   readOnlyTableParts,
   type RecordTable,
 } from "./record-table.ts";
@@ -180,13 +184,14 @@ export function draftColumns(
   tab: DraftsTab = "all",
 ): Column<DraftRow, never>[] {
   const column = (
-    key: Exclude<keyof DraftRow, "entry" | "facts" | "draft">,
-    label: string,
+    key: DraftsColumn & keyof DraftRow,
     kind: "text" | "date" | "choice",
     choices: readonly string[] = [],
   ) =>
     fieldColumn<DraftRow, never>(key, kind, {
-      label,
+      // The key is always one of Drafts' columns.
+      // eslint-disable-next-line security/detect-object-injection
+      label: draftsColumnClasses[key].name,
       required: kind !== "text",
       multiple: false,
       choices: choicesOf(choices),
@@ -199,22 +204,21 @@ export function draftColumns(
   const recordFacts = factBoxes<DraftRow>(({ facts }) => facts);
   return [
     {
-      ...column("record", "Record", "text"),
+      ...column("record", "text"),
       required: true,
       colour: ({ entry }) => entry.colour ?? null,
       mark: recordFacts.boxes,
       trailingChars: recordFacts.trailingChars,
     },
-    column("change", "Change", "choice", Object.values(changeNames)),
-    column("state", "State", "choice", Object.values(stateNames)),
+    column("change", "choice", Object.values(changeNames)),
+    column("state", "choice", Object.values(stateNames)),
     {
-      ...column("changes", "What changes", "text"),
+      ...column("changes", "text"),
       content: ({ entry }) => <PhraseList phrases={entry.details} light />,
       trailingChars: ({ entry }) => lightPhrasesChars(entry.details),
     },
     column(
       "type",
-      "Type",
       "choice",
       // The kind is always one of the fixed kinds.
       // eslint-disable-next-line security/detect-object-injection
@@ -222,7 +226,6 @@ export function draftColumns(
     ),
     column(
       "area",
-      "Area",
       "choice",
       kindsShown(({ decided }) => areaOf(decided)),
     ),
@@ -232,7 +235,6 @@ export function draftColumns(
       : [
           column(
             "madeBy",
-            "Made by",
             "choice",
             inOrderSeen(rows.map(({ madeBy }) => madeBy)).sort((one, other) =>
               one.localeCompare(other),
@@ -241,12 +243,12 @@ export function draftColumns(
         ]),
     // A draft with no time recorded has no day.
     {
-      ...column("drafted", "Drafted", "date"),
+      ...column("drafted", "date"),
       required: false,
       breaksDown: false,
     },
     {
-      ...column("reason", "Reason", "text"),
+      ...column("reason", "text"),
       // A column cut at its widest still names the waiting draft in full in the tip.
       content: ({ reason, heldAt }) =>
         heldAt === undefined ? (
@@ -338,8 +340,11 @@ export function draftsTable({
   decidable,
   tab = "all",
   onOpen,
+  permissions,
 }: {
   rows: readonly DraftRow[];
+  // The role's, which say the classes an export's What changes and Reason hold.
+  permissions: readonly Permission[];
   // Whether a row's draft can be decided now: waiting, published, and not waiting on a
   // rejected draft.
   decidable: (row: DraftRow) => boolean;
@@ -361,6 +366,7 @@ export function draftsTable({
     addressOf: ({ entry }) => placeAddress(entry.place),
     columnsFor: () => columns,
     liveRecords: () => [],
+    exported: fixedClassExport("drafts", permissions),
     drafts: (ids) => selectionOf(ids.flatMap((id) => byId.get(id) ?? [])),
     decidable,
     ...(onOpen === undefined ? {} : { showDetails: onOpen }),

@@ -10,7 +10,10 @@ A class decides who sees the data.
 - **Personal** data is people's private and HR details. Only roles given **Personal** see it.
 - **Confidential** data is business data not yet announced. Only roles given **Confidential** see it.
 
-Accounts' names and email addresses are the one exception. Every role that opens **Accounts** sees them, but exporting them asks first and is recorded, as exporting Personal data is.
+Two exports are exceptions:
+
+- **Accounts:** every role that opens **Accounts** sees accounts' names and email addresses, but exporting them asks first and is recorded, as exporting Personal data is.
+- **Drafts:** a draft's **What changes** and **Reason** can name any detail it changes, so exporting either counts as every class your role sees: it asks first and is recorded, unless your role sees only General data.
 
 A page or view that needs a class opens only for roles that see that class. So when you change a class, you can change which pages each role has.
 

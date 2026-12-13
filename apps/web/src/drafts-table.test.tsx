@@ -351,7 +351,7 @@ describe("the drafts rows name", () => {
       people: ["p1"],
       lists: ["l1"],
     });
-    const table = draftsTable({ rows, decidable: () => true });
+    const table = draftsTable({ rows, decidable: () => true, permissions: [] });
     expect(table.drafts(["l1", "gone"])).toEqual({
       ...noDrafts(),
       lists: ["l1"],
@@ -370,7 +370,11 @@ describe("the keys of the drafts' records", () => {
   const person = entry("p1", { place: { kind: "person", keyNumber: 12 } });
   const settings = entry("s1", { place: "planning-settings" });
   const rows = draftRows([person, settings], reading);
-  const { keyOf } = draftsTable({ rows, decidable: () => true });
+  const { keyOf } = draftsTable({
+    rows,
+    decidable: () => true,
+    permissions: [],
+  });
 
   it("give each row its record's key, and none to the planning settings", () => {
     expect(rows.map((row) => keyOf?.(row))).toEqual([

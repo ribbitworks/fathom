@@ -69,7 +69,7 @@ export function DraftsPage({
   seesAllocations = false,
   seesProjects = seesPlan,
   seesSettings = false,
-  permissions = [],
+  permissions,
   view,
   onView,
   applied,
@@ -78,8 +78,8 @@ export function DraftsPage({
   open,
   onOpen,
   recordLink,
-}: Pick<DraftsSeen, "approves"> &
-  Partial<Omit<DraftsSeen, "approves">> & {
+}: Pick<DraftsSeen, "approves" | "permissions"> &
+  Partial<Omit<DraftsSeen, "approves" | "permissions">> & {
     view: View;
     onView: (view: View, replace?: boolean) => void;
     // The saved view the view started from, as the address names it.
@@ -183,6 +183,7 @@ export function DraftsPage({
       rows,
       decidable,
       tab,
+      permissions,
       onOpen: (row) => {
         onOpen(row.id);
       },

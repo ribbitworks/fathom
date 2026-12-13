@@ -5,7 +5,7 @@
 import {
   type Account,
   accountColumnClasses as headed,
-  fixedClassTables,
+  type Permission,
   type RecordKeyOf,
 } from "@fathom/shared";
 import { rolesHeld } from "./names.ts";
@@ -14,6 +14,7 @@ import { liveTableParts } from "./live-table.ts";
 import {
   type Column,
   type GridRecord,
+  fixedClassExport,
   readOnlyTableParts,
   type RecordTable,
 } from "./record-table.ts";
@@ -144,8 +145,10 @@ export function accountsTable({
   ownId,
   onOpen,
   menuItems,
+  permissions,
 }: {
   accounts: readonly Account[];
+  permissions: readonly Permission[];
   ownId: string;
   onOpen: (account: Account) => void;
   menuItems?: RecordTable<AccountRow, never, undefined>["menuItems"];
@@ -155,10 +158,7 @@ export function accountsTable({
     ...readOnlyTableParts,
     ...liveTableParts,
     label: "Accounts",
-    exported: {
-      recordedAs: "accounts",
-      classOf: (key) => fixedClassTables.accounts.columns.get(key)?.dataClass,
-    },
+    exported: fixedClassExport("accounts", permissions),
     one: "account",
     noun: "accounts",
     nameOf: (row) => row.name,
