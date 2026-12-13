@@ -11,6 +11,7 @@ import {
 } from "@fathom/shared";
 import { type Refusal, sendJsonFor } from "./api.ts";
 import { allocationsQuery } from "./allocation-months.tsx";
+import { editedDraft } from "./drafts.ts";
 import { pendingId } from "./grid-drafts.ts";
 import { useSaving } from "./saving.ts";
 
@@ -30,7 +31,6 @@ export function withAllocationChange(
   data: Allocations,
   change: AllocationChange,
 ): Allocations {
-  const unpublished = { state: "waiting", unpublished: true } as const;
   const found = data.allocations.find((allocation) =>
     sameAllocation(allocation, change),
   );
@@ -56,7 +56,7 @@ export function withAllocationChange(
             months: withChange({}, change),
             madeBy: null,
             madeAt: null,
-            ...unpublished,
+            ...editedDraft(undefined),
           },
         },
       ],
@@ -67,7 +67,7 @@ export function withAllocationChange(
     months: withChange(found.draft?.months ?? found.months, change),
     madeBy: found.draft?.madeBy ?? null,
     madeAt: found.draft?.madeAt ?? null,
-    ...unpublished,
+    ...editedDraft(found.draft),
   };
   return {
     ...data,

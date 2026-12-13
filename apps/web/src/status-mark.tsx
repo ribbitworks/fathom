@@ -25,6 +25,7 @@ import {
   draftTip,
   liveWaitingWords,
   privateWord,
+  takenBackIn,
   type Was,
 } from "./draft-marks.ts";
 
@@ -217,10 +218,7 @@ export function viewedDraft<Draft extends DraftLike>(
 ): { draft: Draft | undefined; live: boolean } {
   const waits = draft !== undefined && draft.state !== "rejected";
   if (show === "live") return { draft: undefined, live: waits };
-  return {
-    draft: show === "drafts" && !waits ? undefined : draft,
-    live: false,
-  };
+  return { draft: takenBackIn(draft, show) ? undefined : draft, live: false };
 }
 
 // Whether a Draft view shows a part a draft may add or take away: as it is live under Live only; as
@@ -238,7 +236,7 @@ export function partShownIn(
   show: Show,
 ): boolean {
   if (show === "live") return live;
-  return show !== "drafts" || part !== "added" || draft?.state !== "rejected";
+  return part !== "added" || !takenBackIn(draft, show);
 }
 
 // Whether a view marks a draft at all, with its dot or Live's.

@@ -207,6 +207,68 @@ describe("a person's months as drafts change them", () => {
     });
   });
 
+  it("leaves out a rejected team draft with drafts applied, keeping the waiting one", () => {
+    // Given Search's rejected draft taking Casey off, and Mobile apps' waiting one adding Casey
+    // When the months are worked out with drafts applied
+    const [record] = teamMonthRecords(data, undefined, "drafts");
+
+    // Then April keeps Search, as approved, beside Mobile apps as the waiting draft adds it
+    expect([
+      record?.teamsIn.get("2027-04"),
+      [...(record?.values["2027-04"] ?? [])].sort(),
+      record?.draft?.state,
+    ]).toEqual([
+      [
+        { ...mobile, drafted: "added", draftedBy: { state: "waiting" } },
+        search,
+      ],
+      [mobile.id, search.id].sort(),
+      "waiting",
+    ]);
+  });
+
+  it("shows someone as approved with drafts applied where only a rejected team draft changes them", () => {
+    const [record] = teamMonthRecords(
+      {
+        ...data,
+        drafts: data.drafts.map((draft) => ({ ...draft, state: "rejected" })),
+      },
+      undefined,
+      "drafts",
+    );
+
+    expect([record?.draft, record?.values]).toEqual([
+      undefined,
+      data.people[0]?.teams,
+    ]);
+  });
+
+  it("takes back a rejected draft putting someone on a team in a month they had none", () => {
+    const [record] = teamMonthRecords(
+      {
+        ...data,
+        drafts: [{ ...waitingTeamDraft(mobile.id), state: "rejected" }],
+        people: [
+          {
+            id: "p-dana",
+            preferredName: "Dana Fictional",
+            manager: null,
+            managers: {},
+            teams: { "2027-04": [search.id] },
+            drafted: { teams: { "2027-03": [mobile.id] }, by: [mobile.id] },
+          },
+        ],
+      },
+      undefined,
+      "drafts",
+    );
+
+    expect([record?.draft, record?.values]).toEqual([
+      undefined,
+      { "2027-04": [search.id] },
+    ]);
+  });
+
   it("credits the row's draft to whoever last changed a team draft changing it", () => {
     const [record] = teamMonthRecords(data, undefined, "both");
 
@@ -268,27 +330,32 @@ describe("a person's months as drafts change them", () => {
     ]);
   });
 
-  describe("grouped by feature team, as the Draft menu shows the teams", () => {
-    // Moved from Search to Mobile apps in the only month shown.
-    const moved: TeamMonths = {
-      ...data,
-      months: ["2027-04"],
-      people: [
-        {
-          id: "p-casey",
-          preferredName: "Casey Fictional",
-          manager: null,
-          managers: {},
-          teams: { "2027-04": [search.id] },
-          drafted: {
-            teams: { "2027-04": [mobile.id] },
-            by: [mobile.id, search.id],
-          },
+  // Moved from Search to Mobile apps in the only month shown, by waiting drafts.
+  const moved: TeamMonths = {
+    ...data,
+    drafts: data.drafts.map((draft) => ({ ...draft, state: "waiting" })),
+    months: ["2027-04"],
+    people: [
+      {
+        id: "p-casey",
+        preferredName: "Casey Fictional",
+        manager: null,
+        managers: {},
+        teams: { "2027-04": [search.id] },
+        drafted: {
+          teams: { "2027-04": [mobile.id] },
+          by: [mobile.id, search.id],
         },
-      ],
-    };
-    const groupsOf = (show: "both" | "drafts" | "live") =>
-      teamMonthRecords(moved, featureTeamGrouping, show).map(
+      },
+    ],
+  };
+
+  describe("grouped by feature team, as the Draft menu shows the teams", () => {
+    const groupsOf = (
+      show: "both" | "drafts" | "live",
+      months: TeamMonths = moved,
+    ) =>
+      teamMonthRecords(months, featureTeamGrouping, show).map(
         ({ id, group, live }) => [id, group?.id, live?.id],
       );
 
@@ -305,6 +372,17 @@ describe("a person's months as drafts change them", () => {
       ]);
     });
 
+    it("keeps someone under a team a rejected draft takes them off once drafts are applied", () => {
+      // Given Search's draft taking Casey off rejected, and Mobile apps' adding Casey waiting
+      const rejectedOff = { ...moved, drafts: data.drafts };
+
+      // Then Casey is under Mobile apps as drafted, and still under Search as approved
+      expect(groupsOf("drafts", rejectedOff)).toEqual([
+        [`${mobile.id} p-casey`, mobile.id, `${mobile.id} p-casey`],
+        [`${search.id} p-casey`, search.id, `${search.id} p-casey`],
+      ]);
+    });
+
     it("lists someone only under their approved teams with live only", () => {
       expect(groupsOf("live")).toEqual([
         [`${search.id} p-casey`, search.id, `${search.id} p-casey`],
@@ -313,16 +391,18 @@ describe("a person's months as drafts change them", () => {
   });
 
   it("leaves out a team a draft removes once drafts are applied, striking it through beside live", () => {
-    const [record] = teamMonthRecords(data, undefined, "both");
-    const month = (show: "both" | "drafts") =>
-      teamMonthsTable(data, show, edits, peopleManagers(data))
+    const cell = (show: "both" | "drafts") => {
+      const [record] = teamMonthRecords(moved, undefined, show);
+      return teamMonthsTable(moved, show, edits, peopleManagers(moved))
         .columnsFor([], [], [], [])
-        .find(({ key }) => key === "2027-04");
+        .find(({ key }) => key === "2027-04")
+        ?.content?.(record as never);
+    };
 
-    expect(month("drafts")?.content?.(record as never)).toMatchObject({
+    expect(cell("drafts")).toMatchObject({
       props: { teams: [{ ...mobile, drafted: "added" }] },
     });
-    expect(month("both")?.content?.(record as never)).toMatchObject({
+    expect(cell("both")).toMatchObject({
       props: {
         teams: [
           { ...mobile, drafted: "added" },
@@ -584,9 +664,42 @@ describe("the months shown at once while a change saves", () => {
     });
     expect(shown.people[1]).toBe(data.people[1]);
     expect(shown.drafts).toEqual([
-      waitingTeamDraft("t-search"),
+      { ...waitingTeamDraft("t-search"), unpublished: true },
       { ...waitingTeamDraft("t-mobile"), unpublished: true },
     ]);
+  });
+
+  it("makes a rejected team draft the change edits the editor's own waiting change", () => {
+    const shown = withMonthChange(
+      {
+        ...data,
+        drafts: [{ ...waitingTeamDraft("t-search"), state: "rejected" }],
+      },
+      "p-casey",
+      "2027-04",
+      { add: [], remove: ["t-search"] },
+    );
+
+    expect(shown.drafts).toEqual([
+      { ...waitingTeamDraft("t-search"), unpublished: true },
+    ]);
+  });
+
+  it("keeps a team draft a rejection gave back to the editor rejected, until it is submitted", () => {
+    const givenBack = {
+      ...waitingTeamDraft("t-search"),
+      state: "rejected" as const,
+      unpublished: true,
+    };
+
+    const shown = withMonthChange(
+      { ...data, drafts: [givenBack] },
+      "p-casey",
+      "2027-04",
+      { add: [], remove: ["t-search"] },
+    );
+
+    expect(shown.drafts).toEqual([givenBack]);
   });
 
   it("starts a draft for someone with none", () => {

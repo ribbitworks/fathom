@@ -19,6 +19,7 @@ import {
 } from "@fathom/shared";
 import { Text, VisuallyHidden } from "@mantine/core";
 import { formatMonthRange } from "./day-formats.ts";
+import { takenBackIn } from "./draft-marks.ts";
 import { decimal, decimalTo, percentage } from "./numbers.ts";
 import { recordTableClasses } from "./page-styles.ts";
 import { spanEndWords, teamSizeTip } from "./planning-columns.tsx";
@@ -29,7 +30,7 @@ import { tipAttribute } from "./table-tips.tsx";
 // rejected draft, while drafts show, and as approved otherwise.
 function monthsShown(allocation: Allocation, show: Show) {
   const { draft } = allocation;
-  if (show !== "drafts" || draft === undefined || draft.state === "rejected") {
+  if (show !== "drafts" || draft === undefined || takenBackIn(draft, show)) {
     return allocation.months;
   }
   return draft.action === "deleted" ? {} : draft.months;

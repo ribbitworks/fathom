@@ -23,7 +23,7 @@ import {
   type HeldRow,
   rowsByWork,
 } from "./allocation-groups.ts";
-import type { DraftLike } from "./draft-marks.ts";
+import { type DraftLike, takenBackIn } from "./draft-marks.ts";
 import { lastMaker } from "./drafts.ts";
 import { hireRows } from "./planned-hire-months.ts";
 import { type DraftedPart, viewedDraft } from "./status-mark.tsx";
@@ -359,7 +359,7 @@ function withAllocations(
   };
   const withDraftShown = allocations
     .filter(isDrafted)
-    .filter(({ draft }) => !(show === "drafts" && draft.state === "rejected"));
+    .filter(({ draft }) => !takenBackIn(draft, show));
   const withoutDraftShown = allocations.filter(
     (allocation) => !withDraftShown.some(({ id }) => id === allocation.id),
   );

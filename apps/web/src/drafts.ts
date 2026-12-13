@@ -8,6 +8,7 @@ import {
   type Decided,
   type DecidedKind,
   decidedKindOf,
+  type DraftState,
   draftsWhere,
   type FeatureTeam,
   type Field,
@@ -17,6 +18,7 @@ import {
   savedSchema,
 } from "@fathom/shared";
 import { sendJsonFor } from "./api.ts";
+import type { DraftLike } from "./draft-marks.ts";
 import { plannedHireName } from "./people-rows.ts";
 import {
   type RecordNode,
@@ -487,6 +489,27 @@ export const sameValue = (one: unknown, other: unknown): boolean =>
     ? one.length === other.length &&
       one.every((item, index) => item === other.at(index))
     : one === other;
+
+// A draft as its editor's change leaves it until the server answers: their own private change,
+// waiting for approval, but for one a rejection gave back to them, which stays rejected, with its
+// reason, until it is submitted.
+export const editedDraft = (
+  draft: Pick<DraftLike, "state" | "unpublished" | "reason"> | undefined,
+): { state: DraftState; unpublished: true; reason?: string } =>
+  draft?.unpublished === true
+    ? {
+        state: draft.state,
+        unpublished: true,
+        ...(draft.reason === undefined ? {} : { reason: draft.reason }),
+      }
+    : { state: "waiting", unpublished: true };
+
+// Whether two lists without repeats hold the same items, in any order.
+export const sameItems = <Item>(
+  one: readonly Item[],
+  other: readonly Item[],
+): boolean =>
+  one.length === other.length && one.every((item) => other.includes(item));
 
 // The keys, of those given, whose values differ between a record as shown and as it is live.
 export function differingKeys<Key extends string>(

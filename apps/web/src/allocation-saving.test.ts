@@ -144,6 +144,51 @@ describe("withAllocationChange", () => {
       madeBy: "Fictional Manager",
     });
   });
+
+  it.each([
+    [
+      "published and rejected",
+      { unpublished: undefined },
+      { state: "waiting" },
+    ],
+    [
+      "given back by a rejection",
+      { unpublished: true },
+      { state: "rejected", reason: "Fictional reason" },
+    ],
+  ] as const)(
+    "makes a draft %s the editor's private change, waiting unless given back",
+    (_, held, expected) => {
+      const changed = withAllocationChange(
+        allocations({
+          draft: {
+            action: "changed",
+            months: { "2027-01": 100 },
+            state: "rejected",
+            reason: "Fictional reason",
+            madeBy: "Fictional Manager",
+            madeAt: "2026-11-30T09:00:00.000Z",
+            ...held,
+          },
+        }),
+        {
+          personId: person,
+          featureId: feature,
+          percentage: 25,
+          from: "2027-02",
+        },
+      );
+
+      expect(changed.allocations[0]?.draft).toEqual({
+        action: "changed",
+        months: { "2027-01": 100, "2027-02": 25 },
+        madeBy: "Fictional Manager",
+        madeAt: "2026-11-30T09:00:00.000Z",
+        unpublished: true,
+        ...expected,
+      });
+    },
+  );
 });
 
 describe("firstAllocatable", () => {

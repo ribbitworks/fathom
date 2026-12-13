@@ -11,6 +11,7 @@ import {
 } from "@fathom/shared";
 import { Button } from "@mantine/core";
 import { type KeyboardEvent, useState } from "react";
+import { sameItems } from "./drafts.ts";
 import { focusSoon } from "./focus.ts";
 import {
   changeId,
@@ -20,9 +21,6 @@ import {
 } from "./record-editing.tsx";
 import { tablePageClasses } from "./page-styles.ts";
 import classes from "./working-days-field.module.css";
-
-const sameDays = (first: readonly Weekday[], second: readonly Weekday[]) =>
-  first.length === second.length && first.every((day) => second.includes(day));
 
 const moves: Readonly<Record<string, number>> = {
   ArrowRight: 1,
@@ -140,7 +138,7 @@ export function useWorkingDaysEditing(column: { key: string }) {
     // table's cell.
     const done = (how: "enter" | "leave") => {
       if (checked?.success === true) {
-        if (!sameDays(checked.data, days)) save(checked.data);
+        if (!sameItems(checked.data, days)) save(checked.data);
         close();
       } else if (how === "leave") {
         setTicked(undefined);

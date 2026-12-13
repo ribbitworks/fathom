@@ -56,6 +56,7 @@ import { pencilsArea } from "./side-panel.tsx";
 import { discardRecordDraft, resubmitRecordDraft } from "./releases.ts";
 import { changeSetOf, useSaving } from "./saving.ts";
 import { settingsPageWidth } from "./settings-page.tsx";
+import { takenBackIn } from "./draft-marks.ts";
 import { DraftView } from "./status-mark.tsx";
 import { DraftMenu } from "./draft-menu.tsx";
 import type { CellValue } from "./table-view.ts";
@@ -182,10 +183,9 @@ function liveSettings(settings: Settings): Settings {
 // The settings as the Draft view shows them: as drafted, or as they are live, Live only and, once
 // rejected, Drafts applied, which takes a rejected draft back.
 function shownSettings(settings: Settings, show: Show): Settings {
-  const takenBack =
-    show === "live" ||
-    (show === "drafts" && settings.draft?.state === "rejected");
-  return takenBack ? liveSettings(settings) : settings;
+  return show === "live" || takenBackIn(settings.draft, show)
+    ? liveSettings(settings)
+    : settings;
 }
 
 export function PlanningSettingsPage({
