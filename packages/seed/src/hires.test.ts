@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for seeding planned hires on the fictional organization's feature teams, recording it, and
-// removing them with the seed data.
+// Tests for seeding planned hires that lead the fictional organization's feature teams, recording
+// it, and removing them with the seed data.
 
 import {
   changes,
   changeSets,
   type Database,
   featureTeamLeads,
-  featureTeamMemberships,
   featureTeams,
   plannedHires,
 } from "@fathom/db";
@@ -35,7 +34,7 @@ afterAll(async () => {
   await fileDatabase.remove();
 });
 
-describe("planned hires on feature teams", () => {
+describe("planned hires leading feature teams", () => {
   // The organization with two of its open hires on its first two feature teams, the second
   // leading its team, as a larger organization puts them on one of its grown teams. A fixture
   // without them stops the tests rather than leaving them nothing to check.
@@ -76,7 +75,7 @@ describe("planned hires on feature teams", () => {
         and(eq(changes.recordId, recordId), eq(changes.action, "changed")),
       );
 
-  it("puts them on their teams from their days, one leading, recorded as made by Fathom itself", async () => {
+  it("has one lead its team from its day, recorded as made by Fathom itself", async () => {
     // Given the people and feature teams, without the planned hires
     await unseed(connection, organization);
     await seed(connection, onTeams);
@@ -84,21 +83,7 @@ describe("planned hires on feature teams", () => {
     // When the planned hires are added
     expect(await seedHires(connection, onTeams)).toBe(true);
 
-    // Then each is on its team from its day, the second leading its team from then
-    expect(
-      await connection
-        .select({
-          teamId: featureTeamMemberships.teamId,
-          member: featureTeamMemberships.member,
-          fromDate: featureTeamMemberships.fromDate,
-        })
-        .from(featureTeamMemberships)
-        .where(isNotNull(featureTeamMemberships.plannedHireId))
-        .orderBy(featureTeamMemberships.fromDate),
-    ).toEqual([
-      { teamId: firstId, member: true, fromDate: "2026-12-01" },
-      { teamId: secondId, member: true, fromDate: "2027-03-01" },
-    ]);
+    // Then the second leads its team from its day
     expect(
       await connection
         .select({
@@ -106,32 +91,16 @@ describe("planned hires on feature teams", () => {
           fromDate: featureTeamLeads.fromDate,
         })
         .from(featureTeamLeads)
-        .where(eq(featureTeamLeads.leadPlannedHireId, leadingId)),
+        .where(isNotNull(featureTeamLeads.leadPlannedHireId)),
     ).toEqual([{ teamId: secondId, fromDate: "2027-03-01" }]);
 
-    // And the change history records each team's change, General, as made by Fathom itself
-    const joined = await teamChanges(firstId);
-    const members = (await teamChanges(secondId)).find(
-      ({ field }) => field === "members",
-    );
-    expect(joined.map(({ field }) => field).sort()).toEqual([
-      "hireFrom",
-      "members",
-    ]);
-    expect(joined.every(({ madeBy }) => madeBy === null)).toBe(true);
-    expect(joined.every(({ tier }) => tier === "general")).toBe(true);
-    expect(joined.find(({ field }) => field === "hireFrom")).toMatchObject({
-      oldValue: null,
-      newValue: { [joiningId]: "2026-12-01" },
-    });
-    expect(members?.newValue).toEqual(
-      [...(members?.oldValue as string[]), leadingId].sort(),
-    );
-    expect(
-      (await teamChanges(secondId)).filter(({ field }) =>
-        ["leadId", "hireLeadFrom"].includes(field),
-      ),
-    ).toEqual([
+    // And the change history records it, General, as made by Fathom itself, and nothing of the
+    // team the other hire doesn't lead
+    const led = await teamChanges(secondId);
+    expect(await teamChanges(firstId)).toEqual([]);
+    expect(led.every(({ madeBy }) => madeBy === null)).toBe(true);
+    expect(led.every(({ tier }) => tier === "general")).toBe(true);
+    expect(led).toEqual([
       expect.objectContaining({
         field: "leadId",
         oldValue: second.leadId,
@@ -164,33 +133,27 @@ describe("planned hires on feature teams", () => {
         .where(inArray(plannedHires.id, [joiningId, leadingId])),
     ).toEqual([]);
     expect(await hireLeads()).toEqual([]);
-    expect(
-      await connection
-        .select({ id: featureTeamMemberships.id })
-        .from(featureTeamMemberships)
-        .where(isNotNull(featureTeamMemberships.plannedHireId)),
-    ).toEqual([]);
     expect(await seed(connection, organization)).toBe(true);
   });
 
-  it("put no planned hire on a team removed by hand", async () => {
-    // Given the people and feature teams, with the first team removed by hand
+  it("has no planned hire lead a team removed by hand", async () => {
+    // Given the people and feature teams, with the second team removed by hand
     await unseed(connection, organization);
     await seed(connection, onTeams);
-    await connection.delete(featureTeams).where(eq(featureTeams.id, firstId));
-    const before = await teamChanges(firstId);
+    await connection.delete(featureTeams).where(eq(featureTeams.id, secondId));
+    const before = await teamChanges(secondId);
 
     // When the planned hires are added
     await seedHires(connection, onTeams);
 
-    // Then only the second team has one, and only its change is recorded
+    // Then no hire leads a team, and no change is recorded
     expect(
       await connection
-        .select({ teamId: featureTeamMemberships.teamId })
-        .from(featureTeamMemberships)
-        .where(isNotNull(featureTeamMemberships.plannedHireId)),
-    ).toEqual([{ teamId: secondId }]);
-    expect(await teamChanges(firstId)).toEqual(before);
+        .select({ teamId: featureTeamLeads.teamId })
+        .from(featureTeamLeads)
+        .where(isNotNull(featureTeamLeads.leadPlannedHireId)),
+    ).toEqual([]);
+    expect(await teamChanges(secondId)).toEqual(before);
     await unseed(connection, organization);
     expect(await seed(connection, organization)).toBe(true);
   });

@@ -123,14 +123,15 @@ const unpublishedFeature = featureId(
   ),
 );
 
-// The seeded feature teams the drafts change: the second renamed, the third renamed without publishing, and the fourth
-// given and losing members, by place, since the teams after it are added later.
+// The seeded feature teams the drafts change: the second renamed, the third renamed without
+// publishing, and the fourth handed to a new lead, by place, since the teams after it are added
+// later.
 function draftedTeams(organization: FictionalOrganization) {
   const { featureTeams } = organization;
   return {
     renamed: present(featureTeams[1], "second feature team"),
     unpublished: present(featureTeams[2], "third feature team"),
-    regrouped: present(featureTeams[3], "fourth feature team"),
+    handedOver: present(featureTeams[3], "fourth feature team"),
   };
 }
 
@@ -384,18 +385,15 @@ async function draftFeatureTeams(
   editor: Actor,
   organization: FictionalOrganization,
 ): Promise<boolean> {
-  const { renamed, regrouped } = draftedTeams(organization);
+  const { renamed, handedOver } = draftedTeams(organization);
   if (await draftedSinceAdded(database, renamed.id)) return false;
   const data = createDataAccess(database);
   await data.featureTeams.update(editor, renamed.id, {
     name: draftedFeatureTeamName,
   });
-  const leaving = regrouped.memberships.find(
-    ({ personId, member }) => member && personId !== regrouped.leadId,
-  );
-  await data.featureTeams.update(editor, regrouped.id, {
-    add: [teamless(organization).id],
-    remove: [present(leaving?.personId, "member to take off a team")],
+  // Someone on no team, since a lead need not work on the team's features.
+  await data.featureTeams.update(editor, handedOver.id, {
+    leadId: teamless(organization).id,
   });
   await publishMade(database, editor);
   return true;
