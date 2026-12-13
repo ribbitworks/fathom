@@ -19,7 +19,7 @@ A Product Manager adds the feature and plans it, and adds the project that needs
 1. Type the feature's **Name**.
 1. In **Target cycle**, choose the cycle it's planned to ship in.
 1. Select **Add**.
-1. If the project is new, add it on **Projects**. See [Projects](projects.md#add-a-project-proposal-customer-or-milestone).
+1. If the project is new, add it on **Projects**, with **New project** on its **Projects** tab.
 1. On **Projects**, select the **Features** cell of the project that needs it.
 1. Press Enter to open the list of features.
 1. Type part of the feature's name.
@@ -29,7 +29,7 @@ A Product Manager adds the feature and plans it, and adds the project that needs
 1. Tick the box in the table's heading, to tick all your changes.
 1. Select **Submit** at the right of the page's heading.
 
-The changes are now drafts that others can see, each with a yellow dot. See [Features](features.md) for more.
+The changes are now drafts that others can see, each with a yellow dot. See [Features](features.md#add-a-feature) and [Projects](projects.md#choose-the-features-a-project-needs) for more.
 
 ## Approve the Drafts
 

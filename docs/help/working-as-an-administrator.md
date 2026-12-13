@@ -151,8 +151,10 @@ See [Application settings](settings.md#change-the-time-zone).
 
 ### Set the Rules for Passwords
 
-1. On **Application settings**, under **Password requirements**, set the **Minimum length** and tick what each password **Must have**.
-1. Under **Generated passwords**, set the **Length** and tick what they **Use**.
+1. On **Application settings**, under **Password requirements**, set the **Minimum length**.
+1. Tick what each password **Must have**.
+1. Under **Generated passwords**, set the **Length**.
+1. Tick what they **Use**.
 1. Select **Save**.
 
 A tighter rule applies the next time each person changes their password. See [Application settings](settings.md#set-the-rules-for-passwords).

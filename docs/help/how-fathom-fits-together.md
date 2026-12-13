@@ -40,7 +40,9 @@ In Fathom: **Features**, as a table or a board. See [Features](features.md).
 
 ### Activity
 
-Work a project or a release needs that isn't a feature, such as data migration or release testing. Each belongs to one project or one release. In Fathom: **Activities**, a project's details on **Projects**, and a release's details on **Releases**. See [Activities](activities.md).
+Work a project or a release needs that isn't a feature, such as data migration or release testing. Each belongs to one project or one release.
+
+In Fathom: **Activities**, a project's details on **Projects**, and a release's details on **Releases**. See [Activities](activities.md).
 
 ### Milestone
 

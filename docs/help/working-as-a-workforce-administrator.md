@@ -109,7 +109,7 @@ See [Org chart](org-chart.md#change-a-feature-team).
 
 ## Set Up the Choices People Pick From
 
-Every change to a list is a draft, which goes live once someone whose role approves configuration approves it. A new list made with **New list** in a column's dialog on **Features**, **Activities** or **Proposals**, and any change to it before it's approved, is approved by whoever approves that column instead.
+Every change to a list is a draft, which goes live once someone whose role approves configuration approves it. A new list made with **New list** in a column's dialog on any table but **People**, and any change to it before it's approved, is approved by whoever approves that column instead.
 
 ### Add Choices to a List
 
@@ -123,7 +123,7 @@ To add many at once, paste one choice per line. See [Lists](lists.md#add-choices
 
 ### Rename the Statuses Fathom Starts With
 
-**Statuses**, **Proposal statuses** and **Hiring states** are built-in lists. Each choice has a meaning Fathom acts on, so you can call it whatever your organization does.
+**Statuses**, **Proposal statuses** and **Hiring states** are built-in lists. You can rename their choices to the words your organization uses. In **Statuses** and **Hiring states**, each choice also has a meaning Fathom acts on, which stays the same when you rename it.
 
 1. On **Lists**, open the list, such as **Hiring states**.
 1. Select a choice, such as **Request to hire**.

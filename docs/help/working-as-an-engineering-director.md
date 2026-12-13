@@ -116,9 +116,7 @@ See [Drafts page](drafts-page.md#approve-drafts).
 Other roles need someone else to approve their own drafts. Yours approves its own, since it holds **Approve own drafts**.
 
 1. Select **Private** in the top bar.
-
 1. Tick the box in the table's heading, to tick all your changes.
-
 1. Select **Submit** at the right of the page's heading.
 1. On **Drafts**, select **To decide**. Your drafts are there with the rest.
 1. Tick them, then approve them as for any other draft.

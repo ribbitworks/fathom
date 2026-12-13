@@ -11,7 +11,7 @@ This page lists every page of Fathom. It says what each is for, where it is, and
 - **Permissions:** a role is a set of permissions. Each one is a box in the grid on the [Roles](roles.md) page.
   - **View Plan**, for example, is the **View** box in the **Plan** row.
   - **Edit** brings **View** with it, so a role that edits an area sees it too.
-- **Personal details:** **View Personal details** is the **Personal** box under **Data classification**, and **View Confidential data** is the **Confidential** box.
+- **Personal details:** **View Personal details** is the **View** box in the **Personal** row under **Data classification**, and **View Confidential data** is the **View** box in the **Confidential** row.
   - Some pages need **View Personal details**, since they show when people start and leave, and the months they join and leave teams.
   - Those dates are Personal unless someone moves them to another class. If they're moved, these pages need the class the dates are in instead. See [Data classes](data-classes.md).
 - **Starting roles:** Fathom starts with nine roles, one for each kind of work. The lists below say which of them see each page. These roles can be changed, and others made, so check a role's own boxes on the Roles page.
@@ -71,7 +71,7 @@ The Product Manager doesn't see Capacity, since the role doesn't hold **View Per
 - [Lists](lists.md): It holds the lists of choices that columns offer.
   - **Shown with:** **View Configuration**
   - **Starting roles that see it:** Product Manager, Project Manager, Engineering Manager, Engineering Director, Workforce Administrator, Executive
-- [Planning settings](planning-settings.md): It holds the working time, the working week, and the figures forecasts start from.
+- [Planning settings](planning-settings.md): It holds the working time and week, and the figures capacity and forecasts are worked out with.
   - **Shown with:** **View Configuration**
   - **Starting roles that see it:** Product Manager, Project Manager, Engineering Manager, Engineering Director, Workforce Administrator, Executive
 - [Data classes](data-classes.md): It shows the class of each detail, column and list.
