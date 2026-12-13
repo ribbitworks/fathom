@@ -276,7 +276,7 @@ describe("a Calculated team size's lists", () => {
     ).toHaveProperty("value", "2027-04-09");
   });
 
-  it("leave out of each of Start and End the column chosen in the other, but never a fixed date or Today", async () => {
+  it("leave out of each of Start and End the Date column chosen in the other, but never a fixed date or Today", async () => {
     // Given a table with two Date columns
     const handover = {
       id: "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f7b",

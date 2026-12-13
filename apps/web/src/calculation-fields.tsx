@@ -286,20 +286,28 @@ export type DayChoices = readonly (
   ComboboxItem | ComboboxItemGroup<ComboboxItem>
 )[];
 
-// The columns offered less the one chosen in the other field, unless it is the field's own choice,
-// as a column a saved calculation already uses for both. A fixed date and Today are offered in both.
+// The values of the columns in groups of choices, such as a dialog's Date columns.
+export const columnValues = (choices: DayChoices): ReadonlySet<string> =>
+  new Set(
+    choices.flatMap((choice) =>
+      "group" in choice ? choice.items.map(({ value }) => value) : [],
+    ),
+  );
+
+// A single day can't be both a Start and an End, but a span, such as a cycle, can.
 export const withoutChosen = (
   data: DayChoices,
   chosen: string | undefined,
   own: string,
+  singleDays: ReadonlySet<string>,
 ): DayChoices =>
-  data.flatMap((choice): DayChoices => {
-    if (!("group" in choice)) return [choice];
-    const items = choice.items.filter(
-      ({ value }) => value !== chosen || value === own,
-    );
-    return items.length === 0 ? [] : [{ ...choice, items }];
-  });
+  chosen === undefined || chosen === own || !singleDays.has(chosen)
+    ? data
+    : data.flatMap((choice): DayChoices => {
+        if (!("group" in choice)) return [choice];
+        const items = choice.items.filter(({ value }) => value !== chosen);
+        return items.length === 0 ? [] : [{ ...choice, items }];
+      });
 
 // A day a calculation starts or ends on, chosen from the list given, and for A fixed date the date
 // typed under it.
@@ -307,6 +315,7 @@ export function DayField({
   label,
   data,
   chosenElsewhere,
+  singleDays,
   pick,
   day,
   tried,
@@ -315,8 +324,9 @@ export function DayField({
 }: {
   label: string;
   data: DayChoices;
-  // The column chosen in the other field, not offered here too.
+  // The column chosen in the other field, not offered here too if it is one of the single days.
   chosenElsewhere?: string | undefined;
+  singleDays: ReadonlySet<string>;
   pick: string;
   day: string | undefined;
   // Whether the dialog was submitted, so a missing field is named.
@@ -331,7 +341,7 @@ export function DayField({
         // A choice once made can only be changed for another, so each is always one.
         allowDeselect={false}
         label={label}
-        data={withoutChosen(data, chosenElsewhere, pick)}
+        data={withoutChosen(data, chosenElsewhere, pick, singleDays)}
         value={pick === "" ? null : pick}
         error={neededWords(tried, pick, label)}
         onChange={(value) => {
@@ -367,8 +377,10 @@ export function CalculationFields({
   tried: boolean;
   onPicks: (picks: CalculationPicks) => void;
 }) {
+  const dateColumns = columnsOf(fields, "date", "Date columns", ownDays);
+  const singleDays = columnValues(dateColumns);
   const days: DayChoices = [
-    ...columnsOf(fields, "date", "Date columns", ownDays),
+    ...dateColumns,
     { value: fixedDayPick, label: "A fixed date" },
     { value: todayPick, label: "Today" },
   ];
@@ -381,6 +393,7 @@ export function CalculationFields({
         label="Start"
         data={days}
         chosenElsewhere={adds ? undefined : picks.second}
+        singleDays={singleDays}
         pick={picks.start}
         day={picks.startDay}
         tried={tried}
@@ -411,6 +424,7 @@ export function CalculationFields({
           label="End"
           data={days}
           chosenElsewhere={picks.start}
+          singleDays={singleDays}
           pick={picks.second}
           day={picks.secondDay}
           tried={tried}
