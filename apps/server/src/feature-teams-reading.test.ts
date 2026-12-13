@@ -279,6 +279,13 @@ describe("teams on a chosen day", () => {
     expect(errorOf(response)).toBe("Other dates need Personal access.");
   });
 
+  it("shows a team someone leads with nobody on it, but not before they lead it", async () => {
+    const id = await liveTeam({ leadId: await person(), from: "2025-02-01" });
+
+    expect(await teamOn(id, "2025-03-01")).toMatchObject({ members: [] });
+    expect(await teamOn(id, "2025-01-15")).toBeUndefined();
+  });
+
   it("shows no lead on a day its lead, since removed from People, led the team", async () => {
     // Given a team whose first lead, who led it only in the past, is then removed from People
     const past = await person();

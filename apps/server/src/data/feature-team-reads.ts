@@ -65,6 +65,7 @@ import {
   readMemberships,
 } from "./feature-team-memberships.ts";
 import { recordType } from "./feature-team-records.ts";
+import { text } from "./reporting.ts";
 
 // Whom a lead record names: its person or its planned hire, or null for no lead.
 export const leadColumn = sql<
@@ -542,9 +543,9 @@ export async function readFeatureTeams(
             draft,
             makers.get(id),
           );
-          if (on !== undefined && members.length === 0 && !withDraft.draft) {
-            return [];
-          }
+          // On a chosen day, a team is there while someone leads it or is on it, or a draft names it.
+          const isEmpty = members.length === 0 && text(before?.leadId) === null;
+          if (on !== undefined && isEmpty && !withDraft.draft) return [];
           return [
             {
               id,
