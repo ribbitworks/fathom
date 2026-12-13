@@ -59,10 +59,15 @@ You're done when the new role shows in the list.
 - **Schedules** and their cycles are changed with **Edit** on either **Plan** or **Configuration**, and their drafts approved with **Approve** on either one. Either way, the role must also see schedules, with **View** on **Features and releases** or **Configuration**.
 - **Approve** doesn't let the role see anything. A role can approve a draft only if it sees all the draft's data.
 - **Administration** has no **Approve**, since changes to accounts, roles and settings aren't drafts.
-- Under **Data classification**, **General** comes with every area. You tick **Personal** and **Confidential** on their own.
+- Under **Data classification**, **General** comes with every area. **Personal** and **Confidential** each have a **View** box, to see data in that class, and an **Edit** box, to change it.
 - **Hiring plan** also needs the hiring plan's class, which is **Confidential** unless someone changes it. Without that class, planned hires show only as placeholders.
 - **Edit** on **Plan** also changes which customers a feature is for and which projects and proposals name it. **Edit** on **Feature teams**, with **Edit** on **Features and releases**, also changes a feature's or an activity's **Feature team**. **Edit** on **Features and releases** alone changes the rest of a feature or an activity.
-- **Columns** added to **Features**, **Activities**, **Proposals** or **People** are set up with **Edit** on that area, together with **View** on **People**, and their drafts approved with **Approve** on that area; **Activities** go with **Features and releases**, and **Proposals** with **Plan**. A list made with **New list** in a column's dialog is approved with the column; one made on **Lists** needs **Approve** on **Configuration**.
+- **Columns** added to a table are set up with **Edit** on its area, together with **View** on **People**, and their drafts approved with **Approve** on that area.
+  - **Features and releases:** columns on **Features**, **Activities** and **Releases**.
+  - **Plan:** columns on **Projects**, **Proposals**, **Customers** and **Milestones**.
+  - **Plan** or **Configuration:** columns on **Schedules**.
+  - **People:** columns on **People**.
+  - A list made with **New list** in a column's dialog is approved with the column; one made on **Lists** needs **Approve** on **Configuration**.
 - **Classify data**, under the grid, lets the role change the class of details, lists and columns.
 - **Approve own drafts**, under the grid, lets the role approve drafts its holders made themselves, which otherwise need someone else.
 - **Make private pages**, under the grid, lets the role's holders make pages of their own under **Mine**, which nobody else sees. See [Private pages](private-pages.md).
