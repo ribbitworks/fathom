@@ -237,7 +237,10 @@ export function nameProblem(
 // each list and choice has its live values back, and the choices their live order.
 export function listsWithDraftsUndone(
   lists: readonly List[],
-  undone: (draft: { state: string }) => boolean,
+  undone: (draft: {
+    state: string;
+    unpublished?: boolean | undefined;
+  }) => boolean,
 ): List[] {
   return lists.flatMap((list): List[] => {
     const { draft, orderDraft, ...rest } = list;

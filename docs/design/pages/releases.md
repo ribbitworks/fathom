@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/releases.md"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-13"
 ---
 
 # Fathom: Releases Page
@@ -81,7 +81,7 @@ The Releases page holds releases, their cycles and the schedules they belong to,
 - **New schedule:** At the heading's right, for those who change schedules, as [Releases](../../product/roles.md#releases) in Roles sets out.
 - **Columns:** Schedule, Current cycle, Cycle starts, Cycle ends, Features this cycle, Next release, Ships on, Cycle length and Schedule ends. Features this cycle shows only to those who see features.
 - **Added columns:** After the tab's own, as on the Releases tab, with **New column** before New schedule, which asks for their values too.
-- **Row menu:** Only **Retire** or **Restore** and draft actions; all else is in the panel.
+- **Row menu:** Only **Retire** or **Restore** and draft actions; all else is in the panel. A schedule only drafted to be added offers **Discard draft…** in place of **Retire**, as any new record does.
 - **Ended:** A schedule past its last day has an **Ended** box.
 - **Retired:** Hidden until **Show retired**.
 - **Draft marks:** A draft of a schedule's cycles or releases marks only the cells it changes, each in the state of the drafts that change it, whatever the schedule's own draft is.

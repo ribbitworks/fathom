@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Releases
@@ -403,7 +403,7 @@ Covered by [PROJECT-07](project-manager-workflows-manual-test.md#project-07-a-re
     - Under that, a light green row reads 'Harbor 3', after a green dot, with an earlier **Ships on**, such as "Dec 31, 2027".
   - **Notes:**
 
-- [ ] `7FB0` Select the **Releases** page in the left-hand menu.
+- [ ] `7FB0` Select the **People** page in the left-hand menu, then the **Releases** page, then the **Releases** tab.
   - **Expected:** The same three rows show, in the same order, with the same names and days.
   - **Notes:**
 
