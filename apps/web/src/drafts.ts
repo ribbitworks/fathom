@@ -16,6 +16,7 @@ import {
   type Person,
   type RecordRef,
   savedSchema,
+  sameOrder,
 } from "@fathom/shared";
 import { sendJsonFor } from "./api.ts";
 import type { DraftLike } from "./draft-marks.ts";
@@ -486,8 +487,7 @@ export const waitsForRejected = (
 // Whether two values are the same, a list holding the same items in the same order.
 export const sameValue = (one: unknown, other: unknown): boolean =>
   Array.isArray(one) && Array.isArray(other)
-    ? one.length === other.length &&
-      one.every((item, index) => item === other.at(index))
+    ? sameOrder(one, other)
     : one === other;
 
 // A draft as its editor's change leaves it until the server answers: their own private change,

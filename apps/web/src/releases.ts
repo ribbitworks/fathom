@@ -37,6 +37,7 @@ import {
   type Show,
   withSchedule,
   sameItems,
+  takenBack,
 } from "@fathom/shared";
 import { queryOptions } from "@tanstack/react-query";
 import type { CSSProperties } from "react";
@@ -61,7 +62,7 @@ import {
 import type { CellRecord, GridRecord } from "./record-table.ts";
 import { withCellChange } from "./added-columns.ts";
 import type { CellChange } from "./cell-kinds.tsx";
-import { recordMark, draftSubject, takenBack } from "./draft-marks.ts";
+import { recordMark, draftSubject } from "./draft-marks.ts";
 
 export const releaseStreamsQuery = queryOptions({
   queryKey: ["release-streams"],

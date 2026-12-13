@@ -21,6 +21,7 @@ import {
   recordsReads,
   seesEmployment,
   seesField,
+  takenBack,
 } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import {
@@ -293,7 +294,7 @@ export async function readOrgChart(
             const before = hires.get(id);
             const draft = hireDrafts.get(id);
             const after =
-              draft === undefined || draft.state === "rejected"
+              draft === undefined || takenBack(draft)
                 ? before
                 : drafted(before, draft);
             return after === undefined ? [] : [[id, after]];
@@ -513,7 +514,7 @@ function draftedRecords(
   for (const id of new Set([...live.keys(), ...drafts.keys()])) {
     const before = live.get(id);
     const draft = drafts.get(id);
-    if (draft === undefined || draft.state === "rejected") {
+    if (draft === undefined || takenBack(draft)) {
       if (before !== undefined) records.set(id, before);
       continue;
     }

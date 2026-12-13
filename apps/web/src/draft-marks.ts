@@ -3,7 +3,7 @@
 // Which draft marks a record, its values and its parts, and the words its dot stands for, shared by
 // every page's marks.
 
-import type { DraftState, Show } from "@fathom/shared";
+import { type DraftState, type Show, takenBack } from "@fathom/shared";
 
 // The word for the user's own changes nobody else sees yet, wherever they are named.
 export const privateWord = "Private";
@@ -47,15 +47,10 @@ export const notYetLive = (draft: AddingDraft): boolean =>
 export const discardRemoves = (draft: AddingDraft): boolean =>
   draft?.action === "created" || draft?.shared?.action === "created";
 
-// Whether Drafts applied takes a draft back: a rejected draft is back with its maker, so the view
-// shows the record without it.
-export const takenBack = ({ state }: { state: string }): boolean =>
-  state === "rejected";
-
 export const takenBackIn = (
   draft: Pick<DraftLike, "state"> | undefined,
   show: Show,
-): boolean => show === "drafts" && draft !== undefined && takenBack(draft);
+): boolean => show === "drafts" && takenBack(draft);
 
 export const keptIn =
   (show: Show) =>

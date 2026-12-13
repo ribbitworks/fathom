@@ -15,7 +15,6 @@ import {
   noneInSentence,
   partsMark,
   recordMark,
-  takenBack,
   takenBackIn,
   tintsBeside,
   wasWords,
@@ -190,8 +189,6 @@ describe("a private change", () => {
 
 describe("the drafts a view counts", () => {
   it("takes a rejected draft back under Drafts applied alone", () => {
-    expect(takenBack(rejected)).toBe(true);
-    expect(takenBack(waiting)).toBe(false);
     expect(
       (["drafts", "both", "live"] as const).map((show) =>
         takenBackIn(rejected, show),
