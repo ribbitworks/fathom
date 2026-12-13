@@ -2,13 +2,15 @@
 
 // Integration tests for the rows feature team saves answer with, against a migrated PostgreSQL
 // server: every team a save changed, as the table now shows it, the teams it no longer shows named
-// as gone, and a view of Personal details recorded as reading the table records one.
+// as gone, and a view of Personal details recorded as the teams it sends show one.
 
 import type { SavedFeatureTeams } from "@fathom/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ok, unique } from "./test-app.ts";
 import {
   accessRecords,
+  approved,
+  changed,
   closeFeatureTeamTests,
   drafted,
   editor,
@@ -160,6 +162,29 @@ describe("the views feature team saves record", () => {
 
     // Then the view is recorded
     expect(await accessRecords("personal-viewed", reader.id)).toHaveLength(1);
+  });
+
+  it("records no view from a team the answer doesn't send", async () => {
+    // Given a team that has disbanded, and another
+    const member = await person();
+    const disbanded = await liveTeam({ members: [member], from: "2025-01-15" });
+    await changed(disbanded, { remove: [member], from: "2025-03-15" });
+    await approved(disbanded);
+    const id = await liveTeam();
+
+    // When an Engineering Director, who sees when a team disbands, renames the other
+    const reader = await test.signedIn("engineering-director");
+    await ok(
+      await save(
+        "PATCH",
+        `/api/feature-teams/${id}`,
+        { name: unique("Fictional Renamed") },
+        reader,
+      ),
+    );
+
+    // Then no view is recorded
+    expect(await accessRecords("personal-viewed", reader.id)).toEqual([]);
   });
 
   it("records no view for a change showing no days", async () => {
