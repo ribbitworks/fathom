@@ -99,7 +99,7 @@ describe("People's own dates in a calculation", () => {
     });
     expect(general.statusCode).toBe(400);
     expect(errorOf(general)).toMatch(
-      /^Start date is Personal, so .* needs that class or a stricter one$/u,
+      /^Start date is Personal, so .* needs that class or a stricter one\.$/u,
     );
   });
 

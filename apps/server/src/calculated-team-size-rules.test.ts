@@ -130,13 +130,13 @@ describe("refuseUnusableColumns for a team size's Start and End", () => {
     ["a column that doesn't exist", ids.missing],
   ])("refuses %s", (_which, start) => {
     expect(refusalOf(teamSize(start))).toBe(
-      "Start needs to be a date, month or cycle column",
+      "Start needs to be a date, month or cycle column.",
     );
   });
 
   it("names the End when it is the one refused", () => {
     expect(refusalOf(teamSize("startCycle", ids.theme))).toBe(
-      "End needs to be a date, month or cycle column",
+      "End needs to be a date, month or cycle column.",
     );
   });
 });

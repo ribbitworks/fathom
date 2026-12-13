@@ -246,7 +246,7 @@ describe("a calculated date", () => {
     // Then it is refused, naming the class it needs
     expect([undone.statusCode, errorOf(undone)]).toEqual([
       400,
-      `${award.name} is Confidential, so ${field.name} needs that class or a stricter one`,
+      `${award.name} is Confidential, so ${field.name} needs that class or a stricter one.`,
     ]);
   });
 });

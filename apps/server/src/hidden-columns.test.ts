@@ -170,7 +170,9 @@ describe("a refusal naming no column the actor doesn't see", () => {
           hiddenUsers: hiddenColumns(state, general),
         });
       }),
-    ).toBe("A column you can't see follows Raised, so Raised can't be removed.");
+    ).toBe(
+      "A column you can't see follows Raised, so Raised can't be removed.",
+    );
   });
 
   it("refuses moving a column past a follower it doesn't see without naming it", () => {
@@ -226,14 +228,14 @@ describe("a refusal naming no column the actor doesn't see", () => {
         );
       }),
     ).toBe(
-      "Remind on works out from a column you can't see, so it needs a stricter class",
+      "Remind on works out from a column you can't see, so it needs a stricter class.",
     );
     expect(
       refusal(() => {
         refuseClassGap(state, ids.gone, fromAppraisal, defaultClasses);
       }),
     ).toBe(
-      "Appraisal is Confidential, so Remind on needs that class or a stricter one",
+      "Appraisal is Confidential, so Remind on needs that class or a stricter one.",
     );
   });
 
@@ -254,7 +256,7 @@ describe("a refusal naming no column the actor doesn't see", () => {
         );
       }),
     ).toBe(
-      "Start date is Personal, so Probation end needs that class or a stricter one",
+      "Start date is Personal, so Probation end needs that class or a stricter one.",
     );
   });
 

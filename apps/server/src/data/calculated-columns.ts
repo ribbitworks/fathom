@@ -188,7 +188,7 @@ function refuseUnusableTeamInputs(
   };
   const needsSpan = (source: DaySource, side: "Start" | "End") => {
     if ("column" in source && !spans(source.column)) {
-      throw refusal(`${side} needs to be a date, month or cycle column`);
+      throw refusal(`${side} needs to be a date, month or cycle column.`);
     }
   };
   needsSpan(calculation.start, "Start");
@@ -333,7 +333,7 @@ const needsStricter = (input: string, tier: Tier, field: unknown) =>
   new BadRequestError(
     // The class is always one of the fixed classes.
     // eslint-disable-next-line security/detect-object-injection
-    `${input} is ${classNames[tier]}, so ${String(field)} needs that class or a stricter one`,
+    `${input} is ${classNames[tier]}, so ${String(field)} needs that class or a stricter one.`,
   );
 
 function refuseLooserUser(
@@ -458,7 +458,7 @@ export function refuseLooserThan(
   }
   if (hidden.has(used)) {
     throw new BadRequestError(
-      `${followsLine(field, "a column you can't see")}, so it needs a stricter class`,
+      `${followsLine(field, "a column you can't see")}, so it needs a stricter class.`,
     );
   }
   throw needsStricter(input.name, input.tier, field.name);
