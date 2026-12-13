@@ -432,9 +432,9 @@ describe("adding from New", () => {
     await answerQuestion("Discard the new person?", "Keep adding");
     // Then the form stays, on today
     expect(field("Name").value).toBe("Casey Fictional");
-    const todayButton = () =>
-      screen.getByRole<HTMLButtonElement>("button", { name: "Today" });
-    expect(todayButton().disabled).toBe(true);
+    const dateShown = () =>
+      screen.getByRole<HTMLInputElement>("textbox", { name: "Date" }).value;
+    expect(dateShown()).toBe(now);
     // When the month is chosen again, and adding discarded
     await userEvent.click(earlier);
     await answerQuestion("Discard the new person?", "Discard");
@@ -443,7 +443,7 @@ describe("adding from New", () => {
       expect(screen.queryByRole("region", { name: "New person" })).toBeNull();
     });
     await waitFor(() => {
-      expect(todayButton().disabled).toBe(false);
+      expect(dateShown()).toBe(lastMonth);
     });
   });
 

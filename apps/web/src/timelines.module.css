@@ -310,6 +310,8 @@
 }
 
 .timelineReleaseLabel {
+  --kind-over-line: 1;
+
   display: flex;
   align-items: baseline;
   line-height: calc(var(--release-bar) - var(--release-span));
@@ -402,6 +404,16 @@
   left: calc(-1 * var(--timeline-reach));
   width: var(--fathom-selected-bar-width);
   background: var(--selected-bar-colour);
+  content: "";
+}
+
+/* Its divider, over the row's own, reaching as far as its shade. */
+.timelineMarked::after {
+  position: absolute;
+  inset-inline: calc(-1 * var(--timeline-reach));
+  bottom: -1px;
+  height: 1px;
+  background: var(--mantine-color-default-border);
   content: "";
 }
 

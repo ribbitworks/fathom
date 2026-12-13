@@ -301,8 +301,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `1C5A` Look at the row between the page's heading and the chart.
   - **Expected:**
     - A **Date** box shows today's date, written as year, month and day, such as "2026-11-11".
-    - Beside it are a left arrow, a timeline marked with one month in each year, such as "Nov 2024" and "Nov 2025", and a right arrow.
-    - A **Today** button is greyed out.
+    - Beside it are a left arrow, a timeline marked with one month in each year, such as "Nov 2024" and "Nov 2025", a right arrow and a **Today** button.
   - **Notes:**
 
 - [ ] `E122` Clear the **Date** box, and type the first day of the month seven months before the current one, as digits alone, such as `20260401` on a seed restored on 15 November 2026.
@@ -323,7 +322,6 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `D028` Select **Today**.
   - **Expected:**
-    - **Today** is greyed out.
     - The **Date** box shows today's date.
   - **Notes:**
 

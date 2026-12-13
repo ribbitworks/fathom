@@ -121,11 +121,14 @@
    draft's yellow, its word in a darker yellow, so it stays readable in both schemes. The box keeps
    the item's text size, so its centring measures the item's capitals, and its word is smaller
    inside it. */
+/* A line that keeps its height, such as a release's name on its bar, sets --kind-over-line to 1: the
+   box then takes no height above the baseline, so it is drawn over the line without lowering it. */
 .kind {
   --mark-size: 16px;
 
   box-sizing: border-box;
   height: var(--mark-size);
+  margin-top: calc(var(--kind-over-line, 0) * -1 * var(--mark-size));
   margin-left: 4px;
   padding: 0 4px;
   border: 1px solid var(--mantine-color-yellow-6);

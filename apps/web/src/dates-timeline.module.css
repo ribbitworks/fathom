@@ -4,11 +4,12 @@
 
 /* A lane of a row's dates: names over it, on up to two lines, then its span and diamonds at its
    foot, in the row's colour. */
-/* Its names and diamonds stack within it, so none draws over the row labels the lane scrolls under,
-   or today's line. */
+/* Its names and diamonds stack within it, so none draws over the row labels the lane scrolls under.
+   It is raised to today's line, drawn before it, so a name crossing today stays whole. */
 .lane {
   --dates-span: 6px;
 
+  z-index: 1;
   isolation: isolate;
 }
 

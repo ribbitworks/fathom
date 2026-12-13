@@ -134,7 +134,6 @@ describe("a lane's layout", () => {
   it("puts each name a little before its diamond's middle, on one line while it holds them all, and each diamond at its day", () => {
     expect(laneLayout([start, end], middleOf, wide)).toEqual({
       lines: 1,
-      dated: true,
       diamonds: [
         { ...start, at: 40 },
         { ...end, at: 400 },
@@ -216,7 +215,6 @@ describe("a lane's layout", () => {
   it("keeps a lane with no dates at the lane's own height", () => {
     expect(laneLayout([], middleOf, wide)).toEqual({
       lines: 1,
-      dated: false,
       diamonds: [],
       names: [],
     });

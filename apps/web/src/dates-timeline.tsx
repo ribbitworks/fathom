@@ -113,9 +113,7 @@ function DatesLane({
         style={
           {
             "--dates-foot": `calc(${String(layout.lines)} * var(--timeline-text-line) + ${pixels(lanePadding)})`,
-            ...(layout.dated
-              ? { height: `calc(var(--dates-foot) + ${pixels(lanePadding)})` }
-              : {}),
+            height: `calc(var(--dates-foot) + ${pixels(lanePadding)})`,
           } as CSSProperties
         }
         aria-label={live ? `${name} as it is live` : name}

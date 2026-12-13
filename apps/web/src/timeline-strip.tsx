@@ -224,9 +224,23 @@ export function TimelineStrip({
       >
         ›
       </ActionIcon>
-      <Button variant="default" size="compact-sm" onClick={onToday}>
-        Today
-      </Button>
+      <TodayButton onClick={onToday} />
     </Group>
+  );
+}
+
+// Goes back to today: always on, as going there is never refused, and alike wherever a page moves
+// through days.
+export function TodayButton({
+  onClick,
+  mt = 0,
+}: {
+  onClick: () => void;
+  mt?: number;
+}) {
+  return (
+    <Button variant="default" size="compact-sm" mt={mt} onClick={onClick}>
+      Today
+    </Button>
   );
 }

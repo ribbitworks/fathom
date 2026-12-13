@@ -116,7 +116,7 @@ const within = (at: number, least: number, most: number) =>
 // inside the track; each name a little before its diamond, kept inside the track too, on the line
 // placeNames gives it, counted from the top, with how far its diamond is from its start, which a
 // lifted name's line drops to; a name with no line is left to its diamond's tip. A lane with no dates
-// keeps the lane's own height.
+// is as tall as one with a line of names, so every row of a table's timeline lines up.
 export function laneLayout(
   dates: readonly RowDate[],
   middleOf: (day: string) => number,
@@ -125,7 +125,6 @@ export function laneLayout(
   start = diamondReach,
 ): {
   lines: 1 | 2;
-  dated: boolean;
   diamonds: (RowDate & { at: number })[];
   names: {
     key: string;
@@ -151,7 +150,6 @@ export function laneLayout(
   const byKey = new Map(named.map((name) => [name.key, name]));
   return {
     lines,
-    dated: dates.length > 0,
     diamonds,
     names: placed.flatMap(({ key, line }) => {
       const name = byKey.get(key);
