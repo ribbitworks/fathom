@@ -8,7 +8,7 @@ import { Menu } from "@mantine/core";
 import { type KeyboardEvent, useId, useState } from "react";
 import { closesOnBlankClick } from "./app-menu.tsx";
 import { actionsId, rowId } from "./choice-ids.ts";
-import { lastKept, removedChoice } from "./choice-rules.ts";
+import { lastKept, removedChoice, retirable } from "./choice-rules.ts";
 import {
   approveTurnedOff,
   configDraftFields,
@@ -187,13 +187,15 @@ export function ChoiceMenu({
               </>
             )}
             <Menu.Divider />
-            <ReasonedItem
-              describedBy={keptFor === undefined ? undefined : keptLineId}
-              rightSection={<kbd>{shortcuts.retire}</kbd>}
-              onClick={act(actions.retireOrRestore)}
-            >
-              {choice.retired ? "Restore" : "Retire"}
-            </ReasonedItem>
+            {retirable(choice) && (
+              <ReasonedItem
+                describedBy={keptFor === undefined ? undefined : keptLineId}
+                rightSection={<kbd>{shortcuts.retire}</kbd>}
+                onClick={act(actions.retireOrRestore)}
+              >
+                {choice.retired ? "Restore" : "Retire"}
+              </ReasonedItem>
+            )}
             <ReasonedItem
               color="red"
               describedBy={keptFor === undefined ? undefined : keptLineId}

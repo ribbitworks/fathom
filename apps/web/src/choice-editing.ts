@@ -20,6 +20,7 @@ import {
   choiceNameProblem,
   lastKept,
   removedChoice as removed,
+  retirable,
 } from "./choice-rules.ts";
 import { composingWord } from "./composing.ts";
 import { focusSoon } from "./focus.ts";
@@ -187,7 +188,7 @@ export function useChoiceEditing({
   };
 
   const retireOrRestore = (choice: Choice) => {
-    if (removed(choice) || kept(choice)) return;
+    if (!retirable(choice) || kept(choice)) return;
     select(neighbourIn(isRetired(choice) ? retired : offered, choice));
     actions.setRetired(choice, !choice.retired);
   };
