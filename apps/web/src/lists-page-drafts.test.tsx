@@ -329,6 +329,21 @@ describe("drafts on the Lists page", () => {
     ).toBeDefined();
   });
 
+  it("shows a list as it is live at once when its draft is discarded, before the server answers", async () => {
+    serverAnswers({
+      "GET /api/session": editor,
+      "GET /api/lists": otherAnswer,
+      "DELETE /api/lists/l2/draft": () => new Promise(() => undefined),
+    });
+    renderApp("/lists/l2");
+    await listsGrid();
+    await chooseInListMenu("Talents", "Discard draft…");
+    await confirmDiscard();
+    await waitFor(() => {
+      expect(cellText("l2", "name")).toMatch(/^Skills/);
+    });
+  });
+
   it("names the drafts a rejection or approval includes, from the list's and a choice's menu", async () => {
     serverAnswers({
       "GET /api/session": approver,

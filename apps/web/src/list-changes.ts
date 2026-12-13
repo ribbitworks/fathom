@@ -52,16 +52,6 @@ export const approvableIn = (lists: readonly List[]): DraftSelection =>
     (record) => decidable(record) && record.draft?.needsOtherApprover !== true,
   );
 
-// A record without one of its optional fields, such as its draft.
-export function withoutField<Record extends object>(
-  record: Record,
-  field: keyof Record,
-): Record {
-  return Object.fromEntries(
-    Object.entries(record).filter(([key]) => key !== field),
-  ) as Record;
-}
-
 // The lists with one list changed.
 export function withList(
   lists: List[],

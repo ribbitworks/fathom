@@ -55,7 +55,7 @@ export function PlanGrid<
           {...props}
           actions={{
             ...actions,
-            ...columnDraftActions(table, changes, askDiscard),
+            ...columnDraftActions(table, changes, askDiscard, withColumns),
             editColumn: (field) => {
               columnDialog.open({ kind: "edit", field });
             },

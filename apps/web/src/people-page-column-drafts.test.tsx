@@ -185,6 +185,33 @@ describe("drafts of columns", () => {
     ).toBeDefined();
   });
 
+  it("shows a column as it is live at once when its draft is discarded, before the server answers", async () => {
+    await openPeople({
+      "GET /api/session": approverEditor,
+      "GET /api/people": () =>
+        Response.json({
+          people: [avery, blake],
+          fields: [
+            site,
+            { ...renamed, draft: { ...renamed.draft, discardable: true } },
+          ],
+          order,
+        }),
+      "DELETE /api/people/columns/f2/draft": () => new Promise(() => undefined),
+    });
+    await userEvent.click(header("Team roles"));
+    await userEvent.click(
+      within(await screen.findByRole("menu")).getByRole("menuitem", {
+        name: "Discard draft…",
+      }),
+    );
+    await confirmDiscard();
+    await waitFor(() => {
+      expect(screen.queryByText("Team roles")).toBeNull();
+    });
+    expect(header("Role on team")).toBeDefined();
+  });
+
   it.each([
     ["Approve People", ["people:approve", "people:view"], true],
     [
