@@ -37,6 +37,7 @@ import {
   nameTaken,
   readColumnsState,
   refuseAddedColumnsPast,
+  hiddenColumns,
 } from "./column-state.ts";
 import { classifyDraft, readDataClasses } from "./data-classes.ts";
 import { checkValuesFit } from "./fields.ts";
@@ -455,7 +456,13 @@ export async function undoColumnDrafts(
         wanted,
         () => new ConflictError(changedSince),
       );
-      refuseClassGap(state, record.id, wanted, dataClasses);
+      refuseClassGap(
+        state,
+        record.id,
+        wanted,
+        dataClasses,
+        hiddenColumns(state, actor),
+      );
       refuseBringingBackLoop(state, record.id, wanted);
       if (live === undefined && draft === undefined) {
         refuseAddedColumnsPast(state, columnTableOf(wanted.tableName), 1);
@@ -488,7 +495,9 @@ export async function undoColumnDrafts(
       // Putting back a removal: the column's values go once approved, so as when drafting it, no
       // column may follow it, no draft of a person may change it, and the actor must be able to
       // change its values.
-      refuseRemovingUsed(state, record.id, live.name);
+      refuseRemovingUsed(state, record.id, live.name, {
+        hiddenUsers: hiddenColumns(state, actor),
+      });
       const tier = columnTier(state, live);
       if (
         (await draftsUse(transaction, { column: record.id }, editor)) ||

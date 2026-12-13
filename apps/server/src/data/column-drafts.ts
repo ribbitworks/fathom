@@ -100,6 +100,7 @@ import {
   table,
   toBeRemoved,
   toFieldOut,
+  hiddenColumns,
 } from "./column-state.ts";
 import { seesLinksTo } from "./column-types.ts";
 
@@ -263,7 +264,13 @@ export async function createField(
     refuseUnseenLinkedTable(actor, field);
     refuseRequiredNote(field);
     refuseUnusableColumns(state, field);
-    refuseClassGap(state, id, field, await readDataClasses(transaction));
+    refuseClassGap(
+      state,
+      id,
+      field,
+      await readDataClasses(transaction),
+      hiddenColumns(state, actor),
+    );
     classifyDraft(actor, {
       live: false,
       name: request.name,
@@ -377,7 +384,13 @@ export async function checkColumnSettings(
   refuseSensitivePlanColumn(state, after);
   refuseUnusableColumns(state, after);
   refuseWorkingFromItself(state, id, after);
-  refuseClassGap(state, id, after, await readDataClasses(transaction));
+  refuseClassGap(
+    state,
+    id,
+    after,
+    await readDataClasses(transaction),
+    hiddenColumns(state, actor),
+  );
 }
 
 async function changeField(
@@ -536,6 +549,7 @@ export async function moveColumnClass(
       id,
       { ...fieldRecord(row), visibility: to },
       await readDataClasses(transaction),
+      hiddenColumns(state, actor),
     );
     await transaction
       .update(fields)
@@ -626,7 +640,9 @@ export async function deleteField(
 ): Promise<string | null> {
   return drafting(database, actor.user.id, async (transaction, state) => {
     const field = changeableField(actor, state, id, tableName);
-    refuseRemovingUsed(state, id, field.name);
+    refuseRemovingUsed(state, id, field.name, {
+      hiddenUsers: hiddenColumns(state, actor),
+    });
     const live = state.fields.get(id);
     if (live === undefined) {
       await refuseDiscardingOthers(transaction, actor, "field", id);
@@ -673,7 +689,9 @@ export async function discardColumnDraft(
     const live = state.fields.get(id);
     // A column not live is only drafted to be added, so its draft holds all its settings.
     if (live === undefined) {
-      refuseRemovingUsed(state, id, draft.fields.name);
+      refuseRemovingUsed(state, id, draft.fields.name, {
+        hiddenUsers: hiddenColumns(state, maker),
+      });
       await refuseIfDraftsFill(transaction, maker.user.id, id, draft.fields);
     } else {
       // The live column comes back, which other columns' drafts may now follow.

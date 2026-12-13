@@ -377,11 +377,36 @@ export const seesLinksOf = (
 // The columns, live or only drafted to be added, whose values the actor may not see: those linking
 // to a table they don't see.
 export const unseenColumns = (state: ColumnsState, actor: Actor): Set<string> =>
-  new Set(
-    [...new Set([...state.fields.keys(), ...state.fieldDrafts.keys()])].filter(
-      (id) => !seesLinksOf(state, actor, id),
-    ),
+  new Set(columnIds(state).filter((id) => !seesLinksOf(state, actor, id)));
+
+// Every column, live or only drafted to be added, once.
+const columnIds = (state: ColumnsState): string[] => [
+  ...new Set([...state.fields.keys(), ...state.fieldDrafts.keys()]),
+];
+
+// Whether the actor sees a column, live or drafted to be added: the table it links to, and, but on a
+// table whose columns are all General, the strictest of its classes live and as its draft makes it.
+export function seesColumnIn(
+  state: ColumnsState,
+  actor: Actor,
+  id: string,
+): boolean {
+  const live = state.fields.get(id);
+  const field = drafted(live, state.fieldDrafts.get(id)) ?? live;
+  if (field === undefined || !seesLinksOf(state, actor, id)) return false;
+  if (policyOf(field.tableName).generalOnly) return true;
+  return seesSensitivity(
+    actor,
+    mostSensitive([
+      columnTier(state, field),
+      ...(live === undefined ? [] : [columnTier(state, live)]),
+    ]),
   );
+}
+
+// The columns, live or drafted to be added, the actor doesn't see, which a refusal mustn't name.
+export const hiddenColumns = (state: ColumnsState, actor: Actor): Set<string> =>
+  new Set(columnIds(state).filter((id) => !seesColumnIn(state, actor, id)));
 
 // Why a table's columns are all General, where they are.
 export const seenByAll = (tableName: unknown): string => {
@@ -471,36 +496,25 @@ export async function readColumnsOut(
   order: string[];
 }> {
   const state = read ?? (await readColumnsState(reader, actor.user.id));
-  const unseen = unseenColumns(state, actor);
   const ids = [
     ...[...state.fields]
       .filter(([, field]) => field.tableName === tableName)
       .map(([id]) => id),
     ...addedFields(state, tableName),
-  ].filter((id) => !unseen.has(id));
+  ].filter((id) => seesColumnIn(state, actor, id));
   const makers = await draftMakers(reader, "field", ids, everything, actor);
   const keys = await readKeyNumbers(reader, "column", ids);
-  const shown = ids.flatMap((id): Field[] => {
+  const shown = ids.map((id): Field => {
     const live = state.fields.get(id);
     const draft = state.fieldDrafts.get(id);
     // Every column read is live, or drafted to be added.
     const field = (drafted(live, draft) ?? live) as Recorded;
-    const tier = mostSensitive([
-      columnTier(state, field),
-      ...(live === undefined ? [] : [columnTier(state, live)]),
-    ]);
-    // Columns on the plan's tables are General, and shown to everyone who sees the table.
-    if (!policyOf(tableName).generalOnly && !seesSensitivity(actor, tier)) {
-      return [];
-    }
-    return [
-      {
-        ...toFieldOut(id, keyNumberOf(keys, id), field),
-        ...(draft === undefined
-          ? {}
-          : { draft: draftOut(live, draft, makers.get(id)) }),
-      },
-    ];
+    return {
+      ...toFieldOut(id, keyNumberOf(keys, id), field),
+      ...(draft === undefined
+        ? {}
+        : { draft: draftOut(live, draft, makers.get(id)) }),
+    };
   });
   if (tableName !== "people") {
     const shownIds = new Set(shown.map(({ id }) => id));
