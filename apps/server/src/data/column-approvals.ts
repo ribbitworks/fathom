@@ -26,6 +26,7 @@ import {
   draftedField,
   readColumnsState,
   seesLinksOf,
+  hiddenColumns,
 } from "./column-state.ts";
 import { columnMoved } from "./column-drafts.ts";
 import { appendColumn } from "./column-order.ts";
@@ -109,6 +110,7 @@ export async function approveColumnDrafts(
     ),
   };
   const dataClasses = await readDataClasses(transaction);
+  const hidden = hiddenColumns(state, actor);
   const made: Change[] = [];
   const addedTo = new Set<string>();
   for (const id of approved) {
@@ -117,7 +119,7 @@ export async function approveColumnDrafts(
     // A lookup goes live linking to its Record column's table as approved, whatever its draft held.
     const field = drafted && withLookupTable(state, drafted);
     if (field === undefined) {
-      refuseRemovingUsed(state, id, live?.name);
+      refuseRemovingUsed(state, id, live?.name, { hiddenUsers: hidden });
       if (await draftsUse(transaction, { column: id }, undefined)) {
         throw new ConflictError(
           "Drafts change a column drafted to be removed; approve or discard them first",
@@ -132,7 +134,7 @@ export async function approveColumnDrafts(
     // checked again as they are now.
     refuseUnusableColumns(state, field);
     refuseWorkingFromItself(asApproved, id, field);
-    refuseClassGap(state, id, field, dataClasses);
+    refuseClassGap(state, id, field, dataClasses, hidden);
     refuseUnapprovedInputs(state, field, approved);
     const after = columnRow(id, field);
     if (after.listId !== null) {
