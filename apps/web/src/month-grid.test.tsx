@@ -335,13 +335,8 @@ describe("a grid of months that doesn't hold today", () => {
         <OpenedGrid
           what="the months"
           reads={[]}
-          table={teamMonthsTable(
-            fictionalTeamMonths,
-            "both",
-            { today: gridNow, changesDates: false },
-            undefined,
-          )}
-          records={teamMonthRecords(fictionalTeamMonths, undefined, "both")}
+          table={teamMonthsTable(fictionalTeamMonths, gridNow, undefined)}
+          records={teamMonthRecords(fictionalTeamMonths)}
           actions={readOnlyMonthActions}
           canEdit={false}
           now={gridNow}
@@ -486,15 +481,12 @@ describe("a panel opening beside the grid", () => {
     timeChanged: () => false,
   };
   const range = { from: "2026-03", to: "2028-02" };
-  const records = teamMonthRecords(fictionalTeamMonths, undefined, "both");
+  const records = teamMonthRecords(fictionalTeamMonths);
   // The Feature teams table, counting each row it draws, by the record drawn.
   const drawn = vi.fn();
-  const base = teamMonthsTable(
-    fictionalTeamMonths,
-    "both",
-    { today: gridNow, changesDates: false },
-    [{ id: "p-blair", name: "Blair Fictional" }],
-  );
+  const base = teamMonthsTable(fictionalTeamMonths, gridNow, [
+    { id: "p-blair", name: "Blair Fictional" },
+  ]);
   const table: typeof base = {
     ...base,
     columnsFor: (...given) =>

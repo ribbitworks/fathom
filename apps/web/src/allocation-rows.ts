@@ -573,12 +573,9 @@ export function allocationMonthRecords({
   );
   const everyone = teamMonthRecords(
     teamMonths,
-    undefined,
-    "live",
     hireRows(chart, teamMonths.months),
-  ).flatMap((record) => {
-    const person = record.live ?? record;
-    return groupedRows<BaseRow>(
+  ).flatMap((person) =>
+    groupedRows<BaseRow>(
       {
         id: person.id,
         personId: person.personId,
@@ -597,8 +594,8 @@ export function allocationMonthRecords({
         months: teamMonths.months,
         grouping,
       },
-    );
-  });
+    ),
+  );
   const rows = (base: BaseRow, of: ReadonlyMap<string, Allocation[]>) => {
     const theirs = of.get(base.personId) ?? [];
     return (

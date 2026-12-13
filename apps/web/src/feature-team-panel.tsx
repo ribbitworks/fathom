@@ -22,7 +22,6 @@ import { expectedWords, formatMonth } from "./day-formats.ts";
 import {
   featureTeamsQuery,
   liveTeam,
-  membersChanged,
   plannedHireOrder,
   takesEffect,
   teamHireWords,
@@ -46,8 +45,6 @@ import { KeyAfter, RecordKey } from "./record-key.tsx";
 import { SidePanelFrame, sidePanelScroll } from "./side-panel.tsx";
 import {
   DraftedItem,
-  type DraftedPart,
-  DraftedPartItem,
   FilledIn,
   marksIn,
   useDraftView,
@@ -61,14 +58,14 @@ export const featureTeamPanelId = "feature-team-panel";
 const titleId = "feature-team-panel-title";
 
 export const noFeatureTeamEdits: FeatureTeamEdits = {
-  members: false,
+  leads: false,
   undated: false,
   dates: false,
 };
 
 export interface FeatureTeamEdits {
-  // Adds teams, and changes their members and leads, which take effect from the day shown.
-  members: boolean;
+  // Adds teams and changes their leads, which take effect from the day shown.
+  leads: boolean;
   // Renames, removes and colours teams, which take no date, so only on today's chart.
   undated: boolean;
   // Changes teams from an earlier day than today.
@@ -80,17 +77,11 @@ export interface FeatureTeamActions {
     request: FeatureTeamRequest,
     refused: (refusal: Refusal) => boolean,
   ) => void;
-  rename: (team: FeatureTeam, name: string) => void;
-  // A change of the lead or the members names the server's refusal under the row it was made in.
+  // A rename or change of the lead names the server's refusal under its row.
+  rename: (team: FeatureTeam, name: string, refused: RefusedIn) => void;
   lead: (
     team: FeatureTeam,
     leadId: string | null,
-    from: string | undefined,
-    refused: RefusedIn,
-  ) => void;
-  members: (
-    team: FeatureTeam,
-    change: { add: string[]; remove: string[] },
     from: string | undefined,
     refused: RefusedIn,
   ) => void;
@@ -110,16 +101,14 @@ export interface RefusedIn {
 }
 
 // A change made in one of the team's rows.
-type TeamChange = Partial<
-  Pick<FeatureTeamRequest, "name" | "leadId" | "members">
->;
+type TeamChange = Partial<Pick<FeatureTeamRequest, "name" | "leadId">>;
 
 // The team's own fields, so a panel holds no other kind of record.
 const onlyKind = "";
 
 const byName = new Intl.Collator(undefined, { sensitivity: "base" });
 
-// Everyone who may be chosen as a team's lead or member, by name: people, each described by their
+// Everyone who may be chosen as a team's lead, by name: people, each described by their
 // position and the team they are on or whom they report to, then planned hires, each by when it's
 // expected, after its position where its name isn't made from it.
 function teamChoices(people: readonly OrgChartPerson[]): Choice[] {
@@ -155,7 +144,7 @@ function teamChoices(people: readonly OrgChartPerson[]): Choice[] {
 const noneRemoving: ReadonlySet<string> = new Set();
 
 // Why a planned hire can't be chosen from the day shown, as the server would refuse it: one drafted
-// to be removed, or one not yet expected, which joins no earlier than its month's first day.
+// to be removed, or one not yet expected, which leads no earlier than its month's first day.
 function hireTurnedOff(
   people: readonly OrgChartPerson[],
   removing: ReadonlySet<string>,
@@ -172,7 +161,7 @@ function hireTurnedOff(
     if (removing.has(id)) return "Drafted to be removed";
     const month = expected.get(id);
     return month !== undefined && day < `${month}-01`
-      ? `Can't join before ${formatMonth(month)}`
+      ? `Can't lead before ${formatMonth(month)}`
       : undefined;
   };
 }
@@ -189,7 +178,8 @@ function hireMadeName(
   return ({ id }) => made.has(id);
 }
 
-// The rows the team's values are shown and changed in, offering everyone on the chart.
+// The rows the team's values are shown and changed in, offering everyone on the chart as its lead.
+// Allocations to its work make its members, so their row is read only.
 function teamColumns(
   people: readonly OrgChartPerson[],
   choices: Choice[],
@@ -217,22 +207,18 @@ function teamColumns(
       choiceTurnedOff: turnedOff,
       choiceFilledIn: filledIn,
     },
-    members: {
-      ...fieldColumn<FeatureTeam, TeamChange>("members", "choice", {
-        label: "Members",
-        required: false,
-        choices,
-        multiple: true,
-        emptyLabel: "None",
-      }),
-      change: (value) => ({ members: value as string[] }),
-      choiceTurnedOff: turnedOff,
-      choiceFilledIn: filledIn,
-    },
+    members: fieldColumn<FeatureTeam, TeamChange>("members", "choice", {
+      label: "Members",
+      required: false,
+      choices,
+      multiple: true,
+      emptyLabel: "None",
+      readOnly: true,
+    }),
   };
 }
 
-// The planned hires on a team, changed in its Members row, so with no pencil of their own.
+// The planned hires on a team, from their allocations as its people are.
 const plannedHiresColumn = {
   key: "plannedHires",
   label: "Planned hires",
@@ -281,22 +267,12 @@ function HireEntry({
   );
 }
 
-// Someone a draft adds to a team or takes off it, as the panel names them, and the draft that does.
-interface MemberMark {
-  named: ReactNode;
-  by: DraftLike;
-}
-
-type MarkOf = ((personId: string) => MemberMark | undefined) | undefined;
-
 function PeopleList({
   members,
   personOf,
-  markOf,
 }: {
   members: readonly string[];
   personOf: (personId: string) => TeamPerson;
-  markOf: MarkOf;
 }) {
   const sorted = members
     .map((personId) => ({ personId, person: personOf(personId) }))
@@ -305,7 +281,7 @@ function PeopleList({
     <ul className={classes.reports}>
       {sorted.map(({ personId, person }) => (
         <li key={personId}>
-          {markOf?.(personId)?.named ?? <MemberName person={person} />}
+          <MemberName person={person} />
         </li>
       ))}
     </ul>
@@ -314,43 +290,32 @@ function PeopleList({
 
 function HireList({
   hires,
-  markOf,
 }: {
   hires: readonly { personId: string; name: string; hire: TeamHire }[];
-  markOf: MarkOf;
 }) {
   return (
     <ul className={classes.spacedList}>
-      {[...hires].sort(plannedHireOrder).map(({ personId, name, hire }) => {
-        const mark = markOf?.(personId);
-        return (
-          <li key={personId}>
-            <HireEntry hire={hire} marked={mark?.by}>
-              {mark?.named ?? <MemberName person={{ name, hire }} />}
-            </HireEntry>
-          </li>
-        );
-      })}
+      {[...hires].sort(plannedHireOrder).map(({ personId, name, hire }) => (
+        <li key={personId}>
+          <HireEntry hire={hire}>
+            <MemberName person={{ name, hire }} />
+          </HireEntry>
+        </li>
+      ))}
     </ul>
   );
 }
 
-// A team's Members row lists its people alone; its planned hires, changed there too, have a row of
-// their own under it while it has any.
+// A team's Members row lists its people alone; its planned hires have a row of their own under it
+// while it has any.
 function MemberRows({
   column,
   members,
   personOf,
-  markOf,
-  changed,
-  editing,
 }: {
   column: Column<FeatureTeam, TeamChange>;
   members: readonly string[];
   personOf: (personId: string) => TeamPerson;
-  markOf: MarkOf;
-  changed?: Parameters<typeof Row>[0]["changed"];
-  editing: Parameters<typeof Row>[0]["editing"];
 }) {
   const people = members.filter(
     (personId) => personOf(personId).hire === undefined,
@@ -361,9 +326,9 @@ function MemberRows({
   });
   return (
     <>
-      <Row column={column} value={people} changed={changed} editing={editing}>
+      <Row column={column} value={people}>
         {people.length === 0 ? undefined : (
-          <PeopleList members={people} personOf={personOf} markOf={markOf} />
+          <PeopleList members={people} personOf={personOf} />
         )}
       </Row>
       {hires.length > 0 && (
@@ -371,7 +336,7 @@ function MemberRows({
           column={plannedHiresColumn}
           value={hires.map(({ personId }) => personId)}
         >
-          <HireList hires={hires} markOf={markOf} />
+          <HireList hires={hires} />
         </Row>
       )}
     </>
@@ -386,9 +351,9 @@ export function FeatureTeamPanel({
   team: FeatureTeam | undefined;
   // The day the chart shows, which changes take effect from, or undefined for today.
   day: string | undefined;
-  // Everyone on the org chart, who may be named and chosen as members.
+  // Everyone on the org chart, who may be named on it and chosen as its lead.
   people: readonly OrgChartPerson[];
-  // The planned hires among them a draft removes, which can't join or lead a team.
+  // The planned hires among them a draft removes, which can't lead a team.
   removing?: ReadonlySet<string>;
   edits: FeatureTeamEdits;
   show: Show;
@@ -403,7 +368,7 @@ export function FeatureTeamPanel({
   );
 }
 
-// A new team's name, lead and members, added together.
+// A new team's name and lead, added together.
 function NewFeatureTeamPanel({
   day,
   people,
@@ -420,8 +385,8 @@ function NewFeatureTeamPanel({
   onClose: () => void;
 }) {
   const [entered, setEntered] = useState<
-    Record<"name" | "leadId" | "members", string | string[]>
-  >({ name: "", leadId: [], members: [] });
+    Record<"name" | "leadId", string | string[]>
+  >({ name: "", leadId: [] });
   const { editingOf, unfinished, withRefused, refuseEntered } =
     useRecordEditing<FeatureTeam, TeamChange>();
   const choices = useMemo(() => teamChoices(people), [people]);
@@ -431,7 +396,7 @@ function NewFeatureTeamPanel({
     true,
     hireTurnedOff(people, removing, day ?? today()),
   );
-  const shownColumns = [columns.name, columns.leadId, columns.members];
+  const shownColumns = [columns.name, columns.leadId];
   const context: RecordEditingContext<FeatureTeam, TeamChange> = {
     id: newRecordId,
     kind: onlyKind,
@@ -444,18 +409,6 @@ function NewFeatureTeamPanel({
     },
   };
   const editing = editingOf(context);
-  const members = entered.members as string[];
-  // Members are chosen from the choices, so each has a name there.
-  const labels = new Map(choices.map(({ id, label }) => [id, label]));
-  const cards = new Map(people.map((person) => [person.id, person]));
-  // A planned hire chosen is one the chart draws, which says what its details show.
-  const personOf = (personId: string): TeamPerson => {
-    const name = String(labels.get(personId));
-    const card = cards.get(personId);
-    return card?.planned === undefined
-      ? { name }
-      : { name, hire: { keyNumber: card.keyNumber, ...card.planned } };
-  };
   return (
     <NewRecordPanel<FeatureTeam, TeamChange, FeatureTeamRequest>
       panelId={featureTeamPanelId}
@@ -468,7 +421,6 @@ function NewFeatureTeamPanel({
         request: () => ({
           name: (entered.name as string).trim(),
           leadId: (entered.leadId as string[])[0] ?? null,
-          members,
           ...(day === undefined ? {} : { from: day }),
         }),
       }}
@@ -491,19 +443,10 @@ function NewFeatureTeamPanel({
           value={entered.name}
           editing={editing(columns.name)}
         />
-      </RecordSection>
-      <RecordSection id="new-feature-team-members" title="Members">
         <Row
           column={columns.leadId}
           value={entered.leadId}
           editing={editing(columns.leadId)}
-        />
-        <MemberRows
-          column={columns.members}
-          members={members}
-          personOf={personOf}
-          markOf={undefined}
-          editing={editing(columns.members)}
         />
       </RecordSection>
     </NewRecordPanel>
@@ -536,10 +479,6 @@ function TeamDetails({
     TeamChange
   >();
   const choices = useMemo(() => teamChoices(people), [people]);
-  const offered = useMemo(
-    () => new Set(choices.map(({ id }) => id)),
-    [choices],
-  );
   const personOf = useMemo(() => teamPersonOf(team, people), [team, people]);
   const shown = show === "live" ? (liveTeam(team) ?? team) : team;
   const live = liveTeam(team);
@@ -551,7 +490,7 @@ function TeamDetails({
     ownDraft?.action === "changed" && ownDraft.changed.includes(key)
       ? ownDraft
       : undefined;
-  const changes = edits.members && show !== "live";
+  const changes = edits.leads && show !== "live";
   // The panel's buttons offer the team's own draft; deciding it is the Drafts page's.
   const teamOffer = draftOffer({
     hasDraft: draft !== undefined,
@@ -587,15 +526,11 @@ function TeamDetails({
     column: Column<FeatureTeam, TeamChange>,
     chosen: CellValue,
   ) => {
-    if (change.name !== undefined) actions.rename(team, change.name);
+    if (change.name !== undefined) {
+      actions.rename(team, change.name, refusedIn(column, chosen));
+    }
     if (change.leadId !== undefined) {
       actions.lead(team, change.leadId, day, refusedIn(column, chosen));
-    }
-    if (change.members !== undefined) {
-      const changed = membersChanged(shown.members, change.members, offered);
-      if (changed !== undefined) {
-        actions.members(team, changed, day, refusedIn(column, chosen));
-      }
     }
   };
   const context: RecordEditingContext<FeatureTeam, TeamChange> = {
@@ -610,47 +545,11 @@ function TeamDetails({
   };
   closeStale(context);
   const editing = editingOf(context);
-  const from = (drafted: FeatureTeamDraft, personId: string | undefined) =>
-    takesEffect(drafted, personId, day ?? today());
-  const wasMember = new Set(live?.members ?? []);
-  const leaving =
-    draft === undefined
-      ? []
-      : [...wasMember].filter((personId) => !shown.members.includes(personId));
-  // Without a draft, the team shown is the live one, so no one is added or removed.
-  const draftedAs = (personId: string): DraftedPart | undefined =>
-    leaving.includes(personId)
-      ? "removed"
-      : wasMember.has(personId)
-        ? undefined
-        : "added";
-  // A member a draft adds or takes off, with the draft's dot before them, struck through when taken
-  // off, as a record's parts are, and when the change takes effect, where that is not the day shown.
-  const memberMark = (
-    personId: string,
-    by: FeatureTeamDraft,
-  ): MemberMark | undefined => {
-    const drafted = draftedAs(personId);
-    if (drafted === undefined) return undefined;
-    return {
-      named: (
-        <DraftedPartItem draft={by} part={drafted} from={from(by, personId)}>
-          <MemberName person={personOf(personId)} />
-        </DraftedPartItem>
-      ),
-      by,
-    };
-  };
-  const members = [...shown.members, ...leaving];
-  const markOf =
-    draft === undefined
-      ? undefined
-      : (personId: string) => memberMark(personId, draft);
+  const from = (drafted: FeatureTeamDraft) =>
+    takesEffect(drafted, day ?? today());
   const lead = shown.leadId === null ? undefined : personOf(shown.leadId);
   const nameDraft = markedHere("name");
   const leadDraft = markedHere("leadId");
-  // Its members are marked one by one, except live only, where they are not drawn as parts.
-  const membersDraft = show === "live" ? markedHere("members") : undefined;
   return (
     <SidePanelFrame
       id={featureTeamPanelId}
@@ -712,7 +611,7 @@ function TeamDetails({
                   : {
                       live: columns.leadId.live(leadDraft),
                       draft: leadDraft,
-                      from: from(leadDraft, undefined),
+                      from: from(leadDraft),
                     }
               }
               editing={editing(columns.leadId)}
@@ -727,13 +626,8 @@ function TeamDetails({
             </Row>
             <MemberRows
               column={columns.members}
-              members={members}
+              members={shown.members}
               personOf={personOf}
-              markOf={markOf}
-              changed={
-                membersDraft === undefined ? undefined : { draft: membersDraft }
-              }
-              editing={editing(columns.members)}
             />
           </RecordSection>
           {changes && (

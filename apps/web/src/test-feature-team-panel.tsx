@@ -98,7 +98,7 @@ export const draft = (
 });
 
 export const everything: FeatureTeamEdits = {
-  members: true,
+  leads: true,
   undated: true,
   dates: true,
 };
@@ -112,7 +112,6 @@ export const actions = (): AskedActions => ({
   create: vi.fn(),
   rename: vi.fn(),
   lead: vi.fn(),
-  members: vi.fn(),
   removeTeam: vi.fn(),
   discard: vi.fn(),
   resubmit: vi.fn(),

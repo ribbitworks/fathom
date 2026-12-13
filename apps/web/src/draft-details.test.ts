@@ -501,8 +501,8 @@ describe("a draft's details", () => {
     expect(lines(hire(null))).toEqual(["Filled, by Fictional Editor"]);
   });
 
-  it("says which feature teams a fill's person joins and leads, from their start", () => {
-    // Given a hire on two teams, leading one, and leaving the other before its person starts
+  it("says which feature teams a fill's person leads, from their start", () => {
+    // Given a hire leading two teams, and handing one over before its person starts
     const team = (id: string, name: string) => ({ id, name, colour: null });
     const hire: Person = {
       id: "h2",
@@ -514,16 +514,14 @@ describe("a draft's details", () => {
       teamsCarried: [
         {
           team: team("t1", "Fictional Harbour"),
-          memberships: [{ member: true, fromDate: "2030-01-01" }],
           leads: [{ member: true, fromDate: "2030-01-01" }],
         },
         {
           team: team("t2", "Fictional Pier"),
-          memberships: [
+          leads: [
             { member: true, fromDate: "2030-01-01" },
             { member: false, fromDate: "2030-02-01" },
           ],
-          leads: [],
         },
       ],
       values: {},
@@ -560,20 +558,18 @@ describe("a draft's details", () => {
         personDraftFields(hire, filling, [], [], people),
       ).map(phraseText);
 
-    // Then the person joins and leads only the team the hire is still on, credited as the fill is
+    // Then the person leads only the team the hire still leads, credited as the fill is
     expect(lines([starter])).toEqual([
       "Filled with Fictional Starter, by Fictional Filler",
-      "Fictional Starter joins Fictional Harbour, by Fictional Filler",
       "Fictional Starter leads Fictional Harbour, by Fictional Filler",
     ]);
     // And the person is named as a value, as the fill's own line names them
-    const [, joins] = personDraftFields(hire, filling, [], [], [starter]);
-    expect(joins?.phrase?.[0]).toEqual({ value: "Fictional Starter" });
+    const [, leads] = personDraftFields(hire, filling, [], [], [starter]);
+    expect(leads?.phrase?.[0]).toEqual({ value: "Fictional Starter" });
     // And a reader who doesn't see who fills it is told of a person
     expect(lines([])).toEqual([
       "Filled, by Fictional Filler",
-      "Person joins Fictional Harbour, Fictional Pier, by Fictional Filler",
-      "Person leads Fictional Harbour, by Fictional Filler",
+      "Person leads Fictional Harbour, Fictional Pier, by Fictional Filler",
     ]);
   });
 

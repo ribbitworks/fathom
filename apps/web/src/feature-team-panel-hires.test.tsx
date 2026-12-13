@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for adding planned hires to a feature team in its panel, as members and as its lead: how
-// the pickers describe them, those turned off, the days a drafted hire shows, and the server's
-// refusals, named in the row they were chosen in.
+// Tests for planned hires in a feature team's panel, listed among its members and chosen as its
+// lead: how the lead picker describes them, those turned off, the day a drafted hire leads from, and
+// the server's refusals, named in the row they were chosen in.
 
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
@@ -110,7 +110,7 @@ describe("planned hires in a feature team's details", () => {
     ]);
   });
 
-  it("has no Planned hires row without planned hires, and never a pencil of its own", () => {
+  it("has no Planned hires row without planned hires, and no pencil", () => {
     const { unmount } = openPanel();
     expect(screen.queryByText("Planned hires")).toBeNull();
     unmount();
@@ -123,117 +123,78 @@ describe("planned hires in a feature team's details", () => {
     });
     expect(screen.getByText("Planned hires")).toBeDefined();
     expect(changeButton("Planned hires")).toBeNull();
-    expect(changeButton("Members")).not.toBeNull();
-  });
-
-  it("gives a planned hire a draft takes off the day of the draft alone", () => {
-    openPanel({
-      day: "2027-05-01",
-      shown: team({
-        members: ["m1", "m2"],
-        names: hireNames,
-        hires: teamHires,
-        hiresFrom: { hire: "2027-03-01" },
-        draft: draft({
-          changed: ["members"],
-          live: { members: ["m1", "m2", "hire"] },
-          hireDays: { hire: "2027-06-01" },
-        }),
-      }),
-    });
-    const [line] = hireLines();
-    expect(line).toContain(`from ${formatDay("2027-06-01")}, removed`);
-    expect(line).not.toContain(formatDay("2027-03-01"));
-  });
-
-  it("marks a planned hire a draft adds under Planned hires", () => {
-    openPanel({
-      shown: team({
-        members: ["m1", "m2", "hire"],
-        names: hireNames,
-        hires: teamHires,
-        draft: draft({ changed: ["members"], live: { members: ["m1", "m2"] } }),
-      }),
-    });
-    expect(memberLines()).toEqual(["Avery Fictional", "Blake Fictional"]);
-    expect(hireLines()).toEqual([
-      `Ellis Fictional #HIRE-9, addedExpected ${formatMonth("2027-06")}`,
-    ]);
+    expect(changeButton("Members")).toBeNull();
   });
 });
 
 describe("planned hires in a feature team's pickers", () => {
   it("offers them after people, each by when it's expected, after its position where its name isn't made from it", async () => {
     openPanel({ day: "2027-06-01" });
-    await userEvent.click(changeButton("Members") as HTMLElement);
+    await userEvent.click(changeButton("Feature lead") as HTMLElement);
     expect(optionNames().slice(-2)).toEqual([
       "Ellis FictionalFictional Engineer, expected Jun 2027",
       "Fictional Tester, TBD-7No target date",
     ]);
   });
 
-  it.each(["Members", "Feature lead"] as const)(
-    "names a planned hire in %s's picker by its position and ID in grey italics, as everywhere else",
-    async (label) => {
-      openPanel({ day: "2027-06-01" });
-      await userEvent.click(changeButton(label) as HTMLElement);
-      const made = screen.getByRole("option", { name: /^Fictional Tester/ });
-      const named = screen.getByRole("option", { name: /^Ellis Fictional/ });
-      expect(
-        within(made).getByText("Fictional Tester, TBD-7").getAttribute("style"),
-      ).toContain("italic");
-      expect(
-        within(named).getByText("Ellis Fictional").getAttribute("style") ?? "",
-      ).not.toContain("italic");
-    },
-  );
+  it("names a planned hire in the picker by its position and ID in grey italics, as everywhere else", async () => {
+    openPanel({ day: "2027-06-01" });
+    await userEvent.click(changeButton("Feature lead") as HTMLElement);
+    const made = screen.getByRole("option", { name: /^Fictional Tester/ });
+    const named = screen.getByRole("option", { name: /^Ellis Fictional/ });
+    expect(
+      within(made).getByText("Fictional Tester, TBD-7").getAttribute("style"),
+    ).toContain("italic");
+    expect(
+      within(named).getByText("Ellis Fictional").getAttribute("style") ?? "",
+    ).not.toContain("italic");
+  });
 
   it("finds a planned hire by the month it's expected", async () => {
     openPanel({ day: "2027-06-01" });
-    await userEvent.click(changeButton("Members") as HTMLElement);
+    await userEvent.click(changeButton("Feature lead") as HTMLElement);
     await userEvent.keyboard("jun 2027");
     expect(optionNames()).toEqual([
       "Ellis FictionalFictional Engineer, expected Jun 2027",
     ]);
   });
 
-  it("turns off a planned hire not yet expected on the day shown, saying from when it can join", async () => {
+  it("turns off a planned hire not yet expected on the day shown, saying from when it can lead", async () => {
     // Given the chart on a day before June 2027, when Ellis is expected
     const { asked } = openPanel({ day: "2027-05-01" });
 
-    // When Ellis is chosen in Members
-    await userEvent.click(changeButton("Members") as HTMLElement);
+    // When Ellis is chosen as the lead
+    await userEvent.click(changeButton("Feature lead") as HTMLElement);
     const ellis = screen.getByRole("option", { name: /^Ellis Fictional/ });
     await userEvent.click(ellis);
-    await userEvent.keyboard("{Enter}");
 
     // Then it is turned off with its reason, and nothing is saved
     expect(ellis.getAttribute("aria-disabled")).toBe("true");
-    expect(ellis.textContent).toBe("Ellis FictionalCan't join before Jun 2027");
-    expect(asked.members).not.toHaveBeenCalled();
+    expect(ellis.textContent).toBe("Ellis FictionalCan't lead before Jun 2027");
+    expect(asked.lead).not.toHaveBeenCalled();
   });
 
   it("lets the keyboard reach a turned-off hire, which Enter doesn't pick", async () => {
-    // Given the chart before June 2027, Ellis expected then, and Members' picker open on Ellis
+    // Given the chart before June 2027, Ellis expected then, and the lead picker open on Ellis
     const { asked } = openPanel({ day: "2027-05-01" });
-    await userEvent.click(changeButton("Members") as HTMLElement);
+    await userEvent.click(changeButton("Feature lead") as HTMLElement);
     await userEvent.keyboard("Ellis");
     const ellis = screen.getByRole("option", { name: /^Ellis Fictional/ });
 
     // When the arrow keys move onto it and Enter is pressed
     await userEvent.keyboard("{ArrowDown}");
-    const picker = screen.getByRole("textbox", { name: "Members" });
+    const picker = screen.getByRole("textbox", { name: "Feature lead" });
     await waitFor(() => {
       expect(picker.getAttribute("aria-activedescendant")).toBe(ellis.id);
     });
-    await userEvent.keyboard("{Enter}{Enter}");
+    await userEvent.keyboard("{Enter}");
 
     // Then it is the option the keyboard is on, read with its reason, and nothing is saved
     expect(ellis.getAttribute("aria-disabled")).toBe("true");
-    expect(asked.members).not.toHaveBeenCalled();
+    expect(asked.lead).not.toHaveBeenCalled();
   });
 
-  it("turns off a planned hire a draft removes, in the Feature lead picker too", async () => {
+  it("turns off a planned hire a draft removes", async () => {
     openPanel({ day: "2027-06-01", removing: new Set(["hire"]) });
     await userEvent.click(changeButton("Feature lead") as HTMLElement);
     const ellis = screen.getByRole("option", { name: /^Ellis Fictional/ });
@@ -241,64 +202,23 @@ describe("planned hires in a feature team's pickers", () => {
     expect(ellis.textContent).toBe("Ellis FictionalDrafted to be removed");
   });
 
-  it("leaves a planned hire already on the team free to be taken off, whatever the day", async () => {
-    const { asked } = openPanel({
-      day: "2027-05-01",
-      shown: team({
-        members: ["m1", "m2", "hire"],
-        names: hireNames,
-        hires: teamHires,
-      }),
-    });
-    await pick("Members", /^Ellis Fictional/);
-    await userEvent.keyboard("{Enter}");
-    expect(asked.members).toHaveBeenCalledWith(
-      expect.anything(),
-      { add: [], remove: ["hire"] },
-      "2027-05-01",
-      expect.objectContaining({ about: "members" }),
-    );
-  });
-
-  it("offers the same in New feature team, adding a hire as member and lead, listed under Planned hires", async () => {
+  it("offers the same in New feature team, adding a hire as its lead", async () => {
     const { asked } = openPanel({ shown: null, day: "2027-06-01" });
     await userEvent.type(
       screen.getByRole("textbox", { name: "Name" }),
       "Fictional Beacon",
     );
-    await pick("Members", /^Ellis Fictional/);
-    await userEvent.keyboard("{Enter}");
     await pick("Feature lead", /^Ellis Fictional/);
-    expect(hireLines()).toEqual([
-      `Ellis Fictional #HIRE-1Expected ${formatMonth("2027-06")}`,
-    ]);
     await userEvent.click(screen.getByRole("button", { name: "Add" }));
     expect(asked.create).toHaveBeenCalledWith(
-      {
-        name: "Fictional Beacon",
-        leadId: "hire",
-        members: ["hire"],
-        from: "2027-06-01",
-      },
+      { name: "Fictional Beacon", leadId: "hire", from: "2027-06-01" },
       expect.any(Function),
     );
   });
 });
 
-describe("adding planned hires in a feature team's panel", () => {
-  it("adds a planned hire as a member, from the day the chart shows", async () => {
-    const { asked } = openPanel({ day: "2027-06-01" });
-    await pick("Members", /^Ellis Fictional/);
-    await userEvent.keyboard("{Enter}");
-    expect(asked.members).toHaveBeenCalledWith(
-      team(),
-      { add: ["hire"], remove: [] },
-      "2027-06-01",
-      expect.objectContaining({ about: "members" }),
-    );
-  });
-
-  it("makes a planned hire not on the team its lead straight away", async () => {
+describe("a planned hire leading a feature team", () => {
+  it("makes a planned hire its lead straight away", async () => {
     const { asked } = openPanel();
     await pick("Feature lead", /^Fictional Tester, TBD-7/);
     expect(asked.lead).toHaveBeenCalledWith(
@@ -309,79 +229,39 @@ describe("adding planned hires in a feature team's panel", () => {
     );
   });
 
-  it("gives a planned hire a draft adds the day it joins, as a person's, unless it's the day shown", () => {
+  it("gives the day a drafted planned hire leads from, unless it's the day shown", () => {
     openPanel({
       shown: team({
-        members: ["m1", "m2", "tbd"],
         leadId: "tbd",
         names: hireNames,
         hires: teamHires,
         draft: draft({
-          changed: ["members", "leadId"],
-          live: { members: ["m1", "m2"], leadId: "m1" },
-          hireDays: { tbd: "2027-06-01" },
+          changed: ["leadId"],
+          live: { leadId: "m1" },
           hireLeadDay: "2027-06-01",
         }),
       }),
     });
-    expect(hireLines()).toEqual([
-      expect.stringContaining(`from ${formatDay("2027-06-01")}`),
-    ]);
     expect(rowText("Feature lead")).toContain(
       `from ${formatDay("2027-06-01")}`,
     );
   });
 
-  it("gives no day for a planned hire a draft adds from the day shown", () => {
+  it("gives no day for a planned hire a draft makes lead from the day shown", () => {
     openPanel({
       shown: team({
-        members: ["m1", "m2", "tbd"],
+        leadId: "tbd",
         names: hireNames,
         hires: teamHires,
-        draft: draft({
-          changed: ["members"],
-          live: { members: ["m1", "m2"] },
-        }),
+        draft: draft({ changed: ["leadId"], live: { leadId: "m1" } }),
       }),
     });
-    expect(hireLines()).toEqual([
-      "Fictional Tester, TBD-7 #HIRE-12, addedNo target date",
-    ]);
+    expect(rowText("Feature lead")).not.toContain("”, from");
   });
 });
 
 describe("the server's refusal of a planned hire in a team's panel", () => {
-  it("opens Members again on what was chosen, with the reason under it, and nothing else", async () => {
-    // Given a server that refuses the hire
-    const { asked } = openPanel({ day: "2027-06-01" });
-    let named: Promise<boolean> | undefined;
-    asked.members.mockImplementation((_team, _change, _from, refused) => {
-      named = answerLater(refused, { reason: cantJoin });
-    });
-
-    // When Ellis is added
-    await pick("Members", /^Ellis Fictional/);
-    await userEvent.keyboard("{Enter}");
-
-    // Then Members' picker is open again, holding Ellis, refused, with the reason under the row
-    expect(await named).toBe(true);
-    const picker = await screen.findByRole("textbox", { name: "Members" });
-    await waitFor(() => {
-      expect(document.activeElement).toBe(picker);
-    });
-    expect(picker.getAttribute("aria-invalid")).toBe("true");
-    expect(within(detailRow("Members")).getByText(cantJoin)).toBeDefined();
-    // The reason heads the open list too, which covers the row's line under the field
-    expect(screen.getAllByText(cantJoin)).toHaveLength(2);
-    expect(
-      screen
-        .getByRole("option", { name: /^Ellis Fictional/ })
-        .getAttribute("aria-selected"),
-    ).toBe("true");
-    expect(within(detailRow("Feature lead")).queryByText(cantJoin)).toBeNull();
-  });
-
-  it("names a refusal of the lead in Feature lead", async () => {
+  it("opens Feature lead again on what was chosen, with the reason under it", async () => {
     const { asked } = openPanel();
     let named: Promise<boolean> | undefined;
     asked.lead.mockImplementation((_team, _lead, _from, refused) => {
@@ -401,46 +281,43 @@ describe("the server's refusal of a planned hire in a team's panel", () => {
   });
 
   it("puts the value back and takes the reason away on Esc", async () => {
-    const { asked } = openPanel({ day: "2027-06-01" });
+    const { asked } = openPanel();
     let named: Promise<boolean> | undefined;
-    asked.members.mockImplementationOnce((_team, _change, _from, refused) => {
+    asked.lead.mockImplementationOnce((_team, _lead, _from, refused) => {
       named = answerLater(refused, { reason: cantJoin });
     });
-    await pick("Members", /^Ellis Fictional/);
-    await userEvent.keyboard("{Enter}");
+    await pick("Feature lead", /^Fictional Tester, TBD-7/);
     await named;
     await screen.findAllByText(cantJoin);
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByText(cantJoin)).toBeNull();
-    expect(rowText("Members")).not.toContain("Ellis");
+    expect(rowText("Feature lead")).toBe("Avery Fictional");
   });
 
   it("leaves a refusal to a notification once the panel is closed", async () => {
-    const { asked, unmount } = openPanel({ day: "2027-06-01" });
+    const { asked, unmount } = openPanel();
     let refused: RefusedIn | undefined;
-    asked.members.mockImplementation((_team, _change, _from, given) => {
+    asked.lead.mockImplementation((_team, _lead, _from, given) => {
       refused = given;
     });
-    await pick("Members", /^Ellis Fictional/);
-    await userEvent.keyboard("{Enter}");
+    await pick("Feature lead", /^Fictional Tester, TBD-7/);
     unmount();
-    expect(refused?.onRefused({ reason: cantJoin, field: "members" })).toBe(
+    expect(refused?.onRefused({ reason: cantJoin, field: "leadId" })).toBe(
       false,
     );
   });
 
   it("leaves a refusal to a notification while another value is being changed", async () => {
-    const { asked } = openPanel({ day: "2027-06-01" });
+    const { asked } = openPanel();
     let refused: RefusedIn | undefined;
-    asked.members.mockImplementation((_team, _change, _from, given) => {
+    asked.lead.mockImplementation((_team, _lead, _from, given) => {
       refused = given;
     });
-    await pick("Members", /^Ellis Fictional/);
-    await userEvent.keyboard("{Enter}");
+    await pick("Feature lead", /^Fictional Tester, TBD-7/);
     await userEvent.click(changeButton("Name") as HTMLElement);
     const name = await screen.findByRole("textbox", { name: "Name" });
 
-    expect(refused?.onRefused({ reason: cantJoin, field: "members" })).toBe(
+    expect(refused?.onRefused({ reason: cantJoin, field: "leadId" })).toBe(
       false,
     );
     await waitFor(() => {
@@ -450,13 +327,12 @@ describe("the server's refusal of a planned hire in a team's panel", () => {
   });
 
   it("leaves a refusal of a field the row doesn't show to a notification", async () => {
-    const { asked } = openPanel({ day: "2027-06-01" });
+    const { asked } = openPanel();
     let refused: RefusedIn | undefined;
-    asked.members.mockImplementation((_team, _change, _from, given) => {
+    asked.lead.mockImplementation((_team, _lead, _from, given) => {
       refused = given;
     });
-    await pick("Members", /^Ellis Fictional/);
-    await userEvent.keyboard("{Enter}");
+    await pick("Feature lead", /^Fictional Tester, TBD-7/);
     expect(refused?.onRefused({ reason: cantJoin, field: "name" })).toBe(false);
   });
 });

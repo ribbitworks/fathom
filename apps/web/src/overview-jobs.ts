@@ -331,12 +331,18 @@ export const overviewJobs: readonly JobTag[] = [
     help: ["engineering-manager", "workforce-administrator", "feature-lead"],
     tasks: [
       {
-        title: "Put Someone on a Team From a Month",
-        place: on("Capacity", "Feature teams"),
-        help: ["engineering-manager", "workforce-administrator"],
+        title: "Put Someone on a Team",
+        needs: ["allocations:edit"],
+        place: on("Capacity", "Allocations"),
+        help: ["engineering-manager"],
       },
       {
-        title: "Change a Team's Lead or Members",
+        title: "Check Who Is on a Team",
+        place: on("Capacity", "Feature teams"),
+        help: ["workforce-administrator"],
+      },
+      {
+        title: "Change a Team's Lead",
         place: on("Org chart", "Feature teams"),
         help: ["engineering-manager", "feature-lead"],
       },

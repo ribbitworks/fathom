@@ -31,21 +31,23 @@ afterEach(() => {
 });
 
 describe("a new feature team", () => {
-  it("is added with its name, trimmed, its lead and its members", async () => {
+  it("is added with its name, trimmed, and its lead", async () => {
     const { asked } = openPanel({ shown: null });
     await userEvent.type(
       screen.getByRole("textbox", { name: "Name" }),
       "  Fictional Beacon ",
     );
-    await pick("Members", /^Blake Fictional/);
-    await userEvent.click(screen.getByRole("option", { name: /^Avery/ }));
-    await userEvent.keyboard("{Enter}");
     await pick("Feature lead", /^Avery Fictional/);
     await userEvent.click(screen.getByRole("button", { name: "Add" }));
     expect(asked.create).toHaveBeenCalledWith(
-      { name: "Fictional Beacon", leadId: "m1", members: ["m1", "m2"] },
+      { name: "Fictional Beacon", leadId: "m1" },
       expect.any(Function),
     );
+  });
+
+  it("asks for no members, which allocations make", () => {
+    openPanel({ shown: null });
+    expect(changeButton("Members")).toBeNull();
   });
 
   it("names the server's refusal under Name, with focus in it", async () => {
@@ -93,12 +95,7 @@ describe("a new feature team", () => {
     );
     await userEvent.click(screen.getByRole("button", { name: "Add" }));
     expect(asked.create).toHaveBeenCalledWith(
-      {
-        name: "Fictional Beacon",
-        leadId: null,
-        members: [],
-        from: "2027-05-01",
-      },
+      { name: "Fictional Beacon", leadId: null, from: "2027-05-01" },
       expect.any(Function),
     );
   });
@@ -157,7 +154,11 @@ describe("a feature team's panel", () => {
     expect((name as HTMLInputElement).value).toBe("Fictional Lighthouse");
     await userEvent.clear(name);
     await userEvent.type(name, " Fictional Pier {Enter}");
-    expect(asked.rename).toHaveBeenCalledWith(team(), "Fictional Pier");
+    expect(asked.rename).toHaveBeenCalledWith(
+      team(),
+      "Fictional Pier",
+      expect.objectContaining({ about: "name" }),
+    );
   });
 
   it("renames nothing on Esc", async () => {
@@ -180,7 +181,7 @@ describe("a feature team's panel", () => {
     expect(asked.rename).not.toHaveBeenCalled();
   });
 
-  it("offers None first, then each person who may lead, with their position and the team they are on or whom they report to, then each planned hire, by when it's expected or why it can't join yet", async () => {
+  it("offers None first, then each person who may lead, with their position and the team they are on or whom they report to, then each planned hire, by when it's expected or why it can't lead yet", async () => {
     openPanel();
     await userEvent.click(changeButton("Feature lead") as HTMLElement);
     expect(optionNames()).toEqual([
@@ -191,7 +192,7 @@ describe("a feature team's panel", () => {
       "Drew Fictional",
       "Robin FictionalFictional Director",
       "Sasha FictionalFictional Manager",
-      "Ellis FictionalCan't join before Jun 2027",
+      "Ellis FictionalCan't lead before Jun 2027",
       "Fictional Tester, TBD-7No target date",
     ]);
   });
@@ -220,7 +221,7 @@ describe("a feature team's panel", () => {
 
   it("finds people by their position and the team they are on", async () => {
     openPanel();
-    await userEvent.click(changeButton("Members") as HTMLElement);
+    await userEvent.click(changeButton("Feature lead") as HTMLElement);
     await userEvent.keyboard("harbour");
     expect(optionNames()).toEqual([
       "Avery FictionalFictional Engineer, Fictional Harbour Crew",
@@ -228,70 +229,26 @@ describe("a feature team's panel", () => {
     ]);
   });
 
-  it("adds and removes members together, from today", async () => {
-    const { asked } = openPanel();
-    await userEvent.click(changeButton("Members") as HTMLElement);
-    await userEvent.click(screen.getByRole("option", { name: /^Casey/ }));
-    await userEvent.click(screen.getByRole("option", { name: /^Blake/ }));
-    await userEvent.keyboard("{Enter}");
-    expect(asked.members).toHaveBeenCalledWith(
-      team(),
-      { add: ["p1"], remove: ["m2"] },
-      undefined,
-      expect.objectContaining({ about: "members" }),
-    );
-  });
-
-  it("saves nothing when the members chosen are those already on the team", async () => {
-    const { asked } = openPanel();
-    await userEvent.click(changeButton("Members") as HTMLElement);
-    await userEvent.click(screen.getByRole("option", { name: /^Blake/ }));
-    await userEvent.click(screen.getByRole("option", { name: /^Blake/ }));
-    await userEvent.keyboard("{Enter}");
-    expect(asked.members).not.toHaveBeenCalled();
-  });
-
-  it("keeps members it does not offer, such as someone the reader does not see", async () => {
-    const { asked } = openPanel({
-      shown: team({
-        members: ["m1", "starting"],
-        names: { starting: "Ellis Fictional" },
-      }),
-    });
-    await userEvent.click(changeButton("Members") as HTMLElement);
-    await userEvent.click(screen.getByRole("option", { name: /^Casey/ }));
-    await userEvent.keyboard("{Enter}");
-    expect(asked.members).toHaveBeenCalledWith(
-      expect.anything(),
-      { add: ["p1"], remove: [] },
-      undefined,
-      expect.objectContaining({ about: "members" }),
-    );
+  it("lists its members with no way to change them", () => {
+    openPanel();
+    expect(memberLines()).toEqual(["Avery Fictional", "Blake Fictional"]);
+    expect(changeButton("Members")).toBeNull();
   });
 
   it("does not offer someone who has left", async () => {
     openPanel();
-    await userEvent.click(changeButton("Members") as HTMLElement);
+    await userEvent.click(changeButton("Feature lead") as HTMLElement);
     expect(optionNames().join()).not.toMatch(/Gale/);
   });
 
-  it("makes changes from the day the chart shows", async () => {
+  it("changes the lead from the day the chart shows", async () => {
     const { asked } = openPanel({ day: "2027-05-01" });
     await pick("Feature lead", /^Blake Fictional/);
-    await userEvent.click(changeButton("Members") as HTMLElement);
-    await userEvent.click(screen.getByRole("option", { name: /^Casey/ }));
-    await userEvent.keyboard("{Enter}");
     expect(asked.lead).toHaveBeenCalledWith(
       team(),
       "m2",
       "2027-05-01",
       expect.objectContaining({ about: "leadId" }),
-    );
-    expect(asked.members).toHaveBeenCalledWith(
-      team(),
-      { add: ["p1"], remove: [] },
-      "2027-05-01",
-      expect.objectContaining({ about: "members" }),
     );
   });
 
@@ -330,18 +287,13 @@ describe("a feature team's draft in its panel", () => {
   const drafted = team({
     name: "Fictional Drafted",
     leadId: "m2",
-    members: ["m2", "p1"],
     draft: draft({
-      changed: ["name", "leadId", "members"],
-      live: {
-        name: "Fictional Lighthouse",
-        leadId: "m1",
-        members: ["m1", "m2"],
-      },
+      changed: ["name", "leadId"],
+      live: { name: "Fictional Lighthouse", leadId: "m1" },
     }),
   });
 
-  it("gives each drafted value with its live one, and marks the members it adds and removes", () => {
+  it("gives each drafted value with its live one, leaving the members unmarked", () => {
     openPanel({ shown: drafted });
     expect(rowText("Name")).toBe(
       "Fictional Drafted, Draft: changed from “Fictional Lighthouse”Fictional Lighthouse, live",
@@ -349,43 +301,30 @@ describe("a feature team's draft in its panel", () => {
     expect(rowText("Feature lead")).toBe(
       "Blake Fictional, Draft: changed from “Avery Fictional”Avery Fictional, live",
     );
-    expect(memberLines()).toEqual([
-      "Avery Fictional, removed",
-      "Blake Fictional",
-      "Casey Fictional, added",
-    ]);
+    expect(memberLines()).toEqual(["Avery Fictional", "Blake Fictional"]);
     expect(
       screen.getByRole("button", { name: "Discard draft…" }),
     ).toBeDefined();
     expect(screen.queryByRole("button", { name: "Resubmit" })).toBeNull();
   });
 
-  it("says when each change takes effect where it is not the day shown", () => {
+  it("says when the change of lead takes effect where it is not the day shown", () => {
     openPanel({
       shown: team({
         ...drafted,
-        draft: {
-          ...drafted.draft,
-          days: { p1: "2027-05-01", m1: "2027-06-01" },
-          leadDay: "2027-04-01",
-        },
+        draft: { ...drafted.draft, leadDay: "2027-04-01" },
       } as FeatureTeam),
       day: "2027-05-01",
     });
-    expect(memberLines()).toEqual([
-      `Avery Fictional from ${formatDay("2027-06-01")}, removed`,
-      "Blake Fictional",
-      "Casey Fictional, added",
-    ]);
     expect(rowText("Feature lead")).toContain(
       `Draft: changed from “Avery Fictional”, from ${formatDay("2027-04-01")}`,
     );
   });
 
-  it("gives the day of a change given no day, on another day shown", () => {
+  it("gives the day of a change of lead given no day, on another day shown", () => {
     openPanel({ shown: drafted, day: "2027-06-01" });
-    expect(memberLines()).toContain(
-      `Avery Fictional from ${formatDay("2027-03-10")}, removed`,
+    expect(rowText("Feature lead")).toContain(
+      `from ${formatDay("2027-03-10")}`,
     );
   });
 
@@ -397,24 +336,6 @@ describe("a feature team's draft in its panel", () => {
     });
     expect(rowText("Feature lead")).toBe(
       "Avery Fictional, Draft: filled in, live, empty",
-    );
-  });
-
-  it("leaves a rejected draft's reason out of when a member's change takes effect", () => {
-    openPanel({
-      shown: team({
-        ...drafted,
-        draft: {
-          ...drafted.draft,
-          state: "rejected",
-          reason: "Fictional reason",
-          days: { m1: "2027-06-01" },
-        },
-      } as FeatureTeam),
-      day: "2027-05-01",
-    });
-    expect(memberLines()).toContain(
-      `Avery Fictional from ${formatDay("2027-06-01")}, removed, rejected`,
     );
   });
 
@@ -476,10 +397,9 @@ describe("a feature team's panel read only", () => {
     openPanel({
       shown: team({
         name: "Fictional Drafted",
-        members: ["m1", "p1"],
         draft: draft({
-          changed: ["name", "members"],
-          live: { name: "Fictional Lighthouse", members: ["m1", "m2"] },
+          changed: ["name"],
+          live: { name: "Fictional Lighthouse" },
         }),
       }),
       show: "live",

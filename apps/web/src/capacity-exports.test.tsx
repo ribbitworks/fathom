@@ -145,7 +145,7 @@ describe("Exporting Capacity's Allocations under a feature's rename", () => {
 });
 
 describe("Exporting Capacity's Feature teams", () => {
-  it("asks about the dates and feature team dates, then writes a column per month, recorded as Feature teams", async () => {
+  it("asks about the dates, then writes a column per month, recorded as Feature teams", async () => {
     // Given the fictional people's teams month by month
     const files = savedFiles();
     answer({
@@ -159,12 +159,12 @@ describe("Exporting Capacity's Feature teams", () => {
     // When the grid is exported
     const { question, lines } = await exported(files);
 
-    // Then the question names the dates and feature team dates, and the file a column per month
-    expect(question).toContain("Start date, End date, Feature team dates");
+    // Then the question names the dates, and the file a column per month
+    expect(question).toContain("(Start date, End date)");
     expect(lines[0]).toMatch(/^Draft,Change,Person,.*Mar 2027,/u);
     expect(sentExport()).toMatchObject({
       table: "feature-teams",
-      details: ["startDate", "endDate", "featureTeamDates"],
+      details: ["startDate", "endDate"],
     });
   });
 });

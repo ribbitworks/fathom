@@ -7,7 +7,7 @@
 import {
   carriedByFill,
   type HireFill,
-  joinedAndLed,
+  ledByFill,
   leftBy,
   type List,
   type Person,
@@ -129,56 +129,40 @@ export const managerChange = (
 // The id a fill's person goes by until they're added, or when the reader doesn't see them.
 export const newPersonId = "new-person";
 
-// A feature team a fill puts its person on, or has them lead, from a day.
+// A feature team a fill has its person lead, from a day.
 export interface TeamTakenOn {
   team: PersonFeatureTeam;
   from: string;
 }
 
 // Whom a fill would make of the hire: someone already in Fathom, or a new person, and when they
-// start, if a day is known, and the feature teams they're on today.
+// start, if a day is known.
 export interface FillingPerson {
   id: string;
   startDate: string | null;
-  teams: readonly PersonFeatureTeam[];
 }
 
-// The feature teams a planned hire's person joins and leads once the fill is approved, each from
-// its first day, as the server carries them, judged as if approved today. A team the person is on
-// today keeps them as they are, so they don't join it.
+// The feature teams a planned hire's person leads once the fill is approved, each from its first
+// day, as the server carries them, judged as if approved today.
 export function teamsTakenOn(
   hire: Pick<Person, "teamsCarried">,
   person: FillingPerson,
   day: string,
-): { joins: TeamTakenOn[]; leads: TeamTakenOn[] } {
+): TeamTakenOn[] {
   const teams = hire.teamsCarried ?? [];
-  const { joins, leads } = joinedAndLed(
+  const led = ledByFill(
     carriedByFill(
       {
-        memberships: teams.flatMap(({ team, memberships }) =>
-          memberships.map((record) => ({ teamId: team.id, ...record })),
-        ),
-        leads: teams.flatMap(({ team, leads: led }) =>
-          led.map((record) => ({ teamId: team.id, ...record })),
+        leads: teams.flatMap(({ team, leads }) =>
+          leads.map((record) => ({ teamId: team.id, ...record })),
         ),
       },
-      {
-        id: person.id,
-        startDate: person.startDate,
-        teams: person.teams.map(({ id }) => ({
-          teamId: id,
-          member: true,
-          fromDate: day,
-        })),
-      },
+      person,
       day,
     ),
-    person.id,
   );
-  const taken = (days: ReadonlyMap<string, string>) =>
-    teams.flatMap(({ team }): TeamTakenOn[] => {
-      const from = days.get(team.id);
-      return from === undefined ? [] : [{ team, from }];
-    });
-  return { joins: taken(joins), leads: taken(leads) };
+  return teams.flatMap(({ team }): TeamTakenOn[] => {
+    const from = led.get(team.id);
+    return from === undefined ? [] : [{ team, from }];
+  });
 }

@@ -45,7 +45,7 @@ export interface DraftField {
   // The field's key, as the draft names it: a detail's name or a column's identifier.
   key: string;
   field: ChangedField;
-  // Its own words, for a line that isn't a field's change, such as what a fill's person joins.
+  // Its own words, for a line that isn't a field's change, such as what a fill's person leads.
   phrase?: Phrase;
 }
 
@@ -279,43 +279,31 @@ function comingColumnField(
   );
 }
 
-// The feature teams a fill has its person join and lead once approved, by name, judged from the
-// person filling it where the people given hold them, as the fill form shows them, and credited as
-// the fill is.
+// The feature teams a fill has its person lead once approved, by name, judged from the person
+// filling it where the people given hold them, as the fill form shows them, and credited as the fill
+// is.
 function takenOnFields(
   hire: Person,
   people: readonly Person[] | undefined,
 ): DraftField[] {
   const filler = people?.find(({ id }) => id === hire.filler);
-  const { joins, leads } = teamsTakenOn(
+  const leads = teamsTakenOn(
     hire,
-    {
-      id: filler?.id ?? newPersonId,
-      startDate: filler?.startDate ?? null,
-      teams: filler?.featureTeams ?? [],
-    },
+    { id: filler?.id ?? newPersonId, startDate: filler?.startDate ?? null },
     today(),
   );
+  if (leads.length === 0) return [];
   // The filler's name is marked as a value, as the fill's own line marks it.
   const who: Phrase[number] =
     filler === undefined ? "Person" : { value: filler.preferredName };
-  return (
-    [
-      ["joins", joins],
-      ["leads", leads],
-    ] as const
-  ).flatMap(([verb, teams]): DraftField[] => {
-    const names = teams.map(({ team }) => team.name);
-    return teams.length === 0
-      ? []
-      : [
-          {
-            key: "filledBy",
-            field: { field: verb, oldValue: null, newValue: names },
-            phrase: [who, ` ${verb} `, { value: names.join(", ") }],
-          },
-        ];
-  });
+  const names = leads.map(({ team }) => team.name);
+  return [
+    {
+      key: "filledBy",
+      field: { field: "leads", oldValue: null, newValue: names },
+      phrase: [who, " leads ", { value: names.join(", ") }],
+    },
+  ];
 }
 
 // What a person's draft changes, field by field, as the change history words it: each built-in
@@ -359,7 +347,7 @@ export function personDraftFields(
   };
   return draft.changed.flatMap((key): DraftField[] => {
     // Only a planned hire's draft fills it, naming the person only to those who see them, then the
-    // feature teams the person joins and leads, to those who see feature teams.
+    // feature teams the person leads, to those who see feature teams.
     if (key === "filledBy") {
       return [
         {
