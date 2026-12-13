@@ -482,7 +482,12 @@ export function ReleasesPage({
     added: addedTo[table],
     canEdit: editsColumns,
     actions: {
-      ...columnDraftActions(table, changes, askDiscard),
+      ...columnDraftActions(
+        table,
+        changes,
+        askDiscard,
+        withStreamColumns(table),
+      ),
       editColumn: (field) => {
         setDialogTable(table);
         columnDialog.open({ kind: "edit", field });

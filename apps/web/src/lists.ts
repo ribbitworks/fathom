@@ -235,7 +235,7 @@ export function nameProblem(
 
 // The lists with the drafts chosen taken back: a list or choice only drafted to be added is left out,
 // each list and choice has its live values back, and the choices their live order.
-function withDraftsUndone(
+export function listsWithDraftsUndone(
   lists: readonly List[],
   undone: (draft: { state: string }) => boolean,
 ): List[] {
@@ -292,7 +292,7 @@ function withDraftsUndone(
 
 // Every list as it is live, without drafts.
 export const liveLists = (lists: readonly List[]): List[] =>
-  withDraftsUndone(lists, () => true);
+  listsWithDraftsUndone(lists, () => true);
 
 // Why another approver must decide some drafts: one of them is of a list, a choice or a list's
 // order whose list the role may not change, as unchangeableLists gives, or undefined when none is.
@@ -338,7 +338,7 @@ export function unchangeableLists(
 // drafts are taken back, since they are not on their way to being approved, and the lists and
 // choices drafted to be removed are left out.
 export function draftedLists(lists: readonly List[]): List[] {
-  return withDraftsUndone(lists, ({ state }) => state === "rejected")
+  return listsWithDraftsUndone(lists, ({ state }) => state === "rejected")
     .filter((list) => list.draft?.action !== "deleted")
     .map((list) => ({
       ...list,

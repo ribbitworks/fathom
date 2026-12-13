@@ -419,7 +419,7 @@ export function PeoplePage({
       onDecision: decisionDialog.open,
       from,
     }),
-    ...columnDraftActions("people", changes, askDiscard),
+    ...columnDraftActions("people", changes, askDiscard, withPeopleColumns),
     editColumn: (field) => {
       columnDialog.open({ kind: "edit", field });
     },

@@ -24,6 +24,7 @@ import {
 } from "./discard-question.tsx";
 import { useDialogState } from "./dialog-actions.tsx";
 import { focusSoon } from "./focus.ts";
+import { liveFields } from "./live-records.ts";
 import { MoveClassModal, showMoved } from "./move-class-dialog.tsx";
 import { discardColumnDraft, resubmitColumnDraft } from "./column-requests.ts";
 import {
@@ -50,10 +51,12 @@ type ColumnSaving<Data> = Pick<
 
 export const useColumnDialog = () => useDialogState<Dialog>();
 
+// A column's draft discarded shows the column as it is live at once, gone where the draft adds it.
 export function columnDraftActions<Data>(
   table: ColumnTable,
   { save, undoable, done }: ColumnSaving<Data>,
   askDiscard: AskDiscard,
+  withColumns: WithColumns<Data>,
 ) {
   return {
     discardColumn: (field: Pick<Field, "id" | "name" | "draft">) => {
@@ -67,7 +70,12 @@ export function columnDraftActions<Data>(
         {
           save: (failure, onSaved) => {
             save({
-              next: (data) => data,
+              next: (data) =>
+                withColumns(data, ({ fields }) => ({
+                  fields: fields.flatMap((other) =>
+                    other.id === field.id ? liveFields([other]) : [other],
+                  ),
+                })),
               save: () => discardColumnDraft(field.id, table),
               failure,
               onSaved,

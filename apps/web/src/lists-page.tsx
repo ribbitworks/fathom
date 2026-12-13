@@ -41,7 +41,7 @@ import {
   selectionOf,
 } from "./list-drafts.tsx";
 import { entryNameId, rowId } from "./choice-ids.ts";
-import { reordered, withList, withoutField } from "./list-changes.ts";
+import { reordered, withList } from "./list-changes.ts";
 import { type ChoiceActions, ListPanel, titleId } from "./list-panel.tsx";
 import {
   addChoices,
@@ -55,6 +55,7 @@ import {
   listKindName,
   listKindSchema,
   listsQuery,
+  listsWithDraftsUndone,
   liveLists,
   unchangeableLists,
   listRefusal,
@@ -412,30 +413,17 @@ export function ListsPage({
     return { kind: what.kind, listId: what.list.id };
   };
 
-  // The lists as they will be once a draft is discarded, before the server says so: a record only
-  // drafted to be added goes, and the rest lose their drafts until the lists are reloaded.
+  // The lists as they will be once a draft is discarded, before the server says so: as the draft
+  // keeps them live, a record only drafted to be added gone.
   const withoutDraft = (current: List[], what: DraftOn): List[] => {
-    if (what.kind === "list") {
-      return what.list.draft?.action === "created"
-        ? current.filter((other) => other.id !== what.list.id)
-        : withList(current, what.list.id, (list) =>
-            withoutField(list, "draft"),
-          );
-    }
-    return withList(current, what.list.id, (list) => {
-      if (what.kind === "order") return withoutField(list, "orderDraft");
-      return {
-        ...list,
-        choices:
-          what.choice.draft?.action === "created"
-            ? list.choices.filter((other) => other.id !== what.choice.id)
-            : list.choices.map((other) =>
-                other.id === what.choice.id
-                  ? withoutField(other, "draft")
-                  : other,
-              ),
-      };
-    });
+    const list = current.find((other) => other.id === what.list.id);
+    const draft =
+      what.kind === "choice"
+        ? list?.choices.find((other) => other.id === what.choice.id)?.draft
+        : what.kind === "order"
+          ? list?.orderDraft
+          : list?.draft;
+    return listsWithDraftsUndone(current, (each) => each === draft);
   };
 
   const publishDraft = usePublishDraft();
