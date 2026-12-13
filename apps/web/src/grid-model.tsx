@@ -257,9 +257,12 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
       ? holdingNothing(column)
       : inViewUnits(column, asked),
   );
+  const liveColumnsByKey = new Map(
+    liveColumns.map((column) => [column.key, column]),
+  );
   // Both are made from the same fields, so every column has its live one.
   const liveColumn = (column: Column<Rec, Change>) =>
-    liveColumns.find(({ key }) => key === column.key) as Column<Rec, Change>;
+    liveColumnsByKey.get(column.key) as Column<Rec, Change>;
 
   const allColumns =
     asked.show === "live"
