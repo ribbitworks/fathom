@@ -74,7 +74,7 @@ const nextMonth = (() => {
   const names = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
   return {
     typed: `${String(year)}-${String(month + 1).padStart(2, "0")}-01`,
-    shown: `${String(names[month])} 1, ${String(year)}`,
+    shown: `${String(names.at(month))} 1, ${String(year)}`,
   };
 })();
 
