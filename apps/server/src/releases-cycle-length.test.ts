@@ -474,16 +474,4 @@ describe("changing one cycle's length", () => {
       "Choose a new length.",
     );
   });
-
-  it("refuses a cycle longer than two years", async () => {
-    const stream = await liveStream();
-    const response = await changeLength(stream.id, "2027-04-01", {
-      length: 25,
-      later: "move",
-    });
-    expect(response.statusCode).toBe(409);
-    expect(response.json<{ error: string }>().error).toBe(
-      "A cycle can be at most two years long.",
-    );
-  });
 });

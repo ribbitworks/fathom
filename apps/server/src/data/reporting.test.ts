@@ -1,10 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for who a person is shown reporting to, where a drafted line goes, and the days a line can't
-// start on.
+// Tests for who a person is shown reporting to, where a drafted line goes, the days a line can't
+// start on, and the loops a line would close.
 
 import { describe, expect, it } from "vitest";
-import { draftedLines, lineDayRefusal, shownReporting } from "./reporting.ts";
+import {
+  closesLoop,
+  draftedLines,
+  lineDayRefusal,
+  shownReporting,
+} from "./reporting.ts";
 
 describe("who a person is shown reporting to", () => {
   const today = "2026-06-15";
@@ -141,5 +146,74 @@ describe("the days a line can't start on", () => {
     ],
   ])("refuse %s accordingly", (_, person, from, plansLater, refused) => {
     expect(lineDayRefusal(person, from, today, plansLater)).toBe(refused);
+  });
+});
+
+describe("the loops a wanted line would close", () => {
+  const today = "2026-06-15";
+  const line = (managerId: string | null, fromDate: string) => ({
+    managerId,
+    fromDate,
+  });
+
+  it.each([
+    ["while the manager still reports to them", "2025-01-01", true],
+    ["once the manager no longer does", "2025-07-01", false],
+  ])("finds a loop on any day from the line's start, %s", (_, from, loops) => {
+    // Given the middle reporting to the top, then to someone else from June 2025
+    const seen = new Map([
+      ["middle", [line("top", "2024-01-01"), line("later", "2025-06-01")]],
+    ]);
+
+    // Then the top reporting to the middle closes a loop until June
+    expect(
+      closesLoop(seen, [], { id: "top", managerId: "middle", from }, today),
+    ).toBe(loops);
+  });
+
+  it("counts a draft that only moves a line's date", () => {
+    // Given the report under the manager until a line with no manager, which a draft moves to September
+    const live = [line("manager", "2024-03-01"), line(null, "2025-01-01")];
+    const seen = new Map([
+      ["report", draftedLines(live, { managerFrom: "2025-09-01" }, today)],
+    ]);
+
+    // Then the manager reporting to the report from June closes a loop
+    const wanted = { id: "manager", managerId: "report", from: "2025-06-01" };
+    expect(closesLoop(seen, [], wanted, today)).toBe(true);
+  });
+
+  it("counts a draft that changes only the manager, keeping the line's date", () => {
+    // Given both under the top, and the first drafted to the second from the same day
+    const second = [line("top", "2024-01-01")];
+    const seen = new Map([
+      [
+        "first",
+        draftedLines(
+          [line("top", "2024-01-01")],
+          { managerId: "second", managerFrom: "2024-01-01" },
+          today,
+        ),
+      ],
+      ["second", second],
+    ]);
+
+    // Then the second reporting to the first closes a loop
+    const wanted = { id: "second", managerId: "first", from: "2024-02-01" };
+    expect(closesLoop(seen, second, wanted, today)).toBe(true);
+  });
+
+  it("finds a loop in the gap left when a line moves later", () => {
+    // Given the manager under the report until September, and the report under the manager from October
+    const own = [line("report", "2025-06-01"), line(null, "2025-09-01")];
+    const seen = new Map([
+      ["manager", own],
+      ["report", [line("manager", "2025-10-01")]],
+    ]);
+
+    // Then moving the manager's line with no manager to November puts their line to the report back
+    // in force for October
+    const wanted = { id: "manager", managerId: null, from: "2025-11-01" };
+    expect(closesLoop(seen, own, wanted, today)).toBe(true);
   });
 });

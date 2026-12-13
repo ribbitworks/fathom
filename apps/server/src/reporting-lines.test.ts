@@ -343,63 +343,6 @@ describe("a reporting line", () => {
     expect(await linesOf(loner)).toEqual([]);
   });
 
-  it("refuses a loop on any day from the date a line starts, not only today", async () => {
-    const top = await person();
-    const middle = await person();
-    const later = await person();
-    await reportsTo(middle, top, "2024-01-01");
-    await reportsTo(middle, later, "2025-06-01");
-    // The top reporting to the middle from January 2025 makes a loop until June.
-    expect(
-      (await change(top, { managerId: middle, managerFrom: "2025-01-01" }))
-        .statusCode,
-    ).toBe(400);
-    expect(
-      (await change(top, { managerId: middle, managerFrom: "2025-07-01" }))
-        .statusCode,
-    ).toBe(200);
-  });
-
-  it("counts a draft that only moves a line's date when looking for loops", async () => {
-    const manager = await person();
-    const report = await person();
-    await reportsTo(report, manager, "2024-03-01");
-    await reportsTo(report, null, "2025-01-01");
-    // Moving the line with no manager to September keeps the report under the manager until then.
-    await changed(report, { managerFrom: "2025-09-01" });
-    expect(
-      (await change(manager, { managerId: report, managerFrom: "2025-06-01" }))
-        .statusCode,
-    ).toBe(400);
-  });
-
-  it("counts a draft that changes only the manager, keeping the line's date, when looking for loops", async () => {
-    const top = await person();
-    const first = await person();
-    const second = await person();
-    await reportsTo(first, top, "2024-01-01");
-    await reportsTo(second, top, "2024-01-01");
-    // The first is drafted to the second from the same day, so the draft holds no date of its own.
-    await changed(first, { managerId: second, managerFrom: "2024-01-01" });
-    expect(
-      (await change(second, { managerId: first, managerFrom: "2024-02-01" }))
-        .statusCode,
-    ).toBe(400);
-  });
-
-  it("refuses a loop in the gap left when a line moves later", async () => {
-    const manager = await person();
-    const report = await person();
-    await reportsTo(manager, report, "2025-06-01");
-    await reportsTo(manager, null, "2025-09-01");
-    await reportsTo(report, manager, "2025-10-01");
-    // Moving the manager's line with no manager to November puts their line to the report back in
-    // force for October, when the report reports to them.
-    expect(
-      (await change(manager, { managerFrom: "2025-11-01" })).statusCode,
-    ).toBe(400);
-  });
-
   it("keeps a line where it is when the start date is corrected to earlier", async () => {
     const manager = await person({ startDate: "2024-02-15" });
     const report = await person({ startDate: "2024-03-01" });

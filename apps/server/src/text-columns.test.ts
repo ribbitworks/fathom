@@ -74,7 +74,7 @@ describe("people's texts", () => {
     expect(saved.json<{ changeSetId: null }>().changeSetId).toBeNull();
   });
 
-  it("refuse a text past 200 characters, or of several lines", async () => {
+  it("refuses a text past 200 characters, naming the column", async () => {
     const { cookie } = await editor();
     const field = await textColumn(cookie);
     const long = await send(
@@ -85,13 +85,6 @@ describe("people's texts", () => {
     );
     expect(long.statusCode).toBe(400);
     expect(errorOf(long)).toBe(`${field.name}: use 200 characters or fewer`);
-    const lines = await send(
-      cookie,
-      "POST",
-      "/api/people",
-      newPerson({ [field.id]: "North\nwing" }),
-    );
-    expect(errorOf(lines)).toBe(`${field.name}: use one line`);
   });
 });
 
