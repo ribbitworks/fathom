@@ -2,7 +2,8 @@
 
 // UI tests of a page heading's tabs at each width: beside the title on a wide window, and where they
 // may not fit there, the title and the actions keep one line, the title cut short beside them, with
-// the tabs on one line of their own under both, coming back beside the title as the window widens.
+// the tabs, and Table and Timeline after them, on one line of their own under both, coming back
+// beside the title as the window widens.
 
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
@@ -67,6 +68,15 @@ async function headingLines(page: Page): Promise<HeadingLines> {
 
 const tabNames = { proposals: "Proposals", projects: "Projects" } as const;
 
+const wide = 1400;
+
+const chooseTab = async (page: Page, name: string) => {
+  await page.getByRole("tab", { name, exact: true }).click();
+  await expect(
+    page.getByRole("tab", { name, exact: true, selected: true }),
+  ).toBeVisible();
+};
+
 async function openAt(page: Page, width: number, path: string, tab: string) {
   await page.setViewportSize({ width, height: 800 });
   await page.goto(path);
@@ -80,19 +90,71 @@ const openTab = (page: Page, width: number, tab: keyof typeof tabNames) =>
   // eslint-disable-next-line security/detect-object-injection
   openAt(page, width, `/projects?tab=${tab}`, tabNames[tab]);
 
-for (const width of [390, 768]) {
-  test(`keeps the title and actions on one line with the tabs under them at ${String(width)} pixels`, async ({
+test("keeps the title and actions on one line with the tabs under them at 768 pixels", async ({
+  page,
+}) => {
+  // Given Projects' Proposals, whose heading has a title, three actions and tabs
+  // When the page opens
+  await openTab(page, 768, "proposals");
+
+  // Then the title and New proposal share a line, in the window, with the tabs under them
+  const lines = await headingLines(page);
+  expect(Math.abs(lines.titleMiddle - lines.actionMiddle)).toBeLessThan(1);
+  expect(lines.tabsTop).toBeGreaterThanOrEqual(lines.lineBottom);
+  expect(lines.actionRight).toBeLessThanOrEqual(768);
+});
+
+test("keeps the whole title, wrapping the actions beside it, with the tabs under them at 390 pixels", async ({
+  page,
+}) => {
+  // Given Projects' Proposals, whose heading has a title, three actions and tabs
+  // When the page opens on a phone's width
+  await openTab(page, 390, "proposals");
+
+  // Then the title is whole, the actions in the window, and the tabs under both
+  const lines = await headingLines(page);
+  expect(lines.titleCut).toBe(false);
+  expect(lines.tabsTop).toBeGreaterThanOrEqual(lines.lineBottom);
+  expect(lines.actionRight).toBeLessThanOrEqual(390);
+});
+
+// Where the tabs and the switch after them are drawn, on Projects' tab.
+async function tabsAndSwitch(page: Page) {
+  const tabs = await box(
+    "The tabs",
+    page.getByRole("tablist", { name: "Projects tables" }),
+  );
+  const shown = page.getByRole("radiogroup", { name: "What the page shows" });
+  const drawn =
+    (await shown.count()) === 0 ? null : await box("The switch", shown);
+  return { tabs, drawn };
+}
+
+for (const width of [wide, 1000]) {
+  test(`draws Table and Timeline after the last tab, with the tabs in place on a tab without them, at ${String(width)} pixels`, async ({
     page,
   }) => {
-    // Given Projects' Proposals, whose heading has a title, three actions and tabs
-    // When the page opens
-    await openTab(page, width, "proposals");
+    // Given Projects' Projects tab, whose table has a timeline
+    await openTab(page, width, "projects");
+    await expect(
+      page.getByRole("button", { name: "New project" }),
+    ).toBeVisible();
+    const onProjects = await tabsAndSwitch(page);
 
-    // Then the title and New proposal share a line, in the window, with the tabs under them
-    const lines = await headingLines(page);
-    expect(Math.abs(lines.titleMiddle - lines.actionMiddle)).toBeLessThan(1);
-    expect(lines.tabsTop).toBeGreaterThanOrEqual(lines.lineBottom);
-    expect(lines.actionRight).toBeLessThanOrEqual(width);
+    // When Customers, whose table has none, is chosen
+    await chooseTab(page, "Customers");
+    const onCustomers = await tabsAndSwitch(page);
+
+    // Then the switch sits after the last tab, on its line, and the tabs don't move without it
+    const { tabs, drawn } = onProjects;
+    if (drawn === null) throw new Error("The switch isn't drawn on Projects");
+    expect(drawn.x).toBeGreaterThan(tabs.x + tabs.width);
+    expect(
+      Math.abs(drawn.y + drawn.height / 2 - (tabs.y + tabs.height / 2)),
+    ).toBeLessThan(4);
+    expect(onCustomers.drawn).toBeNull();
+    expect(onCustomers.tabs.x).toBe(tabs.x);
+    expect(onCustomers.tabs.y).toBe(tabs.y);
   });
 }
 
@@ -116,8 +178,6 @@ for (const tab of ["proposals", "projects"] as const) {
     });
   }
 }
-
-const wide = 1400;
 
 const tabsBeside = async (page: Page) => {
   const lines = await headingLines(page);
@@ -149,13 +209,6 @@ test("brings the tabs back beside the title as the window widens again", async (
   // Then the tabs go back beside the title
   await expect.poll(() => tabsBeside(page)).toBe(true);
 });
-
-const chooseTab = async (page: Page, name: string) => {
-  await page.getByRole("tab", { name, exact: true }).click();
-  await expect(
-    page.getByRole("tab", { name, exact: true, selected: true }),
-  ).toBeVisible();
-};
 
 const panelTop = async (page: Page) =>
   (await box("The tab", page.getByRole("tabpanel"))).y;

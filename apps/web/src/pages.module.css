@@ -27,11 +27,32 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  container: entries / inline-size;
 }
 
 .entryTime {
   flex: none;
+  width: 168px;
   font-variant-numeric: tabular-nums;
+}
+
+/* Broken anywhere where they must be, such as an email address, rather than cut at the right. */
+.entryWords {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Where the entries are narrow, such as on a phone, each one's time is over its words. Two classes,
+   to outrank the row's own direction. */
+@container entries (width < 30rem) {
+  .entries .entry {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .entryTime {
+    width: auto;
+  }
 }
 
 /* An optional field's label. */

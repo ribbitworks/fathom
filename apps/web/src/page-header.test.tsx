@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests of a page heading's tabs: beside the title while the heading holds them all on one line, and
-// on a line of their own once it can't, followed as the heading changes width.
+// Tests of a page heading's tabs and switch: beside the title while the heading holds them all on one
+// line, and on a line of their own once it can't, followed as the heading changes width.
 
 import { MantineProvider } from "@mantine/core";
 import { act, render, screen } from "@testing-library/react";
@@ -110,7 +110,7 @@ const tabsOnOwnLine = (title: HTMLElement) =>
 
 const simulatedFonts = Object.getOwnPropertyDescriptor(document, "fonts") ?? {};
 
-describe("a page heading's tabs", () => {
+describe("a page heading's tabs and switch", () => {
   afterEach(() => {
     document.head.querySelector("style[data-gaps]")?.remove();
     Object.defineProperty(document, "fonts", simulatedFonts);
@@ -263,5 +263,63 @@ describe("a page heading's tabs", () => {
   it("leaves a heading without tabs on one line", () => {
     laidOut({ heading: 100 });
     expect(tabsOnOwnLine(renderHeading({}))).toBe(false);
+  });
+
+  it("draws the switch after the tabs, so it goes where they go", () => {
+    laidOut({ heading: 400 });
+    renderHeading({ tabs, beside: <span data-beside>Beside</span> });
+    expect(
+      screen
+        .getByText("Beside")
+        .previousElementSibling?.querySelector('[role="tablist"]'),
+    ).not.toBeNull();
+  });
+
+  it("puts a switch without tabs on a line of its own once the heading can't hold it", () => {
+    // One line needs 210: the title's 120, the switch's 50 and the actions' 40
+    laidOut({ heading: 209 });
+    expect(
+      tabsOnOwnLine(renderHeading({ beside: <span data-beside>Beside</span> })),
+    ).toBe(true);
+  });
+
+  it("keeps a switch without tabs beside the title while it fits", () => {
+    laidOut({ heading: 210 });
+    expect(
+      tabsOnOwnLine(renderHeading({ beside: <span data-beside>Beside</span> })),
+    ).toBe(false);
+  });
+
+  it("gives no line to a switch that draws nothing", () => {
+    const Nothing = () => null;
+    laidOut({ heading: 100 });
+    expect(tabsOnOwnLine(renderHeading({ beside: <Nothing /> }))).toBe(false);
+  });
+
+  it("keeps the line a switch needed after it goes, such as on a tab with no timeline", () => {
+    // Given tabs on a line of their own beside a switch too wide for one line
+    const sizes = { heading: 329 };
+    const { resized } = laidOut(sizes);
+    const { rerender } = render(
+      heading({ tabs, beside: <span data-beside>Beside</span> }),
+    );
+
+    // When the switch goes, leaving room to spare without it
+    rerender(heading({ tabs }));
+    sizes.heading = 320;
+    resized();
+
+    // Then the tabs stay on their own line
+    expect(
+      tabsOnOwnLine(screen.getByRole("heading", { name: "Fictional Page" })),
+    ).toBe(true);
+  });
+
+  it("keeps the title's whole width, so it is never cut to less than a few letters", () => {
+    laidOut({ heading: 400, words: 90 });
+    const title = renderHeading({});
+    expect(
+      title.closest(`.${String(headerClasses.heading)}`)?.getAttribute("style"),
+    ).toContain("--title-whole: 90px");
   });
 });

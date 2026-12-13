@@ -28,18 +28,18 @@ export function EntryRow({
       align="flex-start"
       px="md"
       py="sm"
+      className={pageClasses.entry}
     >
       <Text
         component="time"
         dateTime={at}
         fz="sm"
         c="dimmed"
-        w={168}
         className={pageClasses.entryTime}
       >
         {formatMoment(at)}
       </Text>
-      <div>{children}</div>
+      <div className={pageClasses.entryWords}>{children}</div>
     </Group>
   );
 }

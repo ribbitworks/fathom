@@ -32,8 +32,18 @@
   min-height: 0;
 }
 
+/* The choices' rows, whose width decides where each description goes. */
+.choices {
+  container: choices / inline-size;
+}
+
 /* Choices: a row each, with the grip and actions showing on hover or when selected. */
 .choice {
+  --choice-marks-room: calc(
+    var(--fathom-ring-room) + 2 *
+      (var(--fathom-dot-size) + var(--fathom-mark-gap))
+  );
+
   position: relative;
   display: grid;
   grid-template-columns: minmax(8rem, 13rem) 1fr 28px;
@@ -91,6 +101,33 @@
 .choiceWeight {
   min-width: 0;
   padding-top: 4px;
+}
+
+/* Where the choices are narrow, such as on a phone, each description takes a line under its name,
+   lined up with the names, rather than a column too narrow for a word. */
+@container choices (width < 28rem) {
+  .choice {
+    grid-template-columns: minmax(0, 1fr) 28px;
+    row-gap: 0;
+  }
+
+  .choiceWithMeaning {
+    grid-template-columns: minmax(0, 1fr) 6.5rem 28px;
+  }
+
+  .choiceWithWeight {
+    grid-template-columns: minmax(0, 1fr) 5rem 28px;
+  }
+
+  .choiceDescription {
+    grid-row: 2;
+    grid-column: 1 / -2;
+    padding-left: var(--choice-marks-room);
+  }
+
+  .choiceDescription:empty {
+    display: none;
+  }
 }
 
 .choiceMeaning {
@@ -173,8 +210,5 @@ select.cellInput {
 
 /* The empty row's name starts where the names above it do, after their slot for a draft's marks. */
 .entry .choiceName {
-  padding-left: calc(
-    var(--fathom-ring-room) + 2 *
-      (var(--fathom-dot-size) + var(--fathom-mark-gap))
-  );
+  padding-left: var(--choice-marks-room);
 }

@@ -189,7 +189,7 @@ See [Features](features.md#count-features) for more.
 1. Select the **Projects** or **Milestones** tab.
 1. Open a row's **⋯** menu.
 1. Select **Add to timeline**.
-1. Select **Timeline** beside the **Projects** heading.
+1. Select **Timeline**, after the tabs under the **Projects** heading.
 
 You're done when the row shows on the timeline, spanning its dates. See [A table's timeline](timelines.md).
 
