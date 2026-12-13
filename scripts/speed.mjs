@@ -44,6 +44,9 @@ const pages = [
   },
   // A month's cell opens a form rather than being edited in place.
   { name: "Allocations", path: "/capacity?mode=allocations" },
+  // A release is changed in a dialog from its details, whose save answers with its whole schedule.
+  // Its live and draft lines share a release's row, so the row is found by its release.
+  { name: "Releases", path: "/releases", row: "Harbor 3", renamed: true },
   // Waits on several of the slowest reads at once, and its rows are other pages' records.
   { name: "Drafts", path: "/drafts", firstPaintOnly: true },
   // A page of entries, with no rows to open or edit.
@@ -257,6 +260,30 @@ async function timeSubmit(page, row, { edited, draftOf }) {
   return time;
 }
 
+// Times renaming a row's release from its open details until its row shows the new name, then
+// takes the draft back.
+async function timeRename(page, row) {
+  const cell = row.locator("[role=gridcell][id$='-name']");
+  const id = await cell.getAttribute("id");
+  const value = `S${Date.now().toString(36)}`;
+  await page.getByRole("button", { name: "Change Release" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("textbox").first().fill(value);
+  await page.evaluate(
+    ([id, value]) => {
+      window.startTimer(() =>
+        document.getElementById(id)?.textContent.includes(value),
+      );
+    },
+    [id, value],
+  );
+  await dialog.getByRole("button", { name: "Save" }).click();
+  const time = await timeTaken(page);
+  const record = id.replace(/^cell-/u, "").replace(/-name$/u, "");
+  await send(page, "DELETE", `/api/records/release/${record}/draft`);
+  return time;
+}
+
 // Clears the message after, so nothing is posted. The letter waits for the records # reads, as a
 // person's next keystroke finds them in, so the read racing a keystroke isn't timed.
 async function timeRecordList(page) {
@@ -289,7 +316,16 @@ async function timePage(page, timed) {
     return times;
   }
 
-  const row = page.locator("main [role=grid] tbody tr").nth(rowIndex);
+  const rows = page.locator("main [role=grid] tbody tr");
+  const row =
+    timed.row === undefined
+      ? rows.nth(rowIndex)
+      : rows.filter({
+          has: page.getByRole("button", {
+            name: `Show details of ${timed.row}`,
+            exact: true,
+          }),
+        });
   await row.hover();
   const menu = row.getByRole("button", { name: /^Actions for / }).first();
   times["opening a row's ⋯"] = await timeUntil(
@@ -320,6 +356,7 @@ async function timePage(page, timed) {
     );
     times["typing # and a letter"] = await timeRecordList(page);
   }
+  if (timed.renamed) times["renaming a release"] = await timeRename(page, row);
   await page.getByRole("button", { name: "Close details" }).click();
   if (timed.noted)
     Object.assign(
