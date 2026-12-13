@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import type { Field, List } from "@fathom/shared";
 import type { GridDraft, RecordTable } from "./record-table.ts";
 import { recordCell, waiting } from "./test-support.tsx";
+import { wordsColumn } from "./grid-columns.tsx";
 import {
   colour,
   colours,
@@ -486,6 +487,52 @@ describe("a read-only table's rows under a private change over a published draft
       "draftMark",
     ]);
     expect(marksOf(sharedCellOf("g1", "name"))).toEqual([undefined, undefined]);
+  });
+
+  it("names a value by its record as the published draft has it, not as the private change does", () => {
+    // Given a column naming each gadget by its identifier, and g1 renamed privately over a published
+    // draft that changes its code
+    const shown = gadgetTable();
+    renderReadOnly({
+      table: {
+        ...shown,
+        columnsFor: (fields, lists, order, records, live) => [
+          ...shown.columnsFor(fields, lists, order, records, live),
+          wordsColumn<Gadget, GadgetChange>("named", "Named", records, {
+            from: "id",
+            named: (_id, record) => record.name,
+          }),
+        ],
+      },
+      gadgets: [
+        gadget("g1", {
+          name: "Gadget Renamed",
+          code: "THEIRS",
+          draft: {
+            ...waiting,
+            action: "changed",
+            changed: ["name"],
+            live: { name: "Gadget g1", values: {}, links: {} },
+            unpublished: true,
+            shared: {
+              action: "changed",
+              state: "waiting",
+              fields: {
+                name: "Gadget g1",
+                code: "THEIRS",
+                values: {},
+                links: {},
+              },
+              changed: ["name", "code"],
+            },
+          },
+        }),
+      ],
+    });
+
+    // Then the private row names it as renamed, and the published draft's row as everyone sees it
+    expect(cellOf("g1", "named").textContent).toContain("Gadget Renamed");
+    expect(sharedCellOf("g1", "named").textContent).toContain("Gadget g1");
   });
 
   it("leaves a row the user's private change makes untinted", () => {

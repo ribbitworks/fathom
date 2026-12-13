@@ -338,6 +338,24 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
           ).map((record) => [record.id, record]),
     );
   }, [everyone, liveRecords, sharedRecords]);
+  // The columns a published draft's row is drawn through, naming each value as everyone else sees
+  // it, so a record's private name isn't shown for one a column names by its identifier.
+  const sharedColumns =
+    sharedById.size === 0
+      ? []
+      : inViewOrder(
+          withKey(
+            table.columnsFor(
+              fields,
+              listsShown,
+              order,
+              everyone.map((record) => sharedById.get(record.id) ?? record),
+            ),
+          ),
+        ).map((column) => inViewUnits(column, asked));
+  // Asked for only by a published draft's row, so they are made whenever it is.
+  const sharedColumn = (column: Column<Rec, Change>) =>
+    sharedColumns.find(({ key }) => key === column.key) as Column<Rec, Change>;
   // Each record with a draft, as its draft has it, whatever the view: its marks are worked out from
   // it, so the Draft view decides how they show.
   const draftedById = new Map(
@@ -595,6 +613,7 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
     // A table that works out its own waiting rows names in each exactly what the published draft
     // changes, so what it names marks a value even where the value leaves the change out.
     sharedNamesChanges: sharedRecords !== undefined,
+    sharedColumn,
     draftedById,
     cellDraftsById,
     renamings,
