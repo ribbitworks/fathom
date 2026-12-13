@@ -14,6 +14,7 @@ import {
   sameName,
   mostChoicesAtOnce,
 } from "@fathom/shared";
+import { notYetLive } from "./draft-marks.ts";
 import { nameProblem, offered } from "./lists.ts";
 
 const duplicateChoice = "Already in this list";
@@ -23,6 +24,11 @@ const tooManyChoices = `Up to ${String(mostChoicesAtOnce)} lines at once`;
 
 export const removedChoice = (choice: Choice) =>
   choice.draft?.action === "deleted";
+
+// A choice only drafted to be added isn't live yet, so has nothing to retire or restore, as with a
+// list.
+export const retirable = (choice: Choice) =>
+  !removedChoice(choice) && !notYetLive(choice.draft);
 
 const offers = (choice: Choice, kept: Kept) =>
   offered(choice) && (kept === "any" || choice.meaning === kept);

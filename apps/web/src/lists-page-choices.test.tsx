@@ -662,6 +662,43 @@ describe("retiring and restoring choices", () => {
     );
   });
 
+  it("offers no retiring for a choice only drafted to be added, from its menu or with R", async () => {
+    // Given Northmere only drafted to be added to Locations
+    const adding = {
+      ...locations,
+      choices: locations.choices.map((one) =>
+        one.id === "c2"
+          ? {
+              ...one,
+              draft: recordDraft({
+                action: "created",
+                changed: ["label", "description", "retired"],
+              }),
+            }
+          : one,
+      ),
+    };
+    const { fetch } = await openPanel({
+      "GET /api/lists": () =>
+        Response.json({ lists: [adding, skills, empty, regions] }),
+    });
+
+    // When its menu is opened, and R is pressed on its row
+    focusRow("c2");
+    await userEvent.keyboard("{ContextMenu}");
+    await screen.findByRole("menuitem", { name: /^Edit/ });
+    const retire = screen.queryByRole("menuitem", { name: /^Retire/ });
+    await userEvent.keyboard("{Escape}");
+    focusRow("c2");
+    await userEvent.keyboard("r");
+
+    // Then it offers no Retire, and nothing is sent
+    expect(retire).toBeNull();
+    expect(fetch.mock.calls.some(([url]) => url.endsWith("/retired"))).toBe(
+      false,
+    );
+  });
+
   it("says when a choice cannot be retired", async () => {
     await openPanel({
       "PUT /api/lists/l1/choices/c3/retired": refused(500),
