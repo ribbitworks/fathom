@@ -29,7 +29,8 @@ import {
 } from "./releases.ts";
 import { type AddedToTable, ReleasesTabTable } from "./releases-tab-table.tsx";
 import { hiddenUnlessShown, retiredChoice } from "./view-choices.ts";
-import { markingDraft, notYetLive } from "./grid-drafts.ts";
+import { markingDraft } from "./grid-drafts.ts";
+import { notYetLive } from "./draft-marks.ts";
 import {
   ownDraftActions,
   type TabChanges,

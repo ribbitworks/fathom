@@ -2,7 +2,7 @@
 
 // The Lists page: every list in one table, and the selected list's choices in a side panel.
 
-import { discardRemoves } from "./grid-drafts.ts";
+import { discardRemoves } from "./draft-marks.ts";
 import { discardAsking, useAskDiscard } from "./discard-draft.tsx";
 import { LoadProblem } from "./load-problem.tsx";
 import {

@@ -38,7 +38,6 @@ import {
   heldBack,
   isPending,
   liveName,
-  notYetLive,
 } from "./grid-drafts.ts";
 import type { Row } from "./grid-places.ts";
 import { liveLists, listsWithDraftsUndone } from "./lists.ts";
@@ -60,7 +59,7 @@ import type {
 } from "./record-table.ts";
 import { type GridTimeline, useTimelineAdding } from "./grid-timeline.tsx";
 import { besideLive } from "./status-mark.tsx";
-import { recordMark, tintsBeside } from "./draft-marks.ts";
+import { recordMark, tintsBeside, notYetLive } from "./draft-marks.ts";
 import {
   type View,
   alwaysShowing,

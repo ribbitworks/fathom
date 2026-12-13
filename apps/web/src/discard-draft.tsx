@@ -12,13 +12,14 @@ import {
 import { useDialogState } from "./dialog-actions.tsx";
 import { type DraftTarget, discardUndoable } from "./draft-targets.ts";
 import { focusFoundSoon, focusOrigin, nowhere } from "./focus.ts";
-import { type AddingDraft, discardRemoves } from "./grid-drafts.ts";
 import { tableCellOrHeading } from "./grid-row.tsx";
 import {
   type DiscardedDraft,
   discardedWords,
   discardsPrivately,
   draftSubject,
+  type AddingDraft,
+  discardRemoves,
 } from "./draft-marks.ts";
 import { notifySuccess } from "./notices.tsx";
 import { useSteady } from "./steady.ts";

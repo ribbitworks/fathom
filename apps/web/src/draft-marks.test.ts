@@ -10,10 +10,13 @@ import {
   draftTip,
   draftWords,
   emptiedWords,
+  keptIn,
   liveWaitingWords,
   noneInSentence,
   partsMark,
   recordMark,
+  takenBack,
+  takenBackIn,
   tintsBeside,
   wasWords,
 } from "./draft-marks.ts";
@@ -181,6 +184,29 @@ describe("a private change", () => {
       "Discard draft…",
       "Discard draft…",
       "Discard draft…",
+    ]);
+  });
+});
+
+describe("the drafts a view counts", () => {
+  it("takes a rejected draft back under Drafts applied alone", () => {
+    expect(takenBack(rejected)).toBe(true);
+    expect(takenBack(waiting)).toBe(false);
+    expect(
+      (["drafts", "both", "live"] as const).map((show) =>
+        takenBackIn(rejected, show),
+      ),
+    ).toEqual([true, false, false]);
+    expect(takenBackIn(undefined, "drafts")).toBe(false);
+  });
+
+  it("counts each draft there that the view doesn't take back", () => {
+    expect([waiting, rejected, undefined].filter(keptIn("drafts"))).toEqual([
+      waiting,
+    ]);
+    expect([waiting, rejected, undefined].filter(keptIn("both"))).toEqual([
+      waiting,
+      rejected,
     ]);
   });
 });

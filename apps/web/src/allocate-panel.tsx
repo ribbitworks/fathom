@@ -33,7 +33,7 @@ import classes from "./record-details.module.css";
 import { noOthers } from "./record-table.ts";
 import { type Editing, labelId } from "./record-editing.tsx";
 import type { EmploymentAhead } from "./allocation-rows.ts";
-import { notYetLive } from "./grid-drafts.ts";
+import { notYetLive } from "./draft-marks.ts";
 
 // A feature or an activity that can be allocated, as the picker offers it.
 export interface WorkOption {

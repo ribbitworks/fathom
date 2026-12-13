@@ -4,7 +4,7 @@
 // panel, and a list's.
 
 import type { GridDraft } from "./record-table.ts";
-import { notYetLive } from "./grid-drafts.ts";
+import { notYetLive } from "./draft-marks.ts";
 
 // Where a record's menu opens: its row on a table, or its details panel.
 export type MenuPlace = "row" | "panel";

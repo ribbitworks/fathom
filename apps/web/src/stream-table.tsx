@@ -100,7 +100,6 @@ function valuesOf(stream: ReleaseStream, day: string): LiveValues {
   };
 }
 
-// The drafts of records the view counts.
 const draftsOf = (
   records: readonly { draft?: AnyRecordDraft | undefined }[],
   show: Show,

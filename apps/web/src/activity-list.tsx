@@ -17,7 +17,8 @@ import {
   recordsColumn,
 } from "./plan-table.tsx";
 import type { Column, GridRecord, ShowOn } from "./record-table.ts";
-import { isPending, takesBackAdding } from "./grid-drafts.ts";
+import { isPending } from "./grid-drafts.ts";
+import { takesBackAdding } from "./draft-marks.ts";
 import { ShortList } from "./short-list.tsx";
 import type { FormValues } from "./new-record-panel.tsx";
 import type { View } from "./table-view.ts";
