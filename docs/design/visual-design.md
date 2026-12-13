@@ -175,7 +175,7 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
   - **Menus:** A record's menu starts with its name, then a divider. A click anywhere in a menu but its items closes it.
     - **A table row's menu:** A divider sets apart each group present: the table's own items, such as Show details; Approve and Reject; then Resubmit, Discard, and Remove.
       - **Its draft section:** Starts with the draft's mark and any rejection's reason, then one line for each change, naming the field in semibold and setting each value apart, as in code, with who made the change.
-    - **A list's menu:** Has a short section for its own draft and one for a new order of its choices, each with its mark, who made it, and any reason.
+    - **A list's menu:** Has a section for its own draft, as a table row's menu has, and one for a new order of its choices, with its mark, who made it, and any reason.
   - **Submitting:** As [Submitting](../standards/ui-conventions/entering-and-saving.md#submitting) sets out, with Private in the top bar beside the user's account.
     - **The user's own draft:** Approvers cannot decide the user's own private change either, whose menu says only they see it until they submit it.
   - **Actions:** Those who may edit resubmit a rejected draft, and discard one they changed; a new order is discarded with Discard new order. Approvers approve or reject a waiting draft from its menu, when their role approves drafts of its area.

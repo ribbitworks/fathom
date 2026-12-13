@@ -7,6 +7,9 @@ import { allOf } from "@fathom/shared";
 import type { Choice, DraftsAsked, List } from "@fathom/shared";
 import { Menu } from "@mantine/core";
 import {
+  configDraftFields,
+  type DraftField,
+  draftLines,
   MenuDraftLines,
   MenuTitle,
   SubmitItem,
@@ -16,7 +19,7 @@ import { decidable, type DraftSelection, noDrafts } from "./drafts.ts";
 import { canPublish, draftOffer, offersDraft } from "./menu-offer.ts";
 import { makerNames } from "./names.ts";
 import type { GridDraft } from "./record-table.ts";
-import { withRetiring } from "./lists.ts";
+import { ownListChanges, withRetiring } from "./lists.ts";
 import { recordTableClasses } from "./page-styles.ts";
 import { PanelMoreMenu } from "./panel-menu.tsx";
 import { DecideItems } from "./row-menus.tsx";
@@ -216,9 +219,16 @@ export function publishing(
     : undefined;
 }
 
+// What a list's own draft changes, field by field, as the Drafts page words it.
+export const listDraftFields = (
+  list: List,
+  draft: NonNullable<List["draft"]>,
+): DraftField[] => configDraftFields(ownListChanges(draft), list);
+
 // The menu of a list's drafts, beside its name in the panel, laid out as a record's menu on the
-// People page: a short section for the list's own draft and one for a new order of its choices,
-// each with its mark, who made it, any reason it was rejected, and what the user may do with it.
+// People page: a section for the list's own draft, saying what it changes and who changed it, and
+// one for a new order of its choices, with who made it; each with its mark, any reason it was
+// rejected, and what the user may do with it.
 export function ListDraftMenu({
   list,
   orderWaits,
@@ -246,7 +256,7 @@ export function ListDraftMenu({
         <>
           <MenuDraftLines
             draft={withRetiring({ ...list, draft })}
-            lines={[[madeWords(draft)]]}
+            lines={draftLines(draft, listDraftFields(list, draft))}
             divider={false}
           />
           {draft.unpublished === true && <UnpublishedNote />}
@@ -314,26 +324,9 @@ export function ListDraftMenu({
   );
 }
 
-export const madeVerb = (action: "created" | "changed" | "deleted") => {
-  if (action === "created") return "Added";
-  return action === "deleted" ? "Removed" : "Changed";
-};
-
 // Everyone who changed a draft, since several people's changes to one record make one draft.
-export const makers = (draft: Parameters<typeof makerNames>[0]) =>
+const makers = (draft: Parameters<typeof makerNames>[0]) =>
   allOf(makerNames(draft));
-
-// What a draft does and who made it, such as Added by someone, or Added alone until the server has
-// it.
-export const madeWords = (
-  draft: Parameters<typeof makers>[0] & {
-    action: "created" | "changed" | "deleted";
-  },
-) => {
-  const by = makers(draft);
-  const verb = madeVerb(draft.action);
-  return by === "" ? verb : `${verb} by ${by}`;
-};
 
 // What a list's draft menu offers, by the shared rule: a rejected draft is back with its makers,
 // until they resubmit it, so it is not decided.

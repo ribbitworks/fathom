@@ -9,7 +9,6 @@ import { describe, expect, it } from "vitest";
 import {
   draftItemsOffer,
   listMark,
-  madeWords,
   movedChoices,
   type DraftOn,
   ordinal,
@@ -316,14 +315,5 @@ describe("a list's draft menu", () => {
       publishing(actions, { unpublished: true, saving: true }, on),
     ).toBeUndefined();
     expect(publishing({}, { unpublished: true }, on)).toBeUndefined();
-  });
-});
-
-describe("a draft's words", () => {
-  const draft = { action: "changed" as const, madeBy: "Fictional Editor" };
-
-  it("name who made it, and no one until the server has it", () => {
-    expect(madeWords(draft)).toBe("Changed by Fictional Editor");
-    expect(madeWords({ ...draft, madeBy: null, saving: true })).toBe("Changed");
   });
 });

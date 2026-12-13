@@ -359,6 +359,17 @@ export const retiredLive = (record: Retirable): boolean =>
     ? !record.retired
     : record.retired;
 
+// A list's draft keeping only the changes to the list's own fields, not those its choices and order
+// add to it.
+export const ownListChanges = <D extends { changed: string[] }>(
+  draft: D,
+): D => ({
+  ...draft,
+  changed: draft.changed.filter((field) => listFieldNames.includes(field)),
+});
+
+const listFieldNames = ["name", "description", "visibility", "retired"];
+
 // A record's draft, such as a list's, a choice's or a release stream's, saying whether it retires or
 // restores the record when it does either.
 export function withRetiring<D extends { action: string; changed: string[] }>(
