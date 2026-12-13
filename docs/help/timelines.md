@@ -9,7 +9,7 @@ The **Releases** timeline is its own, and always shows every schedule. **Drafts*
 
 ## What to Know First
 
-- **The switch:** **Table** and **Timeline** sit beside the page's heading. On **Features**, the switch reads **Table**, **Board** and **Timeline**.
+- **The switch:** **Table** and **Timeline** sit beside the page's heading, or after its tabs on a page with tabs, such as **Projects**. On **Features**, the switch reads **Table**, **Board** and **Timeline**.
 - **Rows you choose:** the timeline starts empty. You put rows on it one at a time, or all at once, and take them off again.
 - **Today:** the timeline always reaches today, with its red line, even when every row's dates are later or earlier, and **Today** at the end of the strip goes back to it.
 - **A row's span:** each row runs from its earliest date to its latest, across every **Date** and **Month** column. Each date is a diamond named by its column, such as **Start**. A month's diamond is on its last day, since **Needed by** March means by the end of March, and its tip names the month. A row with one date is a single diamond, and a row with none is an empty lane at the end.
@@ -32,14 +32,14 @@ You're done when the row shows on the timeline.
 
 The rows put on are the ones the table shows, so search or filter first to put on only some. A timeline holds up to 200 rows.
 
-1. Select **Timeline** beside the page's heading.
+1. Select **Timeline**, beside the page's heading or after its tabs.
 1. While the timeline is empty, select the link under its line, such as **Add all 9 people**. At any time, you can also select **Views**, then **Add all to the timeline**.
 
 You're done when the rows show on the timeline.
 
 ### Read the Timeline
 
-1. Select **Timeline** beside the page's heading.
+1. Select **Timeline**, beside the page's heading or after its tabs.
 1. To see a date's column and day, point at its diamond. From the keyboard, Tab to the diamonds, which come back to the last one you were on, then move between them with the arrow keys: left and right along a row, up and down to the next row, and **Home** and **End** to a row's first and last. Where names would crowd each other, a name moves up a line, or shows only when you point at its diamond.
 1. To see a row's details, select its name.
 1. To see more or less time, use the zoom, which opens on **All**, so every row's dates show.

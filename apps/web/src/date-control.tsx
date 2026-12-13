@@ -125,7 +125,7 @@ export function DateControl({
     },
   );
   return (
-    <Group gap="sm" align="flex-start" wrap="nowrap" mb="xs">
+    <Group gap="sm" align="flex-start" mb="xs">
       <DayInput
         key={boxCount}
         id={dateBoxId}
@@ -147,59 +147,64 @@ export function DateControl({
           }
         }}
       />
-      <ActionIcon
-        variant="default"
+      <Group
+        gap="sm"
+        align="flex-start"
+        wrap="nowrap"
         mt={dayBoxLabelHeight}
-        aria-label="Previous month"
-        disabled={fromNow <= -monthsEachWay}
-        onClick={() => {
-          stepTo(fromNow - 1);
-        }}
+        className={classes.months}
       >
-        ‹
-      </ActionIcon>
-      <Slider
-        ref={sliderRef}
-        thumbLabel="Month shown"
-        thumbValueText={(months) =>
-          formatMonth(monthOf(dayOfMonthFromNow(months)))
-        }
-        classNames={{ markLabel: classes.markLabel }}
-        flex={1}
-        mt={dayBoxLabelHeight + handleOffset}
-        mb="lg"
-        mx="lg"
-        min={-monthsEachWay}
-        max={latest}
-        step={1}
-        marks={marks}
-        value={handleAt}
-        label={(months) => formatMonth(monthOf(dayOfMonthFromNow(months)))}
-        onChange={(to) => {
-          setDragged({ to, from: offset, released: false });
-        }}
-        onChangeEnd={(to) => {
-          setDragged({ to, from: offset, released: true });
-          stepTo(to);
-        }}
-      />
-      <ActionIcon
-        variant="default"
-        mt={dayBoxLabelHeight}
-        aria-label="Next month"
-        disabled={fromNow >= latest}
-        onClick={() => {
-          stepTo(fromNow + 1);
-        }}
-      >
-        ›
-      </ActionIcon>
-      <TodayButton
-        mt={dayBoxLabelHeight}
-        onClick={() => {
-          choose(today());
-        }}
-      />
+        <ActionIcon
+          variant="default"
+          aria-label="Previous month"
+          disabled={fromNow <= -monthsEachWay}
+          onClick={() => {
+            stepTo(fromNow - 1);
+          }}
+        >
+          ‹
+        </ActionIcon>
+        <Slider
+          ref={sliderRef}
+          thumbLabel="Month shown"
+          thumbValueText={(months) =>
+            formatMonth(monthOf(dayOfMonthFromNow(months)))
+          }
+          classNames={{ markLabel: classes.markLabel }}
+          flex={1}
+          mt={handleOffset}
+          mb="lg"
+          mx="lg"
+          min={-monthsEachWay}
+          max={latest}
+          step={1}
+          marks={marks}
+          value={handleAt}
+          label={(months) => formatMonth(monthOf(dayOfMonthFromNow(months)))}
+          onChange={(to) => {
+            setDragged({ to, from: offset, released: false });
+          }}
+          onChangeEnd={(to) => {
+            setDragged({ to, from: offset, released: true });
+            stepTo(to);
+          }}
+        />
+        <ActionIcon
+          variant="default"
+          aria-label="Next month"
+          disabled={fromNow >= latest}
+          onClick={() => {
+            stepTo(fromNow + 1);
+          }}
+        >
+          ›
+        </ActionIcon>
+        <TodayButton
+          onClick={() => {
+            choose(today());
+          }}
+        />
+      </Group>
     </Group>
   );
 }

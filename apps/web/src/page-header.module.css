@@ -2,21 +2,31 @@
 
 /* A page heading's own styles: its title and its tabs. */
 
+/* Cut short before anything beside it shrinks, but never to less than its first few letters, so
+   once the heading is that narrow the actions wrap instead. */
 .title {
-  min-width: 0;
+  flex-shrink: 1000;
+  min-width: var(--title-least);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* The title shortens before the switch beside it, where there's room for some of it. */
-@media (min-width: 40em) {
-  .title {
-    flex-shrink: 1000;
-  }
+/* The title's side gives way before the actions wrap. */
+.start {
+  flex-shrink: 1000;
 }
 
+/* Always on the title's line, wrapping among themselves at the right where it can't hold them. */
+.actions {
+  max-width: calc(100% - var(--title-least) - var(--mantine-spacing-md));
+  row-gap: var(--mantine-spacing-xs);
+}
+
+/* The title's whole width, measured, up to a few letters of the title's size. */
 .heading {
+  --title-least: min(var(--title-whole, 0px), 9.625rem);
+
   position: relative;
 }
 
@@ -35,9 +45,15 @@
   width: max-content;
 }
 
-/* Never wrapped beside the title: once they don't fit there, they take a line of their own. */
+/* The tabs, then the switch, never wrapped beside the title: once they don't fit there, they take a
+   line of their own together, the switch wrapping under the tabs only where that line can't hold
+   both. */
 .tabs {
+  display: flex;
   flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-xs) var(--mantine-spacing-lg);
+  align-items: center;
 }
 
 /* Two classes, to outrank the Group's own one line. */

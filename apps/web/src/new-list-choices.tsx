@@ -94,7 +94,11 @@ export function NewListChoices({
 
   return (
     <Input.Wrapper label="Choices" labelElement="div" id={labelId}>
-      <div role="grid" aria-labelledby={labelId}>
+      <div
+        role="grid"
+        aria-labelledby={labelId}
+        className={listClasses.choices}
+      >
         {typed.map((choice, index) => (
           <div
             key={choice.id}

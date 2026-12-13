@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Whether a tabbed page heading fits on one line, or its tabs take a line of their own, followed as
-// the heading's width and what it holds change.
+// Whether a page heading fits on one line, or its tabs and switch take a line of their own, followed
+// as the heading's width and what it holds change.
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
@@ -34,21 +34,43 @@ const widthOf = (element: Element) => element.getBoundingClientRect().width;
 const gapOf = (element: Element) =>
   Number.parseFloat(getComputedStyle(element).columnGap) || 0;
 
-// The tabs' width side by side, however they are laid out now. Only tabs in a tab list count: the box
-// around the tabs spans the whole heading once they are on their own line.
-const tabsWidth = (tabs: HTMLElement) =>
-  [...tabs.querySelectorAll('[role="tablist"]')].reduce(
-    (sum, list) => sum + rowWidth([...list.children].map(widthOf), gapOf(list)),
-    0,
+// What follows the title side by side, however it is laid out now: tabs by their tab list, as the
+// box around them spans the whole heading once on their own line, and the switch by its own width.
+const followsWidth = (follows: HTMLElement) =>
+  rowWidth(
+    [...follows.children].map((part) => {
+      const lists = [...part.querySelectorAll('[role="tablist"]')];
+      return lists.length === 0
+        ? widthOf(part)
+        : lists.reduce(
+            (sum, list) =>
+              sum + rowWidth([...list.children].map(widthOf), gapOf(list)),
+            0,
+          );
+    }),
+    gapOf(follows),
   );
 
+// The actions' width on one line, however they wrap now.
+function oneLineActionsWidth(actions: HTMLElement): number {
+  const width = actions.style.width;
+  actions.style.width = "max-content";
+  const whole = widthOf(actions);
+  actions.style.width = width;
+  return whole;
+}
+
 // The width the heading needs to hold all it holds on one line, each part at its whole width, with
-// its actions as wide as `actionsWidth`.
-function oneLineWidth(parts: HeadingElements, actionsWidth: number): number {
-  const { heading, words, start, tabs } = parts;
+// what follows the title as wide as `following` and its actions as wide as `actionsWidth`.
+function oneLineWidth(
+  parts: HeadingElements,
+  following: number,
+  actionsWidth: number,
+): number {
+  const { heading, words, start, follows } = parts;
   const startWidths = [...start.children].map((part) => {
     if (part.contains(words)) return widthOf(words);
-    if (part === tabs) return tabsWidth(tabs);
+    if (part === follows) return following;
     return widthOf(part);
   });
   return rowWidth(
@@ -62,16 +84,19 @@ interface HeadingElements {
   // The title's words, whose width is the title's whole width however it is cut short.
   words: HTMLElement;
   start: HTMLElement;
-  tabs: HTMLElement;
+  follows: HTMLElement;
 }
 
-// Measured before first paint, and again on a title change, which no observed box reports.
+// Measured before first paint, and again on a title change, which no observed box reports. The
+// title's whole width is kept on the heading as --title-whole, so it is never cut to less than a few
+// letters.
 export function useTabsOnOwnLine({
-  tabbed,
+  follows,
   title,
   marked,
 }: {
-  tabbed: boolean;
+  // Whether tabs or a switch follow the title.
+  follows: boolean;
   title: string;
   marked: boolean;
 }) {
@@ -83,12 +108,16 @@ export function useTabsOnOwnLine({
   const actionsRef = useRef<HTMLDivElement>(null);
   const tabActionsRef = useRef<HTMLDivElement>(null);
   const widestActions = useRef(0);
+  // What follows the title at its widest so far, so a switch shown on only some tabs, such as
+  // Projects' Timeline, keeps the tabs on the line it needs on every tab.
+  const widestFollows = useRef(0);
   const [fontsLoaded, setFontsLoaded] = useState(false);
   useEffect(() => {
     if (!("fonts" in document)) return;
     void document.fonts.ready.then(() => {
       // Widths taken in the fallback font, before the web font loaded, are not kept.
       widestActions.current = 0;
+      widestFollows.current = 0;
       setFontsLoaded(true);
     });
   }, []);
@@ -97,25 +126,37 @@ export function useTabsOnOwnLine({
     const words = wordsRef.current;
     const start = startRef.current;
     const actions = actionsRef.current;
-    const tabActions = tabActionsRef.current;
-    const tabs = tabsRef.current;
     if (
       heading === null ||
       words === null ||
       start === null ||
-      actions === null ||
-      tabActions === null ||
-      tabs === null
+      actions === null
     )
       return;
-    const elements: HeadingElements = { heading, words, start, tabs };
+    const follows = tabsRef.current;
+    const tabActions = tabActionsRef.current;
     const measure = () => {
+      heading.style.setProperty("--title-whole", `${String(widthOf(words))}px`);
+      if (follows === null) return;
       widestActions.current = Math.max(
         widestActions.current,
-        widthOf(actions),
-        widthOf(tabActions),
+        oneLineActionsWidth(actions),
+        tabActions === null ? 0 : widthOf(tabActions),
       );
-      const oneLine = oneLineWidth(elements, widestActions.current);
+      widestFollows.current = Math.max(
+        widestFollows.current,
+        followsWidth(follows),
+      );
+      // A switch drawing nothing, such as on a tab with no timeline, needs no line.
+      if (widestFollows.current === 0) {
+        setOnOwnLine(false);
+        return;
+      }
+      const oneLine = oneLineWidth(
+        { heading, words, start, follows },
+        widestFollows.current,
+        widestActions.current,
+      );
       setOnOwnLine((now) => tabsOnOwnLine(widthOf(heading), oneLine, now));
     };
     measure();
@@ -124,18 +165,23 @@ export function useTabsOnOwnLine({
     for (const element of [
       heading,
       actions,
-      tabActions,
+      ...(tabActions === null ? [] : [tabActions]),
       ...start.children,
-      ...tabs.querySelectorAll('[role="tablist"], [role="tab"]'),
+      ...(follows === null
+        ? []
+        : [
+            ...follows.children,
+            ...follows.querySelectorAll('[role="tablist"], [role="tab"]'),
+          ]),
     ]) {
       observer.observe(element);
     }
     return () => {
       observer.disconnect();
     };
-  }, [tabbed, title, marked, fontsLoaded]);
+  }, [follows, title, marked, fontsLoaded]);
   return {
-    tabsOnOwnLine: tabbed && onOwnLine,
+    tabsOnOwnLine: follows && onOwnLine,
     headingRef,
     wordsRef,
     startRef,

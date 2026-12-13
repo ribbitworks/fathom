@@ -331,7 +331,11 @@ export function ListPanel({
             None
           </Text>
         )}
-        <div role={gridRole} aria-label="Choices">
+        <div
+          role={gridRole}
+          aria-label="Choices"
+          className={listClasses.choices}
+        >
           <DragDropContext onDragEnd={editing.drop}>
             <Droppable droppableId="choices">
               {(provided) => (

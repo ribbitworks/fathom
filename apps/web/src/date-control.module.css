@@ -2,6 +2,12 @@
 
 /* Styles for the date control's month slider. */
 
+/* The arrows, the months and Today, under the Date box where beside it the months' names would
+   overlap. */
+.months {
+  flex: 1 1 16rem;
+}
+
 .markLabel {
   color: var(--mantine-color-text);
 }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The heading of a page: its title, what switches how it shows its records or its tabs, the Export
+// The heading of a page: its title, its tabs and what switches how it shows its records, the Export
 // icon and its main action.
 
 import { Group, SegmentedControl, Tabs, Title, Tooltip } from "@mantine/core";
@@ -24,10 +24,10 @@ export function PageHeader({
   title: string;
   // Before the title, such as a private page's ring.
   mark?: ReactNode;
-  // The switch between the ways the page shows its records.
+  // The switch between the ways the page shows its records: after the title, or after the tabs.
   beside?: ReactNode;
-  // The page's tabs, as `HeadingTabs`, whose tab list is what's measured. They take a line of their
-  // own under the title and actions when the heading can't hold them all on one line.
+  // The page's tabs, as `HeadingTabs`, whose tab list is what's measured. They and the switch take a
+  // line of their own under the title and actions when the heading can't hold them all on one line.
   tabs?: ReactNode;
   action?: ReactNode;
   // The action each tab shows, drawn out of sight only to be measured, so the tabs take the same line
@@ -36,7 +36,7 @@ export function PageHeader({
 }) {
   // The heading stays one line however long the title, so the whole title goes in a tip.
   const { words, shown, target } = useCutTip();
-  const tabbed = tabs !== undefined;
+  const follows = drawn(tabs) || drawn(beside);
   const {
     tabsOnOwnLine,
     headingRef,
@@ -45,7 +45,7 @@ export function PageHeader({
     tabsRef,
     actionsRef,
     tabActionsRef,
-  } = useTabsOnOwnLine({ tabbed, title, marked: mark !== undefined });
+  } = useTabsOnOwnLine({ follows, title, marked: mark !== undefined });
   return (
     <Group
       ref={headingRef}
@@ -85,18 +85,23 @@ export function PageHeader({
             </span>
           </Title>
         </Tooltip>
-        {beside}
-        {tabbed && (
+        {follows && (
           <div ref={tabsRef} className={headerClasses.tabs}>
             {tabs}
+            {beside}
           </div>
         )}
       </Group>
-      <Group ref={actionsRef} gap="xs" wrap="nowrap">
+      <Group
+        ref={actionsRef}
+        gap="xs"
+        justify="flex-end"
+        className={headerClasses.actions}
+      >
         <PageExportMenu />
         {action}
       </Group>
-      {tabbed && (
+      {drawn(tabs) && (
         <div className={headerClasses.outOfSight} aria-hidden inert>
           <div ref={tabActionsRef} className={headerClasses.tabActions}>
             {tabActions?.map((one, index) => (
@@ -111,6 +116,9 @@ export function PageHeader({
     </Group>
   );
 }
+
+const drawn = (node: ReactNode) =>
+  node !== undefined && node !== null && node !== false;
 
 // The switch between the ways a page shows its records, such as Table and Board, for the heading's
 // beside.
