@@ -3,7 +3,7 @@
 // Tests for a schedule's details: its values, cycles and drafts, and the changes made from them.
 
 import type { Cycle } from "@fathom/shared";
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -622,6 +622,42 @@ describe("changing one cycle's length", () => {
     );
     expect(await screen.findByText("Drafted the new length.")).toBeDefined();
     expect(calls(fetch, "PUT")).toHaveLength(1);
+  });
+
+  it("reads the plan again, as the features on moved cycles move with them", async () => {
+    // Given a cycle's new length typed in its dialog
+    const { fetch } = await openStream([fictionalStream()], {
+      can: editsAll,
+      answers: { [`PUT ${streamPath}/cycles/2027-04-01/length`]: saved },
+    });
+    await userEvent.click(
+      within(panel()).getByRole("button", {
+        name: "Change Duration of 27.2",
+      }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "This cycle only…" }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "Change the length of 27.2",
+    });
+    const field = within(dialog).getByRole("textbox", { name: "Length" });
+    await userEvent.clear(field);
+    await userEvent.type(field, "2");
+    const planReads = () =>
+      fetch.mock.calls.filter(([url]) => url === "/api/projects").length;
+    const before = planReads();
+
+    // When it is saved
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Change length" }),
+    );
+
+    // Then the plan is read again
+    await screen.findByText("Drafted the new length.");
+    await waitFor(() => {
+      expect(planReads()).toBe(before + 1);
+    });
   });
 
   it("is not offered to those who do not change cycles", async () => {

@@ -3,8 +3,8 @@
 // The form of the dialog the Releases page has open, for a schedule, its cycles or a release.
 
 import type { PlanColumns, ReleaseStream } from "@fathom/shared";
+import { CycleLengthDialog } from "./cycle-length-dialog.tsx";
 import {
-  CycleLengthDialog,
   PatternDialog,
   ReleaseDialog,
   StreamDialog,
