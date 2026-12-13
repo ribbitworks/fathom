@@ -22,7 +22,7 @@ import { queryOptions } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { getJson } from "./api.ts";
 import type { CellChange } from "./cell-kinds.tsx";
-import { lastMaker, noDrafts } from "./drafts.ts";
+import { editedDraft, lastMaker, noDrafts, sameItems } from "./drafts.ts";
 import { cellColumn, fieldColumn } from "./grid-columns.tsx";
 import {
   type CellRecord,
@@ -37,7 +37,7 @@ import { changeMemberTeams, featureTeamsQuery } from "./feature-teams.ts";
 import { changeSetOf, useSaving } from "./saving.ts";
 import { formatMonth } from "./day-formats.ts";
 import { groupedRowId, rankOfNone } from "./row-groups.ts";
-import type { DraftLike } from "./draft-marks.ts";
+import { type DraftLike, takenBackIn } from "./draft-marks.ts";
 import { type DraftedLabel, TeamLabels } from "./team-labels.tsx";
 import type { TableColumn } from "./table-view.ts";
 
@@ -425,14 +425,17 @@ export function withMonthChange(
           ),
         }),
     drafts: [
-      ...data.drafts,
+      ...data.drafts.map((draft) =>
+        changed.includes(draft.teamId)
+          ? { ...draft, ...editedDraft(draft) }
+          : draft,
+      ),
       ...changed
         .filter((teamId) => !knownDrafts.has(teamId))
         .map((teamId) => ({
           teamId,
           action: "changed" as const,
-          state: "waiting" as const,
-          unpublished: true,
+          ...editedDraft(undefined),
           madeBy: null,
           madeAt: null,
         })),
@@ -528,10 +531,7 @@ function draftOf(
   drafts: ReadonlyMap<string, TeamDraft>,
 ): PersonMonths {
   const draftedMonths = Object.entries(drafted.teams);
-  // The server lists each team draft a person's drafted months name.
-  const teamDrafts = drafted.by.map(
-    (teamId) => drafts.get(teamId) as TeamDraft,
-  );
+  const teamDrafts = drafted.by.map((teamId) => teamDraftOf(drafts, teamId));
   const draft = personDraft(teamDrafts);
   return {
     ...live,
@@ -604,6 +604,41 @@ export function teamsAcross(
   );
 }
 
+// Someone's drafted months as the Draft view applies the team drafts changing them: a team whose
+// draft isn't applied keeps them as approved. None once no month differs from approved.
+function draftsApplied(
+  drafted: Drafted,
+  approved: Drafted["teams"],
+  drafts: ReadonlyMap<string, TeamDraft>,
+  show: Show,
+): Drafted | undefined {
+  const takenBack = new Set(
+    drafted.by.filter((teamId) =>
+      takenBackIn(teamDraftOf(drafts, teamId), show),
+    ),
+  );
+  if (takenBack.size === 0) return drafted;
+  const approvedIn = new Map(Object.entries(approved));
+  const teams = Object.entries(drafted.teams).flatMap(([month, teamIds]) => {
+    const was = approvedIn.get(month) ?? [];
+    const now = [
+      ...teamIds.filter((teamId) => !takenBack.has(teamId)),
+      ...was.filter((teamId) => takenBack.has(teamId)),
+    ];
+    return sameItems(now, was) ? [] : [[month, now] as const];
+  });
+  return teams.length === 0
+    ? undefined
+    : {
+        teams: Object.fromEntries(teams),
+        by: drafted.by.filter((teamId) => !takenBack.has(teamId)),
+      };
+}
+
+// The server lists each team draft a person's drafted months name.
+const teamDraftOf = (drafts: ReadonlyMap<string, TeamDraft>, teamId: string) =>
+  drafts.get(teamId) as TeamDraft;
+
 // A row for each person by name, then each planned hire given, or, grouped by feature team, one
 // under each team they were on in the months shown, as the Draft menu shows them, and one under none
 // for those on no team. A planned hire's teams are those the data gives it, if any.
@@ -651,7 +686,9 @@ export function teamMonthRecords(
         ]),
       ),
     };
-    const { drafted } = months;
+    const drafted =
+      months.drafted &&
+      draftsApplied(months.drafted, months.teams, drafts, show);
     const record: PersonMonths =
       drafted === undefined ? live : draftOf(live, drafted, teamsOf, drafts);
     if (grouping !== featureTeamGrouping) return [record];
