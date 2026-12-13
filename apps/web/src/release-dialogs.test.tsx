@@ -9,11 +9,8 @@ import { screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { dayNeeded } from "./day-input.tsx";
-import {
-  CycleLengthDialog,
-  PatternDialog,
-  StreamDialog,
-} from "./release-dialogs.tsx";
+import { PatternDialog, StreamDialog } from "./release-dialogs.tsx";
+import { CycleLengthDialog } from "./cycle-length-dialog.tsx";
 import {
   bodiesOf,
   box,

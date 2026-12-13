@@ -14,11 +14,11 @@ import { ColumnDialog } from "./column-dialog.tsx";
 import { tablePlace } from "./column-places.ts";
 import { ListDialog } from "./list-dialog.tsx";
 import {
-  CycleLengthDialog,
   PatternDialog,
   ReleaseDialog,
   StreamDialog,
 } from "./release-dialogs.tsx";
+import { CycleLengthDialog } from "./cycle-length-dialog.tsx";
 import { bodiesOf, box, show, stream } from "./test-release-dialogs.tsx";
 import { fictionalPattern } from "./test-releases.ts";
 import { serverAnswers } from "./test-support.tsx";
