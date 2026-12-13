@@ -40,7 +40,7 @@ import { type DraftTarget, targetSelection } from "./draft-targets.ts";
 import type { Columns, DraftSelection } from "./drafts.ts";
 import { teamPersonNamer } from "./feature-teams.ts";
 import { linkableFrom, tablesLinked } from "./linkable-records.ts";
-import { liveLists } from "./lists.ts";
+import { liveLists, ownListChanges } from "./lists.ts";
 import { ownChangesOf } from "./live-records.ts";
 import { makerNames } from "./names.ts";
 import type { PeopleData } from "./people.ts";
@@ -171,8 +171,6 @@ function entry(
   };
 }
 
-const listFieldNames = ["name", "description", "visibility", "retired"];
-
 interface Credited {
   editors?: (string | null)[] | undefined;
   changedBy?: Record<string, string | null> | undefined;
@@ -253,15 +251,7 @@ function listEntries(lists: readonly List[]): Entry[] {
             list.name,
             list.draft.action === "created"
               ? addedClass(list.visibility)
-              : configFields(
-                  {
-                    ...list.draft,
-                    changed: list.draft.changed.filter((field) =>
-                      listFieldNames.includes(field),
-                    ),
-                  },
-                  list,
-                ),
+              : configFields(ownListChanges(list.draft), list),
             { kind: "list", listId: list.id },
             { kind: "list", keyNumber: list.keyNumber },
           ),

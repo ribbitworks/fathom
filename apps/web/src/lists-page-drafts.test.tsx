@@ -237,7 +237,9 @@ describe("drafts on the Lists page", () => {
     await screen.findByRole("heading", { name: "Locations", level: 2 });
     const menu = await listMenu("Locations");
     expect(within(menu).getByText("Reason: Keep Skills")).toBeDefined();
-    expect(within(menu).getByText("Changed by Fictional Editor")).toBeDefined();
+    expect(menu.textContent).toContain(
+      "Name from Skills to Locations, by Fictional Editor",
+    );
     expect(
       within(menu).getByText("Reordered by Fictional Editor"),
     ).toBeDefined();
@@ -570,7 +572,7 @@ describe("drafts on the Lists page", () => {
     }
   });
 
-  it("names everyone who changed a list's draft, or Fathom when no one is recorded", async () => {
+  it("names who made each change of a list's draft, or Fathom when no one is recorded", async () => {
     serverAnswers({
       "GET /api/session": viewer,
       "GET /api/lists": () =>
@@ -584,6 +586,7 @@ describe("drafts on the Lists page", () => {
                 changed: ["description"],
                 live: { description: "" },
                 editors: ["Fictional Editor", "Second Fictional Editor"],
+                changedBy: { description: "Second Fictional Editor" },
               },
               orderDraft: {
                 ...waiting,
@@ -597,12 +600,51 @@ describe("drafts on the Lists page", () => {
     renderApp("/lists/l1");
     await screen.findByRole("heading", { name: "Locations", level: 2 });
     const menu = await listMenu("Locations");
-    expect(
-      within(menu).getByText(
-        "Changed by Fictional Editor and Second Fictional Editor",
-      ),
-    ).toBeDefined();
+    expect(menu.textContent).toContain(
+      "Description filled in: Offices and labs., by Second Fictional Editor",
+    );
+    expect(menu.textContent).not.toContain("and Second Fictional Editor");
     expect(within(menu).getByText("Reordered by Fathom")).toBeDefined();
+  });
+
+  it("says what a list's draft changes, such as retiring it, in its panel's menu and its row's", async () => {
+    serverAnswers({
+      "GET /api/session": viewer,
+      "GET /api/lists": () =>
+        Response.json({
+          lists: [
+            {
+              ...locations,
+              retired: true,
+              draft: {
+                ...waiting,
+                action: "changed",
+                changed: ["retired"],
+                live: { retired: false },
+              },
+            },
+          ],
+        }),
+    });
+    renderApp("/lists/l1");
+    await screen.findByRole("heading", { name: "Locations", level: 2 });
+    const menu = await listMenu("Locations");
+    expect(menu.textContent).toContain(
+      "Retired from No to Yes, by Fictional Editor",
+    );
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(screen.queryByRole("menu")).toBeNull();
+    });
+    // The drafted row's, first, before its Live row's.
+    const [rowActions] = within(await listsGrid()).getAllByRole("button", {
+      name: "Actions for Locations",
+    });
+    if (rowActions === undefined) throw new Error("No row menu");
+    await userEvent.click(rowActions);
+    expect((await screen.findByRole("menu")).textContent).toContain(
+      "Retired from No to Yes, by Fictional Editor",
+    );
   });
 
   it("shows those who may only view a list's drafts, with nothing to do with them", async () => {
@@ -614,7 +656,7 @@ describe("drafts on the Lists page", () => {
     await screen.findByRole("heading", { name: "Teams", level: 2 });
     const menu = await listMenu("Teams");
     expect(within(menu).getByText("Waiting for approval")).toBeDefined();
-    expect(within(menu).getByText("Added by Fictional Editor")).toBeDefined();
+    expect(menu.textContent).toContain("Added by Fictional Editor");
     expect(within(menu).queryAllByRole("menuitem")).toEqual([]);
     // Only the divider under the list's name: no actions follow the draft's section.
     expect(menu.querySelectorAll(".mantine-Menu-divider")).toHaveLength(1);

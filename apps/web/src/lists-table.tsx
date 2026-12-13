@@ -26,7 +26,7 @@ import {
   wordsColumn,
 } from "./grid-columns.tsx";
 import { approvableIn, draftsWaitingIn } from "./list-changes.ts";
-import { listMark } from "./list-drafts.tsx";
+import { listDraftFields, listMark } from "./list-drafts.tsx";
 import {
   builtInFirst,
   draftedLists,
@@ -351,8 +351,15 @@ export function listTable({
     keyOf: listKeyOf,
     columnsFor: (_fields, _lists, _order, records) => listColumns(records),
     liveRecords: liveRows,
-    draftFields: (row, draft) =>
-      draftFieldsOf(describedColumns(row), row, draft),
+    // The list's own fields as its panel's menu words them, then what its choices' drafts change.
+    draftFields: (row, draft) => [
+      ...(row.list.draft === undefined
+        ? []
+        : listDraftFields(row.list, row.list.draft)),
+      ...draftFieldsOf(describedColumns(row), row, draft).filter(
+        ({ key }) => key === "choices",
+      ),
+    ],
     drafts,
     decidable: (row) => draftTotal(drafts([row.id])) > 0,
   };

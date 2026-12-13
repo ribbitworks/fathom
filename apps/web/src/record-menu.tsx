@@ -8,12 +8,13 @@ import type { Asking, DecidedKind, RecordRef } from "@fathom/shared";
 import { Menu } from "@mantine/core";
 import type { ReactNode } from "react";
 import {
+  draftLines,
   MenuDraftLines,
   MenuTitle,
   UnpublishedNote,
 } from "./draft-details.tsx";
 import { decidable, noDrafts, waitsForRejected } from "./drafts.ts";
-import { DraftItems, madeWords } from "./list-drafts.tsx";
+import { DraftItems } from "./list-drafts.tsx";
 import { canPublish } from "./menu-offer.ts";
 import type { Phrase } from "./phrase.tsx";
 import type { RecordNode } from "./record-drafts.ts";
@@ -69,7 +70,7 @@ export function RecordMenu({
           {children !== undefined && <Menu.Divider />}
           <MenuDraftLines
             draft={draft}
-            lines={lines ?? [[madeWords(draft)]]}
+            lines={lines ?? draftLines(draft, [])}
             divider={false}
           />
           {draft.unpublished === true && <UnpublishedNote />}
