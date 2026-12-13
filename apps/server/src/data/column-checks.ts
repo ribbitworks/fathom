@@ -17,6 +17,7 @@ import {
 import {
   type ColumnsState,
   draftedField,
+  hiddenColumns,
   noField,
   readColumnsState,
   refuseAddedColumnsPast,
@@ -43,7 +44,15 @@ export async function checkColumnDraft(
     }
     // Taking back a draft of a live column puts its live settings back, which a draft published
     // meanwhile may follow.
-    if (live !== undefined) refuseBringingBackLoop(mine, id, live);
+    if (live !== undefined) {
+      refuseBringingBackLoop(
+        mine,
+        id,
+        live,
+        "discard",
+        hiddenColumns(mine, actor),
+      );
+    }
     return;
   }
   const after = draftedField(mine, id);
@@ -72,14 +81,17 @@ export async function checkColumnDraft(
 // every change it takes back is taken back.
 export async function refuseLoopsBroughtBack(
   transaction: Transaction,
-  userId: string,
+  actor: Actor,
   ids: readonly string[],
 ): Promise<void> {
   if (ids.length === 0) return;
-  const state = await readColumnsState(transaction, userId);
+  const state = await readColumnsState(transaction, actor.user.id);
+  const hidden = hiddenColumns(state, actor);
   for (const id of ids) {
     const settings = draftedField(state, id);
-    if (settings !== undefined) refuseBringingBackLoop(state, id, settings);
+    if (settings !== undefined) {
+      refuseBringingBackLoop(state, id, settings, "discard", hidden);
+    }
   }
 }
 

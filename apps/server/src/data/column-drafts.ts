@@ -85,6 +85,7 @@ import {
   duplicateField,
   fieldExists,
   fieldRecord,
+  hiddenColumns,
   isOnTable,
   mayRemoveValuesOf,
   nameTaken,
@@ -100,7 +101,6 @@ import {
   table,
   toBeRemoved,
   toFieldOut,
-  hiddenColumns,
 } from "./column-state.ts";
 import { seesLinksTo } from "./column-types.ts";
 
@@ -695,7 +695,13 @@ export async function discardColumnDraft(
       await refuseIfDraftsFill(transaction, maker.user.id, id, draft.fields);
     } else {
       // The live column comes back, which other columns' drafts may now follow.
-      refuseBringingBackLoop(state, id, live);
+      refuseBringingBackLoop(
+        state,
+        id,
+        live,
+        "discard",
+        hiddenColumns(state, maker),
+      );
     }
     return discardColumn(transaction, maker, state, id, draft.fields);
   });

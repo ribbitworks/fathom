@@ -36,8 +36,10 @@ import { BadRequestError, ConflictError } from "../errors.ts";
 import type { Transaction } from "./changes.ts";
 import {
   type ColumnsState,
+  columnTableName,
   columnTier,
   draftedField,
+  type Hidden,
   isOnTable,
   readColumnsState,
 } from "./column-state.ts";
@@ -91,11 +93,24 @@ function usersOf(
   );
 }
 
-// A refusal for a lookup on a private page its maker no longer sees, which names no lookup.
-const hiddenFollows = (name: unknown) =>
-  new ConflictError(
-    `A column on this page follows ${String(name)}, so remove ${String(name)} first`,
+const noneHidden: Hidden = { has: () => false };
+
+// A refusal for a column that one the actor doesn't see follows, which names neither: on a private
+// page, a lookup its maker no longer sees, removed with the column; on a shared table, a column of a
+// class or table the actor doesn't see, which stays.
+const hiddenFollows = (
+  state: ColumnsState,
+  id: string,
+  name: unknown,
+  stays: string,
+) => {
+  const called = String(name);
+  return new ConflictError(
+    columnTableName(state, id) === privateTable
+      ? `A column on this page follows ${called}, so remove ${called} first`
+      : `A column you can't see follows ${called}, so ${called} ${stays}`,
   );
+};
 
 // Whether an added column whose type the test holds is on the table, as its drafts make it.
 const addedOfType = (
@@ -249,12 +264,17 @@ export function refuseBringingBackLoop(
   // How the closing column is let go: a draft discarded, or on a private page, which has none, the
   // column removed.
   letGo: "discard" | "remove" = "discard",
+  // Columns the actor doesn't see, never named as closing the loop.
+  hidden: Hidden = noneHidden,
 ): void {
   const reached = columnsReachedFrom(state, id, settings);
   if (!reached.has(id)) return;
   const name = String(settings.name);
   const closing = [...reached]
-    .filter((column) => column !== id && isAddedColumnId(column))
+    .filter(
+      (column) =>
+        column !== id && isAddedColumnId(column) && !hidden.has(column),
+    )
     .map((column) => draftedField(state, column))
     .find(
       (field) => field !== undefined && columnsFollowed(field).includes(id),
@@ -277,9 +297,9 @@ export function refuseRemovingUsed(
   id: string,
   name: unknown,
   {
-    hiddenUsers = new Set(),
+    hiddenUsers = noneHidden,
     order = state.liveOrder,
-  }: { hiddenUsers?: ReadonlySet<string>; order?: readonly string[] } = {},
+  }: { hiddenUsers?: Hidden; order?: readonly string[] } = {},
 ): void {
   const placeOf = (user: { id: string }) => {
     const place = order.indexOf(user.id);
@@ -289,7 +309,9 @@ export function refuseRemovingUsed(
     (one, other) => placeOf(one) - placeOf(other),
   );
   if (found !== undefined) {
-    if (hiddenUsers.has(found.id)) throw hiddenFollows(name);
+    if (hiddenUsers.has(found.id)) {
+      throw hiddenFollows(state, id, name, "can't be removed");
+    }
     const user = found.version;
     const called = String(user.name);
     throw new ConflictError(
@@ -334,13 +356,15 @@ function refuseLooserUser(
   id: string,
   input: string,
   to: Tier,
-  hiddenUsers: ReadonlySet<string> = new Set(),
+  hiddenUsers: Hidden = noneHidden,
 ) {
   const found = usersOf(state, id).find(({ version }) =>
     looser(columnTier(state, version), to),
   );
   if (found !== undefined) {
-    if (hiddenUsers.has(found.id)) throw hiddenFollows(input);
+    if (hiddenUsers.has(found.id)) {
+      throw hiddenFollows(state, id, input, "can't take that class");
+    }
     const user = found.version;
     throw new ConflictError(
       `${String(user.name)} ${follows(user)} ${input}, so give ${String(user.name)} that class first`,
@@ -421,10 +445,10 @@ export function refuseClassGap(
   id: string,
   field: Recorded,
   dataClasses: DataClasses,
-  hiddenUsers: ReadonlySet<string> = new Set(),
+  hiddenUsers: Hidden = noneHidden,
 ): void {
   for (const used of columnsFollowed(field)) {
-    refuseLooserThan(state, field, used, dataClasses);
+    refuseLooserThan(state, field, used, dataClasses, hiddenUsers);
   }
   refuseLooserUser(
     state,
@@ -441,11 +465,18 @@ export function refuseLooserThan(
   field: Recorded,
   used: string,
   dataClasses: DataClasses,
+  hidden: Hidden = noneHidden,
 ): void {
   const input = inputOf(state, field, used, dataClasses);
-  if (input !== undefined && looser(columnTier(state, field), input.tier)) {
-    throw needsStricter(input.name, input.tier, field.name);
+  if (input === undefined || !looser(columnTier(state, field), input.tier)) {
+    return;
   }
+  if (hidden.has(used)) {
+    throw new BadRequestError(
+      `${String(field.name)} ${follows(field)} a column you can't see, so it needs a stricter class`,
+    );
+  }
+  throw needsStricter(input.name, input.tier, field.name);
 }
 
 // Refuses moving a built-in detail or list of People to a class stricter than a calculated column

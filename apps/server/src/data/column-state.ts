@@ -11,6 +11,7 @@ import {
   builtInColumnTiers,
   builtInColumnsFrom,
   seesBuiltInColumn,
+  seesColumnTable,
   type ColumnTable,
   type RecordTable,
   columnTableOf,
@@ -19,6 +20,7 @@ import {
   canBeRequiredOn,
   editsColumnsOf,
   fieldTypeSchema,
+  isAddedColumnId,
   firstLinkedTables,
   customerColumnKeys,
   featureColumnKeys,
@@ -64,7 +66,7 @@ import {
   readState,
 } from "./list-state.ts";
 import { keyNumberOf, readKeyNumbers } from "./record-keys.ts";
-import { type FieldRow, readBuiltInTiers } from "./values.ts";
+import { type FieldRow, privateTable, readBuiltInTiers } from "./values.ts";
 
 // The table whose columns these are.
 export const table = "people";
@@ -377,15 +379,15 @@ export const seesLinksOf = (
 // The columns, live or only drafted to be added, whose values the actor may not see: those linking
 // to a table they don't see.
 export const unseenColumns = (state: ColumnsState, actor: Actor): Set<string> =>
-  new Set(columnIds(state).filter((id) => !seesLinksOf(state, actor, id)));
+  new Set(
+    [...new Set([...state.fields.keys(), ...state.fieldDrafts.keys()])].filter(
+      (id) => !seesLinksOf(state, actor, id),
+    ),
+  );
 
-// Every column, live or only drafted to be added, once.
-const columnIds = (state: ColumnsState): string[] => [
-  ...new Set([...state.fields.keys(), ...state.fieldDrafts.keys()]),
-];
-
-// Whether the actor sees a column, live or drafted to be added: the table it links to, and, but on a
-// table whose columns are all General, the strictest of its classes live and as its draft makes it.
+// Whether the actor sees a column's values, live or drafted to be added, once it may read the table:
+// the table it links to, and, but on a table whose columns are all General, the strictest of its
+// classes live and as its draft makes it.
 export function seesColumnIn(
   state: ColumnsState,
   actor: Actor,
@@ -394,7 +396,13 @@ export function seesColumnIn(
   const live = state.fields.get(id);
   const field = drafted(live, state.fieldDrafts.get(id)) ?? live;
   if (field === undefined || !seesLinksOf(state, actor, id)) return false;
-  if (policyOf(field.tableName).generalOnly) return true;
+  // A private page's columns take any class.
+  if (
+    field.tableName !== privateTable &&
+    policyOf(field.tableName).generalOnly
+  ) {
+    return true;
+  }
   return seesSensitivity(
     actor,
     mostSensitive([
@@ -404,9 +412,29 @@ export function seesColumnIn(
   );
 }
 
-// The columns, live or drafted to be added, the actor doesn't see, which a refusal mustn't name.
-export const hiddenColumns = (state: ColumnsState, actor: Actor): Set<string> =>
-  new Set(columnIds(state).filter((id) => !seesColumnIn(state, actor, id)));
+// The columns a refusal mustn't name, as the actor doesn't see them.
+export interface Hidden {
+  has: (id: string) => boolean;
+}
+
+// A column's table, which no draft changes, for one live or only drafted to be added.
+export const columnTableName = (state: ColumnsState, id: string) =>
+  (state.fields.get(id) ?? state.fieldDrafts.get(id)?.fields)?.tableName;
+
+// The added columns the actor doesn't see, each checked only when asked: those whose values it
+// doesn't see, and those on a shared table it doesn't read, which a lookup following another table
+// may be. Built-in columns are named by their fixed headings, never hidden.
+export const hiddenColumns = (state: ColumnsState, actor: Actor): Hidden => ({
+  has: (id) => {
+    const tableName = columnTableName(state, id);
+    return (
+      isAddedColumnId(id) &&
+      (!seesColumnIn(state, actor, id) ||
+        (tableName !== privateTable &&
+          !seesColumnTable(actor.permissions, columnTableOf(tableName))))
+    );
+  },
+});
 
 // Why a table's columns are all General, where they are.
 export const seenByAll = (tableName: unknown): string => {
