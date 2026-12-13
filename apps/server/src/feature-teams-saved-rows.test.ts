@@ -9,12 +9,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ok, unique } from "./test-app.ts";
 import {
   accessRecords,
-  approved,
-  changed,
   closeFeatureTeamTests,
   drafted,
   editor,
   liveTeam,
+  onTeam,
   person,
   rejectedWhereItStands,
   send,
@@ -25,7 +24,6 @@ import {
 import {
   answeredFrom,
   idsOf,
-  sorted,
   unpublishedSaves,
 } from "./test-saved-rows.ts";
 
@@ -62,36 +60,6 @@ describe("the rows feature team saves answer with", () => {
       }),
     );
     expect(idsOf(answer)).toEqual([id]);
-  });
-
-  it("answers changing someone's teams with the row of each team changed", async () => {
-    // Given two teams and someone on neither
-    const first = await added();
-    const second = await added();
-    const member = await person();
-
-    // When they join both, then the answer holds both teams' rows
-    const answer = await answered(() =>
-      save("PATCH", `/api/feature-teams/members/${member}`, {
-        add: [first, second],
-      }),
-    );
-    expect(idsOf(answer)).toEqual(sorted([first, second]));
-  });
-
-  it("answers changing someone's teams in no way with no rows", async () => {
-    // Given a team someone isn't on
-    const id = await added();
-    const member = await person();
-
-    // When they leave it, then nothing is saved or answered
-    const answer = await answered(() =>
-      save("PATCH", `/api/feature-teams/members/${member}`, { remove: [id] }),
-    );
-    expect(answer).toEqual({
-      changeSetId: null,
-      rows: { changed: [], gone: [] },
-    });
   });
 
   it("answers discarding a live team's draft with its row as it is live", async () => {
@@ -136,9 +104,9 @@ describe("the rows feature team saves answer with", () => {
 });
 
 describe("the views feature team saves record", () => {
-  // A published team, and someone added to it by a fresh account in the role given, from the day
+  // A published team, and someone made its lead by a fresh account in the role given, from the day
   // given or from today.
-  async function joined(
+  async function leading(
     role: "workforce-administrator" | "feature-lead",
     from?: string,
   ) {
@@ -149,7 +117,7 @@ describe("the views feature team saves record", () => {
       await save(
         "PATCH",
         `/api/feature-teams/${id}`,
-        { add: [member], ...(from === undefined ? {} : { from }) },
+        { leadId: member, ...(from === undefined ? {} : { from }) },
         reader,
       ),
     );
@@ -157,8 +125,8 @@ describe("the views feature team saves record", () => {
   }
 
   it("records a view of Personal details for a change showing its days, as reading the table does", async () => {
-    // When a Workforce Administrator, who hasn't read the table today, adds someone from a day
-    const reader = await joined("workforce-administrator", "2025-02-03");
+    // When a Workforce Administrator, who hasn't read the table today, changes the lead from a day
+    const reader = await leading("workforce-administrator", "2025-02-03");
 
     // Then the view is recorded
     expect(await accessRecords("personal-viewed", reader.id)).toHaveLength(1);
@@ -167,9 +135,11 @@ describe("the views feature team saves record", () => {
   it("records no view from a team the answer doesn't send", async () => {
     // Given a team that has disbanded, and another
     const member = await person();
-    const disbanded = await liveTeam({ members: [member], from: "2025-01-15" });
-    await changed(disbanded, { remove: [member], from: "2025-03-15" });
-    await approved(disbanded);
+    const disbanded = await liveTeam();
+    await onTeam(disbanded, { personId: member }, {
+      from: "2025-01-15",
+      until: "2025-03-15",
+    });
     const id = await liveTeam();
 
     // When an Engineering Director, who sees when a team disbands, renames the other
@@ -188,8 +158,8 @@ describe("the views feature team saves record", () => {
   });
 
   it("records no view for a change showing no days", async () => {
-    // When a Feature Lead, who can't give a day, adds someone
-    const reader = await joined("feature-lead");
+    // When a Feature Lead, who can't give a day, changes the lead
+    const reader = await leading("feature-lead");
 
     // Then no view is recorded
     expect(await accessRecords("personal-viewed", reader.id)).toEqual([]);

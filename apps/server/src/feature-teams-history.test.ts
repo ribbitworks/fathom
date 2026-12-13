@@ -79,18 +79,14 @@ describe("undoing a change to a team", () => {
     expect(await teamSeen(id)).toBeUndefined();
   });
 
-  it("puts back the members a change drafted", async () => {
-    const member = await person();
-    const joining = await person();
-    const id = await liveTeam({ members: [member] });
-    const changeSetId = await changed(id, {
-      add: [joining],
-      remove: [member],
-    });
+  it("puts back the lead a change drafted", async () => {
+    const lead = await person();
+    const id = await liveTeam({ leadId: lead });
+    const changeSetId = await changed(id, { leadId: await person() });
 
     await ok(await undo(changeSetId));
 
-    expect(await teamSeen(id)).toMatchObject({ members: [member] });
+    expect(await teamSeen(id)).toMatchObject({ leadId: lead });
     expect((await teamSeen(id))?.draft).toBeUndefined();
   });
 
@@ -118,15 +114,15 @@ describe("undoing a change to a team", () => {
     expect(await teamSeen(id)).toBeUndefined();
   });
 
-  it("is refused once a member it puts back is no longer someone the actor may see", async () => {
-    const member = await person();
+  it("is refused once a lead it puts back is no longer someone the actor may see", async () => {
+    const lead = await person();
     const maker = await test.signedIn("feature-lead");
     const id = await liveTeam();
-    await changed(id, { add: [member] }, maker);
+    await changed(id, { leadId: lead }, maker);
     const { changeSetId } = await ok<{ changeSetId: string }>(
       await discard(id, maker),
     );
-    await personChanged(member, { startDate: "2099-01-01" });
+    await personChanged(lead, { startDate: "2099-01-01" });
 
     expect((await undo(changeSetId, maker)).statusCode).toBe(409);
   });
@@ -144,28 +140,12 @@ describe("undoing a change to a team", () => {
     expect((await teamSeen(id, maker))?.draft?.action).toBe("created");
   });
 
-  it("is made by a proposer for a change of members", async () => {
-    const member = await person();
+  it("is made by a proposer for a change of lead", async () => {
     const maker = await test.signedIn("feature-lead");
-    const id = await liveTeam({ members: [member] });
-    const removed = await changed(id, { remove: [member] }, maker);
+    const id = await liveTeam({ leadId: await person() });
+    const removed = await changed(id, { leadId: null }, maker);
 
     await ok(await undo(removed, maker));
-
-    expect((await teamSeen(id))?.draft).toBeUndefined();
-  });
-
-  it("is made by a proposer for a change of members from a later month", async () => {
-    const member = await person();
-    const maker = datedProposer;
-    const id = await liveTeam();
-    const added = await changed(
-      id,
-      { add: [member], from: "2026-08-01" },
-      maker,
-    );
-
-    await ok(await undo(added, maker));
 
     expect((await teamSeen(id))?.draft).toBeUndefined();
   });
@@ -173,7 +153,7 @@ describe("undoing a change to a team", () => {
   it("is made by a proposer for a change of lead from a later month", async () => {
     const member = await person();
     const maker = datedProposer;
-    const id = await liveTeam({ members: [member] });
+    const id = await liveTeam();
     const led = await changed(
       id,
       { leadId: member, from: "2026-08-01" },
@@ -186,39 +166,41 @@ describe("undoing a change to a team", () => {
   });
 
   it("is refused to a proposer who sees the days, putting back an earlier one they can't choose", async () => {
-    const member = await person({ startDate: "2026-01-01" });
+    const lead = await person({ startDate: "2026-01-01" });
     const id = await liveTeam();
-    await changed(id, { add: [member], from: "2026-03-01" });
-    const removed = await changed(id, { remove: [member] }, datedProposer);
+    await changed(id, { leadId: lead, from: "2026-03-01" });
+    const replaced = await changed(
+      id,
+      { leadId: await person() },
+      datedProposer,
+    );
 
-    expect((await undo(removed, datedProposer)).statusCode).toBe(403);
+    expect((await undo(replaced, datedProposer)).statusCode).toBe(403);
   });
 
   // A refusal would say there was a day to someone who may not see it.
   it("puts back any day for a proposer who doesn't see the days", async () => {
-    const member = await person({ startDate: "2026-01-01" });
+    const lead = await person({ startDate: "2026-01-01" });
     const maker = await test.signedIn("feature-lead");
     const id = await liveTeam();
-    await changed(id, { add: [member], from: "2026-03-01" });
-    const added = await changed(id, { add: [member] }, maker);
+    await changed(id, { leadId: lead, from: "2026-03-01" });
+    const replaced = await changed(id, { leadId: await person() }, maker);
 
-    await ok(await undo(added, maker));
+    await ok(await undo(replaced, maker));
 
-    expect((await teamSeen(id))?.draft?.days).toEqual({
-      [member]: "2026-03-01",
-    });
+    expect((await teamSeen(id))?.draft?.leadDay).toBe("2026-03-01");
   });
 
-  it("records the access history of people whose days it puts back", async () => {
-    const member = await person();
+  it("records the access history of the lead whose day it puts back", async () => {
+    const lead = await person();
     const id = await liveTeam();
-    const dated = await changed(id, { add: [member], from: "2025-01-01" });
-    const before = await accessRecords("personal-changed", editor.id, member);
+    const dated = await changed(id, { leadId: lead, from: "2025-01-01" });
+    const before = await accessRecords("personal-changed", editor.id, lead);
 
     await ok(await undo(dated));
 
     expect(
-      await accessRecords("personal-changed", editor.id, member),
+      await accessRecords("personal-changed", editor.id, lead),
     ).toHaveLength(before.length + 1);
   });
 
@@ -245,7 +227,7 @@ describe("the change history of a team", () => {
     field: string,
   ) => record?.fields.find((one) => one.field === field)?.newValue;
 
-  it("names the team, its members, and its lead", async () => {
+  it("names the team and its lead", async () => {
     const lead = await person({ preferredName: unique("Fictional Lead") });
     const id = await liveTeam();
     const name = String((await teamSeen(id))?.name);
@@ -259,14 +241,13 @@ describe("the change history of a team", () => {
     const record = await recordOf(changeSetId, planner);
 
     expect(record?.name).toBe(name);
-    expect(valueOf(record, "members")).toEqual([leadName]);
     expect(valueOf(record, "leadId")).toBe(leadName);
   });
 
-  it("hides the days members joined from readers once those days move out of their sight", async () => {
+  it("hides the day a lead takes over from readers once those days move out of their sight", async () => {
     const holdsDays = async (changeSetId: string | null) =>
       (await recordOf(changeSetId, planner))?.fields.some(
-        ({ field }) => field === "memberFrom",
+        ({ field }) => field === "leadFrom",
       ) === true;
     // Given
     const member = await person();
@@ -274,7 +255,10 @@ describe("the change history of a team", () => {
     await moveTeamDates("general");
     let changeSetId: string | null;
     try {
-      changeSetId = await changed(id, { add: [member], from: "2025-02-03" });
+      changeSetId = await changed(id, {
+        leadId: member,
+        from: "2025-02-03",
+      });
       expect(await holdsDays(changeSetId)).toBe(true);
     } finally {
       // When
@@ -284,47 +268,33 @@ describe("the change history of a team", () => {
     expect(await holdsDays(changeSetId)).toBe(false);
   });
 
-  it("shows nothing of a draft adding someone who has not started to readers who do not see Personal details", async () => {
+  it("shows nothing of a draft making someone who has not started lead to readers who do not see Personal details", async () => {
     const starting = await person({ startDate: "2099-01-01" });
-    const started = await person();
-    const id = await liveTeam({ members: [started] });
+    const id = await liveTeam();
     const changeSetId = await changed(id, { leadId: starting });
 
     expect(await recordOf(changeSetId, planner)).toBeUndefined();
     const edited = await recordOf(changeSetId, editor);
-    expect(valueOf(edited, "members")).toHaveLength(2);
     expect(valueOf(edited, "leadId")).toEqual(expect.any(String));
   });
 
-  it("keeps a member's change someone sees, with those not started taken out", async () => {
+  it("drops only the lead field when the name is also changed, to readers who do not see Personal details", async () => {
     const starting = await person({ startDate: "2099-01-01" });
-    const started = await person();
-    const id = await liveTeam();
-    const changeSetId = await changed(id, { add: [starting, started] });
-
-    const seen = await recordOf(changeSetId, planner);
-
-    expect(valueOf(seen, "members")).toHaveLength(1);
-  });
-
-  it("drops only the lead field when members are also changed, to readers who do not see Personal details", async () => {
-    const starting = await person({ startDate: "2099-01-01" });
-    const started = await person();
     const id = await liveTeam();
     const changeSetId = await changed(id, {
       leadId: starting,
-      add: [started],
+      name: unique("Fictional Renamed"),
     });
 
     const seen = await recordOf(changeSetId, planner);
 
-    expect(seen?.fields.map(({ field }) => field)).toEqual(["members"]);
+    expect(seen?.fields.map(({ field }) => field)).toEqual(["name"]);
   });
 
-  it("hides a resubmission of a draft that only adds someone who has not started, whose rejection was recorded as Personal, and a change clearing it", async () => {
+  it("hides a resubmission of a draft that only makes someone who has not started lead, whose rejection was recorded as Personal", async () => {
     const starting = await person({ startDate: "2099-01-01" });
     const id = await liveTeam();
-    await changed(id, { add: [starting] });
+    await changed(id, { leadId: starting });
     await rejectedWhereItStands(id);
 
     const resent = (await ok<{ changeSetId: string }>(await resubmit(id)))
@@ -333,16 +303,15 @@ describe("the change history of a team", () => {
     expect(await recordOf(resent, planner)).toBeUndefined();
   });
 
-  it("shows nothing of a change adding only someone not started, with the rejection it clears, to readers who do not see Personal details", async () => {
-    // Given a rejected draft of someone everyone sees
-    const member = await person();
+  it("shows nothing of a change making only someone not started lead, with the rejection it clears, to readers who do not see Personal details", async () => {
+    // Given a rejected draft everyone sees
     const starting = await person({ startDate: "2099-01-01" });
     const id = await liveTeam();
-    await changed(id, { add: [member] });
+    await changed(id, { name: unique("Fictional Renamed") });
     await ok(await reject(id));
 
-    // When someone not started is added too, clearing the rejection
-    const adding = await changed(id, { add: [starting] });
+    // When someone not started is made lead too, clearing the rejection
+    const adding = await changed(id, { leadId: starting });
 
     // Then those who do not see Personal details see nothing of that change
     expect(await recordOf(adding, planner)).toBeUndefined();
@@ -350,10 +319,10 @@ describe("the change history of a team", () => {
   });
 
   it("hides a rejection naming someone who has since left from readers who do not see Personal details", async () => {
-    // Given a draft adding someone current, rejected, which every reader sees
+    // Given a draft making someone current lead, rejected, which every reader sees
     const member = await person();
     const id = await liveTeam();
-    await changed(id, { add: [member] });
+    await changed(id, { leadId: member });
     const rejection = (await ok<{ changeSetId: string }>(await reject(id)))
       .changeSetId;
     expect(await recordOf(rejection, planner)).toBeDefined();
@@ -366,13 +335,12 @@ describe("the change history of a team", () => {
     expect(await recordOf(rejection, editor)).toBeDefined();
   });
 
-  it("hides a rejection naming someone added in an earlier save of its draft, once they have left", async () => {
-    // Given a draft adding one member, then another in a second save, rejected
+  it("hides a rejection naming someone made lead in an earlier save of its draft, once they have left", async () => {
+    // Given a draft making someone lead, then renaming the team in a second save, rejected
     const first = await person();
-    const second = await person();
     const id = await liveTeam();
-    await changed(id, { add: [first] });
-    await changed(id, { add: [second] });
+    await changed(id, { leadId: first });
+    await changed(id, { name: unique("Fictional Renamed") });
     const rejection = (await ok<{ changeSetId: string }>(await reject(id)))
       .changeSetId;
     expect(await recordOf(rejection, planner)).toBeDefined();
@@ -386,10 +354,10 @@ describe("the change history of a team", () => {
   });
 
   it("keeps hiding a rejection naming someone who has left once its draft is submitted again and approved", async () => {
-    // Given a draft adding someone, rejected, then submitted again and approved
+    // Given a draft making someone lead, rejected, then submitted again and approved
     const member = await person();
     const id = await liveTeam();
-    await changed(id, { add: [member] });
+    await changed(id, { leadId: member });
     const rejection = (await ok<{ changeSetId: string }>(await reject(id)))
       .changeSetId;
     await ok(
@@ -407,17 +375,17 @@ describe("the change history of a team", () => {
     expect(await recordOf(rejection, editor)).toBeDefined();
   });
 
-  it("shows a rejection of a later draft that names no one, though an earlier approved draft added someone who has left", async () => {
-    // Given a draft adding someone, approved, then a draft renaming the team, rejected
+  it("shows a rejection of a later draft that names no one, though an earlier approved draft made someone lead who has left", async () => {
+    // Given a draft making someone lead, approved, then a draft renaming the team, rejected
     const member = await person();
     const id = await liveTeam();
-    await changed(id, { add: [member] });
+    await changed(id, { leadId: member });
     await approved(id);
     await changed(id, { name: unique("Fictional Renamed") });
     const rejection = (await ok<{ changeSetId: string }>(await reject(id)))
       .changeSetId;
 
-    // When the one added earlier leaves
+    // When the one made lead earlier leaves
     await endDated(member, "2021-01-01");
 
     // Then the rejection, which can't name them, is still shown
@@ -429,7 +397,7 @@ describe("the change history of a team", () => {
     const name = unique("Fictional Feature Team");
     const { id, changeSetId } = await drafted({
       name,
-      members: [member],
+      leadId: member,
       from: "2025-01-01",
     });
 

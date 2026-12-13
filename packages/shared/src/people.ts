@@ -213,19 +213,17 @@ export const personFeatureTeamSchema = z.object({
 
 export type PersonFeatureTeam = z.infer<typeof personFeatureTeamSchema>;
 
-// A planned hire's record on a feature team from a day: on it, or leading it, or from then not.
+// A planned hire's record on a feature team from a day: leading it, or from then not.
 export const hireTeamRecordSchema = z.object({
   member: z.boolean(),
   fromDate: daySchema,
 });
 
-// A feature team a planned hire is on today or later, with its records on the team and as its lead
-// from today, which filling the hire carries to its person. The days are the hire's, which are
-// General, and a lead's day another person takes over is left out for readers who don't see the
-// days people join teams.
+// A feature team a planned hire leads today or later, with its records as its lead from today, which
+// filling the hire carries to its person. The days are the hire's, which are General, and a lead's
+// day another person takes over is left out for readers who don't see the days people lead teams.
 export const hireTeamSchema = z.object({
   team: personFeatureTeamSchema,
-  memberships: z.array(hireTeamRecordSchema),
   leads: z.array(hireTeamRecordSchema),
 });
 

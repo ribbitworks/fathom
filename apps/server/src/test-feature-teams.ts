@@ -3,21 +3,18 @@
 // Shared setup for the feature team integration tests: a test app with the users they act as, a
 // fixed clock, and helpers that draft, approve and read teams through the routes.
 
-import {
-  accessHistory,
-  featureTeamLeads,
-  featureTeamMemberships,
-  featureTeams,
-} from "@fathom/db";
+import { accessHistory, featureTeamLeads, featureTeams } from "@fathom/db";
 import {
   type FeatureTeam,
   type FeatureTeams,
   startingRoles,
 } from "@fathom/shared";
-import { and, asc, eq, isNotNull } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { vi } from "vitest";
 import { readToday } from "./data/settings.ts";
 import {
+  allocatedOnTeam,
+  type Assignee,
   approvedPerson,
   generalApprover,
   generalReader,
@@ -229,7 +226,7 @@ export async function teamSeen(
   return (await teamsSeen(who)).find((team) => team.id === id);
 }
 
-// Moves the days members join and leave to another class, as the Engineering Director may.
+// Moves the days leads take over to another class, as the Engineering Director may.
 export async function moveTeamDates(dataClass: string): Promise<void> {
   await ok(
     await send(approver, "PUT", "/api/data-classes/featureTeamDates", {
@@ -246,20 +243,6 @@ export async function liveRow(id: string) {
   return row;
 }
 
-export const memberships = (id: string) =>
-  test.connection
-    .select({
-      personId: featureTeamMemberships.personId,
-      member: featureTeamMemberships.member,
-      fromDate: featureTeamMemberships.fromDate,
-    })
-    .from(featureTeamMemberships)
-    .where(eq(featureTeamMemberships.teamId, id))
-    .orderBy(
-      asc(featureTeamMemberships.fromDate),
-      asc(featureTeamMemberships.member),
-    );
-
 // A team's lead records, each naming a person, a planned hire, or neither.
 export const leads = (id: string) =>
   test.connection
@@ -272,22 +255,28 @@ export const leads = (id: string) =>
     .where(eq(featureTeamLeads.teamId, id))
     .orderBy(asc(featureTeamLeads.fromDate));
 
-// Records a planned hire joining a team, or leaving it, from a day, straight into its table, since
-// drafts don't put planned hires on teams yet.
-export async function hireOnTeam(
+// Puts someone or a planned hire on a team from the month of a day, today unless told otherwise,
+// as allocatedOnTeam does.
+export const onTeam = (
   teamId: string,
-  plannedHireId: string,
-  {
-    fromDate = today,
-    member = true,
-  }: { fromDate?: string; member?: boolean } = {},
+  assignee: Assignee,
+  { from = today, until }: { from?: string; until?: string } = {},
+): Promise<void> =>
+  allocatedOnTeam(test.connection, teamId, assignee, {
+    from,
+    ...(until === undefined ? {} : { until }),
+  });
+
+// Puts each person on a team from the month of a day, today unless told otherwise.
+export async function onTeamFrom(
+  teamId: string,
+  personIds: readonly string[],
+  from = today,
 ): Promise<void> {
-  await test.connection
-    .insert(featureTeamMemberships)
-    .values({ teamId, plannedHireId, member, fromDate });
+  for (const personId of personIds) await onTeam(teamId, { personId }, { from });
 }
 
-// Records a planned hire leading a team from a day, straight into its table, as hireOnTeam does.
+// Records a planned hire leading a team from a day, straight into its table.
 export async function hireLeading(
   teamId: string,
   plannedHireId: string,
@@ -309,22 +298,5 @@ export async function personLeading(
     .insert(featureTeamLeads)
     .values({ teamId, leadId, fromDate });
 }
-
-// The records of planned hires joining and leaving a team.
-export const hireMemberships = (id: string) =>
-  test.connection
-    .select({
-      plannedHireId: featureTeamMemberships.plannedHireId,
-      member: featureTeamMemberships.member,
-      fromDate: featureTeamMemberships.fromDate,
-    })
-    .from(featureTeamMemberships)
-    .where(
-      and(
-        eq(featureTeamMemberships.teamId, id),
-        isNotNull(featureTeamMemberships.plannedHireId),
-      ),
-    )
-    .orderBy(asc(featureTeamMemberships.fromDate));
 
 export const sorted = (...ids: string[]) => [...ids].sort();

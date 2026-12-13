@@ -79,7 +79,6 @@ import {
 } from "./view-history.ts";
 import {
   type Facts,
-  namesMembers,
   type HistoryReader,
   strings,
 } from "./history-names.ts";
@@ -447,14 +446,13 @@ export async function notCurrentAmong(
 }
 
 // The people a change names, whom a reader who doesn't see start and end dates may not see while
-// they haven't started or once they have left: the person changed, a team's members and lead, a
-// hire's manager or filler, and the people a Record column of People or a private page links to. Planned
-// hires among a team's members and lead are never hidden.
+// they haven't started or once they have left: the person changed, a team's lead, a hire's manager
+// or filler, and the people a Record column of People or a private page links to. A planned hire
+// leading a team is never hidden.
 export function peopleNamedBy(row: StoredChange): string[] {
   const linked = linksOnPlan(row) ? [] : linkedBy(row);
   if (row.recordType === "person") return [row.recordId, ...linked];
   if (linked.length > 0) return linked;
-  if (namesMembers(row)) return [row.oldValue, row.newValue].flatMap(strings);
   return (row.recordType === "planned-hire" &&
     (row.field === "managerId" || row.field === "filledBy")) ||
     (row.recordType === "feature-team" && row.field === "leadId")
@@ -501,18 +499,10 @@ export interface Unseen {
   owners: ReadonlySet<string>;
 }
 
-// The people a change to a draft names, as a reason rejecting it may: for a team's members, and those
-// a Record column of People links to, those it adds or removes; for a member's or lead's day, those it
-// dates; otherwise as the change names them.
+// The people a change to a draft names, as a reason rejecting it may: for those a Record column of
+// People links to, those it adds or removes; for a lead's day, those it dates; otherwise as the
+// change names them.
 export function namedInDraft(change: StoredChange): string[] {
-  if (namesMembers(change)) {
-    const before = strings(change.oldValue);
-    const after = strings(change.newValue);
-    return [
-      ...before.filter((id) => !after.includes(id)),
-      ...after.filter((id) => !before.includes(id)),
-    ];
-  }
   if (!linksOnPlan(change) && linkedBy(change).length > 0) {
     return [
       ...(change.recordType === "person" ? [change.recordId] : []),
@@ -521,7 +511,7 @@ export function namedInDraft(change: StoredChange): string[] {
   }
   if (
     change.recordType === "feature-team" &&
-    (change.field === "memberFrom" || change.field === "leadFrom")
+    change.field === "leadFrom"
   ) {
     return [change.oldValue, change.newValue].flatMap((days) =>
       typeof days === "object" && days !== null ? Object.keys(days) : [],

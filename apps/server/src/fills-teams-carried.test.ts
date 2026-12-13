@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Integration tests for what a planned hire's People row says filling it carries: the feature teams
-// it is on today or later, with its records on them and as their lead, sent only on today, and for
-// every role only what the role sees. The hire is recorded on its teams straight into their tables,
-// to reach each state at once.
+// it leads today or later, with its records as their lead, sent only on today, and for every role
+// only what the role sees. The hire's leads are recorded straight into their table, to reach each
+// state at once.
 
 import { featureTeamLeads } from "@fathom/db";
 import { type Permission, type Person, startingRoles } from "@fathom/shared";
@@ -20,7 +20,6 @@ import {
   person,
   plannedHire,
   liveTeam,
-  hireOnTeam,
   hireLeading,
   moveTeamDates,
 } from "./test-feature-teams.ts";
@@ -43,14 +42,12 @@ const rowOf = async (hire: string, who: User = editor, day?: string) =>
     )
   ).people.find((row) => row.id === hire);
 
-// A team the hire is on since January, with its lead records, each naming the hire, a person, or no
-// one, from its day.
+// A team with its lead records, each naming the hire, a person, or no one, from its day.
 async function ledInTurn(
   hire: string,
   turns: readonly (readonly ["hire" | "person" | "none", string])[],
 ) {
   const id = await liveTeam();
-  await hireOnTeam(id, hire, { fromDate: "2026-01-01" });
   const someone = await person();
   for (const [who, fromDate] of turns) {
     if (who === "hire") await hireLeading(id, hire, fromDate);
@@ -66,19 +63,18 @@ async function ledInTurn(
 }
 
 describe("the teams a planned hire's People row says filling it carries", () => {
-  it("names the teams it is on today or later, with its records from today and as their lead", async () => {
-    // Given a hire on one team since before today, leading it from April, joining another later,
-    // and gone from a third
+  it("names the teams it leads today or later, with its records from the one in force today", async () => {
+    // Given a hire leading one team since before today, another from later, and a third no longer
     const hire = await plannedHire();
-    const led = await liveTeam();
-    await hireOnTeam(led, hire, { fromDate: "2025-01-01" });
-    await hireOnTeam(led, hire, { fromDate: "2026-01-01" });
-    await hireLeading(led, hire, "2026-04-01");
-    const later = await liveTeam();
-    await hireOnTeam(later, hire, { fromDate: "2026-10-01" });
-    const left = await liveTeam();
-    await hireOnTeam(left, hire, { fromDate: "2026-01-01" });
-    await hireOnTeam(left, hire, { fromDate: "2026-02-01", member: false });
+    const led = await ledInTurn(hire, [
+      ["person", "2026-01-01"],
+      ["hire", "2026-04-01"],
+    ]);
+    const later = await ledInTurn(hire, [["hire", "2026-10-01"]]);
+    await ledInTurn(hire, [
+      ["hire", "2026-01-01"],
+      ["person", "2026-02-01"],
+    ]);
 
     // When its row is read
     const carried = (await rowOf(hire))?.teamsCarried ?? [];
@@ -86,16 +82,12 @@ describe("the teams a planned hire's People row says filling it carries", () => 
     // Then it names the first two, each with its records from the one in force today
     expect(
       carried
-        .map(({ team, memberships, leads }) => ({
-          id: team.id,
-          memberships,
-          leads,
-        }))
+        .map(({ team, leads }) => ({ id: team.id, leads }))
         .sort((one, other) => one.id.localeCompare(other.id)),
     ).toEqual(
       [
-        { id: led, memberships: [on("2026-01-01")], leads: [on("2026-04-01")] },
-        { id: later, memberships: [on("2026-10-01")], leads: [] },
+        { id: led, leads: [on("2026-04-01")] },
+        { id: later, leads: [on("2026-10-01")] },
       ].sort((one, other) => one.id.localeCompare(other.id)),
     );
     expect(carried.map(({ team }) => team.name)).toEqual(
@@ -103,11 +95,12 @@ describe("the teams a planned hire's People row says filling it carries", () => 
     );
   });
 
-  it("is left out for a hire that left its team before today", async () => {
+  it("is left out for a hire that stopped leading its team before today", async () => {
     const hire = await plannedHire();
-    const id = await liveTeam();
-    await hireOnTeam(id, hire, { fromDate: "2026-01-01" });
-    await hireOnTeam(id, hire, { fromDate: "2026-02-01", member: false });
+    await ledInTurn(hire, [
+      ["hire", "2026-01-01"],
+      ["none", "2026-02-01"],
+    ]);
 
     const row = await rowOf(hire);
 
@@ -117,7 +110,7 @@ describe("the teams a planned hire's People row says filling it carries", () => 
 
   it("is left out on another day, since a hire is filled on today", async () => {
     const hire = await plannedHire();
-    await hireOnTeam(await liveTeam(), hire);
+    await hireLeading(await liveTeam(), hire);
 
     const row = await rowOf(hire, editor, "2026-07-01");
 
@@ -127,7 +120,7 @@ describe("the teams a planned hire's People row says filling it carries", () => 
 
   it("is left out for a reader who doesn't see feature teams", async () => {
     const hire = await plannedHire();
-    await hireOnTeam(await liveTeam(), hire);
+    await hireLeading(await liveTeam(), hire);
     const who = await test.signedIn(
       startingRoles["engineering-director"].permissions.filter(
         (permission: Permission) => !permission.startsWith("feature-teams:"),
@@ -207,7 +200,7 @@ describe("the teams a planned hire's People row says filling it carries", () => 
       const leadsOf = async (who: User) =>
         (await rowOf(hire, who))?.teamsCarried?.find(
           ({ team }) => team.id === id,
-        )?.leads;
+        )?.leads ?? [];
 
       expect(await leadsOf(editor)).toEqual(seen);
       const dated = await test.signedIn([...generalReader, "personal:view"]);
@@ -223,11 +216,11 @@ describe("the teams a planned hire's People row says filling it carries", () => 
 
 describe("the teams carried by a hire, to a reader who can't see start and end dates", () => {
   it("are never sent, so they can't tell that it was filled, or when its person starts", async () => {
-    // Given a hire on a team
+    // Given a hire leading a team
     const hire = await plannedHire({
       stateId: await builtInChoice(test.connection, "hiring-states", "open"),
     });
-    await hireOnTeam(await liveTeam(), hire, { fromDate: "2026-01-01" });
+    await hireLeading(await liveTeam(), hire, "2026-01-01");
     const before = await rowOf(hire, planner);
     expect(before).toBeDefined();
     expect(before?.teamsCarried).toBeUndefined();
@@ -291,7 +284,6 @@ describe("reading what filling a planned hire carries, for every role", () => {
           ? [
               {
                 team: expect.objectContaining({ id }) as unknown,
-                memberships: [on("2026-01-01")],
                 leads: [on("2026-04-01")],
               },
             ]

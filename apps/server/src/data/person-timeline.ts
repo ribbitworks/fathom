@@ -258,36 +258,18 @@ export function timelineDays({
     }));
 }
 
-// The days someone began and stopped leading a team: they lead from a lead record naming them while
-// they are a member, as a team's lead is read on any day, until the team's next record or the end
-// of their membership.
+// The days someone began and stopped leading a team: they lead from a lead record naming them until
+// the team's next record names another or no one.
 export function leadingDays(
   personId: string,
   records: readonly { leadId: string | null; fromDate: string }[],
-  memberships: readonly { member: boolean; fromDate: string }[],
 ): { fromDate: string; leads: boolean }[] {
-  const earliestFirst = <Row extends { fromDate: string }>(
-    rows: readonly Row[],
-  ) =>
-    rows.toSorted((first, second) =>
-      first.fromDate.localeCompare(second.fromDate),
-    );
-  const teamLeads = earliestFirst(records);
-  const teamMemberships = earliestFirst(memberships);
-  const days = [
-    ...new Set(
-      [...teamLeads, ...teamMemberships].map(({ fromDate }) => fromDate),
-    ),
-  ].sort();
-  const leadsOn = (day: string) =>
-    inForceOn(teamLeads, day)?.leadId === personId &&
-    inForceOn(teamMemberships, day)?.member === true;
-  return days.flatMap((day, place) => {
-    const before = days[place - 1];
-    const leads = leadsOn(day);
-    const led = before !== undefined && leadsOn(before);
-    return leads === led ? [] : [{ fromDate: day, leads }];
-  });
+  const days = records
+    .toSorted((first, second) => first.fromDate.localeCompare(second.fromDate))
+    .map(({ leadId, fromDate }) => ({ fromDate, leads: leadId === personId }));
+  return days.filter(
+    ({ leads }, place) => leads !== (days[place - 1]?.leads ?? false),
+  );
 }
 
 // The reporting lines a reader sees: those in force until today with Past managers' class, those

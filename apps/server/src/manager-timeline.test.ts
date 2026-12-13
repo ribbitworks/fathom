@@ -7,7 +7,6 @@
 import {
   accessHistory,
   featureTeamLeads,
-  featureTeamMemberships,
   featureTeams,
   people,
   reportingLines,
@@ -15,7 +14,7 @@ import {
 import type { Timeline, TimelineChange, TimelineValue } from "@fathom/shared";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { personalReader, unique } from "./test-app.ts";
+import { allocatedOnTeam, personalReader, unique } from "./test-app.ts";
 import {
   closeFillTests,
   editor,
@@ -180,12 +179,14 @@ describe("a manager's timeline", () => {
       .values({ name: unique("Fictional Search") })
       .returning({ id: featureTeams.id });
     const teamId = String(created?.id);
-    await test.connection.insert(featureTeamMemberships).values([
-      { teamId, personId: lead, member: true, fromDate: "2021-01-04" },
-      { teamId, personId: member, member: true, fromDate: "2021-02-01" },
-      { teamId, personId: member, member: false, fromDate: "2021-06-01" },
-      { teamId, personId: member, member: true, fromDate: "2023-05-01" },
-    ]);
+    const on = (personId: string, from: string, until?: string) =>
+      allocatedOnTeam(test.connection, teamId, { personId }, {
+        from,
+        ...(until === undefined ? {} : { until }),
+      });
+    await on(lead, "2021-01-04");
+    await on(member, "2021-02-01", "2021-06-01");
+    await on(member, "2023-05-01");
     await test.connection.insert(featureTeamLeads).values([
       { teamId, leadId: lead, fromDate: "2021-01-04" },
       { teamId, leadId: null, fromDate: "2022-01-03" },

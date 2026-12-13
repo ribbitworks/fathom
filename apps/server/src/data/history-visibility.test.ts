@@ -298,24 +298,6 @@ describe("whether a rejected draft names someone unseen", () => {
 
   it.each([
     [
-      "a team member it adds",
-      change({
-        recordType: "feature-team",
-        field: "members",
-        oldValue: ["p-1"],
-        newValue: ["p-1", "p-gone"],
-      }),
-    ],
-    [
-      "a team member it removes",
-      change({
-        recordType: "feature-team",
-        field: "members",
-        oldValue: ["p-1", "p-gone"],
-        newValue: ["p-1"],
-      }),
-    ],
-    [
       "a lead it dates",
       change({
         recordType: "feature-team",
@@ -330,14 +312,6 @@ describe("whether a rejected draft names someone unseen", () => {
         recordType: "feature-team",
         field: "leadId",
         newValue: "p-gone",
-      }),
-    ],
-    [
-      "a member it dates",
-      change({
-        recordType: "feature-team",
-        field: "memberFrom",
-        newValue: { "p-gone": "2026-01-05" },
       }),
     ],
     [
@@ -393,13 +367,13 @@ describe("whether a rejected draft names someone unseen", () => {
       ],
     ],
     [
-      "a team member it keeps",
+      "a team's name",
       [
         change({
           recordType: "feature-team",
-          field: "members",
-          oldValue: ["p-gone"],
-          newValue: ["p-gone", "p-1"],
+          field: "name",
+          oldValue: "Fictional Team",
+          newValue: "Fictional Renamed",
         }),
       ],
     ],

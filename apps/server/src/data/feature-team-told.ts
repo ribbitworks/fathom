@@ -7,8 +7,8 @@ import { changes, type Reader } from "@fathom/db";
 import { seesEmployment, seesField } from "@fathom/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import type { Actor } from "../access.ts";
-import { type StoredChange, stableJson } from "./changes.ts";
-import { daysIn, membersOf, recordType } from "./feature-team-records.ts";
+import { type StoredChange } from "./changes.ts";
+import { daysIn, recordType } from "./feature-team-records.ts";
 import { hiddenReader } from "./listed-people.ts";
 import { readToday } from "./today.ts";
 
@@ -17,14 +17,14 @@ type Told = Pick<
   "field" | "oldValue" | "newValue" | "peopleDays" | "draft"
 >;
 
-// A change to a team as a reader who doesn't see people's days is told of it: as the team stands
-// today, so undefined while it changes nobody yet. A draft's days may still move or be dropped, so
-// those they are given to are told of only once approved, on the day.
+// A change to a team's lead as a reader who doesn't see people's days is told of it: as the team
+// stands today, so undefined while it changes nobody yet. A draft's day may still move or be dropped,
+// so the lead it is given to is told of only once approved, on the day.
 export function changeAsToday<Change extends Told>(
   change: Change,
   today: string,
 ): Change | undefined {
-  const { field, oldValue, newValue, peopleDays } = change;
+  const { oldValue, newValue, peopleDays } = change;
   const untoldIn = (days: Record<string, string>) =>
     Object.entries(days).flatMap(([personId, day]) =>
       change.draft || day > today ? [personId] : [],
@@ -32,40 +32,20 @@ export function changeAsToday<Change extends Told>(
   const untoldBefore = untoldIn(peopleDays?.old ?? {});
   const untoldAfter = untoldIn(peopleDays?.new ?? {});
   if (untoldBefore.length + untoldAfter.length === 0) return change;
-  if (field === "leadId") {
-    const leadUntil = peopleDays?.leadUntil;
-    const before = untoldBefore.length > 0 ? leadUntil : oldValue;
-    const after = untoldAfter.length > 0 ? leadUntil : newValue;
-    return leadUntil === undefined || before === after
-      ? undefined
-      : { ...change, oldValue: before, newValue: after, peopleDays: null };
-  }
-  const asToday = (members: unknown, untold: readonly string[]) => {
-    const drafted = membersOf({ members });
-    return [
-      ...drafted.filter((one) => !untold.includes(one)),
-      ...untold.filter((one) => !drafted.includes(one)),
-    ].sort();
-  };
-  const before = asToday(oldValue, untoldBefore);
-  const after = asToday(newValue, untoldAfter);
-  return stableJson(before) === stableJson(after)
+  const leadUntil = peopleDays?.leadUntil;
+  const before = untoldBefore.length > 0 ? leadUntil : oldValue;
+  const after = untoldAfter.length > 0 ? leadUntil : newValue;
+  return leadUntil === undefined || before === after
     ? undefined
-    : {
-        ...change,
-        oldValue: oldValue === null ? null : before,
-        newValue: newValue === null ? null : after,
-        // Told as it stands today, it dates nobody.
-        peopleDays: null,
-      };
+    : { ...change, oldValue: before, newValue: after, peopleDays: null };
 }
 
-// Those a value of a team's members or lead names.
+// The lead a value of a team's lead names, if any.
 const namedIn = (value: unknown): string[] =>
-  typeof value === "string" ? [value] : membersOf({ members: value });
+  typeof value === "string" ? [value] : [];
 
-// Whether a change to a team's members or lead changes no one the reader sees, once those hidden
-// from them are taken out of its old and new values.
+// Whether a change to a team's lead changes no one the reader sees, once those hidden from them are
+// taken out of its old and new values.
 export function teamRowShowsNoOne(
   row: Pick<
     StoredChange,
@@ -77,7 +57,7 @@ export function teamRowShowsNoOne(
     hidden.size === 0 ||
     row.recordType !== recordType ||
     row.action !== "changed" ||
-    (row.field !== "members" && row.field !== "leadId")
+    row.field !== "leadId"
   ) {
     return false;
   }
@@ -94,15 +74,12 @@ type DraftChange = Told &
     changeSetId: string;
   };
 
-// The fields saying who is on a team or leads it, by the field giving their days.
-const movedBy = new Map([
-  ["memberFrom", "members"],
-  ["leadFrom", "leadId"],
-]);
+// The field saying who leads a team, by the field giving their day.
+const movedBy = new Map([["leadFrom", "leadId"]]);
 
 // The field each of the changes given to teams' drafts counts as changing, for a reader told of it as
-// another than its own, or null for one told of nothing. Moving someone's later day to today gives no
-// day, so it counts as changing who is on the team or leads it.
+// another than its own, or null for one told of nothing. Moving a lead's later day to today gives no
+// day, so it counts as changing who leads it.
 export function fieldsTold(
   made: readonly DraftChange[],
   {
@@ -134,11 +111,9 @@ export function fieldsTold(
       const movedWith = byField.get(keyOf(change, moved));
       const were = namedIn(movedWith?.oldValue);
       const are = namedIn(movedWith?.newValue);
+      // A lead's day is the one day given, so another's takes its place.
       const isBroughtToToday = seen.some(
-        (id) =>
-          // A lead's day is the one day given, so another's takes its place.
-          !(moved === "leadId" ? after.size > 0 : after.has(id)) &&
-          were.includes(id) === are.includes(id),
+        (id) => after.size === 0 && were.includes(id) === are.includes(id),
       );
       return !seesDays && isBroughtToToday ? [[change.id, moved]] : [];
     }),
@@ -172,7 +147,7 @@ export async function teamFieldsTold(
       and(
         eq(changes.recordType, recordType),
         inArray(changes.recordId, [...ids]),
-        inArray(changes.field, ["members", "leadId", "memberFrom", "leadFrom"]),
+        inArray(changes.field, ["leadId", "leadFrom"]),
         eq(changes.draft, true),
       ),
     );

@@ -550,18 +550,15 @@ describe("recording an export of Capacity's month grids", () => {
     });
   });
 
-  it("records Feature teams' team dates too", async () => {
+  it("records Feature teams by its own name", async () => {
     const manager = await test.signedIn("engineering-manager");
 
-    await exported(manager.cookie, gridColumns, "feature-teams", [
-      ...employment,
-      "featureTeamDates",
-    ]);
+    await exported(manager.cookie, gridColumns, "feature-teams", employment);
 
     const [entry] = await exportsBy(manager.id);
     expect(entry?.details).toEqual({
       exported: "Feature teams",
-      personalColumns: ["Start date", "End date", "Feature team dates"],
+      personalColumns: ["Start date", "End date"],
     });
   });
 

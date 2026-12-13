@@ -12,7 +12,6 @@ import {
 import {
   onTeamsRefusals,
   refuseRemovingOnTeams,
-  teamChangesRemoving,
 } from "./feature-team-removals.ts";
 import {
   drafts,
@@ -263,7 +262,6 @@ export async function approveHiresIn(
     onTeamsRefusals.plannedHire,
     undefined,
   );
-  made.push(...(await teamChangesRemoving(transaction, actor, removed, today)));
   await removePrivateLinksTo(
     transaction,
     removed.map((id) => ({ type: recordType, id })),

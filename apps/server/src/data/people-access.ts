@@ -8,7 +8,6 @@ import type {
   Field,
   FieldRequest,
   FeatureTeamChange,
-  MemberTeamsChange,
   FeatureTeam,
   FeatureTeamRequest,
   FeatureTeams,
@@ -45,7 +44,6 @@ import { discardWithTakingBack } from "./private-discards.ts";
 import * as featureTeamData from "./feature-teams.ts";
 import { readFeatureTeams } from "./feature-team-reads.ts";
 import { teamViewsOf } from "./feature-team-sight.ts";
-import { changeMemberTeams } from "./feature-team-month-cells.ts";
 import { readTeamMonths } from "./team-months.ts";
 import { recordPersonalView } from "./history.ts";
 import { type ChangeSetId, recordsChangedIn, type Saved } from "./changes.ts";
@@ -146,12 +144,6 @@ export interface FeatureTeamAccess {
     id: string,
     change: FeatureTeamChange,
   ): Promise<ChangeSetId>;
-  // Changes the teams someone is on from a day, drafted on each team.
-  changeMemberTeams(
-    actor: Actor,
-    personId: string,
-    change: MemberTeamsChange,
-  ): Promise<ChangeSetId>;
   delete(actor: Actor, id: string): Promise<ChangeSetId>;
   discardDraft(actor: Actor, id: string): Promise<ChangeSetId>;
   resubmitDraft(actor: Actor, id: string): Promise<ChangeSetId>;
@@ -198,8 +190,6 @@ export function createFeatureTeamAccess(database: Database): FeatureTeamAccess {
     },
     update: async (actor, id, change) =>
       featureTeamData.updateFeatureTeam(database, actor, id, change),
-    changeMemberTeams: async (actor, personId, change) =>
-      changeMemberTeams(database, actor, personId, change),
     delete: async (actor, id) =>
       featureTeamData.deleteFeatureTeam(database, actor, id),
     discardDraft: async (actor, id) =>

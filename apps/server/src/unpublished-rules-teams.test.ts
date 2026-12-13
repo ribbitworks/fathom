@@ -2,7 +2,7 @@
 
 // Integration tests for private changes to feature teams, and their drafts, as the data under them
 // changes: each is checked on publishing by the rules a fresh change goes through, refused with the
-// reason a fresh change gets, naming the team, and keeps to whom its makers added or removed.
+// reason a fresh change gets, naming the team, and keeps the lead its makers chose.
 
 import {
   afterAll,
@@ -26,11 +26,9 @@ import {
   editor,
   leads,
   liveTeam,
-  memberships,
   person,
   proposer,
   send,
-  sorted,
   startFeatureTeamTests,
   teamSeen,
   test,
@@ -60,101 +58,78 @@ describe("publishing a private change to a feature team", () => {
     await send(editor, "POST", "/api/unpublished/discard");
   });
 
-  it.each([
-    ["today", undefined],
-    ["from a later day", "2099-03-01"],
-  ])("%s keeps the day someone approved since joins", async (_, from) => {
-    // Given a published draft adding someone from a later day, and another editor's private change
-    // adding someone else
-    const [joining, mine] = [await person(), await person()];
-    const team = await liveTeam({ members: [await person()] });
-    await changed(team, { add: [joining], from: "2099-02-01" });
+  it("keeps the day of a lead approved since", async () => {
+    // Given a published draft of a later lead, and another editor's private rename
+    const [lead, next] = [await person(), await person()];
+    const team = await liveTeam({ leadId: lead });
+    await changed(team, { leadId: next, from: "2099-02-01" });
     const other = await test.signedIn("workforce-administrator");
-    await ok(
-      await change(team, { add: [mine], from }, other, { publish: false }),
-    );
+    const name = unique("Fictional Renamed");
+    await ok(await change(team, { name }, other, { publish: false }));
 
     // When the draft is approved, then the private change is published and approved
     await approved(team);
     await ok(await send(other, "POST", "/api/unpublished/publish"));
     await approved(team);
 
-    // Then each joins on their own day
-    const joined = await memberships(team);
-    expect(joined).toContainEqual({
-      personId: joining,
-      member: true,
+    // Then the later lead keeps their day, and the team its new name
+    expect(await leads(team)).toContainEqual({
+      leadId: next,
+      leadPlannedHireId: null,
       fromDate: "2099-02-01",
     });
-    expect(joined).toContainEqual({
-      personId: mine,
-      member: true,
-      fromDate: from ?? (await readToday(test.connection)),
-    });
-    expect(joined).toHaveLength(3);
+    expect((await teamSeen(team))?.name).toBe(name);
   });
 });
 
 describe("a private change made over a draft its maker can't see", () => {
-  // A team with a published draft adding someone from a later day, which a Feature Lead can't see.
-  const overHidden = async (changing: (mine: string) => object) => {
-    const [joining, mine, there] = [
-      await person(),
-      await person(),
-      await person(),
-    ];
-    const team = await liveTeam({ members: [there] });
-    await changed(team, { add: [joining], from: "2099-02-01" });
-    expect((await teamSeen(team, proposer))?.draft).toBeUndefined();
-    await ok(await change(team, changing(mine), proposer, { publish: false }));
-    return { team, joining, mine, there };
-  };
-
   it.each([
     ["discarded", async (team: string) => ok(await discard(team))],
     [
-      "changed to leave them out",
-      (team: string, joining: string) => changed(team, { remove: [joining] }),
+      "taken back",
+      (team: string, lead: string) => changed(team, { leadId: lead }),
     ],
   ])(
-    "adds only whom its maker added, once the draft is %s",
+    "makes only the lead its maker chose, from today, once the draft is %s",
     async (_, decide) => {
-      const { team, joining, mine, there } = await overHidden((one) => ({
-        add: [one],
-      }));
+      // Given a team with a published draft of a later lead, which a Feature Lead can't see, and the
+      // Feature Lead's private change of lead
+      const [lead, later, mine] = [
+        await person(),
+        await person(),
+        await person(),
+      ];
+      const team = await liveTeam({ leadId: lead });
+      await changed(team, { leadId: later, from: "2099-02-01" });
+      expect((await teamSeen(team, proposer))?.draft).toBeUndefined();
+      await ok(await change(team, { leadId: mine }, proposer, { publish: false }));
 
-      // When the draft is decided
-      await decide(team, joining);
-
-      // Then the Feature Lead is told of nobody joining later
-      const seen = await teamSeen(team, proposer);
-      expect(seen?.members).toEqual(sorted(mine, there));
-
-      // And publishing and approving their change adds only the one they added, from today
-      await ok(await send(proposer, "POST", "/api/unpublished/publish"));
+      // When the draft is decided, and the Feature Lead's change published and approved
+      await decide(team, lead);
+      const published = await send(proposer, "POST", "/api/unpublished/publish");
+      expect(published.json()).toEqual({ total: 1, left: 0 });
       await approved(team);
-      const today = await readToday(test.connection);
-      const joinedToday = (await memberships(team)).filter(
-        ({ personId, fromDate }) => fromDate === today && personId !== there,
-      );
-      expect(joinedToday.map(({ personId }) => personId)).toEqual([mine]);
+
+      // Then the lead they chose leads from today, and no one later
+      const records = await leads(team);
+      expect(records).toContainEqual({
+        leadId: mine,
+        leadPlannedHireId: null,
+        fromDate: await readToday(test.connection),
+      });
+      expect(records.map(({ leadId }) => leadId)).not.toContain(later);
     },
   );
 });
 
 describe("a team's changes waiting while a later day comes", () => {
-  // A team with someone approved to join it, or leave it, later.
-  const teamWithMove = async (joins: boolean) => {
-    const moving = await person();
-    const team = await liveTeam({
-      members: [await person(), ...(joins ? [] : [moving])],
-    });
-    await changed(team, {
-      [joins ? "add" : "remove"]: [moving],
-      from: "2099-02-01",
-    });
+  // A team with a lead approved to take over later.
+  const teamWithLaterLead = async () => {
+    const taking = await person();
+    const team = await liveTeam({ leadId: await person() });
+    await changed(team, { leadId: taking, from: "2099-02-01" });
     await approved(team);
-    return { team, moving };
+    return { team, taking };
   };
 
   // Moves the clock past that day, keeping everyone signed in, with someone to edit and approve.
@@ -170,122 +145,46 @@ describe("a team's changes waiting while a later day comes", () => {
     return test.signedIn([...permissionSchema.options]);
   };
 
-  it.each([
-    ["joins", true],
-    ["leaves", false],
-  ])(
-    "leave alone someone who %s the team then, once approved",
-    async (_, joins) => {
-      const { team, moving } = await teamWithMove(joins);
-      const added = await person();
-      await changed(team, { add: [added] });
-
-      const later = await dayCome();
-      const waiting = (await teamSeen(team, later))?.members;
-      await approved(team, later);
-
-      expect(waiting).toContain(added);
-      expect(waiting?.includes(moving)).toBe(joins);
-      expect((await teamSeen(team, later))?.members).toEqual(waiting);
-    },
-  );
-
-  it("leave alone someone who joins then, though edited and put back since", async () => {
-    const { team, moving } = await teamWithMove(true);
-    const [added, tried] = [await person(), await person()];
-    await changed(team, { add: [added] });
+  it("leave alone a lead who takes over then, once a rename is approved", async () => {
+    const { team, taking } = await teamWithLaterLead();
+    const name = unique("Fictional Renamed");
+    await changed(team, { name });
 
     const later = await dayCome();
-    const privately = { publish: false };
-    await ok(await change(team, { add: [tried] }, later, privately));
-    await ok(await change(team, { remove: [tried] }, later, privately));
-    await changed(await liveTeam(), { name: unique("Fictional Other") }, later);
     await approved(team, later);
 
-    const members = (await teamSeen(team, later))?.members;
-    expect(members).toEqual(expect.arrayContaining([added, moving]));
+    expect(await teamSeen(team, later)).toMatchObject({
+      name,
+      leadId: taking,
+    });
   });
 
-  it("ask nothing about someone who joins then, on publishing", async () => {
-    const { team, moving } = await teamWithMove(true);
-    const added = await person();
+  it("ask nothing about a lead who takes over then, on publishing", async () => {
+    const { team, taking } = await teamWithLaterLead();
     const who = await test.signedIn([...permissionSchema.options]);
-    await ok(await change(team, { add: [added] }, who, { publish: false }));
+    const name = unique("Fictional Renamed");
+    await ok(await change(team, { name }, who, { publish: false }));
 
     await dayCome();
     await ok(await send(who, "POST", "/api/unpublished/publish"));
 
-    expect((await teamSeen(team, who))?.members).toEqual(
-      expect.arrayContaining([added, moving]),
-    );
+    expect((await teamSeen(team, who))?.leadId).toBe(taking);
   });
 
-  it("leave alone someone who joins then, when undone", async () => {
-    const { team, moving } = await teamWithMove(true);
-    const added = await person();
+  it("leave alone a lead who takes over then, when undone", async () => {
+    const { team, taking } = await teamWithLaterLead();
     const who = await test.signedIn([...permissionSchema.options]);
-    const changeSetId = await changed(team, { add: [added] }, who);
+    const changeSetId = await changed(
+      team,
+      { name: unique("Fictional Renamed") },
+      who,
+    );
 
     await dayCome();
     await ok(await send(who, "POST", `/api/undo/${String(changeSetId)}`));
 
-    const members = (await teamSeen(team, who))?.members;
-    expect(members).toContain(moving);
-    expect(members).not.toContain(added);
-  });
-
-  it("keep whom their maker took out, once the draft adding them is approved", async () => {
-    // Given a draft adding someone, whom another editor privately takes out, adding someone else
-    const { team, moving } = await teamWithMove(true);
-    const [taken, added] = [await person(), await person()];
-    await changed(team, { add: [taken] });
-    const who = await test.signedIn([...permissionSchema.options]);
-    const body = { add: [added], remove: [taken] };
-    await ok(await change(team, body, who, { publish: false }));
-
-    const later = await dayCome();
-    await approved(team, later);
-
-    const members = (await teamSeen(team, who))?.members;
-    expect(members).toEqual(expect.arrayContaining([added, moving]));
-    expect(members).not.toContain(taken);
-  });
-
-  it("keep a new lead's later day once the lead they replace leaves", async () => {
-    // Given a lead approved to leave, and a private change of lead from a later day
-    const [leaving, next] = [await person(), await person()];
-    const team = await liveTeam({ members: [leaving, next], leadId: leaving });
-    await changed(team, { remove: [leaving], from: "2099-02-01" });
-    await approved(team);
-    const who = await test.signedIn([...permissionSchema.options]);
-    const body = { leadId: next, from: "2099-03-01" };
-    await ok(await change(team, body, who, { publish: false }));
-
-    const later = await dayCome();
-    await ok(await send(who, "POST", "/api/unpublished/publish"));
-    await approved(team, later);
-
-    expect(await leads(team)).toContainEqual({
-      leadId: next,
-      leadPlannedHireId: null,
-      fromDate: "2099-03-01",
-    });
-  });
-
-  it("have no lead once the lead they choose leaves", async () => {
-    const [leaving, added] = [await person(), await person()];
-    const team = await liveTeam({ members: [leaving, await person()] });
-    await changed(team, { remove: [leaving], from: "2099-02-01" });
-    await approved(team);
-    await changed(team, { leadId: leaving, from: "2099-01-15" });
-    await changed(team, { add: [added] });
-
-    const later = await dayCome();
-    await approved(team, later);
-
-    const seen = await teamSeen(team, later);
-    expect(seen?.leadId).toBeNull();
-    expect(seen?.members).toContain(added);
-    expect(await leads(team)).toEqual([]);
+    const seen = await teamSeen(team, who);
+    expect(seen?.leadId).toBe(taking);
+    expect(seen?.draft).toBeUndefined();
   });
 });

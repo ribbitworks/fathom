@@ -128,7 +128,7 @@ describe("reporting lines and teams", () => {
 });
 
 describe("feature teams", () => {
-  const { uniqueViolation, checkViolation } = databaseCodes;
+  const { checkViolation } = databaseCodes;
   let added = 0;
 
   // A fictional feature team, a person and a planned hire, by their ids.
@@ -149,17 +149,6 @@ describe("feature teams", () => {
     return { team, person, hire };
   }
 
-  const join = (
-    client: Client,
-    team: string,
-    member: { person?: string | null; hire?: string | null },
-    fromDate = "2027-01-04",
-  ) =>
-    client.query(
-      "INSERT INTO feature_team_memberships (team_id, person_id, planned_hire_id, member, from_date) VALUES ($1, $2, $3, true, $4)",
-      [team, member.person ?? null, member.hire ?? null, fromDate],
-    );
-
   const lead = (
     client: Client,
     team: string,
@@ -171,65 +160,13 @@ describe("feature teams", () => {
       [team, by.person ?? null, by.hire ?? null, fromDate],
     );
 
-  it("puts a person or a planned hire on a team, never both or neither", async () => {
-    await withClient(database.app, async (client) => {
-      const { team, person, hire } = await addTeamPersonAndHire(client);
-      await join(client, team, { person });
-      await join(client, team, { hire });
-      expect(
-        await errorCodeOf(join(client, team, { person, hire }, "2027-02-01")),
-      ).toBe(checkViolation);
-      expect(await errorCodeOf(join(client, team, {}, "2027-02-01"))).toBe(
-        checkViolation,
-      );
-    });
-  });
-
-  it("puts two planned hires on a team from the same day", async () => {
+  it("clears a deleted planned hire from the leads it held", async () => {
     await withClient(database.app, async (client) => {
       const { team, hire } = await addTeamPersonAndHire(client);
-      added += 1;
-      const other = await addPlannedHire(client, `FT-REQ-${String(added)}`);
-      await join(client, team, { hire });
-      await join(client, team, { hire: other });
-      expect(
-        (
-          await client.query(
-            "SELECT 1 FROM feature_team_memberships WHERE team_id = $1",
-            [team],
-          )
-        ).rowCount,
-      ).toBe(2);
-    });
-  });
-
-  it("refuses a planned hire's two records for a team from the same day, but not from another", async () => {
-    await withClient(database.app, async (client) => {
-      const { team, hire } = await addTeamPersonAndHire(client);
-      await join(client, team, { hire });
-      expect(await errorCodeOf(join(client, team, { hire }))).toBe(
-        uniqueViolation,
-      );
-      await join(client, team, { hire }, "2027-03-01");
-    });
-  });
-
-  it("deletes a planned hire's memberships with it, and clears it from the leads it held", async () => {
-    await withClient(database.app, async (client) => {
-      const { team, hire } = await addTeamPersonAndHire(client);
-      await join(client, team, { hire });
       await lead(client, team, { hire });
 
       await client.query("DELETE FROM planned_hires WHERE id = $1", [hire]);
 
-      expect(
-        (
-          await client.query(
-            "SELECT 1 FROM feature_team_memberships WHERE team_id = $1",
-            [team],
-          )
-        ).rowCount,
-      ).toBe(0);
       expect(
         (
           await client.query(

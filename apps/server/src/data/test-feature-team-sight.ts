@@ -63,7 +63,7 @@ export const personalOnly = roleOf(
     (permission) => permission !== "confidential:view",
   ),
 );
-// Sees people but not Personal data, with the days members join in General.
+// Sees people but not Personal data, with the days leads change in General.
 export const teamMemberSeeingDays = roleOf(
   startingRoles["team-member"].permissions,
   {
@@ -71,7 +71,7 @@ export const teamMemberSeeingDays = roleOf(
     featureTeamDates: "general",
   },
 );
-// Sees Personal data but not Confidential data, with the days members join in Confidential.
+// Sees Personal data but not Confidential data, with the days leads change in Confidential.
 export const personalOnlyWithConfidentialDays = roleOf(
   personalOnly.permissions,
   {

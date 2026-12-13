@@ -513,14 +513,6 @@ export const routes: Route[] = [
     body: () => ({ leadId: null }),
   },
   {
-    method: "PATCH",
-    // Changing someone's teams month by month is part of Capacity's Feature teams, which needs
-    // Personal details.
-    pattern: "/api/feature-teams/members/:personId",
-    needs: allOf("people:view", "feature-teams:edit", "personal:view"),
-    body: () => ({}),
-  },
-  {
     method: "DELETE",
     pattern: "/api/feature-teams/:teamId",
     needs: changingTeams,

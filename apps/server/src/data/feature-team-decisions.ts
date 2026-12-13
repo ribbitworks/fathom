@@ -1,15 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Deciding feature teams' drafts: checking the Approver may see them, then approving them, making
-// the live teams, their leads and their members, or rejecting them. Part of the data access layer.
+// the live teams and their leads, or rejecting them. Part of the data access layer.
 
-import {
-  drafts,
-  featureTeamLeads,
-  featureTeamMemberships,
-  featureTeams,
-  inChunks,
-} from "@fathom/db";
+import { drafts, featureTeamLeads, featureTeams, inChunks } from "@fathom/db";
 import { seesEmployment } from "@fathom/shared";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { type Actor, mostSensitive, requirePermission } from "../access.ts";
@@ -27,8 +21,6 @@ import {
 import { rejectedIn } from "./rejected-drafts.ts";
 import { removePrivateLinksTo } from "./linked-records.ts";
 import {
-  type DraftedMembership,
-  membershipChanges,
   readLiveTeams,
   readMembers,
   readTeamDrafts,
@@ -40,8 +32,8 @@ import {
   type DayRefusals,
   type Everyone,
   isPlannedHire,
+  type LeadDay,
   leadDatesOf,
-  type MemberDay,
 } from "./feature-team-rules.ts";
 import {
   draftHoldsNotStarted,
@@ -51,11 +43,7 @@ import {
   withoutLeavers,
 } from "./feature-team-sight.ts";
 import { text } from "./reporting.ts";
-import {
-  refuseDaysOutOfOrder,
-  refuseOutsideEmployment,
-  refusePlannedHireDays,
-} from "./feature-team-days.ts";
+import { refuseOutsideEmployment } from "./feature-team-days.ts";
 import { teamChanges } from "./feature-teams.ts";
 
 const nameIn = (everyone: Everyone, memberId: string) =>
@@ -74,9 +62,6 @@ function refusalsWhenApproving(
 ): DayRefusals {
   const refusal = refusalWhenApproving(teamNames, everyone);
   return {
-    outOfOrder: refusal(
-      "no longer comes after the last time they joined or left it",
-    ),
     beforeStart: refusal("is now before their start date"),
     afterEnd: refusal("is now after their end date"),
     beforeExpected: (day, month) =>
@@ -90,7 +75,7 @@ function refusalsWhenApproving(
 // doesn't see people's days couldn't be told of.
 async function refuseLeadsReplaced(
   transaction: Transaction,
-  leadDays: readonly MemberDay[],
+  leadDays: readonly LeadDay[],
   refusal: (fact: string) => DayRefusal,
 ): Promise<void> {
   for (const day of leadDays) {
@@ -114,52 +99,6 @@ const leadColumns = (leadId: string | null, everyone: Everyone) =>
   leadId !== null && isPlannedHire(everyone, leadId)
     ? { leadId: null, leadPlannedHireId: leadId }
     : { leadId, leadPlannedHireId: null };
-
-// Writes the records joining and leaving teams, each replacing any its member has on that team from
-// the same day, a person's by person and a planned hire's by planned hire.
-async function writeMemberships(
-  transaction: Transaction,
-  records: readonly DraftedMembership[],
-  everyone: Everyone,
-): Promise<void> {
-  const ofHires = records.filter(({ memberId }) =>
-    isPlannedHire(everyone, memberId),
-  );
-  const ofPeople = records.filter((record) => !ofHires.includes(record));
-  for (const [held, column, memberOf] of [
-    [
-      ofPeople,
-      featureTeamMemberships.personId,
-      (memberId: string) => ({ personId: memberId }),
-    ],
-    [
-      ofHires,
-      featureTeamMemberships.plannedHireId,
-      (memberId: string) => ({ plannedHireId: memberId }),
-    ],
-  ] as const) {
-    for (const chunk of inChunks(held)) {
-      await transaction
-        .insert(featureTeamMemberships)
-        .values(
-          chunk.map(({ teamId, memberId, member, fromDate }) => ({
-            teamId,
-            member,
-            fromDate,
-            ...memberOf(memberId),
-          })),
-        )
-        .onConflictDoUpdate({
-          target: [
-            featureTeamMemberships.teamId,
-            column,
-            featureTeamMemberships.fromDate,
-          ],
-          set: { member: sql`excluded.member` },
-        });
-    }
-  }
-}
 
 // Checks the actor may approve or reject the drafts of the teams asked for, and reads them with the
 // teams as they are live and everyone they name. A draft holding Personal days, or changing
@@ -211,9 +150,8 @@ export async function checkTeamsAsked(
   if (ids.length > 0) await seenTeams(transaction, actor, ids, today);
 }
 
-// Makes the live teams as their drafts make them, and returns the changes recorded: each member
-// added joins, and each removed leaves, from the day their draft gives, or from today. Anyone among
-// a draft's members or its lead who has left by now is left out.
+// Makes the live teams as their drafts make them, and returns the changes recorded: a new lead leads
+// from the day their draft gives, or from today. A lead who has left by now is left out.
 export async function approveTeamsIn(
   transaction: Transaction,
   actor: Actor,
@@ -229,10 +167,8 @@ export async function approveTeamsIn(
   );
   refuseRejected(found.values());
   const made: Change[] = [];
-  const records: DraftedMembership[] = [];
   const leadRecords: (typeof featureTeamLeads.$inferInsert)[] = [];
-  const leadDays: MemberDay[] = [];
-  const days: MemberDay[] = [];
+  const leadDays: LeadDay[] = [];
   const teamNames = new Map<string, string>();
   for (const id of ids) {
     const before = live.get(id);
@@ -269,32 +205,21 @@ export async function approveTeamsIn(
         ...leadColumns(leadId, everyone),
         fromDate: leadDay ?? today,
       });
-      if (leadId !== null && leadDay !== undefined) {
-        leadDays.push({ teamId: id, memberId: leadId, from: leadDay });
+      if (
+        leadId !== null &&
+        (leadDay !== undefined || isPlannedHire(everyone, leadId))
+      ) {
+        leadDays.push({ teamId: id, memberId: leadId, from: leadDay ?? today });
       }
     }
-    const joiningAndLeaving = membershipChanges(id, before, team, today);
-    records.push(...joiningAndLeaving.records);
-    days.push(...joiningAndLeaving.days);
   }
   const refusals = refusalsWhenApproving(teamNames, everyone);
-  await refuseDaysOutOfOrder(transaction, days, everyone, refusals);
-  // A planned hire's day given none in the draft is today, which may now be before the month it's
-  // expected, as its target date may have moved.
-  refusePlannedHireDays(
-    records.flatMap(({ teamId, memberId, member, fromDate }) =>
-      member ? [{ teamId, memberId, from: fromDate }] : [],
-    ),
-    everyone,
-    refusals,
-  );
   for (const day of leadDays) refuseOutsideEmployment(day, everyone, refusals);
   await refuseLeadsReplaced(
     transaction,
     leadDays.filter(({ from }) => from > today),
     refusalWhenApproving(teamNames, everyone),
   );
-  await writeMemberships(transaction, records, everyone);
   for (const chunk of inChunks(leadRecords)) {
     await transaction
       .insert(featureTeamLeads)

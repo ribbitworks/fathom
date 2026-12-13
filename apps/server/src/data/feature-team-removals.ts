@@ -1,25 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The guards feature teams keep on removing their people and planned hires, and on features naming a
-// team, and the team changes removing a planned hire makes. Part of the data access layer.
+// The guards feature teams keep on removing their leads, people and planned hires, and on features
+// naming a team. Part of the data access layer.
 
 import { featureTeams, inChunks, type Reader } from "@fathom/db";
 import { bySubject, inForceOrLater, removedWhenApplied } from "@fathom/shared";
 import { inArray } from "drizzle-orm";
-import type { Actor } from "../access.ts";
 import { BadRequestError, ConflictError } from "../errors.ts";
-import type { Change, Transaction } from "./changes.ts";
-import type { Recorded } from "./draft-records.ts";
 import {
   readLeadsOfTeamsLedBy,
-  readLiveTeams,
   readTeamDrafts,
   teamDraftsOf,
-  teamsOfHires,
 } from "./feature-team-reads.ts";
-import { membersOf } from "./feature-team-rules.ts";
 import { readToday } from "./settings.ts";
-import { teamChanges } from "./feature-teams.ts";
 
 // Refuses the feature teams named for features unless each is live and no draft the editor, when
 // given, sees removes it.
@@ -72,22 +65,18 @@ async function draftedTeams(reader: Reader, editor: string | undefined) {
   return (await teamDraftsOf(reader, editor)).map(({ fields }) => fields);
 }
 
-// Why removing someone on a team is refused: a person, or a planned hire.
+// Why removing someone leading a team is refused: a person, or a planned hire.
 export const onTeamsRefusals = {
   person: {
     leads: "This person leads a feature team; choose another lead first",
-    drafted:
-      "This person is in a feature team's draft; take them out of it or discard it first",
   },
   plannedHire: {
     leads: "This planned hire leads a feature team; choose another lead first",
-    drafted:
-      "This planned hire is in a feature team's draft; take it out of the draft or discard the draft first",
   },
 };
 
 // Refuses removing people, or planned hires, who lead a feature team, today, later, or in a draft,
-// or whom a team's draft, as the editor, when given, sees the drafts, names as a member.
+// as the editor, when given, sees the drafts.
 export async function refuseRemovingOnTeams(
   reader: Reader,
   ids: readonly string[],
@@ -103,41 +92,5 @@ export async function refuseRemovingOnTeams(
     ) {
       throw new ConflictError(refusals.leads);
     }
-    if (
-      inDrafts.some((fields) =>
-        membersOf(fields).some((one) => chunk.includes(one)),
-      )
-    ) {
-      throw new ConflictError(refusals.drafted);
-    }
   }
-}
-
-// Takes the planned hires being removed off the teams they are on today or will be, and returns the
-// changes recording it: each team's members as last recorded, which name those joining later, then
-// without them. Their records go with them, and a team they once led has no lead then, since
-// removing a hire that leads a team today or later is refused.
-export async function teamChangesRemoving(
-  transaction: Transaction,
-  actor: Actor,
-  ids: readonly string[],
-  today: string,
-): Promise<Change[]> {
-  if (ids.length === 0) return [];
-  const onTeams = await teamsOfHires(transaction, ids, today);
-  const { teams } = await readLiveTeams(transaction, today, {
-    ids: [...onTeams.keys()],
-  });
-  return [...onTeams].flatMap(([id, going]) => {
-    // A membership's team is live, since removing a team removes its memberships.
-    const team = teams.get(id) as Recorded;
-    const staying = membersOf(team).filter((one) => !going.includes(one));
-    return teamChanges(
-      id,
-      "changed",
-      { ...team, members: [...staying, ...going].sort() },
-      { ...team, members: staying },
-      actor.dataClasses,
-    );
-  });
 }

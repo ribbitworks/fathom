@@ -13,12 +13,7 @@ import {
 } from "@fathom/shared";
 import { randomUUID } from "node:crypto";
 import { type Actor, requireFieldEdit } from "../access.ts";
-import {
-  BadRequestError,
-  ConflictError,
-  ForbiddenError,
-  NotFoundError,
-} from "../errors.ts";
+import { ConflictError, ForbiddenError, NotFoundError } from "../errors.ts";
 import {
   type Change,
   changesBetween,
@@ -48,16 +43,14 @@ import { fromDay, recordTeamDayChanges } from "./feature-team-days.ts";
 import { checkTeamDraft } from "./feature-team-checks.ts";
 import {
   datesOnlyHires,
-  dayFields,
   type DayRefusals,
   daysIn,
   draftingRefusals,
   type Everyone,
   isPlannedHire,
-  membersOf,
+  leadDayFields,
   nextTeamDraft,
 } from "./feature-team-rules.ts";
-import { heldChange } from "./feature-team-held-changes.ts";
 import { askedOfToday, datedPart, peopleDaysOf } from "./feature-team-later.ts";
 import {
   draftHoldsNotStarted,
@@ -72,16 +65,13 @@ import { setColourOf } from "./colours.ts";
 
 const noTeam = "There is no such feature team";
 
-// A team's fields as drafts and the change history hold them: its name, lead, members, by person or
-// planned hire, sorted, the days the members a draft adds or removes join or leave, by member, when
-// given, and the day a draft's change of lead takes effect, under the new lead, or the old one if
-// none replaces them, when given. People's days and planned hires' are held apart, in their classes.
+// A team's fields as drafts and the change history hold them: its name, lead, and the day a draft's
+// change of lead takes effect, under the new lead, or the old one if none replaces them, when given.
+// A person's day and a planned hire's are held apart, in their classes. Its members are worked out
+// from allocations, so no draft holds them.
 export const featureTeamFields = [
   "name",
   "leadId",
-  "members",
-  "memberFrom",
-  "hireFrom",
   "leadFrom",
   "hireLeadFrom",
 ] as const;
@@ -144,7 +134,7 @@ export async function changingTeams<Result>(
   });
 }
 
-// Drafts adding a feature team, with its members and lead.
+// Drafts adding a feature team, with its lead.
 export async function createFeatureTeam(
   database: Database,
   actor: Actor,
@@ -153,37 +143,26 @@ export async function createFeatureTeam(
 ): Promise<{ id: string; changeSetId: string | null }> {
   return changingTeams(database, actor, asOf, async (transaction, today) => {
     const id = randomUUID();
-    // A lead who is not among the members asked for joins the team with them.
-    const members = [
-      ...new Set([
-        ...request.members,
-        ...(request.leadId === null ? [] : [request.leadId]),
-      ]),
-    ].sort();
+    const { leadId } = request;
     const everyone = await readMembers(
       transaction,
-      members,
+      leadId === null ? [] : [leadId],
       today,
       actor.user.id,
     );
-    const onlyHires = datesOnlyHires(members, [request.leadId], (memberId) =>
-      isPlannedHire(everyone, memberId),
+    const onlyHires = datesOnlyHires([leadId], (one) =>
+      isPlannedHire(everyone, one),
     );
     const from = fromDay(actor, request.from, today, {
       datesOnlyHires: onlyHires,
     });
-    // A team added with no members records none, rather than an empty list.
     const after = tidy({
       name: request.name,
-      leadId: request.leadId,
-      ...(members.length === 0 ? {} : { members }),
-      ...(from === undefined
-        ? {}
-        : dayFields(
-            members.map((one): [string, string] => [one, from]),
-            request.leadId === null ? undefined : [request.leadId, from],
-            onlyHires,
-          )),
+      leadId,
+      ...leadDayFields(
+        from === undefined || leadId === null ? undefined : [leadId, from],
+        onlyHires,
+      ),
     });
     await checkTeamDraft(
       transaction,
@@ -275,20 +254,8 @@ async function clearedTeamRejection(
   );
 }
 
-// A lead chosen from today by someone not told of days to come joins the team today, as adding them
-// does, so a refusal never says who is to join later.
-const leadJoiningToday = (
-  actor: Actor,
-  change: FeatureTeamChange,
-): FeatureTeamChange =>
-  typeof change.leadId === "string" &&
-  change.from === undefined &&
-  !seesField(actor, "featureTeamDates")
-    ? { ...change, add: [...(change.add ?? []), change.leadId] }
-    : change;
-
-// Drafts a change to a feature team: its name, lead, or members, who join or leave from the day
-// given, or from today. Proposing feature teams is enough to rename one, as it is to add one.
+// Drafts a change to a feature team: its name, or its lead, from the day given, or from today.
+// Proposing feature teams is enough to rename one, as it is to add one.
 export async function updateFeatureTeam(
   database: Database,
   actor: Actor,
@@ -298,12 +265,9 @@ export async function updateFeatureTeam(
 ): Promise<string | null> {
   return changingTeams(database, actor, asOf, async (transaction, today) => {
     const now = await draftedTeam(transaction, actor, id, today);
-    const change = leadJoiningToday(
-      actor,
-      seesField(actor, "featureTeamDates")
-        ? asked
-        : askedOfToday(asked, now.before, now.team),
-    );
+    const change = seesField(actor, "featureTeamDates")
+      ? asked
+      : askedOfToday(asked, now.before, now.team);
     const everyone = await readNamedIn(
       transaction,
       now,
@@ -323,19 +287,7 @@ export async function updateFeatureTeam(
     const made = await draftTeamChange(
       transaction,
       actor,
-      {
-        id,
-        change:
-          from === undefined
-            ? change
-            : await heldMembers(transaction, now, id, change, {
-                everyone,
-                day: from,
-                today,
-              }),
-        from,
-        today,
-      },
+      { id, change, from, today },
       now,
       { refusals: draftingRefusals, everyone },
     );
@@ -355,7 +307,7 @@ export function teamToChange({ team }: DraftedTeamNow): Recorded {
   return team;
 }
 
-// Everyone a team, its draft and a change to it name, so each day is held in its member's class.
+// Everyone a team, its draft and a change to it name, so each day is held in its lead's class.
 export const readNamedIn = (
   transaction: Transaction,
   { before, team }: DraftedTeamNow,
@@ -368,8 +320,6 @@ export const readNamedIn = (
     [
       ...peopleNamed(team),
       ...peopleNamed(before),
-      ...(change.add ?? []),
-      ...(change.remove ?? []),
       ...(typeof change.leadId === "string" ? [change.leadId] : []),
     ],
     today,
@@ -430,27 +380,6 @@ export async function draftTeamChange(
   return [...asDraft(made), ...cleared];
 }
 
-// A change of a team's members from another day than today, without those it changes nothing about,
-// refusing those the team's draft can't hold, as heldChange sets out. Only those who see employment
-// dates choose another day, as fromDay requires.
-async function heldMembers(
-  transaction: Transaction,
-  { before, team }: DraftedTeamNow,
-  id: string,
-  change: FeatureTeamChange,
-  { everyone, ...when }: { everyone: Everyone; day: string; today: string },
-): Promise<FeatureTeamChange> {
-  const asked = [...(change.add ?? []), ...(change.remove ?? [])];
-  // A team its draft removes is refused when the change is drafted.
-  if (asked.length === 0 || team === undefined) return change;
-  const onDay = membersOf(
-    (await readLiveTeams(transaction, when.day, { ids: [id] })).teams.get(id),
-  );
-  const held = heldChange({ before, team }, change, { everyone, onDay }, when);
-  if ("refusal" in held) throw new BadRequestError(held.refusal);
-  return held.change;
-}
-
 // Drafts removing a feature team, which needs the right to edit them; removing one only drafted to
 // be added discards that draft.
 export async function deleteFeatureTeam(
@@ -501,7 +430,7 @@ export async function deleteFeatureTeam(
   });
 }
 
-// What a discard leaves by someone who isn't told of people's days: the live team with whoever the
+// What a discard leaves by someone who isn't told of people's days: the live team with the lead the
 // published draft dates. A rejected one goes whole, since what was left would be sent for approval
 // again by someone who can't see it.
 async function leftByDiscard(
@@ -584,12 +513,7 @@ export async function resubmitFeatureTeamDraft(
       await refuseRemovingNamed(transaction, "feature-team", [id], actor);
     }
     // A person's day before today needs the right to change Personal details, as choosing one does.
-    if (
-      [
-        ...Object.values(daysIn(team?.memberFrom)),
-        ...Object.values(daysIn(team?.leadFrom)),
-      ].some((day) => day < today)
-    ) {
+    if (Object.values(daysIn(team?.leadFrom)).some((day) => day < today)) {
       requireFieldEdit(actor, "featureTeamDates");
     }
     const made = await clearedTeamRejection(

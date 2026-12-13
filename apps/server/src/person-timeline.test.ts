@@ -8,7 +8,6 @@ import {
   accessHistory,
   dataClasses,
   featureTeamLeads,
-  featureTeamMemberships,
   featureTeams,
   reportingLines,
 } from "@fathom/db";
@@ -17,7 +16,12 @@ import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { rolesGranting } from "./access.ts";
-import { otherTestPosition, testPosition, unique } from "./test-app.ts";
+import {
+  allocatedOnTeam,
+  otherTestPosition,
+  testPosition,
+  unique,
+} from "./test-app.ts";
 import {
   approved,
   closeFillTests,
@@ -66,10 +70,10 @@ async function story() {
     .values({ name: unique("Fictional Search") })
     .returning({ id: featureTeams.id });
   const teamId = String(team?.id);
-  await test.connection.insert(featureTeamMemberships).values([
-    { teamId, personId: report, member: true, fromDate: "2021-02-01" },
-    { teamId, personId: report, member: false, fromDate: "2023-05-01" },
-  ]);
+  await allocatedOnTeam(test.connection, teamId, { personId: report }, {
+    from: "2021-02-01",
+    until: "2023-05-01",
+  });
   await test.connection.insert(featureTeamLeads).values([
     { teamId, leadId: report, fromDate: "2022-01-03" },
     { teamId, leadId: null, fromDate: "2023-05-01" },
@@ -242,7 +246,7 @@ describe("a person's timeline", () => {
     );
   });
 
-  it("leaves out past managers and feature teams once their classes are Confidential", async () => {
+  it("leaves out past managers and the teams people led once their classes are Confidential, keeping teams joined", async () => {
     const { report } = await story();
     const reader = await test.signedIn([
       "people:view",
@@ -261,8 +265,8 @@ describe("a person's timeline", () => {
         .json<Timeline>()
         .days.flatMap(({ changes }) => changes.map(({ field }) => field));
       expect(fields).toContain("start");
+      expect(fields).toContain("featureTeams");
       expect(fields).not.toContain("manager");
-      expect(fields).not.toContain("featureTeams");
       expect(fields).not.toContain("leads");
     } finally {
       await test.connection.delete(dataClasses);

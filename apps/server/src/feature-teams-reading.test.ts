@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Integration tests for reading feature teams: what each role sees of teams and their drafts, today,
-// on a chosen day and on People, with their members' names and the month a team disbands.
+// on a chosen day and on People, with the members allocations make, their names and the month a
+// team disbands.
 
 import { drafts, featureTeams } from "@fathom/db";
 import { type FeatureTeams, type Person } from "@fathom/shared";
@@ -40,6 +41,8 @@ import {
   teamsSeen,
   teamSeen,
   moveTeamDates,
+  onTeam,
+  onTeamFrom,
   sorted,
 } from "./test-feature-teams.ts";
 
@@ -48,11 +51,12 @@ beforeAll(startFeatureTeamTests);
 afterAll(closeFeatureTeamTests);
 
 describe("reading feature teams", () => {
-  it("shows each team, with its lead and members, to everyone who sees feature teams", async () => {
+  it("shows each team, with its lead and the members its allocations make, to everyone who sees feature teams", async () => {
     const lead = await person();
     const member = await person();
     const name = unique("Fictional Feature Team");
-    const id = await liveTeam({ name, leadId: lead, members: [member] });
+    const id = await liveTeam({ name, leadId: lead });
+    await onTeamFrom(id, [member]);
 
     for (const who of [editor, planner, proposer]) {
       expect(await teamSeen(id, who)).toMatchObject({
@@ -60,7 +64,7 @@ describe("reading feature teams", () => {
         name,
         leadId: lead,
         colour: null,
-        members: sorted(lead, member),
+        members: [member],
       });
     }
   });
@@ -72,14 +76,12 @@ describe("reading feature teams", () => {
     );
   });
 
-  it("sends a dated draft, with its days, only to readers who see Personal details, and records that they saw them", async () => {
-    const member = await person();
-    const { id } = await drafted({ members: [member], from: "2025-02-03" });
+  it("sends a dated draft, with its lead's day, only to readers who see Personal details, and records that they saw them", async () => {
+    const lead = await person();
+    const { id } = await drafted({ leadId: lead, from: "2025-02-03" });
     const reader = await test.signedIn("engineering-director");
 
-    expect((await teamSeen(id, reader))?.draft?.days).toEqual({
-      [member]: "2025-02-03",
-    });
+    expect((await teamSeen(id, reader))?.draft?.leadDay).toBe("2025-02-03");
     expect(await accessRecords("personal-viewed", reader.id)).not.toEqual([]);
     expect((await teamSeen(id, planner))?.draft).toBeUndefined();
   });
@@ -88,7 +90,8 @@ describe("reading feature teams", () => {
     it("sees members who have not started yet too, as Personal details allow", async () => {
       const starting = await person({ startDate: "2099-01-01" });
       const started = await person();
-      const id = await liveTeam({ leadId: starting, members: [started] });
+      const id = await liveTeam({ leadId: starting });
+      await onTeamFrom(id, [started, starting]);
 
       expect(await teamSeen(id, chartOnly)).toMatchObject({
         leadId: starting,
@@ -97,9 +100,8 @@ describe("reading feature teams", () => {
     });
 
     it("gets teams as approved, with no drafts, no holder, and no team only drafted", async () => {
-      const member = await person();
       const name = unique("Fictional Feature Team");
-      const id = await liveTeam({ name, members: [member] });
+      const id = await liveTeam({ name });
       const { id: drafting } = await drafted();
       await changed(id, { name: unique("Fictional Renamed Team") });
       const other = await test.signedIn("workforce-administrator");
@@ -120,7 +122,8 @@ describe("reading feature teams", () => {
   it("leaves out members and a lead who have not started for readers who do not see Personal details", async () => {
     const starting = await person({ startDate: "2099-01-01" });
     const started = await person();
-    const id = await liveTeam({ leadId: starting, members: [started] });
+    const id = await liveTeam({ leadId: starting });
+    await onTeamFrom(id, [started, starting]);
 
     expect(await teamSeen(id, planner)).toMatchObject({
       leadId: null,
@@ -142,24 +145,18 @@ describe("reading feature teams", () => {
 
     const shown = await teamSeen(id, planner);
 
-    expect(shown).toMatchObject({
-      name: renamed,
-      leadId: joining,
-      members: sorted(lead, joining),
-    });
+    expect(shown).toMatchObject({ name: renamed, leadId: joining });
     expect(shown?.draft).toMatchObject({
       action: "changed",
-      live: { name, leadId: lead, members: [lead] },
+      live: { name, leadId: lead },
       state: "waiting",
     });
-    expect(shown?.draft?.changed.sort()).toEqual(
-      ["leadId", "members", "name"].sort(),
-    );
+    expect(shown?.draft?.changed.sort()).toEqual(["leadId", "name"]);
     const madeBy = shown?.draft?.madeBy;
     expect(madeBy).toMatch(/^Fictional User \d+$/);
     expect(shown?.draft).toMatchObject({
       madeAs: "Workforce Administrator",
-      changedBy: { name: madeBy, leadId: madeBy, members: madeBy },
+      changedBy: { name: madeBy, leadId: madeBy },
     });
   });
 
@@ -167,7 +164,7 @@ describe("reading feature teams", () => {
     const starting = await person({ startDate: "2099-01-01" });
     const id = await liveTeam();
     await changed(id, {
-      add: [starting],
+      leadId: starting,
       name: unique("Fictional Renamed Team"),
     });
     await rejectedWhereItStands(id);
@@ -181,9 +178,9 @@ describe("reading feature teams", () => {
   });
 
   it("shows why a dated draft was rejected only to readers who see its days", async () => {
-    const member = await person();
+    const lead = await person();
     const id = await liveTeam();
-    await changed(id, { add: [member], from: "2025-05-05" });
+    await changed(id, { leadId: lead, from: "2025-05-05" });
     await ok(await reject(id));
 
     expect((await teamSeen(id, editor))?.draft).toMatchObject({
@@ -226,8 +223,8 @@ describe("reading feature teams", () => {
 });
 
 describe("the names of those on a team", () => {
-  it("names members and leads, drafted or live, to readers who see them, including someone who has not started", async () => {
-    // Given a team with a lead, and a draft adding someone who has not started
+  it("names members and leads to readers who see them, including someone who has not started", async () => {
+    // Given a team with a lead, and someone on it who has not started
     const leadName = unique("Fictional Lead");
     const lead = await person({ preferredName: leadName });
     const startingName = unique("Fictional Starter");
@@ -236,7 +233,7 @@ describe("the names of those on a team", () => {
       startDate: "2099-01-01",
     });
     const id = await liveTeam({ leadId: lead });
-    await changed(id, { add: [starting] });
+    await onTeamFrom(id, [starting]);
 
     // Then those who see Personal details are told both names
     expect((await teamSeen(id, approver))?.names).toEqual({
@@ -274,11 +271,8 @@ describe("teams on a chosen day", () => {
     // Given a team whose first lead, who led it only in the past, is then removed from People
     const past = await person();
     const next = await person();
-    const id = await liveTeam({
-      leadId: past,
-      members: [next],
-      from: "2025-01-01",
-    });
+    const id = await liveTeam({ leadId: past, from: "2025-01-01" });
+    await onTeamFrom(id, [next], "2025-01-01");
     await changed(id, { leadId: next, from: "2025-06-01" });
     await approved(id);
     await ok(await send(editor, "DELETE", `/api/people/${past}`));
@@ -306,12 +300,12 @@ describe("teams on a chosen day", () => {
     expect(response.statusCode).toBe(200);
   });
 
-  it("shows the members and lead of that day, as approved", async () => {
+  it("shows the members and lead of that day", async () => {
     const lead = await person();
     const joinsLater = await person();
     const id = await liveTeam({ leadId: lead, from: "2025-01-15" });
-    await changed(id, { add: [joinsLater], from: "2099-02-01" });
-    await approved(id);
+    await onTeamFrom(id, [lead], "2025-01-15");
+    await onTeamFrom(id, [joinsLater], "2099-02-01");
 
     const before = await teamOn(id, "2099-01-31");
     const after = await teamOn(id, "2099-02-01");
@@ -321,34 +315,34 @@ describe("teams on a chosen day", () => {
   });
 
   it("lays a draft's changes over the team of that day, with that day's team as live", async () => {
-    // Given a team with someone approved to join later, and a draft renaming it and adding someone
+    // Given a team with someone joining later, and a draft renaming it and changing its lead
     const lead = await person();
     const joinsLater = await person();
-    const newcomer = await person();
+    const newLead = await person();
     const id = await liveTeam({ leadId: lead, from: "2025-01-15" });
-    await changed(id, { add: [joinsLater], from: "2099-02-01" });
-    await approved(id);
+    await onTeamFrom(id, [lead], "2025-01-15");
+    await onTeamFrom(id, [joinsLater], "2099-02-01");
     const name = unique("Fictional Renamed Team");
-    await changed(id, { name, add: [newcomer], from: "2099-03-01" });
+    await changed(id, { name, leadId: newLead, from: "2099-03-01" });
 
-    // When the team is read on a day after the approved change
+    // When the team is read on a day after the second joins
     const team = await teamOn(id, "2099-02-01");
 
     // Then the draft's changes are laid over that day's team
     expect(team).toMatchObject({
       name,
-      leadId: lead,
-      members: sorted(lead, joinsLater, newcomer),
+      leadId: newLead,
+      members: sorted(lead, joinsLater),
     });
     expect(team?.draft).toMatchObject({
-      live: { members: sorted(lead, joinsLater) },
-      days: { [newcomer]: "2099-03-01" },
+      live: { leadId: lead },
+      leadDay: "2099-03-01",
     });
   });
 
   it("lists a team with no members that day while it has a draft", async () => {
-    const member = await person();
-    const id = await liveTeam({ members: [member], from: "2099-02-01" });
+    const id = await liveTeam({ from: "2025-01-15" });
+    await onTeamFrom(id, [await person()], "2099-02-01");
     await changed(id, { name: unique("Fictional Renamed Team") });
 
     expect(await teamOn(id, "2099-01-31")).toMatchObject({ members: [] });
@@ -357,7 +351,8 @@ describe("teams on a chosen day", () => {
   it("shows people as they are today on a later day to readers who do not see Confidential data", async () => {
     const current = await person();
     const starter = await person({ startDate: "2098-06-01" });
-    const id = await liveTeam({ members: [current, starter] });
+    const id = await liveTeam();
+    await onTeamFrom(id, [current, starter]);
     const manager = await test.signedIn(personalReader);
 
     expect((await teamOn(id, "2099-01-01"))?.members).toEqual(
@@ -369,23 +364,21 @@ describe("teams on a chosen day", () => {
   });
 
   it("keeps a draft dated from a later day from readers who do not see Personal details", async () => {
-    const member = await person();
+    const lead = await person();
     const id = await liveTeam();
-    await changed(id, { add: [member], from: "2099-03-01" });
+    await changed(id, { leadId: lead, from: "2099-03-01" });
 
     expect((await teamSeen(id))?.draft).toBeDefined();
     const seen = await teamSeen(id, planner);
     expect(seen?.draft).toBeUndefined();
-    expect(seen?.members).not.toContain(member);
+    expect(seen?.leadId).toBeNull();
   });
 
   it("hides why a draft was rejected where it stands from readers who do not see Personal details, when it holds someone who has not started", async () => {
     const starter = await person({ startDate: "2098-01-01" });
-    const id = await liveTeam({
-      members: [await person()],
-      from: "2025-01-15",
-    });
-    await changed(id, { add: [starter], name: unique("Fictional Renamed") });
+    const id = await liveTeam({ from: "2025-01-15" });
+    await onTeamFrom(id, [await person()], "2025-01-15");
+    await changed(id, { leadId: starter, name: unique("Fictional Renamed") });
     await rejectedWhereItStands(id);
 
     const seen = (await teamSeen(id, planner))?.draft;
@@ -410,11 +403,8 @@ describe("teams on a chosen day", () => {
   it("shows who led the team that day", async () => {
     const first = await person();
     const second = await person();
-    const id = await liveTeam({
-      leadId: first,
-      members: [second],
-      from: "2025-01-15",
-    });
+    const id = await liveTeam({ leadId: first, from: "2025-01-15" });
+    await onTeamFrom(id, [second], "2025-01-15");
     await changed(id, { leadId: second, from: "2099-03-01" });
     await approved(id);
 
@@ -422,30 +412,21 @@ describe("teams on a chosen day", () => {
     expect((await teamOn(id, "2099-03-01"))?.leadId).toBe(second);
   });
 
-  it("shows no lead on a day the lead is not a member", async () => {
-    // Given someone planned to lead a team, then planned to leave it before that day
-    const first = await person();
-    const second = await person();
-    const id = await liveTeam({
-      leadId: first,
-      members: [second],
-      from: "2025-01-15",
-    });
-    await changed(id, { leadId: second, from: "2099-03-01" });
-    await approved(id);
-    await changed(id, { remove: [second], from: "2099-02-01" });
-    await approved(id);
+  it("shows a lead who is not a member that day", async () => {
+    const lead = await person();
+    const member = await person();
+    const id = await liveTeam({ leadId: lead, from: "2025-01-15" });
+    await onTeamFrom(id, [member], "2025-01-15");
 
-    // Then the team has no lead that day
     expect(await teamOn(id, "2099-03-01")).toMatchObject({
-      leadId: null,
-      members: [first],
+      leadId: lead,
+      members: [member],
     });
   });
 
   it("leaves out a team with no members that day", async () => {
-    const member = await person();
-    const id = await liveTeam({ members: [member], from: "2099-02-01" });
+    const id = await liveTeam({ from: "2025-01-15" });
+    await onTeamFrom(id, [await person()], "2099-02-01");
 
     expect(await teamOn(id, "2099-01-31")).toBeUndefined();
   });
@@ -453,16 +434,10 @@ describe("teams on a chosen day", () => {
   it("lists teams by name, ignoring letter case", async () => {
     const member = await person();
     const prefix = unique("Fictional Ordered");
-    const later = await liveTeam({
-      name: `${prefix} b`,
-      members: [member],
-      from: "2025-01-15",
-    });
-    const earlier = await liveTeam({
-      name: `${prefix} A`,
-      members: [member],
-      from: "2025-01-15",
-    });
+    const later = await liveTeam({ name: `${prefix} b`, from: "2025-01-15" });
+    const earlier = await liveTeam({ name: `${prefix} A`, from: "2025-01-15" });
+    await onTeamFrom(later, [member], "2025-01-15");
+    await onTeamFrom(earlier, [member], "2025-01-15");
 
     const ids = (await teamsOn("2025-02-01")).map(({ id }) => id);
 
@@ -499,11 +474,13 @@ describe("a team disbanding", () => {
     return (await teamSeen(id, who))?.disbandedFrom;
   }
 
-  async function teamWhoseMemberLeaves(from: string) {
-    const member = await person();
-    const id = await liveTeam({ members: [member], from: "2025-01-15" });
-    await changed(id, { remove: [member], from });
-    await approved(id);
+  // A team whose one member's allocation stops from the month of the day given.
+  async function teamWhoseMemberLeaves(until: string) {
+    const id = await liveTeam({ from: "2025-01-15" });
+    await onTeam(id, { personId: await person() }, {
+      from: "2025-01-15",
+      until,
+    });
     return id;
   }
 
@@ -512,33 +489,27 @@ describe("a team disbanding", () => {
   });
 
   it("has not happened while someone stays on the team", async () => {
-    const member = await person();
-    const id = await liveTeam({ members: [member], from: "2025-01-15" });
+    const id = await liveTeam({ from: "2025-01-15" });
+    await onTeamFrom(id, [await person()], "2025-01-15");
 
     expect(await disbandedFrom(id)).toBeUndefined();
   });
 
-  it("is from the next month when the last member leaves during a month", async () => {
-    expect(await disbandedFrom(await teamWhoseMemberLeaves("2025-03-15"))).toBe(
-      "2025-04",
-    );
-  });
-
-  it("is from that month when the last member leaves on its first day", async () => {
+  it("is from the month the last member's allocation stops", async () => {
     expect(await disbandedFrom(await teamWhoseMemberLeaves("2025-04-01"))).toBe(
       "2025-04",
     );
   });
 
   it("is shown ahead of time when the last member is planned to leave", async () => {
-    expect(await disbandedFrom(await teamWhoseMemberLeaves("2099-03-15"))).toBe(
+    expect(await disbandedFrom(await teamWhoseMemberLeaves("2099-04-01"))).toBe(
       "2099-04",
     );
   });
 
   it("is not shown once the days members leave move out of the reader's sight", async () => {
     // Given
-    const id = await teamWhoseMemberLeaves("2025-03-15");
+    const id = await teamWhoseMemberLeaves("2025-04-01");
     const reader = await test.signedIn([
       "people:view",
       "feature-teams:view",
@@ -557,7 +528,7 @@ describe("a team disbanding", () => {
   });
 
   it("is on the teams of a chosen day too", async () => {
-    const id = await teamWhoseMemberLeaves("2099-03-15");
+    const id = await teamWhoseMemberLeaves("2099-04-01");
 
     const team = (
       await ok<FeatureTeams>(
@@ -569,21 +540,20 @@ describe("a team disbanding", () => {
   });
 
   it("does not happen when another member stays on past the one who leaves", async () => {
-    const leaving = await person();
-    const staying = await person();
-    const id = await liveTeam({
-      members: [leaving, staying],
+    const id = await liveTeam({ from: "2025-01-15" });
+    await onTeam(id, { personId: await person() }, {
       from: "2025-01-15",
+      until: "2025-04-01",
     });
-    await changed(id, { remove: [leaving], from: "2025-03-15" });
-    await approved(id);
+    await onTeamFrom(id, [await person()], "2025-01-15");
 
     expect(await disbandedFrom(id)).toBeUndefined();
   });
 
   it("counts a member's end date, the day after being the first without them", async () => {
     const member = await person();
-    const id = await liveTeam({ members: [member], from: "2025-01-15" });
+    const id = await liveTeam({ from: "2025-01-15" });
+    await onTeamFrom(id, [member], "2025-01-15");
     await endDated(member, "2025-03-31");
 
     expect(await disbandedFrom(id)).toBe("2025-04");
@@ -591,21 +561,22 @@ describe("a team disbanding", () => {
 
   it("tells a reader who does not see Personal details nothing from a past end date", async () => {
     const member = await person();
-    const id = await liveTeam({ members: [member], from: "2025-01-15" });
+    const id = await liveTeam({ from: "2025-01-15" });
+    await onTeamFrom(id, [member], "2025-01-15");
     await endDated(member, "2025-03-31");
 
     expect(await disbandedFrom(id, planner)).toBeUndefined();
   });
 
   it("is told only to readers who see Personal details", async () => {
-    const id = await teamWhoseMemberLeaves("2025-03-15");
+    const id = await teamWhoseMemberLeaves("2025-04-01");
 
     expect(await disbandedFrom(id)).toBe("2025-04");
     expect(await disbandedFrom(id, planner)).toBeUndefined();
   });
 
   it("records a view of Personal details by a reader who sees when a team disbands", async () => {
-    await teamWhoseMemberLeaves("2099-03-15");
+    await teamWhoseMemberLeaves("2099-04-01");
     const reader = await test.signedIn("engineering-director");
 
     await teamsSeen(reader);
@@ -615,7 +586,8 @@ describe("a team disbanding", () => {
 
   it("counts an end date still to come", async () => {
     const member = await person({ endDate: "2098-06-15" });
-    const id = await liveTeam({ members: [member], from: "2025-01-15" });
+    const id = await liveTeam({ from: "2025-01-15" });
+    await onTeamFrom(id, [member], "2025-01-15");
 
     expect(await disbandedFrom(id)).toBe("2098-07");
   });
@@ -641,10 +613,8 @@ describe("each person's feature teams on People", () => {
     const member = await person();
     const later = await liveTeam({ name: unique("Fictional Zeta Team") });
     const earlier = await liveTeam({ name: unique("Fictional Alpha Team") });
-    await changed(later, { add: [member] });
-    await approved(later);
-    await changed(earlier, { add: [member] });
-    await approved(earlier);
+    await onTeamFrom(later, [member]);
+    await onTeamFrom(earlier, [member]);
 
     // When People is read by a reader without Personal details
     const teams = await teamsOf(member, planner);
@@ -661,9 +631,10 @@ describe("each person's feature teams on People", () => {
   });
 
   it("gives each team its colour, for its square", async () => {
-    const lead = await person();
+    const member = await person();
     const name = unique("Fictional Coloured Team");
-    const id = await liveTeam({ name, leadId: lead });
+    const id = await liveTeam({ name });
+    await onTeamFrom(id, [member]);
     const coloured = await send(
       editor,
       "PUT",
@@ -672,29 +643,26 @@ describe("each person's feature teams on People", () => {
     );
     expect(coloured.statusCode).toBe(204);
     const everyone = await peopleSeen(editor);
-    expect(everyone.find((one) => one.id === lead)?.featureTeams).toEqual([
+    expect(everyone.find((one) => one.id === member)?.featureTeams).toEqual([
       { id, name, colour: "teal" },
     ]);
   });
 
-  it("leaves out a team's drafts: a member not yet approved, and a new name", async () => {
-    // Given a live team, with a draft renaming it and adding someone
-    const lead = await person();
-    const newcomer = await person();
+  it("names a team by its live name, leaving out a draft's new name", async () => {
+    // Given someone on a live team, with a draft renaming it
+    const member = await person();
     const name = unique("Fictional Live Team");
-    const id = await liveTeam({ name, leadId: lead });
-    await changed(id, { name: unique("Fictional Renamed"), add: [newcomer] });
+    const id = await liveTeam({ name });
+    await onTeamFrom(id, [member]);
+    await changed(id, { name: unique("Fictional Renamed") });
 
     // When People is read
     const everyone = await peopleSeen(editor);
 
-    // Then the team shows as live: by its live name, without the newcomer
-    expect(everyone.find((one) => one.id === lead)?.featureTeams).toEqual([
+    // Then the team shows by its live name
+    expect(everyone.find((one) => one.id === member)?.featureTeams).toEqual([
       { id, name, colour: null },
     ]);
-    expect(everyone.find((one) => one.id === newcomer)?.featureTeams).toEqual(
-      [],
-    );
     await ok(await discard(id));
   });
 
@@ -722,12 +690,10 @@ describe("each person's feature teams on People", () => {
   });
 
   it("names the teams of the day People shows", async () => {
-    // Given someone approved to join a team from a later day
-    const lead = await person();
+    // Given someone allocated to a team's work from a later month
     const joinsLater = await person();
-    const id = await liveTeam({ leadId: lead, from: "2025-01-15" });
-    await changed(id, { add: [joinsLater], from: "2099-02-01" });
-    await approved(id);
+    const id = await liveTeam({ from: "2025-01-15" });
+    await onTeamFrom(id, [joinsLater], "2099-02-01");
 
     // When People is read on the day before and the day itself
     const before = await teamsOf(joinsLater, editor, "2099-01-31");

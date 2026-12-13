@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for what is accepted when adding and changing a feature team: its name, its members, each
-// once, its lead, the day members join or leave, and its colour.
+// Tests for what is accepted when adding and changing a feature team: its name, its lead and the
+// day the lead changes, and its draft.
 
 import { describe, expect, it } from "vitest";
 import {
@@ -10,8 +10,6 @@ import {
   featureTeamDraftSchema,
   featureTeamLengths,
   featureTeamRequestSchema,
-  memberTeamsChangeSchema,
-  maxTeamsChanged,
 } from "./feature-teams.ts";
 
 describe("the month a team disbands", () => {
@@ -70,14 +68,12 @@ describe("the month a team disbands", () => {
 });
 
 const person = "018f4f6e-7b1a-4c3d-8e2f-000000000001";
-const other = "018f4f6e-7b1a-4c3d-8e2f-000000000002";
 
 describe("adding a feature team", () => {
-  it("needs only a name, trimmed, with no lead or members", () => {
+  it("needs only a name, trimmed, with no lead", () => {
     expect(featureTeamRequestSchema.parse({ name: "  Search " })).toEqual({
       name: "Search",
       leadId: null,
-      members: [],
     });
   });
 
@@ -92,45 +88,8 @@ describe("adding a feature team", () => {
     ).toBe(false);
   });
 
-  it("takes at most as many members as a team could hold", () => {
-    const members = (count: number) =>
-      Array.from(
-        { length: count },
-        (_, index) =>
-          `018f4f6e-7b1a-4c3d-8e2f-${String(index).padStart(12, "0")}`,
-      );
-    expect(
-      featureTeamRequestSchema.safeParse({
-        name: "Search",
-        members: members(featureTeamLengths.members),
-      }).success,
-    ).toBe(true);
-    expect(
-      featureTeamRequestSchema.safeParse({
-        name: "Search",
-        members: members(featureTeamLengths.members + 1),
-      }).success,
-    ).toBe(false);
-  });
-
-  it("takes each member once", () => {
-    expect(
-      featureTeamRequestSchema.safeParse({
-        name: "Search",
-        members: [person, other],
-      }).success,
-    ).toBe(true);
-    expect(
-      featureTeamRequestSchema.safeParse({
-        name: "Search",
-        members: [person, person],
-      }).success,
-    ).toBe(false);
-  });
-
-  it("refuses a member or lead who is not named by an identifier, and a day that is not one", () => {
+  it("refuses a lead who is not named by an identifier, and a day that is not one", () => {
     for (const asked of [
-      { members: ["someone"] },
       { leadId: "someone" },
       { from: "soon" },
     ]) {
@@ -148,81 +107,22 @@ describe("changing a feature team", () => {
     expect(
       featureTeamChangeSchema.parse({
         name: "Search",
-        leadId: null,
-        add: [person],
-        remove: [other],
+        leadId: person,
         from: "2026-01-05",
       }),
-    ).toEqual({
-      name: "Search",
-      leadId: null,
-      add: [person],
-      remove: [other],
-      from: "2026-01-05",
-    });
+    ).toEqual({ name: "Search", leadId: person, from: "2026-01-05" });
   });
 
-  it("takes each member added or removed once", () => {
-    expect(
-      featureTeamChangeSchema.safeParse({ add: [person, person] }).success,
-    ).toBe(false);
-    expect(
-      featureTeamChangeSchema.safeParse({ remove: [other, other] }).success,
-    ).toBe(false);
-  });
-});
-
-describe("changing the teams someone is on", () => {
-  it("changes at most so many teams at once", () => {
-    const teams = (count: number) =>
-      Array.from(
-        { length: count },
-        (_, index) =>
-          `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`,
-      );
-
-    expect(
-      memberTeamsChangeSchema.safeParse({ add: teams(maxTeamsChanged) })
-        .success,
-    ).toBe(true);
-    expect(
-      memberTeamsChangeSchema.safeParse({ add: teams(maxTeamsChanged + 1) })
-        .success,
-    ).toBe(false);
+  it("drops members, which allocations decide", () => {
+    expect(featureTeamChangeSchema.parse({ add: [person] })).toEqual({});
   });
 
-  it("takes the teams added and removed, and a day, or none of them", () => {
-    expect(memberTeamsChangeSchema.parse({})).toEqual({ add: [], remove: [] });
-    expect(
-      memberTeamsChangeSchema.parse({
-        add: [person],
-        remove: [other],
-        from: "2026-01-01",
-      }),
-    ).toEqual({ add: [person], remove: [other], from: "2026-01-01" });
-  });
-
-  it("refuses a team named twice, or both added and removed", () => {
-    for (const asked of [
-      { add: [person, person] },
-      { remove: [other, other] },
-      { add: [person], remove: [person] },
-    ]) {
-      expect(memberTeamsChangeSchema.safeParse(asked).success).toBe(false);
-    }
-  });
-
-  it("refuses a team not named by an identifier, and a day that is not one", () => {
-    for (const asked of [{ add: ["search"] }, { from: "soon" }]) {
-      expect(memberTeamsChangeSchema.safeParse(asked).success).toBe(false);
-    }
-  });
 });
 
 describe("a feature team's draft", () => {
   const draft = {
     action: "changed",
-    changed: ["members"],
+    changed: ["leadId"],
     live: {},
     state: "waiting",
     madeBy: null,
@@ -232,20 +132,16 @@ describe("a feature team's draft", () => {
     changedBy: {},
   };
 
-  it("may give the days members join or leave, by person", () => {
+  it("may give the day its lead changes", () => {
     expect(
-      featureTeamDraftSchema.parse({
-        ...draft,
-        days: { [person]: "2026-01-05" },
-      }).days,
-    ).toEqual({ [person]: "2026-01-05" });
-    expect(featureTeamDraftSchema.parse(draft).days).toBeUndefined();
+      featureTeamDraftSchema.parse({ ...draft, leadDay: "2026-01-05" }).leadDay,
+    ).toBe("2026-01-05");
+    expect(featureTeamDraftSchema.parse(draft).leadDay).toBeUndefined();
   });
 
   it("refuses a day that is not one", () => {
     expect(
-      featureTeamDraftSchema.safeParse({ ...draft, days: { [person]: "soon" } })
-        .success,
+      featureTeamDraftSchema.safeParse({ ...draft, leadDay: "soon" }).success,
     ).toBe(false);
   });
 });

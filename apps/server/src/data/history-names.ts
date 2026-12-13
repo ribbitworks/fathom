@@ -106,10 +106,6 @@ const namesPart = (row: { recordType: string; field: string }) =>
   planKindOf.get(row.recordType)?.historyName?.fields.includes(row.field) ===
   true;
 
-// A feature team's members are named, person by person.
-export const namesMembers = (row: { recordType: string; field: string }) =>
-  row.recordType === "feature-team" && row.field === "members";
-
 // The fields of each kind of the plan's records that hold one record's identifier or a list of
 // them: its links, and the people, choices, and feature teams it names.
 const planReferences = new Map(
@@ -204,7 +200,7 @@ export function referencedIds(row: StoredChange): string[] {
       ...values.flatMap(namedInColumn),
     ];
   }
-  if (row.recordType === "choice-order" || namesMembers(row)) {
+  if (row.recordType === "choice-order") {
     return values.flatMap(strings);
   }
   if (referencesPlan(row)) {
@@ -477,8 +473,7 @@ export function shown(
   if (
     fieldOfValue(row.field) !== null ||
     row.recordType === "choice-order" ||
-    (referencesPlan(row) && Array.isArray(value)) ||
-    namesMembers(row)
+    (referencesPlan(row) && Array.isArray(value))
   ) {
     return value === null ? null : named(namedInColumn(value));
   }
