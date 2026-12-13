@@ -20,11 +20,15 @@ Because columns pick from lists, you set things up in this order: the lists, the
 
 A new Fathom comes with only the lists it can't work without, such as **Positions** and **Hiring states**.
 
-1. Select the **Lists** page, open **Positions**, and add the positions.
+1. Select the **Lists** page.
+1. Open **Positions**.
+1. Add the positions.
 1. Open **Hiring states**. It starts with **Request to hire**, **Approved to hire**, **Hired** and **Left**.
 1. Rename those to the words you use, if they differ. You can add more too, choosing a meaning for each, but keep at least one for each meaning shown beside them.
-1. Make a list for anything else you'll describe people by, such as their site or their level. Select **New list**, and give it a name.
-1. If its values are private, choose **Personal** or **Confidential** as its class on that form too.
+1. Make a list for anything else you'll describe people by, such as their site or their level. Select **New list**.
+1. Type the list's **Name**.
+1. If its values are private, choose **Personal** or **Confidential** as its **Class**.
+1. Select **Create list**.
 1. Add its choices.
 
 See [Lists](lists.md) for more.
@@ -44,9 +48,7 @@ A column that uses a list takes the list's class. A calculated column's class st
 A person's **Position** and **State** can only be choices that are approved. So if you added positions or hiring states, get them approved before you add anyone:
 
 1. Select **Private** in the top bar.
-
 1. Tick the box in the table's heading, to tick all your changes.
-
 1. Select **Submit** at the right of the page's heading.
 1. Ask your approver to approve the changes on the **Drafts** page.
 
@@ -84,9 +86,7 @@ See [Releases](releases.md), [Planning settings](planning-settings.md) and [Org 
 ## Get the Changes Approved
 
 1. Select **Private** in the top bar.
-
 1. Tick the box in the table's heading, to tick all your changes.
-
 1. Select **Submit** at the right of the page's heading.
 1. Ask your approver, such as a Project Manager or the Engineering Director, to approve them on the **Drafts** page. See [Drafts page](drafts-page.md#approve-drafts).
 

@@ -41,7 +41,7 @@ As a proposal is won, lost or withdrawn, choose its new **Status** on the **Prop
 
 1. On **Projects**, select the **Proposals** tab.
 1. Select **New column**, at the right of the page's heading.
-1. Type the column's **Name**. It can't be the name of another column on the table, including built-in ones such as **Name** and **Key**.
+1. Type the column's **Name**.
 1. Choose its **Type**.
 1. Select **Add column**.
 
@@ -74,7 +74,7 @@ Once you've made your changes, submit them from **Private** in the top bar.
 ### Add a Column to Features
 
 1. On **Features**, select **New column**, at the right of the page's heading.
-1. Type the column's **Name**. It can't be the name of another column on the table, including built-in ones such as **Name** and **Key**.
+1. Type the column's **Name**.
 1. Choose its **Type**.
 1. Select **Add column**.
 
@@ -83,7 +83,7 @@ You can fill its cells straight away. See [Features](features.md#add-a-column).
 ### Add a Column to Activities
 
 1. On **Activities**, select **New column**, at the right of the page's heading.
-1. Type the column's **Name**. It can't be the name of another column on the table, including built-in ones such as **Name** and **Key**.
+1. Type the column's **Name**.
 1. Choose its **Type**.
 1. Select **Add column**.
 

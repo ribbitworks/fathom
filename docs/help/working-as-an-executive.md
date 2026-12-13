@@ -99,6 +99,6 @@ See [Roles](roles.md#see-what-a-role-gives).
 1. Select the **Access history** page, under **History**.
 1. Type a name, an email address or a word such as `switched` in the **Search** box.
 
-Entries ending in a grey **Worth checking** box mark changes that could give someone access or take it away. See [Access history](access-history.md#find-an-entry).
+Entries ending in a grey **Worth checking** box mark changes that could give someone access or take it away. See [Access history](access-history.md#check-the-marked-entries).
 
 You're done when you've found what you came for.

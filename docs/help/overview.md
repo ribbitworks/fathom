@@ -10,7 +10,7 @@ While messages mention you that you haven't read, a **Mentions** card under the 
 
 ## Your Role's Jobs
 
-The jobs are the sections of the Help pages for the roles Fathom starts with, such as [Working as a Product Manager](working-as-a-product-manager.md), so the two always match. Each shows once, with only the tasks your permissions allow, under **Plan**, **People**, **Capacity**, **Administration**, **Drafts** or **History**. A role made in Fathom, or a copy of another, sees the jobs its permissions allow too.
+The jobs are the sections of the Help pages for the roles Fathom starts with, such as [Working as a Product Manager](working-as-a-product-manager.md), so the two always match. Each shows once, under its area, with only the tasks your permissions allow. A role made in Fathom, or a copy of another, sees the jobs its permissions allow too.
 
 - **A job:** select its name to see its finer tasks, and again to hide them.
 - **Where it's done:** the link beside a job or task, or under it on a narrow screen, opens the page where you do it, on the right tab, such as **Drafts › To decide**.
