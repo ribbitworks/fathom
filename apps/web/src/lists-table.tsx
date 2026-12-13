@@ -12,7 +12,7 @@ import {
   sameName,
 } from "@fathom/shared";
 import { Menu } from "@mantine/core";
-import { type DraftLike } from "./draft-marks.ts";
+import { type DraftLike, keptIn } from "./draft-marks.ts";
 import {
   type DraftSelection,
   draftTotal,
@@ -95,14 +95,9 @@ function valuesOf(list: List): ListValues {
   };
 }
 
-const counted =
-  (leaveOutRejected: boolean) =>
-  <Draft extends DraftLike>(draft: Draft | undefined): draft is Draft =>
-    draft !== undefined && !(leaveOutRejected && draft.state === "rejected");
-
 // The mark of a list's choices' drafts and its order's, before its choices.
-const choicesMark = (original: List, leaveOutRejected: boolean) =>
-  listMark({ ...original, draft: undefined }, leaveOutRejected);
+const choicesMark = (original: List, show: Show) =>
+  listMark({ ...original, draft: undefined }, show);
 
 // The row's draft, for its marks: the list's own, with its choices when their drafts change them, or,
 // when only its choices or their order have drafts, one standing for those, credited to whoever
@@ -111,10 +106,10 @@ const choicesMark = (original: List, leaveOutRejected: boolean) =>
 function rowDraft(
   original: List,
   live: ListValues,
-  leaveOutRejected: boolean,
+  show: Show,
   parts: DraftLike | undefined,
 ): Pick<ListRow, "draft" | "cellDrafts"> {
-  const keeps = counted(leaveOutRejected);
+  const keeps = keptIn(show);
   if (parts === undefined) {
     return keeps(original.draft)
       ? {
@@ -152,19 +147,18 @@ function rowDraft(
 // every draft under Live only, whose rows the table makes live itself. The lists Fathom builds in
 // come first, then an organization's own, each in the order given.
 export function listRows(lists: readonly List[], show: Show): ListRow[] {
-  const leaveOutRejected = show === "drafts";
   return builtInFirst(lists).map((original) => {
-    const [list = original] = leaveOutRejected ? draftedLists([original]) : [];
+    const [list = original] = show === "drafts" ? draftedLists([original]) : [];
     const [live] = liveLists([original]);
     const values = valuesOf(list);
-    const parts = choicesMark(original, leaveOutRejected);
+    const parts = choicesMark(original, show);
     return {
       id: original.id,
       ...values,
       ...rowDraft(
         original,
         live === undefined ? values : valuesOf(live),
-        leaveOutRejected,
+        show,
         parts,
       ),
       list,

@@ -29,6 +29,14 @@ export const takenBackIn = (
   show: Show,
 ): boolean => show === "drafts" && draft?.state === "rejected";
 
+// Whether a view counts a draft: there, and not taken back.
+export const keptIn =
+  (show: Show) =>
+  <Draft extends Pick<DraftLike, "state">>(
+    draft: Draft | undefined,
+  ): draft is Draft =>
+    draft !== undefined && !takenBackIn(draft, show);
+
 const takesBack = (draft: DraftLike): boolean => draft.takesBack === true;
 
 const takingBackWords = "Discards the draft";
@@ -245,12 +253,9 @@ export function recordMark<
 // only once every one was. Drafts applied leaves rejected drafts out, as it shows them taken back.
 export function partsMark(
   drafts: readonly (DraftLike | undefined)[],
-  leaveOutRejected = false,
+  show: Show = "both",
 ): DraftLike | undefined {
-  const counted = drafts.filter(
-    (draft): draft is DraftLike =>
-      draft !== undefined && !(leaveOutRejected && draft.state === "rejected"),
-  );
+  const counted = drafts.filter(keptIn(show));
   if (
     counted.some(
       ({ state, unpublished }) => state === "rejected" && unpublished === true,

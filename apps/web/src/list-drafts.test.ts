@@ -156,7 +156,7 @@ describe("the mark beside a list", () => {
       orderDraft: { ...waiting, state: "rejected", live: [] },
     });
     expect(listMark(list)).toEqual({ action: "changed", state: "waiting" });
-    expect(listMark(list, true)).toEqual({
+    expect(listMark(list, "drafts")).toEqual({
       action: "changed",
       state: "waiting",
     });
@@ -164,7 +164,9 @@ describe("the mark beside a list", () => {
       action: "changed",
       state: "rejected",
     });
-    expect(listMark(plain("l1", { draft: described }), true)).toBeUndefined();
+    expect(
+      listMark(plain("l1", { draft: described }), "drafts"),
+    ).toBeUndefined();
     const added = { ...described, action: "created" as const };
     expect(listMark(plain("l1", { draft: added }))).toBe(added);
     const renamed = { ...described, state: "waiting" as const };

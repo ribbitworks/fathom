@@ -337,19 +337,19 @@ export function cycleRows(
   show: Show,
   day: string,
 ): CycleRow[] {
-  const leaveOutRejected = show === "drafts";
+  const applied = show === "drafts";
   return streams.flatMap((stream) => {
-    const [shown] = leaveOutRejected ? draftedStreams([stream]) : [stream];
+    const [shown] = applied ? draftedStreams([stream]) : [stream];
     // Drafts applied leaves out a schedule a draft removes.
     if (shown === undefined) return [];
     // A schedule only drafted to be added has no cycles yet as it is live.
     const [live = { ...stream, cycles: [] }] = liveStreams([stream]);
-    const changes = cycleChanges(stream, leaveOutRejected);
+    const changes = cycleChanges(stream, show);
     return cycleTwins(shown.cycles, live.cycles)
       .sort((one, other) => startOf(one).localeCompare(startOf(other)))
       .flatMap(({ cycle, twin }): CycleRow[] => {
         if (cycle === undefined) {
-          if (leaveOutRejected) return [];
+          if (applied) return [];
           const values = removedValues(valuesOf(live, twin, day));
           return [
             {

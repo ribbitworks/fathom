@@ -221,7 +221,7 @@ describe("which marks a record and its values get", () => {
       state: "rejected",
     });
     expect(draftWords(partsMark([rejected]) ?? waiting)).toBe("Rejected");
-    expect(partsMark([rejected], true)).toBeUndefined();
+    expect(partsMark([rejected], "drafts")).toBeUndefined();
     expect(partsMark([undefined])).toBeUndefined();
   });
 
@@ -236,7 +236,7 @@ describe("which marks a record and its values get", () => {
 
   it("leaves out a rejection given back with the drafts applied", () => {
     const given = { ...rejected, unpublished: true };
-    expect(partsMark([waiting, given], true)).toEqual({
+    expect(partsMark([waiting, given], "drafts")).toEqual({
       action: "changed",
       state: "waiting",
     });

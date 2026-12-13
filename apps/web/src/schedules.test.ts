@@ -194,10 +194,10 @@ describe("the drafts that change a schedule's cycles", () => {
     ],
   });
 
-  it("are the schedule's own, where it changes its end, then each pattern's, rejected ones left out where asked", () => {
+  it("are the schedule's own, where it changes its end, then each pattern's, rejected ones left out under Drafts applied", () => {
     expect(
-      [true, false].map((leaveOut) =>
-        cycleChanges(stream, leaveOut).map(({ ref, startsOn }) => [
+      (["drafts", "both"] as const).map((show) =>
+        cycleChanges(stream, show).map(({ ref, startsOn }) => [
           ref.type,
           ref.id,
           startsOn,
@@ -220,13 +220,13 @@ describe("the drafts that change a schedule's cycles", () => {
     expect(
       cycleChanges(
         fictionalStream({ draft: recordDraft({ changed: ["name"] }) }),
-        false,
+        "both",
       ),
     ).toEqual([]);
   });
 
   it("put behind a cycle the last pattern starting on or before it, or else the first change", () => {
-    const changes = cycleChanges(stream, false);
+    const changes = cycleChanges(stream, "both");
     expect(
       ["2026-10-01", "2027-04-01", "2027-10-01"].map(
         (startsOn) => changeBehind(changes, { startsOn })?.ref.id,
