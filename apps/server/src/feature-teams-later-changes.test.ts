@@ -188,6 +188,29 @@ describe("a Feature Lead publishing over a later change", () => {
     expect(published.json()).toEqual({ total: 1, left: 0 });
     expect(await teamSeen(team)).toMatchObject({ leadId: null });
   });
+
+  it("is asked only about who leads today", async () => {
+    // Given a Feature Lead's private change of lead, then a later lead and today's approved since
+    const [leadingLater, leadingToday, mine] = [
+      await named(),
+      await named(),
+      await named(),
+    ];
+    const team = await liveTeam({ leadId: await person() });
+    await ok(
+      await change(team, { leadId: mine.id }, proposer, { publish: false }),
+    );
+    await changed(team, { leadId: leadingLater.id, from: later });
+    await approved(team);
+    await changed(team, { leadId: leadingToday.id });
+    await approved(team);
+
+    const asked = await send(proposer, "POST", "/api/unpublished/publish");
+
+    expect(asked.statusCode).toBe(409);
+    expect(asked.body).toContain(leadingToday.preferredName);
+    expect(asked.body).not.toContain(leadingLater.preferredName);
+  });
 });
 
 describe("a Feature Lead discarding a team's draft", () => {

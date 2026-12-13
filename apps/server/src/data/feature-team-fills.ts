@@ -4,7 +4,12 @@
 // one making it a lead, waits, carrying its leads to its person on approval, and what a hire's People
 // row says filling it carries. Part of the data access layer.
 
-import { featureTeamLeads, featureTeams, inChunks, type Reader } from "@fathom/db";
+import {
+  featureTeamLeads,
+  featureTeams,
+  inChunks,
+  type Reader,
+} from "@fathom/db";
 import {
   byName,
   bySubject,
@@ -13,6 +18,7 @@ import {
   type HireOnTeam,
   type HireTeam,
   inForceOrLater,
+  type LeadWritten,
   onTeamTodayOrLater,
 } from "@fathom/shared";
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
@@ -26,10 +32,7 @@ import {
   readLiveTeams,
   teamDraftsOf,
 } from "./feature-team-reads.ts";
-import {
-  leadsAfterEnd,
-  teamDraftsBlockingFill,
-} from "./feature-team-rules.ts";
+import { leadsAfterEnd, teamDraftsBlockingFill } from "./feature-team-rules.ts";
 import { teamChanges } from "./feature-teams.ts";
 
 export const inTeamDraftRefusal =
@@ -190,8 +193,8 @@ function carriedChanges(
   { leadsEnded, leads }: Carried,
 ): Change[] {
   return leadsEnded.flatMap(({ teamId }) => {
-    const lead = leads.find((one) => one.teamId === teamId);
-    if (lead === undefined) return [];
+    // Each team a fill carries begins with the person leading it.
+    const lead = leads.find((one) => one.teamId === teamId) as LeadWritten;
     // A lead record's team is live, since removing a team removes its lead records.
     const before = teams.get(teamId) as Recorded;
     return teamChanges(

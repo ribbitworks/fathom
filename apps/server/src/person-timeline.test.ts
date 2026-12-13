@@ -70,10 +70,15 @@ async function story() {
     .values({ name: unique("Fictional Search") })
     .returning({ id: featureTeams.id });
   const teamId = String(team?.id);
-  await allocatedOnTeam(test.connection, teamId, { personId: report }, {
-    from: "2021-02-01",
-    until: "2023-05-01",
-  });
+  await allocatedOnTeam(
+    test.connection,
+    teamId,
+    { personId: report },
+    {
+      from: "2021-02-01",
+      until: "2023-05-01",
+    },
+  );
   await test.connection.insert(featureTeamLeads).values([
     { teamId, leadId: report, fromDate: "2022-01-03" },
     { teamId, leadId: null, fromDate: "2023-05-01" },

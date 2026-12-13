@@ -91,10 +91,14 @@ describe("feature teams month by month", () => {
   it("puts someone on a team in each month an allocation to its work holds a share", async () => {
     const member = await person();
     const id = await liveTeam({ from: "2025-01-15" });
-    await onTeam(id, { personId: member }, {
-      from: "2025-02-01",
-      until: "2025-03-01",
-    });
+    await onTeam(
+      id,
+      { personId: member },
+      {
+        from: "2025-02-01",
+        until: "2025-03-01",
+      },
+    );
 
     expect((await rowOf(member, "2025-01", "2025-03"))?.teams).toEqual({
       "2025-02": [id],

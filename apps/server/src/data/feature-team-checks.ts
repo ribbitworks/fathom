@@ -16,7 +16,7 @@ import { readMembers, readTeamNames } from "./feature-team-reads.ts";
 import {
   type DayRefusals,
   type Everyone,
-  isPlannedHire,
+  leadDaysChecked,
   leadChanged,
   leadRefusal,
   nameIsTaken,
@@ -71,11 +71,8 @@ export async function checkTeamDraft(
   const everyone =
     read ?? (await readMembers(transaction, [lead.id], today, actor.user.id));
   refuseWith(leadRefusal(actor, lead.id, everyone));
-  if (lead.day !== undefined || isPlannedHire(everyone, lead.id)) {
-    refuseOutsideEmployment(
-      { teamId: id, memberId: lead.id, from: lead.day ?? today },
-      everyone,
-      dayRefusals,
-    );
+  const checked = { leadId: lead.id, day: lead.day };
+  for (const day of leadDaysChecked(id, checked, everyone, today)) {
+    refuseOutsideEmployment(day, everyone, dayRefusals);
   }
 }

@@ -89,10 +89,7 @@ describe("adding a feature team", () => {
   });
 
   it("refuses a lead who is not named by an identifier, and a day that is not one", () => {
-    for (const asked of [
-      { leadId: "someone" },
-      { from: "soon" },
-    ]) {
+    for (const asked of [{ leadId: "someone" }, { from: "soon" }]) {
       expect(
         featureTeamRequestSchema.safeParse({ name: "Search", ...asked })
           .success,
@@ -116,7 +113,6 @@ describe("changing a feature team", () => {
   it("drops members, which allocations decide", () => {
     expect(featureTeamChangeSchema.parse({ add: [person] })).toEqual({});
   });
-
 });
 
 describe("a feature team's draft", () => {

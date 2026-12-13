@@ -103,7 +103,6 @@ describe("the months a person's teams are read on", () => {
     );
     expect(rowOf(made)?.teams).toEqual({ "2025-02": [team, otherTeam] });
   });
-
 });
 
 describe("who is listed, and the months outside their employment", () => {

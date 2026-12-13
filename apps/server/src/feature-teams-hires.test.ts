@@ -95,10 +95,14 @@ describe("a planned hire on a team", () => {
     const leading = await plannedHire({ name: "Fictional Leading Hire" });
     const id = await liveTeam();
     await onTeam(id, { personId: await person() });
-    await onTeam(id, { plannedHireId: returning }, {
-      from: "2026-01-05",
-      until: "2026-02-05",
-    });
+    await onTeam(
+      id,
+      { plannedHireId: returning },
+      {
+        from: "2026-01-05",
+        until: "2026-02-05",
+      },
+    );
     await onTeam(id, { plannedHireId: returning }, { from: "2026-03-05" });
     await onTeam(id, { plannedHireId: leading }, { from: "2026-04-05" });
     await onTeam(id, { plannedHireId: leading }, { from: "2026-05-10" });
@@ -267,9 +271,13 @@ describe("who sees a planned hire on a team", () => {
     takingOver = await plannedHire();
     const lead = await person();
     takenOver = await liveTeam();
-    await onTeam(takenOver, { plannedHireId: takingOver }, {
-      from: "2026-03-01",
-    });
+    await onTeam(
+      takenOver,
+      { plannedHireId: takingOver },
+      {
+        from: "2026-03-01",
+      },
+    );
     await personLeading(takenOver, lead, "2026-03-01");
     await hireLeading(takenOver, takingOver, "2026-04-01");
     filled = await plannedHire();

@@ -21,7 +21,6 @@ import {
   type Tier,
   bySubject,
   inForceOn,
-  onTeamTodayOrLater,
   removedWhenApplied,
 } from "@fathom/shared";
 import { and, inArray, or, sql } from "drizzle-orm";
@@ -138,8 +137,9 @@ export async function readLiveTeams(
   for (const { teamId, memberId, member, fromDate } of memberships) {
     const team = latest.get(teamId) ?? new Map<string, boolean>();
     const days = joined.get(teamId) ?? new Map<string, string>();
-    if (!member) days.delete(memberId);
-    else if (team.get(memberId) !== true) days.set(memberId, fromDate);
+    // Allocations give each member's joining and leaving in turn, never two of one in a row.
+    if (member) days.set(memberId, fromDate);
+    else days.delete(memberId);
     team.set(memberId, member);
     latest.set(teamId, team);
     joined.set(teamId, days);
@@ -170,10 +170,7 @@ export async function readLiveTeams(
       members: joined.get(row.id) ?? new Map<string, string>(),
       ...(ledSince === undefined ? {} : { lead: ledSince }),
     });
-    teams.set(
-      row.id,
-      withoutLeavers({ name: row.name, leadId }, everyone),
-    );
+    teams.set(row.id, withoutLeavers({ name: row.name, leadId }, everyone));
     members.set(row.id, onTeam.filter((id) => !gone(id)).sort());
   }
   return {
@@ -204,7 +201,8 @@ export async function readTeamsOfMembers(
   const { teams, members, colours } = await readLiveTeams(reader, day);
   const teamsOf = new Map<string, PersonFeatureTeam[]>();
   for (const [id, team] of teams) {
-    for (const memberId of members.get(id) ?? []) {
+    // Every live team has its list of members, if empty.
+    for (const memberId of members.get(id) as string[]) {
       teamsOf.set(memberId, [
         ...(teamsOf.get(memberId) ?? []),
         namedTeam(id, team.name, colours.get(id)),
@@ -262,30 +260,6 @@ export async function teamDraftsOf(reader: Reader, editor: string | undefined) {
   return [...(await readTeamDrafts(reader, undefined, editor))].map(
     ([teamId, { fields }]) => ({ teamId, fields }),
   );
-}
-
-// The teams the planned hires given are on today or will be, each with those of them on it.
-export async function teamsOfHires(
-  reader: Reader,
-  ids: readonly string[],
-  today: string,
-): Promise<Map<string, string[]>> {
-  const records = (await readMemberships(reader, { members: ids })).map(
-    ({ teamId, memberId, member, fromDate }) => ({
-      teamId,
-      hireId: memberId,
-      member,
-      fromDate,
-    }),
-  );
-  const teams = new Map<string, string[]>();
-  for (const [teamId, ofTeam] of bySubject(records, ({ teamId }) => teamId)) {
-    const on = [...bySubject(ofTeam, ({ hireId }) => hireId)]
-      .filter(([, ofHire]) => onTeamTodayOrLater(ofHire, today))
-      .map(([hireId]) => hireId);
-    if (on.length > 0) teams.set(teamId, on);
-  }
-  return teams;
 }
 
 // The people given who are live, with whether each has started and left as of a day, and the planned

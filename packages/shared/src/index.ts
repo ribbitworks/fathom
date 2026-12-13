@@ -427,6 +427,7 @@ export {
   carriedByFill,
   type CarriedOnFill,
   type HireOnTeam,
+  type LeadWritten,
   ledByFill,
   onTeamTodayOrLater,
 } from "./fill-carries.ts";

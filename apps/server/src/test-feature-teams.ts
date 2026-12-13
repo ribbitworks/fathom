@@ -273,7 +273,8 @@ export async function onTeamFrom(
   personIds: readonly string[],
   from = today,
 ): Promise<void> {
-  for (const personId of personIds) await onTeam(teamId, { personId }, { from });
+  for (const personId of personIds)
+    await onTeam(teamId, { personId }, { from });
 }
 
 // Records a planned hire leading a team from a day, straight into its table.

@@ -21,11 +21,7 @@ import {
   teamsSeen,
   test,
 } from "./test-feature-teams.ts";
-import {
-  answeredFrom,
-  idsOf,
-  unpublishedSaves,
-} from "./test-saved-rows.ts";
+import { answeredFrom, idsOf, unpublishedSaves } from "./test-saved-rows.ts";
 
 beforeAll(startFeatureTeamTests);
 
@@ -136,10 +132,14 @@ describe("the views feature team saves record", () => {
     // Given a team that has disbanded, and another
     const member = await person();
     const disbanded = await liveTeam();
-    await onTeam(disbanded, { personId: member }, {
-      from: "2025-01-15",
-      until: "2025-03-15",
-    });
+    await onTeam(
+      disbanded,
+      { personId: member },
+      {
+        from: "2025-01-15",
+        until: "2025-03-15",
+      },
+    );
     const id = await liveTeam();
 
     // When an Engineering Director, who sees when a team disbands, renames the other

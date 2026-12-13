@@ -92,10 +92,8 @@ export interface ChartPerson extends OrgChartPerson {
   movedFrom?: string;
   // The draft giving the person another position, with the live one, drawn under it beside live.
   repositioned?: { live?: string; draft: OrgChartDraft };
-  // The draft adding the person, who is on no approved chart, or, live only on the feature team
-  // chart, taking them off the team.
+  // The draft adding the person, who is on no approved chart.
   added?: OrgChartDraft;
-  leaving?: OrgChartDraft;
   // The draft naming the team otherwise, with the live name, drawn under it beside live.
   renamed?: { live: string | null; draft: OrgChartDraft };
   // The team's approved name, which only a team with one can be coloured by, as the chart shows the

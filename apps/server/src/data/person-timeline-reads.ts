@@ -273,9 +273,14 @@ async function teamsOf(
   ids: readonly string[],
 ): Promise<Map<string, Pick<TimelineSources, "memberships" | "leads">>> {
   if (!actor.permissions.includes("feature-teams:view")) return new Map();
-  const records = (await readMemberships(reader, { members: ids })).flatMap(
-    ({ personId, teamId, member, fromDate }) =>
-      personId === null ? [] : [{ personId, teamId, member, fromDate }],
+  // Read by people's ids, each member is a person.
+  const records = (await readMemberships(reader, { members: ids })).map(
+    ({ memberId, teamId, member, fromDate }) => ({
+      personId: memberId,
+      teamId,
+      member,
+      fromDate,
+    }),
   );
   const leadRecords = seesField(actor, "featureTeamDates")
     ? await leadsOfTeamsLedBy(reader, ids)

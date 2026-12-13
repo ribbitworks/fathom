@@ -477,10 +477,14 @@ describe("a team disbanding", () => {
   // A team whose one member's allocation stops from the month of the day given.
   async function teamWhoseMemberLeaves(until: string) {
     const id = await liveTeam({ from: "2025-01-15" });
-    await onTeam(id, { personId: await person() }, {
-      from: "2025-01-15",
-      until,
-    });
+    await onTeam(
+      id,
+      { personId: await person() },
+      {
+        from: "2025-01-15",
+        until,
+      },
+    );
     return id;
   }
 
@@ -541,10 +545,14 @@ describe("a team disbanding", () => {
 
   it("does not happen when another member stays on past the one who leaves", async () => {
     const id = await liveTeam({ from: "2025-01-15" });
-    await onTeam(id, { personId: await person() }, {
-      from: "2025-01-15",
-      until: "2025-04-01",
-    });
+    await onTeam(
+      id,
+      { personId: await person() },
+      {
+        from: "2025-01-15",
+        until: "2025-04-01",
+      },
+    );
     await onTeamFrom(id, [await person()], "2025-01-15");
 
     expect(await disbandedFrom(id)).toBeUndefined();

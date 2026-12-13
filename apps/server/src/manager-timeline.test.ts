@@ -180,10 +180,15 @@ describe("a manager's timeline", () => {
       .returning({ id: featureTeams.id });
     const teamId = String(created?.id);
     const on = (personId: string, from: string, until?: string) =>
-      allocatedOnTeam(test.connection, teamId, { personId }, {
-        from,
-        ...(until === undefined ? {} : { until }),
-      });
+      allocatedOnTeam(
+        test.connection,
+        teamId,
+        { personId },
+        {
+          from,
+          ...(until === undefined ? {} : { until }),
+        },
+      );
     await on(lead, "2021-01-04");
     await on(member, "2021-02-01", "2021-06-01");
     await on(member, "2023-05-01");

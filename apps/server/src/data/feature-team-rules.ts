@@ -16,7 +16,7 @@ import { daysIn } from "./feature-team-records.ts";
 import { currentOn, notStarted } from "./people-reads.ts";
 import { text } from "./reporting.ts";
 
-export { daysIn, membersOf } from "./feature-team-records.ts";
+export { daysIn } from "./feature-team-records.ts";
 
 const chooseFromPeople = "Choose the lead from People";
 
@@ -221,6 +221,21 @@ export function employmentDayRefusal(
   if (notStarted(person, day.from)) return refusals.beforeStart(day);
   if (leftBy(person, day.from)) return refusals.afterEnd(day);
   return undefined;
+}
+
+// The days a new lead is checked against their employment from: the day the change gives, or today
+// for a planned hire, whose expected month is General. A person leading from today is checked by
+// leadRefusal alone, and no lead by nothing.
+export function leadDaysChecked(
+  teamId: string,
+  { leadId, day }: { leadId: string | null; day: string | undefined },
+  everyone: Everyone,
+  today: string,
+): LeadDay[] {
+  return leadId !== null &&
+    (day !== undefined || isPlannedHire(everyone, leadId))
+    ? [{ teamId, memberId: leadId, from: day ?? today }]
+    : [];
 }
 
 // Why a team's lead can't change from a day, which must be after the team's latest change of lead.

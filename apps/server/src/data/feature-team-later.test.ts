@@ -16,7 +16,12 @@ const later = { dee: "2027-02-01" };
 describe("the days kept beside a change to a team", () => {
   it.each([
     ["a lead from a day", {}, { leadFrom: later }, { old: {}, new: later }],
-    ["a dated lead taken back", { leadFrom: later }, {}, { old: later, new: {} }],
+    [
+      "a dated lead taken back",
+      { leadFrom: later },
+      {},
+      { old: later, new: {} },
+    ],
   ])("are people's, for %s", (_, before, after, peopleDays) => {
     expect(peopleDaysOf("leadId", before, after)).toEqual({ peopleDays });
   });
@@ -75,7 +80,10 @@ describe("a private change over the lead a published draft dates", () => {
 
   it("begins over today's lead once the draft dating the later one is gone", () => {
     const change = overDated(
-      { fields: { leadId: "ben" }, startedFrom: { leadId: "dee", leadFrom: later } },
+      {
+        fields: { leadId: "ben" },
+        startedFrom: { leadId: "dee", leadFrom: later },
+      },
       live,
     );
 

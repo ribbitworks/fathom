@@ -118,9 +118,7 @@ export const teamMonthsSchema = z.object({
   // Each planned hire not yet filled, on teams from the month it's expected: every one for readers
   // who see people, and only those on a team for others. Its name, manager and months come with the
   // hire itself, from the org chart. Always sent; a reply without it has no hire on any team.
-  hires: z
-    .array(z.object({ id: z.string(), teams: monthTeams }))
-    .optional(),
+  hires: z.array(z.object({ id: z.string(), teams: monthTeams })).optional(),
 });
 
 export type TeamMonths = z.infer<typeof teamMonthsSchema>;
