@@ -96,15 +96,18 @@ describe("who may read and change lists", () => {
       const { cookie } = await signedIn(role);
       const created = await createList(cookie);
       const [first] = await addChoices(cookie, created.id, ["Fictional A"]);
+      // A list whose choices have drafts can't be removed, so the list's own changes use another.
+      const other = await createList(cookie);
+      await test.approveLists();
       const choiceUrl = `/api/lists/${created.id}/choices/${String(first?.id)}`;
       const steps: [Method, string, object | undefined, number][] = [
-        ["PUT", `/api/lists/${created.id}`, { name: uniqueName() }, 200],
-        ["PUT", `/api/lists/${created.id}/retired`, { retired: true }, 200],
         ["PUT", choiceUrl, { label: "Fictional B" }, 200],
         ["PUT", `${choiceUrl}/position`, { after: null }, 200],
         ["PUT", `${choiceUrl}/retired`, { retired: true }, 200],
         ["DELETE", choiceUrl, undefined, 200],
-        ["DELETE", `/api/lists/${created.id}`, undefined, 200],
+        ["PUT", `/api/lists/${other.id}`, { name: uniqueName() }, 200],
+        ["PUT", `/api/lists/${other.id}/retired`, { retired: true }, 200],
+        ["DELETE", `/api/lists/${other.id}`, undefined, 200],
       ];
       for (const [method, url, payload, status] of steps) {
         const response = await request(cookie, method, url, payload);
@@ -274,9 +277,25 @@ describe("lists", () => {
     expect(await historyOf(created.id)).toHaveLength(4);
   });
 
+  it("refuses retiring or restoring a list only drafted to be added", async () => {
+    const { cookie } = await signedIn(editorRole);
+    const created = await createList(cookie);
+    const url = `/api/lists/${created.id}/retired`;
+    for (const retired of [true, false]) {
+      const response = await request(cookie, "PUT", url, { retired });
+      expect(response.statusCode).toBe(409);
+      expect(response.json()).toEqual({
+        error:
+          "This list is only drafted to be added, so it can't be retired or restored until it's approved",
+      });
+    }
+  });
+
   it("retires and restores a list, recording each", async () => {
     const { cookie } = await signedIn(editorRole);
     const created = await createList(cookie);
+    await test.approveLists();
+    const recorded = (await historyOf(created.id)).length;
     const url = `/api/lists/${created.id}/retired`;
     await request(cookie, "PUT", url, { retired: true });
     expect((await readList(cookie, created.id))?.retired).toBe(true);
@@ -284,7 +303,9 @@ describe("lists", () => {
     await request(cookie, "PUT", url, { retired: false });
     expect((await readList(cookie, created.id))?.retired).toBe(false);
     expect(
-      (await historyOf(created.id)).slice(4).map(({ newValue }) => newValue),
+      (await historyOf(created.id))
+        .slice(recorded)
+        .map(({ newValue }) => newValue),
     ).toEqual([true, false]);
   });
 

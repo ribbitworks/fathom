@@ -27,6 +27,7 @@ import type { Recorded } from "./draft-records.ts";
 import { addedOnly, type RecordsState } from "./record-state.ts";
 import {
   changeableRecord,
+  notAddedYet,
   drafting,
   saveRecordDraft,
   saveRecordDrafts,
@@ -184,6 +185,12 @@ export async function updateStream(
 ): Promise<Saved<ReleaseStream>> {
   return changingStream(database, maker, id, (transaction, state) => {
     const stream = changeableRecord(state, "release-stream", id);
+    if (
+      change.retired !== undefined &&
+      addedOnly(state, "release-stream", id)
+    ) {
+      throw notAddedYet("schedule");
+    }
     return saveRecordDraft(transaction, maker, state, "release-stream", id, {
       ...stream,
       ...change,

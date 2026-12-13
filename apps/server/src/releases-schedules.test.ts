@@ -171,6 +171,25 @@ describe("changing release streams", () => {
   });
 });
 
+describe("a schedule only drafted to be added", () => {
+  it("refuses retiring or restoring it", async () => {
+    const stream = await draftStream();
+    for (const retired of [true, false]) {
+      const response = await test.request(
+        configurer.cookie,
+        "PUT",
+        `/api/release-streams/${stream.id}/retired`,
+        { retired },
+      );
+      expect(response.statusCode).toBe(409);
+      expect(response.json()).toEqual({
+        error:
+          "This schedule is only drafted to be added, so it can't be retired or restored until it's approved",
+      });
+    }
+  });
+});
+
 describe("cycle patterns", () => {
   it("may change the cycles from the start of one of the schedule's cycles", async () => {
     const stream = await liveStream();

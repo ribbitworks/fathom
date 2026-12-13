@@ -50,9 +50,6 @@ const draftedList = {
   madeAt: "2026-11-01T10:00:00.000Z",
 };
 
-// As many frames as focusing a control waits for it to be drawn.
-const framesWaited = 10;
-
 describe("creating and editing lists", () => {
   const createdList = {
     ...empty,
@@ -307,72 +304,26 @@ describe("creating and editing lists", () => {
     });
   });
 
-  it("discards a list only drafted to be added, closing its panel, and undoes it, opening it again", async () => {
-    const drafted = { ...regions, draft: draftedList };
-    let lists = [locations, skills, empty, drafted];
-    const fetch = serverAnswers({
-      "GET /api/session": editor,
-      "GET /api/lists": () => Response.json({ lists }),
-      "DELETE /api/lists/l4": () => {
-        lists = [locations, skills, empty];
-        return savedAs()();
-      },
-      [`POST /api/undo/${s1}`]: () => {
-        lists = [locations, skills, empty, drafted];
-        return savedAs(u1)();
-      },
-    });
-    const history = renderApp("/lists/l4");
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Edit list…" }),
-    );
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Remove list" }),
-    );
-    expect(await screen.findByText("Discarded Regions.")).toBeDefined();
-    await waitFor(() => {
-      expect(history.location.pathname).toBe("/lists");
-    });
-    await waitFor(() => {
-      expect(document.activeElement?.textContent).toBe("New list");
-    });
-    await undoLast();
-    await waitFor(() => {
-      expect(history.location.pathname).toBe("/lists/l4");
-    });
-    expect(undone(fetch)).toEqual([s1]);
-  });
-
-  it("keeps focus on New list after removing a drafted list a search hides", async () => {
-    // Given a list only drafted to be added, hidden by a search, its panel open
-    let lists = [locations, { ...regions, draft: draftedList }];
+  it("offers no Retire list or Remove list for a list only drafted to be added", async () => {
+    // Given Regions only drafted to be added
     serverAnswers({
       "GET /api/session": editor,
-      "GET /api/lists": () => Response.json({ lists }),
-      "DELETE /api/lists/l4": () => {
-        lists = [locations];
-        return savedAs()();
-      },
+      "GET /api/lists": () =>
+        Response.json({
+          lists: [locations, skills, empty, { ...regions, draft: draftedList }],
+        }),
     });
-    renderApp("/lists/l4?search=Locations");
+    renderApp("/lists/l4");
+
+    // When Edit list is opened
     await userEvent.click(
       await screen.findByRole("button", { name: "Edit list…" }),
     );
+    await screen.findByRole("button", { name: "Save" });
 
-    // When it's removed
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Remove list" }),
-    );
-
-    // Then focus goes to New list, and stays there once closing the panel stops looking for its row
-    const newList = await screen.findByRole("button", { name: "New list" });
-    await waitFor(() => {
-      expect(document.activeElement).toBe(newList);
-    });
-    for (let frame = 0; frame <= framesWaited; frame++) {
-      await new Promise(requestAnimationFrame);
-    }
-    expect(document.activeElement).toBe(newList);
+    // Then it offers neither, as the list's row offers neither
+    expect(screen.queryByRole("button", { name: "Retire list" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Remove list" })).toBeNull();
   });
 
   it("offers no undo when a change saved nothing", async () => {

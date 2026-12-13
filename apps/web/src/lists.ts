@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Lists of choices through the server's API: reading them, with their drafts, every change to lists
-// and choices, each a draft, and discarding drafts or sending rejected ones for approval again. Each
-// change returns the change set it was saved in, which undoing it names, or null when nothing
-// changed.
+// Lists of choices through the server's API, with their drafts, and the rules for what may be done
+// to each list.
 
 import {
   changeSetIdSchema,
@@ -397,19 +395,14 @@ export const listFacts = (
 
 export type ListAction = "retire" | "restore" | "remove";
 
-// What may be done to a list from its row besides its drafts: retiring or restoring it and removing
-// it, for a list Fathom doesn't build in and no draft removes. A list only drafted to be added isn't
-// live yet, so has nothing to retire.
+// What may be done to a list besides its drafts: retiring or restoring it and removing it, for a
+// live list Fathom doesn't build in and no draft removes. A list only drafted to be added offers
+// Discard draft in their place.
 export function listActions(
   list: Pick<List, "builtIn" | "retired" | "draft">,
 ): ListAction[] {
-  if (list.builtIn != null || list.draft?.action === "deleted") return [];
-  return [
-    ...(staysLive(list.draft)
-      ? [list.retired ? ("restore" as const) : ("retire" as const)]
-      : []),
-    "remove",
-  ];
+  if (list.builtIn != null || !staysLive(list.draft)) return [];
+  return [list.retired ? "restore" : "retire", "remove"];
 }
 
 export const choice = (
