@@ -224,17 +224,17 @@ export function growFeatureTeams(
   );
 }
 
-// The team two planned hires join: the late open hire from the first day of the month it was
-// expected, and the planned manager, which has no target date, joining and leading it from the first
-// day of the month this many months ahead, so the chart shows a hire heading a team then.
+// The team two planned hires lead: the late open hire from the first day of the month it was
+// expected, so filling it carries the team, and the planned manager, which has no target date, from
+// the first day of the month this many months ahead, so the chart shows a hire heading a team then.
 const hiresTeam = "Field tools";
 const lateHire = "REQ-2053";
 const hireLeadsInMonths = 3;
 
 const firstOfMonth = (day: string) => `${monthOf(day)}-01`;
 
-// Puts two planned hires on a grown team, which no draft the seed data makes changes, so filling one
-// of them carries the team; an organization too small for the team, or the hires, puts none.
+// Has two planned hires lead a grown team in turn, which no draft the seed data makes changes; an
+// organization too small for the team, or the hires, has none lead it.
 export function hiresOnTeams(
   hires: readonly FictionalHire[],
   featureTeams: readonly FictionalFeatureTeam[],
@@ -253,7 +253,7 @@ export function hiresOnTeams(
     {
       plannedHireId: late.id,
       fromDate: firstOfMonth(String(late.targetDate)),
-      leads: false,
+      leads: true,
     },
     {
       plannedHireId: planned.id,

@@ -249,7 +249,7 @@ describe("a fictional organization", () => {
           name: "Field tools",
           plannedHireId: late?.id,
           fromDate: `${String(late?.targetDate).slice(0, 7)}-01`,
-          leads: false,
+          leads: true,
         },
         {
           name: "Field tools",

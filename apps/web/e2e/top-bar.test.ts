@@ -76,7 +76,7 @@ async function openPeopleAt(page: Page, width: number) {
   await page.goto("/people");
   // The seeded private changes add Private to the bar.
   await expect(
-    page.getByRole("banner").getByRole("button", { name: /^Private/ }),
+    page.getByRole("banner").getByRole("link", { name: /^Private/ }),
   ).toBeVisible();
   await page.evaluate("document.fonts.ready");
   // The text node itself is changed, so the page's own copy of it stays in place. Its own words, which
@@ -169,7 +169,7 @@ test("shows the account's whole name, cut short, in a tip on keyboard focus but 
   await expect(page.getByRole("tooltip")).toHaveCount(0);
 
   // But when the button is reached from the keyboard, its whole name shows in a tip
-  await page.getByRole("button", { name: /^Private/ }).focus();
+  await page.getByRole("link", { name: /^Private/ }).focus();
   await page.keyboard.press("Tab");
   await expect(account).toBeFocused();
   await expect(
