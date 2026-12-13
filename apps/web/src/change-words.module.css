@@ -11,11 +11,12 @@
 }
 
 /* A value a change names, such as "Level" and "Grade", set apart on a light ground as a value is in
-   code, and kept so on each line when it wraps. */
+   code, and kept so on each line when it wraps. A row shaded in that ground, such as a selected one,
+   sets --phrase-value-ground so its values still stand apart. */
 .phraseValue {
   padding: 0 0.25rem;
   border-radius: var(--mantine-radius-xs);
-  background: var(--mantine-color-default-hover);
+  background: var(--phrase-value-ground, var(--mantine-color-default-hover));
   color: var(--mantine-color-text);
   font-weight: 500;
   box-decoration-break: clone;
@@ -37,7 +38,7 @@
   padding: 0 0.125rem;
   background: color-mix(
     in srgb,
-    var(--mantine-color-default-hover) 55%,
+    var(--phrase-value-ground, var(--mantine-color-default-hover)) 55%,
     transparent
   );
   font-weight: 400;

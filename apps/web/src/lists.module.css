@@ -9,6 +9,7 @@
 .selectedRow {
   --selected-bar-colour: var(--mantine-primary-color-filled);
   --selected-tint: var(--mantine-color-default-hover);
+  --phrase-value-ground: var(--mantine-color-body);
 
   background: var(--selected-tint);
   box-shadow: var(

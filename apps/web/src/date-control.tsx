@@ -9,13 +9,14 @@ import {
   monthNumber,
   monthOf,
 } from "@fathom/shared";
-import { ActionIcon, Button, Group, Slider } from "@mantine/core";
+import { ActionIcon, Group, Slider } from "@mantine/core";
 import { useEffect, useRef, useState } from "react";
 import { composingWord } from "./composing.ts";
 import { DayInput } from "./day-input.tsx";
 import { focusSoon } from "./focus.ts";
 import { formatMonth } from "./day-formats.ts";
 import { today } from "./today.ts";
+import { TodayButton } from "./timeline-strip.tsx";
 import classes from "./date-control.module.css";
 
 const dateBoxId = "date-shown";
@@ -103,7 +104,9 @@ export function DateControl({
       restartBox();
       return;
     }
-    onDay(next === today() ? undefined : next);
+    const chosen = next === today() ? undefined : next;
+    // Choosing the day shown again changes nothing, so it leaves alone what a new day would discard.
+    if (chosen !== day) onDay(chosen);
   };
   const stepTo = (months: number) => {
     choose(dayOfMonthFromNow(months));
@@ -191,17 +194,12 @@ export function DateControl({
       >
         ›
       </ActionIcon>
-      <Button
-        variant="default"
-        size="xs"
+      <TodayButton
         mt={dayBoxLabelHeight}
-        disabled={day === undefined}
         onClick={() => {
           choose(today());
         }}
-      >
-        Today
-      </Button>
+      />
     </Group>
   );
 }

@@ -50,7 +50,6 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The date row is under the search box and the buttons beside it, above the table.
     - The **Date** box holds today's date, such as `2026-11-14`.
-    - **Today** is greyed out.
   - **Notes:**
 
 ### PEOPLE-TIME-02: An Earlier Date Lists Those Employed Then, and No Planned Hires

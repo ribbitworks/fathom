@@ -89,12 +89,14 @@ describe("the date control", () => {
     ).toEqual(["Jan 2026", "Jan 2028"]);
   });
 
-  it("shows today with nothing to go back to", () => {
-    control(undefined);
-    expect(
+  it("shows today, keeping Today on, as the strip's is, though it changes nothing there", async () => {
+    const onDay = control(undefined);
+    await userEvent.click(button("Today"));
+    expect([
       screen.getByRole<HTMLInputElement>("textbox", { name: "Date" }).value,
-    ).toBe(now);
-    expect(button("Today").disabled).toBe(true);
+      button("Today").disabled,
+      onDay.mock.calls,
+    ]).toEqual([now, false, []]);
   });
 
   it("steps to the first day of the month before and after", async () => {

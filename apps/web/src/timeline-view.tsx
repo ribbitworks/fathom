@@ -564,6 +564,15 @@ function Tracks({
         </div>
       </div>
       <div className={timelineClasses.timelineBody}>
+        {/* Before the rows, so a lane raised to its level, as a table's dates are, draws its
+            names over it. */}
+        <div
+          className={timelineClasses.timelineToday}
+          style={{
+            left: `calc(var(--timeline-label) + ${px(frame.today)})`,
+          }}
+          aria-hidden
+        />
         {groups.map(({ name, rows }) => (
           <ul
             key={name}
@@ -581,13 +590,6 @@ function Tracks({
             ))}
           </ul>
         ))}
-        <div
-          className={timelineClasses.timelineToday}
-          style={{
-            left: `calc(var(--timeline-label) + ${px(frame.today)})`,
-          }}
-          aria-hidden
-        />
       </div>
     </div>
   );
