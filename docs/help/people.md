@@ -437,7 +437,7 @@ You're done when the row is struck through. It's removed once the removal is app
 
 ## Hidden Rows
 
-Some roles can't see every row. The count above the table says how many rows are hidden, such as *135 people (5 hidden)*. Metrics doesn't count hidden rows, and exports leave them out. A filter's count, such as *3 of 146*, counts only the rows shown. **Clear all** doesn't show hidden rows.
+Some roles can't see every row. The count above the table says how many rows are hidden, such as *135 people (5 hidden)*. Metrics doesn't count hidden rows, and exports leave them out. A filter's count, such as *3 of 146 (5 hidden)*, counts only the rows shown. **Clear all** doesn't show hidden rows.
 
 ## Marks and Terms
 
