@@ -15,7 +15,7 @@ import {
   membershipsFromAllocations,
   type WorkedOutMembership,
 } from "@fathom/shared";
-import { eq, inArray, or, type SQL, sql } from "drizzle-orm";
+import { and, eq, inArray, or, type SQL, sql } from "drizzle-orm";
 
 // Someone joining or leaving a team from a day, with whether they are a person or a planned hire.
 export interface Membership extends WorkedOutMembership {
@@ -51,7 +51,8 @@ export async function readMemberships(
         .from(allocations)
         .leftJoin(features, eq(features.id, allocations.featureId))
         .leftJoin(activities, eq(activities.id, allocations.activityId))
-        .where(where)),
+        // Work on no team makes no membership, so it isn't sent.
+        .where(and(sql`${teamOfWork} is not null`, where))),
     );
   };
   if (only.teams !== undefined) {
