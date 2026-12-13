@@ -126,8 +126,11 @@ export interface PlannedValue extends DatedValue {
   fromDate: string;
 }
 
+// A value's day, the earliest for one with none, read in one place so the order a sort compares two
+// values in never decides what is covered.
+const dayOf = ({ fromDate }: DatedValue) => fromDate ?? "";
 const byDay = (first: DatedValue, second: DatedValue) =>
-  (first.fromDate ?? "").localeCompare(second.fromDate ?? "");
+  dayOf(first).localeCompare(dayOf(second));
 
 // The values of columns that change over time in the rows found, earliest first, by person and
 // column.
