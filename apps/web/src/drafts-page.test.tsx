@@ -571,6 +571,7 @@ describe("loading for a role that sees part of the drafts", () => {
         <MantineProvider theme={testTheme}>
           <DraftsPage
             approves={[]}
+            permissions={[]}
             seesPeople={false}
             view={emptyView}
             onView={() => undefined}

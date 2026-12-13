@@ -12,6 +12,7 @@ import {
   type ExportRecorded,
   type ExportRequest,
   type FixedClassTable,
+  fixedClassesOf,
   fixedClassTables,
   heldTiers,
   isPrivateTable,
@@ -51,23 +52,30 @@ const changedColumns =
 const noDetails = "This table's rows don't hold that detail";
 
 // An export of a table whose columns' classes are fixed. Everyone the table is shown to sees all its
-// columns, so it is recorded but never refused for their classes.
+// columns, as they hold only the classes it shows that reader, so it is recorded but never refused
+// for their classes.
 async function recordFixedExport(
   database: Database,
   actor: Actor,
-  table: (typeof fixedClassTables)[FixedClassTable],
-  { columns, details }: ExportRequest,
+  table: FixedClassTable,
+  { columns, details }: Pick<ExportRequest, "columns" | "details">,
 ): Promise<ExportRecorded> {
-  requirePermission(actor, table.viewNeeds);
+  // The table is one of the fixed tables, each a key of the tables.
+  // eslint-disable-next-line security/detect-object-injection
+  const fixed = fixedClassTables[table];
+  requireAnyPermission(actor, fixed.viewNeeds);
   if (details.length > 0) throw new BadRequestError(noDetails);
   const held = classifiedData(
-    columns.map((key) => {
-      const column = table.columns.get(key);
-      if (column === undefined) throw new ConflictError(changedColumns);
-      return column;
+    columns.flatMap((key) => {
+      const name = fixed.columns.get(key)?.name;
+      const classes = fixedClassesOf(table, key, actor.permissions);
+      if (name === undefined || classes === undefined) {
+        throw new ConflictError(changedColumns);
+      }
+      return classes.map((dataClass) => ({ name, dataClass }));
     }),
   );
-  return recordHeld(database, actor, table.name, held);
+  return recordHeld(database, actor, fixed.name, held);
 }
 
 // Refuses an export naming the hiring plan to a role it isn't sent to.
@@ -203,14 +211,7 @@ export async function recordExport(
     return recordMonthGridExport(database, actor, table, { columns, details });
   }
   if (isFixedClassTable(table)) {
-    // The table is one of the fixed tables, each a key of the policies.
-    // eslint-disable-next-line security/detect-object-injection
-    const fixed = fixedClassTables[table];
-    return recordFixedExport(database, actor, fixed, {
-      table,
-      columns,
-      details,
-    });
+    return recordFixedExport(database, actor, table, { columns, details });
   }
   // The table is one of the typed tables, each a key of the policies.
   // eslint-disable-next-line security/detect-object-injection

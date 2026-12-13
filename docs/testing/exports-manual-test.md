@@ -4,14 +4,14 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Exports
 
 ## Scope
 
-Verifies what only a person can judge of exporting a table: the Export menu, the question asked before exporting Personal data, how a saved file reads when opened in a spreadsheet, and what the page says of rows a role can't see.
+Verifies what only a person can judge of exporting a table: the Export menu, the question asked before exporting Personal data, Drafts' What changes and Reason counted as every class the role sees, how a saved file reads when opened in a spreadsheet, and what the page says of rows a role can't see.
 
 ## Test Environment
 
@@ -195,4 +195,31 @@ Run EXP-01 in Chrome or Edge, and EXP-02 in Safari or Firefox where one is at ha
   - **Expected:**
     - The file is named `fathom_feature-teams-by-month_engineering-manager_drafts-and-live_` and today's date.
     - A month's cell names the person's feature teams, several separated by `;`.
+  - **Notes:**
+
+### EXP-06: Drafts' What Changes and Reason Count as Every Class Seen
+
+**Account:** Engineering Director, `engineering.director@fathom.test`, changed from EXP-05.
+
+**Preconditions:** Signed in with this account, in the browser EXP-01 used. **Drafts** page open from the left-hand menu, then **All drafts** selected beside the page's title, with every column shown.
+
+- [ ] `9593` Choose **CSV file** from the Export button's menu.
+  - **Expected:**
+    - A dialog titled "Export Confidential and Personal data?" opens.
+    - It reads "This file holds Confidential data (What changes, Reason) and Personal data (What changes, Reason)."
+    - **Confidential** is in red and **Personal** in orange, both in semibold, and the column names are in semibold.
+  - **Notes:**
+
+- [ ] `17D3` Select **Export**.
+  - **Expected:** The Save dialog opens, with the name `fathom_drafts_engineering-director_` and today's date.
+  - **Notes:**
+
+- [ ] `3882` Select **Save** in the Save dialog.
+  - **Expected:** The export dialog closes, and the file is saved where chosen.
+  - **Notes:**
+
+- [ ] `4F08` Open the file in the spreadsheet application.
+  - **Expected:**
+    - The first row reads **Record**, **Change**, **State**, **What changes**, **Type**, **Area**, **Made by**, **Drafted**, **Reason**.
+    - Each **What changes** cell holds all of its draft's words, in one cell.
   - **Notes:**

@@ -11,15 +11,17 @@ import {
   type ClassifiedView,
   classifiedFieldNames,
   classifiedFieldSchema,
+  classesSeen,
   classNames,
   type DataClasses,
   featureTeamsTabPermissions,
 } from "./data-classes.ts";
 import { monthSchema } from "./days.ts";
+import { pageNeeds } from "./page-access.ts";
 import { privateTableSchema } from "./view-tables.ts";
 import { allOf } from "./words.ts";
 
-const fixedTables = ["accounts"] as const;
+const fixedTables = ["accounts", "drafts"] as const;
 
 export type FixedClassTable = (typeof fixedTables)[number];
 
@@ -95,6 +97,13 @@ export interface ClassedColumn {
   dataClass: Tier;
 }
 
+// A column of a table whose classes are fixed: one class, or every class the reader sees, for a
+// column whose words can name any detail.
+export interface FixedClassColumn {
+  name: string;
+  dataClass: Tier | "every-class-seen";
+}
+
 // Accounts' columns by key. An account's name and email address say who holds it, so they are
 // Personal.
 export const accountColumnClasses = {
@@ -105,24 +114,61 @@ export const accountColumnClasses = {
   created: { name: "Created", dataClass: "general" },
 } as const satisfies Readonly<Record<string, ClassedColumn>>;
 
+// Drafts' columns by key. A draft's What changes and Reason can name or repeat any detail it
+// changes, so the server can't tell their classes, and each counts as every class the reader sees.
+export const draftsColumnClasses = {
+  record: { name: "Record", dataClass: "general" },
+  change: { name: "Change", dataClass: "general" },
+  state: { name: "State", dataClass: "general" },
+  changes: { name: "What changes", dataClass: "every-class-seen" },
+  type: { name: "Type", dataClass: "general" },
+  area: { name: "Area", dataClass: "general" },
+  madeBy: { name: "Made by", dataClass: "general" },
+  drafted: { name: "Drafted", dataClass: "general" },
+  reason: { name: "Reason", dataClass: "every-class-seen" },
+} as const satisfies Readonly<Record<string, FixedClassColumn>>;
+
+export type DraftsColumn = keyof typeof draftsColumnClasses;
+
 // The tables whose columns' classes are fixed rather than set on Data classes: what an export of
-// each is recorded as, the permission that shows the table, and its columns by key.
+// each is recorded as, the permissions any of which shows the table, and its columns by key.
 export const fixedClassTables: Readonly<
   Record<
     FixedClassTable,
     {
       name: string;
-      viewNeeds: Permission;
-      columns: ReadonlyMap<string, ClassedColumn>;
+      viewNeeds: readonly Permission[];
+      columns: ReadonlyMap<string, FixedClassColumn>;
     }
   >
 > = {
   accounts: {
     name: "Accounts",
-    viewNeeds: "administration:view",
+    viewNeeds: [pageNeeds.accounts],
     columns: new Map(Object.entries(accountColumnClasses)),
   },
+  drafts: {
+    name: "Drafts",
+    viewNeeds: pageNeeds.drafts,
+    columns: new Map(Object.entries(draftsColumnClasses)),
+  },
 };
+
+// The classes a fixed-class table's column holds in a file, for a reader with these permissions, or
+// undefined for a column the table doesn't have.
+export function fixedClassesOf(
+  table: FixedClassTable,
+  key: string,
+  permissions: readonly Permission[],
+): readonly Tier[] | undefined {
+  // The table is one of the fixed tables, each a key of the tables.
+  // eslint-disable-next-line security/detect-object-injection
+  const column = fixedClassTables[table].columns.get(key);
+  if (column === undefined) return undefined;
+  return column.dataClass === "every-class-seen"
+    ? classesSeen(permissions)
+    : [column.dataClass];
+}
 
 // The most columns an export names, well past any table's, so one entry stays small.
 const mostColumns = 200;

@@ -12,6 +12,7 @@ import {
   heldClassNames,
   heldData,
   heldTiers,
+  fixedClassesOf,
   isFixedClassTable,
   isMonthGridTable,
   monthGridColumnSchema,
@@ -106,8 +107,33 @@ describe("exportRequestSchema", () => {
 
 describe("isFixedClassTable", () => {
   it("is true only of a table whose columns' classes are fixed", () => {
-    expect(isFixedClassTable("accounts")).toBe(true);
-    expect(isFixedClassTable("people")).toBe(false);
+    expect(
+      (["accounts", "drafts", "people"] as const).map(isFixedClassTable),
+    ).toEqual([true, true, false]);
+  });
+});
+
+describe("fixedClassesOf", () => {
+  const seesBoth = ["personal:view", "confidential:view"] as const;
+
+  it("gives a column its one class, whoever reads it", () => {
+    expect(fixedClassesOf("accounts", "email", [])).toEqual(["personal"]);
+    expect(fixedClassesOf("drafts", "record", seesBoth)).toEqual(["general"]);
+  });
+
+  it("gives Drafts' What changes and Reason every class the reader sees", () => {
+    expect(fixedClassesOf("drafts", "changes", seesBoth)).toEqual([
+      "personal",
+      "confidential",
+    ]);
+    expect(fixedClassesOf("drafts", "reason", ["personal:view"])).toEqual([
+      "personal",
+    ]);
+    expect(fixedClassesOf("drafts", "reason", [])).toEqual([]);
+  });
+
+  it("gives nothing for a column the table doesn't have", () => {
+    expect(fixedClassesOf("drafts", "salary", seesBoth)).toBeUndefined();
   });
 });
 

@@ -181,6 +181,7 @@ const accountsRoute = createRoute({
     return (
       <AccountsPage
         user={user}
+        permissions={permissions}
         canManage={permissions.includes("administration:edit")}
         canShareViews={sharesViews("accounts", permissions)}
         {...viewProps(search, (next, replace) => {

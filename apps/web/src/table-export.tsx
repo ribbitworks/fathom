@@ -63,17 +63,13 @@ export function useTableExport<
   useOfferedExport(
     exported &&
       ((format) => {
-        const classed = (column: Col): Col => {
-          const dataClass = exported.classOf?.(column.key);
-          return dataClass === undefined ? column : { ...column, dataClass };
-        };
         const file = shownForExport(
           show,
           shown,
           table.liveRecords(everyone),
           everyone,
-          columns.map(classed),
-          (column) => classed(liveColumn(column)),
+          columns,
+          liveColumn,
           exported.asOn,
           withDrafts,
         );
@@ -90,7 +86,9 @@ export function useTableExport<
           text: exportText(format, file.columns, file.rows),
         };
         const held = exported.held?.(shown, show) ?? [];
-        const question = exportQuestion(classifiedColumns(file.columns, held));
+        const question = exportQuestion(
+          classifiedColumns(file.columns, held, exported.classesOf),
+        );
         if (question === undefined) {
           saveFile(saving).catch(() => {
             notifyFailure(unsavedExport);

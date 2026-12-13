@@ -119,6 +119,19 @@ You're done when the changes leave **Private**. They now wait for approval, unde
 
 You're done when the changes leave **Private**. The records are back as they were.
 
+### Export Drafts
+
+Exporting saves the table of drafts as a file you can open in a spreadsheet.
+
+1. Select the **Export** button at the right of the page's heading. Its icon is an arrow pointing down to a line.
+1. Choose **CSV file** or **TSV file**.
+1. If your role sees Personal or Confidential data, Fathom asks first, since **What changes** and **Reason** can name any detail a draft changes. Select **Export** to go ahead.
+1. Choose where to save it, if your browser asks.
+
+An export Fathom asks about is recorded in the access history. With **What changes** and **Reason** both hidden, the file saves at once. You're done when the file is saved.
+
+The file holds the columns the table shows, in their order, and the rows the search and filters leave.
+
 ## Marks and Terms
 
 - **A mark** before a record's name marks its draft: a yellow dot while it waits, a hollow violet dot while it's your own private change, and a red dot in a ring once rejected. A rejected draft back with you has the red dot in a ring, then the hollow violet dot. The rows have no other draft marks. See [Drafts](drafts.md#marks).

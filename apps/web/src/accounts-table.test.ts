@@ -50,7 +50,12 @@ describe("the Accounts table", () => {
 
   it("shows accounts as they are, and opens an account's details", () => {
     const onOpen = vi.fn();
-    const table = accountsTable({ accounts: [account], ownId: "", onOpen });
+    const table = accountsTable({
+      accounts: [account],
+      ownId: "",
+      onOpen,
+      permissions: [],
+    });
     const rows = accountRows([account]);
     const [row] = rows;
     if (row === undefined) throw new Error("No row");
