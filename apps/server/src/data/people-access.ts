@@ -28,10 +28,8 @@ import type {
 } from "@fathom/shared";
 import {
   hiddenRowsOf,
-  recordsReads,
   rowsTouched,
   seesEmployment,
-  seesField,
   type Timeline,
 } from "@fathom/shared";
 import { type Actor, requirePermission } from "../access.ts";
@@ -46,7 +44,7 @@ import * as fills from "./fills.ts";
 import { discardWithTakingBack } from "./private-discards.ts";
 import * as featureTeamData from "./feature-teams.ts";
 import { readFeatureTeams } from "./feature-team-reads.ts";
-import { namesFillerAbovePersonal } from "./feature-team-sight.ts";
+import { teamViewsOf } from "./feature-team-sight.ts";
 import { changeMemberTeams } from "./feature-team-month-cells.ts";
 import { readTeamMonths } from "./team-months.ts";
 import { recordPersonalView } from "./history.ts";
@@ -165,29 +163,6 @@ export interface FeatureTeamAccess {
     colour: PaletteColour | null,
   ): Promise<void>;
 }
-
-// What reading these feature teams, today or on another day, shows. Seeing the days members join or
-// leave is recorded while their class is above General: those a draft gives, and those a reader who
-// sees them can tell from teams on a chosen day, or from the month a team disbands.
-const teamViewsOf = (
-  actor: Actor,
-  teams: readonly FeatureTeam[],
-  on?: string,
-) => ({
-  personal:
-    (recordsReads(actor.dataClasses.featureTeamDates) &&
-      (on === undefined
-        ? teams.some(
-            ({ draft, disbandedFrom }) =>
-              draft?.days !== undefined ||
-              draft?.leadDay !== undefined ||
-              disbandedFrom !== undefined,
-          )
-        : seesField(actor, "featureTeamDates"))) ||
-    namesFillerAbovePersonal(actor, teams),
-  hiringPlan: false,
-  reorganizations: false,
-});
 
 // The feature teams as the actor sees them, today or on another day, recording what they show.
 async function teamsViewed(database: Database, actor: Actor, on?: string) {
