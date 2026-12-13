@@ -28,8 +28,8 @@ test.afterEach(async ({ page }) => {
   expect(await settleChangesSince(page, noted, "discard")).toBe(true);
 });
 
-// The seeded hire that leads Field tools from a later month, with no allocations, by the name the
-// chart gives it.
+// The seeded open hire, Data engineer, past its target month, that leads Field tools until the
+// planned manager does, with no allocations, by the name the chart gives it.
 const leadingHire = async (page: Page): Promise<string> => {
   const { people } = (await send(page, "GET", "/api/people")).body as {
     people: { id: string; teamsCarried?: unknown[] }[];
@@ -37,8 +37,16 @@ const leadingHire = async (page: Page): Promise<string> => {
   const chart = (await send(page, "GET", "/api/org-chart")).body as {
     people: { id: string; preferredName: string }[];
   };
-  const hire = people.find(({ teamsCarried = [] }) => teamsCarried.length > 0);
-  return String(chart.people.find(({ id }) => id === hire?.id)?.preferredName);
+  const leading = new Set(
+    people.flatMap(({ id, teamsCarried = [] }) =>
+      teamsCarried.length > 0 ? [id] : [],
+    ),
+  );
+  const hire = chart.people.find(
+    ({ id, preferredName }) =>
+      leading.has(id) && preferredName.startsWith("Data engineer"),
+  );
+  return String(hire?.preferredName);
 };
 
 const openFill = async (page: Page) => {
@@ -56,25 +64,37 @@ const row = (form: ReturnType<Page["getByRole"]>, label: string) =>
     .getByText(label, { exact: true })
     .locator("xpath=ancestor::*[dt][1]");
 
-const nextYear = new Date().getFullYear() + 1;
+// The first day of next month, before the planned manager takes Field tools over, in the two forms
+// the form takes and shows.
+const nextMonth = (() => {
+  const now = new Date();
+  const year =
+    now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear();
+  const month = (now.getMonth() + 1) % 12;
+  const names = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+  return {
+    typed: `${String(year)}-${String(month + 1).padStart(2, "0")}-01`,
+    shown: `${String(names[month])} 1, ${String(year)}`,
+  };
+})();
 
 test("names the team the hire's person leads, from the start entered, and saves the fill", async ({
   page,
 }) => {
-  // Given the fill form of a planned hire leading Field tools from a later month
+  // Given the fill form of a planned hire leading Field tools
   const form = await openFill(page);
-  // Then the team is listed as led from the hire's day, and joined by no allocation
-  await expect(row(form, "Leads")).toContainText("Field tools from");
+  // Then the team is listed as led from today, which goes unsaid, and joined by no allocation
+  await expect(row(form, "Leads")).toHaveText("LeadsField tools");
   await expect(row(form, "Feature teams")).toHaveCount(0);
 
-  // When a start later than that is entered
+  // When a later start is entered
   const start = form.getByRole("textbox", { name: "Start" });
-  await start.fill(`${String(nextYear + 1)}-02-01`);
+  await start.fill(nextMonth.typed);
   await start.press("Tab");
 
   // Then the person leads it from that day
   await expect(row(form, "Leads")).toContainText(
-    `Field tools from Feb 1, ${String(nextYear + 1)}`,
+    `Field tools from ${nextMonth.shown}`,
   );
 
   // When the fill is saved
@@ -165,7 +185,7 @@ test("refuses the fill while a draft changes the hire's team, keeping what was e
   // Then a notification gives the reason, and the form keeps what was entered
   await expect(
     page.getByText(
-      "A draft of one of this planned hire's feature teams, or one naming it, is waiting. Approve or discard it before filling the hire.",
+      "A draft of a feature team this planned hire leads, or one making it a lead, is waiting. Approve or discard it before filling the hire.",
     ),
   ).toBeVisible();
   await expect(form.getByRole("textbox", { name: "Name" })).toHaveValue(

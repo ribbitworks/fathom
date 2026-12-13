@@ -92,9 +92,9 @@ test.describe("as the Engineering Director", () => {
     await expect(picker).toBeFocused();
     await expect(picker).toHaveAttribute("aria-invalid", "true");
     await expect(picker).toHaveValue("Data pipeline");
-    await expect(name.locator("[id$='-problem']")).toHaveText(
-      "Another feature team has that name",
-    );
+    await expect(
+      name.getByText("Another feature team has that name"),
+    ).toBeVisible();
     expect(await unpublishedKeys(page)).toEqual(noted);
 
     // And Esc puts the row back

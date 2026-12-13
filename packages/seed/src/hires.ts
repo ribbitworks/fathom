@@ -173,9 +173,9 @@ export async function seedHires(
   });
 }
 
-// Has the planned hire the organization makes a feature team's lead lead it, on the teams still
-// there, and returns the changes that record it, General as a planned hire's days are. Allocations
-// put hires on teams.
+// Has the planned hires the organization makes a feature team's leads lead it in turn, on the teams
+// still there, and returns the changes that record it, General as a planned hire's days are.
+// Allocations put hires on teams.
 async function leadByHires(
   transaction: Pick<Database, "select" | "insert">,
   organization: FictionalOrganization,
@@ -199,8 +199,8 @@ async function leadByHires(
   const made: ChangeRecord[] = [];
   for (const { id, leadId, hires = [] } of teams) {
     if (!present.has(id)) continue;
-    const lead = hires.find(({ leads }) => leads);
-    if (lead !== undefined) {
+    const leads = hires.filter(({ leads }) => leads);
+    for (const lead of leads) {
       await transaction.insert(featureTeamLeads).values({
         teamId: id,
         leadPlannedHireId: lead.plannedHireId,
@@ -216,16 +216,16 @@ async function leadByHires(
       oldValue,
       newValue,
     });
-    made.push(
-      ...(lead === undefined
-        ? []
-        : [
-            changed("leadId", leadId, lead.plannedHireId),
-            changed("hireLeadFrom", null, {
-              [lead.plannedHireId]: lead.fromDate,
-            }),
-          ]),
-    );
+    let was: string | null = leadId;
+    for (const lead of leads) {
+      made.push(
+        changed("leadId", was, lead.plannedHireId),
+        changed("hireLeadFrom", null, {
+          [lead.plannedHireId]: lead.fromDate,
+        }),
+      );
+      was = lead.plannedHireId;
+    }
   }
   return made;
 }
