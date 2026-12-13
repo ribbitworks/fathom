@@ -12,7 +12,7 @@ A discussion is a running list of messages about one record, such as a feature, 
 ## Reading a Discussion
 
 1. Open the record's details.
-2. Find **Discussion**, the last row under **Details**. It says how many messages there are, such as "8 messages". While some are new to you, it's in the link colour.
+2. Find **Discussion**, the last row under **Details**. It says how many messages there are, such as "8 messages", or **None**. While some are new to you, it's in the link colour.
 3. Select the row. The discussion opens in a panel under the details, scrolled to the newest message.
 4. Select **Show earlier messages** to read older ones. It's at the top, or at the bottom when the newest messages come first.
 
@@ -41,9 +41,18 @@ You're done when your message is the newest in the discussion.
 
 Only your own messages can be edited or deleted. The words they had stay in the [change history](change-history.md).
 
+To edit a message:
+
 1. Select the **⋯** at the right of your message.
-2. Select **Edit message**, change the words, then select **Save**, or press Cmd+Enter on a Mac or Ctrl+Enter elsewhere. The message then says "edited".
-3. Or select **Delete message…**, then **Delete**. The message reads "Message deleted" in its place.
+2. Select **Edit message**.
+3. Change the words.
+4. Select **Save**, or press Cmd+Enter on a Mac or Ctrl+Enter elsewhere. The message then says "edited".
+
+To delete a message:
+
+1. Select the **⋯** at the right of your message.
+2. Select **Delete message…**.
+3. Select **Delete**. The message reads "Message deleted" in its place.
 
 To take a change back, select **Undo** in the notification after a deletion, or press Cmd+Z on a Mac or Ctrl+Z elsewhere.
 
@@ -69,7 +78,4 @@ You're done when the posted message shows the name after **@**.
 
 ## Naming a Record
 
-1. While writing a message, type **#** and the start of any word in the record's name, or the start of its key.
-2. Select the record from the list. Its key goes in, such as **#FEATURE-123**.
-
-You're done when the posted message shows the key and the record's name, linked to it. See [Keys and links](keys-and-links.md#name-a-record-in-a-note).
+To name a record in a message, type **#** and the start of its name or key, then choose it from the list. The posted message shows its key and name, linked to it. See [Keys and links](keys-and-links.md#name-a-record-in-a-note).

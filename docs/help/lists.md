@@ -1,6 +1,6 @@
 # Lists
 
-**Lists** holds the lists of choices that columns offer, such as **Sites** or **Levels**. A column on **People**, **Features**, **Activities**, **Projects** or **Releases** picks its values from one list, so everyone's values are spelled the same way. One list can feed several columns.
+**Lists** holds the lists of choices that columns offer, such as **Sites** or **Levels**. A column on **People**, **Features**, **Activities**, **Projects**, **Releases** or a [private page](private-pages.md) picks its values from one list, so everyone's values are spelled the same way. One list can feed several columns.
 
 ## What to Know First
 
@@ -57,12 +57,12 @@ You're done when the choice is where you want it.
 
 ### Retire or Remove a Choice
 
-A retired choice stays on the records that hold it, but columns no longer offer it. Removing a choice deletes it, so Fathom refuses to remove a choice that's in use.
+A retired choice stays on the records that hold it, but columns no longer offer it. A removed choice is gone, so Fathom refuses to remove a choice that's in use; retire it instead.
 
 1. Open the choice's **⋯** menu.
 1. Select **Retire** or **Remove**.
 
-To see retired choices, select **Show retired**. To bring one back, select **Restore** in its menu.
+To see retired choices, select **Show retired** at the foot of the list's panel. To bring one back, select **Restore** in its menu.
 
 You're done when the choice shows a **Retired** box, or is struck through.
 
@@ -74,14 +74,18 @@ To rename a list:
 1. Type the new name.
 1. Press Enter to keep it, or Esc to leave the name as it was.
 
-To change its description, select **Edit list…** in the list's panel, change the description, and select **Save**.
+To change its description:
+
+1. In the list's panel, select **Edit list…**.
+1. Change the **Description**.
+1. Select **Save**.
 
 To retire or remove a list:
 
 1. Open the list's **⋯** menu. It shows when you point at the list's row.
 1. Select **Retire** or **Remove list**.
 
-You can also select **Retire list** or **Remove list** at the foot of the **Edit list** dialog. Fathom refuses to retire or remove a list while a column uses it. **Used by** names the approved columns that use it; a column that's still a draft counts too. To bring a retired list back, select **Show retired** in the **Views** menu, then **Restore** in the list's menu.
+You can also select **Retire list** or **Remove list** at the foot of the **Edit list** dialog. Fathom refuses to retire or remove a list while a column uses it. **Used by** names the approved columns that use it. A column that's still a draft counts too, and so does a column on someone's private page, which **Used by** doesn't name. To bring a retired list back, select **Show retired** in the **Views** menu, then **Restore** in the list's menu.
 
 You're done when the list shows your change: a hollow violet dot, a **Retired** box, or its name struck through.
 
@@ -119,9 +123,9 @@ Exporting saves the table of lists as a file you can open in a spreadsheet.
 1. Choose **CSV file** or **TSV file**.
 1. Choose where to save it, if your browser asks.
 
-The file holds the lists the table shows, with their choices and the columns that use them. You're done when the file is saved.
+The file holds the lists the table shows, with their choices and the columns that use them. Fathom doesn't ask first, whatever a list's class, since a list's name, choices and columns are part of Fathom's setup, not anyone's details. You're done when the file is saved.
 
-See [People](people.md#export-people) for what the file holds.
+See [People](people.md#export-people) for more on what a file holds.
 
 ## Marks and Terms
 
@@ -130,6 +134,6 @@ See [People](people.md#export-people) for what the file holds.
 - **A meaning**, such as **Proposed** or **Open**, ends each choice in a list with meanings. Choose the meaning when you add or change the choice.
 - **A weight**, such as **2**, ends each choice in **Feature sizes**. It's how many of size S the size counts as.
 - **Needed for** and a meaning, under a choice's greyed-out **Retire** and **Remove**, means it's the last choice with that meaning, so it has to stay.
-- **Needs a choice**, after a list's name, such as **Positions needs a choice**, says the same for a list that must keep at least one.
+- **Needs a choice**, after the list's name under the same greyed-out items, such as **Positions needs a choice**, says the same for a list that must keep at least one choice.
 - **Retired**, in a yellow box, marks a list or choice drafted to be retired.
 - **An eye with a line through it** before a list's name means its class is **Personal**, and **a lock with a keyhole** means **Confidential**. Point at it to see the class. A **General** list has none.

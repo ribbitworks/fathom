@@ -56,6 +56,8 @@ You can also make changes in a person's details, which open beside the table:
 
 Instead of the details button, you can also right-click the row and select **Show details**. To close the details, select the same button again.
 
+The last row under **Details** is **Discussion**, the messages about the person or planned hire. See [Discussions](discussions.md).
+
 You're done when the changed value shows a hollow violet dot.
 
 ### Give Someone a New Manager
@@ -137,7 +139,7 @@ You're done when the person shows on the timeline. See [A table's timeline](time
 
 When you hire someone for a planned job, you fill the planned hire with them. **Fill** shows only:
 
-- Once the hire's **State** is approved, such as **Approved to hire**.
+- Once the hire's **State** means Open, such as **Approved to hire**, and that is approved.
 - While the hire has no rejected draft, and no draft that adds it, removes it or changes its manager.
 - On today's **People**, not on another date or under **Live only**.
 
@@ -162,8 +164,8 @@ You're done once the fill is approved. The person then takes the hire's place.
 1. Type the column's **Name**. It can't be the name of another column on the table, including built-in ones such as **Name** and **Key**.
 1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Choice from a list**, **Record**, **Web link**, **Note**, **Files**, **Calculated date**, **Calculated duration** or **Lookup**. **Lookup** is offered once the table has a **Record** column.
 1. If you chose **Duration**, choose its **Unit**: a number typed alone is taken in it while the column shows lengths as typed.
-1. If you chose a calculated type, choose what it works out from, as **Work Out a Date or Length**, below, sets out.
-1. If you chose **Lookup**, choose what it shows, as **Show a Linked Record's Column**, below, sets out.
+1. If you chose a calculated type, choose what it works out from. See **Work Out a Date or Length**, below.
+1. If you chose **Lookup**, choose what it shows. See **Show a Linked Record's Column**, below.
 1. If you chose **Choice from a list**, choose the list. The column takes the list's class.
 1. To let each person hold more than one of the list's choices, tick **Several choices**.
 1. If you chose **Record**, choose its **Table**: **People**, **Features**, **Projects**, **Proposals**, **Customers**, **Milestones**, **Activities**, **Releases**, **Schedules**, **Feature teams** or **Planned hires**. Only the tables your role sees are offered. To let each person link to more than one record, tick **Several records**.
@@ -356,8 +358,6 @@ You're done when the cell shows the start of your note.
 
 In a person's details, a long note shows only its first lines. Select **Show more** under it to read it all in its own panel. You can also open a note from the button at the right of its row, which shows when you point at the row.
 
-The last row under **Details** is **Discussion**, the messages about the person or planned hire. See [Discussions](discussions.md).
-
 A note stays open when you reload the page, whether you opened it from the details or from its cell, and a link to the page opens it for anyone who can see it. Anything you typed but didn't save is lost when you reload.
 
 To give a note opened under the details the whole height, select **Maximize**, the button with four corners at its top right. Select **Restore**, in the same place, to bring the details back.
@@ -443,7 +443,7 @@ You're done when the row is struck through. It's removed once the removal is app
 
 ## Hidden Rows
 
-Some roles can't see every row. The count above the table says how many rows are hidden, such as *135 people (5 hidden)*. Metrics doesn't count hidden rows, and exports leave them out. A filter's count, such as *3 of 146 (5 hidden)*, counts only the rows shown. **Clear all** doesn't show hidden rows.
+Some roles can't see every row: a role that doesn't see Personal data doesn't see people who haven't started yet. The count above the table says how many rows are hidden, such as *135 people (5 hidden)*. Metrics doesn't count hidden rows, and exports leave them out. A filter's count, such as *3 of 146 (5 hidden)*, counts only the rows shown. **Clear all** doesn't show hidden rows.
 
 ## Marks and Terms
 
