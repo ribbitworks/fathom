@@ -4,7 +4,7 @@
 // views for each, a record's details beside it, and changes to releases, cycles and schedules.
 
 import { discardAsking, useAskDiscard } from "./discard-draft.tsx";
-import { addedColumnsRefusal, editsColumnsOf } from "@fathom/shared";
+import { addedColumnsRefusal, editsColumnsOf, mergeRows } from "@fathom/shared";
 import type {
   Asking,
   DecidedKind,
@@ -13,6 +13,7 @@ import type {
   PlanColumns,
   ReleaseStream,
   ReleaseStreams,
+  RowsTouched,
   ViewTable,
 } from "@fathom/shared";
 import { Alert, Button, Group, Loader, Modal, Stack } from "@mantine/core";
@@ -40,12 +41,7 @@ import { heldBack } from "./grid-drafts.ts";
 import { changeMade, notifyFailure, notifySuccess } from "./notices.tsx";
 import { HeadingTabPanel, HeadingTabs, PageHeader } from "./page-header.tsx";
 import { tablePageClasses } from "./page-styles.ts";
-import {
-  CycleLengthDialog,
-  PatternDialog,
-  ReleaseDialog,
-  StreamDialog,
-} from "./release-dialogs.tsx";
+import { ReleasesDialogForm, type SavedAs } from "./releases-dialog-form.tsx";
 import {
   type ReleaseActivities,
   releasePanelTitleId,
@@ -57,7 +53,6 @@ import {
   leavingFor,
   addingActivity,
 } from "./activity-list.tsx";
-import { EndsDialog } from "./schedule-end-dialog.tsx";
 import { useDiscardQuestion, useEscapeLeaves } from "./discard-question.tsx";
 import { useActivityAdding } from "./activity-adding.tsx";
 import { leavingForms, useNoteEditing } from "./note-editing.tsx";
@@ -77,7 +72,6 @@ import {
   draftsById,
   recordNodes,
   releaseStreamsQuery,
-  type SavedStream,
 } from "./releases.ts";
 import { focusWhereOpened } from "./details-focus.ts";
 import { useNarrow } from "./side-panel.tsx";
@@ -133,6 +127,11 @@ export const releasesTabTables = {
   cycles: "cycles",
   schedules: "release-streams",
 } as const satisfies Record<ReleasesTab, ViewTable>;
+
+const withStreams = (
+  data: ReleaseStreams,
+  rows: RowsTouched<ReleaseStream>,
+): ReleaseStreams => ({ ...data, streams: mergeRows(data.streams, rows) });
 
 export function ReleasesPage({
   tab,
@@ -252,8 +251,9 @@ export function ReleasesPage({
     blocked,
   });
   const askDiscard = useAskDiscard();
-  const changes = useSaving<ReleaseStreams>({
+  const changes = useSaving<ReleaseStreams, ReleaseStream>({
     queryKey: releaseStreamsQuery.queryKey,
+    merge: withStreams,
     removed: "Someone else has removed this. The releases have been refreshed.",
     blocked: blocked || views.opened,
   });
@@ -437,27 +437,16 @@ export function ReleasesPage({
     },
   };
   // Closes the dialog once its change is saved, saying so, and opens what it added, if anything.
-  const saved =
-    (message: string, added?: (stream: ReleaseStream) => { id: string }[]) =>
-    ({ stream }: SavedStream) => {
-      changeMade();
+  const saved: SavedAs =
+    (message, added) =>
+    ({ stream, changeSetId }) => {
       setDialog(undefined);
       notifySuccess(message);
       for (const record of added?.(stream) ?? []) openRecord(record);
-      void refresh();
+      const rows = { changed: [stream], gone: [] };
+      changes.shown((data) => withStreams(data, rows), { changeSetId, rows });
+      void queryClient.invalidateQueries({ queryKey: ["changes"] });
     };
-  // The releases a saved schedule holds that were not there before.
-  const known = new Set(
-    all.flatMap(({ releases }) => releases.map(({ id }) => id)),
-  );
-  const newReleases = (stream: ReleaseStream) =>
-    stream.releases.filter(({ id }) => !known.has(id));
-  const savingProps = {
-    onCancel: () => {
-      setDialog(undefined);
-    },
-    onBusy: setBusy,
-  };
 
   // Clicking the page outside the panel, the table's rows, and any control closes the panel, as on
   // the Lists page. Menus and dialogs are drawn outside the page, so clicks in them do not count.
@@ -724,63 +713,18 @@ export function ReleasesPage({
             withCloseButton={!busy}
             title={dialog === undefined ? "" : dialogTitle(dialog)}
           >
-            {dialog?.kind === "stream" && (
-              <StreamDialog
-                {...(dialog.stream === undefined
-                  ? { added: scheduleColumns }
-                  : {})}
-                stream={dialog.stream}
+            {dialog !== undefined && (
+              <ReleasesDialogForm
+                dialog={dialog}
                 streams={all}
-                onSaved={
-                  dialog.stream === undefined
-                    ? saved("Drafted the new schedule.", (stream) => [stream])
-                    : saved("Drafted the new name.")
-                }
-                {...savingProps}
-              />
-            )}
-            {dialog?.kind === "pattern" && (
-              <PatternDialog
-                stream={dialog.stream}
-                from={dialog.from}
-                onSaved={saved(
-                  dialog.stream.patterns.length === 0
-                    ? "Drafted the cycles."
-                    : "Drafted the change to the cycles.",
-                )}
-                {...savingProps}
-              />
-            )}
-            {dialog?.kind === "ends" && (
-              <EndsDialog
-                stream={dialog.stream}
-                onSaved={saved("Drafted the change to the cycles.")}
-                {...savingProps}
-              />
-            )}
-            {dialog?.kind === "cycle-length" && (
-              <CycleLengthDialog
-                stream={dialog.stream}
-                cycle={dialog.cycle}
-                onSaved={saved("Drafted the new length.")}
-                {...savingProps}
-              />
-            )}
-            {dialog?.kind === "new-release" && (
-              <ReleaseDialog
-                added={releaseColumns}
-                streams={takers}
-                onSaved={saved("Drafted the new release.", newReleases)}
-                {...savingProps}
-              />
-            )}
-            {dialog?.kind === "release" && (
-              <ReleaseDialog
-                stream={dialog.stream}
-                release={dialog.release}
-                part={dialog.part}
-                onSaved={saved("Drafted the change to the release.")}
-                {...savingProps}
+                takers={takers}
+                scheduleColumns={scheduleColumns}
+                releaseColumns={releaseColumns}
+                saved={saved}
+                onCancel={() => {
+                  setDialog(undefined);
+                }}
+                onBusy={setBusy}
               />
             )}
           </Modal>

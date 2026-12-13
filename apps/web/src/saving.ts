@@ -409,16 +409,16 @@ export function useSaving<Data, Row = never>({
     save: (next: Change<Data, Row>) => {
       change.mutate({ ...next, made: changeMade() });
     },
-    // A change a dialog already saved, in the change set given, if any: shown at once, then
-    // reloaded once no other change is saving.
+    // A change a dialog already saved, with what the save answered: shown at once, then, once no
+    // other change is saving, merged from the answer where it holds rows or reloaded where not.
     shown: (
       next: Change<Data, Row>["next"],
-      changeSetId: string | null = null,
+      saved: string | null | Saved<Row, Data> = null,
       onSaved?: Change<Data, Row>["onSaved"],
     ) => {
       change.mutate({
         next,
-        save: () => Promise.resolve(changeSetId),
+        save: () => Promise.resolve(saved),
         failure: "",
         ...(onSaved ? { onSaved } : {}),
         made: changeMade(),

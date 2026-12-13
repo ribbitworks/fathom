@@ -110,6 +110,23 @@ describe("a save answered with the rows it touched", () => {
     ).toBe(true);
   });
 
+  it("merges a dialog's saved rows in, reading the page's data no more", async () => {
+    const { result, reads, data } = saving();
+    act(() => {
+      result.current.shown(
+        renaming(() => Promise.resolve(null)).next,
+        answeredRows,
+      );
+    });
+    await waitFor(() => {
+      expect(data()?.items).toEqual([
+        { id: "b", name: "Benedict (draft)" },
+        { id: "c", name: "Cal" },
+      ]);
+    });
+    expect(reads()).toBe(0);
+  });
+
   it("reads again what is kept under the data's key, such as a person's timeline", async () => {
     const { result, reads, asksAgain, client } = saving();
     const timeline = [...queryKey, "b", "timeline"];
