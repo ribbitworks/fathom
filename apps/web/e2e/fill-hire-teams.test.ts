@@ -38,9 +38,7 @@ const leadingHire = async (page: Page): Promise<string> => {
     people: { id: string; preferredName: string }[];
   };
   const hire = people.find(({ teamsCarried = [] }) => teamsCarried.length > 0);
-  return String(
-    chart.people.find(({ id }) => id === hire?.id)?.preferredName,
-  );
+  return String(chart.people.find(({ id }) => id === hire?.id)?.preferredName);
 };
 
 const openFill = async (page: Page) => {

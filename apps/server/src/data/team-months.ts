@@ -3,12 +3,7 @@
 // Who was on which feature team, month by month, as approved allocations make it, people and planned
 // hires, for the monthly grid on Feature assignments. Part of the data access layer.
 
-import {
-  type Database,
-  featureTeams,
-  people,
-  plannedHires,
-} from "@fathom/db";
+import { type Database, featureTeams, people, plannedHires } from "@fathom/db";
 import {
   dayReadingMonth,
   knownColour,

@@ -275,11 +275,7 @@ describe("the teams a fill has its person lead", () => {
   it("names none when the hire leads no team", () => {
     expect([
       ...ledByFill(
-        carriedByFill(
-          { leads: [] },
-          { id: person, startDate: start },
-          today,
-        ),
+        carriedByFill({ leads: [] }, { id: person, startDate: start }, today),
       ),
     ]).toEqual([]);
   });

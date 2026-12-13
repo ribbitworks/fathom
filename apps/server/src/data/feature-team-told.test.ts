@@ -4,7 +4,11 @@
 // of changes to feature teams' leads, and of who made those to their drafts.
 
 import { describe, expect, it } from "vitest";
-import { changeAsToday, fieldsTold, teamRowShowsNoOne } from "./feature-team-told.ts";
+import {
+  changeAsToday,
+  fieldsTold,
+  teamRowShowsNoOne,
+} from "./feature-team-told.ts";
 
 const today = "2027-01-15";
 const later = { cal: "2027-02-01" };

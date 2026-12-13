@@ -77,11 +77,7 @@ import {
   type ViewNow,
   viewsNow,
 } from "./view-history.ts";
-import {
-  type Facts,
-  type HistoryReader,
-  strings,
-} from "./history-names.ts";
+import { type Facts, type HistoryReader, strings } from "./history-names.ts";
 import { madeInOrder, placeMade } from "./history-order.ts";
 import { ownPrivateChanges } from "./private-history.ts";
 
@@ -509,10 +505,7 @@ export function namedInDraft(change: StoredChange): string[] {
       ...linkedPeopleChanged(change.oldValue, change.newValue),
     ];
   }
-  if (
-    change.recordType === "feature-team" &&
-    change.field === "leadFrom"
-  ) {
+  if (change.recordType === "feature-team" && change.field === "leadFrom") {
     return [change.oldValue, change.newValue].flatMap((days) =>
       typeof days === "object" && days !== null ? Object.keys(days) : [],
     );

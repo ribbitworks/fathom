@@ -32,6 +32,7 @@ import {
   type DayRefusals,
   type Everyone,
   isPlannedHire,
+  leadDaysChecked,
   type LeadDay,
   leadDatesOf,
 } from "./feature-team-rules.ts";
@@ -205,12 +206,9 @@ export async function approveTeamsIn(
         ...leadColumns(leadId, everyone),
         fromDate: leadDay ?? today,
       });
-      if (
-        leadId !== null &&
-        (leadDay !== undefined || isPlannedHire(everyone, leadId))
-      ) {
-        leadDays.push({ teamId: id, memberId: leadId, from: leadDay ?? today });
-      }
+      leadDays.push(
+        ...leadDaysChecked(id, { leadId, day: leadDay }, everyone, today),
+      );
     }
   }
   const refusals = refusalsWhenApproving(teamNames, everyone);

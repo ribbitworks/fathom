@@ -61,12 +61,12 @@ describe("a team field's class", () => {
   it.each([["the days a planned hire becomes lead", "hireLeadFrom"]])(
     "puts %s in General, whatever class people's days are in",
     (_, field) => {
-    const classes = {
-      ...defaultClasses,
-      featureTeamDates: "confidential" as const,
-    };
+      const classes = {
+        ...defaultClasses,
+        featureTeamDates: "confidential" as const,
+      };
 
-    expect(featureTeamTier(classes)(field)).toBe("general");
+      expect(featureTeamTier(classes)(field)).toBe("general");
     },
   );
 
@@ -78,12 +78,7 @@ describe("a team field's class", () => {
 
   it.each([
     ["the name to a role without Personal data", teamMember, "name", true],
-    [
-      "no days to a role without Personal data",
-      teamMember,
-      "leadFrom",
-      false,
-    ],
+    ["no days to a role without Personal data", teamMember, "leadFrom", false],
     ["the days to a role with Personal data", chartOnly, "leadFrom", true],
     [
       "the days to a role without Personal data once they are General",
@@ -216,9 +211,7 @@ describe("the people a draft changes", () => {
 
   it("name only the lead there is, when it takes the lead away or gives the team its first", () => {
     expect(peopleDraftChanges(live, { leadId: null })).toEqual([lead]);
-    expect(peopleDraftChanges(undefined, { leadId: member })).toEqual([
-      member,
-    ]);
+    expect(peopleDraftChanges(undefined, { leadId: member })).toEqual([member]);
   });
 
   it("hold someone who has not started when it makes them lead", () => {

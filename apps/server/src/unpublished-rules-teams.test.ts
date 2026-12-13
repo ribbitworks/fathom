@@ -102,11 +102,17 @@ describe("a private change made over a draft its maker can't see", () => {
       const team = await liveTeam({ leadId: lead });
       await changed(team, { leadId: later, from: "2099-02-01" });
       expect((await teamSeen(team, proposer))?.draft).toBeUndefined();
-      await ok(await change(team, { leadId: mine }, proposer, { publish: false }));
+      await ok(
+        await change(team, { leadId: mine }, proposer, { publish: false }),
+      );
 
       // When the draft is decided, and the Feature Lead's change published and approved
       await decide(team, lead);
-      const published = await send(proposer, "POST", "/api/unpublished/publish");
+      const published = await send(
+        proposer,
+        "POST",
+        "/api/unpublished/publish",
+      );
       expect(published.json()).toEqual({ total: 1, left: 0 });
       await approved(team);
 

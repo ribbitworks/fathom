@@ -74,7 +74,9 @@ async function readDraftRows(
       .where(
         and(
           inArray(drafts.recordType, [...recordTypes]),
-          chunk === undefined ? undefined : inArray(drafts.recordId, [...chunk]),
+          chunk === undefined
+            ? undefined
+            : inArray(drafts.recordId, [...chunk]),
         ),
       ),
   );
@@ -432,10 +434,7 @@ export async function keepUnpublished(
     await transaction.delete(privateChanges).where(editors);
     return;
   }
-  const [kept] = await transaction
-    .select()
-    .from(privateChanges)
-    .where(editors);
+  const [kept] = await transaction.select().from(privateChanges).where(editors);
   const values = privateValues(draft ?? noDraft, kept, published, live);
   const setId = await editorSet(transaction, editor);
   await transaction

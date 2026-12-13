@@ -132,9 +132,7 @@ describe("a team's draft as a reader sees it", () => {
     });
 
     it("is a draft of the lead to a role with Personal data", () => {
-      expect(leadDraftAs(workforceAdministrator)?.changed).toEqual([
-        "leadId",
-      ]);
+      expect(leadDraftAs(workforceAdministrator)?.changed).toEqual(["leadId"]);
     });
   });
 

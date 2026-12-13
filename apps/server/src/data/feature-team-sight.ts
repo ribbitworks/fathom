@@ -94,9 +94,7 @@ export const peopleDraftChanges = (
 ): string[] =>
   before?.leadId === after?.leadId
     ? []
-    : [text(before?.leadId), text(after?.leadId)].filter(
-        (one) => one !== null,
-      );
+    : [text(before?.leadId), text(after?.leadId)].filter((one) => one !== null);
 
 // Whether a draft changes anything about someone who has not started, from a team to the team as
 // drafted.
@@ -386,8 +384,7 @@ export const teamViewsOf = (
       (on === undefined
         ? teams.some(
             ({ draft, disbandedFrom }) =>
-              draft?.leadDay !== undefined ||
-              disbandedFrom !== undefined,
+              draft?.leadDay !== undefined || disbandedFrom !== undefined,
           )
         : seesField(access, "featureTeamDates"))) ||
     namesFillerAbovePersonal(access, teams),

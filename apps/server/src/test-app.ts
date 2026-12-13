@@ -117,7 +117,11 @@ export async function allocatedOnTeam(
     .values({
       name: unique("Fictional Feature"),
       featureTeamId: teamId,
-      statusId: await builtInChoice(connection, "feature-statuses", "in-progress"),
+      statusId: await builtInChoice(
+        connection,
+        "feature-statuses",
+        "in-progress",
+      ),
     })
     .returning({ id: features.id });
   await connection.insert(allocations).values({

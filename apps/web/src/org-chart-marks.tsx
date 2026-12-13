@@ -25,9 +25,7 @@ export function PersonMarks({
       draft={
         person.moved !== undefined
           ? { ...changeOf(person.moved), moved: true }
-          : person.added !== undefined
-            ? { action: "created", ...person.added }
-            : person.leaving && { action: "deleted", ...person.leaving }
+          : person.added && { action: "created", ...person.added }
       }
     >
       {children}

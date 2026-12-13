@@ -133,6 +133,26 @@ describe("the org chart", () => {
     expect(within(team).queryByText("No name")).toBeNull();
   });
 
+  it("marks someone only a draft adds as drafted, with Drafts applied", async () => {
+    // Given a chart whose drafts add someone no approved chart has
+    openEditableAt("/org-chart?show=drafts", () =>
+      chartJson({
+        people,
+        drafted: [
+          ...people,
+          person("p9", "Quinn Fictional", "p1", {
+            draft: { state: "waiting", unpublished: false },
+          }),
+        ],
+      }),
+    );
+
+    // Then their card says a draft adds them, and a card the drafts leave alone says nothing
+    await screen.findByRole("link", { name: "Quinn Fictional" });
+    expect(card("Quinn Fictional").textContent).toContain("Draft");
+    expect(card("Sasha Fictional").textContent).not.toContain("Draft");
+  });
+
   it("starts with the reports hidden of a manager who first appears when the Draft menu changes", async () => {
     openEditableAt("/org-chart?show=drafts", () =>
       chartJson({

@@ -92,8 +92,7 @@ export async function recordTeamDayChanges(
     made
       .filter(
         (change) =>
-          change.recordType === recordType &&
-          change.field === "leadFrom",
+          change.recordType === recordType && change.field === "leadFrom",
       )
       .flatMap((change) => [
         ...Object.keys(daysIn(change.oldValue)),

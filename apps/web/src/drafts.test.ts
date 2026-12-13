@@ -21,6 +21,7 @@ import {
   draftNames,
   draftSentAgain,
   draftTotal,
+  editedDraft,
   heldBack,
   joined,
   lastMaker,
@@ -53,6 +54,32 @@ describe("the values a draft changes", () => {
         ["name", "cycles", "moved", "cut"],
       ),
     ).toEqual(["name", "moved", "cut"]);
+  });
+});
+
+describe("a draft as an edit leaves it until the server answers", () => {
+  it("keeps a rejection given back to its editor, with its reason", () => {
+    expect(
+      editedDraft({ state: "rejected", unpublished: true, reason: "Too soon" }),
+    ).toEqual({ state: "rejected", unpublished: true, reason: "Too soon" });
+  });
+
+  it("keeps the state of the editor's own change, with no reason", () => {
+    expect(editedDraft({ state: "waiting", unpublished: true })).toEqual({
+      state: "waiting",
+      unpublished: true,
+    });
+  });
+
+  it("waits for approval over a published draft or none", () => {
+    expect(editedDraft({ state: "rejected" })).toEqual({
+      state: "waiting",
+      unpublished: true,
+    });
+    expect(editedDraft(undefined)).toEqual({
+      state: "waiting",
+      unpublished: true,
+    });
   });
 });
 
