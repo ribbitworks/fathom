@@ -29,6 +29,31 @@ afterEach(async () => {
 const draftOf = async (id: string, cookie: string) =>
   (await readPlan(cookie)).features.find((feature) => feature.id === id)?.draft;
 
+// The approver discards the feature's draft, submitting nothing.
+async function discardDraft(id: string) {
+  const discarded = await test.request(
+    approver.cookie,
+    "DELETE",
+    `/api/records/feature/${id}/draft`,
+    undefined,
+    { publish: false },
+  );
+  expect(discarded.statusCode, discarded.body).toBe(200);
+}
+
+// Neither the planner nor the approver reads a draft of the feature, and the approver has no
+// change left to submit.
+async function expectNothingLeft(id: string) {
+  expect(await draftOf(id, planner.cookie)).toBeUndefined();
+  expect(await draftOf(id, approver.cookie)).toBeUndefined();
+  await expectNothingToSubmit();
+}
+
+async function expectNothingToSubmit() {
+  const left = await test.request(approver.cookie, "GET", "/api/unpublished");
+  expect(left.json<{ changes: unknown[] }>().changes).toEqual([]);
+}
+
 describe("discarding a published draft", () => {
   it("takes it away for everyone at once, leaving its maker nothing to submit", async () => {
     // Given a live feature the approver renames, published
@@ -40,20 +65,10 @@ describe("discarding a published draft", () => {
     );
 
     // When the approver discards the rename, submitting nothing
-    const discarded = await test.request(
-      approver.cookie,
-      "DELETE",
-      `/api/records/feature/${feature.id}/draft`,
-      undefined,
-      { publish: false },
-    );
-    expect(discarded.statusCode, discarded.body).toBe(200);
+    await discardDraft(feature.id);
 
     // Then neither the planner nor the approver reads a draft, and the approver has no change left
-    expect(await draftOf(feature.id, planner.cookie)).toBeUndefined();
-    expect(await draftOf(feature.id, approver.cookie)).toBeUndefined();
-    const left = await test.request(approver.cookie, "GET", "/api/unpublished");
-    expect(left.json<{ changes: unknown[] }>().changes).toEqual([]);
+    await expectNothingLeft(feature.id);
   });
 
   it("takes it away with its maker's private change over it", async () => {
@@ -74,19 +89,34 @@ describe("discarding a published draft", () => {
     expect(changed.statusCode, changed.body).toBe(200);
 
     // When the approver discards the draft
-    const discarded = await test.request(
-      approver.cookie,
-      "DELETE",
-      `/api/records/feature/${feature.id}/draft`,
-      undefined,
-      { publish: false },
-    );
-    expect(discarded.statusCode, discarded.body).toBe(200);
+    await discardDraft(feature.id);
 
     // Then neither reads a draft, and the approver has nothing left to submit
-    expect(await draftOf(feature.id, planner.cookie)).toBeUndefined();
-    expect(await draftOf(feature.id, approver.cookie)).toBeUndefined();
-    const left = await test.request(approver.cookie, "GET", "/api/unpublished");
-    expect(left.json<{ changes: unknown[] }>().changes).toEqual([]);
+    await expectNothingLeft(feature.id);
+  });
+
+  it("puts it back where its maker's private change takes it back", async () => {
+    // Given a live feature the approver renames, published, then privately names back
+    const feature = await liveFeature();
+    const published = unique("Fictional Published");
+    await put(feature.id, { name: published }, approver.cookie);
+    const takenBack = await test.request(
+      approver.cookie,
+      "PUT",
+      `/api/features/${feature.id}`,
+      { name: feature.name },
+      { publish: false },
+    );
+    expect(takenBack.statusCode, takenBack.body).toBe(200);
+
+    // When the approver discards the draft
+    await discardDraft(feature.id);
+
+    // Then the planner still reads the published rename, and the approver has nothing left
+    const shown = (await readPlan(planner.cookie)).features.find(
+      (each) => each.id === feature.id,
+    );
+    expect(shown?.name).toBe(published);
+    await expectNothingToSubmit();
   });
 });
