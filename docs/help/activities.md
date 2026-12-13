@@ -23,7 +23,7 @@ See [Drafts](drafts.md) for more.
 1. Fill in anything else you know.
 1. Select **Add**.
 
-If you choose neither, Fathom says "Choose a release or a project" under **Release**, and adds nothing.
+If you choose neither, Fathom says "Choose a release or a project" under **Release**, and adds nothing. If you choose both, it says "Choose a release or a project, not both".
 
 You're done when the activity shows in the table with a hollow violet dot.
 
@@ -82,25 +82,17 @@ You're done when the table shows the activities you want.
 You can add your own columns to Activities if your role edits features and sees people, as the Product Manager's does. They're Activities' own, apart from the columns on Features.
 
 1. Select **New column**, at the right of the page's heading.
-1. Type the column's **Name**. It can't be the name of another column on the table, including built-in ones such as **Name** and **Key**.
-1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Choice from a list**, **Record**, **Web link**, **Note**, **Files**, **Calculated date**, **Calculated duration**, **Calculated team size**, **Calculated end date** or **Lookup**. A **Text** column holds plain text, a **Date** column a day, a **Duration** column a length, such as 2 wk, an **Effort** column an amount of work, such as 2.5 PD, and a **Checkbox** column a tick box, for each activity. See [People](people.md#type-text) for typing text, [People](people.md#type-a-date) for typing a day, [People](people.md#type-a-length) for typing a length, [People](people.md#type-an-amount-of-work) for typing an amount of work, [People](people.md#tick-a-box) for ticking a box, [People](people.md#add-files) for adding files, [People](people.md#work-out-a-date-or-length) for a calculated date or duration, which works out each activity's value from its other columns, [Features](features.md#work-out-a-team) for a calculated team size or end date, and [People](people.md#show-a-linked-records-column) for a lookup.
-1. If you chose **Duration**, choose its **Unit**: a number typed alone is taken in it while the column shows lengths as typed.
-1. If you chose **Choice from a list**, choose a list. Only lists whose class is **General** are offered, since everyone who sees activities sees these columns.
-1. If the list you need isn't there, choose **New list**, last under **List**, instead. Give the list a name, then type each choice in the row that starts with **+** under **Choices**, pressing Enter after each, or paste several, one to a line. To take one out, select **Remove** in its **⋯** menu. The new list is approved with the column.
-1. To let each activity hold more than one of the list's choices, tick **Several choices**.
-1. If you chose **Record**, choose its **Table**: **People**, **Features**, **Projects**, **Proposals**, **Customers**, **Milestones**, **Activities**, **Releases**, **Schedules**, **Feature teams** or **Planned hires**. Only the tables your role sees are offered. It starts on **Features**. To let each activity link to more than one record, tick **Several records**.
-1. Unless it's a **Checkbox**, **Files**, calculated or lookup column, tick **Required** if every activity must have a value in it. A required column linking to **People** is required only of those whose role sees People.
+1. Type the column's **Name**.
+1. Choose its **Type**, and fill in whatever else it asks for, as on Features. A new **Record** column starts on **Features** as its **Table**.
 1. Select **Add column**.
 
-A **Record** column names each linked record. In the activity's details, select a linked name to open it on its own page, such as a feature on Features, a person on People or a customer on Projects.
-
-A column linking to another table, such as **People** or **Customers**, shows only to roles that see that table too. Everyone else doesn't see it, its values or its changes.
+In the activity's details, select a name in a **Record** column to open it on its own page, such as a feature on Features, a person on People or a customer on Projects.
 
 You can fill the new column's cells straight away. Whoever approves features approves Activities' columns too, with any list made with **New list**.
 
-Each table can have up to 100 added columns, counting drafts to add one. Once it has 100, **New column** is greyed out, saying why. There is room again once a column's removal is approved, or a draft adding one is discarded.
-
 You're done when the new column shows in the table, with a hollow violet dot until you submit it.
+
+See [Features](features.md#add-a-column) for each type and what it asks for.
 
 ### Count Activities
 
