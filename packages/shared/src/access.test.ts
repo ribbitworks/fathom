@@ -10,7 +10,6 @@ import {
   permissionGrid,
   permissionLabel,
   permissionSchema,
-  sameGrants,
   startingRoles,
   withImplied,
   mostSensitive,
@@ -97,19 +96,6 @@ describe("withImplied", () => {
     expect(
       withImplied(["people:edit", "retired:permission", "plan:view"]),
     ).toEqual(["plan:view", "people:view", "people:edit"]);
-  });
-});
-
-describe("sameGrants", () => {
-  it("holds lists of the same permissions alike, whatever their order", () => {
-    expect(
-      sameGrants(["plan:view", "plan:edit"], ["plan:edit", "plan:view"]),
-    ).toBe(true);
-  });
-
-  it("tells apart lists that differ in a permission or in length", () => {
-    expect(sameGrants(["plan:view"], ["plan:edit"])).toBe(false);
-    expect(sameGrants(["plan:view"], ["plan:view", "plan:edit"])).toBe(false);
   });
 });
 

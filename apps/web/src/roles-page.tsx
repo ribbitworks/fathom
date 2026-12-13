@@ -14,7 +14,7 @@ import {
   roleRequestSchema,
   roleSchema,
   type RoleSummary,
-  sameGrants,
+  sameItems,
   startingRoles,
   withImplied,
 } from "@fathom/shared";
@@ -226,7 +226,7 @@ function RoleForm({
     starting !== undefined &&
     name === starting.template.name &&
     description === starting.template.description &&
-    sameGrants(granted, starting.template.permissions);
+    sameItems(granted, starting.template.permissions);
   // A change to a role that changes what some account may do is confirmed first.
   const submit = form.handleSubmit(async (details) => {
     if (dialog.kind === "edit" && effects === null) {
@@ -352,7 +352,7 @@ function RoleForm({
               )}
               <Button
                 variant="default"
-                disabled={busy || sameGrants(granted, first)}
+                disabled={busy || sameItems(granted, first)}
                 onClick={() => {
                   setGranted([...first]);
                 }}

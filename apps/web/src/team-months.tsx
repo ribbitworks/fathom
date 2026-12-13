@@ -16,13 +16,14 @@ import {
   type Show,
   type TeamMonths,
   teamMonthsSchema,
+  sameItems,
 } from "@fathom/shared";
 import { VisuallyHidden } from "@mantine/core";
 import { queryOptions } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { getJson } from "./api.ts";
 import type { CellChange } from "./cell-kinds.tsx";
-import { editedDraft, lastMaker, noDrafts, sameItems } from "./drafts.ts";
+import { editedDraft, lastMaker, noDrafts } from "./drafts.ts";
 import { cellColumn, fieldColumn } from "./grid-columns.tsx";
 import {
   type CellRecord,
