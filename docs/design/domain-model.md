@@ -4,7 +4,7 @@ category: "Domain"
 audience: "Contributors"
 applies_to: ["packages/shared/src/**", "packages/db/**", "apps/server/src/**"]
 dependencies: ["docs/product/domain.md", "docs/product/roles.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Fathom: Domain Model
@@ -26,7 +26,7 @@ Fathom in one picture: what's planned, when it ships, and who works on it. Each 
 ![How Fathom's records fit together](../help/diagrams/how-fathom-fits-together.svg)
 
 - **Plan:** projects and proposals are for customers. A project is committed work, and a proposal is work offered to a customer that may or may not be won. Both name the features they need, and a feature ships in a cycle of a release.
-- **People:** people are on feature teams, which deliver features, and are allocated to features and activities month by month.
+- **People:** people are allocated to features and activities month by month, which puts them on the feature teams that deliver that work.
 - **Activities:** work that isn't a feature, such as release testing, each in one release or one project, done by a feature team.
 
 A feature needs none of these links: one with no project or proposal is an idea not yet committed to anything.
@@ -178,7 +178,7 @@ Percentages are whole.
   - **Clearing:** the flag cannot be cleared while anyone reports to its person, now or from a later date, or while a planned hire not yet filled names them.
 - **Removing:** a person entered by mistake is removed as a draft, approved like any other, with their allocations, as [Allocation](#allocation) sets out. Removing is refused, when drafted and again when approved, for anyone who:
   - is or was anyone's manager, live or in a draft, since past lines are kept
-  - leads a feature team, today, later or in a draft, or is named as a member in a team's draft
+  - leads a feature team, today, later or in a draft
   - is named by a planned hire, live or in a draft, as its manager or as the person who filled it
   - is named by any record, live or in a draft
 
@@ -198,23 +198,24 @@ Percentages are whole.
 
 ### Feature Teams
 
-- **Feature team:** Links a set of features and activities to its members. Membership is separate from reporting lines.
+- **Feature team:** Links a set of features and activities to the people and planned hires who work on them. Membership is separate from reporting lines.
   - **Name:** required, up to 60 characters and unique ignoring letter case, since one person may lead several teams and leads change.
   - **Colour:** optional, from the palette, for the feature team chart. Its name and colour each keep one value, not dated.
-  - **Disbanded:** from the first month with none of its members from then on, worked out from its membership records and not stored. A team that has never had a member has not disbanded, and one that disbanded comes back if someone joins it.
+  - **Disbanded:** from the first month with none of its members from then on, worked out from its membership and people's end dates, and not stored. A team that has never had a member has not disbanded, and one that disbanded comes back if someone is allocated to its work again.
 - **Feature team lead:** Records who leads a feature team, a person or a planned hire, or that no one does, from a given date, in force until the team's next record, so past and planned leads are kept.
-  - **Who may lead:** the lead is optional, and is one of the team's members on that date, so their time counts in its capacity. On a day they are not, the team has no lead. A lead chosen who is not a member joins the team in the same draft.
+  - **Who may lead:** the lead is optional, and need not be allocated to the team's work, so a lead's time counts in its capacity only through their allocations.
   - **No lead:** a team with no lead is marked, since its features then have no owner.
-- **Feature team membership:** Records that a person or a planned hire joins or leaves a feature team from a given date, never both in one record, in force until their next record for that team. Past memberships are kept, as reporting lines are, and future-dated records represent planned changes.
+  - **Planned hires:** a planned hire leads a team as a person does, through the same drafts, and is named by its name, or by its ID when it has none.
+    - **From its Expected month:** it leads a team from the first day of its Expected month, never before. It has no end date, so it never stops leading on one.
+    - **Its days are General:** the day a change of lead between planned hires gives is General, since it reveals no person's Personal details, so any role that edits feature teams chooses it, before or after today, and every reader of a team's draft sees it. It is held apart from people's days, and a refusal names the Expected month, never the target date.
+    - **With a person:** a change of lead to or from a person, judged by the live lead and the new one, is a person's change: its day is held with people's, in Feature team dates' class, and needs Personal details to choose. So too the day a hire took over from a person as the lead, read from the team as approved: it is also the day the person stopped leading, so only readers of Feature team dates' class are given it.
+    - **Which hires:** a filled hire, or one drafted to be removed unless the removal was rejected, can't lead a team.
+    - **Removing:** removing a hire is refused, when drafted and again when approved, while it leads a team, today, later or in a draft. Approving its removal clears it as a past lead.
+    - **Filling:** filling a hire carries any lead to its person, as [Planned Hires](#planned-hires) sets out.
+- **Feature team membership:** Worked out from allocations, never entered or drafted. A person or planned hire is on a feature team in each month one of their approved allocations to the team's features or activities holds a share above zero, whatever the work's status, so a Possible feature's allocation counts too.
   - **Several teams:** a person or planned hire may be on several feature teams at once.
-  - **Planned hires:** a planned hire joins, leaves and leads teams as a person does, through the same drafts, and is named by its name, or by its ID when it has none.
-    - **From its Expected month:** it joins a team from the first day of its Expected month, never before, and counts in a team's capacity from then. It may leave earlier, as when its target date moves later. It has no end date, so it never leaves on one.
-    - **Its days are General:** the days a change dating only planned hires gives are General, since they reveal no person's Personal details, so any role that edits feature teams chooses them, before or after today, and every reader of a team's draft sees them. They are held apart from people's days, and a refusal names the Expected month, never the target date.
-    - **With a person:** a change that also dates a person, as when a hire takes over from a person as the lead, judged by the live lead and the new one, is a person's change: every day it gives is held with people's, in Feature team dates' class, and needs Personal details to choose. So too the day a hire took over from a person as the lead, read from the team as approved: it is also the day the person stopped leading, so only readers of Feature team dates' class are given it.
-    - **Which hires:** a filled hire, or one drafted to be removed unless the removal was rejected, can't join or lead a team.
-    - **Removing:** removing a hire is refused, when drafted and again when approved, while it leads a team, today, later or in a draft, or a team's draft names it as a member. Approving its removal takes it off its teams, recording the change, and clears it as a past lead.
-    - **Filling:** filling a hire carries its teams and any lead to its person, as [Planned Hires](#planned-hires) sets out.
-  - **Leaving:** once someone's end date has passed, they are off every feature team from the next day. They no longer count as a member, a team they led has no lead, and their past membership is kept.
+  - **By month:** membership changes on the first day of a month, as allocations do, and past and planned months are kept with the allocations.
+  - **Leaving:** once someone's end date has passed, they are off every feature team. A team they led has no lead.
 
 ### Planned Hires
 
@@ -226,19 +227,18 @@ Percentages are whole.
   - **A planned manager:** its flag cannot be cleared, nor the hire removed, while a planned hire not yet filled, live or in a draft, reports to it. A planned team has no name until its planned manager is filled.
   - **Columns:** it has values for the columns it shares with people. Every column added to People is offered on planned hires too, with no setting to switch it off. People's End column is not offered.
   - **Optional values:** every value is optional on a hire, even where People requires it.
-  - **Removing:** a hire is cancelled by removing it, which removes its allocations in the same draft and takes it off its feature teams, as [Feature team membership](#feature-teams) sets out. The change history keeps it.
+  - **Removing:** a hire is cancelled by removing it, which removes its allocations in the same draft, and so takes it off its feature teams, as [Feature team membership](#feature-teams) sets out. The change history keeps it.
   - **Filling:** links the hire to the person who fills it, a new person or one already in Fathom, as one draft, approved or rejected whole. Once filled, it leaves People.
     - **Which hires:** only a hire in a state meaning Open, with no rejected draft, can be filled. A person may fill several over time, but not a second while the hire they filled before has not started.
     - **A new person:** takes the hire's position, the manager chosen and the hire's values in the shared columns, and is asked for any value People requires that the hire has none for.
     - **Someone already in Fathom:** changes only their position, to the hire's, and their manager, from the day given. Given no manager, they keep their own, and one already reporting to the manager chosen keeps their line.
     - **The manager chosen:** becomes the hire's too when the fill is approved.
     - **Managers:** a hire whose manager is still a planned hire needs a person chosen as manager. Filling a planned manager moves the planned hires that report to it to the person who fills it, in the same draft, and flags that person as a manager.
-    - **Feature teams:** approving a fill gives the person the hire's feature teams and leads, as one change to each team. Nothing changes on the teams until then, and rejecting or discarding the fill leaves them as they were.
-      - **The day:** each of the hire's membership and lead records in force on the day of approval or later becomes the person's, from the latest of its own day, the person's start date and the day of approval, so no earlier day changes. The hire's own records end from that day. A team the hire leaves before then carries nothing.
-      - **Already on the team:** a person on one of the hire's teams on the day of approval or later keeps their own records there, and the hire's end.
-      - **The lead:** a lead the hire holds passes to the person only for the days they are on the team, by the records carried or by their own. The team has no lead before they join it or after they leave it, so a lead is always a member.
-      - **Refused:** a fill is refused, when drafted and again when approved, while a team's draft names the hire or is of a team the hire is on or leads on that day or later, submitted or not. Approving such a team draft together with the fill approves the team draft first. A fill is also refused when it would put the person on a team, or leading one, after their end date; at drafting, only for a drafter who sees end dates, so the refusal never tells anyone else when the person leaves.
-    - **Approving:** a fill that changes a person names who fills the hire, so it needs an Approver who sees the classes of start and end dates. A fill carrying feature teams gives the person days on them, which can reveal their start date, so it needs an Approver who sees feature teams, Personal details and Feature team dates' class. Approving, rejecting or resending any part of a fill does so for all of it.
+    - **Feature teams:** approving a fill gives the person the teams the hire leads, as one change to each team. Nothing changes on the teams until then, and rejecting or discarding the fill leaves them as they were.
+      - **The day:** each of the hire's lead records in force on the day of approval or later becomes the person's, from the latest of its own day, the person's start date and the day of approval, so no earlier day changes. The hire's own records end from that day. A team the hire stops leading before then carries nothing.
+      - **Allocations:** a hire with allocations can't be filled, as [issue #278](https://github.com/ribbitworks/fathom/issues/278) sets out, so a fill never carries the teams the hire is on.
+      - **Refused:** a fill is refused, when drafted and again when approved, while a team's draft makes the hire its lead or is of a team the hire leads on that day or later, submitted or not. Approving such a team draft together with the fill approves the team draft first. A fill is also refused when it would have the person lead a team after their end date; at drafting, only for a drafter who sees end dates, so the refusal never tells anyone else when the person leaves.
+    - **Approving:** a fill that changes a person names who fills the hire, so it needs an Approver who sees the classes of start and end dates. A fill carrying a lead gives the person a day they start leading, which can reveal their start date, so it needs an Approver who sees feature teams, Personal details and Feature team dates' class. Approving, rejecting or resending any part of a fill does so for all of it.
     - **Discarding:** discarding one record's part of a fill takes the fill out of its other drafts, keeping their other changes. Discarding on the Drafts page discards the whole fill.
   - **While a fill waits:** what it sets is held, so a hire with a fill waiting cannot be named as another hire's manager, and a hire it moves cannot be removed. Approving refuses a fill whose person has left by then.
 - **Hiring state:** A choice in the built-in list of hiring states, a list with meanings, each meaning Proposed, Open, Hired, or Left. There is no state for someone who has not yet started.
@@ -270,10 +270,10 @@ Each built-in detail starts in a class, and those that can move are kept in whic
 | Class | Built-in details it starts with |
 | --- | --- |
 | General | Name, ID, today's position, current manager, team, feature teams, and assignments |
-| Personal | Start and end dates, so people not yet started and people who have left; past managers and the dates reporting lines changed; the dates people join and leave feature teams, but not planned hires'; past values, a person's positions and manager flags before those in force today; discussions of people and planned hires |
+| Personal | Start and end dates, so people not yet started and people who have left; past managers and the dates reporting lines changed; the dates people start and stop leading feature teams, but not planned hires'; past values, a person's positions and manager flags before those in force today; discussions of people and planned hires |
 | Confidential | Future-dated reorganizations; planned values, a person's positions and manager flags from a later day; and the hiring plan |
 
-- **Can move:** start date, end date, past managers with their dates, the dates people join and leave feature teams, future-dated reorganizations, past and planned values, the hiring plan, and person discussions. Position and Hiring state move with their lists.
+- **Can move:** start date, end date, past managers with their dates, the dates people start and stop leading feature teams, future-dated reorganizations, past and planned values, the hiring plan, and person discussions. Position and Hiring state move with their lists.
 - **Never move:** name, ID, current manager, team, feature teams and assignments stay General, since every page finds its rows by them.
 - **Stay General:** which feature teams someone was on, month by month, and past counts of reports by manager.
 - **Confidential runs out:** a future-dated reorganization becomes the org chart on its date, a planned value becomes today's on its day, and a planned hire becomes a person once filled.
@@ -489,8 +489,8 @@ erDiagram
   - A draft that others use is rejected only together with them, or once they no longer use it.
   - It cannot be discarded, nor its adding undone, while others use it, except that discarding a list drafted to be added discards its choices' drafts, and discarding a schedule drafted to be added discards its cycles' and releases' drafts, whoever made them, and removing a project discards its new milestones' drafts. Only the draft asked for is checked, as the second exception under [Discarding a draft](../product/roles.md#approving) sets out.
   - A column on any table but People drafted to be added with a new list takes the list and its choices with it: adding them is one change, undone together, and discarding the draft of the last such column drawing on the list, whether the one it was made with or another since, discards the list's, unless anything changed the list since it was made.
-- **Rejected removals:** a record whose removal was rejected stays until its draft is discarded or sent again, whatever its kind. So others may still link to it, unless the link is kept on it, as a project's features are: a person may still manage, a planned hire join or lead a team, a feature team be given to a feature, and a list or choice be chosen. It still keeps what it names, or the project it belongs to, from being removed, and counts in drafted dates and months.
-- **Feature teams:** a team's name, lead and member changes make one draft, approved or rejected together. Someone approved to join or leave on a day that comes while the draft waits does so in the draft too, so it changes only those its makers added or removed.
+- **Rejected removals:** a record whose removal was rejected stays until its draft is discarded or sent again, whatever its kind. So others may still link to it, unless the link is kept on it, as a project's features are: a person may still manage, a planned hire lead a team, a feature team be given to a feature, and a list or choice be chosen. It still keeps what it names, or the project it belongs to, from being removed, and counts in drafted dates and months.
+- **Feature teams:** a team's name and lead changes make one draft, approved or rejected together. Its colour is set at once, never drafted.
 - **Lists:** a list cannot be drafted to be removed while its choices or their order have drafts, and the choices of a list drafted to be removed cannot be changed. A restored choice keeps its place in the order.
 - **Undo:** takes back an edit to a draft. Approving and rejecting are not undone: an approved change is changed by a new draft, and a rejected draft by changing it.
 - **Change history:** records every edit to a draft, and every approval and rejection. It cannot stop a change, so it does not replace approval.

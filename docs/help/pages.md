@@ -12,7 +12,7 @@ This page lists every page of Fathom. It says what each is for, where it is, and
   - **View Plan**, for example, is the **View** box in the **Plan** row.
   - **Edit** brings **View** with it, so a role that edits an area sees it too.
 - **Personal details:** **View Personal details** is the **View** box in the **Personal** row under **Data classification**, and **View Confidential data** is the **View** box in the **Confidential** row.
-  - Some pages need **View Personal details**, since they show when people start and leave, and the months they join and leave teams.
+  - Some pages need **View Personal details**, since they show when people start and leave, and the days they start and stop leading teams.
   - Those dates are Personal unless someone moves them to another class. If they're moved, these pages need the class the dates are in instead. See [Data classes](data-classes.md).
 - **Starting roles:** Fathom starts with nine roles, one for each kind of work. The lists below say which of them see each page. These roles can be changed, and others made, so check a role's own boxes on the Roles page.
 

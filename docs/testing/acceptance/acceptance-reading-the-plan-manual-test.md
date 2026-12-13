@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-feature-colours-manual-test.md", "docs/help/working-as-a-team-member.md", "docs/help/working-as-an-executive.md", "docs/product/roles.md"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Acceptance, Reading the Plan
@@ -252,20 +252,20 @@ Run the test cases in order, in about 30 minutes, straight after [Feature Colour
 
 - [ ] `2F64` Choose **Feature teams** in the teams switch.
   - **Expected:**
-    - `Tide team` is led by `Ada Quill`, with `Bram Oakes` and `Cleo Marsh` under her.
-    - `Harbour team` is led by `Dara Finch`, with `Bram Oakes` and `Emil Stone` under her.
+    - `Tide team` is led by `Ada Quill`, with no card under hers.
+    - `Harbour team` is led by `Dara Finch`, with no card under hers.
   - **Notes:**
 
 - [ ] `FEB7` Select the right arrow, **Next month**, once.
   - **Expected:**
     - The **Date** box shows the first day of next month.
-    - `Freya Holt` is under `Tide team` too.
+    - `Cleo Marsh` is under `Tide team`, since she is allocated to its feature from then.
   - **Notes:**
 
 - [ ] `E5B0` Select **Today**.
   - **Expected:**
     - The **Date** box shows today.
-    - `Freya Holt` is not under `Tide team`.
+    - `Cleo Marsh` is not under `Tide team`.
   - **Notes:**
 
 - [ ] `A329` Select the **Capacity** page in the left-hand menu, then the **Allocations** tab.

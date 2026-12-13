@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-workforce-administrator.md", "docs/product/roles.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Workforce Administrator Workflows
@@ -16,7 +16,7 @@ Verifies the jobs of [Working as a Workforce Administrator](../help/working-as-a
 - The role the **Overview** says the account is acting as, and its link to People.
 - Keeping people current: a leaving date and a new manager.
 - Planning the hiring: requesting a hire and marking one approved to hire.
-- Keeping the feature teams current: moving someone to another team from next month.
+- Keeping the feature teams current: renaming a team.
 - Setting up the choices people pick from: adding a choice and retiring one.
 - Setting the working time: the hours a day.
 
@@ -256,106 +256,74 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - A yellow **Retired** box is after its name.
   - **Notes:**
 
-### WORKFORCE-06: Someone Moves to Another Feature Team From Next Month
+### WORKFORCE-06: A Feature Team Is Renamed
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as WORKFORCE-05.
 
 **Preconditions:** None beyond WORKFORCE-05.
 
-- [ ] `8D15` Select the **Capacity** page in the left-hand menu, then the **Feature teams** tab.
-  - **Expected:** The page is headed **Capacity**, with **Feature teams** chosen in its tabs.
+- [ ] `2CF3` Select the **Org chart** page in the left-hand menu, and choose **Feature teams** in the teams switch.
+  - **Expected:** The chart shows the feature teams side by side.
   - **Notes:**
 
-- [ ] `D898` Select **Feature team** in the Group by menu.
-  - **Expected:** The rows are grouped under the feature teams, then **No feature team**.
-  - **Notes:**
-
-- [ ] `359F` Scroll to the 'Identity' group, and note the name in its first row: the mover.
-  - **Expected:** The mover's cell in the current month names 'Identity'.
-  - **Notes:**
-
-- [ ] `D3ED` Select **None** in the Group by menu.
-  - **Expected:** There are no group names.
-  - **Notes:**
-
-- [ ] `1780` Type the mover's name in the search box.
-  - **Expected:** Only the mover's row is listed.
-  - **Notes:**
-
-- [ ] `4BE6` Select the mover's cell in the month after the current month.
-  - **Expected:** The cell has a blue outline.
-  - **Notes:**
-
-- [ ] `C94D` Press Delete.
+- [ ] `EE64` Select the Feature teams button, then 'Identity'.
   - **Expected:**
-    - The row isn't tinted.
-    - In the cell and every cell to its right, 'Identity' has a hollow violet dot before it, and is struck through.
-    - The current month's cell names 'Identity', with no dot.
+    - The team panel opens, titled 'Identity'.
+    - **Name** has a change button.
+    - **Members** has none.
   - **Notes:**
 
-- [ ] `327F` Press Enter.
-  - **Expected:** The team list opens.
-  - **Notes:**
-
-- [ ] `704F` Type `Pay`, then press Tab.
+- [ ] `0E1C` Select the change button in the **Name** row, replace the name with `Identity and access`, and press Enter.
   - **Expected:**
-    - The team list closes.
-    - From the cell selected on, each cell names 'Payments core' after a hollow violet dot.
-    - A light green Live row is under the mover's row.
+    - **Name** reads `Identity and access`, after a hollow violet dot.
+    - Under it, a green dot is before 'Identity'.
   - **Notes:**
 
-- [ ] `CA86` Run Submit.
+- [ ] `5094` Run Submit.
   - **Expected:** The **Private** button is gone.
   - **Notes:**
 
-### WORKFORCE-07: The Move Is Approved and Shows on Capacity
+### WORKFORCE-07: The Rename Is Approved and Shows on Capacity
 
-**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as WORKFORCE-06. Step `2A2C` signs in as another account.
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as WORKFORCE-06. Step `C60D` signs in as another account.
 
-**Preconditions:** WORKFORCE-06 done, with the mover's name noted.
+**Preconditions:** WORKFORCE-06 done.
 
-- [ ] `2A2C` Sign out, and sign in as the Engineering Director, `engineering.director@fathom.test`.
+- [ ] `C60D` Sign out, and sign in as the Engineering Director, `engineering.director@fathom.test`.
   - **Expected:** The top bar's right end reads "Engineering Director".
   - **Notes:**
 
-- [ ] `4DCA` Select the **Drafts** page in the left-hand menu.
+- [ ] `73C7` Select the **Drafts** page in the left-hand menu.
   - **Expected:** The **Drafts** page opens, with **To decide** chosen beside the page's title.
   - **Notes:**
 
-- [ ] `9AF6` Clear the search box, and type the mover's name.
-  - **Expected:** Two rows are listed, each with **Type** "Feature team" and a tick box:
-    - one whose **Record** reads 'Payments core', whose **What changes** adds the mover to **Members**
-    - one whose **Record** reads 'Identity'
+- [ ] `E188` Clear the search box, and type `Identity`.
+  - **Expected:**
+    - One row is listed, with **Type** "Feature team" and a tick box.
+    - Its **What changes** sets **Name** to "Identity and access".
   - **Notes:**
 
-- [ ] `F1BE` Tick the 'Payments core' row's tick box.
-  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 1 draft…**.
+- [ ] `DA49` Tick that row's tick box, then select **Approve 1 draft…** at the right of the page's heading.
+  - **Expected:** A dialog titled "Approve 1 draft?" opens.
   - **Notes:**
 
-- [ ] `4801` Tick the 'Identity' row's tick box.
-  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 2 drafts…**.
-  - **Notes:**
-
-- [ ] `BD38` Select **Approve 2 drafts…** at the right of the page's heading.
-  - **Expected:** A dialog titled "Approve 2 drafts?" opens.
-  - **Notes:**
-
-- [ ] `9AD4` Select **Approve** in the dialog.
+- [ ] `E251` Select **Approve** in the dialog.
   - **Expected:**
     - The dialog closes.
-    - A notification says "Approved 2 drafts."
+    - A notification says "Approved 1 draft."
   - **Notes:**
 
-- [ ] `7E0F` Select the **Capacity** page in the left-hand menu, then the **Feature teams** tab.
+- [ ] `7295` Select the **Capacity** page in the left-hand menu, then the **Feature teams** tab.
   - **Expected:** The page is headed **Capacity**, with **Feature teams** chosen in its tabs.
   - **Notes:**
 
-- [ ] `5EC1` Type the mover's name in the search box.
+- [ ] `0613` Type `Identity` in the search box.
   - **Expected:**
-    - Only the mover's row is listed, with no tint.
-    - The current month's cell names 'Identity', with no dot.
-    - The next month's cell names 'Payments core', with no dot.
+    - The rows listed name 'Identity and access' in the current month, with no dot.
+    - No cell names 'Identity' alone.
   - **Notes:**
+
+**Afterwards:** Clear the search box.
 
 ### WORKFORCE-08: A Planning Setting Is Changed and Approved
 

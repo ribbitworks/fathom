@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-an-engineering-manager.md", "docs/product/roles.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Engineering Manager Workflows
@@ -15,7 +15,7 @@ Verifies the workflows of [Working as an Engineering Manager](../help/working-as
 
 - The role the Overview says the Engineering Manager is acting as, and its link to Capacity's feature teams.
 - Estimating a feature, seeing what each cycle holds, and giving a feature that isn't staffed a team.
-- Putting someone on a feature team from a month ahead, approved by a Project Manager, and changing a team's lead.
+- Putting someone on a feature team from a month ahead by allocating them, approved by a Project Manager, and changing a team's lead.
 - Finding who is over or under allocated, and allocating someone under from a month's cell.
 - Finding a team on the org chart, and seeing one alone and on an earlier date.
 
@@ -66,35 +66,22 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
 - [ ] `3DCD` Type `Candice` in the search box.
   - **Expected:**
     - Only the row of 'Candice Swift' is listed.
-    - No cell in her row names a team.
+    - No cell in her row names 'Payments core'.
+    - Pointed at, her cells show no pencil.
   - **Notes:**
 
-- [ ] `5E92` Select her cell two months after the current month, and press Enter.
-  - **Expected:** The team list opens, with no team shown as chosen.
+- [ ] `5E92` Select the **Allocations** tab, search for `Candice`, point at her cell two months after the current month, and select its pencil.
+  - **Expected:** **New allocation** opens beside the table, with **From** reading that month.
   - **Notes:**
 
-- [ ] `03CF` Type `Payments`, and press Tab.
+- [ ] `03CF` Choose 'Offline Sync' in **Work**, choose **25%**, and select **Add**.
   - **Expected:**
-    - The team list closes.
-    - From the cell selected on, each cell names 'Payments core' after a hollow violet dot.
-    - The cells before the one selected name no team.
-    - The row is faintly yellow.
-    - A light green Live row is under it.
+    - The form closes.
+    - From that month on, her row shows 'Offline Sync' at 25%, after a hollow violet dot.
   - **Notes:**
 
-- [ ] `DBC1` Select the **Org chart** page in the left-hand menu.
-  - **Expected:** The chart opens.
-  - **Notes:**
-
-- [ ] `F5E0` Choose **Feature teams** in the teams switch.
-  - **Expected:** The chart shows the feature teams side by side.
-  - **Notes:**
-
-- [ ] `D737` Select the Feature teams button, then 'Payments core'.
-  - **Expected:**
-    - The team panel is titled 'Payments core'.
-    - 'Candice Swift' is in the **Members** row, with a hollow violet dot before her name.
-    - Her name is followed in grey by "from" and the first day of the month two months after the current one.
+- [ ] `6918` Select the **Feature teams** tab, and search for `Candice`.
+  - **Expected:** No cell in her row names 'Payments core' yet.
   - **Notes:**
 
 - [ ] `F14B` Run Submit.
@@ -111,8 +98,7 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
 
 - [ ] `FCC5` Type `Candice Swift` in the search box.
   - **Expected:**
-    - One row is shown, whose **Record** reads 'Payments core', with **Type** "Feature team".
-    - Its **What changes** adds "Candice Swift" to **Members**.
+    - One row is shown, whose **Record** reads "Candice Swift on Offline Sync", with **Type** "Allocation".
     - The row has a tick box.
   - **Notes:**
 
@@ -136,7 +122,15 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
 
 **Preconditions:** Signed out of the Project Manager, and signed in with this account.
 
-- [ ] `825A` Select the **Capacity** page in the left-hand menu, then the **Allocations** tab.
+- [ ] `5768` Select the **Capacity** page in the left-hand menu, then the **Feature teams** tab, and search for `Candice`.
+  - **Expected:** From two months after the current month on, her cells name 'Payments core', with no dot.
+  - **Notes:**
+
+- [ ] `BE3E` Clear the search box.
+  - **Expected:** Every row is listed again.
+  - **Notes:**
+
+- [ ] `825A` Select the **Allocations** tab.
   - **Expected:** **Allocations** is chosen in the **Capacity** page's tabs.
   - **Notes:**
 

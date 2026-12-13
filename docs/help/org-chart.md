@@ -5,7 +5,8 @@ The **Org chart** draws everyone as cards, one for each person. It draws reporti
 ## What to Know First
 
 - **Reporting teams:** a reporting team is a manager and the people who report to them. **Reporting teams** shows who reports to whom.
-- **Feature teams:** a feature team is a group that works on features together, whoever its members report to. One member, the feature lead, leads the team's work. **Feature teams** shows each team under its lead. A planned hire can be on a team, or lead one, before anyone fills it.
+- **Feature teams:** a feature team is a group that works on features together, whoever its members report to. Its feature lead leads the team's work. **Feature teams** shows each team under its lead. A planned hire can be on a team, or lead one, before anyone fills it.
+- **Who is on a team:** someone is on a feature team in each month they're allocated to one of its features or activities. You don't add people to a team here: you allocate them on **Capacity**. See [Capacity](capacity.md#put-someone-on-a-feature-team).
 - **Drafts:** most changes you make here are drafts. Nobody else sees them until you submit them from **Private** in the top bar, and they go live once someone approves them. See [Drafts](drafts.md).
 
 ## Main Tasks
@@ -81,23 +82,26 @@ You're done when the card shows the new name with a hollow violet dot, or the ne
 1. Choose **Feature teams** in the switch.
 1. Select the **Feature teams** button.
 1. Choose the team. Its panel opens beside the chart. You can also select the team's name on its lead's card.
-1. Point at what you want to change: **Name**, **Colour**, **Feature lead** or **Members**.
+1. Point at what you want to change: **Name**, **Colour** or **Feature lead**.
 1. Select the pencil that shows at its right.
 1. Make the change.
 
-In **Feature lead** and **Members**, each person shows their position and their team, or whom they report to, so you can tell apart two people with the same name.
+**Members** and **Planned hires** list who is on the team on the date shown. They have no pencil, since allocations decide them.
 
-**Feature lead** and **Members** offer people first, then planned hires, each with when it's expected, such as **Software Engineer, expected Mar 2027**. A planned hire joins a team as a person does, from the date shown. A planned hire you make the lead joins the team too. A planned hire you add shows under **Planned hires**, below **Members**, which has no pencil of its own: to take one off, change **Members**.
+In **Feature lead**, each person shows their position and their team, or whom they report to, so you can tell apart two people with the same name. It offers people first, then planned hires, each with when it's expected, such as **Software Engineer, expected Mar 2027**. The lead doesn't have to be on the team.
 
-A planned hire you can't choose yet is greyed out, with why, such as **Can't join before May 2027**. To add it, show a date from that month on.
+A planned hire you can't choose yet is greyed out, with why, such as **Can't lead before May 2027**. To choose it, show a date from that month on.
 
 If Fathom refuses a change, the list opens again with your choice, and the reason shows in red under it. Nothing is saved. Change your choice, or press Esc to put the row back.
 
 To add a feature team:
 
 1. Open the **Feature teams** button's menu, and select **New feature team**.
-1. Fill in the panel.
+1. Type the team's **Name**.
+1. Choose its **Feature lead**, or leave it empty.
 1. Select **Add**.
+
+Then give the team its features and activities, and allocate people to them.
 
 To remove a feature team, select **Remove feature team** at the foot of its panel.
 
@@ -114,7 +118,7 @@ The chart can show another day, in the past or the future. Your role needs to se
 
 On any date but today, a change you make starts on the day shown:
 
-- In **Feature teams**, you can change a team's members or lead, or add a team, on a later day, or on an earlier one if your role changes Personal details.
+- In **Feature teams**, you can change a team's lead, or add a team, on a later day, or on an earlier one if your role changes Personal details.
 - In **Reporting teams**, you can change someone's manager on an earlier day, if your role changes Personal details, or on a later day, to plan a reorganization, if your role changes Confidential data too.
 - You can change a team's name or colour, or remove a team, only on today's chart.
 
@@ -133,7 +137,7 @@ You're done when the chart shows the day you chose.
 - **A red Left box** after a name means the person has left. Only roles that see Personal details see it.
 - **People who have left** are off the chart, as they are on People. For roles that see Personal details, a manager who has left stays while people still report to them. To see the others, select **Views**, then **Show departed**, at the bottom of the menu. Each shows under the manager they last reported to. Only roles that see Personal details have it.
 - **A light green card**, faded, with a dashed edge, shows where someone is now, when a draft moves them to another manager.
-- **from** and a day, after a member's name in a team's panel, says when a drafted change takes effect, if that's not the date shown.
+- **from** and a day, after the lead in a team's panel, says when a drafted change of lead takes effect, if that's not the date shown.
 
 ## Where Changes Go
 

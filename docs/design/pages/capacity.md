@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/capacity.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Fathom: Capacity Page
@@ -16,7 +16,7 @@ Capacity shows who is on which feature team and who is allocated to what, month 
 ## Tabs and Access
 
 - **Tabs:** Feature teams and Allocations, kept in the address, in the page's heading. A role sees the tabs it may; a role that sees one sees it alone, with no tabs, and a role that sees none has no page.
-- **Feature teams:** needs View Feature teams and Personal details, since it shows the months people join and leave teams.
+- **Feature teams:** needs View Feature teams and Personal details, since it shades the months outside people's employment.
 - **Allocations:** needs View Allocations, plus View Feature teams, View People and Personal details.
 - **Planning settings:** a plain link at the right of the heading opens [Planning settings](administration.md#planning-settings), for a role that opens it. A tab shows something in place, so the link isn't among the tabs.
 - **The last view:** the page opens on the tab and view it last showed, as [The last view](../../standards/ui-conventions/tables.md#tables) sets out. Each tab has its own saved views.
@@ -29,7 +29,7 @@ Feature teams and Allocations are one month grid, on the shared table, with the 
 - **Shared table:** grouped one level deep, since each row is made for its group.
 - **Rows:** one per person and planned hire, frozen on the left, in one list at first; Group by offers None, Manager and Feature team, and Allocated to on Allocations.
   - Planned hires are named by their position and ID in grey when they have no name, and their months before the one they're expected in are shaded. Allocations is read only but for New allocation and an allocation's details, for roles that allocate.
-  - Planned hires sit under their manager by Manager. By Feature team, a hire sits under each team it is on in the months shown, as a person does, and its cells on Feature teams name its teams from the month it joins. Allocations also puts it under No feature team for the months it's on none, as it does a person.
+  - Planned hires sit under their manager by Manager. By Feature team, a hire sits under each team it is on in the months shown, as a person does, and its cells on Feature teams name its teams from the first month it's allocated to their work. Allocations also puts it under No feature team for the months it's on none, as it does a person.
   - A group's heading counts each kind it holds, as People's count does, such as 2 people, 1 planned hire.
   - A role that doesn't see People has no planned hires' rows.
 - **Months:** whole quarters, from the quarter holding the month a year back to the quarter holding the month eleven months ahead; months outside employment are shaded.
@@ -42,7 +42,7 @@ Feature teams and Allocations are one month grid, on the shared table, with the 
   - **Grouped:** someone under two groups is counted once.
   - That month's heading is filled in the accent colour, as the strip's chosen quarter is.
   - **‹** and **›** step a quarter from that month.
-- **Drafts:** marks as [Month grids](../../standards/ui-conventions/dates-timelines-and-boards.md#timelines) sets out, carried by each team's or feature's line.
+- **Drafts:** on Allocations, marks as [Month grids](../../standards/ui-conventions/dates-timelines-and-boards.md#timelines) sets out, carried by each feature's line. Feature teams shows the teams as approved allocations make them, with no drafts.
 - **Filter across the grid:** a button after the search box, Feature teams on Feature teams and Allocations on Allocations, opens a filter of the choices its months' filters offer: every feature team, or everything someone is allocated to, as [Filtering across a table](../../standards/ui-conventions/tables.md#tables) sets out.
   - It keeps the rows with a chosen one in any month of the grid, or, with No feature team or Not allocated, those with none in any month. On Allocations, a row under a group counts only that group's months, as its cells do.
   - It reads every month of the grid, not only those in view, so scrolling never changes the rows.
@@ -50,20 +50,17 @@ Feature teams and Allocations are one month grid, on the shared table, with the 
   - The view and the address keep it as the filter `any-month`, with a pill such as Feature team: Payments core, or Allocated to: Offline Sync. Allocations offers an activity by its name and its project or release, such as General (Crane Control).
 - **Export:** the Export icon in the page's heading saves either tab's grid as a file, as [Exporting](../../standards/ui-conventions/tables.md#exporting) sets out, with a column per month of the grid.
   - A month's cell holds what its cell shows: the feature teams, or each allocation as its work and share, such as Checkout 50%, joined by a semicolon, with Not employed first in a month outside employment.
-  - Every column is General, but the months are made from people's start and end dates, and Feature teams' from their feature team dates too. The export names those details at the classes set on Data classes, asking first when any is Personal or Confidential, and the server records them as held, as Allocations or Feature teams, whatever the page sends.
+  - Every column is General, but the months are made from people's start and end dates, and Feature teams' are recorded with Feature team dates too. The export names those details at the classes set on Data classes, asking first when any is Personal or Confidential, and the server records them as held, as Allocations or Feature teams, whatever the page sends.
   - To a role that sees the hiring plan, planned hires' rows are the plan, as on People, so a file holding one names the hiring plan too; the server refuses it to a role that doesn't see the plan.
   - The file is named for the grid, such as fathom_allocations-by-month_engineering-manager_drafts-and-live_2027-03-31.csv.
 
 ## Feature Teams
 
-- **A month's cell:** that month's feature teams, one to a line, each after its colour's square. A month reads as of its first day, and the current month as of today.
+- **A month's cell:** that month's feature teams, one to a line, each after its colour's square: the teams whose features or activities the person is allocated to that month, as [Feature team membership](../domain-model.md#feature-teams) sets out.
 - **Grouping by manager:** needs Confidential data too, since later months' managers are future reorganizations. Without it, Group by offers only Feature team and None.
-- **Editing:** those who edit feature teams, from the current month on; those who change Personal details, earlier months too.
-  - A change drafts the teams from that month's first day, or today in the current month.
-  - A planned hire's cells change as a person's do, from the month it's expected.
-  - Shaded months are read only, a person's outside their employment and a planned hire's before the month it's expected, since the server refuses a team change there. In light mode they are hatched, since Mantine's grey can't be told from white. Pointed at or given focus, such a month says why in its tip: Not employed this month, or Can't join before May 2027.
-  - A change the team's draft can't hold, such as a second dated change to the same person, is refused.
-- **No row menu:** drafts are decided on the team.
+- **Read only:** a person is put on a team by allocating them to its work on Allocations, so no cell edits teams.
+  - Shaded months are a person's outside their employment and a planned hire's before the month it's expected. In light mode they are hatched, since Mantine's grey can't be told from white. Pointed at or given focus, such a month says why in its tip: Not employed this month, or Can't join before May 2027.
+- **No row menu:** a team's name and lead are changed on the Org chart.
 
 ## Allocations
 

@@ -39,22 +39,23 @@ See [Features](features.md#give-a-feature-to-a-team).
 
 Once you've made your changes, submit them from **Private** in the top bar.
 
-### Put Someone on a Team From a Month
+### Put Someone on a Team
 
-1. On **Capacity**, in **Feature teams**, select the person's cell in the month they start.
-1. Press Enter. The team list opens.
-1. Type part of the team's name, and press Tab.
+Someone is on a team in each month they're allocated to one of its features or activities.
 
-To take someone off a team from a month on, select their cell in that month, and press Delete. See [Capacity](capacity.md#put-someone-on-a-feature-team-from-a-month).
+1. On **Capacity**, select **Allocations**.
+1. Allocate the person to one of the team's features or activities, from the month they start on it.
 
-### Change a Team's Lead or Members
+To take someone off a team, end their allocations to its work. See [Capacity](capacity.md#put-someone-on-a-feature-team).
+
+### Change a Team's Lead
 
 1. On the **Org chart**, choose **Feature teams** in the switch.
 1. Select the **Feature teams** button, and choose the team. Its panel opens beside the chart.
-1. Point at **Feature lead** or **Members**, and select the pencil at its right.
-1. Make the change.
+1. Point at **Feature lead**, and select the pencil at its right.
+1. Choose the new lead.
 
-See [Org chart](org-chart.md#change-a-feature-team).
+**Members** has no pencil: its people are those allocated to the team's work. See [Org chart](org-chart.md#change-a-feature-team).
 
 ## Check Who Is Over or Under Allocated
 

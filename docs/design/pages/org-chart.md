@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/org-chart.md"]
-last_updated: "2026-12-10"
+last_updated: "2026-12-13"
 ---
 
 # Fathom: Org Chart Page
@@ -73,32 +73,31 @@ The views follow [The three Draft views](../../standards/ui-conventions/drafts-a
 ## Feature Teams
 
 - **Where they're kept:** Here, rather than a page of their own or People, so team upkeep stays in one place.
-- **Chart:** Each team hangs under its lead's card, or a card reading No feature lead. Someone on two teams has two cards.
+- **Chart:** Each team hangs under its lead's card, or a card reading No feature lead, with those allocated to its work on the date shown under it, as [Feature team membership](../domain-model.md#feature-teams) sets out. Someone on two teams has two cards.
 - **Planned hires on a team:** A hire's placeholder card, as under its manager, after the team's people. A hire leading a team heads it, its card a line taller for the team's name, and the team is drawn after those people lead, as a planned manager's team is on Reporting teams.
   - **Filled:** A filled hire keeps its card on its teams until its person starts, and its lead's card counts it among the members. For readers who see Personal details, its grey box reads Filled by and its person, then starts and their start date, in place of Planned, expected and its month, the same words as its line under Planned hires. The box takes at most two lines, and the card is a line taller for it: Filled by and the person on one line, a name too long for it cut short with an ellipsis before its comma, with the whole name in its tip; then starts and the day, kept whole, after it or on the second line where they don't fit. Any other reader sees the card as not yet filled, with its Planned, expected box.
   - **An earlier day:** The chart draws placeholders today and later only, since past plans aren't kept, so on an earlier day it leaves out a hire on a team, and draws a team a hire led then under a card reading No feature lead. The team's panel still lists the hire under Planned hires, as on any day.
 - **Colours:** Chosen for each feature team from the same palette, and shown only on this chart, so they never meet reporting teams' colours.
 - **Cards:** No Show only this team, and no naming or colouring of reporting teams.
 - **Feature teams menu:** Replaces Teams, ending with New feature team.
-- **Team panel:** Opens beside the chart, with Name, Colour, Feature lead, Members and, for a team with any, Planned hires. Membership changes are drafts from the date shown.
-  - Feature lead's and Members' pickers describe each person as People's Manager picker does, as [A choice with a description](../../standards/ui-conventions/entering-and-saving.md#choices) sets out.
-  - Feature lead's and Members' pickers, here and in New feature team, offer the planned hires the chart draws after people, under no heading of their own, one named by its position and ID in grey italics as everywhere else, each described by when it's expected, after its position, such as Software Engineer, expected Mar 2027, or, where its name is made from its position, by when alone, such as Expected Mar 2027 or No target date. A hire joins from the date shown, as a person does, and one chosen as lead joins the team in the same draft.
-  - A hire the server would refuse on the date shown is turned off in both pickers, greyed, with why in place of its description, as [Controls turned off](../../standards/ui-conventions/entering-and-saving.md#refusals) sets out: Can't join before May 2027 for one not yet expected, and Drafted to be removed. The arrow keys still reach it, so a screen reader hears why, but it can't be picked. A hire already on the team stays free to be taken off.
-  - Drafted to be removed comes from the hire's own removal draft, unless that removal was rejected, which keeps the hire, which only readers who see the hiring plan are sent, and only on today's chart, where hire drafts are read. On another date, or to another reader, such a hire is offered and refused, its refusal naming no draft: This planned hire can't join or lead a team.
-  - A filled hire whose person hasn't started is still offered to a role that doesn't see Personal details, since the chart draws it. The server refuses it as This planned hire can't join or lead a team, never naming the fill; a role that sees the fill is told to choose the person who filled it.
-  - The server's refusal of a change to Feature lead or Members opens that row's picker again on what was chosen, outlined in red, a single choice in red in its box with the list finding it, and the reason under the row and at the head of the list, which covers the row's line; nothing is saved, as [A value refused](../../standards/ui-conventions/entering-and-saving.md#refusals) sets out. Esc puts the row back.
-  - A planned hire a draft adds, or makes the lead, gives the day it joins or starts to lead, as a person does, where that is not the date shown.
-  - Members lists people alone, by name. Planned hires, a row under it, lists the team's planned hires, each on two lines, with no Planned box, since the row's label says it; the card keeps its box.
+- **Team panel:** Opens beside the chart, with Name, Colour, Feature lead, Members and, for a team with any, Planned hires. A change of lead is a draft from the date shown.
+  - **Members:** read only, since allocations decide it: the people on the team on the date shown, by name. Planned hires, a row under it, lists the team's planned hires, each on two lines, with no Planned box, since the row's label says it; the card keeps its box.
     - **First line:** its name, or its position and ID in grey italics when it has no name of its own, then its key, such as #HIRE-12. Names and keys are plain text.
     - **Second line, small and dimmed:** Expected and its month, such as Expected Oct 2026; No target date; or, once filled, Filled by and its person, then starts and their start date, such as Filled by Fictional joiner, starts Feb 1, 2027.
     - **Order:** filled hires first, then by expected month, with no target date last.
     - **Filled:** who fills a hire, and the day they start, is named only to readers who see Personal details, since it reveals a reporting line to come; one with no start date reads Filled by and the person alone. Any other reader sees the hire as not yet filled, with its Expected month, as its card shows it.
-    - **Feature lead:** a hire leading the team takes the same two lines there, and is also listed under Planned hires, as a person leading it is under Members.
-    - **Changing:** Members' pencil adds and takes off people and planned hires alike, from one picker; Planned hires has no pencil of its own. A hire a draft adds or takes off shows under Planned hires with the draft's dot, struck through when taken off. New feature team lists a hire chosen under Planned hires too.
-    - Like a person, a hire shows no day it joined.
+  - **Feature lead:** a hire leading the team takes the same two lines there. The lead need not be among the members.
+  - Feature lead's picker describes each person as People's Manager picker does, as [A choice with a description](../../standards/ui-conventions/entering-and-saving.md#choices) sets out.
+  - Feature lead's picker, here and in New feature team, offers the planned hires the chart draws after people, under no heading of their own, one named by its position and ID in grey italics as everywhere else, each described by when it's expected, after its position, such as Software Engineer, expected Mar 2027, or, where its name is made from its position, by when alone, such as Expected Mar 2027 or No target date.
+  - A hire the server would refuse on the date shown is turned off in the picker, greyed, with why in place of its description, as [Controls turned off](../../standards/ui-conventions/entering-and-saving.md#refusals) sets out: Can't lead before May 2027 for one not yet expected, and Drafted to be removed. The arrow keys still reach it, so a screen reader hears why, but it can't be picked.
+  - Drafted to be removed comes from the hire's own removal draft, unless that removal was rejected, which keeps the hire, which only readers who see the hiring plan are sent, and only on today's chart, where hire drafts are read. On another date, or to another reader, such a hire is offered and refused, its refusal naming no draft: This planned hire can't lead a team.
+  - A filled hire whose person hasn't started is still offered to a role that doesn't see Personal details, since the chart draws it. The server refuses it as This planned hire can't lead a team, never naming the fill; a role that sees the fill is told to choose the person who filled it.
+  - The server's refusal of a change to Feature lead opens its picker again on what was chosen, outlined in red, the choice in red in its box with the list finding it, and the reason under the row and at the head of the list, which covers the row's line; nothing is saved, as [A value refused](../../standards/ui-conventions/entering-and-saving.md#refusals) sets out. Esc puts the row back.
+  - A draft making someone the lead gives the day they start to lead, where that is not the date shown.
   - On any date but today, Name and Colour can't change and the team can't be removed, since they take no date.
-  - A lead is chosen from anyone who hasn't left, a planned hire included; someone not yet a member joins in the same draft.
+  - A lead is chosen from anyone who hasn't left, a planned hire included.
   - Readers without Personal details plan by month, from its first day, and aren't told when that day falls outside someone's employment. The Approver is told.
+- **New feature team:** a panel with Name and Feature lead alone; the team's members come from allocating people to its features and activities.
 - **Who sees what:** Those who only see feature teams can't change anything. Those who see the chart but not people see teams as approved.
 
 ## Other Dates

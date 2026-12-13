@@ -82,7 +82,7 @@ In Fathom: **People**. See [People](people.md#fill-a-planned-hire).
 
 ### Feature Team
 
-A group that works on features together, whoever its members report to. It may have a lead.
+A group that works on features together, whoever its members report to. Someone is on it in each month they're allocated to its features or activities. It may have a lead.
 
 In Fathom: the **Org chart**, under **Feature teams**, and **Capacity**, the **Feature teams** tab. See [Org chart](org-chart.md#change-a-feature-team).
 
