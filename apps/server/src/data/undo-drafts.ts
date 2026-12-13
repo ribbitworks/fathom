@@ -32,12 +32,12 @@ import {
   checkList,
   columnRow,
   columnTier,
+  hiddenColumns,
   mayRemoveValuesOf,
   refuseSensitivePlanColumn,
   nameTaken,
   readColumnsState,
   refuseAddedColumnsPast,
-  hiddenColumns,
 } from "./column-state.ts";
 import { classifyDraft, readDataClasses } from "./data-classes.ts";
 import { checkValuesFit } from "./fields.ts";
@@ -463,7 +463,13 @@ export async function undoColumnDrafts(
         dataClasses,
         hiddenColumns(state, actor),
       );
-      refuseBringingBackLoop(state, record.id, wanted);
+      refuseBringingBackLoop(
+        state,
+        record.id,
+        wanted,
+        "discard",
+        hiddenColumns(state, actor),
+      );
       if (live === undefined && draft === undefined) {
         refuseAddedColumnsPast(state, columnTableOf(wanted.tableName), 1);
       }

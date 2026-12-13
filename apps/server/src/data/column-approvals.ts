@@ -24,9 +24,9 @@ import {
   columnTier,
   type ColumnsState,
   draftedField,
+  hiddenColumns,
   readColumnsState,
   seesLinksOf,
-  hiddenColumns,
 } from "./column-state.ts";
 import { columnMoved } from "./column-drafts.ts";
 import { appendColumn } from "./column-order.ts";

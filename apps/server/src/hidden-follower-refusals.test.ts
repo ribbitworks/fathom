@@ -75,7 +75,7 @@ describe("removing a People column a Confidential calculated column works out fr
       expect(errorOf(removed)).toBe(
         sees
           ? `${chaseBy.name} works out from ${raised.name}, so change or remove ${chaseBy.name} first`
-          : `A column on this page follows ${raised.name}, so remove ${raised.name} first`,
+          : `A column you can't see follows ${raised.name}, so ${raised.name} can't be removed`,
       );
     },
   );

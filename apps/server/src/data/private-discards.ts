@@ -53,7 +53,7 @@ export async function discardUnpublished(
         [{ kind: "withdrawal", rows }],
         actor.dataClasses,
       );
-      await refuseLoopsBroughtBack(transaction, userId, idsOf(rows, "field"));
+      await refuseLoopsBroughtBack(transaction, actor, idsOf(rows, "field"));
       return rows.length;
     }
     const published = await draftKeys(transaction, rows);
@@ -74,7 +74,7 @@ export async function discardUnpublished(
       ],
       actor.dataClasses,
     );
-    await refuseLoopsBroughtBack(transaction, userId, idsOf(rows, "field"));
+    await refuseLoopsBroughtBack(transaction, actor, idsOf(rows, "field"));
     return rows.length;
   });
 }
