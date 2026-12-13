@@ -151,7 +151,7 @@ Both use the hours a day, the focus and the buffer from **Planning settings**. T
 
 1. In **New column**, choose **Calculated team size** or **Calculated end date** as its **Type**.
 1. Choose **Start**: a cycle such as **Start cycle**, a month such as **Needed by**, a **Date** column, a calculated date or end date, a lookup showing a day, month or cycle, **A fixed date**, which you then type, or **Today**. A cycle or month starts on its first day.
-1. For a **Calculated team size**, choose **End**, from the same choices but the column chosen in **Start**. A cycle or month ends on its last day.
+1. For a **Calculated team size**, choose **End**, from the same choices. A cycle or month ends on its last day, so you can choose the same cycle, month or lookup as **Start** to work out a team size within it. A **Date** column, calculated date or end date chosen in **Start** isn't offered.
 1. Choose **Effort**: the table's own **Effort** or one of its **Effort** columns.
 1. For a **Calculated end date**, choose **Team size**: a **Number** column, a **Calculated team size** column, or **A fixed number**, which you then type under **People**, such as `2.5`.
 1. Select **Add column**.

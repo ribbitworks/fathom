@@ -9,6 +9,7 @@ import { defaultClasses, type Field, type Permission } from "@fathom/shared";
 import {
   calculationFrom,
   classWithPicks,
+  columnValues,
   columnsPicked,
   forOtherType,
   lengthProblem,
@@ -302,40 +303,72 @@ describe("People's own dates", () => {
 });
 
 describe("a day field's choices", () => {
-  const choices = [
-    { group: "Date columns", items: [{ value: "f1", label: "Kick-off" }] },
+  const dateColumns = [
     {
-      group: "Month columns",
+      group: "Date columns",
       items: [
-        { value: "f2", label: "Needed by" },
-        { value: "f3", label: "Delivered in" },
+        { value: "f1", label: "Kick-off" },
+        { value: "f2", label: "Handover" },
       ],
     },
+  ];
+  const choices = [
+    { group: "Cycle columns", items: [{ value: "c1", label: "Start cycle" }] },
+    { group: "Month columns", items: [{ value: "m1", label: "Needed by" }] },
+    ...dateColumns,
+    { group: "Lookup columns", items: [{ value: "l1", label: "Milestones" }] },
     { value: "fixed", label: "A fixed date" },
     { value: "today", label: "Today" },
   ];
+  const singleDays = columnValues(dateColumns);
 
-  it("leave out the column chosen in the other field, and a group it leaves empty", () => {
-    // When Kick-off is chosen in the other field
-    const left = withoutChosen(choices, "f1", "");
-
-    // Then its group goes, and the rest stay
-    expect(left).toEqual(choices.slice(1));
+  it("take as single days the columns in the groups given, never A fixed date or Today", () => {
+    expect([...columnValues(choices.slice(2))]).toEqual(["f1", "f2", "l1"]);
   });
 
-  it("keep the column chosen in the other field where it is this one's own choice", () => {
-    // When a saved column uses Needed by in both
-    const left = withoutChosen(choices, "f2", "f2");
+  it("leave out the single day chosen in the other field", () => {
+    // When Kick-off is chosen in the other field
+    const left = withoutChosen(choices, "f1", "", singleDays);
+
+    // Then only it goes
+    expect(left).toEqual([
+      ...choices.slice(0, 2),
+      { group: "Date columns", items: [{ value: "f2", label: "Handover" }] },
+      ...choices.slice(3),
+    ]);
+  });
+
+  it("leave out a group the chosen single day leaves empty", () => {
+    const onlyKickOff = [
+      { group: "Date columns", items: [{ value: "f1", label: "Kick-off" }] },
+      { value: "today", label: "Today" },
+    ];
+    expect(
+      withoutChosen(onlyKickOff, "f1", "", columnValues(onlyKickOff)),
+    ).toEqual([{ value: "today", label: "Today" }]);
+  });
+
+  it.each([
+    ["a cycle", "c1"],
+    ["a month", "m1"],
+    ["a lookup", "l1"],
+    ["A fixed date", "fixed"],
+  ])(
+    "keep %s chosen in the other field, since it is no single day",
+    (_, chosen) => {
+      expect(withoutChosen(choices, chosen, "", singleDays)).toEqual(choices);
+    },
+  );
+
+  it("keep everything while the other field has no choice", () => {
+    expect(withoutChosen(choices, undefined, "", singleDays)).toEqual(choices);
+  });
+
+  it("keep the single day chosen in the other field where it is this one's own choice", () => {
+    // When a saved column uses Kick-off in both
+    const left = withoutChosen(choices, "f1", "f1", singleDays);
 
     // Then each field still offers it
-    expect(left).toEqual(choices);
-  });
-
-  it("keep A fixed date and Today, even when chosen in the other field", () => {
-    // When the other field holds A fixed date
-    const left = withoutChosen(choices, "fixed", "");
-
-    // Then every choice stays
     expect(left).toEqual(choices);
   });
 });

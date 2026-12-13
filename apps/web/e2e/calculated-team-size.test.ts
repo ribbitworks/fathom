@@ -2,12 +2,19 @@
 
 // UI tests of a Calculated end date on Proposals: each field it needs named, a fixed team of no one
 // refused, and the column added once its team is a number of people, working out each day; and a
-// team size's End offering all but its Start's column.
+// team size's End leaving out a Date column chosen in its Start, but offering a cycle.
 
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 
 test.use({ storageState: signedInAs("productManager") });
+
+const chooserIn =
+  (page: Page, dialog: Locator) => async (label: string, option: string) => {
+    await dialog.getByRole("combobox", { name: label, exact: true }).click();
+    await page.getByRole("option", { name: option, exact: true }).click();
+  };
 
 test("names each field needed, refuses no people, then adds an end date for a fixed team", async ({
   page,
@@ -21,10 +28,7 @@ test("names each field needed, refuses no people, then adds an end date for a fi
   const dialog = page.getByRole("dialog", { name: "New column" });
   const name = `Fictional Wrap-up ${String(Date.now())}`;
   await dialog.getByRole("textbox", { name: "Name", exact: true }).fill(name);
-  const choose = async (label: string, option: string) => {
-    await dialog.getByRole("combobox", { name: label, exact: true }).click();
-    await page.getByRole("option", { name: option, exact: true }).click();
-  };
+  const choose = chooserIn(page, dialog);
   await choose("Type", "Calculated end date");
 
   // When it's added with nothing chosen
@@ -75,7 +79,7 @@ test("names each field needed, refuses no people, then adds an end date for a fi
   );
 });
 
-test("offers in a team size's End all but the column chosen in its Start", async ({
+test("leaves out of a team size's End the Date column chosen in its Start", async ({
   page,
 }) => {
   // Given the Product Manager in New column on Proposals, adding a Calculated team size from Kick-off
@@ -84,10 +88,7 @@ test("offers in a team size's End all but the column chosen in its Start", async
   await expect(page.getByRole("grid", { name: "Proposals" })).toBeVisible();
   await page.getByRole("button", { name: "New column" }).click();
   const dialog = page.getByRole("dialog", { name: "New column" });
-  const choose = async (label: string, option: string) => {
-    await dialog.getByRole("combobox", { name: label, exact: true }).click();
-    await page.getByRole("option", { name: option, exact: true }).click();
-  };
+  const choose = chooserIn(page, dialog);
   await choose("Type", "Calculated team size");
   await choose("Start", "Kick-off");
 
@@ -104,4 +105,25 @@ test("offers in a team size's End all but the column chosen in its Start", async
   await expect(
     page.getByRole("option", { name: "Kick-off", exact: true }),
   ).toHaveCount(0);
+});
+
+test("offers in a team size's End the cycle chosen in its Start", async ({
+  page,
+}) => {
+  // Given the Product Manager in New column on Features, adding a Calculated team size
+  await page.goto("/features");
+  await expect(page.getByRole("grid", { name: "Features" })).toBeVisible();
+  await page.getByRole("button", { name: "New column" }).click();
+  const dialog = page.getByRole("dialog", { name: "New column" });
+  const choose = chooserIn(page, dialog);
+  await choose("Type", "Calculated team size");
+
+  // When Start cycle is the Start
+  await choose("Start", "Start cycle");
+
+  // Then End offers it too, so a team size can work out within one cycle
+  await choose("End", "Start cycle");
+  await expect(
+    dialog.getByRole("combobox", { name: "End", exact: true }),
+  ).toHaveValue("Start cycle");
 });

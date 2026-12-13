@@ -15,6 +15,7 @@ import {
   type CalculationPicks,
   DayField,
   type DayChoices,
+  columnValues,
   fixedDayPick,
   fixedPeoplePick,
   grouped,
@@ -94,6 +95,11 @@ export function TeamFields({
     id === undefined || !leadsTo([field.id], followedIn(fields), id);
   const ofTypes = (...types: readonly string[]) =>
     named(live.filter((field) => types.includes(field.type) && offered(field)));
+  const dateColumns = grouped(
+    "Date columns",
+    named(live.filter((field) => holdsDays(field.type) && offered(field))),
+  );
+  const singleDays = columnValues(dateColumns);
   const days: DayChoices = [
     ...(["Cycle columns", "Month columns"] as const).flatMap((group) =>
       grouped(
@@ -101,10 +107,7 @@ export function TeamFields({
         place.spans.filter((span) => span.group === group),
       ),
     ),
-    ...grouped(
-      "Date columns",
-      named(live.filter((field) => holdsDays(field.type) && offered(field))),
-    ),
+    ...dateColumns,
     ...grouped(
       "Lookup columns",
       named(
@@ -130,6 +133,7 @@ export function TeamFields({
         chosenElsewhere={
           type === "calculated_team_size" ? picks.second : undefined
         }
+        singleDays={singleDays}
         pick={picks.start}
         day={picks.startDay}
         tried={tried}
@@ -145,6 +149,7 @@ export function TeamFields({
           label="End"
           data={days}
           chosenElsewhere={picks.start}
+          singleDays={singleDays}
           pick={picks.second}
           day={picks.secondDay}
           tried={tried}
