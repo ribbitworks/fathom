@@ -50,7 +50,7 @@ Feature teams and Allocations are one month grid, on the shared table, with the 
   - The view and the address keep it as the filter `any-month`, with a pill such as Feature team: Payments core, or Allocated to: Offline Sync. Allocations offers an activity by its name and its project or release, such as General (Crane Control).
 - **Export:** the Export icon in the page's heading saves either tab's grid as a file, as [Exporting](../../standards/ui-conventions/tables.md#exporting) sets out, with a column per month of the grid.
   - A month's cell holds what its cell shows: the feature teams, or each allocation as its work and share, such as Checkout 50%, joined by a semicolon, with Not employed first in a month outside employment.
-  - Every column is General, but the months are made from people's start and end dates, and Feature teams' are recorded with Feature team dates too. The export names those details at the classes set on Data classes, asking first when any is Personal or Confidential, and the server records them as held, as Allocations or Feature teams, whatever the page sends.
+  - Every column is General, but the months are made from people's start and end dates. The export names those details at the classes set on Data classes, asking first when any is Personal or Confidential, and the server records them as held, as Allocations or Feature teams, whatever the page sends.
   - To a role that sees the hiring plan, planned hires' rows are the plan, as on People, so a file holding one names the hiring plan too; the server refuses it to a role that doesn't see the plan.
   - The file is named for the grid, such as fathom_allocations-by-month_engineering-manager_drafts-and-live_2027-03-31.csv.
 

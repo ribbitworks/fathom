@@ -586,6 +586,10 @@ describe("whether showing hires filled by people yet to start is recorded as a v
 
 describe("whether reading feature teams is recorded as a view of Personal details", () => {
   const teamsWith = (team: object) => [team, {}] as unknown as FeatureTeam[];
+  const generalEnds = {
+    ...workforceAdministrator,
+    dataClasses: { ...defaultClasses, endDate: "general" as const },
+  };
   const filled = {
     hires: {
       hire: {
@@ -605,7 +609,7 @@ describe("whether reading feature teams is recorded as a view of Personal detail
       true,
     ],
     [
-      "is recorded for the month a team disbands",
+      "is recorded for the month a team disbands, as an end date",
       workforceAdministrator,
       teamsWith({ disbandedFrom: "2027-03" }),
       undefined,
@@ -635,8 +639,15 @@ describe("whether reading feature teams is recorded as a view of Personal detail
     [
       "isn't while the days are General",
       teamMemberSeeingDays,
+      teamsWith({ draft: { leadDay: "2027-02-01" } }),
+      undefined,
+      false,
+    ],
+    [
+      "isn't for the month a team disbands while end dates are General",
+      generalEnds,
       teamsWith({ disbandedFrom: "2027-03" }),
-      "2027-01-01",
+      undefined,
       false,
     ],
     [

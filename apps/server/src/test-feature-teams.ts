@@ -256,15 +256,20 @@ export const leads = (id: string) =>
     .orderBy(asc(featureTeamLeads.fromDate));
 
 // Puts someone or a planned hire on a team from the month of a day, today unless told otherwise,
-// as allocatedOnTeam does.
+// through one of its features unless told otherwise, as allocatedOnTeam does.
 export const onTeam = (
   teamId: string,
   assignee: Assignee,
-  { from = today, until }: { from?: string; until?: string } = {},
+  {
+    from = today,
+    until,
+    through,
+  }: { from?: string; until?: string; through?: "feature" | "activity" } = {},
 ): Promise<void> =>
   allocatedOnTeam(test.connection, teamId, assignee, {
     from,
     ...(until === undefined ? {} : { until }),
+    ...(through === undefined ? {} : { through }),
   });
 
 // Puts each person on a team from the month of a day, today unless told otherwise.

@@ -112,11 +112,9 @@ const fieldNames = new Map([
   ["temporaryNumber", "ID"],
   ["targetDate", "Start"],
   ["filledBy", "Filled by"],
-  // A feature team's lead and members, and the days people and planned hires join or leave.
+  // A feature team's lead and members, and the day its lead changes.
   ["leadId", featureTeamColumnNames.leadId],
   ["members", "Members"],
-  ["memberFrom", "Joining and leaving dates"],
-  ["hireFrom", "Joining and leaving dates"],
   ["leadFrom", "Date the feature lead changes"],
   ["hireLeadFrom", "Date the feature lead changes"],
   ...Object.entries(planningSettingNames),

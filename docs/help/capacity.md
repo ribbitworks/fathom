@@ -109,16 +109,16 @@ You're done when the **Views** button shows the view's name.
 
 1. Select the **Export** button at the right of the page's heading. Its icon is an arrow pointing down to a line.
 1. Choose **CSV file** or **TSV file**.
-1. If Fathom asks first, select **Export**. It asks when the months hold Personal or Confidential data: people's start and end dates, on **Feature teams** their feature team dates, and the hiring plan when planned hires are in the file.
+1. If Fathom asks first, select **Export**. It asks when the months hold Personal or Confidential data: people's start and end dates, and the hiring plan when planned hires are in the file.
 1. Choose where to save it, if your browser asks.
 
 The file has a row per person and planned hire, and a column per month of the grid. A month names the person's feature teams, or what they're allocated to with its share, such as Checkout 50%, and starts with Not employed in a month outside their employment. You're done when the file is saved. See [People](people.md#export-people) for the rest of what a file holds.
 
 ### Put Someone on a Feature Team
 
-You put someone on a team by allocating them to one of its features or activities, as [Allocate Someone](capacity.md#allocate-someone) sets out. Once the allocation is approved, the team shows in their cells on **Feature teams** for each month the allocation holds. To take them off, end the allocation.
+You put someone on a team by allocating them to one of its features or activities. Once the allocation is approved, the team shows in their cells on **Feature teams** for each month the allocation holds. To take them off, end the allocation.
 
-You can't change **Feature teams** itself: its cells follow the allocations.
+You can't change **Feature teams** itself: its cells follow the allocations. See [Allocate Someone](capacity.md#allocate-someone).
 
 You're done when the team shows in the person's cells on **Feature teams**.
 

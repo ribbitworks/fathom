@@ -28,8 +28,8 @@ beforeAll(startFeatureTeamTests);
 
 afterAll(closeFeatureTeamTests);
 
-const on = (fromDate: string) => ({ member: true, fromDate });
-const off = (fromDate: string) => ({ member: false, fromDate });
+const on = (fromDate: string) => ({ leading: true, fromDate });
+const off = (fromDate: string) => ({ leading: false, fromDate });
 
 const rowOf = async (hire: string, who: User = editor, day?: string) =>
   (

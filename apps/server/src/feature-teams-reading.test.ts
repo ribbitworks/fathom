@@ -40,7 +40,6 @@ import {
   discard,
   teamsSeen,
   teamSeen,
-  moveTeamDates,
   onTeam,
   onTeamFrom,
   sorted,
@@ -49,6 +48,10 @@ import {
 beforeAll(startFeatureTeamTests);
 
 afterAll(closeFeatureTeamTests);
+
+// Moves people's end dates to the class given.
+const moveEndDates = async (dataClass: string) =>
+  ok(await send(approver, "PUT", "/api/data-classes/endDate", { dataClass }));
 
 describe("reading feature teams", () => {
   it("shows each team, with its lead and the members its allocations make, to everyone who sees feature teams", async () => {
@@ -67,6 +70,15 @@ describe("reading feature teams", () => {
         members: [member],
       });
     }
+  });
+
+  it("counts someone allocated to one of the team's activities as on it", async () => {
+    const id = await liveTeam();
+    const member = await person();
+
+    await onTeam(id, { personId: member }, { through: "activity" });
+
+    expect((await teamSeen(id))?.members).toEqual([member]);
   });
 
   it("is refused to those who do not see feature teams", async () => {
@@ -511,7 +523,7 @@ describe("a team disbanding", () => {
     );
   });
 
-  it("is not shown once the days members leave move out of the reader's sight", async () => {
+  it("is not shown once end dates move out of the reader's sight", async () => {
     // Given
     const id = await teamWhoseMemberLeaves("2025-04-01");
     const reader = await test.signedIn([
@@ -521,13 +533,13 @@ describe("a team disbanding", () => {
     ]);
     expect(await disbandedFrom(id, reader)).toBe("2025-04");
     // When
-    await moveTeamDates("confidential");
+    await moveEndDates("confidential");
     // Then
     try {
       expect(await disbandedFrom(id, reader)).toBeUndefined();
       expect(await disbandedFrom(id, approver)).toBe("2025-04");
     } finally {
-      await moveTeamDates("personal");
+      await moveEndDates("personal");
     }
   });
 

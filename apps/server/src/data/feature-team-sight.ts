@@ -372,8 +372,8 @@ export const namesFillerAbovePersonal = (
 
 // The views reading these feature teams, today or on another day, records. Seeing the days people
 // start or stop leading is recorded while their class is above General: the one a draft gives, and
-// those a reader who sees them can tell from teams on a chosen day, or from the month a team
-// disbands.
+// those a reader who sees them can tell from teams on a chosen day. The month a team disbands is
+// recorded as an end date.
 export const teamViewsOf = (
   access: ClassAccess,
   teams: readonly FeatureTeam[],
@@ -382,11 +382,10 @@ export const teamViewsOf = (
   personal:
     (recordsReads(access.dataClasses.featureTeamDates) &&
       (on === undefined
-        ? teams.some(
-            ({ draft, disbandedFrom }) =>
-              draft?.leadDay !== undefined || disbandedFrom !== undefined,
-          )
+        ? teams.some(({ draft }) => draft?.leadDay !== undefined)
         : seesField(access, "featureTeamDates"))) ||
+    (recordsReads(access.dataClasses.endDate) &&
+      teams.some(({ disbandedFrom }) => disbandedFrom !== undefined)) ||
     namesFillerAbovePersonal(access, teams),
   hiringPlan: false,
   reorganizations: false,

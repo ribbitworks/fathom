@@ -514,13 +514,13 @@ describe("a draft's details", () => {
       teamsCarried: [
         {
           team: team("t1", "Fictional Harbour"),
-          leads: [{ member: true, fromDate: "2030-01-01" }],
+          leads: [{ leading: true, fromDate: "2030-01-01" }],
         },
         {
           team: team("t2", "Fictional Pier"),
           leads: [
-            { member: true, fromDate: "2030-01-01" },
-            { member: false, fromDate: "2030-02-01" },
+            { leading: true, fromDate: "2030-01-01" },
+            { leading: false, fromDate: "2030-02-01" },
           ],
         },
       ],

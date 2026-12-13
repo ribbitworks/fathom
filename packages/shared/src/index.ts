@@ -429,7 +429,7 @@ export {
   type HireOnTeam,
   type LeadWritten,
   ledByFill,
-  onTeamTodayOrLater,
+  leadsTodayOrLater,
 } from "./fill-carries.ts";
 export {
   type AllocationOnTeam,

@@ -5,6 +5,7 @@
 // change unless asked not to, add live people, and approve lists' drafts. Used only by tests.
 
 import {
+  activities,
   allocations,
   changes,
   changeSets,
@@ -110,23 +111,35 @@ export async function allocatedOnTeam(
   connection: Database,
   teamId: string,
   assignee: Assignee,
-  { from, until }: { from: string; until?: string },
+  {
+    from,
+    until,
+    through = "feature",
+  }: { from: string; until?: string; through?: "feature" | "activity" },
 ): Promise<void> {
-  const [feature] = await connection
-    .insert(features)
-    .values({
-      name: unique("Fictional Feature"),
-      featureTeamId: teamId,
-      statusId: await builtInChoice(
-        connection,
-        "feature-statuses",
-        "in-progress",
-      ),
-    })
-    .returning({ id: features.id });
+  const work = {
+    featureTeamId: teamId,
+    statusId: await builtInChoice(
+      connection,
+      "feature-statuses",
+      "in-progress",
+    ),
+  };
+  const [made] =
+    through === "feature"
+      ? await connection
+          .insert(features)
+          .values({ name: unique("Fictional Feature"), ...work })
+          .returning({ id: features.id })
+      : await connection
+          .insert(activities)
+          .values({ name: unique("Fictional Activity"), ...work })
+          .returning({ id: activities.id });
   await connection.insert(allocations).values({
     ...assignee,
-    featureId: String(feature?.id),
+    ...(through === "feature"
+      ? { featureId: String(made?.id) }
+      : { activityId: String(made?.id) }),
     months: {
       [monthOf(from)]: 100,
       ...(until === undefined ? {} : { [monthOf(until)]: null }),

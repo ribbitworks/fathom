@@ -10,6 +10,7 @@ import { createDatabase, createPool } from "./client.ts";
 import {
   fieldOfValue,
   inChunks,
+  readInChunks,
   recordChanges,
   valueField,
 } from "./history.ts";
@@ -240,5 +241,26 @@ describe("recording changes", () => {
     } finally {
       await pool.end();
     }
+  });
+});
+
+describe("values read by id a chunk at a time", () => {
+  it("reads each id once, a chunk a statement, into one map", async () => {
+    const chunks: string[][] = [];
+    const read = (chunk: string[]) => {
+      chunks.push(chunk);
+      return Promise.resolve(chunk.map((id) => ({ id, value: id.length })));
+    };
+
+    const found = await readInChunks(["a", "bb", "a", "ccc"], read, 2);
+
+    expect(chunks).toEqual([["a", "bb"], ["ccc"]]);
+    expect(found).toEqual(
+      new Map([
+        ["a", 1],
+        ["bb", 2],
+        ["ccc", 3],
+      ]),
+    );
   });
 });

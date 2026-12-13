@@ -391,7 +391,9 @@ export function whyNoListChange(
 }
 
 const employment = ["startDate", "endDate"] as const;
-const overTime = [...employment, "managerHistory", "featureTeamDates"] as const;
+// The month grids show no day a lead changes, which the org chart's dates do.
+const months = [...employment, "managerHistory"] as const;
+const overTime = [...months, "featureTeamDates"] as const;
 
 // The pages and views that need classified details.
 const classifiedViewSchema = z.enum([
@@ -413,9 +415,9 @@ const viewNeeds: Record<ClassifiedView, readonly ClassifiedField[]> = {
     "futureReorganizations",
     "plannedValues",
   ],
-  featureAssignments: overTime,
+  featureAssignments: months,
   groupingByManager: [...overTime, "futureReorganizations"],
-  allocations: overTime,
+  allocations: months,
 };
 
 // What the allocations grid reads, as a role must hold it to see the grid: allocations, which open

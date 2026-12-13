@@ -3,7 +3,7 @@
 // A manager's timeline: the direct reports who joined and left their team, and the members who joined
 // and left feature teams they led then, as the reader sees each. Part of the data access layer.
 
-import { inChunks, people, reportingLines } from "@fathom/db";
+import { people, readInChunks, reportingLines } from "@fathom/db";
 import {
   bySubject,
   byKey,
@@ -171,17 +171,14 @@ export async function ledTeamMembers(
   ).flatMap(({ personId, ...record }) =>
     personId === null ? [] : [{ ...record, personId }],
   );
-  const names = new Map<string, string>();
-  for (const chunk of inChunks([
-    ...new Set(memberships.map(({ personId }) => personId)),
-  ])) {
-    for (const { id, preferredName } of await reader
-      .select({ id: people.id, preferredName: people.preferredName })
-      .from(people)
-      .where(inArray(people.id, chunk))) {
-      names.set(id, preferredName);
-    }
-  }
+  const names = await readInChunks(
+    memberships.map(({ personId }) => personId),
+    (chunk) =>
+      reader
+        .select({ id: people.id, value: people.preferredName })
+        .from(people)
+        .where(inArray(people.id, chunk)),
+  );
   const records = memberships
     .map((record) => ({
       ...record,

@@ -196,9 +196,9 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the pa
   - **Drawn by:** `inGroupOrder` in `apps/web/src/record-table.ts`, from `featureColumnGroups` in `apps/web/src/feature-table.tsx`, `activityColumnGroups` in `apps/web/src/activity-table.tsx`, whose shared columns come from `planningColumns` in `apps/web/src/planning-columns.tsx`, and `projectColumnGroups`, `customerColumnGroups` and `proposalColumnGroups` in `apps/web/src/project-grids.tsx`; on People, `columnsFor` in `apps/web/src/people-grid.tsx`, whose order Person details' Details section keeps.
   - **Example:** Features, whose columns start Name, Status, Description, Notes, as its details' Details section does; Projects' Customers tab, whose columns run Name, Description, Notes, Projects, Proposals, Features.
 - **Actions on a list in a panel:** Actions on a list inside a details panel sit under the list, at its left, as outlined buttons without an icon, the main one first. They sit where the next item would go, and the list's heading stays plain, like every other section's.
-  - **Pickers:** A picker that adds to the list, such as a feature team's Add member, is such an action: an outlined button under the list that opens the picker.
+  - **Pickers:** A picker that adds to the list, such as a proposal's Choose features, is such an action: an outlined button under the list that opens the picker.
   - **Drawn by:** Each panel draws its own; a record's details draw a list's from its column's `chooseWords` and `adds`, in `DetailRow` in `apps/web/src/column-details.tsx`.
-  - **Example:** Add member under a feature team's members, in its panel on the Org chart's Feature teams, or Choose features and New feature under a proposal's Features, in its details on Projects.
+  - **Example:** Choose features and New feature under a proposal's Features, in its details on Projects.
 
 ## Panels and Focus
 
