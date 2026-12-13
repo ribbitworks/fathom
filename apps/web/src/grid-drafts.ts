@@ -76,6 +76,17 @@ export function markedFor<
   return unmarked;
 }
 
+// Whether a record's draft marks a column's value, as the column's cell marks it.
+export const marksColumn = <Rec>(
+  draft: GridDraft,
+  column: {
+    key: string;
+    changesWith?: readonly string[] | undefined;
+    keepsLive?: ((record: Rec) => boolean) | undefined;
+  },
+  record: Rec | undefined,
+): boolean => changedIn(draft, markedFor(column, record));
+
 // The draft a Live row marks the live values of. A private discard lists no changes of its own, so the
 // values its published draft changes, still waiting, are marked as well.
 export const liveRowDraft = <Draft extends GridDraft>(draft: Draft): Draft =>

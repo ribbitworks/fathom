@@ -13,7 +13,7 @@ import { usePanelMenu } from "./panel-menu.tsx";
 import { RecordKey } from "./record-key.tsx";
 import classes from "./record-details.module.css";
 import { isEmpty } from "./grid-columns.tsx";
-import { cellDraftOf } from "./grid-drafts.ts";
+import { cellDraftOf, marksColumn } from "./grid-drafts.ts";
 import { type Column, colourOf, type GridRecord } from "./record-table.ts";
 import { SidePanelFrame, sidePanelScroll } from "./side-panel.tsx";
 import { DraftedItem } from "./status-mark.tsx";
@@ -217,13 +217,13 @@ export function ColumnRows<Rec extends GridRecord, Change>({
             value={value}
             colour={colourOf(column, shown)}
             showOn={column.showOn?.(shown)}
-            // A record a draft adds has no live value, so none of its values is changed.
+            // Only a change leaves live values beside its own; a record a draft adds or removes has none.
             changed={
               draft !== undefined &&
-              draft.action !== "created" &&
-              draft.changed.includes(column.key)
+              draft.action === "changed" &&
+              marksColumn(draft, column, shown)
                 ? {
-                    live: column.live(draft),
+                    live: column.live(draft, shown),
                     liveColour: colourOf(column, live),
                     liveFacts: factsInDetails(column, live),
                     // A value another record's draft changes is marked by that draft.

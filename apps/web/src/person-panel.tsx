@@ -63,8 +63,7 @@ import {
 import { ChoiceRenamings, inUnitsWords, Row } from "./record-detail-row.tsx";
 import { onRow } from "./grid-columns.tsx";
 import {
-  changedIn,
-  markedFor,
+  marksColumn,
   choiceRenamings,
   heldBack,
   isPendingId,
@@ -520,7 +519,7 @@ export function PersonPanel({
       );
     const draft =
       ownDraft?.action === "changed" &&
-      changedIn(ownDraft, markedFor(column, drafted as Person))
+      marksColumn(ownDraft, column, drafted as Person)
         ? ownDraft
         : undefined;
     return (
