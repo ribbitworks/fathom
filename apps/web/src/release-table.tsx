@@ -5,7 +5,7 @@
 import {
   type Activity,
   type Choice,
-  knownColour,
+  paletteColours,
   type RecordKeyOf,
   type Release,
   releaseKeptBy,
@@ -267,9 +267,18 @@ const column = (
     ...(emptyLabel === undefined ? {} : { emptyLabel }),
   });
 
-// From the row's own value, which a waiting row holds as the published draft makes it.
+// Each colour by the words a row holds it in, as colourName gives them.
+const colourByName = new Map(
+  [null, ...paletteColours].map((colour) => [
+    colourName(colour),
+    shownColour(colour),
+  ]),
+);
+
+// From the row's own value, which a waiting row holds as the published draft makes it; every row's
+// colour is worded by colourName, so the table holds it.
 const releaseColour = (row: ReleaseRow) =>
-  shownColour(knownColour(row.colour.toLowerCase()));
+  colourByName.get(row.colour) as string;
 
 // The table's columns, in its order, which a release's details show first too, given every schedule
 // and the releases the table can show, which the Release and Cycles filters offer, and the features

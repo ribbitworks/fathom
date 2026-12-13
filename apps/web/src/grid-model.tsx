@@ -41,7 +41,7 @@ import {
   notYetLive,
 } from "./grid-drafts.ts";
 import type { Row } from "./grid-places.ts";
-import { liveLists } from "./lists.ts";
+import { liveLists, listsWithDraftsUndone } from "./lists.ts";
 import {
   liveFields,
   recordsAsShown,
@@ -322,40 +322,59 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
   const liveById = new Map(
     table.liveRecords(everyone).map((record) => [record.id, record]),
   );
-  // Each record with a private change over a published draft, as that draft has it. Kept between
-  // draws, since working it out makes the records live again; most tables have none.
+  // Every record as everyone else sees it, made only while a private change stands over a published
+  // draft, whose row needs it. Kept between draws, since working it out makes the records live
+  // again; most tables have none. A table whose rows hold their live versions works out its own.
   const { liveRecords, sharedRecords } = table;
-  const sharedById = useMemo(() => {
+  const { sharedById, asOthersSee } = useMemo(() => {
     const overShared = everyone.filter(
       ({ draft }) => draft?.unpublished === true && draft.shared !== undefined,
     );
-    return new Map(
-      overShared.length === 0
-        ? []
-        : (
-            sharedRecords?.(overShared) ??
-            withPrivateUndone(overShared, liveRecords)
-          ).map((record) => [record.id, record]),
-    );
+    if (overShared.length === 0) {
+      return { sharedById: new Map<string, Rec>(), asOthersSee: [] };
+    }
+    if (sharedRecords !== undefined) {
+      const shared = new Map(
+        sharedRecords(overShared).map((record) => [record.id, record]),
+      );
+      return {
+        sharedById: shared,
+        asOthersSee: everyone.map((record) => shared.get(record.id) ?? record),
+      };
+    }
+    const ids = new Set(overShared.map(({ id }) => id));
+    const seen = withPrivateUndone(everyone, liveRecords);
+    return {
+      sharedById: new Map(
+        seen.flatMap((record) =>
+          ids.has(record.id) ? [[record.id, record] as const] : [],
+        ),
+      ),
+      asOthersSee: seen,
+    };
   }, [everyone, liveRecords, sharedRecords]);
-  // The columns a published draft's row is drawn through, naming each value as everyone else sees
-  // it, so a record's private name isn't shown for one a column names by its identifier.
-  const sharedColumns =
+  // The columns a published draft's row is drawn through: every record and list as everyone else
+  // sees them, so the row names other records and choices the same way whichever have drafts.
+  const sharedColumns = new Map(
     sharedById.size === 0
       ? []
       : inViewOrder(
           withKey(
             table.columnsFor(
               fields,
-              listsShown,
+              listsWithDraftsUndone(
+                listsShown,
+                ({ unpublished }) => unpublished === true,
+              ),
               order,
-              everyone.map((record) => sharedById.get(record.id) ?? record),
+              asOthersSee,
             ),
           ),
-        ).map((column) => inViewUnits(column, asked));
+        ).map((column) => [column.key, inViewUnits(column, asked)]),
+  );
   // Asked for only by a published draft's row, so they are made whenever it is.
   const sharedColumn = (column: Column<Rec, Change>) =>
-    sharedColumns.find(({ key }) => key === column.key) as Column<Rec, Change>;
+    sharedColumns.get(column.key) as Column<Rec, Change>;
   // Each record with a draft, as its draft has it, whatever the view: its marks are worked out from
   // it, so the Draft view decides how they show.
   const draftedById = new Map(

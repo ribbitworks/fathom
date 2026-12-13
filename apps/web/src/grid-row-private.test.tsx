@@ -535,6 +535,49 @@ describe("a read-only table's rows under a private change over a published draft
     expect(sharedCellOf("g1", "named").textContent).toContain("Gadget g1");
   });
 
+  it("names another record in the published draft's row as everyone else sees it", () => {
+    // Given g1's private change over a published draft, in a column naming g2, which the user
+    // renamed privately
+    const shown = gadgetTable();
+    renderReadOnly({
+      table: {
+        ...shown,
+        columnsFor: (fields, lists, order, records, live) => [
+          ...shown.columnsFor(fields, lists, order, records, live),
+          {
+            ...wordsColumn<Gadget, GadgetChange>(
+              "partner",
+              "Partner",
+              records,
+              {
+                from: "id",
+                named: (_id, record) => record.name,
+              },
+            ),
+            value: (record) => (record.id === "g1" ? ["g2"] : []),
+          },
+        ],
+      },
+      gadgets: [
+        overPublished({ code: "THEIRS" }),
+        gadget("g2", {
+          name: "Gadget Two Renamed",
+          draft: {
+            ...waiting,
+            action: "changed",
+            changed: ["name"],
+            live: { name: "Gadget g2", values: {}, links: {} },
+            unpublished: true,
+          },
+        }),
+      ],
+    });
+
+    // Then g1's own row names g2 as renamed, and the published draft's row as everyone sees it
+    expect(cellOf("g1", "partner").textContent).toContain("Gadget Two Renamed");
+    expect(sharedCellOf("g1", "partner").textContent).toContain("Gadget g2");
+  });
+
   it("leaves a row the user's private change makes untinted", () => {
     renderReadOnly({
       gadgets: [

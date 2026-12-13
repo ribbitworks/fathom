@@ -179,22 +179,26 @@ describe("the releases as they are live", () => {
     ]);
   });
 
-  it("show a release under the user's private discard as the published draft makes it, with its marks", () => {
-    // Given a release whose published draft moves its last cycle on, which the user discards
-    // privately, so it is as it is live
+  it("show a release the user renames privately as the published draft makes it, with its marks", () => {
+    // Given a release whose published draft moves its last cycle on, which the user renames
+    // privately
     const stream = inStream(
       fictionalRelease({
-        lastCycle: "2027-01-01",
+        name: "Fictional Renamed",
+        lastCycle: "2027-04-01",
         draft: recordDraft({
-          changed: ["lastCycle"],
-          live: { lastCycle: "2027-01-01" },
+          changed: ["name", "lastCycle"],
+          live: { name: "Fictional One", lastCycle: "2027-01-01" },
           unpublished: true,
-          takesBack: true,
           shared: {
             action: "changed",
             state: "waiting",
-            fields: { values: {}, lastCycle: "2027-04-01" },
-            changed: ["lastCycle"],
+            fields: {
+              values: {},
+              name: "Fictional One",
+              lastCycle: "2027-04-01",
+            },
+            changed: ["name", "lastCycle"],
           },
         }),
       }),
@@ -206,33 +210,35 @@ describe("the releases as they are live", () => {
       table([stream]).liveRecords,
     );
 
-    // Then it ships and runs as the published draft has it, each marked
+    // Then it keeps its name, and ships and runs as the published draft has it, each marked
     expect([
+      waiting?.name,
       waiting?.shipsOn,
       waiting?.cycles,
       waiting?.draft?.changed,
     ]).toEqual([
+      "Fictional One",
       "2027-06-30",
       [`${streamId} 2027-01-01`, `${streamId} 2027-04-01`],
       ["shipsOn", "cycles"],
     ]);
   });
 
-  it("show a release under the user's private discard in the colour the published draft gives it", () => {
-    // Given a release whose published draft colours it grape, which the user discards privately
+  it("show a release the user renames privately in the colour the published draft gives it", () => {
+    // Given a release whose published draft colours it grape, which the user renames privately
     const stream = inStream(
       fictionalRelease({
-        colour: null,
+        name: "Fictional Renamed",
+        colour: "grape",
         draft: recordDraft({
-          changed: ["colour"],
-          live: { colour: null },
+          changed: ["name", "colour"],
+          live: { name: "Fictional One", colour: null },
           unpublished: true,
-          takesBack: true,
           shared: {
             action: "changed",
             state: "waiting",
-            fields: { values: {}, colour: "grape" },
-            changed: ["colour"],
+            fields: { values: {}, name: "Fictional One", colour: "grape" },
+            changed: ["name", "colour"],
           },
         }),
       }),

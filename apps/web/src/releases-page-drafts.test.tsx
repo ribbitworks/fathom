@@ -204,8 +204,11 @@ describe("a schedule's draft in its row's menu", () => {
         .getAllByRole("menuitem")
         .map(({ textContent }) => textContent);
 
+    // When its row's menu opens
+    const rowMenu = await openRowMenu();
+
     // Then neither its row's menu nor its details' offers Retire
-    expect(items(await openRowMenu())).not.toContain("Retire");
+    expect(items(rowMenu)).not.toContain("Retire");
     await userEvent.keyboard("{Escape}");
     await userEvent.click(
       within(panel()).getByRole("button", {
