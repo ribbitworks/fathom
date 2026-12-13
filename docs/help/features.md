@@ -121,7 +121,7 @@ You can add your own columns to Features if your role edits features and sees pe
 
 1. Select **New column**, at the right of the page's heading.
 1. Type the column's **Name**. It can't be the name of another column on the table, including built-in ones such as **Name** and **Key**.
-1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Choice from a list**, **Record**, **Web link**, **Note**, **Files**, **Calculated date**, **Calculated duration**, **Calculated team size**, **Calculated end date** or **Lookup**. A **Text** column holds plain text, a **Date** column a day, a **Duration** column a length, such as 2 wk, an **Effort** column an amount of work, such as 2.5 PD, and a **Checkbox** column a tick box, for each feature. See [People](people.md#type-text) for typing text, [People](people.md#type-a-date) for typing a day, [People](people.md#type-a-length) for typing a length, [People](people.md#type-an-amount-of-work) for typing an amount of work, [People](people.md#tick-a-box) for ticking a box, [People](people.md#add-files) for adding files, [People](people.md#work-out-a-date-or-length) for a calculated date or duration, which works out each feature's value from its other columns, [Work Out a Team](features.md#work-out-a-team) for a calculated team size or end date, and [People](people.md#show-a-linked-records-column) for a lookup.
+1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Choice from a list**, **Record**, **Web link**, **Note**, **Files**, **Calculated date**, **Calculated duration**, **Calculated team size**, **Calculated end date** or **Lookup**. **Lookup** is offered once the table has a **Record** column.
 1. If you chose **Duration**, choose its **Unit**: a number typed alone is taken in it while the column shows lengths as typed.
 1. If you chose **Choice from a list**, choose a list. Only lists whose class is **General** are offered, since everyone who sees features sees these columns.
 1. If the list you need isn't there, choose **New list**, last under **List**, instead. Give the list a name, then type each choice in the row that starts with **+** under **Choices**, pressing Enter after each, or paste several, one to a line. To take one out, select **Remove** in its **⋯** menu. The new list is approved with the column.
@@ -136,9 +136,11 @@ A column linking to another table, such as **People** or **Customers**, shows on
 
 Each table can have up to 100 added columns, counting drafts to add one. Once it has 100, **New column** is greyed out, saying why. There is room again once a column's removal is approved, or a draft adding one is discarded.
 
+You can fill the new column's cells straight away, before it's approved. Approving a feature with a value in the column approves the column too. Whoever approves features, such as a Product Manager, approves their columns too, with any list made with **New list**.
+
 You're done when the new column shows in the table, with a hollow violet dot until you submit it.
 
-You can fill the new column's cells straight away, before it's approved. Approving a feature with a value in the column approves the column too. Whoever approves features, such as a Product Manager, approves their columns too, with any list made with **New list**.
+See [People](people.md#add-a-column) for what each type holds and how to fill it in, and [Work Out a Team](features.md#work-out-a-team) for a calculated team size or end date.
 
 ### Work Out a Team
 

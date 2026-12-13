@@ -69,25 +69,19 @@ You can add your own columns to **Projects**, **Proposals**, **Customers** and *
 1. Select the tab whose table needs the column.
 1. Select **New column**, at the right of the page's heading.
 1. Type the column's **Name**. It can't be the name of another column on the table, including built-in ones such as **Name** and **Key**.
-1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Choice from a list**, **Web link**, **Note**, **Files**, **Calculated date**, **Calculated duration**, **Calculated team size** or **Calculated end date**. The calculated types work out each record's value from its other columns. A team size or end date is offered only on **Proposals**, which has an **Effort** of its own, and on **Projects** once its table has an **Effort** column, and only if your role sees the planning settings. See [People](people.md#add-files) for adding files.
-1. If you chose **Duration**, choose its **Unit**: a number typed alone is taken in it while the column shows lengths as typed.
-1. If you chose **Choice from a list**, choose a list. Only lists whose class is **General** are offered, since everyone who sees the plan sees these columns.
-1. If the list you need isn't there, choose **New list**, last under **List**, instead.
-1. Type the new list's name.
-1. Type each choice in the row that starts with **+** under **Choices**, pressing Enter after each, or paste several, one to a line. The new list is approved with the column.
-1. To let each record hold more than one of the list's choices, tick **Several choices**.
-1. Unless it's a **Checkbox**, **Files** or calculated column, tick **Required** if every record must have a value in it.
+1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Choice from a list**, **Web link**, **Note**, **Files**, **Calculated date**, **Calculated duration**, **Calculated team size** or **Calculated end date**. The calculated types work out each record's value from its other columns. A team size or end date is offered only on **Proposals**, which has an **Effort** of its own, and on **Projects** once its table has an **Effort** column, and only if your role sees the planning settings.
+1. Fill in whatever else the type asks for, as on Features.
 1. Select **Add column**.
 
-See People for how to [type text](people.md#type-text), [a date](people.md#type-a-date), [a length](people.md#type-a-length) or [an amount of work](people.md#type-an-amount-of-work), [tick a box](people.md#tick-a-box), and [work out a date or length](people.md#work-out-a-date-or-length). See Features to [work out a team](features.md#work-out-a-team).
+A **Choice from a list** column offers only lists whose class is **General**, since everyone who sees the plan sees these columns.
 
 You can fill the new column's cells straight away, before it's approved. A project's, proposal's or customer's details show its added columns under **Columns**. Approving a record with a value in the column approves the column too. Whoever approves the plan approves these columns, with any list made with **New list**.
 
 To change or remove a column later, select its heading, then **Edit column…**. The same menu has **Copy link**, which copies a link that opens the column on its tab.
 
-Each table can have up to 100 added columns, counting drafts to add one. Once it has 100, **New column** is greyed out, saying why. There is room again once a column's removal is approved, or a draft adding one is discarded.
-
 You're done when the new column shows in the table, with a hollow violet dot until you submit it.
+
+See [Features](features.md#add-a-column) for each type and what it asks for.
 
 ### Choose the Features a Project Needs
 
@@ -145,7 +139,7 @@ You're done when **Effort** shows your value without italics, with a hollow viol
 
 Open its details. **Scope history**, at the end, lists each feature added or removed, newest first.
 
-Each row has the day the change was drafted, and the reason for a removal, if there is one. A change still waiting for approval has a yellow dot before it.
+Each row has the day the change was drafted, and the reason for a removal, if there is one. A change that's still a draft has the draft's dot before it, yellow while it waits for approval.
 
 You're done when you see the change you were looking for.
 

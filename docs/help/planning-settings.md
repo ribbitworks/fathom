@@ -16,12 +16,13 @@ See [Drafts](drafts.md) for more.
 
 1. Select the setting's value.
 1. Type the new value, and press Enter.
-1. Select **Private** in the top bar.
-1. Tick the box in the table's heading, to tick all your changes.
-1. Select **Submit** at the right of the page's heading.
+1. Select the **⋯** at the right of the setting.
+1. Select **Submit for approval…**.
 1. Ask someone whose role approves configuration to approve it.
 
 To leave the value as it was, press Esc instead of Enter. If Fathom can't take a value, it stays in its field, with the reason in red under it.
+
+You can also submit it with your other changes, from **Private** in the top bar. See [Drafts page](drafts-page.md#submit-some-of-your-changes).
 
 You're done once it's approved, and the setting shows its new value with no dot.
 
@@ -30,9 +31,7 @@ You're done once it's approved, and the setting shows its new value with no dot.
 1. Select the value of **Working days**. A box shows for each day of the week, the working days tinted.
 1. Select a day to tick it, or select it again to untick it.
 1. Press Enter.
-1. Select **Private** in the top bar.
-1. Tick the box in the table's heading, to tick all your changes.
-1. Select **Submit** at the right of the page's heading.
+1. Submit the change, as in Change a Setting.
 
 From the keyboard, the arrow keys move between the days, and Space ticks one.
 
@@ -44,9 +43,7 @@ You're done when **Working days** names your days, such as **Mon to Fri**.
 
 1. Select the value of **Week starts on**.
 1. Choose the day.
-1. Select **Private** in the top bar.
-1. Tick the box in the table's heading, to tick all your changes.
-1. Select **Submit** at the right of the page's heading.
+1. Submit the change, as in Change a Setting.
 
 The days under **Working days** then start on it.
 
@@ -77,7 +74,7 @@ You're done when the setting shows its value from before the change.
 - **Week starts on** is the first day of the organization's week.
 - **Default focus** is the share of a person's time that goes to feature work at all, after meetings, support and the like.
 - **Default buffer** is a percentage added to a feature's effort before forecasting. The effort entered stays as it is.
-- Focus and buffer set the hours on **Capacity**'s **Allocations** grouped by **Allocated to**, and change no other figure.
+- Focus and buffer set the hours on **Capacity**'s **Allocations** grouped by **Allocated to**, **Team size** on **Features** and **Activities**, and every **Calculated team size** and **Calculated end date** column.
 - **A yellow dot** marks a setting a draft changes, with the live value under it after a green dot. **Draft**, above **Working time**, chooses how drafts show.
 
 ## Where Changes Go

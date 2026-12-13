@@ -74,13 +74,12 @@ A release's and a schedule's panel shows its key under its name, such as **#RELE
 1. Choose its **Last cycle**.
 1. To ship it at the end of the last cycle, leave **Ships on** empty. Otherwise, type the day it ships.
 1. Choose its **Colour**, the colour it's drawn in on the timeline.
+1. If your organization added columns to **Releases**, fill them in under **Columns**. Those that are required must have a value.
 1. Select **Make release**.
 
 **New release** is greyed out while no schedule takes new releases, such as when every schedule is retired. The line above the table says so. If there are no schedules yet, select **Make a schedule first** in the table to go to the **Schedules** tab.
 
 You're done when the release's panel opens, with a dot before its name until its draft is approved.
-
-If your organization added columns to **Releases**, fill them in under **Columns**. Those that are required must have a value.
 
 ### Add a Column
 
@@ -90,14 +89,12 @@ You can add your own columns to **Releases** and **Schedules** if your role chan
 1. Select **New column**, at the right of the page's heading.
 1. Type the column's **Name**. It can't be the name of another column on the table, including built-in ones such as **Release** and **Key**.
 1. Choose its **Type**, and whatever else it asks for. See [Features](features.md#add-a-column) for each.
-1. To make sure every record has a value in it, tick **Required**. A **Note**, **Checkbox** or **Files** column can't be required.
+1. To make sure every record has a value in it, tick **Required**. A **Note**, **Checkbox**, **Files**, calculated or lookup column can't be required.
 1. Select **Add column**.
 
 To fill in the new column, open a release or schedule, then select the pencil beside the column's name, under **Columns**, or **Add files** for a **Files** column. You can do that straight away, before the column is approved. Approving a record with a value in the column approves the column too.
 
 To change or remove a column later, select its heading, then **Edit column…**. The same menu has **Copy link**, which copies a link that opens the column on its tab.
-
-Each table can have up to 100 added columns, counting drafts to add one. Once it has 100, **New column** is greyed out, saying why. There is room again once a column's removal is approved, or a draft adding one is discarded.
 
 You're done when the new column shows in the table, with a hollow violet dot until you submit it.
 
@@ -159,7 +156,7 @@ You're done when the panel lists the schedule's cycles under **Cycles**.
 
 A schedule's panel lists its cycles under **Cycles**, starting with the current one, marked **Current**, and the next five.
 
-- To see the rest, select **Later cycles** under the list. **Hide later cycles** folds them again.
+- To see the rest, select **Later cycles** under the list, or **Show all** when no cycle comes before the current one. **Hide later cycles** or **Show less** folds them again.
 - To see the cycles before the current one, select **Earlier cycles** above the list. **Hide earlier cycles** folds them again.
 
 You're done when you see the cycles you were looking for.
