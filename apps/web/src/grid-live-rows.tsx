@@ -41,6 +41,7 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
     PanelGrid<Rec, Change, Request>,
     | "columns"
     | "liveColumn"
+    | "sharedColumn"
     | "liveBeside"
     | "liveCell"
     | "withActions"
@@ -52,6 +53,7 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
   const {
     columns,
     liveColumn,
+    sharedColumn,
     liveBeside,
     liveCell,
     withActions,
@@ -268,7 +270,7 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
         ].join(" ")}
         aria-hidden="true"
       >
-        {columns.flatMap((column, columnIndex) => {
+        {columns.map(sharedColumn).flatMap((column, columnIndex) => {
           // Another record's draft marks a value it changes first, as in the record's own row. With
           // no live record, the published draft adds it, so what it changes is as any addition's.
           // Else, where the table names exactly what the published draft changes, what it names

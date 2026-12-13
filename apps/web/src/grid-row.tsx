@@ -125,6 +125,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     | "ticks"
     | "selected"
     | "liveColumn"
+    | "sharedColumn"
     | "allColumns"
     | "columns"
     | "view"
