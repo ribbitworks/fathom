@@ -38,7 +38,8 @@ import {
   viewedDraft,
 } from "./status-mark.tsx";
 import { formatDay } from "./day-formats.ts";
-import { isPending, notYetLive } from "./grid-drafts.ts";
+import { isPending } from "./grid-drafts.ts";
+import { notYetLive, takenBack } from "./draft-marks.ts";
 
 export interface MilestoneMenu {
   decide: (asking: Asking, ref: RecordRef) => void;
@@ -160,11 +161,7 @@ export function ProjectMilestones({
       ? livePlanRecords(project.milestones)
       : show === "drafts"
         ? withOwnDrafts(
-            withDraftsUndone(
-              project.milestones,
-              ({ state }) => state === "rejected",
-              livePlanRecords,
-            ),
+            withDraftsUndone(project.milestones, takenBack, livePlanRecords),
             project.milestones,
           )
         : project.milestones;

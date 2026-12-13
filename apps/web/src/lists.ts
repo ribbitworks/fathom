@@ -26,7 +26,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { z } from "zod";
 import { getJson, sendDeleteFor, sendJsonFor } from "./api.ts";
 import { choicesOf, type DraftSelection } from "./drafts.ts";
-import { notYetLive } from "./grid-drafts.ts";
+import { notYetLive, takenBack } from "./draft-marks.ts";
 
 // A column that uses a list, as Used by names it, such as People: Site.
 export const listUseWords = ({ page, column }: ListUse) => `${page}: ${column}`;
@@ -342,7 +342,7 @@ export function unchangeableLists(
 // drafts are taken back, since they are not on their way to being approved, and the lists and
 // choices drafted to be removed are left out.
 export function draftedLists(lists: readonly List[]): List[] {
-  return listsWithDraftsUndone(lists, ({ state }) => state === "rejected")
+  return listsWithDraftsUndone(lists, takenBack)
     .filter((list) => list.draft?.action !== "deleted")
     .map((list) => ({
       ...list,

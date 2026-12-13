@@ -19,6 +19,7 @@ import {
   lastAccountManagerWords,
   type PasswordRecipe,
   recipeCharacters,
+  sameItems,
 } from "@fathom/shared";
 import { and, asc, eq, ne, sql } from "drizzle-orm";
 import { randomInt } from "node:crypto";
@@ -322,9 +323,7 @@ function changedRoles(
     throw new BadRequestError(defaultRoleOutside);
   }
   const same =
-    defaultRoleId === previous.role?.id &&
-    wanted.length === previousIds.length &&
-    wanted.every((id) => previousIds.includes(id));
+    defaultRoleId === previous.role?.id && sameItems(wanted, previousIds);
   return same ? undefined : { roleIds: wanted, defaultRoleId };
 }
 

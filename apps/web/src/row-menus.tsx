@@ -23,7 +23,7 @@ import {
 } from "./draft-details.tsx";
 import { type DraftSelection, draftTotal } from "./drafts.ts";
 import { kindOf } from "./grid-columns.tsx";
-import { isPending, ownChanges, discardRemoves } from "./grid-drafts.ts";
+import { isPending, ownChanges } from "./grid-drafts.ts";
 import type { SavingGrid } from "./grid-saving.ts";
 import type { MoreButtonPlace, NewRow, Row } from "./grid-places.ts";
 import type { AfterDiscardAsked } from "./discard-draft.tsx";
@@ -41,7 +41,7 @@ import { focusSoon } from "./focus.ts";
 import { besideOnTimeline } from "./timeline-row-name.tsx";
 import { focusRecordCell } from "./grid-row.tsx";
 import { panelMenuId } from "./panel-menu.tsx";
-import { discardWords } from "./draft-marks.ts";
+import { discardWords, discardRemoves } from "./draft-marks.ts";
 
 // A table's own item in a record's menu, by its words and what it does to the record, given where
 // focus goes once it has acted, or left out where it does nothing; turned off, with why under it,

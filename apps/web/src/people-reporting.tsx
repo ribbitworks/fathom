@@ -11,7 +11,8 @@ import {
   comingKeys,
   liveWithComing,
 } from "./coming-manager.tsx";
-import { isPending, notYetLive } from "./grid-drafts.ts";
+import { isPending } from "./grid-drafts.ts";
+import { notYetLive } from "./draft-marks.ts";
 import { choice } from "./lists.ts";
 import type { Column } from "./people-grid.tsx";
 import { managersNamed } from "./people-live.ts";

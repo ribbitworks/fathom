@@ -74,7 +74,8 @@ import { RecordKey } from "./record-key.tsx";
 import type { SidePanel } from "./side-panel.tsx";
 import type { View } from "./table-view.ts";
 import type { Saving } from "./saving.ts";
-import { isPending, markingDraft, notYetLive } from "./grid-drafts.ts";
+import { isPending, markingDraft } from "./grid-drafts.ts";
+import { notYetLive } from "./draft-marks.ts";
 
 export const panelId = "project-record-panel";
 export const panelTitleId = "project-record-panel-title";

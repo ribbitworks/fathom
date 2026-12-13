@@ -14,7 +14,8 @@ import {
   type PersonFeatureTeam,
 } from "@fathom/shared";
 import { isHire, stateMeaning } from "./people-rows.ts";
-import { heldBack, notYetLive } from "./grid-drafts.ts";
+import { heldBack } from "./grid-drafts.ts";
+import { notYetLive } from "./draft-marks.ts";
 import type { PeopleData } from "./people.ts";
 import type { FormUnits } from "./record-editing.tsx";
 import type { CellValue } from "./table-view.ts";

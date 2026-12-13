@@ -22,6 +22,7 @@ import {
   type DraftLike,
   changedValue,
   partsMark,
+  takesBackAdding,
   wasWords,
 } from "./draft-marks.ts";
 import type { CellValue, TableColumn, View } from "./table-view.ts";
@@ -36,31 +37,6 @@ export const pendingId = () => `${pendingPrefix}${crypto.randomUUID()}`;
 export const isPendingId = (id: string) => id.startsWith(pendingPrefix);
 
 export const isPending = (record: GridRecord) => isPendingId(record.id);
-
-// A draft as far as telling whether it leaves its record not live.
-export type AddingDraft =
-  | {
-      action?: string | undefined;
-      takesBack?: boolean | undefined;
-      shared?: { action: string } | undefined;
-      unpublished?: boolean | undefined;
-    }
-  | undefined;
-
-// Whether a draft is the user's private discard of a published draft adding its record, which is
-// still not live.
-export const takesBackAdding = (draft: AddingDraft): boolean =>
-  draft?.takesBack === true && draft.shared?.action === "created";
-
-// Whether a record is only drafted to be added, so not live: by its own draft, or by the waiting
-// draft the user's private discard takes back.
-export const notYetLive = (draft: AddingDraft): boolean =>
-  draft?.action === "created" || takesBackAdding(draft);
-
-// Whether discarding a draft takes its record away: an addition, the user's own or a submitted one,
-// which a discard takes away for everyone at once.
-export const discardRemoves = (draft: AddingDraft): boolean =>
-  draft?.action === "created" || draft?.shared?.action === "created";
 
 // Whether a record's values cannot change for now, whoever may change it: while it is drafted to be
 // removed, until the draft is discarded; while it is being added; or while the user's private

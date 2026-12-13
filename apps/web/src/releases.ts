@@ -36,6 +36,7 @@ import {
   savedSchema,
   type Show,
   withSchedule,
+  sameItems,
 } from "@fathom/shared";
 import { queryOptions } from "@tanstack/react-query";
 import type { CSSProperties } from "react";
@@ -60,7 +61,7 @@ import {
 import type { CellRecord, GridRecord } from "./record-table.ts";
 import { withCellChange } from "./added-columns.ts";
 import type { CellChange } from "./cell-kinds.tsx";
-import { recordMark, draftSubject } from "./draft-marks.ts";
+import { recordMark, draftSubject, takenBack } from "./draft-marks.ts";
 
 export const releaseStreamsQuery = queryOptions({
   queryKey: ["release-streams"],
@@ -352,9 +353,7 @@ export function markedDraft(
 ): (AnyRecordDraft & { retiring?: boolean; moved?: boolean }) | undefined {
   if (draft === undefined) return undefined;
   const moves =
-    draft.action === "changed" &&
-    draft.changed.length === movedFields.length &&
-    movedFields.every((field) => draft.changed.includes(field));
+    draft.action === "changed" && sameItems(draft.changed, movedFields);
   if (moves) return { ...draft, moved: true };
   return retired === undefined ? draft : withRetiring({ retired, draft });
 }
@@ -371,7 +370,6 @@ export function slotDraft(
 }
 
 const everyDraft = () => true;
-const rejected = ({ state }: { state: string }) => state === "rejected";
 
 // Schedules or releases with the drafts chosen undone, by their own fields' keys, their values in
 // added columns put back too.
@@ -409,10 +407,10 @@ export const liveStreams = (
 export const draftedStreams = (
   streams: readonly ReleaseStream[],
 ): ReleaseStream[] =>
-  keptWhenApplied(undoStreams(streams, rejected)).map((stream) => ({
+  keptWhenApplied(undoStreams(streams, takenBack)).map((stream) => ({
     ...stream,
-    patterns: keptWhenApplied(undoDrafts(stream.patterns, rejected)),
-    releases: keptWhenApplied(undoReleases(stream.releases, rejected)),
+    patterns: keptWhenApplied(undoDrafts(stream.patterns, takenBack)),
+    releases: keptWhenApplied(undoReleases(stream.releases, takenBack)),
   }));
 
 const discarding =

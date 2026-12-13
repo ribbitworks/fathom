@@ -17,12 +17,13 @@ import {
 } from "@fathom/shared";
 import { withoutColumnValues } from "./added-columns.ts";
 import { addedByDraft } from "./drafts.ts";
+import { ownChanges } from "./grid-drafts.ts";
 import {
   discardRemoves,
   notYetLive,
-  ownChanges,
+  takenBack,
   takesBackAdding,
-} from "./grid-drafts.ts";
+} from "./draft-marks.ts";
 import { draftedLists, liveLists } from "./lists.ts";
 import type { CountedDrafts } from "./metrics-panel.tsx";
 import type { CellRecord, GridRecord } from "./record-table.ts";
@@ -202,11 +203,7 @@ export function countedRecords<
   }
   const drafted = [...shown, ...besides];
   const published = withPrivateUndone(drafted, liveRecords);
-  const waiting = withDraftsUndone(
-    published,
-    (draft) => draft.state === "rejected",
-    liveRecords,
-  );
+  const waiting = withDraftsUndone(published, takenBack, liveRecords);
   return {
     rows: keptWhenApplied(shown),
     drafted: {
@@ -283,13 +280,7 @@ export function recordsAsShown<Rec extends GridRecord>(
 ): Rec[] {
   if (show === "live") return liveRecords(records);
   if (besideLive(show)) return [...records];
-  return keptWhenApplied(
-    withDraftsUndone(
-      records,
-      (draft) => draft.state === "rejected",
-      liveRecords,
-    ),
-  );
+  return keptWhenApplied(withDraftsUndone(records, takenBack, liveRecords));
 }
 
 // The records left once drafts apply: none a draft removes, nor a waiting addition the user's

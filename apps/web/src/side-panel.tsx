@@ -3,7 +3,7 @@
 // A page's content with side panels beside it: their width and slide, the stack of panels open at
 // once, and each panel's frame.
 
-import { allOf } from "@fathom/shared";
+import { allOf, sameItems } from "@fathom/shared";
 import { ActionIcon, FocusTrap } from "@mantine/core";
 import {
   useLocalStorage,
@@ -87,8 +87,7 @@ export const maximizedPanel = (
 ): string | undefined =>
   asked !== undefined &&
   maximizable(keys, asked, narrow) &&
-  keys.length === openBefore.length &&
-  keys.every((key) => openBefore.includes(key))
+  sameItems(keys, openBefore)
     ? asked
     : undefined;
 

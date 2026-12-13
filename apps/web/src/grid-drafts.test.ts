@@ -5,7 +5,7 @@
 
 import type { Choice, Field, List, Show } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
-import { recordMark } from "./draft-marks.ts";
+import { recordMark, notYetLive, discardRemoves } from "./draft-marks.ts";
 import { type DraftSelection, decidable, noDrafts } from "./drafts.ts";
 import {
   cellDraftOf,
@@ -21,9 +21,7 @@ import {
   rowState,
   sharedChanges,
   waitingDrafts,
-  notYetLive,
   heldBack,
-  discardRemoves,
 } from "./grid-drafts.ts";
 import type { GridDraft, GridRecord } from "./record-table.ts";
 import type { CellValue } from "./table-view.ts";
