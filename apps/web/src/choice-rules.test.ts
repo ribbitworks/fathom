@@ -10,6 +10,7 @@ import {
   lastKept,
   pastedChoices,
   pasteProblem,
+  retirable,
 } from "./choice-rules.ts";
 import { fictionalChoice } from "./test-support.tsx";
 
@@ -157,5 +158,43 @@ describe("the last choice a built-in list keeps", () => {
     expect(
       lastKept(positions(employee, { ...manager, retired: true }), employee),
     ).toBe("any");
+  });
+});
+
+describe("whether a choice may be retired or restored", () => {
+  const live = fictionalChoice("c1");
+  const drafted = (draft: object): Choice => ({
+    ...live,
+    draft: {
+      action: "changed",
+      changed: [],
+      state: "waiting",
+      madeBy: "Fictional Editor",
+      madeAt: "2026-10-30T15:00:00.000Z",
+      discardable: true,
+      live: {},
+      ...draft,
+    },
+  });
+
+  it("may be, while live", () => {
+    expect(retirable(live)).toBe(true);
+  });
+
+  it("may not be, once a draft removes it", () => {
+    expect(retirable(drafted({ action: "deleted" }))).toBe(false);
+  });
+
+  it("may not be, while only drafted to be added", () => {
+    expect(retirable(drafted({ action: "created" }))).toBe(false);
+  });
+
+  it("may not be, while a private discard takes back a published draft adding it", () => {
+    const takingBack = drafted({
+      unpublished: true,
+      takesBack: true,
+      shared: { action: "created", state: "waiting", fields: {}, changed: [] },
+    });
+    expect(retirable(takingBack)).toBe(false);
   });
 });

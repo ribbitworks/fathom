@@ -27,7 +27,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { z } from "zod";
 import { getJson, sendDeleteFor, sendJsonFor } from "./api.ts";
 import { choicesOf, type DraftSelection } from "./drafts.ts";
-import { notYetLive } from "./draft-marks.ts";
+import { staysLive } from "./draft-marks.ts";
 
 // A column that uses a list, as Used by names it, such as People: Site.
 export const listUseWords = ({ page, column }: ListUse) => `${page}: ${column}`;
@@ -405,9 +405,9 @@ export function listActions(
 ): ListAction[] {
   if (list.builtIn != null || list.draft?.action === "deleted") return [];
   return [
-    ...(notYetLive(list.draft)
-      ? []
-      : [list.retired ? ("restore" as const) : ("retire" as const)]),
+    ...(staysLive(list.draft)
+      ? [list.retired ? ("restore" as const) : ("retire" as const)]
+      : []),
     "remove",
   ];
 }

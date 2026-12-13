@@ -75,7 +75,7 @@ import type { SidePanel } from "./side-panel.tsx";
 import type { View } from "./table-view.ts";
 import type { Saving } from "./saving.ts";
 import { isPending, markingDraft } from "./grid-drafts.ts";
-import { notYetLive } from "./draft-marks.ts";
+import { staysLive } from "./draft-marks.ts";
 
 export const panelId = "project-record-panel";
 export const panelTitleId = "project-record-panel-title";
@@ -411,7 +411,7 @@ function PlanningColourRow({
     !choices.featureTeamColours.has(record.featureTeamId)
       ? undefined
       : featureTeamColour(choices, record.featureTeamId);
-  const settable = !notYetLive(draft) && draft?.action !== "deleted";
+  const settable = staysLive(draft);
   return (
     <ColourRow
       colour={record.colour}

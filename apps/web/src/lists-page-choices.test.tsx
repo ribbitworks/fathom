@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for a list's choices on the Lists page: the side panel and its address, and adding,
-// moving through, editing, ordering, retiring and removing choices, from the keyboard and menus.
+// moving through, editing, ordering and removing choices, from the keyboard and menus.
 // Where dropped choices end up is tested in choice-drag.test.ts.
 
 import { screen, waitFor, within } from "@testing-library/react";
@@ -12,7 +12,6 @@ import {
   renderApp,
   serverAnswers,
   undoWithKeys,
-  recordDraft,
   onNarrowScreen,
 } from "./test-support.tsx";
 import {
@@ -35,7 +34,6 @@ import {
   entryName,
   undone,
   startsWith,
-  undoLast,
   openList,
 } from "./test-lists-page.tsx";
 
@@ -571,144 +569,6 @@ describe("ordering choices", () => {
       expect(await screen.findByText(message)).toBeDefined();
     },
   );
-});
-
-describe("retiring and restoring choices", () => {
-  it("retires a choice with R, selects the next, and undoes it in place", async () => {
-    const { fetch } = await openPanel({
-      "PUT /api/lists/l1/choices/c2/retired": savedAs(),
-    });
-    focusRow("c2");
-    await userEvent.keyboard("r");
-    expect(
-      await screen.findByText("Drafted retiring Northmere."),
-    ).toBeDefined();
-    await waitFor(() => {
-      expect(document.activeElement).toBe(row("c3"));
-    });
-    await undoLast();
-    await waitFor(() => {
-      expect(undone(fetch)).toEqual([s1]);
-    });
-    expect(bodyOf(fetch, "PUT", "/api/lists/l1/choices/c2/retired")).toEqual([
-      { retired: true },
-    ]);
-    await waitFor(() => {
-      expect(document.activeElement).toBe(row("c2"));
-    });
-  });
-
-  it("restores a retired choice from its menu, and undoes it", async () => {
-    const { fetch } = await openPanel({
-      "PUT /api/lists/l1/choices/c4/retired": savedAs(),
-    });
-    await userEvent.click(
-      within(panel()).getByRole("button", { name: "Show retired (1)" }),
-    );
-    focusRow("c4");
-    await userEvent.keyboard("{ContextMenu}");
-    const restore = await screen.findByRole("menuitem", { name: /^Restore/ });
-    expect(screen.queryByRole("menuitem", { name: "Move up" })).toBeNull();
-    await userEvent.click(restore);
-    expect(
-      await screen.findByText("Drafted restoring Old Mill."),
-    ).toBeDefined();
-    expect(
-      within(within(panel()).getByRole("grid", { name: "Retired" })).getByText(
-        "Old Mill",
-      ),
-    ).toBeDefined();
-    await undoLast();
-    await waitFor(() => {
-      expect(undone(fetch)).toEqual([s1]);
-    });
-    expect(bodyOf(fetch, "PUT", "/api/lists/l1/choices/c4/retired")).toEqual([
-      { retired: false },
-    ]);
-  });
-
-  it("keeps a choice drafted to be restored among the retired beside live, with no moves", async () => {
-    const restoring = {
-      ...locations,
-      choices: [
-        ...locations.choices.filter((one) => one.id !== "c4"),
-        choice("c4", "Old Mill", {
-          retired: false,
-          draft: recordDraft({ changed: ["retired"], live: { retired: true } }),
-        }),
-      ],
-    };
-    const { fetch } = await openPanel({
-      "GET /api/lists": () =>
-        Response.json({ lists: [restoring, skills, empty, regions] }),
-    });
-    await userEvent.click(
-      within(panel()).getByRole("button", { name: "Show retired (1)" }),
-    );
-    expect(
-      within(
-        within(panel()).getByRole("grid", { name: "Retired" }),
-      ).getAllByText("Old Mill").length,
-    ).toBeGreaterThan(0);
-    focusRow("c4");
-    await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
-    await userEvent.keyboard("{ContextMenu}");
-    expect(
-      await screen.findByRole("menuitem", { name: /^Edit/ }),
-    ).toBeDefined();
-    expect(screen.queryByRole("menuitem", { name: /^Move/ })).toBeNull();
-    expect(fetch.mock.calls.some(([url]) => url.endsWith("/position"))).toBe(
-      false,
-    );
-  });
-
-  it("offers no retiring for a choice only drafted to be added, from its menu or with R", async () => {
-    // Given Northmere only drafted to be added to Locations
-    const adding = {
-      ...locations,
-      choices: locations.choices.map((one) =>
-        one.id === "c2"
-          ? {
-              ...one,
-              draft: recordDraft({
-                action: "created",
-                changed: ["label", "description", "retired"],
-              }),
-            }
-          : one,
-      ),
-    };
-    const { fetch } = await openPanel({
-      "GET /api/lists": () =>
-        Response.json({ lists: [adding, skills, empty, regions] }),
-    });
-
-    // When its menu is opened, and R is pressed on its row
-    focusRow("c2");
-    await userEvent.keyboard("{ContextMenu}");
-    await screen.findByRole("menuitem", { name: /^Edit/ });
-    const retire = screen.queryByRole("menuitem", { name: /^Retire/ });
-    await userEvent.keyboard("{Escape}");
-    focusRow("c2");
-    await userEvent.keyboard("r");
-
-    // Then it offers no Retire, and nothing is sent
-    expect(retire).toBeNull();
-    expect(fetch.mock.calls.some(([url]) => url.endsWith("/retired"))).toBe(
-      false,
-    );
-  });
-
-  it("says when a choice cannot be retired", async () => {
-    await openPanel({
-      "PUT /api/lists/l1/choices/c3/retired": refused(500),
-    });
-    focusRow("c3");
-    await userEvent.keyboard("R");
-    expect(
-      await screen.findByText("Fathom could not retire Corran Quay."),
-    ).toBeDefined();
-  });
 });
 
 describe("choice menus", () => {

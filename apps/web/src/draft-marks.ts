@@ -42,6 +42,10 @@ export const takesBackAdding = (draft: AddingDraft): boolean =>
 export const notYetLive = (draft: AddingDraft): boolean =>
   draft?.action === "created" || takesBackAdding(draft);
 
+// Whether a record is live and no draft removes it, so it may be retired, removed or recoloured.
+export const staysLive = (draft: AddingDraft): boolean =>
+  !notYetLive(draft) && draft?.action !== "deleted";
+
 // Whether discarding a draft takes its record away: an addition, the user's own or a submitted one,
 // which a discard takes away for everyone at once.
 export const discardRemoves = (draft: AddingDraft): boolean =>
