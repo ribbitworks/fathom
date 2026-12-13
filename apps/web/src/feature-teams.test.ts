@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for feature teams as the chart draws them: a team as it is live, and each team's cards,
-// under its lead or its own card while it has none, with members a draft adds marked and those it
-// removes drawn where they were, as each choice of the Draft menu shows them.
+// under its lead or its own card while it has none, as each choice of the Draft menu shows them.
 
 import type { FeatureTeam, OrgChartPerson, TeamHire } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
@@ -10,7 +9,6 @@ import {
   featureTeamPeople,
   liveTeam,
   memberCardId,
-  membersChanged,
   plannedHireOrder,
   someoneUnseen,
   takesEffect,
@@ -73,13 +71,7 @@ const draft = (fields: Partial<NonNullable<FeatureTeam["draft"]>> = {}) => ({
 
 const cards = (teams: FeatureTeam[], show: "both" | "drafts" | "live") =>
   featureTeamPeople(teams, everyone, show).map(
-    ({ id, preferredName, managerId, added, liveCopyOf }) => ({
-      id,
-      preferredName,
-      managerId,
-      ...(added === undefined ? {} : { added }),
-      ...(liveCopyOf === undefined ? {} : { liveCopyOf }),
-    }),
+    ({ id, preferredName, managerId }) => ({ id, preferredName, managerId }),
   );
 
 describe("a feature team as it is live", () => {
@@ -94,21 +86,18 @@ describe("a feature team as it is live", () => {
     );
   });
 
-  it("takes back the name, lead, and members its draft changes", () => {
+  it("takes back the name and lead its draft changes, keeping the members", () => {
     const live = liveTeam(
       team({
         name: "Fictional Drafted",
         leadId: null,
-        members: ["m2"],
-        draft: draft({
-          live: { name: "Fictional Harbour", leadId: "lead", members: ["m1"] },
-        }),
+        draft: draft({ live: { name: "Fictional Harbour", leadId: "lead" } }),
       }),
     );
     expect([live?.name, live?.leadId, live?.members]).toEqual([
       "Fictional Harbour",
       "lead",
-      ["m1"],
+      ["lead", "m1"],
     ]);
   });
 
@@ -299,35 +288,26 @@ describe("feature teams on the chart", () => {
   describe("with drafts beside live", () => {
     const drafted = team({
       name: "Fictional Drafted",
-      members: ["lead", "m2"],
+      leadId: "m1",
+      members: ["lead", "m1"],
       draft: draft({
         state: "rejected",
         unpublished: true,
-        live: { name: "Fictional Harbour", members: ["lead", "m1", "gone"] },
+        live: { name: "Fictional Harbour", leadId: "lead" },
       }),
     });
 
-    it("marks members the draft adds, and draws those it removes where they were, marked Live", () => {
+    it("draws the team under the lead its draft makes, with its members unmarked", () => {
       expect(cards([drafted], "both")).toEqual([
         {
-          id: memberCardId("t1", "lead"),
-          preferredName: "Quinn Fictional",
+          id: memberCardId("t1", "m1"),
+          preferredName: "Avery Fictional",
           managerId: null,
         },
         {
-          id: memberCardId("t1", "m2"),
-          preferredName: "Blake Fictional",
-          managerId: memberCardId("t1", "lead"),
-          added: {
-            state: "rejected",
-            unpublished: true,
-          },
-        },
-        {
-          id: `${memberCardId("t1", "m1")} live`,
-          preferredName: "Avery Fictional",
-          managerId: memberCardId("t1", "lead"),
-          liveCopyOf: memberCardId("t1", "m1"),
+          id: memberCardId("t1", "lead"),
+          preferredName: "Quinn Fictional",
+          managerId: memberCardId("t1", "m1"),
         },
       ]);
     });
@@ -340,33 +320,6 @@ describe("feature teams on the chart", () => {
       ]);
     });
 
-    it("marks a published draft's added members as published", () => {
-      const [, added] = featureTeamPeople(
-        [team({ draft: draft({ live: { members: ["lead"] } }) })],
-        everyone,
-        "both",
-      );
-      expect(added?.added).toEqual({
-        state: "waiting",
-        unpublished: false,
-      });
-    });
-
-    it("draws no Live copy of a former member the draft makes lead", () => {
-      expect(
-        cards(
-          [
-            team({
-              leadId: "m1",
-              members: ["m2"],
-              draft: draft({ live: { leadId: "lead", members: ["m1", "m2"] } }),
-            }),
-          ],
-          "both",
-        ).map(({ id }) => id),
-      ).toEqual([memberCardId("t1", "m1"), memberCardId("t1", "m2")]);
-    });
-
     it("gives a team the draft adds no approved name, under its lead too", () => {
       const [lead] = featureTeamPeople(
         [team({ draft: draft({ action: "created" }) })],
@@ -374,24 +327,6 @@ describe("feature teams on the chart", () => {
         "both",
       );
       expect(lead?.approvedTeamName).toBeNull();
-    });
-
-    it("draws a team the draft adds, with no approved name, every member marked", () => {
-      const [own, member] = featureTeamPeople(
-        [
-          team({
-            leadId: null,
-            members: ["m1"],
-            draft: draft({ action: "created" }),
-          }),
-        ],
-        everyone,
-        "both",
-      );
-      expect([own?.approvedTeamName, member?.added?.state]).toEqual([
-        null,
-        "waiting",
-      ]);
     });
   });
 
@@ -446,11 +381,11 @@ describe("feature teams on the chart", () => {
     });
   });
 
-  it("marks no renaming for a draft that changes only the members", () => {
+  it("marks no renaming for a draft that changes only the lead", () => {
     const [lead] = featureTeamPeople(
       [
         team({
-          draft: draft({ changed: ["members"], live: { members: ["lead"] } }),
+          draft: draft({ changed: ["leadId"], live: { leadId: "m1" } }),
         }),
       ],
       everyone,
@@ -459,56 +394,13 @@ describe("feature teams on the chart", () => {
     expect(lead?.renamed).toBeUndefined();
   });
 
-  it("draws the drafts applied, marking who the draft adds, with no Live copies", () => {
-    expect(
-      cards(
-        [
-          team({
-            members: ["lead", "m2"],
-            draft: draft({ live: { members: ["lead", "m1"] } }),
-          }),
-        ],
-        "drafts",
-      ),
-    ).toEqual([
-      {
-        id: memberCardId("t1", "lead"),
-        preferredName: "Quinn Fictional",
-        managerId: null,
-      },
-      {
-        id: memberCardId("t1", "m2"),
-        preferredName: "Blake Fictional",
-        managerId: memberCardId("t1", "lead"),
-        added: { state: "waiting", unpublished: false },
-      },
-    ]);
-  });
-
-  it("marks, live only, each live member a waiting draft takes off the team", () => {
-    const [, leaving] = featureTeamPeople(
-      [
-        team({
-          members: ["lead", "m2"],
-          draft: draft({ live: { members: ["lead", "m1"] } }),
-        }),
-      ],
-      everyone,
-      "live",
-    );
-    expect(leaving).toMatchObject({
-      id: memberCardId("t1", "m1"),
-      leaving: { state: "waiting", unpublished: false },
-    });
-  });
-
   it("draws each team as it is live with Live only, leaving out one only drafted to be added", () => {
     expect(
       cards(
         [
           team({
-            members: ["lead", "m2"],
-            draft: draft({ live: { members: ["lead", "m1"] } }),
+            leadId: "m1",
+            draft: draft({ live: { leadId: "lead" } }),
           }),
           team({ id: "t2", draft: draft({ action: "created" }) }),
         ],
@@ -545,39 +437,23 @@ describe("the cards feature teams are drawn from", () => {
   });
 });
 
-describe("a choice of a team's members", () => {
-  const offered = new Set(["a", "b", "c"]);
+describe("when a drafted change of lead takes effect", () => {
+  it("gives the day a person becomes the lead", () => {
+    const drafted = draft({ leadDay: "2027-05-01" });
 
-  it("adds those chosen and takes off those unticked", () => {
-    expect(membersChanged(["a", "b"], ["b", "c"], offered)).toEqual({
-      add: ["c"],
-      remove: ["a"],
-    });
-  });
-
-  it("keeps members the picker did not offer", () => {
-    expect(membersChanged(["a", "unseen"], ["a", "c"], offered)).toEqual({
-      add: ["c"],
-      remove: [],
-    });
-  });
-
-  it("is nothing when it changes no one, in whatever order", () => {
-    expect(membersChanged(["a", "b"], ["b", "a"], offered)).toBeUndefined();
-  });
-});
-
-describe("when a drafted change takes effect", () => {
-  it("gives a planned hire's day, held apart from people's", () => {
-    const drafted = draft({ hireDays: { h1: "2027-05-01" } });
-
-    expect(takesEffect(drafted, "h1", "2027-01-01")).toBe("May 1, 2027");
+    expect(takesEffect(drafted, "2027-01-01")).toBe("May 1, 2027");
   });
 
   it("gives the day a planned hire becomes the lead", () => {
     const drafted = draft({ hireLeadDay: "2027-06-01" });
 
-    expect(takesEffect(drafted, undefined, "2027-01-01")).toBe("Jun 1, 2027");
+    expect(takesEffect(drafted, "2027-01-01")).toBe("Jun 1, 2027");
+  });
+
+  it("gives nothing when that is the day shown", () => {
+    const drafted = draft({ leadDay: "2027-05-01" });
+
+    expect(takesEffect(drafted, "2027-05-01")).toBeUndefined();
   });
 });
 

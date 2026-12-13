@@ -66,10 +66,9 @@ const readOnlyColumn = (key: string, label: string) =>
   });
 
 const reportsColumn = readOnlyColumn("fillReports", "Direct reports");
-const joinsColumn = readOnlyColumn("fillJoins", "Feature teams");
 const leadsColumn = readOnlyColumn("fillLeads", "Leads");
 
-// The feature teams the hire's person joins or leads, one to a line, each in its colour, from its
+// The feature teams the hire's person leads, one to a line, each in its colour, from its
 // day. Left out when there are none.
 function TakenOnRow({
   column,
@@ -336,12 +335,10 @@ export function HireFillForm({
     ? {
         id: newPersonId,
         startDate: isDay(typedStart) ? typedStart : null,
-        teams: [],
       }
     : {
         id: chosenPerson?.id ?? newPersonId,
         startDate: chosenPerson?.startDate ?? null,
-        teams: chosenPerson?.featureTeams ?? [],
       };
   const takenOn = teamsTakenOn(hire, taking, day);
   const context: EditingContext = {
@@ -453,8 +450,7 @@ export function HireFillForm({
             {reports.length > 0 && (
               <Row column={reportsColumn} value={allOf(reports)} />
             )}
-            <TakenOnRow column={joinsColumn} teams={takenOn.joins} day={day} />
-            <TakenOnRow column={leadsColumn} teams={takenOn.leads} day={day} />
+            <TakenOnRow column={leadsColumn} teams={takenOn} day={day} />
           </dl>
           <Group justify="flex-end" gap="xs">
             <Button variant="default" onClick={onCancel} disabled={saving}>

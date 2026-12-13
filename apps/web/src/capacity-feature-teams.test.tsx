@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for Capacity's Feature teams tab against a simulated server: its teams by month, drafts,
-// grouping, its filter across every month, planned hires' rows and saved views.
+// Tests for Capacity's Feature teams tab against a simulated server: its teams by month, grouping, its filter across every month, planned hires' rows and saved views.
 
 import { type TeamMonths } from "@fathom/shared";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
@@ -21,9 +20,7 @@ import {
   gridNow,
   mobile,
   monthsUrl,
-  platform,
   renderApp,
-  waitingTeamDraft,
   squareIn,
 } from "./test-support.tsx";
 
@@ -98,6 +95,18 @@ describe("Capacity's Feature teams", () => {
     ]);
   });
 
+  it("shows every month read only to those who may change feature teams, since allocations make them", async () => {
+    await openPage("", {
+      session: session(["feature-teams:view", "feature-teams:edit"]),
+    });
+
+    const cells = [...document.querySelectorAll('[id^="cell-p-avery-"]')];
+    expect(cells.length).toBeGreaterThan(0);
+    expect(
+      cells.filter((cell) => cell.getAttribute("aria-readonly") !== "true"),
+    ).toEqual([]);
+  });
+
   it("offers the Draft menu", async () => {
     await openPage();
     expect(screen.getByRole("button", { name: /^Draft/u })).toBeDefined();
@@ -119,143 +128,6 @@ describe("Capacity's Feature teams", () => {
     expect(
       screen.queryByRole("link", { name: /Feature assignments|Capacity/u }),
     ).toBeNull();
-  });
-
-  describe("with a draft changing someone's months", () => {
-    const drafted: TeamMonths = {
-      ...months,
-      people: months.people.map((person) =>
-        person.id === "p-casey"
-          ? {
-              ...person,
-              drafted: {
-                teams: { "2027-03": [mobile.id] },
-                by: [mobile.id, platform.id],
-              },
-            }
-          : person,
-      ),
-      drafts: [waitingTeamDraft(mobile.id), waitingTeamDraft(platform.id)],
-    };
-    const draftRow = () =>
-      screen
-        .getAllByText("Casey Fictional")
-        .map((name) => name.closest("tr") as HTMLElement)
-        .find((row) => row.getAttribute("aria-hidden") === null) as HTMLElement;
-
-    it("marks the row as a draft, and the teams the draft adds and takes away", async () => {
-      await openPage("", {
-        months: () => Response.json(drafted),
-      });
-
-      const row = draftRow();
-      expect(row.className).toContain("draftRow");
-      expect(within(row).getByText(", added")).toBeDefined();
-      expect(within(row).getByText(", removed")).toBeDefined();
-      expect(row.textContent).not.toContain("Reordered");
-    });
-
-    it("shows the person's teams as approved in a Live row under it, as labels", async () => {
-      await openPage("", {
-        months: () => Response.json(drafted),
-      });
-
-      const live = draftRow().nextElementSibling as HTMLElement;
-      expect(live.getAttribute("aria-hidden")).toBe("true");
-      expect(within(live).getByText("Platform reliability")).toBeDefined();
-      expect(within(live).queryByText("Mobile apps")).toBeNull();
-    });
-
-    it.each([
-      [
-        "red once the draft is rejected",
-        { state: "rejected" },
-        "draftRejected",
-      ],
-      [
-        "the violet ring for the reader's own private changes",
-        { state: "waiting", unpublished: true },
-        "privateMark",
-      ],
-      ["yellow otherwise", { state: "waiting" }, "draftMark"],
-    ] as const)(
-      "gives an added team's dot the draft's tone: %s",
-      async (_, tone, toneClass) => {
-        await openPage("", {
-          months: () =>
-            Response.json({
-              ...drafted,
-              drafts: drafted.drafts.map((draft) => ({ ...draft, ...tone })),
-            }),
-        });
-
-        const added = within(draftRow()).getByText(", added")
-          .parentElement as HTMLElement;
-        expect(added.querySelector(`[class*=${toneClass}]`)).not.toBeNull();
-      },
-    );
-
-    it("marks the team the draft takes away with Live's dot in the Live row, and nothing else", async () => {
-      await openPage("", {
-        months: () => Response.json(drafted),
-      });
-
-      const live = draftRow().nextElementSibling as HTMLElement;
-      const platformLabel = within(live).getByText("Platform reliability")
-        .parentElement as HTMLElement;
-      expect(within(platformLabel).getByText(", live")).toBeDefined();
-      expect(within(live).getAllByText(", live")).toHaveLength(1);
-    });
-
-    it("gives an emptied month only its team's dot, with no words for an empty value", async () => {
-      // Given a draft taking Casey off every team in March 2027
-      const emptied: TeamMonths = {
-        ...drafted,
-        people: drafted.people.map((person) =>
-          person.id === "p-casey"
-            ? {
-                ...person,
-                drafted: { teams: { "2027-03": [] }, by: [platform.id] },
-              }
-            : person,
-        ),
-      };
-      await openPage("", {
-        months: () => Response.json(emptied),
-      });
-
-      // Then the month holds the struck-through team with its own dot alone
-      const cell = within(draftRow())
-        .getByText("Platform reliability")
-        .closest("td") as HTMLElement;
-      expect(cell.querySelectorAll("[class*=draftMark]")).toHaveLength(1);
-      expect(screen.queryByText(/^No mar 2027$/iu)).toBeNull();
-    });
-
-    it("marks the team a waiting draft takes away, live only, naming the change", async () => {
-      await openPage("?show=live", {
-        months: () => Response.json(drafted),
-      });
-
-      const row = rowOf("Casey Fictional");
-      expect(row.className).not.toContain("draftRow");
-      expect(
-        row.querySelector(
-          '[data-tip="Live. Its removal is waiting for approval."]',
-        ),
-      ).not.toBeNull();
-    });
-
-    it("leaves out the team a draft takes away once drafts are applied", async () => {
-      await openPage("?show=drafts", {
-        months: () => Response.json(drafted),
-      });
-
-      expect(within(draftRow()).queryByText("Platform reliability")).toBeNull();
-      expect(within(draftRow()).getByText("Mobile apps")).toBeDefined();
-      expect(within(draftRow()).getByText(", added")).toBeDefined();
-      expect(draftRow().textContent).not.toContain("Reordered");
-    });
   });
 
   it("groups only by feature team, saying nothing, for those who do not see Confidential data", async () => {
@@ -482,7 +354,7 @@ describe("planned hires on Feature teams", () => {
     drafted: [],
   };
 
-  it("gives a planned hire on no team a row with no teams, read only and shaded before it is expected", async () => {
+  it("gives a planned hire on no team a row with no teams, shaded before it is expected", async () => {
     // Given a role that sees planned hires, and one expected in May 2027
     answer({
       "GET /api/session": session(["feature-teams:view", "feature-teams:edit"]),
@@ -494,16 +366,16 @@ describe("planned hires on Feature teams", () => {
     renderApp(featureTeamsAt());
     await screen.findByText("Payments tester");
 
-    // Then the hire's months before May 2027 are read only and shaded, and May's may be changed
+    // Then the hire's months before May 2027 are shaded, May's not, and none has a team
     const cell = (month: string) =>
       document.getElementById(`cell-h-tester-${month}`) as HTMLElement;
     expect([
       cell("2027-04").getAttribute("aria-readonly"),
       cell("2027-04").hasAttribute("data-shaded"),
-      cell("2027-05").hasAttribute("aria-readonly"),
+      cell("2027-05").getAttribute("aria-readonly"),
       cell("2027-05").hasAttribute("data-shaded"),
       cell("2027-05").textContent,
-    ]).toEqual(["true", true, false, false, ""]);
+    ]).toEqual(["true", true, "true", false, ""]);
   });
 
   it("gives a planned hire on a team its team in each month from the one it joins, under the team grouped by feature team", async () => {

@@ -78,7 +78,6 @@ describe("monthManagers", () => {
         teams: {},
       },
     ],
-    drafts: [],
   };
 
   it("lists people's managers in any month, and planned hires' managers", () => {

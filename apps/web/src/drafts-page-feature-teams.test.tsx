@@ -62,25 +62,20 @@ describe("drafts of feature teams on the Drafts page", () => {
       ...answers,
     });
 
-  it("puts a team's changes in words, naming its lead and members", async () => {
+  it("puts a team's changes in words, naming its lead", async () => {
     await open([
       featureTeam("Fictional Pier", {
         leadId: "m1",
-        members: ["m1", "m2", "gone"],
+        members: ["m1", "m2"],
         draft: draft({
           action: "changed",
-          changed: ["name", "leadId", "members", "memberFrom"],
-          live: {
-            name: "Fictional Quay",
-            leadId: "m2",
-            members: ["m1"],
-          },
-          days: { m2: "2026-01-06", m1: "2026-01-05", gone: "2026-01-07" },
+          changed: ["name", "leadId"],
+          live: { name: "Fictional Quay", leadId: "m2" },
         }),
       }),
     ]);
     expect(await entries()).toEqual([
-      "Fictional Pier, Draft | Changed | Waiting | Name from Fictional Quay to Fictional Pier; Feature lead from Blake Fictional to Avery Fictional; Members from Avery Fictional to Avery Fictional, Blake Fictional, Someone this role can't see; Joining and leaving dates filled in: Avery Fictional, Jan 5, 2026; Blake Fictional, Jan 6, 2026; Someone this role can't see, Jan 7, 2026 | Feature team | Feature teams | Fictional Editor | Oct 30, 2026 | ",
+      "Fictional Pier, Draft | Changed | Waiting | Name from Fictional Quay to Fictional Pier; Feature lead from Blake Fictional to Avery Fictional | Feature team | Feature teams | Fictional Editor | Oct 30, 2026 | ",
     ]);
     expect(await showOn("Fictional Pier", "org chart")).toBe("/go/team/1");
   });
@@ -100,21 +95,20 @@ describe("drafts of feature teams on the Drafts page", () => {
     ).toBe("teal");
   });
 
-  it("names someone who has not started from the team's own names", async () => {
+  it("names a lead who has not started from the team's own names", async () => {
     await open([
       featureTeam("Fictional Pier", {
-        members: ["starting"],
+        leadId: "starting",
         names: { starting: "Ellis Fictional" },
         draft: draft({
           action: "changed",
-          changed: ["members", "memberFrom"],
-          live: { members: [] },
-          days: { starting: "2026-01-05" },
+          changed: ["leadId"],
+          live: { leadId: null },
         }),
       }),
     ]);
     expect(await entries()).toEqual([
-      "Fictional Pier, Draft | Changed | Waiting | Members filled in: Ellis Fictional; Joining and leaving dates filled in: Ellis Fictional, Jan 5, 2026 | Feature team | Feature teams | Fictional Editor | Oct 30, 2026 | ",
+      "Fictional Pier, Draft | Changed | Waiting | Feature lead filled in: Ellis Fictional | Feature team | Feature teams | Fictional Editor | Oct 30, 2026 | ",
     ]);
   });
 
@@ -154,7 +148,7 @@ describe("drafts of feature teams on the Drafts page", () => {
         members: ["m1"],
         draft: draft({
           action: "created",
-          changed: ["leadId", "members", "leadFrom"],
+          changed: ["leadId", "leadFrom"],
           live: {},
           leadDay: "2026-01-05",
         }),
@@ -165,49 +159,43 @@ describe("drafts of feature teams on the Drafts page", () => {
     );
   });
 
-  it("says the days planned hires join and the day one becomes the lead, held apart from people's", async () => {
+  it("says the day a planned hire becomes the lead, held apart from people's", async () => {
     await open([
       featureTeam("Fictional Pier", {
         leadId: "h1",
-        members: ["m1", "h1"],
         names: { h1: "REQ-FICTIONAL-1" },
         draft: draft({
           action: "changed",
-          changed: ["leadId", "members", "hireFrom", "hireLeadFrom"],
-          live: { leadId: "m1", members: ["m1"] },
-          hireDays: { h1: "2026-01-05" },
+          changed: ["leadId", "hireLeadFrom"],
+          live: { leadId: "m1" },
           hireLeadDay: "2026-01-06",
         }),
       }),
     ]);
     const [entry] = await entries();
     expect(entry).toContain(
-      "Joining and leaving dates filled in: REQ-FICTIONAL-1, Jan 5, 2026",
+      "Feature lead from Avery Fictional to REQ-FICTIONAL-1",
     );
     expect(entry).toContain(
       "Date the feature lead changes filled in: Jan 6, 2026",
     );
   });
 
-  it("says the days planned hires join a team added", async () => {
+  it("says the day a planned hire leads a team added", async () => {
     await open([
       featureTeam("Fictional Pier", {
         leadId: "h1",
-        members: ["h1"],
         names: { h1: "REQ-FICTIONAL-1" },
         draft: draft({
           action: "created",
-          changed: ["leadId", "members", "hireFrom", "hireLeadFrom"],
+          changed: ["leadId", "hireLeadFrom"],
           live: {},
-          hireDays: { h1: "2026-01-05" },
           hireLeadDay: "2026-01-05",
         }),
       }),
     ]);
     const [entry] = await entries();
-    expect(entry).toContain(
-      "Joining and leaving dates filled in: REQ-FICTIONAL-1, Jan 5, 2026",
-    );
+    expect(entry).toContain("Feature lead REQ-FICTIONAL-1");
     expect(entry).toContain(
       "Date the feature lead changes filled in: Jan 5, 2026",
     );
@@ -224,52 +212,38 @@ describe("drafts of feature teams on the Drafts page", () => {
     ]);
   });
 
-  it("says the dates changed without naming them for a reader not sent them", async () => {
-    await open([
-      featureTeam("Fictional Pier", {
-        draft: draft({ action: "changed", changed: ["memberFrom"], live: {} }),
-      }),
-    ]);
-    expect(await entries()).toEqual([
-      "Fictional Pier, Draft | Changed | Waiting | Joining and leaving dates changed | Feature team | Feature teams | Fictional Editor | Oct 30, 2026 | ",
-    ]);
-  });
-
   it("words what a draft's live values leave out as empty", async () => {
     await open([
       featureTeam("Fictional Pier", {
         draft: draft({
           action: "changed",
-          changed: ["name", "leadId", "members"],
+          changed: ["name", "leadId"],
           live: {},
         }),
       }),
     ]);
     expect(await entries()).toEqual([
-      "Fictional Pier, Draft | Changed | Waiting | Name filled in: Fictional Pier; Feature lead changed; Members changed | Feature team | Feature teams | Fictional Editor | Oct 30, 2026 | ",
+      "Fictional Pier, Draft | Changed | Waiting | Name filled in: Fictional Pier; Feature lead changed | Feature team | Feature teams | Fictional Editor | Oct 30, 2026 | ",
     ]);
   });
 
-  it("lists the lead, members and days of a team added or removed, not its name", async () => {
+  it("lists the lead of a team added or removed, not its name or members", async () => {
     await open([
       featureTeam("Fictional Beacon", {
         leadId: "m1",
         members: ["m1", "m2"],
-        draft: draft({
-          action: "created",
-          changed: ["name", "leadId", "members", "memberFrom"],
-          days: { m2: "2026-01-06" },
-        }),
+        draft: draft({ action: "created", changed: ["name", "leadId"] }),
       }),
       featureTeam("Fictional Wharf", {
         id: "00000000-0000-4000-8000-0000000000f2",
+        leadId: "m2",
         members: ["m1"],
         draft: draft({ action: "deleted", changed: ["name"], live: {} }),
       }),
     ]);
     expect(await entries()).toEqual([
-      "Fictional Beacon, Draft: added | Added | Waiting | Feature lead Avery Fictional; Members Avery Fictional, Blake Fictional; Joining and leaving dates filled in: Blake Fictional, Jan 6, 2026 | Feature team | Feature teams | Fictional Editor | Oct 30, 2026 | ",
-      "Fictional Wharf, Draft: removed | Removed | Waiting | Members Avery Fictional | Feature team | Feature teams | Fictional Editor | Oct 30, 2026 | ",
+      "Fictional Beacon, Draft: added | Added | Waiting | Feature lead Avery Fictional | Feature team | Feature teams | Fictional Editor | Oct 30, 2026 | ",
+      "Fictional Wharf, Draft: removed | Removed | Waiting | Feature lead Blake Fictional | Feature team | Feature teams | Fictional Editor | Oct 30, 2026 | ",
     ]);
   });
 

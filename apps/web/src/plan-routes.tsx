@@ -9,7 +9,6 @@ import {
   cyclesViewChoices,
   daySchema,
   editsColumnsOf,
-  editsField,
   opensWith,
   pageNeeds,
   planModeSchema,
@@ -283,7 +282,6 @@ export const capacityRoute = createRoute({
         byManager={seesView("groupingByManager", access)}
         groupsByWork={permissions.includes("configuration:view")}
         seesHires={opensWith(pageNeeds["org-chart"], access)}
-        editsTeams={editsFeatureTeams(permissions)}
         allocates={
           permissions.includes("allocations:edit") &&
           permissions.includes("personal:view")
@@ -296,7 +294,6 @@ export const capacityRoute = createRoute({
             replace,
           });
         }}
-        changesDates={editsField(access, "featureTeamDates")}
         exportAccess={{
           dataClasses: access.dataClasses,
           seesHiringPlan: seesHiringPlan(access),

@@ -12,7 +12,6 @@ import {
   type FeatureTeamRequest,
   type FeatureTeams,
   featureTeamsSchema,
-  type MemberTeamsChange,
   type OrgChart,
   type OrgChartPerson,
   mergeRows,
@@ -31,7 +30,6 @@ import {
   type ChartPerson,
   dayUnlessShown,
   type FillerWords,
-  liveCopyId,
 } from "./org-chart.ts";
 import { today } from "./today.ts";
 import { besideLive } from "./status-mark.tsx";
@@ -72,19 +70,6 @@ export async function updateFeatureTeam(
   return sendJsonFor(
     "PATCH",
     teamPath(id),
-    change,
-    savedFeatureTeamsAnswerSchema,
-  );
-}
-
-// Changes the teams someone is on from a day, drafted on each team.
-export async function changeMemberTeams(
-  personId: string,
-  change: MemberTeamsChange,
-): Promise<Saved<FeatureTeam>> {
-  return sendJsonFor(
-    "PATCH",
-    `/api/feature-teams/members/${encodeURIComponent(personId)}`,
     change,
     savedFeatureTeamsAnswerSchema,
   );
@@ -200,21 +185,6 @@ export function teamPersonNamer(
   return (personId) => personOf(personId).name;
 }
 
-// Who a choice of a team's members adds and takes off, given its members now and those the picker
-// offered: someone it did not offer, such as a member the reader does not see, stays. Nothing, when
-// the choice changes no one.
-export function membersChanged(
-  current: readonly string[],
-  wanted: readonly string[],
-  offered: ReadonlySet<string>,
-): { add: string[]; remove: string[] } | undefined {
-  const add = wanted.filter((personId) => !current.includes(personId));
-  const remove = current.filter(
-    (personId) => offered.has(personId) && !wanted.includes(personId),
-  );
-  return add.length === 0 && remove.length === 0 ? undefined : { add, remove };
-}
-
 // A team as it is live: its draft's changes taken back, or none for one only drafted to be added.
 export function liveTeam(team: FeatureTeam): FeatureTeam | undefined {
   const { draft } = team;
@@ -224,35 +194,18 @@ export function liveTeam(team: FeatureTeam): FeatureTeam | undefined {
     ...team,
     ...(draft.live.name === undefined ? {} : { name: draft.live.name }),
     ...(draft.live.leadId === undefined ? {} : { leadId: draft.live.leadId }),
-    ...(draft.live.members === undefined
-      ? {}
-      : { members: draft.live.members }),
   };
 }
 
-// The day a drafted change takes effect, for someone it adds or removes, or for its change of lead:
-// its day, or today for a change given no day.
-export function draftedDay(
-  draft: FeatureTeamDraft,
-  personId: string | undefined,
-): string {
-  const heldFor = (held: Record<string, string>, lead: string | undefined) =>
-    personId === undefined ? lead : new Map(Object.entries(held)).get(personId);
-  // A planned hire's days are held apart from people's.
-  return (
-    heldFor(
-      { ...draft.days, ...draft.hireDays },
-      draft.leadDay ?? draft.hireLeadDay,
-    ) ?? today()
-  );
-}
+// The day a drafted change of lead takes effect: its day, or today for a change given no day.
+export const draftedDay = (draft: FeatureTeamDraft): string =>
+  draft.leadDay ?? draft.hireLeadDay ?? today();
 
-// When a drafted change takes effect, unless that is the day shown.
+// When a drafted change of lead takes effect, unless that is the day shown.
 export const takesEffect = (
   draft: FeatureTeamDraft,
-  personId: string | undefined,
   shown: string,
-): string | undefined => dayUnlessShown(draftedDay(draft, personId), shown);
+): string | undefined => dayUnlessShown(draftedDay(draft), shown);
 
 // The card id of a person on a team, since someone on two teams has a card under each.
 export const memberCardId = (teamId: string, personId: string) =>
@@ -273,8 +226,8 @@ export const teamCardPeople = ({
 
 // The chart's people as feature teams: each team's lead, or a card naming it while it has none,
 // with its members under it, from the people the org chart draws. A team's colour reaches its lead's
-// card, which names it as a manager's team is named. With drafts beside live, members a draft adds
-// are marked as drafted there and those it removes are drawn where they were, marked Live.
+// card, which names it as a manager's team is named. Allocations make its members, so a draft changes
+// only its name and lead.
 export function featureTeamPeople(
   teams: readonly FeatureTeam[],
   everyone: readonly OrgChartPerson[],
@@ -286,12 +239,6 @@ export function featureTeamPeople(
     if (shown === undefined) return [];
     const live = liveTeam(team);
     const liveName = live?.name ?? null;
-    // The team's draft, whatever the view, for its marks, which the Draft view decides.
-    const draft = team.draft;
-    const marked =
-      draft === undefined
-        ? undefined
-        : { state: draft.state, unpublished: draft.unpublished === true };
     const hires = new Map(Object.entries(team.hires ?? {}));
     // A planned hire's card says who fills it, as its team's details do, where the team names them.
     const onTeam = (person: OrgChartPerson): ChartPerson => {
@@ -360,7 +307,6 @@ export function featureTeamPeople(
           }),
     };
     const root: ChartPerson = { ...card, ...teamMarks };
-    const wasMember = new Set(live?.members ?? []);
     const members = shown.members.flatMap((personId): ChartPerson[] => {
       const person = byId.get(personId);
       if (person === undefined || personId === lead?.id) return [];
@@ -374,41 +320,9 @@ export function featureTeamPeople(
           managerId: rootId,
           featureTeam: shown.name,
           featureTeamId: team.id,
-          ...(marked !== undefined && !wasMember.has(personId)
-            ? { added: marked }
-            : {}),
-          // Live only, a member the draft takes off the team is drawn where they are, marked.
-          ...(marked !== undefined && !team.members.includes(personId)
-            ? { leaving: marked }
-            : {}),
         },
       ];
     });
-    // Members a draft takes off the team are drawn where they were, marked Live.
-    const leaving =
-      draft === undefined || show !== "both"
-        ? []
-        : [...wasMember].flatMap((personId): ChartPerson[] => {
-            const person = byId.get(personId);
-            if (
-              person === undefined ||
-              shown.members.includes(personId) ||
-              personId === lead?.id
-            ) {
-              return [];
-            }
-            return [
-              {
-                ...onTeam(person),
-                id: liveCopyId(memberCardId(team.id, personId)),
-                employeeId: null,
-                teamName: null,
-                teamColour: null,
-                managerId: rootId,
-                liveCopyOf: memberCardId(team.id, personId),
-              },
-            ];
-          });
-    return [root, ...members, ...leaving];
+    return [root, ...members];
   });
 }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// UI tests of filling a planned hire on a feature team from its details on People: the team its
-// person joins, a required amount of work saved in the unit chosen, and a team's draft refusing the
+// UI tests of filling a planned hire that leads a feature team from its details on People: the
+// team its person leads, a required amount of work saved in the unit chosen, and a team's draft refusing the
 // fill, keeping what was entered. Each test leaves no change behind.
 
 import type { Page } from "@playwright/test";
@@ -28,13 +28,26 @@ test.afterEach(async ({ page }) => {
   expect(await settleChangesSince(page, noted, "discard")).toBe(true);
 });
 
-// The seeded hire on Field tools from the month it was expected.
-const hireName = "Data engineer";
+// The seeded hire that leads Field tools from a later month, with no allocations, by the name the
+// chart gives it.
+const leadingHire = async (page: Page): Promise<string> => {
+  const { people } = (await send(page, "GET", "/api/people")).body as {
+    people: { id: string; teamsCarried?: unknown[] }[];
+  };
+  const chart = (await send(page, "GET", "/api/org-chart")).body as {
+    people: { id: string; preferredName: string }[];
+  };
+  const hire = people.find(({ teamsCarried = [] }) => teamsCarried.length > 0);
+  return String(
+    chart.people.find(({ id }) => id === hire?.id)?.preferredName,
+  );
+};
 
 const openFill = async (page: Page) => {
   await page.goto("/people");
-  await page.getByRole("textbox", { name: "Search people" }).fill("REQ-2053");
-  await page.getByRole("button", { name: `Fill ${hireName}` }).click();
+  const name = await leadingHire(page);
+  await page.getByRole("textbox", { name: "Search people" }).fill(name);
+  await page.getByRole("button", { name: `Fill ${name}`, exact: true }).click();
   return page.getByRole("region", { name: "Fill this planned hire" });
 };
 
@@ -47,26 +60,24 @@ const row = (form: ReturnType<Page["getByRole"]>, label: string) =>
 
 const nextYear = new Date().getFullYear() + 1;
 
-test("names the team the hire's person joins, from the start entered, and saves the fill", async ({
+test("names the team the hire's person leads, from the start entered, and saves the fill", async ({
   page,
 }) => {
-  // Given the fill form of a planned hire on Field tools
+  // Given the fill form of a planned hire leading Field tools from a later month
   const form = await openFill(page);
-  // Then the team is listed with no day, since its person would join it today
-  await expect(row(form, "Feature teams").getByRole("definition")).toHaveText(
-    "Field tools",
-  );
+  // Then the team is listed as led from the hire's day, and joined by no allocation
+  await expect(row(form, "Leads")).toContainText("Field tools from");
+  await expect(row(form, "Feature teams")).toHaveCount(0);
 
-  // When a later start is entered
+  // When a start later than that is entered
   const start = form.getByRole("textbox", { name: "Start" });
-  await start.fill(`${String(nextYear)}-02-01`);
+  await start.fill(`${String(nextYear + 1)}-02-01`);
   await start.press("Tab");
 
-  // Then the person joins it from that day, leading nothing
-  await expect(row(form, "Feature teams")).toContainText(
-    `Field tools from Feb 1, ${String(nextYear)}`,
+  // Then the person leads it from that day
+  await expect(row(form, "Leads")).toContainText(
+    `Field tools from Feb 1, ${String(nextYear + 1)}`,
   );
-  await expect(row(form, "Leads")).toHaveCount(0);
 
   // When the fill is saved
   await form.getByRole("textbox", { name: "Name" }).fill("Fictional Joiner");
@@ -147,7 +158,7 @@ test("refuses the fill while a draft changes the hire's team, keeping what was e
     ).ok,
   ).toBe(true);
 
-  // When the hire on it is filled
+  // When the hire leading it is filled
   const form = await openFill(page);
   await form.getByRole("textbox", { name: "Name" }).fill("Fictional Joiner");
   await form.getByRole("textbox", { name: "ID" }).fill("EMP-9302");

@@ -26,8 +26,6 @@ export function CapacityPage({
   mode,
   onMode,
   seesHires,
-  editsTeams,
-  changesDates,
   opensSettings,
   allocates = false,
   open,
@@ -47,9 +45,6 @@ export function CapacityPage({
   onMode: (mode: CapacityMode) => void;
   // Whether the reader sees planned hires, each a row with no teams on Feature teams.
   seesHires: boolean;
-  editsTeams: boolean;
-  // Whether the reader may change Personal details, and so months before the current one.
-  changesDates: boolean;
   opensSettings: boolean;
   // Whether the reader allocates people to features and activities.
   allocates?: boolean;
@@ -57,13 +52,7 @@ export function CapacityPage({
   const [now] = useState(today);
   const tabs: Record<CapacityMode, () => ReactNode> = {
     "feature-teams": () => (
-      <CapacityFeatureTeams
-        seesHires={seesHires}
-        editsTeams={editsTeams}
-        changesDates={changesDates}
-        now={now}
-        {...grid}
-      />
+      <CapacityFeatureTeams seesHires={seesHires} now={now} {...grid} />
     ),
     allocations: () => (
       <CapacityAllocations

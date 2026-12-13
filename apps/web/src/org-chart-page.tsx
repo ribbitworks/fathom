@@ -167,7 +167,7 @@ export function OrgChartPage({
   const changesOnDay =
     day !== undefined &&
     (featureView
-      ? featureTeamEdits.members &&
+      ? featureTeamEdits.leads &&
         mayDateChange(featureTeamEdits.dates, day, today())
       : linesChangeOnDay);
   const fixedDay = dated && !changesOnDay;
@@ -574,7 +574,7 @@ export function OrgChartPage({
                           <FeatureTeamsList
                             teams={(teamsQuery.data as FeatureTeams).teams}
                             show={show}
-                            canAdd={featureTeamEdits.members && show !== "live"}
+                            canAdd={featureTeamEdits.leads && show !== "live"}
                             onOpen={openTeam}
                             onNew={() => {
                               go({ ...search, featureTeam: undefined }, false);

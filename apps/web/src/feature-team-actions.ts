@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Saving the changes made to feature teams: adding one, renaming it, choosing its lead, adding and
-// removing members, removing it, discarding or resending its draft, and its colour. Each change
-// saves as a draft, which can be undone.
+// Saving the changes made to feature teams: adding one, renaming it, choosing its lead, removing it,
+// discarding or resending its draft, and its colour. Each change saves as a draft, which can be
+// undone.
 
 import type { FeatureTeam, FeatureTeams } from "@fathom/shared";
 import type { FeatureTeamActions, RefusedIn } from "./feature-team-panel.tsx";
@@ -63,10 +63,11 @@ export function useFeatureTeamActions(
         { onRefused: refused },
       );
     },
-    rename: (team, name) => {
+    rename: (team, name, refused) => {
       saveTeam(
         () => updateFeatureTeam(team.id, { name }),
         `Fathom could not rename ${team.name}.`,
+        refused,
       );
     },
     lead: (team, leadId, from, refused) => {
@@ -77,18 +78,6 @@ export function useFeatureTeamActions(
             ...(from === undefined ? {} : { from }),
           }),
         `Fathom could not change the lead of ${team.name}.`,
-        refused,
-      );
-    },
-    members: (team, { add, remove }, from, refused) => {
-      saveTeam(
-        () =>
-          updateFeatureTeam(team.id, {
-            add,
-            remove,
-            ...(from === undefined ? {} : { from }),
-          }),
-        `Fathom could not change the members of ${team.name}.`,
         refused,
       );
     },

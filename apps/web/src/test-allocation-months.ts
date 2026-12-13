@@ -23,7 +23,6 @@ export const search = { id: "t-search", name: "Search", colour: null };
 export const teamMonths: TeamMonths = {
   months,
   teams: [search],
-  drafts: [],
   people: [
     {
       id: "p-casey",

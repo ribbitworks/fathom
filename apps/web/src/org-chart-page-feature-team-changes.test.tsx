@@ -49,17 +49,6 @@ describe("feature teams on the org chart", () => {
     () =>
       Response.json({ changeSetId });
 
-  // Ticks or unticks each person named in a team's Members row, then finishes.
-  async function changeMembers(panel: HTMLElement, names: RegExp[]) {
-    await userEvent.click(
-      within(panel).getByRole("button", { name: "Change Members" }),
-    );
-    for (const name of names) {
-      await userEvent.click(await screen.findByRole("option", { name }));
-    }
-    await userEvent.keyboard("{Enter}");
-  }
-
   it("offers no adding of teams with Live only", async () => {
     await openFeatureTeams({
       signedInAs: editor,
@@ -102,32 +91,6 @@ describe("feature teams on the org chart", () => {
     ).toBeNull();
   });
 
-  it("marks with Live only a member a waiting draft takes off the team", async () => {
-    await openFeatureTeams({
-      path: "/org-chart?teams=feature&show=live",
-      shown: [
-        {
-          ...teams[0],
-          members: ["p2"],
-          draft: {
-            action: "changed",
-            changed: ["members"],
-            live: { members: ["p2", "p4"] },
-            state: "waiting",
-            madeBy: "Fictional Editor",
-            madeAt: "2026-10-30T15:00:00.000Z",
-          },
-        },
-      ],
-    });
-    const uma = await screen.findByRole("link", { name: "Uma Fictional" });
-    expect(
-      within(uma.closest("div.react-flow__node") as HTMLElement).getByText(
-        /Live\. Its removal is waiting for approval\./,
-      ),
-    ).toBeDefined();
-  });
-
   it("adds a team, opening it, and undoes it with Cmd+Z", async () => {
     let shown = teams;
     const { fetch, history } = await openFeatureTeams({
@@ -164,10 +127,7 @@ describe("feature teams on the org chart", () => {
     });
     expect(history.location.search).toContain(`featureTeam=${beacon}`);
     expect(changesSent(fetch, "POST")).toEqual([
-      [
-        "/api/feature-teams",
-        { name: "Fictional Beacon", leadId: null, members: [] },
-      ],
+      ["/api/feature-teams", { name: "Fictional Beacon", leadId: null }],
     ]);
     await userEvent.keyboard("{Meta>}z{/Meta}");
     await waitFor(() => {
@@ -273,7 +233,7 @@ describe("feature teams on the org chart", () => {
     ).toBeNull();
   });
 
-  it("saves renaming, the lead, and members as drafts, from an earlier day once given", async () => {
+  it("saves renaming and the lead as drafts", async () => {
     const team = `/api/feature-teams/${lighthouse}`;
     const { fetch } = await openFeatureTeams({
       signedInAs: editor,
@@ -292,16 +252,14 @@ describe("feature teams on the org chart", () => {
     await userEvent.click(
       await screen.findByRole("option", { name: /^Uma Fictional/ }),
     );
-    await changeMembers(panel, [/^Robin Fictional/, /^Uma Fictional/]);
     await waitFor(() => {
-      expect(changesSent(fetch, "PATCH")).toHaveLength(3);
+      expect(changesSent(fetch, "PATCH")).toHaveLength(2);
     });
     expect(changesSent(fetch, "PATCH")).toEqual(
-      [
-        { name: "Fictional Pier" },
-        { leadId: "p4" },
-        { add: ["p1"], remove: ["p4"] },
-      ].map((body) => [team, body]),
+      [{ name: "Fictional Pier" }, { leadId: "p4" }].map((body) => [
+        team,
+        body,
+      ]),
     );
   });
 
@@ -413,16 +371,12 @@ describe("feature teams on the org chart", () => {
       await userEvent.click(
         await screen.findByRole("option", { name: /^Uma Fictional/ }),
       );
-      await changeMembers(panel, [/^Robin Fictional/, /^Uma Fictional/]);
       await waitFor(() => {
-        expect(changesSent(fetch, "PATCH")).toHaveLength(2);
+        expect(changesSent(fetch, "PATCH")).toHaveLength(1);
       });
-      expect(changesSent(fetch, "PATCH")).toEqual(
-        [
-          { leadId: "p4", from: later },
-          { add: ["p1"], remove: ["p4"], from: later },
-        ].map((body) => [`/api/feature-teams/${lighthouse}`, body]),
-      );
+      expect(changesSent(fetch, "PATCH")).toEqual([
+        [`/api/feature-teams/${lighthouse}`, { leadId: "p4", from: later }],
+      ]);
     });
 
     it("changes feature teams from an earlier day for those who may change Personal details", async () => {
@@ -436,7 +390,7 @@ describe("feature teams on the org chart", () => {
       ).toBeDefined();
       const panel = await openTeamPanel("Fictional Lighthouse");
       expect(
-        within(panel).getByRole("button", { name: "Change Members" }),
+        within(panel).getByRole("button", { name: "Change Feature lead" }),
       ).toBeDefined();
     });
 
@@ -591,10 +545,15 @@ describe("feature teams on the org chart", () => {
       },
     });
     const panel = await openTeamPanel("Fictional Lighthouse");
-    await changeMembers(panel, [/^Uma Fictional/]);
+    await userEvent.click(
+      within(panel).getByRole("button", { name: "Change Feature lead" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("option", { name: /^Uma Fictional/ }),
+    );
     expect(
       await screen.findByText(
-        "Fathom could not change the members of Fictional Lighthouse.",
+        "Fathom could not change the lead of Fictional Lighthouse.",
       ),
     ).toBeDefined();
   });

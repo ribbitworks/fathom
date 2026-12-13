@@ -1,68 +1,44 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Who is on which feature team, month by month, as a table of records, with the groupings and
-// read-only actions it shares with the allocations grid.
+// Who is on which feature team, month by month, as allocations make it, with the month grid,
+// groupings and read-only actions the allocations grid uses.
 
 import {
   addToMonth,
   byName,
-  dayReadingMonth,
-  mayDateChange,
-  type MemberTeamsChange,
+  type DraftState,
   type MonthRange,
   monthOf,
   monthsInQuarter,
   quarterStart,
-  type Show,
   type TeamMonths,
   teamMonthsSchema,
-  sameItems,
 } from "@fathom/shared";
 import { VisuallyHidden } from "@mantine/core";
 import { queryOptions } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { getJson } from "./api.ts";
 import type { CellChange } from "./cell-kinds.tsx";
-import { editedDraft, lastMaker, noDrafts } from "./drafts.ts";
+import { noDrafts } from "./drafts.ts";
 import { cellColumn, fieldColumn } from "./grid-columns.tsx";
 import {
   type CellRecord,
   type Column,
   noRecordActions,
   readOnlyTableParts,
-  type RecordActions,
   type RecordTable,
   type RowGrouping,
 } from "./record-table.ts";
-import { changeMemberTeams, featureTeamsQuery } from "./feature-teams.ts";
-import { changeSetOf, useSaving } from "./saving.ts";
 import { formatMonth } from "./day-formats.ts";
 import { groupedRowId, rankOfNone } from "./row-groups.ts";
-import { type DraftLike, takenBackIn } from "./draft-marks.ts";
-import { type DraftedLabel, TeamLabels } from "./team-labels.tsx";
+import { TeamLabels } from "./team-labels.tsx";
 import type { TableColumn } from "./table-view.ts";
-import { sharedBeside } from "./grid-drafts.ts";
-import { asPublishedDraft } from "./published-drafts.ts";
 import { exportValue, joiner } from "./exports.ts";
 
 // What a month outside someone's employment says, to a screen reader and in a file.
 const notEmployed = "Not employed";
 
 type MonthTeam = TeamMonths["teams"][number];
-type TeamDraft = NonNullable<TeamMonths["drafts"]>[number];
-type Drafted = NonNullable<TeamMonths["people"][number]["drafted"]>;
-
-// Someone's teams by month, as approved, and as drafts change them.
-interface MemberMonths {
-  teams: Record<string, string[]>;
-  drafted?: Drafted | undefined;
-}
-
-export type MonthLabel = MonthTeam & {
-  drafted?: DraftedLabel;
-  draftedBy?: DraftLike;
-  live?: boolean;
-};
 
 // A row of the monthly grid, in either mode.
 export interface MonthRow extends CellRecord {
@@ -75,20 +51,14 @@ export interface MonthRow extends CellRecord {
   // For a planned hire with no name: its position and ID, shown in grey in place of a name.
   madeName?: string;
   plannedHire?: true;
-  // For a planned hire: the month it's expected, from which it may join teams.
+  // For a planned hire: the month it's expected, from which it may be allocated.
   expected?: string;
 }
 
+// A person's or planned hire's row with the teams they are on each month.
 export interface PersonMonths extends MonthRow {
-  teamsIn: ReadonlyMap<string, MonthLabel[]>;
-  // The person as approved, when a draft changes their months.
-  live?: PersonMonths | undefined;
-  // The person as everyone else sees them, where the user's private change stands over a published
-  // team draft changing their months: as the published drafts make them.
-  shared?: PersonMonths | undefined;
+  teamsIn: ReadonlyMap<string, MonthTeam[]>;
 }
-
-type Table = RecordTable<PersonMonths, CellChange, CellChange>;
 
 // Labels are in a smaller font than the table, so this fits about 20 of their letters.
 const monthCellChars = 15;
@@ -170,24 +140,6 @@ function groupedByFeatureTeam<Rec extends Pick<MonthRow, "group">>(
     ],
   };
 }
-
-// With drafts applied, a team a draft takes someone off is gone, rather than struck through.
-const labelsShown = (labels: readonly MonthLabel[], show: Show) =>
-  show === "drafts"
-    ? labels.filter(({ drafted }) => drafted !== "removed")
-    : labels;
-
-// Who may change a month's teams: those who may propose team changes, the current month and later,
-// and earlier months too for those who may change Personal details.
-export interface TeamMonthEdits {
-  today: string;
-  changesDates: boolean;
-}
-
-const editableMonth = (
-  month: string,
-  { today, changesDates }: TeamMonthEdits,
-) => mayDateChange(changesDates, dayReadingMonth(month, today), today);
 
 const madeNameOf = ({ madeName }: MonthRow) => madeName ?? "";
 
@@ -284,8 +236,8 @@ export function monthGridTable<
       headingCentred: true,
       current: month === currentMonth,
       readOnly: readOnly(month),
-      // Nobody joins or leaves a team outside their employment, nor a planned hire before the month
-      // it's expected, so the server would refuse a change there.
+      // Nobody is on a team outside their employment, nor a planned hire before the month it's
+      // expected, so those months say why.
       readOnlyIn: (record) => {
         if (!record.outside.has(month)) return undefined;
         return record.expected === undefined
@@ -347,22 +299,23 @@ export function monthGridTable<
   };
 }
 
+// The Feature teams tab's table: each person's teams by month, worked out from their allocations,
+// so no cell is changed here.
 export function teamMonthsTable(
   data: TeamMonths,
-  show: Show,
-  edits: TeamMonthEdits,
+  today: string,
   // The managers to group by, for roles that may group by manager.
   managers: readonly { id: string; name: string }[] | undefined,
-): Table {
+): RecordTable<PersonMonths, CellChange, CellChange> {
   return monthGridTable<PersonMonths>({
     months: data.months,
-    currentMonth: monthOf(edits.today),
+    currentMonth: monthOf(today),
     label: "Feature teams by month",
     choices: data.teams,
     content: (person, month) => (
-      <TeamLabels teams={labelsShown(person.teamsIn.get(month) ?? [], show)} />
+      <TeamLabels teams={person.teamsIn.get(month) ?? []} />
     ),
-    readOnly: (month) => !editableMonth(month, edits),
+    readOnly: () => true,
     groupings: monthGroupings(managers, data),
     filter: {
       button: "Feature teams",
@@ -387,271 +340,6 @@ export function monthGroupings<Rec extends MonthRow>(
   ];
 }
 
-// A month's teams as a cell changes them: the teams added and removed, from the day the month is
-// read as of; undefined when the cell changes nothing.
-export function monthChange(
-  record: PersonMonths,
-  change: CellChange,
-  today: string,
-): { month: string; request: MemberTeamsChange } | undefined {
-  const [entry] = Object.entries(change.values ?? {});
-  if (entry === undefined) return undefined;
-  const [month, chosen] = entry;
-  const was = new Map(Object.entries(record.values)).get(month) ?? [];
-  const add = chosen.filter((id) => !was.includes(id));
-  const remove = was.filter((id) => !chosen.includes(id));
-  if (add.length === 0 && remove.length === 0) return undefined;
-  const from = dayReadingMonth(month, today);
-  return {
-    month,
-    request: { add, remove, ...(from === today ? {} : { from }) },
-  };
-}
-
-// The months as a change of someone's teams from a month makes them, shown at once while it saves:
-// the teams added and removed in that month and every later one, as the person's or planned hire's
-// own draft.
-export function withMonthChange(
-  data: TeamMonths,
-  memberId: string,
-  month: string,
-  { add, remove }: MemberTeamsChange,
-): TeamMonths {
-  const changed = [...add, ...remove];
-  const knownDrafts = new Set(data.drafts.map(({ teamId }) => teamId));
-  const changedMember = <Member extends { id: string } & MemberMonths>(
-    member: Member,
-  ): Member => {
-    if (member.id !== memberId) return member;
-    const teams = new Map(Object.entries(member.drafted?.teams ?? {}));
-    const approved = new Map(Object.entries(member.teams));
-    for (const later of data.months.filter((one) => one >= month)) {
-      const before = teams.get(later) ?? approved.get(later) ?? [];
-      teams.set(
-        later,
-        [...before.filter((id) => !changed.includes(id)), ...add].sort(),
-      );
-    }
-    return {
-      ...member,
-      drafted: {
-        teams: Object.fromEntries(teams),
-        by: [...new Set([...(member.drafted?.by ?? []), ...changed])],
-      },
-    };
-  };
-  const hires = data.hires ?? [];
-  // Someone neither listed is a planned hire on no team yet, whose months the data doesn't hold.
-  const listed = [...data.people, ...hires].some(({ id }) => id === memberId);
-  return {
-    ...data,
-    people: data.people.map(changedMember),
-    ...(listed && data.hires === undefined
-      ? {}
-      : {
-          hires: (listed ? hires : [...hires, { id: memberId, teams: {} }]).map(
-            changedMember,
-          ),
-        }),
-    drafts: [
-      ...data.drafts.map((draft) =>
-        changed.includes(draft.teamId)
-          ? { ...draft, ...editedDraft(draft) }
-          : draft,
-      ),
-      ...changed
-        .filter((teamId) => !knownDrafts.has(teamId))
-        .map((teamId) => ({
-          teamId,
-          action: "changed" as const,
-          ...editedDraft(undefined),
-          madeBy: null,
-          madeAt: null,
-        })),
-    ],
-  };
-}
-
-// A mode of the grid that changes nothing never calls these.
-export const readOnlyMonthActions = noRecordActions<
-  MonthRow,
-  CellChange,
-  CellChange
->();
-
-// Changing a month's teams, shown at once and saved as the team drafts, which can be undone; the
-// table changes nothing else.
-export function useTeamMonthActions(
-  range: MonthRange,
-  today: string,
-  // While another of the page's dialogs is open, which Cmd+Z leaves alone.
-  blocked: boolean,
-): RecordActions<PersonMonths, CellChange, CellChange> {
-  const { queryKey } = teamMonthsQuery(range);
-  const { save, undoable } = useSaving<TeamMonths>({
-    queryKey,
-    refreshes: [featureTeamsQuery.queryKey],
-    removed:
-      "Someone else has removed this. The feature assignments have been refreshed.",
-    blocked,
-  });
-  return {
-    ...noRecordActions<PersonMonths, CellChange, CellChange>(),
-    update: (record, change) => {
-      const changing = monthChange(record, change, today);
-      if (changing === undefined) return;
-      const { month, request } = changing;
-      save({
-        next: (data) => withMonthChange(data, record.personId, month, request),
-        // Capacity's months are read again, as the teams' rows aren't its own.
-        save: () => changeSetOf(changeMemberTeams(record.personId, request)),
-        failure: `Fathom could not change the feature teams of ${shownName(record)}.`,
-        onSaved: undoable,
-      });
-    },
-  };
-}
-
-// The draft a person's row shows for the drafts changing their months: rejected while any is,
-// so it is seen to, otherwise the reader's own while any holds their unpublished changes.
-export function personDraft(
-  drafts: readonly Pick<TeamDraft, "state" | "unpublished">[],
-): Pick<TeamDraft, "state" | "unpublished"> {
-  return {
-    state: drafts.some(({ state }) => state === "rejected")
-      ? "rejected"
-      : "waiting",
-    ...(drafts.some(({ unpublished }) => unpublished === true)
-      ? { unpublished: true }
-      : {}),
-  };
-}
-
-// A month's teams as a draft makes them, with those it adds and those it takes away marked, each
-// by the draft that marks it.
-function draftedLabels(
-  live: readonly MonthTeam[],
-  drafted: readonly MonthTeam[],
-  draftOfLabel: (teamId: string, change: DraftedLabel) => DraftLike,
-): MonthLabel[] {
-  const liveIds = new Set(live.map(({ id }) => id));
-  const draftedIds = new Set(drafted.map(({ id }) => id));
-  return [
-    ...drafted.map((team): MonthLabel =>
-      liveIds.has(team.id)
-        ? team
-        : {
-            ...team,
-            drafted: "added",
-            draftedBy: draftOfLabel(team.id, "added"),
-          },
-    ),
-    ...live
-      .filter(({ id }) => !draftedIds.has(id))
-      .map((team): MonthLabel => ({
-        ...team,
-        drafted: "removed",
-        draftedBy: draftOfLabel(team.id, "removed"),
-      })),
-  ].sort(byName);
-}
-
-// Drafted months' teams in one order, to tell whether two hold the same teams in the same months.
-const monthTeamsKey = (teams: Drafted["teams"]) =>
-  Object.entries(teams)
-    .map(([month, teamIds]) => `${month}:${[...teamIds].sort().join()}`)
-    .sort()
-    .join(";");
-
-const sameMonthTeams = (first: Drafted["teams"], second: Drafted["teams"]) =>
-  monthTeamsKey(first) === monthTeamsKey(second);
-
-// A team draft as the published one the user's private change stands over, where it is one.
-const publishedOf = (draft: TeamDraft): TeamDraft =>
-  draft.shared === undefined ? draft : asPublishedDraft(draft, draft.shared);
-
-// A person's row as drafts change their months, with the teams added and taken away marked, and
-// the person as approved kept for the Live row. Under a private change over a published draft, the
-// row as that draft makes it is given too: a team the private change leaves as it has it keeps its
-// mark.
-function draftOf(
-  live: PersonMonths,
-  drafted: Pick<Drafted, "teams" | "by">,
-  teamsOf: (teamIds: readonly string[]) => MonthTeam[],
-  drafts: ReadonlyMap<string, TeamDraft>,
-  published?: PersonMonths,
-): PersonMonths {
-  const draftedMonths = Object.entries(drafted.teams);
-  const teamDrafts = drafted.by.map((teamId) => teamDraftOf(drafts, teamId));
-  const draft = personDraft(teamDrafts);
-  const labelDraft =
-    (month: string) => (teamId: string, change: DraftedLabel) =>
-      published?.teamsIn
-        .get(month)
-        ?.find(({ id, drafted: was }) => id === teamId && was === change)
-        ?.draftedBy ?? draft;
-  return {
-    ...live,
-    values: { ...live.values, ...drafted.teams },
-    teamsIn: new Map([
-      ...live.teamsIn,
-      ...draftedMonths.map(([month, teamIds]): [string, MonthLabel[]] => [
-        month,
-        draftedLabels(
-          live.teamsIn.get(month) ?? [],
-          teamsOf(teamIds),
-          labelDraft(month),
-        ),
-      ]),
-    ]),
-    draft: {
-      action: "changed",
-      changed: draftedMonths.map(([month]) => month),
-      live: { values: live.values, links: {} },
-      ...draft,
-      ...lastMaker(teamDrafts),
-      ...sharedBeside(published?.draft, {
-        values: published?.values,
-        links: {},
-      }),
-    },
-    live: withLiveMarks(live, new Map(draftedMonths), draft),
-    ...(published === undefined ? {} : { shared: published }),
-  };
-}
-
-// The person as approved, for the Live row and live only, with each team a draft takes away from a
-// month marked as live with that draft.
-function withLiveMarks(
-  live: PersonMonths,
-  draftedTeamsIn: ReadonlyMap<string, readonly string[]>,
-  draft: DraftLike,
-): PersonMonths {
-  return {
-    ...live,
-    teamsIn: new Map(
-      [...live.teamsIn].map(([month, labels]): [string, MonthLabel[]] => {
-        const draftedIds = draftedTeamsIn.get(month);
-        return [
-          month,
-          draftedIds === undefined
-            ? labels
-            : labels.map((label) =>
-                draftedIds.includes(label.id)
-                  ? label
-                  : {
-                      ...label,
-                      drafted: "removed",
-                      draftedBy: draft,
-                      live: true,
-                    },
-              ),
-        ];
-      }),
-    ),
-  };
-}
-
 // The teams in any of someone's months, by name, each with the months they are on it.
 export function teamsAcross(
   teamsIn: ReadonlyMap<string, readonly MonthTeam[]>,
@@ -670,55 +358,35 @@ export function teamsAcross(
   );
 }
 
-// Someone's drafted months as the Draft view applies the team drafts changing them: a team whose
-// draft isn't applied keeps them as approved. None once no month differs from approved.
-function draftsApplied(
-  drafted: Drafted,
-  approved: Drafted["teams"],
-  drafts: ReadonlyMap<string, TeamDraft>,
-  show: Show,
-): Drafted | undefined {
-  const takenBack = new Set(
-    drafted.by.filter((teamId) =>
-      takenBackIn(teamDraftOf(drafts, teamId), show),
-    ),
-  );
-  if (takenBack.size === 0) return drafted;
-  const approvedIn = new Map(Object.entries(approved));
-  const teams = Object.entries(drafted.teams).flatMap(([month, teamIds]) => {
-    const was = approvedIn.get(month) ?? [];
-    const now = [
-      ...teamIds.filter((teamId) => !takenBack.has(teamId)),
-      ...was.filter((teamId) => takenBack.has(teamId)),
-    ];
-    return sameItems(now, was) ? [] : [[month, now] as const];
-  });
-  return teams.length === 0
-    ? undefined
-    : {
-        teams: Object.fromEntries(teams),
-        by: drafted.by.filter((teamId) => !takenBack.has(teamId)),
-      };
+// A mode of the grid that changes nothing never calls these.
+export const readOnlyMonthActions = noRecordActions<
+  MonthRow,
+  CellChange,
+  CellChange
+>();
+
+// The draft a row shows for the drafts changing its months: rejected while any is, so it is seen
+// to, otherwise the reader's own while any holds their unpublished changes.
+export function personDraft(
+  drafts: readonly { state: DraftState; unpublished?: boolean | undefined }[],
+): { state: DraftState; unpublished?: true } {
+  return {
+    state: drafts.some(({ state }) => state === "rejected")
+      ? "rejected"
+      : "waiting",
+    ...(drafts.some(({ unpublished }) => unpublished === true)
+      ? { unpublished: true }
+      : {}),
+  };
 }
 
-// The server lists each team draft a person's drafted months name.
-const teamDraftOf = (drafts: ReadonlyMap<string, TeamDraft>, teamId: string) =>
-  drafts.get(teamId) as TeamDraft;
-
-// A row for each person by name, then each planned hire given, or, grouped by feature team, one
-// under each team they were on in the months shown, as the Draft menu shows them, and one under none
-// for those on no team. A planned hire's teams are those the data gives it, if any.
+// A row for each person by name, then each planned hire given, with the teams they are on each
+// month. A planned hire's teams are those the data gives it, if any.
 export function teamMonthRecords(
   data: TeamMonths,
-  grouping: string | undefined,
-  show: Show,
   hires: readonly MonthRow[] = [],
 ): PersonMonths[] {
   const teams = new Map(data.teams.map((team) => [team.id, team]));
-  const drafts = new Map(data.drafts.map((draft) => [draft.teamId, draft]));
-  const publishedDrafts = new Map(
-    data.drafts.map((draft) => [draft.teamId, publishedOf(draft)]),
-  );
   // The server lists every team a person's or planned hire's months name.
   const teamsOf = (teamIds: readonly string[]) =>
     teamIds.map((teamId) => teams.get(teamId) as MonthTeam).sort(byName);
@@ -726,7 +394,7 @@ export function teamMonthRecords(
     byName({ name: first.preferredName }, { name: second.preferredName }),
   );
   const hireMonths = new Map((data.hires ?? []).map((hire) => [hire.id, hire]));
-  const members: { row: MonthRow; months: MemberMonths }[] = [
+  const members: { row: MonthRow; teams: Record<string, string[]> }[] = [
     ...people.map((person) => ({
       row: {
         id: person.id,
@@ -737,62 +405,42 @@ export function teamMonthRecords(
         links: {},
         outside: new Set(person.outside),
       },
-      months: person,
+      teams: person.teams,
     })),
     ...hires.map((row) => ({
       row,
-      months: hireMonths.get(row.personId) ?? { teams: {} },
+      teams: hireMonths.get(row.personId)?.teams ?? {},
     })),
   ];
-  return members.flatMap(({ row, months }) => {
-    const live: PersonMonths = {
-      ...row,
-      values: months.teams,
-      teamsIn: new Map(
-        Object.entries(months.teams).map(([month, teamIds]) => [
-          month,
-          teamsOf(teamIds),
-        ]),
-      ),
-    };
-    const drafted =
-      months.drafted &&
-      draftsApplied(months.drafted, months.teams, drafts, show);
-    const sharedMonths = months.drafted?.shared;
-    const recordOf = (): PersonMonths => {
-      if (drafted === undefined) return live;
-      if (sharedMonths === undefined)
-        return draftOf(live, drafted, teamsOf, drafts);
-      const shared = draftOf(live, sharedMonths, teamsOf, publishedDrafts);
-      // A private row that changes nothing here would only repeat the published draft's.
-      return sameMonthTeams(drafted.teams, sharedMonths.teams)
-        ? shared
-        : draftOf(live, drafted, teamsOf, drafts, shared);
-    };
-    const record = recordOf();
+  return members.map(({ row, teams: monthTeams }) => ({
+    ...row,
+    values: monthTeams,
+    teamsIn: new Map(
+      Object.entries(monthTeams).map(([month, teamIds]) => [
+        month,
+        teamsOf(teamIds),
+      ]),
+    ),
+  }));
+}
+
+// The rows of the Feature teams tab: one for each person and planned hire, or, grouped by feature
+// team, one under each team they were on in the months shown, and one under none for those on no
+// team.
+export function groupedTeamMonthRecords(
+  data: TeamMonths,
+  grouping: string | undefined,
+  hires: readonly MonthRow[] = [],
+): PersonMonths[] {
+  return teamMonthRecords(data, hires).flatMap((record) => {
     if (grouping !== featureTeamGrouping) return [record];
-    const teamsInAnyMonth = teamsAcross(
-      new Map(
-        [...(show === "live" ? live : record).teamsIn].map(
-          ([month, labels]) => [month, labelsShown(labels, show)],
-        ),
-      ),
-    );
-    return teamsInAnyMonth.length === 0
+    const teams = teamsAcross(record.teamsIn);
+    return teams.length === 0
       ? [record]
-      : teamsInAnyMonth.map(({ team: group }) => {
-          const id = groupedRowId(group.id, row.personId);
-          return {
-            ...record,
-            id,
-            group,
-            ...(record.live === undefined
-              ? {}
-              : { live: { ...record.live, id, group } }),
-            ...(record.shared === undefined
-              ? {}
-              : { shared: { ...record.shared, id, group } }),
-          };
-        });
+      : teams.map(({ team: group }) => ({
+          ...record,
+          id: groupedRowId(group.id, record.personId),
+          group,
+        }));
   });
 }

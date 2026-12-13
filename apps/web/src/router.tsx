@@ -553,7 +553,7 @@ const orgChartRoute = createRoute({
 
     const featureTeamEdits = useMemo(
       () => ({
-        members: editsFeatureTeams(permissions),
+        leads: editsFeatureTeams(permissions),
         undated: editsFeatureTeams(permissions),
         dates: editsField(access, "featureTeamDates"),
       }),
