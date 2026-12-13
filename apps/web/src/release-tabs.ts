@@ -12,7 +12,7 @@ import {
   withoutRemovals,
   releaseColumnNames,
 } from "@fathom/shared";
-import { noDrafts } from "./drafts.ts";
+import { noDrafts, sameValue } from "./drafts.ts";
 import type { ReactNode } from "react";
 import { type AddedColumns, addedColumnsOf } from "./added-columns.ts";
 import { byChoice, holdsChoices } from "./choice-grouping.ts";
@@ -155,7 +155,7 @@ export const drawnAs = <Rec extends GridRecord>(
 // A row's features, named in one line as any table names several records, worked out from the
 // cycles they target, so read only: as drafts make them, or, in a row as it is live and under a
 // drafted row, as they are live. A draft moving the row's cycles changes them, as its field named
-// by changesWith says.
+// by changesWith says, unless they name the same features both ways, as when a release has none.
 export const featuresColumn = <
   Values extends object,
   Rec extends GridRecord &
@@ -174,6 +174,9 @@ export const featuresColumn = <
       readOnly: true,
     }),
     live: (draft) => named(draft.live, true),
+    keepsLive: (row) =>
+      row.draft !== undefined &&
+      sameValue(named(row, row.live), named(row.draft.live, true)),
     ...(changesWith === undefined ? {} : { changesWith: [changesWith] }),
   };
 };

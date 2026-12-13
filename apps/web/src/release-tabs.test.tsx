@@ -155,6 +155,30 @@ describe("a row's Features column", () => {
     ]);
   });
 
+  it("keeps a row's features live where its draft names the same ones as they are live", () => {
+    // Given rows whose drafts move their cycles, to none, to the same features and to others
+    const moved = (cycles: string[], liveCycles: string[]): Row => ({
+      id: "a",
+      cycles,
+      live: false,
+      draft: { live: { cycles: liveCycles } } as Row["draft"],
+    });
+
+    // When each is asked whether it keeps its features as they are live
+    const kept = [
+      moved([], []),
+      moved(
+        [cycleChoiceId(otherStream, "2027-01-01")],
+        [cycleChoiceId(otherStream, "2027-01-01")],
+      ),
+      moved([second], [first]),
+      { id: "a", cycles: [], live: true },
+    ].map((row) => column.keepsLive?.(row));
+
+    // Then only those naming the same features both ways keep them
+    expect(kept).toEqual([true, true, false, false]);
+  });
+
   it("leaves changesWith out when none is given", () => {
     expect(
       "changesWith" in
