@@ -328,17 +328,6 @@ export function withImplied(granted: readonly string[]): Permission[] {
   );
 }
 
-// Whether two lists of permissions hold the same ones, whatever their order.
-export function sameGrants(
-  one: readonly Permission[],
-  other: readonly Permission[],
-): boolean {
-  return (
-    one.length === other.length &&
-    one.every((permission) => other.includes(permission))
-  );
-}
-
 // The actions a role can be given on an area, as the columns of the grid that sets them.
 export const gridActions = ["view", "approve", "edit"] as const;
 

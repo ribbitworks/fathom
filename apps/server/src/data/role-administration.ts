@@ -20,7 +20,7 @@ import {
   type RoleChange,
   type RoleRequest,
   type RoleSummary,
-  sameGrants,
+  sameItems,
   withImplied,
 } from "@fathom/shared";
 import { and, asc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
@@ -247,7 +247,7 @@ export function createRoleAdministration(
       const role = await readRole(database, id);
       const before = withImplied(role.permissions);
       const after = withImplied(permissions);
-      if (sameGrants(before, after)) return { effects: [] };
+      if (sameItems(before, after)) return { effects: [] };
       // Each account holds one role, so a change to it changes every active holder alike.
       const holders = await database
         .select({ id: users.id, name: users.name, email: users.email })

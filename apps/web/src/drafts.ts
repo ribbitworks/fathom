@@ -504,13 +504,6 @@ export const editedDraft = (
       }
     : { state: "waiting", unpublished: true };
 
-// Whether two lists without repeats hold the same items, in any order.
-export const sameItems = <Item>(
-  one: readonly Item[],
-  other: readonly Item[],
-): boolean =>
-  one.length === other.length && one.every((item) => other.includes(item));
-
 // The keys, of those given, whose values differ between a record as shown and as it is live.
 export function differingKeys<Key extends string>(
   values: object,

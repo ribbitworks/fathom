@@ -61,7 +61,6 @@ export {
   mostSensitive,
   recordsReads,
   tierSchema,
-  sameGrants,
   withImplied,
 } from "./access.ts";
 export {
@@ -518,6 +517,7 @@ export {
   inForceOrLater,
 } from "./in-force.ts";
 export { allOf, eitherOf } from "./words.ts";
+export { sameItems } from "./same-items.ts";
 export {
   accountColumnClasses,
   type ClassedColumn,

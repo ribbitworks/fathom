@@ -8,10 +8,10 @@ import {
   weekdayShortNames,
   weekOrder,
   workingDaysSchema,
+  sameItems,
 } from "@fathom/shared";
 import { Button } from "@mantine/core";
 import { type KeyboardEvent, useState } from "react";
-import { sameItems } from "./drafts.ts";
 import { focusSoon } from "./focus.ts";
 import {
   changeId,

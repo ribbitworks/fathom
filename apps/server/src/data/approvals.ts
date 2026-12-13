@@ -24,6 +24,7 @@ import {
   draftKeyParts,
   type DraftsRequest,
   seesEmployment,
+  sameItems,
 } from "@fathom/shared";
 import { and, eq, inArray, or } from "drizzle-orm";
 import {
@@ -153,9 +154,6 @@ export async function seenAsked(
 }
 
 export type Seen = Awaited<ReturnType<typeof seenAsked>>;
-
-const sameIds = (first: readonly string[], second: readonly string[]) =>
-  first.length === second.length && first.every((id) => second.includes(id));
 
 // The drafts of people asked for, checked as above, or as already checked when nothing approved since
 // could change them, with the live columns, which by now include those drafted to be added that the
@@ -554,7 +552,7 @@ export async function approveDrafts(
         const peopleAsChecked =
           !asksForLists(asked) &&
           !asksForColumns(asked) &&
-          sameIds(asked.people, requested.people);
+          sameItems(asked.people, requested.people);
         made.push(
           ...(await approvePeopleIn(
             transaction,
