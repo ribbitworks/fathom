@@ -78,29 +78,24 @@ See [People](people.md#change-a-person).
 1. Tick the box in the table's heading, to tick all your changes.
 1. Select **Submit** at the right of the page's heading.
 
-If the hire has allocations, remove them first, since Fathom doesn't move them to the person. Its feature teams do move: the form lists them under **Feature teams** and **Leads**. See [People](people.md#fill-a-planned-hire).
+If the hire has allocations, remove them first, since Fathom doesn't move them to the person. The teams it leads do move: the form lists them under **Leads**. See [People](people.md#fill-a-planned-hire).
 
 ## Staff the Feature Teams
 
-### Put Someone on a Team From a Month
+### Check Who Is on a Team
+
+Someone is on a team in each month they're allocated to one of its features or activities, so an Engineering Manager or the Engineering Director moves them by changing their allocations. To check the move:
 
 1. On **Capacity**, select **Feature teams**.
-1. Select the person's cell in the month they move.
-1. Press Delete to take them off their old team from that month.
-1. Press Enter.
-1. Type part of the new team's name, such as `Pay`.
-1. Press Tab.
-1. Select **Private** in the top bar.
-1. Tick the box in the table's heading, to tick all your changes.
-1. Select **Submit** at the right of the page's heading.
+1. Find the person's row, and scroll to the month they move.
 
-The move starts on the first day of the month, or today for the current month. See [Capacity](capacity.md#put-someone-on-a-feature-team-from-a-month).
+You're done when their cell names the new team. See [Capacity](capacity.md#put-someone-on-a-feature-team).
 
 ### Add, Rename or Remove a Team
 
 On the **Org chart**, choose **Feature teams** in the switch beside the heading. Then:
 
-- **To add a team:** open the **Feature teams** button's menu, and select **New feature team**. Fill in the panel, and select **Add**.
+- **To add a team:** open the **Feature teams** button's menu, and select **New feature team**. Type its **Name**, choose its **Feature lead**, and select **Add**.
 - **To rename or remove a team:** select the **Feature teams** button, and choose the team. In its panel, change its **Name**, or select **Remove feature team** at its foot.
 
 Then submit your changes from **Private** in the top bar.

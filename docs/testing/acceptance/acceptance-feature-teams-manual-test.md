@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-reporting-lines-manual-test.md", "docs/help/setting-up-fathom.md", "docs/product/roles.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Acceptance, Feature Teams
@@ -13,7 +13,7 @@ last_updated: "2026-12-12"
 
 Verifies the end of the last round of setting up a brand-new Fathom as [Setting Up Fathom](../../help/setting-up-fathom.md) describes:
 
-- The Workforce Administrator records two feature teams from six months ago and submits the whole round, with the managers, team names, sites, planned hire and probation columns [Reporting Lines](acceptance-reporting-lines-manual-test.md) drafted.
+- The Workforce Administrator records two feature teams, one with its lead, from six months ago and submits the whole round, with the managers, team names, sites, planned hire and probation columns [Reporting Lines](acceptance-reporting-lines-manual-test.md) drafted.
 - The Engineering Director signs in for the first time, approves them all in one pass, and reads the people and teams that result.
 
 ## Test Environment
@@ -44,7 +44,7 @@ This test uses [Change a Generated Password](../manual-test-basics.md#change-a-g
 
 ## Test Cases
 
-Run the test cases in order, in about 30 minutes, straight after [Reporting Lines](acceptance-reporting-lines-manual-test.md). Check each step whose expected result you see, and write anything else under its notes.
+Run the test cases in order, in about 25 minutes, straight after [Reporting Lines](acceptance-reporting-lines-manual-test.md). Check each step whose expected result you see, and write anything else under its notes.
 
 ### FTEAM-01: Two Feature Teams Are Recorded From Six Months Ago
 
@@ -75,8 +75,8 @@ Run the test cases in order, in about 30 minutes, straight after [Reporting Line
 - [ ] `8E74` Select **New feature team**.
   - **Expected:**
     - A panel titled **New feature team** opens.
-    - A **Details** section has a **Name** row with an empty box.
-    - A **Members** section has the rows **Feature lead** and **Members**, each with a change button.
+    - A **Details** section has a **Name** row with an empty box, then a **Feature lead** row with a change button.
+    - There is no **Members** row.
     - **Cancel** and **Add** are at the foot.
   - **Notes:**
 
@@ -84,32 +84,9 @@ Run the test cases in order, in about 30 minutes, straight after [Reporting Line
   - **Expected:** The **Name** box holds `Tide team`.
   - **Notes:**
 
-- [ ] `CAB2` Select the change button in the **Members** row.
-  - **Expected:**
-    - A list of people opens under the row.
-    - The cursor is in a box above it.
-  - **Notes:**
-
-- [ ] `90A3` Type `Ada`, and press Enter.
-  - **Expected:** `Ada Quill` has a tick.
-  - **Notes:**
-
-- [ ] `4EA6` Type `Bram`, and press Enter.
-  - **Expected:** `Bram Oakes` has a tick.
-  - **Notes:**
-
-- [ ] `631D` Type `Cleo`, and press Enter.
-  - **Expected:** `Cleo Marsh` has a tick.
-  - **Notes:**
-
-- [ ] `950B` Press Enter.
-  - **Expected:** **Members** lists `Ada Quill`, `Bram Oakes` and `Cleo Marsh`, one to a line.
-  - **Notes:**
-
 - [ ] `F9E7` Select **Add**.
   - **Expected:**
     - The panel is titled `Tide team`, with a hollow violet dot before it.
-    - **Members** lists `Ada Quill`, `Bram Oakes` and `Cleo Marsh`, each with a hollow violet dot before the name.
     - On the chart, a card named `Tide team` reads "No feature lead".
   - **Notes:**
 
@@ -121,24 +98,6 @@ Run the test cases in order, in about 30 minutes, straight after [Reporting Line
   - **Expected:** The **Name** box holds `Harbour team`.
   - **Notes:**
 
-- [ ] `E7AA` Select the change button in the **Members** row.
-  - **Expected:**
-    - A list of people opens under the row.
-    - The cursor is in a box above it.
-  - **Notes:**
-
-- [ ] `56CF` Type `Dara`, and press Enter.
-  - **Expected:** `Dara Finch` has a tick.
-  - **Notes:**
-
-- [ ] `BA84` Type `Emil`, and press Enter.
-  - **Expected:** `Emil Stone` has a tick.
-  - **Notes:**
-
-- [ ] `2E48` Press Enter.
-  - **Expected:** **Members** lists `Dara Finch` and `Emil Stone`, one to a line.
-  - **Notes:**
-
 - [ ] `CB1E` Select the change button in the **Feature lead** row, type `Dara`, and press Enter.
   - **Expected:** **Feature lead** reads `Dara Finch`.
   - **Notes:**
@@ -147,7 +106,6 @@ Run the test cases in order, in about 30 minutes, straight after [Reporting Line
   - **Expected:**
     - The panel is titled `Harbour team`, with a hollow violet dot before it.
     - **Feature lead** reads `Dara Finch`.
-    - **Members** lists `Dara Finch` and `Emil Stone`.
   - **Notes:**
 
 ### FTEAM-02: Today's Chart Shows the Teams
@@ -159,8 +117,8 @@ Run the test cases in order, in about 30 minutes, straight after [Reporting Line
 - [ ] `E7C3` Select **Today**.
   - **Expected:**
     - The **Date** box shows today.
-    - `Tide team` has `Ada Quill`, `Bram Oakes` and `Cleo Marsh` under its card.
-    - `Harbour team`'s first card is `Dara Finch`'s, with `Emil Stone` under it.
+    - A card named `Tide team` reads "No feature lead".
+    - `Harbour team`'s card is `Dara Finch`'s.
   - **Notes:**
 
 ### FTEAM-03: The Round Is Submitted

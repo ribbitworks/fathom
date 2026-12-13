@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-staffing-the-work-manual-test.md", "docs/help/how-work-moves-between-roles.md", "docs/help/working-as-a-product-manager.md", "docs/help/working-as-an-engineering-director.md", "docs/help/mentions.md", "docs/help/discussions.md", "docs/help/keys-and-links.md", "docs/product/roles.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Acceptance, Deciding the Changes
@@ -17,7 +17,7 @@ Verifies that work passes between roles until nothing waits, as [How Work Moves 
 - The Product Manager reads the Project Manager's mention at its message, and follows the feature it names.
 - Submitting then asks the Product Manager which owner of a project to keep: the one the Product Manager chose, or the one the Project Manager submitted since.
 - The Product Manager approves the Feature Lead's, the Engineering Manager's and the Project Manager's drafts of the plan.
-- The Engineering Director approves the feature teams' changes, the allocation and the Product Manager's drafts, then reads the plan the team has built and how the rejected release went.
+- The Engineering Director approves the feature team's change, the allocation and the Product Manager's drafts, then reads the plan the team has built and how the rejected release went.
 
 ## Test Environment
 
@@ -266,24 +266,23 @@ Run the test cases in order, in about 35 minutes, straight after [Staffing the W
 - [ ] `C821` Select the **Drafts** page in the left-hand menu.
   - **Expected:**
     - **To decide** is chosen beside the page's title.
-    - Five rows are shown, each with a tick box:
-      - `Harbour team`, with **Type** "Feature team" and **Made by** "Dara Finch as Feature Lead"
+    - Four rows are shown, each with a tick box:
       - `Tide team`, with **Type** "Feature team" and **Made by** "Ada Quill as Engineering Manager"
       - "Cleo Marsh on Fictional Tide Tables", with **Type** "Allocation" and **Made by** "Ada Quill as Engineering Manager"
       - "Fictional Spring in Fictional Mainline", with **Type** "Release", and `Fictional Harbour Bid`, with **Type** "Proposal", each with **Made by** "Priya Lund as Product Manager"
   - **Notes:**
 
 - [ ] `5F2E` Tick the tick box before **Record** in the table's header.
-  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 5 drafts…**.
+  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 4 drafts…**.
   - **Notes:**
 
-- [ ] `EEC9` Select **Approve 5 drafts…** at the right of the page's heading.
-  - **Expected:** A dialog titled "Approve 5 drafts?" opens.
+- [ ] `EEC9` Select **Approve 4 drafts…** at the right of the page's heading.
+  - **Expected:** A dialog titled "Approve 4 drafts?" opens.
   - **Notes:**
 
 - [ ] `C79B` Select **Approve** in the dialog.
   - **Expected:**
-    - A notification says "Approved 5 drafts."
+    - A notification says "Approved 4 drafts."
     - The table reads "No drafts".
   - **Notes:**
 
@@ -312,7 +311,7 @@ Run the test cases in order, in about 35 minutes, straight after [Staffing the W
 
 - [ ] `D87A` Type `Fictional Spring` in the search box.
   - **Expected:** The entries read, newest first:
-    - `Odile Brandt` "approved 5 drafts", with a line for the release `Fictional Spring`
+    - `Odile Brandt` "approved 4 drafts", with a line for the release `Fictional Spring`
     - `Priya Lund` "drafted changes to the release Fictional Spring in Fictional Mainline"
     - `Priya Lund` "drafted adding the release Fictional Spring in Fictional Mainline"
     - `Tomas Reed` "rejected the draft of" the release, with the reason "Fictional reason: ship it at the end of the second cycle."

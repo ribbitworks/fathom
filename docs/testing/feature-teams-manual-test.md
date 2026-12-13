@@ -2,9 +2,9 @@
 title: "Manual Test: Feature Teams"
 category: "How-To"
 audience: "Contributors"
-applies_to: ["apps/web/src/org-chart*", "apps/web/src/people-grid.tsx", "apps/web/src/feature-team*", "apps/web/src/choice-picker.tsx", "apps/server/src/data/feature-teams.ts", "apps/server/src/data/feature-team-days.ts", "apps/server/src/data/feature-team-rules.ts", "apps/server/src/data/feature-team-held-changes.ts", "apps/server/src/data/feature-team-sight.ts", "apps/server/src/data/feature-team-reads.ts", "apps/server/src/data/feature-team-records.ts", "apps/server/src/data/feature-team-decisions.ts", "apps/server/src/data/feature-team-undo.ts", "apps/server/src/data/feature-team-removals.ts", "packages/seed/src/**", "packages/fixtures/src/**"]
+applies_to: ["apps/web/src/org-chart*", "apps/web/src/people-grid.tsx", "apps/web/src/feature-team*", "apps/web/src/choice-picker.tsx", "apps/server/src/data/feature-teams.ts", "apps/server/src/data/feature-team-days.ts", "apps/server/src/data/feature-team-rules.ts", "apps/server/src/data/feature-team-memberships.ts", "apps/server/src/data/feature-team-sight.ts", "apps/server/src/data/feature-team-reads.ts", "apps/server/src/data/feature-team-records.ts", "apps/server/src/data/feature-team-decisions.ts", "apps/server/src/data/feature-team-undo.ts", "apps/server/src/data/feature-team-removals.ts", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/org-chart.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Feature Teams
@@ -16,7 +16,7 @@ Verifies feature teams on the **Org chart** page:
 - How each team is drawn under its lead, and a team's panel.
 - What a reader who may not change teams sees: no change buttons and no **New feature team**.
 - Proposing a lead, adding a team and removing one, as drafts, with their marks on the chart and in the panel.
-- Planned hires on a team, as members and as its lead, added from a team's panel, and the refusals of them.
+- Planned hires on a team, from their allocations, and as its lead, chosen in a team's panel.
 - Changing teams from another date.
 - Approving a team's draft on the Drafts page.
 - Using a team's panel from the keyboard.
@@ -127,7 +127,8 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `180D` Select the Feature teams button, then 'Platform reliability'.
   - **Expected:**
     - The team panel opens, titled 'Platform reliability'.
-    - **Name**, **Colour**, **Feature lead** and **Members** each have a change button.
+    - **Name**, **Colour** and **Feature lead** each have a change button.
+    - **Members** has none.
   - **Notes:**
 
 - [ ] `5A69` Select the change button in the **Feature lead** row.
@@ -162,9 +163,8 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `544D` Select the Feature teams button, then **New feature team**.
   - **Expected:**
     - A panel titled **New feature team** opens.
-    - A **Details** section has a **Name** row with an empty box.
-    - A **Members** section has the rows **Feature lead** and **Members**.
-    - **Feature lead** and **Members** each have a change button.
+    - A **Details** section has a **Name** row with an empty box, then a **Feature lead** row with a change button.
+    - There is no **Members** row.
     - **Cancel** and **Add** are at the foot.
   - **Notes:**
 
@@ -258,8 +258,8 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The panel's **×** has a visible outline.
   - **Notes:**
 
-- [ ] `32BC` Press Tab five times.
-  - **Expected:** The outline is on the change button in the **Members** row.
+- [ ] `32BC` Press Tab until the change button in the **Feature lead** row has the outline.
+  - **Expected:** The outline is on the change button in the **Feature lead** row.
   - **Notes:**
 
 - [ ] `637C` Press Enter.
@@ -269,15 +269,11 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `AB97` Type `Rosendo`, and press Enter.
-  - **Expected:** 'Rosendo Champlin' has a tick.
-  - **Notes:**
-
-- [ ] `48F2` Press Enter.
   - **Expected:**
     - The list closes.
-    - **Members** lists 'Rosendo Champlin'.
+    - **Feature lead** reads 'Rosendo Champlin'.
     - A hollow violet dot is before his name.
-    - The outline is on the change button in the **Members** row.
+    - The outline is on the change button in the **Feature lead** row.
   - **Notes:**
 
 - [ ] `5EC4` Press Tab until **Discard private change** has the outline.
@@ -286,7 +282,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `01D7` Press Enter.
   - **Expected:**
-    - 'Rosendo Champlin' is no longer listed.
+    - **Feature lead** no longer reads 'Rosendo Champlin'.
     - No dot is in the panel.
   - **Notes:**
 
@@ -343,34 +339,28 @@ Proved by automated tests in `apps/web/src/org-chart-page-feature-team-changes.t
   - **Expected:** The team panel is titled 'Payments core'.
   - **Notes:**
 
-- [ ] `26AA` Select the change button in the **Members** row.
+- [ ] `26AA` Select the change button in the **Feature lead** row.
   - **Expected:** A list of people opens under the row.
   - **Notes:**
 
 - [ ] `4B7E` Type `Branson`, and press Enter.
-  - **Expected:** 'Branson O'Keefe' has a tick.
-  - **Notes:**
-
-- [ ] `E1AE` Press Enter.
   - **Expected:**
-    - 'Branson O'Keefe' is in the list of members.
+    - **Feature lead** reads 'Branson O'Keefe'.
     - A hollow violet dot is before his name.
     - No date is after his name.
-    - On the chart, a card for 'Branson O'Keefe' is under the team.
-    - That card has a hollow violet dot before his name.
+    - On the chart, the card of 'Branson O'Keefe' is at the top of the team.
   - **Notes:**
 
 - [ ] `F487` Select **Today**.
   - **Expected:**
-    - 'Branson O'Keefe' is still in the team panel's list of members.
-    - A hollow violet dot is before his name.
+    - **Feature lead** still reads 'Branson O'Keefe', after a hollow violet dot.
     - After his name, in grey, "from" and the first day of next month, such as "from Dec 1, 2026".
   - **Notes:**
 
 - [ ] `77F1` Select **Discard private change**, under the **Members** section.
   - **Expected:**
     - No dot is in the panel.
-    - 'Branson O'Keefe' is not in the list of members.
+    - **Feature lead** doesn't read 'Branson O'Keefe'.
   - **Notes:**
 
 ### FT-09: An Earlier Date Is Read Only Without the Right to Change Dates
@@ -485,7 +475,7 @@ Covered by [FT-13](#ft-13-people-grouped-by-feature-teams).
 
 **Afterwards:** Select **Today**.
 
-### FT-15: Planned Hires Are Added to a Team as Members and Its Lead
+### FT-15: A Planned Hire Is Made a Team's Lead
 
 **Account:** Engineering Manager, `engineering.manager@fathom.test`, changed from FT-14.
 
@@ -495,23 +485,14 @@ Covered by [FT-13](#ft-13-people-grouped-by-feature-teams).
   - **Expected:** The team panel opens, titled 'Identity'.
   - **Notes:**
 
-- [ ] `C0F4` Select the change button in the **Members** row, and type `SDET`.
+- [ ] `C0F4` Select the change button in the **Feature lead** row, and type `SDET`.
   - **Expected:**
     - The list shows people first, then planned hires.
     - "SDET, TBD-" and a number is listed after the people, in grey italics, with "No target date" in grey under it.
-    - 'SDET, REQ-2042' is greyed out, with "Can't join before" and a month in grey under it.
+    - 'SDET, REQ-2042' is greyed out, with "Can't lead before" and a month in grey under it.
   - **Notes:**
 
-- [ ] `91B8` Select "SDET, TBD-" and its number, and press Enter.
-  - **Expected:**
-    - The list closes.
-    - **Members** doesn't list "SDET, TBD-".
-    - A **Planned hires** row under **Members** lists "SDET, TBD-" and its number, in grey italics, after a hollow violet dot, followed by "#HIRE-" and a number.
-    - Under it, in small grey text, it reads "No target date".
-    - The **Private** button reads "Private (3)".
-  - **Notes:**
-
-- [ ] `2D6E` Select the change button in the **Feature lead** row, type `TBD-`, and choose "SDET, TBD-" and its number.
+- [ ] `2D6E` Choose "SDET, TBD-" and its number.
   - **Expected:**
     - **Feature lead** reads "SDET, TBD-" and its number, in grey italics, after a hollow violet dot, followed by "#HIRE-" and a number.
     - Under it, in small grey text, it reads "No target date".
@@ -528,45 +509,11 @@ Covered by [FT-13](#ft-13-people-grouped-by-feature-teams).
 
 ### FT-16: A Refused Planned Hire Stays Chosen, With the Reason
 
+Proved by automated tests in `apps/web/src/feature-team-panel-hires.test.tsx`.
+
+### FT-17: A Planned Hire Leads From the Month It's Expected
+
 **Account:** Engineering Manager, `engineering.manager@fathom.test`, the same as FT-15.
-
-**Preconditions:** Signed in with this account. **Org chart** page open, with **Feature teams** chosen in the teams switch, showing today.
-
-- [ ] `7B03` Select the Feature teams button, then 'Identity'.
-  - **Expected:** The team panel opens, titled 'Identity'.
-  - **Notes:**
-
-- [ ] `B2D4` Clear the **Date** box, and type the first day of next month, as digits alone, such as `20261201` on 27 November 2026.
-  - **Expected:** The **Date** box shows the date typed, and the team panel still shows 'Identity'.
-  - **Notes:**
-
-- [ ] `C9E1` Select the change button in the **Members** row, type `SDET, TBD`, select "SDET, TBD-" and its number, and press Enter.
-  - **Expected:** **Planned hires** lists "SDET, TBD-" and its number, after a hollow violet dot.
-  - **Notes:**
-
-- [ ] `0A5D` Select **Today**.
-  - **Expected:** The **Date** box shows today's date, and the team panel still lists "SDET, TBD-" and its number, followed by "from" and a date, such as "Jan 1, 2027".
-  - **Notes:**
-
-- [ ] `E5C0` Select the change button in the **Feature lead** row, type `SDET, TBD`, and choose "SDET, TBD-" and its number.
-  - **Expected:**
-    - The box above the list holds "SDET, TBD-" and its number, in red, outlined in red, with the cursor in it.
-    - The list under it shows that planned hire.
-    - Under **Feature lead**, in red: "Choose a day when the new lead is on this team".
-    - The **Private** button still reads "Private (1)".
-  - **Notes:**
-
-- [ ] `6E2B` Press Esc.
-  - **Expected:**
-    - The list closes, and the red line is gone.
-    - **Feature lead** reads 'Susan Corwin'.
-  - **Notes:**
-
-**Afterwards:** Run Discard the Private Changes.
-
-### FT-17: A Planned Hire Joins From the Month It's Expected
-
-**Account:** Engineering Manager, `engineering.manager@fathom.test`, the same as FT-16.
 
 **Preconditions:** Signed in with this account. **Org chart** page open, with **Feature teams** chosen in the teams switch, showing today.
 
@@ -574,22 +521,22 @@ Covered by [FT-13](#ft-13-people-grouped-by-feature-teams).
   - **Expected:** The team panel opens, titled 'Integrations'.
   - **Notes:**
 
-- [ ] `5F1A` Select the change button in the **Members** row, and type `Platform engineer`. Write down the month in grey under it.
-  - **Expected:** 'Platform engineer' is greyed out, with "Can't join before" and a month in grey under it.
+- [ ] `5F1A` Select the change button in the **Feature lead** row, and type `Platform engineer`. Write down the month in grey under it.
+  - **Expected:** 'Platform engineer' is greyed out, with "Can't lead before" and a month in grey under it.
   - **Notes:**
 
 - [ ] `8C3D` Press Esc.
-  - **Expected:** The list closes, and **Members** is as it was.
+  - **Expected:** The list closes, and **Feature lead** is as it was.
   - **Notes:**
 
 - [ ] `3C81` Clear the **Date** box, and type the first day of the month written down at `5F1A`, as digits alone, such as `20270501` for May 2027.
   - **Expected:** The **Date** box shows the date typed, and the team panel still shows 'Integrations'.
   - **Notes:**
 
-- [ ] `0F6A` Select the change button in the **Members** row, type `Platform engineer`, select it, and press Enter.
+- [ ] `0F6A` Select the change button in the **Feature lead** row, type `Platform engineer`, and choose it.
   - **Expected:**
-    - No red line shows under **Members**.
-    - **Planned hires** lists 'Platform engineer', after a hollow violet dot, followed by "#HIRE-" and a number.
+    - No red line shows under **Feature lead**.
+    - **Feature lead** reads 'Platform engineer', after a hollow violet dot, followed by "#HIRE-" and a number.
   - **Notes:**
 
 **Afterwards:** Run Discard the Private Changes, then select **Today**.

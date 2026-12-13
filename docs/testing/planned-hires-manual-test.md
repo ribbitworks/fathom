@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/people.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Planned Hires on People
@@ -19,7 +19,7 @@ Verifies planned hires shown as rows of the People table:
 - Adding one with the keyboard and by pasting.
 - What a Feature Lead sees.
 - Filling a hire from its details panel with a new or an existing person, approved on the Drafts page.
-- Filling a hire on a feature team: the team and lead its person takes on, and a team's draft refusing the fill.
+- Filling a hire that leads a feature team: the lead its person takes on, and a team's draft refusing the fill.
 
 [Fictional Data](../design/development-setup.md#fictional-data) describes the seed data, with its planned hires.
 
@@ -429,7 +429,7 @@ Proved by automated tests in `apps/server/src/fills-filling.test.ts` and `apps/w
 
 ### HIRE-17: The Fill Form Names the Feature Team the Hire's Person Joins
 
-Covered by [HIRE-19](#hire-19-filling-a-hire-on-a-feature-team-puts-its-person-on-the-team) `631F`; the day following the start date entered is proved by `apps/web/src/hire-fill-form-teams.test.tsx` and `apps/web/e2e/fill-hire-teams.test.ts`.
+Removed: a fill carries the hire's leads alone, as [HIRE-20](#hire-20-filling-a-planned-hire-that-leads-a-feature-team-passes-the-lead) checks; the day after the start date entered is proved by `apps/web/src/hire-fill-form-teams.test.tsx`.
 
 ### HIRE-18: A Fill Is Refused While a Draft Changes the Hire's Feature Team
 
@@ -437,98 +437,11 @@ Covered by the UI test `apps/web/e2e/fill-hire-teams.test.ts`.
 
 ### HIRE-19: Filling a Hire on a Feature Team Puts Its Person on the Team
 
-**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as HIRE-16. Step `B722` signs in as another account.
-
-**Preconditions:** Signed in with this account. **People** page open from the left-hand menu.
-
-- [ ] `06B4` Search for `REQ-2053`.
-  - **Expected:** One row shows, 'Data engineer'.
-  - **Notes:**
-
-- [ ] `631F` Select the **Fill** button in its **Name** cell.
-  - **Expected:**
-    - After the form's fields, a **Feature teams** row reads a small square in the team's colour, then 'Field tools', with no day after it.
-    - There is no **Leads** row.
-  - **Notes:**
-
-- [ ] `F359` Type `Fictional joiner` in **Name**.
-  - **Expected:** **Name** holds `Fictional joiner`.
-  - **Notes:**
-
-- [ ] `484F` Type `EMP-9003` in **ID**.
-  - **Expected:** **ID** holds `EMP-9003`.
-  - **Notes:**
-
-- [ ] `623D` Clear **Start**, and type the first day of the month two months after the current one, as digits alone, such as `20270101` on a seed restored on 26 November 2026, and press Tab. Write down the date it shows.
-  - **Expected:**
-    - **Start** shows the date typed.
-    - **Feature teams** reads a small square in the team's colour, 'Field tools', then, in grey, "from" and the date typed.
-  - **Notes:**
-
-- [ ] `81F0` Select **Fill** at the foot of the panel.
-  - **Expected:**
-    - The form closes.
-    - The panel is headed `Fictional joiner`, after a hollow violet dot.
-  - **Notes:**
-
-- [ ] `F7E2` Select the Private button.
-  - **Expected:** A notification says "Submitted" followed by the number of changes.
-  - **Notes:**
-
-- [ ] `B722` Sign in as the Engineering Director, `engineering.director@fathom.test`, changing account.
-  - **Expected:** The top bar's right end reads "Engineering Director".
-  - **Notes:**
-
-- [ ] `BCA5` Select the **Drafts** page in the left-hand menu.
-  - **Expected:** The **Drafts** page opens, with **To decide** chosen beside the page's title.
-  - **Notes:**
-
-- [ ] `E113` Type `Data engineer` in the search box.
-  - **Expected:**
-    - A row's **Record** reads 'Data engineer'.
-    - Its **What changes** reads "Filled by filled in: `Fictional joiner`; `Fictional joiner` joins 'Field tools'".
-  - **Notes:**
-
-- [ ] `2E99` Tick the tick box of the row of 'Data engineer'.
-  - **Expected:** **Approve 1 draft…** shows at the right of the page's heading.
-  - **Notes:**
-
-- [ ] `66B7` Select **Approve 1 draft…**, then **Approve** in the dialog.
-  - **Expected:** A notification says the drafts were approved.
-  - **Notes:**
-
-- [ ] `836E` Select the **Org chart** page in the left-hand menu, and choose **Feature teams** in the teams switch.
-  - **Expected:** The chart shows the feature teams.
-  - **Notes:**
-
-- [ ] `C961` Select the Feature teams button, then 'Field tools'.
-  - **Expected:**
-    - The team panel opens, titled 'Field tools'.
-    - **Members** lists neither `Fictional joiner` nor 'Data engineer'.
-    - **Planned hires** lists 'Data engineer', then "#HIRE-" and a number.
-    - Under it, in small grey text: "Filled by Fictional joiner, starts" and the date written down at `623D`.
-  - **Notes:**
-
-- [ ] `9E71` Type `Data engineer` in the finder, and select the one planned hire it offers.
-  - **Expected:**
-    - The chart centres on a card with a grey dashed edge, under the card that names 'Field tools'.
-    - It reads 'Data engineer', then 'Software Engineer'.
-    - Under them, a grey box reads "Filled by Fictional joiner, starts" and the date written down at `623D`.
-    - Where the box takes two lines, "starts" and the date are together on the second.
-    - Nothing on the card overlaps the card under it.
-  - **Notes:**
-
-- [ ] `3C70` Clear the **Date** box, and type the date written down at `623D`, as digits alone.
-  - **Expected:**
-    - **Members** lists `Fictional joiner`.
-    - The team panel has no **Planned hires** row.
-  - **Notes:**
-
-**Afterwards:** Select **Today**.
+Removed: a hire is on a team through its allocations, and a hire with allocations can't be filled yet ([#278](https://github.com/ribbitworks/fathom/issues/278)), as automated tests in `apps/server/src/allocations-drafting.test.ts` prove.
 
 ### HIRE-20: Filling a Planned Hire That Leads a Feature Team Passes the Lead
 
-**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, changed from HIRE-19. Step `E540` signs in as another account.
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as HIRE-16. Step `E540` signs in as another account.
 
 **Preconditions:** Signed in with this account. **People** page open from the left-hand menu.
 
@@ -542,8 +455,8 @@ Covered by the UI test `apps/web/e2e/fill-hire-teams.test.ts`.
 
 - [ ] `0A6E` Select **Fill**.
   - **Expected:**
-    - **Feature teams** reads a small square in the team's colour, 'Field tools', then, in grey, "from" and the first day of the month three months after the current one.
-    - **Leads** reads the same.
+    - **Leads** reads a small square in the team's colour, 'Field tools', then, in grey, "from" and the first day of the month three months after the current one.
+    - There is no **Feature teams** row.
   - **Notes:**
 
 - [ ] `607C` Type `Fictional team lead` in **Name**.
@@ -575,7 +488,7 @@ Covered by the UI test `apps/web/e2e/fill-hire-teams.test.ts`.
   - **Notes:**
 
 - [ ] `F014` Type `Engineering Manager TBD` in the search box.
-  - **Expected:** The **What changes** of the row whose **Record** reads "Engineering Manager, TBD-" and a number ends "`Fictional team lead` joins 'Field tools'; `Fictional team lead` leads 'Field tools'".
+  - **Expected:** The **What changes** of the row whose **Record** reads "Engineering Manager, TBD-" and a number ends "`Fictional team lead` leads 'Field tools'".
   - **Notes:**
 
 - [ ] `F929` Tick the tick box of that row.

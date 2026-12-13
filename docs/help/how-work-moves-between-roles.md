@@ -47,19 +47,17 @@ An approved draft goes live straight away. A rejected draft goes back to the per
 
 ## Staff the Feature
 
-An Engineering Manager gives the feature to the feature team that builds it, and puts people on that team. Only a role that edits feature teams, such as the Engineering Manager's or the Feature Lead's, chooses a feature's team.
+An Engineering Manager gives the feature to the feature team that builds it, and allocates people to it, which puts them on that team. Only a role that edits feature teams, such as the Engineering Manager's or the Feature Lead's, chooses a feature's team.
 
 1. On **Features**, choose the team in the feature's **Feature team**. See [Features](features.md#give-a-feature-to-a-team).
 1. Select the **Capacity** page.
-1. Choose **Feature teams**.
-1. Select a person's cell in the month they start on the team, this month or later.
-1. Press Enter. The team list opens.
-1. Type part of the team's name, and press Tab.
+1. Choose **Allocations**.
+1. Allocate a person to the feature, from the month they start on it. See [Capacity](capacity.md#allocate-someone).
 1. Do the same for each person.
 1. Select **Private** in the top bar.
 1. Tick the box in the table's heading, to tick all your changes.
 1. Select **Submit** at the right of the page's heading.
 
-A Project Manager or the Engineering Director then approves the feature's and the team's changes on the **Drafts** page, the same way as above. See [Capacity](capacity.md#put-someone-on-a-feature-team-from-a-month) for more.
+A Project Manager or the Engineering Director then approves the feature's change and the allocations on the **Drafts** page, the same way as above. See [Capacity](capacity.md#put-someone-on-a-feature-team) for more.
 
-You're done when the feature shows on **Features** with its cycle and team, and its team's members show on **Capacity**'s **Feature teams**, with no dots.
+You're done when the feature shows on **Features** with its cycle and team, and the people allocated to it are on its team on **Capacity**'s **Feature teams**.

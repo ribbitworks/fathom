@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-reviewing-the-plan-manual-test.md", "docs/help/working-as-a-feature-lead.md", "docs/help/working-as-an-engineering-manager.md", "docs/product/roles.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Acceptance, Staffing the Work
@@ -13,12 +13,12 @@ last_updated: "2026-12-12"
 
 Verifies that the people who build the plan pick it up once it's approved:
 
-- The Feature Lead keeps her team's feature and team current, as [Working as a Feature Lead](../../help/working-as-a-feature-lead.md) describes: the feature's team, a status, an estimate, the feature it depends on, and a new member.
-- The Engineering Manager staffs the work, as [Working as an Engineering Manager](../../help/working-as-an-engineering-manager.md) describes: someone put on a feature team from next month, a team's lead changed, and two features given their team, one of them estimated. The Engineering Manager then checks who is over or under allocated, allocates someone who isn't to a feature from next month, and counts the people by site.
+- The Feature Lead keeps her team's feature and team current, as [Working as a Feature Lead](../../help/working-as-a-feature-lead.md) describes: the feature's team, a status, an estimate and the feature it depends on, then her team, whose members come from allocations.
+- The Engineering Manager staffs the work, as [Working as an Engineering Manager](../../help/working-as-an-engineering-manager.md) describes: a team's lead changed, and two features given their team, one of them estimated. The Engineering Manager then checks who is over or under allocated, allocates someone who isn't to a feature from next month, which puts them on its team once approved, and counts the people by site.
 
 Both roles' changes wait for the approvers in [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md).
 
-Nobody on a new Fathom is allocated to a feature or an activity, so every month from the current one reads **Not allocated** on Capacity's **Allocations** tab until the Engineering Manager allocates someone.
+Nobody on a new Fathom is allocated to a feature or an activity, so every month from the current one reads **Not allocated** on Capacity's **Allocations** tab until the Engineering Manager allocates someone, and nobody is on a feature team.
 
 ## Test Environment
 
@@ -40,14 +40,14 @@ This test uses [Change a Generated Password](../manual-test-basics.md#change-a-g
 
 ## Terms
 
-[Manual Test Basics](../manual-test-basics.md#terms) defines the terms every test uses, such as marks, the Private button, the teams switch, the Feature teams button, the team panel, the team list, the Group by menu and the tabs. This test adds:
+[Manual Test Basics](../manual-test-basics.md#terms) defines the terms every test uses, such as marks, the Private button, the teams switch, the Feature teams button, the team panel, the Group by menu and the tabs. This test adds:
 
 - **Next month:** the month after the current one.
 - **Depends on cell:** a cell in the **Depends on** column, which the Product Manager added at the right end of the Features table in [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md); scroll right to reach it.
 
 ## Test Cases
 
-Run the test cases in order, in about 35 minutes, straight after [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md) follows on from the last test case.
+Run the test cases in order, in about 30 minutes, straight after [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md) follows on from the last test case.
 
 ### STAFF-01: The Feature Lead Signs In for the First Time
 
@@ -97,7 +97,7 @@ Run the test cases in order, in about 35 minutes, straight after [Reviewing the 
   - **Expected:** The cell reads `Fictional Tide Tables`, with a hollow violet dot before it.
   - **Notes:**
 
-### STAFF-03: The Feature Lead Adds a Member to Her Team
+### STAFF-03: The Feature Lead Reads Her Team
 
 **Account:** Feature Lead, `dara.finch@fathom.test`, the same as STAFF-02.
 
@@ -112,27 +112,14 @@ Run the test cases in order, in about 35 minutes, straight after [Reviewing the 
   - **Notes:**
 
 - [ ] `3D3C` Select the Feature teams button, then `Harbour team`.
-  - **Expected:** The team panel is titled `Harbour team`, and **Members** lists `Dara Finch` and `Emil Stone`.
-  - **Notes:**
-
-- [ ] `4C51` Select the change button in the **Members** row.
   - **Expected:**
-    - A list of people opens under the row.
-    - The cursor is in a box above it.
-  - **Notes:**
-
-- [ ] `CC70` Type `Bram`, and press Enter.
-  - **Expected:** `Bram Oakes` has a tick.
-  - **Notes:**
-
-- [ ] `D59F` Press Enter.
-  - **Expected:**
-    - **Members** lists `Bram Oakes`, with a hollow violet dot before his name.
-    - On the chart, a card for `Bram Oakes` is under `Harbour team`, and his card under `Tide team` is still there.
+    - The team panel is titled `Harbour team`.
+    - **Feature lead** reads `Dara Finch`.
+    - **Members** reads "None", and has no change button, since nobody is allocated yet.
   - **Notes:**
 
 - [ ] `F0B9` Run Submit.
-  - **Expected:** The Private button, which read **Private (2)**, is gone.
+  - **Expected:** The Private button, which read **Private (1)**, is gone.
   - **Notes:**
 
 ### STAFF-04: The Engineering Manager Signs In for the First Time
@@ -157,38 +144,13 @@ Run the test cases in order, in about 35 minutes, straight after [Reviewing the 
 
 ### STAFF-05: Someone Is Put on a Feature Team From Next Month
 
-**Account:** Engineering Manager, `ada.quill@fathom.test`, the same as STAFF-04.
-
-**Preconditions:** STAFF-04 done.
-
-- [ ] `EDA6` Select the **Capacity** page in the left-hand menu, then the **Feature teams** tab.
-  - **Expected:**
-    - The page is headed **Capacity**, with **Feature teams** chosen in its tabs.
-    - There is a row for each person and a column for each month.
-  - **Notes:**
-
-- [ ] `6A2A` Type `Freya` in the search box.
-  - **Expected:**
-    - Only the row of `Freya Holt` is listed.
-    - No cell in her row names a team.
-  - **Notes:**
-
-- [ ] `F4E9` Select her cell for next month, and press Enter.
-  - **Expected:** The team list opens under the cell, with no team shown as chosen.
-  - **Notes:**
-
-- [ ] `A184` Type `Tide`, and press Tab.
-  - **Expected:**
-    - The team list closes.
-    - From next month on, each cell names `Tide team` after a hollow violet dot.
-    - The current month's cell names no team.
-  - **Notes:**
+Removed: an allocation puts someone on a team, as [STAFF-09](#staff-09-someone-not-allocated-is-allocated-from-a-month) does.
 
 ### STAFF-06: A Team's Lead Is Changed
 
-**Account:** Engineering Manager, `ada.quill@fathom.test`, the same as STAFF-05.
+**Account:** Engineering Manager, `ada.quill@fathom.test`, the same as STAFF-04.
 
-**Preconditions:** STAFF-05 done.
+**Preconditions:** STAFF-04 done.
 
 - [ ] `97AE` Select the **Org chart** page in the left-hand menu.
   - **Expected:** The chart opens.
@@ -206,7 +168,6 @@ Run the test cases in order, in about 35 minutes, straight after [Reviewing the 
   - **Expected:**
     - **Feature lead** reads `Ada Quill`, with a hollow violet dot before it.
     - Under it, a green dot with nothing after it.
-    - In the **Members** row, `Freya Holt` has a hollow violet dot before her name, followed in grey by "from" and the first day of next month.
   - **Notes:**
 
 ### STAFF-07: Two Features Are Given Their Team, and One Is Estimated
@@ -257,11 +218,11 @@ Run the test cases in order, in about 35 minutes, straight after [Reviewing the 
 
 - [ ] `E6C3` Select **Feature team** in the Group by menu.
   - **Expected:**
-    - The groups are `Harbour team`, `Tide team` and **No feature team**, each ending with a total row.
+    - The only group is **No feature team**, ending with a total row.
     - No cell lists a feature.
   - **Notes:**
 
-- [ ] `8B4A` Type `Cleo` in the search box, and read the current month's cell of her row under `Tide team`.
+- [ ] `8B4A` Type `Cleo` in the search box, and read the current month's cell of her row.
   - **Expected:** The cell's only line reads "Not allocated", in bold red.
   - **Notes:**
 
@@ -271,7 +232,7 @@ Run the test cases in order, in about 35 minutes, straight after [Reviewing the 
 
 **Preconditions:** STAFF-08 done. **Capacity** page open on the **Allocations** tab, grouped by **Feature team**, with `Cleo` in the search box.
 
-- [ ] `FF8A` Select the cell for next month in the row of `Cleo Marsh` under `Tide team`, and press Enter.
+- [ ] `FF8A` Select the cell for next month in the row of `Cleo Marsh`, and press Enter.
   - **Expected:**
     - **New allocation** opens beside the table, with **Cancel** and **Add** at its foot.
     - **Person** reads `Cleo Marsh`.
@@ -287,7 +248,7 @@ Run the test cases in order, in about 35 minutes, straight after [Reviewing the 
 - [ ] `27E1` Select **Add**.
   - **Expected:**
     - The form closes.
-    - In the row under `Tide team`, from next month on, each cell reads `Fictional Tide Tables` after a hollow violet dot, with "100%" at its right.
+    - In her row, from next month on, each cell reads `Fictional Tide Tables` after a hollow violet dot, with "100%" at its right.
     - The current month's cell still reads "Not allocated".
     - A light green Live row is under that row.
   - **Notes:**

@@ -66,20 +66,17 @@ See [Features](features.md#see-features-as-a-board).
 
 ## Staff the Feature Teams
 
-### Change a Team's Lead or Members
+### Change a Team's Lead
 
 1. On the **Org chart**, choose **Feature teams** in the switch.
 1. Select the **Feature teams** button, and choose your team. Its panel opens beside the chart.
-1. Point at **Members**, and select the pencil at its right.
-1. Pick each person to add, or a ticked member to take off. The list stays open after each one.
-1. Press Enter to finish.
-1. To change the lead, point at **Feature lead** in the panel, and select the pencil at its right.
+1. Point at **Feature lead**, and select the pencil at its right.
 1. Choose the new lead.
 1. Select **Private** in the top bar.
 1. Tick the box in the table's heading, to tick all your changes.
 1. Select **Submit** at the right of the page's heading.
 
-See [Org chart](org-chart.md#change-a-feature-team).
+**Members** lists the people allocated to your team's features and activities, and has no pencil. To change who is on your team, ask an Engineering Manager to allocate people to its work. See [Org chart](org-chart.md#change-a-feature-team).
 
 ## Find Someone
 
@@ -97,4 +94,4 @@ See [Org chart](org-chart.md#find-a-person-or-team).
 
 See [Org chart](org-chart.md#see-someones-details).
 
-You're done when your team's features show their status and estimates, and your team has the members it should, with each change approved.
+You're done when your team's features show their status and estimates, and your team has the lead it should, with each change approved.

@@ -1,6 +1,6 @@
 # Fathom: Use Cases
 
-**Last updated:** 2026-11-24
+**Last updated:** 2026-12-13
 
 The core scenarios Fathom must support in v1, derived from the [Product Brief](brief.md). Each use case names the main actor, their goal, and the outcome. Steps and detail are added when each feature is designed.
 
@@ -107,7 +107,7 @@ Details are typed or pasted into People, or changed in a person's details beside
 ### Maintain Feature Teams
 
 - **Actors:** Engineering Managers, with an Approver, such as the Engineering Director, approving
-- **Goal:** Keep feature teams, their members, and their feature leads current.
+- **Goal:** Keep feature teams, their names and their feature leads current. Allocating people to a team's work puts them on it.
 - **Outcome:** Once approved, each feature has a feature team that owns and delivers it.
 
 ### Evaluate Team Composition

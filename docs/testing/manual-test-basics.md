@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["docs/testing/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test Basics
@@ -190,7 +190,7 @@ This deletes the installation's containers, its database, its secrets and its fo
 - **Appearance menu:** the choices **System**, **Light** and **Dark** under **Appearance** in the account menu.
 - **Role menu:** the choices under **Role** in the account menu, one for each role the account holds, shown only for an account with more than one role.
 - **Private button:** the button in the top bar, after a hollow violet dot, that reads **Private** followed by the number of the account's private changes, such as **Private (4)**. Selecting it opens the **Drafts** page on **Private**, which lists the changes.
-- **Mark:** a dot just before what a draft changes, such as a record's name, a value, a part such as a team's member, or a column's name, with no words beside it. Pointing at a dot shows its words, such as **Draft: added**.
+- **Mark:** a dot just before what a draft changes, such as a record's name, a value, a part such as a list's choice, or a column's name, with no words beside it. Pointing at a dot shows its words, such as **Draft: added**.
   - Yellow: while the draft waits for approval.
   - Hollow violet dot: for the account's own private changes, which tint nothing.
   - Red in a ring: once the draft is rejected.
@@ -238,6 +238,5 @@ This deletes the installation's containers, its database, its secrets and its fo
 - **Feature teams button:** the button reading **Feature teams** above the chart, at its left, just right of the finder and of the **Draft** button where that is shown, once the chart shows feature teams. It lists the feature teams, and **New feature team** to those who may add one.
 - **Team panel:** the panel that opens to the right of the chart when a feature team is chosen, titled with the team's name, with a **Details** section and a **Members** section.
 - **Tabs:** the words just after a page's heading, on the same line, such as **Feature teams** and **Allocations** after **Capacity**, the chosen one underlined.
-- **Team list:** the list of feature teams that opens below a month's cell on the **Capacity** page's **Feature teams** tab for editing, with a box to type in at its top.
 - **Seeded dates:** the seed data is dated from the day it is added, as [Fictional Data](../design/development-setup.md#fictional-data) sets out, so its cycles and releases move with today, and steps name them by where they fall. A cycle's name is the year it ends in and its number in that year, such as '27.1'.
 - **Dates:** steps type dates as digits, such as `2030-03-15`; tables and panels show them as the browser's language writes them, such as `15 Mar 2030` or `Mar 15, 2030`.

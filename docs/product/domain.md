@@ -4,7 +4,7 @@ category: "Domain"
 audience: "Contributors"
 applies_to: ["**/*"]
 dependencies: ["docs/design/domain-model.md"]
-last_updated: "2026-12-11"
+last_updated: "2026-12-13"
 ---
 
 # Fathom: Domain Concepts
@@ -47,7 +47,7 @@ The terms Fathom uses, defined so they fit any software organization, whatever i
 - **List with meanings:** A list whose choices are the organization's own, each tied to one of a fixed set of meanings Fathom acts on, such as the hiring states, each meaning Proposed, Open, Hired, or Left, and the statuses features and activities share.
 - **Team:** The people who report to a manager.
 - **Manager flag:** Marks a person who can be named as others' manager. Not the Engineering Manager role, which grants users access.
-- **Feature team:** The people working on a set of related features. Membership is separate from reporting lines.
+- **Feature team:** The people working on a set of related features. Someone is on a team in each month they are allocated to its features or activities. Membership is separate from reporting lines.
 - **Feature lead:** The person who leads a feature team.
 - **Disbanded:** Said of a feature team from the first month in which none of its members are on it, then or later.
 - **Dated:** Said of a value kept from a date and in force until its next one, such as a person's manager. Shown on screen as Changes over time.

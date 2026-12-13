@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-feature-lead.md", "docs/product/roles.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Feature Lead Workflows
@@ -13,7 +13,7 @@ last_updated: "2026-12-12"
 
 Verifies the workflows of [Working as a Feature Lead](../help/working-as-a-feature-lead.md) on the seed data:
 
-- Changing a feature team's lead and members, approved by a Project Manager.
+- Changing a feature team's lead, approved by a Project Manager.
 - Keeping a feature's team, status, estimate and note current, approved by a Product Manager.
 - Seeing what each release and cycle holds, in the Features table and on the board.
 - Finding someone on the org chart, and opening their details there and on People.
@@ -70,7 +70,8 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Expected:**
     - The team panel opens, titled 'Platform reliability'.
     - **Feature lead** reads "None".
-    - **Name**, **Feature lead** and **Members** each have a change button.
+    - **Name** and **Feature lead** each have a change button.
+    - **Members** has none.
   - **Notes:**
 
 - [ ] `62AD` Select the change button in the **Feature lead** row, type `Polly`, and press Enter.
@@ -80,23 +81,6 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - The card of 'Polly Smith' is at the top of the team in its place.
     - 'Platform reliability' is under her position.
     - The team's members are under her.
-  - **Notes:**
-
-- [ ] `9A03` Select the change button in the **Members** row.
-  - **Expected:**
-    - A list of people opens under the row.
-    - The cursor is in a box above it.
-  - **Notes:**
-
-- [ ] `496D` Type `Rosendo`, and press Enter.
-  - **Expected:** 'Rosendo Champlin' has a tick.
-  - **Notes:**
-
-- [ ] `34DE` Press Enter.
-  - **Expected:**
-    - **Members** lists 'Rosendo Champlin', with a hollow violet dot before his name.
-    - On the chart, a card for him is under 'Polly Smith', with a hollow violet dot before his name.
-    - His card in 'Mobile apps' is still there.
   - **Notes:**
 
 - [ ] `20F5` Run Submit.
@@ -119,7 +103,6 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Expected:**
     - One row is shown, whose **Record** reads 'Platform reliability', with **Type** "Feature team".
     - Its **What changes** sets **Feature lead** to "Polly Smith".
-    - Its **What changes** adds "Rosendo Champlin" to **Members**.
     - Its **Made by** reads "Feature Lead".
   - **Notes:**
 
@@ -146,8 +129,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 - [ ] `CB16` Choose **Feature teams** in the teams switch.
   - **Expected:**
     - 'Platform reliability' is led by 'Polly Smith'.
-    - 'Rosendo Champlin' is among the cards under her.
-    - No dot is before 'Polly Smith' or 'Rosendo Champlin'.
+    - No dot is before 'Polly Smith'.
   - **Notes:**
 
 ### LEAD-03: A Feature's Team, Status, Estimate and Note Are Kept Current

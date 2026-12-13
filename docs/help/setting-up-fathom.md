@@ -79,7 +79,7 @@ Plans in Fathom are built on releases and on who's available to do the work.
 1. Open **Planning settings**, under **Administration**.
 1. Set the **Working time**, including which days are **Working days**, so Fathom can work out how much work people can deliver.
 1. On the **Org chart**, choose **Feature teams** in the switch beside the heading. A feature team is a group that works on features together, whoever its members report to.
-1. Select the **Feature teams** button above the chart, then **New feature team**, and add each team with its lead and its members.
+1. Select the **Feature teams** button above the chart, then **New feature team**, and add each team with its lead. People join a team once they're allocated to its features or activities.
 
 See [Releases](releases.md), [Planning settings](planning-settings.md) and [Org chart](org-chart.md) for more on each.
 

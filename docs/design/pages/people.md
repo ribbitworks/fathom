@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/people.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Fathom: People Page
@@ -51,7 +51,7 @@ People lists everyone employed, one row each, with planned hires beside them. It
 - **Reporting since:** The Personal date the line runs from; changing it moves the line.
 - **Reporting team:** Follows from Reports to and isn't edited, shown by the team's name, or its manager's while it has none. The team is renamed on the [Org chart](org-chart.md) or in its manager's details.
 - **Effort columns:** An added Effort column is shown in the unit its column menu's Show in chooses, as Effort is on Features, with the conversions read once People holds one. A person's details spell it out in People's unit, with its hours, and edit it with a menu of units beside the field, as New person and Fill do. Beside the Org chart, which has no column to take a unit from, the details start in hours. Metrics adds it up, and nothing counts it in capacity, as [Units](../visual-design.md#components) sets out.
-- **Feature teams:** After Reporting team, each person's feature teams on the date shown, by their live names, each after its colour's square, read only, since teams change on the [Org chart](org-chart.md#feature-teams). Sent only to those who see feature teams.
+- **Feature teams:** After Reporting team, each person's feature teams on the date shown, by their live names, each after its colour's square, read only, since allocations decide them, as [Feature team membership](../domain-model.md#feature-teams) sets out. Sent only to those who see feature teams.
 
 ## Date Row
 
@@ -119,11 +119,11 @@ Person details open beside People or the Org chart, as [Details Panels](../../st
   - Every column added to People has cells on planned hires, and a hire may leave any of them empty, even a required one.
   - A new person's form also asks for each required added column the hire left empty.
   - The manager starts as the hire's and can be changed. A new person's start date starts as the hire's target date. Someone already in Fathom moves from today, or from their start date if they haven't started.
-  - **Feature teams and Leads:** for readers who see feature teams, and start and end dates, read-only rows after the fields name the teams the person joins and leads, one to a line, each in its colour, then, for a team they start on after the day shown, from and its first day, dimmed, as the server carries them if approved today (`teamsTakenOn` in `apps/web/src/hire-fill.ts`, on `carriedByFill` in `packages/shared/src/fill-carries.ts`). They follow the start date entered, or the chosen person's start date and the teams they're on today; a team the person is already on isn't joined. Neither shows when empty.
-    - **Its data:** for those readers, People rows of planned hires carry `teamsCarried` on today: each team the hire is on today or later, by name, with the hire's records on it and as its lead from today. For readers who don't see Feature team dates' class, a team's lead records stop at the first held by a person or taking over from one, so no day says when a person started or stopped leading; the form then shows no lead from there on.
-    - **Until the start:** the hire keeps its teams from the day of approval until its person's start, as the carry rule gives them, so a team's details list it under Planned hires as Filled by and its person, as [Org Chart](org-chart.md#feature-teams) sets out.
-    - **A team's draft:** the server refuses a fill while a team's draft names the hire or changes one of its teams; the refusal shows in a notification, and the form keeps what was entered.
-  - **On the Drafts page:** a fill's draft adds a line for the teams the person joins and one for those they lead, named by the person filling it, or Person for a reader who doesn't see them, such as Avery Fictional joins Field tools and Avery Fictional leads Field tools, judged from that person as the form judges them.
+  - **Leads:** for readers who see feature teams, and start and end dates, a read-only row after the fields names the teams the person leads, one to a line, each in its colour, then, for a team they start leading after the day shown, from and its first day, dimmed, as the server carries them if approved today (`teamsTakenOn` in `apps/web/src/hire-fill.ts`, on `carriedByFill` in `packages/shared/src/fill-carries.ts`). It follows the start date entered, or the chosen person's start date, and doesn't show when empty.
+    - **Its data:** for those readers, People rows of planned hires carry `teamsCarried` on today: each team the hire leads today or later, by name, with its lead records from today. For readers who don't see Feature team dates' class, a team's lead records stop at the first held by a person or taking over from one, so no day says when a person started or stopped leading; the form then shows no lead from there on.
+    - **Allocations:** a hire with allocations can't be filled ([issue #278](https://github.com/ribbitworks/fathom/issues/278)), so a fill carries no team the hire is on.
+    - **A team's draft:** the server refuses a fill while a team's draft makes the hire its lead or changes a team it leads; the refusal shows in a notification, and the form keeps what was entered.
+  - **On the Drafts page:** a fill's draft adds a line for the teams the person leads, named by the person filling it, or Person for a reader who doesn't see them, such as Avery Fictional leads Field tools, judged from that person as the form judges them.
   - What a fill does is in the [Domain Model](../domain-model.md#planned-hires).
 
 ### Adding a Person or Planned Hire

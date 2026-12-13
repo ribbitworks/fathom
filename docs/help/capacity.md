@@ -9,13 +9,13 @@ If your role sees the planning settings, a **Planning settings** link at the rig
 
 ## What to Know First
 
-- **Feature teams:** a feature team is a group that works on features together, whoever its members report to. Being on a team doesn't say what someone works on. That's in **Allocations**.
+- **Feature teams:** a feature team is a group that works on features together, whoever its members report to. Someone is on a team in each month they're allocated to one of its features or activities, so **Feature teams** follows **Allocations**.
 - **Allocations:** an allocation is the share of someone's month planned for one feature, or one activity of a project or release, such as 50%. An activity is work that isn't a feature, such as data migration.
 - **Planned hires:** a planned hire is a job you plan to fill. It has a row like a person's, so the work planned for it shows too.
 - **Person-months:** a person-month is one person's work for a month. The planning settings decide how many hours and days that is.
 - **Who sees which tab:** your role decides which tabs you see. If it sees only one, that tab shows alone, with no tabs above it.
 - **No tabs:** if your role sees none of the tabs, you don't have the page. See [Pages](pages.md) for the permissions each tab needs.
-- **Drafts:** a change to someone's teams or allocations is a draft. Nobody else sees it until you submit it from **Private** in the top bar, and it takes effect once it's approved.
+- **Drafts:** a change to someone's allocations is a draft. Nobody else sees it until you submit it from **Private** in the top bar, and it takes effect once it's approved.
 
 See [Drafts](drafts.md) for more.
 
@@ -114,19 +114,13 @@ You're done when the **Views** button shows the view's name.
 
 The file has a row per person and planned hire, and a column per month of the grid. A month names the person's feature teams, or what they're allocated to with its share, such as Checkout 50%, and starts with Not employed in a month outside their employment. You're done when the file is saved. See [People](people.md#export-people) for the rest of what a file holds.
 
-### Put Someone on a Feature Team From a Month
+### Put Someone on a Feature Team
 
-1. In **Feature teams**, select the person's cell in the month the change starts.
-1. Press Enter. The team list opens.
-1. Type part of the team's name, such as `Pay`, and press Tab.
+You put someone on a team by allocating them to one of its features or activities, as [Allocate Someone](capacity.md#allocate-someone) sets out. Once the allocation is approved, the team shows in their cells on **Feature teams** for each month the allocation holds. To take them off, end the allocation.
 
-The person is on the team from that month on. The change starts on the first day of the month, or today if it's the current month. You can change earlier months only if your role changes Personal details.
+You can't change **Feature teams** itself: its cells follow the allocations.
 
-To take someone off a team from a month on, select their cell in that month, and press Delete.
-
-A planned hire's row works the same way, from the month it's expected. Its earlier months are shaded, and you can't change them, as for someone before they started.
-
-You're done when the team shows in the cell, with a dot for your draft.
+You're done when the team shows in the person's cells on **Feature teams**.
 
 ### Allocate Someone
 
@@ -167,15 +161,13 @@ You're done when the draft's dot goes. A rejected draft goes back to whoever mad
 
 You can also decide allocation drafts on the [Drafts page](drafts-page.md), where each is named by its person and work.
 
-### Change Several Members or a Team's Lead
+### Change a Team's Name or Lead
 
 Use the team's panel on the **Org chart**, under **Feature teams**. See [Org chart](org-chart.md#change-a-feature-team).
 
-### Undo a Change
+### Take Back a Change
 
-To undo a change to someone's teams, press Cmd+Z on a Mac, or Ctrl+Z elsewhere, straight after it, before you leave the page.
-
-To take back a change to an allocation, discard its draft on the [Drafts page](drafts-page.md) instead.
+To take back a change to an allocation, discard its draft on the [Drafts page](drafts-page.md).
 
 You're done when the cell shows its value from before the change.
 
@@ -184,11 +176,10 @@ You're done when the cell shows its value from before the change.
 ### In Feature Teams
 
 - **A team in a cell** shows its name after a small square in its colour, or with no square when it has none. Point at a name to see all of it.
-- **Shaded months** come before someone started or after they left, and can't be changed. Point at one, or move to it, to see why.
-- **Planned hires** have rows too. A hire's cells name the teams it's on, from the month it joins, as a person's do. Months before it's expected are shaded, and can't be changed.
+- **Shaded months** come before someone started or after they left. Point at one, or move to it, to see why.
+- **Planned hires** have rows too. A hire's cells name the teams whose work it's allocated to, as a person's do. Months before it's expected are shaded.
 - **No feature team**, when grouped by **Feature team**, heads the people who are on no team in all the months shown.
 - **No manager**, when grouped by **Manager**, heads the people who report to nobody today.
-- **A green dot before a team**, in the light green Live row under a drafted row, marks a team the draft takes away. With **Live only** chosen in the **Draft** menu, it marks each team a waiting draft would take away. Point at it to see the change.
 
 ### In Allocations
 

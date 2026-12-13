@@ -16,7 +16,7 @@ The **People** page lists everyone employed, one row each, with your planned hir
 - **Managers:** **Has reports** is ticked for each person others can report to. **Reports to** names each person's manager, and **Reporting since** the day they started reporting to them. Everyone who reports to a manager shows that manager's team in **Reporting team**.
 - **Team names:** a manager's team takes its name from **Team name**, in the manager's details. You can also rename a team on the **Org chart**.
 - **Feature teams:** if your role sees feature teams, **Feature teams** follows **Reporting team** and names the teams each person is on, each after its colour's square, on the date the page shows. You can't change it here.
-  - You change a team's members on the **Org chart**. See [Org chart](org-chart.md).
+  - Someone is on a team in each month they're allocated to its work. See [Capacity](capacity.md#put-someone-on-a-feature-team).
 
 See [Drafts](drafts.md) for more.
 
@@ -148,7 +148,7 @@ Fathom doesn't move a planned hire's allocations to the person. An allocation is
 1. In the planned hire's **Name** cell, select **Fill**.
 1. Choose **New person** to add someone new, or **Existing person** to move someone who's already here.
 1. Fill in the form, which opens in the hire's details beside the table.
-1. If the hire is on a feature team, check **Feature teams** and **Leads**. They list the teams the person joins and leads, as if the fill were approved today, with the day for any that start later. Until the person starts, the hire stays on those teams, listed under **Planned hires** in a team's panel as **Filled by** and the person, then the day they start.
+1. If the hire leads a feature team, check **Leads**. It lists the teams the person leads, as if the fill were approved today, with the day for any they start leading later.
 1. Select **Fill** under the form.
 1. Select **Private** in the top bar.
 1. Tick the box in the table's heading, to tick all your changes.
