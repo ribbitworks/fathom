@@ -16,6 +16,7 @@ import {
   quarterStart,
   type RecordRef,
   type ReleaseStream,
+  type Show,
   daysBetween,
   daysInWeek,
 } from "@fathom/shared";
@@ -27,6 +28,7 @@ import {
   nameCounts,
   releaseDate,
 } from "./releases.ts";
+import { keptIn } from "./draft-marks.ts";
 import type { AnyRecordDraft } from "./record-drafts.ts";
 
 // The pattern in force on a day, or the first, when none has started yet.
@@ -134,13 +136,9 @@ export interface CycleChange {
 }
 
 // The drafts that change a schedule's cycles: its own, where it changes when the schedule ends, then
-// its patterns', in their order, leaving out rejected ones where asked.
-export function cycleChanges(
-  stream: ReleaseStream,
-  leaveOutRejected: boolean,
-): CycleChange[] {
-  const kept = (draft: AnyRecordDraft | undefined): draft is AnyRecordDraft =>
-    draft !== undefined && !(leaveOutRejected && draft.state === "rejected");
+// its patterns', in their order, leaving out those the view takes back.
+export function cycleChanges(stream: ReleaseStream, show: Show): CycleChange[] {
+  const kept = keptIn(show);
   const { draft } = stream;
   const ownEnd: CycleChange[] =
     kept(draft) &&

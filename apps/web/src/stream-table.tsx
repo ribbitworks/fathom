@@ -47,7 +47,7 @@ import {
   nextRelease,
 } from "./schedules.ts";
 import { endedFacts, factBoxes } from "./status-mark.tsx";
-import type { DraftLike } from "./draft-marks.ts";
+import { type DraftLike, keptIn, takenBackIn } from "./draft-marks.ts";
 import type { AnyRecordDraft } from "./record-drafts.ts";
 import { type AddedColumns, heldValues } from "./added-columns.ts";
 import type { CellSource } from "./cell-kinds.tsx";
@@ -100,18 +100,11 @@ function valuesOf(stream: ReleaseStream, day: string): LiveValues {
   };
 }
 
-const isRejected = ({ state }: { state: string }) => state === "rejected";
-
-// The drafts of records, leaving out rejected ones where the view does.
+// The drafts of records the view counts.
 const draftsOf = (
   records: readonly { draft?: AnyRecordDraft | undefined }[],
-  leaveOutRejected: boolean,
-) =>
-  records.flatMap(({ draft }) =>
-    draft === undefined || (leaveOutRejected && isRejected(draft))
-      ? []
-      : [draft],
-  );
+  show: Show,
+) => records.map(({ draft }) => draft).filter(keptIn(show));
 
 const waitingIn = (drafts: readonly DraftLike[]) =>
   drafts.some(({ state }) => state === "waiting");
@@ -146,14 +139,13 @@ function rowDraft(
   stream: ReleaseStream,
   values: LiveValues,
   live: LiveValues,
-  leaveOutRejected: boolean,
+  show: Show,
 ): Pick<StreamRow, "draft" | "cellDrafts"> {
-  const patterns = draftsOf(stream.patterns, leaveOutRejected);
-  const releases = draftsOf(stream.releases, leaveOutRejected);
-  const own =
-    leaveOutRejected && stream.draft !== undefined && isRejected(stream.draft)
-      ? undefined
-      : markedDraft(stream.draft, stream.retired);
+  const patterns = draftsOf(stream.patterns, show);
+  const releases = draftsOf(stream.releases, show);
+  const own = takenBackIn(stream.draft, show)
+    ? undefined
+    : markedDraft(stream.draft, stream.retired);
   const differs = (keys: readonly (keyof StreamValues)[]) =>
     differingKeys(values, live, keys);
   // A change of cycles can change the current cycle, how long cycles last, and, moving releases,
@@ -209,16 +201,15 @@ export function streamRows(
   show: Show,
   day: string,
 ): StreamRow[] {
-  const leaveOutRejected = show === "drafts";
   return streams.map((stream) => {
-    const [shown = stream] = leaveOutRejected ? draftedStreams([stream]) : [];
+    const [shown = stream] = show === "drafts" ? draftedStreams([stream]) : [];
     const values = valuesOf(shown, day);
     const [live] = liveStreams([stream]);
     const marks = rowDraft(
       stream,
       values,
       live === undefined ? values : valuesOf(live, day),
-      leaveOutRejected,
+      show,
     );
     return {
       id: stream.id,
@@ -265,9 +256,7 @@ export function scheduleRows(
 ): ScheduleRows {
   const [drafted] = streamRows([stream], show, day) as [StreamRow];
   const live = liveRows([drafted], [stream], day).at(0) ?? drafted;
-  const drafts = cycleChanges(stream, show === "drafts").map(
-    ({ record }) => record.draft,
-  );
+  const drafts = cycleChanges(stream, show).map(({ record }) => record.draft);
   return {
     shown: show === "live" ? live : drafted,
     drafted,

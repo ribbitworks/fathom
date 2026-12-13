@@ -4,7 +4,7 @@
 // saved it, and the menu of a list's drafts, its own and that of its choices' order.
 
 import { allOf } from "@fathom/shared";
-import type { Choice, DraftsAsked, List } from "@fathom/shared";
+import type { Choice, DraftsAsked, List, Show } from "@fathom/shared";
 import { Menu } from "@mantine/core";
 import {
   configDraftFields,
@@ -26,6 +26,7 @@ import { DecideItems } from "./row-menus.tsx";
 import {
   discardWords,
   type DraftLike,
+  keptIn,
   partsMark,
   tintsBeside,
 } from "./draft-marks.ts";
@@ -178,10 +179,9 @@ export function ordinal(place: number): string {
 // shows them taken back.
 export function listMark(
   list: List,
-  leaveOutRejected = false,
+  show: Show = "both",
 ): DraftLike | undefined {
-  const counted = (draft: DraftLike | undefined): draft is DraftLike =>
-    draft !== undefined && !(leaveOutRejected && draft.state === "rejected");
+  const counted = keptIn(show);
   const own = counted(list.draft) ? list.draft : undefined;
   if (own?.action === "created" || own?.action === "deleted") return own;
   if (own?.state === "waiting") {
@@ -202,7 +202,7 @@ export function listMark(
       : drafts.length === 1 && drafts[0] === list.orderDraft;
   return orderAlone && list.orderDraft !== undefined
     ? { state: list.orderDraft.state }
-    : partsMark(found, leaveOutRejected);
+    : partsMark(found, show);
 }
 
 // How a menu submits the user's own private draft on the Lists page, or undefined where it can't.
