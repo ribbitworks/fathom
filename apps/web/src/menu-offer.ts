@@ -4,7 +4,7 @@
 // panel, and a list's.
 
 import type { GridDraft } from "./record-table.ts";
-import { notYetLive } from "./draft-marks.ts";
+import { staysLive } from "./draft-marks.ts";
 
 // Where a record's menu opens: its row on a table, or its details panel.
 export type MenuPlace = "row" | "panel";
@@ -123,11 +123,7 @@ export function recordMenuOffer({
       decides,
       publishes: publishes && ownDraft !== undefined && canPublish(ownDraft),
     }),
-    remove:
-      changes &&
-      removable &&
-      !notYetLive(shownDraft) &&
-      shownDraft?.action !== "deleted",
+    remove: changes && removable && staysLive(shownDraft),
   };
 }
 
