@@ -401,12 +401,12 @@ describe("a lookup or calculated column on a private page", () => {
     [
       "a plan's own Start cycle",
       endDateFrom("startCycle", page.estimate, { people: 2 }),
-      "Start needs to be a date, month or cycle column",
+      "Start needs to be a date, month or cycle column.",
     ],
     [
       "a Date column of People",
       endDateFrom(ids.start, page.estimate, { people: 2 }),
-      "Start needs to be a date, month or cycle column",
+      "Start needs to be a date, month or cycle column.",
     ],
     [
       "a Number column of People as its team",
@@ -462,7 +462,7 @@ describe("a lookup or calculated column on a private page", () => {
 
   it("refuses a looser class than the column it shows", () => {
     expect(refusalOfPage(added, pageLookup(page.award))).toBe(
-      "Fictional Award is Personal, so Mentor's desk needs that class or a stricter one",
+      "Fictional Award is Personal, so Mentor's desk needs that class or a stricter one.",
     );
   });
 
@@ -516,7 +516,7 @@ describe("a lookup or calculated column on a private page", () => {
         },
       ),
     ).toThrow(
-      "Mentor is Personal, so Mentor's desk needs that class or a stricter one",
+      "Mentor is Personal, so Mentor's desk needs that class or a stricter one.",
     );
   });
 

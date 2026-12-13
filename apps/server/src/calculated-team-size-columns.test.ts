@@ -143,7 +143,7 @@ describe("a Calculated team size", () => {
         end: { today: true },
         effort: { column: effort.id },
       }),
-      "Start needs to be a date, month or cycle column",
+      "Start needs to be a date, month or cycle column.",
     );
   });
 });

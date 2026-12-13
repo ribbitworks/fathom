@@ -117,7 +117,7 @@ describe("a calculated date on a private page", () => {
     // Then it is refused, naming the class it needs
     expect([added.statusCode, errorOf(added)]).toEqual([
       400,
-      `Award is Personal, so ${column.name} needs that class or a stricter one`,
+      `Award is Personal, so ${column.name} needs that class or a stricter one.`,
     ]);
   });
 

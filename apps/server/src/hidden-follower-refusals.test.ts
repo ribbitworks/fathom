@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests that a refusal to remove a People column names the column following it only to a role that
-// sees that column, against a migrated PostgreSQL server.
+// sees that column, and that no other role is sent it, against a migrated PostgreSQL server.
 
 import type { Field, Permission, Role } from "@fathom/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -79,4 +79,21 @@ describe("removing a People column a Confidential calculated column works out fr
       );
     },
   );
+});
+
+describe("a People column a Confidential calculated column works out from", () => {
+  it("is sent without its Confidential follower to a role seeing General details alone", async () => {
+    // Given a General column a Confidential calculated column works out from
+    const { raised, chaseBy } = await followedByConfidential();
+
+    // When a role seeing General details alone reads People
+    const { cookie } = await test.signedIn(generalEditor);
+    const response = await test.request(cookie, "GET", "/api/people");
+    const { fields } = await ok<{ fields: Field[] }>(response);
+
+    // Then it has the column, and nowhere the follower, so nothing it shows can name the follower
+    expect(fields.map(({ id }) => id)).toContain(raised.id);
+    expect(response.body).not.toContain(chaseBy.id);
+    expect(response.body).not.toContain(chaseBy.name);
+  });
 });
