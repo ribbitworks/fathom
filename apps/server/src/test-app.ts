@@ -9,14 +9,15 @@ import {
   allocations,
   changes,
   changeSets,
-  drafts,
   createDatabase,
   createPool,
   type Database,
+  drafts,
   features,
   listItems,
   lists,
   privateChanges,
+  projects,
   rolePermissions,
   roles as roleTable,
   users,
@@ -125,16 +126,28 @@ export async function allocatedOnTeam(
       "in-progress",
     ),
   };
+  const addActivity = async () => {
+    // An activity belongs to a project or a release.
+    const [project] = await connection
+      .insert(projects)
+      .values({ name: unique("Fictional Project") })
+      .returning({ id: projects.id });
+    return connection
+      .insert(activities)
+      .values({
+        name: unique("Fictional Activity"),
+        projectId: String(project?.id),
+        ...work,
+      })
+      .returning({ id: activities.id });
+  };
   const [made] =
     through === "feature"
       ? await connection
           .insert(features)
           .values({ name: unique("Fictional Feature"), ...work })
           .returning({ id: features.id })
-      : await connection
-          .insert(activities)
-          .values({ name: unique("Fictional Activity"), ...work })
-          .returning({ id: activities.id });
+      : await addActivity();
   await connection.insert(allocations).values({
     ...assignee,
     ...(through === "feature"

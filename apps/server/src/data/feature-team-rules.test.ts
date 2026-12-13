@@ -281,7 +281,6 @@ describe("the day someone becomes a team's lead", () => {
   it.each([
     ["the day given", other, "2027-03-01", "2027-03-01"],
     ["the day given, for a planned hire", hire, "2027-03-01", "2027-03-01"],
-    ["today, given no day", other, undefined, "2026-06-15"],
     ["today, for a planned hire given no day", hire, undefined, "2026-06-15"],
   ])("is checked from %s", (_, leadId, day, from) => {
     expect(checked(leadId, day)).toEqual([
@@ -290,7 +289,8 @@ describe("the day someone becomes a team's lead", () => {
   });
 
   it.each([
-    ["someone who has left, given no day, left out", left],
+    ["a person given no day, whom leadRefusal checks", other],
+    ["someone who has left, given no day", left],
     ["no lead", null],
   ])("is not checked for %s", (_, leadId) => {
     expect(checked(leadId, undefined)).toEqual([]);
