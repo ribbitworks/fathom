@@ -657,14 +657,19 @@ export interface Removable {
 export const draftRemoves = ({ draft }: Removable): boolean =>
   draft?.action === "deleted";
 
-// Whether a record's draft leaves it out once drafts are applied: a removal not rejected, since a
-// rejected draft goes back to its makers and its record stays until it is discarded or sent again.
+// Whether applying drafts takes a draft back: a rejected draft goes back to its makers, so its
+// record stays as it is live until the draft is discarded or sent again.
+export const takenBack = (
+  draft: { state?: string | undefined } | undefined,
+): boolean => draft?.state === "rejected";
+
+// Whether a record's draft leaves it out once drafts are applied: a removal not taken back.
 export const removedWhenApplied = (record: Removable): boolean =>
-  draftRemoves(record) && record.draft?.state !== "rejected";
+  draftRemoves(record) && !takenBack(record.draft);
 
 // Whether an Approver rejected a record's removal, which keeps it.
 export const removalRejected = (record: Removable): boolean =>
-  draftRemoves(record) && record.draft?.state === "rejected";
+  draftRemoves(record) && takenBack(record.draft);
 
 export const withoutRemovals = <Rec extends Removable>(
   records: readonly Rec[],

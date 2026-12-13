@@ -14,16 +14,12 @@ import {
   type SomeColumnValues,
   type Show,
   withoutRemovals,
+  takenBack,
 } from "@fathom/shared";
 import { withoutColumnValues } from "./added-columns.ts";
 import { addedByDraft } from "./drafts.ts";
 import { ownChanges } from "./grid-drafts.ts";
-import {
-  discardRemoves,
-  notYetLive,
-  takenBack,
-  takesBackAdding,
-} from "./draft-marks.ts";
+import { discardRemoves, notYetLive, takesBackAdding } from "./draft-marks.ts";
 import { draftedLists, liveLists } from "./lists.ts";
 import type { CountedDrafts } from "./metrics-panel.tsx";
 import type { CellRecord, GridRecord } from "./record-table.ts";

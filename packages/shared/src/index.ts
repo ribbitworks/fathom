@@ -517,7 +517,7 @@ export {
   inForceOrLater,
 } from "./in-force.ts";
 export { allOf, eitherOf } from "./words.ts";
-export { sameItems } from "./same-items.ts";
+export { sameItems, sameOrder } from "./same-items.ts";
 export {
   accountColumnClasses,
   type ClassedColumn,

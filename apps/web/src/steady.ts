@@ -5,6 +5,7 @@
 // the component is.
 
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { sameOrder } from "@fathom/shared";
 
 // Only for a handler events call, never one called while drawing, which would see the one before.
 export function useSteady<Args extends unknown[], Result>(
@@ -101,9 +102,7 @@ export function useMade<Made, Handlers extends object>({
 }: Making<Made, Handlers>): Made {
   const steady = useSteadyMethods(handlers);
   const [kept, setKept] = useState(from);
-  const same =
-    kept.length === from.length &&
-    kept.every((one, index) => Object.is(one, from.at(index)));
+  const same = sameOrder(kept, from);
   if (!same) setKept(from);
   const madeFrom = same ? kept : from;
   // What it's made from stands for all that making it reads.

@@ -27,6 +27,7 @@ import {
   draftRemoves,
   removalRejected,
   removedWhenApplied,
+  takenBack,
   withNeeded,
   withoutRemovals,
   publishableAmong,
@@ -342,6 +343,16 @@ describe("whether an Approver rejected a record's removal", () => {
     ["a rejected removal", true, { action: "deleted", state: "rejected" }],
   ])("for %s: %s", (_case, rejected, draft) => {
     expect(removalRejected({ draft })).toBe(rejected);
+  });
+});
+
+describe("the drafts applying them takes back", () => {
+  it.each([
+    ["a rejected draft", true, { state: "rejected" }],
+    ["a waiting draft", false, { state: "waiting" }],
+    ["no draft", false, undefined],
+  ])("for %s: %s", (_case, back, draft) => {
+    expect(takenBack(draft)).toBe(back);
   });
 });
 

@@ -10,6 +10,7 @@ import {
   type RecordRef,
   removedWhenApplied,
   type Show,
+  takenBack,
 } from "@fathom/shared";
 import { Button, Group, Menu, Stack, Text } from "@mantine/core";
 import { Icon } from "./icons.tsx";
@@ -39,7 +40,7 @@ import {
 } from "./status-mark.tsx";
 import { formatDay } from "./day-formats.ts";
 import { isPending } from "./grid-drafts.ts";
-import { notYetLive, takenBack } from "./draft-marks.ts";
+import { notYetLive } from "./draft-marks.ts";
 
 export interface MilestoneMenu {
   decide: (asking: Asking, ref: RecordRef) => void;
