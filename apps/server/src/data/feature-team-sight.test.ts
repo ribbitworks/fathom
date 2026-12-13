@@ -27,6 +27,7 @@ import {
   seesTeamField,
   showsFillsAbovePersonal,
   teamSight,
+  teamViewsOf,
   withoutLeavers,
 } from "./feature-team-sight.ts";
 import { plannedHire, someone } from "./test-feature-team-people.ts";
@@ -689,5 +690,83 @@ describe("whether showing hires filled by people yet to start is recorded as a v
     ["isn't when none is shown", workforceAdministrator, [], false],
   ])("%s", (_, access, fills, recorded) => {
     expect(showsFillsAbovePersonal(access, fills)).toBe(recorded);
+  });
+});
+
+describe("whether reading feature teams is recorded as a view of Personal details", () => {
+  const teamsWith = (team: object) => [team, {}] as unknown as FeatureTeam[];
+  const filled = {
+    hires: {
+      hire: {
+        keyNumber: 1,
+        expected: "2027-03",
+        filledBy: { id: "starter", name: "Fictional Starter" },
+      },
+    },
+  };
+
+  it.each([
+    [
+      "is recorded for a draft's days",
+      workforceAdministrator,
+      teamsWith({ draft: { days: {} } }),
+      undefined,
+      true,
+    ],
+    [
+      "is recorded for a draft's lead day",
+      workforceAdministrator,
+      teamsWith({ draft: { leadDay: "2027-02-01" } }),
+      undefined,
+      true,
+    ],
+    [
+      "is recorded for the month a team disbands",
+      workforceAdministrator,
+      teamsWith({ disbandedFrom: "2027-03" }),
+      undefined,
+      true,
+    ],
+    [
+      "isn't for teams showing no days today",
+      workforceAdministrator,
+      teamsWith({}),
+      undefined,
+      false,
+    ],
+    [
+      "is recorded on a chosen day for a reader who sees the days",
+      workforceAdministrator,
+      teamsWith({}),
+      "2027-01-01",
+      true,
+    ],
+    [
+      "isn't on a chosen day for a reader who doesn't see them",
+      teamMember,
+      teamsWith({}),
+      "2027-01-01",
+      false,
+    ],
+    [
+      "isn't while the days are General",
+      teamMemberSeeingDays,
+      teamsWith({ disbandedFrom: "2027-03" }),
+      "2027-01-01",
+      false,
+    ],
+    [
+      "is recorded for a team naming who fills a hire",
+      workforceAdministrator,
+      teamsWith(filled),
+      undefined,
+      true,
+    ],
+  ])("%s", (_, access, teams, on, recorded) => {
+    expect(teamViewsOf(access, teams, on)).toEqual({
+      personal: recorded,
+      hiringPlan: false,
+      reorganizations: false,
+    });
   });
 });
