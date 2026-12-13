@@ -12,16 +12,8 @@ import {
 } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import {
-  background,
-  bodyOf,
-  changesSent,
-  chooseIn,
-  positions,
-  renderApp,
-  serverAnswers,
-  confirmDiscard,
-} from "./test-support.tsx";
+import { background, bodyOf, changesSent, chooseIn } from "./test-support.tsx";
+import { cell, discardFirstDraft, peopleOpener } from "./test-people-cells.tsx";
 import {
   avery,
   averyNote,
@@ -44,22 +36,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-type Answers = Parameters<typeof serverAnswers>[0];
-
-async function openPeople(answers: Answers = {}, session = editor) {
-  const fetch = serverAnswers({
-    "GET /api/session": session,
-    "GET /api/people": peopleAnswer(),
-    "GET /api/lists": () => Response.json({ lists: [positions] }),
-    ...answers,
-  });
-  renderApp("/people");
-  await screen.findByRole("grid", { name: "People" });
-  return fetch;
-}
-
-const cell = (row: string) =>
-  document.getElementById(`cell-${row}-f1`) as HTMLElement;
+const openPeople = peopleOpener(peopleAnswer, editor);
 
 const panel = () => screen.findByRole("region", { name: "Background" });
 
@@ -446,7 +423,6 @@ describe("a Note column", () => {
   });
 
   it("shows the live note again once its draft is discarded", async () => {
-    let discarded = false;
     const drafted = {
       ...avery,
       notes: { f1: "Changed **note**" },
@@ -460,22 +436,14 @@ describe("a Note column", () => {
         discardable: true,
       },
     };
-    await openPeople({
-      "GET /api/people": () =>
-        peopleAnswer([discarded ? avery : drafted, blake])(),
-      "DELETE /api/people/p1/draft": () => {
-        discarded = true;
-        return saved();
-      },
+    await discardFirstDraft({
+      open: openPeople,
+      answer: peopleAnswer,
+      drafted,
+      live: avery,
+      others: [blake],
+      saved,
     });
-    act(() => {
-      cell("p1").focus();
-    });
-    await userEvent.keyboard("{Shift>}{F10}{/Shift}");
-    await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Discard draft…" }),
-    );
-    await confirmDiscard();
     await waitFor(() => {
       expect(cell("p1").textContent).toBe("Joined from the platform team");
     });

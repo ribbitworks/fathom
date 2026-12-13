@@ -18,12 +18,9 @@ import {
   bodyOf,
   chooseIn,
   fictionalUser,
-  positions,
-  renderApp,
-  serverAnswers,
   undoWithKeys,
-  confirmDiscard,
 } from "./test-support.tsx";
+import { cell, discardFirstDraft, peopleOpener } from "./test-people-cells.tsx";
 
 const s1 = "00000000-0000-4000-8000-000000000001";
 
@@ -86,8 +83,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-type Answers = Parameters<typeof serverAnswers>[0];
-
 // An editor who may give a new column a class beyond General.
 const classifier = () =>
   Response.json({
@@ -104,20 +99,7 @@ const classifier = () =>
     ],
   });
 
-async function openPeople(answers: Answers = {}, session = editor) {
-  const fetch = serverAnswers({
-    "GET /api/session": session,
-    "GET /api/people": peopleAnswer(),
-    "GET /api/lists": () => Response.json({ lists: [positions] }),
-    ...answers,
-  });
-  renderApp("/people");
-  await screen.findByRole("grid", { name: "People" });
-  return fetch;
-}
-
-const cell = (row: string) =>
-  document.getElementById(`cell-${row}-f1`) as HTMLElement;
+const openPeople = peopleOpener(peopleAnswer, editor);
 
 const newCell = () =>
   document.querySelector('[id^="cell-new-"][id$="-f1"]') as HTMLElement;
@@ -343,7 +325,6 @@ describe("a web link column", () => {
   );
 
   it("shows the live link again once its draft is discarded", async () => {
-    let discarded = false;
     const drafted = {
       ...avery,
       links: { f1: { address: "https://example.test/", text: "" } },
@@ -357,22 +338,14 @@ describe("a web link column", () => {
         discardable: true,
       },
     };
-    await openPeople({
-      "GET /api/people": () =>
-        peopleAnswer([discarded ? avery : drafted, blake])(),
-      "DELETE /api/people/p1/draft": () => {
-        discarded = true;
-        return saved();
-      },
+    await discardFirstDraft({
+      open: openPeople,
+      answer: peopleAnswer,
+      drafted,
+      live: avery,
+      others: [blake],
+      saved,
     });
-    act(() => {
-      cell("p1").focus();
-    });
-    await userEvent.keyboard("{Shift>}{F10}{/Shift}");
-    await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Discard draft…" }),
-    );
-    await confirmDiscard();
     expect(
       await within(cell("p1")).findByRole("link", { name: "Avery's page" }),
     ).toBeDefined();
