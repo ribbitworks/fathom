@@ -97,9 +97,9 @@ Exporting saves the table of accounts as a file you can open in a spreadsheet.
 1. Fathom asks first, since accounts' names and email addresses are Personal data. Select **Export** to go ahead.
 1. Choose where to save it, if your browser asks.
 
-The export is recorded in the access history. You're done when the file is saved.
+The file holds the columns the table shows, in their order, and the rows the search and filters leave. The export is recorded in the access history.
 
-See [People](people.md#export-people) for what the file holds.
+You're done when the file is saved.
 
 ## Marks on the Page
 
