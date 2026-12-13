@@ -568,12 +568,25 @@ export async function refuseLoop(
   from: string,
   today: string,
 ): Promise<void> {
-  const lines = await linesSeen(reader, today, editor);
+  const seen = await linesSeen(reader, today, editor);
   const own = (await readLines(reader, [id])).get(id) ?? [];
-  lines.set(id, withLine(own, managerId, from, today));
-  if (loopsFrom(lines, [id], earlier(own, managerId, from, today))) {
+  if (closesLoop(seen, own, { id, managerId, from }, today)) {
     throw new BadRequestError(loopMessage);
   }
+}
+
+// Whether a person's wanted line, in place of their own live lines among everyone's lines as seen,
+// has anyone report to themselves on any day from the first day it changes who they report to.
+export function closesLoop(
+  seen: ReadonlyMap<string, readonly Line[]>,
+  own: readonly Line[],
+  wanted: { id: string; managerId: string | null; from: string },
+  today: string,
+): boolean {
+  const { id, managerId, from } = wanted;
+  const lines = new Map(seen);
+  lines.set(id, withLine(own, managerId, from, today));
+  return loopsFrom(lines, [id], earlier(own, managerId, from, today));
 }
 
 // Refuses approving lines that, now applied, make anyone report to themselves on any day from the

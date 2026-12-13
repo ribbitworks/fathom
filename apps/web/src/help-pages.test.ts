@@ -39,9 +39,16 @@ const drawingsOf = (name: string) =>
     part.kind === "diagram" ? [part.drawing] : [],
   );
 
+// Each page's anchors, read once, since every link to a page checks them.
+const anchors = new Map<string, string[]>();
 const anchorsOf = (name: string): string[] => {
+  const known = anchors.get(name);
+  if (known !== undefined) return known;
   const page = helpPage(name);
-  return page === undefined ? [] : headingsOf(page).map(({ anchor }) => anchor);
+  const found =
+    page === undefined ? [] : headingsOf(page).map(({ anchor }) => anchor);
+  anchors.set(name, found);
+  return found;
 };
 
 const drawingsFolder = join(import.meta.dirname, "../../../docs/help/diagrams");
