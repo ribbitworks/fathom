@@ -67,7 +67,7 @@ export const monthGridTables: Readonly<
     name: "Feature teams",
     needs: featureTeamsTabPermissions,
     view: "featureAssignments",
-    details: ["startDate", "endDate", "featureTeamDates"],
+    details: ["startDate", "endDate"],
   },
 };
 

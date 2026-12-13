@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Integration tests for drafting planned hires on feature teams: adding, taking off and making them
-// lead through drafts and approval, the days they may join from, and which roles may do it.
+// Integration tests for drafting planned hires as feature teams' leads through drafts and approval,
+// the days they may lead from, and which roles may do it.
 
 import { plannedHires } from "@fathom/db";
 import {
@@ -36,11 +36,9 @@ import {
   change,
   changed,
   teamSeen,
-  hireMemberships,
   leads,
   accessRecords,
   today,
-  sorted,
 } from "./test-feature-teams.ts";
 
 beforeAll(startFeatureTeamTests);
@@ -50,64 +48,38 @@ afterAll(closeFeatureTeamTests);
 const approveHire = (id: string) =>
   send(approver, "POST", "/api/drafts/approval", { plannedHires: [id] });
 
-describe("drafting a planned hire on a team", () => {
-  it("joins and leads a team once its draft is approved, named by its placeholder name", async () => {
+describe("drafting a planned hire as a team's lead", () => {
+  it("leads a team once its draft is approved, named by its placeholder name", async () => {
     // Given a planned hire with a name, and one with none
     const named = await plannedHire({ name: "Fictional Named Hire" });
     const unnamed = await plannedHire({
       name: null,
       requisition: "REQ-FICTIONAL-71",
     });
-    const member = await person();
 
-    // When a team is drafted with them, the named one leading it, and approved
-    const { id } = await drafted({
-      members: [member, unnamed],
-      leadId: named,
-    });
+    // When a team is drafted with the named one leading it, and approved, and another the unnamed
+    const { id } = await drafted({ leadId: named });
     await approved(id);
+    const other = await liveTeam({ leadId: unnamed });
 
-    // Then their records are kept by planned hire, and every reader sees them on it
-    expect(await hireMemberships(id)).toEqual(
-      [named, unnamed].sort().map((plannedHireId) => ({
-        plannedHireId,
-        member: true,
-        fromDate: today,
-      })),
-    );
+    // Then its lead is kept by planned hire, and every reader sees it
     expect(await leads(id)).toEqual([
       { leadId: null, leadPlannedHireId: named, fromDate: today },
     ]);
     for (const reader of [editor, planner, chartOnly]) {
       const team = await teamSeen(id, reader);
-      expect(team?.members).toEqual(sorted(member, named, unnamed));
       expect(team?.leadId).toBe(named);
-      expect(team?.names).toMatchObject({
-        [named]: "Fictional Named Hire",
+      expect(team?.names).toMatchObject({ [named]: "Fictional Named Hire" });
+      expect((await teamSeen(other, reader))?.names).toMatchObject({
         [unnamed]: "Fictional Engineer, REQ-FICTIONAL-71",
       });
     }
   });
 
-  it("leaves a team once its removal is approved", async () => {
-    const hire = await plannedHire();
-    const id = await liveTeam({ members: [hire] });
-
-    await changed(id, { remove: [hire] });
-    await approved(id);
-
-    expect((await hireMemberships(id)).at(-1)).toEqual({
-      plannedHireId: hire,
-      member: false,
-      fromDate: today,
-    });
-    expect((await teamSeen(id))?.members).toEqual([]);
-  });
-
   it("replaces a person leading the team with the planned hire approved", async () => {
     const lead = await person();
     const hire = await plannedHire();
-    const id = await liveTeam({ members: [lead, hire], leadId: lead });
+    const id = await liveTeam({ leadId: lead });
 
     await changed(id, { leadId: hire, from: "2026-07-01" });
     await approved(id);
@@ -120,53 +92,78 @@ describe("drafting a planned hire on a team", () => {
   });
 
   it("is refused from today before the month it's expected", async () => {
-    const hire = await plannedHire({ targetDate: "2026-09-15" });
+    const hire = await plannedHire({ targetDate: "2099-03-15" });
 
-    const response = await create({ name: "Fictional Early", members: [hire] });
+    const response = await create({ name: "Fictional Early", leadId: hire });
 
     expect(response.statusCode).toBe(400);
     expect(errorOf(response)).toBe(
-      "This planned hire is expected in Sep 2026. Choose a day from then on.",
+      "This planned hire is expected in Mar 2099. Choose a day from then on.",
     );
   });
 
-  it("joins from a day chosen by a role without Personal details, shown to every reader", async () => {
-    // Given a planned hire expected in September, and a Feature Lead, who doesn't see Personal details
-    const hire = await plannedHire({ targetDate: "2026-09-15" });
+  it("is refused from today on a live team before the month it's expected", async () => {
+    const hire = await plannedHire({ targetDate: "2099-03-15" });
     const id = await liveTeam();
 
-    // When the Feature Lead adds it from a day in September
-    await changed(id, { add: [hire], from: "2026-09-01" }, proposer);
+    const response = await change(id, { leadId: hire });
+
+    expect(response.statusCode).toBe(400);
+    expect(errorOf(response)).toBe(
+      "This planned hire is expected in Mar 2099. Choose a day from then on.",
+    );
+  });
+
+  it("leads from today once the month it's expected has come", async () => {
+    const hire = await plannedHire({ targetDate: "2026-03-15" });
+    const id = await liveTeam();
+
+    await changed(id, { leadId: hire });
+    await approved(id);
+
+    expect((await leads(id)).at(-1)).toEqual({
+      leadId: null,
+      leadPlannedHireId: hire,
+      fromDate: today,
+    });
+  });
+
+  it("leads from a day chosen by a role without Personal details, shown to every reader", async () => {
+    // Given a planned hire expected in September, and a Feature Lead, who doesn't see Personal details
+    const hire = await plannedHire({ targetDate: "2027-09-15" });
+    const id = await liveTeam();
+
+    // When the Feature Lead makes it lead from a day in September
+    await changed(id, { leadId: hire, from: "2027-09-01" }, proposer);
 
     // Then the day is held as General, shown to a reader without Personal details
-    expect((await teamSeen(id, planner))?.draft?.hireDays).toEqual({
-      [hire]: "2026-09-01",
-    });
+    expect((await teamSeen(id, planner))?.draft?.hireLeadDay).toBe(
+      "2027-09-01",
+    );
     // A planned hire is no person, so its day is no one's Personal details in the access history.
     expect(await accessRecords("personal-changed", editor.id, hire)).toEqual(
       [],
     );
   });
 
-  it("joins and leads from an earlier day chosen by a role without Personal details", async () => {
+  it("leads from an earlier day chosen by a role without Personal details", async () => {
     const hire = await plannedHire();
     const id = await liveTeam();
 
     await changed(id, { leadId: hire, from: "2026-04-01" }, proposer);
 
-    expect((await teamSeen(id, planner))?.draft).toMatchObject({
-      hireDays: { [hire]: "2026-04-01" },
-      hireLeadDay: "2026-04-01",
-    });
+    expect((await teamSeen(id, planner))?.draft?.hireLeadDay).toBe(
+      "2026-04-01",
+    );
   });
 
   it("still refuses a role without Personal details another day for a person", async () => {
-    const member = await person();
+    const lead = await person();
     const id = await liveTeam();
 
     const response = await change(
       id,
-      { add: [member], from: "2026-09-01" },
+      { leadId: lead, from: "2027-09-01" },
       proposer,
     );
 
@@ -188,48 +185,14 @@ describe("a planned hire's day in a change that dates a person", () => {
     );
   }
 
-  it("is refused to a role without Personal details, adding a person and a planned hire from one later day", async () => {
-    const hire = await plannedHire();
-    const member = await person();
-    const id = await liveTeam();
-
-    const response = await change(
-      id,
-      { add: [member, hire], from: "2026-09-01" },
-      proposer,
-    );
-
-    expect(response.statusCode).toBe(403);
-  });
-
-  it("is held with the person's, so a reader without Feature team dates sees neither day", async () => {
-    // Given a person and a planned hire added from one later day by a role that may
-    const hire = await plannedHire();
-    const member = await person();
-    const id = await liveTeam();
-
-    const changeSetId = await changed(id, {
-      add: [member, hire],
-      from: "2026-09-01",
-    });
-
-    // Then a reader without Feature team dates is shown neither the draft nor who it adds
-    expect((await teamSeen(id, planner))?.draft).toBeUndefined();
-    expect(await fieldsSeen(changeSetId, planner)).toEqual([]);
-    expect((await teamSeen(id))?.draft?.days).toEqual({
-      [member]: "2026-09-01",
-      [hire]: "2026-09-01",
-    });
-  });
-
   it("is refused to a role without Personal details making a planned hire take over from a person as the lead", async () => {
     const lead = await person();
     const hire = await plannedHire();
-    const id = await liveTeam({ members: [lead, hire], leadId: lead });
+    const id = await liveTeam({ leadId: lead });
 
     const response = await change(
       id,
-      { leadId: hire, from: "2026-09-01" },
+      { leadId: hire, from: "2027-09-01" },
       proposer,
     );
 
@@ -239,11 +202,11 @@ describe("a planned hire's day in a change that dates a person", () => {
   it("holds the day a planned hire takes over from a person as the lead with people's", async () => {
     const lead = await person();
     const hire = await plannedHire();
-    const id = await liveTeam({ members: [lead, hire], leadId: lead });
+    const id = await liveTeam({ leadId: lead });
 
     const changeSetId = await changed(id, {
       leadId: hire,
-      from: "2026-09-01",
+      from: "2027-09-01",
     });
 
     expect((await teamSeen(id, planner))?.draft).toBeUndefined();
@@ -255,13 +218,13 @@ describe("a planned hire's day in a change that dates a person", () => {
     const lead = await person();
     const first = await plannedHire();
     const second = await plannedHire();
-    const id = await liveTeam({ members: [lead, first, second], leadId: lead });
+    const id = await liveTeam({ leadId: lead });
     await changed(id, { leadId: first });
 
     // When a role without Personal details makes another planned hire its lead from a later day
     const response = await change(
       id,
-      { leadId: second, from: "2026-09-01" },
+      { leadId: second, from: "2027-09-01" },
       proposer,
     );
 
@@ -272,13 +235,13 @@ describe("a planned hire's day in a change that dates a person", () => {
 
 describe("a planned hire's past day, put back or sent again", () => {
   it("is undone by a role without the right to change Feature team dates", async () => {
-    // Given a role without Personal details that added a planned hire from April, then moved it to May
+    // Given a role without Personal details that made a planned hire lead from April, then moved it to May
     const hire = await plannedHire();
     const id = await liveTeam();
-    await changed(id, { add: [hire], from: "2026-04-01" }, proposer);
+    await changed(id, { leadId: hire, from: "2026-04-01" }, proposer);
     const moved = await changed(
       id,
-      { add: [hire], from: "2026-05-01" },
+      { leadId: hire, from: "2026-05-01" },
       proposer,
     );
 
@@ -286,15 +249,15 @@ describe("a planned hire's past day, put back or sent again", () => {
     await ok(await send(proposer, "POST", `/api/undo/${String(moved)}`));
 
     // Then the April day is back
-    expect((await teamSeen(id, planner))?.draft?.hireDays).toEqual({
-      [hire]: "2026-04-01",
-    });
+    expect((await teamSeen(id, planner))?.draft?.hireLeadDay).toBe(
+      "2026-04-01",
+    );
   });
 
   it("is sent again by a role without the right to change Feature team dates", async () => {
     const hire = await plannedHire();
     const id = await liveTeam();
-    await changed(id, { add: [hire], from: "2026-04-01" }, proposer);
+    await changed(id, { leadId: hire, from: "2026-04-01" }, proposer);
     await ok(await reject(id));
 
     await ok(
@@ -307,34 +270,17 @@ describe("a planned hire's past day, put back or sent again", () => {
   });
 });
 
-describe("a planned hire on a team, refused", () => {
-  it("names the month to choose from the monthly grid, before the month it's expected", async () => {
-    const hire = await plannedHire({ targetDate: "2026-09-15" });
-    const id = await liveTeam();
-
-    const response = await send(
-      editor,
-      "PATCH",
-      `/api/feature-teams/members/${hire}`,
-      { add: [id], from: "2026-07-01" },
-    );
-
-    expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toBe(
-      "This planned hire is expected in Sep 2026. Choose a month from then on.",
-    );
-  });
-
-  it("is refused on approval once its Expected month moves after the day it joins", async () => {
-    // Given a team's draft adding a planned hire from July
+describe("a planned hire as a team's lead, refused", () => {
+  it("is refused on approval once its Expected month moves after the day it leads from", async () => {
+    // Given a team's draft making a planned hire its lead from July 2027
     const hire = await plannedHire({ name: "Fictional Moved Hire" });
     const id = await liveTeam();
-    await changed(id, { add: [hire], from: "2026-07-01" });
+    await changed(id, { leadId: hire, from: "2027-07-01" });
 
-    // When its target date moves to September, and the team's draft is approved
+    // When its target date moves to September 2027, and the team's draft is approved
     await ok(
       await send(editor, "PATCH", `/api/planned-hires/${hire}`, {
-        targetDate: "2026-09-15",
+        targetDate: "2027-09-15",
       }),
     );
     await ok(await approveHire(hire));
@@ -343,47 +289,24 @@ describe("a planned hire on a team, refused", () => {
     // Then the approval is refused, naming the month, not the target date
     expect(response.statusCode).toBe(400);
     expect(errorOf(response)).toMatch(
-      /^Fictional Moved Hire's day in the draft of .+ is now before Sep 2026, the month Fictional Moved Hire is expected; reject the draft so it can be changed$/,
+      /^Fictional Moved Hire's day in the draft of .+ is now before Sep 2027, the month Fictional Moved Hire is expected; reject the draft so it can be changed$/,
     );
   });
 
   it("is refused on approval from today once its Expected month moves after today", async () => {
     const hire = await plannedHire();
     const id = await liveTeam();
-    await changed(id, { add: [hire] });
+    await changed(id, { leadId: hire });
 
     await ok(
       await send(editor, "PATCH", `/api/planned-hires/${hire}`, {
-        targetDate: "2026-09-15",
+        targetDate: "2027-09-15",
       }),
     );
     await ok(await approveHire(hire));
     const response = await approve(id);
 
     expect(response.statusCode).toBe(400);
-  });
-
-  it("leaves a team before its Expected month once that month moves later", async () => {
-    // Given a planned hire on a team whose target date then moves to September
-    const hire = await plannedHire();
-    const id = await liveTeam({ members: [hire] });
-    await ok(
-      await send(editor, "PATCH", `/api/planned-hires/${hire}`, {
-        targetDate: "2026-09-15",
-      }),
-    );
-    await ok(await approveHire(hire));
-
-    // When it is taken off the team from July and approved
-    await changed(id, { remove: [hire], from: "2026-07-01" });
-    await approved(id);
-
-    // Then it leaves from July
-    expect((await hireMemberships(id)).at(-1)).toEqual({
-      plannedHireId: hire,
-      member: false,
-      fromDate: "2026-07-01",
-    });
   });
 
   it("is refused once a draft removes it, though not yet published", async () => {
@@ -395,17 +318,17 @@ describe("a planned hire on a team, refused", () => {
       }),
     );
 
-    const response = await change(id, { add: [hire] }, editor, {
+    const response = await change(id, { leadId: hire }, editor, {
       publish: false,
     });
 
     expect(response.statusCode).toBe(400);
     expect(errorOf(response)).toBe(
-      "This planned hire is drafted to be removed, so it can't join or lead a team.",
+      "This planned hire is drafted to be removed, so it can't lead a team.",
     );
   });
 
-  it("joins once its removal is rejected, as it stays", async () => {
+  it("leads once its removal is rejected, as it stays", async () => {
     // Given a live planned hire whose removal an Approver rejected
     const hire = await plannedHire();
     await ok(await send(editor, "DELETE", `/api/planned-hires/${hire}`));
@@ -417,14 +340,14 @@ describe("a planned hire on a team, refused", () => {
     );
     const id = await liveTeam();
 
-    // When it is added to a team
-    const response = await change(id, { add: [hire] });
+    // When it is made the team's lead
+    const response = await change(id, { leadId: hire });
 
-    // Then it joins
+    // Then it is drafted
     expect(response.statusCode).toBe(200);
   });
 
-  it("joins while a draft changes something else about it", async () => {
+  it("leads while a draft changes something else about it", async () => {
     const hire = await plannedHire();
     await ok(
       await send(editor, "PATCH", `/api/planned-hires/${hire}`, {
@@ -433,26 +356,13 @@ describe("a planned hire on a team, refused", () => {
     );
     const id = await liveTeam();
 
-    await changed(id, { add: [hire] });
+    await changed(id, { leadId: hire });
 
-    expect((await teamSeen(id))?.members).toEqual([hire]);
-  });
-
-  it("joins a team from a month of the monthly grid", async () => {
-    const hire = await plannedHire();
-    const id = await liveTeam();
-
-    await ok(
-      await send(editor, "PATCH", `/api/feature-teams/members/${hire}`, {
-        add: [id],
-      }),
-    );
-
-    expect((await teamSeen(id))?.members).toEqual([hire]);
+    expect((await teamSeen(id))?.leadId).toBe(hire);
   });
 });
 
-describe("who may add a planned hire to a team", () => {
+describe("who may make a planned hire a team's lead", () => {
   const changingTeams = new Set([
     "feature-lead",
     "engineering-manager",
@@ -467,7 +377,7 @@ describe("who may add a planned hire to a team", () => {
       const who = await test.signedIn(role as keyof typeof startingRoles);
 
       const response = await create(
-        { name: `Fictional Team of ${role}`, members: [hire] },
+        { name: `Fictional Team of ${role}`, leadId: hire },
         who,
       );
 
@@ -476,7 +386,7 @@ describe("who may add a planned hire to a team", () => {
   );
 });
 
-describe("refusing a planned hire that can't join to each starting role", () => {
+describe("refusing a planned hire that can't lead to each starting role", () => {
   const changingTeams = [
     "feature-lead",
     "engineering-manager",
@@ -495,9 +405,9 @@ describe("refusing a planned hire that can't join to each starting role", () => 
         .where(eq(plannedHires.id, hire));
       const who = await test.signedIn(role);
 
-      // When the role adds it to a team
+      // When the role makes it a team's lead
       const response = await create(
-        { name: `Fictional Team Filled for ${role}`, members: [hire] },
+        { name: `Fictional Team Filled for ${role}`, leadId: hire },
         who,
       );
 
@@ -512,7 +422,7 @@ describe("refusing a planned hire that can't join to each starting role", () => 
       expect(errorOf(response)).toBe(
         seesFill
           ? "This planned hire has been filled. Choose the person who filled it."
-          : "This planned hire can't join or lead a team.",
+          : "This planned hire can't lead a team.",
       );
     },
   );
@@ -525,9 +435,9 @@ describe("refusing a planned hire that can't join to each starting role", () => 
       await ok(await send(editor, "DELETE", `/api/planned-hires/${hire}`));
       const who = await test.signedIn(role);
 
-      // When the role adds it to a team
+      // When the role makes it a team's lead
       const response = await create(
-        { name: `Fictional Team Removing for ${role}`, members: [hire] },
+        { name: `Fictional Team Removing for ${role}`, leadId: hire },
         who,
       );
 
@@ -541,8 +451,8 @@ describe("refusing a planned hire that can't join to each starting role", () => 
       expect(response.statusCode).toBe(400);
       expect(errorOf(response)).toBe(
         seesDrafts
-          ? "This planned hire is drafted to be removed, so it can't join or lead a team."
-          : "This planned hire can't join or lead a team.",
+          ? "This planned hire is drafted to be removed, so it can't lead a team."
+          : "This planned hire can't lead a team.",
       );
     },
   );

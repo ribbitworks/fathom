@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Unit tests for what filling a planned hire carries to its person: the feature teams the hire is on,
-// and the teams it leads, today or later.
+// Unit tests for what filling a planned hire carries to its person: the feature teams it leads, today
+// or later.
 
 import { describe, expect, it } from "vitest";
 import {
   carriedByFill,
   carriedOnFill,
-  joinedAndLed,
-  leadsWhileOn,
+  ledByFill,
   onTeamTodayOrLater,
 } from "./fill-carries.ts";
 
@@ -200,131 +199,6 @@ describe("what filling a planned hire carries to its person", () => {
       ),
     ).toEqual({ person: [], ended: [] });
   });
-
-  it("carries a lead only while its membership carries, since a lead leaves with the team", () => {
-    // Given the hire on the team and leading it from April, both ending in August, before the start
-    const records = [on("2026-04-01"), off("2026-08-01")];
-
-    // Then neither carries
-    expect(carriedOnFill(records, person, start, today)).toEqual({
-      person: [],
-      ended: [],
-    });
-  });
-
-  it("leaves the person's own records on a team they are on today, ending the hire's there", () => {
-    expect(
-      carriedOnFill(
-        [on("2026-04-01"), off("2026-12-01")],
-        person,
-        start,
-        today,
-        [on("2020-01-01")],
-      ),
-    ).toEqual({ person: [], ended: [ended(start, true)] });
-  });
-
-  it("leaves the person's own records on a team they join later", () => {
-    expect(
-      carriedOnFill([on("2026-04-01")], person, start, today, [
-        on("2026-11-01"),
-      ]),
-    ).toEqual({ person: [], ended: [ended(start, true)] });
-  });
-
-  it("carries a team the person left before today, or another team they are on", () => {
-    expect(
-      carriedOnFill([on("2026-04-01")], person, start, today, [
-        on("2020-01-01"),
-        off("2021-01-01"),
-        on("2020-01-01", otherTeam),
-      ]),
-    ).toEqual({ person: [personOn(start)], ended: [ended(start, true)] });
-  });
-});
-
-describe("the days a carried lead passes to the person", () => {
-  const leads = (...records: ReturnType<typeof on>[]) => ({
-    person: records.map((record) => ({ ...record, memberId: person })),
-    ended: [],
-  });
-  const leading = (fromDate: string) => ({
-    teamId: team,
-    fromDate,
-    leadId: person,
-  });
-  const noLead = (fromDate: string) => ({
-    teamId: team,
-    fromDate,
-    leadId: null,
-  });
-
-  it("passes the lead from its day while the person joins with it", () => {
-    expect(
-      leadsWhileOn(
-        leads(on(start), off("2026-12-01")),
-        leads(on(start)),
-        [],
-        person,
-      ),
-    ).toEqual([leading(start)]);
-  });
-
-  it("ends the lead with no lead when the carried membership leaves", () => {
-    expect(
-      leadsWhileOn(
-        leads(on(start)),
-        leads(on(start), off("2026-12-01")),
-        [],
-        person,
-      ),
-    ).toEqual([leading(start), noLead("2026-12-01")]);
-  });
-
-  it("gives no lead until a person on the team only later joins it", () => {
-    expect(
-      leadsWhileOn(leads(on(start)), leads(), [on("2026-11-01")], person),
-    ).toEqual([noLead(start), leading("2026-11-01")]);
-  });
-
-  it("ends the lead when the person leaves the team by their own record", () => {
-    expect(
-      leadsWhileOn(
-        leads(on(start)),
-        leads(),
-        [on("2020-01-01"), off("2026-10-01")],
-        person,
-      ),
-    ).toEqual([leading(start), noLead("2026-10-01")]);
-  });
-
-  it("passes the lead only while the person is on the team, joining later and leaving again", () => {
-    expect(
-      leadsWhileOn(
-        leads(on(start)),
-        leads(),
-        [on("2026-11-01"), off("2026-12-15")],
-        person,
-      ),
-    ).toEqual([noLead(start), leading("2026-11-01"), noLead("2026-12-15")]);
-  });
-
-  it("gives no lead to a person on none of the team's days", () => {
-    expect(leadsWhileOn(leads(on(start)), leads(), [], person)).toEqual([
-      noLead(start),
-    ]);
-  });
-
-  it("leaves another lead's days to them", () => {
-    expect(
-      leadsWhileOn(
-        leads(on(start), off("2026-10-01"), on("2026-11-01")),
-        leads(),
-        [on("2020-01-01"), off("2026-10-15")],
-        person,
-      ),
-    ).toEqual([leading(start), noLead("2026-11-01")]);
-  });
 });
 
 describe("whether a planned hire is on a team today or later", () => {
@@ -352,80 +226,61 @@ describe("whether a planned hire is on a team today or later", () => {
   });
 });
 
-describe("what a fill carries, for memberships and leads together", () => {
-  const filler = (teams: ReturnType<typeof on>[] = [], startDate = start) => ({
-    id: person,
-    startDate,
-    teams,
-  });
-
-  it("carries the hire's team and lead from the person's start", () => {
+describe("what a fill carries", () => {
+  it("passes the hire's lead to the person from their start, ending the hire's", () => {
     expect(
       carriedByFill(
-        { memberships: [on("2026-04-01")], leads: [on("2026-04-01")] },
-        filler(),
+        { leads: [on("2026-04-01")] },
+        { id: person, startDate: start },
         today,
       ),
     ).toEqual({
-      memberships: { person: [personOn(start)], ended: [ended(start, true)] },
       leadsEnded: [ended(start, true)],
       leads: [{ teamId: team, fromDate: start, leadId: person }],
     });
   });
 
-  it("passes the lead of a team the person is already on, joining nothing", () => {
-    const carried = carriedByFill(
-      { memberships: [on("2026-04-01")], leads: [on("2026-04-01")] },
-      filler([on("2020-01-01")]),
-      today,
-    );
-
-    expect(carried.memberships.person).toEqual([]);
-    expect(carried.leads).toEqual([
-      { teamId: team, fromDate: start, leadId: person },
-    ]);
+  it("writes no record for the next lead's day, which stays theirs", () => {
+    expect(
+      carriedByFill(
+        { leads: [on("2026-04-01"), off("2026-12-01")] },
+        { id: person, startDate: start },
+        today,
+      ).leads,
+    ).toEqual([{ teamId: team, fromDate: start, leadId: person }]);
   });
 });
 
-describe("the teams a fill has its person join and lead", () => {
-  it("names each team's first day on it and leading it", () => {
+describe("the teams a fill has its person lead", () => {
+  it("names each team's first day the person leads it", () => {
     const carried = carriedByFill(
       {
-        memberships: [
-          on("2026-10-01"),
+        leads: [
+          on("2026-11-01"),
           off("2026-12-01"),
+          on("2027-01-01"),
           on(start, otherTeam),
         ],
-        leads: [on("2026-11-01"), off("2026-12-01")],
       },
-      { id: person, startDate: start, teams: [] },
+      { id: person, startDate: start },
       today,
     );
 
-    const { joins, leads } = joinedAndLed(carried, person);
-
-    expect([...joins]).toEqual([
-      [team, "2026-10-01"],
+    expect([...ledByFill(carried)]).toEqual([
+      [team, "2026-11-01"],
       [otherTeam, start],
     ]);
-    expect([...leads]).toEqual([[team, "2026-11-01"]]);
   });
 
-  it("names no lead the person never holds", () => {
-    const carried = carriedByFill(
-      { memberships: [on("2026-04-01")], leads: [on("2026-04-01")] },
-      { id: person, startDate: start, teams: [] },
-      today,
-    );
-
+  it("names none when the hire leads no team", () => {
     expect([
-      ...joinedAndLed(
-        {
-          ...carried,
-          leads: [{ teamId: team, fromDate: start, leadId: null }],
-        },
-        person,
-      ).leads,
+      ...ledByFill(
+        carriedByFill(
+          { leads: [] },
+          { id: person, startDate: start },
+          today,
+        ),
+      ),
     ]).toEqual([]);
   });
 });

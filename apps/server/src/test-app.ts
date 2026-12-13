@@ -5,12 +5,14 @@
 // change unless asked not to, add live people, and approve lists' drafts. Used only by tests.
 
 import {
+  allocations,
   changes,
   changeSets,
   drafts,
   createDatabase,
   createPool,
   type Database,
+  features,
   listItems,
   lists,
   privateChanges,
@@ -29,6 +31,7 @@ import type {
 } from "@fathom/shared";
 import {
   draftKey,
+  monthOf,
   draftsAskedOf,
   permissionSchema,
   startingRoles,
@@ -96,6 +99,36 @@ export const unique = (prefix: string) => {
   uniqueNames += 1;
   return `${prefix} ${String(uniqueNames)}`;
 };
+
+// Who an allocation is to: a person or a planned hire.
+export type Assignee = { personId: string } | { plannedHireId: string };
+
+// Puts someone or a planned hire on a feature team from the month of a day, and takes them off it
+// from the month of another day where given, by allocating them to a new in-progress feature of the
+// team, straight into its tables.
+export async function allocatedOnTeam(
+  connection: Database,
+  teamId: string,
+  assignee: Assignee,
+  { from, until }: { from: string; until?: string },
+): Promise<void> {
+  const [feature] = await connection
+    .insert(features)
+    .values({
+      name: unique("Fictional Feature"),
+      featureTeamId: teamId,
+      statusId: await builtInChoice(connection, "feature-statuses", "in-progress"),
+    })
+    .returning({ id: features.id });
+  await connection.insert(allocations).values({
+    ...assignee,
+    featureId: String(feature?.id),
+    months: {
+      [monthOf(from)]: 100,
+      ...(until === undefined ? {} : { [monthOf(until)]: null }),
+    },
+  });
+}
 
 // A body adding one record, as adding the plan's records takes a list of them.
 export const addingOne = (record: object) => ({ records: [record] });

@@ -49,7 +49,6 @@ export {
   drafts,
   fields,
   featureTeamLeads,
-  featureTeamMemberships,
   featureTeams,
   fieldValues,
   fileParts,

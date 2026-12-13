@@ -9,8 +9,8 @@ import {
   type Database,
   datedValues,
   featureTeamLeads,
-  featureTeamMemberships,
   featureTeams,
+  inChunks,
   listItems,
   people,
   plannedHires,
@@ -29,6 +29,7 @@ import { alias } from "drizzle-orm/pg-core";
 import { type Actor, seesSensitivity } from "../access.ts";
 import { NotFoundError } from "../errors.ts";
 import type { Transaction } from "./changes.ts";
+import { readMemberships } from "./feature-team-memberships.ts";
 import { ledTeamMembers, reportsOf } from "./manager-timeline.ts";
 import {
   leadingDays,
@@ -263,75 +264,93 @@ async function valuesOf(
   );
 }
 
-// The feature teams each person joined and left, and led, for a role that sees feature teams and
-// their dates.
+// The feature teams each person's allocations put them on and took them off, for a role that sees
+// feature teams, and the teams they led, for one that also sees the days leads change. A lead need
+// not be on the team.
 async function teamsOf(
   reader: Transaction,
   actor: Actor,
   ids: readonly string[],
 ): Promise<Map<string, Pick<TimelineSources, "memberships" | "leads">>> {
-  if (
-    !actor.permissions.includes("feature-teams:view") ||
-    !seesField(actor, "featureTeamDates")
-  ) {
-    return new Map();
-  }
-  const memberships = await reader
-    .select({
-      personId: featureTeamMemberships.personId,
-      teamId: featureTeamMemberships.teamId,
-      name: featureTeams.name,
-      member: featureTeamMemberships.member,
-      fromDate: featureTeamMemberships.fromDate,
-    })
-    .from(featureTeamMemberships)
-    .innerJoin(featureTeams, eq(featureTeams.id, featureTeamMemberships.teamId))
-    .where(inArray(featureTeamMemberships.personId, [...ids]))
-    .orderBy(featureTeamMemberships.fromDate);
-  if (memberships.length === 0) return new Map();
-  const leadRecords = await reader
-    .select({
-      teamId: featureTeamLeads.teamId,
-      leadId: featureTeamLeads.leadId,
-      fromDate: featureTeamLeads.fromDate,
-    })
-    .from(featureTeamLeads)
-    .where(
-      inArray(featureTeamLeads.teamId, [
-        ...new Set(memberships.map(({ teamId }) => teamId)),
-      ]),
-    );
-  const leadsOf = byKey(leadRecords, ({ teamId }) => teamId);
-  const ofTeam = <Row extends { teamId: string }>(
-    rows: readonly Row[],
-    teamId: string,
-  ) => rows.filter((row) => row.teamId === teamId);
-  return new Map(
-    [...byKey(memberships, ({ personId }) => String(personId))].map(
-      ([personId, own]) => {
-        const teams = new Map(
-          own.map(({ teamId, name }) => [teamId, { id: teamId, name }]),
-        );
-        return [
-          personId,
-          {
-            memberships: own.map(({ teamId, name, member, fromDate }) => ({
-              fromDate,
-              team: { id: teamId, name },
-              member,
-            })),
-            leads: [...teams.values()].flatMap((team) =>
-              leadingDays(
-                personId,
-                leadsOf.get(team.id) ?? [],
-                ofTeam(own, team.id),
-              ).map(({ fromDate, leads }) => ({ fromDate, team, leads })),
-            ),
-          },
-        ];
-      },
-    ),
+  if (!actor.permissions.includes("feature-teams:view")) return new Map();
+  const records = (await readMemberships(reader, { members: ids })).flatMap(
+    ({ personId, teamId, member, fromDate }) =>
+      personId === null ? [] : [{ personId, teamId, member, fromDate }],
   );
+  const leadRecords = seesField(actor, "featureTeamDates")
+    ? await leadsOfTeamsLedBy(reader, ids)
+    : [];
+  const teamIds = [
+    ...new Set([...records, ...leadRecords].map(({ teamId }) => teamId)),
+  ];
+  if (teamIds.length === 0) return new Map();
+  const names = new Map<string, string>();
+  for (const chunk of inChunks(teamIds)) {
+    for (const { id, name } of await reader
+      .select({ id: featureTeams.id, name: featureTeams.name })
+      .from(featureTeams)
+      .where(inArray(featureTeams.id, chunk))) {
+      names.set(id, name);
+    }
+  }
+  const teamOf = (teamId: string) => ({
+    id: teamId,
+    name: String(names.get(teamId)),
+  });
+  const membershipsOf = byKey(records, ({ personId }) => personId);
+  const leadsOf = byKey(leadRecords, ({ teamId }) => teamId);
+  return new Map(
+    ids.map((personId) => [
+      personId,
+      {
+        memberships: (membershipsOf.get(personId) ?? []).map(
+          ({ teamId, member, fromDate }) => ({
+            fromDate,
+            team: teamOf(teamId),
+            member,
+          }),
+        ),
+        leads: [...leadsOf].flatMap(([teamId, teamLeads]) =>
+          leadingDays(personId, teamLeads).map(({ fromDate, leads }) => ({
+            fromDate,
+            team: teamOf(teamId),
+            leads,
+          })),
+        ),
+      },
+    ]),
+  );
+}
+
+// Every lead record of the teams any of those given ever led.
+async function leadsOfTeamsLedBy(
+  reader: Transaction,
+  ids: readonly string[],
+): Promise<{ teamId: string; leadId: string | null; fromDate: string }[]> {
+  const led = new Set<string>();
+  for (const chunk of inChunks([...ids])) {
+    for (const { teamId } of await reader
+      .selectDistinct({ teamId: featureTeamLeads.teamId })
+      .from(featureTeamLeads)
+      .where(inArray(featureTeamLeads.leadId, chunk))) {
+      led.add(teamId);
+    }
+  }
+  const found: { teamId: string; leadId: string | null; fromDate: string }[] =
+    [];
+  for (const chunk of inChunks([...led])) {
+    found.push(
+      ...(await reader
+        .select({
+          teamId: featureTeamLeads.teamId,
+          leadId: featureTeamLeads.leadId,
+          fromDate: featureTeamLeads.fromDate,
+        })
+        .from(featureTeamLeads)
+        .where(inArray(featureTeamLeads.teamId, chunk))),
+    );
+  }
+  return found;
 }
 
 // The planned hires each person filled, each on the day its fill was last approved, for a role that

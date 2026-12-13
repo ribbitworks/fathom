@@ -6,7 +6,6 @@
 import {
   type Database,
   featureTeamLeads,
-  featureTeamMemberships,
   featureTeams,
   inChunks,
   people,
@@ -25,20 +24,17 @@ import {
   onTeamTodayOrLater,
   removedWhenApplied,
 } from "@fathom/shared";
-import { and, asc, eq, inArray, or, sql } from "drizzle-orm";
+import { and, inArray, or, sql } from "drizzle-orm";
 import { type Actor, requirePermission, requireView } from "../access.ts";
-import { type Draft, drafted, type Recorded } from "./draft-records.ts";
-import { draftMakers, madeOf } from "./draft-makers.ts";
+import type { Draft, Recorded } from "./draft-records.ts";
+import { draftMakers } from "./draft-makers.ts";
 import { readDrafts } from "./drafts.ts";
 import {
-  datesOf,
   type Everyone,
+  hasLeft,
   isPlannedHire,
   leftBy,
   type Member,
-  memberChanges,
-  type MemberDay,
-  membersOf,
 } from "./feature-team-rules.ts";
 import {
   draftAsSeen,
@@ -64,7 +60,8 @@ import { notStarted } from "./people-reads.ts";
 import { type KeyNumbers, keyNumberOf, readKeyNumbers } from "./record-keys.ts";
 import { readToday } from "./settings.ts";
 import { builtInTier } from "./values.ts";
-import { memberColumn, recordType } from "./feature-team-records.ts";
+import { readMemberships } from "./feature-team-memberships.ts";
+import { recordType } from "./feature-team-records.ts";
 
 // Whom a lead record names: its person or its planned hire, or null for no lead.
 export const leadColumn = sql<
@@ -72,8 +69,10 @@ export const leadColumn = sql<
 >`coalesce(${featureTeamLeads.leadId}, ${featureTeamLeads.leadPlannedHireId})`;
 
 interface LiveTeams {
-  // Each team as recorded: its name, lead, and members on the day asked for.
+  // Each team as recorded and drafted: its name and lead on the day asked for.
   teams: Map<string, Recorded>;
+  // Each team's members on the day, as allocations make them, kept apart so no draft holds them.
+  members: Map<string, string[]>;
   colours: Map<string, string | null>;
   // By team, the day each member on it then joined it, and the day its lead then started to lead it.
   since: Map<string, TeamDays>;
@@ -86,7 +85,7 @@ interface TeamDays {
 
 // The live teams given, or every team, with their members and lead as of a day, leaving out those
 // who have left by the day their employment is judged on, which is that same day unless the reader
-// is shown people as they are today. A lead who is not a member on the day is no lead.
+// is shown people as they are today.
 export async function readLiveTeams(
   reader: Reader,
   day: string,
@@ -96,12 +95,6 @@ export async function readLiveTeams(
   }: { ids?: readonly string[]; employmentDay?: string } = {},
 ): Promise<LiveTeams> {
   const rows: (typeof featureTeams.$inferSelect)[] = [];
-  const memberships: {
-    teamId: string;
-    memberId: string;
-    member: boolean;
-    fromDate: string;
-  }[] = [];
   const leadRecords: (LeadRecord & { teamId: string })[] = [];
   const read = async (chunk?: readonly string[]) => {
     leadRecords.push(
@@ -132,28 +125,12 @@ export async function readLiveTeams(
             : inArray(featureTeams.id, [...chunk]),
         )),
     );
-    memberships.push(
-      ...(await reader
-        .select({
-          teamId: featureTeamMemberships.teamId,
-          memberId: memberColumn,
-          member: featureTeamMemberships.member,
-          fromDate: featureTeamMemberships.fromDate,
-        })
-        .from(featureTeamMemberships)
-        .where(
-          and(
-            chunk === undefined
-              ? undefined
-              : inArray(featureTeamMemberships.teamId, [...chunk]),
-            sql`${featureTeamMemberships.fromDate} <= ${day}`,
-          ),
-        )
-        .orderBy(asc(featureTeamMemberships.fromDate))),
-    );
   };
   if (ids === undefined) await read();
   else for (const chunk of inChunks([...ids])) await read(chunk);
+  const memberships = (
+    await readMemberships(reader, ids === undefined ? {} : { teams: ids })
+  ).filter(({ fromDate }) => fromDate <= day);
   // Each member's latest record for a team, as of the day, says whether they are on it, and the
   // record that put them back on it after a leave, the day they joined.
   const latest = new Map<string, Map<string, boolean>>();
@@ -178,7 +155,9 @@ export async function readLiveTeams(
     undefined,
   );
   const teams = new Map<string, Recorded>();
+  const members = new Map<string, string[]>();
   const since = new Map<string, TeamDays>();
+  const gone = (id: string) => hasLeft(everyone.get(id));
   for (const row of rows) {
     const onTeam = [...(latest.get(row.id) ?? new Map<string, boolean>())]
       .filter(([, member]) => member)
@@ -193,18 +172,13 @@ export async function readLiveTeams(
     });
     teams.set(
       row.id,
-      withoutLeavers(
-        {
-          name: row.name,
-          leadId: leadId !== null && onTeam.includes(leadId) ? leadId : null,
-          members: onTeam.sort(),
-        },
-        everyone,
-      ),
+      withoutLeavers({ name: row.name, leadId }, everyone),
     );
+    members.set(row.id, onTeam.filter((id) => !gone(id)).sort());
   }
   return {
     teams,
+    members,
     colours: new Map(rows.map(({ id, colour }) => [id, colour])),
     since,
   };
@@ -227,10 +201,10 @@ export async function readTeamsOfMembers(
   reader: Reader,
   day: string,
 ): Promise<Map<string, PersonFeatureTeam[]>> {
-  const { teams, colours } = await readLiveTeams(reader, day);
+  const { teams, members, colours } = await readLiveTeams(reader, day);
   const teamsOf = new Map<string, PersonFeatureTeam[]>();
   for (const [id, team] of teams) {
-    for (const memberId of membersOf(team)) {
+    for (const memberId of members.get(id) ?? []) {
       teamsOf.set(memberId, [
         ...(teamsOf.get(memberId) ?? []),
         namedTeam(id, team.name, colours.get(id)),
@@ -296,177 +270,22 @@ export async function teamsOfHires(
   ids: readonly string[],
   today: string,
 ): Promise<Map<string, string[]>> {
-  const records = [];
-  for (const chunk of inChunks([...ids])) {
-    records.push(
-      ...(await reader
-        .select({
-          teamId: featureTeamMemberships.teamId,
-          hireId: featureTeamMemberships.plannedHireId,
-          member: featureTeamMemberships.member,
-          fromDate: featureTeamMemberships.fromDate,
-        })
-        .from(featureTeamMemberships)
-        .where(inArray(featureTeamMemberships.plannedHireId, chunk))),
-    );
-  }
+  const records = (await readMemberships(reader, { members: ids })).map(
+    ({ teamId, memberId, member, fromDate }) => ({
+      teamId,
+      hireId: memberId,
+      member,
+      fromDate,
+    }),
+  );
   const teams = new Map<string, string[]>();
   for (const [teamId, ofTeam] of bySubject(records, ({ teamId }) => teamId)) {
-    const on = [...bySubject(ofTeam, ({ hireId }) => String(hireId))]
+    const on = [...bySubject(ofTeam, ({ hireId }) => hireId)]
       .filter(([, ofHire]) => onTeamTodayOrLater(ofHire, today))
       .map(([hireId]) => hireId);
     if (on.length > 0) teams.set(teamId, on);
   }
   return teams;
-}
-
-// A record approving a team's draft would make: a person or planned hire joining or leaving the team
-// from the day the draft gives them, or from today.
-export interface DraftedMembership {
-  teamId: string;
-  memberId: string;
-  member: boolean;
-  fromDate: string;
-}
-
-export interface DraftedTeam extends ReturnType<typeof madeOf> {
-  teamId: string;
-  name: string;
-  action: Draft["action"];
-  state: Draft["state"];
-  unpublished: boolean;
-  // The published draft the viewer's private change stands over, and who last changed it.
-  shared?: Pick<Draft, "action" | "state"> & ReturnType<typeof madeOf>;
-}
-
-// The team drafts a viewer sees, with who last changed each as they may see it, and the membership
-// records approving them would make, judged against the teams as they are today, as a draft is
-// made. Approving a team's removal takes its past records with it.
-export async function readDraftedMemberships(
-  reader: Reader,
-  viewer: Actor,
-  today: string,
-): Promise<{
-  teams: DraftedTeam[];
-  records: DraftedMembership[];
-  // The records the published drafts the viewer's private changes stand over would make.
-  shared: DraftedMembership[];
-}> {
-  const draftsNow = await readTeamDrafts(reader, undefined, viewer.user.id);
-  const makers = await draftMakers(
-    reader,
-    recordType,
-    [...draftsNow.keys()],
-    seesTeamField(viewer),
-    viewer,
-  );
-  const live = await readLiveTeams(reader, today, {
-    ids: [...draftsNow.keys()],
-  });
-  const versions = [...draftsNow].map(([teamId, draft]) => {
-    const before = live.teams.get(teamId);
-    const published = draft.unpublished === true ? draft.shared : undefined;
-    return {
-      teamId,
-      draft,
-      before,
-      after: drafted(before, draft),
-      published,
-      publishedAfter: drafted(before, published),
-    };
-  });
-  const everyone = await readMembers(
-    reader,
-    versions.flatMap(({ after, published, publishedAfter }) => [
-      ...peopleNamed(after),
-      ...(published === undefined ? [] : peopleNamed(publishedAfter)),
-    ]),
-    today,
-    viewer.user.id,
-  );
-  const teams: DraftedTeam[] = [];
-  const records: DraftedMembership[] = [];
-  const shared: DraftedMembership[] = [];
-  for (const {
-    teamId,
-    draft,
-    before,
-    after,
-    published,
-    publishedAfter,
-  } of versions) {
-    // A draft adds a team, or changes or removes a live one.
-    const named = (after ?? before) as Recorded;
-    teams.push({
-      teamId,
-      name: String(named.name),
-      action: draft.action,
-      state: draft.state,
-      unpublished: draft.unpublished === true,
-      ...madeOf(makers.get(teamId)),
-      ...(published === undefined
-        ? {}
-        : {
-            shared: {
-              action: published.action,
-              state: published.state,
-              ...madeOf(makers.get(teamId)?.published),
-            },
-          }),
-    });
-    if (published !== undefined && publishedAfter !== undefined) {
-      shared.push(
-        ...membershipChanges(
-          teamId,
-          before,
-          withoutLeavers(publishedAfter, everyone),
-          today,
-        ).records,
-      );
-    }
-    if (after === undefined) continue;
-    records.push(
-      ...membershipChanges(
-        teamId,
-        before,
-        withoutLeavers(after, everyone),
-        today,
-      ).records,
-    );
-  }
-  return { teams, records, shared };
-}
-
-// The records approving a team's draft makes: each member it adds joins, and each it removes
-// leaves, from the day the draft gives them, or from today, with the days it gives.
-export function membershipChanges(
-  teamId: string,
-  before: Recorded | undefined,
-  team: Recorded,
-  today: string,
-): { records: DraftedMembership[]; days: MemberDay[] } {
-  const { added, removed } = memberChanges(before, team);
-  const dates = new Map(Object.entries(datesOf(team)));
-  const records: DraftedMembership[] = [];
-  const days: MemberDay[] = [];
-  for (const [memberIds, member] of [
-    [added, true],
-    [removed, false],
-  ] as const) {
-    for (const memberId of memberIds) {
-      const from = dates.get(memberId);
-      records.push({ teamId, memberId, member, fromDate: from ?? today });
-      if (from !== undefined) {
-        days.push({
-          teamId,
-          memberId,
-          from,
-          ...(member ? {} : { leaves: true as const }),
-        });
-      }
-    }
-  }
-  return { records, days };
 }
 
 // The people given who are live, with whether each has started and left as of a day, and the planned
@@ -544,16 +363,22 @@ async function removalsDrafted(
 async function readDisbandedMonths(
   reader: Reader,
 ): Promise<Map<string, string>> {
-  const records = await reader
-    .select({
-      teamId: featureTeamMemberships.teamId,
-      memberId: memberColumn,
-      member: featureTeamMemberships.member,
-      fromDate: featureTeamMemberships.fromDate,
-      endDate: people.endDate,
-    })
-    .from(featureTeamMemberships)
-    .leftJoin(people, eq(people.id, featureTeamMemberships.personId));
+  const memberships = await readMemberships(reader);
+  const endDates = new Map<string, string | null>();
+  for (const chunk of inChunks([
+    ...new Set(memberships.flatMap(({ personId }) => personId ?? [])),
+  ])) {
+    for (const { id, endDate } of await reader
+      .select({ id: people.id, endDate: people.endDate })
+      .from(people)
+      .where(inArray(people.id, chunk))) {
+      endDates.set(id, endDate);
+    }
+  }
+  const records = memberships.map((record) => ({
+    ...record,
+    endDate: endDates.get(record.memberId) ?? null,
+  }));
   const disbanded = new Map<string, string>();
   for (const [teamId, rows] of bySubject(records, ({ teamId }) => teamId)) {
     const month = disbandedMonth([
@@ -606,12 +431,12 @@ function hiresNamed(
 // to, which every reader sees, since a planned hire's days are General; but the day it took over
 // from a person, the day the person stopped leading, only a reader who sees Feature team dates.
 function hireDaysOn(
-  team: Recorded,
+  { team, members }: { team: Recorded; members: readonly string[] },
   live: Recorded | undefined,
   since: TeamDays | undefined,
   { everyone, seesDays }: Pick<TeamSight, "everyone" | "seesDays">,
 ): Pick<FeatureTeam, "hiresFrom" | "hireLeadFrom"> {
-  const hires = membersOf(team).flatMap((id): [string, string][] => {
+  const hires = members.flatMap((id): [string, string][] => {
     const day = since?.members.get(id);
     return isPlannedHire(everyone, id) && day !== undefined ? [[id, day]] : [];
   });
@@ -682,7 +507,8 @@ export async function readFeatureTeams(
       });
       const everyone = await readMembers(
         transaction,
-        versions.flatMap(({ team, before, teamToday }) => [
+        versions.flatMap(({ id, team, before, teamToday }) => [
+          ...(live.members.get(id) ?? []),
           ...peopleNamed(team),
           ...peopleNamed(before),
           ...peopleNamed(teamToday),
@@ -714,7 +540,7 @@ export async function readFeatureTeams(
       );
       const sight = teamSight(actor, everyone, { day, today });
       const { shown } = sight;
-      // Disbanded months are worked out from the days members leave.
+      // Disbanded months are worked out from the months allocations end.
       const disbanded =
         sight.seesPeople && sight.seesDays
           ? await readDisbandedMonths(transaction)
@@ -724,8 +550,13 @@ export async function readFeatureTeams(
         ({ id, before, teamToday, draft, after, team }): FeatureTeam[] => {
           // A draft changing a team that is not live, as when seed data is removed, makes none.
           if (team === undefined) return [];
-          const members = membersOf(team).filter(shown);
-          const names = namesSeen(sight, team, before);
+          const onTeam = live.members.get(id) ?? [];
+          const members = onTeam.filter(shown);
+          const names = namesSeen(sight, [
+            ...onTeam,
+            ...peopleNamed(team),
+            ...peopleNamed(before),
+          ]);
           const withDraft = draftAsSeen(
             sight,
             { before, teamToday, after, team },
@@ -744,7 +575,12 @@ export async function readFeatureTeams(
               colour: knownColour(live.colours.get(id)),
               members,
               ...hiresNamed(names, everyone, hireNaming, fillers),
-              ...hireDaysOn(team, before, live.since.get(id), sight),
+              ...hireDaysOn(
+                { team, members: onTeam },
+                before,
+                live.since.get(id),
+                sight,
+              ),
               ...(disbanded.has(id)
                 ? { disbandedFrom: disbanded.get(id) }
                 : {}),

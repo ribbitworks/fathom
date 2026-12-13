@@ -1,26 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The rules for drafting a change to a feature team, and the refusals of its members, lead, name
-// and days, as pure functions of what the data access layer reads.
+// The rules for drafting a change to a feature team, and the refusals of its lead, name and the
+// lead's day, as pure functions of what the data access layer reads.
 
 import {
-  type CarriedOnFill,
   type ClassAccess,
   type FeatureTeamChange,
-  inForceOn,
   monthInWords,
   monthOf,
   seesEmployment,
   seesHiringPlan,
 } from "@fathom/shared";
 import { type Recorded, tidy, same } from "./draft-records.ts";
-import { daysIn, membersOf } from "./feature-team-records.ts";
+import { daysIn } from "./feature-team-records.ts";
 import { currentOn, notStarted } from "./people-reads.ts";
 import { text } from "./reporting.ts";
 
 export { daysIn, membersOf } from "./feature-team-records.ts";
 
-const chooseFromPeople = "Choose members from People";
+const chooseFromPeople = "Choose the lead from People";
 
 export type Person = Recorded & {
   kind: "person";
@@ -29,7 +27,7 @@ export type Person = Recorded & {
   left: boolean;
 };
 
-// A planned hire on feature teams, joining them from the first day of the month it's expected, as
+// A planned hire on feature teams, or leading one, from the first day of the month it's expected, as
 // allocations count it. It has no start or end date, so it is never hidden as not started or left.
 // Its name, ID and position's label name it as People does.
 export interface PlannedHire {
@@ -61,30 +59,6 @@ export const hasLeft = (member: Member | undefined): boolean =>
 export const notYetStarted = (member: Member | undefined): boolean =>
   member?.kind === "person" && !member.started;
 
-// The fields holding those days.
-export const memberDayFields: ReadonlySet<string> = new Set([
-  "memberFrom",
-  "hireFrom",
-]);
-
-// The days kept for some of those a field gives days, or undefined for none.
-export function daysKept(
-  value: unknown,
-  keeps: (memberId: string) => boolean,
-): Record<string, string> | undefined {
-  const days = Object.entries(daysIn(value)).filter(([one]) => keeps(one));
-  return days.length === 0 ? undefined : Object.fromEntries(days);
-}
-
-// The days a team's draft gives members joining or leaving, people's and planned hires', which are
-// held apart, since a planned hire's days are General and people's are Feature team dates.
-export const datesOf = (
-  team: Recorded | undefined,
-): Record<string, string> => ({
-  ...daysIn(team?.memberFrom),
-  ...daysIn(team?.hireFrom),
-});
-
 // The day a team's draft changes its lead, held under the lead, a person's or a planned hire's.
 export const leadDatesOf = (
   team: Recorded | undefined,
@@ -93,56 +67,44 @@ export const leadDatesOf = (
   ...daysIn(team?.hireLeadFrom),
 });
 
-// Whether the days a change gives are planned hires' alone, so General: it dates someone, and each
-// is a planned hire, as are the live and the new lead of a change of lead it dates. A change dating
-// a person, or no one, as a rename does, keeps every day it gives with people's, in Feature team
-// dates, so no day it gives says when a person joins, leaves or stops leading.
+// Whether the day a change of lead gives is planned hires' alone, so General: the live and the new
+// lead are each a planned hire or none, and one of them is a hire. A change of lead to or from a
+// person keeps its day with people's, in Feature team dates, so no day it gives says when a person
+// starts or stops leading.
 export function datesOnlyHires(
-  memberIds: readonly string[],
   leads: readonly (string | null)[],
   isHire: (id: string) => boolean,
 ): boolean {
-  const dated = [
-    ...memberIds,
-    ...leads.filter((lead): lead is string => lead !== null),
-  ];
+  const dated = leads.filter((lead): lead is string => lead !== null);
   return dated.length > 0 && dated.every(isHire);
 }
 
-// The fields holding the days a change gives members and its lead: planned hires' own when it dates
-// only them, or people's.
-export function dayFields(
-  days: readonly [string, string][],
+// The field holding the day a change of lead gives: planned hires' own when it dates only them, or
+// people's.
+export function leadDayFields(
   leadDay: [string, string] | undefined,
   onlyHires: boolean,
 ): Recorded {
-  return {
-    ...(days.length === 0
-      ? {}
-      : {
-          [onlyHires ? "hireFrom" : "memberFrom"]: Object.fromEntries(days),
-        }),
-    ...(leadDay === undefined
-      ? {}
-      : {
-          [onlyHires ? "hireLeadFrom" : "leadFrom"]: Object.fromEntries([
-            leadDay,
-          ]),
-        }),
-  };
+  return leadDay === undefined
+    ? {}
+    : {
+        [onlyHires ? "hireLeadFrom" : "leadFrom"]: Object.fromEntries([
+          leadDay,
+        ]),
+      };
 }
 
-// Whether what a fill carries puts its person on a team, or leading one, after their end date.
-export const joinsAfterEnd = (
-  carried: Pick<CarriedOnFill, "person">,
+// Whether a fill has its person lead a team after their end date.
+export const leadsAfterEnd = (
+  leads: readonly { leadId: string | null; fromDate: string }[],
   endDate: string | null,
 ): boolean =>
   endDate !== null &&
-  carried.person.some(({ member, fromDate }) => member && fromDate > endDate);
+  leads.some(({ leadId, fromDate }) => leadId !== null && fromDate > endDate);
 
-// The teams whose drafts a fill of the hire waits on: each draft, published or not, that names the
-// hire as a member or its lead, or is of a team the hire is on or leads today or later, since
-// approving it would change what the fill carries, or act on a place the person then holds.
+// The teams whose drafts a fill of the hire waits on: each draft, published or not, that makes the
+// hire its lead, or is of a team the hire leads today or later, since approving it would change
+// what the fill carries, or act on a place the person then holds.
 export function teamDraftsBlockingFill(
   drafts: readonly { teamId: string; fields: Recorded }[],
   hireTeams: readonly string[],
@@ -151,24 +113,9 @@ export function teamDraftsBlockingFill(
   return drafts
     .filter(
       ({ teamId, fields }) =>
-        hireTeams.includes(teamId) ||
-        fields.leadId === hireId ||
-        membersOf(fields).includes(hireId),
+        hireTeams.includes(teamId) || fields.leadId === hireId,
     )
     .map(({ teamId }) => teamId);
-}
-
-// Who joins and who leaves from one team to another.
-export function memberChanges(
-  before: Recorded | undefined,
-  after: Recorded | undefined,
-): { added: string[]; removed: string[] } {
-  const was = membersOf(before);
-  const will = membersOf(after);
-  return {
-    added: will.filter((one) => !was.includes(one)),
-    removed: was.filter((one) => !will.includes(one)),
-  };
 }
 
 // Whether someone's end date has passed by a day.
@@ -187,172 +134,92 @@ export function nameIsTaken(
   );
 }
 
-// Why a planned hire can't join or lead a team: it is filled, so its person takes its place, or a
-// draft removes it; undefined when it can. A reader told neither why is told only that it can't: one
-// who doesn't see Personal details isn't shown a fill before its person starts, and one who doesn't
-// see the hiring plan isn't shown its drafts.
+// Why a planned hire can't lead a team: it is filled, so its person takes its place, or a draft
+// removes it; undefined when it can. A reader told neither why is told only that it can't: one who
+// doesn't see Personal details isn't shown a fill before its person starts, and one who doesn't see
+// the hiring plan isn't shown its drafts.
 export function plannedHireRefusal(
   hire: PlannedHire,
   sees: { fill: boolean; drafts: boolean },
 ): string | undefined {
-  const cantJoin = "This planned hire can't join or lead a team.";
+  const cantLead = "This planned hire can't lead a team.";
   if (hire.filledBy !== null) {
     return sees.fill
       ? "This planned hire has been filled. Choose the person who filled it."
-      : cantJoin;
+      : cantLead;
   }
   if (!hire.removing) return undefined;
   return sees.drafts
-    ? "This planned hire is drafted to be removed, so it can't join or lead a team."
-    : cantJoin;
+    ? "This planned hire is drafted to be removed, so it can't lead a team."
+    : cantLead;
 }
 
-// What is wrong with the members and lead a team is to have: members added who are not live people
-// or planned hires, or who have left, or whom the actor may not see, as People hides them, planned
-// hires that can't join, or a lead who is not one of the members or is a planned hire that can't
-// lead; undefined when nothing is.
-export function membersRefusal(
+// What is wrong with a team's new lead: not a live person or planned hire, or one who has left, or
+// whom the actor may not see, as People hides them, or a planned hire that can't lead; undefined
+// when nothing is. A lead need not be allocated to the team's work.
+export function leadRefusal(
   access: ClassAccess,
-  added: readonly string[],
-  members: readonly string[],
-  leadId: unknown,
+  leadId: string,
   everyone: Everyone,
 ): string | undefined {
   const seesPeople = seesEmployment(access);
-  const sees = { fill: seesPeople, drafts: seesHiringPlan(access) };
-  for (const memberId of added) {
-    const member = everyone.get(memberId);
-    // Someone hidden from the actor is not there for them, as People hides them.
-    if (
-      member === undefined ||
-      (!seesPeople && (notYetStarted(member) || hasLeft(member)))
-    ) {
-      return chooseFromPeople;
-    }
-    if (hasLeft(member)) return "Someone who has left can't join a team";
-    const refusal =
-      member.kind === "planned-hire"
-        ? plannedHireRefusal(member, sees)
-        : undefined;
-    if (refusal !== undefined) return refusal;
-  }
-  if (typeof leadId !== "string") return undefined;
-  if (!members.includes(leadId)) {
-    return "The feature lead must be one of the members";
-  }
   const lead = everyone.get(leadId);
-  return lead?.kind === "planned-hire"
-    ? plannedHireRefusal(lead, sees)
+  // Someone hidden from the actor is not there for them, as People hides them.
+  if (
+    lead === undefined ||
+    (!seesPeople && (notYetStarted(lead) || hasLeft(lead)))
+  ) {
+    return chooseFromPeople;
+  }
+  if (hasLeft(lead)) return "Someone who has left can't lead a team";
+  return lead.kind === "planned-hire"
+    ? plannedHireRefusal(lead, {
+        fill: seesPeople,
+        drafts: seesHiringPlan(access),
+      })
     : undefined;
 }
 
-// A person or planned hire joining or leaving a team from a day, or becoming its lead.
-export interface MemberDay {
+// A person or planned hire becoming a team's lead from a day.
+export interface LeadDay {
   teamId: string;
   memberId: string;
   from: string;
-  leaves?: true;
 }
 
-// A record of a person or planned hire joining or leaving a team from a day.
-export interface MemberRecord {
-  teamId: string;
-  memberId: string;
-  fromDate: string;
-}
-
-export type DayRefusal = (day: MemberDay) => string;
-type OrderRefusal = (
-  day: MemberDay,
-  last: string,
-  kind: Member["kind"],
-) => string;
+export type DayRefusal = (day: LeadDay) => string;
 
 export interface DayRefusals {
-  outOfOrder: OrderRefusal;
   beforeStart: DayRefusal;
   afterEnd: DayRefusal;
   // Given the month the planned hire is expected, which is General.
-  beforeExpected: (day: MemberDay, month: string) => string;
+  beforeExpected: (day: LeadDay, month: string) => string;
 }
-
-const whoOf = (kind: Member["kind"]) =>
-  kind === "planned-hire" ? "This planned hire" : "This person";
 
 // Only those who see the exact days choose another day, so they are told them.
 export const draftingRefusals: DayRefusals = {
-  outOfOrder: (_, last, kind) =>
-    `${whoOf(kind)} last joined or left this team on ${last}. Choose a later date.`,
-  beforeStart: () =>
-    "Someone can't join or leave a team before their start date",
-  afterEnd: () => "Someone can't join or leave a team after their end date",
+  beforeStart: () => "Someone can't lead a team before their start date",
+  afterEnd: () => "Someone can't lead a team after their end date",
   beforeExpected: (_, month) =>
     `This planned hire is expected in ${month}. Choose a day from then on.`,
 };
 
-// Why a day falls outside someone's employment, or a planned hire joins before the month it's
-// expected, or undefined when it does not. A planned hire may leave earlier, as when its target date
-// moved later after it joined.
+// Why a day falls outside someone's employment, or before the month a planned hire is expected, or
+// undefined when it does not.
 export function employmentDayRefusal(
-  day: MemberDay,
+  day: LeadDay,
   everyone: Everyone,
   refusals: DayRefusals,
 ): string | undefined {
   const member = everyone.get(day.memberId);
   if (member?.kind === "planned-hire") {
-    return day.leaves !== true && day.from < member.firstDay
+    return day.from < member.firstDay
       ? refusals.beforeExpected(day, monthInWords(monthOf(member.firstDay)))
       : undefined;
   }
   const person = { ...member };
   if (notStarted(person, day.from)) return refusals.beforeStart(day);
   if (leftBy(person, day.from)) return refusals.afterEnd(day);
-  return undefined;
-}
-
-// Why a planned hire can't join or leave a team on one of the days, before the month it's expected,
-// or undefined when each can. People's days are left alone, since only a day chosen is checked
-// against their dates.
-export function plannedHireDaysRefusal(
-  days: readonly MemberDay[],
-  everyone: Everyone,
-  refusals: DayRefusals,
-): string | undefined {
-  return days
-    .filter(({ memberId }) => isPlannedHire(everyone, memberId))
-    .map((day) => employmentDayRefusal(day, everyone, refusals))
-    .find((refusal) => refusal !== undefined);
-}
-
-// Why one of the days would never take effect, or undefined when each can: each must be after the
-// member's latest record on that team, and between a person's start and end dates, or from the
-// month a planned hire is expected.
-export function daysRefusal(
-  days: readonly MemberDay[],
-  records: readonly MemberRecord[],
-  everyone: Everyone,
-  refusals: DayRefusals,
-): string | undefined {
-  const key = (teamId: string, memberId: string) => `${teamId} ${memberId}`;
-  const latest = new Map<string, string>();
-  for (const { teamId, memberId, fromDate } of records) {
-    const last = latest.get(key(teamId, memberId));
-    if (last === undefined || fromDate > last) {
-      latest.set(key(teamId, memberId), fromDate);
-    }
-  }
-  for (const day of days) {
-    const last = latest.get(key(day.teamId, day.memberId));
-    if (last !== undefined && day.from <= last) {
-      return refusals.outOfOrder(
-        day,
-        last,
-        everyone.get(day.memberId)?.kind ?? "person",
-      );
-    }
-    const refusal = employmentDayRefusal(day, everyone, refusals);
-    if (refusal !== undefined) return refusal;
-  }
   return undefined;
 }
 
@@ -367,33 +234,16 @@ export function leadDayRefusal(
     : undefined;
 }
 
-// Why someone can't lead a team from a day they are not on it: by the day they join in the draft,
-// when they do, or otherwise by their records on the team.
-export function leadOffTeamRefusal(
-  records: readonly { member: boolean; fromDate: string }[],
-  from: string,
-  joinsOn: string | undefined,
-): string | undefined {
-  const earliestFirst = [...records].sort((one, other) =>
-    one.fromDate.localeCompare(other.fromDate),
-  );
-  const onTeam =
-    joinsOn === undefined
-      ? inForceOn(earliestFirst, from)?.member === true
-      : joinsOn <= from;
-  return onTeam ? undefined : "Choose a day when the new lead is on this team";
-}
-
 // A team's draft once a change is made to it.
 export interface NextTeamDraft {
   after: Recorded;
-  // Whether the days the change gives are planned hires' alone, as datesOnlyHires sets out.
+  // Whether the day the change gives is planned hires' alone, as datesOnlyHires sets out.
   datesOnlyHires: boolean;
 }
 
 // A team's draft with a change made, from the day given, or from today when none is: the team as it
-// is live, before, and as its draft makes it now. Adding someone the draft already adds, or removing
-// someone it already removes, moves their change to the day given.
+// is live, before, and as its draft makes it now. Its members are left as they are, since only
+// allocations change them.
 export function nextTeamDraft(
   { before, team }: { before: Recorded | undefined; team: Recorded },
   change: FeatureTeamChange,
@@ -405,120 +255,44 @@ export function nextTeamDraft(
     isHire?: (id: string) => boolean;
   },
 ): NextTeamDraft {
-  const current = membersOf(team);
-  // A lead chosen from outside the team joins it, so the lead is always a member.
-  const asked = [
-    ...(change.add ?? []),
-    ...(typeof change.leadId === "string" ? [change.leadId] : []),
-  ];
-  const added = [...new Set(asked)].filter((one) => !current.includes(one));
-  const removed = (change.remove ?? []).filter((one) => current.includes(one));
-  const wasMembers = membersOf(before);
-  const redated = [
-    ...(change.add ?? []).filter(
-      (one) => current.includes(one) && !wasMembers.includes(one),
-    ),
-    ...(change.remove ?? []).filter(
-      (one) => !current.includes(one) && wasMembers.includes(one),
-    ),
-  ];
-  const members = [
-    ...current.filter((one) => !removed.includes(one)),
-    ...added,
-  ].sort();
-  // A lead who leaves the team leaves it with no lead, unless another is chosen.
   const leadId =
-    change.leadId !== undefined
-      ? change.leadId
-      : removed.includes(String(team.leadId))
-        ? null
-        : text(team.leadId);
-  const dayPeople = [...added, ...removed, ...redated];
+    change.leadId !== undefined ? change.leadId : text(team.leadId);
   const wasLead = text(before?.leadId);
-  const setsLead = change.leadId !== undefined || leadId !== text(team.leadId);
+  const setsLead = change.leadId !== undefined;
   const onlyHires = datesOnlyHires(
-    dayPeople,
     setsLead && leadId !== wasLead ? [wasLead, leadId] : [],
     isHire,
   );
-  // A day is kept for each member a draft adds or removes, so approving it records when, where the
-  // change that gave it held it; a change taken back leaves none.
-  const personDays = new Map(Object.entries(daysIn(team.memberFrom)));
-  const hireDays = new Map(Object.entries(daysIn(team.hireFrom)));
-  for (const memberId of dayPeople) {
-    personDays.delete(memberId);
-    hireDays.delete(memberId);
-    if (from !== undefined) {
-      (onlyHires ? hireDays : personDays).set(memberId, from);
-    }
-  }
-  const changesMember = ([memberId]: [string, string]) =>
-    members.includes(memberId) !== wasMembers.includes(memberId);
-  const keptPersonDays = [...personDays].filter(changesMember);
-  const keptHireDays = [...hireDays].filter(changesMember);
-  // A change of lead keeps its own day, set only by the edit that changes the lead, and held
-  // under the new lead, or the old one when none replaces them.
+  // A change of lead keeps its own day, set only by the edit that changes the lead, and held under
+  // the new lead, or the old one when none replaces them.
   const [keptLeadDay] = Object.values(leadDatesOf(team));
   const leadDay = setsLead ? from : keptLeadDay;
   const leadByHires = setsLead
     ? onlyHires
     : Object.keys(daysIn(team.hireLeadFrom)).length > 0;
+  const rest = { ...team };
+  delete rest.leadFrom;
+  delete rest.hireLeadFrom;
   return {
     after: tidy({
+      ...rest,
       name: change.name ?? team.name,
       leadId,
-      members,
-      ...dayFields(keptPersonDays, undefined, false),
-      ...dayFields(keptHireDays, undefined, true),
       ...(leadId === wasLead || leadDay === undefined
         ? {}
-        : dayFields([], [String(leadId ?? wasLead), leadDay], leadByHires)),
+        : leadDayFields([String(leadId ?? wasLead), leadDay], leadByHires)),
     }),
     datesOnlyHires: onlyHires,
   };
 }
 
-// What a change to a team asks of its members and lead, from the team as it is live and before the
-// change.
-export interface TeamChanged {
-  added: string[];
-  // The days members join or leave on: those the change gives, and today for those with no day of
-  // their own. Someone put back as they are live joins and leaves on none.
-  dated: MemberChange[];
-  today: MemberChange[];
-  // The lead it changes to, when it does, with the day, and the day they join when they aren't on
-  // the live team.
-  lead?: { id: string | null; day?: string; joinsOn?: string };
-}
-
-interface MemberChange {
-  memberId: string;
-  from: string;
-  leaves?: true;
-}
-
-export function teamChanged(
+// The lead a change to a team changes to, from the team as it is live and before the change, with
+// the day, or undefined when it keeps the lead.
+export function leadChanged(
   live: Recorded | undefined,
   team: Recorded | undefined,
   after: Recorded,
-  today: string,
-): TeamChanged {
-  const members = membersOf(after);
-  const were = membersOf(team);
-  const wasLive = membersOf(live);
-  const days = new Map(Object.entries(datesOf(after)));
-  const wereDays = new Map(Object.entries(datesOf(team)));
-  const on = (memberId: string, from: string): MemberChange => ({
-    memberId,
-    from,
-    ...(members.includes(memberId) ? {} : { leaves: true }),
-  });
-  const added = members.filter((one) => !were.includes(one));
-  const touched = [
-    ...added,
-    ...were.filter((one) => !members.includes(one)),
-    ...wereDays.keys(),
-  ];
+): { id: string | null; day?: string } | undefined {
   const leadId = text(after.leadId);
   const [day] = Object.values(leadDatesOf(after));
   // A lead the team has live is no change; one the draft already had is a change only where this one
@@ -527,27 +301,7 @@ export function teamChanged(
     leadId === text(live?.leadId) ||
     (leadId === text(team?.leadId) &&
       same(leadDatesOf(after), leadDatesOf(team)));
-  return {
-    added,
-    dated: [...days].flatMap(([memberId, from]) =>
-      from === wereDays.get(memberId) ? [] : [on(memberId, from)],
-    ),
-    today: [...new Set(touched)]
-      .filter(
-        (one) =>
-          !days.has(one) && members.includes(one) !== wasLive.includes(one),
-      )
-      .map((one) => on(one, today)),
-    ...(leadKept
-      ? {}
-      : {
-          lead: {
-            id: leadId,
-            ...(day === undefined ? {} : { day }),
-            ...(leadId === null || wasLive.includes(leadId)
-              ? {}
-              : { joinsOn: days.get(leadId) ?? today }),
-          },
-        }),
-  };
+  return leadKept
+    ? undefined
+    : { id: leadId, ...(day === undefined ? {} : { day }) };
 }

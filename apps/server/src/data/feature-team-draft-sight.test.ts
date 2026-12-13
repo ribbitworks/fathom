@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Unit tests for a feature team's draft as a reader sees it, by role and data class: the fields and
-// days it changes, who made it, and why it was rejected.
+// lead days it changes, who made it, and why it was rejected.
 
 import { type ClassAccess } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
@@ -27,11 +27,7 @@ import {
 } from "./test-feature-team-sight.ts";
 
 describe("a team's draft as a reader sees it", () => {
-  const live = {
-    name: "Fictional Team",
-    leadId: lead,
-    members: [lead, member],
-  };
+  const live = { name: "Fictional Team", leadId: lead };
   const sightOf = (access: ClassAccess) =>
     teamSight(access, everyone, { day: today, today });
   const versionsOf = (after: Record<string, unknown>): TeamVersions => ({
@@ -80,11 +76,7 @@ describe("a team's draft as a reader sees it", () => {
 
   it("has no live values for a team only drafted to be added", () => {
     // Given a draft adding a team
-    const fields = {
-      name: "Fictional New Team",
-      leadId: null,
-      members: [member],
-    };
+    const fields = { name: "Fictional New Team", leadId: member };
 
     // When a reader without Personal data sees it
     const seen = draftAsSeen(
@@ -94,17 +86,17 @@ describe("a team's draft as a reader sees it", () => {
       undefined,
     ).draft;
 
-    // Then it changes its name and members, with nothing live
+    // Then it changes its name and lead, with nothing live
     expect(seen).toMatchObject({
       action: "created",
-      changed: ["name", "members"],
+      changed: ["name", "leadId"],
       live: {},
     });
   });
 
-  it("shows the live members but not a lead who has not started, to a role without Personal data", () => {
+  it("shows no live lead who has not started, to a role without Personal data", () => {
     // Given a team led by someone who has not started
-    const before = { ...live, leadId: starter, members: [member, starter] };
+    const before = { ...live, leadId: starter };
     const after = { ...before, leadId: member };
 
     // When a draft makes the member lead
@@ -119,34 +111,9 @@ describe("a team's draft as a reader sees it", () => {
     expect(seen?.live).toEqual({ leadId: null });
   });
 
-  it("shows the live members it sees when the draft changes them", () => {
-    expect(
-      seenAs(workforceAdministrator, { members: [lead, member, starter] })
-        ?.live,
-    ).toEqual({ members: [lead, member] });
-  });
-
-  describe("adding only someone who has not started", () => {
-    const fields = { members: [lead, member, starter] };
-
-    it("is no draft to a role without Personal data", () => {
-      expect(seenAs(teamMember, fields)).toBeUndefined();
-    });
-
-    it("is a draft of the members to a role with Personal data", () => {
-      expect(seenAs(workforceAdministrator, fields)?.changed).toEqual([
-        "members",
-      ]);
-    });
-  });
-
   describe("making someone who has not started the lead of a team with none", () => {
-    const before = {
-      name: "Fictional Team",
-      leadId: null,
-      members: [lead, member],
-    };
-    const fields = { leadId: starter, members: [lead, member, starter] };
+    const before = { name: "Fictional Team", leadId: null };
+    const fields = { leadId: starter };
     const leadDraftAs = (access: ClassAccess) =>
       draftAsSeen(
         sightOf(access),
@@ -164,106 +131,90 @@ describe("a team's draft as a reader sees it", () => {
       expect(leadDraftAs(teamMember)).toBeUndefined();
     });
 
-    it("is a draft of the lead and members to a role with Personal data", () => {
+    it("is a draft of the lead to a role with Personal data", () => {
       expect(leadDraftAs(workforceAdministrator)?.changed).toEqual([
         "leadId",
-        "members",
       ]);
     });
   });
 
-  it("keeps a rename but not the members who have not started, to a role without Personal data", () => {
+  it("shows a lead who has not started as no lead, to a role without Personal data", () => {
     const seen = seenAs(teamMember, {
       name: "Fictional Renamed",
-      members: [lead, member, starter],
+      leadId: starter,
     });
 
-    expect(seen?.changed).toEqual(["name"]);
+    expect(seen).toMatchObject({
+      changed: ["name", "leadId"],
+      live: { name: "Fictional Team", leadId: lead },
+    });
   });
 
-  it("stays listed with no change, to a role with Personal data, when only someone who has left remains in it", () => {
-    // Given a draft whose only change is someone who has since left
-    const fields = { members: [lead, member, leaver] };
+  it("stays listed with no change, to a role with Personal data, when only a lead who has left remains in it", () => {
+    // Given a team with no lead, whose draft's only change is a lead who has since left
+    const before = { name: "Fictional Team", leadId: null };
+    const after = { ...before, leadId: leaver };
+    const seenBy = (access: ClassAccess) =>
+      draftAsSeen(
+        sightOf(access),
+        { before, teamToday: before, after, team: after },
+        draftOf({ leadId: leaver }),
+        undefined,
+      ).draft;
 
     // When readers see it
-    const withPersonal = seenAs(workforceAdministrator, fields);
-    const withoutPersonal = seenAs(teamMember, fields);
+    const withPersonal = seenBy(workforceAdministrator);
+    const withoutPersonal = seenBy(teamMember);
 
     // Then only those with Personal data are shown it, to clear it
     expect(withPersonal).toMatchObject({ changed: [], live: {} });
     expect(withoutPersonal).toBeUndefined();
   });
 
-  describe("the days a draft gives", () => {
-    const fields = {
-      members: [lead, member, starter],
-      memberFrom: { [starter]: "2026-08-01" },
-      leadId: member,
-      leadFrom: { [member]: "2026-09-01" },
-    };
+  describe("the day a draft gives", () => {
+    const fields = { leadId: member, leadFrom: { [member]: "2026-09-01" } };
 
-    it("are shown, with the lead's day apart, to a role that sees them", () => {
+    it("is shown to a role that sees it", () => {
       const seen = seenAs(workforceAdministrator, fields);
 
-      expect(seen).toMatchObject({
-        days: { [starter]: "2026-08-01" },
+      expect(seen).toMatchObject({ leadDay: "2026-09-01" });
+      expect(seen?.changed).toEqual(["leadId", "leadFrom"]);
+    });
+
+    it("is shown to a role without Personal data once it is General", () => {
+      expect(seenAs(teamMemberSeeingDays, fields)).toMatchObject({
         leadDay: "2026-09-01",
       });
-      expect(seen?.changed).toEqual([
-        "members",
-        "memberFrom",
-        "leadId",
-        "leadFrom",
-      ]);
     });
 
-    it("are shown to a role without Personal data once they are General", () => {
-      const seen = seenAs(teamMemberSeeingDays, {
-        ...fields,
-        memberFrom: { [member]: "2026-08-01" },
-      });
-
-      expect(seen).toMatchObject({ days: { [member]: "2026-08-01" } });
-    });
-
-    it("are not told to a role that doesn't see them, nor the fields that hold them", () => {
+    it("is not told to a role that doesn't see it, nor the field that holds it", () => {
       const unseen = seenAs(teamMember, fields);
 
-      expect(unseen).not.toHaveProperty("days");
       expect(unseen).not.toHaveProperty("leadDay");
       expect(unseen?.changed).toEqual(["leadId"]);
     });
 
-    it("are shown for planned hires to a role that doesn't see people's, apart from people's", () => {
+    it("is shown for a planned hire to a role that doesn't see people's", () => {
       const seen = seenAs(teamMember, {
-        members: [lead, member, hire],
-        memberFrom: { [starter]: "2026-08-01" },
-        hireFrom: { [hire]: "2026-08-01" },
         leadId: hire,
         hireLeadFrom: { [hire]: "2026-09-01" },
       });
 
-      expect(seen).toMatchObject({
-        hireDays: { [hire]: "2026-08-01" },
-        hireLeadDay: "2026-09-01",
-      });
-      expect(seen).not.toHaveProperty("days");
-      expect(seen?.changed).toEqual([
-        "members",
-        "hireFrom",
-        "leadId",
-        "hireLeadFrom",
-      ]);
+      expect(seen).toMatchObject({ hireLeadDay: "2026-09-01" });
+      expect(seen?.changed).toEqual(["leadId", "hireLeadFrom"]);
     });
 
-    it("leave out the day of someone the reader doesn't see", () => {
+    it("leaves out the day of a lead the reader doesn't see", () => {
       // Given a role that sees the days, but not Personal data
-      // When a draft gives a day only to someone who has not started
-      const seen = seenAs(teamMemberSeeingDays, fields);
+      // When a draft gives a day only to a lead who has not started
+      const seen = seenAs(teamMemberSeeingDays, {
+        leadId: starter,
+        leadFrom: { [starter]: "2026-09-01" },
+      });
 
       // Then that day is not shown, nor the field that holds it
-      expect(seen).not.toHaveProperty("days");
-      expect(seen?.changed).toEqual(["leadId", "leadFrom"]);
+      expect(seen).not.toHaveProperty("leadDay");
+      expect(seen?.changed).toEqual(["leadId"]);
     });
   });
 
@@ -279,7 +230,7 @@ describe("a team's draft as a reader sees it", () => {
     it("is not shown to a reader who doesn't see one of the draft's fields", () => {
       const seen = seenAs(
         teamMember,
-        { name: "Fictional Renamed", memberFrom: { [member]: "2026-08-01" } },
+        { name: "Fictional Renamed", leadFrom: { [member]: "2026-08-01" } },
         rejected,
       );
 
@@ -287,10 +238,7 @@ describe("a team's draft as a reader sees it", () => {
     });
 
     it("is not shown to a role without Personal data when the draft changes someone who has not started", () => {
-      const fields = {
-        name: "Fictional Renamed",
-        members: [lead, member, starter],
-      };
+      const fields = { name: "Fictional Renamed", leadId: starter };
 
       expect(seenAs(teamMember, fields, rejected)).not.toHaveProperty("reason");
       expect(seenAs(workforceAdministrator, fields, rejected)?.reason).toBe(

@@ -1,99 +1,31 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Unit tests for what a reader who doesn't see people's days, or people who haven't started, is told
-// of changes to feature teams, and of who made those to their drafts.
+// of changes to feature teams' leads, and of who made those to their drafts.
 
 import { describe, expect, it } from "vitest";
-import { changeAsToday, fieldsTold } from "./feature-team-told.ts";
+import { changeAsToday, fieldsTold, teamRowShowsNoOne } from "./feature-team-told.ts";
 
 const today = "2027-01-15";
 const later = { cal: "2027-02-01" };
 
-describe("a change to a team as it stands today", () => {
+describe("a change to a team's lead as it stands today", () => {
   const told = (
-    [oldValue, newValue]: readonly unknown[],
     days: Partial<
       NonNullable<Parameters<typeof changeAsToday>[0]["peopleDays"]>
     >,
-    { field = "members", draft = false } = {},
+    { draft = true } = {},
   ) =>
     changeAsToday(
       {
-        field,
-        oldValue,
-        newValue,
+        field: "leadId",
+        oldValue: "ana",
+        newValue: "cal",
         draft,
-        peopleDays: { old: {}, new: {}, ...days },
+        peopleDays: { old: {}, new: later, ...days },
       },
       today,
     );
-
-  it.each([
-    ["only adds someone later", ["ana"], ["ana", "cal"], { new: later }],
-    ["only removes someone later", ["ana", "cal"], ["ana"], { new: later }],
-    ["only takes a later join back", ["ana", "cal"], ["ana"], { old: later }],
-    ["adds a team whose members all join later", null, ["cal"], { new: later }],
-  ])("is none where it %s", (_, before, after, days) => {
-    expect(told([before, after], days)).toBeUndefined();
-  });
-
-  it.each([
-    [
-      "without someone joining later",
-      ["ana", "cal"],
-      ["ana", "ben", "cal"],
-      { old: later, new: later },
-      ["ana"],
-      ["ana", "ben"],
-    ],
-    [
-      "with someone leaving later",
-      ["ana"],
-      ["ana", "ben"],
-      { old: later, new: later },
-      ["ana", "cal"],
-      ["ana", "ben", "cal"],
-    ],
-    [
-      "as added with those joining today",
-      null,
-      ["ana", "cal"],
-      { new: later },
-      null,
-      ["ana"],
-    ],
-    [
-      "as removed with those there now",
-      ["ana", "cal"],
-      null,
-      { old: later },
-      ["ana"],
-      null,
-    ],
-  ])(
-    "is %s, and dates nobody",
-    (_, before, after, days, oldValue, newValue) => {
-      expect(told([before, after], days)).toMatchObject({
-        oldValue,
-        newValue,
-        peopleDays: null,
-      });
-    },
-  );
-
-  it("is as it was made once an approved day has come", () => {
-    const change = told([["ana"], ["ana", "cal"]], { new: { cal: today } });
-
-    expect(change).toMatchObject({ newValue: ["ana", "cal"] });
-  });
-
-  it("is none for a draft's day, which may yet move, though it has come", () => {
-    const days = { new: { cal: today } };
-
-    expect(
-      told([["ana"], ["ana", "cal"]], days, { draft: true }),
-    ).toBeUndefined();
-  });
 
   it.each([
     ["none for a lead from later", {}, undefined],
@@ -101,30 +33,56 @@ describe("a change to a team as it stands today", () => {
     [
       "from the lead until then, for one chosen today in its place",
       { old: later, new: {}, leadUntil: "dee" },
-      { oldValue: "dee", newValue: "cal" },
+      { oldValue: "dee", newValue: "cal", peopleDays: null },
     ],
   ])("is %s", (_, days, change) => {
-    const lead = told(
-      ["ana", "cal"],
-      { new: later, ...days },
-      { field: "leadId", draft: true },
-    );
-
-    expect(lead).toEqual(
+    expect(told(days)).toEqual(
       change === undefined ? undefined : expect.objectContaining(change),
     );
   });
 
+  it("is as it was made once an approved day has come", () => {
+    const change = told({ new: { cal: today } }, { draft: false });
+
+    expect(change).toMatchObject({ oldValue: "ana", newValue: "cal" });
+  });
+
+  it("is none for a draft's day, which may yet move, though it has come", () => {
+    expect(told({ new: { cal: today } })).toBeUndefined();
+  });
+
   it("is as it was made where it gives no days", () => {
     const change = {
-      field: "members",
-      oldValue: [],
-      newValue: ["ana"],
+      field: "leadId",
+      oldValue: null,
+      newValue: "ana",
       draft: true,
       peopleDays: null,
     };
 
     expect(changeAsToday(change, today)).toBe(change);
+  });
+});
+
+describe("whether a change to a team's lead shows no one", () => {
+  const row = (oldValue: unknown, newValue: unknown, field = "leadId") => ({
+    recordType: "feature-team",
+    action: "changed" as const,
+    field,
+    oldValue,
+    newValue,
+  });
+
+  it("is so where it changes the lead to or from someone hidden, and none", () => {
+    expect(teamRowShowsNoOne(row(null, "cal"), new Set(["cal"]))).toBe(true);
+  });
+
+  it.each([
+    ["it names someone seen", row("ana", "cal"), ["cal"]],
+    ["no one is hidden", row(null, "cal"), []],
+    ["it changes another field", row(null, "cal", "name"), ["cal"]],
+  ])("isn't where %s", (_, change, hidden) => {
+    expect(teamRowShowsNoOne(change, new Set(hidden))).toBe(false);
   });
 });
 
@@ -157,40 +115,19 @@ describe("the field a change to a team's draft counts as changing", () => {
         hidden: new Set(sight.hidden),
       }),
     );
-  const joinsLater = [
-    changeOf(1, "members", [["ana"], ["ana", "cal"]], { old: {}, new: later }),
-    changeOf(2, "memberFrom", [null, later]),
-  ];
-  const joinsToday = [
-    { ...changeOf(3, "memberFrom", [later, null]), changeSetId: "next" },
+  const leadsLater = [
+    changeOf(1, "leadId", ["ana", "cal"], { old: {}, new: later }),
+    changeOf(2, "leadFrom", [null, later]),
   ];
 
-  it("is none for someone joining later", () => {
-    expect(told(joinsLater)).toEqual({ 1: null });
-  });
-
-  it("is its members once a later day moves to today", () => {
-    expect(told(joinsToday)).toEqual({ 3: "members" });
+  it("is none for someone leading later", () => {
+    expect(told(leadsLater)).toEqual({ 1: null });
   });
 
   it("is its lead once a later lead leads from today", () => {
     expect(told([changeOf(3, "leadFrom", [later, null])])).toEqual({
       3: "leadId",
     });
-  });
-
-  it("is its members where one of two later days moves to today", () => {
-    const both = { ...later, dee: "2027-02-01" };
-
-    expect(told([changeOf(3, "memberFrom", [both, later])])).toEqual({
-      3: "members",
-    });
-  });
-
-  it("is its own for a later day moved to another", () => {
-    const moved = { cal: "2027-03-01" };
-
-    expect(told([changeOf(3, "memberFrom", [later, moved])])).toEqual({});
   });
 
   it("is its own for a later lead replaced by one later still", () => {
@@ -206,42 +143,19 @@ describe("the field a change to a team's draft counts as changing", () => {
   });
 
   it("is none where only someone the reader doesn't see is given a day", () => {
-    const both = { ...later, dee: "2027-02-01" };
-
     expect(
-      told([changeOf(3, "memberFrom", [later, both])], { hidden: ["dee"] }),
-    ).toEqual({ 3: null });
-  });
-
-  it("is none for a later joiner taken out again", () => {
-    expect(
-      told([
-        changeOf(3, "members", [["ana", "cal"], ["ana"]], {
-          old: later,
-          new: {},
-        }),
-        changeOf(4, "memberFrom", [later, null]),
-      ]),
+      told([changeOf(3, "leadFrom", [null, { dee: "2027-02-01" }])], {
+        hidden: ["dee"],
+        seesDays: true,
+      }),
     ).toEqual({ 3: null });
   });
 
   it("is its own for a reader who sees the days", () => {
-    expect(told([...joinsLater, ...joinsToday], { seesDays: true })).toEqual(
-      {},
-    );
-  });
-
-  it("is none for someone not yet started, whom the reader doesn't see", () => {
-    const sight = { hidden: ["cal"] };
     expect(
-      told([changeOf(1, "members", [["ana"], ["ana", "cal"]])], sight),
-    ).toEqual({ 1: null });
-    expect(told(joinsToday, sight)).toEqual({ 3: null });
-    expect(
-      told([changeOf(2, "memberFrom", [null, later])], {
-        ...sight,
+      told([...leadsLater, changeOf(3, "leadFrom", [later, null])], {
         seesDays: true,
       }),
-    ).toEqual({ 2: null });
+    ).toEqual({});
   });
 });

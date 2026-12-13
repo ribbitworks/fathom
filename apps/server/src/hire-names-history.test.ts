@@ -29,9 +29,9 @@ const historyFor = async (who: User) =>
   );
 
 it("calls a hire by its drafted name only to a role that sees the hiring plan", async () => {
-  // Given a hire on a team's draft, then a new name drafted for the hire
+  // Given a hire leading a team in its draft, then a new name drafted for the hire
   const hire = await plannedHire({ name: "Fictional Berth Planner" });
-  await changed(await liveTeam(), { add: [hire] });
+  await changed(await liveTeam(), { leadId: hire });
   await ok(
     await send(editor, "PATCH", `/api/planned-hires/${hire}`, {
       name: "Fictional Harbour Chief",

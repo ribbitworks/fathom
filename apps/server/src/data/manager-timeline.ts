@@ -3,7 +3,7 @@
 // A manager's timeline: the direct reports who joined and left their team, and the members who joined
 // and left feature teams they led then, as the reader sees each. Part of the data access layer.
 
-import { featureTeamMemberships, people, reportingLines } from "@fathom/db";
+import { inChunks, people, reportingLines } from "@fathom/db";
 import {
   bySubject,
   byKey,
@@ -11,9 +11,10 @@ import {
   seesField,
   type TimelineRecord,
 } from "@fathom/shared";
-import { eq, inArray } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 import type { Transaction } from "./changes.ts";
+import { readMemberships } from "./feature-team-memberships.ts";
 import { lineSeen, plansLine } from "./planned-lines.ts";
 
 // Someone joining or leaving a manager's team, or a feature team the person led then, on a day.
@@ -165,26 +166,39 @@ export async function ledTeamMembers(
   );
   const found = new Map<string, TeamChange[]>();
   if (teams.size === 0) return found;
-  const records = await reader
-    .select({
-      teamId: featureTeamMemberships.teamId,
-      personId: featureTeamMemberships.personId,
-      name: people.preferredName,
-      member: featureTeamMemberships.member,
-      fromDate: featureTeamMemberships.fromDate,
-    })
-    .from(featureTeamMemberships)
-    .innerJoin(people, eq(people.id, featureTeamMemberships.personId))
-    .where(inArray(featureTeamMemberships.teamId, [...teams.keys()]))
-    .orderBy(featureTeamMemberships.fromDate, people.preferredName);
+  const memberships = (
+    await readMemberships(reader, { teams: [...teams.keys()] })
+  ).flatMap(({ personId, ...record }) =>
+    personId === null ? [] : [{ ...record, personId }],
+  );
+  const names = new Map<string, string>();
+  for (const chunk of inChunks([
+    ...new Set(memberships.map(({ personId }) => personId)),
+  ])) {
+    for (const { id, preferredName } of await reader
+      .select({ id: people.id, preferredName: people.preferredName })
+      .from(people)
+      .where(inArray(people.id, chunk))) {
+      names.set(id, preferredName);
+    }
+  }
+  const records = memberships
+    .map((record) => ({
+      ...record,
+      name: String(names.get(record.personId)),
+    }))
+    .sort(
+      (one, other) =>
+        one.fromDate.localeCompare(other.fromDate) ||
+        one.name.localeCompare(other.name),
+    );
   // Each team's records, in the order read, by day then name.
   const placed = records.map((record, place) => ({ ...record, place }));
   const byTeam = byKey(placed, ({ teamId }) => teamId);
   for (const [leaderId, leads] of leadsBy) {
     const ledTeams = new Set(leads.map(({ team }) => team.id));
     const theirs = [...ledTeams]
-      // A team someone leads has its leader's own record.
-      .flatMap((teamId) => byTeam.get(teamId) as typeof placed)
+      .flatMap((teamId) => byTeam.get(teamId) ?? [])
       .sort((a, b) => a.place - b.place);
     found.set(
       leaderId,
@@ -195,7 +209,7 @@ export async function ledTeamMembers(
               {
                 day: fromDate,
                 // The join keeps people's records alone, never a planned hire's, which has no person.
-                person: { id: id as string, name },
+                person: { id, name },
                 part: member ? "added" : "removed",
                 team: teams.get(teamId) as TimelineRecord,
               },

@@ -2,12 +2,14 @@
 
 // Integration tests for planned hires on feature teams: reading them on teams, in People and by
 // month, for every role, naming them in the change history, and removing a hire that is on a team.
-// Most tests record a hire on a team straight into its table, to reach each state at once.
+// Most tests allocate a hire, or record it leading a team, straight into their tables, to reach each
+// state at once.
 
 import { featureTeamLeads, plannedHires } from "@fathom/db";
 import {
   type ChangeHistory,
   type FeatureTeam,
+  monthOf,
   type Person,
   type Role,
   roleSchema,
@@ -32,9 +34,8 @@ import {
   liveTeam,
   changed,
   teamSeen,
-  hireMemberships,
-  hireOnTeam,
   hireLeading,
+  onTeam,
   personLeading,
   leads,
   sorted,
@@ -70,9 +71,10 @@ describe("a planned hire on a team", () => {
       requisition: "REQ-FICTIONAL-71",
     });
     const member = await person();
-    const id = await liveTeam({ members: [member] });
-    await hireOnTeam(id, named);
-    await hireOnTeam(id, unnamed);
+    const id = await liveTeam();
+    await onTeam(id, { personId: member });
+    await onTeam(id, { plannedHireId: named });
+    await onTeam(id, { plannedHireId: unnamed });
     await hireLeading(id, named);
 
     // Then each reader sees them on it
@@ -87,17 +89,19 @@ describe("a planned hire on a team", () => {
     }
   });
 
-  it("gives the day each planned hire on it joined, since its last leave and over a repeated join, and the day one leading it started, over a repeated lead", async () => {
+  it("gives the month each planned hire on it joined, since its last leave and over a second allocation, and the day one leading it started, over a repeated lead", async () => {
     // Given a hire that left the team and came back, a hire leading it, and a person
     const returning = await plannedHire({ name: "Fictional Returning Hire" });
     const leading = await plannedHire({ name: "Fictional Leading Hire" });
-    const member = await person();
-    const id = await liveTeam({ members: [member] });
-    await hireOnTeam(id, returning, { fromDate: "2026-01-05" });
-    await hireOnTeam(id, returning, { fromDate: "2026-02-05", member: false });
-    await hireOnTeam(id, returning, { fromDate: "2026-03-05" });
-    await hireOnTeam(id, leading, { fromDate: "2026-04-05" });
-    await hireOnTeam(id, leading, { fromDate: "2026-04-10" });
+    const id = await liveTeam();
+    await onTeam(id, { personId: await person() });
+    await onTeam(id, { plannedHireId: returning }, {
+      from: "2026-01-05",
+      until: "2026-02-05",
+    });
+    await onTeam(id, { plannedHireId: returning }, { from: "2026-03-05" });
+    await onTeam(id, { plannedHireId: leading }, { from: "2026-04-05" });
+    await onTeam(id, { plannedHireId: leading }, { from: "2026-05-10" });
     await hireLeading(id, leading, "2026-04-06");
     await hireLeading(id, leading, "2026-04-20");
 
@@ -109,8 +113,8 @@ describe("a planned hire on a team", () => {
       sorted(returning, leading),
     );
     expect(team?.hiresFrom).toEqual({
-      [returning]: "2026-03-05",
-      [leading]: "2026-04-05",
+      [returning]: "2026-03-01",
+      [leading]: "2026-04-01",
     });
     expect(team?.hireLeadFrom).toBe("2026-04-06");
   });
@@ -119,8 +123,8 @@ describe("a planned hire on a team", () => {
     // Given a person leading a team until a planned hire took over
     const hire = await plannedHire();
     const lead = await person();
-    const id = await liveTeam({ members: [lead] });
-    await hireOnTeam(id, hire, { fromDate: "2026-03-01" });
+    const id = await liveTeam();
+    await onTeam(id, { plannedHireId: hire }, { from: "2026-03-01" });
     await personLeading(id, lead, "2026-03-01");
     await hireLeading(id, hire, "2026-04-01");
 
@@ -133,7 +137,7 @@ describe("a planned hire on a team", () => {
 
   it("gives no day for a person leading a team", async () => {
     const lead = await person();
-    const id = await liveTeam({ members: [lead], leadId: lead });
+    const id = await liveTeam({ leadId: lead });
 
     const team = await teamSeen(id, planner);
 
@@ -155,12 +159,6 @@ describe("a planned hire on a team", () => {
 
     expect(record?.fields).toContainEqual(
       expect.objectContaining({
-        field: "members",
-        newValue: ["Fictional Historic Hire"],
-      }),
-    );
-    expect(record?.fields).toContainEqual(
-      expect.objectContaining({
         field: "leadId",
         newValue: "Fictional Historic Hire",
       }),
@@ -170,7 +168,7 @@ describe("a planned hire on a team", () => {
   it("is in its People row's feature teams", async () => {
     const hire = await plannedHire();
     const id = await liveTeam();
-    await hireOnTeam(id, hire);
+    await onTeam(id, { plannedHireId: hire });
 
     const { people } = await ok<{ people: Person[] }>(
       await send(editor, "GET", "/api/people"),
@@ -186,7 +184,7 @@ describe("a planned hire on a team", () => {
   it("keeps a team whose only members are planned hires from disbanding", async () => {
     const hire = await plannedHire();
     const id = await liveTeam();
-    await hireOnTeam(id, hire, { fromDate: "2026-04-01" });
+    await onTeam(id, { plannedHireId: hire }, { from: "2026-04-01" });
 
     expect(await teamSeen(id)).not.toHaveProperty("disbandedFrom");
   });
@@ -194,7 +192,7 @@ describe("a planned hire on a team", () => {
   it("is on its team by month from this month when it has no target date", async () => {
     const hire = await plannedHire({ targetDate: null });
     const id = await liveTeam();
-    await hireOnTeam(id, hire, { fromDate: "2026-04-01" });
+    await onTeam(id, { plannedHireId: hire }, { from: "2026-04-01" });
 
     const months = await ok<TeamMonths>(
       await send(
@@ -213,7 +211,7 @@ describe("a planned hire on a team", () => {
   it("is on its team by month from the month it's expected, though recorded on it earlier", async () => {
     const hire = await plannedHire({ targetDate: "2026-05-15" });
     const id = await liveTeam();
-    await hireOnTeam(id, hire, { fromDate: "2026-04-01" });
+    await onTeam(id, { plannedHireId: hire }, { from: "2026-04-01" });
 
     const months = await ok<TeamMonths>(
       await send(
@@ -265,16 +263,18 @@ describe("who sees a planned hire on a team", () => {
   beforeAll(async () => {
     hire = await plannedHire({ name: "Fictional Seen Hire" });
     team = await liveTeam();
-    await hireOnTeam(team, hire);
+    await onTeam(team, { plannedHireId: hire });
     takingOver = await plannedHire();
     const lead = await person();
-    takenOver = await liveTeam({ members: [lead] });
-    await hireOnTeam(takenOver, takingOver, { fromDate: "2026-03-01" });
+    takenOver = await liveTeam();
+    await onTeam(takenOver, { plannedHireId: takingOver }, {
+      from: "2026-03-01",
+    });
     await personLeading(takenOver, lead, "2026-03-01");
     await hireLeading(takenOver, takingOver, "2026-04-01");
     filled = await plannedHire();
     filledTeam = await liveTeam();
-    await hireOnTeam(filledTeam, filled);
+    await onTeam(filledTeam, { plannedHireId: filled });
     joiner = await person({
       preferredName: "Fictional Joiner",
       startDate: "2026-09-01",
@@ -286,7 +286,7 @@ describe("who sees a planned hire on a team", () => {
   });
 
   it.each(roles.map((role) => [role]))(
-    "shows the %s it on its team, with the day it joined, or refuses the read",
+    "shows the %s it on its team, with the month it joined, or refuses the read",
     async (role) => {
       const who = await test.signedIn(role);
       const response = await send(who, "GET", "/api/feature-teams");
@@ -300,7 +300,7 @@ describe("who sees a planned hire on a team", () => {
       );
       expect(seen?.members).toEqual([hire]);
       expect(seen?.names).toEqual({ [hire]: "Fictional Seen Hire" });
-      expect(seen?.hiresFrom).toEqual({ [hire]: today });
+      expect(seen?.hiresFrom).toEqual({ [hire]: `${monthOf(today)}-01` });
       expect(Object.keys(seen?.hires ?? {})).toEqual([hire]);
     },
   );
@@ -390,9 +390,9 @@ describe("who sees a planned hire on a team", () => {
 describe("planned hires by month, to a reader who doesn't see people", () => {
   it("are only those on a team, since placeholders are for those who see people", async () => {
     // Given a planned hire on a team, and one on none
-    const onTeam = await plannedHire();
+    const allocated = await plannedHire();
     const alone = await plannedHire();
-    await hireOnTeam(await liveTeam(), onTeam);
+    await onTeam(await liveTeam(), { plannedHireId: allocated });
 
     // When a reader who sees feature teams and Personal details, but not people, reads the months
     const { hires } = await ok<TeamMonths>(
@@ -405,7 +405,7 @@ describe("planned hires by month, to a reader who doesn't see people", () => {
 
     // Then only the hire on a team is sent
     const ids = (hires ?? []).map(({ id }) => id);
-    expect(ids).toContain(onTeam);
+    expect(ids).toContain(allocated);
     expect(ids).not.toContain(alone);
   });
 });
@@ -414,7 +414,6 @@ describe("removing a planned hire on a team", () => {
   it("is refused while it leads a team", async () => {
     const hire = await plannedHire();
     const id = await liveTeam();
-    await hireOnTeam(id, hire);
     await hireLeading(id, hire);
 
     const response = await removeHire(hire);
@@ -425,41 +424,9 @@ describe("removing a planned hire on a team", () => {
     );
   });
 
-  it("is refused while a team's draft names it", async () => {
-    // Given a team with a planned hire, whose draft adds a person
-    const hire = await plannedHire();
-    const id = await liveTeam();
-    await hireOnTeam(id, hire);
-    await changed(id, { add: [await person()] });
-
-    // When the planned hire's removal is drafted
-    const response = await removeHire(hire);
-
-    // Then it is refused
-    expect(response.statusCode).toBe(409);
-    expect(errorOf(response)).toBe(
-      "This planned hire is in a feature team's draft; take it out of the draft or discard the draft first",
-    );
-  });
-
-  it("is refused when approved while a team's draft names it", async () => {
-    const hire = await plannedHire();
-    const id = await liveTeam();
-    await hireOnTeam(id, hire);
-    await ok(await removeHire(hire));
-    await changed(id, { add: [await person()] });
-
-    const response = await approveHire(hire);
-
-    expect(response.statusCode).toBe(409);
-    expect(errorOf(response)).toBe(
-      "This planned hire is in a feature team's draft; take it out of the draft or discard the draft first",
-    );
-  });
-
   it("is refused while a team's draft makes it the lead", async () => {
     const hire = await plannedHire();
-    const id = await liveTeam({ members: [hire] });
+    const id = await liveTeam();
     await changed(id, { leadId: hire });
 
     const response = await removeHire(hire);
@@ -473,7 +440,6 @@ describe("removing a planned hire on a team", () => {
   it("is refused while it leads a team only later", async () => {
     const hire = await plannedHire();
     const id = await liveTeam();
-    await hireOnTeam(id, hire);
     await hireLeading(id, hire, "2026-09-01");
 
     const response = await removeHire(hire);
@@ -484,12 +450,13 @@ describe("removing a planned hire on a team", () => {
     );
   });
 
-  it("takes it off its teams once approved, naming it in the team's change", async () => {
+  it("takes it off its teams once approved, with its allocations, recording no change to the team", async () => {
     // Given a planned hire on a team with a person
     const member = await person();
     const hire = await plannedHire({ name: "Fictional Leaving Hire" });
-    const id = await liveTeam({ members: [member] });
-    await hireOnTeam(id, hire);
+    const id = await liveTeam();
+    await onTeam(id, { personId: member });
+    await onTeam(id, { plannedHireId: hire });
 
     // When its removal is drafted and approved
     await ok(await removeHire(hire));
@@ -497,51 +464,16 @@ describe("removing a planned hire on a team", () => {
       await approveHire(hire),
     );
 
-    // Then its records are gone, and the team's change names it among the members before
-    expect(await hireMemberships(id)).toEqual([]);
+    // Then only the person is on the team, and the team's own record is unchanged
     expect((await teamSeen(id))?.members).toEqual([member]);
-    const members = (await teamRecordOf(changeSetId, planner))?.fields.find(
-      ({ field }) => field === "members",
-    );
-    expect(members?.oldValue).toContain("Fictional Leaving Hire");
-  });
-
-  it("takes it off a team it joins only later, recording it gone from the team's members", async () => {
-    const hire = await plannedHire({ targetDate: "2026-09-15" });
-    const id = await liveTeam();
-    await hireOnTeam(id, hire, { fromDate: "2026-09-01" });
-
-    await ok(await removeHire(hire));
-    const { changeSetId } = await ok<{ changeSetId: string }>(
-      await approveHire(hire),
-    );
-
-    expect(await hireMemberships(id)).toEqual([]);
-    expect((await teamRecordOf(changeSetId))?.fields).toContainEqual(
-      expect.objectContaining({ field: "members", newValue: [] }),
-    );
-  });
-
-  it("records no change to a team it has left", async () => {
-    const hire = await plannedHire();
-    const id = await liveTeam();
-    await hireOnTeam(id, hire, { fromDate: "2026-04-01" });
-    await hireOnTeam(id, hire, { fromDate: "2026-05-01", member: false });
-
-    await ok(await removeHire(hire));
-    const { changeSetId } = await ok<{ changeSetId: string }>(
-      await approveHire(hire),
-    );
-
-    expect(await teamRecordOf(changeSetId)).toBeUndefined();
+    expect(await teamRecordOf(changeSetId, planner)).toBeUndefined();
   });
 
   it("clears it as a team's past lead", async () => {
     // Given a planned hire that led a team from April until a person took over in May
     const hire = await plannedHire();
     const lead = await person();
-    const id = await liveTeam({ members: [lead] });
-    await hireOnTeam(id, hire, { fromDate: "2026-04-01" });
+    const id = await liveTeam();
     await hireLeading(id, hire, "2026-04-01");
     await test.connection
       .insert(featureTeamLeads)

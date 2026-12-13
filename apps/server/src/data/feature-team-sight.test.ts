@@ -51,30 +51,29 @@ import {
 
 describe("a team field's class", () => {
   it.each([
-    ["the days members join", "memberFrom", "personal"],
     ["the days leads change", "leadFrom", "personal"],
     ["the name", "name", "general"],
-    ["the members", "members", "general"],
+    ["the lead", "leadId", "general"],
   ])("puts %s in its class", (_, field, tier) => {
     expect(featureTeamTier(defaultClasses)(field)).toBe(tier);
   });
 
-  it.each([
-    ["the days planned hires join", "hireFrom"],
-    ["the days a planned hire becomes lead", "hireLeadFrom"],
-  ])("puts %s in General, whatever class people's days are in", (_, field) => {
+  it.each([["the days a planned hire becomes lead", "hireLeadFrom"]])(
+    "puts %s in General, whatever class people's days are in",
+    (_, field) => {
     const classes = {
       ...defaultClasses,
       featureTeamDates: "confidential" as const,
     };
 
     expect(featureTeamTier(classes)(field)).toBe("general");
-  });
+    },
+  );
 
   it("puts the days in the class Feature team dates is moved to", () => {
     const classes = { ...defaultClasses, featureTeamDates: "general" as const };
 
-    expect(featureTeamTier(classes)("memberFrom")).toBe("general");
+    expect(featureTeamTier(classes)("leadFrom")).toBe("general");
   });
 
   it.each([
@@ -82,20 +81,20 @@ describe("a team field's class", () => {
     [
       "no days to a role without Personal data",
       teamMember,
-      "memberFrom",
+      "leadFrom",
       false,
     ],
     ["the days to a role with Personal data", chartOnly, "leadFrom", true],
     [
       "the days to a role without Personal data once they are General",
       teamMemberSeeingDays,
-      "memberFrom",
+      "leadFrom",
       true,
     ],
     [
       "no days to a role without Confidential data once they are Confidential",
       personalOnlyWithConfidentialDays,
-      "memberFrom",
+      "leadFrom",
       false,
     ],
   ])("is seen with %s", (_, access, field, seen) => {
@@ -121,9 +120,6 @@ describe("a draft dated from another day", () => {
     ],
   ])("is shown to %s as the class of its days allows", (_, access, shown) => {
     expect(
-      draftShownTo(access, draftOf({ memberFrom: { [member]: "2026-08-01" } })),
-    ).toBe(shown);
-    expect(
       draftShownTo(access, draftOf({ leadFrom: { [member]: "2026-08-01" } })),
     ).toBe(shown);
   });
@@ -132,10 +128,7 @@ describe("a draft dated from another day", () => {
     expect(
       draftShownTo(
         teamMember,
-        draftOf({
-          hireFrom: { [hire]: "2026-08-01" },
-          hireLeadFrom: { [hire]: "2026-08-01" },
-        }),
+        draftOf({ hireLeadFrom: { [hire]: "2026-08-01" } }),
       ),
     ).toBe(true);
   });
@@ -165,138 +158,92 @@ describe("people on a later day", () => {
 });
 
 describe("a team without those who have left", () => {
-  it("keeps a planned hire as a member and as the lead, since a planned hire never leaves", () => {
-    const team = {
-      name: "Fictional Team",
-      leadId: hire,
-      members: [hire, leaver],
-    };
-
-    expect(withoutLeavers(team, everyone)).toEqual({
-      name: "Fictional Team",
-      leadId: hire,
-      members: [hire],
-    });
-  });
-
-  it("leaves them out as members, as lead, and from the days given", () => {
-    // Given a team led by someone who has left, with days for them and for another member
-    const team = {
-      name: "Fictional Team",
-      leadId: leaver,
-      members: [leaver, member],
-      memberFrom: { [leaver]: "2026-08-01", [member]: "2026-08-01" },
-      leadFrom: { [leaver]: "2026-09-01" },
-    };
-
-    // When those who have left are taken out
-    const kept = withoutLeavers(team, everyone);
-
-    // Then only the other member and their day remain
-    expect(kept).toEqual({
-      name: "Fictional Team",
-      leadId: null,
-      members: [member],
-      memberFrom: { [member]: "2026-08-01" },
-    });
-  });
-
-  it("keeps those who have not left, and those not read, as they are", () => {
-    const team = {
-      name: "Fictional Team",
-      leadId: lead,
-      members: [lead, starter, unknown],
-      leadFrom: { [lead]: "2026-09-01" },
-    };
+  it("keeps a planned hire as the lead, since a planned hire never leaves", () => {
+    const team = { name: "Fictional Team", leadId: hire };
 
     expect(withoutLeavers(team, everyone)).toEqual(team);
   });
 
-  it("keeps planned hires' days apart from people's", () => {
+  it("leaves out a lead who has left, and their day", () => {
     const team = {
       name: "Fictional Team",
-      leadId: hire,
-      members: [hire, leaver],
-      memberFrom: { [leaver]: "2026-08-01" },
-      hireFrom: { [hire]: "2026-08-01" },
-      hireLeadFrom: { [hire]: "2026-08-01" },
+      leadId: leaver,
+      leadFrom: { [leaver]: "2026-09-01" },
     };
 
     expect(withoutLeavers(team, everyone)).toEqual({
       name: "Fictional Team",
-      leadId: hire,
-      members: [hire],
-      hireFrom: { [hire]: "2026-08-01" },
-      hireLeadFrom: { [hire]: "2026-08-01" },
+      leadId: null,
     });
   });
 
-  it("adds no members to a team that names none", () => {
-    expect(withoutLeavers({ name: "Fictional Team" }, everyone)).toEqual({
+  it("keeps a lead who has not left, and one not read, as they are", () => {
+    for (const leadId of [lead, starter, unknown]) {
+      const team = {
+        name: "Fictional Team",
+        leadId,
+        leadFrom: { [leadId]: "2026-09-01" },
+      };
+
+      expect(withoutLeavers(team, everyone)).toEqual(team);
+    }
+  });
+
+  it("keeps a planned hire's lead day", () => {
+    const team = {
       name: "Fictional Team",
-    });
+      leadId: hire,
+      hireLeadFrom: { [hire]: "2026-08-01" },
+    };
+
+    expect(withoutLeavers(team, everyone)).toEqual(team);
   });
 });
 
 describe("the people a draft changes", () => {
-  const live = { leadId: lead, members: [lead, member] };
-
-  it("are those it adds or removes", () => {
-    expect(
-      peopleDraftChanges(live, { leadId: lead, members: [lead, starter] }),
-    ).toEqual([member, starter]);
-  });
+  const live = { leadId: lead };
 
   it("are the old and the new lead when it changes the lead", () => {
-    expect(
-      peopleDraftChanges(live, { leadId: member, members: [lead, member] }),
-    ).toEqual([lead, member]);
+    expect(peopleDraftChanges(live, { leadId: member })).toEqual([
+      lead,
+      member,
+    ]);
+  });
+
+  it("are none when it keeps the lead", () => {
+    expect(peopleDraftChanges(live, { ...live, name: "Renamed" })).toEqual([]);
   });
 
   it("name only the lead there is, when it takes the lead away or gives the team its first", () => {
-    expect(peopleDraftChanges(live, { ...live, leadId: null })).toEqual([lead]);
-    expect(
-      peopleDraftChanges(undefined, { leadId: member, members: [member] }),
-    ).toEqual([member, member]);
+    expect(peopleDraftChanges(live, { leadId: null })).toEqual([lead]);
+    expect(peopleDraftChanges(undefined, { leadId: member })).toEqual([
+      member,
+    ]);
   });
 
-  it("hold someone who has not started when it changes them", () => {
-    expect(
-      draftHoldsNotStarted(
-        live,
-        { ...live, members: [lead, member, starter] },
-        everyone,
-      ),
-    ).toBe(true);
+  it("hold someone who has not started when it makes them lead", () => {
+    expect(draftHoldsNotStarted(live, { leadId: starter }, everyone)).toBe(
+      true,
+    );
   });
 
-  it("hold no one who has not started when it changes only a planned hire", () => {
-    expect(
-      draftHoldsNotStarted(
-        live,
-        { ...live, members: [lead, member, hire] },
-        everyone,
-      ),
-    ).toBe(false);
-  });
-
-  it("hold no one who has not started when it changes only those who have", () => {
-    expect(
-      draftHoldsNotStarted(live, { ...live, members: [lead] }, everyone),
-    ).toBe(false);
+  it.each([
+    ["a planned hire", hire],
+    ["someone who has started", member],
+  ])("hold no one who has not started when it makes %s lead", (_, leadId) => {
+    expect(draftHoldsNotStarted(live, { leadId }, everyone)).toBe(false);
   });
 });
 
 describe("the people a team names", () => {
-  it("are its members, those given days, and its lead", () => {
+  it("are those given lead days, and its lead", () => {
     const team = {
       leadId: lead,
-      members: [member],
-      memberFrom: { [starter]: "2026-08-01" },
       leadFrom: { [leaver]: "2026-08-01" },
+      hireLeadFrom: { [hire]: "2026-08-01" },
     };
 
-    expect(peopleNamed(team)).toEqual([member, starter, leaver, lead]);
+    expect(peopleNamed(team)).toEqual([leaver, hire, lead]);
   });
 
   it("are none for no team, or a team with no lead", () => {
@@ -325,23 +272,15 @@ describe("whether a reader sees someone on a team", () => {
 });
 
 describe("a team on a day with its draft laid over it", () => {
-  const onDay = {
-    name: "Fictional Team",
-    leadId: lead,
-    members: [lead, member],
-  };
-  const teamToday = { name: "Fictional Team", leadId: lead, members: [lead] };
+  const onDay = { name: "Fictional Team", leadId: lead };
+  const teamToday = { name: "Fictional Team", leadId: lead };
 
   it("is the team today when there is no draft", () => {
     expect(draftedOn(onDay, teamToday, undefined)).toEqual(teamToday);
   });
 
   it("is the team as drafted when the draft adds it", () => {
-    const fields = {
-      name: "Fictional New Team",
-      leadId: null,
-      members: [member],
-    };
+    const fields = { name: "Fictional New Team", leadId: member };
 
     expect(
       draftedOn(undefined, undefined, draftOf(fields, { action: "created" })),
@@ -360,34 +299,10 @@ describe("a team on a day with its draft laid over it", () => {
     ).toBeUndefined();
   });
 
-  it("puts on that day's team those the draft adds, and takes off those it removes", () => {
-    // Given a draft against today's team adding someone who has not started
-    const draft = draftOf({ members: [lead, starter] });
-
-    // When it is laid over a day when another member is on the team too
-    const team = draftedOn(onDay, teamToday, draft);
-
-    // Then that day's members keep the other member, with the one added
-    expect(team).toMatchObject({
-      leadId: lead,
-      members: [lead, member, starter],
-    });
-  });
-
   it("gives that day's team the lead the draft chooses", () => {
-    // Given a draft making the member the lead, and removing the lead
-    const today = {
-      name: "Fictional Team",
-      leadId: lead,
-      members: [lead, member],
-    };
-    const draft = draftOf({ leadId: member, members: [member] });
-
-    // When it is laid over a day when both are on the team
-    const team = draftedOn(onDay, today, draft);
-
-    // Then the member leads, and the lead is off the team
-    expect(team).toMatchObject({ leadId: member, members: [member] });
+    expect(
+      draftedOn(onDay, teamToday, draftOf({ leadId: member })),
+    ).toMatchObject({ leadId: member });
   });
 
   it("keeps that day's lead when the draft doesn't change the lead", () => {
@@ -396,22 +311,6 @@ describe("a team on a day with its draft laid over it", () => {
     expect(
       draftedOn(later, teamToday, draftOf({ name: "Fictional Renamed" })),
     ).toMatchObject({ name: "Fictional Renamed", leadId: member });
-  });
-
-  it("has no lead on a day when the draft takes that day's lead off the team", () => {
-    // Given a team led by the member that day, and a draft removing the member
-    const later = { ...onDay, leadId: member };
-    const today = {
-      name: "Fictional Team",
-      leadId: lead,
-      members: [lead, member],
-    };
-
-    // When the draft is laid over that day
-    const team = draftedOn(later, today, draftOf({ members: [lead] }));
-
-    // Then the team has no lead then
-    expect(team).toMatchObject({ leadId: null, members: [lead] });
   });
 });
 
@@ -448,8 +347,7 @@ describe("what a reader sees of the people on a team", () => {
   });
 
   it("names those it sees, on the team or before it was drafted", () => {
-    // Given a team as drafted and as it was, naming each kind of person, and someone read whom
-    // neither names
+    // Given those a team names, of each kind, and someone read whom it doesn't name
     const sight = teamSight(
       teamMember,
       new Map([
@@ -460,7 +358,7 @@ describe("what a reader sees of the people on a team", () => {
     );
 
     // When the names are read
-    const names = namesSeen(sight, team, { leadId: lead, members: [lead] });
+    const names = namesSeen(sight, [...team.members, lead]);
 
     // Then only those seen are named
     expect(names).toEqual({
@@ -706,13 +604,6 @@ describe("whether reading feature teams is recorded as a view of Personal detail
   };
 
   it.each([
-    [
-      "is recorded for a draft's days",
-      workforceAdministrator,
-      teamsWith({ draft: { days: {} } }),
-      undefined,
-      true,
-    ],
     [
       "is recorded for a draft's lead day",
       workforceAdministrator,

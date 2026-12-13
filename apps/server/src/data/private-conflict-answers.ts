@@ -16,7 +16,7 @@ import { type StoredChange, type Transaction } from "./changes.ts";
 import { shownChanges } from "./change-history.ts";
 import { publishedMakers } from "./draft-makers.ts";
 import type { Recorded } from "./draft-records.ts";
-import { peopleDaysOf, withOwnDays } from "./feature-team-later.ts";
+import { peopleDaysOf } from "./feature-team-later.ts";
 import { readColumnTables, showsChange } from "./history-visibility.ts";
 import {
   askedAbout,
@@ -166,8 +166,7 @@ function changesShownFor(
   if ("conflict" in each) {
     const { field, was, mine, theirs } = each.conflict;
     // With the days a feature team's sides give people, which decide who may be told of them.
-    const ownDays = (fields: Recorded | undefined) =>
-      withOwnDays({ ...live, ...fields }, live);
+    const ownDays = (fields: Recorded | undefined) => ({ ...live, ...fields });
     const started = ownDays({ ...row.fields, ...row.startedFrom });
     const daysTo = (fields: Recorded | undefined) =>
       each.kind === "feature-team"

@@ -427,9 +427,14 @@ export {
   carriedByFill,
   type CarriedOnFill,
   type HireOnTeam,
-  joinedAndLed,
+  ledByFill,
   onTeamTodayOrLater,
 } from "./fill-carries.ts";
+export {
+  type AllocationOnTeam,
+  membershipsFromAllocations,
+  type WorkedOutMembership,
+} from "./team-members.ts";
 export {
   dayLimitProblem,
   type Discussion,
@@ -702,9 +707,6 @@ export {
   featureTeamSchema,
   disbandedMonth,
   featureTeamsSchema,
-  maxTeamsChanged,
-  type MemberTeamsChange,
-  memberTeamsChangeSchema,
   type TeamHire,
   type TeamMonths,
   teamMonthsSchema,

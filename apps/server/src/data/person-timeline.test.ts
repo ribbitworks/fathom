@@ -115,40 +115,30 @@ describe("a person's timeline days", () => {
 });
 
 describe("the days someone began and stopped leading a team", () => {
-  const member = (fromDate: string, isMember = true) => ({
-    member: isMember,
-    fromDate,
-  });
-
   it("begins with a record naming them and stops with the team's next, skipping records that change nothing for them", () => {
     expect(
-      leadingDays(
-        "p1",
-        [
-          { leadId: "p3", fromDate: "2027-02-01" },
-          { leadId: "p2", fromDate: "2024-01-01" },
-          { leadId: "p1", fromDate: "2026-03-02" },
-          { leadId: null, fromDate: "2027-01-04" },
-        ],
-        [member("2020-01-01")],
-      ),
+      leadingDays("p1", [
+        { leadId: "p3", fromDate: "2027-02-01" },
+        { leadId: "p2", fromDate: "2024-01-01" },
+        { leadId: "p1", fromDate: "2026-03-02" },
+        { leadId: null, fromDate: "2027-01-04" },
+      ]),
     ).toEqual([
       { fromDate: "2026-03-02", leads: true },
       { fromDate: "2027-01-04", leads: false },
     ]);
   });
 
-  it("counts a lead only while a member, as a team's lead is read on any day", () => {
+  it("counts a lead whether or not they are on the team", () => {
     expect(
-      leadingDays(
-        "p1",
-        [{ leadId: "p1", fromDate: "2026-01-05" }],
-        [member("2026-09-14", false), member("2026-03-02")],
-      ),
-    ).toEqual([
-      { fromDate: "2026-03-02", leads: true },
-      { fromDate: "2026-09-14", leads: false },
-    ]);
+      leadingDays("p1", [{ leadId: "p1", fromDate: "2026-01-05" }]),
+    ).toEqual([{ fromDate: "2026-01-05", leads: true }]);
+  });
+
+  it("is none for someone who never led it", () => {
+    expect(
+      leadingDays("p1", [{ leadId: "p2", fromDate: "2026-01-05" }]),
+    ).toEqual([]);
   });
 });
 

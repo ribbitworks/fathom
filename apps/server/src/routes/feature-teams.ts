@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The routes for feature teams and the teams someone is on; approving and rejecting drafts is in
+// The routes for feature teams; approving and rejecting drafts is in
 // drafts.ts, and the data access layer checks permissions.
 
 import {
@@ -8,7 +8,6 @@ import {
   featureTeamChangeSchema,
   featureTeamRequestSchema,
   featureTeamsSchema,
-  memberTeamsChangeSchema,
   monthRangeQuerySchema,
   savedFeatureTeamsAnswerSchema,
   savedSchema,
@@ -22,7 +21,6 @@ import { rowsAnswers } from "./saved-answers.ts";
 
 const created = 201;
 const teamParams = z.object({ teamId: z.uuid() });
-const memberParams = z.object({ personId: z.uuid() });
 const saved = { 200: savedSchema };
 const savedTeams = { 200: savedFeatureTeamsAnswerSchema };
 
@@ -94,28 +92,6 @@ export function featureTeamRoutes(
             request.body,
           ),
           [request.params.teamId],
-        ),
-    );
-
-    // Changes the teams someone is on from a day, as a month of the monthly grid does.
-    app.patch(
-      "/api/feature-teams/members/:personId",
-      {
-        schema: {
-          params: memberParams,
-          body: memberTeamsChangeSchema,
-          response: savedTeams,
-        },
-      },
-      async (request) =>
-        withRows(
-          request,
-          await teams.changeMemberTeams(
-            request.actor,
-            request.params.personId,
-            request.body,
-          ),
-          [],
         ),
     );
 

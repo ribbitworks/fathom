@@ -20,13 +20,7 @@ import {
   readTeamDrafts,
 } from "./feature-team-reads.ts";
 import { recordType } from "./feature-team-records.ts";
-import { broughtUpToDate } from "./feature-team-scheduled.ts";
-import {
-  daysIn,
-  membersOf,
-  membersRefusal,
-  nameIsTaken,
-} from "./feature-team-rules.ts";
+import { daysIn, leadRefusal, nameIsTaken } from "./feature-team-rules.ts";
 import { peopleNamed, withoutLeavers } from "./feature-team-sight.ts";
 import { refuseRemovingNamed } from "./records.ts";
 import { readToday } from "./settings.ts";
@@ -34,7 +28,7 @@ import { changesDates } from "./feature-team-days.ts";
 import { requireChanging } from "./feature-teams.ts";
 import { readTeamNames } from "./feature-team-reads.ts";
 
-// Refuses putting back a person's joining, leaving or lead day the actor could not choose today.
+// Refuses putting back a person's lead day the actor could not choose today.
 // Those who do not see the days may put back any, since a refusal would say there was one. Planned
 // hires' days are General, so any may be put back.
 function refuseDaysPutBack(
@@ -44,12 +38,9 @@ function refuseDaysPutBack(
   today: string,
 ): void {
   if (!seesField(actor, "featureTeamDates")) return;
-  for (const days of [
-    (team: Recorded | undefined) => daysIn(team?.memberFrom),
-    (team: Recorded | undefined) => daysIn(team?.leadFrom),
-  ]) {
-    const before = new Map(Object.entries(days(now)));
-    for (const [personId, day] of Object.entries(days(wanted))) {
+  {
+    const before = new Map(Object.entries(daysIn(now?.leadFrom)));
+    for (const [personId, day] of Object.entries(daysIn(wanted?.leadFrom))) {
       if (
         before.get(personId) !== day &&
         !mayDateChange(changesDates(actor), day, today)
@@ -64,9 +55,8 @@ function refuseDaysPutBack(
 
 // Puts back the drafts of the teams a change set changed in their drafts: the team it drafted
 // adding taken out, the one it drafted removing put back as it was, and the fields it changed put
-// back. A team's name must still be one no other has; a member who has left since is left out,
-// whoever has joined since on a day already approved stays, and a lead who has left leaves it with
-// no lead. Removing a team, or putting back the removal of a live
+// back. A team's name must still be one no other has, and a lead who has left leaves it with no
+// lead. Removing a team, or putting back the removal of a live
 // team, needs the right to edit teams, not only to propose; putting back a name, or bringing back a
 // discarded draft adding a team, needs only the right to propose, as renaming and adding one do.
 export async function undoTeamDrafts(
@@ -78,7 +68,6 @@ export async function undoTeamDrafts(
     old: ReadonlyMap<string, unknown>;
   }[],
   changedSince: string,
-  madeAt: Date,
 ): Promise<void> {
   requireChanging(actor);
   const today = await readToday(transaction);
@@ -94,19 +83,8 @@ export async function undoTeamDrafts(
   ) {
     requirePermission(actor, "feature-teams:edit");
   }
-  const putBack = await broughtUpToDate(
-    transaction,
-    records.map((record) => ({
-      ...record,
-      recordType,
-      recordId: record.id,
-      fields: {},
-      startedFrom: Object.fromEntries(record.old),
-      writtenAt: madeAt,
-    })),
-  );
-  const undone = putBack.map((record) => {
-    const old = new Map(Object.entries(record.startedFrom));
+  const undone = records.map((record) => {
+    const old = new Map(record.old);
     old.delete(rejectedField);
     const now = drafted(live.get(record.id), draftsNow.get(record.id));
     let team: Recorded | undefined;
@@ -137,17 +115,13 @@ export async function undoTeamDrafts(
     const wanted = team && withoutLeavers(team, everyone);
     if (wanted !== undefined) {
       const name = String(wanted.name);
-      const members = membersOf(wanted);
-      const already = [...membersOf(now), ...membersOf(live.get(id))];
+      const leadId = typeof wanted.leadId === "string" ? wanted.leadId : null;
+      const keepsLead = [now?.leadId, live.get(id)?.leadId].includes(leadId);
       if (
         nameIsTaken(names, name, id) ||
-        membersRefusal(
-          actor,
-          members.filter((one) => !already.includes(one)),
-          members,
-          wanted.leadId,
-          everyone,
-        ) !== undefined
+        (leadId !== null &&
+          !keepsLead &&
+          leadRefusal(actor, leadId, everyone) !== undefined)
       ) {
         throw new ConflictError(changedSince);
       }

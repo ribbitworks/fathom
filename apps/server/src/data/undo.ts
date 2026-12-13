@@ -102,11 +102,10 @@ const planRecordTypes: ReadonlySet<string> = new Set(
   recordTypeSchema.options.filter((type) => type !== "planning-settings"),
 );
 
-// A feature team's joining, leaving and lead days are Personal, yet those who edit teams without
-// Personal details may draft some of them, so undoing checks the days themselves, as drafting them does.
+// A feature team's lead days are Personal, yet those who edit teams without Personal details may
+// draft some of them, so undoing checks the days themselves, as drafting them does.
 const isTeamDay = ({ recordType, field }: StoredChange) =>
-  recordType === "feature-team" &&
-  (field === "memberFrom" || field === "leadFrom");
+  recordType === "feature-team" && field === "leadFrom";
 
 // The permissions each kind of record needs to change it. Planned hires also need the hiring plan,
 // checked with its class.
@@ -460,13 +459,7 @@ async function undoIn(
     ({ recordType }) => recordType === "feature-team",
   );
   if (teamDrafts.length > 0) {
-    await undoTeamDrafts(
-      transaction,
-      actor,
-      teamDrafts,
-      changedSince,
-      changeSet.madeAt,
-    );
+    await undoTeamDrafts(transaction, actor, teamDrafts, changedSince);
   }
   const columnDrafts = draftRecords.filter(
     ({ recordType }) => recordType === "field",

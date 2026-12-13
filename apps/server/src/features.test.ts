@@ -471,7 +471,7 @@ describe("feature teams", () => {
     const name = unique("Fictional Drafted Team");
     await test.request(configurer.cookie, "POST", "/api/feature-teams", {
       name,
-      members: [],
+      leadId: null,
     });
     const response = await test.request(
       viewer.cookie,

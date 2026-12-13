@@ -72,11 +72,10 @@ describe("the views a People answer records", () => {
 
   it("record Personal details for a hire's row carrying the days a team lead changes, where those are seen and Personal", () => {
     // Given a hire whose row holds nothing Personal but the teams it carries: one led from a day,
-    // and one with its membership alone
+    // and one with no lead records
     const from = { member: true, fromDate: "2099-01-01" };
     const team = (leads: HireTeam["leads"]): HireTeam => ({
       team: { id: "t1", name: "Fictional Team", colour: null },
-      memberships: [from],
       leads,
     });
     const led = row(hire.id, { teamsCarried: [team([from])] });

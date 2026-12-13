@@ -33,9 +33,9 @@ import {
   carriesTeams,
   refuseJoiningAfterEnd,
   teamDraftsBeforeFill,
+  teamsLedBy,
   refuseFillingInTeamDrafts,
 } from "./feature-team-fills.ts";
-import { teamsOfHires } from "./feature-team-reads.ts";
 import { type Change, recordChanges, type Transaction } from "./changes.ts";
 import {
   drafted,
@@ -257,15 +257,13 @@ export async function fillsBeyondSight(
   const carrying = new Set(
     unsure.length === 0
       ? []
-      : [
-          ...(
-            await teamsOfHires(
-              reader,
-              unsure.map(({ hireId }) => hireId),
-              today,
-            )
-          ).values(),
-        ].flat(),
+      : (
+          await teamsLedBy(
+            reader,
+            unsure.map(({ hireId }) => hireId),
+            today,
+          )
+        ).keys(),
   );
   for (const fill of fills) {
     const ids = draftsOf(fill);

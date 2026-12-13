@@ -29,35 +29,28 @@ import {
 } from "./draft-records.ts";
 import { draftStanding, fieldEditorsOf, type Maker } from "./draft-makers.ts";
 import {
-  datesOf,
   daysIn,
   type Everyone,
   hasLeft,
   leadDatesOf,
-  memberChanges,
-  membersOf,
   notYetStarted,
   type PlannedHire,
 } from "./feature-team-rules.ts";
 import { text } from "./reporting.ts";
 
-// The days people join and leave and become leads are in Feature team dates' class; the rest, and
-// planned hires' days, which come from no one's Personal details, are General.
+// The days people start and stop leading are in Feature team dates' class; the rest, and planned
+// hires' days, which come from no one's Personal details, are General.
 export const featureTeamTier =
   (classes: DataClasses) =>
   (field: string): Tier =>
-    field === "memberFrom" || field === "leadFrom"
-      ? classes.featureTeamDates
-      : "general";
+    field === "leadFrom" ? classes.featureTeamDates : "general";
 
 // Everyone who sees feature teams sees a team's General details, whether or not they see people.
 export const seesTeamField = (access: ClassAccess) => (field: string) =>
   seesClass(access.permissions, featureTeamTier(access.dataClasses)(field));
 
-// Whether a team's draft changes a person's team, or makes a person its lead or no longer, from a
-// day of its own.
+// Whether a team's draft makes a person its lead or no longer, from a day of its own.
 const dated = (team: Recorded): boolean =>
-  Object.keys(daysIn(team.memberFrom)).length > 0 ||
   Object.keys(daysIn(team.leadFrom)).length > 0;
 
 // A draft dating a person's change from another day is held only for those who see the days changes
@@ -74,50 +67,36 @@ export const peopleAsTodayOn = (
   today: string,
 ): boolean => day > today && !seesView("orgChartFutureDates", access);
 
-// A team without those who have left, whether as members, as its lead, or as members given a day.
-// Only people leave, so planned hires' days are kept as they are.
+// A team without a lead who has left, or the day they start or stop leading. Only people leave, so
+// planned hires' days are kept as they are.
 export function withoutLeavers(team: Recorded, everyone: Everyone): Recorded {
   const gone = (id: unknown) =>
     typeof id === "string" && hasLeft(everyone.get(id));
-  const days = Object.entries(daysIn(team.memberFrom)).filter(
-    ([id]) => !gone(id),
-  );
   const leadDays = Object.entries(daysIn(team.leadFrom)).filter(
     ([id]) => !gone(id),
   );
   const rest = { ...team };
-  delete rest.memberFrom;
   delete rest.leadFrom;
   return {
     ...rest,
-    ...(Array.isArray(team.members)
-      ? { members: membersOf(team).filter((id) => !gone(id)) }
-      : {}),
     ...(gone(team.leadId) ? { leadId: null } : {}),
-    ...(days.length === 0 ? {} : { memberFrom: Object.fromEntries(days) }),
     ...(leadDays.length === 0
       ? {}
       : { leadFrom: Object.fromEntries(leadDays) }),
   };
 }
 
-// Those a draft changes something about, from a team to the team as drafted: the members it adds or
-// removes, and its lead, old and new, when it changes the lead.
-export function peopleDraftChanges(
+// Those a draft changes something about, from a team to the team as drafted: its lead, old and new,
+// when it changes the lead.
+export const peopleDraftChanges = (
   before: Recorded | undefined,
   after: Recorded | undefined,
-): string[] {
-  const { added, removed } = memberChanges(before, after);
-  return [
-    ...removed,
-    ...added,
-    ...(before?.leadId === after?.leadId
-      ? []
-      : [text(before?.leadId), text(after?.leadId)].filter(
-          (one) => one !== null,
-        )),
-  ];
-}
+): string[] =>
+  before?.leadId === after?.leadId
+    ? []
+    : [text(before?.leadId), text(after?.leadId)].filter(
+        (one) => one !== null,
+      );
 
 // Whether a draft changes anything about someone who has not started, from a team to the team as
 // drafted.
@@ -130,10 +109,8 @@ export const draftHoldsNotStarted = (
     notYetStarted(everyone.get(one)),
   );
 
-// Everyone a team and its draft name.
+// Everyone a team and its draft name: its lead, and whoever a change of lead is dated under.
 export const peopleNamed = (team: Recorded | undefined): string[] => [
-  ...membersOf(team),
-  ...Object.keys(datesOf(team)),
   ...Object.keys(leadDatesOf(team)),
   ...[team?.leadId].flatMap((id) => (typeof id === "string" ? [id] : [])),
 ];
@@ -152,9 +129,9 @@ export const seenBy =
     );
   };
 
-// A team on a day, with its draft's changes, judged against the team today, laid over it: those the
-// draft adds or removes are on or off the team, and a lead it changes is its lead. A draft adding
-// the team makes it as drafted, and one removing it makes none.
+// A team on a day, with its draft's changes, judged against the team today, laid over it: a lead
+// it changes is its lead. A draft adding the team makes it as drafted, and one removing it makes
+// none.
 export function draftedOn(
   onDay: Recorded | undefined,
   today: Recorded | undefined,
@@ -163,20 +140,10 @@ export function draftedOn(
   const draftedToday = drafted(today, draft);
   if (draft === undefined || draft.action !== "changed") return draftedToday;
   if (draftedToday === undefined) return undefined;
-  const { added, removed } = memberChanges(today, draftedToday);
-  const members = [
-    ...new Set([
-      ...membersOf(onDay).filter((one) => !removed.includes(one)),
-      ...added,
-    ]),
-  ].sort();
   const leadChanged = text(draftedToday.leadId) !== text(today?.leadId);
-  const leadId = leadChanged ? text(draftedToday.leadId) : text(onDay?.leadId);
-  // As on any day, a lead who is not a member then is no lead.
   return tidy({
     ...draftedToday,
-    members,
-    leadId: leadId !== null && members.includes(leadId) ? leadId : null,
+    leadId: leadChanged ? text(draftedToday.leadId) : text(onDay?.leadId),
   });
 }
 
@@ -207,13 +174,12 @@ export function teamSight(
   };
 }
 
-// The names of those on a team, as drafted or live, whom the reader sees.
+// The names of those given, on a team or named by it, whom the reader sees.
 export function namesSeen(
   { everyone, shown }: TeamSight,
-  team: Recorded,
-  before: Recorded | undefined,
+  ids: readonly string[],
 ): Record<string, string> {
-  const named = new Set([...peopleNamed(team), ...peopleNamed(before)]);
+  const named = new Set(ids);
   return Object.fromEntries(
     [...everyone]
       .filter(([personId]) => named.has(personId) && shown(personId))
@@ -239,32 +205,26 @@ export function draftAsSeen(
   maker: Maker | undefined,
 ): { draft?: FeatureTeamDraft } {
   if (draft === undefined) return {};
-  // Who of a team's members, or its lead, the reader sees.
-  const seenIn = (field: string, version: Recorded | undefined) =>
-    field === "members"
-      ? membersOf(version).filter(shown).sort()
-      : [version?.leadId].filter(shown);
+  // Whom of a team's lead the reader sees.
+  const seenIn = (version: Recorded | undefined) =>
+    [version?.leadId].filter(shown);
   const changesWhoIsSeen = (field: string) =>
-    !["members", "leadId"].includes(field) ||
-    stableJson(seenIn(field, before)) !== stableJson(seenIn(field, after));
+    field !== "leadId" ||
+    stableJson(seenIn(before)) !== stableJson(seenIn(after));
   const shownDays = (held: unknown) =>
     Object.entries(daysIn(held)).filter(([personId]) => shown(personId));
-  const days = seesDays ? shownDays(team.memberFrom) : [];
   const leadDay = seesDays ? shownDays(team.leadFrom)[0]?.[1] : undefined;
-  const hireDays = shownDays(team.hireFrom);
   const hireLeadDay = shownDays(team.hireLeadFrom)[0]?.[1];
   const fields = draftFields(before, draft);
   const changed = fields.filter(
     (field) =>
       seen(field) &&
       changesWhoIsSeen(field) &&
-      (field !== "memberFrom" || days.length > 0) &&
       (field !== "leadFrom" || leadDay !== undefined) &&
-      (field !== "hireFrom" || hireDays.length > 0) &&
       (field !== "hireLeadFrom" || hireLeadDay !== undefined),
   );
-  // Nothing left to show those who see start and end dates means only people who have left remain
-  // in the draft, so it stays listed for them to clear. For others it may hide someone who has not
+  // Nothing left to show those who see start and end dates means only a lead who has left remains in
+  // the draft, so it stays listed for them to clear. For others it may hide someone who has not
   // started.
   if (changed.length === 0 && !seesPeople) return {};
   return {
@@ -281,15 +241,8 @@ export function draftAsSeen(
               ...(changed.includes("leadId")
                 ? { leadId: shown(before.leadId) ? before.leadId : null }
                 : {}),
-              ...(changed.includes("members")
-                ? { members: membersOf(before).filter(shown) }
-                : {}),
             },
-      ...(days.length === 0 ? {} : { days: Object.fromEntries(days) }),
       ...(leadDay === undefined ? {} : { leadDay }),
-      ...(hireDays.length === 0
-        ? {}
-        : { hireDays: Object.fromEntries(hireDays) }),
       ...(hireLeadDay === undefined ? {} : { hireLeadDay }),
       ...draftStanding(draft, maker, {
         reasonShown: () =>
@@ -419,9 +372,10 @@ export const namesFillerAbovePersonal = (
     ),
   );
 
-// The views reading these feature teams, today or on another day, records. Seeing the days members
-// join or leave is recorded while their class is above General: those a draft gives, and those a
-// reader who sees them can tell from teams on a chosen day, or from the month a team disbands.
+// The views reading these feature teams, today or on another day, records. Seeing the days people
+// start or stop leading is recorded while their class is above General: the one a draft gives, and
+// those a reader who sees them can tell from teams on a chosen day, or from the month a team
+// disbands.
 export const teamViewsOf = (
   access: ClassAccess,
   teams: readonly FeatureTeam[],
@@ -432,7 +386,6 @@ export const teamViewsOf = (
       (on === undefined
         ? teams.some(
             ({ draft, disbandedFrom }) =>
-              draft?.days !== undefined ||
               draft?.leadDay !== undefined ||
               disbandedFrom !== undefined,
           )

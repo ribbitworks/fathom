@@ -24,7 +24,6 @@ import { and, desc, eq, notExists, sql } from "drizzle-orm";
 import { type Actor } from "../access.ts";
 import { type Change, type Transaction } from "./changes.ts";
 import { wantsNoDraft } from "./draft-records.ts";
-import { keepOverTeamsPublished } from "./feature-team-dropped.ts";
 import { openChangeSets } from "./draft-makers.ts";
 import { latestFirst } from "./history-order.ts";
 import { lockDrafts } from "./drafts.ts";
@@ -297,7 +296,6 @@ export async function publishUnpublished(
     }
     await refuseColumnsPastCap(transaction, kept.rows);
     await removeRows(transaction, userId, rows);
-    await keepOverTeamsPublished(transaction, going.versions.teams, kept.rows);
     // In a subselect, clock_timestamp() is read once, so every set published together has one time.
     await transaction
       .update(changeSets)
