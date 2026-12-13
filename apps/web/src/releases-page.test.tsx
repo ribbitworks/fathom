@@ -264,6 +264,35 @@ describe("changing streams", () => {
     });
   });
 
+  it("shows a renamed stream as its save answers, reading the schedules no more", async () => {
+    const { fetch } = await openStream([fictionalStream()], {
+      can: editsAll,
+      answers: {
+        [`PUT ${streamPath}`]: () =>
+          Response.json({
+            stream: fictionalStream({ name: "Fictional Mainline" }),
+            changeSetId,
+          }),
+      },
+    });
+    await userEvent.click(
+      within(panel()).getByRole("button", { name: "Change Schedule" }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "Rename Fictional Majors",
+    });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    expect(
+      await screen.findByRole("heading", {
+        name: "Fictional Mainline",
+        level: 2,
+      }),
+    ).toBeDefined();
+    expect(
+      fetch.mock.calls.filter(([url]) => url === "/api/release-streams"),
+    ).toHaveLength(1);
+  });
+
   it("closes a dialog when cancelled", async () => {
     await openStream([fictionalStream()], { can: editsAll });
     await userEvent.click(
