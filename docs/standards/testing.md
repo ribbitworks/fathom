@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["**/*"]
 dependencies: ["docs/standards/code-review.md", "docs/standards/typescript.md", "docs/design/checks-and-ci.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Testing Standards
@@ -126,6 +126,7 @@ Logic, validation, access checks and data handling are never excluded. The code 
 
 - **A form's behaviour:** a change to how a form behaves, such as its refusals, where focus goes or what it saves, **Must** have a UI test in a real browser that fails on the code before the change and passes after it.
 - **Running them:** `pnpm test:ui` runs them against the copy's development server, as [ADR 0013](../adr/0013-ui-tests.md) sets out. They live in `apps/web/e2e/`.
+  - **Which run:** a change runs only its own files, and the full set runs before a release, as [Checks and CI § Before a Pull Request](../design/checks-and-ci.md#before-a-pull-request) sets out.
 - **The shared test:** a UI test imports `test` and `expect` from `apps/web/e2e/test-fixtures.ts`, so no test leaves a page's last view on the server for the next to open on. A context a test opens itself calls `keepViewsInBrowser`.
 - **Signed in:** a test starts signed in as one of the accounts listed in `apps/web/e2e/test-accounts.ts`, with `test.use({ storageState: signedInAs(…) })`, never through the sign-in page. A new account is added to that list.
 - **Other changes:** UI tests aren't required. A new user flow lists a short UI test roadmap, happy path first, then the main variations, in the pull request or feature document.
@@ -159,7 +160,7 @@ Run tests only through Fathom's own commands, never the underlying tools directl
 - **`pnpm check:push`:** the tests and linters a change can affect, side by side, as [Checks and CI § The Local Check](../design/checks-and-ci.md#the-local-check) sets out.
 - **`pnpm test:changed`:** the tests a change can affect, and the type check, committed or not, as [Checks and CI](../design/checks-and-ci.md#what-a-change-runs) sets out. With `--uncommitted`, it counts only the work not yet committed, for small rounds of fixes after a commit on a long branch. With `--unit`, it leaves out the tests that need a database.
 - **`pnpm test:containers`:** the container tests.
-- **`pnpm test:ui`:** the UI tests, in a real browser, against the copy's development server, after reseeding its fictional data. Start the server with `pnpm dev` first.
+- **`pnpm test:ui`:** the UI tests, in a real browser, against the copy's development server, after reseeding its fictional data. Start the server with `pnpm dev` first. With files listed after it, it runs only those.
 
 ## Problems Found
 
