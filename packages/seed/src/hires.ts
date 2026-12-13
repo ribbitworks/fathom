@@ -8,7 +8,6 @@ import {
   type Database,
   drafts,
   featureTeamLeads,
-  featureTeamMemberships,
   featureTeams,
   fieldOfValue,
   fieldValues,
@@ -168,16 +167,16 @@ export async function seedHires(
     // Made by Fathom itself.
     await recordChanges(transaction, null, [
       ...made,
-      ...(await addHiresToTeams(transaction, organization)),
+      ...(await leadByHires(transaction, organization)),
     ]);
     return true;
   });
 }
 
-// Puts the planned hires on the feature teams the organization gives them, those still there, and
-// returns the changes that record it: each team's members, with the hires joining from their days,
-// General as a planned hire's days are, and any hire made its lead.
-async function addHiresToTeams(
+// Has the planned hire the organization makes a feature team's lead lead it, on the teams still
+// there, and returns the changes that record it, General as a planned hire's days are. Allocations
+// put hires on teams.
+async function leadByHires(
   transaction: Pick<Database, "select" | "insert">,
   organization: FictionalOrganization,
 ): Promise<ChangeRecord[]> {
@@ -198,16 +197,8 @@ async function addHiresToTeams(
     ).map(({ id }) => id),
   );
   const made: ChangeRecord[] = [];
-  for (const { id, leadId, memberships, hires = [] } of teams) {
+  for (const { id, leadId, hires = [] } of teams) {
     if (!present.has(id)) continue;
-    await transaction.insert(featureTeamMemberships).values(
-      hires.map(({ plannedHireId, fromDate }) => ({
-        teamId: id,
-        plannedHireId,
-        member: true,
-        fromDate,
-      })),
-    );
     const lead = hires.find(({ leads }) => leads);
     if (lead !== undefined) {
       await transaction.insert(featureTeamLeads).values({
@@ -216,16 +207,6 @@ async function addHiresToTeams(
         fromDate: lead.fromDate,
       });
     }
-    const latest = new Map(
-      [...memberships]
-        .filter(({ fromDate }) => fromDate <= organization.referenceDate)
-        .sort((a, b) => a.fromDate.localeCompare(b.fromDate))
-        .map(({ personId, member }) => [personId, member]),
-    );
-    const members = [...latest]
-      .filter(([, member]) => member)
-      .map(([personId]) => personId)
-      .sort();
     const changed = (field: string, oldValue: unknown, newValue: unknown) => ({
       recordType: "feature-team",
       recordId: id,
@@ -236,18 +217,6 @@ async function addHiresToTeams(
       newValue,
     });
     made.push(
-      changed(
-        "members",
-        members,
-        [...members, ...hires.map(({ plannedHireId }) => plannedHireId)].sort(),
-      ),
-      changed(
-        "hireFrom",
-        null,
-        Object.fromEntries(
-          hires.map(({ plannedHireId, fromDate }) => [plannedHireId, fromDate]),
-        ),
-      ),
       ...(lead === undefined
         ? []
         : [

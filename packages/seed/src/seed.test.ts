@@ -480,7 +480,7 @@ describe("seeding", () => {
       recordType: "feature-team",
       recordId: handDraft,
       action: "created",
-      fields: { name: "Fictional Drafted Team", members: [member?.id] },
+      fields: { name: "Fictional Drafted Team", leadId: member?.id },
     });
     await connection.insert(privateChanges).values({
       recordType: "feature-team",

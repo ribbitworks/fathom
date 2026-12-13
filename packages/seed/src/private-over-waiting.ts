@@ -65,27 +65,27 @@ async function overWaitingAllocation(
   return true;
 }
 
-// Over the Engineering Operations Manager's waiting draft regrouping the fourth feature team, the
-// Engineering Manager adds a member of the first team to it without submitting.
+// Over the Engineering Operations Manager's waiting draft handing the fourth feature team to a new
+// lead, the Engineering Manager has a member of the first team lead it, without submitting.
 async function overWaitingTeam(
   database: Database,
   organization: FictionalOrganization,
 ): Promise<boolean> {
-  const [first, , , regrouped] = organization.featureTeams;
-  const joining = first?.memberships.find(
+  const [first, , , handedOver] = organization.featureTeams;
+  const leading = first?.memberships.find(
     ({ personId, member }) => member && personId !== first.leadId,
   );
   if (
-    regrouped === undefined ||
-    joining === undefined ||
-    (await managerDrafted(database, regrouped.id))
+    handedOver === undefined ||
+    leading === undefined ||
+    (await managerDrafted(database, handedOver.id))
   ) {
     return false;
   }
   await createDataAccess(database).featureTeams.update(
     await actorOf(database, managerEmail),
-    regrouped.id,
-    { add: [joining.personId] },
+    handedOver.id,
+    { leadId: leading.personId },
   );
   return true;
 }
