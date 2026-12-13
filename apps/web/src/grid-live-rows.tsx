@@ -8,7 +8,7 @@ import { Table } from "@mantine/core";
 import { ColouredName } from "./colour-swatch.tsx";
 import { centred, isEmpty, liveContent } from "./grid-columns.tsx";
 import {
-  changedIn,
+  marksColumn,
   type Renaming,
   cellDraftOf,
   draftChanges,
@@ -165,7 +165,7 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
             liveWarning(column),
           );
           const marks = markedFor(column, record);
-          const liveShown = changedIn(draft, marks)
+          const liveShown = marksColumn(draft, column, record)
             ? column.live(draft, record)
             : liveColumn(column).value(liveRecord);
           const frozenAt = frozenCell(columnIndex);

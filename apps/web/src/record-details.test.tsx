@@ -244,6 +244,48 @@ describe("the rows of a record's columns", () => {
       code?.textContent.includes("Draft: changed"),
     ]).toEqual([true, false, true]);
   });
+
+  it("mark a value that changes with one its draft changes, as its cell does", () => {
+    // Given a renamed gadget, whose code is shown with its name
+    const draft = {
+      ...waiting,
+      action: "changed" as const,
+      changed: ["name"],
+      live: { values: {}, links: {}, name: "Gadget g1", code: "G1" },
+    };
+    const columns = gadgetTable()
+      .columnsFor([], [], [], [])
+      .map((each) =>
+        each.key === "code"
+          ? {
+              ...each,
+              changesWith: ["name"],
+              live: (_draft: unknown, record?: Gadget) =>
+                `Was ${String(record?.code)}`,
+            }
+          : each,
+      );
+    render(
+      <MantineProvider theme={testTheme}>
+        <dl>
+          <ColumnRows
+            columns={columns}
+            shown={gadget("g1", { name: "Renamed", draft })}
+            draft={draft}
+            live={gadget("g1")}
+            changeOf={() => undefined}
+          />
+        </dl>
+      </MantineProvider>,
+    );
+
+    // Then its code is marked changed too, with its live value, worked out from the record, under it
+    const [, code] = screen.getAllByRole("definition");
+    expect([
+      code?.querySelector('[class*="changedValue"]') !== null,
+      code?.textContent.includes("Was G1"),
+    ]).toEqual([true, true]);
+  });
 });
 
 describe("a value of several coloured choices in a panel", () => {
