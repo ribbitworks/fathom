@@ -216,6 +216,24 @@ describe("reading feature teams", () => {
     await ok(await send(other, "POST", "/api/unpublished/discard"));
   });
 
+  it("shows the maker's change taking back their submitted draft, with what it takes back", async () => {
+    // Given the editor's submitted rename, which they then change back privately
+    const name = unique("Fictional Feature Team");
+    const id = await liveTeam({ name });
+    const renamed = unique("Fictional Renamed Team");
+    await changed(id, { name: renamed });
+    await ok(await change(id, { name }, editor, { publish: false }));
+
+    // Then they read it as taking the rename back
+    expect((await teamSeen(id, editor))?.draft).toMatchObject({
+      unpublished: true,
+      takesBack: true,
+      changed: [],
+      shared: { changed: ["name"], fields: { name: renamed } },
+    });
+    await ok(await send(editor, "POST", "/api/unpublished/discard"));
+  });
+
   it("shows no colour for a team whose colour is no longer on the palette", async () => {
     const id = await liveTeam();
     await test.connection

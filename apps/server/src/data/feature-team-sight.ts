@@ -24,7 +24,9 @@ import {
   type Draft,
   drafted,
   draftFields,
+  listedDraft,
   type Recorded,
+  takesBack,
   tidy,
 } from "./draft-records.ts";
 import {
@@ -63,7 +65,7 @@ const dated = (team: Recorded): boolean =>
 // take effect from, so no one sees a later change drawn as if it were today's. Planned hires' days
 // are General, so dating only them hides nothing.
 export const draftShownTo = (access: ClassAccess, draft: Draft): boolean =>
-  seesField(access, "featureTeamDates") || !dated(draft.fields);
+  seesField(access, "featureTeamDates") || !dated(listedDraft(draft).fields);
 
 // A role that does not see future reorganizations is shown people as they are today on a future
 // day, as the org chart draws them, so their employment is judged today.
@@ -212,14 +214,18 @@ export function draftAsSeen(
   // Whom of a team's lead the reader sees.
   const seenIn = (version: Recorded | undefined) =>
     [version?.leadId].filter(shown);
+  // A change taking back the published draft is judged by what that draft makes the team.
+  const listedAfter = takesBack(draft)
+    ? { ...before, ...draft.shared.fields }
+    : after;
   const changesWhoIsSeen = (field: string) =>
     field !== "leadId" ||
-    stableJson(seenIn(before)) !== stableJson(seenIn(after));
+    stableJson(seenIn(before)) !== stableJson(seenIn(listedAfter));
   const shownDays = (held: unknown) =>
     Object.entries(daysIn(held)).filter(([personId]) => shown(personId));
   const leadDay = seesDays ? shownDays(team.leadFrom)[0]?.[1] : undefined;
   const hireLeadDay = shownDays(team.hireLeadFrom)[0]?.[1];
-  const changed = draftFields(before, draft).filter(
+  const changed = draftFields(before, listedDraft(draft)).filter(
     (field) =>
       seen(field) &&
       changesWhoIsSeen(field) &&
@@ -244,7 +250,7 @@ export function draftAsSeen(
   return {
     draft: {
       action: draft.action,
-      changed,
+      changed: takesBack(draft) ? [] : changed,
       live: before === undefined ? {} : valuesIn(before),
       ...sharedVersion(draft, {
         before,
