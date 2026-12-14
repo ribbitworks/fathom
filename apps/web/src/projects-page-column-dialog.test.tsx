@@ -4,7 +4,7 @@
 // before leaving the dialog with anything changed.
 
 import { screen, waitFor, within } from "@testing-library/react";
-import { userEvent } from "@testing-library/user-event";
+import { userEvent } from "./test-user.ts";
 import { listLengths, mostChoicesAtOnce } from "@fathom/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { chooseIn } from "./test-support.tsx";

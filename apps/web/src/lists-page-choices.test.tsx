@@ -5,7 +5,7 @@
 // Where dropped choices end up is tested in choice-drag.test.ts.
 
 import { screen, waitFor, within } from "@testing-library/react";
-import { userEvent } from "@testing-library/user-event";
+import { userEvent } from "./test-user.ts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   bodyOf,
