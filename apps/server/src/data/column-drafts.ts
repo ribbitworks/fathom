@@ -18,12 +18,7 @@ import {
 } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
-import {
-  type Actor,
-  mostSensitive,
-  seesSensitivity,
-  storedTier,
-} from "../access.ts";
+import { type Actor, seesSensitivity, storedTier } from "../access.ts";
 import {
   BadRequestError,
   ConflictError,
@@ -31,7 +26,6 @@ import {
   NotFoundError,
 } from "../errors.ts";
 import {
-  allGeneral,
   type Change,
   recordChanges,
   type Saved,
@@ -71,13 +65,13 @@ import {
 } from "./calculated-columns.ts";
 import { withLookupTable } from "./lookup-columns.ts";
 import { checkValuesFit, fieldChanges } from "./fields.ts";
-import { unseenDetails } from "./lists.ts";
 import { discardingNewList, draftNewList } from "./new-lists.ts";
 import { readKeyNumber } from "./record-keys.ts";
 import {
   refuseAddedColumnsPast,
   badRequest,
   checkList,
+  columnChangeTier,
   columnRow,
   type ColumnsState,
   columnTier,
@@ -87,7 +81,6 @@ import {
   fieldRecord,
   hiddenColumns,
   isOnTable,
-  mayRemoveValuesOf,
   nameTaken,
   noField,
   columnEditor,
@@ -97,8 +90,7 @@ import {
   refuseSensitivePlanColumn,
   refuseUnseenLinkedTable,
   seenByAll,
-  seesSubmittedDraftOf,
-  seesLinksOf,
+  seesColumnIn,
   table,
   toBeRemoved,
   toFieldOut,
@@ -139,6 +131,11 @@ const datedOnPeople = "Only a People column changes over time";
 
 const listsOnLists = "A list for this table's columns is made on Lists";
 
+// The class of a column as live and as its draft makes it, which clearing the draft's rejection is
+// recorded at.
+const draftClassOf = (state: ColumnsState, id: string) => () =>
+  columnChangeTier(state, [state.fields.get(id), draftedField(state, id)]);
+
 // Saves a column's draft as wanted and records the changes, clearing a rejection.
 async function saveFieldDraft(
   transaction: Transaction,
@@ -158,6 +155,7 @@ async function saveFieldDraft(
       action,
       before && columnRow(id, before),
       after && columnRow(id, after),
+      columnChangeTier(state, [before, after]),
     ),
   );
   if (made.length === 0) return null;
@@ -167,7 +165,7 @@ async function saveFieldDraft(
     ...made,
     ...clearedRejection(
       id,
-      allGeneral,
+      draftClassOf(state, id),
       live,
       state.fieldDrafts.get(id),
       "field",
@@ -180,17 +178,12 @@ const unseenTier =
 
 // Refuses a column whose tier the actor cannot see: a column may be given only a tier its creator
 // can see, and, as with removing one, only someone who sees a column's details may change it.
-function refuseUnseenTier(
-  actor: Actor,
-  state: ColumnsState,
-  field: Recorded,
-  message = unseenTier,
-) {
+function refuseUnseenTier(actor: Actor, state: ColumnsState, field: Recorded) {
   // Columns on the plan's tables are General, which refuseSensitivePlanColumn holds them
   // to.
   if (policyOf(field.tableName).generalOnly) return;
   if (!seesSensitivity(actor, columnTier(state, field))) {
-    throw new ForbiddenError(message);
+    throw new ForbiddenError(unseenTier);
   }
 }
 
@@ -264,13 +257,14 @@ export async function createField(
     if (newList === undefined) refuseSensitivePlanColumn(state, field);
     refuseUnseenLinkedTable(actor, field);
     refuseRequiredNote(field);
-    refuseUnusableColumns(state, field);
+    const hidden = hiddenColumns(state, actor);
+    refuseUnusableColumns(state, field, badRequest, hidden);
     refuseClassGap(
       state,
       id,
       field,
       await readDataClasses(transaction),
-      hiddenColumns(state, actor),
+      hidden,
     );
     classifyDraft(actor, {
       live: false,
@@ -305,7 +299,8 @@ export async function createField(
   });
 }
 
-// A column as its draft makes it, refusing one that does not exist or is drafted to be removed.
+// A column as its draft makes it, refusing one that does not exist, that the actor doesn't see, as
+// though it didn't, or that is drafted to be removed.
 function changeableField(
   actor: Actor,
   state: ColumnsState,
@@ -315,8 +310,7 @@ function changeableField(
   if (
     !fieldExists(state, id) ||
     !isOnTable(state, id, tableName) ||
-    !seesLinksOf(state, actor, id) ||
-    !seesSubmittedDraftOf(state, actor, id)
+    !seesColumnIn(state, actor, id)
   ) {
     throw new NotFoundError(noField);
   }
@@ -336,20 +330,6 @@ export async function updateField(
   return drafting(database, actor.user.id, (transaction, state) =>
     changeField(transaction, actor, state, id, request, tableName),
   );
-}
-
-// Refuses changing a column, as it was before and as it is live, whose details the actor doesn't
-// see.
-export function refuseUnseenColumn(
-  actor: Actor,
-  state: ColumnsState,
-  id: string,
-  before: Recorded,
-): void {
-  const unseen = unseenDetails(String(before.name));
-  for (const seen of new Set([before, state.fields.get(id)])) {
-    if (seen !== undefined) refuseUnseenTier(actor, state, seen, unseen);
-  }
 }
 
 // Refuses a column's settings as a change makes them, from the column before it, if it was there:
@@ -384,15 +364,10 @@ export async function checkColumnSettings(
   }
   refuseUnseenTier(actor, state, after);
   refuseSensitivePlanColumn(state, after);
-  refuseUnusableColumns(state, after);
+  const hidden = hiddenColumns(state, actor);
+  refuseUnusableColumns(state, after, badRequest, hidden);
   refuseWorkingFromItself(state, id, after);
-  refuseClassGap(
-    state,
-    id,
-    after,
-    await readDataClasses(transaction),
-    hiddenColumns(state, actor),
-  );
+  refuseClassGap(state, id, after, await readDataClasses(transaction), hidden);
 }
 
 async function changeField(
@@ -405,7 +380,6 @@ async function changeField(
 ): Promise<Saved<Field>> {
   const field = changeableField(actor, state, id, tableName);
   const live = state.fields.get(id);
-  refuseUnseenColumn(actor, state, id, field);
   const kept = columnRow(id, field);
   if (kept.type !== request.type) {
     throw new BadRequestError(sameType);
@@ -472,11 +446,7 @@ async function classifyAddedField(
 ): Promise<string | null> {
   // A column that isn't live is only ever a draft adding it.
   const field = draftedField(state, id);
-  if (
-    field === undefined ||
-    !seesLinksOf(state, actor, id) ||
-    !seesSubmittedDraftOf(state, actor, id)
-  ) {
+  if (field === undefined || !seesColumnIn(state, actor, id)) {
     throw new NotFoundError(noField);
   }
   columnEditor(actor, columnTableOf(field.tableName));
@@ -571,6 +541,7 @@ export async function moveColumnClass(
         "changed",
         columnRow(id, before),
         columnRow(id, { ...before, visibility: to }),
+        columnChangeTier(state, [before, { ...before, visibility: to }]),
       ),
     );
   });
@@ -590,9 +561,10 @@ function discardingField(state: ColumnsState, id: string): Change[] {
         action,
         field && columnRow(id, field),
         live && columnRow(id, live),
+        columnChangeTier(state, [field, live]),
       ),
     ),
-    ...clearedRejection(id, allGeneral, live, draft, "field"),
+    ...clearedRejection(id, draftClassOf(state, id), live, draft, "field"),
   ];
 }
 
@@ -611,27 +583,18 @@ export async function refuseIfDraftsFill(
   }
 }
 
-// Refuses removing a live column, as the actor's drafts make it and as it is live, while drafts, as
-// they see them, change its values, or where the actor may not remove its values.
+// Refuses removing a live column while drafts, as the actor sees them, change its values. Only
+// one who sees the column, as seesColumnIn checks, may remove it, and so its values.
 export async function checkColumnRemoval(
   transaction: Transaction,
   actor: Actor,
-  state: ColumnsState,
   id: string,
   field: Recorded,
-  live: Recorded,
 ): Promise<void> {
   if (await draftsUse(transaction, { column: id }, actor.user.id)) {
     throw new ConflictError(
       `Drafts change ${String(field.name)}; approve or discard them before deleting the column`,
     );
-  }
-  const tier = mostSensitive([
-    columnTier(state, field),
-    columnTier(state, live),
-  ]);
-  if (!mayRemoveValuesOf(actor, field, tier)) {
-    throw new ForbiddenError(unseenDetails(String(field.name)));
   }
 }
 
@@ -655,7 +618,7 @@ export async function deleteField(
       await refuseIfDraftsFill(transaction, actor.user.id, id, field);
       return discardColumn(transaction, actor, state, id, field);
     }
-    await checkColumnRemoval(transaction, actor, state, id, field, live);
+    await checkColumnRemoval(transaction, actor, id, field);
     return saveFieldDraft(transaction, actor, state, id, field, undefined);
   });
 }
@@ -666,6 +629,8 @@ export interface ColumnDraftTarget {
   table?: ColumnTable;
 }
 
+// A column's draft, refusing one the actor doesn't see the column of as though there were none, so
+// they may change, discard or send it again only while they could draft it.
 function draftOf(
   actor: Actor,
   state: ColumnsState,
@@ -673,8 +638,7 @@ function draftOf(
 ): Draft {
   if (
     !isOnTable(state, target.id, target.table ?? table) ||
-    !seesLinksOf(state, actor, target.id) ||
-    !seesSubmittedDraftOf(state, actor, target.id)
+    !seesColumnIn(state, actor, target.id)
   ) {
     throw new NotFoundError("There is no such draft");
   }
@@ -714,25 +678,6 @@ export async function discardColumnDraft(
   });
 }
 
-// Refuses sending a column's draft again to a role that couldn't make it now: a removal needs
-// what removing its values needs, and any other change sight of the column's values, live and
-// drafted, as drafting them does.
-function refuseResubmitting(actor: Actor, state: ColumnsState, id: string) {
-  const live = state.fields.get(id);
-  const field = draftedField(state, id);
-  if (field === undefined) {
-    // A removal, whose draft only ever removes a live column.
-    const removed = live as Recorded;
-    if (!mayRemoveValuesOf(actor, removed, columnTier(state, removed))) {
-      throw new ForbiddenError(unseenDetails(String(removed.name)));
-    }
-    return;
-  }
-  for (const version of [live, field].filter((one) => one !== undefined)) {
-    refuseUnseenTier(actor, state, version, unseenDetails(String(field.name)));
-  }
-}
-
 // Sends a rejected draft of a column for approval again, unchanged.
 export async function resubmitColumnDraft(
   database: Database,
@@ -743,12 +688,11 @@ export async function resubmitColumnDraft(
     const { id } = target;
     const draft = draftOf(maker, state, target);
     requireRejected(draft);
-    refuseResubmitting(maker, state, id);
     await reopened(transaction, "field", id);
     return recordChanges(
       transaction,
       maker,
-      clearedRejection(id, allGeneral, undefined, draft, "field"),
+      clearedRejection(id, draftClassOf(state, id), undefined, draft, "field"),
       "resubmission",
     );
   });

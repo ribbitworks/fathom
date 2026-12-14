@@ -94,7 +94,7 @@ describe("checking private changes on publishing", () => {
     );
   });
 
-  it("names a column the role no longer sees the class of, with the reason a fresh change gets", async () => {
+  it("names neither a column the role no longer sees the class of, nor the reason", async () => {
     // Given a People column drawing on the Confidential list, renamed privately
     const salary = {
       name: "Fictional Salary",
@@ -128,7 +128,7 @@ describe("checking private changes on publishing", () => {
     ).catch((error: unknown) => error);
 
     expect((refused as Error).message).toBe(
-      "The column Fictional Pay: Fictional Salary holds people's details this role can't see, so someone who can see them must change it",
+      "The change to a column no longer fits the data; change or discard it, then submit again",
     );
   });
 });

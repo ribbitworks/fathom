@@ -12,7 +12,6 @@ import {
   checkColumnRemoval,
   checkColumnSettings,
   refuseIfDraftsFill,
-  refuseUnseenColumn,
 } from "./column-drafts.ts";
 import {
   type ColumnsState,
@@ -21,6 +20,7 @@ import {
   noField,
   readColumnsState,
   refuseAddedColumnsPast,
+  seesColumnIn,
 } from "./column-state.ts";
 import { type Recorded, wantsNoDraft } from "./draft-records.ts";
 
@@ -55,16 +55,17 @@ export async function checkColumnDraft(
     }
     return;
   }
+  // A column since removed, or moved past the actor's class, is not there for them, as when
+  // drafting.
+  if (!seesColumnIn(mine, actor, id)) throw new NotFoundError(noField);
   const after = draftedField(mine, id);
-  // A removal is of a live column, since a column removed since takes the change with it.
+  // A removal is of a live column, which a column seen without a draft adding it is.
   if (after === undefined) {
-    if (live === undefined) throw new NotFoundError(noField);
-    await checkColumnRemoval(transaction, actor, mine, id, live, live);
+    await checkColumnRemoval(transaction, actor, id, live as Recorded);
     return;
   }
   // Where someone else's published draft removes the column, a change kept over it changes it live.
   const before = draftedField(theirs, id) ?? live;
-  if (before !== undefined) refuseUnseenColumn(actor, mine, id, before);
   await checkColumnSettings(
     transaction,
     actor,

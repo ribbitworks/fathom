@@ -11,7 +11,12 @@ import {
   lookupShowable,
 } from "@fathom/shared";
 import { BadRequestError } from "../errors.ts";
-import { type ColumnsState, draftedField, isOnTable } from "./column-state.ts";
+import {
+  type ColumnsState,
+  draftedField,
+  type Hidden,
+  isOnTable,
+} from "./column-state.ts";
 import { typeOf } from "./column-types.ts";
 import type { Recorded } from "./draft-records.ts";
 
@@ -48,6 +53,8 @@ export function refuseUnusableLookup(
   field: Recorded,
   refusal: (message: string) => Error = (message) =>
     new BadRequestError(message),
+  // The columns its editor doesn't see, which are not there for them to show.
+  hidden?: Hidden,
 ): void {
   const { lookupShows } = typeOf(field).settings(field);
   if (lookupShows === null) return;
@@ -66,6 +73,7 @@ export function refuseUnusableLookup(
   const holder = addedColumnsOfLinked[linked];
   if (
     shown === undefined ||
+    hidden?.has(lookupShows) === true ||
     holder === null ||
     !isOnTable(state, lookupShows, holder) ||
     shown.type === "lookup" ||

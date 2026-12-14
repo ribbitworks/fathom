@@ -10,18 +10,13 @@ import {
   type DraftsRequest,
 } from "@fathom/shared";
 import { eq } from "drizzle-orm";
-import {
-  type Actor,
-  mostSensitive,
-  seesSensitivity,
-  storedTier,
-} from "../access.ts";
+import { type Actor, seesSensitivity, storedTier } from "../access.ts";
 import { ConflictError, ForbiddenError, NotFoundError } from "../errors.ts";
 import type { Change, Transaction } from "./changes.ts";
 import {
   refuseSensitivePlanColumn,
+  columnChangeTier,
   columnRow,
-  columnTier,
   type ColumnsState,
   draftedField,
   hiddenColumns,
@@ -74,13 +69,13 @@ async function stateWithDrafts(
     throw new NotFoundError(gone);
   }
   for (const id of asked.columns) {
-    const versions = [state.fields.get(id), draftedField(state, id)].filter(
-      (version) => version !== undefined,
-    );
     if (
       !seesSensitivity(
         actor,
-        mostSensitive(versions.map((one) => columnTier(state, one))),
+        columnChangeTier(state, [
+          state.fields.get(id),
+          draftedField(state, id),
+        ]),
       )
     ) {
       throw new ForbiddenError(draftUnseen("is of a column whose details"));
@@ -126,13 +121,19 @@ export async function approveColumnDrafts(
         );
       }
       // The values deleted are as sensitive as the column, which the Approver sees, as checked above.
-      made.push(...(await deleteLiveField(transaction, id)));
+      made.push(
+        ...(await deleteLiveField(
+          transaction,
+          id,
+          columnChangeTier(state, [live]),
+        )),
+      );
       continue;
     }
     refuseSensitivePlanColumn(state, field);
     // Another editor's unpublished drafts weren't seen when this one was made, so its columns are
     // checked again as they are now.
-    refuseUnusableColumns(state, field);
+    refuseUnusableColumns(state, field, undefined, hidden);
     refuseWorkingFromItself(asApproved, id, field);
     refuseClassGap(state, id, field, dataClasses, hidden);
     refuseUnapprovedInputs(state, field, approved);
@@ -169,7 +170,15 @@ export async function approveColumnDrafts(
           storedTier(after.visibility),
         );
       }
-      made.push(...fieldChanges(id, "created", undefined, after));
+      made.push(
+        ...fieldChanges(
+          id,
+          "created",
+          undefined,
+          after,
+          columnChangeTier(state, [field]),
+        ),
+      );
     } else {
       const {
         name,
@@ -198,7 +207,15 @@ export async function approveColumnDrafts(
           lookupShows,
         })
         .where(eq(fields.id, id));
-      made.push(...fieldChanges(id, "changed", before, after));
+      made.push(
+        ...fieldChanges(
+          id,
+          "changed",
+          before,
+          after,
+          columnChangeTier(state, [live, field]),
+        ),
+      );
     }
   }
   // Drafting, publishing and undo each count drafts already, so this holds the live table to the
@@ -227,7 +244,18 @@ export async function rejectColumnDrafts(
   for (const id of asked.columns) {
     // Every draft asked for exists, as stateWithDrafts checks.
     const draft = state.fieldDrafts.get(id) as Draft;
-    made.push(...rejectionChange("field", id, draft, reason, "general"));
+    made.push(
+      ...rejectionChange(
+        "field",
+        id,
+        draft,
+        reason,
+        columnChangeTier(state, [
+          state.fields.get(id),
+          draftedField(state, id),
+        ]),
+      ),
+    );
   }
   await rejectedIn(transaction, actor, "field", asked.columns, reason, (key) =>
     state.fields.get(key),
