@@ -223,6 +223,41 @@ describe("testing that a backup restores", () => {
     assert.match(second.stderr, /19 rows in access_history/);
   });
 
+  // Records how the throwaway database is asked whether it is ready, standing in for one that is.
+  function polled() {
+    const asked = join(root, "polled");
+    command(
+      "docker",
+      `case "$*" in
+        *"pg_isready"*) printf '%s\\n' "$*" >>'${asked}' ;;
+        *"pg_restore"*) cat >/dev/null ;;
+        *"tuples-only"*) cat >/dev/null; printf 'access_history|1\\nchange_sets|1\\nusers|1\\n' ;;
+      esac`,
+    );
+    return () => (existsSync(asked) ? readFileSync(asked, "utf8") : "");
+  }
+
+  it("asks the throwaway database whether it is ready as the application's role, over the network", () => {
+    newestFrom(today);
+    const asked = polled();
+    const { status, stderr } = backup("test");
+    assert.equal(status, 0, stderr);
+    assert.match(asked(), /pg_isready .*--host 127\.0\.0\.1\b/);
+    assert.match(asked(), /--username fathom_app\b/);
+    assert.match(asked(), /--dbname fathom\b/);
+  });
+
+  it("asks a pgBackRest restore whether it is ready as the application's role, on its local socket", () => {
+    useMethod("pgbackrest");
+    mkdirSync(join(root, "pgbackrest"));
+    newestFrom(today);
+    const asked = polled();
+    const { stderr } = backup("test");
+    assert.match(asked(), /--username fathom_app\b/, stderr);
+    assert.match(asked(), /--dbname fathom\b/, stderr);
+    assert.doesNotMatch(asked(), /--host/);
+  });
+
   it("fails when the backup doesn't load, holds no accounts, or is old", () => {
     newestFrom(today);
     restoresTo(["access_history|20", "change_sets|5", "users|2"], 1);
