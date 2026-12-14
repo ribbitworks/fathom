@@ -379,44 +379,47 @@ export function ViewBar({
           <FilterWords column={column} filter={filter} />
         </FilterPill>
       ))}
-      {/* Always there, so screen readers announce the count as it changes. */}
-      <Text
-        component="span"
-        role="status"
-        fz="sm"
-        c="dimmed"
-        className={pageClasses.figures}
-      >
-        {narrowed
-          ? (countedNarrowed ?? (
-              <>
-                {count(shown)} of {count(total)}
-                <HiddenCount hidden={hiddenRows} />
-              </>
-            ))
-          : (counted ?? (
-              <>
-                {count(total)} {total === 1 ? one : noun}
-                <HiddenCount hidden={hiddenRows} />
-              </>
-            ))}
-      </Text>
-      {(narrowed || setsApart(view)) && (
-        <Button
-          size="compact-sm"
-          variant="default"
-          onClick={() => {
-            // The metrics stay, counting every row and adding up what they did.
-            onView({
-              ...emptyView,
-              breakdown: view.breakdown,
-              ...(view.sum === undefined ? {} : { sum: view.sum }),
-            });
-          }}
+      {/* Together, so a long count never leaves Clear all on a line of its own. */}
+      <Group gap="sm" wrap="nowrap" maw="100%">
+        {/* Always there, so screen readers announce the count as it changes. */}
+        <Text
+          component="span"
+          role="status"
+          fz="sm"
+          c="dimmed"
+          className={pageClasses.figures}
         >
-          Clear all
-        </Button>
-      )}
+          {narrowed
+            ? (countedNarrowed ?? (
+                <>
+                  {count(shown)} of {count(total)}
+                  <HiddenCount hidden={hiddenRows} />
+                </>
+              ))
+            : (counted ?? (
+                <>
+                  {count(total)} {total === 1 ? one : noun}
+                  <HiddenCount hidden={hiddenRows} />
+                </>
+              ))}
+        </Text>
+        {(narrowed || setsApart(view)) && (
+          <Button
+            size="compact-sm"
+            variant="default"
+            onClick={() => {
+              // The metrics stay, counting every row and adding up what they did.
+              onView({
+                ...emptyView,
+                breakdown: view.breakdown,
+                ...(view.sum === undefined ? {} : { sum: view.sum }),
+              });
+            }}
+          >
+            Clear all
+          </Button>
+        )}
+      </Group>
     </Group>
   );
 }
