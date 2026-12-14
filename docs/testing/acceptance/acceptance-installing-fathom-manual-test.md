@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["deploy/**", "apps/server/src/**", "apps/web/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/operations/installing-fathom.md", "docs/operations/securing-your-environment.md", "docs/help/working-as-an-administrator.md", "docs/product/roles.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Acceptance, Installing Fathom
@@ -242,7 +242,7 @@ Run the test cases in order. Check each step whose expected result you see, and 
     - Under it, "It is" and the time there.
   - **Notes:**
 
-- [ ] `4E44` Type `Los` in **Time zone**, and choose **America/Los_Angeles**.
+- [ ] `4E44` Select the text in **Time zone**, type `Los`, and choose **America/Los_Angeles**.
   - **Expected:** **Time zone** reads "America/Los_Angeles".
   - **Notes:**
 

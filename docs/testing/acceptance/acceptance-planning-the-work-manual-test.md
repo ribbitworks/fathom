@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-setting-up-fathom-manual-test.md", "docs/help/working-as-a-product-manager.md", "docs/help/projects.md", "docs/help/features.md", "docs/help/activities.md", "docs/help/releases.md", "docs/product/roles.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Acceptance, Planning the Work
@@ -176,7 +176,7 @@ Run the test cases in order, in about 60 minutes, straight after [Setting Up Fat
   - **Expected:** **Name** shows what was typed.
   - **Notes:**
 
-- [ ] `C86D` Select the change button in the **Customers** row, and pick `Fictional Lighthouse Trust`.
+- [ ] `C86D` Select the change button in the **Customers** row, and pick `Fictional Lighthouse Trust`, and press Enter.
   - **Expected:** **Customers** shows `Fictional Lighthouse Trust`.
   - **Notes:**
 
@@ -207,7 +207,7 @@ Run the test cases in order, in about 60 minutes, straight after [Setting Up Fat
     - Under **Milestones**, "None" and an **Add milestone** button.
   - **Notes:**
 
-- [ ] `53B8` Select the change button in the **Customers** row, and pick `Fictional Ferry Co-op`.
+- [ ] `53B8` Select the change button in the **Customers** row, and pick `Fictional Ferry Co-op`, and press Enter.
   - **Expected:** **Customers** shows `Fictional Ferry Co-op`.
   - **Notes:**
 
@@ -522,7 +522,10 @@ Run the test cases in order, in about 60 minutes, straight after [Setting Up Fat
   - **Notes:**
 
 - [ ] `58A6` Select the **Schedules** tab.
-  - **Expected:** The table lists `Fictional Mainline`, with no dot.
+  - **Expected:**
+    - The table lists `Fictional Mainline`, with no dot in its slot.
+    - Its **Next release** reads `Fictional Spring`, and its **Ships on** the release's ship day, such as "Mar 31, 2027", each after a hollow violet dot.
+    - Under it is a green **Live** row for `Fictional Mainline`.
   - **Notes:**
 
 - [ ] `F4EC` Run Add a Column, with the name `Fictional review` and the type **Date**.
