@@ -225,13 +225,13 @@ function changedOf(
     emptyLive && standInInView(emptyLive.column, units, emptyLive.record);
   // An amount's live value spells its unit out, as the value above it does, read from the record as
   // it is live.
-  const liveRecord =
-    liveSide?.record ??
-    ("live" in draft ? liveSource(draft as never, record as never) : undefined);
-  const liveContent =
-    isEmpty(live) || liveRecord === undefined
-      ? undefined
-      : inUnitsWords(column, units, liveRecord);
+  const liveContent = isEmpty(live)
+    ? undefined
+    : inUnitsWords(
+        column,
+        units,
+        liveSide?.record ?? liveSource(draft as never, record as never),
+      );
   return { live, draft, liveFilledIn, liveContent };
 }
 
