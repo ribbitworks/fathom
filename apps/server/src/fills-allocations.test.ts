@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Integration tests for filling a planned hire with allocations, against a PostgreSQL server of their
-// own: approving the fill moves them to its person, adding them to the person's own on the same work,
+// own: approving the fill moves them to its person, adding the person's own on the same work to them,
 // and a draft of them refuses the fill, naming who holds it to a role that reads allocations.
 
 import { changes, privateChanges, users } from "@fathom/db";
@@ -125,20 +125,31 @@ describe("filling a planned hire with allocations", () => {
     });
   });
 
-  it("adds the person's own on the same feature to them, keeping the hire's, recording both, and withdraws private changes to the person's", async () => {
-    // Given a hire and the person filling it, both allocated to a feature, and a private change to
-    // the person's allocation
+  it("adds the person's own on the same feature to them, keeping the hire's, recording both, and withdraws private changes to the person's alone", async () => {
+    // Given a hire, the person filling it and someone else, all allocated to a feature, and private
+    // changes to each of their allocations
     const plannedHireId = await addHire();
     const personId = await addPerson();
+    const otherId = await addPerson();
     const featureId = await addFeature();
     const hires = await allocated({ plannedHireId }, featureId, 10);
     const theirs = await allocated({ personId }, featureId, 25);
+    const others = await allocated({ personId: otherId }, featureId, 50);
     const privately = await change(
       { personId, featureId, percentage: 50, from: month(1) },
       allocator,
       false,
     );
     expect(privately.statusCode, privately.body).toBe(200);
+    const keeper = await test.signedIn("engineering-manager");
+    for (const assignee of [{ plannedHireId }, { personId: otherId }]) {
+      const kept = await change(
+        { ...assignee, featureId, percentage: 75, from: month(1) },
+        keeper,
+        false,
+      );
+      expect(kept.statusCode, kept.body).toBe(200);
+    }
     expect((await fill(plannedHireId, personId)).statusCode).toBe(200);
 
     // When the fill is approved
@@ -169,6 +180,18 @@ describe("filling a planned hire with allocations", () => {
           ),
         ),
     ).toEqual([]);
+    const keptOn = async (recordId: string) =>
+      test.connection
+        .select({ recordId: privateChanges.recordId })
+        .from(privateChanges)
+        .where(
+          and(
+            eq(privateChanges.recordId, recordId),
+            eq(privateChanges.userId, keeper.id),
+          ),
+        );
+    expect(await keptOn(hires)).not.toEqual([]);
+    expect(await keptOn(others)).not.toEqual([]);
   });
 
   it("refuses filling while a draft of the hire's allocations waits, naming who holds it", async () => {

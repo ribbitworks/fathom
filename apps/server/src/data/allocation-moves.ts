@@ -103,45 +103,50 @@ export async function removeAllocationsOf(
   );
 }
 
-// The allocations a fill of the planned hires given may remove, read before the fills are
-// approved, so everyone's private changes to one are withdrawn, as for any record removed: the
-// people's on work the hires' are on, since a fill adds its person's own to the hire's.
+// The allocations the fills of the planned hires given may remove, read before they are approved,
+// so everyone's private changes to one are withdrawn, as for any record removed: each filler's own
+// on work its hire's are on, since a fill adds those to the hire's.
 export async function allocationsOfHires(
   reader: Reader,
   hireIds: readonly string[],
 ): Promise<RecordRef[]> {
   if (hireIds.length === 0) return [];
-  const work = await reader
+  const fillers = await reader
     .select({
-      featureId: allocations.featureId,
-      activityId: allocations.activityId,
+      hireId: drafts.recordId,
+      personId: sql<string>`${drafts.fields}->>'filledBy'`,
     })
-    .from(allocations)
-    .where(inArray(allocations.plannedHireId, [...hireIds]));
-  return (
-    await reader
-      .select({ id: allocations.id })
-      .from(allocations)
-      .where(
-        and(
-          isNotNull(allocations.personId),
-          or(
-            inArray(
-              allocations.featureId,
-              work
-                .map(({ featureId }) => featureId)
-                .filter((id) => id !== null),
-            ),
-            inArray(
-              allocations.activityId,
-              work
-                .map(({ activityId }) => activityId)
-                .filter((id) => id !== null),
-            ),
+    .from(drafts)
+    .where(
+      and(
+        eq(drafts.recordType, "planned-hire"),
+        inArray(drafts.recordId, [...hireIds]),
+        isNotNull(sql`${drafts.fields}->>'filledBy'`),
+      ),
+    );
+  const { rows } = await allocationsOf(
+    reader,
+    "plannedHireId",
+    fillers.map(({ hireId }) => hireId),
+  );
+  const own = (
+    await allocationsOf(
+      reader,
+      "personId",
+      fillers.map(({ personId }) => personId),
+    )
+  ).rows;
+  return own
+    .filter((allocation) =>
+      fillers.some(
+        ({ hireId, personId }) =>
+          allocation.personId === personId &&
+          rows.some(
+            (row) => row.plannedHireId === hireId && sameWork(row, allocation),
           ),
-        ),
-      )
-  ).map(({ id }) => ({ recordType: type, recordId: id }));
+      ),
+    )
+    .map(({ id }) => ({ recordType: type, recordId: id }));
 }
 
 // Refuses filling a planned hire while a draft of allocations the fill waits on remains, as the
@@ -202,51 +207,64 @@ export async function moveAllocationsOnFill(
   const { rows } = await allocationsOf(transaction, "plannedHireId", [hireId]);
   if (rows.length === 0) return [];
   const own = (await allocationsOf(transaction, "personId", [personId])).rows;
-  const theirsOf = (row: AllocationRow) =>
-    own.find((allocation) => sameWork(allocation, row));
-  const added = rows.flatMap((row) => theirsOf(row) ?? []);
+  const merged = rows.flatMap((row) => {
+    const theirs = own.find((allocation) => sameWork(allocation, row));
+    return theirs === undefined ? [] : [{ row, theirs }];
+  });
+  const alone = rows.filter((row) => !merged.some((one) => one.row === row));
+  const moved = { personId, plannedHireId: null, filledFromHireId: hireId };
   const made: Change[] = [];
-  if (added.length > 0) {
-    await transaction.delete(allocations).where(
-      inArray(
-        allocations.id,
-        added.map(({ id }) => id),
-      ),
-    );
+  if (alone.length > 0) {
+    await transaction
+      .update(allocations)
+      .set({ ...moved, filledFromMonths: sql`${allocations.months}` })
+      .where(
+        inArray(
+          allocations.id,
+          alone.map(({ id }) => id),
+        ),
+      );
     made.push(
-      ...added.flatMap((theirs) =>
+      ...alone.flatMap((row) =>
         changesBetween(
           type,
-          theirs.id,
-          "deleted",
-          recorded(theirs),
-          undefined,
+          row.id,
+          "changed",
+          recorded(row),
+          recorded({ ...row, ...moved }),
           allocationFields,
         ),
       ),
     );
   }
-  for (const row of rows) {
-    const theirs = theirsOf(row);
-    const moved = {
-      personId,
-      plannedHireId: null,
-      months:
-        theirs === undefined
-          ? row.months
-          : addedMonths(theirs.months, row.months),
-    };
+  if (merged.length === 0) return made;
+  await transaction.delete(allocations).where(
+    inArray(
+      allocations.id,
+      merged.map(({ theirs }) => theirs.id),
+    ),
+  );
+  for (const { row, theirs } of merged) {
+    const months = addedMonths(theirs.months, row.months);
     await transaction
       .update(allocations)
-      .set({ ...moved, filledFromHireId: hireId, filledFromMonths: row.months })
+      .set({ ...moved, months, filledFromMonths: row.months })
       .where(eq(allocations.id, row.id));
     made.push(
+      ...changesBetween(
+        type,
+        theirs.id,
+        "deleted",
+        recorded(theirs),
+        undefined,
+        allocationFields,
+      ),
       ...changesBetween(
         type,
         row.id,
         "changed",
         recorded(row),
-        recorded({ ...row, ...moved }),
+        recorded({ ...row, ...moved, months }),
         allocationFields,
       ),
     );
