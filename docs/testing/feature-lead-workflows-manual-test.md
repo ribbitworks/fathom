@@ -46,7 +46,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Da
 
 Run the test cases in order, in about 30 minutes. Start with Start Fathom, then Reset the Database. Record each step's result as [Recording Results](manual-test-basics.md#recording-results) sets out.
 
-### LEAD-01: A Feature Lead Proposes a Lead and a Member
+### LEAD-01: A Feature Lead Proposes a New Lead
 
 **Account:** Feature Lead, `feature.lead@fathom.test`; the first test case.
 
@@ -57,10 +57,10 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Notes:**
 
 - [ ] `E4B7` Select **Staff the Feature Teams**.
-  - **Expected:** Its tasks show under it, among them **Change a Team's Lead or Members**.
+  - **Expected:** Its tasks show under it, among them **Change a Team's Lead**.
   - **Notes:**
 
-- [ ] `13E2` Select the **Org chart › Feature teams** link beside **Change a Team's Lead or Members**.
+- [ ] `13E2` Select the **Org chart › Feature teams** link beside **Change a Team's Lead**.
   - **Expected:**
     - The **Org chart** page opens.
     - **Feature teams** is chosen in the teams switch.
@@ -71,7 +71,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - The team panel opens, titled 'Platform reliability'.
     - **Feature lead** reads "None".
     - **Name** and **Feature lead** each have a change button.
-    - **Members** has none.
+    - **Members** has no change button.
   - **Notes:**
 
 - [ ] `62AD` Select the change button in the **Feature lead** row, type `Polly`, and press Enter.
@@ -149,7 +149,6 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 - [ ] `7E95` Select the row's **Status** cell, press Enter, and choose **In progress**.
   - **Expected:**
     - The cell reads "In progress", with a hollow violet dot before it.
-    - The row is faintly yellow.
     - A Live row under it reads "Planned".
   - **Notes:**
 
@@ -188,7 +187,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Notes:**
 
 - [ ] `B465` Run Submit.
-  - **Expected:** The dots before "In progress", "40 h", 'Platform reliability' and `Fictional retention note` are filled yellow.
+  - **Expected:** The **Private** button is gone.
   - **Notes:**
 
 - [ ] `DA73` Sign out, and sign in as the Product Manager, `product.manager@fathom.test`.
@@ -251,6 +250,10 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Expected:**
     - The button reads **Columns: Platform cycles**.
     - The board's columns are Platform's cycles, from left to right, the last headed "Later".
+  - **Notes:**
+
+- [ ] `7A4C` Select **Group by** above the board, then **Feature team**.
+  - **Expected:** The cards are in a row for each feature team, with the team's name at the row's left.
   - **Notes:**
 
 **Afterwards:** Choose **Table** beside the **Features** heading, then open the **Views** menu above the table and select **Clear view**.
@@ -368,4 +371,4 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 ### LEAD-08: A Feature Lead Keeps Views of One Schedule and the Board
 
-Covered by [VIEW-13](saved-views-manual-test.md#view-13-a-view-on-features-is-shared-by-its-table-and-board) in Saved Views and [LEAD-04](#lead-04-what-each-release-and-cycle-holds-in-the-table-and-on-the-board).
+Proved by automated tests in `apps/web/src/projects-page-features.test.tsx`.

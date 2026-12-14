@@ -268,7 +268,7 @@ Covered by [MARK-03](draft-marks-manual-test.md#mark-03-the-org-charts-cards-are
 
 ### MANAGER-07: Metrics Count People by Two Columns and Follow a Filter
 
-Covered by [METRICS-04](metrics-manual-test.md#metrics-04-metrics-follow-the-filters) in Metrics.
+Covered by [METRICS-03](metrics-manual-test.md#metrics-03-two-columns-are-crossed) and [METRICS-04](metrics-manual-test.md#metrics-04-metrics-follow-the-filters) in Metrics, and proved by automated tests in `apps/web/src/metrics-panel.test.tsx`.
 
 ### MANAGER-08: Metrics Show Live Figures Beside Drafts
 
@@ -299,6 +299,7 @@ Covered by [METRICS-05](metrics-manual-test.md#metrics-05-metrics-show-live-figu
   - **Expected:**
     - The team panel is titled 'Payments core'.
     - **Feature lead** reads 'Gilda Effertz'.
+    - **Members** has no change button.
   - **Notes:**
 
 - [ ] `3BC5` Select the change button in the **Feature lead** row.
