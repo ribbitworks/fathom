@@ -4,6 +4,7 @@
 // as to discard what it drafted, and those the page sends to save a change or to read.
 
 import {
+  draftKey,
   draftsAskedOf,
   unpublishedPublishedSchema,
   unpublishedSchema,
@@ -17,24 +18,13 @@ export interface PersonRow {
   draft?: unknown;
 }
 
-const noDrafts = {
-  people: [],
-  plannedHires: [],
-  featureTeams: [],
-  lists: [],
-  choices: [],
-  orders: [],
-  columns: [],
-  records: [],
-};
-
-// The changes to one record of a kind, as publishing and discarding ask for them.
-const only = (kind: keyof typeof noDrafts) => (id: string) => ({
-  drafts: { ...noDrafts, [kind]: [id] },
+// The changes to one person or list, as publishing and discarding ask for them.
+export const personOnly = (id: string) => ({
+  drafts: draftsAskedOf([draftKey("person", id)]),
 });
-
-export const personOnly = only("people");
-export const listOnly = only("lists");
+export const listOnly = (id: string) => ({
+  drafts: draftsAskedOf([draftKey("list", id)]),
+});
 
 // Expects a request sent from the page to have been done, naming its answer where it wasn't.
 export const ok = async (sent: Promise<{ ok: boolean; body: unknown }>) => {
