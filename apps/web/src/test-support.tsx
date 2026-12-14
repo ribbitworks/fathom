@@ -566,17 +566,6 @@ export async function undoWithKeys(fetch: ReturnType<typeof serverAnswers>) {
   });
 }
 
-// The tooltip shown while the pointer is over an element, read once it opens and closed again.
-export async function tipOn(element: HTMLElement): Promise<string | null> {
-  await userEvent.hover(element);
-  const tip = (await screen.findByRole("tooltip")).textContent;
-  await userEvent.unhover(element);
-  await waitFor(() => {
-    expect(screen.queryByRole("tooltip")).toBeNull();
-  });
-  return tip;
-}
-
 export const waiting = {
   state: "waiting" as const,
   madeBy: "Fictional Maker",

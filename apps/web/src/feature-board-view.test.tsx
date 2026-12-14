@@ -6,7 +6,8 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { featureDraft, tipOn } from "./test-support.tsx";
+import { featureDraft } from "./test-support.tsx";
+import { tipOn } from "./test-tips.tsx";
 import {
   size,
   ids,

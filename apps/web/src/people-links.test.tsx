@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for web link columns on the People page, with the server's responses simulated: a link in
-// its cell and in its person's menu, editing and clearing it, pasting addresses into new rows, a
-// drafted link beside its live one, and adding a web link column with its visibility. The link
-// components alone are tested in link-field.test.tsx.
+// its cell and menu, editing, clearing and pasting it, a drafted link beside its live one, and a
+// new web link column with its visibility. The link components alone are in link-field.test.tsx.
 
 import {
   act,
@@ -20,6 +19,7 @@ import {
   fictionalUser,
   undoWithKeys,
 } from "./test-support.tsx";
+import { tipOn } from "./test-tips.tsx";
 import { cell, discardFirstDraft, peopleOpener } from "./test-people-cells.tsx";
 
 const s1 = "00000000-0000-4000-8000-000000000001";
@@ -469,10 +469,11 @@ describe("a web link column", () => {
     expect(within(heading).getByText(", Confidential")).toBeTruthy();
     const symbol = heading.querySelector("[class*='classSymbol']");
     expect(symbol?.querySelector("svg")).not.toBeNull();
-    await userEvent.hover(symbol as HTMLElement);
-    expect((await screen.findByRole("tooltip")).textContent).toBe(
-      "Confidential",
-    );
+    // The closing dialog gives focus back to the heading, which would take the tip away again.
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    expect(await tipOn(symbol as HTMLElement)).toBe("Confidential");
   });
 
   it("offers no change of class to a role without Classify data, nor a class for a new column", async () => {
