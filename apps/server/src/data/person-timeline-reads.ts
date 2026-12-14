@@ -11,6 +11,7 @@ import {
   featureTeams,
   listItems,
   people,
+  inChunks,
   plannedHires,
   readInChunks,
   reportingLines,
@@ -38,6 +39,7 @@ import {
   type TimelineSources,
 } from "./person-timeline.ts";
 import { plansLine } from "./planned-lines.ts";
+import { readFillsBy } from "./hire-reads.ts";
 import { readKeyNumbers } from "./record-keys.ts";
 import { readTimeZone } from "./settings.ts";
 import {
@@ -324,23 +326,10 @@ async function teamsOf(
   );
 }
 
-// The planned hires each person filled, each on the day its fill was last approved, for a role that
-// sees the hiring plan.
-async function fillsOf(
-  reader: Transaction,
-  actor: Actor,
-  ids: readonly string[],
-  timeZone: string,
-): Promise<Map<string, TimelineSources["fills"]>> {
-  if (!seesHiringPlan(actor)) return new Map();
-  const hires = await reader
-    .select({ id: plannedHires.id, filledBy: plannedHires.filledBy })
-    .from(plannedHires)
-    .where(inArray(plannedHires.filledBy, [...ids]));
-  if (hires.length === 0) return new Map();
-  const hireIds = hires.map(({ id }) => id);
-  const filledBy = new Map(hires.map(({ id, filledBy: by }) => [id, by]));
-  const approvals = await reader
+// The approvals filling each of the planned hires given with the person who fills it now, earliest
+// first.
+const approvalsFilling = (reader: Transaction, hireIds: readonly string[]) =>
+  reader
     .select({
       hireId: changes.recordId,
       madeAt: changeSets.madeAt,
@@ -357,14 +346,32 @@ async function fillsOf(
     .where(
       and(
         eq(changes.recordType, "planned-hire"),
-        inArray(changes.recordId, hireIds),
+        inArray(changes.recordId, [...hireIds]),
         eq(changes.field, "filledBy"),
         eq(changes.draft, false),
         eq(changeSets.kind, "approval"),
       ),
     )
     .orderBy(changeSets.madeAt);
-  // Earliest first, so each hire is left with its latest approval filling it with its person.
+
+// The planned hires each person filled, each on the day its fill was last approved, for a role that
+// sees the hiring plan.
+async function fillsOf(
+  reader: Transaction,
+  actor: Actor,
+  ids: readonly string[],
+  timeZone: string,
+): Promise<Map<string, TimelineSources["fills"]>> {
+  if (!seesHiringPlan(actor)) return new Map();
+  const filledBy = await readFillsBy(reader, ids);
+  if (filledBy.size === 0) return new Map();
+  const hireIds = [...filledBy.keys()];
+  const approvals: { hireId: string; madeAt: Date }[] = [];
+  for (const chunk of inChunks(hireIds)) {
+    approvals.push(...(await approvalsFilling(reader, chunk)));
+  }
+  // Earliest first for each hire, all of whose approvals one chunk holds, so each is left with its
+  // latest approval filling it with its person.
   const latest = new Map(
     approvals.map(({ hireId, madeAt }) => [hireId, madeAt] as const),
   );

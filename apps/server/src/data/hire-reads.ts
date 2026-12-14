@@ -10,6 +10,7 @@ import {
   people,
   plannedHires,
   type Reader,
+  readInChunks,
 } from "@fathom/db";
 import {
   columnValuesIn,
@@ -22,7 +23,7 @@ import {
   seesEmployment,
   unseenMark,
 } from "@fathom/shared";
-import { eq, inArray } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { type Actor, requirePermission, seesSensitivity } from "../access.ts";
 import { columnsWithAdded } from "./added-columns.ts";
 import {
@@ -532,6 +533,21 @@ export interface HireFacts {
   shownId: string;
   position: string;
 }
+
+// The planned hires filled by any of the people given, each with the person who filled it, by hire.
+export const readFillsBy = (
+  reader: Reader,
+  personIds: readonly string[],
+): Promise<Map<string, string>> =>
+  readInChunks(personIds, (chunk) =>
+    reader
+      .select({
+        id: plannedHires.id,
+        value: sql<string>`${plannedHires.filledBy}`,
+      })
+      .from(plannedHires)
+      .where(inArray(plannedHires.filledBy, chunk)),
+  );
 
 // The planned hires given, with what the rules need: the month each is expected, whether it is
 // filled, and what it is called where its position is not shown, and its name, ID and position's
