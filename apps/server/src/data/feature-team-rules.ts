@@ -27,8 +27,8 @@ export type Person = Recorded & {
   left: boolean;
 };
 
-// A planned hire on feature teams, or leading one, from the first day of the month it's expected, as
-// allocations count it. It has no start or end date, so it is never hidden as not started or left.
+// A planned hire on feature teams, or leading one, from the first day of its own month, as allocations
+// count it and as a reader not shown its fill is told it, which a filled hire leads from as well. It has no start or end date, so it is never hidden as not started or left.
 // Its name, ID and position's label name it as People does.
 export interface PlannedHire {
   kind: "planned-hire";
@@ -94,6 +94,22 @@ export function leadDayFields(
       };
 }
 
+// The filled planned hires given that are made leads, each with the person who fills it, whom
+// approving it carries their leads to as approving the fill did.
+export function filledLeads(
+  leadIds: readonly (string | null)[],
+  everyone: Everyone,
+): Map<string, string> {
+  const filled = new Map<string, string>();
+  for (const id of leadIds) {
+    const member = id === null ? undefined : everyone.get(id);
+    if (member?.kind === "planned-hire" && member.filledBy !== null) {
+      filled.set(String(id), member.filledBy);
+    }
+  }
+  return filled;
+}
+
 // Whether a fill has its person lead a team after their end date.
 export const leadsAfterEnd = (
   leads: readonly { leadId: string | null; fromDate: string }[],
@@ -135,20 +151,19 @@ export function nameIsTaken(
 }
 
 // Why a planned hire can't lead a team: it is filled, so its person takes its place, or a draft
-// removes it; undefined when it can. A reader told neither why is told only that it can't: one who
-// doesn't see Personal details isn't shown a fill before its person starts, and one who doesn't see
-// the hiring plan isn't shown its drafts.
+// removes it; undefined when it can. A reader not shown the fill may choose a filled hire as for an
+// unfilled one, since a refusal would tell of the fill; approving it hands the lead to its person
+// as approving a fill does. A reader who doesn't see the hiring plan isn't shown its drafts, so is
+// told only that it can't.
 export function plannedHireRefusal(
   hire: PlannedHire,
   sees: { fill: boolean; drafts: boolean },
 ): string | undefined {
-  const cantLead = "This planned hire can't lead a team.";
-  if (hire.filledBy !== null) {
-    return sees.fill
-      ? "This planned hire has been filled. Choose the person who filled it."
-      : cantLead;
+  if (hire.filledBy !== null && sees.fill) {
+    return "This planned hire has been filled. Choose the person who filled it.";
   }
   if (!hire.removing) return undefined;
+  const cantLead = "This planned hire can't lead a team.";
   return sees.drafts
     ? "This planned hire is drafted to be removed, so it can't lead a team."
     : cantLead;

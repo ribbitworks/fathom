@@ -3,7 +3,13 @@
 // Deciding feature teams' drafts: checking the Approver may see them, then approving them, making
 // the live teams and their leads, or rejecting them. Part of the data access layer.
 
-import { drafts, featureTeamLeads, featureTeams, inChunks } from "@fathom/db";
+import {
+  drafts,
+  featureTeamLeads,
+  featureTeams,
+  inChunks,
+  people,
+} from "@fathom/db";
 import { seesEmployment } from "@fathom/shared";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { type Actor, mostSensitive, requirePermission } from "../access.ts";
@@ -31,6 +37,7 @@ import {
   type DayRefusal,
   type DayRefusals,
   type Everyone,
+  filledLeads,
   isPlannedHire,
   leadDaysChecked,
   type LeadDay,
@@ -46,6 +53,7 @@ import {
 import { text } from "./reporting.ts";
 import { refuseOutsideEmployment } from "./feature-team-days.ts";
 import { teamChanges } from "./feature-teams.ts";
+import { carryLeadsOnFill, type Filler } from "./feature-team-fills.ts";
 
 const nameIn = (everyone: Everyone, memberId: string) =>
   String(everyone.get(memberId)?.preferredName);
@@ -100,6 +108,50 @@ const leadColumns = (leadId: string | null, everyone: Everyone) =>
   leadId !== null && isPlannedHire(everyone, leadId)
     ? { leadId: null, leadPlannedHireId: leadId }
     : { leadId, leadPlannedHireId: null };
+
+// A filled hire made a lead leads until its person starts, and they from then, as approving its fill
+// carries its leads. An Approver not shown the fill isn't told who fills it, only that the hire can't
+// lead from that day.
+async function carryFilledLeads(
+  transaction: Transaction,
+  actor: Actor,
+  filled: ReadonlyMap<string, string>,
+  today: string,
+): Promise<Change[]> {
+  const fillers = new Map<string, Filler>();
+  for (const chunk of inChunks([...new Set(filled.values())])) {
+    for (const filler of await transaction
+      .select({
+        id: people.id,
+        name: people.preferredName,
+        startDate: people.startDate,
+        endDate: people.endDate,
+      })
+      .from(people)
+      .where(inArray(people.id, chunk))) {
+      fillers.set(filler.id, filler);
+    }
+  }
+  const refusal = seesEmployment(actor)
+    ? undefined
+    : "A planned hire in this draft can't lead from its day; reject the draft so it can be changed";
+  const made: Change[] = [];
+  for (const [hireId, fillerId] of filled) {
+    // A person who fills a hire can't be removed, so its filler is there.
+    const filler = fillers.get(fillerId) as Filler;
+    made.push(
+      ...(await carryLeadsOnFill(
+        transaction,
+        actor,
+        hireId,
+        filler,
+        today,
+        refusal,
+      )),
+    );
+  }
+  return made;
+}
 
 // Checks the actor may approve or reject the drafts of the teams asked for, and reads them with the
 // teams as they are live and everyone they name. A draft holding Personal days, or changing
@@ -230,6 +282,17 @@ export async function approveTeamsIn(
         },
       });
   }
+  made.push(
+    ...(await carryFilledLeads(
+      transaction,
+      actor,
+      filledLeads(
+        leadRecords.map(({ leadPlannedHireId }) => leadPlannedHireId ?? null),
+        everyone,
+      ),
+      today,
+    )),
+  );
   for (const chunk of inChunks([...ids])) {
     await transaction
       .delete(drafts)

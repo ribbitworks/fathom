@@ -58,7 +58,7 @@ import {
   teamSight,
   withoutLeavers,
 } from "./feature-team-sight.ts";
-import { recordType as hireRecordType } from "./hire-fields.ts";
+import { expectedShown, recordType as hireRecordType } from "./hire-fields.ts";
 import { hiresOf } from "./hire-reads.ts";
 import { notStarted } from "./people-reads.ts";
 import { type KeyNumbers, keyNumberOf, readKeyNumbers } from "./record-keys.ts";
@@ -371,7 +371,7 @@ export async function readMembers(
       name: hire.name,
       shownId: hire.shownId,
       position: hire.position,
-      firstDay: `${hire.expected}-01`,
+      firstDay: `${expectedShown(hire, day, false).expected}-01`,
       targetDate: hire.targetDate,
       fillerStart: hire.fillerStart,
       filledBy: hire.filledBy,
