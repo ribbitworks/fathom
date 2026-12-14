@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
+  againstReference,
   failures,
   judge,
   judgeTwice,
@@ -48,9 +49,34 @@ test("takes the runner's speed for first paints and for actions as the middle of
   assert.deepEqual(runnerSpeed(timed, {}), {});
 });
 
+test("holds an action to its base, not its reference, while the base is above its reference by less than is allowed", () => {
+  const cases = [
+    ["both within", 100, 120, "within"],
+    ["the change above, the base within", 100, 151, "above"],
+    ["both above, level", 140, 160, "base above"],
+    [
+      "both above, the change slower past the allowance",
+      140,
+      191,
+      "base above",
+    ],
+    ["the base past its reference too", 151, 155, "above"],
+  ];
+  for (const [what, before, after, standing] of cases)
+    assert.equal(againstReference(before, after, 100), standing, what);
+  assert.equal(againstReference(140, 191, undefined), "within");
+  const levelOverBase = judge(action([140], [160], 200), 100);
+  assert.equal(levelOverBase.aboveReference, false);
+  assert.equal(levelOverBase.baseAboveReference, true);
+  assert.equal(failures([levelOverBase]).length, 0);
+  const slowerOverBase = judge(action([140], [191], 200), 100);
+  assert.equal(slowerOverBase.slower, true);
+  assert.equal(failures([slowerOverBase]).length, 1);
+});
+
 test("fails an action past its reference at the runner's speed by more than 50 ms or 5%, however close to the base", () => {
   const reference = { "Open a row's menu": 100 };
-  const creeping = action([140], [160], 200);
+  const creeping = action([155], [160], 200);
   const [past] = judgeTwice([creeping], [], {
     reference,
     speeds: { actions: 1 },
@@ -93,7 +119,7 @@ test("holds a second set of times to its reference at the first set's speeds", (
     reference: { "Open a row's menu": 100 },
     speeds: { actions: 1 },
   };
-  const creeping = action([140], [160], 200);
+  const creeping = action([155], [160], 200);
   const steady = action([140], [145], 200);
   assert.equal(failures(judgeTwice([creeping], [creeping], judging)).length, 1);
   const [again] = judgeTwice([creeping], [steady], judging);
@@ -145,6 +171,7 @@ test("reports each action's times, reference, budget and result", () => {
   const timed = [
     action([50], [120]),
     action([150], [151]),
+    action([105], [115], 200),
     action([50], [50.4]),
     { ...action([50], [50]), name: "Close a row's menu" },
   ];
@@ -162,6 +189,7 @@ test("reports each action's times, reference, budget and result", () => {
   ]);
   assert.deepEqual(report(verdicts, speeds).split("\n").slice(5), [
     "| Open a row's menu | 150 ms | 151 ms | 60 ms | 100 ms | **Fails:** above its reference |",
+    "| Open a row's menu | 105 ms | 115 ms | 60 ms | 200 ms | Passes; level with the base, which is above its reference |",
     "| Open a row's menu | 50 ms | 50 ms | 60 ms | 100 ms | Passes |",
     "| Close a row's menu | 50 ms | 50 ms | none | 100 ms | **Fails:** no reference |",
   ]);
