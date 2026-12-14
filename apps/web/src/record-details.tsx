@@ -62,7 +62,8 @@ export function RecordPanel({
   subtitle?: ReactNode;
   narrow: boolean;
   draft?: DraftLike | undefined;
-  // The record's draft, whatever the view, which marks its name where it changes it.
+  // The record's draft, whatever the view, which marks its name where it changes it, or its colour
+  // where the name shows one.
   nameDraft?: Parameters<typeof DraftedValue>[0]["draft"];
   facts?: ReactNode;
   onClose: () => void;
@@ -84,7 +85,11 @@ export function RecordPanel({
       actions={menu}
       marked={(heading) => (
         <DraftedItem draft={draft} facts={facts}>
-          <DraftedValue draft={nameDraft} fields={["name"]} named="Name">
+          <DraftedValue
+            draft={nameDraft}
+            fields={colour === null ? ["name"] : ["name", "colour"]}
+            named="Name"
+          >
             <ColouredName colour={colour}>{heading}</ColouredName>
           </DraftedValue>
         </DraftedItem>

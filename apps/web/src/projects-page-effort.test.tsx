@@ -5,7 +5,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { composingKeys, recordCell } from "./test-support.tsx";
+import { composingKeys, recordCell, recordDraft } from "./test-support.tsx";
 import {
   addingAnswer,
   saved,
@@ -163,6 +163,31 @@ describe("the Features page", () => {
           "data-inherit",
         ),
       ).toBe(true);
+    });
+
+    it("spells the unit out on the details' Live line, as on the estimate above it", async () => {
+      await open(
+        featurePlan({
+          features: [
+            {
+              ...first,
+              estimateHours: 720,
+              draft: recordDraft({
+                action: "changed",
+                changed: ["estimateHours"],
+                live: { estimateHours: 640 },
+              }),
+            },
+          ],
+        }),
+        {},
+        `/features?open=${first.id}`,
+      );
+      const details = await screen.findByRole("region", {
+        name: "Fictional First",
+      });
+      expect(within(details).getByText("720 hours")).not.toBeNull();
+      expect(within(details).getByText("640 hours")).not.toBeNull();
     });
 
     it("gives only the hours in the details when the table shows hours", async () => {

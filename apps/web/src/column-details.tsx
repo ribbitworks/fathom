@@ -221,7 +221,12 @@ function changedOf(
   const emptyLive = isEmpty(live) ? liveSide : undefined;
   const liveFilledIn =
     emptyLive && standInInView(emptyLive.column, units, emptyLive.record);
-  return { live, draft, liveFilledIn };
+  // An amount's live value spells its unit out, as the value above it does, read from the record
+  // with the live values its draft holds.
+  const liveContent = isEmpty(live)
+    ? undefined
+    : inUnitsWords(column, units, { ...record, ...draft.live });
+  return { live, draft, liveFilledIn, liveContent };
 }
 
 function DetailRow<Change>({

@@ -244,7 +244,7 @@ describe("a proposal's Effort", () => {
   it("shows no features' total under a drafted typed one whose live one is typed too", async () => {
     await openPage(inDays(`&open=${proposalId}`), typedOver(1600));
     const effort = await effortRow();
-    expect(effort.textContent).toContain("1,600 h, live");
+    expect(effort.textContent).toContain("200 person-days (1,600 hours), live");
     expect(effort.textContent).not.toContain("Features:");
   });
 
