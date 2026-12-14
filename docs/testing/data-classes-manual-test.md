@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/shared/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/administration.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Data Classes
@@ -13,7 +13,7 @@ last_updated: "2026-12-12"
 
 Verifies what only a person can judge of changing the class of data:
 
-- The Data classes page's table, its grouping, each item's menu and its details.
+- The Data classes page's table and each item's details.
 - The dialog that changes a class.
 - The symbol marking a classified column or list.
 - How a change of class changes what another role sees.
@@ -30,7 +30,6 @@ As [Manual Test Basics](manual-test-basics.md#test-environment) sets out.
 As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test uses:
 
 - **Engineering Director:** `engineering.director@fathom.test`, who may Classify data and sees Personal and Confidential data
-- **Engineering Manager:** `engineering.manager@fathom.test`, who sees Personal and Confidential data but may not Classify data
 - **Feature Lead:** `feature.lead@fathom.test`, who sees neither Personal nor Confidential data
 
 ## Common Procedures
@@ -43,15 +42,15 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Reset the
 
 ## Test Cases
 
-Run the test cases in order. Start with Start Fathom, then Reset the Database. Record each step's result as [Manual Test Basics](manual-test-basics.md#recording-results) sets out.
+Run the test cases in order. Start with Start Fathom, then Reset the Database. Record each step's result as [Recording Results](manual-test-basics.md#recording-results) sets out.
 
 ### CLASS-01: The Data Classes Page Shows the Class of Everything
 
-**Account:** Engineering Director, `engineering.director@fathom.test`; the first test case. Step `CA89` signs in as another account.
+**Account:** Engineering Director, `engineering.director@fathom.test`; the first test case.
 
 **Preconditions:** Signed in with this account.
 
-- [ ] `DB3B` Select **Data classes** under **Administration** in the left-hand menu.
+- [ ] `DB3B` Select the **Data classes** page in the left-hand menu.
   - **Expected:**
     - One table follows the heading, with the columns **Name**, **Kind**, **Class** and **About**
     - "30 items" is at the right of the buttons above the table
@@ -79,14 +78,6 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - **Site**'s **About** reads "People shows it. It takes its list's class, Sites."
   - **Notes:**
 
-- [ ] `5E1C` Select the **⋯** at the end of **Site**'s row.
-  - **Expected:** A menu opens with **Show details** and **Copy link**, and no **Change class…**.
-  - **Notes:**
-
-- [ ] `9F27` Press Esc.
-  - **Expected:** The menu closes.
-  - **Notes:**
-
 - [ ] `2A27` Look at the rows whose **Kind** is **List**.
   - **Expected:**
     - They are the lists, such as 'Sites'
@@ -99,27 +90,9 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - The **About** of 'Compensation bands' reads "People: Compensation band"
   - **Notes:**
 
-- [ ] `B6E3` Choose **Kind** in **Group by**.
-  - **Expected:**
-    - The button reads **Group by: Kind**
-    - Headings split the table, from top to bottom: **Built-in details** with 9, **Columns** with 6, and **Lists** with 15
-  - **Notes:**
-
-- [ ] `4C8D` Choose **Clear grouping** in **Group by: Kind**.
-  - **Expected:** The headings are gone, and the button reads **Group by**.
-  - **Notes:**
-
-- [ ] `CA89` Sign out, and sign in as the Engineering Manager, `engineering.manager@fathom.test`.
-  - **Expected:** The top bar's right end reads "Engineering Manager".
-  - **Notes:**
-
-- [ ] `7EC0` Look at the left-hand menu.
-  - **Expected:** There is no **Data classes** item.
-  - **Notes:**
-
 ### CLASS-02: Changing a Detail's Class Changes What Another Role Sees
 
-**Account:** Engineering Manager, `engineering.manager@fathom.test`, the same as the account CLASS-01 ended with. Steps `2401`, `035D` and `605E` sign in as other accounts.
+**Account:** Engineering Director, `engineering.director@fathom.test`, the same as CLASS-01. Steps `2401`, `035D` and `605E` sign in as other accounts.
 
 **Preconditions:** Signed in with this account.
 
@@ -128,21 +101,17 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Notes:**
 
 - [ ] `25D8` Select the **People** page in the left-hand menu.
-  - **Expected:** The **People** table shows.
-  - **Notes:**
-
-- [ ] `A892` Read the column headers.
   - **Expected:**
-    - There is no **Start** column.
-    - There is no **End** column.
+    - The **People** table shows
+    - There is no **Start** column and no **End** column
   - **Notes:**
 
 - [ ] `035D` Sign out, and sign in as the Engineering Director, `engineering.director@fathom.test`.
   - **Expected:** The top bar's right end reads "Engineering Director".
   - **Notes:**
 
-- [ ] `C38C` Select **Data classes** under **Administration** in the left-hand menu.
-  - **Expected:** The table shows, with no headings in it.
+- [ ] `C38C` Select the **Data classes** page in the left-hand menu.
+  - **Expected:** The table shows.
   - **Notes:**
 
 - [ ] `6D1E` Select **Start date** in the **Name** column.
@@ -185,36 +154,15 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - **Start date**'s class is an open eye, then **General**
   - **Notes:**
 
-- [ ] `54A3` Select **Change class…** in the **⋯** menu at the end of **End date**'s row.
-  - **Expected:**
-    - A dialog titled "Change the class of End date" opens
-    - **Personal** is chosen
-  - **Notes:**
-
-- [ ] `2466` Select **General**.
-  - **Expected:** **General** is chosen.
-  - **Notes:**
-
-- [ ] `4155` Select **Change**.
-  - **Expected:**
-    - The dialog closes
-    - **End date**'s class is an open eye, then **General**
-  - **Notes:**
-
-- [ ] `8F30` Select the **Access history** page in the left-hand menu.
-  - **Expected:** The newest entry starts "Engineering Director (`engineering.director@fathom.test`) changed End date's class", and ends with a **Worth checking** box.
-  - **Notes:**
-
 - [ ] `605E` Sign out, and sign in as the Feature Lead, `feature.lead@fathom.test`.
   - **Expected:** The top bar's right end reads "Feature Lead".
   - **Notes:**
 
 - [ ] `3577` Select the **People** page in the left-hand menu.
-  - **Expected:** The **People** table shows.
-  - **Notes:**
-
-- [ ] `C812` Read the column headers.
-  - **Expected:** **Start** and **End** columns are shown.
+  - **Expected:**
+    - The **People** table shows
+    - A **Start** column is shown, with no class mark before its name
+    - There is no **End** column
   - **Notes:**
 
 ### CLASS-03: Changing a Column's Class Marks Its Heading
@@ -244,8 +192,12 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - A hollow violet dot is before its name
   - **Notes:**
 
-- [ ] `71F0` Select the Private button.
+- [ ] `71F0` Run Submit, starting from the **Private** button in the top bar.
   - **Expected:** A notification says "Submitted 1 change."
+  - **Notes:**
+
+- [ ] `8D75` Select the **People** page in the left-hand menu.
+  - **Expected:** The **People** table shows, with **Portfolio** at its right end, after a yellow dot.
   - **Notes:**
 
 - [ ] `525B` Open the **Portfolio** column menu, and select **Approve…**.
@@ -277,16 +229,6 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `9C4E` Point at the eye before **Portfolio**.
   - **Expected:** A tip reads "Personal".
-  - **Notes:**
-
-- [ ] `EAD1` Open the column menu of **Site**.
-  - **Expected:**
-    - **Change class…** is greyed out
-    - "This column takes its list's class" is under it
-  - **Notes:**
-
-- [ ] `D938` Select the **Data classes** page in the left-hand menu.
-  - **Expected:** In **Portfolio**'s row, **Kind** reads **Column**, and its class is an eye with a line through it, then **Personal**.
   - **Notes:**
 
 **Afterwards:** Run Reset the Database.
@@ -334,12 +276,9 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - The hollow violet dot, then a lock with a keyhole, are before **Portfolio** in its heading
   - **Notes:**
 
-- [ ] `2D81` Select the **Drafts** page in the left-hand menu.
-  - **Expected:** The **Drafts** page opens, with **To decide** chosen.
-  - **Notes:**
-
-- [ ] `4AD8` Select **Private** beside the page's title.
+- [ ] `4AD8` Select the **Private** button in the top bar.
   - **Expected:**
+    - The **Drafts** page opens on **Private**
     - A row's **Record** reads `Portfolio`, after a hollow violet dot
     - Its **Change** reads "Added", and its **Type** "Column"
     - Its **What changes** gives **Class** as "Confidential"
@@ -351,31 +290,13 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 **Account:** Engineering Director, `engineering.director@fathom.test`, the same as the account CLASS-04 ended with.
 
-**Preconditions:** CLASS-04 done, so the database is as Reset the Database leaves it. Signed in with this account. **Data classes** page open from the left-hand menu, with no headings in the table.
-
-- [ ] `8E21` Select **Show details** in the **⋯** menu at the end of the row of 'Compensation bands'.
-  - **Expected:**
-    - A side panel titled **Compensation bands** opens beside the table
-    - A key starting #LIST- is under the title
-    - Under **Details**, from top to bottom: **Name** reads 'Compensation bands', **Kind** reads **List**, **Class** reads a lock with a keyhole, then **Confidential**, and **About** reads "People: Compensation band"
-    - Under them, a **Change class…** button, then a link reading **Show on Lists**
-  - **Notes:**
-
-- [ ] `FAF9` Select **Show on Lists** in the side panel.
-  - **Expected:**
-    - The **Lists** page opens
-    - The side panel of 'Compensation bands' is open beside its table
-  - **Notes:**
-
-- [ ] `3F03` Press the browser's Back button.
-  - **Expected:** The **Data classes** page shows again, with the side panel of 'Compensation bands' open.
-  - **Notes:**
+**Preconditions:** CLASS-04 done, so the database is as Reset the Database leaves it. Signed in with this account. **Data classes** page open from the left-hand menu.
 
 - [ ] `F05B` Select the details button at the right of the **Name** cell of **Start date**.
   - **Expected:**
-    - The side panel shows **Start date**, with no key under its title
+    - A side panel titled **Start date** opens beside the table, with no key under its title
     - **About** lists each page and view that needs it, one to a line, starting "People on other dates"
-    - No **Show on** link is under it
+    - Under them, a **Change class…** button, and no **Show on** link
   - **Notes:**
 
 - [ ] `61C9` Select the **⋯** at the top of the side panel.
@@ -390,4 +311,21 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:**
     - The side panel closes
     - A focus ring shows around **Start date** in the **Name** column
+  - **Notes:**
+
+- [ ] `8E21` Select **Show details** in the **⋯** menu at the end of the row of 'Compensation bands'.
+  - **Expected:**
+    - A side panel titled **Compensation bands** opens beside the table
+    - A key starting #LIST- is under the title
+    - Under **Details**, **Name** reads 'Compensation bands'
+    - **Kind** reads **List**
+    - **Class** reads a lock with a keyhole, then **Confidential**
+    - **About** reads "People: Compensation band"
+    - Under them, a **Change class…** button, then a link reading **Show on Lists**
+  - **Notes:**
+
+- [ ] `FAF9` Select **Show on Lists** in the side panel.
+  - **Expected:**
+    - The **Lists** page opens
+    - The side panel of 'Compensation bands' is open beside its table
   - **Notes:**

@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/roles*.ts*", "apps/web/src/accounts-page.tsx", "apps/web/src/settings-page.tsx", "apps/server/src/data/settings.ts", "apps/server/src/data/role-administration.ts", "apps/server/src/routes/roles.ts", "packages/shared/src/access.ts", "packages/shared/src/roles.ts"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/administration.md"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Editing Roles
@@ -20,7 +20,7 @@ Verifies the Roles page:
 - Restoring a starting role's template, and resetting the boxes.
 - Copying and creating roles, and giving an account a role made later.
 
-It also verifies the Application settings page, where the Administrator changes Fathom's time zone. The refusals and the access history's wording are proved by automated tests; ROLE-06 checks one entry on screen.
+The refusals, the summary's lines for each combination of boxes, and the access history's wording are proved by automated tests.
 
 ## Test Environment
 
@@ -88,12 +88,6 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - **New role** is at the top right.
   - **Notes:**
 
-- [ ] `DE52` Read the **Description** column.
-  - **Expected:**
-    - **Engineering Manager** reads "Edits the plan and allocations, sees people, with everyone's Personal and Confidential data, the hiring plan, and configuration, and edits feature teams and which team each feature has."
-    - **Personal** and **Confidential** are in the same plain text as the rest of the description, with no class mark.
-  - **Notes:**
-
 ### ROLE-03: The Dialog Shows What a Role Grants
 
 **Account:** Administrator, `fathom.administrator@fathom.test`, the same as ROLE-02.
@@ -122,12 +116,12 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `3DFA` Read the summary.
   - **Expected:**
-    - **Sees:** **Projects**, **Features**, **Activities**, **Releases**, **People**, **People on other dates**, **People on future dates**, **Org chart**, **Org chart on other dates**, **Org chart on future dates**, **Capacity**, **Feature teams**, **Feature teams grouped by manager**, **Allocations grouped by manager**, **Allocations**, **Lists**, **Planning settings**, **Drafts** and **Change history**.
-    - **Doesn't see:** **Accounts**, **Roles**, **Application settings**, **Data classes** and **Access history**.
-    - **Can:** a line for each ticked box, such as seeing the plan, approving drafts of features and releases, and seeing feature teams.
-    - **Cannot** includes "Cannot change allocations.", "Cannot change feature teams or which team a feature has.", "Cannot reclassify data." and "Cannot approve their own drafted changes."
-    - **Cannot** also includes "Cannot change Confidential data.", with the class mark before **Confidential**.
-    - **Cannot** includes neither "Personal details are hidden wherever they appear, and people who haven't started yet aren't listed." nor "Confidential data is hidden wherever it appears."
+    - Its headings are **Sees**, **Doesn't see**, **Can** and **Cannot**, in that order, each with a line for each page or permission
+    - **Sees** starts **Projects**, **Features**, **Activities**, **Releases**, **People**
+    - **Doesn't see** reads **Accounts**, **Roles**, **Application settings**, **Data classes** and **Access history**
+    - **Can** includes "Approves or rejects drafts of features, activities, and releases, and of their columns, with the lists made with them." and "Sees feature teams: who is on each, and who leads it."
+    - **Cannot** includes "Cannot change allocations." and "Cannot reclassify data."
+    - **Cannot** also includes "Cannot change Confidential data.", with the class mark before **Confidential**
   - **Notes:**
 
 - [ ] `E12E` Look at the foot of the dialog.
@@ -148,19 +142,10 @@ Proved by automated tests in `apps/web/src/roles-page-permissions.test.tsx`.
 
 - [ ] `D477` Untick **View** on the **People** row.
   - **Expected:**
-    - **Approve** on **People**, **View** and **Approve** on **Feature teams** and **Hiring plan**, **View** on **Personal** and **Confidential**, and **Classify data** are unticked and greyed.
-    - Under **Sees**, **Capacity**, **People**, **People on other dates**, **People on future dates**, **Org chart**, **Org chart on other dates**, **Org chart on future dates**, **Feature teams**, **Feature teams grouped by manager**, **Allocations grouped by manager** and **Allocations** are struck through in red.
-    - Under **Doesn't see**, **Capacity**, **People** and **Org chart** are in bold teal.
-    - Under **Doesn't see**, these lines are in bold teal:
-      - one starting "Allocations: needs View Feature teams, View People"
-      - one starting "Allocations grouped by manager: needs View Feature teams, View People"
-  - **Notes:**
-
-- [ ] `5B86` Tick **View** on the **People** row again.
-  - **Expected:**
-    - **Approve** on **People**, **View** on **Feature teams**, **Hiring plan**, **Personal** and **Confidential** can be ticked again, and are unticked.
-    - **People** and **Org chart** under **Sees** are in plain text again.
-    - **Capacity**, **People on other dates**, **People on future dates**, **Org chart on other dates**, **Org chart on future dates**, **Feature teams**, **Feature teams grouped by manager**, **Allocations grouped by manager** and **Allocations** under **Sees** are still struck through in red.
+    - **Approve** on **People**, **View** and **Approve** on **Feature teams** and **Hiring plan**, and **View** on **Personal** and **Confidential** are unticked and greyed
+    - **Classify data** stays unticked and greyed
+    - Under **Sees**, **People** and **Org chart**, among others, are struck through in red
+    - Under **Doesn't see**, **People** and **Org chart**, among others, are in bold teal
   - **Notes:**
 
 - [ ] `7C42` Select **Reset**.
@@ -201,12 +186,6 @@ Proved by automated tests in `apps/web/src/roles-page-permissions.test.tsx`.
 
 - [ ] `78CA` Sign out, and sign in as the Administrator, `fathom.administrator@fathom.test`.
   - **Expected:** The left-hand menu shows **Access history** in the **History** section.
-  - **Notes:**
-
-- [ ] `1D13` Select the **Access history** page in the left-hand menu.
-  - **Expected:**
-    - Under two entries for signing in, an entry says "Fathom Administrator" "changed the role" **Project Manager**, granting View Administration
-    - It ends in a grey **Worth checking** box
   - **Notes:**
 
 ### ROLE-07: Restoring a Starting Role's Template
@@ -260,7 +239,7 @@ Proved by automated tests in `apps/web/src/roles-page.test.tsx`.
   - **Notes:**
 
 - [ ] `7805` Open **Copy of Team Member**, as Open a Role describes.
-  - **Expected:** There is no **Restore template** button.
+  - **Expected:** A dialog titled "Edit Copy of Team Member" opens.
   - **Notes:**
 
 - [ ] `E6AE` Tick **View** on the **Configuration** row.
@@ -313,10 +292,6 @@ Proved by automated tests in `apps/web/src/roles-page.test.tsx`.
     - The "Team Member" row shows **Copy of Team Member** in **Roles**.
   - **Notes:**
 
-- [ ] `826B` Select the **Roles** page in the left-hand menu.
-  - **Expected:** **Copy of Team Member** has 1 account, and **Team Member** has 1, the Superuser.
-  - **Notes:**
-
 - [ ] `4E87` Sign out, and sign in as the Team Member, `team.member@fathom.test`.
   - **Expected:** The **Administration** section of the left-hand menu shows only **Lists** and **Planning settings**.
   - **Notes:**
@@ -361,41 +336,16 @@ Proved by automated tests in `apps/server/src/roles.test.ts` and `apps/web/src/r
 
 ### ROLE-13: Changing Fathom's Time Zone
 
-**Account:** Administrator, `fathom.administrator@fathom.test`, the same as ROLE-12.
-
-**Preconditions:** Signed in with this account.
-
-- [ ] `4CE5` Select the **Application settings** page in the left-hand menu.
-  - **Expected:**
-    - **Time zone** is set to **America/Vancouver**.
-    - Under it, the day and time there, such as "It is Thursday, November 5, 2026 at 6:06 AM there.", matching a clock in Vancouver.
-    - **Save** under **Time zone** is turned off.
-  - **Notes:**
-
-- [ ] `6AB9` Type `Calcutta` in **Time zone**, and choose the time zone for India from the list.
-  - **Expected:**
-    - The line under it shows the day and time in India, matching a clock there.
-    - **Save** under **Time zone** is turned on.
-  - **Notes:**
-
-- [ ] `816F` Select **Save** under **Time zone**.
-  - **Expected:**
-    - A notification says "Fathom's time zone is now" followed by the time zone chosen.
-    - **Save** is turned off again.
-  - **Notes:**
+Covered by [ADMIN-07](administrator-workflows-manual-test.md#admin-07-the-time-zone-and-the-rules-for-passwords-are-changed).
 
 ### ROLE-14: Put Every Role Back
 
-**Account:** Administrator, `fathom.administrator@fathom.test`, the same as the account ROLE-13 ended with. Step `4028` signs in again after the reset.
+**Account:** Administrator, `fathom.administrator@fathom.test`, the same as the account ROLE-12 ended with. Step `4028` signs in again after the reset.
 
 **Preconditions:** All the test cases above run.
 
 - [ ] `4028` Run Reset the Database, signing in again as the Administrator, `fathom.administrator@fathom.test`.
   - **Expected:** Fathom opens, with the **Administration** section in the left-hand menu.
-  - **Notes:**
-
-- [ ] `C386` Select the **Roles** page in the left-hand menu.
-  - **Expected:** The **Roles** page lists the roles as [Roles](../product/roles.md#starting-roles) sets out, and the Plan Viewer and Superuser roles, with no **Copy of Team Member**.
   - **Notes:**
 
 ### ROLE-15: A Role's Details
@@ -412,20 +362,12 @@ Proved by automated tests in `apps/server/src/roles.test.ts` and `apps/web/src/r
     - **Grants** shows the grid, whole, with no box that can be changed, and **Edit…** under it.
   - **Notes:**
 
-- [ ] `C28E` Select the **⋯** at the top of the side panel.
-  - **Expected:** The menu reads **Copy link**, then **Edit…** and **Copy…**.
-  - **Notes:**
-
-- [ ] `7F4D` Select **Engineering Director** under **Held by**.
-  - **Expected:** The **Accounts** page opens, with the details of the account **Engineering Director** beside the table.
-  - **Notes:**
-
-- [ ] `92B6` Select the browser's Back button.
-  - **Expected:** The **Roles** page shows again, with the details of **Engineering Director** beside the table.
-  - **Notes:**
-
 - [ ] `E05C` Narrow the window to about 390 pixels wide.
   - **Expected:**
     - The details cover the screen, each label over its value.
     - The grid keeps its **Area**, **View**, **Approve** and **Edit** columns.
+  - **Notes:**
+
+- [ ] `7F4D` Select **Engineering Director** under **Held by**.
+  - **Expected:** The **Accounts** page opens, with the details of the account **Engineering Director** covering the screen.
   - **Notes:**

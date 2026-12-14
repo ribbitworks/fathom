@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["packages/shared/src/access.ts", "packages/shared/src/page-access.ts", "apps/web/src/layout.tsx", "apps/web/src/router.tsx", "apps/web/src/signed-in-route.tsx", "apps/web/src/plan-routes.tsx", "apps/web/src/*-page.tsx", "apps/server/src/access.ts", "apps/server/src/data/**", "apps/server/src/routes/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/testing/roles-manual-test.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: What Each Permission Allows
@@ -94,7 +94,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - **New person** is at the top right, with **New column** beside it
   - **Notes:**
 
-- [ ] `1B51` Search for 'Max Munk'.
+- [ ] `1B51` Search for `Max Munk`.
   - **Expected:**
     - One row has 'Max Munk' in its **Name** cell
     - Its **Compensation band** cell reads 'Band 5'
@@ -110,7 +110,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:** The cell reads 'Band 6', with a hollow violet dot before it.
   - **Notes:**
 
-- [ ] `D42A` Search for 'Backend engineer 2'.
+- [ ] `D42A` Search for `Backend engineer 2`.
   - **Expected:** One row has 'Backend engineer 2' in its **Name** cell.
   - **Notes:**
 
@@ -148,7 +148,7 @@ Covered by [PERM-05](#perm-05-edit-people-changes-people-their-classified-values
   - **Expected:** The **Drafts** page opens, with **To decide** chosen beside the page's title.
   - **Notes:**
 
-- [ ] `A824` Type `Skills` in the search box.
+- [ ] `A824` Search for `Skills`.
   - **Expected:**
     - A row's **Record** reads 'Silje Holm-Schrøder', with a tick box before it
     - Its **What changes** reads **Skills** filled in: `Rust`

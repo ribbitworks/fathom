@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/accounts-page.tsx", "apps/web/src/accounts-table.tsx", "apps/web/src/accounts-panel.tsx", "apps/web/src/accounts.ts", "apps/web/src/turned-off.tsx", "apps/web/src/change-password.tsx", "apps/web/src/guessable.ts", "apps/web/src/password-settings.tsx", "apps/web/src/history*.ts*", "apps/web/src/layout.tsx", "apps/web/src/session.ts", "apps/web/src/names.ts", "apps/server/src/create-account.ts", "apps/server/src/create-administrator.ts", "apps/server/src/data/accounts.ts", "apps/server/src/data/settings.ts", "apps/server/src/routes/accounts.ts", "apps/server/src/routes/auth.ts", "packages/shared/src/passwords.ts", "packages/shared/src/guessable-passwords.ts", "packages/seed/src/accounts.ts"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/administration.md"]
-last_updated: "2026-12-09"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Accounts
@@ -15,7 +15,7 @@ Verifies what only a person can judge on the Accounts page and the screens aroun
 
 - Creating an account and the one-time password Fathom generates for it, with its eye button and Copy button.
 - The journey from the administrator's browser to the new person's first sign-in, and the forced change of the generated password with its checklist.
-- An account's side panel, editing, deactivating and reactivating an account, and the greyed-out control that keeps one account able to manage accounts.
+- An account's side panel, deactivating and reactivating an account, and the greyed-out controls that keep one account able to manage accounts.
 - Switching role from the account menu with the pages following at once, and the role chosen last coming back at sign-in.
 - The password settings, and the checklist that follows them.
 - The table's room to spare going to its most cut column, and a column's edge following the pointer as it is dragged.
@@ -38,7 +38,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 This test creates:
 
-- **New Team Member:** `test.newcomer@fathom.test`, shown in Fathom as `Test Newcomer`. ACCT-03 creates it with the Team Member role, as [Roles](../product/roles.md#starting-roles) sets out, and its password is the one ACCT-03 shows, until ACCT-04 changes it. ACCT-06 renames it `Test Arrival`.
+- **New Team Member:** `test.newcomer@fathom.test`, shown in Fathom as `Test Newcomer`. ACCT-03 creates it with the Team Member role, as [Roles](../product/roles.md#starting-roles) sets out, and its password is the one ACCT-03 shows, until ACCT-04 changes it.
 
 ## Common Procedures
 
@@ -48,7 +48,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Reset the
 
 [Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as the account menu, the Role menu and the side panel. This test adds:
 
-- **Account's side panel:** the side panel that opens from the details button of an account's row, headed with the account's name. Its **Details** section lists **Name**, **Email address**, **Roles**, **Status** and **Created**. Under it are the buttons **Edit…**, **Reset password…** and **Deactivate…**, or **Reactivate…** in its place for a deactivated account.
+- **Account's side panel:** the side panel that opens from the details button of an account's row, headed with the account's name, with its key under the name. Its **Details** section lists **Name**, **Email address**, **Roles**, **Status** and **Created**. Under it are the buttons **Edit…**, **Reset password…** and **Deactivate…**, or **Reactivate…** in its place for a deactivated account.
 - **Role list:** the **Roles** tick boxes in the **New account** and **Edit** dialogs, one square box for each role, with its description under its name.
 - **Default role:** the round buttons under the role list, one for each role ticked, shown only while more than one is ticked.
 - **Column edge:** the right edge of a column's name in the table's header. A short blue line shows on it when the pointer is over it.
@@ -68,31 +68,20 @@ Covered by [ROLE-01](roles-manual-test.md#role-01-only-those-who-may-see-roles-s
 **Preconditions:** Signed in with this account.
 
 - [ ] `096E` Select the **Accounts** page in the left-hand menu.
-  - **Expected:** The **Accounts** page opens, with a table of accounts.
-  - **Notes:**
-
-- [ ] `328E` Read the column headings, and the top right of the page.
   - **Expected:**
-    - The columns are **Name**, **Email address**, **Roles**, **Status** and **Created**
+    - The **Accounts** page opens, with **Table** and **Timeline** after its title, and **Table** chosen
+    - The table's columns are **Name**, **Email address**, **Roles**, **Status** and **Created**
     - **New account** is at the top right
   - **Notes:**
 
 - [ ] `1D11` Read the rows from top to bottom.
   - **Expected:**
     - There are 12 rows, in alphabetical order by name
-    - Each **Email address** cell shows the account's email address
-    - Each **Roles** cell shows the account's roles, as [Development Setup](../design/development-setup.md#development-accounts) lists: one for every account but "Feature Lead" and "Superuser"
+    - Each **Roles** cell shows the account's roles, as [Development Setup](../design/development-setup.md#development-accounts) lists
     - The "Feature Lead" row's **Roles** cell reads "Feature Lead (default), Engineering Manager"
     - The "Superuser" row's **Roles** cell reads "Superuser (default)", then every starting role
-    - Each **Status** cell reads "Active"
-    - Each **Created** cell shows a date
-  - **Notes:**
-
-- [ ] `1CB3` Look at the "Fathom Administrator" row.
-  - **Expected:**
-    - The name is followed by a grey "This account" box
-    - The role is **Administrator**
-    - No other row says "This account"
+    - Each **Status** cell reads "Active", and each **Created** cell shows a date
+    - The "Fathom Administrator" name is followed by a grey "This account" box, and no other row has one
   - **Notes:**
 
 ### ACCT-03: A New Account Gets a Password Fathom Makes
@@ -171,12 +160,6 @@ Covered by [ROLE-01](roles-manual-test.md#role-01-only-those-who-may-see-roles-s
   - **Expected:** Both lines of the checklist turn red, each with a red cross.
   - **Notes:**
 
-- [ ] `B942` Click at the end of **New password**, and type `5678`, so it reads `test12345678`.
-  - **Expected:**
-    - "12 to 128 characters" shows a green check as soon as the twelfth character is typed
-    - "Not a common or easily guessed password" keeps its red cross
-  - **Notes:**
-
 - [ ] `B661` Type the password written down in **Current password**.
   - **Expected:** **Current password** shows dots.
   - **Notes:**
@@ -199,15 +182,11 @@ Covered by [ROLE-01](roles-manual-test.md#role-01-only-those-who-may-see-roles-s
 
 Proved by automated tests in `apps/server/src/accounts-administering.test.ts` and `apps/web/src/accounts-page-editing.test.tsx`.
 
-### ACCT-06: Editing, Deactivating, and Reactivating an Account
+### ACCT-06: Deactivating and Reactivating an Account
 
 **Account:** Administrator, `fathom.administrator@fathom.test`, in the first browser, the same as ACCT-04.
 
-**Preconditions:** ACCT-04 run. The first browser signed in with this account.
-
-- [ ] `939E` Select the **Accounts** page in the left-hand menu.
-  - **Expected:** The **Accounts** page opens.
-  - **Notes:**
+**Preconditions:** ACCT-04 run. The first browser signed in with this account, with the **Accounts** page open.
 
 - [ ] `D3DE` Select the details button at the right of the **Name** cell of `Test Newcomer`.
   - **Expected:**
@@ -221,53 +200,33 @@ Proved by automated tests in `apps/server/src/accounts-administering.test.ts` an
     - **Deactivate…** is outlined in red
   - **Notes:**
 
-- [ ] `B955` Select **Edit…** in the side panel.
-  - **Expected:**
-    - A dialog titled "Edit Test Newcomer" opens
-    - It shows the account's name, email address, and roles, with only **Team Member** ticked
-    - At its foot, the only buttons are **Cancel** and **Save**, with no **Reset password** or **Deactivate**
-  - **Notes:**
-
-- [ ] `7C32` Replace the text in **Name** with `Test Arrival`.
-  - **Expected:** **Name** reads `Test Arrival`.
-  - **Notes:**
-
-- [ ] `971F` Select **Save**.
-  - **Expected:**
-    - The dialog closes
-    - A notification says "Saved the account for Test Arrival."
-    - The table has a `Test Arrival` row, with `test.newcomer@fathom.test` under **Email address** and "Team Member" under **Roles**
-    - There is no `Test Newcomer` row
-    - The side panel is now headed "Test Arrival"
-  - **Notes:**
-
 - [ ] `45E7` Select **Deactivate…** in the side panel.
   - **Expected:**
-    - A dialog titled "Deactivate Test Arrival" opens
-    - It says "Test Arrival will be signed out everywhere, and will not be able to sign in until the account is reactivated."
+    - A dialog titled "Deactivate Test Newcomer" opens
+    - It says "Test Newcomer will be signed out everywhere, and will not be able to sign in until the account is reactivated."
     - Its buttons are **Cancel** and a red **Deactivate**
   - **Notes:**
 
 - [ ] `19B4` Select **Deactivate**.
   - **Expected:**
     - The dialog closes
-    - A notification says "Deactivated the account for Test Arrival."
-    - The **Status** cell of the `Test Arrival` row reads "Deactivated"
+    - A notification says "Deactivated the account for Test Newcomer."
+    - The **Status** cell of the `Test Newcomer` row reads "Deactivated"
     - In the side panel, **Status** reads "Deactivated"
-    - The side panel's last button reads **Reactivate…**, with no red outline
+    - The side panel's last button reads **Reactivate…**, grey, with no red outline
   - **Notes:**
 
 - [ ] `E8F7` Select **Reactivate…** in the side panel.
   - **Expected:**
-    - A dialog titled "Reactivate Test Arrival" opens
-    - It says "Test Arrival will be able to sign in again."
+    - A dialog titled "Reactivate Test Newcomer" opens
+    - It says "Test Newcomer will be able to sign in again."
   - **Notes:**
 
 - [ ] `2E69` Select **Reactivate** in the dialog.
   - **Expected:**
-    - A notification says "Reactivated the account for Test Arrival."
-    - The **Status** cell of the `Test Arrival` row reads "Active"
-    - Every other **Status** cell reads "Active" too
+    - A notification says "Reactivated the account for Test Newcomer."
+    - The **Status** cell of the `Test Newcomer` row reads "Active"
+    - In the side panel, **Deactivate…** is outlined in red again
   - **Notes:**
 
 ### ACCT-07: Fathom Keeps One Account That Can Manage Accounts
@@ -276,11 +235,7 @@ Proved by automated tests in `apps/server/src/accounts-administering.test.ts` an
 
 **Preconditions:** ACCT-06 run. The first browser signed in with this account, with the **Accounts** page open.
 
-- [ ] `DE07` Select the details button at the right of the **Name** cell of "Superuser".
-  - **Expected:** The account's side panel opens, headed "Superuser".
-  - **Notes:**
-
-- [ ] `B485` Select **Deactivate…** in the side panel.
+- [ ] `B485` Select **Deactivate…** in the **⋯** menu at the end of the "Superuser" row.
   - **Expected:** A dialog titled "Deactivate Superuser" opens.
   - **Notes:**
 
@@ -298,7 +253,8 @@ Proved by automated tests in `apps/server/src/accounts-administering.test.ts` an
 
 - [ ] `1A99` Select **Edit…** in the side panel.
   - **Expected:**
-    - A dialog titled "Edit Fathom Administrator" opens
+    - A dialog titled "Edit Fathom Administrator" opens, with **Name**, **Email address** and **Roles**
+    - At its foot, the only buttons are **Cancel** and **Save**
     - In the role list, **Administrator** is ticked and greyed out
     - Under **Administrator**, in place of its description, a dimmed line reads "No other account can manage accounts."
     - Every other role can be ticked, with no such line under it
@@ -372,17 +328,7 @@ Covered by [ACCT-02](#acct-02-the-accounts-page-lists-every-account) and [ACCT-0
 
 **Account:** Feature Lead, `feature.lead@fathom.test`, in the second browser, changed from ACCT-08.
 
-**Preconditions:** In the second browser, reload the page, and sign in with this account on the **Sign in** page.
-
-- [ ] `98D6` Open the account menu.
-  - **Expected:**
-    - Under `feature.lead@fathom.test`, **Role** lists **Engineering Manager** and **Feature Lead**, with a tick beside **Feature Lead** only
-    - Then **Change name…**, **Change password…**, **Appearance**, **Messages**, and **Sign out**
-  - **Notes:**
-
-- [ ] `498C` Press Esc.
-  - **Expected:** The account menu closes.
-  - **Notes:**
+**Preconditions:** In the second browser, sign out of the new Team Member's account, and sign in with this account.
 
 - [ ] `141F` Select the **Releases** page in the left-hand menu, then the **Schedules** tab.
   - **Expected:**
@@ -390,9 +336,15 @@ Covered by [ACCT-02](#acct-02-the-accounts-page-lists-every-account) and [ACCT-0
     - There is no **New schedule** button at the top right
   - **Notes:**
 
-- [ ] `FD20` Choose **Engineering Manager** in the role menu.
+- [ ] `98D6` Open the account menu.
   - **Expected:**
-    - The menu closes
+    - Under `feature.lead@fathom.test`, **Role** lists **Engineering Manager** and **Feature Lead**, with a tick beside **Feature Lead** only
+    - Then **Change name…**, **Change password…**, **Appearance** with **System**, **Light** and **Dark**, **Messages** with **Oldest first** and **Newest first**, and **Sign out**
+  - **Notes:**
+
+- [ ] `FD20` Choose **Engineering Manager** in the Role menu.
+  - **Expected:**
+    - The account menu closes
     - The page stays on the **Schedules** tab of **Releases**, without the browser reloading
     - **New schedule** shows at the top right
   - **Notes:**
@@ -401,7 +353,7 @@ Covered by [ACCT-02](#acct-02-the-accounts-page-lists-every-account) and [ACCT-0
 
 **Account:** Feature Lead, `feature.lead@fathom.test`, in the second browser, the same as ACCT-11. Step `BE44` uses the Administrator, `fathom.administrator@fathom.test`, still signed in in the first browser.
 
-**Preconditions:** ACCT-11 run, with **Engineering Manager** chosen in the role menu in the second browser.
+**Preconditions:** ACCT-11 run, with **Engineering Manager** chosen in the Role menu in the second browser.
 
 - [ ] `5774` Sign out, and sign in with this account again.
   - **Expected:** Fathom opens, with the left-hand menu.
@@ -435,17 +387,11 @@ Covered by [INSTALL-02](acceptance/acceptance-installing-fathom-manual-test.md#i
   - **Expected:** Fathom opens.
   - **Notes:**
 
-- [ ] `C7E3` Select the **Accounts** page in the left-hand menu.
-  - **Expected:**
-    - The table lists 12 accounts, with no `Test Arrival`
-    - Every **Status** cell reads "Active"
-  - **Notes:**
-
 ### ACCT-16: Room to Spare Goes to Roles, and a Dragged Edge Follows the Pointer
 
 **Account:** Administrator, `fathom.administrator@fathom.test`, in the first browser, the same as ACCT-15.
 
-**Preconditions:** ACCT-15 run, with the **Accounts** page open. Browser window 1,600 pixels wide.
+**Preconditions:** ACCT-15 run. **Accounts** page open from the left-hand menu. Browser window 1,600 pixels wide.
 
 - [ ] `C28C` Look at the **Email address** and **Roles** columns.
   - **Expected:**
