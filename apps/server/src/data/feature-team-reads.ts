@@ -248,8 +248,8 @@ export const namedTeam = (
 });
 
 // The live teams each person and planned hire is on as of a day, by name, each with its colour, by
-// person or planned hire, a hire standing in for any of the people given on the teams its fill's
-// months make.
+// person or planned hire, and, when any hire stands in for one of the people given, each filled hire
+// whose person starts later on the teams its fill's months make.
 export async function readTeamsOfMembers(
   reader: Reader,
   day: string,
@@ -265,9 +265,7 @@ export async function readTeamsOfMembers(
     // Every live team has its list of members, if empty.
     for (const memberId of [
       ...(members.get(id) as string[]),
-      ...(standIns.get(id) ?? []).flatMap(({ hireId, filledBy }) =>
-        standingInFor.has(filledBy) ? [hireId] : [],
-      ),
+      ...(standIns.get(id) ?? []).map(({ hireId }) => hireId),
     ]) {
       teamsOf.set(memberId, [
         ...(teamsOf.get(memberId) ?? []),
