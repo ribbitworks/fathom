@@ -289,8 +289,8 @@ const unplaced = <Work extends WorkPlace>(work: Work): Work => {
   return kept;
 };
 
-// The features and activities as the Draft view names them: as a rename makes one where the view
-// shows the rename, otherwise as it is live.
+// The features, activities and projects as the Draft view names and places them: as a draft makes
+// one where the view shows the draft, otherwise as it is live.
 export function namedIn(allocations: Allocations, show: Show): Allocations {
   const named = <Work extends AllocatedFeature>({
     places,
@@ -311,6 +311,18 @@ export function namedIn(allocations: Allocations, show: Show): Allocations {
   };
   return {
     ...allocations,
+    ...(allocations.projects === undefined
+      ? {}
+      : {
+          projects: allocations.projects.map(({ names, ...project }) =>
+            names === undefined || show === "both"
+              ? project
+              : {
+                  ...project,
+                  ...(show === "live" ? names.live : names.applied),
+                },
+          ),
+        }),
     features: allocations.features.map(named),
     activities: allocations.activities.map((activity) => {
       const { owners, ...work } = named(activity);

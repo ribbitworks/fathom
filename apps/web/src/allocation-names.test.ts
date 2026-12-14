@@ -77,3 +77,31 @@ it.each([
   ]);
   expect(placed).not.toHaveProperty("places");
 });
+
+it.each([
+  ["both", "Fictional Renamed"],
+  ["live", "Fictional Live"],
+  ["drafts", "Fictional Renamed"],
+] as const)("names a project in %s", (show, name) => {
+  const [project] =
+    namedIn(
+      {
+        allocations: [],
+        features: [],
+        activities: [],
+        projects: [
+          {
+            id: "project",
+            name: "Fictional Renamed",
+            externalId: null,
+            names: {
+              live: { name: "Fictional Live", externalId: null },
+              applied: { name: "Fictional Renamed", externalId: null },
+            },
+          },
+        ],
+      },
+      show,
+    ).projects ?? [];
+  expect(project).toEqual({ id: "project", name, externalId: null });
+});

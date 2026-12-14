@@ -63,6 +63,7 @@ import {
 } from "./records.ts";
 import {
   addedOnly,
+  draftSides,
   everyVersion,
   readsKind,
   type RecordKind,
@@ -297,8 +298,9 @@ export async function readAllocations(
           ? version.estimateHours
           : null;
       const readsPlan = readsKind(projectKind, actor);
-      const ownerOf = activityOwnersCalled(state, readsPlan);
-      const places = workPlaces(state, readsPlan);
+      const sides = draftSides(state);
+      const ownerOf = activityOwnersCalled(state, sides, readsPlan);
+      const places = workPlaces(state, sides, readsPlan);
       // A work's estimate, the hours it needs, its span and its team size over it, from one version
       // of it and the records its span is read from as the side gives them.
       const effortIn = (

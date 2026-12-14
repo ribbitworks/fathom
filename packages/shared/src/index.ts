@@ -759,6 +759,8 @@ export {
   summedCapacity,
   wholeMonth,
   withChange,
+  type ProjectNaming,
+  projectNamingSchema,
   type WorkPlace,
   workPlaceSchema,
 } from "./allocations.ts";
