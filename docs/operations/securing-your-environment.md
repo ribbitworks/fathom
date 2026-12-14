@@ -1,6 +1,6 @@
 # Fathom: Securing Your Environment
 
-**Last updated:** 2026-12-13
+**Last updated:** 2026-12-14
 
 What Fathom can't secure for itself, and recommendations for securing it. The [Security Plan](../security/security-plan.md) covers what it does; everything below is up to whoever runs it. Settings named here are in `deploy/compose.env.example`, and [Installing Fathom](installing-fathom.md) sets out the installation itself.
 
@@ -26,7 +26,7 @@ What Fathom can't secure for itself, and recommendations for securing it. The [S
 
 ## Changing Passwords and Secrets
 
-The database's passwords are set when its data is first created, so a new password goes into PostgreSQL first and then into its file. Run every step in `/srv/fathom`, with Fathom running.
+The database's passwords are set when its data is first created, so a new password goes into PostgreSQL first and then into its file. Run every step in `/srv/fathom`, with Fathom running; on Windows, in Ubuntu, as [Running Fathom for Yourself on Windows](running-fathom-on-windows.md) installs it.
 
 ### A Database Password
 
@@ -107,11 +107,14 @@ You're done when Fathom shows the **Sign in** page, and signing in works.
 
 Windows 11 with WSL2 runs Fathom inside a Linux distro in a virtual machine, as [Architecture](../design/architecture.md#on-windows-11-with-wsl2) shows. Everything above applies inside the distro.
 
-These steps cover Windows around it. They are commands to run in PowerShell opened as administrator, since Fathom has no Windows scripts.
+These steps cover Windows around it, as PowerShell commands, since Fathom has no Windows scripts. Run each as the Windows user that will own the distro. Only turning WSL on, the firewall rule, the startup task and disk encryption need an administrator, as [Which Account Runs Each Step](running-fathom-on-windows.md#which-account-runs-each-step) sets out.
 
 On Windows Server, run Fathom in a Linux virtual machine instead, and secure it as any Linux host.
 
-- **Install:** on Windows 11 22H2 or later, run `wsl --install` and restart. Install Docker Engine inside the distro, following Docker's instructions for it, never Docker Desktop.
+To run Fathom for yourself on your own PC, follow [Running Fathom for Yourself on Windows](running-fathom-on-windows.md), which gives each step in full.
+
+- **Install:** on Windows 11 22H2 or later, turn WSL on as administrator with `wsl --install --no-distribution`, and restart. Then install the distro as its owner, with `wsl --install -d Ubuntu`.
+- **Use Docker Engine:** install it inside the distro, following Docker's instructions for it, never Docker Desktop.
 - **Use mirrored networking:** set `networkingMode=mirrored` under `[wsl2]` in the `.wslconfig` file of the Windows user that owns the distro. The distro then shares Windows' addresses, so each user's own address reaches Fathom. Set `FATHOM_BIND_ADDRESS` to the address users reach.
 - **Allow only Fathom's port:** through the Hyper-V firewall, only from the users' network, never all inbound connections: `New-NetFirewallHyperVRule -Name "Fathom" -DisplayName "Fathom" -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts <port> -RemoteAddresses <users' network>`.
 - **Keep it running:** WSL2 shuts a distro down when it has been idle for 15 seconds, and starts none when Windows starts.
