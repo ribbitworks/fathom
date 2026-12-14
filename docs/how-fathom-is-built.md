@@ -138,7 +138,7 @@ Automated tests can't judge how a screen looks and reads, a journey across pages
 - **Acceptance tests:** in [docs/testing/acceptance](testing/acceptance/), they install Fathom, set it up from nothing, and follow work as it passes between roles, in the order [Acceptance Tests](testing/acceptance/README.md) gives.
 - **Run by the maintainer:** the maintainer has run every one, and runs them again as features change.
 
-They leave out what automated tests already prove, such as each validation message, so each runs in about 30 minutes.
+They leave out what automated tests already prove, such as each validation message, so each runs in about 30 minutes, or an acceptance test in about an hour.
 
 ## Data and Security
 

@@ -25,7 +25,7 @@ What [Feature Colours](acceptance-feature-colours-manual-test.md) left, run stra
 
 ## Test Accounts
 
-[The Team's Accounts](acceptance-team-accounts-manual-test.md) made these, and each signs in for the first time in this test:
+[Installing Fathom](acceptance-installing-fathom-manual-test.md) made these, and each signs in for the first time in this test:
 
 - **Team Member:** `bram.oakes@fathom.test`, shown in Fathom as `Bram Oakes`, with the new password `fictional bram password`
 - **Executive:** `vera.marlow@fathom.test`, shown in Fathom as `Vera Marlow`, with the new password `fictional vera password`
@@ -290,7 +290,7 @@ Run the test cases in order, in about 30 minutes, straight after [Feature Colour
   - **Notes:**
 
 - [ ] `F62B` Type `own password` in the search box at the top of the page.
-  - **Expected:** Nine entries are shown, each reading "changed their own password": one for each of the eight accounts [The Team's Accounts](acceptance-team-accounts-manual-test.md) made, newest first from `Vera Marlow`, and the oldest for "Fathom Administrator".
+  - **Expected:** Nine entries are shown, each reading "changed their own password": one for each of the eight accounts [Installing Fathom](acceptance-installing-fathom-manual-test.md) made, newest first from `Vera Marlow`, and the oldest for "Fathom Administrator".
   - **Notes:**
 
 - [ ] `35A1` Select the **Accounts** page in the left-hand menu.

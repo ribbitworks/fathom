@@ -24,7 +24,7 @@ What [Private Pages](acceptance-private-pages-manual-test.md) left, run straight
 
 ## Test Accounts
 
-[The Team's Accounts](acceptance-team-accounts-manual-test.md) made this:
+[Installing Fathom](acceptance-installing-fathom-manual-test.md) made this:
 
 - **Engineering Director:** `odile.brandt@fathom.test`, shown in Fathom as `Odile Brandt`, with the password `fictional odile password`
 

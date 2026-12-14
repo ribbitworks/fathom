@@ -128,7 +128,7 @@ Run only where a test says so. This deletes every account and record in the deve
 
 ### Change a Generated Password
 
-Run straight after signing in with a password Fathom generated, with the new password a step gives. The password is the one beside the account's email address in the password list that [The Team's Accounts](acceptance/acceptance-team-accounts-manual-test.md) keeps.
+Run straight after signing in with a password Fathom generated, with the new password a step gives. The password is the one beside the account's email address in the password list that [Installing Fathom](acceptance/acceptance-installing-fathom-manual-test.md#test-accounts) keeps.
 
 1. On the **Change password** page, which says "Fathom generated this password. A new password is required to continue.", type the generated password in **Current password**.
 2. Type the new password in **New password**, and again in **New password again**.

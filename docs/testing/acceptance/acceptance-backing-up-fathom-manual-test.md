@@ -27,7 +27,7 @@ What [Reading the Plan](acceptance-reading-the-plan-manual-test.md) left, run st
 
 ## Test Accounts
 
-[The Team's Accounts](acceptance-team-accounts-manual-test.md) made this account:
+[Installing Fathom](acceptance-installing-fathom-manual-test.md) made this account:
 
 - **Executive:** `vera.marlow@fathom.test`, shown in Fathom as `Vera Marlow`, with the password `fictional vera password`
 

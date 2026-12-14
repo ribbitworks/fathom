@@ -3,22 +3,23 @@ title: "Manual Test: Acceptance, Setting Up Fathom"
 category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/db/migrations/**"]
-dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-team-accounts-manual-test.md", "docs/help/setting-up-fathom.md", "docs/product/roles.md"]
-last_updated: "2026-12-12"
+dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-installing-fathom-manual-test.md", "docs/help/setting-up-fathom.md", "docs/product/roles.md"]
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Acceptance, Setting Up Fathom
 
 ## Scope
 
-Verifies the first two rounds of setting up a brand-new Fathom as [Setting Up Fathom](../../help/setting-up-fathom.md) describes, on the installation [The Team's Accounts](acceptance-team-accounts-manual-test.md) readied. Each account signs in for the first time on the way.
+Verifies that a brand-new Fathom is set up as [Setting Up Fathom](../../help/setting-up-fathom.md) describes, on the installation [Installing Fathom](acceptance-installing-fathom-manual-test.md) made, in three rounds the Project Manager approves. Each account signs in for the first time on the way.
 
-1. The Workforce Administrator pastes the positions and a list of sites in from files, adds a column, a schedule with its cycles and the working time, and the Project Manager approves them.
-2. The Workforce Administrator adds one person by hand and pastes in the rest, fixing the two rows Fathom refuses, and the Project Manager approves them.
+1. The Workforce Administrator pastes the positions and a list of sites in from files, and adds a column, a schedule with its cycles and the working time.
+2. The Workforce Administrator adds one person by hand and pastes in the rest, fixing the two rows Fathom refuses.
+3. The Workforce Administrator chooses everyone's manager, names the two reporting teams, gives each person a site, and adds a probation column with one working out the day it ends. The Project Manager then reads the people and the org chart.
 
 ## Test Environment
 
-What [The Team's Accounts](acceptance-team-accounts-manual-test.md) left, run straight after it:
+What [Installing Fathom](acceptance-installing-fathom-manual-test.md) left, run straight after it:
 
 - Fathom running on its installation, at `https://localhost:10443`, with the **Sign in** page showing in a browser window at least 1,440 pixels wide.
 - The password list, open in a plain text editor.
@@ -26,7 +27,7 @@ What [The Team's Accounts](acceptance-team-accounts-manual-test.md) left, run st
 
 ## Test Accounts
 
-[The Team's Accounts](acceptance-team-accounts-manual-test.md) made these:
+[Installing Fathom](acceptance-installing-fathom-manual-test.md#test-accounts) made these:
 
 - **Workforce Administrator:** `ines.harrow@fathom.test`, shown in Fathom as `Ines Harrow`, whose new password is `fictional ines password`
 - **Project Manager:** `tomas.reed@fathom.test`, shown in Fathom as `Tomas Reed`, whose new password is `fictional tomas password`
@@ -37,7 +38,7 @@ This test uses [Change a Generated Password](../manual-test-basics.md#change-a-g
 
 ## Terms
 
-[Manual Test Basics](../manual-test-basics.md#terms) defines the terms every test uses, such as marks, a row's slot, the Private button and the tick box. This test adds:
+[Manual Test Basics](../manual-test-basics.md#terms) defines the terms every test uses, such as marks, a row's slot, the Private button, the tick box, the side panel and cards. This test adds:
 
 - **Copy the rows of a file:** open the file named in the text editor, select every line but the first, and copy them.
 - **Typed dates:** unlike the Basics' dates, this test's steps type dates as digits with no separators, such as `20270101`.
@@ -46,13 +47,17 @@ This test uses [Change a Generated Password](../manual-test-basics.md#change-a-g
 
 ## Test Cases
 
-Run the test cases in order, in about 30 minutes, straight after [The Team's Accounts](acceptance-team-accounts-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Reporting Lines](acceptance-reporting-lines-manual-test.md) follows on from the last test case.
+Run the test cases in order, in about 60 minutes, straight after [Installing Fathom](acceptance-installing-fathom-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Planning the Work](acceptance-planning-the-work-manual-test.md) follows on from the last test case.
 
 ### SETUP-01: The Workforce Administrator Signs In for the First Time
 
-**Account:** Workforce Administrator, `ines.harrow@fathom.test`, changed from TEAM-06 in [The Team's Accounts](acceptance-team-accounts-manual-test.md); the first test case.
+Covered by [SETUP-02](#setup-02-the-workforce-administrator-signs-in-and-pastes-the-positions).
 
-**Preconditions:** [The Team's Accounts](acceptance-team-accounts-manual-test.md) run just before. **Sign in** page showing.
+### SETUP-02: The Workforce Administrator Signs In and Pastes the Positions
+
+**Account:** Workforce Administrator, `ines.harrow@fathom.test`, changed from INSTALL-10 in [Installing Fathom](acceptance-installing-fathom-manual-test.md); the first test case.
+
+**Preconditions:** [Installing Fathom](acceptance-installing-fathom-manual-test.md) run just before. **Sign in** page showing.
 
 - [ ] `793D` Sign in as the Workforce Administrator, `ines.harrow@fathom.test`, with the password beside it in the password list.
   - **Expected:** A page headed **Change password** shows, with no left-hand menu.
@@ -63,12 +68,6 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
     - Fathom opens on the **Overview**.
     - The top bar's right end shows `Ines Harrow`.
   - **Notes:**
-
-### SETUP-02: The Positions Are Pasted In
-
-**Account:** Workforce Administrator, `ines.harrow@fathom.test`, the same as SETUP-01.
-
-**Preconditions:** SETUP-01 done.
 
 - [ ] `F7A4` Select the **Lists** page in the left-hand menu.
   - **Expected:** **Positions** and **Hiring states** are among the lists, each with a grey **Built in** box.
@@ -254,6 +253,10 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
 
 ### SETUP-08: The Project Manager Signs In for the First Time
 
+Covered by [SETUP-09](#setup-09-the-project-manager-signs-in-and-approves-the-first-round).
+
+### SETUP-09: The Project Manager Signs In and Approves the First Round
+
 **Account:** Project Manager, `tomas.reed@fathom.test`, changed from SETUP-07. The first step signs out the Workforce Administrator.
 
 **Preconditions:** SETUP-07 done.
@@ -271,12 +274,6 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
     - Fathom opens on the **Overview**.
     - The top bar's right end shows `Tomas Reed`.
   - **Notes:**
-
-### SETUP-09: The Project Manager Approves the First Round
-
-**Account:** Project Manager, `tomas.reed@fathom.test`, the same as SETUP-08.
-
-**Preconditions:** SETUP-08 done.
 
 - [ ] `DC83` Select the **Drafts** page in the left-hand menu.
   - **Expected:**
@@ -429,4 +426,236 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
     - The table reads "No drafts".
   - **Notes:**
 
-**Afterwards:** Run [Reporting Lines](acceptance-reporting-lines-manual-test.md) next, on this installation. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).
+### SETUP-13: Each Person's Manager Is Chosen
+
+**Account:** Workforce Administrator, `ines.harrow@fathom.test`, changed from SETUP-12.
+
+**Preconditions:** SETUP-12 done.
+
+- [ ] `C1E7` Sign out from the account menu, and sign in as the Workforce Administrator, `ines.harrow@fathom.test`, with the password `fictional ines password`.
+  - **Expected:** The top bar's right end shows `Ines Harrow`.
+  - **Notes:**
+
+- [ ] `32BF` Select the **People** page in the left-hand menu.
+  - **Expected:**
+    - Seven rows are listed, none with a dot.
+    - Only `Odile Brandt` and `Ada Quill` have **Has reports** checked.
+  - **Notes:**
+
+- [ ] `9C19` Select the **Reports to** cell of `Ada Quill`, press Enter, type `Odile`, and choose `Odile Brandt`.
+  - **Expected:**
+    - The **Reports to** cell reads `Odile Brandt`, with a hollow violet dot before it.
+    - **Reporting since** holds today's date.
+  - **Notes:**
+
+- [ ] `66CE` Select the **Reports to** cell of `Dara Finch`, press Enter, type `Odile`, and choose `Odile Brandt`.
+  - **Expected:** The **Reports to** cell of `Dara Finch` reads `Odile Brandt`, with a hollow violet dot before it.
+  - **Notes:**
+
+- [ ] `32EA` Select the **Reports to** cell of `Emil Stone`, press Enter, type `Odile`, and choose `Odile Brandt`.
+  - **Expected:** The **Reports to** cell of `Emil Stone` reads `Odile Brandt`, with a hollow violet dot before it.
+  - **Notes:**
+
+- [ ] `BE6A` Select the **Reports to** cell of `Bram Oakes`, press Enter, type `Ada`, and choose `Ada Quill`.
+  - **Expected:** The **Reports to** cell of `Bram Oakes` reads `Ada Quill`, with a hollow violet dot before it.
+  - **Notes:**
+
+- [ ] `B9D9` Select the **Reports to** cell of `Cleo Marsh`, press Enter, type `Ada`, and choose `Ada Quill`.
+  - **Expected:** The **Reports to** cell of `Cleo Marsh` reads `Ada Quill`, with a hollow violet dot before it.
+  - **Notes:**
+
+- [ ] `BDF6` Select the **Reports to** cell of `Freya Holt`, press Enter, type `Ada`, and choose `Ada Quill`.
+  - **Expected:**
+    - Each of the six rows reads its new manager, with a hollow violet dot before it.
+    - `Odile Brandt` has no manager.
+  - **Notes:**
+
+### SETUP-14: The Reporting Teams Are Named
+
+**Account:** Workforce Administrator, `ines.harrow@fathom.test`, the same as SETUP-13.
+
+**Preconditions:** SETUP-13 done. **People** page open.
+
+- [ ] `F688` Select the details button in the row of `Odile Brandt`.
+  - **Expected:**
+    - The details panel is headed `Odile Brandt`.
+    - In its **Reporting** section, **Team name** reads "None".
+  - **Notes:**
+
+- [ ] `3955` Select the word **None** beside **Team name**, type `Keepers`, and press Enter.
+  - **Expected:** **Team name** reads `Keepers`, with a hollow violet dot before it.
+  - **Notes:**
+
+- [ ] `7E5D` Select the details button in the row of `Ada Quill`.
+  - **Expected:**
+    - The details panel is headed `Ada Quill`.
+    - In its **Reporting** section, **Team name** reads "None".
+  - **Notes:**
+
+- [ ] `1FED` Select the word **None** beside **Team name**, type `Lamp crew`, and press Enter.
+  - **Expected:** **Team name** reads `Lamp crew`, with a hollow violet dot before it.
+  - **Notes:**
+
+- [ ] `3B45` Close the details with the **×** at their top right.
+  - **Expected:** The details close.
+  - **Notes:**
+
+### SETUP-15: Each Person Is Given a Site
+
+**Account:** Workforce Administrator, `ines.harrow@fathom.test`, the same as SETUP-14.
+
+**Preconditions:** SETUP-14 done. **People** page open.
+
+- [ ] `B58B` Select the **Site** cell of `Odile Brandt`, press Enter, and choose `Harbourside`.
+  - **Expected:** The cell reads `Harbourside`, with a hollow violet dot before it.
+  - **Notes:**
+
+- [ ] `A1B3` Select the **Site** cell of `Ada Quill`, press Enter, and choose `Northmere`.
+  - **Expected:** The cell reads `Northmere`, with a hollow violet dot before it.
+  - **Notes:**
+
+- [ ] `AB90` Select the **Site** cell of `Bram Oakes`, press Enter, and choose `Harbourside`.
+  - **Expected:** The cell reads `Harbourside`, with a hollow violet dot before it.
+  - **Notes:**
+
+- [ ] `C20B` Select the **Site** cell of `Cleo Marsh`, press Enter, and choose `Northmere`.
+  - **Expected:** The cell reads `Northmere`, with a hollow violet dot before it.
+  - **Notes:**
+
+- [ ] `2E88` Select the **Site** cell of `Dara Finch`, press Enter, and choose `Harbourside`.
+  - **Expected:** The cell reads `Harbourside`, with a hollow violet dot before it.
+  - **Notes:**
+
+- [ ] `B4C7` Select the **Site** cell of `Emil Stone`, press Enter, and choose `Harbourside`.
+  - **Expected:** The cell reads `Harbourside`, with a hollow violet dot before it.
+  - **Notes:**
+
+- [ ] `93E7` Select the **Site** cell of `Freya Holt`, press Enter, and choose `Northmere`.
+  - **Expected:** Each of the seven rows reads its site, with a hollow violet dot before it.
+  - **Notes:**
+
+### SETUP-16: Columns Are Added to Work Out the End of a Probation
+
+**Account:** Workforce Administrator, `ines.harrow@fathom.test`, the same as SETUP-15.
+
+**Preconditions:** SETUP-15 done. **People** page open.
+
+- [ ] `DEA0` Select **New column**.
+  - **Expected:**
+    - A dialog titled "New column" opens.
+    - **Type** reads "Text".
+  - **Notes:**
+
+- [ ] `E3BC` Type `Probation` in **Name**.
+  - **Expected:** **Name** shows what was typed.
+  - **Notes:**
+
+- [ ] `6B78` Choose **Duration** in **Type**.
+  - **Expected:** **Type** reads **Duration**.
+  - **Notes:**
+
+- [ ] `2200` Select **Add column**.
+  - **Expected:**
+    - The dialog closes.
+    - A **Probation** column is at the right end of the table, with a hollow violet dot before its name.
+  - **Notes:**
+
+- [ ] `AC21` Select **New column**.
+  - **Expected:** A dialog titled "New column" opens.
+  - **Notes:**
+
+- [ ] `53D7` Type `Probation ends` in **Name**.
+  - **Expected:** **Name** shows what was typed.
+  - **Notes:**
+
+- [ ] `69D9` Choose **Calculated date** in **Type**.
+  - **Expected:** **Start** and **Add** show under **Type**, each empty.
+  - **Notes:**
+
+- [ ] `2983` Open **Start**, and choose **Start**.
+  - **Expected:**
+    - **Start** reads "Start".
+    - **Personal** is chosen under **Class**.
+  - **Notes:**
+
+- [ ] `1A0C` Open **Add**, and choose **Probation**.
+  - **Expected:** **Add** reads "Probation".
+  - **Notes:**
+
+- [ ] `F857` Select **Add column**.
+  - **Expected:**
+    - The dialog closes.
+    - A **Probation ends** column is at the right end of the table, after **Probation**, with a hollow violet dot before its name.
+    - The **Probation ends** column's name has an eye with a line through it before it.
+  - **Notes:**
+
+### SETUP-17: The Last Round Is Submitted
+
+**Account:** Workforce Administrator, `ines.harrow@fathom.test`, the same as SETUP-16.
+
+**Preconditions:** SETUP-16 done.
+
+- [ ] `96DA` Run Submit.
+  - **Expected:** The Private button, which read **Private (9)**, is gone.
+  - **Notes:**
+
+### SETUP-18: The Project Manager Approves the Last Round
+
+**Account:** Project Manager, `tomas.reed@fathom.test`, changed from SETUP-17.
+
+**Preconditions:** SETUP-17 done.
+
+- [ ] `D059` Sign out from the account menu, and sign in as the Project Manager, `tomas.reed@fathom.test`, with the password `fictional tomas password`.
+  - **Expected:** The top bar's right end shows `Tomas Reed`.
+  - **Notes:**
+
+- [ ] `BACC` Select the **Drafts** page in the left-hand menu.
+  - **Expected:**
+    - **To decide** is chosen beside the page's title.
+    - Nine rows are shown, each with a tick box, whose **Record** reads:
+      - each of the seven people, with **Type** "Person"
+      - `Probation` and `Probation ends`, each with **Type** "Column"
+  - **Notes:**
+
+- [ ] `2DA3` Tick the tick box before **Record** in the table's header.
+  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 9 drafts…**.
+  - **Notes:**
+
+- [ ] `8D1D` Select **Approve 9 drafts…** at the right of the page's heading.
+  - **Expected:** A dialog titled "Approve 9 drafts?" opens.
+  - **Notes:**
+
+- [ ] `A965` Select **Approve** in the dialog.
+  - **Expected:**
+    - A notification says "Approved 9 drafts."
+    - The table reads "No drafts".
+  - **Notes:**
+
+### SETUP-19: The Project Manager Reads the People and Reporting Lines
+
+**Account:** Project Manager, `tomas.reed@fathom.test`, the same as SETUP-18.
+
+**Preconditions:** SETUP-18 done.
+
+- [ ] `0DFB` Select the **People** page in the left-hand menu.
+  - **Expected:**
+    - No row has a dot.
+    - **Reporting team** reads `Lamp crew` for `Bram Oakes`, `Cleo Marsh` and `Freya Holt`.
+    - **Reporting team** reads `Keepers` for `Ada Quill`, `Dara Finch` and `Emil Stone`.
+    - **Site** reads `Harbourside` for `Odile Brandt`, `Bram Oakes`, `Dara Finch` and `Emil Stone`.
+    - **Site** reads `Northmere` for `Ada Quill`, `Cleo Marsh` and `Freya Holt`.
+  - **Notes:**
+
+- [ ] `F023` Select the **Org chart** page in the left-hand menu.
+  - **Expected:**
+    - `Odile Brandt` is at the top, with `Engineering Director` under the name and `Keepers` under that.
+    - `Dara Finch` and `Emil Stone` are in a column under her.
+    - `Ada Quill`, with `Engineering Manager` under the name and `Lamp crew` under that, is to the right of that column.
+    - Her card ends with "Show 3 reports".
+  - **Notes:**
+
+- [ ] `0B32` On the card for `Ada Quill`, select **Show 3 reports**.
+  - **Expected:** `Bram Oakes`, `Cleo Marsh` and `Freya Holt` appear in a column under her.
+  - **Notes:**
+
+**Afterwards:** Run [Planning the Work](acceptance-planning-the-work-manual-test.md) next, on this installation. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).

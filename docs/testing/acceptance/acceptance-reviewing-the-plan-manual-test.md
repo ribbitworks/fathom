@@ -3,7 +3,7 @@ title: "Manual Test: Acceptance, Reviewing the Plan"
 category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
-dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-planning-features-and-a-release-manual-test.md", "docs/help/working-as-a-project-manager.md", "docs/help/drafts-page.md", "docs/help/discussions.md", "docs/help/keys-and-links.md", "docs/help/mentions.md", "docs/product/roles.md"]
+dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-planning-the-work-manual-test.md", "docs/help/working-as-a-project-manager.md", "docs/help/drafts-page.md", "docs/help/discussions.md", "docs/help/keys-and-links.md", "docs/help/mentions.md", "docs/product/roles.md"]
 last_updated: "2026-12-12"
 ---
 
@@ -11,7 +11,7 @@ last_updated: "2026-12-12"
 
 ## Scope
 
-Verifies that a Project Manager decides a Product Manager's first plan and keeps a project on track, as [Working as a Project Manager](../../help/working-as-a-project-manager.md) describes, on the plan [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md) submitted:
+Verifies that a Project Manager decides a Product Manager's first plan and keeps a project on track, as [Working as a Project Manager](../../help/working-as-a-project-manager.md) describes, on the plan [Planning the Work](acceptance-planning-the-work-manual-test.md) submitted:
 
 - The release is rejected with a reason.
 - Everything else is approved in one pass.
@@ -20,11 +20,11 @@ Verifies that a Project Manager decides a Product Manager's first plan and keeps
 
 ## Test Environment
 
-What [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md) left, run straight after it: Fathom running on its installation, at `https://localhost:10443`, in a browser window at least 1,440 pixels wide.
+What [Planning the Work](acceptance-planning-the-work-manual-test.md) left, run straight after it: Fathom running on its installation, at `https://localhost:10443`, in a browser window at least 1,440 pixels wide.
 
 ## Test Accounts
 
-[The Team's Accounts](acceptance-team-accounts-manual-test.md) made this account:
+[Installing Fathom](acceptance-installing-fathom-manual-test.md) made this account:
 
 - **Project Manager:** `tomas.reed@fathom.test`, shown in Fathom as `Tomas Reed`, with the password `fictional tomas password`
 
@@ -40,13 +40,13 @@ This test uses [Submit](../manual-test-basics.md#submit). [Start Again](../manua
 
 ## Test Cases
 
-Run the test cases in order, in about 25 minutes, straight after [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md). Check each step whose expected result you see, and write anything else under its notes.
+Run the test cases in order, in about 25 minutes, straight after [Planning the Work](acceptance-planning-the-work-manual-test.md). Check each step whose expected result you see, and write anything else under its notes.
 
 ### REVIEW-01: The Release Is Rejected With a Reason
 
-**Account:** Project Manager, `tomas.reed@fathom.test`, changed from FEAT-05 in [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md); the first test case. The first step signs in as this account.
+**Account:** Project Manager, `tomas.reed@fathom.test`, changed from PLAN-12 in [Planning the Work](acceptance-planning-the-work-manual-test.md); the first test case. The first step signs in as this account.
 
-**Preconditions:** [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md) run just before.
+**Preconditions:** [Planning the Work](acceptance-planning-the-work-manual-test.md) run just before.
 
 - [ ] `B45C` Sign out from the account menu, and sign in as the Project Manager, `tomas.reed@fathom.test`, with the password `fictional tomas password`.
   - **Expected:** The top bar's right end shows `Tomas Reed`.
