@@ -2,6 +2,7 @@
 
 // Tests of Capacity's Features grouped by project and by release.
 
+import type { Show } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import { formatDay } from "./day-formats.ts";
 import {
@@ -9,6 +10,7 @@ import {
   fictionalStream,
   streamId,
 } from "./test-releases.ts";
+import { recordDraft } from "./test-support.tsx";
 import { byProject, byRelease } from "./work-groupings.ts";
 import type { WorkRow } from "./work-rows.ts";
 
@@ -25,8 +27,8 @@ describe("grouping work by project", () => {
 
   it("puts work under each project needing it", () => {
     expect(labels({ projectIds: ["crane", "anchor"] })).toEqual([
-      "P-2002 Crane Control",
       "P-2001 Anchor Tracking",
+      "P-2002 Crane Control",
     ]);
   });
 
@@ -55,7 +57,7 @@ describe("grouping work by release", () => {
   const stream = fictionalStream({
     releases: [
       fictionalRelease({ id: "first", lastCycle: "2027-04-01" }),
-      // Its only cycle is the first release's, so it heads no group.
+      // Its only cycle is the first release's.
       fictionalRelease({ id: "overlapped", name: "Fictional Overlapped" }),
       fictionalRelease({
         id: "second",
@@ -82,12 +84,35 @@ describe("grouping work by release", () => {
     );
   });
 
+  it("puts an activity under its release when an earlier release holds its cycles", () => {
+    expect(label({ releaseId: "overlapped" })).toBe(
+      `Fictional Majors: Fictional Overlapped, ships ${formatDay("2027-03-31")}`,
+    );
+  });
+
   it("puts work in Later, or in no release, under No release", () => {
     expect([
       label({ target: null }),
       label({}),
-      label({ releaseId: "overlapped" }),
+      label({ releaseId: "unlisted" }),
       label({ target: { streamId: "unlisted", startsOn: "2027-01-01" } }),
     ]).toEqual(["No release", "No release", "No release", "No release"]);
+  });
+
+  it("leaves out the releases the Draft menu's choice doesn't show", () => {
+    const drafted = fictionalStream({
+      releases: [
+        fictionalRelease({
+          id: "added",
+          draft: recordDraft({ action: "created" }),
+        }),
+      ],
+    });
+    const of = (show: Show) =>
+      byRelease([drafted], show).of(rowOf({ releaseId: "added" }))[0].label;
+    expect([of("live"), of("drafts")]).toEqual([
+      "No release",
+      `Fictional Majors: Fictional One, ships ${formatDay("2027-03-31")}`,
+    ]);
   });
 });

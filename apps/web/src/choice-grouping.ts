@@ -18,27 +18,63 @@ export function byChoice<Rec extends GridRecord, Change>(
     holds = "list",
   }: { headingOf?: (choice: Choice) => string; holds?: GroupsHold } = {},
 ): RowGrouping<Rec> {
+  return byChoices({
+    key: column.key,
+    label: column.label,
+    ...(column.emptyLabel === undefined
+      ? {}
+      : { emptyLabel: column.emptyLabel }),
+    holds,
+    choices: column.choices.map((choice) => ({
+      id: choice.id,
+      label: headingOf(choice),
+    })),
+    chosenIn: (record) => column.value(record) as string[],
+    ...(column.choiceColour === undefined
+      ? {}
+      : { colourOf: column.choiceColour }),
+  });
+}
+
+// A heading per choice a row holds, in the choices' order, then one for none.
+export function byChoices<Rec>({
+  key,
+  label,
+  emptyLabel,
+  holds,
+  choices,
+  chosenIn,
+  colourOf,
+}: {
+  key: string;
+  label: string;
+  emptyLabel?: string;
+  holds: GroupsHold;
+  choices: readonly { id: string; label: string }[];
+  chosenIn: (record: Rec) => readonly string[];
+  colourOf?: (id: string) => RowGroup["colour"];
+}): RowGrouping<Rec> {
   const none: RowGroup = {
     key: "no-choice",
-    label: emptiedWords(column.label, column.emptyLabel),
+    label: emptiedWords(label, emptyLabel),
     rank: rankOfNone,
   };
   return {
-    key: column.key,
-    label: column.label,
+    key,
+    label,
     holds,
     of: (record) => {
-      const chosen = new Set(column.value(record) as string[]);
-      const [first = none, ...rest] = column.choices.flatMap((choice, rank) =>
+      const chosen = new Set(chosenIn(record));
+      const [first = none, ...rest] = choices.flatMap((choice, rank) =>
         chosen.has(choice.id)
           ? [
               {
                 key: choice.id,
-                label: headingOf(choice),
+                label: choice.label,
                 rank,
-                ...(column.choiceColour === undefined
+                ...(colourOf === undefined
                   ? {}
-                  : { colour: column.choiceColour(choice.id) }),
+                  : { colour: colourOf(choice.id) }),
               },
             ]
           : [],

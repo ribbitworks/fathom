@@ -232,6 +232,22 @@ export function linkedIds(
     : [];
 }
 
+// The records of a kind that name each record by a link field, as their drafts make them: none of
+// one drafted to be removed.
+export function linkingTo(
+  state: RecordsState,
+  type: RecordType,
+  name: string,
+): Map<string, string[]> {
+  const linking = new Map<string, string[]>();
+  for (const id of shownIds(state, type)) {
+    for (const linked of linkedIds(versionOf(state, type, id), name)) {
+      linking.set(linked, [...(linking.get(linked) ?? []), id]);
+    }
+  }
+  return linking;
+}
+
 // The drafts a record's draft uses, beside any it is only approved after: those of the records only
 // drafted to be added that it links to, unless it removes the record, and any others its kind names.
 // A record with no draft uses none.

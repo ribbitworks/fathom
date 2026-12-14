@@ -605,9 +605,16 @@ export const streamOfReleaseGroup = (key: string): string =>
 // The release each cycle a feature can target is in, by the cycle's choice: every stream's
 // releases, streams in their order and releases by date, each named with its stream and the day it
 // ships, then each stream's cycles in no release, as Not released yet.
-export function releaseOfCycle(
+export const releaseOfCycle = (
   streams: readonly ReleaseStream[],
-): Map<string, ReleaseGroup> {
+): Map<string, ReleaseGroup> => releaseGroups(streams).ofCycle;
+
+// The groups releaseOfCycle places the cycles in, and every kept release's group by its id, even
+// one whose cycles an earlier release holds.
+export function releaseGroups(streams: readonly ReleaseStream[]): {
+  ofCycle: Map<string, ReleaseGroup>;
+  ofRelease: Map<string, ReleaseGroup>;
+} {
   const releases = streams.flatMap((stream) =>
     keptReleases(stream)
       .sort((a, b) => a.firstCycle.localeCompare(b.firstCycle))
@@ -624,21 +631,20 @@ export function releaseOfCycle(
       if (!groups.has(id) && holds(cycle.startsOn)) groups.set(id, group);
     }
   };
+  const ofRelease = new Map<string, ReleaseGroup>();
   releases.forEach(({ stream, release }, rank) => {
     const shipsOn = releaseDate(stream, release);
     const name = withSchedule(stream, release.name);
-    place(
-      stream,
-      {
-        key: releaseGroupKey(stream.id, release.id),
-        label:
-          shipsOn === undefined ? name : `${name}, ships ${formatDay(shipsOn)}`,
-        rank,
-        name,
-        colour: shownColour(release.colour),
-      },
-      (startsOn) => includesCycle(release, startsOn),
-    );
+    const group = {
+      key: releaseGroupKey(stream.id, release.id),
+      label:
+        shipsOn === undefined ? name : `${name}, ships ${formatDay(shipsOn)}`,
+      rank,
+      name,
+      colour: shownColour(release.colour),
+    };
+    ofRelease.set(release.id, group);
+    place(stream, group, (startsOn) => includesCycle(release, startsOn));
   });
   streams.forEach((stream, order) => {
     const name = withSchedule(stream, unreleasedName);
@@ -654,7 +660,7 @@ export function releaseOfCycle(
       () => true,
     );
   });
-  return groups;
+  return { ofCycle: groups, ofRelease };
 }
 
 export const tableChoices = (
