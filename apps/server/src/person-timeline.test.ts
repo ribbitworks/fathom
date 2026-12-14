@@ -16,6 +16,7 @@ import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { rolesGranting } from "./access.ts";
+import { readFillsBy } from "./data/hire-reads.ts";
 import {
   allocatedOnTeam,
   otherTestPosition,
@@ -85,6 +86,23 @@ async function story() {
   ]);
   return { first, second, report, teamId };
 }
+
+describe("the hires people filled, read by the people", () => {
+  it("finds a fill past the first chunk of people", async () => {
+    // Given more people than one statement reads, the one who filled a hire last
+    const report = await person();
+    const hireId = await hire();
+    await filled(hireId, existing(report));
+    await approved({ plannedHires: [hireId] });
+    const others = Array.from({ length: 1000 }, () => randomUUID());
+
+    // When the hires they filled are read
+    const fills = await readFillsBy(test.connection, [...others, report]);
+
+    // Then the fill is found
+    expect(fills).toEqual(new Map([[hireId, report]]));
+  });
+});
 
 describe("a person's timeline", () => {
   it("lists their start, the hire they filled, their managers, feature teams and teams led, by day", async () => {
