@@ -33,15 +33,25 @@ export const columnRejection =
 export const listRejection =
   "Fictional reason: leave Positions and Sites as they are until both are reviewed.";
 
-function listCalled(
+// A fictional list with the class it has now, since one kept when the seed data is removed keeps
+// a class moved since, and an approved list's class can't change in a draft.
+async function listCalled(
+  reader: Reader,
   organization: FictionalOrganization,
   name: string,
-): FictionalList {
+): Promise<FictionalList> {
   // The fictional organization always has the lists the seed drafts.
-  return organization.lists.find((one) => one.name === name) as FictionalList;
+  const list = organization.lists.find(
+    (one) => one.name === name,
+  ) as FictionalList;
+  const [now] = await reader
+    .select({ visibility: lists.visibility })
+    .from(lists)
+    .where(eq(lists.id, list.id));
+  return { ...list, visibility: tierSchema.parse(now?.visibility) };
 }
 
-// The built-in Positions list, as the seed data fills it.
+// The built-in Positions list, as the seed data fills it, with the class it has now.
 export async function positionsList(
   reader: Reader,
   organization: FictionalOrganization,
@@ -134,10 +144,14 @@ export async function seedListDrafts(
   const data = createDataAccess(database);
   const editor = await actorOf(database, editorEmail);
   const approver = await actorOf(database, approverEmail);
-  const sites = listCalled(organization, "Sites");
-  const levels = listCalled(organization, "Levels");
+  const sites = await listCalled(database, organization, "Sites");
+  const levels = await listCalled(database, organization, "Levels");
   const positions = await positionsList(database, organization);
-  const teamRoles = listCalled(organization, "Roles on the team");
+  const teamRoles = await listCalled(
+    database,
+    organization,
+    "Roles on the team",
+  );
 
   const skills = await draftSkills(database, editor);
   await data.lists.updateChoice(
@@ -175,11 +189,15 @@ export async function seedListDrafts(
   await data.lists.update(second, teamRoles.id, {
     name: "Roles on teams",
     description: "",
-    visibility: "general",
+    visibility: teamRoles.visibility,
   });
   await publishMade(database, second);
-  const certifications = listCalled(organization, "Certifications");
-  const languages = listCalled(organization, "Languages");
+  const certifications = await listCalled(
+    database,
+    organization,
+    "Certifications",
+  );
+  const languages = await listCalled(database, organization, "Languages");
   await data.lists.delete(editor, certifications.id);
   await data.lists.setRetired(editor, languages.id, { retired: true });
   const [harbourside] = (
@@ -198,7 +216,7 @@ export async function seedListDrafts(
   await data.lists.update(editor, positions.id, {
     name: positions.name,
     description: "The jobs people hold.",
-    visibility: "general",
+    visibility: positions.visibility,
   });
   await publishMade(database, editor);
   await data.drafts.reject(
@@ -237,8 +255,8 @@ async function seedColumnDrafts(
   approver: Actor,
 ): Promise<void> {
   const data = createDataAccess(database);
-  const sites = listCalled(organization, "Sites");
-  const levels = listCalled(organization, "Levels");
+  const sites = await listCalled(database, organization, "Sites");
+  const levels = await listCalled(database, organization, "Levels");
   const level = columnCalled(organization, "Level");
   const { result: previousSite } = await data.people.createField(editor, {
     type: "choice",
