@@ -38,6 +38,7 @@ import {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("filtering", () => {
@@ -381,7 +382,6 @@ describe("filtering", () => {
 
       // Then it keeps the width it first had
       expect(list?.style.width).toBe("240px");
-      vi.restoreAllMocks();
     },
   );
 
