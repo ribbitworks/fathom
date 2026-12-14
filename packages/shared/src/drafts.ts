@@ -613,40 +613,57 @@ function overlapping(spans: readonly Span[]): (span: Span) => boolean {
 }
 
 // The rows without each decision an undo took back, nor the undo's published changes putting the
-// draft back, so each field is again credited to whoever changed it before. The undoer's own change,
-// put back as private, stays theirs. A decision and its undo are matched by record and by when the
-// decision was made.
+// draft back, so each field is again credited to whoever changed it before. What a discard's undo
+// puts back as the undoer's own change names no change set it undoes, so it stays theirs. Where
+// another decision came between the decision and the undo's publishing, both stay, for
+// draftsNeedingAnother's rule for undos to judge.
 export function withoutUndoneDecisions<
   Row extends Pick<
     UndoneChange,
-    | "recordType"
-    | "recordId"
-    | "kind"
-    | "keepsDraft"
-    | "madeAtMicros"
-    | "undidMadeAtMicros"
-  >,
+    "recordType" | "recordId" | "kind" | "keepsDraft" | "madeAtMicros"
+  > & {
+    publishedAtMicros: number | null;
+    changeSetId: string;
+    undoes: string | null;
+  },
 >(
   rows: readonly Row[],
   kinds: MakerKinds,
   published: (row: Row) => boolean,
 ): Row[] {
-  const at = (row: Row, micros: number | null) =>
-    JSON.stringify([row.recordType, row.recordId, micros]);
-  const puttingBack = (row: Row) =>
-    row.undidMadeAtMicros !== null && published(row);
-  const undone = new Set(
-    rows.filter(puttingBack).map((row) => at(row, row.undidMadeAtMicros)),
-  );
-  const decided = new Set(
-    rows
-      .filter((row) => endsDraft(row, kinds))
-      .map((row) => at(row, row.madeAtMicros)),
+  const of = (row: Row, changeSetId: string | null) =>
+    JSON.stringify([row.recordType, row.recordId, changeSetId]);
+  const puttingBack = (row: Row) => row.undoes !== null && published(row);
+  // When each decision's undo was published, by the decision.
+  const undoneBy = new Map<string, number>();
+  for (const row of rows.filter(puttingBack)) {
+    const key = of(row, row.undoes);
+    undoneBy.set(
+      key,
+      Math.max(undoneBy.get(key) ?? 0, row.publishedAtMicros ?? Infinity),
+    );
+  }
+  const decisions = rows.filter((row) => endsDraft(row, kinds));
+  const dropped = new Set(
+    decisions.flatMap((decision) => {
+      const key = of(decision, decision.changeSetId);
+      const until = undoneBy.get(key);
+      if (until === undefined) return [];
+      const between = decisions.some(
+        (other) =>
+          other.changeSetId !== decision.changeSetId &&
+          other.recordType === decision.recordType &&
+          other.recordId === decision.recordId &&
+          other.madeAtMicros > decision.madeAtMicros &&
+          other.madeAtMicros <= until,
+      );
+      return between ? [] : [key];
+    }),
   );
   return rows.filter((row) =>
     endsDraft(row, kinds)
-      ? !undone.has(at(row, row.madeAtMicros))
-      : !puttingBack(row) || !decided.has(at(row, row.undidMadeAtMicros)),
+      ? !dropped.has(of(row, row.changeSetId))
+      : !puttingBack(row) || !dropped.has(of(row, row.undoes)),
   );
 }
 

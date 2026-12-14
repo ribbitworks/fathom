@@ -36,13 +36,13 @@ import { fieldOfValue, readColumns, valueRows } from "./values.ts";
 import { unseenColumnFields } from "./person-tiers.ts";
 import { type Change, type Transaction } from "./changes.ts";
 import {
-  changedUnder,
   type Draft,
   drafted,
   draftTier,
   type Recorded,
   refuseRejected,
   rejectedField,
+  shownDrafted,
   rejectionChange,
   unseenDraft,
 } from "./draft-records.ts";
@@ -348,6 +348,7 @@ export async function undoHireDrafts(
     old: ReadonlyMap<string, unknown>;
   }[],
   changedSince: string,
+  overRemoval: boolean,
 ): Promise<void> {
   const editor = actor.user.id;
   const ids = records.map(({ id }) => id);
@@ -358,7 +359,9 @@ export async function undoHireDrafts(
   for (const record of records) {
     const old = new Map(record.old);
     old.delete(rejectedField);
-    const now = drafted(live.get(record.id), draftsNow.get(record.id));
+    const now = (
+      record.action === "changed" && overRemoval ? shownDrafted : drafted
+    )(live.get(record.id), draftsNow.get(record.id));
     let hire: Recorded | undefined;
     if (record.action === "deleted") {
       hire = {
@@ -377,15 +380,11 @@ export async function undoHireDrafts(
       }
     } else if (record.action === "changed") {
       // A hire changed since is refused before this, so it is still there.
-      const under = changedUnder(
-        live.get(record.id),
-        draftsNow.get(record.id),
-      ) as Recorded;
-      hire = { ...under, ...Object.fromEntries(old) };
+      hire = { ...(now as Recorded), ...Object.fromEntries(old) };
       await refuseLosingHidden(
         transaction,
         actor,
-        [{ now: under, old }],
+        [{ now: now as Recorded, old }],
         await readToday(transaction),
         changedSince,
       );

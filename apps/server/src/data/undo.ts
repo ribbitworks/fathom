@@ -480,6 +480,9 @@ async function undoIn(
   const hireDrafts = draftRecords.filter(
     ({ recordType }) => recordType === "planned-hire",
   );
+  // Undoing a discard puts the undoer's private change back over the removal its submitted part
+  // put back, so over the record as it is live; anywhere else a removal there is a change since.
+  const overRemoval = part?.of === "own";
   const teamDrafts = draftRecords.filter(
     ({ recordType }) => recordType === "feature-team",
   );
@@ -506,14 +509,14 @@ async function undoIn(
     (record) => !addedColumns.includes(record),
   );
   if (addedColumns.length > 0) {
-    await undoColumnDrafts(transaction, actor, addedColumns);
+    await undoColumnDrafts(transaction, actor, addedColumns, overRemoval);
   }
   if (listDrafts.length > 0) {
-    await undoListDrafts(transaction, actor, listDrafts);
+    await undoListDrafts(transaction, actor, listDrafts, overRemoval);
     await removeEmptyOrders(transaction, actor.user.id);
   }
   if (otherColumns.length > 0) {
-    await undoColumnDrafts(transaction, actor, otherColumns);
+    await undoColumnDrafts(transaction, actor, otherColumns, overRemoval);
   }
   const settingsDrafts = draftRecords.filter(
     ({ recordType }) => recordType === "planning-settings",
@@ -524,7 +527,13 @@ async function undoIn(
   // Hires come before people, so undoing a fill puts a planned manager's hires back under it before
   // its person's Has reports mark comes off.
   if (hireDrafts.length > 0) {
-    await undoHireDrafts(transaction, actor, hireDrafts, changedSince);
+    await undoHireDrafts(
+      transaction,
+      actor,
+      hireDrafts,
+      changedSince,
+      overRemoval,
+    );
   }
   if (personDrafts.length > 0) {
     await undoPersonDrafts(
@@ -533,6 +542,7 @@ async function undoIn(
       await columnsWithAdded(transaction, actor.user.id),
       personDrafts,
       hireDrafts.map(({ id }) => id),
+      overRemoval,
     );
   }
   // The people put back must still fit their columns as they are now.
@@ -550,6 +560,8 @@ async function undoIn(
   await recordSensitiveChanges(transaction, actor.user.id, undoing);
   await recordHiringChanges(transaction, actor.user.id, undoing);
   await recordTeamDayChanges(transaction, actor.user.id, undoing);
+  // What a discard's undo puts back as the undoer's own private change is their change again, not
+  // an undo, so it counts for them as any other change of theirs once they submit it.
   return recordChanges(
     transaction,
     actor,
@@ -557,7 +569,7 @@ async function undoIn(
     "edit",
     undefined,
     undefined,
-    changeSetId,
+    part?.of === "own" ? undefined : changeSetId,
   );
 }
 

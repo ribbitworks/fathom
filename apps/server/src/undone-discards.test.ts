@@ -3,7 +3,14 @@
 // Integration tests that undoing a draft's discard leaves who changed the draft as it was, for every
 // kind of record whose changes can be undone, so nobody then approves what they changed themselves.
 
-import type { Choice, FeatureTeam, Field, List, Person } from "@fathom/shared";
+import type {
+  ChangeHistory,
+  Choice,
+  FeatureTeam,
+  Field,
+  List,
+  Person,
+} from "@fathom/shared";
 import { permissionSchema, planningSettingsId } from "@fathom/shared";
 import { drafts } from "@fathom/db";
 import { and, eq } from "drizzle-orm";
@@ -574,6 +581,70 @@ describe("a person's submitted draft with the discarder's private change over it
     expect(own?.changed).toEqual(
       expect.arrayContaining(["preferredName", "startDate"]),
     );
+  });
+
+  it("counts the undoer's own change, submitted alone, for approving their own", async () => {
+    // Given the other's private change to a second person, in the same set as the one put back
+    const [second] = await Promise.all([
+      approvedPerson(test, maker.cookie, async (added) => {
+        await ok(
+          await send(other, "POST", "/api/drafts/approval", {
+            people: [added],
+          }),
+        );
+      }),
+    ]);
+    const id = await undoneOver(async (url) => {
+      await changedPrivately({ startDate: "2021-02-01" })(url);
+      await changedPrivately({ preferredName: unique("Fictional Kept") })(
+        `/api/people/${second}`,
+      );
+    });
+
+    // When the other submits only their change to the first
+    await ok(
+      await send(other, "POST", "/api/unpublished/publish", {
+        drafts: { people: [id] },
+      }),
+    );
+
+    // Then they may not approve it, holding their own change
+    const approved = await send(other, "POST", "/api/drafts/approval", {
+      people: [id],
+    });
+    expect(approved.statusCode, approved.body).toBe(403);
+    await ok(await send(other, "POST", "/api/unpublished/discard"));
+  });
+
+  it("shows others the discard of a submitted removal as bringing the person back", async () => {
+    // Given the other's private rename, with the maker's removal submitted under it since
+    const id = await approvedPerson(test, maker.cookie, async (added) => {
+      await ok(
+        await send(other, "POST", "/api/drafts/approval", { people: [added] }),
+      );
+    });
+    const url = `/api/people/${id}`;
+    await changedPrivately(rename)(url);
+    await ok(await send(maker, "DELETE", url));
+    const third = await test.signedIn(permissions);
+    const name = (await draftOf(third, id))?.preferredName;
+
+    // When the other discards both
+    await ok(
+      await test.request(other.cookie, "DELETE", `${url}/draft`, undefined, {
+        publish: false,
+      }),
+    );
+
+    // Then a third user's history shows the person brought back by the discard
+    const { entries } = await ok<ChangeHistory>(
+      await test.request(third.cookie, "GET", "/api/changes"),
+    );
+    const discarded = entries.find(({ kind }) => kind === "discard");
+    expect(
+      discarded?.records.find((record) => record.name === name),
+    ).toMatchObject({ kind: "person", action: "created" });
+    await ok(await send(other, "POST", "/api/unpublished/discard"));
   });
 
   it("puts back the submitted value of a field the private change hid", async () => {

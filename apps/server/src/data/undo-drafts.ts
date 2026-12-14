@@ -19,11 +19,11 @@ import {
 import { ConflictError, ForbiddenError } from "../errors.ts";
 import type { Transaction } from "./changes.ts";
 import {
-  changedUnder,
   drafted,
   fitsColumns,
   type Recorded,
   rejectedField,
+  shownDrafted,
   tidy,
 } from "./draft-records.ts";
 import { draftsUse, takenEmployeeIds } from "./drafted-values.ts";
@@ -108,6 +108,7 @@ export async function undoPersonDrafts(
   columns: readonly ColumnInfo[],
   records: readonly Undone[],
   hiresUndone: readonly string[],
+  overRemoval: boolean,
 ): Promise<void> {
   const editor = undoer.user.id;
   const ids = records.map(({ id }) => id);
@@ -130,7 +131,10 @@ export async function undoPersonDrafts(
       if (person.positionId === undefined)
         throw new ConflictError(changedSince);
     } else if (record.action === "changed") {
-      const now = changedUnder(live.get(record.id), draft);
+      const now = (overRemoval ? shownDrafted : drafted)(
+        live.get(record.id),
+        draft,
+      );
       if (now === undefined) throw new ConflictError(changedSince);
       replaced.push({ now, old });
       // Columns left with nothing chosen are left out.
@@ -299,6 +303,7 @@ export async function undoListDrafts(
   transaction: Transaction,
   actor: Actor,
   records: readonly Undone[],
+  overRemoval: boolean,
 ): Promise<void> {
   const editor = actor.user.id;
   for (const record of [...records].sort(
@@ -338,7 +343,9 @@ export async function undoListDrafts(
     const draft = (isList ? state.listDrafts : state.choiceDrafts).get(
       record.id,
     );
-    const now = drafted(live, draft);
+    const now = (
+      record.action === "changed" && overRemoval ? shownDrafted : drafted
+    )(live, draft);
     let wanted: Recorded | undefined;
     if (record.action === "deleted") {
       wanted = Object.fromEntries(
@@ -346,10 +353,7 @@ export async function undoListDrafts(
       );
     } else if (record.action === "changed") {
       // Undoing is refused once anything changes the record since, so its draft is still there.
-      wanted = {
-        ...(changedUnder(live, draft) as Recorded),
-        ...Object.fromEntries(old),
-      };
+      wanted = { ...(now as Recorded), ...Object.fromEntries(old) };
     }
     if (isList) {
       // A list drafted to be added keeps its draft while choices are drafted into it.
@@ -423,6 +427,7 @@ export async function undoColumnDrafts(
   transaction: Transaction,
   actor: Actor,
   records: readonly Undone[],
+  overRemoval: boolean,
 ): Promise<void> {
   const editor = actor.user.id;
   const dataClasses = await readDataClasses(transaction);
@@ -438,7 +443,7 @@ export async function undoColumnDrafts(
       );
     } else if (record.action === "changed") {
       wanted = {
-        ...(changedUnder(live, draft) as Recorded),
+        ...((overRemoval ? shownDrafted : drafted)(live, draft) as Recorded),
         ...Object.fromEntries(old),
       };
     }

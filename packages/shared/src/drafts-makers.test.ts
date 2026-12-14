@@ -500,8 +500,17 @@ describe("the drafts another approver approves, where an undo may have brought c
     madeAtMicros,
     publishedAtMicros: published,
     undidMadeAtMicros: undid,
+    changeSetId: String(madeAtMicros),
+    undoes: undid === null ? null : String(undid),
   });
   const dans = set("dan", "edit", 1);
+  // As approving checks it: without the decisions undone, then by the rule for undos.
+  const needsAnother = (rows: ReturnType<typeof set>[]) =>
+    draftsNeedingAnother(
+      withoutUndoneDecisions(rows, kinds, ({ counts }) => counts),
+      "dan",
+      kinds,
+    ).has("kai");
 
   it.each([
     [
@@ -560,6 +569,7 @@ describe("the drafts another approver approves, where an undo may have brought c
     ],
   ])("after %s", (_, rows, needed) => {
     expect(draftsNeedingAnother(rows, "dan", kinds).has("kai")).toBe(needed);
+    expect(needsAnother(rows)).toBe(needed);
   });
 
   it("is told among several separate undos", () => {
@@ -625,6 +635,51 @@ describe("the drafts another approver approves, where an undo may have brought c
         set("uma", "edit", 3, { undid: 2, published: null }),
       ];
       expect(withoutUndoneDecisions(rows, kinds, published)).toEqual(rows);
+    });
+
+    it("keep a discard and its undo where another decision came between", () => {
+      const rows = [
+        dans,
+        set("uma", "discard", 2),
+        set("eli", "approval", 4),
+        set("uma", "edit", 3, { undid: 2, published: 5 }),
+      ];
+      expect(withoutUndoneDecisions(rows, kinds, published)).toEqual(rows);
+    });
+
+    it("keep a discard whose undo, counted before it is published, has a decision after it", () => {
+      const rows = [
+        dans,
+        set("uma", "discard", 2),
+        set("uma", "edit", 3, { undid: 2, published: null }),
+        set("eli", "approval", 4),
+      ];
+      expect(
+        withoutUndoneDecisions(rows, kinds, ({ counts }) => counts),
+      ).toEqual(rows);
+    });
+
+    it("keep the undoer's own change put back, once submitted, as theirs", () => {
+      // Given Uma's discard undone, her own part put back naming nothing it undoes, then submitted
+      const rows = [
+        dans,
+        set("uma", "discard", 2),
+        set("uma", "edit", 3, { undid: 2 }),
+        set("uma", "edit", 4, { published: 6 }),
+      ];
+
+      // Then her own part counts, and she needs another approver for Kai
+      expect(withoutUndoneDecisions(rows, kinds, published)).toEqual([
+        dans,
+        set("uma", "edit", 4, { published: 6 }),
+      ]);
+      expect(
+        draftsNeedingAnother(
+          withoutUndoneDecisions(rows, kinds, published),
+          "uma",
+          kinds,
+        ),
+      ).toEqual(new Set(["kai"]));
     });
 
     it("keep an undo of a change, which is a change of its own", () => {

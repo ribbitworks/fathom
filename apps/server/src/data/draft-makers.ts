@@ -126,6 +126,9 @@ export interface MakerRow {
   madeAtMicros: number;
   publishedAtMicros: number | null;
   undidMadeAtMicros: number | null;
+  changeSetId: string;
+  // For an undo, the change set it undid.
+  undoes: string | null;
 }
 
 // Who changed each record's draft, from the rows of its history read for a viewer, as draftMakers
@@ -496,6 +499,8 @@ export async function draftMakers(
         madeAt: whenPublished,
         ...timesOf,
         undidMadeAtMicros,
+        changeSetId: changes.changeSetId,
+        undoes: changeSets.undoes,
       })
       .from(changes)
       .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
@@ -665,6 +670,8 @@ export async function refuseOwnDrafts(
           makerId: changeSets.madeBy,
           ...timesOf,
           undidMadeAtMicros,
+          changeSetId: changes.changeSetId,
+          undoes: changeSets.undoes,
           counts: sql<boolean>`NOT ${changeSets.private}`,
         })
         .from(changes)
