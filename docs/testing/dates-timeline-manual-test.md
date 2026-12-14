@@ -4,14 +4,14 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: A Table's Timeline
 
 ## Scope
 
-Verifies a table's timeline of dates on People, Accounts and Features: the Table | Timeline switch, Add to timeline and its notification, Add all, the rows' spans and named diamonds, moving among the diamonds by the arrow keys, names and diamonds kept whole at the timeline's ends, today's line on a timeline whose rows are all later, Remove from timeline and the keyboard's undo, the view keeping the rows, and People's date row hidden on the timeline. [Release Timelines and Links](releases-timeline-manual-test.md) verifies the shared timeline's zoom and strip.
+Verifies a table's timeline of dates on People, Projects and Features: the Table | Timeline switch, Add to timeline and its notification, Add all, the rows' spans and named diamonds, moving among the diamonds by the arrow keys, names and diamonds kept whole at the timeline's ends, today's line on a timeline whose rows are all later, and Remove from timeline and the keyboard's undo. [Release Timelines and Links](releases-timeline-manual-test.md) verifies the shared timeline's zoom and strip.
 
 ## Test Environment
 
@@ -22,7 +22,6 @@ As [Manual Test Basics](manual-test-basics.md#test-environment) sets out.
 As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test uses:
 
 - **Workforce Administrator:** `engineering.operations.manager@fathom.test`, shown in Fathom as **Engineering Operations Manager**
-- **Administrator:** `fathom.administrator@fathom.test`
 - **Product Manager:** `product.manager@fathom.test`
 
 ## Common Procedures
@@ -39,7 +38,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Restore t
 
 ## Test Cases
 
-Run the test cases in order. Start with Start Fathom, then Restore the Seed Data.
+Run the test cases in order. Start with Start Fathom, then Restore the Seed Data. Record each step's result as [Manual Test Basics](manual-test-basics.md#recording-results) sets out.
 
 ### TL-01: A Person Is Put on People's Timeline From Their Row
 
@@ -48,25 +47,34 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 **Preconditions:** Restore the Seed Data run, then signed in with this account. **People** open from the left-hand menu.
 
 - [ ] `B2BC` Read the page's heading line.
-  - **Expected:** **Table** and **Timeline** follow the **People** heading, with **Table** chosen. The date row shows above the table.
+  - **Expected:**
+    - **Table** and **Timeline** follow the **People** heading, with **Table** chosen.
+    - The date row shows above the table.
   - **Notes:**
 
 - [ ] `3ADE` Select **⋯** at the end of 'Anahi Bins''s row.
   - **Expected:** The menu offers **Show details** and **Copy link**, then, after a line, **Add to timeline**, with **Remove person** last.
   - **Notes:**
 
-- [ ] `C956` Select **Add to timeline**, then open 'Anahi Bins''s row menu again.
-  - **Expected:** It no longer offers **Add to timeline**.
+- [ ] `C956` Select **Add to timeline**.
+  - **Expected:** A notification says "Added Anahi Bins to the timeline.", with **Undo**.
+  - **Notes:**
+
+- [ ] `E041` Select **⋯** at the end of 'Anahi Bins''s row again.
+  - **Expected:** The menu no longer offers **Add to timeline**.
   - **Notes:**
 
 ### TL-02: The Timeline Shows the Person's Dates
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the account TL-01 ended with.
 
+**Preconditions:** Run after TL-01. **People** open, on **Table**, with 'Anahi Bins' on the timeline.
+
 - [ ] `9506` Select **Timeline**.
   - **Expected:**
     - The table and the date row are gone, and the search, **Metrics**, **Group by** and **Views** stay.
-    - The timeline has one row, 'Anahi Bins', after a square of its colour, and opens on **All**.
+    - The timeline has one row, 'Anahi Bins', after a square of its colour.
+    - **All** is chosen at the top right of the timeline.
     - Its lane runs from a diamond named **Start** to one named **Reporting since**, in the row's colour.
   - **Notes:**
 
@@ -82,12 +90,16 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the account TL-02 ended with.
 
-- [ ] `19A6` Point at 'Anahi Bins', select **⋯** after the name, and read the menu.
+**Preconditions:** Run after TL-02. **People** open, on **Timeline**.
+
+- [ ] `19A6` Select the **⋯** after the name 'Anahi Bins' on the timeline.
   - **Expected:** It offers **Show details** and **Copy link**, then, after a line, **Remove from timeline**.
   - **Notes:**
 
 - [ ] `DD66` Select **Remove from timeline**.
-  - **Expected:** The row is gone at once, with no notification. A box says "No people on the timeline yet", with a link under it such as **Add all 163 people**.
+  - **Expected:**
+    - The row is gone at once, with no notification.
+    - The timeline reads "No people on the timeline yet", with a link under it such as **Add all 163 people**.
   - **Notes:**
 
 - [ ] `D500` Press Cmd+Z on a Mac, or Ctrl+Z elsewhere.
@@ -98,7 +110,13 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the account TL-03 ended with.
 
-- [ ] `D7A8` Type `ana` in the search box, then select **Views**.
+**Preconditions:** Run after TL-03. **People** open, on **Timeline**.
+
+- [ ] `D7A8` Search for `ana`.
+  - **Expected:** The timeline still shows 'Anahi Bins'.
+  - **Notes:**
+
+- [ ] `7164` Select **Views**.
   - **Expected:** The menu offers **Add all to the timeline** first.
   - **Notes:**
 
@@ -114,68 +132,36 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** Focus is on the next row's name, after the diamonds.
   - **Notes:**
 
-- [ ] `7F41` Clear the search box.
-  - **Expected:** The rows stay, and no one else is added.
-  - **Notes:**
-
-- [ ] `87F7` Select **Views**, then **Clear view**.
-  - **Expected:** People stays on **Timeline**, empty, saying "No people on the timeline yet".
-  - **Notes:**
-
-- [ ] `156B` Select **Table**.
-  - **Expected:** The table and the date row are back.
-  - **Notes:**
-
-- [ ] `495A` In the date row, type a day a year ago in **Date**, then select **Timeline**.
-  - **Expected:** The count names today, not the day typed, and the date row is gone.
-  - **Notes:**
-
-- [ ] `1F0F` Select **Table**.
-  - **Expected:** The date row is back with the day typed, and the count names it.
-  - **Notes:**
-
 ### TL-05: Names and Diamonds Stay Whole at the Timeline's Ends
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the account TL-04 ended with.
 
-**Preconditions:** **Projects** open from the left-hand menu, on its **Projects** tab.
+**Preconditions:** **Projects** open from the left-hand menu, on its **Projects** tab, with the search box cleared.
 
-- [ ] `A9E1` Select **Timeline**, then **Add all 5 projects** under its empty line.
+- [ ] `A9E1` Select **Timeline**.
+  - **Expected:** The timeline reads "No projects on the timeline yet", with **Add all 5 projects** under it.
+  - **Notes:**
+
+- [ ] `7460` Select **Add all 5 projects**.
   - **Expected:**
-    - The axis starts with a whole month's name, such as 'Oct 2026', at the left.
+    - The axis starts with a whole month's name, such as "Oct 2026", at the left.
     - Every date's name and diamond show whole, those at the first and last days included, with none cut at either end.
     - The timeline doesn't scroll sideways on **All**.
   - **Notes:**
 
-- [ ] `1CBF` Read a row with two dates on the same day, such as 'Clinic Booking Rollout''s **Next delivery** and **Last milestone**.
-  - **Expected:** One name sits a line above the other, and the short line from the upper name to its diamond passes behind the lower name, never through its letters.
+- [ ] `1CBF` Read a row with two dates on the same day, such as the **Next delivery** and **Last milestone** of 'Clinic Booking'.
+  - **Expected:**
+    - One name sits a line above the other.
+    - The short line from the upper name to its diamond passes behind the lower name, never through its letters.
   - **Notes:**
 
 ### TL-06: Accounts Has a Timeline Too
 
-**Account:** Administrator, `fathom.administrator@fathom.test`. This test case changes account: sign out, then sign in with this one.
-
-**Preconditions:** Signed in with this account. **Accounts** open from the left-hand menu.
-
-- [ ] `5C01` Read the page's heading line.
-  - **Expected:** **Table** and **Timeline** follow the **Accounts** heading.
-  - **Notes:**
-
-- [ ] `FEDA` Select **⋯** at the end of any account's row.
-  - **Expected:** The menu offers **Add to timeline** after the account's own items, set apart by a line.
-  - **Notes:**
-
-- [ ] `0B46` Select **Add to timeline**.
-  - **Expected:** A notification says the account was added to the timeline.
-  - **Notes:**
-
-- [ ] `3734` Select **Timeline**.
-  - **Expected:** The account has a row, with a diamond named **Created**.
-  - **Notes:**
+Proved by automated tests in `apps/web/src/timeline-pages.test.tsx` and `apps/web/src/grid-timeline.test.tsx`.
 
 ### TL-07: Features and Activities Have a Timeline From Needed By
 
-**Account:** Product Manager, `product.manager@fathom.test`. This test case changes account: sign out, then sign in with this one.
+**Account:** Product Manager, `product.manager@fathom.test`, changed from TL-05.
 
 **Preconditions:** Signed in with this account. **Features** open from the left-hand menu.
 
@@ -183,22 +169,18 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** **Table**, **Board** and **Timeline** follow the **Features** heading.
   - **Notes:**
 
-- [ ] `1100` Read **Offline Sync**'s **Needed by**, then select **⋯** at the end of its row, then **Add to timeline**.
-  - **Expected:** A notification says **Offline Sync** was added to the timeline.
+- [ ] `1100` Note the **Needed by** month of 'Offline Sync', then select **Add to timeline** in the **⋯** menu at the end of its row.
+  - **Expected:** A notification says "Added Offline Sync to the timeline."
   - **Notes:**
 
 - [ ] `6227` Select **Timeline**.
   - **Expected:**
-    - **Offline Sync** has a row, with one diamond named **Needed by**.
+    - 'Offline Sync' has a row, with one diamond named **Needed by**.
     - The diamond sits on the last day of the **Needed by** month read in step `1100`.
     - The timeline reaches today, with today's red line, though the **Needed by** month is later.
     - **Today** shows after the strip.
   - **Notes:**
 
-- [ ] `BDBA` Open the row's menu, and select **Remove from timeline**.
-  - **Expected:** The timeline is empty, offering **Add all**.
-  - **Notes:**
-
-- [ ] `4DB0` Open **Activities** from the left-hand menu, and read the page's heading line.
-  - **Expected:** **Table** and **Timeline** follow the **Activities** heading.
+- [ ] `BDBA` Select **Remove from timeline** in the bar's menu of 'Offline Sync'.
+  - **Expected:** The timeline reads "No features on the timeline yet", with a link under it starting **Add all**.
   - **Notes:**

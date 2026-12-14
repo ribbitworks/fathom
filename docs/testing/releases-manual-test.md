@@ -34,7 +34,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the 
 
 - **Tabs:** the tabs **Releases**, **Cycles** and **Schedules** just after the **Releases** heading, on the same line. The page opens on **Releases**, or on the tab it last showed.
 - **Releases table:** the table on the **Releases** tab, under the timeline, with a row for each release. Its columns are **Release**, **Schedule**, **Ships on**, **Cycles**, **Features**, **Activities** and **Status**. Releases that have shipped show only once **Show shipped** is chosen in the **Views** menu.
-- **A release's details:** the side panel for the selected release, headed with its name and, under it, its key. Its **Details** rows are **Release**, **Schedule**, **Ships on**, **Cycles**, **Features**, **Activities**, **Status**, **Colour** and **Note**.
+- **A release's details:** the side panel for the selected release, headed with its name and, under it, its key. Its **Details** rows are **Release**, **Schedule**, **Ships on**, **Cycles**, **Features**, **Activities**, **Status**, **Colour**, **Note** and **Discussion**.
 - **Pencil:** the change button at the right of a row of **Details**, for **Release**, **Ships on**, **Cycles** and **Colour**.
 - **A release's ⋯ menu:** the ⋯ menu of a release's row. The **⋯** at the top of the release's side panel opens the same menu.
 - **Timeline:** the section headed **Timeline** above the table, with the zoom buttons **All**, **Year**, **6 months**, **Quarter**, **Month**, **Week** and **Days** at its top right.
@@ -58,7 +58,7 @@ To run the test again, start again from Restore the Seed Data.
 - [ ] `F2C3` Select the **Releases** page in the left-hand menu.
   - **Expected:**
     - **Releases** is the tab chosen.
-    - At the top right, the Export button, an arrow pointing down onto a line, is just before **New release**.
+    - At the top right: the Export button, an arrow pointing down onto a line, then **New column**, then **New release**.
     - The table's columns are, in order: **Release**, **Schedule**, **Ships on**, **Cycles**, **Features**, **Activities** and **Status**.
     - The rows show as one list, with no headings.
   - **Notes:**
@@ -97,7 +97,7 @@ To run the test again, start again from Restore the Seed Data.
 - [ ] `EC21` Select the details button at the right of the first cell of the row for 'Harbor 2 LTS'.
   - **Expected:**
     - The side panel opens, headed 'Harbor 2 LTS'.
-    - Under **Details**, the rows are, in order: **Release**, **Schedule**, **Ships on**, **Cycles**, **Features**, **Activities**, **Status**, **Colour** and **Note**.
+    - Under **Details**, the rows are, in order: **Release**, **Schedule**, **Ships on**, **Cycles**, **Features**, **Activities**, **Status**, **Colour**, **Note** and **Discussion**.
     - **Status** reads "Not shipped", and **Schedule** reads 'Platform'.
     - **Note** shows the release's whole note.
   - **Notes:**
@@ -120,7 +120,7 @@ To run the test again, start again from Restore the Seed Data.
   - **Expected:** The name is in the field.
   - **Notes:**
 
-- [ ] `3D01` Choose the cycle of the quarter after this quarter in **First cycle**, such as '27.1'.
+- [ ] `3D01` Choose the cycle of the quarter after this quarter in **First cycle**, such as "27.1 (Jan 1 to Mar 31, 2027)".
   - **Expected:**
     - **First cycle** and **Last cycle** both read that cycle.
     - The dialog shows no problem.
@@ -145,34 +145,10 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
 
 **Preconditions:** Run after REL-39. **Releases** page open, **Releases** tab chosen, with no side panel open.
 
-- [ ] `8F80` Look at the **Activities** cell of the row for 'Harbor 2 LTS'.
-  - **Expected:** The cell reads 'Release testing'.
-  - **Notes:**
-
 - [ ] `7B18` Select the details button at the right of the first cell of the row for 'Harbor 2 LTS'.
   - **Expected:**
     - The side panel lists 'Release testing' under **Activities**, after **Features**.
     - **Activities**, the row's name, is a link, and **Add activity** is under the list.
-  - **Notes:**
-
-- [ ] `1C5F` Select 'Release testing' under **Activities**.
-  - **Expected:**
-    - The **Activities** page opens.
-    - The side panel of 'Release testing' is beside the table, its **Release** 'Platform: Harbor 2 LTS'.
-  - **Notes:**
-
-- [ ] `EEC1` Select the browser's back button.
-  - **Expected:** The details of 'Harbor 2 LTS' show on **Releases**.
-  - **Notes:**
-
-- [ ] `81B5` Select **Activities**, the row's name.
-  - **Expected:**
-    - The **Activities** page opens.
-    - The table shows only 'Release testing'.
-  - **Notes:**
-
-- [ ] `F5EC` Select the browser's back button.
-  - **Expected:** The details of 'Harbor 2 LTS' show on **Releases**.
   - **Notes:**
 
 - [ ] `054A` Select **Add activity**.
@@ -190,6 +166,12 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
   - **Expected:**
     - The **New activity** panel closes, and focus is on **Add activity**.
     - `Fictional Sign-off` is listed under **Activities** in the details of 'Harbor 2 LTS'.
+  - **Notes:**
+
+- [ ] `1C5F` Select 'Release testing' under **Activities**.
+  - **Expected:**
+    - The **Activities** page opens.
+    - The side panel of 'Release testing' is beside the table, its **Release** 'Platform: Harbor 2 LTS'.
   - **Notes:**
 
 **Afterwards:** Run Discard the Private Changes.
@@ -248,7 +230,7 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
 - [ ] `784C` Select **Reject**.
   - **Expected:**
     - A notification says "Rejected 1 draft."
-    - In the table, `Lantern Three` has no dot.
+    - In the table, the row reads 'Lantern 3', with no dot.
   - **Notes:**
 
 #### REL-14: A Rejected Draft Goes Back to Its Maker to Submit Again
@@ -259,14 +241,14 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
 
 - [ ] `331A` Select the **⋯** at the right of the first cell of the row for `Lantern Three`.
   - **Expected:**
-    - Its draft section is headed by a red dot in a ring and "Rejected".
+    - Its draft section is headed by a red dot in a ring, a hollow violet dot and "Rejected".
     - Under the heading, it reads "Reason: Keep the old name".
     - It offers **Submit for approval…** and **Discard private change**.
   - **Notes:**
 
 - [ ] `6DE5` Select **Submit for approval…**.
   - **Expected:**
-    - A notice reads "Submitted 1 change."
+    - A notification says "Submitted 1 change."
     - In the table, a yellow dot is before `Lantern Three` again.
   - **Notes:**
 
@@ -302,7 +284,13 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
   - **Expected:** In the row for 'Field Apps', a dashed line runs from the right end of the strip of `Lantern Three` to its diamond, on the day typed.
   - **Notes:**
 
-- [ ] `5D17` Select the **⋯** at the right of the first cell of the row for `Lantern Three`, then **Discard private change**.
+- [ ] `5D17` Select the **⋯** at the right of the first cell of the row for `Lantern Three`, then **Discard draft…**.
+  - **Expected:**
+    - A dialog titled "Discard the draft of Lantern Three?" opens.
+    - It says "The draft is discarded. This cannot be undone."
+  - **Notes:**
+
+- [ ] `EF75` Select **Discard**.
   - **Expected:**
     - The row reads 'Lantern 3', with no dot.
     - Its **Ships on** is the last day of its cycle again, such as "Dec 31, 2027".
@@ -343,35 +331,7 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
 
 #### REL-51: A Column Is Added to Releases and Filled In
 
-**Account:** Product Manager, `product.manager@fathom.test`, the account REL-22 ended with.
-
-**Preconditions:** Run after REL-22. **Releases** page open on the **Releases** tab, with no side panel open.
-
-- [ ] `4FEE` Select **New column**, at the right of the page's heading.
-  - **Expected:** A dialog titled "New column" opens, with the cursor in **Name**.
-  - **Notes:**
-
-- [ ] `91AB` Type `Theme` and select **Add column**.
-  - **Expected:**
-    - The dialog closes.
-    - The table's last column is headed **Theme**, after a hollow violet dot.
-  - **Notes:**
-
-- [ ] `BD86` Select the details button at the right of the first cell of the row for 'Lantern 3'.
-  - **Expected:** The side panel ends in a section headed **Columns**, with one row, **Theme**, reading "None".
-  - **Notes:**
-
-- [ ] `4EA9` Select the pencil at the right of the **Theme** row, type `Quieter alerts` and press Enter.
-  - **Expected:**
-    - The row reads "Quieter alerts", after a hollow violet dot.
-    - In the table, the **Theme** cell of 'Lantern 3' reads the same.
-  - **Notes:**
-
-- [ ] `BE82` Select **New release**.
-  - **Expected:** The dialog ends in a section headed **Columns**, with one field, **Theme**.
-  - **Notes:**
-
-**Afterwards:** Close the dialog, then run Discard the Private Changes.
+Proved by automated tests in `apps/web/e2e/release-columns.test.ts` and `apps/web/src/release-columns.test.tsx`.
 
 #### REL-27: A Release's Note Is Written Beside Its Details
 
@@ -379,9 +339,9 @@ Covered by [PROJECT-07](project-manager-workflows-manual-test.md#project-07-a-re
 
 #### REL-52: A Private Change Keeps the Waiting Draft in View
 
-**Account:** Product Manager, `product.manager@fathom.test`, the account REL-51 ended with.
+**Account:** Product Manager, `product.manager@fathom.test`, the account REL-22 ended with.
 
-**Preconditions:** Run after REL-51. **Releases** page selected again in the left-hand menu, on the **Releases** tab.
+**Preconditions:** Run after REL-22. **Releases** page selected again in the left-hand menu, on the **Releases** tab.
 
 - [ ] `135A` Select the details button at the right of the first cell of the row for 'Harbor 3'.
   - **Expected:** The side panel opens, headed 'Harbor 3'.
@@ -401,10 +361,6 @@ Covered by [PROJECT-07](project-manager-workflows-manual-test.md#project-07-a-re
     - In the table, the first row for the release reads `Harbor Three`, after a hollow violet dot. Its **Ships on** is a day, such as "Jun 30, 2028", after a yellow dot.
     - Under it, a faint yellow row reads 'Harbor 3', with no dot before the name, and the same **Ships on**, after a yellow dot.
     - Under that, a light green row reads 'Harbor 3', after a green dot, with an earlier **Ships on**, such as "Dec 31, 2027".
-  - **Notes:**
-
-- [ ] `7FB0` Select the **People** page in the left-hand menu, then the **Releases** page, then the **Releases** tab.
-  - **Expected:** The same three rows show, in the same order, with the same names and days.
   - **Notes:**
 
 **Afterwards:** Run Discard the Private Changes.

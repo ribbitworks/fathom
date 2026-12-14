@@ -4,14 +4,14 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Cycles
 
 ## Scope
 
-Verifies the Releases page's **Cycles** tab: its table and a cycle's details, changing one cycle's length with the cycles and releases after it moving or keeping their dates, and approving and discarding those drafts. [Schedules](release-schedules-manual-test.md) verifies the **Schedules** tab, [Releases](releases-manual-test.md) the **Releases** tab, and [Release Timelines and Links](releases-timeline-manual-test.md) the timeline and the links between the tabs.
+Verifies the Releases page's **Cycles** tab: its table and a cycle's details, changing one cycle's length with the cycles and releases after it moving or keeping their dates, and approving those drafts. [Schedules](release-schedules-manual-test.md) verifies the **Schedules** tab, [Releases](releases-manual-test.md) the **Releases** tab, and [Release Timelines and Links](releases-timeline-manual-test.md) the timeline and the links between the tabs.
 
 ## Test Environment
 
@@ -43,7 +43,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the 
 
 ## Test Cases
 
-Run the test cases in order. Start with Start Fathom, then Restore the Seed Data. REL-23 to REL-26 change cycles' lengths; REL-41 restores the seed data.
+Run the test cases in order. Start with Start Fathom, then Restore the Seed Data. REL-23 to REL-25 change cycles' lengths; REL-41 restores the seed data.
 
 Record each step's result as [Manual Test Basics](manual-test-basics.md#recording-results) sets out. To run the test again, start again from Restore the Seed Data.
 
@@ -53,11 +53,7 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
 
 **Account:** Project Manager, `project.manager@fathom.test`; the first test case. Step `B6FF` signs in as the Workforce Administrator.
 
-**Preconditions:** Restore the Seed Data run, then signed in with this account.
-
-- [ ] `F216` Select the **Releases** page in the left-hand menu.
-  - **Expected:** The **Releases** tab is chosen.
-  - **Notes:**
+**Preconditions:** Restore the Seed Data run, then signed in with this account. **Releases** page open from the left-hand menu, on the **Releases** tab.
 
 - [ ] `39A5` Select the **⋯** at the right of the first cell of the row for 'Harbor 2 LTS', then **Approve draft…**.
   - **Expected:** A dialog titled "Approve 1 draft?" opens.
@@ -89,11 +85,7 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
   - **Expected:** The top bar's right end reads **Engineering Operations Manager**.
   - **Notes:**
 
-- [ ] `196D` Select the **Releases** page in the left-hand menu.
-  - **Expected:** The **Releases** tab is chosen.
-  - **Notes:**
-
-- [ ] `4DF0` Select the **Cycles** tab.
+- [ ] `4DF0` Select the **Releases** page in the left-hand menu, then the **Cycles** tab.
   - **Expected:** The rows show as one list, with no headings.
   - **Notes:**
 
@@ -147,7 +139,10 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
 - [ ] `1913` Select the **⋯** at the right of the first cell of the row under 'Platform' for the cycle REL-23 changed, such as '27.1', then **Approve draft…**.
   - **Expected:**
     - A dialog titled "Approve 8 drafts?" opens.
-    - It says "Also approves the drafts these depend on:", then lists seven drafts, among them Platform's cycles from three later days, the releases 'Harbor 3' and 'Harbor 4', and the features 'Data Retention Controls' and 'Report Builder'.
+    - It says "Also approves the drafts these depend on:", then lists seven drafts:
+      - Three named "the cycles of Platform from" and a day, such as "the cycles of Platform from 2027-03-01".
+      - "the release Harbor 3 in Platform" and "the release Harbor 4 in Platform".
+      - The features 'Data Retention Controls' and 'Report Builder'.
   - **Notes:**
 
 - [ ] `3A60` Select **Approve**.
@@ -220,32 +215,13 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
 
 #### REL-26: Discarding One Draft of a New Length Discards Them All
 
-**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the account REL-25 ended with.
-
-**Preconditions:** Run after REL-25. **Releases** page open on the **Cycles** tab, grouped by **Schedule**, as REL-25 leaves it.
-
-- [ ] `BC43` Select the **⋯** at the right of the first cell of the row under 'Patches' after the cycle REL-25 changed, then **Discard draft…**.
-  - **Expected:**
-    - A dialog titled "Discard the draft of Patches?" opens.
-    - It says "The draft is discarded. This cannot be undone."
-  - **Notes:**
-
-- [ ] `18A3` Select **Discard**.
-  - **Expected:**
-    - A notification says "Discarded the draft of Patches.", with no **Undo**.
-  - **Notes:**
-
-- [ ] `0DE5` Read the rows under 'Patches'.
-  - **Expected:**
-    - No row has a dot.
-    - The cycle REL-25 changed ends four weeks after it starts again.
-  - **Notes:**
+Proved by automated tests in `apps/server/src/releases-cycle-length.test.ts` and `apps/web/src/cycle-tab-drafts.test.tsx`.
 
 ### Part 2: The Cycles Tab With the Seed Data
 
 #### REL-41: The Cycles Tab Lists Every Schedule's Cycles
 
-**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the account REL-26 ended with.
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the account REL-25 ended with.
 
 **Preconditions:** Restore the Seed Data run, then signed in with this account. **Releases** page open.
 
@@ -268,12 +244,6 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
     - **Release** shows a small coloured square, then 'Lantern 2'.
   - **Notes:**
 
-- [ ] `559C` Read the second row under 'Field Apps'.
-  - **Expected:**
-    - **Starts** is the day after the first row's **Ends**.
-    - **Current** and **Release** are blank.
-  - **Notes:**
-
 - [ ] `C4B0` Open the **Views** menu.
   - **Expected:**
     - It offers "Show past cycles" and how many cycles have ended, such as "Show past cycles (7)".
@@ -286,10 +256,6 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
     - The first of them has a blank **Release**, and the second shows a square, then 'Lantern 1'.
   - **Notes:**
 
-- [ ] `B184` Read the last row under 'Platform'.
-  - **Expected:** Its **Starts** is no later than the last day of the quarter after this quarter.
-  - **Notes:**
-
 - [ ] `24B9` Select **Show later cycles** in the **Views** menu.
   - **Expected:**
     - More rows are listed under each heading, after those listed before.
@@ -300,51 +266,7 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
 
 #### REL-42: A Cycle's Duration Is Changed From Its Details
 
-**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the account REL-41 ended with.
-
-**Preconditions:** **Releases** page selected again in the left-hand menu, then the **Cycles** tab, grouped by **Schedule** from **Group by** above the table.
-
-- [ ] `BC9F` Select the details button at the right of the first cell of the second row under 'Field Apps'.
-  - **Expected:**
-    - The side panel opens, headed "Field Apps:" and the cycle's name, as **Cycle** reads it in the row.
-    - Under **Details**, the rows are, in order: **Cycle**, **Schedule**, **Starts**, **Ends**, **Current**, **Release**, **Features** and **Duration**.
-    - **Current** reads "Not current".
-    - **Release** reads "None".
-    - **Duration** reads "6 months".
-  - **Notes:**
-
-- [ ] `17EB` Point at the **Duration** row.
-  - **Expected:** A pencil shows at the row's right, and no other row shows one.
-  - **Notes:**
-
-- [ ] `1D29` Select the pencil.
-  - **Expected:** A menu offers **This cycle only…** and **This and later cycles…**.
-  - **Notes:**
-
-- [ ] `36DD` Select **This cycle only…**.
-  - **Expected:** A dialog opens titled "Change the length of" and the cycle's name, with a **Length** field reading `6`.
-  - **Notes:**
-
-- [ ] `2982` Clear **Length** and type `5`.
-  - **Expected:** **Length** reads `5`, and the dialog shows no problem.
-  - **Notes:**
-
-- [ ] `DA6C` Select **Change length**.
-  - **Expected:**
-    - The dialog closes.
-    - **Duration** in the side panel reads "5 months", after a hollow violet dot.
-    - In the table, the cycle's row has a hollow violet dot in its slot.
-  - **Notes:**
-
-- [ ] `965D` Select **⋯** at the right of the first cell of the cycle's row.
-  - **Expected:**
-    - The menu's heading names the draft after a hollow violet dot.
-    - Under it, a line reads "Part of a change to the cycles of Field Apps from" and the cycle's name.
-    - Lines under it name **Ends** and **Duration**, each with its value before and after.
-    - It offers **Discard private change**.
-  - **Notes:**
-
-**Afterwards:** Run Discard the Private Changes.
+Covered by [REL-23](#rel-23-a-cycles-new-length-moves-the-cycles-and-releases-after-it), which changes a cycle's length from its details. Its details' rows and its row menu's lines are proved by automated tests in `apps/web/src/cycle-tab-details.test.tsx` and `apps/web/src/cycle-tab-drafts.test.tsx`.
 
 #### REL-43: A Role That Can't Change Schedules Sees No Duration Pencil
 

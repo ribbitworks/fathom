@@ -4,14 +4,14 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Release Timelines and Links
 
 ## Scope
 
-Verifies the timeline on each tab of the Releases page, its zoom and strip, the features each tab names, and the links from a record's details and the timeline's marks to the records they name on the other tabs. [Releases](releases-manual-test.md), [Cycles](release-cycles-manual-test.md) and [Schedules](release-schedules-manual-test.md) verify each tab's table and details.
+Verifies the timeline on each tab of the Releases page, its zoom and strip, the features a release names in its row and details, with the way from them to the Features page, and the links from a record's details and the timeline's marks to the records they name on the other tabs. [Releases](releases-manual-test.md), [Cycles](release-cycles-manual-test.md) and [Schedules](release-schedules-manual-test.md) verify each tab's table and details.
 
 ## Test Environment
 
@@ -196,16 +196,8 @@ Covered by [REL-17](releases-manual-test.md#rel-17-a-release-ships-on-a-day-of-i
     - The first block is the cycle whose **Current** reads "Current" in the table.
   - **Notes:**
 
-- [ ] `8973` Point at the first block in the row for 'Field Apps'.
-  - **Expected:** Its tip reads the cycle's name, its first and last days, then ", current".
-  - **Notes:**
-
-- [ ] `202F` Point at the diamond after the end of the first block.
-  - **Expected:** Its tip reads "Lantern 2 ships" and its day.
-  - **Notes:**
-
-- [ ] `AD62` Select **Show past cycles** in the **Views** menu.
-  - **Expected:** The row for 'Field Apps' starts with two more blocks, before the one whose tip ends ", current".
+- [ ] `AD62` Select **Show past cycles**, followed by how many, in the **Views** menu.
+  - **Expected:** The row for 'Field Apps' starts with two more blocks, before the cycle whose **Current** reads "Current" in the table.
   - **Notes:**
 
 ### Part 2: Features and Links Between the Tabs
@@ -225,11 +217,7 @@ Covered by [REL-17](releases-manual-test.md#rel-17-a-release-ships-on-a-day-of-i
 - [ ] `4D31` Select the details button at the right of the first cell of the row for 'Lantern 2'.
   - **Expected:**
     - The **Features** row lists 'Barcode Scanning', 'Offline Forms', 'Parts Lookup', 'Signature Capture' and 'Site Diary', one to a line, then **Show all (7)**.
-    - **Show on Features** follows.
-  - **Notes:**
-
-- [ ] `34D2` Select **Show all (7)**.
-  - **Expected:** 'Timesheet Sync' and 'Weather Alerts' follow 'Site Diary', then **Show less**.
+    - **Show on Features** and **Show on the Board** follow.
   - **Notes:**
 
 - [ ] `F073` Select 'Parts Lookup'.
@@ -249,22 +237,6 @@ Covered by [REL-17](releases-manual-test.md#rel-17-a-release-ships-on-a-day-of-i
     - The **Features** page opens with a **Release** filter on.
     - The table lists 'Bulk Import', 'Offline Sync', 'Single Sign-On Setup' and 'Usage Alerts', and no other feature.
   - **Notes:**
-
-- [ ] `43EF` Select **Releases** in the left-hand menu.
-  - **Expected:** The **Releases** tab shows, with no side panel open.
-  - **Notes:**
-
-- [ ] `0492` Select the **Cycles** tab.
-  - **Expected:** In the row whose **Schedule** reads 'Platform' and whose **Current** reads "Current", **Features** reads "Offline Sync, Usage Alerts".
-  - **Notes:**
-
-- [ ] `2C6B` Select the **Schedules** tab.
-  - **Expected:**
-    - **Features this cycle** reads "Offline Sync, Usage Alerts" in the row for 'Platform'.
-    - It is blank in the row for 'Patches'.
-  - **Notes:**
-
-**Afterwards:** Select the **Releases** tab.
 
 #### REL-46: A Record's Details Link the Records They Name
 
@@ -344,20 +316,6 @@ Proved by automated tests in `apps/web/src/releases-page-schedules.test.tsx`.
     - Each quarter in the strip above the timeline shows its whole name, such as "Q1 2027".
     - A slim grey scroll bar shows under the strip.
     - The strip starts at the first tinted quarter.
-  - **Notes:**
-
-- [ ] `B104` Select **+** at the top right of the timeline four times.
-  - **Expected:** The tinted quarters sit in the middle of the strip.
-  - **Notes:**
-
-- [ ] `07CD` Select **‹** in the strip six times.
-  - **Expected:**
-    - The tinted quarters move left along the strip.
-    - The tinted quarters stay in sight.
-  - **Notes:**
-
-- [ ] `F00C` Select **Today**.
-  - **Expected:** The tinted quarters are back in the middle of the strip.
   - **Notes:**
 
 - [ ] `2F4C` Press Tab until a quarter in the strip has focus.

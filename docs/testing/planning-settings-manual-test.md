@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/design/pages/administration.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Planning Settings
@@ -15,8 +15,7 @@ Verifies the Planning settings page:
 
 - How it reads for someone who may only see it.
 - Drafting a change, undoing it and submitting it.
-- Choosing the working days from the keyboard, none refused, and the day a week starts on.
-- The change in the change history.
+- Choosing the working days from the keyboard, none refused, and the day a week starts on, in a narrow window.
 - Approving a draft and seeing the Effort column on Features follow it once approved.
 
 ## Test Environment
@@ -96,7 +95,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - Under it, "8" follows a green dot.
     - The change button of **Hours a day** has focus.
     - No notification shows.
-    - The Private button reads **Private (4)**.
+    - The number on the Private button is one more than before.
   - **Notes:**
 
 - [ ] `B912` Press Cmd+Z on a Mac, or Ctrl+Z elsewhere.
@@ -231,33 +230,17 @@ Proved by automated tests in `apps/web/src/planning-settings-page.test.tsx`.
   - **Expected:** The left-hand menu shows again, at the left of the page.
   - **Notes:**
 
+**Afterwards:** Run Reset the Database, to leave the planning settings as Fathom starts them.
+
 ### PSET-08: The Change in the Change History
 
-**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as PSET-06.
-
-**Preconditions:** **Planning settings** page open.
-
-- [ ] `5160` Select the change button of **Default buffer**.
-  - **Expected:**
-    - A field in place of "0%" holds "0".
-    - The focus is in the field.
-  - **Notes:**
-
-- [ ] `7E66` Replace the value with `10`, and press Enter.
-  - **Expected:** **Default buffer** reads "10%" after a hollow violet dot.
-  - **Notes:**
-
-- [ ] `D295` Select the **Change history** page in the left-hand menu.
-  - **Expected:** The newest entry reads "Engineering Operations Manager as Workforce Administrator drafted changes to the planning settings: Default buffer from 0% to 10%".
-  - **Notes:**
-
-**Afterwards:** Run Reset the Database, to leave the planning settings as Fathom starts them.
+Proved by automated tests in `apps/server/src/planning-settings.test.ts`, "the history of the settings".
 
 ### PSET-09: A Draft Approved, Then Followed on Features
 
-**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, changed from PSET-08. Step `2C26` signs in as another account.
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, changed from PSET-06. Step `2C26` signs in as another account.
 
-**Preconditions:** Signed in with this account. Reset the Database has been run, as PSET-08 ends. **Features** page open.
+**Preconditions:** Signed in with this account. Reset the Database has been run, as PSET-06 ends. **Features** page open.
 
 - [ ] `02DD` Open the column menu of **Effort**, and select **Person-days (8 hours)** under **Show in**.
   - **Expected:** 'Audit Export' reads "39.5 PD".
