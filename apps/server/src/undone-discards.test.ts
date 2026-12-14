@@ -35,12 +35,24 @@ afterAll(async () => {
   await test.close();
 });
 
+// Whether a change sent is published after it, as its sender would choose.
+let publishing = true;
+
 const send = (
   who: User,
   method: "POST" | "PUT" | "PATCH" | "DELETE",
   url: string,
   payload?: object,
-) => test.request(who.cookie, method, url, payload);
+) => test.request(who.cookie, method, url, payload, { publish: publishing });
+
+async function privately(change: () => Promise<unknown>): Promise<void> {
+  publishing = false;
+  try {
+    await change();
+  } finally {
+    publishing = true;
+  }
+}
 
 async function newList(who: User): Promise<List> {
   const { list } = await ok<{ list: List }>(
@@ -298,6 +310,38 @@ describe("undoing the discard of a draft with the undoer's private change over i
     await ok(await send(approver, "POST", "/api/drafts/approval", approval));
     await ok(await send(other, "POST", "/api/unpublished/discard"));
   });
+});
+
+describe("undoing the discard of a submitted draft with its own maker's private change over it", () => {
+  it.each(kinds)(
+    "puts the submitted draft of %s back and keeps the private change private",
+    async (_, draft) => {
+      const { discard, change, approval } = await draft();
+      await privately(async () => change(maker));
+      const { changeSetId } = await ok<{ changeSetId: string }>(
+        await test.request(maker.cookie, "DELETE", discard, undefined, {
+          publish: false,
+        }),
+      );
+
+      await ok(
+        await test.request(
+          maker.cookie,
+          "POST",
+          `/api/undo/${changeSetId}`,
+          undefined,
+          { publish: false },
+        ),
+      );
+
+      const { changes } = await ok<{ changes: unknown[] }>(
+        await test.request(maker.cookie, "GET", "/api/unpublished"),
+      );
+      expect(changes).toHaveLength(1);
+      await ok(await send(other, "POST", "/api/drafts/approval", approval));
+      await ok(await send(maker, "POST", "/api/unpublished/discard"));
+    },
+  );
 });
 
 describe("undoing the discard of a draft two people changed", () => {
