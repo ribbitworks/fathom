@@ -232,7 +232,13 @@ start_throwaway_database() {
   else
     docker run "${options[@]}" "$image" -c "$throwaway_command" >/dev/null
   fi
-  until docker exec "$container" pg_isready --quiet --host 127.0.0.1 --username postgres; do
+  # Asked as the application's role: over the network its connection ends at the password request,
+  # which leaves nothing in the log, where the superuser's is refused with a logged error. A
+  # pgBackRest restore takes connections only on its socket, which trusts the role and logs nothing,
+  # though the restore still logs each check made while it replays the archived changes.
+  local ready=(pg_isready --quiet --username fathom_app --dbname fathom)
+  if [ "$method" != pgbackrest ]; then ready+=(--host 127.0.0.1); fi
+  until docker exec "$container" "${ready[@]}"; do
     tries=$((tries + 1))
     if [ "$tries" -ge "$most_tries" ] ||
       [ "$(docker inspect --format '{{.State.Running}}' "$container")" != true ]; then
