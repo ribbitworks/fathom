@@ -396,7 +396,7 @@ export async function seedCommand(
         console.log("Added discussions written by the personas");
       }
       if (await seedSavedViews(database, organization)) {
-        console.log("Added shared views kept on later days");
+        console.log("Added shared saved views");
       }
       if (await seedPrivatePages(database, organization)) {
         console.log("Added a private page with calculated columns");

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Shared saved views the Engineering Director keeps on a day: People on the first later change of
-// reporting lines, and Capacity's Feature teams on the next quarter's first month. A
-// development-only package, never in the runtime image.
+// Shared saved views the Engineering Director keeps: People on the first later change of reporting
+// lines, Capacity's People on the next quarter's first month, and Capacity's Features by feature
+// team. A development-only package, never in the runtime image.
 
 import { type Database, savedViews, users } from "@fathom/db";
 import type { FictionalOrganization } from "@fathom/fixtures";
@@ -27,7 +27,7 @@ interface SeededView {
   definition: ViewDefinition;
 }
 
-// The views, each on a day after the organization's own.
+// The views, those kept on a day on one after the organization's own.
 export function seededViews(
   organization: Pick<FictionalOrganization, "referenceDate" | "reportingLines">,
 ): SeededView[] {
@@ -51,9 +51,14 @@ export function seededViews(
           },
         ]),
     {
-      table: "feature-assignments",
+      table: "capacity",
       name: "Next quarter",
       definition: { grouping: "manager", day: `${nextQuarter}-01` },
+    },
+    {
+      table: "feature-assignments",
+      name: "By feature team",
+      definition: { grouping: "feature-team" },
     },
   ];
 }
