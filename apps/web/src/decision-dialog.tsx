@@ -29,6 +29,7 @@ import { type Decision } from "./draft-decisions.ts";
 import { draftedReads } from "./drafted-reads.ts";
 import { notifySuccess } from "./notices.tsx";
 import { count } from "./numbers.ts";
+import { unpublishedQuery } from "./unpublished-read.ts";
 
 // What a decision did, as its notification says.
 const decided = (asking: "approve" | "reject", total: number) =>
@@ -114,8 +115,9 @@ function DecisionDialog({
             ].join(" "),
       );
       onDone();
+      // A rejection gives the decider's own changes to the drafts back as theirs, unpublished.
       await Promise.all(
-        draftedReads.map((queryKey) =>
+        [...draftedReads, unpublishedQuery.queryKey].map((queryKey) =>
           queryClient.invalidateQueries({ queryKey }),
         ),
       );

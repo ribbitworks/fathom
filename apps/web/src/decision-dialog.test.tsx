@@ -13,6 +13,7 @@ import { DecisionModal } from "./decision-dialog.tsx";
 import { noDrafts } from "./drafts.ts";
 import { type Decision } from "./draft-decisions.ts";
 import { serverAnswers, testTheme } from "./test-support.tsx";
+import { unpublishedQuery } from "./unpublished-read.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -24,13 +25,15 @@ const fictional = (total: number, from = 1) =>
     (_, index) => `Fictional ${String(from + index)}`,
   );
 
-function showDecision(decision: Decision) {
+function showDecision(decision: Decision, client = new QueryClient()) {
+  const saved = () =>
+    Response.json({ changeSetId: "00000000-0000-4000-8000-000000000001" });
   const fetch = serverAnswers({
-    "POST /api/drafts/approval": () =>
-      Response.json({ changeSetId: "00000000-0000-4000-8000-000000000001" }),
+    "POST /api/drafts/approval": saved,
+    "POST /api/drafts/rejection": saved,
   });
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={client}>
       <MantineProvider theme={testTheme}>
         <Notifications />
         <DecisionModal
@@ -143,5 +146,36 @@ describe("the dialog before approving", () => {
       );
     });
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("reads the decider's unpublished changes again once rejected", async () => {
+    // Given the dialog asking to reject a draft, with the decider's unpublished changes read
+    const client = new QueryClient();
+    client.setQueryData(unpublishedQuery.queryKey, { changes: [] });
+    showDecision(
+      {
+        asking: "reject",
+        selection: { ...noDrafts(), people: fictional(1) },
+        named: fictional(1),
+      },
+      client,
+    );
+    const dialog = await screen.findByRole("dialog");
+
+    // When it is rejected with a reason
+    await userEvent.type(
+      within(dialog).getByRole("textbox", { name: "Reason" }),
+      "Fictional reason",
+    );
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Reject" }),
+    );
+
+    // Then those changes are read again, as the rejection may give some back
+    await waitFor(() => {
+      expect(
+        client.getQueryState(unpublishedQuery.queryKey)?.isInvalidated,
+      ).toBe(true);
+    });
   });
 });
