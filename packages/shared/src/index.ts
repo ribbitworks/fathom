@@ -739,6 +739,8 @@ export {
   type Allocation,
   type AllocationChange,
   allocationChangeSchema,
+  type AllocationChanges,
+  allocationChangesSchema,
   allocationPercentages,
   type AllocationDraft,
   allocationDraftSchema,
