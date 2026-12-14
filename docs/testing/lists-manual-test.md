@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/db/migrations/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/administration.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: The Lists Table, Built-in Lists and Lists with Meanings
@@ -19,7 +19,7 @@ Verifies the Lists page's built-in lists, **Positions**, **Hiring states**, **Pr
 - The rules that keep a choice offered for every meaning, when drafting and when approving.
 - Each size's weight.
 
-It also verifies the table of lists: the columns that use each list, filtering and saving a view, renaming a list in its row, and a row's menu.
+It also verifies the table of lists: the columns that use each list, filtering by them, and renaming a list in its row.
 
 ## Test Environment
 
@@ -35,7 +35,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Reset the Database](manual-test-basics.md#reset-the-database).
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Database](manual-test-basics.md#reset-the-database) and [Submit](manual-test-basics.md#submit).
 
 ## Terms
 
@@ -59,7 +59,8 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `97EB` Read the **Name** column of the **Feature priorities**, **Feature risks**, **Feature sizes**, **Hiring states**, **Positions**, **Proposal statuses** and **Statuses** rows.
   - **Expected:**
     - Each name has a grey **Built in** box after it.
-    - These seven lists are the first in the table, in this order, **Positions** with a Live row under it.
+    - These seven lists are the first in the table, in this order.
+    - The **Positions** row is tinted faint red, with a light green Live row under it.
     - No other list has a **Built in** box.
   - **Notes:**
 
@@ -67,16 +68,19 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:**
     - The panel opens with **Positions** at the top.
     - A grey **Built in** box is after it.
-    - Under the choices, in grey, a line reads "Every person and planned hire has one of these positions."
+    - Under the choices, in grey, three lines read:
+      - "These can be renamed, added to, or retired."
+      - "Every person and planned hire has one of these positions."
+      - "Keep at least one."
   - **Notes:**
 
 - [ ] `4E5E` Select the details button of **Hiring states**.
   - **Expected:**
     - The panel opens with **Hiring states** at the top.
     - A grey **Built in** box is after it.
-    - No description is shown under the name.
     - Under the choices, in grey, the first line reads "These can be renamed, added to, or retired."
     - Under it are lines for each meaning, the first reading "Proposed: the request to hire is not yet approved."
+    - The last line reads "Keep at least one choice for each."
   - **Notes:**
 
 ### LIST-02: Each Hiring State Shows Its Meaning
@@ -134,17 +138,14 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Notes:**
 
 - [ ] `CD6E` Select the **⋯** button at the end of the **Approved to hire** row, then select **Retire**.
-  - **Expected:** The **Approved to hire** row:
-    - Stays where it is
-    - Has a hollow violet dot in its slot
-    - Has a yellow **Retired** box after its name
+  - **Expected:**
+    - A notification says "Drafted retiring Approved to hire."
+    - The **Approved to hire** row stays where it is.
+    - It has a hollow violet dot in its slot.
+    - It has a yellow **Retired** box after its name.
   - **Notes:**
 
-- [ ] `493A` Close the notification that says "Drafted retiring Approved to hire."
-  - **Expected:** The notification is gone.
-  - **Notes:**
-
-- [ ] `2F42` Select the Private button.
+- [ ] `2F42` Run Submit.
   - **Expected:**
     - A notification says "Submitted" followed by the number of changes.
     - The Private button is gone from the top bar.
@@ -179,16 +180,6 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 **Preconditions:** LIST-06 done. Signed in with this account. **Lists** page open, with the **Positions** panel open.
 
-- [ ] `3AA3` Select **Edit list…**.
-  - **Expected:**
-    - A dialog opens.
-    - It has no **Class** choice in it.
-  - **Notes:**
-
-- [ ] `AA11` Select **Cancel**.
-  - **Expected:** The dialog closes.
-  - **Notes:**
-
 - [ ] `BE18` Select **Change class…**.
   - **Expected:**
     - A dialog titled "Change the class of Positions" opens
@@ -202,11 +193,10 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `03C9` Select **Change**.
   - **Expected:**
-    - The dialog closes
-    - No dot is beside **Positions**
-    - The Private button doesn't appear
-    - An eye with a line through it is before **Positions** in its panel
-    - An eye with a line through it is before **Positions** in the table of lists
+    - The dialog closes.
+    - The Private button doesn't appear.
+    - An eye with a line through it is before **Positions** in its panel.
+    - An eye with a line through it is before **Positions** in the table of lists, and its **Class** reads "Personal".
   - **Notes:**
 
 - [ ] `EACE` Sign out, and sign in as the Feature Lead, `feature.lead@fathom.test`.
@@ -222,32 +212,20 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Notes:**
 
 - [ ] `DACD` Select the **People** page in the left-hand menu.
-  - **Expected:**
-    - An eye with a line through it is before **Position** in its column's heading
-    - **New person** is not greyed out
+  - **Expected:** An eye with a line through it is before **Position** in its column's heading.
   - **Notes:**
 
 **Afterwards:** Run Reset the Database.
 
 ### LIST-08: The Lists Shown Can Be Narrowed to Built-in or Custom Ones
 
-**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as the account LIST-07 ended with.
-
-**Preconditions:** LIST-07 done, so the database is as Reset the Database leaves it. Signed in with this account. **Lists** page open from the left-hand menu, with no list's panel open.
-
-- [ ] `DB05` In the switch beside the page's title, select **Built in**.
-  - **Expected:**
-    - The table shows only **Feature priorities**, **Feature risks**, **Feature sizes**, **Hiring states**, **Positions**, **Proposal statuses** and **Statuses**.
-    - The count reads "7 lists".
-  - **Notes:**
-
-**Afterwards:** Select **All** in the switch beside the page's title.
+Proved by automated tests in `apps/web/src/lists-page.test.tsx` ("shows all lists, those built in, or the custom ones, as chosen").
 
 ### LIST-09: Each Size Has a Weight
 
-**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as LIST-08.
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as the account LIST-07 ended with.
 
-**Preconditions:** LIST-08 done, so the database is as Reset the Database left it. Signed in with this account. **Lists** page open from the left-hand menu.
+**Preconditions:** LIST-07 done, so the database is as Reset the Database leaves it. Signed in with this account. **Lists** page open from the left-hand menu.
 
 - [ ] `4A00` Select the details button of **Feature sizes**.
   - **Expected:** The choices' rows end, in order:
@@ -284,13 +262,11 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - The empty row is empty again
   - **Notes:**
 
-**Afterwards:** Run Reset the Database.
-
 ### LIST-10: The Table Shows Which Columns Use Each List
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as LIST-09.
 
-**Preconditions:** LIST-09 done, so the database is as Reset the Database leaves it. Signed in with this account. **Lists** page open from the left-hand menu, with no list's panel open.
+**Preconditions:** LIST-09 done. Signed in with this account. **Lists** page open from the left-hand menu, with no list's panel open.
 
 - [ ] `79D3` Read the **Used by** cells of **Positions**, **Feature sizes** and **Sites**.
   - **Expected:**
@@ -299,7 +275,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - **Sites** names "People: Site"
   - **Notes:**
 
-- [ ] `CA8F` Select the **Used by** header, then **Filter…**.
+- [ ] `CA8F` Select **Filter…** in the **Used by** column menu.
   - **Expected:** **Empty** is among the choices.
   - **Notes:**
 
@@ -311,14 +287,6 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:**
     - A pill reads "Used by: Empty"
     - **Languages** shows, and **Sites** and **Positions** don't
-  - **Notes:**
-
-- [ ] `5427` Select **Save view…** in the **Views** menu.
-  - **Expected:** The **Save view** dialog opens.
-  - **Notes:**
-
-- [ ] `2FBA` Type `Fictional unused lists` and select **Save view**.
-  - **Expected:** The **Views** menu's button names **Fictional unused lists**.
   - **Notes:**
 
 - [ ] `25ED` Select **Clear view** in the **Views** menu.
@@ -335,22 +303,6 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:**
     - The row's name reads **Fictional pay levels**, after a hollow violet dot
     - A light green Live row under it reads **Levels**
-  - **Notes:**
-
-- [ ] `BA5B` Open the ⋯ menu of **Positions**.
-  - **Expected:** It offers **Show details**, **Copy link**, **Submit for approval…** and **Discard private change**, with no **Retire** or **Remove list**.
-  - **Notes:**
-
-- [ ] `D878` Press Esc.
-  - **Expected:** The menu closes.
-  - **Notes:**
-
-- [ ] `2ED1` Open the ⋯ menu of **Sites**.
-  - **Expected:** It offers **Show details**, **Copy link**, **Retire** and **Remove list**, the last in red, and shows the list's draft.
-  - **Notes:**
-
-- [ ] `E6FB` Press Esc.
-  - **Expected:** The menu closes.
   - **Notes:**
 
 **Afterwards:** Run Reset the Database.

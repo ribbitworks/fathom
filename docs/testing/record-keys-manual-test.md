@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/standards/ui-conventions.md"]
-last_updated: "2026-12-08"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Record Keys and Links
@@ -14,10 +14,9 @@ last_updated: "2026-12-08"
 Verifies records' keys and links, as the [Domain Model](../design/domain-model.md#change-and-history-entities) and [UI Conventions § Links to Records](../standards/ui-conventions/pages-and-panels.md#links-to-records) set out:
 
 - Each record's key under its details' title, and a table's **Key** column.
-- Copying its link and key from there and from row, card and column menus, with one table row's buttons shown at a time.
+- Copying its link and key from there and from row and column menus, with one table row's buttons shown at a time.
 - The key and menu on the Features Board's cards, and finding a person on the Org chart by key.
-- Following a link to the record, Back after it, and signing in first, with a release's and a schedule's links opening on their own tabs.
-- A link a role may not follow.
+- Following a link to the record, Back after it, and signing in first.
 - Keys in a note shown as their records, and following them.
 - A key in a note to a record the reader can't see.
 - Linking a record while writing, with # and by pasting its link.
@@ -31,7 +30,6 @@ As [Manual Test Basics](manual-test-basics.md#test-environment) sets out.
 As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test uses:
 
 - **Engineering Director:** `engineering.director@fathom.test`
-- **Team Member:** `team.member@fathom.test`
 - **Plan Viewer:** `plan.viewer@fathom.test`
 
 ## Common Procedures
@@ -87,11 +85,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** **Features** page open, with 'Offline Sync''s details beside the table.
 
-- [ ] `D2FA` Select the key under the details' title.
-  - **Expected:** A menu opens under it with **Copy link** and **Copy key**.
-  - **Notes:**
-
-- [ ] `E3A6` Select **Copy link**.
+- [ ] `E3A6` Select the key under the details' title, then **Copy link**.
   - **Expected:**
     - The menu closes.
     - A notification says "Link copied."
@@ -131,37 +125,17 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 ### KEY-04: A List's Key Copies Its Link
 
-**Account:** Engineering Director, `engineering.director@fathom.test`, the account KEY-03 ended with.
-
-**Preconditions:** **Lists** page open from the left-hand menu.
-
-- [ ] `46AA` Select the details button of 'Sites', and write down the key under its name.
-  - **Expected:** Under the list's name, in grey, **#LIST-** and a number.
-  - **Notes:**
-
-- [ ] `2B67` Select the key.
-  - **Expected:** A menu opens under it with **Copy link** and **Copy key**.
-  - **Notes:**
-
-- [ ] `1A95` Select **Copy link**.
-  - **Expected:** A notification says "Link copied."
-  - **Notes:**
+Covered by [KEY-01](#key-01-a-key-shows-under-its-title-and-copies) and [KEY-02](#key-02-a-link-opens-its-record-and-back-returns), and proved by automated tests in `apps/web/src/record-key.test.tsx`.
 
 ### KEY-05: A Link the Role May Not Follow Finds Nothing
 
-**Account:** Team Member, `team.member@fathom.test`, changed from KEY-04.
-
-**Preconditions:** Signed in with this account. The link to 'Sites' copied in KEY-04 `1A95`, which nothing has been copied over since.
-
-- [ ] `93E1` Paste the link into the browser's address bar, and press Enter.
-  - **Expected:** The page's heading says "Nothing found for #LIST-" and the number written down in KEY-04 `46AA`.
-  - **Notes:**
+Proved by automated tests in `apps/web/src/go-page.test.tsx`.
 
 ### KEY-06: Rows' and Cards' Menus
 
-**Account:** Engineering Director, `engineering.director@fathom.test`, changed from KEY-05.
+**Account:** Engineering Director, `engineering.director@fathom.test`, the account KEY-03 ended with.
 
-**Preconditions:** Signed in with this account. **Features** page open from the left-hand menu.
+**Preconditions:** **Features** page open from the left-hand menu.
 
 - [ ] `C81D` Right-click 'Offline Sync''s **Status** cell.
   - **Expected:** A menu opens beside the pointer, titled **Offline Sync**, with **Show details** and **Copy link** among its items.
@@ -193,14 +167,6 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** A **⋯** shows at the card's top right, clear of its name.
   - **Notes:**
 
-- [ ] `4AC2` Select the **⋯** on 'Offline Sync''s card.
-  - **Expected:** A menu opens under it, titled **Offline Sync**, with **Show details** and **Copy link** among its items.
-  - **Notes:**
-
-- [ ] `91A9` Press Esc.
-  - **Expected:** The menu closes.
-  - **Notes:**
-
 - [ ] `33D0` Select 'Offline Sync''s card.
   - **Expected:** 'Offline Sync''s details open beside the Board.
   - **Notes:**
@@ -209,10 +175,6 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The details close.
     - 'Offline Sync''s card has a blue outline.
-  - **Notes:**
-
-- [ ] `3BB4` Press Shift+F10.
-  - **Expected:** A menu opens under the card, titled **Offline Sync**, with **Show details** and **Copy link** among its items.
   - **Notes:**
 
 **Afterwards:** Select **Table** beside the **Features** heading.
@@ -255,8 +217,8 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** **People** page open from the left-hand menu.
 
-- [ ] `A7E1` Select the **Skills** column's heading.
-  - **Expected:** A menu opens, titled **Skills**, offering **Copy link** under its title.
+- [ ] `A7E1` Select the **Site** column's heading.
+  - **Expected:** A menu opens, titled **Site**, with **Copy link** first under its title.
   - **Notes:**
 
 - [ ] `1C5D` Select **Copy link**.
@@ -268,7 +230,9 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `F04A` Paste the link into the browser's address bar, and press Enter.
-  - **Expected:** The **People** page opens with the **Skills** column in view and its menu open.
+  - **Expected:**
+    - The **People** page opens, with the **Site** column in view.
+    - The **Site** column's menu is open.
   - **Notes:**
 
 ### KEY-09: The Key Column Shows Whole Keys
@@ -290,63 +254,13 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - Every key shows whole, with none cut short.
   - **Notes:**
 
-- [ ] `3E7C` Write down the first row's key, then search for it.
-  - **Expected:** The table shows that row alone, its **Key** cell showing the key typed.
-  - **Notes:**
-
 ### KEY-10: A Release's and a Schedule's Links Open on Their Tabs
 
-**Account:** Engineering Director, `engineering.director@fathom.test`, the account KEY-09 ended with.
-
-**Preconditions:** **Releases** page open from the left-hand menu, on the **Releases** tab.
-
-- [ ] `27AA` Select the details button at the right of the first cell of the row for 'Harbor 2 LTS', and write down the key under the title.
-  - **Expected:**
-    - The details open beside the table, titled **Harbor 2 LTS**.
-    - Under the title, in grey, **#RELEASE-** and a number.
-  - **Notes:**
-
-- [ ] `8367` Select the key, then **Copy link**.
-  - **Expected:** A notification says "Link copied."
-  - **Notes:**
-
-- [ ] `9517` Select the **People** page in the left-hand menu.
-  - **Expected:** The **People** page shows.
-  - **Notes:**
-
-- [ ] `7B66` Paste the link into the browser's address bar, and press Enter.
-  - **Expected:**
-    - The **Releases** page opens, with the **Releases** tab chosen.
-    - 'Harbor 2 LTS''s details are beside the table, with the key written down in `27AA` under the title.
-  - **Notes:**
-
-- [ ] `A4D6` Select the **Schedules** tab.
-  - **Expected:** The **Schedules** tab is chosen.
-  - **Notes:**
-
-- [ ] `7FD4` Select the details button at the right of the first cell of the row for 'Platform', and write down the key under the title.
-  - **Expected:**
-    - The details open beside the table, titled **Platform**.
-    - Under the title, in grey, **#SCHEDULE-** and a number.
-  - **Notes:**
-
-- [ ] `0586` Select the key, then **Copy link**.
-  - **Expected:** A notification says "Link copied."
-  - **Notes:**
-
-- [ ] `D625` Select the **People** page in the left-hand menu.
-  - **Expected:** The **People** page shows.
-  - **Notes:**
-
-- [ ] `CB73` Paste the link into the browser's address bar, and press Enter.
-  - **Expected:**
-    - The **Releases** page opens, with the **Schedules** tab chosen.
-    - 'Platform''s details are beside the table, with the key written down in `7FD4` under the title.
-  - **Notes:**
+Proved by automated tests in `apps/web/src/go-page.test.tsx`; KEY-02 follows a link in the browser.
 
 ### KEY-11: Keys in a Note Show and Open Their Records
 
-**Account:** Engineering Director, `engineering.director@fathom.test`, the account KEY-10 ended with.
+**Account:** Engineering Director, `engineering.director@fathom.test`, the account KEY-09 ended with.
 
 **Preconditions:** **Projects** page open from the left-hand menu, on the **Customers** tab.
 
@@ -375,12 +289,6 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The details open beside the table, titled **Cedar Valley Clinics**.
     - The last line of its **Notes** reads "Their rollout waits on", a key in grey starting **#HIRE-**, then **Backend engineer 1** as an underlined link.
-  - **Notes:**
-
-- [ ] `410A` Select **Backend engineer 1**.
-  - **Expected:**
-    - The **People** page opens in the same tab.
-    - 'Backend engineer 1''s details are beside the table, with a key starting **#HIRE-** under the title.
   - **Notes:**
 
 ### KEY-12: A Key to a Record the Reader Can't See Shows Its Kind

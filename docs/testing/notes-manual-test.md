@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/shared/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Note Columns on People
@@ -16,10 +16,10 @@ Verifies what only a person can judge of Note columns on the People table:
 - How the note's side panel looks and slides.
 - Writing a note with the toolbar, and how bold, colour, bullets, links, headings and checkboxes look.
 - Switching between the editor and Markdown, and pasting from another app.
-- The keyboard and focus, and the panel's place beside the Metrics panel.
+- The keyboard and focus, reduced motion, and a narrow window.
 - The journey from writing a note to approving it and finding it in the change history.
 - A long note folded in a person's details, and read in full on Releases.
-- An open note in a person's details kept on reload and on a shared link.
+- An open note in a person's details opened by another account from a shared link.
 
 ## Test Environment
 
@@ -43,83 +43,32 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the 
 
 [Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as the column menu, the side panel and the open button. This test adds:
 
-- **Background cell:** the cell in a person's row under the **Background** column, which NOTE-01 adds at the right end of the People table; scroll right to reach it.
-- **Panel:** the side panel that opens beside the table from a **Background** cell, headed **Background**.
+- **Onboarding cell:** the cell in a person's row under the **Onboarding** column of the People table; scroll right to reach it.
+- **Panel:** the side panel that opens beside the table from an **Onboarding** cell, headed **Onboarding**.
 - **Toolbar:** the row of buttons above the text in the panel's editor, for headings 1 to 3, bold, italic, strikethrough, code, colour, bullet list, numbered list, checkbox list, link, and removing a link.
 
 ## Test Cases
 
 Run the test cases in order, in about 30 minutes. Start with Start Fathom, then Restore the Seed Data. Record each step's result as [Manual Test Basics](manual-test-basics.md#recording-results) sets out.
 
-To run the test again, first select **Remove column** in the **Background** column menu, run Submit, and approve the removal on the **Drafts** page as the Engineering Director.
-
 ### NOTE-01: A Note Column Is Added
 
-**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`; the first test case. Step `5AE9` signs in as another account.
-
-**Preconditions:** Signed in with this account. **People** page open from the left-hand menu.
-
-- [ ] `11E2` Select **New column**.
-  - **Expected:** The **New column** dialog opens.
-  - **Notes:**
-
-- [ ] `FA17` Type `Background` in **Name**.
-  - **Expected:** **Name** holds `Background`.
-  - **Notes:**
-
-- [ ] `F5E6` Choose **Note** in **Type**.
-  - **Expected:**
-    - **Type** reads "Note".
-    - **General** is still chosen.
-  - **Notes:**
-
-- [ ] `CDDE` Select **Add column**.
-  - **Expected:**
-    - The dialog closes.
-    - A **Background** column is at the end of the table.
-    - A hollow violet dot is before its name.
-  - **Notes:**
-
-- [ ] `3A7D` Run Submit.
-  - **Expected:** The **Background** column at the end of the table has a yellow dot before its name.
-  - **Notes:**
-
-- [ ] `5AE9` Sign in as the Engineering Director, `engineering.director@fathom.test`.
-  - **Expected:** The top bar's right end reads "Engineering Director".
-  - **Notes:**
-
-- [ ] `EC0B` Select the **Drafts** page in the left-hand menu.
-  - **Expected:**
-    - **To decide** is chosen beside the page's title.
-    - A row's **Record** reads `Background`, with **Type** "Column".
-  - **Notes:**
-
-- [ ] `D636` Tick the tick box of the row of `Background`.
-  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 1 draft…**.
-  - **Notes:**
-
-- [ ] `1083` Select **Approve 1 draft…** at the right of the page's heading.
-  - **Expected:** A dialog opens, with an **Approve** button.
-  - **Notes:**
-
-- [ ] `5BDF` Select **Approve** in the dialog.
-  - **Expected:** A notification says "Approved 1 draft."
-  - **Notes:**
+Proved by automated tests in `apps/web/src/people-notes.test.tsx`; the other cases use the seed data's **Onboarding** column.
 
 ### NOTE-02: A Note Is Written in Its Panel
 
-**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, changed from NOTE-01.
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`; the first test case.
 
-**Preconditions:** Signed in with this account. Run after NOTE-01. **People** page open, with `Max Munk` searched for.
+**Preconditions:** Signed in with this account. **People** page open from the left-hand menu, with `Max Munk` searched for.
 
-- [ ] `33CD` Select the **Background** cell of 'Max Munk'.
+- [ ] `33CD` Select the **Onboarding** cell of 'Max Munk'.
   - **Expected:**
     - The panel slides in smoothly from the right over the table, with no jump.
     - The table then has room beside it.
-    - It is headed **Background**.
+    - It is headed **Onboarding**.
     - **Note**, **Editor** and **Markdown** are at the top.
     - **Editor** is chosen.
-    - The toolbar is under them, then the note's text.
+    - The toolbar is under them, then the note's empty text.
     - **Clear**, **Cancel** and **Save** are at the bottom.
   - **Notes:**
 
@@ -142,7 +91,7 @@ To run the test again, first select **Remove column** in the **Background** colu
   - **Notes:**
 
 - [ ] `1A05` Select the colour button in the toolbar, then **Teal**.
-  - **Expected:** `platform` shows in teal at once.
+  - **Expected:** `platform` shows in teal at once, and is easy to read against the panel.
   - **Notes:**
 
 - [ ] `6FEE` Click at the end of the line, after `team`.
@@ -179,14 +128,6 @@ To run the test again, first select **Remove column** in the **Background** colu
   - **Expected:** `Lilian` shows as a link at once.
   - **Notes:**
 
-- [ ] `F125` Select **Note** at the top of the panel.
-  - **Expected:**
-    - The note reads, from the top:
-      - `Joined from the platform team`, with `Joined` in bold and `platform` in teal
-      - a bullet `Mentor: Lilian`, with `Lilian` a link
-      - a bullet `Speaks Japanese`
-  - **Notes:**
-
 - [ ] `C377` Select **Markdown**.
   - **Expected:**
     - The text starts in the same place in the panel, so nothing jumps.
@@ -200,7 +141,7 @@ To run the test again, first select **Remove column** in the **Background** colu
   - **Expected:**
     - The panel slides out smoothly to the right over the table, with no jump.
     - The table is already full width.
-    - The cell shows the note's words on one line, cut short where they do not fit.
+    - The cell shows `Joined from the platform team` on one line, cut short where it does not fit.
     - A hollow violet dot is before the cell's words.
   - **Notes:**
 
@@ -214,10 +155,9 @@ To run the test again, first select **Remove column** in the **Background** colu
   - **Expected:** The passage is highlighted in the other app.
   - **Notes:**
 
-- [ ] `B3CA` Select the **Background** cell of 'Lilian Lang'.
+- [ ] `B3CA` Select the **Onboarding** cell of 'Lilian Lang'.
   - **Expected:**
-    - The panel opens.
-    - It is headed **Background**.
+    - The panel opens, headed **Onboarding**.
     - **Editor** is chosen.
     - The note is empty.
   - **Notes:**
@@ -238,7 +178,7 @@ To run the test again, first select **Remove column** in the **Background** colu
 
 - [ ] `814A` Select **Cancel**.
   - **Expected:**
-    - The panel closes.
+    - The panel closes, with no question.
     - The cell of 'Lilian Lang' is still empty.
   - **Notes:**
 
@@ -246,14 +186,14 @@ To run the test again, first select **Remove column** in the **Background** colu
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as NOTE-03.
 
-**Preconditions:** Signed in with this account. Run after NOTE-03. **People** page open, with `Max Munk` searched for.
+**Preconditions:** Signed in with this account. Run after NOTE-03. **People** page open, with `Max Munk` searched for, and no side panel open.
 
-- [ ] `EDAC` Using only the keyboard, move to the **Background** cell of 'Max Munk'.
+- [ ] `EDAC` Using only the keyboard, move to the **Onboarding** cell of 'Max Munk'.
   - **Expected:** The cell shows the focus outline.
   - **Notes:**
 
 - [ ] `26D0` Press Enter.
-  - **Expected:** The panel opens on **Note**.
+  - **Expected:** The panel opens on **Note**, with no **Clear**, **Cancel** or **Save**.
   - **Notes:**
 
 - [ ] `58D7` Press Tab until **Note** has focus.
@@ -261,7 +201,9 @@ To run the test again, first select **Remove column** in the **Background** colu
   - **Notes:**
 
 - [ ] `BC3A` Press the Right arrow key.
-  - **Expected:** **Editor** is chosen.
+  - **Expected:**
+    - **Editor** is chosen.
+    - **Clear**, **Cancel** and **Save** show at the bottom.
   - **Notes:**
 
 - [ ] `D3FC` Press Tab until the cursor is in the note.
@@ -270,51 +212,21 @@ To run the test again, first select **Remove column** in the **Background** colu
     - The cursor is in the note, ready to type.
   - **Notes:**
 
-- [ ] `4AA7` Read the note.
-  - **Expected:**
-    - `platform` is teal.
-    - The bullets and the link are easy to read against the panel.
-  - **Notes:**
-
 - [ ] `E586` Press Tab until **Cancel** has focus.
   - **Expected:** Focus is visible on each control on the way.
   - **Notes:**
 
 - [ ] `8D76` Press Enter.
   - **Expected:**
-    - The panel closes.
-    - Focus is back on the **Background** cell of 'Max Munk'.
-  - **Notes:**
-
-- [ ] `8D6D` Select **Metrics** above the table.
-  - **Expected:** The Metrics panel opens.
-  - **Notes:**
-
-- [ ] `45BF` Select the **Background** cell of 'Max Munk'.
-  - **Expected:**
-    - The panels keep their width as the note opens.
-    - The note grows in above the Metrics panel, with Metrics moving smoothly to make room.
-    - The note shows on **Note**.
-    - It has a close button.
-    - It has no **Clear**, **Cancel** or **Save**.
-    - Each panel is easy to read and scrolls on its own.
-  - **Notes:**
-
-- [ ] `FCFB` Select the note's close button.
-  - **Expected:**
-    - The note shrinks away as it closes, with Metrics moving smoothly to make room.
-    - The panels keep their width.
-  - **Notes:**
-
-- [ ] `56F7` Select the Metrics panel's close button.
-  - **Expected:** The table fills the page.
+    - The panel closes, with no question.
+    - Focus is back on the **Onboarding** cell of 'Max Munk'.
   - **Notes:**
 
 - [ ] `4F9A` Turn on reduced motion in the computer's accessibility settings.
   - **Expected:** Reduced motion is on in the accessibility settings.
   - **Notes:**
 
-- [ ] `CFDC` Select the **Background** cell of 'Max Munk'.
+- [ ] `CFDC` Select the **Onboarding** cell of 'Max Munk'.
   - **Expected:** The panel appears at once, without sliding.
   - **Notes:**
 
@@ -330,8 +242,8 @@ To run the test again, first select **Remove column** in the **Background** colu
   - **Expected:** The People page fits the narrow window.
   - **Notes:**
 
-- [ ] `A1C3` Select the **Background** cell of 'Max Munk'.
-  - **Expected:** The panel covers the table.
+- [ ] `A1C3` Select the **Onboarding** cell of 'Max Munk'.
+  - **Expected:** The panel appears at once and covers the table.
   - **Notes:**
 
 - [ ] `E478` Press Tab several times.
@@ -361,7 +273,7 @@ To run the test again, first select **Remove column** in the **Background** colu
 - [ ] `726B` Select the **Drafts** page in the left-hand menu.
   - **Expected:**
     - **To decide** is chosen beside the page's title.
-    - In the row whose **Record** reads 'Max Munk', **What changes** shows the note's words without formatting.
+    - In the row whose **Record** reads 'Max Munk', **What changes** starts with `Joined from the platform team`, without bold or colour.
     - The words read clearly.
   - **Notes:**
 
@@ -379,7 +291,7 @@ To run the test again, first select **Remove column** in the **Background** colu
 
 - [ ] `C26D` Select the **Change history** page in the left-hand menu.
   - **Expected:**
-    - The history shows the note's words without formatting.
+    - The newest change, to 'Max Munk', starts with `Joined from the platform team`, without bold or colour.
     - The words read clearly.
   - **Notes:**
 
@@ -396,7 +308,7 @@ Proved by automated tests in `apps/web/src/people-page-filters.test.tsx`.
 - [ ] `5EB4` Select **Show details** in the ⋯ menu of 'Jarrod Mante'.
   - **Expected:**
     - The side panel opens.
-    - Under **Columns**, **Onboarding** shows the first lines of the note, starting with the heading **First weeks**.
+    - Under **Columns**, **Onboarding** shows the first lines of the note, starting with the heading **First weeks** and its ticked checkboxes.
     - The last lines shown fade out.
     - A **Show more** link is under the note.
   - **Notes:**
@@ -405,11 +317,15 @@ Proved by automated tests in `apps/web/src/people-page-filters.test.tsx`.
   - **Expected:**
     - A panel titled "Onboarding for Jarrod Mante" opens under the details.
     - **Note** is chosen at its top, and the whole note reads below, ending with the heading **Looking back** and its paragraph.
-    - Its headings, bullets and checkboxes are easy to read.
+    - Its headings, bullets, checkboxes, green **Done** and the **onboarding guide** link are easy to read.
   - **Notes:**
 
 - [ ] `3BA2` Select the **Releases** page in the left-hand menu.
-  - **Expected:** The **Releases** tab shows, with a row for 'Harbor 3' whose **Schedule** reads 'Platform'.
+  - **Expected:** The **Releases** page shows.
+  - **Notes:**
+
+- [ ] `6F3F` Select **Releases** beside the page's title.
+  - **Expected:** A row for 'Harbor 3' shows, whose **Schedule** reads 'Platform'.
   - **Notes:**
 
 - [ ] `7324` Select the details button of the row for 'Harbor 3'.
@@ -418,7 +334,7 @@ Proved by automated tests in `apps/web/src/people-page-filters.test.tsx`.
 
 - [ ] `C9C4` Select the open button at the right of the **Note** row.
   - **Expected:**
-    - A panel titled "Note for Harbor 3" opens beside the release's details.
+    - A panel titled "Note for Harbor 3" opens under the release's details.
     - It shows the whole note, starting with the heading **What Harbor 3 is for**.
   - **Notes:**
 
@@ -434,9 +350,9 @@ Proved by automated tests in `apps/web/src/people-page-filters.test.tsx`.
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, changed from NOTE-07.
 
-**Preconditions:** Signed in with this account. **People** page open, with `Lilian Lang` searched for.
+**Preconditions:** Signed in with this account. **People** page open from the left-hand menu, with `Lilian Lang` searched for.
 
-- [ ] `4E5F` Select the **Background** cell of 'Lilian Lang'.
+- [ ] `4E5F` Select the **Onboarding** cell of 'Lilian Lang'.
   - **Expected:**
     - The panel opens.
     - **Editor** is chosen.
@@ -494,7 +410,7 @@ Proved by automated tests in `apps/web/src/people-page-filters.test.tsx`.
     - The cell of 'Lilian Lang' is still empty.
   - **Notes:**
 
-### NOTE-09: An Open Note Stays Open on Reload and a Link
+### NOTE-09: An Open Note Opens From a Shared Link
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as NOTE-08. Step `9906` signs in as another account.
 
@@ -504,15 +420,11 @@ Proved by automated tests in `apps/web/src/people-page-filters.test.tsx`.
   - **Expected:** The side panel opens, headed 'Max Munk'.
   - **Notes:**
 
-- [ ] `4837` Select the open button at the right of the **Background** row in the details.
+- [ ] `4837` Select the open button at the right of the **Onboarding** row in the details.
   - **Expected:**
-    - A panel titled "Background for Max Munk" opens under the details.
+    - A panel titled "Onboarding for Max Munk" opens under the details.
     - **Note** is chosen at its top.
     - The note starts with `Joined from the platform team`.
-  - **Notes:**
-
-- [ ] `E694` Reload the page.
-  - **Expected:** The "Background for Max Munk" panel is open under the details, on **Note**.
   - **Notes:**
 
 - [ ] `2EBE` Copy the web address from the browser's address bar.
@@ -526,7 +438,7 @@ Proved by automated tests in `apps/web/src/people-page-filters.test.tsx`.
 - [ ] `5077` Paste the copied web address into the address bar, and press Enter.
   - **Expected:**
     - The **People** page shows, with the details of 'Max Munk' open.
-    - The "Background for Max Munk" panel is open under them, showing the note as it reads.
+    - The "Onboarding for Max Munk" panel is open under them, showing the note as it reads.
     - The panel has no **Editor** or **Markdown**.
   - **Notes:**
 

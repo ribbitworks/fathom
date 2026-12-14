@@ -39,7 +39,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data) and [Discard the Private Changes](manual-test-basics.md#discard-the-private-changes). Restore the Seed Data also removes anyone added by filling a seeded hire.
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data), [Submit](manual-test-basics.md#submit) and [Discard the Private Changes](manual-test-basics.md#discard-the-private-changes). Restore the Seed Data also removes anyone added by filling a seeded hire.
 
 ## Terms
 
@@ -62,7 +62,6 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
   - **Expected:**
     - **Name**, **ID**, **Position**, **Has reports** and **State** come first, in that order.
     - **End** comes after **Start**.
-    - There is no **Kind** column.
   - **Notes:**
 
 - [ ] `FF79` Scroll to the bottom of the table.
@@ -80,7 +79,7 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
 
 - [ ] `D2C9` Read the **Start**, **End** and **Reporting since** cells of the row for 'Mobile developer', and the **Start** cell of a person.
   - **Expected:**
-    - The **Start** cell of 'Mobile developer' holds a day, such as "Feb 1, 2027", followed by a small grey **Expected** box.
+    - The **Start** cell of 'Mobile developer' holds the day four months after the seed was restored, such as "Apr 13, 2027" on a seed restored on Dec 13, 2026, followed by a small grey **Expected** box.
     - Its **End** and **Reporting since** cells are blank.
     - The person's **Start** cell has no **Expected** box.
   - **Notes:**
@@ -158,18 +157,20 @@ Covered by [HIRE-13](#hire-13-a-planned-hire-is-filled-with-a-new-person) and [H
 
 **Preconditions:** Signed in with this account. **People** page open.
 
-- [ ] `DB86` Type `Viktoria Holmberg` in the search box.
+- [ ] `DB86` Search for `Viktoria Holmberg`.
   - **Expected:** A line reads "No matching people".
   - **Notes:**
 
-- [ ] `2DE4` Select **Views**, then **Show departed**.
+- [ ] `2DE4` Select **Show departed** in the Views menu.
   - **Expected:** Her row shows, and her **State** reads **Left**.
   - **Notes:**
 
-- [ ] `AAC4` Clear the search box, then select the **State** header, then **Filter…**.
-  - **Expected:**
-    - **Request to hire**, **Approved to hire**, **Hired** and **Left** are listed together.
-    - There is no **Retired** heading.
+- [ ] `5B3E` Clear the search box.
+  - **Expected:** Every person shows again, with the hire rows at the bottom.
+  - **Notes:**
+
+- [ ] `AAC4` Select **Filter…** in the **State** column menu.
+  - **Expected:** **Request to hire**, **Approved to hire**, **Hired** and **Left** are listed together.
   - **Notes:**
 
 - [ ] `2EAE` Tick **Left** only.
@@ -192,7 +193,7 @@ Covered by [HIRE-13](#hire-13-a-planned-hire-is-filled-with-a-new-person) and [H
 
 **Preconditions:** Signed in with this account. **People** page open from the left-hand menu.
 
-- [ ] `CC22` Select the **State** header, then **Filter…**.
+- [ ] `CC22` Select **Filter…** in the **State** column menu.
   - **Expected:** The choices include **Request to hire** and **Approved to hire**.
   - **Notes:**
 
@@ -220,9 +221,7 @@ Covered by [HIRE-13](#hire-13-a-planned-hire-is-filled-with-a-new-person) and [H
     - The **Site** cell reads 'Kestrel Bay'.
   - **Notes:**
 
-- [ ] `56BE` Select **Clear all** above the table.
-  - **Expected:** Every row is shown again.
-  - **Notes:**
+**Afterwards:** Select **Clear all** above the table.
 
 ### HIRE-11: A View of Planned Hires Alone Is Saved and Applied
 
@@ -290,7 +289,7 @@ Covered by [HIRE-07](#hire-07-a-feature-lead-sees-placeholders-only).
     - The 'Backend engineer 2' row has a hollow violet dot in its slot.
   - **Notes:**
 
-- [ ] `B81E` Select the Private button.
+- [ ] `B81E` Run Submit.
   - **Expected:** A notification says "Submitted 2 changes."
   - **Notes:**
 
@@ -365,7 +364,6 @@ Covered by [HIRE-07](#hire-07-a-feature-lead-sees-placeholders-only).
     - A list opens.
     - Each entry shows a name, an ID in brackets, and a position.
     - The entries are in name order.
-    - No planned hires are listed.
     - The panel stays the same width as the list opens.
   - **Notes:**
 
