@@ -235,31 +235,33 @@ async function readCarried(
   );
 }
 
-// Refuses a fill that would have its person lead one of the hire's teams after their end date.
+// Refuses a fill that would have its person lead one of the hire's teams after their end date, as
+// the refusal given says, or naming the person.
 export async function refuseLeadingAfterEnd(
   reader: Reader,
   hireId: string,
   filler: Filler,
   today: string,
+  refusal = `${filler.name} leaves before they would lead one of the planned hire's feature teams; change the team's lead day or ${filler.name}'s end date first`,
 ): Promise<void> {
   const { leads } = await readCarried(reader, hireId, filler, today);
   if (leadsAfterEnd(leads, filler.endDate)) {
-    throw new ConflictError(
-      `${filler.name} leaves before they would lead one of the planned hire's feature teams; change the team's lead day or ${filler.name}'s end date first`,
-    );
+    throw new ConflictError(refusal);
   }
 }
 
 // Carries the filled hire's leads to its person, from the latest of the hire's days, their start
-// date and today, ends the hire's own from those days, and returns the changes recording it.
+// date and today, ends the hire's own from those days, and returns the changes recording it. Its
+// person leading after their end date is refused, as the refusal given says.
 export async function carryLeadsOnFill(
   transaction: Transaction,
   actor: Actor,
   hireId: string,
   filler: Filler,
   today: string,
+  refusal?: string,
 ): Promise<Change[]> {
-  await refuseLeadingAfterEnd(transaction, hireId, filler, today);
+  await refuseLeadingAfterEnd(transaction, hireId, filler, today, refusal);
   const carried = await readCarried(transaction, hireId, filler, today);
   const { leadsEnded, leads } = carried;
   if (leadsEnded.length === 0) return [];

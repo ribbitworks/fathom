@@ -7,6 +7,7 @@ import { defaultClasses, startingRoles, withImplied } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import {
   type Everyone,
+  filledLeads,
   leadRefusal,
   type Member,
 } from "./feature-team-rules.ts";
@@ -96,8 +97,8 @@ describe("a team's new lead", () => {
     );
   });
 
-  it("refuses a filled planned hire to a role that doesn't see its fill, without saying why", () => {
-    expect(refusal(seesNoEmployment, filledHire)).toBe(cantLead);
+  it("takes a filled planned hire from a role that doesn't see its fill, as an open one", () => {
+    expect(refusal(seesNoEmployment, filledHire)).toBeUndefined();
   });
 
   it("refuses a planned hire drafted to be removed", () => {
@@ -109,4 +110,30 @@ describe("a team's new lead", () => {
   it("refuses a planned hire drafted to be removed to a role that doesn't see the hiring plan, without saying why", () => {
     expect(refusal(seesNoEmployment, removedHire)).toBe(cantLead);
   });
+});
+
+describe("the filled planned hires made leads", () => {
+  const everyone: Everyone = new Map<string, Member>([
+    [current, someone()],
+    [hire, plannedHire()],
+    [filledHire, plannedHire({ filledBy: "person-filler" })],
+  ]);
+
+  it.each([
+    ["no lead", [null], []],
+    ["a person", [current], []],
+    ["an unfilled hire", [hire], []],
+    ["someone not named", ["person-unknown"], []],
+    ["a filled hire", [filledHire], [[filledHire, "person-filler"]]],
+    [
+      "a filled hire made lead of two teams, once",
+      [filledHire, current, filledHire],
+      [[filledHire, "person-filler"]],
+    ],
+  ] as const)(
+    "given %s, is the filled hires and who fills each",
+    (_, ids, filled) => {
+      expect([...filledLeads(ids, everyone)]).toEqual(filled);
+    },
+  );
 });

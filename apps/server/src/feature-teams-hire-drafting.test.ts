@@ -3,16 +3,13 @@
 // Integration tests for drafting planned hires as feature teams' leads through drafts and approval,
 // the days they may lead from, and which roles may do it.
 
-import { plannedHires } from "@fathom/db";
 import {
   type ChangeHistory,
   defaultClasses,
-  seesEmployment,
   seesHiringPlan,
   startingRoles,
   withImplied,
 } from "@fathom/shared";
-import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { errorOf, ok, type User } from "./test-app.ts";
 import {
@@ -393,39 +390,6 @@ describe("refusing a planned hire that can't lead to each starting role", () => 
     "engineering-director",
     "workforce-administrator",
   ] as const;
-
-  it.each(changingTeams.map((role) => [role]))(
-    "names the fill to the %s only where the role sees it",
-    async (role) => {
-      // Given a planned hire filled by someone
-      const hire = await plannedHire();
-      await test.connection
-        .update(plannedHires)
-        .set({ filledBy: await person() })
-        .where(eq(plannedHires.id, hire));
-      const who = await test.signedIn(role);
-
-      // When the role makes it a team's lead
-      const response = await create(
-        { name: `Fictional Team Filled for ${role}`, leadId: hire },
-        who,
-      );
-
-      // Then only a role that sees Personal details is told it was filled
-      const seesFill = seesEmployment({
-        // The key is one of the starting roles' own.
-        // eslint-disable-next-line security/detect-object-injection
-        permissions: withImplied(startingRoles[role].permissions),
-        dataClasses: defaultClasses,
-      });
-      expect(response.statusCode).toBe(400);
-      expect(errorOf(response)).toBe(
-        seesFill
-          ? "This planned hire has been filled. Choose the person who filled it."
-          : "This planned hire can't lead a team.",
-      );
-    },
-  );
 
   it.each(changingTeams.map((role) => [role]))(
     "names a removal draft to the %s only where the role sees the hiring plan",
