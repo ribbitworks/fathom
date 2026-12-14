@@ -69,6 +69,15 @@ import { linkingTableOf } from "./linked-people.ts";
 import { currentOn, datesOf } from "./listed-people.ts";
 import { readsKind } from "./record-state.ts";
 import { recordKinds } from "./records.ts";
+import {
+  columnChangeTier,
+  type ColumnsState,
+  draftedField,
+  emptyColumns,
+  fieldRecord,
+} from "./column-state.ts";
+import { readDrafts } from "./drafts.ts";
+import { readState } from "./list-state.ts";
 import { readColumnsById } from "./values.ts";
 import {
   opensAnyViews,
@@ -249,9 +258,11 @@ export async function readRejected(
   );
 }
 
-// The class now of each column the rows change, its list's included, and on a private page as its
-// page reads it, so a lookup there is as sensitive as the column it shows. A column since removed
-// has none.
+// The class now of each column the rows change, its list's included: live, as its page reads it
+// for a private page's column, so a lookup there is as sensitive as the column it shows, and as the
+// waiting draft of one on a table makes it, whichever is stricter, so a column only drafted to be
+// added has one too. A column since removed, or whose draft adding it is gone, has none. Only the
+// columns the rows change, and their drafts, are read, and the lists only for a draft.
 async function changedColumnTiers(
   database: HistoryReader,
   rows: readonly StoredChange[],
@@ -263,8 +274,26 @@ async function changedColumnTiers(
         .map(({ recordId }) => recordId),
     ),
   ];
-  const columns = ids.length === 0 ? [] : await readColumnsById(database, ids);
-  return new Map(columns.map(({ id, tier }) => [id, tier]));
+  if (ids.length === 0) return new Map();
+  const live = await readColumnsById(database, ids);
+  const tiers = new Map(live.map(({ id, tier }) => [id, tier]));
+  const fieldDrafts = await readDrafts(database, "field", ids);
+  if (fieldDrafts.size === 0) return tiers;
+  const state: ColumnsState = {
+    ...emptyColumns(await readState(database)),
+    fields: new Map(live.map((column) => [column.id, fieldRecord(column)])),
+    fieldDrafts,
+  };
+  for (const id of fieldDrafts.keys()) {
+    tiers.set(
+      id,
+      mostSensitive([
+        ...[tiers.get(id)].filter((tier) => tier !== undefined),
+        columnChangeTier(state, [draftedField(state, id)]),
+      ]),
+    );
+  }
+  return tiers;
 }
 
 // Each column's tier now, read when first asked for.

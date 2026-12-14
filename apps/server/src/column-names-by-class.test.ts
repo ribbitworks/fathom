@@ -110,6 +110,37 @@ it("leaves a column's changes made while it was Confidential out of the history 
   expect(read).not.toContain(secret);
 });
 
+it("leaves a drafted column's changes out of the history once its draft moves to a class the reader doesn't see", async () => {
+  // Given a General column drafted to be added, whose draft then renames it and moves it to
+  // Confidential
+  const generalName = unique("Fictional Note");
+  const confidentialName = unique("Fictional Secret");
+  const added = await test.request(
+    approver.cookie,
+    "POST",
+    "/api/people/columns",
+    { name: generalName, type: "note", visibility: "general" },
+  );
+  expect(added.statusCode, added.body).toBe(201);
+  const { id } = added.json<{ field: Field }>().field;
+  const moved = await test.request(
+    approver.cookie,
+    "PUT",
+    `/api/people/columns/${id}`,
+    { name: confidentialName, type: "note", visibility: "confidential" },
+  );
+  expect(moved.statusCode, moved.body).toBe(200);
+
+  // When the editor and the approver read the change history
+  const read = await historyOf(editor.cookie);
+  const approvers = await historyOf(approver.cookie);
+
+  // Then only the approver's gives the column's names, General or Confidential
+  expect(read).not.toContain(generalName);
+  expect(read).not.toContain(confidentialName);
+  expect(approvers).toContain(confidentialName);
+});
+
 it("leaves the rejection of a Confidential column's draft out of the history of a reader who doesn't see Confidential", async () => {
   // Given a Confidential column drafted to be added, and rejected
   const added = await test.request(
