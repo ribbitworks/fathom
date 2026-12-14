@@ -97,8 +97,8 @@ describe("what a role allows", () => {
       "Org chart",
       "Org chart on other dates",
       "Capacity",
-      "Allocation drafts and history",
       "Drafts",
+      "Allocation drafts and history",
       "Change history",
     ]);
     expect(engineeringManager.doesNotSee).toEqual([
@@ -315,12 +315,16 @@ describe("what a change to an account's permissions does", () => {
   });
 
   it("says which permissions a page reached needs to open, beside the classes", () => {
-    const { sees, doesNotSee } = allowed(["allocations:view", "personal:view"]);
+    const { sees, doesNotSee } = allowed([
+      "allocations:view",
+      "people:view",
+      "personal:view",
+    ]);
     expect(sees).not.toContain("Capacity");
     expect(doesNotSee).toEqual(
       expect.arrayContaining([
         "Capacity",
-        "Allocation drafts and history: needs View Feature teams and View People",
+        "Allocation drafts and history: needs View Feature teams",
       ]),
     );
   });

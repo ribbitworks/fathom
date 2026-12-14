@@ -462,7 +462,7 @@ const viewPlaces: Record<
   ],
   allocations: [
     {
-      page: "Capacity",
+      page: "Drafts",
       name: "Allocation drafts and history",
       needs: allocationsGridPermissions,
     },

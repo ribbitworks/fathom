@@ -300,8 +300,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `3F53` Press Esc, and look at the **People** section of the left-hand menu.
   - **Expected:**
-    - It shows **People** and **Org chart**.
-    - There is no **Capacity**.
+    - It shows **People**, **Org chart** and **Capacity**.
     - There is no **New schedule** at the top right of the page.
   - **Notes:**
 
@@ -310,7 +309,6 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - The menu closes.
     - The page stays on the **Schedules** tab of **Releases** with 'Platform' open, without the browser reloading.
     - **New schedule** shows at the top right of the page.
-    - The **People** section of the left-hand menu now shows **Capacity**.
   - **Notes:**
 
 ### LEAD-07: The Change History Names the Role a Change Was Made As
@@ -364,7 +362,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Notes:**
 
 - [ ] `04D0` Choose **Feature Lead** in the role menu.
-  - **Expected:** The **People** section of the left-hand menu shows no **Capacity**.
+  - **Expected:** There is no **New schedule** at the top right of the page.
   - **Notes:**
 
 **Afterwards:** Run Reset the Database.
