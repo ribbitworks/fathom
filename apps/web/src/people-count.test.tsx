@@ -58,12 +58,14 @@ describe("People's count", () => {
   it("names today, the day People shows with none chosen", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(`${now}T12:00:00Z`));
-    expect(await openPeople("/people")).toBe(`2 people on ${formatDay(now)}`);
+    expect(await openPeople("/people")).toBe(
+      `2 people on ${formatDay(now).replaceAll(" ", "\u00a0")}`,
+    );
   });
 
-  it("names the day chosen", async () => {
+  it("names the day chosen, kept on one line where the count wraps", async () => {
     expect(await openPeople("/people?day=2025-03-01")).toBe(
-      "2 people on Mar 1, 2025",
+      "2 people on Mar\u00a01,\u00a02025",
     );
   });
 });

@@ -15,6 +15,9 @@ import { isHire, peopleFirst } from "./people-rows.ts";
 import { useTodaysPeople } from "./person-editing.tsx";
 import { today } from "./today.ts";
 
+// A day kept on one line where a long count wraps.
+const wholeDay = (day: string) => day.replaceAll(" ", "\u00a0");
+
 export function usePeopleDay({
   day,
   dates,
@@ -55,7 +58,7 @@ export function usePeopleDay({
         <>
           {counted.people}
           <HiddenCount hidden={hiddenRows} />
-          {counted.rest} on {formatDay(shownDay ?? opened)}
+          {counted.rest} on {wholeDay(formatDay(shownDay ?? opened))}
         </>
       );
     },
