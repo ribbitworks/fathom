@@ -467,7 +467,7 @@ describe("the hires that can be filled", () => {
 
   it("refuses a planned manager a hire with a draft reports to, live or in a draft", async () => {
     const reportsToIt =
-      "A planned hire reporting to this one has a draft. Approve or discard it before filling the hire.";
+      "A draft changes a planned hire reporting to this one. Approve or discard it before filling the hire.";
     // A hire only drafted to be added under it
     const added = await hire({ isManager: true });
     await ok(

@@ -368,7 +368,7 @@ export async function draftReportsMoved(
     )
   ) {
     throw new ConflictError(
-      `A planned hire reporting to this one has a draft. ${beforeFilling(1)}`,
+      `A draft changes a planned hire reporting to this one. ${beforeFilling(1)}`,
     );
   }
   const reports = [...live].flatMap(([id, hire]) =>

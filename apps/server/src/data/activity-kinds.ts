@@ -16,6 +16,7 @@ import {
   releaseCalled,
 } from "./release-kinds.ts";
 import type { Recorded } from "./draft-records.ts";
+import { text } from "./reporting.ts";
 import {
   liveOnly,
   type RecordKind,
@@ -24,8 +25,6 @@ import {
   withDraftsWhere,
 } from "./record-state.ts";
 
-const ownerId = (id: unknown) => (typeof id === "string" ? id : null);
-
 // What an activity belongs to: its release, with its schedule, since releases are seen with
 // Features; its project by name only to a reader of the plan, else as a decision names it.
 export const activityOwnerCalled = (
@@ -33,11 +32,11 @@ export const activityOwnerCalled = (
   activity: Recorded,
   readsPlan: boolean,
 ) => {
-  const projectId = ownerId(activity.projectId);
+  const projectId = text(activity.projectId);
   return projectId !== null && readsPlan
     ? String(shownVersion(state, "project", projectId)?.name)
     : activityOwnerSubject(
-        { projectId, releaseId: ownerId(activity.releaseId) },
+        { projectId, releaseId: text(activity.releaseId) },
         (releaseId) => releaseCalled(state, releaseId),
       );
 };
