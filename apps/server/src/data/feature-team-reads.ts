@@ -41,6 +41,7 @@ import {
   draftedOn,
   draftShownTo,
   type FillerSight,
+  hireDayOn,
   hireLeadDaySeen,
   hireOnTeamSeen,
   membersSeen,
@@ -430,10 +431,7 @@ function hireDaysOn(
   fillerOf: ReadonlyMap<string, string>,
 ): Pick<FeatureTeam, "hiresFrom" | "hireLeadFrom"> {
   const hires = members.flatMap((id): [string, string][] => {
-    const filler = fillerOf.get(id);
-    const day =
-      since?.members.get(id) ??
-      (filler === undefined ? undefined : since?.members.get(filler));
+    const day = hireDayOn(id, since?.members, fillerOf);
     return isPlannedHire(everyone, id) && day !== undefined ? [[id, day]] : [];
   });
   const lead = typeof team.leadId === "string" ? team.leadId : undefined;
@@ -504,9 +502,10 @@ export async function readFeatureTeams(
         const after = draftedOn(before, teamToday, draft);
         return { id, before, teamToday, draft, after, team: after ?? before };
       });
-      const fills = await readFillsBy(transaction, [
-        ...live.members.values(),
-      ].flat());
+      const fills = await readFillsBy(
+        transaction,
+        [...live.members.values()].flat(),
+      );
       const fillerOf = new Map(fills.map(({ id, filledBy }) => [id, filledBy]));
       const hiresFilledBy = new Map<string, string[]>();
       for (const { id, filledBy } of fills) {
