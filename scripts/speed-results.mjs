@@ -43,15 +43,15 @@ export function runnerSpeed(actions, reference) {
   return speeds;
 }
 
-// How a change stands against its reference at the runner's speed. Past it while the base is above
-// it by no more than the allowance, the change is held to its base instead, since a slow runner reads
-// both alike; a base past it by more fails every change, until the reference is moved by hand.
 export const standings = {
   within: "within",
   baseAbove: "base above",
   above: "above",
 };
 
+// How a change stands against its reference at the runner's speed. Past it while the base is above
+// it by no more than the allowance, the change is held to its base instead, since a slow runner reads
+// both alike; a base past it by more fails every change still past it, until the reference moves.
 export function againstReference(before, after, expected) {
   if (expected === undefined || !isPast(after, expected, noticeable))
     return standings.within;
