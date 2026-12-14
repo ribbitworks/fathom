@@ -25,7 +25,7 @@ import {
   type Tier,
   sameName,
 } from "@fathom/shared";
-import { Button, Checkbox, Group, Select, Stack, Text } from "@mantine/core";
+import { Checkbox, Select, Stack, Text } from "@mantine/core";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { ApiError, describeProblem } from "./api.ts";
@@ -36,7 +36,7 @@ import { CountedInput } from "./counted-input.tsx";
 import { unitsOffered } from "./duration-cells.ts";
 import { type NewChoice, NewListChoices } from "./new-list-choices.tsx";
 import { listsQuery, nameProblem, nameTaken } from "./lists.ts";
-import { wholeList } from "./theme.ts";
+import { removingColour, wholeList } from "./theme.ts";
 import { ClassChoice } from "./move-class-dialog.tsx";
 import type { ColumnPlace } from "./column-places.ts";
 import {
@@ -51,6 +51,7 @@ import {
 import { TeamFields } from "./team-fields.tsx";
 import { removalBlockedBy } from "./column-followers.ts";
 import { ReasonedButton } from "./turned-off.tsx";
+import { DialogActions } from "./dialog-actions.tsx";
 import {
   LookupFields,
   recordColumnsOf,
@@ -421,6 +422,8 @@ export function ColumnDialog({
           description={
             field === undefined ? undefined : "A column's type cannot change"
           }
+          // Why it is turned off, under it, as every turned-off control's reason is.
+          inputWrapperOrder={["label", "input", "description", "error"]}
           disabled={field !== undefined}
           data={types}
           value={type}
@@ -615,33 +618,28 @@ export function ColumnDialog({
             )}
           </Text>
         )}
-        <Group gap="xs" mt="xs" align="flex-start">
-          {field && onDelete && (
-            <ReasonedButton
-              variant="outline"
-              color="red"
-              reason={removalBlockedBy(fields, field, order)}
-              disabled={saving.isPending}
-              onClick={() => {
-                onDelete(field);
-              }}
-            >
-              {place.savesAtOnce ? "Remove column…" : "Remove column"}
-            </ReasonedButton>
-          )}
-          <Group gap="xs" ml="auto">
-            <Button
-              variant="default"
-              disabled={saving.isPending}
-              onClick={onCancel}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" loading={saving.isPending}>
-              {field ? "Save" : "Add column"}
-            </Button>
-          </Group>
-        </Group>
+        <DialogActions
+          error={null}
+          pending={saving.isPending}
+          label={field ? "Save" : "Add column"}
+          onCancel={onCancel}
+          others={
+            field &&
+            onDelete && (
+              <ReasonedButton
+                variant="outline"
+                color={removingColour}
+                reason={removalBlockedBy(fields, field, order)}
+                disabled={saving.isPending}
+                onClick={() => {
+                  onDelete(field);
+                }}
+              >
+                {place.savesAtOnce ? "Remove column…" : "Remove column"}
+              </ReasonedButton>
+            )
+          }
+        />
       </Stack>
     </form>
   );

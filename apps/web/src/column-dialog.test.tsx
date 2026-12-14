@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { ColumnDialog, linkableTables } from "./column-dialog.tsx";
 import { tablePlace } from "./column-places.ts";
 import { show } from "./test-release-dialogs.tsx";
+import { hours } from "./test-metrics-panel.tsx";
 
 async function typesOn(table: ColumnTable): Promise<string[]> {
   show(() => (
@@ -42,6 +43,32 @@ describe("the column dialog's types", () => {
     const types = await typesOn("proposals");
     expect(types).not.toContain("Record");
     expect(types).toContain("Web link");
+  });
+});
+
+describe("an added column's dialog", () => {
+  it("says under Type, turned off, why a column's type can't change", () => {
+    show(() => (
+      <ColumnDialog
+        place={tablePlace("people")}
+        field={hours}
+        fields={[hours]}
+        order={[]}
+        lists={[]}
+        access={{ permissions: ["people:view"], dataClasses: defaultClasses }}
+        onSaved={() => undefined}
+        onChanged={() => undefined}
+        onCancel={() => undefined}
+        onBusy={() => undefined}
+      />
+    ));
+    const type = screen.getByRole("combobox", { name: "Type" });
+    const reason = screen.getByText("A column's type cannot change");
+    expect(type).toHaveProperty("disabled", true);
+    expect(type.getAttribute("aria-describedby")).toContain(reason.id);
+    expect(
+      type.compareDocumentPosition(reason) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 });
 
