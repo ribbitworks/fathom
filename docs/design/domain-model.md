@@ -106,7 +106,7 @@ A feature needs none of these links: one with no project or proposal is an idea 
 - **Planned hires:** approving a fill moves the hire's allocations to its person, and a filled hire is not allocated.
   - **Moved:** each allocation moved stays the same record, so a private change to it now changes the person's.
   - **Same work:** where the person already has an allocation to the same feature or activity, the two are added month by month, up to a whole month, keeping a sum such as 35% that isn't offered. The hire's is removed, so everyone's private changes to it are withdrawn, as for any record an approval removes.
-  - **Where it came from:** each allocation moved, or added to, keeps the hire and the months the hire held. Until the person starts, a reader not shown them is shown the hire on the teams those months make, in their place, and never on the person's own months.
+  - **Where it came from:** each allocation moved, or added to, keeps the hire and the months the hire held. Until the person starts, a reader who doesn't see people is shown the hire on the teams those months make, in their place, and never on the person's own months.
   - **Outside employment:** months before the person's start month or after their end month are kept, and count in neither capacity nor demand, as for a date moving later.
   - **Drafts:** a fill is refused, when drafted, published and approved, while a draft of the hire's allocations remains, or one of the person's on work one of the hire's is on, rejected or not, the drafter's own private changes included until approval. The refusal names who made them only to a role that reads allocations (`allocationDraftsBlockingFill` and `heldAllocationsRefusal` in `packages/shared/src/fill-carries.ts`).
 

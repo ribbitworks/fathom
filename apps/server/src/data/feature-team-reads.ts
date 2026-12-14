@@ -248,18 +248,17 @@ export const namedTeam = (
 });
 
 // The live teams each person and planned hire is on as of a day, by name, each with its colour, by
-// person or planned hire, and, when any hire stands in for one of the people given, each filled hire
-// whose person starts later on the teams its fill's months make.
+// person or planned hire, and, when hires stand in for people, each filled hire whose person starts
+// later on the teams its fill's months make.
 export async function readTeamsOfMembers(
   reader: Reader,
   day: string,
-  standingInFor: ReadonlySet<string> = new Set(),
+  hiresStandIn: boolean,
 ): Promise<Map<string, PersonFeatureTeam[]>> {
   const { teams, members, colours } = await readLiveTeams(reader, day);
-  const standIns =
-    standingInFor.size === 0
-      ? new Map<string, StandInOnTeam[]>()
-      : await readStandInsOn(reader, day, day);
+  const standIns = hiresStandIn
+    ? await readStandInsOn(reader, day, day)
+    : new Map<string, StandInOnTeam[]>();
   const teamsOf = new Map<string, PersonFeatureTeam[]>();
   for (const [id, team] of teams) {
     // Every live team has its list of members, if empty.
@@ -373,7 +372,6 @@ export async function readMembers(
       shownId: hire.shownId,
       position: hire.position,
       firstDay: `${hire.expected}-01`,
-      dated: hire.dated,
       targetDate: hire.targetDate,
       fillerStart: hire.fillerStart,
       filledBy: hire.filledBy,

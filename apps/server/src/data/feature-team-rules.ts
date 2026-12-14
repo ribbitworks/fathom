@@ -37,8 +37,6 @@ export interface PlannedHire {
   shownId: string;
   position: string;
   firstDay: string;
-  // Whether a date gives the month it's expected, rather than its standing in for the day read.
-  dated: boolean;
   targetDate: string | null;
   fillerStart: string | null;
   filledBy: string | null;

@@ -74,7 +74,6 @@ import {
   recordedHire,
   recordType,
   seesHireField,
-  undatedMark,
 } from "./hire-fields.ts";
 
 // The live hires given, or every hire, as recorded, with their values in People's live columns, by
@@ -525,8 +524,6 @@ export function hireRow(
 
 export interface HireFacts {
   expected: string;
-  // Whether a date gives the month it is expected, rather than its standing in for today.
-  dated: boolean;
   targetDate: string | null;
   fillerStart: string | null;
   filledBy: string | null;
@@ -572,7 +569,6 @@ export async function hiresOf(
         hire.id,
         {
           expected: expectedMonth(hire, today),
-          dated: undatedMark(hire).undated !== true,
           targetDate: hire.targetDate,
           fillerStart: hire.fillerStart,
           filledBy: hire.filledBy,
