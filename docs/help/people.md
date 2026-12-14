@@ -146,7 +146,7 @@ When you hire someone for a planned job, you fill the planned hire with them. **
 Once the fill is approved, the hire's allocations move to the person. An allocation is the time planned for someone on a feature or activity.
 
 - **Same work:** where the person already works on the same feature or activity, the two are added together, up to 100% of a month.
-- **Outside their employment:** months before the person starts, or after they leave, stay. They're marked **Not started** or **Left** on Capacity, and don't count. See [Capacity](capacity.md#in-allocations).
+- **Outside their employment:** months before the person starts, or after they leave, stay. They're marked **Not started** or **Left** on Capacity's **People** tab, and don't count. See [Capacity](capacity.md#in-people).
 - **Drafts:** Fathom refuses the fill while a draft of those allocations waits, naming who made it.
 
 1. In the planned hire's **Name** cell, select **Fill**.
