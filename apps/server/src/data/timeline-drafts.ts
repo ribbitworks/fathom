@@ -29,7 +29,7 @@ import {
 import { seesPersonField } from "./person-tiers.ts";
 import { type TableColumns, valueField } from "./values.ts";
 import { daysSeen, lineSeen, withoutUnseenDays } from "./planned-lines.ts";
-import { draftedLines, lineFields } from "./reporting.ts";
+import { draftedLines, lineFields, text } from "./reporting.ts";
 
 // A draft's mark on a change, as the reader sees the draft.
 export type DraftMark = Omit<NonNullable<TimelineChange["draft"]>, "removed">;
@@ -119,9 +119,6 @@ function withDrafted<Value>(
   ];
 }
 
-const dayOf = (value: unknown): string | null =>
-  typeof value === "string" ? value : null;
-
 // What a person's timeline is made from as their draft's fields make it, the records the draft names
 // given by name.
 export function draftedSources(
@@ -176,7 +173,7 @@ export function draftedSources(
   ): DatedSource<Value> => {
     // The field is one of the dated details' day fields.
     // eslint-disable-next-line security/detect-object-injection
-    const day = dayOf(fields[dayField]);
+    const day = text(fields[dayField]);
     const value =
       given !== undefined
         ? given
@@ -192,8 +189,8 @@ export function draftedSources(
   };
   return {
     ...sources,
-    ...("startDate" in fields ? { start: dayOf(fields.startDate) } : {}),
-    ...("endDate" in fields ? { end: dayOf(fields.endDate) } : {}),
+    ...("startDate" in fields ? { start: text(fields.startDate) } : {}),
+    ...("endDate" in fields ? { end: text(fields.endDate) } : {}),
     lines,
     positions: drafted(sources.positions, position, "positionFrom"),
     managerMarks: drafted(

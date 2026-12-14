@@ -31,6 +31,7 @@ import { checkLiveList, checkValuesFit, lockFields } from "./fields.ts";
 import { lockChoices, placeChoice, refuseIfUsed } from "./list-rules.ts";
 import { keepDatedValues, readDatedColumnIds } from "./dated-column-values.ts";
 import { readToday } from "./today.ts";
+import { text as textOrNull } from "./reporting.ts";
 import {
   type FieldRow,
   fieldOfValue,
@@ -77,8 +78,6 @@ const tableOf = (record: Undone) =>
 type Convert = (value: unknown) => unknown;
 const text: Convert = (value) => String(value);
 const flag: Convert = (value) => value === true;
-const textOrNull: Convert = (value) =>
-  typeof value === "string" ? value : null;
 // A tier the server no longer knows is put back as the most sensitive.
 const sensitiveTier: Convert = (value) => storedTier(value);
 // Put back as recorded: a hire's temporary number and a size's weight, each a number or none, and a
