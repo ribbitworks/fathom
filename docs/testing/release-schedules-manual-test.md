@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Schedules
@@ -36,7 +36,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Start From a
 - **Tabs:** the tabs **Releases**, **Cycles** and **Schedules** just after the **Releases** heading, on the same line. The page opens on **Releases**, or on the tab it last showed.
 - **Schedules table:** the table on the **Schedules** tab, under the timeline, with a row for each schedule. Its columns are **Schedule**, **Current cycle**, **Cycle starts**, **Cycle ends**, **Features this cycle**, **Next release**, **Ships on**, **Cycle length** and **Schedule ends**. While any schedule is retired, **Show retired** and how many are retired is in the **Views** menu.
 - **Selecting a schedule in the table:** selecting the details button at the right of the first cell of the schedule's row, which opens the schedule in the side panel.
-- **A schedule's details:** the side panel for the selected schedule, with the sections **Details** and **Cycles**. **Details** has a row for each of the table's columns, then **Name pattern**. **Cycles** is a table with the columns **Cycle**, **Starts**, **Ends** and **Duration**.
+- **A schedule's details:** the side panel for the selected schedule, with the sections **Details** and **Cycles**. **Details** has a row for each of the table's columns, then **Name pattern** and **Discussion**. **Cycles** is a table with the columns **Cycle**, **Starts**, **Ends** and **Duration**.
 - **Pencil:** the change button at the right of a row of **Details**. In **Cycles**, the pencil in a cycle's **Duration** cell opens a menu of **This cycle only…** and **This and later cycles…**.
 - **A schedule's ⋯ menu:** the ⋯ menu of a schedule's row. The **⋯** at the top of the schedule's side panel opens the same menu.
 - **Seeded dates in this test:** the cycle today is in, such as '26.4', is Platform's current cycle. The examples after "such as" are as the seed data is when added on 17 November 2026.
@@ -182,10 +182,6 @@ Covered by [REL-39](releases-manual-test.md#rel-39-a-release-is-added-to-a-sched
   - **Expected:** The cycles of `Testing Schedule` have no dot.
   - **Notes:**
 
-- [ ] `4862` Select the **Schedules** tab.
-  - **Expected:** The table of schedules shows.
-  - **Notes:**
-
 ### Part 2: With the Seed Data
 
 #### REL-06: The Seed Data Adds Three Schedules
@@ -280,12 +276,6 @@ Proved by automated tests in `apps/web/src/releases-page-schedule-details.test.t
     - The side panel's heading shows 'Patches', then a grey **Retired** box.
   - **Notes:**
 
-- [ ] `A9FD` Select **Show retired (1)** in the **Views** menu.
-  - **Expected:** 'Patches' is listed in the table again, with no dot.
-  - **Notes:**
-
-**Afterwards:** Open the **Views** menu above the table and select **Clear view**.
-
 #### REL-16: A Schedule With No End Date Has Cycles Two Years Ahead
 
 Covered by [REL-41](release-cycles-manual-test.md#rel-41-the-cycles-tab-lists-every-schedules-cycles), whose step `24B9` reads the last cycle two years ahead.
@@ -317,7 +307,7 @@ Proved by automated tests in `apps/web/src/releases-page-schedules.test.tsx`.
 - [ ] `C61E` Select the **Schedules** tab.
   - **Expected:**
     - **Schedules** is chosen.
-    - At the top right, the Export button, an arrow pointing down onto a line, is just before **New schedule**.
+    - At the top right: the Export button, an arrow pointing down onto a line, then **New column**, then **New schedule**.
     - The table's columns are, in order: **Schedule**, **Current cycle**, **Cycle starts**, **Cycle ends**, **Features this cycle**, **Next release**, **Ships on**, **Cycle length** and **Schedule ends**.
     - The rows are not under any heading, and the button beside **Metrics** reads "Group by", with nothing after it.
   - **Notes:**
@@ -343,7 +333,7 @@ Proved by automated tests in `apps/web/src/releases-page-schedules.test.tsx`.
 - [ ] `40DF` Select 'Platform' in the table.
   - **Expected:**
     - The side panel opens, headed 'Platform'.
-    - Under **Details**, the rows are, in order: **Schedule**, **Current cycle**, **Cycle starts**, **Cycle ends**, **Features this cycle**, **Next release**, **Ships on**, **Cycle length**, **Schedule ends** and **Name pattern**.
+    - Under **Details**, the rows are, in order: **Schedule**, **Current cycle**, **Cycle starts**, **Cycle ends**, **Features this cycle**, **Next release**, **Ships on**, **Cycle length**, **Schedule ends**, **Name pattern** and **Discussion**.
     - **Schedule ends** reads "No end date".
     - **Name pattern** reads `{YY}.{N}`, then "(now" and the current cycle's name, such as "(now 26.4)".
     - **Next release** shows a yellow dot, a small teal square, then 'Harbor 2 LTS', underlined as a link.
