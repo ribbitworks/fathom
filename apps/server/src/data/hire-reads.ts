@@ -414,6 +414,9 @@ export async function readHiresIn(
     };
     const liveValues = before === undefined ? noLiveValues() : valuesIn(before);
     const maker = makers.get(id);
+    // A rejected draft's reason covers all of it, so is shown only to those who see all of it.
+    const reasonShown = (rejected: Draft) =>
+      sightOfDraft(records, id, seen, rejected) === "all";
     const seenDraft: HireDraft = {
       action: draft.action,
       changed: takesBack(draft) ? [] : fields.map(readerKeyOf),
@@ -424,13 +427,10 @@ export async function readHiresIn(
         valuesIn,
         editorsIn: (editors) => editorsOf(editors, fields, readerKeyOf),
         maker,
-        reasonShown: () => sight === "all",
+        reasonShown,
       }),
       ...unseenMark(sight, actor.permissions.includes("hiring-plan:approve")),
-      ...draftStanding(draft, maker, {
-        // The reason covers the whole draft, so it is shown only to those who see all of it.
-        reasonShown: () => sight === "all",
-      }),
+      ...draftStanding(draft, maker, { reasonShown }),
       changedBy: fieldEditorsOf(maker, fields, readerKeyOf),
     };
     return { draft: seenDraft };

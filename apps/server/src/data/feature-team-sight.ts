@@ -237,7 +237,7 @@ export function draftAsSeen(
       : {}),
   });
   // A rejected draft's reason covers all of it, so is shown only to those who see all of it.
-  const reasonShownOf = (rejected: Draft) => () =>
+  const reasonShown = (rejected: Draft) =>
     draftFields(before, rejected).every(seen) &&
     (seesPeople ||
       !draftHoldsNotStarted(teamToday, drafted(teamToday, rejected), everyone));
@@ -252,11 +252,11 @@ export function draftAsSeen(
         valuesIn,
         editorsIn: (editors) => editorsOf(editors, changed, (field) => field),
         maker,
-        reasonShown: reasonShownOf(draft.shared ?? draft),
+        reasonShown,
       }),
       ...(leadDay === undefined ? {} : { leadDay }),
       ...(hireLeadDay === undefined ? {} : { hireLeadDay }),
-      ...draftStanding(draft, maker, { reasonShown: reasonShownOf(draft) }),
+      ...draftStanding(draft, maker, { reasonShown }),
       changedBy: fieldEditorsOf(maker, changed),
     },
   };

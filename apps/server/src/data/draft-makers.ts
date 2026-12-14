@@ -285,7 +285,7 @@ export function sharedVersion<Values>(
       editors: ReadonlyMap<string, string | null> | undefined,
     ) => Record<string, string | null>;
     maker: Maker | undefined;
-    reasonShown?: () => boolean;
+    reasonShown?: (judged: Draft) => boolean;
   },
 ): {
   shared?: {
@@ -310,7 +310,7 @@ export function sharedVersion<Values>(
           changedBy: editorsIn(maker?.sharedFieldEditors),
           ...(shared.state === "rejected" &&
           shared.reason !== null &&
-          reasonShown()
+          reasonShown(shared)
             ? { reason: shared.reason }
             : {}),
         },
@@ -328,21 +328,26 @@ export const madeOf = (
 });
 
 // What every read of a draft sends after what the draft changes, in one order for every kind. A read
-// whose reader may not see the whole draft says so with reasonShown, asked only of a rejection.
-export function draftStanding(
-  draft: Pick<Draft, "state" | "reason" | "unpublished">,
+// whose reader may not see a whole draft says so with reasonShown, asked of the rejected draft whose
+// reason it is, as sharedVersion asks it of the published draft beneath.
+export function draftStanding<
+  Judged extends Pick<Draft, "state" | "reason" | "unpublished">,
+>(
+  draft: Judged,
   maker: Maker | undefined,
   {
     reasonShown = () => true,
     marks = ownMarks(maker),
   }: {
-    reasonShown?: () => boolean;
+    reasonShown?: (judged: Judged) => boolean;
     marks?: ReturnType<typeof viewerMarks>;
   } = {},
 ) {
   return {
     state: draft.state,
-    ...(draft.state === "rejected" && draft.reason !== null && reasonShown()
+    ...(draft.state === "rejected" &&
+    draft.reason !== null &&
+    reasonShown(draft)
       ? { reason: draft.reason }
       : {}),
     ...(draft.unpublished === true ? { unpublished: true as const } : {}),

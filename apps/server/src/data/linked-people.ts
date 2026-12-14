@@ -188,13 +188,14 @@ export async function readRecordsShown(
   );
 }
 
-// How much of a record's draft a role sees, by the fields it sees and the people hidden from it.
+// How much of a record's draft, or of another draft of it given, a role sees, by the fields it sees
+// and the people hidden from it.
 export function sightOfDraft(
   { live, drafts, partlySeen }: ShownRecords,
   id: string,
   seen: (field: string) => boolean,
+  draft = drafts.get(id),
 ): DraftSight {
-  const draft = drafts.get(id);
   if (draft === undefined) return "none";
   const sight = draftSight(draftFields(live.get(id), draft), seen);
   return sight === "all" && partlySeen.has(id) ? "part" : sight;

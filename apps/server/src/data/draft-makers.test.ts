@@ -13,8 +13,10 @@ import {
   type MakerRow,
   ownDiscardRefusal,
   ownMarks,
+  sharedVersion,
   viewerMarks,
 } from "./draft-makers.ts";
+import type { Draft } from "./draft-records.ts";
 
 const maker = (changedByUser: boolean): Maker => ({
   madeBy: "Fictional Maker",
@@ -105,6 +107,44 @@ describe("what a read of a draft says about it", () => {
       },
     });
     expect(asked).toBe(false);
+  });
+
+  it("judges each reason by the draft it was given for, the shared one apart from the viewer's own", () => {
+    const shared: Draft = {
+      action: "changed",
+      fields: { name: "Fictional Shared" },
+      state: "rejected",
+      reason: "Not this quarter",
+      sequence: 1,
+    };
+    const own: Draft = {
+      ...shared,
+      fields: { name: "Fictional Own" },
+      reason: "Not this year",
+      unpublished: true,
+      shared,
+    };
+    const judged: Draft[] = [];
+    const reasonShown = (draft: Draft) => {
+      judged.push(draft);
+      return true;
+    };
+
+    const { shared: sent } = sharedVersion(own, {
+      before: undefined,
+      changed: [],
+      valuesIn: () => ({}),
+      editorsIn: () => ({}),
+      maker: undefined,
+      reasonShown,
+    });
+    const standing = draftStanding(own, undefined, { reasonShown });
+
+    expect(judged).toEqual([shared, own]);
+    expect([sent?.reason, standing.reason]).toEqual([
+      "Not this quarter",
+      "Not this year",
+    ]);
   });
 
   it("marks the viewer's own unpublished change", () => {

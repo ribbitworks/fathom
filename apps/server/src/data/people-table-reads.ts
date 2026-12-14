@@ -510,13 +510,16 @@ async function readPeopleIn(
       const at = fieldOrder.indexOf(field);
       return at === -1 ? fieldOrder.length : at;
     };
-    const drafts = draftFields(before, listedDraft(draft));
-    const held = [
-      ...(reading === undefined
-        ? drafts
-        : withStateMoved(drafts, before, drafted(before, draft), reading)),
-      ...(nextMoved(id) ? ["nextChange"] : []),
-    ];
+    const heldIn = (judged: Draft) => {
+      const drafts = draftFields(before, listedDraft(judged));
+      return [
+        ...(reading === undefined
+          ? drafts
+          : withStateMoved(drafts, before, drafted(before, judged), reading)),
+        ...(nextMoved(id) ? ["nextChange"] : []),
+      ];
+    };
+    const held = heldIn(draft);
     const fields = held
       .filter((field) => shownFields.has(field))
       .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
@@ -558,9 +561,9 @@ async function readPeopleIn(
     };
     const liveValues = before === undefined ? noLiveValues() : valuesIn(before);
     const maker = makers.get(id);
-    // The reason covers the whole draft, so it is shown only to those who see all it holds.
-    const reasonShown = () =>
-      held.every(
+    // A rejected draft's reason covers all of it, so is shown only to those who see all it holds.
+    const reasonShown = (rejected: Draft) =>
+      heldIn(rejected).every(
         (field) =>
           seesSensitivity(actor, tierOf(field)) && !unseenLinks.has(field),
       );
