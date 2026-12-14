@@ -66,7 +66,7 @@ function menuItem<Rec extends GridRecord>(
     onClick !== undefined && (
       <ReasonedItem
         reason={reason}
-        {...(takesAway ? { color: "red" } : {})}
+        {...(takesAway ? { color: removingColour } : {})}
         onClick={() => {
           onClick(record, focusBack);
         }}

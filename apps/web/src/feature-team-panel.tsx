@@ -53,6 +53,7 @@ import {
 import { discardWords, type DraftLike } from "./draft-marks.ts";
 import { ColourMenu, ColourRow } from "./colour-menu.tsx";
 import { today } from "./today.ts";
+import { removingColour } from "./theme.ts";
 
 export const featureTeamPanelId = "feature-team-panel";
 const titleId = "feature-team-panel-title";
@@ -655,7 +656,7 @@ function TeamDetails({
               {edits.undated && draft?.action !== "deleted" && (
                 <Button
                   variant="outline"
-                  color="red"
+                  color={removingColour}
                   onClick={() => {
                     actions.removeTeam(team);
                   }}
