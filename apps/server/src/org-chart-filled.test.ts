@@ -36,6 +36,7 @@ describe("a filled planned hire on the chart", () => {
       temporaryNumber,
       positionId: testPosition,
       stateId: String(states[0]?.id),
+      targetDate: "2026-10-01",
       filledBy,
     });
     return id;
@@ -49,7 +50,7 @@ describe("a filled planned hire on the chart", () => {
     const viewer = await test.signedIn(["people:view", "feature-teams:view"]);
     const shown = await chart(viewer.cookie);
     expect(shown.get(waiting)?.planned).toEqual({
-      expected: "2026-08",
+      expected: "2026-10",
       shownId: "TBD-900101",
     });
     expect(shown.has(done)).toBe(false);

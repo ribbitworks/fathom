@@ -239,11 +239,8 @@ describe("the teams carried by a hire, to a reader who can't see start and end d
       }),
     );
 
-    // Then the hire reads as it did, but for the month it's expected, which is never a day
-    expect(await rowOf(hire, planner)).toEqual({
-      ...before,
-      expected: "2026-09",
-    });
+    // Then the hire reads as it did, its month too, so nothing tells it was filled
+    expect(await rowOf(hire, planner)).toEqual(before);
   });
 });
 

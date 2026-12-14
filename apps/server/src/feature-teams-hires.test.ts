@@ -5,7 +5,7 @@
 // Most tests allocate a hire, or record it leading a team, straight into their tables, to reach each
 // state at once.
 
-import { featureTeamLeads, plannedHires } from "@fathom/db";
+import { allocations, featureTeamLeads, plannedHires } from "@fathom/db";
 import {
   addDays,
   type ChangeHistory,
@@ -350,7 +350,9 @@ describe("who sees a planned hire on a team", () => {
         ({ id }) => id === filledTeam,
       );
       const hire = new Map(Object.entries(seen?.hires ?? {})).get(filled);
-      expect(hire?.expected).toBe("2026-09");
+      expect(hire?.expected).toBe(
+        seesTeamDates.has(role) ? "2026-09" : "2026-03",
+      );
       expect(hire?.filledBy).toEqual(
         seesTeamDates.has(role)
           ? { id: joiner, name: "Fictional Joiner", starts: "2026-09-01" }
@@ -584,6 +586,39 @@ describe("a filled planned hire whose person hasn't started", () => {
       expected: monthOf(today),
       undated: true,
     });
+  });
+
+  it("puts the hire on no team for the months its person was already allocated to its work", async () => {
+    // Given a hire on a team's feature from a later month, and its starter already on that feature
+    const hire = await plannedHire({
+      stateId: await builtInChoice(test.connection, "hiring-states", "open"),
+    });
+    const starter = await person({ startDate: addDays(today, 70) });
+    const id = await liveTeam();
+    await onTeam(id, { plannedHireId: hire }, { from: addDays(today, 40) });
+    const [held] = await test.connection
+      .select({ featureId: allocations.featureId })
+      .from(allocations)
+      .where(eq(allocations.plannedHireId, hire));
+    await test.connection.insert(allocations).values({
+      personId: starter,
+      featureId: held?.featureId,
+      months: { [monthOf(today)]: 50 },
+    });
+    const before = await teamSeen(id, planner);
+
+    // When the fill is approved, adding the hire's months to the starter's own
+    await ok(
+      await send(editor, "POST", `/api/planned-hires/${hire}/fill`, {
+        by: "existing person",
+        personId: starter,
+      }),
+    );
+    await ok(await approveHire(hire));
+
+    // Then the hire is still not on the team this month for a reader not shown the starter
+    expect((await teamSeen(id, planner))?.members).toEqual(before?.members);
+    expect(before?.members).toEqual([]);
   });
 
   it.each([

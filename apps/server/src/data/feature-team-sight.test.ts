@@ -7,6 +7,7 @@ import {
   type ClassAccess,
   defaultClasses,
   type FeatureTeam,
+  monthOf,
 } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import {
@@ -269,6 +270,7 @@ describe("whether a reader sees someone on a team", () => {
 describe("those on a team whom a reader sees", () => {
   const sight = (seesPersonal: boolean) => ({
     everyone,
+    seesPeople: seesPersonal,
     shown: seenBy(everyone, seesPersonal),
   });
   const standing = (filledBy: string) => [{ hireId: hire, filledBy }];
@@ -521,8 +523,9 @@ describe("a planned hire as a team's details name it", () => {
     shownId: "REQ-FICTIONAL-9",
     position: "Fictional Engineer",
     firstDay: "2027-03-01",
+    targetDate: "2027-03-15",
   });
-  const naming = { keyNumber: 9, positionTier: "general" as const };
+  const naming = { keyNumber: 9, positionTier: "general" as const, day: today };
   const undatedStarter = "person-no-start";
   const fillers = new Map([
     ...everyone,
@@ -562,9 +565,12 @@ describe("a planned hire as a team's details name it", () => {
 
   it("says when its month comes from no target date", () => {
     expect(
-      hireOnTeamSeen({ ...open, dated: false }, naming, seenBy(teamMember))
-        .hire,
-    ).toEqual({ keyNumber: 9, expected: "2027-03", undated: true });
+      hireOnTeamSeen(
+        { ...open, dated: false, targetDate: null },
+        naming,
+        seenBy(teamMember),
+      ).hire,
+    ).toEqual({ keyNumber: 9, expected: monthOf(today), undated: true });
   });
 
   it("names who fills it, by name and identifier, and the day they start, to a reader who sees Personal details", () => {
@@ -606,12 +612,11 @@ describe("a planned hire as a team's details name it", () => {
       ...open,
       filledBy: filler,
       firstDay: "2099-01-01",
-      unfilled: { expected: "2027-03", undated: true as const },
+      fillerStart: "2099-01-01",
     };
     expect(hireOnTeamSeen(filled, naming, seenBy(access, day)).hire).toEqual({
       keyNumber: 9,
       expected: "2027-03",
-      undated: true,
     });
   });
 
@@ -620,7 +625,8 @@ describe("a planned hire as a team's details name it", () => {
       ...open,
       filledBy: starter,
       firstDay: "2099-01-01",
-      unfilled: { expected: "2027-03", undated: true as const },
+      fillerStart: "2099-01-01",
+      targetDate: null,
     };
     expect(
       hireOnTeamSeen(filled, naming, seenBy(workforceAdministrator)).hire,
