@@ -11,6 +11,7 @@ import {
 } from "./allocation-moves.ts";
 import {
   carryLeadsOnFill,
+  readFillers,
   refuseFillingInTeamDrafts,
 } from "./feature-team-fills.ts";
 import {
@@ -22,7 +23,6 @@ import {
   fieldValues,
   inChunks,
   listItems,
-  people,
   plannedHires,
 } from "@fathom/db";
 import { and, eq, inArray } from "drizzle-orm";
@@ -190,15 +190,7 @@ export async function approveHiresIn(
         undefined,
       );
       await refuseFillingInTeamDrafts(transaction, id, today, undefined);
-      const [filler] = await transaction
-        .select({
-          id: people.id,
-          name: people.preferredName,
-          startDate: people.startDate,
-          endDate: people.endDate,
-        })
-        .from(people)
-        .where(eq(people.id, filling));
+      const filler = (await readFillers(transaction, [filling])).get(filling);
       if (filler === undefined) {
         throw new ConflictError(fillerGone);
       }

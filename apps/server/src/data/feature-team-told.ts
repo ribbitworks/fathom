@@ -45,13 +45,15 @@ const namedIn = (value: unknown): string[] =>
   typeof value === "string" ? [value] : [];
 
 // Whether a change to a team's lead changes no one the reader sees, once those hidden from them are
-// taken out of its old and new values.
+// taken out of its old and new values. A hidden person who fills a hire counts as the hire, as the
+// reader is shown it in their place, so a fill's lead passing to them tells of no fill.
 export function teamRowShowsNoOne(
   row: Pick<
     StoredChange,
     "recordType" | "action" | "field" | "oldValue" | "newValue"
   >,
   hidden: ReadonlySet<string>,
+  hireFilledBy: ReadonlyMap<string, string> = new Map(),
 ): boolean {
   if (
     hidden.size === 0 ||
@@ -63,7 +65,7 @@ export function teamRowShowsNoOne(
   }
   const seenOf = (value: unknown) =>
     namedIn(value)
-      .filter((id) => !hidden.has(id))
+      .flatMap((id) => (hidden.has(id) ? (hireFilledBy.get(id) ?? []) : [id]))
       .sort()
       .join();
   return seenOf(row.oldValue) === seenOf(row.newValue);

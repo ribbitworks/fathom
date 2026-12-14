@@ -118,22 +118,37 @@ describe("the filled planned hires made leads", () => {
     [hire, plannedHire()],
     [filledHire, plannedHire({ filledBy: "person-filler" })],
   ]);
+  const filledBy = (teamId: string) => [
+    [filledHire, { fillerId: "person-filler", teamId }],
+  ];
 
   it.each([
-    ["no lead", [null], []],
-    ["a person", [current], []],
-    ["an unfilled hire", [hire], []],
-    ["someone not named", ["person-unknown"], []],
-    ["a filled hire", [filledHire], [[filledHire, "person-filler"]]],
+    ["no lead", [{ teamId: "team-1", leadPlannedHireId: null }], []],
+    ["a person", [{ teamId: "team-1" }], []],
+    ["an unfilled hire", [{ teamId: "team-1", leadPlannedHireId: hire }], []],
     [
-      "a filled hire made lead of two teams, once",
-      [filledHire, current, filledHire],
-      [[filledHire, "person-filler"]],
+      "a hire not named",
+      [{ teamId: "team-1", leadPlannedHireId: "hire-unknown" }],
+      [],
     ],
-  ] as const)(
+    [
+      "a filled hire",
+      [{ teamId: "team-1", leadPlannedHireId: filledHire }],
+      filledBy("team-1"),
+    ],
+    [
+      "a filled hire made lead of two teams, with the first",
+      [
+        { teamId: "team-1", leadPlannedHireId: filledHire },
+        { teamId: "team-2", leadPlannedHireId: hire },
+        { teamId: "team-3", leadPlannedHireId: filledHire },
+      ],
+      filledBy("team-1"),
+    ],
+  ])(
     "given %s, is the filled hires and who fills each",
-    (_, ids, filled) => {
-      expect([...filledLeads(ids, everyone)]).toEqual(filled);
+    (_, records, filled) => {
+      expect([...filledLeads(records, everyone)]).toEqual(filled);
     },
   );
 });

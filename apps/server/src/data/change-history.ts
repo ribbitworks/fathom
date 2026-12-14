@@ -88,6 +88,7 @@ import {
   readMessageRule,
 } from "./message-history.ts";
 import { latestFirst } from "./history-order.ts";
+import { readFillsBy } from "./hire-reads.ts";
 
 // The most recent change sets shown at once; older ones are read by naming the last one read. When
 // change sets read are hidden or, in a search, do not match, reading goes on, up to ten times as
@@ -309,9 +310,14 @@ async function namedRows(
     ({ row }) =>
       !(row.recordType === "person" && hidden.people.has(row.recordId)),
   );
+  const hireFilledBy = new Map(
+    [...(await readFillsBy(database, [...hidden.people]))].map(
+      ([hireId, personId]) => [personId, hireId],
+    ),
+  );
   const visible = seenRows.filter(
     ({ row }) =>
-      !teamRowShowsNoOne(row, hidden.people) &&
+      !teamRowShowsNoOne(row, hidden.people, hireFilledBy) &&
       // Only a rejection has a draft it rejected.
       !draftNamesUnseen(rejected.get(row.id) ?? [], hidden),
   );

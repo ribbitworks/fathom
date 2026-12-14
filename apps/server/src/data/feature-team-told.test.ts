@@ -88,6 +88,20 @@ describe("whether a change to a team's lead shows no one", () => {
   ])("isn't where %s", (_, change, hidden) => {
     expect(teamRowShowsNoOne(change, new Set(hidden))).toBe(false);
   });
+
+  it("is so where its lead passes from a hire to the hidden person who fills it", () => {
+    const fills = new Map([["cal", "hire-1"]]);
+    expect(
+      teamRowShowsNoOne(row("hire-1", "cal"), new Set(["cal"]), fills),
+    ).toBe(true);
+  });
+
+  it("isn't where its lead passes from another hire to someone hidden who fills one", () => {
+    const fills = new Map([["cal", "hire-1"]]);
+    expect(
+      teamRowShowsNoOne(row("hire-2", "cal"), new Set(["cal"]), fills),
+    ).toBe(false);
+  });
 });
 
 describe("the field a change to a team's draft counts as changing", () => {

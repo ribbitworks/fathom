@@ -8,7 +8,9 @@ import {
   featureTeamLeads,
   featureTeams,
   inChunks,
+  people,
   type Reader,
+  readInChunks,
 } from "@fathom/db";
 import {
   beforeFilling,
@@ -218,6 +220,25 @@ export interface Filler {
   startDate: string | null;
   endDate: string | null;
 }
+
+// The people given who fill hires, by identifier, as approving a fill reads them.
+export const readFillers = (
+  reader: Reader,
+  ids: readonly string[],
+): Promise<Map<string, Filler>> =>
+  readInChunks(ids, async (chunk) =>
+    (
+      await reader
+        .select({
+          id: people.id,
+          name: people.preferredName,
+          startDate: people.startDate,
+          endDate: people.endDate,
+        })
+        .from(people)
+        .where(inArray(people.id, chunk))
+    ).map((filler) => ({ id: filler.id, value: filler })),
+  );
 
 // What the fill of the hire carries to the person who fills it.
 async function readCarried(

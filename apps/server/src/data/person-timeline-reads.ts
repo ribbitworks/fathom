@@ -11,7 +11,6 @@ import {
   featureTeams,
   listItems,
   people,
-  inChunks,
   plannedHires,
   readInChunks,
   reportingLines,
@@ -366,14 +365,13 @@ async function fillsOf(
   const filledBy = await readFillsBy(reader, ids);
   if (filledBy.size === 0) return new Map();
   const hireIds = [...filledBy.keys()];
-  const approvals: { hireId: string; madeAt: Date }[] = [];
-  for (const chunk of inChunks(hireIds)) {
-    approvals.push(...(await approvalsFilling(reader, chunk)));
-  }
   // Earliest first for each hire, all of whose approvals one chunk holds, so each is left with its
   // latest approval filling it with its person.
-  const latest = new Map(
-    approvals.map(({ hireId, madeAt }) => [hireId, madeAt] as const),
+  const latest = await readInChunks(hireIds, async (chunk) =>
+    (await approvalsFilling(reader, chunk)).map(({ hireId, madeAt }) => ({
+      id: hireId,
+      value: madeAt,
+    })),
   );
   const keys = await readKeyNumbers(reader, "hire", hireIds);
   return byKey(
