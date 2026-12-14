@@ -203,10 +203,11 @@ const eachKind = <Row>(
   const listed =
     always === undefined || kept.includes(always) ? kept : [always, ...kept];
   return listed.map((kind) => {
-    const of = `${count(kind.of(total))} ${kind.noun(kind.of(total))}`;
+    const whole = `${count(kind.of(total))} ${kind.noun(kind.of(total))}`;
     return {
       kind,
-      words: shown === undefined ? of : `${count(kind.of(seen))} of ${of}`,
+      words:
+        shown === undefined ? whole : `${count(kind.of(seen))} of ${whole}`,
     };
   });
 };
