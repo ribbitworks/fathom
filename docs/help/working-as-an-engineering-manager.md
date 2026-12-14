@@ -67,7 +67,7 @@ On **Capacity**, choose **People**, then select **Group by** and **Feature team*
 
 Select **Views**, then **Over** or **Under**, or both. They keep the people who are **Over**, or **Under** or **Not allocated**, in the current month or a later one.
 
-To give someone more work, point at their cell in the month it starts, and select the pencil at its right. To change or end work they have, select its name in the cell, then **Change** or **End**. When you're done, submit your changes from **Private** in the top bar. See [Capacity](capacity.md#allocate-someone).
+To give someone more work, or change their shares, select their cell in the month it starts and press Enter, then type the work's name in the empty line. To change or end work over a set of months, select its name in the cell, then **Change** or **End**. When you're done, submit your changes from **Private** in the top bar. See [Capacity](capacity.md#change-a-months-allocations).
 
 ## Look at the Teams
 

@@ -234,21 +234,16 @@ Removed: an allocation puts someone on a team, as [STAFF-09](#staff-09-someone-n
 **Preconditions:** STAFF-08 done. **Capacity** page open on the **People** tab, grouped by **Feature team**, with `Cleo` in the search box.
 
 - [ ] `FF8A` Select the cell for next month in the row of `Cleo Marsh`, and press Enter.
-  - **Expected:**
-    - **New allocation** opens beside the table, with **Cancel** and **Add** at its foot.
-    - **Person** reads `Cleo Marsh`.
-    - **Percentage** has **100%** chosen.
-    - **From** reads next month, as digits, such as "2026-12" for a run in November 2026.
-    - **To (optional)** is empty.
+  - **Expected:** A panel opens under the cell, titled `Cleo Marsh` and next month, such as "Cleo Marsh, Dec 2026", with only an empty line, the cursor in it.
   - **Notes:**
 
-- [ ] `241A` Type `Tide Tables` in **Work**, and press Enter.
-  - **Expected:** **Work** reads `Fictional Tide Tables`.
+- [ ] `241A` Type `Tide Tables`, and press Enter.
+  - **Expected:** `Fictional Tide Tables` is added as the panel's line, at **100%**.
   - **Notes:**
 
-- [ ] `27E1` Select **Add**.
+- [ ] `27E1` Press Enter.
   - **Expected:**
-    - The form closes.
+    - The panel closes.
     - In her row, from next month on, each cell reads `Fictional Tide Tables` after a hollow violet dot, with "100%" at its right.
     - The current month's cell still reads "Not allocated".
     - A light green Live row is under that row.

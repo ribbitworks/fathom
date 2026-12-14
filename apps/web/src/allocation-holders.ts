@@ -50,7 +50,13 @@ export function allocationsByPerson(
 // Who a row allocates: its person, or its planned hire, by the name the row shows.
 export const allocatedOf = (row: AllocationRow): Allocated => ({
   name: row.madeName ?? row.name,
-  ...(row.plannedHire === true
-    ? { plannedHireId: row.personId }
-    : { personId: row.personId }),
+  ...holderIdOf(row),
 });
+
+// A row's person or planned hire, as an allocation names it.
+export const holderIdOf = (
+  row: Pick<AllocationRow, "plannedHire" | "personId">,
+): { personId: string } | { plannedHireId: string } =>
+  row.plannedHire === true
+    ? { plannedHireId: row.personId }
+    : { personId: row.personId };

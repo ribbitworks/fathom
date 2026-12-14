@@ -12,6 +12,7 @@ import {
   type WorkRead,
   workOptions,
 } from "./allocate-panel.tsx";
+import type { LineChoice } from "./month-lines-editor.tsx";
 import { planChoicesQuery, projectPlanQuery } from "./projects.ts";
 import { releaseStreamsQuery } from "./releases.ts";
 
@@ -38,6 +39,29 @@ function useAllocatableWork(allocates: boolean): WorkRead {
           ],
         });
   }, [planRead.data, choicesRead.data, streamsRead.data, failed]);
+}
+
+// A feature or activity the empty line of someone's month finds, by its name or its team.
+export interface WorkChoice extends LineChoice {
+  activity: boolean;
+}
+
+// The work to allocate to, as a month's editor offers it; none while it's read.
+export function useWorkChoices(): readonly WorkChoice[] {
+  const works = useAllocatableWork(true);
+  return useMemo(
+    () =>
+      typeof works === "string"
+        ? []
+        : works.map(({ value, label, description, group, kind }) => ({
+            value,
+            label,
+            description,
+            group,
+            activity: kind === "activityId",
+          })),
+    [works],
+  );
 }
 
 // Reads the work to allocate to beside the grid, so the grid is drawn without waiting for it and

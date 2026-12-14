@@ -16,7 +16,7 @@ Verifies the workflows of [Working as an Engineering Manager](../help/working-as
 - The role the Overview says the Engineering Manager is acting as, and its link to Capacity's Features.
 - Estimating a feature, seeing what each cycle holds, and giving a feature that isn't staffed a team.
 - Putting someone on a feature team from a month ahead by allocating them, approved by a Project Manager, and changing a team's lead.
-- Finding who is over or under allocated, and allocating someone under from a month's cell.
+- Finding who is over or under allocated, and allocating someone under in a month's cell.
 - Finding a team on the org chart, and seeing one alone and on an earlier date.
 
 ## Test Environment
@@ -67,16 +67,19 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
   - **Expected:**
     - Only the row of 'Offline Sync' is listed.
     - No cell in its row names 'Candice Swift'.
-    - Pointed at, its cells show no pencil.
   - **Notes:**
 
-- [ ] `5E92` Select the **People** tab, search for `Candice`, point at her cell two months after the current month, and select its pencil.
-  - **Expected:** **New allocation** opens beside the table, with **From** reading that month.
+- [ ] `5E92` Select the **People** tab, search for `Candice`, select her cell two months after the current month, and press Enter.
+  - **Expected:** A panel opens under the cell, titled 'Candice Swift' and that month, ending with an empty line with the cursor in it.
   - **Notes:**
 
-- [ ] `03CF` Choose 'Offline Sync' in **Work**, choose **25%**, and select **Add**.
+- [ ] `03CF` Type `Offline`, press Tab, then type `2`.
+  - **Expected:** 'Offline Sync' is added as the panel's last line, at **25%**.
+  - **Notes:**
+
+- [ ] `22AA` Press Enter.
   - **Expected:**
-    - The form closes.
+    - The panel closes.
     - From that month on, her row shows 'Offline Sync' at 25%, after a hollow violet dot.
   - **Notes:**
 
@@ -340,23 +343,21 @@ Covered by [METRICS-05](metrics-manual-test.md#metrics-05-metrics-show-live-figu
 
 - [ ] `1CFE` Point at her cell in the current month's column, and select the pencil at its right.
   - **Expected:**
-    - **New allocation** opens beside the table, with **Cancel** and **Add** at its foot.
-    - **Person** reads 'Lorenza Thiel'.
-    - **From** reads the current month, such as "2026-12".
-    - **Percentage** has **100%** chosen.
+    - A panel opens under the cell, titled 'Lorenza Thiel' and the current month, such as "Lorenza Thiel, Dec 2026".
+    - It lists 'Mobile Approvals' with its share, then an empty line with the cursor in it.
   - **Notes:**
 
-- [ ] `B10C` Open **Work**, type `Offline`, and choose 'Offline Sync'.
-  - **Expected:** **Work** reads 'Offline Sync'.
+- [ ] `B10C` Type `Offline`, and press Tab.
+  - **Expected:** 'Offline Sync' is added as the panel's last line, at **100%**, outlined.
   - **Notes:**
 
-- [ ] `8434` Choose **50%** under **Percentage**.
-  - **Expected:** **50%** is chosen.
+- [ ] `8434` Type `5`.
+  - **Expected:** Its share reads **50%**.
   - **Notes:**
 
-- [ ] `E4DD` Select **Add**.
+- [ ] `E4DD` Press Enter.
   - **Expected:**
-    - **New allocation** closes.
+    - The panel closes.
     - Her cell in the current month's column lists 'Mobile Approvals' at "50%", and 'Offline Sync' at "50%" after a hollow violet dot.
     - The cell has no "Under" line.
     - A light green Live row is under her row.

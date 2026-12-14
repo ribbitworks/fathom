@@ -58,7 +58,9 @@ export function CapacityPage({
         {...grid}
       />
     ),
-    features: () => <CapacityFeatures now={now} {...grid} />,
+    features: () => (
+      <CapacityFeatures now={now} allocates={allocates} {...grid} />
+    ),
   };
   // The tab is always one of the fixed tabs.
   // eslint-disable-next-line security/detect-object-injection

@@ -23,7 +23,11 @@ import type {
 } from "@fathom/shared";
 import { fixedClassesOf } from "@fathom/shared";
 import type { ReactNode } from "react";
-import { type CellSource, chosenColour } from "./cell-kinds.tsx";
+import {
+  type CellSource,
+  chosenColour,
+  type EditorProps,
+} from "./cell-kinds.tsx";
 import type { Credited, DraftField } from "./draft-details.tsx";
 import type { DecidedBy, DraftSelection } from "./drafts.ts";
 import type { HeldDetail } from "./exports.ts";
@@ -301,14 +305,22 @@ export interface Column<
   // Why one record's cell can't be changed though its others can, such as a planned hire's months
   // before it's expected, shown as the cell's tip; undefined when it can.
   readOnlyIn?: (record: Rec) => string | undefined;
-  // For a cell that opens a form beside the table in place of an editor, such as New allocation
-  // from a month, from Enter, F2 or the pencil the grid draws over it: what the pencil is called,
-  // whether a record's cell offers it, and opening it, given what puts focus back on the cell once
-  // the form closes.
+  // For a cell that opens a form beside the table in place of an editor, such as a Files cell
+  // opening its record's details, from Enter, F2 or the pencil the grid draws over it: what the
+  // pencil is called, whether a record's cell offers it, and opening it.
   opens?: {
     label: (record: Rec) => string;
     offered: (record: Rec) => boolean;
-    open: (record: Rec, focusBack: () => void) => void;
+    open: (record: Rec) => void;
+  };
+  // For a cell with an editor of its own in place of its kind's, such as a month's lines on
+  // Capacity: what the pencil the grid draws over it is called, whether a record's cell opens it,
+  // from Enter, F2, typing or the pencil, even where the cell is otherwise read only, and the
+  // editor, given the record.
+  edits?: {
+    label: (record: Rec) => string;
+    offered: (record: Rec) => boolean;
+    editor: (record: Rec, props: EditorProps) => ReactNode;
   };
   // What a new row of a kind shows before anything is put in it, such as its kind.
   newRowValue?: (kind: string) => CellValue;

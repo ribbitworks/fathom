@@ -375,7 +375,8 @@ export function asEveryoneSees(drafted: Allocation): Allocation {
       };
 }
 
-const madePercentage = (allocation: Allocation, month: string) =>
+// An allocation's percentage in a month as its draft makes it, none where a draft removes it.
+export const madePercentage = (allocation: Allocation, month: string) =>
   isDrafted(allocation)
     ? draftedPercentage(allocation, month)
     : percentageIn(allocation.months, month);

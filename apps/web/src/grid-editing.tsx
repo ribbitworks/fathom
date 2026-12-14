@@ -3,9 +3,14 @@
 // Editing the shared table's cells like a spreadsheet's, from the keyboard and the pointer, with the
 // editor of the cell being edited.
 
-import { type ComponentProps, type KeyboardEvent, useState } from "react";
+import {
+  type ComponentProps,
+  Fragment,
+  type KeyboardEvent,
+  useState,
+} from "react";
 import type { Typing } from "@fathom/shared";
-import { startingText } from "./cell-kinds.tsx";
+import { type EditorProps, startingText } from "./cell-kinds.tsx";
 import type { Finish } from "./choice-picker.tsx";
 import { composingWord } from "./composing.ts";
 import { caretToEnd } from "./editor-focus.ts";
@@ -140,14 +145,16 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
     // double click, never from typing, which the keys' handling keeps from here.
     if (column.opens !== undefined) {
       if (row.record !== undefined && column.opens.offered(row.record)) {
-        column.opens.open(row.record, () => {
-          moveTo(cell.row, cell.column);
-        });
+        column.opens.open(row.record);
       }
       return;
     }
     const { toggled, inPanel: opensPanel, asTyped } = kindOf(column);
-    if (readOnlyAt(cell) && opensPanel !== true) return;
+    if (column.edits === undefined) {
+      if (readOnlyAt(cell) && opensPanel !== true) return;
+    } else if (row.record === undefined || !column.edits.offered(row.record)) {
+      return;
+    }
     // Typing does nothing in a cell edited in the side panel, as in a checkbox.
     if (writingInPanel || (opensPanel === true && typedFirst !== undefined))
       return;
@@ -268,7 +275,9 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
     // value, not a search its own editor reads, can be saved from here.
     const finishesHere =
       event.key === "Escape" ||
-      (savingKeys.has(event.key) && kindOf(column).Editor === undefined);
+      (savingKeys.has(event.key) &&
+        kindOf(column).Editor === undefined &&
+        column.edits === undefined);
     if (typedHere && finishesHere) {
       onEditorKey(event, cell);
       return;
@@ -356,6 +365,22 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
       if (event.key === "Enter" || event.key === "F2") {
         event.preventDefault();
         startEdit(cell);
+      }
+      return;
+    }
+    // A cell with an editor of its own opens it from Enter, F2, a space or typing, even on a row
+    // that can't otherwise change.
+    if (column.edits !== undefined) {
+      if (
+        event.key.length === 1 ||
+        event.key === "Enter" ||
+        event.key === "F2"
+      ) {
+        event.preventDefault();
+        startEdit(
+          cell,
+          event.key.length === 1 && event.key !== " " ? event.key : undefined,
+        );
       }
       return;
     }
@@ -463,27 +488,33 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
     const { Editor, asTyped } = kindOf(column);
     const invalid = problemIn(cell) !== undefined;
     const describedBy = problemTarget(cell);
-    if (Editor !== undefined) {
+    const props: EditorProps = {
+      id,
+      column,
+      value,
+      typed: typed.current,
+      invalid,
+      describedBy,
+      readOnly: readOnlyAt(cell),
+      adding: addingAt(cell, column),
+      onDone: (edited, how) => {
+        finish(cell, edited, how);
+      },
+      onCancel: () => {
+        setProblem(undefined);
+        stopEdit(cell);
+      },
+    };
+    const { record } = at(cell).row;
+    if (column.edits !== undefined && record !== undefined) {
       return (
-        <Editor
-          key={openedWith?.edit}
-          id={id}
-          column={column}
-          value={value}
-          typed={typed.current}
-          invalid={invalid}
-          describedBy={describedBy}
-          readOnly={readOnlyAt(cell)}
-          adding={addingAt(cell, column)}
-          onDone={(edited, how) => {
-            finish(cell, edited, how);
-          }}
-          onCancel={() => {
-            setProblem(undefined);
-            stopEdit(cell);
-          }}
-        />
+        <Fragment key={openedWith?.edit}>
+          {column.edits.editor(record, props)}
+        </Fragment>
       );
+    }
+    if (Editor !== undefined) {
+      return <Editor key={openedWith?.edit} {...props} />;
     }
     const input = (
       <TypedInput

@@ -143,7 +143,9 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
   const withHeaders = { ...withEditing, ...columnHeaders(withEditing) };
   const grid = { ...withHeaders, ...useGridPanels(withHeaders) };
   const opening = useCellOpening();
-  const opensCells = grid.columns.some((column) => column.opens !== undefined);
+  const opensCells = grid.columns.some(
+    (column) => column.opens !== undefined || column.edits !== undefined,
+  );
   const {
     table,
     columnBorders,

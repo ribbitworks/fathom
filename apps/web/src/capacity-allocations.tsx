@@ -13,7 +13,11 @@ import {
   monthsBetween,
 } from "@fathom/shared";
 import { useAllocationDeciding } from "./allocation-deciding.tsx";
-import { allocatedOf, allocationsByPerson } from "./allocation-holders.ts";
+import {
+  allocatedOf,
+  allocationsByPerson,
+  holderIdOf,
+} from "./allocation-holders.ts";
 import { monthGridExport } from "./month-grid-export.ts";
 import { holderOf, workIdOf } from "./allocation-draft-words.ts";
 import { Menu } from "@mantine/core";
@@ -24,7 +28,13 @@ import {
   AllocationPanel,
   OfferedWork,
   ReadsAllocatableWork,
+  useWorkChoices,
+  type WorkChoice,
 } from "./allocatable-work.tsx";
+import {
+  editableLines,
+  withMonthEdits,
+} from "./allocation-month-edits.tsx";
 import {
   AllocationDetails,
   allocationRuns,
@@ -35,14 +45,13 @@ import {
 } from "./allocation-details.tsx";
 import { viewedDraft } from "./status-mark.tsx";
 import { focusSoon } from "./focus.ts";
-import { useAllocating } from "./allocation-saving.ts";
+import { useAllocating, useAllocatingMonth } from "./allocation-saving.ts";
 import {
   changesQuestion,
   newRecordQuestion,
   useDiscardQuestion,
 } from "./discard-question.tsx";
 import { type SidePanel, useNarrow } from "./side-panel.tsx";
-import { formatMonth } from "./day-formats.ts";
 import {
   allocationMonthsTable,
   allocationsQuery,
@@ -377,15 +386,30 @@ export function CapacityAllocations({
   );
   const allocationsOf = (row: AllocationRow) =>
     allocatedBy?.get(row.personId) ?? [];
-  // What a month's pencil is called, and opening New allocation from that month.
-  const newFrom = (row: AllocationRow, month: string) =>
-    `New allocation for ${allocatedOf(row).name} from ${formatMonth(month)}`;
-  const opensFrom = (month: string) => ({
-    label: (row: AllocationRow) => newFrom(row, month),
-    offered: (row: AllocationRow) => allocatableIn(row, month),
-    open: (row: AllocationRow, focusBack: () => void) => {
-      openNew(row, month, focusBack);
-    },
+  const allocateMonth = useAllocatingMonth();
+  // The activities the allocations name, so a line's change names its work as one.
+  const activityIds = useMemo(
+    () => new Set(allocations?.activities.map(({ id }) => id)),
+    [allocations],
+  );
+  // A month's lines edited in its cell, from the current month on.
+  const monthEditsOf = (month: string) => ({
+    name: (row: AllocationRow) => allocatedOf(row).name,
+    allows: (row: AllocationRow) => allocatableIn(row, month),
+    lines: (row: AllocationRow) => editableLines(row, month),
+    useChoices: useWorkChoices,
+    subject: (
+      row: AllocationRow,
+      key: string,
+      choices: readonly WorkChoice[],
+    ) => ({
+      ...holderIdOf(row),
+      ...(activityIds.has(key) ||
+      choices.some(({ value, activity }) => value === key && activity)
+        ? { activityId: key }
+        : { featureId: key }),
+    }),
+    save: allocateMonth,
   });
   const close = () => {
     const back = adding?.focusBack;
@@ -405,15 +429,18 @@ export function CapacityAllocations({
         ? table
         : {
             ...table,
-            // Each month's cell that can be allocated opens New allocation from that month, by its
-            // pencil or Enter.
+            // Each month's cell from the current month on edits its lines in place, by its pencil,
+            // Enter or typing; earlier months are read only.
             columnsFor: (...given: Parameters<typeof table.columnsFor>) =>
               table.columnsFor(...given).map((column) =>
                 months.includes(column.key)
-                  ? {
-                      ...column,
-                      opens: opensFrom(column.key),
-                    }
+                  ? withMonthEdits(
+                      column,
+                      column.key,
+                      currentMonth,
+                      view.show !== "live",
+                      monthEditsOf(column.key),
+                    )
                   : column,
               ),
             menuItems: (
@@ -451,7 +478,16 @@ export function CapacityAllocations({
           },
     // The question's state changes as the form is filled in, which the items read when chosen.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [table, allocates, months, currentMonth, entered, saving],
+    [
+      table,
+      allocates,
+      months,
+      currentMonth,
+      entered,
+      saving,
+      view.show,
+      activityIds,
+    ],
   );
   const deciding = useAllocationDeciding({
     table: shownTable,
