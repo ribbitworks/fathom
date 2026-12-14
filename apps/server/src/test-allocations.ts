@@ -197,9 +197,10 @@ export async function activityAllocation(): Promise<{
   id: string;
   activityId: string;
   project: string;
+  projectId: string;
 }> {
   const personId = await addPerson();
-  const { activityId, project } = await addActivity();
+  const { activityId, project, projectId } = await addActivity();
   const id = randomUUID();
   await test.connection.insert(allocations).values({
     id,
@@ -207,7 +208,7 @@ export async function activityAllocation(): Promise<{
     activityId,
     months: { [month(0)]: 50 },
   });
-  return { personId, id, activityId, project };
+  return { personId, id, activityId, project, projectId };
 }
 
 export type Change = {

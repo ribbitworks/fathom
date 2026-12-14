@@ -4,7 +4,14 @@
 // is allocated to the work that month and their share, then how far they fall short of its team
 // size or go over it, grouped by feature team with its lead. Read only.
 
-import { byKey, monthOf, type Show, type TeamMonths } from "@fathom/shared";
+import {
+  type Allocations,
+  byKey,
+  monthOf,
+  type ReleaseStream,
+  type Show,
+  type TeamMonths,
+} from "@fathom/shared";
 import { Text, VisuallyHidden } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { type ReactNode, useMemo, useState } from "react";
@@ -30,6 +37,7 @@ import { count, tenths } from "./numbers.ts";
 import { orgChartQuery } from "./org-chart.ts";
 import { recordTableClasses } from "./page-styles.ts";
 import { noRecordActions, type RecordTable } from "./record-table.ts";
+import { releaseStreamsQuery } from "./releases.ts";
 import { useSavedViews } from "./saved-views.tsx";
 import { tipAttribute } from "./table-tips.tsx";
 import {
@@ -39,6 +47,7 @@ import {
   monthGridTable,
   teamMonthsQuery,
 } from "./team-months.tsx";
+import { byProject, byRelease } from "./work-groupings.ts";
 import {
   allocatedHolders,
   holderNames,
@@ -123,6 +132,8 @@ export function workMonthsTable({
   currentMonth,
   show,
   teamFacts,
+  projects,
+  streams,
 }: {
   teamMonths: TeamMonths;
   // Whoever the lines name, which the filter offers.
@@ -131,6 +142,10 @@ export function workMonthsTable({
   show: Show;
   // What each team's heading says after its name.
   teamFacts: (team: TeamMonths["teams"][number]) => ReactNode;
+  // The projects the work names, to a reader who reads projects, and the release streams, to one
+  // who reads them, each offering its grouping.
+  projects?: Allocations["projects"];
+  streams?: readonly ReleaseStream[] | undefined;
 }): RecordTable<WorkRow, CellChange, CellChange> {
   return {
     ...monthGridTable<WorkRow>({
@@ -157,7 +172,11 @@ export function workMonthsTable({
       ),
       inFile: linesInFile,
       readOnly: () => true,
-      groupings: [groupedByFeatureTeam<WorkRow>(teamMonths, teamFacts)],
+      groupings: [
+        groupedByFeatureTeam<WorkRow>(teamMonths, teamFacts),
+        ...(projects === undefined ? [] : [byProject(projects)]),
+        ...(streams === undefined ? [] : [byRelease(streams, show)]),
+      ],
     }),
     draftFields: draftedWorkFields,
     totals: {
@@ -188,6 +207,7 @@ export function CapacityFeatures({
   canShareViews,
   day,
   onDay,
+  readsReleases = false,
 }: MonthGridProps) {
   const [range] = useState(() => gridMonthsAround(now));
   const viewMonths = useViewMonths({ day, now, range, onApply, onDay });
@@ -195,6 +215,10 @@ export function CapacityFeatures({
   const allocationsRead = useQuery(allocationsQuery);
   const chartRead = useQuery(orgChartQuery);
   const teamsRead = useQuery(featureTeamsQuery);
+  const streamsRead = useQuery({
+    ...releaseStreamsQuery,
+    enabled: readsReleases,
+  });
   const views = useSavedViews({
     table: "feature-assignments",
     within: allocationsQuery.queryKey,
@@ -208,6 +232,7 @@ export function CapacityFeatures({
   const allocations = allocationsRead.data;
   const chart = chartRead.data;
   const teams = teamsRead.data;
+  const streams = streamsRead.data?.streams;
   const currentMonth = monthOf(now);
   const { show } = view;
   const read = useMemo(
@@ -215,15 +240,17 @@ export function CapacityFeatures({
       teamMonths === undefined ||
       allocations === undefined ||
       chart === undefined ||
-      teams === undefined
+      teams === undefined ||
+      (readsReleases && streams === undefined)
         ? undefined
         : {
             teamMonths,
             allocations: namedIn(allocations, show),
             names: holderNames(teamMonths, chart),
             teams,
+            streams,
           },
-    [teamMonths, allocations, chart, teams, show],
+    [teamMonths, allocations, chart, teams, streams, readsReleases, show],
   );
   const records = useMemo(
     () => (read === undefined ? [] : workMonthRecords({ ...read, show })),
@@ -243,6 +270,8 @@ export function CapacityFeatures({
       holders: allocatedHolders(records, read.names),
       currentMonth,
       show,
+      projects: read.allocations.projects,
+      streams: read.streams,
       teamFacts: (team) => (
         <TeamFacts
           lead={leads.get(team.id)}
@@ -273,7 +302,13 @@ export function CapacityFeatures({
       what="the allocations"
       counting={workCounting}
       exported={exported}
-      reads={[monthsRead, allocationsRead, chartRead, teamsRead]}
+      reads={[
+        monthsRead,
+        allocationsRead,
+        chartRead,
+        teamsRead,
+        ...(readsReleases ? [streamsRead] : []),
+      ]}
       table={table}
       records={records}
       actions={readOnlyWorkActions}
