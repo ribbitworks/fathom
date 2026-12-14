@@ -467,8 +467,8 @@ Covered by the UI test `apps/web/e2e/fill-hire-teams.test.ts`.
   - **Expected:** The form closes, and the panel is headed `Fictional mobile developer`.
   - **Notes:**
 
-- [ ] `C16F` Select the Private button.
-  - **Expected:** A notification reads "Submitted", then the number of changes, then "changes.", such as "Submitted 3 changes."
+- [ ] `C16F` Run Submit.
+  - **Expected:** The Private button is gone.
   - **Notes:**
 
 - [ ] `9D20` Sign in as the Engineering Director, `engineering.director@fathom.test`, changing account.
