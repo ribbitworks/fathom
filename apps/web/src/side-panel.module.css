@@ -347,14 +347,21 @@
   font-weight: 600;
 }
 
+/* Focus is put on the title as the panel opens, for it to be read first; the title isn't a control,
+   so it shows no ring. */
+.title:focus {
+  outline: none;
+}
+
 .subtitle {
   font-size: var(--mantine-font-size-sm);
   line-height: normal;
   color: var(--mantine-color-dimmed);
 }
 
+/* The key belongs to the title, so the first section's heading keeps clear of it. */
 .subtitlePlace {
-  padding: 0 12px 4px 16px;
+  padding: 0 12px var(--mantine-spacing-sm) 16px;
 }
 
 /* A title with its marks on one line, on the title's baseline and in its size, so a draft's dot is

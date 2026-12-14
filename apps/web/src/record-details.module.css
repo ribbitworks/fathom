@@ -102,10 +102,10 @@
   padding-inline: var(--fathom-cell-editor-bleed);
 }
 
-/* A drafted value's live value, under it. */
+/* A drafted value's live value, under it, dimmed in words, so its dot keeps the table's colour. */
 .live {
   margin-top: 4px;
-  opacity: 0.7;
+  color: var(--mantine-color-dimmed);
 }
 
 .reports {

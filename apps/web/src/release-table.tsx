@@ -277,7 +277,7 @@ const colourByName = new Map(
 
 // From the row's own value, which a waiting row holds as the published draft makes it; every row's
 // colour is worded by colourName, so the table holds it.
-const releaseColour = (row: ReleaseRow) =>
+export const releaseColour = (row: ReleaseRow) =>
   colourByName.get(row.colour) as string;
 
 // The table's columns, in its order, which a release's details show first too, given every schedule

@@ -403,6 +403,41 @@ describe("a record's details panel", () => {
   });
 });
 
+describe("a record's details panel's title", () => {
+  const recoloured = {
+    action: "changed" as const,
+    state: "waiting" as const,
+    changed: ["colour"],
+    live: { colour: "Grape" },
+  };
+  const titled = (colour: string | null) => (
+    <MantineProvider theme={testTheme}>
+      <RecordPanel
+        id="panel"
+        titleId="title"
+        recordId="Fictional Release"
+        title="Fictional Release"
+        colour={colour}
+        nameDraft={recoloured}
+        narrow={false}
+        onClose={vi.fn()}
+      >
+        <p>Details</p>
+      </RecordPanel>
+    </MantineProvider>
+  );
+
+  it("is marked by a draft of the colour it shows", () => {
+    render(titled("var(--mantine-color-teal-6)"));
+    expect(screen.getByText(/Draft/u)).toBeDefined();
+  });
+
+  it("isn't marked by a draft of a colour it doesn't show", () => {
+    render(titled(null));
+    expect(screen.queryByText(/Draft/u)).toBeNull();
+  });
+});
+
 describe("a column's facts in a record's details", () => {
   it("are those its cells show, then those only the details do", () => {
     const column = {

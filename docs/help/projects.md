@@ -163,7 +163,7 @@ You can also type a new milestone in the empty row at the end of the **Milestone
 
 ### Go From a Project to Its Milestones, Features or Activities
 
-- To see a project's milestones, select **Show on Milestones** in the project's **⋯** menu, or **Show milestones** beside the **Milestones** heading in its details. **Milestones** opens, showing only that project's.
+- To see a project's milestones, select **Show on Milestones** in the project's **⋯** menu, or **Show milestones** under its milestones in its details. **Milestones** opens, showing only that project's.
 - To see the features a project or proposal names, select **Show on Features** in its **⋯** menu. **Features** opens, showing only those features.
 - To see every feature a customer gets or asks for, select **Show all features** in the customer's **⋯** menu. **Features** opens with a filter named for the customer, such as **For Bluefin Harbour Authority**. See [Features](features.md#see-a-customers-features) for more.
 - To see a project's activities, select **Show on Activities** in the project's **⋯** menu, or select **Activities**, the row's name, in its details. **Activities** opens, showing only that project's.

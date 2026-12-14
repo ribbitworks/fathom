@@ -28,15 +28,27 @@ export function TableTips({ children }: { children: ReactNode }) {
   return useContext(InTableTips) ? children : <OneTip>{children}</OneTip>;
 }
 
+// A tip for keyboard focus shows under its cell, since focus moves down a table, as Enter moves it
+// after a change, and a tip over the cell would cover the row just changed.
+type TipPlace = "top" | "bottom";
+
 function OneTip({ children }: { children: ReactNode }) {
-  const [tip, setTip] = useState<{ element: HTMLElement; text: string }>();
-  const showTipOf = (element: HTMLElement | null) => {
+  const [tip, setTip] = useState<{
+    element: HTMLElement;
+    text: string;
+    place: TipPlace;
+  }>();
+  const showTipOf = (element: HTMLElement | null, place: TipPlace) => {
     setTip((current) =>
       element === null
         ? undefined
-        : current?.element === element
+        : current?.element === element && current.place === place
           ? current
-          : { element, text: element.getAttribute(tipAttribute) as string },
+          : {
+              element,
+              text: element.getAttribute(tipAttribute) as string,
+              place,
+            },
     );
   };
   const hideTip = () => {
@@ -46,13 +58,17 @@ function OneTip({ children }: { children: ReactNode }) {
     <div
       className={styles.tips}
       onMouseOver={(event: MouseEvent<HTMLElement>) => {
-        showTipOf((event.target as HTMLElement).closest<HTMLElement>(withTip));
+        showTipOf(
+          (event.target as HTMLElement).closest<HTMLElement>(withTip),
+          "top",
+        );
       }}
       onMouseLeave={hideTip}
       onFocus={(event: FocusEvent<HTMLElement>) => {
         showTipOf(
           event.target.closest<HTMLElement>(withTip) ??
             event.target.querySelector<HTMLElement>(withTip),
+          "bottom",
         );
       }}
       onBlur={hideTip}
@@ -62,6 +78,7 @@ function OneTip({ children }: { children: ReactNode }) {
           opened
           label={tip.text}
           target={tip.element}
+          position={tip.place}
           className={styles.tip}
         />
       )}

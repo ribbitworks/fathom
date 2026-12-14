@@ -42,6 +42,7 @@ import type { AddedToTable } from "./releases-tab-table.tsx";
 import { RecordKey } from "./record-key.tsx";
 import type { ReleasePart } from "./release-dialogs.tsx";
 import {
+  releaseColour,
   releaseDetailColumns,
   type ReleaseDetailRows,
   releaseDetailRows,
@@ -254,6 +255,7 @@ function ReleasePanel({
       titleId={releasePanelTitleId}
       recordId={release.id}
       title={rows.shown.name}
+      colour={releaseColour(rows.shown)}
       subtitle={
         <RecordKey record={{ kind: "release", keyNumber: release.keyNumber }} />
       }

@@ -12,8 +12,7 @@ import {
   type Show,
   takenBack,
 } from "@fathom/shared";
-import { Button, Group, Menu, Stack, Text } from "@mantine/core";
-import { Icon } from "./icons.tsx";
+import { Menu, Stack, Text } from "@mantine/core";
 import details from "./record-details.module.css";
 import type { LinkedPageOf } from "./column-details.tsx";
 import { releaseColumnKey } from "./feature-table.tsx";
@@ -32,6 +31,7 @@ import { type RecordNode, recordNode } from "./record-drafts.ts";
 import { noDrafts } from "./drafts.ts";
 import { usePublishDraft } from "./publish-draft.tsx";
 import { RecordMenu } from "./record-menu.tsx";
+import { ListActions } from "./short-list.tsx";
 import {
   besideLive,
   DraftedItem,
@@ -169,118 +169,114 @@ export function ProjectMilestones({
         : project.milestones;
   return (
     <section aria-labelledby="project-milestones">
-      <Group justify="space-between" mb={4}>
-        <Text component="h3" id="project-milestones" fz="sm" fw={600} m={0}>
-          Milestones
-        </Text>
-        {!pending && (
-          <Button
-            variant="subtle"
-            size="compact-sm"
-            onClick={() => {
-              showMilestones(project);
-            }}
-          >
-            Show milestones
-          </Button>
-        )}
-      </Group>
-      {milestones.length === 0 && (
-        <Text fz="sm" c="dimmed">
-          None
-        </Text>
-      )}
-      <Stack gap={0}>
-        {milestones.map((milestone) => (
-          <div
-            key={milestone.id}
-            className={[details.row, details.itemRow].join(" ")}
-          >
-            <div>
-              <MarkRow>
-                <DraftedItem draft={milestone.draft}>
-                  <Text
-                    fz="sm"
-                    td={
-                      viewedDraft(milestone.draft, show).draft?.action ===
-                      "deleted"
-                        ? "line-through"
-                        : undefined
-                    }
-                  >
-                    <RecordLink
-                      name={milestone.name}
-                      onShow={() => {
-                        showMilestone(milestone);
-                      }}
-                    />
-                  </Text>
-                </DraftedItem>
-              </MarkRow>
-              <Text fz="xs" c="dimmed">
-                {formatDay(milestone.date)}
-                {milestone.customerDelivery && ", customer delivery"}
-              </Text>
-            </div>
-            <RecordMenu
-              title={milestone.name}
-              node={recordNode("milestone", milestone, "")}
-              canEditDraft={canEdit}
-              actions={{
-                approves,
-                nodes,
-                decide: menu.decide,
-                resubmit: () => {
-                  menu.resubmit(milestone);
-                },
-                discard: () => {
-                  menu.discard(milestone);
-                },
-                publish:
-                  publishDraft &&
-                  ((ref) => {
-                    publishDraft({ ...noDrafts(), records: [ref] });
-                  }),
-              }}
+      <h3 className={details.heading} id="project-milestones">
+        Milestones
+      </h3>
+      <Stack gap="xs">
+        {milestones.length === 0 && <Text c="dimmed">None</Text>}
+        <Stack gap={0}>
+          {milestones.map((milestone) => (
+            <div
+              key={milestone.id}
+              className={[details.row, details.itemRow].join(" ")}
             >
-              {canEdit && milestone.draft?.action !== "deleted" ? (
-                <>
-                  <Menu.Item
-                    onClick={() => {
-                      menu.edit(project, milestone);
-                    }}
-                  >
-                    Edit…
-                  </Menu.Item>
-                  {!notYetLive(milestone.draft) && (
+              <div>
+                <MarkRow>
+                  <DraftedItem draft={milestone.draft}>
+                    <Text
+                      fz="sm"
+                      td={
+                        viewedDraft(milestone.draft, show).draft?.action ===
+                        "deleted"
+                          ? "line-through"
+                          : undefined
+                      }
+                    >
+                      <RecordLink
+                        name={milestone.name}
+                        onShow={() => {
+                          showMilestone(milestone);
+                        }}
+                      />
+                    </Text>
+                  </DraftedItem>
+                </MarkRow>
+                <Text fz="xs" c="dimmed">
+                  {formatDay(milestone.date)}
+                  {milestone.customerDelivery && ", customer delivery"}
+                </Text>
+              </div>
+              <RecordMenu
+                title={milestone.name}
+                node={recordNode("milestone", milestone, "")}
+                canEditDraft={canEdit}
+                actions={{
+                  approves,
+                  nodes,
+                  decide: menu.decide,
+                  resubmit: () => {
+                    menu.resubmit(milestone);
+                  },
+                  discard: () => {
+                    menu.discard(milestone);
+                  },
+                  publish:
+                    publishDraft &&
+                    ((ref) => {
+                      publishDraft({ ...noDrafts(), records: [ref] });
+                    }),
+                }}
+              >
+                {canEdit && milestone.draft?.action !== "deleted" ? (
+                  <>
                     <Menu.Item
-                      color={removingColour}
                       onClick={() => {
-                        menu.remove(milestone);
+                        menu.edit(project, milestone);
                       }}
                     >
-                      Remove milestone
+                      Edit…
                     </Menu.Item>
-                  )}
-                </>
-              ) : undefined}
-            </RecordMenu>
-          </div>
-        ))}
+                    {!notYetLive(milestone.draft) && (
+                      <Menu.Item
+                        color={removingColour}
+                        onClick={() => {
+                          menu.remove(milestone);
+                        }}
+                      >
+                        Remove milestone
+                      </Menu.Item>
+                    )}
+                  </>
+                ) : undefined}
+              </RecordMenu>
+            </div>
+          ))}
+        </Stack>
+        <ListActions
+          actions={[
+            ...(editable
+              ? [
+                  {
+                    label: "Add milestone",
+                    onClick: () => {
+                      menu.edit(project);
+                    },
+                  },
+                ]
+              : []),
+            ...(pending
+              ? []
+              : [
+                  {
+                    label: "Show milestones",
+                    onClick: () => {
+                      showMilestones(project);
+                    },
+                  },
+                ]),
+          ]}
+        />
       </Stack>
-      {editable && (
-        <Button
-          variant="default"
-          size="compact-sm"
-          mt={4}
-          leftSection={<Icon name="plus" size={14} />}
-          onClick={() => {
-            menu.edit(project);
-          }}
-        >
-          Add milestone
-        </Button>
-      )}
     </section>
   );
 }

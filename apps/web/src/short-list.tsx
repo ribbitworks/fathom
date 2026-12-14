@@ -51,15 +51,26 @@ export function ShortList({
           )}
         </FoldedList>
       )}
-      {actions.length > 0 && (
-        <Group gap="xs">
-          {actions.map(({ label, onClick, id }) => (
-            <Button key={label} id={id} variant="default" onClick={onClick}>
-              {label}
-            </Button>
-          ))}
-        </Group>
-      )}
+      <ListActions actions={actions} />
     </Stack>
+  );
+}
+
+// The actions on a list in a details panel, under it as outlined buttons, the main one first.
+export function ListActions({
+  actions,
+}: {
+  actions: readonly ShortListAction[];
+}) {
+  return (
+    actions.length > 0 && (
+      <Group gap="xs">
+        {actions.map(({ label, onClick, id }) => (
+          <Button key={label} id={id} variant="default" onClick={onClick}>
+            {label}
+          </Button>
+        ))}
+      </Group>
+    )
   );
 }
