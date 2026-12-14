@@ -24,18 +24,14 @@ import {
 import { type Actor } from "../access.ts";
 import { type Transaction } from "./changes.ts";
 import { type AddedUse, addedColumnsByList } from "./list-uses.ts";
-import {
-  type Draft,
-  drafted,
-  draftFields,
-  type Recorded,
-} from "./draft-records.ts";
+import { type Draft, drafted, type Recorded } from "./draft-records.ts";
 import {
   draftMakers,
   draftStanding,
   everything,
-  fieldEditorsOf,
+  fieldsDraftOut,
   type Maker,
+  sharedVersion,
 } from "./draft-makers.ts";
 import { keyNumberOf } from "./record-keys.ts";
 import { tablesMadeWith } from "./lists-made-with.ts";
@@ -46,10 +42,12 @@ import {
   listFields,
   type ListsState,
   liveOrder,
+  orderIn,
   orderToHold,
   readState,
 } from "./list-state.ts";
 
+// A list's or choice's draft, with the column it was added with, if any, whose Approver decides it.
 function draftOut<Live extends Record<string, unknown>>(
   fieldNames: readonly string[],
   live: Recorded | undefined,
@@ -57,22 +55,9 @@ function draftOut<Live extends Record<string, unknown>>(
   maker: Maker | undefined,
   madeWith: ColumnTable | undefined,
 ) {
-  // In the record's own order, since drafts are stored without one.
-  const touched = draftFields(live, draft);
-  const changed = fieldNames.filter((field) => touched.includes(field));
   return {
-    action: draft.action,
-    changed,
-    live: (live === undefined
-      ? {}
-      : Object.fromEntries(
-          // The fields are the record's own, named just above.
-          // eslint-disable-next-line security/detect-object-injection
-          changed.map((field) => [field, live[field]]),
-        )) as Partial<Live>,
+    ...fieldsDraftOut<Live>(fieldNames, live, draft, maker),
     ...(madeWith === undefined ? {} : { madeWith }),
-    ...draftStanding(draft, maker),
-    changedBy: fieldEditorsOf(maker, changed),
   };
 }
 
@@ -168,6 +153,13 @@ export function listsOut(
         : {
             live: liveOrder(state, id),
             uses: choicesOrderUses(state, id),
+            ...sharedVersion(orderDraft, {
+              before: undefined,
+              changed: [],
+              valuesIn: (version) => orderIn(state, id, version),
+              editorsIn: () => ({}),
+              maker: makers.order.get(id),
+            }),
             ...draftStanding(orderDraft, makers.order.get(id)),
           };
     return [

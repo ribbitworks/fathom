@@ -185,6 +185,55 @@ describe("drafts of columns", () => {
     ).toBeDefined();
   });
 
+  it("asks before discarding one's private change to a column over a submitted draft", async () => {
+    // Given one's own private rename of a column whose submitted rename waits
+    const fetch = await openPeople({
+      "GET /api/session": approverEditor,
+      "GET /api/people": () =>
+        Response.json({
+          people: [avery, blake],
+          fields: [
+            site,
+            {
+              ...renamed,
+              draft: {
+                ...renamed.draft,
+                state: "waiting",
+                unpublished: true,
+                discardable: true,
+                shared: {
+                  action: "changed",
+                  state: "waiting",
+                  fields: { name: "Team parts" },
+                  changed: ["name"],
+                },
+              },
+            },
+          ],
+          order,
+        }),
+      "DELETE /api/people/columns/f2/draft": savedAs(),
+    });
+
+    // When its discard is chosen from its header's menu, then it asks first, and discards once
+    // answered
+    await userEvent.click(header("Team roles"));
+    await userEvent.click(
+      within(await screen.findByRole("menu")).getByRole("menuitem", {
+        name: "Discard draft…",
+      }),
+    );
+    await confirmDiscard();
+    await waitFor(() => {
+      expect(
+        fetch.mock.calls.some(
+          ([url, init]) =>
+            url === "/api/people/columns/f2/draft" && init?.method === "DELETE",
+        ),
+      ).toBe(true);
+    });
+  });
+
   it("shows a column as it is live at once when its draft is discarded, before the server answers", async () => {
     await openPeople({
       "GET /api/session": approverEditor,

@@ -5,7 +5,7 @@
 import { z } from "zod";
 import { tierSchema } from "./access.ts";
 import { columnTableSchema } from "./column-tables.ts";
-import { draftActionSchema, draftShape } from "./drafts.ts";
+import { draftActionSchema, draftShape, sharedDraftOf } from "./drafts.ts";
 import { numberProblem, numberProblemWords } from "./numbers.ts";
 import { keyNumberSchema } from "./record-keys.ts";
 
@@ -24,6 +24,7 @@ const configDraft = <Live extends z.ZodRawShape>(live: Live) =>
     changed: z.array(z.string()),
     live: z.object(live).partial(),
     madeWith: columnTableSchema.optional(),
+    shared: sharedDraftOf(z.object(live).partial()),
     ...draftShape,
   });
 
@@ -116,6 +117,7 @@ export const orderDraftSchema = z.object({
   // The choices only drafted to be added that the draft places, whose drafts approving it approves,
   // and which are rejected only together with it.
   uses: z.array(z.string()).optional(),
+  shared: sharedDraftOf(z.array(z.string())),
   ...draftShape,
 });
 

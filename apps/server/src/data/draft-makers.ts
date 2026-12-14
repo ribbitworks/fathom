@@ -33,7 +33,12 @@ import { type Actor, storedTier } from "../access.ts";
 import { ForbiddenError } from "../errors.ts";
 import { kindsWhere, listedKinds, makerKinds } from "./change-set-kinds.ts";
 import { linkedPeopleOf } from "./column-types.ts";
-import { type Draft, type Recorded, takesBack } from "./draft-records.ts";
+import {
+  type Draft,
+  draftFields,
+  type Recorded,
+  takesBack,
+} from "./draft-records.ts";
 import { changesOnlyHidden, linkingTableOf } from "./linked-people.ts";
 import { hiddenReader } from "./listed-people.ts";
 import { teamFieldsTold } from "./feature-team-told.ts";
@@ -344,6 +349,39 @@ export function draftStanding(
     ...madeOf(maker),
     editors: maker?.editors ?? [],
     ...marks,
+  };
+}
+
+// A draft of a configuration record, such as a list, a choice or a column, as a read sends it: the
+// fields it changes, in the record's own order, with their live values, and the published draft
+// a private change stands over, so a discard can say it takes that away too.
+export function fieldsDraftOut<Live extends Record<string, unknown>>(
+  fieldNames: readonly string[],
+  live: Recorded | undefined,
+  draft: Draft,
+  maker: Maker | undefined,
+) {
+  const touched = draftFields(live, draft);
+  const changed = fieldNames.filter((field) => touched.includes(field));
+  const valuesIn = (version: Recorded) =>
+    Object.fromEntries(
+      // The fields are the record's own, named just above.
+      // eslint-disable-next-line security/detect-object-injection
+      changed.map((field) => [field, version[field]]),
+    ) as Partial<Live>;
+  return {
+    action: draft.action,
+    changed,
+    live: live === undefined ? {} : valuesIn(live),
+    ...sharedVersion(draft, {
+      before: live,
+      changed,
+      valuesIn,
+      editorsIn: (editors) => editorsOf(editors, changed, (field) => field),
+      maker,
+    }),
+    ...draftStanding(draft, maker),
+    changedBy: fieldEditorsOf(maker, changed),
   };
 }
 

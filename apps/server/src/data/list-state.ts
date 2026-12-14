@@ -209,16 +209,23 @@ export const addedChoices = (state: ListsState, listId: string): string[] =>
     )
     .map(([id]) => id);
 
+// The order of a list's choices that a draft of its order holds, of those that still exist.
+export const orderIn = (
+  state: ListsState,
+  listId: string,
+  fields: Recorded,
+): string[] =>
+  (fields.order as string[]).filter(
+    (id) => choiceExists(state, id) && listOfChoice(state, id) === listId,
+  );
+
 // The order a list's draft of its order holds, of choices that still exist.
 export function heldOrder(
   state: ListsState,
   listId: string,
 ): string[] | undefined {
   const draft = state.orderDrafts.get(listId);
-  if (draft === undefined) return undefined;
-  return (draft.fields.order as string[]).filter(
-    (id) => choiceExists(state, id) && listOfChoice(state, id) === listId,
-  );
+  return draft === undefined ? undefined : orderIn(state, listId, draft.fields);
 }
 
 // A list's choices in order, as its draft of the order, if any, makes it: those it places, then the

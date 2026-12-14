@@ -94,25 +94,28 @@ export const linkedTableSchema = z.enum([
 
 export type LinkedTable = z.infer<typeof linkedTableSchema>;
 
+const fieldLiveSchema = z
+  .object({
+    name: z.string(),
+    listId: z.string().nullable(),
+    visibility: tierSchema.nullable(),
+    linkedTable: linkedTableSchema.nullable(),
+    multiple: z.boolean(),
+    required: z.boolean(),
+    unit: durationUnitSchema.nullable(),
+    calculation: calculationSchema.nullable(),
+    lookupVia: z.string().nullable(),
+    lookupShows: z.string().nullable(),
+  })
+  .partial();
+
 // A column's draft: whether it adds, changes, or removes the column, the settings it changes, and
 // their live values, which a draft that adds the column has none of.
 export const fieldDraftSchema = z.object({
   action: draftActionSchema,
   changed: z.array(z.string()),
-  live: z
-    .object({
-      name: z.string(),
-      listId: z.string().nullable(),
-      visibility: tierSchema.nullable(),
-      linkedTable: linkedTableSchema.nullable(),
-      multiple: z.boolean(),
-      required: z.boolean(),
-      unit: durationUnitSchema.nullable(),
-      calculation: calculationSchema.nullable(),
-      lookupVia: z.string().nullable(),
-      lookupShows: z.string().nullable(),
-    })
-    .partial(),
+  live: fieldLiveSchema,
+  shared: sharedDraftOf(fieldLiveSchema),
   ...draftShape,
 });
 
