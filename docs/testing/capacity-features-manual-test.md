@@ -239,19 +239,11 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - The last group is **No project**.
   - **Notes:**
 
-- [ ] `9B07` Look for **Offline Sync**.
-  - **Expected:** It has a row under **P-2001 Crane Control** and another under **Clinic Booking**.
-  - **Notes:**
-
 - [ ] `9C52` Select **Release** in the Group by menu.
   - **Expected:**
     - The button reads **Group by: Release**.
     - The headings name each release after its schedule, such as **Platform: Harbor 1**, with the day it ships.
     - The last group is **No release**.
-  - **Notes:**
-
-- [ ] `9D18` Look under the heading starting **Platform: Harbor 1**.
-  - **Expected:** **Release testing** has a row there.
   - **Notes:**
 
 - [ ] `9E6C` Select **Clear grouping** in the Group by menu.

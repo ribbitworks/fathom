@@ -16,6 +16,7 @@ import {
   percentageIn,
   type Show,
   type TeamMonths,
+  type WorkPlace,
 } from "@fathom/shared";
 import {
   allocatedToGrouping,
@@ -280,13 +281,34 @@ const liveNameOf = (work: Pick<AllocatedFeature, "name" | "rename">) =>
     ? work.rename.live.name
     : work.name;
 
+const unplaced = <Work extends WorkPlace>(work: Work): Work => {
+  const kept = { ...work };
+  delete kept.projectIds;
+  delete kept.target;
+  delete kept.releaseId;
+  return kept;
+};
+
 // The features and activities as the Draft view names them: as a rename makes one where the view
 // shows the rename, otherwise as it is live.
 export function namedIn(allocations: Allocations, show: Show): Allocations {
-  const named = <Work extends AllocatedFeature>(work: Work): Work =>
-    viewedDraft(work.rename, show).draft === undefined
-      ? { ...work, name: liveNameOf(work) }
-      : work;
+  const named = <Work extends AllocatedFeature>({
+    places,
+    ...work
+  }: Work): Work => {
+    const placed =
+      places === undefined || show === "both"
+        ? work
+        : {
+            ...unplaced(work),
+            ...(show === "live" ? places.live : places.applied),
+          };
+    return (
+      viewedDraft(work.rename, show).draft === undefined
+        ? { ...placed, name: liveNameOf(work) }
+        : placed
+    ) as Work;
+  };
   return {
     ...allocations,
     features: allocations.features.map(named),

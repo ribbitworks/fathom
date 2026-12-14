@@ -142,8 +142,8 @@ export function workMonthsTable({
   show: Show;
   // What each team's heading says after its name.
   teamFacts: (team: TeamMonths["teams"][number]) => ReactNode;
-  // The projects the work names, to a reader who reads projects, and the release streams, to one
-  // who reads them, each offering its grouping.
+  // Each offers its grouping: the projects to a reader who reads them, and the release streams
+  // once read, to one who reads features.
   projects?: Allocations["projects"];
   streams?: readonly ReleaseStream[] | undefined;
 }): RecordTable<WorkRow, CellChange, CellChange> {
@@ -240,17 +240,15 @@ export function CapacityFeatures({
       teamMonths === undefined ||
       allocations === undefined ||
       chart === undefined ||
-      teams === undefined ||
-      (readsReleases && streams === undefined)
+      teams === undefined
         ? undefined
         : {
             teamMonths,
             allocations: namedIn(allocations, show),
             names: holderNames(teamMonths, chart),
             teams,
-            streams,
           },
-    [teamMonths, allocations, chart, teams, streams, readsReleases, show],
+    [teamMonths, allocations, chart, teams, show],
   );
   const records = useMemo(
     () => (read === undefined ? [] : workMonthRecords({ ...read, show })),
@@ -271,7 +269,7 @@ export function CapacityFeatures({
       currentMonth,
       show,
       projects: read.allocations.projects,
-      streams: read.streams,
+      streams,
       teamFacts: (team) => (
         <TeamFacts
           lead={leads.get(team.id)}
@@ -283,7 +281,7 @@ export function CapacityFeatures({
         />
       ),
     });
-  }, [read, records, currentMonth, show]);
+  }, [read, records, currentMonth, show, streams]);
   const { dataClasses, seesHiringPlan, seesEmployment } = exportAccess;
   const exported = useMemo(
     () =>
@@ -302,13 +300,7 @@ export function CapacityFeatures({
       what="the allocations"
       counting={workCounting}
       exported={exported}
-      reads={[
-        monthsRead,
-        allocationsRead,
-        chartRead,
-        teamsRead,
-        ...(readsReleases ? [streamsRead] : []),
-      ]}
+      reads={[monthsRead, allocationsRead, chartRead, teamsRead]}
       table={table}
       records={records}
       actions={readOnlyWorkActions}

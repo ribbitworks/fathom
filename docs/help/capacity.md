@@ -58,7 +58,7 @@ To show one list again, choose **Clear grouping**, at the end of the menu, or **
 
 On **People**, grouped by **Manager**, someone who changed manager has a row under each one, holding only the months they reported to them. Grouped by **Feature team**, someone has a row under each team they're on, and one under **No feature team** for any months they're on none. Each group ends with a total row.
 
-On **Features**, grouped by **Project**, a feature sits under each project needing it, and an activity under its project. Grouped by **Release**, a feature sits under the release of the cycle it targets, and an activity under its release. Work with neither comes last, under **No project** or **No release**. **Project** is offered to roles that see projects, and **Release** to roles that see release schedules.
+On **Features**, grouped by **Project**, a feature sits under each project needing it, and an activity under its project. Grouped by **Release**, a feature sits under the release of the cycle it targets, and an activity under its release. Work with neither comes last, under **No project** or **No release**. **Project** is offered to roles that see projects, and **Release** to roles that see features.
 
 Grouped by **Allocated to**, each feature or activity is a heading, an activity's naming its project or release, and someone has a row under each one they're allocated to, showing it alone; those allocated to nothing come last, under **Not allocated**. The heading reads its hours:
 

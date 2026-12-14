@@ -419,7 +419,7 @@ export async function readAllocations(
       );
       const hours =
         settings === undefined ? {} : { hours: allocationHours(settings) };
-      return {
+      const read = {
         allocations: records.map(({ id, record, shown }) => {
           // A filled hire stands in for its person with the months it held, and no draft of theirs.
           if (shown.as === "hire") {
@@ -500,11 +500,9 @@ export async function readAllocations(
               ...renameOf(activityKind, state, one.id),
               ...ownerOf(one.id),
               ...effortOf("activity", one.id),
-              ...places.activity(activity),
+              ...places.activity(one.id),
             };
           }),
-        // Named once every feature's and activity's projects are asked for, above.
-        ...places.projects(),
         ...(settings === undefined
           ? {}
           : {
@@ -517,6 +515,10 @@ export async function readAllocations(
           const person = personOf(record);
           return person !== undefined && !currentOn(person, today);
         }),
+      };
+      return {
+        ...read,
+        ...places.projects([...read.features, ...read.activities]),
       };
     },
     { isolationLevel: "repeatable read", accessMode: "read only" },

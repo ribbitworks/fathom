@@ -759,6 +759,8 @@ export {
   summedCapacity,
   wholeMonth,
   withChange,
+  type WorkPlace,
+  workPlaceSchema,
 } from "./allocations.ts";
 export {
   type Timeline,

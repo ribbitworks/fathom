@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Unit tests for what Capacity calls the project or release an activity belongs to, in each Draft
-// view.
+// Unit tests for what Capacity calls the project or release an activity belongs to, and where it
+// places work, in each Draft view.
 
 import type { Show } from "@fathom/shared";
 import { expect, it } from "vitest";
@@ -37,4 +37,43 @@ it.each([
   ["live", undefined, "Fictional Renamed"],
 ] as const)("names an activity's owner in %s", (show, owners, owner) => {
   expect(ownerIn(show, owners)).toBe(owner);
+});
+
+const placedIn = (show: Show) =>
+  namedIn(
+    {
+      allocations: [],
+      features: [
+        {
+          id: "feature",
+          name: "Fictional Feature",
+          meaning: null,
+          colour: null,
+          projectIds: ["drafted"],
+          target: { streamId: "stream", startsOn: "2027-04-01" },
+          places: {
+            live: { projectIds: [], target: null },
+            applied: {
+              projectIds: ["drafted"],
+              target: { streamId: "stream", startsOn: "2027-04-01" },
+            },
+          },
+        },
+      ],
+      activities: [],
+    },
+    show,
+  ).features[0];
+
+it.each([
+  ["both", ["drafted"], "2027-04-01"],
+  ["live", [], undefined],
+  ["drafts", ["drafted"], "2027-04-01"],
+] as const)("places a feature in %s", (show, projectIds, startsOn) => {
+  const placed = placedIn(show);
+  expect([placed?.projectIds, placed?.target?.startsOn]).toEqual([
+    projectIds,
+    startsOn,
+  ]);
+  expect(placed).not.toHaveProperty("places");
 });

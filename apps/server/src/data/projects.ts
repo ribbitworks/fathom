@@ -50,9 +50,9 @@ import {
 import {
   addedOnly,
   linkedIds,
+  linkingTo,
   recordExists,
   type RecordsState,
-  shownIds,
   shownVersion,
   stateOf,
   versionOf,
@@ -560,9 +560,7 @@ export async function changeFeatureProjects(
       const named = request[key];
       if (named === undefined) return [];
       const asked = new Set(named);
-      const naming = shownIds(state, type).filter((id) =>
-        linkedIds(versionOf(state, type, id), "featureIds").includes(featureId),
-      );
+      const naming = linkingTo(state, type, "featureIds").get(featureId) ?? [];
       const changing = [
         ...naming.filter((id) => !asked.has(id)),
         ...[...asked].filter((id) => !naming.includes(id)),

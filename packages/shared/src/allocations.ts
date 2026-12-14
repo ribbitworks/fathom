@@ -245,6 +245,19 @@ export const allocationHoursSchema = z.number();
 
 export type AllocationHours = z.infer<typeof allocationHoursSchema>;
 
+// Where a feature or activity sits: the projects needing a feature or holding an activity, to a
+// reader who reads projects; the cycle a feature targets, none in Later; and an activity's release.
+export const workPlaceSchema = z.object({
+  projectIds: z.array(z.string()).optional(),
+  target: z
+    .object({ streamId: z.string(), startsOn: z.string() })
+    .nullable()
+    .optional(),
+  releaseId: z.string().optional(),
+});
+
+export type WorkPlace = z.infer<typeof workPlaceSchema>;
+
 // A feature as allocations name it, with the meaning of its status, which decides whether it counts
 // toward over-allocation.
 export const allocatedFeatureSchema = z.object({
@@ -258,15 +271,12 @@ export const allocatedFeatureSchema = z.object({
   teamId: z.string().nullable().optional(),
   // Set for a feature the reader can't read, named only by its kind.
   unseen: z.literal(true).optional(),
-  // Where the work sits, as drafts make it, sent for work the reader reads: the projects needing a
-  // feature or holding an activity, to a reader who reads projects; the cycle a feature targets,
-  // none in Later; and an activity's release.
-  projectIds: z.array(z.string()).optional(),
-  target: z
-    .object({ streamId: z.string(), startsOn: z.string() })
-    .nullable()
+  // Where the work sits, sent for work the reader reads.
+  ...workPlaceSchema.shape,
+  // Where it sits as it is live, and with rejected drafts taken back, where either is another.
+  places: z
+    .object({ live: workPlaceSchema, applied: workPlaceSchema })
     .optional(),
-  releaseId: z.string().optional(),
   // The feature's draft, where it renames the feature, with its live name.
   rename: recordDraftSchema
     .pick({

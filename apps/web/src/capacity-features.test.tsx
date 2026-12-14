@@ -202,8 +202,9 @@ describe("Capacity's Features", () => {
         { id: "p-crane", name: "Crane Control", externalId: "P-2001" },
       ],
     };
-    const grouped = async (grouping: string) => {
+    const grouped = async (grouping: string, heading: string) => {
       openAllocations(`?mode=features&grouping=${grouping}`, {
+        permissions: [...seesAllocations, "features:view"],
         allocationsAnswer: () => Response.json(placed),
         more: {
           "GET /api/release-streams": streamsAnswer([
@@ -215,20 +216,23 @@ describe("Capacity's Features", () => {
         name: "Features by month",
       });
       await waitFor(() => {
-        expect(within(grid).getAllByRole("row").length).toBeGreaterThan(1);
+        expect(grid.textContent).toContain(heading);
       });
       const text = grid.textContent;
       document.body.replaceChildren();
       return text;
     };
 
-    expect(await grouped("project")).toContain("P-2001 Crane Control");
-    const byRelease = await grouped("release");
-    expect(byRelease).toContain("Fictional Majors: Fictional One");
-    expect(byRelease).toContain("No release");
+    expect(await grouped("project", "P-2001 Crane Control")).not.toContain(
+      "No project",
+    );
+    // The activity is of a project, so in no release.
+    expect(
+      await grouped("release", "Fictional Majors: Fictional One"),
+    ).toContain("No release");
   });
 
-  it("offers Release only to a reader who reads release streams", async () => {
+  it("offers Project and Release only to a reader who reads projects and features", async () => {
     openAllocations("?mode=features", {
       permissions: seesAllocations,
       allocationsAnswer: () => Response.json(staffed),

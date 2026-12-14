@@ -22,6 +22,7 @@ import {
   addPerson,
   changed,
   closeAllocationTests,
+  director,
   month,
   read,
   startAllocationTests,
@@ -168,5 +169,57 @@ describe("where allocated work sits", () => {
     expect(
       answer.activities.find(({ id }) => id === activityId),
     ).not.toHaveProperty("projectIds");
+  });
+
+  it("places a feature as drafts make it, as live and with rejected drafts taken back", async () => {
+    const featureId = await allocatedFeature();
+    const drafted = await addProject([]);
+    const removed = await addProject([featureId]);
+    const asked = await test.request(
+      director.cookie,
+      "PUT",
+      `/api/features/${featureId}/projects-and-proposals`,
+      { projectIds: [drafted.id, removed.id] },
+    );
+    expect(asked.statusCode, asked.body).toBe(200);
+    const removal = await test.request(
+      director.cookie,
+      "DELETE",
+      `/api/projects/${removed.id}`,
+    );
+    expect(removal.statusCode, removal.body).toBe(200);
+    const placed = async () =>
+      (await read(director)).features.find(({ id }) => id === featureId);
+
+    expect(await placed()).toMatchObject({
+      projectIds: [drafted.id],
+      places: {
+        live: { projectIds: [removed.id] },
+        applied: { projectIds: [drafted.id] },
+      },
+    });
+    const rejected = await test.request(
+      director.cookie,
+      "POST",
+      "/api/drafts/rejection",
+      {
+        records: [{ type: "project", id: drafted.id }],
+        reason: "Fictional reason",
+      },
+    );
+    expect(rejected.statusCode, rejected.body).toBe(200);
+    const afterRejection = await read(director);
+    expect(
+      afterRejection.features.find(({ id }) => id === featureId),
+    ).toMatchObject({
+      projectIds: [drafted.id],
+      places: {
+        live: { projectIds: [removed.id] },
+        applied: { projectIds: [] },
+      },
+    });
+    expect(afterRejection.projects?.map(({ id }) => id)).toEqual(
+      expect.arrayContaining([drafted.id, removed.id]),
+    );
   });
 });
