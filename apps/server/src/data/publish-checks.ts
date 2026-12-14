@@ -13,11 +13,8 @@ import {
 import { type Actor } from "../access.ts";
 import { ConflictError, RequestError } from "../errors.ts";
 import { checkColumnDraft } from "./column-checks.ts";
-import {
-  allocationFor,
-  checkAllocationDraft,
-  refuseFillingAllocated,
-} from "./allocations.ts";
+import { allocationFor, checkAllocationDraft } from "./allocations.ts";
+import { refuseFillingInAllocationDrafts } from "./allocation-moves.ts";
 import { type Transaction } from "./changes.ts";
 import {
   type Draft,
@@ -384,7 +381,13 @@ async function checkHire(checking: Checking, row: Row): Promise<void> {
     ...(own.has("managerId") ? { managerId } : {}),
   });
   const today = await checking.today();
-  await refuseFillingAllocated(transaction, id);
+  await refuseFillingInAllocationDrafts(
+    transaction,
+    actor,
+    id,
+    filler,
+    actor.user.id,
+  );
   await refuseFillingInTeamDrafts(transaction, id, today, actor.user.id);
   const person = (
     await readLive(transaction, columns, { ids: [filler], asOf: today })

@@ -3,7 +3,8 @@
 // Approving drafts, one at a time or several at once, all in one change set, with the checks
 // rejecting them shares. Part of the data access layer.
 
-import { checkAllocationsAsked, removeAllocationsOf } from "./allocations.ts";
+import { checkAllocationsAsked } from "./allocations.ts";
+import { allocationsOfHires, removeAllocationsOf } from "./allocation-moves.ts";
 import { checkRecordsAsked } from "./projects.ts";
 import {
   type Database,
@@ -518,17 +519,17 @@ export async function approveDrafts(
       );
       // Read before approving, so a record an approval removes can be taken back from everyone's
       // private changes to it as they were.
-      const privateBefore = await readPrivateBefore(
-        transaction,
-        await publishedDraftsOf(
+      const privateBefore = await readPrivateBefore(transaction, [
+        ...(await publishedDraftsOf(
           transaction,
           "deleted",
           draftKeysOf(asked).map((key) => {
             const { kind, id } = draftKeyParts(key);
             return { recordType: kind, recordId: id };
           }),
-        ),
-      );
+        )),
+        ...(await allocationsOfHires(transaction, asked.plannedHires)),
+      ]);
       const { made, values: unwritten } = await approveRecordDrafts(
         transaction,
         actor,

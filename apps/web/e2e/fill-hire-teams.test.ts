@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// UI tests of filling a planned hire that leads a feature team from its details on People: the
-// team its person leads, a required amount of work saved in the unit chosen, and a team's draft refusing the
-// fill, keeping what was entered. Each test leaves no change behind.
+// UI tests of filling a planned hire on feature teams from People: the team its person leads, a
+// required amount of work saved in the unit chosen, a hire with allocations, and a team's draft
+// refusing the fill, keeping what was entered. Each test leaves no change behind.
 
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
@@ -49,9 +49,45 @@ const leadingHire = async (page: Page): Promise<string> => {
   return String(hire?.preferredName);
 };
 
-const openFill = async (page: Page) => {
+// A seeded planned hire with allocations and no draft, made open to hire, by the name the chart
+// gives it.
+const allocatedHire = async (page: Page): Promise<string> => {
+  const read = async <Body>(path: string) =>
+    (await send(page, "GET", path)).body as Body;
+  const { allocations } = await read<{
+    allocations: { plannedHireId: string | null }[];
+  }>("/api/allocations");
+  const { lists } = await read<{
+    lists: { builtIn?: string; choices: { id: string; meaning?: string }[] }[];
+  }>("/api/lists");
+  const { people } = await read<{
+    people: { id: string; draft?: unknown }[];
+  }>("/api/people");
+  const chart = await read<{
+    people: { id: string; preferredName: string }[];
+  }>("/api/org-chart");
+  const allocated = new Set(
+    allocations.flatMap(({ plannedHireId }) => plannedHireId ?? []),
+  );
+  const hire = people.find(
+    ({ id, draft }) => allocated.has(id) && draft === undefined,
+  );
+  const open = lists
+    .find(({ builtIn }) => builtIn === "hiring-states")
+    ?.choices.find(({ meaning }) => meaning === "open");
+  const opened = await send(
+    page,
+    "PATCH",
+    `/api/planned-hires/${String(hire?.id)}`,
+    { stateId: open?.id },
+  );
+  expect(opened.ok, JSON.stringify(opened.body)).toBe(true);
+  return String(chart.people.find(({ id }) => id === hire?.id)?.preferredName);
+};
+
+const openFill = async (page: Page, hireCalled = leadingHire) => {
   await page.goto("/people");
-  const name = await leadingHire(page);
+  const name = await hireCalled(page);
   await page.getByRole("textbox", { name: "Search people" }).fill(name);
   await page.getByRole("button", { name: `Fill ${name}`, exact: true }).click();
   return page.getByRole("region", { name: "Fill this planned hire" });
@@ -157,6 +193,25 @@ test("asks for a required amount of work, saving it in the unit chosen beside it
       .getByRole("region", { name: "Fictional Joiner" })
       .getByText("16 hours", { exact: true }),
   ).toBeVisible();
+});
+
+test("saves the fill of a planned hire with allocations", async ({ page }) => {
+  // Given the fill form of a planned hire with an allocation, opened once the hire is open to hire
+  await page.goto("/people");
+  const name = await allocatedHire(page);
+  const form = await openFill(page, () => Promise.resolve(name));
+
+  // When the hire is filled
+  await form.getByRole("textbox", { name: "Name" }).fill("Fictional Joiner");
+  await form.getByRole("textbox", { name: "ID" }).fill("EMP-9304");
+  // The seed drafts renaming Level to Grade and requiring it, which this hire has no value in.
+  await form.getByRole("button", { name: /^Change (Grade|Level)$/u }).click();
+  await page.getByRole("listbox").getByRole("option").first().click();
+  await form.getByRole("button", { name: "Fill", exact: true }).click();
+
+  // Then the form closes on the person, drafted, with no refusal
+  await expect(form).toHaveCount(0);
+  await expect(privateLink(page)).toBeVisible();
 });
 
 test("refuses the fill while a draft changes the hire's team, keeping what was entered", async ({

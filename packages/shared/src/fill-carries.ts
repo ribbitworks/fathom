@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // What filling a planned hire carries to its person: the feature teams it leads, shared by the
-// server and the fill form.
+// server and the fill form, and its allocations.
 
 import { bySubject, inForceOrLater } from "./in-force.ts";
+import { allOf } from "./words.ts";
 
 // Whether a planned hire leads a team today or will, by its lead records on it: the one in force
 // today has it leading, or a later one does.
@@ -109,4 +110,64 @@ export function ledByFill({ leads }: Carried): Map<string, string> {
     if (!led.has(teamId)) led.set(teamId, fromDate);
   }
   return led;
+}
+
+// What a refusal of a fill says to do with the drafts it waits on, one or several.
+export const beforeFilling = (drafts: number): string =>
+  `Approve or discard ${drafts === 1 ? "it" : "them"} before filling the hire.`;
+
+// An allocation, live or as a draft makes it, as filling a planned hire reads it.
+export interface AllocationOnFill {
+  id: string;
+  personId: string | null;
+  plannedHireId: string | null;
+  featureId: string | null;
+  activityId: string | null;
+}
+
+export const sameWork = (
+  one: Pick<AllocationOnFill, "featureId" | "activityId">,
+  other: Pick<AllocationOnFill, "featureId" | "activityId">,
+): boolean =>
+  one.featureId === other.featureId && one.activityId === other.activityId;
+
+// The drafts of allocations a fill of the hire by the person waits on, since approving it moves
+// them: any of the hire's, and any of the person's on work one of the hire's is on, live or drafted.
+export function allocationDraftsBlockingFill(
+  drafted: readonly AllocationOnFill[],
+  hireLive: readonly AllocationOnFill[],
+  hireId: string,
+  personId: string | null,
+): string[] {
+  const ofHire = drafted.filter(
+    ({ plannedHireId }) => plannedHireId === hireId,
+  );
+  const hireWork = [...hireLive, ...ofHire];
+  const ofPerson = drafted.filter(
+    (allocation) =>
+      personId !== null &&
+      allocation.personId === personId &&
+      hireWork.some((hire) => sameWork(hire, allocation)),
+  );
+  return [...ofHire, ...ofPerson].map(({ id }) => id);
+}
+
+// Why a fill waits on the drafts of allocations it moves or adds to, naming each who made them once, in order,
+// where the reader is told: a draft's maker is none when nobody is recorded making it.
+export function heldAllocationsRefusal(
+  draftMakers: readonly (string | null)[],
+  drafts: number,
+): string {
+  const makers = [...new Set(draftMakers.flatMap((maker) => maker ?? []))].sort(
+    (one, other) => one.localeCompare(other),
+  );
+  const several = drafts > 1;
+  const what = several
+    ? "drafts of allocations this fill changes"
+    : "a draft of allocations this fill changes";
+  const who =
+    makers.length === 0
+      ? `${several ? "Drafts" : "A draft"} of allocations this fill changes ${several ? "are" : "is"} waiting.`
+      : `${allOf(makers)} ${makers.length === 1 ? "has" : "have"} ${what}.`;
+  return `${who} ${beforeFilling(drafts)}`;
 }

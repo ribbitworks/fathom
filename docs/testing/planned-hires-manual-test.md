@@ -433,9 +433,79 @@ Removed: a fill carries the hire's leads alone, as [HIRE-20](#hire-20-filling-a-
 
 Covered by the UI test `apps/web/e2e/fill-hire-teams.test.ts`.
 
-### HIRE-19: Filling a Hire on a Feature Team Puts Its Person on the Team
+### HIRE-19: Filling an Allocated Hire Moves Its Allocations to the Person
 
-Removed: a hire is on a team through its allocations, and a hire with allocations can't be filled yet ([#278](https://github.com/ribbitworks/fathom/issues/278)), as automated tests in `apps/server/src/allocations-drafting.test.ts` prove.
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as HIRE-16. Step `9D20` signs in as another account.
+
+**Preconditions:** Signed in with this account. **People** page open from the left-hand menu.
+
+- [ ] `4C8E` Search for `Mobile developer`.
+  - **Expected:** A row's **Name** reads "Mobile developer", with **State** "Request to hire".
+  - **Notes:**
+
+- [ ] `BD53` Select that row's **State** cell, press Enter, and choose **Approved to hire**.
+  - **Expected:** A **Fill** button shows in that row's **Name** cell.
+  - **Notes:**
+
+- [ ] `9820` Select **Fill**.
+  - **Expected:** The fill form opens, with no row that names allocations.
+  - **Notes:**
+
+- [ ] `7D28` Type `Fictional mobile developer` in **Name**.
+  - **Expected:** **Name** holds `Fictional mobile developer`.
+  - **Notes:**
+
+- [ ] `EB85` Type `EMP-9005` in **ID**.
+  - **Expected:** **ID** holds `EMP-9005`.
+  - **Notes:**
+
+- [ ] `E132` Select the change button beside **Grade**, and choose 'P1'.
+  - **Expected:** **Grade** reads 'P1'.
+  - **Notes:**
+
+- [ ] `E15B` Select **Fill** at the foot of the panel.
+  - **Expected:** The form closes, and the panel is headed `Fictional mobile developer`.
+  - **Notes:**
+
+- [ ] `C16F` Select the Private button.
+  - **Expected:** A notification reads "Submitted", then the number of changes, then "changes.", such as "Submitted 3 changes."
+  - **Notes:**
+
+- [ ] `9D20` Sign in as the Engineering Director, `engineering.director@fathom.test`, changing account.
+  - **Expected:** The top bar's right end reads "Engineering Director".
+  - **Notes:**
+
+- [ ] `9261` Select the **Drafts** page in the left-hand menu.
+  - **Expected:** The **Drafts** page opens, with **To decide** chosen beside the page's title.
+  - **Notes:**
+
+- [ ] `BBAF` Type `Mobile developer` in the search box.
+  - **Expected:** A row's **Record** reads "Mobile developer".
+  - **Notes:**
+
+- [ ] `2123` Tick the tick box of that row.
+  - **Expected:** **Approve** followed by a number of drafts shows at the right of the page's heading.
+  - **Notes:**
+
+- [ ] `964B` Select that **Approve** button.
+  - **Expected:** A dialog opens with an **Approve** button.
+  - **Notes:**
+
+- [ ] `B874` Select **Approve** in the dialog.
+  - **Expected:** A notification reads "Approved", then the number of drafts, then "drafts.", such as "Approved 2 drafts."
+  - **Notes:**
+
+- [ ] `77CA` Select the **Capacity** page in the left-hand menu, then the **Allocations** tab.
+  - **Expected:** The **Allocations** tab is chosen.
+  - **Notes:**
+
+- [ ] `57F9` Type `Fictional mobile developer` in the search box.
+  - **Expected:**
+    - One line reads `Fictional mobile developer` and 'Work order sync'.
+    - Its months read 100% from the month four months after the current one.
+  - **Notes:**
+
+**Afterwards:** Sign in as the Workforce Administrator again, then run Restore the Seed Data.
 
 ### HIRE-20: Filling a Planned Hire That Leads a Feature Team Passes the Lead
 

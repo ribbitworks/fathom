@@ -423,13 +423,18 @@ export {
   type Texts,
 } from "./column-values.ts";
 export {
+  allocationDraftsBlockingFill,
+  type AllocationOnFill,
+  beforeFilling,
   type Carried,
   carriedByFill,
   type CarriedOnFill,
+  heldAllocationsRefusal,
   type HireOnTeam,
   type LeadWritten,
   ledByFill,
   leadsTodayOrLater,
+  sameWork,
 } from "./fill-carries.ts";
 export {
   type AllocationOnTeam,
@@ -739,6 +744,7 @@ export {
   type Allocations,
   allocationSchema,
   allocationsSchema,
+  addedMonths,
   allocatedTotal,
   type Capacity,
   changedSpans,
