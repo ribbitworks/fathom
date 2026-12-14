@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-an-engineering-director.md", "docs/product/roles.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Engineering Director Workflows
@@ -91,7 +91,9 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Notes:**
 
 - [ ] `28AB` Run Submit.
-  - **Expected:** The Private button is gone.
+  - **Expected:**
+    - The Private button is gone.
+    - The **Drafts** page stays open on **Private**, followed by a dimmed 0.
   - **Notes:**
 
 - [ ] `BAC3` Select **To decide** beside the **Drafts** page's title.
@@ -170,7 +172,9 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Notes:**
 
 - [ ] `FE1D` Run Submit.
-  - **Expected:** The Private button is gone.
+  - **Expected:**
+    - The Private button is gone.
+    - The **Drafts** page stays open on **Private**, followed by a dimmed 0.
   - **Notes:**
 
 - [ ] `9D2D` Select **To decide** beside the **Drafts** page's title.
@@ -253,7 +257,9 @@ Proved by automated tests in `apps/web/src/projects-page-features.test.tsx`.
   - **Notes:**
 
 - [ ] `0ED9` Run Submit.
-  - **Expected:** The Private button is gone.
+  - **Expected:**
+    - The Private button is gone.
+    - The **Drafts** page stays open on **Private**, followed by a dimmed 0.
   - **Notes:**
 
 - [ ] `AB8D` Select **To decide** beside the **Drafts** page's title.

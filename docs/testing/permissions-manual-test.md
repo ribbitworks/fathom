@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["packages/shared/src/access.ts", "packages/shared/src/page-access.ts", "apps/web/src/layout.tsx", "apps/web/src/router.tsx", "apps/web/src/signed-in-route.tsx", "apps/web/src/plan-routes.tsx", "apps/web/src/*-page.tsx", "apps/server/src/access.ts", "apps/server/src/data/**", "apps/server/src/routes/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/testing/roles-manual-test.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: What Each Permission Allows
@@ -111,7 +111,9 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Notes:**
 
 - [ ] `D42A` Search for `Backend engineer 2`.
-  - **Expected:** One row has 'Backend engineer 2' in its **Name** cell.
+  - **Expected:**
+    - One row has 'Backend engineer 2' in its **Name** cell
+    - The rows of 'Backend engineer 1' and its Live row show too
   - **Notes:**
 
 - [ ] `47A7` Select that row's **Name** cell, press Enter, replace the text with `Backend engineer 3`, and press Enter.

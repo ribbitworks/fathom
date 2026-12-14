@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Lookup Columns
@@ -128,7 +128,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `A5E1` Select **New column**, type `Feature cycle` in **Name**, choose **Lookup** in **Type**, keep **Feature** in **Record column**, choose **Target cycle** in **Shows**, then select **Add column**.
   - **Expected:**
     - **Feature cycle** is the last column of the table, with no dot.
-    - 'Follow up offline''s **Feature cycle** cell reads "Field Apps:" and the name of the Field Apps schedule's current cycle, such as "Field Apps: FA27.1".
+    - 'Follow up offline''s **Feature cycle** cell reads "Field Apps:" and the name of 'Offline Forms''s target cycle, such as "Field Apps: FA27.1".
   - **Notes:**
 - [ ] `1BD2` Reload the page.
   - **Expected:**

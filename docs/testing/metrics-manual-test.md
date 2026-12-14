@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/views.ts", "packages/shared/src/views.ts"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Metrics, Frozen Columns, and Column Widths on the People Table
@@ -338,7 +338,7 @@ Proved by automated tests in `apps/web/src/table-view.test.ts`, `apps/web/src/vi
     - **Filter…** and **Metrics**
     - **Freeze up to this column**, **Unfreeze columns**, **Wider**, **Narrower**, **Move left**, **Move right** and **Hide column**
     - **Edit column…** and **Remove column**
-    - **Change class…**
+    - **Change class…**, greyed out, with "This column takes its list's class" under it
   - **Notes:**
 
 - [ ] `CEDF` Press Esc.

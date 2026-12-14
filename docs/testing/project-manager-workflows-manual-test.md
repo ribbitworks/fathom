@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-project-manager.md", "docs/product/roles.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Project Manager Workflows
@@ -71,7 +71,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `B474` Read **Scope history**, at the end of the panel.
   - **Expected:**
-    - 'Parts Lookup', 'Barcode Scanning' and 'Work Order Sync' are listed.
+    - 'Barcode Scanning', 'Work Order Sync' and 'Parts Lookup' are listed, in that order.
     - Each is followed in grey by "Added" and a date.
   - **Notes:**
 
@@ -164,6 +164,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Expected:** One row is shown, with a tick box:
     - **Record** reads 'Simone Jean'.
     - **What changes** changes **Reports to** from "Viktoria Holmberg" to "Silje Holm-Schrøder".
+    - After that, **What changes** changes **Reporting since** from one date to another.
     - **Type** reads "Person".
     - **Made by** reads "Engineering Operations Manager".
   - **Notes:**

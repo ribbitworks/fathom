@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-product-manager.md", "docs/product/roles.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Product Manager Workflows
@@ -91,11 +91,11 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
   - **Expected:** The side panel opens, headed **New project**.
   - **Notes:**
 
-- [ ] `962A` Select the change button in the **Customers** row, and pick `Fictional Ferry Co-op`.
+- [ ] `962A` Select the change button in the **Customers** row, pick `Fictional Ferry Co-op`, and press Enter.
   - **Expected:** **Customers** shows `Fictional Ferry Co-op`.
   - **Notes:**
 
-- [ ] `9C9C` Select the change button in the **Proposals** row, and pick `Fictional Ferry Proposal`.
+- [ ] `9C9C` Select the change button in the **Proposals** row, pick `Fictional Ferry Proposal`, and press Enter.
   - **Expected:** **Proposals** shows `Fictional Ferry Proposal`.
   - **Notes:**
 
@@ -118,11 +118,7 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
   - **Expected:** **Name** shows what was typed.
   - **Notes:**
 
-- [ ] `CC76` Type `20300315` in **Due**.
-  - **Expected:** **Due** shows the date typed.
-  - **Notes:**
-
-- [ ] `2A4D` Select **Add milestone** in the dialog.
+- [ ] `CC76` Type `20300315` in **Due**, and press Enter.
   - **Expected:**
     - The dialog closes.
     - Under **Milestones**, a hollow violet dot before `Pilot`.

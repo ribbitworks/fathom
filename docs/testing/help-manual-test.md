@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "docs/help/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Help
@@ -121,9 +121,9 @@ Start with Start Fathom. Record each step's result as [Recording Results](manual
     - Under the card, a bordered section shows, in order:
       - **Plan**, listing **See What's Planned** and **Look at a Project**
       - **People**, listing **Find Someone** and **Look at the Teams**
-      - **Capacity**, listing **See Who Works on What** and **Check Who Is Over or Under Allocated**
       - **History**, listing **Follow What Changed**
     - Each job's row shows, on one line, a chevron pointing right, its name, the page where it's done, such as **Features**, and **Help** at the right.
+    - **Find Someone**'s page is **Org chart**.
     - No finer tasks show.
   - **Notes:**
 

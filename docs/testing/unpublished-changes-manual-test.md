@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Private Changes
@@ -183,7 +183,10 @@ Covered by [DRAFT-31](drafts-page-manual-test.md#draft-31-changes-that-depend-on
   - **Notes:**
 
 - [ ] `5B9B` Select the **⋯** button at the end of her row.
-  - **Expected:** The menu's items are, in order:
+  - **Expected:** The menu reads, in order:
+    - "Nobody else sees these changes until they're submitted."
+    - "Draft: changed"
+    - "Site from Corran Quay to Kestrel Bay, by Engineering Operations Manager"
     - **Show details**
     - **Copy link**
     - **Add to timeline**

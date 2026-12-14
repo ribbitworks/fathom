@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Drafts Page
@@ -79,7 +79,7 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
   - **Notes:**
 
 - [ ] `1B99` Clear the search box.
-  - **Expected:** The table shows 36 drafts.
+  - **Expected:** The table shows 37 drafts.
   - **Notes:**
 
 ### DRAFT-27: Drafts Are Grouped and Counted by Area
@@ -91,7 +91,7 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
 - [ ] `3A91` In the Group by menu, select **Area**.
   - **Expected:**
     - The button reads **Group by: Area**.
-    - Group headings read "People", "Planned hires", "Feature teams", "Configuration", "The plan or configuration", "Features and releases" and "The plan".
+    - Group headings read "People", "Planned hires", "Feature teams", "Configuration", "The plan or configuration", "Features and releases", "The plan" and "Allocations".
     - The heading "The plan or configuration" counts 1.
     - The heading "Features and releases" counts 5.
   - **Notes:**
@@ -121,7 +121,7 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
 
 - [ ] `042E` Read the tabs beside the page's title.
   - **Expected:**
-    - **To decide** comes first, chosen, followed by a dimmed 36.
+    - **To decide** comes first, chosen, followed by a dimmed 37.
     - **Private** comes second, followed by a dimmed 0.
     - **All drafts** comes third.
   - **Notes:**
@@ -255,17 +255,17 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
 **Preconditions:** Run Restore the Seed Data first. Signed in with this account. **Drafts** page open from the left-hand menu.
 
 - [ ] `DDAC` Tick the tick box before **Record** in the table's header.
-  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 36 drafts…**.
+  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 37 drafts…**.
   - **Notes:**
 
-- [ ] `30E7` Select **Approve 36 drafts…**.
-  - **Expected:** A dialog titled "Approve 36 drafts?" opens.
+- [ ] `30E7` Select **Approve 37 drafts…**.
+  - **Expected:** A dialog titled "Approve 37 drafts?" opens.
   - **Notes:**
 
 - [ ] `EA4D` Select **Approve** in the dialog.
   - **Expected:**
     - The dialog closes.
-    - A notification reads "Approved 36 drafts."
+    - A notification reads "Approved 37 drafts."
     - No buttons at the right of the page's heading.
   - **Notes:**
 

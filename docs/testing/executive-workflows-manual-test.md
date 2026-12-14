@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-an-executive.md", "docs/product/roles.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Executive Workflows
@@ -90,6 +90,14 @@ Run the test cases in order, in about 20 minutes. Start with Start Fathom, then 
     - 'Harbor 4' is not on the timeline.
     - 'Harbor 2' shows under that name, with a green dot.
     - No release on the timeline has a yellow dot.
+  - **Notes:**
+
+- [ ] `D841` Point at the span of 'Harbor 2' on the timeline.
+  - **Expected:** A tip names 'Harbor 2', ending "Live. A change is waiting for approval."
+  - **Notes:**
+
+- [ ] `9565` Point at the span of 'Harbor 3' on the timeline.
+  - **Expected:** A tip names 'Harbor 3', ending "Live. A move is waiting for approval."
   - **Notes:**
 
 - [ ] `175B` Choose **Drafts & Live** in the Draft menu.

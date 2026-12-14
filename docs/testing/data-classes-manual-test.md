@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/shared/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/administration.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Data Classes
@@ -80,7 +80,8 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `2A27` Look at the rows whose **Kind** is **List**.
   - **Expected:**
-    - They are the lists, such as 'Sites'
+    - They are the lists, such as 'Sites', 15 in all
+    - The drafted lists, such as 'Skills', aren't among them
     - The **About** of 'Sites' reads "People: Site"
     - The **About** of 'Feature priorities' reads "Features: Priority"
     - The **About** of 'Languages' is blank

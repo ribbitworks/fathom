@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/db/migrations/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Number Columns
@@ -57,17 +57,18 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:**
     - The cell reads "1,234.5", or as the browser's language writes it.
     - It has a hollow violet dot before it.
+    - A light green Live row is under the row.
   - **Notes:**
 
-- [ ] `1E4A` In the second row's Score cell, type `-7` and press Enter.
+- [ ] `1E4A` In the Score cell of the second person's row, the row under the first row's Live row, type `-7` and press Enter.
   - **Expected:** The cell reads "-7", or as the browser's language writes it.
   - **Notes:**
 
-- [ ] `B00C` In the third row's Score cell, type `0` and press Enter.
+- [ ] `B00C` In the Score cell of the third person's row, under the second person's Live row, type `0` and press Enter.
   - **Expected:** The cell reads "0".
   - **Notes:**
 
-- [ ] `F1A2` In the fourth row's Score cell, type `abc` and press Enter.
+- [ ] `F1A2` In the Score cell of the fourth person's row, under the third person's Live row, type `abc` and press Enter.
   - **Expected:**
     - The cell stays open.
     - It is outlined in red.
