@@ -135,6 +135,23 @@ export const seenBy =
     );
   };
 
+// Those on a team whom the reader sees, sorted. A planned hire stands in for the person who filled
+// it until they start, while the reader isn't shown them, as People keeps it, so the hire leaving
+// its teams doesn't tell that reader it is filled.
+export function membersSeen(
+  onTeam: readonly string[],
+  { everyone, shown }: Pick<TeamSight, "everyone" | "shown">,
+  hiresFilledBy: ReadonlyMap<string, readonly string[]>,
+): string[] {
+  const standIns = (id: string): string[] =>
+    notYetStarted(everyone.get(id))
+      ? (hiresFilledBy.get(id) ?? []).filter(shown)
+      : [];
+  return [
+    ...new Set(onTeam.flatMap((id) => (shown(id) ? [id] : standIns(id)))),
+  ].sort();
+}
+
 // A team on a day, with its draft's changes, judged against the team today, laid over it: a lead
 // it changes is its lead. A draft adding the team makes it as drafted, and one removing it makes
 // none.
