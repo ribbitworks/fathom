@@ -371,15 +371,30 @@ function NumberBound({
 
 // The width something has as it first draws, kept after, so a list narrowed by typing stays put
 // rather than its edge following its longest choice.
-function useOpenedWidth<Element extends HTMLElement>() {
-  const ref = useRef<Element>(null);
+function useOpenedWidth() {
+  const [element, setElement] = useState<HTMLElement | null>(null);
   const [width, setWidth] = useState<number>();
   useLayoutEffect(() => {
-    const drawn = ref.current?.getBoundingClientRect().width ?? 0;
-    // Nothing is kept while it isn't drawn yet, as in a list hidden as it opens.
-    if (width === undefined && drawn > 0) setWidth(drawn);
-  }, [width]);
-  return { ref, style: width === undefined ? undefined : { width } };
+    if (element === null) return undefined;
+    const keep = () => {
+      const drawn = element.getBoundingClientRect().width;
+      if (drawn > 0) setWidth(drawn);
+      return drawn > 0;
+    };
+    if (keep()) return undefined;
+    // Not laid out yet, so measured once it is.
+    const laidOut = new ResizeObserver(() => {
+      if (keep()) laidOut.disconnect();
+    });
+    laidOut.observe(element);
+    return () => {
+      laidOut.disconnect();
+    };
+  }, [element]);
+  return {
+    ref: setElement,
+    style: width === undefined ? undefined : { width },
+  };
 }
 
 // The choices to show, offered ones first, then retired ones under their own heading.
@@ -396,8 +411,7 @@ function ChoiceFilter({
 }) {
   const [narrow, setNarrow] = useState("");
   const retiredId = useId();
-  const { ref: openedRef, style: openedStyle } =
-    useOpenedWidth<HTMLDivElement>();
+  const { ref: openedRef, style: openedStyle } = useOpenedWidth();
   const picked = filter.any ?? [];
   const shown = column.choices.filter((choice) =>
     folded(choice.label).includes(folded(narrow.trim())),

@@ -330,6 +330,61 @@ describe("filtering", () => {
     expect(within(dialog).getAllByRole("checkbox")).toHaveLength(11);
   });
 
+  it.each([
+    ["as it opens", true],
+    ["once it is laid out", false],
+  ])(
+    "keeps the width a long list of choices has %s while typing narrows it",
+    async (_, laidOutAtOnce) => {
+      // Given a list's width, drawn at once or only once laid out
+      let width = laidOutAtOnce ? 240 : 0;
+      const observing = new Map<Element, () => void>();
+      vi.stubGlobal(
+        "ResizeObserver",
+        class {
+          readonly callback: () => void;
+          constructor(callback: () => void) {
+            this.callback = callback;
+          }
+          observe(target: Element) {
+            observing.set(target, this.callback);
+          }
+          unobserve() {}
+          disconnect() {}
+        },
+      );
+      vi.spyOn(
+        HTMLElement.prototype,
+        "getBoundingClientRect",
+      ).mockImplementation(() => new DOMRect(0, 0, width, 100));
+      await openAt("/people", {
+        "GET /api/lists": () => Response.json({ lists: [manySites, roles] }),
+      });
+      await choose("Site", "Filter…");
+      const dialog = await screen.findByRole("dialog", { name: "Filter Site" });
+      const narrow = within(dialog).getByRole("textbox", {
+        name: "Narrow Site choices",
+      });
+      const list = narrow.closest<HTMLElement>(".mantine-Stack-root");
+      const resized = () => {
+        act(() => {
+          if (list !== null) observing.get(list)?.();
+        });
+      };
+      resized();
+      width = 240;
+      resized();
+
+      // When typing narrows it to fewer, narrower choices
+      width = 120;
+      await userEvent.type(narrow, "dun");
+
+      // Then it keeps the width it first had
+      expect(list?.style.width).toBe("240px");
+      vi.restoreAllMocks();
+    },
+  );
+
   it("filters text", async () => {
     const { history } = await openAt("/people");
     await choose("Name", "Filter…");
