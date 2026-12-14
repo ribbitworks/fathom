@@ -157,7 +157,7 @@ You're done when the milestone shows in the project's details.
 
 To change a milestone there, select **Edit…** in its **⋯** menu. To remove it, select **Remove milestone** in the same menu.
 
-A milestone's files are in its details, as any record's are; see [People](people.md#add-files). They're in **New milestone** and **Edit…** too, saved with **Save**, where selecting a file's name, an image's or a PDF's included, downloads it. On the **Milestones** tab, pressing Enter on a milestone's cell in a **Files** column, or selecting its pencil, opens its details at its files, and a screenshot pasted into the cell is saved at once.
+A milestone's files are in its details, as any record's are; see [People](people.md#add-files). They're in **New milestone** too, saved with **Add milestone** in a project's dialog or **Add** on the **Milestones** tab, and in **Edit…**, saved with **Save**, where selecting a file's name, an image's or a PDF's included, downloads it. On the **Milestones** tab, pressing Enter on a milestone's cell in a **Files** column, or selecting its pencil, opens its details at its files, and a screenshot pasted into the cell is saved at once.
 
 You can also type a new milestone in the empty row at the end of the **Milestones** tab. If its project isn't there yet, type the project's name in the row's **Project** list and select **New project** with the name. Add the project in the form that opens, and the row's **Project** then names it.
 

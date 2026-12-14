@@ -184,7 +184,7 @@ To change just one cycle's length:
 1. Under **Later cycles**, choose **Move with it** or **Keep their dates**.
 1. Select **Change length**.
 
-A new length makes several drafts, which are approved or discarded together.
+A new length makes several drafts, which are submitted, approved or discarded together.
 
 To end a schedule on a day:
 
