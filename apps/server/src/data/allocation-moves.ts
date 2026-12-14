@@ -11,7 +11,7 @@ import {
   heldAllocationsRefusal,
   sameWork,
 } from "@fathom/shared";
-import { and, eq, inArray, or, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, or, sql } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 import { ConflictError } from "../errors.ts";
 import { allocationFields, allocationKind } from "./allocation-kinds.ts";
@@ -103,18 +103,44 @@ export async function removeAllocationsOf(
   );
 }
 
-// The allocations of the planned hires given, read before their fills are approved, so everyone's
-// private changes to one a fill adds to its person's are withdrawn, as for any record removed.
+// The allocations a fill of the planned hires given may remove, read before the fills are
+// approved, so everyone's private changes to one are withdrawn, as for any record removed: the
+// people's on work the hires' are on, since a fill adds its person's own to the hire's.
 export async function allocationsOfHires(
   reader: Reader,
   hireIds: readonly string[],
 ): Promise<RecordRef[]> {
   if (hireIds.length === 0) return [];
+  const work = await reader
+    .select({
+      featureId: allocations.featureId,
+      activityId: allocations.activityId,
+    })
+    .from(allocations)
+    .where(inArray(allocations.plannedHireId, [...hireIds]));
   return (
     await reader
       .select({ id: allocations.id })
       .from(allocations)
-      .where(inArray(allocations.plannedHireId, [...hireIds]))
+      .where(
+        and(
+          isNotNull(allocations.personId),
+          or(
+            inArray(
+              allocations.featureId,
+              work
+                .map(({ featureId }) => featureId)
+                .filter((id) => id !== null),
+            ),
+            inArray(
+              allocations.activityId,
+              work
+                .map(({ activityId }) => activityId)
+                .filter((id) => id !== null),
+            ),
+          ),
+        ),
+      )
   ).map(({ id }) => ({ recordType: type, recordId: id }));
 }
 
@@ -164,9 +190,10 @@ export async function refuseFillingInAllocationDrafts(
   );
 }
 
-// Moves the filled planned hire's allocations to the person who fills it, adding one to theirs on
-// the same work, and returns the changes recording it. Months before the person starts are kept, as
-// the allocation grid marks them and leaves them out of capacity.
+// Moves the filled planned hire's allocations to the person who fills it, and returns the changes
+// recording it. Months before the person starts are kept, as the allocation grid marks them and
+// leaves them out of capacity. The person's own allocation on the same work is added to the hire's,
+// which keeps its identifier, so a reader shown the hire until they start sees it unchanged.
 export async function moveAllocationsOnFill(
   transaction: Transaction,
   hireId: string,
@@ -175,65 +202,51 @@ export async function moveAllocationsOnFill(
   const { rows } = await allocationsOf(transaction, "plannedHireId", [hireId]);
   if (rows.length === 0) return [];
   const own = (await allocationsOf(transaction, "personId", [personId])).rows;
-  const merged = rows.flatMap((row) => {
-    const theirs = own.find((allocation) => sameWork(allocation, row));
-    return theirs === undefined ? [] : [{ row, theirs }];
-  });
-  const alone = rows.filter((row) => !merged.some((one) => one.row === row));
-  const moved = { personId, plannedHireId: null, filledFromHireId: hireId };
+  const theirsOf = (row: AllocationRow) =>
+    own.find((allocation) => sameWork(allocation, row));
+  const added = rows.flatMap((row) => theirsOf(row) ?? []);
   const made: Change[] = [];
-  if (alone.length > 0) {
-    await transaction
-      .update(allocations)
-      .set({ ...moved, filledFromMonths: sql`${allocations.months}` })
-      .where(
-        inArray(
-          allocations.id,
-          alone.map(({ id }) => id),
-        ),
-      );
+  if (added.length > 0) {
+    await transaction.delete(allocations).where(
+      inArray(
+        allocations.id,
+        added.map(({ id }) => id),
+      ),
+    );
     made.push(
-      ...alone.flatMap((row) =>
+      ...added.flatMap((theirs) =>
         changesBetween(
           type,
-          row.id,
-          "changed",
-          recorded(row),
-          recorded({ ...row, ...moved }),
+          theirs.id,
+          "deleted",
+          recorded(theirs),
+          undefined,
           allocationFields,
         ),
       ),
     );
   }
-  if (merged.length === 0) return made;
-  await transaction.delete(allocations).where(
-    inArray(
-      allocations.id,
-      merged.map(({ row }) => row.id),
-    ),
-  );
-  for (const { row, theirs } of merged) {
-    const months = addedMonths(theirs.months, row.months);
-    // Each allocation it adds to takes its own months.
+  for (const row of rows) {
+    const theirs = theirsOf(row);
+    const moved = {
+      personId,
+      plannedHireId: null,
+      months:
+        theirs === undefined
+          ? row.months
+          : addedMonths(theirs.months, row.months),
+    };
     await transaction
       .update(allocations)
-      .set({ months, filledFromHireId: hireId, filledFromMonths: row.months })
-      .where(eq(allocations.id, theirs.id));
+      .set({ ...moved, filledFromHireId: hireId, filledFromMonths: row.months })
+      .where(eq(allocations.id, row.id));
     made.push(
       ...changesBetween(
         type,
         row.id,
-        "deleted",
-        recorded(row),
-        undefined,
-        allocationFields,
-      ),
-      ...changesBetween(
-        type,
-        theirs.id,
         "changed",
-        recorded(theirs),
-        recorded({ ...theirs, months }),
+        recorded(row),
+        recorded({ ...row, ...moved }),
         allocationFields,
       ),
     );

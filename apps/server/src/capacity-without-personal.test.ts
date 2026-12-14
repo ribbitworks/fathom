@@ -211,6 +211,26 @@ describe("a filled hire's allocations to a role without Personal data", () => {
     ).toBeDefined();
   });
 
+  it("shows the hire's allocation unchanged though the fill adds it to its person's own", async () => {
+    // Given a hire allocated to a feature, and the person filling it allocated to it too
+    const { featureId, hire, starter, fill } = await hireFilled();
+    await allocated({ personId: starter }, featureId, month(2));
+    const reader = await test.signedIn("team-member");
+    const before = await allocationOf(
+      { plannedHireId: hire },
+      featureId,
+      reader,
+    );
+
+    // When the hire is filled
+    await fill();
+
+    // Then the reader is shown the hire's allocation as it was, identifier and all
+    expect(
+      await allocationOf({ plannedHireId: hire }, featureId, reader),
+    ).toEqual(before);
+  });
+
   it("keeps the hire on its team's months in its person's place until they start", async () => {
     // Given a hire allocated to a feature of a team, and a reader without Personal data
     const { hire, fill } = await hireFilled();
