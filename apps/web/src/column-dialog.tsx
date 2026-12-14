@@ -422,7 +422,7 @@ export function ColumnDialog({
           description={
             field === undefined ? undefined : "A column's type cannot change"
           }
-          // Why it is turned off, under it, as every turned-off control's reason is.
+          // Mantine puts a description above its field; a turned-off control's reason goes under it.
           inputWrapperOrder={["label", "input", "description", "error"]}
           disabled={field !== undefined}
           data={types}

@@ -46,7 +46,7 @@ describe("the column dialog's types", () => {
   });
 });
 
-describe("an added column's dialog", () => {
+describe("a saved column's dialog", () => {
   it("says under Type, turned off, why a column's type can't change", () => {
     show(() => (
       <ColumnDialog
