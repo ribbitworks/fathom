@@ -13,6 +13,7 @@ import {
   chartAddressOfCard,
   chartDays,
   detailsOpened,
+  drawsSameChart,
   chartViewSearch,
   chartPeople,
   heightOf,
@@ -693,5 +694,25 @@ describe("the planned hires a draft removes", () => {
       },
     };
     expect([...hiresRemoved({ people: [kept] })]).toEqual([]);
+  });
+});
+
+describe("whether a change of address draws the same chart", () => {
+  it("is so when only the saved view it names changes", () => {
+    expect(
+      drawsSameChart(
+        { open: "E2", levels: 3 },
+        { open: "E2", levels: 3, view: "v1" },
+      ),
+    ).toBe(true);
+    expect(
+      drawsSameChart({ open: "E2" }, { open: "E2", person: undefined }),
+    ).toBe(true);
+  });
+
+  it("is not so when anything else changes, or is added or taken away", () => {
+    expect(drawsSameChart({ levels: 3 }, { levels: 4 })).toBe(false);
+    expect(drawsSameChart({}, { teams: "feature" })).toBe(false);
+    expect(drawsSameChart({ timeline: true }, {})).toBe(false);
   });
 });

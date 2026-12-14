@@ -18,6 +18,20 @@ export interface PersonRow {
   draft?: unknown;
 }
 
+// The first person the server lists, as the page's account sees them, who matches.
+export async function personWhere(
+  page: Page,
+  matches: (person: PersonRow & { employeeId: string }) => boolean,
+): Promise<PersonRow & { employeeId: string }> {
+  const answer = await page.request.get("/api/people");
+  const { people } = (await answer.json()) as {
+    people: (PersonRow & { employeeId: string })[];
+  };
+  const person = people.find(matches);
+  if (person === undefined) throw new Error("No one listed matches");
+  return person;
+}
+
 // The changes to one person or list, as publishing and discarding ask for them.
 export const personOnly = (id: string) => ({
   drafts: draftsAskedOf([draftKey("person", id)]),

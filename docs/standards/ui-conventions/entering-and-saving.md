@@ -145,7 +145,7 @@ Part of [UI Conventions](../ui-conventions.md): fields, choices, entering data f
 
 ## Leaving Unsaved Work
 
-- **Asking before discarding:** Leaving a form, a note, a message being written or an Application settings panel with anything changed asks first, whether by Cancel, the close button, another tab or another record. A dialog with anything typed in it counts as a form.
+- **Asking before discarding:** Leaving a form, a note, a message being written or an Application settings panel with anything changed asks first, whether by Cancel, the close button, another tab, another record or another way of showing the page, such as a saved view, or the Org chart's teams drawn or a team shown alone. A dialog with anything typed in it counts as a form.
   - **The question:** The question always starts with Discard and names what is lost, such as Discard the new customer? with Keep adding and Discard, Discard changes to the note? with Keep writing and Discard, Discard the message? with Keep writing and Discard, Discard changes to the column? with Keep editing and Discard, or Discard the fill of TBD-3?
   - **A generated password:** Its dialog asks until the password is copied: Discard the generated password? with Keep open and Discard. Done closes it without asking.
   - **While saving:** A form stacked under a record's details can't be left while its record is being added, and a dialog can't be closed while a change is being saved. A page's New form closes as soon as Add is chosen, as [A page's New form](#entering-data) sets out.
