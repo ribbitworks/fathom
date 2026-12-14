@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Fathom: Administration Pages
@@ -104,7 +104,7 @@ The Administration pages hold accounts, roles, settings, lists, the planning set
   - **The days in the menu:** Each side lists its days in its own week's order, such as Mon, Tue, Wed, Thu, Fri to Sun, Mon, Tue, Wed, Thu.
   - Approval is needed since a change alters every estimate's units. Effort uses the settings as approved, so a draft changes no estimate until then.
   - **The Draft menu:** The address keeps its choice, as `show`.
-- **Forecasts:** Focus and buffer set the hours on Capacity's Allocations grouped by Allocated to; demand forecasting will use them too.
+- **Forecasts:** Focus and buffer set the hours on Capacity's People grouped by Allocated to; demand forecasting will use them too.
 - **From Capacity:** Capacity's link at the right of its heading opens the page, and its old Settings tab's address redirects here, as [Capacity](capacity.md#tabs-and-access) sets out.
 
 ## Data Classes

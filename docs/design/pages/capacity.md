@@ -121,7 +121,7 @@ People and Features are one month grid, on the shared table, with the same month
   - **Short or Over:** then, for work not done or cancelled with a team size, in a month of its span, a last line, in red and bold, over a faint rule: Short or Over with how far, in people to one decimal, such as Short −0.4 or Over +0.5, against its Team size, by the rule the Features and Activities tables share. The month's people are its lines' shares summed, such as 50% and 25% making 0.8. Its tip names both, such as Team size 2.1, 2.0 allocated, read aloud after it. Nothing shows when they match.
   - **Only with Configuration View:** the team size and span come with each work's effort, which the server sends only to roles with Configuration View, so without it no month is shaded and no cell compares.
   - A work's months outside its span are shaded, with the tip Outside its span, and compare with nothing; its people still show.
-- **Feature team headings:** a heading per feature team, by name, after its colour's square, then No feature team. After its count, the team's lead, such as Lead Avery Fictional, and how many people are on its work in the current month, such as 5 people, each counted once.
+- **Feature team headings:** a heading per feature team, by name, after its colour's square, then No feature team. After its count, the team's lead, such as Lead Avery Fictional, and how many people are on all its work in the current month, such as 5 people, each counted once, whatever the search or filter shows, as a heading describes its team.
 - **Totals:** a Total, people row per group and an All work, people row fixed at the foot: each month's shares summed, in people to one decimal, such as 2.9. Drafts count only under Drafts applied.
 
 ## Planned

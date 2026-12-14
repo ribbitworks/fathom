@@ -84,13 +84,13 @@ In Fathom: **People**. See [People](people.md#fill-a-planned-hire).
 
 A group that works on features together, whoever its members report to. Someone is on it in each month they're allocated to its features or activities. It may have a lead.
 
-In Fathom: the **Org chart**, under **Feature teams**, and **Capacity**, the **Feature teams** tab. See [Org chart](org-chart.md#change-a-feature-team).
+In Fathom: the **Org chart**, under **Feature teams**, and **Capacity**, the **Features** tab. See [Org chart](org-chart.md#change-a-feature-team).
 
 ### Allocation
 
 The share of someone's month planned for one feature or activity, such as 50%.
 
-In Fathom: **Capacity**, the **Allocations** tab. See [Capacity](capacity.md).
+In Fathom: **Capacity**, the **People** and **Features** tabs. See [Capacity](capacity.md).
 
 ### Account
 

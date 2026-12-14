@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-workforce-administrator.md", "docs/product/roles.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Workforce Administrator Workflows
@@ -207,17 +207,17 @@ Covered by [DIRECTOR-06](engineering-director-workflows-manual-test.md#director-
     - A notification says "Approved 1 draft."
   - **Notes:**
 
-- [ ] `7295` Select the **Capacity** page in the left-hand menu, then the **Feature teams** tab.
-  - **Expected:** The page is headed **Capacity**, with **Feature teams** chosen in its tabs.
+- [ ] `CD0C` Select the **Capacity** page in the left-hand menu, then the **Features** tab.
+  - **Expected:** The page is headed **Capacity**, with **Features** chosen in its tabs.
   - **Notes:**
 
-- [ ] `0613` Type `Identity` in the search box.
+- [ ] `DA87` Select **Feature team** in the Group by menu.
   - **Expected:**
-    - The rows listed name 'Identity and access' in the current month, with no dot.
-    - No cell names 'Identity' alone.
+    - A group heading reads 'Identity and access', with no dot.
+    - No group heading reads 'Identity' alone.
   - **Notes:**
 
-**Afterwards:** Clear the search box.
+**Afterwards:** Select **Clear grouping** in the Group by menu.
 
 ### WORKFORCE-08: A Planning Setting Is Changed
 

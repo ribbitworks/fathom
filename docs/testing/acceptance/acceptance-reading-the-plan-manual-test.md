@@ -264,7 +264,7 @@ Covered by [READ-07](#read-07-the-executive-signs-in-and-reads-the-plan).
     - `Cleo Marsh` is not under `Tide team`.
   - **Notes:**
 
-- [ ] `A329` Select the **Capacity** page in the left-hand menu, then the **Allocations** tab.
+- [ ] `A329` Select the **Capacity** page in the left-hand menu, then the **People** tab.
   - **Expected:** There is a row for each person and a column for each month.
   - **Notes:**
 

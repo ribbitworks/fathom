@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Drafts, Values and Access
@@ -132,11 +132,11 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
   - **No value before it:** A warning with no value before it, in an empty cell or on a line of its own, is its words in red in the value's place, with no box, read aloud the same way. Examples are No feature team in a Feature team cell and Not staffed on a card.
   - **A draft emptying or filling the value:** Where a draft empties or fills a value whose words for none are the warning's own, the warning stands alone in the empty side's place, after the draft's dot or in the Live row, so the same words never show twice.
   - **The red:** Box and words use a red dark enough to read on a draft's tinted row.
-  - **A status isn't a warning:** A status a value is in, such as Over and Under on Capacity's Allocations, or Short and Over against a work's Team size in its Allocated to heading, isn't a warning, and isn't read aloud with why.
+  - **A status isn't a warning:** A status a value is in, such as Over and Under on Capacity's People, or Short and Over against a work's Team size in its Allocated to heading, isn't a warning, and isn't read aloud with why.
     - **How it shows:** In words, in red with no box, with how far it is from what is expected beside it, such as Over +25% or Short −0.4, and its figures, such as Total 125% or Team size 2.9, 2.5 allocated, in a tooltip.
   - **Drawn by:** `MarkedItem` with the `warning` tone, in `apps/web/src/status-mark.tsx`, with `empty` for a warning in an empty value's place.
   - **Example:** No feature team, in Scheduler API's Feature team cell.
-- **Values in units:** An amount shows its unit's code in a table, such as 2.5 PD, and spells the unit out in a panel, such as 2.5 person-days (20 hours). Totals of one unit, such as the capacity totals on Capacity's Allocations, name it once in their heading, spelled out, such as Total, person-months, while their cells keep the numbers alone.
+- **Values in units:** An amount shows its unit's code in a table, such as 2.5 PD, and spells the unit out in a panel, such as 2.5 person-days (20 hours). Totals of one unit, such as the capacity totals on Capacity's People, name it once in their heading, spelled out, such as Total, person-months, while their cells keep the numbers alone.
   - **Drawn by:** `EffortCell` in `apps/web/src/effort-cell.tsx`, given by `effortColumn` in `apps/web/src/effort-column.tsx` to Effort and every added Effort column, and `inUnitsWords` in `apps/web/src/record-details.tsx`; the capacity totals by `CapacityTotal` in `apps/web/src/allocation-months.tsx`, with the units' words from `unitWords` in `apps/web/src/effort.ts`.
   - **Example:** Audit Export's Effort.
 - **Entering an amount with a unit:** A table's cell is typed, such as 3 mo, and a number typed alone takes the column's unit. A dialog or panel has a field for the number and a menu of units beside it. A length's unit can also be typed in the field, and the menu follows it. The menu's units start with a capital, such as Person-days. A filter's At least and At most are typed as a cell is.

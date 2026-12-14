@@ -86,10 +86,11 @@ Once the fill is approved, the hire's allocations move to the person, and with t
 
 Someone is on a team in each month they're allocated to one of its features or activities, so an Engineering Manager or the Engineering Director moves them by changing their allocations. To check the move:
 
-1. On **Capacity**, select **Feature teams**.
-1. Find the person's row, and scroll to the month they move.
+1. On **Capacity**, select **Features**.
+1. Select **Group by**, and choose **Feature team**.
+1. Find a feature or activity of the new team, and scroll to the month they move.
 
-You're done when their cell names the new team. See [Capacity](capacity.md#put-someone-on-a-feature-team).
+You're done when the work's cell names the person. See [Capacity](capacity.md#put-someone-on-a-feature-team).
 
 ### Add, Rename or Remove a Team
 

@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Saved Views
@@ -16,7 +16,7 @@ Verifies how personal and shared views look and work, as seen from more than one
 - On People: the Views menu's two groups, saving a view as personal or shared, sharing a view and stopping sharing it, the menu and dialog by keyboard, moving a column for one account, deleting a view, and hiding a column and showing it again.
 - That a view on the Org chart keeps the team shown alone and the levels shown.
 - That a shared view on People names the day it keeps, and opens on it.
-- That a view on Capacity's Feature teams keeps its month.
+- That a view on Capacity's People keeps its month.
 - That Capacity, opened again from the left-hand menu, opens on its view's month.
 
 ## Test Environment
@@ -291,9 +291,9 @@ Proved by automated tests in `apps/web/src/projects-page-features.test.tsx`.
 
 Proved by automated tests in `apps/web/src/group-order.test.ts`.
 
-### VIEW-15: A View on Capacity's Feature Teams Is Shared and Kept to Its Tab
+### VIEW-15: A View on Capacity's Features Is Shared and Kept to Its Tab
 
-Proved by automated tests in `apps/web/src/capacity-page.test.tsx` and `apps/web/src/capacity-feature-teams.test.tsx`.
+Proved by automated tests in `apps/web/src/capacity-page.test.tsx`.
 
 ### VIEW-16: A View on the Org Chart Keeps Its Team and Levels
 
@@ -357,11 +357,11 @@ Proved by automated tests in `apps/web/src/accounts-page.test.tsx`.
 
 **Afterwards:** Open the Views menu and select **Clear view**.
 
-### VIEW-19: A View on Capacity's Feature Teams Keeps Its Month
+### VIEW-19: A View on Capacity's People Keeps Its Month
 
 **Account:** Engineering Director, `engineering.director@fathom.test`, in the main window, as VIEW-18 leaves it.
 
-**Preconditions:** Select the **Capacity** page in the left-hand menu, then the **Feature teams** tab.
+**Preconditions:** Select the **Capacity** page in the left-hand menu, then the **People** tab.
 
 - [ ] `FD61` Open the Views menu.
   - **Expected:** Under **Shared views**, 'Next quarter' has the next quarter's first month, such as "Apr 2027", dimmed, at the right end of its line.
@@ -376,7 +376,7 @@ Proved by automated tests in `apps/web/src/accounts-page.test.tsx`.
 
 - [ ] `A2B2` Select the **People** page in the left-hand menu, then the **Capacity** page.
   - **Expected:**
-    - The **Feature teams** tab shows.
+    - **People** is chosen in the page's tabs.
     - The Views menu's button reads 'Next quarter'.
     - The count after **Group by** still starts with the next quarter's first month.
   - **Notes:**

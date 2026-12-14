@@ -138,15 +138,15 @@ Open the release. Its **Features** row lists the features that target its cycles
 
 ### See Who Is on Each Feature Team
 
-On **Capacity**, choose **Feature teams**. It shows who is on which feature team, month by month. See [Capacity](capacity.md#move-through-the-months).
+On **Capacity**, choose **Features**, then select **Group by** and **Feature team**. Each team's heading names its lead and how many people are on its work this month, and each feature's cells name the people on it, month by month. See [Capacity](capacity.md#in-features).
 
 ### See What Each Person Works On
 
-On **Capacity**, choose **Allocations**. Each month shows the features and activities each person works on, and how much of their month each takes. See [Capacity](capacity.md#in-allocations).
+On **Capacity**, choose **People**. Each month shows the features and activities each person works on, and how much of their month each takes. See [Capacity](capacity.md#in-people).
 
 ### Group by Feature Team
 
-On **Capacity**, choose **Allocations**, then select **Group by** and **Feature team**, to see each team's people together. See [Capacity](capacity.md#group-the-rows).
+On **Capacity**, choose **People**, then select **Group by** and **Feature team**, to see each team's people together. See [Capacity](capacity.md#group-the-rows).
 
 ## Approve or Reject Drafts
 

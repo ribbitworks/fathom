@@ -17,7 +17,7 @@ Verifies that the people who build the plan pick it up once it's approved:
 - The Engineering Manager staffs the work, as [Working as an Engineering Manager](../../help/working-as-an-engineering-manager.md) describes: a team's lead changed, and two features given their team, one of them estimated. The Engineering Manager then checks who is over or under allocated, and allocates someone who isn't to a feature from next month, which puts them on its team once approved.
 - The Engineering Director approves both roles' drafts, as [Working as an Engineering Director](../../help/working-as-an-engineering-director.md#approve-on-the-drafts-page) describes, reads the features they staffed, and compares a feature's effort with what is allocated to it.
 
-Nobody on a new Fathom is allocated to a feature or an activity, so every month from the current one reads **Not allocated** on Capacity's **Allocations** tab until the Engineering Manager allocates someone, and nobody is on a feature team.
+Nobody on a new Fathom is allocated to a feature or an activity, so every month from the current one reads **Not allocated** on Capacity's **People** tab until the Engineering Manager allocates someone, and nobody is on a feature team.
 
 ## Test Environment
 
@@ -211,9 +211,9 @@ Removed: an allocation puts someone on a team, as [STAFF-09](#staff-09-someone-n
   - **Expected:** **Staffed** reads "No" for `Fictional Tide Tables` and `Fictional Gauge Alerts`, and is empty for `Fictional Lamp Schedule`.
   - **Notes:**
 
-- [ ] `66A8` Select the **Capacity** page in the left-hand menu, then the **Allocations** tab.
+- [ ] `66A8` Select the **Capacity** page in the left-hand menu, then the **People** tab.
   - **Expected:**
-    - **Allocations** is chosen in the page's tabs.
+    - **People** is chosen in the page's tabs.
     - There is a row for each person and a column for each month.
   - **Notes:**
 
@@ -231,7 +231,7 @@ Removed: an allocation puts someone on a team, as [STAFF-09](#staff-09-someone-n
 
 **Account:** Engineering Manager, `ada.quill@fathom.test`, the same as STAFF-08.
 
-**Preconditions:** STAFF-08 done. **Capacity** page open on the **Allocations** tab, grouped by **Feature team**, with `Cleo` in the search box.
+**Preconditions:** STAFF-08 done. **Capacity** page open on the **People** tab, grouped by **Feature team**, with `Cleo` in the search box.
 
 - [ ] `FF8A` Select the cell for next month in the row of `Cleo Marsh`, and press Enter.
   - **Expected:**
@@ -309,7 +309,7 @@ Covered by [CHANGE-14](acceptance-changing-the-team-over-time-manual-test.md#cha
 
 **Preconditions:** STAFF-11 done.
 
-- [ ] `59CA` Select the **Capacity** page in the left-hand menu, then the **Allocations** tab.
+- [ ] `59CA` Select the **Capacity** page in the left-hand menu, then the **People** tab.
   - **Expected:** There is a row for each person and a column for each month.
   - **Notes:**
 

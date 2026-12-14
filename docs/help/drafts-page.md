@@ -49,7 +49,7 @@ The details open beside the table. Under the record's name is its key, if it has
 
 The details show the draft's columns, and the other drafts approving or rejecting it takes along, each after its record's key. If you can't decide it now, a line says why, such as that it waits on a rejected draft.
 
-**Show on** and the page's name, such as **Show on People**, opens the record on its own page, if your role opens that page. An allocation's **Show on Capacity** opens its details on **Allocations**.
+**Show on** and the page's name, such as **Show on People**, opens the record on its own page, if your role opens that page. An allocation's **Show on Capacity** opens its details on **Capacity**'s **People**.
 
 To close the details, select the **×** at their top right, or press Esc.
 

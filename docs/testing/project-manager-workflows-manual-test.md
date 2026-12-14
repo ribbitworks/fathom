@@ -16,7 +16,7 @@ Verifies the workflows of [Working as a Project Manager](../help/working-as-a-pr
 - Keeping a project on track: its milestones, its scope history and its features.
 - Moving a feature to another cycle and a milestone to another date, and seeing what a release holds.
 - Making a release with a note.
-- Seeing who works on what in Capacity's Feature teams and Allocations tabs.
+- Seeing who works on what in Capacity's People and Features tabs.
 - Checking, approving and rejecting others' drafts on the Drafts page.
 
 ## Test Environment
@@ -81,30 +81,31 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - A pill above the table reads "Projects: P-2017 Depot Operations".
   - **Notes:**
 
-### PROJECT-02: Who Works on What, by Month and by Team
+### PROJECT-02: Who Works on What, by Month and by Work
 
 **Account:** Project Manager, `project.manager@fathom.test`, the same as PROJECT-01.
 
 **Preconditions:** Signed in with this account.
 
-- [ ] `369C` Select the **Capacity** page in the left-hand menu, then the **Feature teams** tab.
+- [ ] `BACA` Select the **Capacity** page in the left-hand menu, then the **Features** tab.
   - **Expected:**
-    - The page is headed **Capacity**, with **Feature teams** chosen in its tabs.
+    - The page is headed **Capacity**, with **Features** chosen in its tabs.
     - **Group by** is above the table, naming no grouping.
-    - The table has a **Person** column on the left.
-    - The table has a column for each month; the current month is the second beside the **Person** column, after last month.
+    - The table has a **Work** column on the left, listing features and activities.
+    - The table has a column for each month; the current month is the second beside the **Work** column, after last month.
   - **Notes:**
 
-- [ ] `E06A` Select **Feature team** in the Group by menu.
+- [ ] `BC1E` Select **Feature team** in the Group by menu.
   - **Expected:**
     - The rows are grouped under the feature teams in order of name, then **No feature team**.
-    - Each team's name, in the headings and the cells, follows a small square in its colour; a team with no colour has no square.
+    - Each team's name follows a small square in its colour; a team with no colour has no square.
+    - A team with a lead names it after its count, such as "Lead Avery Fictional".
   - **Notes:**
 
-- [ ] `1D47` Select the **Allocations** tab.
+- [ ] `BD46` Select the **People** tab.
   - **Expected:**
-    - **Allocations** is chosen in the **Capacity** page's tabs.
-    - The current month is the second month beside the **Person** column, after last month.
+    - **People** is chosen in the **Capacity** page's tabs.
+    - The table has a **Person** column on the left, and the current month is the second month beside it, after last month.
   - **Notes:**
 
 - [ ] `5181` Select **Feature team** in the Group by menu.

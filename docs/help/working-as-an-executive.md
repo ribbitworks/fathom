@@ -36,19 +36,19 @@ See [Drafts](drafts.md#what-the-draft-menu-shows).
 
 ### See Who Is on Each Feature Team
 
-1. On **Capacity**, select **Feature teams** beside the heading. Each row is a person, and each column a month.
+1. On **Capacity**, select **Features** beside the heading. Each row is a feature or activity, and each column a month.
 1. Select **Group by**.
-1. Choose **Feature team**. Each team's members show under its name.
+1. Choose **Feature team**. Each team's work shows under its name, and each month's cell names the people on it.
 
 See [Capacity](capacity.md#group-the-rows).
 
 ### See What Each Person Works On
 
-1. On **Capacity**, select **Allocations** beside the heading.
+1. On **Capacity**, select **People** beside the heading.
 1. Type the person's name in the search box.
 1. Read each month's cell. Each line names a feature or an activity, and the share of the month it takes, such as **50%**.
 
-From the current month on, **Over**, **Under** or **Not allocated**, in red, ends a month whose allocations don't add up to 100%. See [Capacity](capacity.md#in-allocations).
+From the current month on, **Over**, **Under** or **Not allocated**, in red, ends a month whose allocations don't add up to 100%. See [Capacity](capacity.md#in-people).
 
 ## Find Someone
 

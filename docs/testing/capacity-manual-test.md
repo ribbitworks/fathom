@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/capacity.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Capacity
@@ -13,17 +13,16 @@ last_updated: "2026-12-12"
 
 Verifies the Capacity page's tabs, switching between them, and its link to the planning settings, which have their own [Planning Settings](planning-settings-manual-test.md) test:
 
-- Allocations, the table of allocations by month:
+- People, the table of allocations by month:
   - Its over- and under-allocated months, planned hires, and the capacity totals of each group and of everyone.
-  - Rows for someone who changed team.
   - Grouping by what each is allocated to: each feature's and activity's heading with its hours, its Allocated row, and no load marks on its rows.
   - The page left out of the menu for a role that sees no tab.
-  - The count of people and planned hires, the same on Feature teams and Allocations, in the month the grid was moved to.
+  - The count of people and planned hires, in the month the grid was moved to.
   - The rows kept to those over or under from the Views menu, and the rows kept to what someone is allocated to in any month.
   - Work allocated outside someone's employment, and the rows kept to it.
   - Allocating someone from a row's menu or a month's cell, and changing or ending an allocation from its details.
   - Approving and rejecting allocation drafts from a row's menu and the Draft menu.
-- Feature teams, which has its own [Capacity's Feature Teams](capacity-feature-teams-manual-test.md) test.
+- Features, which has its own [Capacity's Features](capacity-features-manual-test.md) test.
 
 The seeded allocations are listed in [Development Setup](../design/development-setup.md#fictional-data).
 
@@ -47,7 +46,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 As [Manual Test Basics](manual-test-basics.md#terms) sets out, such as a page's tabs, and:
 
-- **Total row:** in **Allocations**, a row in bold at the end of each group, headed **Total, person-months** in the **Person** column, and one at the foot of the table, headed **Organization, person-months**.
+- **Total row:** in **People**, a row in bold at the end of each group, headed **Total, person-months** in the **Person** column, and one at the foot of the table, headed **Organization, person-months**.
 
 ## Test Cases
 
@@ -75,10 +74,10 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-08-the-change
 
 **Preconditions:** Signed in with this account.
 
-- [ ] `D8F5` Select the **Capacity** page in the left-hand menu, then the **Allocations** tab.
+- [ ] `D8F5` Select the **Capacity** page in the left-hand menu, then the **People** tab.
   - **Expected:**
-    - Just after the heading, on the same line, the tabs read **Feature teams** and **Allocations**.
-    - **Allocations** is chosen in the tabs.
+    - Just after the heading, on the same line, the tabs read **People** and **Features**.
+    - **People** is chosen in the tabs.
     - At the right of the heading, on the same line, is a **Planning settings** link, with no outline.
     - Above the table, in order: a search box, **Allocations**, the Draft menu's button reading **Drafts & Live**, **Metrics**, **Group by** and **Views**.
     - Under the buttons, the strip of quarters, with **‹** before it, and **›** and **Today** after it.
@@ -93,14 +92,14 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-08-the-change
   - **Notes:**
 
 - [ ] `6E10` Press the browser's Back button.
-  - **Expected:** The page is headed **Capacity**, with **Allocations** chosen in the tabs.
+  - **Expected:** The page is headed **Capacity**, with **People** chosen in the tabs.
   - **Notes:**
 
-### CAP-07: Allocations Shows Each Feature With Its Percentage
+### CAP-07: People Shows Each Feature With Its Percentage
 
 **Account:** Engineering Manager, `engineering.manager@fathom.test`, the same as CAP-06.
 
-**Preconditions:** **Capacity** open, with the **Allocations** tab chosen, **Feature team** chosen in the Group by menu, nothing in the search box and no filters.
+**Preconditions:** **Capacity** open, with the **People** tab chosen, **Feature team** chosen in the Group by menu, nothing in the search box and no filters.
 
 - [ ] `8FAB` Scroll down to the 'Payments core' group.
   - **Expected:** Under the 'Payments core' group, cells list features and any activities, each on a line of its own with its percentage at the right, such as "50%".
@@ -117,7 +116,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-08-the-change
 
 **Account:** Engineering Manager, `engineering.manager@fathom.test`, the same as CAP-07.
 
-**Preconditions:** **Capacity** open, with the **Allocations** tab chosen, no grouping, nothing in the search box, no filters, and neither **Over** nor **Under** ticked in the **Views** menu.
+**Preconditions:** **Capacity** open, with the **People** tab chosen, no grouping, nothing in the search box, no filters, and neither **Over** nor **Under** ticked in the **Views** menu.
 
 - [ ] `CBFE` In the current month's column, find a cell whose last line reads "Over", such as that of 'Silje Holm-Schrøder', and one whose last line reads "Under", such as that of 'Lorenza Thiel'.
   - **Expected:**
@@ -133,7 +132,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-08-the-change
 
 **Account:** Engineering Manager, `engineering.manager@fathom.test`, the same as CAP-08.
 
-**Preconditions:** **Capacity** open, with the **Allocations** tab chosen, no grouping, nothing in the search box and no filters.
+**Preconditions:** **Capacity** open, with the **People** tab chosen, no grouping, nothing in the search box and no filters.
 
 - [ ] `B36D` Select the **People** page in the left-hand menu.
   - **Expected:** The **People** page opens.
@@ -145,9 +144,9 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-08-the-change
     - The Live row's **Start** holds a date, followed by a small grey **Expected** box.
   - **Notes:**
 
-- [ ] `7C51` Select the **Capacity** page in the left-hand menu, then the **Allocations** tab.
+- [ ] `7C51` Select the **Capacity** page in the left-hand menu, then the **People** tab.
   - **Expected:**
-    - **Allocations** is chosen in the tabs.
+    - **People** is chosen in the tabs.
     - The Group by menu's button reads **Group by**, naming no grouping.
   - **Notes:**
 
@@ -173,24 +172,13 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-08-the-change
     - "Engineering Manager, TBD-" and a number is also under **Field tools**, with cells from the month three months after the current one on.
   - **Notes:**
 
-- [ ] `1623` Select the **Feature teams** tab.
-  - **Expected:** The cells show feature teams, each name after a small square in its team's colour.
-  - **Notes:**
-
-- [ ] `EB18` Search for `Payments tester`.
-  - **Expected:**
-    - One row is listed, named 'Payments tester'.
-    - Its cells name no feature team.
-    - The cells before the month noted in step `4CD5` are shaded.
-  - **Notes:**
-
 **Afterwards:** Empty the search box.
 
 ### CAP-10: Each Group and Everyone Total Their Capacity
 
 **Account:** Engineering Manager, `engineering.manager@fathom.test`, the same as CAP-09.
 
-**Preconditions:** **Capacity** open, with the **Allocations** tab chosen, **Feature team** chosen in the Group by menu, nothing in the search box and no filters.
+**Preconditions:** **Capacity** open, with the **People** tab chosen, **Feature team** chosen in the Group by menu, nothing in the search box and no filters.
 
 - [ ] `565B` Scroll down to the end of the 'Payments core' group.
   - **Expected:**
@@ -216,7 +204,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-08-the-change
 
 **Account:** Engineering Manager, `engineering.manager@fathom.test`, the same as CAP-10.
 
-**Preconditions:** **Capacity** open, with the **Allocations** tab chosen, no grouping, nothing in the search box and no filters.
+**Preconditions:** **Capacity** open, with the **People** tab chosen, no grouping, nothing in the search box and no filters.
 
 - [ ] `8DC9` Select **Metrics**.
   - **Expected:** The Metrics panel gives a number of people and a number of planned hires, such as "141 people and 10 planned hires".
@@ -238,40 +226,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-08-the-change
 
 ### CAP-12: Someone Who Left a Team Has a Row for Each Part
 
-**Account:** Engineering Manager, `engineering.manager@fathom.test`, the same as CAP-11.
-
-**Preconditions:** Signed in with this account.
-
-- [ ] `C806` Select the **Capacity** page in the left-hand menu, then the **Feature teams** tab.
-  - **Expected:**
-    - The cells show feature teams, each name after a small square in its team's colour.
-    - **Group by** shows, naming no grouping.
-  - **Notes:**
-
-- [ ] `0FFA` Select **Feature team** in the Group by menu.
-  - **Expected:** **Group by: Feature team** shows.
-  - **Notes:**
-
-- [ ] `A582` Under the 'Mobile apps' group, find the person whose 'Mobile apps' labels stop before the current month, and note their name and the last month with the label.
-  - **Expected:** One person under 'Mobile apps' has no 'Mobile apps' label in the current month.
-  - **Notes:**
-
-- [ ] `5122` Select the **Allocations** tab.
-  - **Expected:** The cells list features, each with its percentage.
-  - **Notes:**
-
-- [ ] `243D` Select **Feature team** in the Group by menu.
-  - **Expected:** **Group by: Feature team** shows.
-  - **Notes:**
-
-- [ ] `F18D` Search for the name noted in step `A582`.
-  - **Expected:**
-    - The person has a row under 'Mobile apps' and a row under another group, or **No feature team**.
-    - Each of those rows is followed by a total row.
-    - The total row under 'Mobile apps' has figures only in the months the person was on 'Mobile apps', up to the month noted.
-    - The other total row has figures only in the months before and after those.
-    - Each figure reads "0 of 1" and "0%".
-  - **Notes:**
+Proved by automated tests in `apps/web/src/allocation-months.test.tsx`.
 
 ### CAP-13: Someone Has a Row Under Each Manager They Reported To
 
@@ -279,7 +234,7 @@ Proved by automated tests in `apps/web/src/allocation-months.test.tsx` and `apps
 
 ### CAP-14: A Role That Sees No Tab Has No Capacity Page
 
-**Account:** Team Member, `team.member@fathom.test`, changed from CAP-12.
+**Account:** Team Member, `team.member@fathom.test`, changed from CAP-11.
 
 **Preconditions:** Signed in with this account.
 
@@ -293,18 +248,14 @@ Proved by automated tests in `apps/web/src/allocation-months.test.tsx` and `apps
 
 Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-approved-then-followed-on-features).
 
-### CAP-16: Both Grids Count the Same People, in the Month Gone To
+### CAP-16: The Count Follows the Month Gone To
 
 **Account:** Engineering Manager, `engineering.manager@fathom.test`, changed from CAP-14.
 
-**Preconditions:** Signed in with this account. Select the **Capacity** page in the left-hand menu, then the **Feature teams** tab, with no grouping, nothing in the search box and no filters.
+**Preconditions:** Signed in with this account. Select the **Capacity** page in the left-hand menu, then the **People** tab, with no grouping, nothing in the search box and no filters.
 
 - [ ] `C4E1` Look at the count at the end of the buttons above the table, and note it.
   - **Expected:** It names the current month first, then counts people and planned hires, such as "Nov 2026: 40 people, 3 planned hires".
-  - **Notes:**
-
-- [ ] `0B7D` Select the **Allocations** tab.
-  - **Expected:** The count at the end of the buttons is the one noted in step `C4E1`.
   - **Notes:**
 
 - [ ] `9F25` Select the first quarter in the strip of quarters.
@@ -318,11 +269,11 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
   - **Expected:** The count is the one noted in step `C4E1`.
   - **Notes:**
 
-### CAP-17: Allocations Kept to Those Over or Under
+### CAP-17: People Kept to Those Over or Under
 
 **Account:** Engineering Manager, `engineering.manager@fathom.test`, the same as CAP-16.
 
-**Preconditions:** **Capacity** open, with the **Allocations** tab chosen, no grouping, nothing in the search box and no filters.
+**Preconditions:** **Capacity** open, with the **People** tab chosen, no grouping, nothing in the search box and no filters.
 
 - [ ] `B4E7` Open the **Views** menu.
   - **Expected:**
@@ -352,11 +303,11 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
   - **Expected:** Neither is ticked, and every row is listed again.
   - **Notes:**
 
-### CAP-18: Allocations Kept to What Someone Is Allocated To in Any Month
+### CAP-18: People Kept to What Someone Is Allocated To in Any Month
 
 **Account:** Engineering Manager, `engineering.manager@fathom.test`, the same as CAP-17.
 
-**Preconditions:** **Capacity** open, with the **Allocations** tab chosen, no grouping, nothing in the search box and no filters.
+**Preconditions:** **Capacity** open, with the **People** tab chosen, no grouping, nothing in the search box and no filters.
 
 - [ ] `CDAC` Select **Allocations**, the button after the search box.
   - **Expected:** A list opens under the button: a box to narrow it, then everything someone is allocated to, each with a tick box, then **Not allocated** and **Not empty**.
@@ -373,11 +324,11 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
   - **Expected:** The table lists every row again, and the pill is gone.
   - **Notes:**
 
-### CAP-19: Allocations Grouped by What Each Is Allocated To
+### CAP-19: People Grouped by What Each Is Allocated To
 
 **Account:** Engineering Manager, `engineering.manager@fathom.test`, the same as CAP-18.
 
-**Preconditions:** **Capacity** open, with the **Allocations** tab chosen, no grouping, nothing in the search box and no filters.
+**Preconditions:** **Capacity** open, with the **People** tab chosen, no grouping, nothing in the search box and no filters.
 
 - [ ] `144C` Select **Group by**, and choose **Allocated to**.
   - **Expected:**
@@ -450,7 +401,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 
 **Account:** Engineering Manager, `engineering.manager@fathom.test`, the same as CAP-19.
 
-**Preconditions:** **Capacity** open, with the **Allocations** tab chosen, no grouping, nothing in the search box and no filters.
+**Preconditions:** **Capacity** open, with the **People** tab chosen, no grouping, nothing in the search box and no filters.
 
 - [ ] `C715` Point at a person's row, and select its **⋯**.
   - **Expected:** The menu, headed with the person's name, offers **New allocation**.
@@ -488,7 +439,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 
 **Account:** Engineering Manager, `engineering.manager@fathom.test`, the same as CAP-20.
 
-**Preconditions:** **Capacity** open, with the **Allocations** tab chosen, no grouping, nothing in the search box and no filters.
+**Preconditions:** **Capacity** open, with the **People** tab chosen, no grouping, nothing in the search box and no filters.
 
 - [ ] `D067` Point at a person's cell two months ahead.
   - **Expected:**
@@ -508,7 +459,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 
 **Account:** Engineering Manager, `engineering.manager@fathom.test`, the same as CAP-21.
 
-**Preconditions:** **Capacity** open, with the **Allocations** tab chosen, no grouping, nothing in the search box and no filters.
+**Preconditions:** **Capacity** open, with the **People** tab chosen, no grouping, nothing in the search box and no filters.
 
 - [ ] `DDE2` Select a feature's name in the current month of a person allocated to one feature at 100%, from before the current month, with no draft.
   - **Expected:**
@@ -547,7 +498,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 
 **Account:** Engineering Director, `engineering.director@fathom.test`.
 
-**Preconditions:** **Capacity** open, with the **Allocations** tab chosen, no grouping, nothing in the search box and no filters, and the seed data as `pnpm db:reseed` adds it, which allocates someone leaving within the next two months to 'Usage Alerts' past their last month.
+**Preconditions:** **Capacity** open, with the **People** tab chosen, no grouping, nothing in the search box and no filters, and the seed data as `pnpm db:reseed` adds it, which allocates someone leaving within the next two months to 'Usage Alerts' past their last month.
 
 - [ ] `05C9` Select a planned hire's row's **⋯** where its months up to one after the current month are shaded, then **New allocation**.
   - **Expected:** Under **Person**, a grey line reads **Expected** and the month the hire is expected, such as **Expected Apr 2027**.
@@ -573,7 +524,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 
 **Account:** Engineering Director, `engineering.director@fathom.test`.
 
-**Preconditions:** **Capacity** open, with the **Allocations** tab chosen, no grouping, nothing in the search box and no filters, and drafts waiting for three people's allocations, one each, made by the Engineering Manager through each allocation's details and **Change**.
+**Preconditions:** **Capacity** open, with the **People** tab chosen, no grouping, nothing in the search box and no filters, and drafts waiting for three people's allocations, one each, made by the Engineering Manager through each allocation's details and **Change**.
 
 - [ ] `76C2` Select the **⋯** of a row with an allocation drafted, then **Approve**, naming its work, and **Approve** in the dialog.
   - **Expected:**
@@ -595,7 +546,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 
 **Account:** Engineering Manager, `engineering.manager@fathom.test`, changed from CAP-24. The seed data gives this account a private change to 'Yara Habel' on 'Usage Alerts', over the Engineering Director's waiting draft of it.
 
-**Preconditions:** Run Restore the Seed Data. Signed in with this account. **Capacity** open, with the **Allocations** tab chosen, no grouping, nothing in the search box and no filters.
+**Preconditions:** Run Restore the Seed Data. Signed in with this account. **Capacity** open, with the **People** tab chosen, no grouping, nothing in the search box and no filters.
 
 - [ ] `1E36` Type `Yara Habel` in the search box.
   - **Expected:**
