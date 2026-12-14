@@ -4,6 +4,8 @@
 
 How to install Fathom on a host, through to the first Administrator's sign-in, from a release's published images. The host builds nothing: it runs the images the release scanned and published. [Supported Platforms](supported-platforms.md) says which hosts Fathom runs on, and [Securing Your Environment](securing-your-environment.md) what whoever runs it must secure.
 
+To run Fathom for yourself on your own Windows PC, follow [Running Fathom for Yourself on Windows](running-fathom-on-windows.md), which links back here for each step.
+
 ## Prerequisites
 
 - A host [Supported Platforms](supported-platforms.md#server-platforms) lists, with Docker Engine and Docker Compose, `curl` and `openssl`, that can reach `ghcr.io` and `raw.githubusercontent.com` over HTTPS.
