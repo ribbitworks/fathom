@@ -8,6 +8,7 @@ import type { Column } from "./record-table.ts";
 import { LiveRecordPanel, PanelButtons } from "./record-details.tsx";
 import { FactBox } from "./status-mark.tsx";
 import { ReasonedButton } from "./turned-off.tsx";
+import { removingColour } from "./theme.ts";
 
 export const accountPanelId = "account-panel";
 
@@ -57,7 +58,7 @@ export function AccountPanel({
                 id={id}
                 reason={reason}
                 {...(takesAway
-                  ? { variant: "outline", color: "red" }
+                  ? { variant: "outline", color: removingColour }
                   : { variant: "default" })}
                 onClick={() => {
                   act(() => {
