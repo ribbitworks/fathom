@@ -612,6 +612,44 @@ function overlapping(spans: readonly Span[]): (span: Span) => boolean {
   };
 }
 
+// The rows without each decision an undo took back, nor the undo's published changes putting the
+// draft back, so each field is again credited to whoever changed it before. The undoer's own change,
+// put back as private, stays theirs. A decision and its undo are matched by record and by when the
+// decision was made.
+export function withoutUndoneDecisions<
+  Row extends Pick<
+    UndoneChange,
+    | "recordType"
+    | "recordId"
+    | "kind"
+    | "keepsDraft"
+    | "madeAtMicros"
+    | "undidMadeAtMicros"
+  >,
+>(
+  rows: readonly Row[],
+  kinds: MakerKinds,
+  published: (row: Row) => boolean,
+): Row[] {
+  const at = (row: Row, micros: number | null) =>
+    JSON.stringify([row.recordType, row.recordId, micros]);
+  const puttingBack = (row: Row) =>
+    row.undidMadeAtMicros !== null && published(row);
+  const undone = new Set(
+    rows.filter(puttingBack).map((row) => at(row, row.undidMadeAtMicros)),
+  );
+  const decided = new Set(
+    rows
+      .filter((row) => endsDraft(row, kinds))
+      .map((row) => at(row, row.madeAtMicros)),
+  );
+  return rows.filter((row) =>
+    endsDraft(row, kinds)
+      ? !undone.has(at(row, row.madeAtMicros))
+      : !puttingBack(row) || !decided.has(at(row, row.undidMadeAtMicros)),
+  );
+}
+
 // The records whose drafts a user may have changed, so another approver approves them. An undo can
 // bring back what a decision cleared, so a decision made or published between what an undo undid and
 // the undo's publishing doesn't start again. A later one does.

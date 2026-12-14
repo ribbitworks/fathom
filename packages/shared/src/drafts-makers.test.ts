@@ -11,6 +11,7 @@ import {
   draftKey,
   inCountedOrder,
   standingChanges,
+  withoutUndoneDecisions,
 } from "./drafts.ts";
 
 const kinds = {
@@ -599,5 +600,40 @@ describe("the drafts another approver approves, where an undo may have brought c
     ];
 
     expect(draftsNeedingAnother(rows, "dan", kinds)).toEqual(new Set(["kai"]));
+  });
+
+  describe("without the decisions undone", () => {
+    const published = ({
+      publishedAtMicros,
+    }: {
+      publishedAtMicros: number | null;
+    }) => publishedAtMicros !== null;
+
+    it("leave out a discard undone and the undo putting the draft back", () => {
+      const rows = [
+        dans,
+        set("uma", "discard", 2),
+        set("uma", "edit", 3, { undid: 2 }),
+      ];
+      expect(withoutUndoneDecisions(rows, kinds, published)).toEqual([dans]);
+    });
+
+    it("keep the undo's change put back as private, and a discard not undone", () => {
+      const rows = [
+        dans,
+        set("uma", "discard", 2),
+        set("uma", "edit", 3, { undid: 2, published: null }),
+      ];
+      expect(withoutUndoneDecisions(rows, kinds, published)).toEqual(rows);
+    });
+
+    it("keep an undo of a change, which is a change of its own", () => {
+      const rows = [
+        dans,
+        set("uma", "edit", 2),
+        set("uma", "edit", 3, { undid: 2 }),
+      ];
+      expect(withoutUndoneDecisions(rows, kinds, published)).toEqual(rows);
+    });
   });
 });

@@ -422,6 +422,42 @@ describe("undoing the discard of a draft two people changed", () => {
   );
 });
 
+describe("undoing the discard of someone else's draft", () => {
+  it("names each field's maker again, not the undoer for every field", async () => {
+    // Given the maker's rename and the other's start date, as a third user reads who made them
+    const id = await approvedPerson(test, maker.cookie, async (added) => {
+      await ok(
+        await send(other, "POST", "/api/drafts/approval", { people: [added] }),
+      );
+    });
+    const url = `/api/people/${id}`;
+    await ok(
+      await send(maker, "PATCH", url, {
+        preferredName: unique("Fictional Renamed"),
+      }),
+    );
+    await ok(await send(other, "PATCH", url, { startDate: "2021-02-01" }));
+    const third = await test.signedIn(permissions);
+    const madeBy = async () => {
+      const { people } = await ok<{ people: Person[] }>(
+        await test.request(third.cookie, "GET", "/api/people"),
+      );
+      const draft = people.find((one) => one.id === id)?.draft;
+      return { changedBy: draft?.changedBy, editors: draft?.editors };
+    };
+    const before = await madeBy();
+
+    // When the other discards it and undoes that
+    const { changeSetId } = await ok<{ changeSetId: string }>(
+      await send(other, "DELETE", `${url}/draft`),
+    );
+    await ok(await send(other, "POST", `/api/undo/${changeSetId}`));
+
+    // Then the third user reads the same makers
+    expect(await madeBy()).toEqual(before);
+  });
+});
+
 describe("a live person's draft, changed by two people and discarded by one", () => {
   const approve = (who: User, id: string) =>
     send(who, "POST", "/api/drafts/approval", { people: [id] });
