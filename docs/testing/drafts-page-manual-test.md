@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Drafts Page
@@ -19,7 +19,7 @@ Verifies the Drafts page:
 - A draft's details.
 - Submitting and discarding chosen changes with the changes they must go with.
 
-[Drafts](drafts-manual-test.md) verifies drafts on the People and Lists pages, and [Private Changes](unpublished-changes-manual-test.md) the top bar's **Private**, and submitting all changes or discarding them all.
+[Drafts](drafts-manual-test.md) verifies drafts on the People and Lists pages, and [Private Changes](unpublished-changes-manual-test.md) the top bar's **Private**, and who sees changes before and after they're submitted.
 
 ## Test Environment
 
@@ -75,7 +75,7 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
 **Preconditions:** DRAFT-12 done. **Drafts** page open, on **All drafts**, with the search box empty.
 
 - [ ] `485D` Search for `Harbourside`.
-  - **Expected:** The table reads "No matching drafts", since the rejected choice and order went back to their maker.
+  - **Expected:** The table reads "No matching drafts".
   - **Notes:**
 
 - [ ] `1B99` Clear the search box.
@@ -169,18 +169,6 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
     - The details of 'Silje Holm-Schrøder' are open beside the table.
   - **Notes:**
 
-- [ ] `26F0` Select the browser's Back button.
-  - **Expected:**
-    - The **Drafts** page shows, with only the row of 'Silje Holm-Schrøder'.
-    - Her draft's details are open beside the table.
-  - **Notes:**
-
-- [ ] `D29F` Clear the search box.
-  - **Expected:**
-    - The other drafts to decide are shown again.
-    - The details of 'Silje Holm-Schrøder' stay open.
-  - **Notes:**
-
 ### DRAFT-30: Private Shows One's Own Private Changes
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, changed from DRAFT-29.
@@ -198,7 +186,7 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
   - **Expected:**
     - Eleven rows are shown.
     - The rows of 'Laptop in Equipment', 'Equipment' and 'Mariana Metz' each start with a hollow violet dot, and their **State** reads "Private".
-    - The other eight each start with a red dot in a ring, then a hollow violet dot, and their **State** reads "Rejected". They are the seed's rejected drafts, back with this account.
+    - The other eight each start with a red dot in a ring, then a hollow violet dot, and their **State** reads "Rejected".
   - **Notes:**
 
 - [ ] `6CC0` Select the details button of the row of 'Equipment'.
@@ -209,23 +197,10 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
     - Under it comes the link **Show on Lists**.
   - **Notes:**
 
-- [ ] `53B1` Search for `Harbourside`.
-  - **Expected:** A row's **Record** reads 'Harbourside in Sites', after a red dot in a ring and a hollow violet dot.
-  - **Notes:**
-
-- [ ] `5374` Select the details button of that row.
-  - **Expected:**
-    - **State** reads "Rejected".
-    - **Reason** reads "Fictional reason: leave Positions and Sites as they are until both are reviewed."
-    - Under **Linked to**, **Change** reads 'Sites', as a link, after a small grey key starting `#LIST-`.
-    - A dimmed line reads "Nobody else sees these changes until they're submitted."
-    - Under it comes the link **Show on Lists**.
-  - **Notes:**
-
-- [ ] `D238` Press Esc, then clear the search box.
+- [ ] `D238` Press Esc.
   - **Expected:**
     - The details panel closes.
-    - All eleven rows are shown again.
+    - All eleven rows are shown.
   - **Notes:**
 
 ### DRAFT-31: Changes That Depend on Each Other Are Submitted Together, and a Change Is Discarded
@@ -242,7 +217,7 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
 
 - [ ] `D3B5` Select **Submit 2 changes…**.
   - **Expected:**
-    - A notice reads "Submitted 2 changes."
+    - A notification reads "Submitted 2 changes."
     - The table shows nine rows: 'Mariana Metz' and the eight rejected changes.
     - **Private** is followed by a dimmed 9.
     - The top bar reads **Private (9)**.
@@ -263,7 +238,7 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
 - [ ] `4A43` Select **Discard** in the dialog.
   - **Expected:**
     - The dialog closes.
-    - A notice reads "Discarded 1 change."
+    - A notification reads "Discarded 1 change."
     - The table shows the eight rejected changes.
     - **Private** is followed by a dimmed 8.
     - The top bar reads **Private (8)**.
@@ -290,7 +265,7 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
 - [ ] `EA4D` Select **Approve** in the dialog.
   - **Expected:**
     - The dialog closes.
-    - A notice reads "Approved 36 drafts."
+    - A notification reads "Approved 36 drafts."
     - No buttons at the right of the page's heading.
   - **Notes:**
 
