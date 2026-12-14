@@ -25,6 +25,7 @@ import {
 import { CountedInput } from "./counted-input.tsx";
 import { ClassChoice } from "./move-class-dialog.tsx";
 import { pageClasses } from "./page-styles.ts";
+import { removingColour } from "./theme.ts";
 
 export function ListDialog({
   list,
@@ -161,7 +162,7 @@ export function ListDialog({
                 <Button
                   key={action}
                   variant="outline"
-                  color="red"
+                  color={removingColour}
                   disabled={saving.isPending}
                   onClick={() => {
                     onDelete(list);

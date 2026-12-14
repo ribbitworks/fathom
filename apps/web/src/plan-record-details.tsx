@@ -41,6 +41,7 @@ import {
 import { formatDay } from "./day-formats.ts";
 import { isPending } from "./grid-drafts.ts";
 import { notYetLive } from "./draft-marks.ts";
+import { removingColour } from "./theme.ts";
 
 export interface MilestoneMenu {
   decide: (asking: Asking, ref: RecordRef) => void;
@@ -253,7 +254,7 @@ export function ProjectMilestones({
                   </Menu.Item>
                   {!notYetLive(milestone.draft) && (
                     <Menu.Item
-                      color="red"
+                      color={removingColour}
                       onClick={() => {
                         menu.remove(milestone);
                       }}

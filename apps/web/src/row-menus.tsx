@@ -42,6 +42,7 @@ import { besideOnTimeline } from "./timeline-row-name.tsx";
 import { focusRecordCell } from "./grid-row.tsx";
 import { panelMenuId } from "./panel-menu.tsx";
 import { discardWords, discardRemoves } from "./draft-marks.ts";
+import { removingColour } from "./theme.ts";
 
 // A table's own item in a record's menu, by its words and what it does to the record, given where
 // focus goes once it has acted, or left out where it does nothing; turned off, with why under it,
@@ -370,7 +371,7 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
             {offer.remove && (
               <>
                 <ReasonedItem
-                  color="red"
+                  color={removingColour}
                   reason={removeTurnedOff}
                   onClick={() => {
                     const go = () => {

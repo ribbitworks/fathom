@@ -33,6 +33,7 @@ import { shortcutsFor } from "./menu-shortcuts.ts";
 import { MoveItems } from "./move-items.tsx";
 import { discardWords } from "./draft-marks.ts";
 import { actionsFor, MoreButton } from "./row-controls.tsx";
+import { removingColour } from "./theme.ts";
 
 const shortcuts = shortcutsFor(navigator.userAgent);
 
@@ -197,7 +198,7 @@ export function ChoiceMenu({
               </ReasonedItem>
             )}
             <ReasonedItem
-              color="red"
+              color={removingColour}
               describedBy={keptFor === undefined ? undefined : keptLineId}
               rightSection={<kbd>{shortcuts.remove}</kbd>}
               onClick={act(actions.remove)}
