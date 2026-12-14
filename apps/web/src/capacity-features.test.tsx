@@ -243,4 +243,29 @@ describe("Capacity's Features", () => {
     expect(screen.queryByRole("menuitem", { name: /Release/u })).toBeNull();
     expect(screen.queryByRole("menuitem", { name: /Project/u })).toBeNull();
   });
+
+  it("groups by release once the schedules arrive, as one list until then", async () => {
+    const answers: ((answer: Response) => void)[] = [];
+    const streams = new Promise<Response>((resolve) => {
+      answers.push(resolve);
+    });
+    openAllocations("?mode=features&grouping=release", {
+      permissions: [...seesAllocations, "features:view"],
+      allocationsAnswer: () => Response.json(staffed),
+      more: { "GET /api/release-streams": () => streams },
+    });
+    const grid = await screen.findByRole("grid", { name: "Features by month" });
+    await waitFor(() => {
+      expect(grid.textContent).toContain("Checkout");
+    });
+    expect(grid.textContent).not.toContain("No release");
+
+    answers.forEach((answer) => {
+      answer(streamsAnswer([])());
+    });
+
+    await waitFor(() => {
+      expect(grid.textContent).toContain("No release");
+    });
+  });
 });

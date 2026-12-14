@@ -381,6 +381,15 @@ export const withDraftsWhere = (
 export const liveOnly = (state: RecordsState): RecordsState =>
   withDraftsWhere(state, () => false);
 
+// The state as live, and with rejected drafts taken back, as the Draft menu's Live and Drafts
+// applied show it.
+export type DraftSides = { live: RecordsState; applied: RecordsState };
+
+export const draftSides = (state: RecordsState): DraftSides => ({
+  live: liveOnly(state),
+  applied: withDraftsWhere(state, (draft) => draft.state !== "rejected"),
+});
+
 // A record a change touches, with its fields as the change leaves them, or, for one it removes, as
 // they were.
 export type Touched = RecordRef & { record: Recorded };

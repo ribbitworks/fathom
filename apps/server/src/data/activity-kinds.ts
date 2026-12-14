@@ -18,11 +18,10 @@ import {
 import type { Recorded } from "./draft-records.ts";
 import { text } from "./reporting.ts";
 import {
-  liveOnly,
+  type DraftSides,
   type RecordKind,
   type RecordsState,
   shownVersion,
-  withDraftsWhere,
 } from "./record-state.ts";
 
 // What an activity belongs to: its release, with its schedule, since releases are seen with
@@ -43,9 +42,11 @@ export const activityOwnerCalled = (
 
 // What an activity belongs to, by its identifier, as its drafts make it, and where that differs, as it
 // is live and with rejected drafts taken back.
-export function activityOwnersCalled(state: RecordsState, readsPlan: boolean) {
-  const live = liveOnly(state);
-  const applied = withDraftsWhere(state, (draft) => draft.state !== "rejected");
+export function activityOwnersCalled(
+  state: RecordsState,
+  { live, applied }: DraftSides,
+  readsPlan: boolean,
+) {
   return (id: string): Pick<AllocatedActivity, "owner" | "owners"> => {
     const ownerIn = (seen: RecordsState) => {
       const activity = shownVersion(seen, "activity", id) as Recorded;

@@ -5,7 +5,11 @@
 import { describe, expect, it } from "vitest";
 import { activityOwnersCalled } from "./activity-kinds.ts";
 import type { Draft } from "./draft-records.ts";
-import type { KindState } from "./record-state.ts";
+import {
+  draftSides,
+  type KindState,
+  type RecordsState,
+} from "./record-state.ts";
 import {
   draft,
   kindState,
@@ -19,8 +23,11 @@ const id = "activity";
 const live = "Fictional Live";
 const renamed = draft("changed", { name: "Fictional Renamed" });
 
+const ownersIn = (state: RecordsState, readsPlan: boolean) =>
+  activityOwnersCalled(state, draftSides(state), readsPlan);
+
 const ownersOf = (project: KindState, activityDraft?: Draft) =>
-  activityOwnersCalled(
+  ownersIn(
     recordsState({
       project,
       activity: kindState(
@@ -74,7 +81,7 @@ it("names an activity's release with its schedule", () => {
     ]),
   });
 
-  expect(activityOwnersCalled(state, true)(id)).toEqual({
+  expect(ownersIn(state, true)(id)).toEqual({
     owner: "Fictional Stream: Fictional One",
   });
 });

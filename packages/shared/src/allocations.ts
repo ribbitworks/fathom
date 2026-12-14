@@ -258,6 +258,13 @@ export const workPlaceSchema = z.object({
 
 export type WorkPlace = z.infer<typeof workPlaceSchema>;
 
+export const projectNamingSchema = z.object({
+  name: z.string(),
+  externalId: z.string().nullable(),
+});
+
+export type ProjectNaming = z.infer<typeof projectNamingSchema>;
+
 // A feature as allocations name it, with the meaning of its status, which decides whether it counts
 // toward over-allocation.
 export const allocatedFeatureSchema = z.object({
@@ -345,12 +352,15 @@ export const allocationsSchema = z.object({
   features: z.array(allocatedFeatureSchema),
   activities: z.array(allocatedActivitySchema),
   // The projects the work's projectIds name, with their IDs, sent to a reader who reads projects.
+  // Each with its name and ID as live, and with rejected drafts taken back, where either is
+  // another.
   projects: z
     .array(
-      z.object({
+      projectNamingSchema.extend({
         id: z.string(),
-        name: z.string(),
-        externalId: z.string().nullable(),
+        names: z
+          .object({ live: projectNamingSchema, applied: projectNamingSchema })
+          .optional(),
       }),
     )
     .optional(),

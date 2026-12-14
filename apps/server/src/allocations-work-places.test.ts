@@ -7,6 +7,7 @@
 import {
   activities,
   cyclePatterns,
+  drafts,
   features,
   projects,
   releaseStreams,
@@ -15,7 +16,7 @@ import {
 import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { builtInChoice, unique } from "./test-app.ts";
+import { addingOne, builtInChoice, unique } from "./test-app.ts";
 import {
   addActivity,
   addFeature,
@@ -221,5 +222,72 @@ describe("where allocated work sits", () => {
     expect(afterRejection.projects?.map(({ id }) => id)).toEqual(
       expect.arrayContaining([drafted.id, removed.id]),
     );
+  });
+
+  it("names a project as drafts make it, as live and with rejected drafts taken back", async () => {
+    const featureId = await allocatedFeature();
+    const renamed = await addProject([featureId]);
+    const name = unique("Fictional Renamed");
+    const changed = await test.request(
+      director.cookie,
+      "PUT",
+      `/api/projects/${renamed.id}`,
+      { name, externalId: renamed.externalId, featureIds: [featureId] },
+    );
+    expect(changed.statusCode, changed.body).toBe(200);
+    const addedName = unique("Fictional Project");
+    const added = await test.request(
+      director.cookie,
+      "POST",
+      "/api/projects",
+      addingOne({ name: addedName, featureIds: [featureId] }),
+    );
+    expect(added.statusCode, added.body).toBe(201);
+    const { projects: named } = await read(director);
+    expect(named?.find(({ id }) => id === renamed.id)).toEqual({
+      id: renamed.id,
+      name,
+      externalId: renamed.externalId,
+      names: {
+        live: { name: renamed.name, externalId: renamed.externalId },
+        applied: { name, externalId: renamed.externalId },
+      },
+    });
+    const drafted = named?.find((project) => project.name === addedName);
+    expect(drafted).toMatchObject({ externalId: null });
+    expect(drafted).not.toHaveProperty("names");
+  });
+
+  it("places work only drafted to be added, once an allocation names it, where its draft puts it", async () => {
+    const featureName = unique("Fictional Feature");
+    const added = await test.request(
+      director.cookie,
+      "POST",
+      "/api/features",
+      addingOne({ name: featureName }),
+    );
+    expect(added.statusCode, added.body).toBe(201);
+    const featureId = String(
+      added
+        .json<{ plan: { features: { id: string; name: string }[] } }>()
+        .plan.features.find(({ name }) => name === featureName)?.id,
+    );
+    await test.connection.insert(drafts).values({
+      recordType: "allocation",
+      recordId: randomUUID(),
+      action: "created",
+      fields: {
+        personId: await addPerson(),
+        plannedHireId: null,
+        featureId,
+        activityId: null,
+        months: { [month(0)]: 50 },
+      },
+    });
+    const feature = (await read(director)).features.find(
+      ({ id }) => id === featureId,
+    );
+    expect(feature).toMatchObject({ projectIds: [], target: null });
+    expect(feature).not.toHaveProperty("places");
   });
 });
