@@ -495,8 +495,8 @@ Covered by the UI test `apps/web/e2e/fill-hire-teams.test.ts`.
   - **Expected:** A notification reads "Approved", then the number of drafts, then "drafts.", such as "Approved 2 drafts."
   - **Notes:**
 
-- [ ] `77CA` Select the **Capacity** page in the left-hand menu, then the **Allocations** tab.
-  - **Expected:** The **Allocations** tab is chosen.
+- [ ] `77CA` Select the **Capacity** page in the left-hand menu, then the **People** tab.
+  - **Expected:** The **People** tab is chosen.
   - **Notes:**
 
 - [ ] `57F9` Type `Fictional mobile developer` in the search box.

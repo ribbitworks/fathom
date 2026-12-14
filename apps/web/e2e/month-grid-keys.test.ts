@@ -52,7 +52,7 @@ const countOf = async (locator: Locator, name: string) =>
 
 // The Allocations grid, with focus on its first cell.
 async function fromFirstCell(page: Page) {
-  await page.goto("/capacity?mode=allocations");
+  await page.goto("/capacity?mode=people");
   const first = grid(page).locator('tr[aria-rowindex="2"] td').first();
   await first.click();
   await expect(first).toBeFocused();
@@ -70,7 +70,7 @@ async function pressTo(page: Page, key: string, row: number, column: number) {
 }
 
 test("draws fewer cells than the grid's rows and months", async ({ page }) => {
-  await page.goto("/capacity?mode=allocations");
+  await page.goto("/capacity?mode=people");
   await expect(grid(page)).toBeVisible();
   // Its header and total at the foot aside, and its Person column and row actions.
   const rows = (await countOf(grid(page), "aria-rowcount")) - 2;
@@ -179,7 +179,7 @@ test("draws the pencil in the month cell with focus, following it", async ({
 }) => {
   // Given focus on a month the reader may allocate from, above another, with the pointer away from
   // the grid
-  await page.goto("/capacity?mode=allocations");
+  await page.goto("/capacity?mode=people");
   await expect(grid(page).locator("td[data-opens]").first()).toBeVisible();
   const [row, column] = await page.evaluate<[number, number]>(`(() => {
     const opens = new Set([...document.querySelectorAll("td[data-opens]")].map((cell) =>
@@ -251,8 +251,8 @@ async function expectRowsNumbered(page: Page, rowCount: number) {
 }
 
 for (const { tab, name } of [
-  { tab: "Allocations", name: "Allocations by month" },
-  { tab: "Feature teams", name: "Feature teams by month" },
+  { tab: "People", name: "Allocations by month" },
+  { tab: "Features", name: "Features by month" },
 ]) {
   test(`numbers the rows drawn on ${tab} as screen readers hear them, scrolled anywhere`, async ({
     page,

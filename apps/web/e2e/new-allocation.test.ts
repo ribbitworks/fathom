@@ -16,7 +16,7 @@ test.use({ storageState: signedInAs("engineeringDirector") });
 let noted = new Set<string>();
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/capacity?mode=allocations");
+  await page.goto("/capacity?mode=people");
   noted = await unpublishedKeys(page);
 });
 

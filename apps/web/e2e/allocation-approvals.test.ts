@@ -15,7 +15,7 @@ test.use({ storageState: signedInAs("engineeringDirector") });
 // The Engineering Director's change to the share of the first allocation shown, drafted and
 // published, with its work, its person and their row.
 async function publishedDraft(page: Page) {
-  await page.goto("/capacity?mode=allocations");
+  await page.goto("/capacity?mode=people");
   const grid = page.getByRole("grid", { name: "Allocations by month" });
   await expect(grid).toBeVisible();
   const noted = await unpublishedKeys(page);
