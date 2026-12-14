@@ -4,7 +4,7 @@
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import { readsSent } from "./test-requests.ts";
+import { personWhere, readsSent } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
@@ -23,12 +23,10 @@ test("reads nothing the page read as it opens on a person's details", async ({
 }) => {
   // Given People opened on a person's details
   const employeeId = "E10002";
-  const answer = await page.request.get("/api/people");
-  const { people } = (await answer.json()) as {
-    people: { preferredName: string; employeeId: string }[];
-  };
-  const person = people.find((each) => each.employeeId === employeeId);
-  if (person === undefined) throw new Error(`No one with ID ${employeeId}`);
+  const person = await personWhere(
+    page,
+    (each) => each.employeeId === employeeId,
+  );
   const reads = readsSent(page);
   await page.goto(`/people?open=${employeeId}`);
 

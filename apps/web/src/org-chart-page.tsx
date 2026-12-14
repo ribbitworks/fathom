@@ -42,6 +42,7 @@ import {
   chartViewSearch,
   chartDays,
   detailsOpened,
+  drawsSameChart,
   hiresRemoved,
   leadOf,
   findFieldId,
@@ -62,7 +63,7 @@ import {
 } from "./person-editing.tsx";
 import { useDiscardQuestion } from "./discard-question.tsx";
 import { DiscussionProvider } from "./discussion-row.tsx";
-import { leavingForms } from "./note-editing.tsx";
+import { afterNote, leavingForms } from "./note-editing.tsx";
 import { departedChoice, departedOffered } from "./people-departed.ts";
 import { PersonPanel, personPanelId } from "./person-panel.tsx";
 import { usePersonTimeline } from "./person-timeline.tsx";
@@ -188,17 +189,29 @@ export function OrgChartPage({
   const leave = (next: () => void) => {
     leavingForms([discussion.leaving], notes, question.ask, next);
   };
-  const go = (next: ChartSearch, replace: boolean) => {
-    // A timeline is of the person whose details it is under, so closes as they change, as on
-    // People.
+  // A timeline is of the person whose details it is under, so closes as they change, as on People.
+  const moveWithoutAsking = (next: ChartSearch, replace: boolean) => {
+    onSearch(
+      next.open === search.open ? next : { ...next, timeline: undefined },
+      replace,
+    );
+  };
+  const go = (next: ChartSearch, replace: boolean, then?: () => void) => {
+    const moved = () => {
+      moveWithoutAsking(next, replace);
+      then?.();
+    };
     if (next.open !== search.open) {
-      leave(() => {
-        onSearch({ ...next, timeline: undefined }, replace);
-      });
+      leave(moved);
       return;
     }
-    notes.discard();
-    onSearch(next, replace);
+    if (drawsSameChart(search, next)) {
+      moved();
+      return;
+    }
+    // Any other change to the chart closes a note, so asks about it alone: a message being written
+    // stays, since its person does.
+    afterNote(notes, question.ask, moved);
   };
   const teamsQuery = useQuery({
     ...featureTeamsQueryOn(day),
@@ -245,16 +258,8 @@ export function OrgChartPage({
     // by Employee ID, and one not on the chart is no part of it.
     chartViewSearch({ ...search, team: lead?.id }),
     (next, replace) => {
-      go(
-        {
-          person: search.person,
-          open: search.open,
-          timeline: search.timeline,
-          featureTeam: search.featureTeam,
-          ...chartAddressOf(next),
-        },
-        replace,
-      );
+      // The rest of the address stays, the note beside the details included.
+      go({ ...search, ...chartAddressOf(next) }, replace);
     },
     chartChoiceKeys,
   );
@@ -277,10 +282,15 @@ export function OrgChartPage({
     refreshes: [orgChartQuery.queryKey],
   });
   const openTeam = (id: string | undefined) => {
-    setCreating(false);
-    go({ ...search, person: undefined, featureTeam: id }, false);
+    go({ ...search, person: undefined, featureTeam: id }, false, () => {
+      setCreating(false);
+    });
   };
-  const teamActions = useFeatureTeamActions(openTeam, views.opened);
+  // A team just added shows at once, asking nothing, since the note is left as it is.
+  const teamActions = useFeatureTeamActions((id) => {
+    setCreating(false);
+    moveWithoutAsking({ ...search, person: undefined, featureTeam: id }, false);
+  }, views.opened);
   const openedTeam = teamsQuery.data?.teams.find(
     ({ id }) => id === search.featureTeam,
   );
@@ -306,7 +316,7 @@ export function OrgChartPage({
         laterDays: featureView || futureDates,
         onDay: (next: string | undefined) => {
           setCreating(false);
-          go({ ...search, day: next }, false);
+          moveWithoutAsking({ ...search, day: next }, false);
         },
       }
     : undefined;
@@ -585,8 +595,13 @@ export function OrgChartPage({
                             canAdd={featureTeamEdits.leads && show !== "live"}
                             onOpen={openTeam}
                             onNew={() => {
-                              go({ ...search, featureTeam: undefined }, false);
-                              setCreating(true);
+                              go(
+                                { ...search, featureTeam: undefined },
+                                false,
+                                () => {
+                                  setCreating(true);
+                                },
+                              );
                             }}
                           />
                         ),

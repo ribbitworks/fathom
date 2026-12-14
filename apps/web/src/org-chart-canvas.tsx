@@ -72,7 +72,8 @@ export function Chart({
   editsTeams: boolean;
   show: Show;
   search: ChartSearch;
-  onSearch: (search: ChartSearch, replace: boolean) => void;
+  // Goes to another address, then does what is given once any note being written is given up.
+  onSearch: (search: ChartSearch, replace: boolean, then?: () => void) => void;
 }) {
   const flow = useReactFlow();
   const colorScheme = useComputedColorScheme("light");
@@ -436,16 +437,21 @@ export function Chart({
         found={found}
         levels={levels}
         onFind={(id, team) => {
-          if (team && id !== null && collapsed.has(id)) {
-            setCollapsed(new Set([...collapsed].filter((one) => one !== id)));
-          }
           const person = id === null ? undefined : tree.people.get(id);
           const address =
             person === undefined ? null : chartAddressOfCard(person);
-          setFoundByName(
-            person !== undefined && address === null ? person.id : null,
-          );
-          onSearch({ ...search, person: address ?? undefined }, true);
+          onSearch({ ...search, person: address ?? undefined }, true, () => {
+            if (team && id !== null) {
+              setCollapsed((before) =>
+                before.has(id)
+                  ? new Set([...before].filter((one) => one !== id))
+                  : before,
+              );
+            }
+            setFoundByName(
+              person !== undefined && address === null ? person.id : null,
+            );
+          });
         }}
         onFindAgain={() => {
           // Choosing the person already found, perhaps hidden since, shows and centres them again.

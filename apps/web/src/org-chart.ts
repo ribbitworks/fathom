@@ -572,6 +572,17 @@ export interface ChartSearch {
   day?: string | undefined;
 }
 
+// Whether a change of the chart's address draws the same chart, naming at most another saved view,
+// as saving a view does.
+// The address holds more than the chart's own keys, such as the note open beside the details.
+export function drawsSameChart(before: object, after: object): boolean {
+  const was = new Map(Object.entries(before));
+  const now = new Map(Object.entries(after));
+  return [...new Set([...was.keys(), ...now.keys()])].every(
+    (key) => key === "view" || was.get(key) === now.get(key),
+  );
+}
+
 // How many levels of the chart are shown, counting the people at the top as the first, or all.
 export type ChartLevels = number | typeof allChartLevels;
 
