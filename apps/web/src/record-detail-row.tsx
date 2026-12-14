@@ -517,7 +517,7 @@ export function Row({
           </Group>
         )}
         {editing?.problem !== undefined && (
-          <Text id={problemId(column, scope)} c="red" size="sm" mt={4}>
+          <Text id={problemId(column, scope)} c="red" size="xs" mt={4}>
             {editing.problem}
           </Text>
         )}
