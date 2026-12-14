@@ -191,8 +191,12 @@ Covered by [REL-39](releases-manual-test.md#rel-39-a-release-is-added-to-a-sched
 **Preconditions:** Run after REL-05. Signed in with this account. **Releases** page open from the left-hand menu, then the **Schedules** tab.
 
 - [ ] `9A9D` Run Restore the Seed Data.
+  - **Expected:** After the page reloads, **Sign in** shows.
+  - **Notes:**
+
+- [ ] `6E1D` Sign in as the Team Member, `team.member@fathom.test`.
   - **Expected:**
-    - After the page reloads, the **Schedules** tab is chosen.
+    - The **Releases** page opens, with the **Schedules** tab chosen.
     - The table shows `Testing Schedule`, 'Platform', 'Patches' and 'Field Apps', in that order, under no heading.
     - 'Patches' has a yellow dot in its slot, and the yellow **Retired** box follows its name.
     - There is no **New schedule** button.

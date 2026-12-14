@@ -140,7 +140,7 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
   - **Expected:**
     - A dialog titled "Approve 8 drafts?" opens.
     - It says "Also approves the drafts these depend on:", then lists seven drafts:
-      - Three named "the cycles of Platform from" and a day, such as "the cycles of Platform from 2027-03-01".
+      - Three named "the cycles of Platform from" and a day.
       - "the release Harbor 3 in Platform" and "the release Harbor 4 in Platform".
       - The features 'Data Retention Controls' and 'Report Builder'.
   - **Notes:**
