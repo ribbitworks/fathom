@@ -258,6 +258,15 @@ export const allocatedFeatureSchema = z.object({
   teamId: z.string().nullable().optional(),
   // Set for a feature the reader can't read, named only by its kind.
   unseen: z.literal(true).optional(),
+  // Where the work sits, as drafts make it, sent for work the reader reads: the projects needing a
+  // feature or holding an activity, to a reader who reads projects; the cycle a feature targets,
+  // none in Later; and an activity's release.
+  projectIds: z.array(z.string()).optional(),
+  target: z
+    .object({ streamId: z.string(), startsOn: z.string() })
+    .nullable()
+    .optional(),
+  releaseId: z.string().optional(),
   // The feature's draft, where it renames the feature, with its live name.
   rename: recordDraftSchema
     .pick({
@@ -325,6 +334,16 @@ export const allocationsSchema = z.object({
   allocations: z.array(allocationSchema),
   features: z.array(allocatedFeatureSchema),
   activities: z.array(allocatedActivitySchema),
+  // The projects the work's projectIds name, with their IDs, sent to a reader who reads projects.
+  projects: z
+    .array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        externalId: z.string().nullable(),
+      }),
+    )
+    .optional(),
   // The planning settings' Default buffer, as approved, which the hours a work needs include; sent
   // only to a reader who sees the planning settings.
   bufferPercent: z.number().optional(),

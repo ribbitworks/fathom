@@ -9,6 +9,7 @@ import {
   startingPlanningSettings,
 } from "@fathom/shared";
 import { screen } from "@testing-library/react";
+import { streamsAnswer } from "./test-releases.ts";
 import {
   fictionalTeamMonths,
   fictionalUser,
@@ -128,6 +129,7 @@ export function openAllocations(
     "GET /api/org-chart": () => Response.json(chart),
     "GET /api/feature-teams": () => Response.json(featureTeams),
     "GET /api/planning-settings": () => Response.json(startingPlanningSettings),
+    "GET /api/release-streams": streamsAnswer([]),
     ...more,
   });
   const tabbed =

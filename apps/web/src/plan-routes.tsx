@@ -282,6 +282,10 @@ export const capacityRoute = createRoute({
         }}
         byManager={seesView("groupingByManager", access)}
         groupsByWork={permissions.includes("configuration:view")}
+        readsReleases={
+          permissions.includes("features:view") ||
+          permissions.includes("configuration:view")
+        }
         allocates={
           permissions.includes("allocations:edit") &&
           permissions.includes("personal:view")

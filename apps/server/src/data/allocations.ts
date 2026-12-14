@@ -78,6 +78,7 @@ import { projectKind } from "./project-kinds.ts";
 import { featureKind, featureNaming } from "./release-kinds.ts";
 import { text } from "./reporting.ts";
 import { readToday } from "./settings.ts";
+import { workPlaces } from "./work-places.ts";
 import {
   activitySpan,
   effortSides,
@@ -297,6 +298,7 @@ export async function readAllocations(
           : null;
       const readsPlan = readsKind(projectKind, actor);
       const ownerOf = activityOwnersCalled(state, readsPlan);
+      const places = workPlaces(state, readsPlan);
       // A work's estimate, the hours it needs, its span and its team size over it, from one version
       // of it and the records its span is read from as the side gives them.
       const effortIn = (
@@ -471,6 +473,7 @@ export async function readAllocations(
               ...(seen && seesTeams ? { teamId: teamOf(one) ?? null } : {}),
               colour: seen ? planned(one).colour : null,
               ...(seen ? effortOf("feature", one.id) : {}),
+              ...(seen ? places.feature(one.id) : {}),
             };
           }),
         activities: work
@@ -497,8 +500,11 @@ export async function readAllocations(
               ...renameOf(activityKind, state, one.id),
               ...ownerOf(one.id),
               ...effortOf("activity", one.id),
+              ...places.activity(activity),
             };
           }),
+        // Named once every feature's and activity's projects are asked for, above.
+        ...places.projects(),
         ...(settings === undefined
           ? {}
           : {

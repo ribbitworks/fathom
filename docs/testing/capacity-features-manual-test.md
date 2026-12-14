@@ -15,6 +15,7 @@ Verifies the **Features** tab of the **Capacity** page:
 
 - How its rows of features and activities by month look, and its count.
 - Its feature team headings, with each team's lead and people.
+- Its project and release headings.
 - Each month's people and shares, and how far a work falls short of its team size or goes over it.
 - The months outside a work's span, and the totals of people.
 - Keeping it to the work someone is allocated to, and that its cells can't be changed.
@@ -78,7 +79,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 **Preconditions:** **Capacity** open, with the **Features** tab chosen, the Group by menu's button reading **Group by**, nothing in the search box and no filters.
 
 - [ ] `1123` Open the Group by menu.
-  - **Expected:** It offers **None** and **Feature team**.
+  - **Expected:** It offers **None**, **Feature team**, **Project** and **Release**.
   - **Notes:**
 
 - [ ] `11E7` Select **Feature team**.
@@ -223,4 +224,36 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The page is headed **Capacity**, with **Features** chosen in its tabs.
     - The rows are features and activities.
+  - **Notes:**
+
+### FA-09: Work Grouped by Project and by Release
+
+**Account:** Engineering Director, `engineering.director@fathom.test`, the same as FA-08.
+
+**Preconditions:** **Capacity** open, with the **Features** tab chosen, the Group by menu's button reading **Group by**, nothing in the search box and no filters.
+
+- [ ] `9F3A` Select **Project** in the Group by menu.
+  - **Expected:**
+    - The button reads **Group by: Project**.
+    - The headings name each project by its ID, if it has one, then its name, such as **P-2001 Crane Control**.
+    - The last group is **No project**.
+  - **Notes:**
+
+- [ ] `9B07` Look for **Offline Sync**.
+  - **Expected:** It has a row under **P-2001 Crane Control** and another under **Clinic Booking**.
+  - **Notes:**
+
+- [ ] `9C52` Select **Release** in the Group by menu.
+  - **Expected:**
+    - The button reads **Group by: Release**.
+    - The headings name each release after its schedule, such as **Platform: Harbor 1**, with the day it ships.
+    - The last group is **No release**.
+  - **Notes:**
+
+- [ ] `9D18` Look under the heading starting **Platform: Harbor 1**.
+  - **Expected:** **Release testing** has a row there.
+  - **Notes:**
+
+- [ ] `9E6C` Select **Clear grouping** in the Group by menu.
+  - **Expected:** The button reads **Group by**, and the rows are one list.
   - **Notes:**

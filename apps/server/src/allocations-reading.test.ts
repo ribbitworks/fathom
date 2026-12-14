@@ -292,7 +292,8 @@ describe("reading", () => {
   });
 
   it("reads allocations to activities beside a feature's, naming each activity with its project", async () => {
-    const { personId, id, activityId, project } = await activityAllocation();
+    const { personId, id, activityId, project, projectId } =
+      await activityAllocation();
     const featureId = await addFeature();
     await changed({ personId, featureId, percentage: 50, from: month(0) });
     const { allocations: all, activities: named } = await read();
@@ -312,6 +313,7 @@ describe("reading", () => {
       meaning: "in-progress",
       colour: null,
       teamId: null,
+      projectIds: [projectId],
     });
   });
 

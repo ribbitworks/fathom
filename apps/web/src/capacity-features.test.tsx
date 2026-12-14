@@ -6,13 +6,21 @@
 
 import type { Allocations } from "@fathom/shared";
 import { screen, waitFor, within } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { anyMonthKey } from "./team-months.tsx";
 import {
   allocations,
   featureTeams,
   openAllocations,
+  seesAllocations,
 } from "./test-capacity.tsx";
+import {
+  fictionalRelease,
+  fictionalStream,
+  streamId,
+  streamsAnswer,
+} from "./test-releases.ts";
 import { gridNow, mobile } from "./test-support.tsx";
 
 beforeEach(() => {
@@ -176,5 +184,59 @@ describe("Capacity's Features", () => {
       expect(grid.textContent).toContain("2 people");
     });
     expect(grid.textContent).not.toContain("Lead ");
+  });
+
+  it("groups the work under each project needing it, and under the release it targets", async () => {
+    const placed: Allocations = {
+      ...staffed,
+      features: staffed.features.map((one) => ({
+        ...one,
+        projectIds: ["p-crane"],
+        target: { streamId, startsOn: "2027-01-01" },
+      })),
+      activities: staffed.activities.map((one) => ({
+        ...one,
+        projectIds: ["p-crane"],
+      })),
+      projects: [
+        { id: "p-crane", name: "Crane Control", externalId: "P-2001" },
+      ],
+    };
+    const grouped = async (grouping: string) => {
+      openAllocations(`?mode=features&grouping=${grouping}`, {
+        allocationsAnswer: () => Response.json(placed),
+        more: {
+          "GET /api/release-streams": streamsAnswer([
+            fictionalStream({ releases: [fictionalRelease()] }),
+          ]),
+        },
+      });
+      const grid = await screen.findByRole("grid", {
+        name: "Features by month",
+      });
+      await waitFor(() => {
+        expect(within(grid).getAllByRole("row").length).toBeGreaterThan(1);
+      });
+      const text = grid.textContent;
+      document.body.replaceChildren();
+      return text;
+    };
+
+    expect(await grouped("project")).toContain("P-2001 Crane Control");
+    const byRelease = await grouped("release");
+    expect(byRelease).toContain("Fictional Majors: Fictional One");
+    expect(byRelease).toContain("No release");
+  });
+
+  it("offers Release only to a reader who reads release streams", async () => {
+    openAllocations("?mode=features", {
+      permissions: seesAllocations,
+      allocationsAnswer: () => Response.json(staffed),
+    });
+    await screen.findByRole("grid", { name: "Features by month" });
+    await userEvent.click(screen.getByRole("button", { name: "Group by" }));
+    await screen.findByRole("menuitem", { name: /Feature team/u });
+    expect(screen.queryByRole("menuitem", { name: /Release/u })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: /Project/u })).toBeNull();
   });
 });

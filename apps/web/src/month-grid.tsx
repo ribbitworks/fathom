@@ -65,6 +65,8 @@ export interface MonthGridProps {
   // Whether the reader may group Allocations by what each is allocated to, whose hours tell the
   // planning settings, and so only with them.
   groupsByWork?: boolean;
+  // Whether the reader reads release streams, which name the releases Features groups by.
+  readsReleases?: boolean;
   now: string;
   view: View;
   onView: (view: View, replace?: boolean) => void;
