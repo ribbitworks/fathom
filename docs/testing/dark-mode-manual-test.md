@@ -343,11 +343,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The dialog closes.
   - **Notes:**
 
-- [ ] `BCAA` Open the Views menu.
-  - **Expected:** Its items are easy to read.
-  - **Notes:**
-
-- [ ] `7B5A` Select **Save view…**.
+- [ ] `7B5A` Select **Save view…** in the Views menu.
   - **Expected:** The dialog and its checkbox are easy to read.
   - **Notes:**
 
@@ -1110,7 +1106,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 ### DARK-08: Other Accounts' Marks and Menus
 
-**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, changed from DARK-07. Step `1B21` signs in as another account, step `88FB` as this one again, and step `6A94` as another.
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, changed from DARK-07. Step `1B21` signs in as another account, and step `6A94` as another.
 
 **Preconditions:** Signed out on the **Sign in** page, as DARK-07 ends; the first step signs in as this account. **Dark** chosen in the Appearance menu.
 

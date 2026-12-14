@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "docs/help/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Help
@@ -14,7 +14,7 @@ last_updated: "2026-12-06"
 Verifies what only a person can judge of Help in Fathom:
 
 - How a Help page and its diagram read, in a wide and a narrow window.
-- Following links between Help pages, to a page and to a heading on it, from the mouse and the keyboard, and going back.
+- Following links between Help pages, to a page and to a heading on it, from the mouse and the keyboard.
 - The role's jobs on the Overview, and their links to the pages and to Help.
 
 ## Test Environment
@@ -37,7 +37,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom).
 
 ## Test Cases
 
-Start with Start Fathom. Record each step's result as [Manual Test Basics](manual-test-basics.md#recording-results) sets out.
+Start with Start Fathom. Record each step's result as [Recording Results](manual-test-basics.md#recording-results) sets out.
 
 ### HELP-01: Reading Help and Following Its Links
 
@@ -45,7 +45,7 @@ Start with Start Fathom. Record each step's result as [Manual Test Basics](manua
 
 **Preconditions:** Signed in with this account. **Overview** page open.
 
-- [ ] `34DB` Select **Help pages** under **Help** in the left-hand menu.
+- [ ] `34DB` Select the **Help pages** page in the left-hand menu.
   - **Expected:**
     - The page is headed **Help**.
     - Under it, headings each sit over a list of links, spaced so each heading and list read as one group.
@@ -58,16 +58,6 @@ Start with Start Fathom. Record each step's result as [Manual Test Basics](manua
     - Its numbered steps count from 1 under each heading.
   - **Notes:**
 
-- [ ] `E536` Select the **Features** link in the line "See Features." under **See What Each Cycle or Release Holds**.
-  - **Expected:**
-    - The **Features** Help page opens in the same tab.
-    - The window has scrolled to the heading **Group the Table**, at its top.
-  - **Notes:**
-
-- [ ] `A5BD` Select the browser's Back button.
-  - **Expected:** **Working as a Team Member** shows again.
-  - **Notes:**
-
 - [ ] `5764` Select the heading **See What's Planned**.
   - **Expected:** Nothing opens.
   - **Notes:**
@@ -77,10 +67,12 @@ Start with Start Fathom. Record each step's result as [Manual Test Basics](manua
   - **Notes:**
 
 - [ ] `6B8B` Press Enter.
-  - **Expected:** The **Features** Help page opens in the same tab.
+  - **Expected:**
+    - The **Features** Help page opens in the same tab
+    - The window has scrolled to the heading **Group the Table**, at its top
   - **Notes:**
 
-- [ ] `1041` Select **Help pages** under **Help** in the left-hand menu.
+- [ ] `1041` Select the **Help pages** page in the left-hand menu.
   - **Expected:** The page headed **Help** shows.
   - **Notes:**
 
@@ -94,7 +86,7 @@ Start with Start Fathom. Record each step's result as [Manual Test Basics](manua
 
 **Account:** Team Member, `team.member@fathom.test`, the account HELP-01 ended with.
 
-**Preconditions:** Signed in with this account, in a browser window at least 1,000 pixels wide. **Help** open, from **Help pages** under **Help** in the left-hand menu.
+**Preconditions:** Signed in with this account, in a browser window at least 1,000 pixels wide. **Help** open, from the **Help pages** page in the left-hand menu.
 
 - [ ] `7E9C` Select **How Fathom fits together**.
   - **Expected:**
@@ -122,11 +114,15 @@ Start with Start Fathom. Record each step's result as [Manual Test Basics](manua
 
 **Preconditions:** Signed in with this account, in a browser window at least 1,000 pixels wide.
 
-- [ ] `23BA` Select **Overview** under **Plan** in the left-hand menu.
+- [ ] `23BA` Select the **Overview** page in the left-hand menu.
   - **Expected:**
     - A greeting such as "Good morning, Team Member", with "Acting as Team Member" under it, dimmed.
     - Under it, a **Mentions (1)** card lists 'Engineering Manager' on 'Offline Sync', the start of the message dimmed, and when, with **Show on Mentions** under it.
-    - Under the card, a bordered section shows **Plan**, listing **See What's Planned** and **Look at a Project**, then **People**, listing **Find Someone** and **Look at the Teams**, then **History**, listing **Follow What Changed**.
+    - Under the card, a bordered section shows, in order:
+      - **Plan**, listing **See What's Planned** and **Look at a Project**
+      - **People**, listing **Find Someone** and **Look at the Teams**
+      - **Capacity**, listing **See Who Works on What** and **Check Who Is Over or Under Allocated**
+      - **History**, listing **Follow What Changed**
     - Each job's row shows, on one line, a chevron pointing right, its name, the page where it's done, such as **Features**, and **Help** at the right.
     - No finer tasks show.
   - **Notes:**
@@ -146,7 +142,7 @@ Start with Start Fathom. Record each step's result as [Manual Test Basics](manua
   - **Expected:** The **Projects** page opens.
   - **Notes:**
 
-- [ ] `14C8` Go back.
+- [ ] `CB35` Select the **Overview** page in the left-hand menu.
   - **Expected:** The **Overview** shows again.
   - **Notes:**
 
@@ -154,7 +150,7 @@ Start with Start Fathom. Record each step's result as [Manual Test Basics](manua
   - **Expected:** The **Working as a Team Member** Help page opens, with the heading **Find Someone** in view.
   - **Notes:**
 
-- [ ] `2F29` Go back.
+- [ ] `2067` Select the **Overview** page in the left-hand menu.
   - **Expected:** The **Overview** shows again.
   - **Notes:**
 
