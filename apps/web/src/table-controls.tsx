@@ -407,6 +407,7 @@ export function ViewBar({
           <Button
             size="compact-sm"
             variant="default"
+            className={pageClasses.clearAll}
             onClick={() => {
               // The metrics stay, counting every row and adding up what they did.
               onView({
