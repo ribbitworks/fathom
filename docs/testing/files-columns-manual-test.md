@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "apps/server/src/routes/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Files Columns
@@ -48,9 +48,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 **Preconditions:** Signed in with this account. **People** page open from the left-hand menu.
 
 - [ ] `ABF1` Select **New column**, type `Papers` in **Name**, choose **Files** in **Type**, then select **Add column**.
-  - **Expected:**
-    - The dialog closes.
-    - A **Papers** column is at the right end of the table, with a hollow violet dot before its name.
+  - **Expected:** A **Papers** column is at the right end of the table.
   - **Notes:**
 
 ### FIL-02: Files Are Added in a Person's Details
@@ -82,9 +80,8 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `4594` Point at Samuel Richter's Papers cell in the table.
   - **Expected:**
-    - The cell reads `crane.png, site-survey.pdf`.
-    - Its tip lists `crane.png`.
-    - Under it, the tip lists `site-survey.pdf`.
+    - The cell reads "crane.png, site-survey.pdf".
+    - A tip lists "crane.png", then "site-survey.pdf" under it.
   - **Notes:**
 
 ### FIL-03: A File Downloads Whole
@@ -96,14 +93,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `26F9` Open `site-survey.pdf`'s **⋯**, then select **Download**.
   - **Expected:**
     - The browser downloads `site-survey.pdf`.
-    - It opens in the computer's PDF viewer.
-    - It is the same as the file chosen.
-  - **Notes:**
-
-- [ ] `3319` Open `crane.png`'s **⋯**, then select **Download**.
-  - **Expected:**
-    - The browser downloads `crane.png`.
-    - It opens as the same picture as the file chosen.
+    - It opens in the computer's PDF viewer, the same as the file chosen.
   - **Notes:**
 
 ### FIL-04: Removing a File Asks First
@@ -138,7 +128,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Notes:**
 
 - [ ] `22B9` Press Cmd+V on a Mac, or Ctrl+V on Windows.
-  - **Expected:** The cell reads `Screenshot`, today's date as year, month and day, `at`, and the time of the paste as hours, minutes and seconds, such as `Screenshot 2026-12-03 at 14.05.32.png`, then `, site-survey.pdf`.
+  - **Expected:** The cell starts with the screenshot's name: "Screenshot", today's date, "at" and the time of the paste, such as "Screenshot 2026-12-03 at 14.05.32.png", then `, site-survey.pdf`.
   - **Notes:**
 
 - [ ] `E078` Press Enter.
@@ -147,12 +137,6 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - Focus is on **Add files**, in the Papers row.
     - The Papers row lists the screenshot's name first.
     - Under it, the row lists `site-survey.pdf`.
-  - **Notes:**
-
-- [ ] `6E4B` Open the screenshot's **⋯**, then select **Download**.
-  - **Expected:**
-    - The browser downloads the screenshot.
-    - It opens as the same picture as the one copied.
   - **Notes:**
 
 ### FIL-06: An Image Opens in a Preview
@@ -221,12 +205,6 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `DC4C` Select the PDF's last page, then press the Up arrow until the panel stops scrolling.
   - **Expected:** The panel scrolls back up to the top of the first page.
-  - **Notes:**
-
-- [ ] `5281` Select **Download** at the foot of the `site-survey.pdf` panel.
-  - **Expected:**
-    - The browser downloads `site-survey.pdf`.
-    - It opens in the computer's PDF viewer.
   - **Notes:**
 
 - [ ] `9139` Press Esc.

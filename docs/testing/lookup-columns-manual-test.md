@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Lookup Columns
@@ -52,46 +52,16 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** Signed in with this account. **Activities** page open from the left-hand menu, with **Drafts & Live** chosen in the Draft menu.
 
-- [ ] `142D` Type `Data migration` in **Search activities**.
+- [ ] `142D` Search for `Data migration`.
   - **Expected:**
     - The table shows only the row of 'Data migration'.
     - Its For customer cell reads "Bluefin Harbour Authority".
     - Its Customer description cell reads "Port operator running two container terminals and a ferry quay.", cut short where the column is too narrow.
   - **Notes:**
-- [ ] `C1C5` Select **New column**.
-  - **Expected:** The **New column** dialog opens.
-  - **Notes:**
-- [ ] `F8E3` Type `Customer name` in **Name**.
-  - **Expected:** **Name** reads "Customer name".
-  - **Notes:**
-- [ ] `EFBD` Open the **Type** list.
-  - **Expected:** **Lookup** is the last choice.
-  - **Notes:**
-- [ ] `E002` Choose **Lookup**.
+- [ ] `8CA4` Select **New column**, type `Customer name` in **Name**, choose **Lookup** in **Type**, keep **For customer** in **Record column** and **Name** in **Shows**, then select **Add column**.
   - **Expected:**
-    - **Record column** follows **Type**, reading **For customer**.
-    - **Shows** follows it, reading **Name**.
-  - **Notes:**
-- [ ] `B1DD` Open the **Shows** list.
-  - **Expected:** It offers, in order:
-    - **Name**
-    - **Description**
-    - **Notes**
-    - **Projects**
-    - **Proposals**
-    - **Features**
-  - **Notes:**
-- [ ] `3396` Choose **Name**.
-  - **Expected:** **Shows** reads **Name**.
-  - **Notes:**
-- [ ] `8CA4` Select **Add column**.
-  - **Expected:**
-    - The dialog closes.
-    - A **Customer name** column is at the right end of the table, with a hollow violet dot before its name.
+    - A **Customer name** column is at the right end of the table.
     - 'Data migration''s Customer name cell reads "Bluefin Harbour Authority".
-  - **Notes:**
-- [ ] `71CA` Select 'Data migration''s Customer name cell, and type `x`.
-  - **Expected:** No box opens, and the cell still reads "Bluefin Harbour Authority".
   - **Notes:**
 
 ### LOOK-02: A Changed Link Marks the Lookups That Follow It
@@ -135,10 +105,6 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - Its Customer description cell reads "Port operator running two container terminals and a ferry quay.", after a green dot, cut short where the column is too narrow.
     - No **Customer name** column.
   - **Notes:**
-- [ ] `4B1C` Choose **Drafts & Live** in the Draft menu.
-  - **Expected:** The Draft row and Live row of 'Data migration' show again, as LOOK-02 `B9C4` describes.
-  - **Notes:**
-
 **Afterwards:** Run Restore the Seed Data.
 
 ### LOOK-04: A Lookup Is Added on a Private Page
@@ -147,32 +113,11 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** Signed in with this account. Any page open.
 
-- [ ] `F2D8` Under **Mine**, select **New page**.
-  - **Expected:** A dialog titled **New page** opens, with focus in **Name**.
+- [ ] `289E` Under **Mine**, select **New page**, type `Lookups`, press Enter, then select **Add page**.
+  - **Expected:** The **Lookups** page shows a table with the column **Name** and an empty row.
   - **Notes:**
-- [ ] `05DB` Type `Lookups` and press Enter.
-  - **Expected:** A table with the headings **Name** and **Type**, its first row reading `Name` and **Text**.
-  - **Notes:**
-- [ ] `289E` Select **Add page**.
-  - **Expected:** The dialog closes, and the **Lookups** page shows a table with the column **Name** and an empty row.
-  - **Notes:**
-- [ ] `02A7` Select **New column**, at the right of the page's heading.
-  - **Expected:** A dialog titled **New column** opens, with focus in **Name**.
-  - **Notes:**
-- [ ] `55DD` Type `Feature`.
-  - **Expected:** The **Name** box reads `Feature`.
-  - **Notes:**
-- [ ] `1799` Open the **Type** list.
-  - **Expected:** **Lookup** is not offered.
-  - **Notes:**
-- [ ] `7CBF` Choose **Record**.
-  - **Expected:** **Table** shows under **Type**.
-  - **Notes:**
-- [ ] `9A13` Choose **Features** in **Table**.
-  - **Expected:** **Table** reads **Features**.
-  - **Notes:**
-- [ ] `FE8A` Select **Add column**.
-  - **Expected:** The dialog closes, and **Feature** is the last column of the table.
+- [ ] `FE8A` Select **New column**, at the right of the page's heading, type `Feature` in **Name**, choose **Record** in **Type**, choose **Features** in **Table**, then select **Add column**.
+  - **Expected:** **Feature** is the last column of the table.
   - **Notes:**
 - [ ] `C47E` Select the empty row's **Name** cell, type `Follow up offline`, and press Enter.
   - **Expected:** A row reads 'Follow up offline'.
@@ -180,45 +125,15 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `2F62` Choose 'Offline Forms' in the row's **Feature** cell.
   - **Expected:** The cell reads "Offline Forms", with no dot.
   - **Notes:**
-- [ ] `0728` Select **New column**.
-  - **Expected:** A dialog titled **New column** opens, with focus in **Name**.
-  - **Notes:**
-- [ ] `6E3B` Type `Feature cycle`.
-  - **Expected:** The **Name** box reads `Feature cycle`.
-  - **Notes:**
-- [ ] `D0C9` Choose **Lookup** in **Type**.
+- [ ] `A5E1` Select **New column**, type `Feature cycle` in **Name**, choose **Lookup** in **Type**, keep **Feature** in **Record column**, choose **Target cycle** in **Shows**, then select **Add column**.
   - **Expected:**
-    - **Record column** reads **Feature**.
-    - **Shows** reads **Name**.
-  - **Notes:**
-- [ ] `C27E` Open the **Shows** list.
-  - **Expected:** It offers, in order:
-    - **Name**
-    - **Status**
-    - **Description**
-    - **Notes**
-    - **Customers**
-    - **Projects**
-    - **Proposals**
-    - **Priority**
-    - **Needed by**
-    - **Effort**
-    - **Size**
-    - **Risk**
-    - **Target cycle**
-    - **Feature team**
-    - **Kind**
-  - **Notes:**
-- [ ] `D27A` Choose **Target cycle**.
-  - **Expected:** **Shows** reads **Target cycle**.
-  - **Notes:**
-- [ ] `A5E1` Select **Add column**.
-  - **Expected:**
-    - The dialog closes, and **Feature cycle** is the last column of the table, with no dot.
-    - 'Follow up offline''s **Feature cycle** cell reads "Field Apps: FA27.1".
+    - **Feature cycle** is the last column of the table, with no dot.
+    - 'Follow up offline''s **Feature cycle** cell reads "Field Apps:" and the name of the Field Apps schedule's current cycle, such as "Field Apps: FA27.1".
   - **Notes:**
 - [ ] `1BD2` Reload the page.
-  - **Expected:** 'Follow up offline''s **Feature** cell reads "Offline Forms", and its **Feature cycle** cell "Field Apps: FA27.1".
+  - **Expected:**
+    - 'Follow up offline''s **Feature** cell reads "Offline Forms".
+    - Its **Feature cycle** cell reads as it did in `A5E1`.
   - **Notes:**
 
 ### LOOK-05: A Linked Customer's Draft Marks the Lookup

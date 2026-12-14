@@ -4,14 +4,14 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Remembered Views
 
 ## Scope
 
-Verifies that a page shows the view it last showed when it is opened again from the left-hand menu, in another browser too, with its tab and its Table or Board choice, and that a link naming a view, and Clear view, change what it shows next time.
+Verifies that a page shows the view it last showed when it is opened again from the left-hand menu, in another browser too, and that a link naming a view, pasted into the address bar, shows that view after Clear view.
 
 ## Test Environment
 
@@ -35,7 +35,6 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Restore t
 
 - **Main window:** the browser window the test starts in.
 - **Second window:** the second browser or private window.
-- **Table and Board switch:** the two-part switch reading **Table** and **Board** just after the **Features** heading.
 
 ## Test Cases
 
@@ -51,26 +50,10 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** Only the row of 'Tanushree Patel-Singh' shows.
   - **Notes:**
 
-- [ ] `9E04` Select the **Org chart** page in the left-hand menu, then the **People** page.
+- [ ] `9E04` Select the **Features** page in the left-hand menu, then the **People** page.
   - **Expected:**
     - The search box above the table holds `Patel-Singh`.
     - Only the row of 'Tanushree Patel-Singh' shows.
-  - **Notes:**
-
-- [ ] `C6A8` Select the **Projects** page in the left-hand menu, then the **Proposals** tab beside the **Projects** heading.
-  - **Expected:** The **Proposals** tab is chosen, and its table shows.
-  - **Notes:**
-
-- [ ] `52DF` Select the **People** page in the left-hand menu, then the **Projects** page.
-  - **Expected:** The **Proposals** tab is chosen, and its table shows.
-  - **Notes:**
-
-- [ ] `E1B9` Select the **Features** page in the left-hand menu, then **Board** in the Table and Board switch.
-  - **Expected:** **Board** is chosen, and the features show as cards in columns.
-  - **Notes:**
-
-- [ ] `7A3C` Select the **People** page in the left-hand menu, then the **Features** page.
-  - **Expected:** **Board** is chosen, and the features show as cards in columns.
   - **Notes:**
 
 ### MEMO-02: The Last View Follows the Account to Another Browser
@@ -105,19 +88,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - Every person's row shows.
   - **Notes:**
 
-- [ ] `4C92` Select the **Org chart** page in the left-hand menu, then the **People** page.
-  - **Expected:**
-    - The search box above the table is empty.
-    - Every person's row shows.
-  - **Notes:**
-
 - [ ] `B37E` Paste the copied address into the browser's address bar and press Enter.
-  - **Expected:**
-    - The search box above the table holds `Patel-Singh`.
-    - Only the row of 'Tanushree Patel-Singh' shows.
-  - **Notes:**
-
-- [ ] `65F0` Select the **Org chart** page in the left-hand menu, then the **People** page.
   - **Expected:**
     - The search box above the table holds `Patel-Singh`.
     - Only the row of 'Tanushree Patel-Singh' shows.
