@@ -155,10 +155,10 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-08-the-change
   - **Notes:**
 
 - [ ] `AD30` Search for `Payments tester`.
-  - **Expected:** One row is listed, named 'Payments tester'.
+  - **Expected:** 'Payments tester' is listed under 'Payments core', and again under **No feature team** for the months after its allocation ends, each row with its own **Total, person-months** row.
   - **Notes:**
 
-- [ ] `1F82` Look along the row from its first month to the right.
+- [ ] `1F82` Look along the row under 'Payments core' from its first month to the right.
   - **Expected:**
     - The cells before the month noted in step `4CD5` are empty.
     - For six months from that month, cells list a feature with "100%".
