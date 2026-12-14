@@ -43,12 +43,24 @@ export function runnerSpeed(actions, reference) {
   return speeds;
 }
 
+// How a change stands against its reference at the runner's speed: within it; above it while the
+// base is above it too, by less than is allowed, so the change is held to its base instead, as a slow
+// runner reads both alike; or above it. A base past its reference fails every change, so small rises
+// can't pile up past one allowance.
+export function againstReference(before, after, expected) {
+  if (expected === undefined || !isPast(after, expected, noticeable))
+    return "within";
+  return before > expected && !isPast(before, expected, noticeable)
+    ? "base above"
+    : "above";
+}
+
 // An action the base already takes over its budget on is held only to being no slower, so a change
-// isn't failed for what was slow before it. Against its reference, at the runner's speed, it is held
-// however small each step from its base, so small rises can't pile up.
+// isn't failed for what was slow before it.
 export function judge({ name, budget, base, head }, expected) {
   const before = median(base);
   const after = median(head);
+  const standing = againstReference(before, after, expected);
   return {
     name,
     budget,
@@ -56,8 +68,8 @@ export function judge({ name, budget, base, head }, expected) {
     after,
     expected,
     slower: isPast(after, before, noticeable),
-    aboveReference:
-      expected !== undefined && isPast(after, expected, noticeable),
+    aboveReference: standing === "above",
+    baseAboveReference: standing === "base above",
     overBudget: isPast(after, budget, budgetMargin) && before <= budget,
     baseOverBudget: before > budget,
   };
@@ -106,6 +118,7 @@ function outcome({
   overBudget,
   unreferenced,
   baseOverBudget,
+  baseAboveReference,
 }) {
   const words = [
     ...(slower ? ["slower"] : []),
@@ -114,7 +127,13 @@ function outcome({
     ...(unreferenced ? ["no reference"] : []),
   ];
   if (words.length > 0) return `**Fails:** ${words.join(", ")}`;
-  return baseOverBudget ? "Passes; the base is over budget" : "Passes";
+  const notes = [
+    ...(baseAboveReference
+      ? ["level with the base, which is above its reference"]
+      : []),
+    ...(baseOverBudget ? ["the base is over budget"] : []),
+  ];
+  return ["Passes", ...notes].join("; ");
 }
 
 export function report(verdicts, speeds) {
