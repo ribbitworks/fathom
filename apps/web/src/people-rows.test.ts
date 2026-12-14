@@ -334,6 +334,36 @@ describe("a count of people, then of planned hires", () => {
     expect(peopleFirst(isHire, given, peopleHidden)).toEqual(expected);
   });
 
+  it.each([
+    [
+      "both, when both are shown",
+      rows(4, 1),
+      { people: "4 of 14 people", rest: " and 1 of 2 planned hires" },
+    ],
+    [
+      "people alone, when no planned hire is shown",
+      rows(6, 0),
+      { people: "6 of 14 people", rest: "" },
+    ],
+    [
+      "planned hires alone, when no one is shown",
+      rows(0, 1),
+      { people: "", rest: "1 of 2 planned hires" },
+    ],
+  ])(
+    "counts those shown of all while something narrows the rows: %s",
+    (_, shown, expected) => {
+      expect(peopleFirst(isHire, rows(14, 2), false, shown)).toEqual(expected);
+    },
+  );
+
+  it("names the people shown of all, with people hidden, though none is shown", () => {
+    expect(peopleFirst(isHire, rows(14, 2), true, rows(0, 1))).toEqual({
+      people: "0 of 14 people",
+      rest: " and 1 of 2 planned hires",
+    });
+  });
+
   it("joins them for Metrics and the count above a table", () => {
     expect(peopleAndHires(isHire)(rows(150, 6))).toBe(
       "150 people and 6 planned hires",

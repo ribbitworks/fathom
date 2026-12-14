@@ -468,6 +468,7 @@ export function PeoplePage({
             teamColourOf={teamColourOf}
             day={shownDay ?? opened}
             count={countOn}
+            countNarrowed={countOn}
             hiddenRows={query.data.hiddenRows}
             dataClasses={access.dataClasses}
             withDrafts={withDrafts}

@@ -41,10 +41,16 @@ export function usePeopleDay({
     setShownDay(day);
   }
   const hiddenRows = query.data?.hiddenRows;
-  // The rows hidden from the role are people, so they are said after the count of people.
+  // The rows hidden from the role are people, so they are said after the count of people. Given
+  // the rows shown, it counts those shown of all.
   const countOn = useCallback(
-    (rows: readonly Person[]) => {
-      const counted = peopleFirst(isHire, rows, hiddenRows !== undefined);
+    (rows: readonly Person[], shown?: readonly Person[]) => {
+      const counted = peopleFirst(
+        isHire,
+        rows,
+        hiddenRows !== undefined,
+        shown,
+      );
       return (
         <>
           {counted.people}
