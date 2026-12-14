@@ -37,14 +37,14 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Reset the
 
 [Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses. This test adds:
 
-- **Mentor cell:** a cell in the **Mentor** column, which LINK-01 adds at the right end of the People table; scroll right to reach it.
-- **For project cell:** a cell in the **For project** column, which LINK-07 adds at the right end of the Features table; scroll right to reach it.
+- **Mentor cell:** a cell in the **Mentor** column, which RECORD-01 adds at the right end of the People table; scroll right to reach it.
+- **For project cell:** a cell in the **For project** column, which RECORD-07 adds at the right end of the Features table; scroll right to reach it.
 
 ## Test Cases
 
 Run the test cases in order. Start with Start Fathom, then Reset the Database. Record each step's result as [Manual Test Basics](manual-test-basics.md#recording-results) sets out.
 
-### LINK-01: A Person Is Linked From the Keyboard
+### RECORD-01: A Person Is Linked From the Keyboard
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`; the first test case.
 
@@ -66,11 +66,11 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:** The cell reads "Lorenza Thiel", with a hollow violet dot before it.
   - **Notes:**
 
-### LINK-02: A Linked Name Opens the Person
+### RECORD-02: A Linked Name Opens the Person
 
-**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as LINK-01.
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as RECORD-01.
 
-**Preconditions:** As LINK-01, with 'Samuel Richter' linked.
+**Preconditions:** As RECORD-01, with 'Samuel Richter' linked.
 
 - [ ] `197D` Open 'Samuel Richter''s details from the row's details button.
   - **Expected:** Under **Columns**, **Mentor** reads "Lorenza Thiel", as a link.
@@ -79,21 +79,21 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:** The details panel shows 'Lorenza Thiel''s details.
   - **Notes:**
 
-### LINK-03: A Feature Is Linked, and Its Name Opens It
+### RECORD-03: A Feature Is Linked, and Its Name Opens It
 
-Covered by [LINK-02](#link-02-a-linked-name-opens-the-person), and proved by automated tests in `apps/web/e2e/link-columns.test.ts`.
+Covered by [RECORD-02](#record-02-a-linked-name-opens-the-person), and proved by automated tests in `apps/web/e2e/link-columns.test.ts`.
 
-### LINK-04: An Activity's Linked Feature Opens on Features
+### RECORD-04: An Activity's Linked Feature Opens on Features
 
-Covered by [LINK-06](#link-06-an-activitys-linked-customer-opens-on-projects), and proved by automated tests in `apps/web/src/people-linked-records.test.tsx` and `apps/web/src/record-links.test.ts`.
+Covered by [RECORD-06](#record-06-an-activitys-linked-customer-opens-on-projects), and proved by automated tests in `apps/web/src/people-linked-records.test.tsx` and `apps/web/src/record-links.test.ts`.
 
-### LINK-05: A Person's Linked Feature Opens on Features
+### RECORD-05: A Person's Linked Feature Opens on Features
 
-Proved by automated tests in `apps/web/src/people-linked-records.test.tsx`, `apps/web/src/projects-page-column-dialog.test.tsx` and `apps/web/e2e/link-columns.test.ts`; following a link to another page is covered by [LINK-06](#link-06-an-activitys-linked-customer-opens-on-projects).
+Proved by automated tests in `apps/web/src/people-linked-records.test.tsx`, `apps/web/src/projects-page-column-dialog.test.tsx` and `apps/web/e2e/link-columns.test.ts`; following a link to another page is covered by [RECORD-06](#record-06-an-activitys-linked-customer-opens-on-projects).
 
-### LINK-06: An Activity's Linked Customer Opens on Projects
+### RECORD-06: An Activity's Linked Customer Opens on Projects
 
-**Account:** Product Manager, `product.manager@fathom.test`, changed from LINK-02.
+**Account:** Product Manager, `product.manager@fathom.test`, changed from RECORD-02.
 
 **Preconditions:** Signed in with this account. **Activities** page open from the left-hand menu, after Search for `Data migration`.
 
@@ -106,9 +106,9 @@ Proved by automated tests in `apps/web/src/people-linked-records.test.tsx`, `app
     - The details panel shows 'Bluefin Harbour Authority''s details.
   - **Notes:**
 
-### LINK-07: A Feature's Linked Project Shows Its Project ID
+### RECORD-07: A Feature's Linked Project Shows Its Project ID
 
-**Account:** Product Manager, `product.manager@fathom.test`, the same as LINK-06.
+**Account:** Product Manager, `product.manager@fathom.test`, the same as RECORD-06.
 
 **Preconditions:** Signed in with this account. **Features** page open from the left-hand menu.
 
