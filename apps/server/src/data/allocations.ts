@@ -4,9 +4,7 @@
 // what share of their month. Part of the data access layer.
 
 import {
-  allocations,
   type Database,
-  drafts,
   featureTeams,
   listItems,
   people,
@@ -34,20 +32,16 @@ import {
   withChange,
   type WorkEffort,
 } from "@fathom/shared";
-import { and, eq, inArray, or, sql } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { type Actor, requirePermission, requireView } from "../access.ts";
 import { BadRequestError, ConflictError, NotFoundError } from "../errors.ts";
-import { type Change, changesBetween, type Transaction } from "./changes.ts";
+import type { Transaction } from "./changes.ts";
 import { kindMakers } from "./record-makers.ts";
 import { planDiscardRule } from "./record-discards.ts";
 import type { Recorded } from "./draft-records.ts";
 import { editorsOf, sharedVersion } from "./draft-makers.ts";
-import {
-  allocationFields,
-  allocationKind,
-  workOf,
-} from "./allocation-kinds.ts";
+import { allocationKind, workOf } from "./allocation-kinds.ts";
 import { type HireFacts, hiresOf } from "./hire-reads.ts";
 import { currentOn, employedMonths, type Employment } from "./people-reads.ts";
 import { planningColour } from "./planning-colours.ts";
