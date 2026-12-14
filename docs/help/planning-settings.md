@@ -76,7 +76,7 @@ You're done when the setting shows its value from before the change.
 - **Week starts on** is the first day of the organization's week.
 - **Default focus** is the share of a person's time that goes to feature work at all, after meetings, support and the like.
 - **Default buffer** is a percentage added to a feature's effort before forecasting. The effort entered stays as it is.
-- Focus and buffer set the hours on **Capacity**'s **Allocations** grouped by **Allocated to**, **Team size** on **Features** and **Activities**, and every **Calculated team size** and **Calculated end date** column.
+- Focus and buffer set the hours on **Capacity**'s **People** grouped by **Allocated to**, **Team size** on **Features** and **Activities**, and every **Calculated team size** and **Calculated end date** column.
 - **A yellow dot** marks a setting a draft changes, with the live value under it after a green dot. **Draft**, above **Working time**, chooses how drafts show.
 
 ## Where Changes Go

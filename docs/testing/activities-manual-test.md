@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/pages/activities.md", "docs/design/pages/capacity.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Activities
@@ -207,8 +207,8 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** Signed in with this account.
 
-- [ ] `795E` Select the **Capacity** page in the left-hand menu, then the **Allocations** tab.
-  - **Expected:** The **Allocations** tab is chosen.
+- [ ] `795E` Select the **Capacity** page in the left-hand menu, then the **People** tab.
+  - **Expected:** The **People** tab is chosen.
   - **Notes:**
 
 - [ ] `F941` Type `Depot rollout` in the search box.

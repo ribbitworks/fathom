@@ -4,7 +4,7 @@ category: "Domain"
 audience: "Contributors"
 applies_to: ["packages/shared/src/**", "packages/db/**", "apps/server/src/**"]
 dependencies: ["docs/product/domain.md", "docs/product/roles.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Fathom: Domain Model
@@ -53,7 +53,7 @@ A feature needs none of these links: one with no project or proposal is an idea 
 - **Drafts and access:** every change but its colour is a draft, made with Edit Features and releases and approved with Approve Features, and activities are seen with View Features, whether an activity belongs to a release or a project.
 - **Moving:** an activity moves to another release or project as a draft, clearing the one it had; the server refuses one that names neither or both.
 - **Removing:** an activity someone is allocated to can't be removed, as a feature can't, and a project or release with activities can't be removed yet ([issue #207](https://github.com/ribbitworks/fathom/issues/207)).
-- **Built so far:** activities are kept, drafted and shown on the [Activities page](pages/activities.md) and in their project's and release's details, and Capacity shows and counts allocations to them beside features'; the [fictional data](development-setup.md#fictional-data) has some, with allocations. An activity is picked beside the features when allocating from a row's menu on Capacity's Allocations.
+- **Built so far:** activities are kept, drafted and shown on the [Activities page](pages/activities.md) and in their project's and release's details, and Capacity shows and counts allocations to them beside features'; the [fictional data](development-setup.md#fictional-data) has some, with allocations. An activity is picked beside the features when allocating from a row's menu on Capacity's People.
 
 ### Proposal
 
@@ -328,7 +328,7 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
   - **Changing:** its type is fixed once it is added. It can be made required only once every record has a value, and single-choice only once none has several. Its list cannot change while it has values.
 - **Column order:** A table's own order of its columns, built-in and custom alike, which every view starts from. A view may hold an order of its own.
 - **Saved view:** A table's view saved under a name, with the table it belongs to, one of a fixed set or a [private page's](#private-pages), the user who saved it, and whether it is personal to them or shared.
-  - **What it holds:** the table's search, filters, sort, what its Draft menu shows, the columns its metrics break down by and the one they add up (or Nothing), kept with or without a breakdown, its grouping, the columns it hides, and its page's own choices, such as the schedule the Features Board shows. On People and the Org chart it may also keep the day it opens on, and on Capacity's Feature teams and Allocations the month, as its first day.
+  - **What it holds:** the table's search, filters, sort, what its Draft menu shows, the columns its metrics break down by and the one they add up (or Nothing), kept with or without a breakdown, its grouping, the columns it hides, and its page's own choices, such as the schedule the Features Board shows. On People and the Org chart it may also keep the day it opens on, and on Capacity's People and Features the month, as its first day.
   - **Name:** unique, ignoring letter case, among the table's shared views and among each user's personal views on it.
   - **Sensitivity:** that of the most sensitive column it filters, sorts, breaks down, adds up, or groups by, and of the data its grouping needs. A People view may also filter on drafts, which is General, since each user is sent only the drafts they may see.
 - **Last view:** The view an account last showed on a page with a Views menu, one for each account and page.

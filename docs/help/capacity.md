@@ -1,20 +1,20 @@
 # Capacity
 
-**Capacity** is about who works where and how much feature work people can deliver. It has two tabs, beside the heading:
+**Capacity** is about who works where and how much feature work people can deliver. It has two tabs, beside the heading, each named for its rows:
 
-- **Feature teams** shows who is on which feature team, month by month.
-- **Allocations** shows what each person and planned hire works on, month by month, and how much of their month it takes.
+- **People** shows what each person and planned hire works on, month by month, and how much of their month it takes.
+- **Features** shows who works on each feature and activity, month by month, and whether it has the people it needs.
 
 If your role sees the planning settings, a **Planning settings** link at the right of the heading opens them. See [Planning settings](planning-settings.md).
 
 ## What to Know First
 
-- **Feature teams:** a feature team is a group that works on features together, whoever its members report to. Someone is on a team in each month they're allocated to one of its features or activities, so **Feature teams** follows **Allocations**.
+- **Feature teams:** a feature team is a group that works on features together, whoever its members report to. Someone is on a team in each month they're allocated to one of its features or activities.
 - **Allocations:** an allocation is the share of someone's month planned for one feature, or one activity of a project or release, such as 50%. An activity is work that isn't a feature, such as data migration.
 - **Planned hires:** a planned hire is a job you plan to fill. It has a row like a person's, so the work planned for it shows too.
 - **Person-months:** a person-month is one person's work for a month. The planning settings decide how many hours and days that is.
-- **Who sees which tab:** your role decides which tabs you see. If it sees only one, that tab shows alone, with no tabs above it.
-- **No tabs:** if your role sees none of the tabs, you don't have the page. See [Pages](pages.md) for the permissions each tab needs.
+- **Team size:** how many people a feature's or activity's effort needs over its span, as **Features** and **Activities** show it. It shows only if your role sees the planning settings.
+- **Who sees the page:** both tabs need the same permissions. If your role lacks them, you don't have the page. See [Pages](pages.md) for the permissions.
 - **Drafts:** a change to someone's allocations is a draft. Nobody else sees it until you submit it from **Private** in the top bar, and it takes effect once it's approved.
 
 See [Drafts](drafts.md) for more.
@@ -23,22 +23,25 @@ See [Drafts](drafts.md) for more.
 
 ### Choose a Tab
 
-Select **Feature teams** or **Allocations** beside the heading. The page opens on the tab you used last.
+Select **People** or **Features** beside the heading. The page opens on the tab you used last.
 
 You're done when the tab you chose is underlined.
 
 ### Move Through the Months
 
-**Feature teams** and **Allocations** have the same table: a row for each person and planned hire, and a column for each month. It holds whole quarters, from the quarter a year back to the quarter eleven months ahead. It opens with the current month second, after last month, and the current month's heading is underlined in red.
+**People** and **Features** have the same months: a column for each month, with a row for each person and planned hire on **People**, and for each feature and activity on **Features**. It holds whole quarters, from the quarter a year back to the quarter eleven months ahead. It opens with the current month second, after last month, and the current month's heading is underlined in red.
 
 - To scroll to a quarter, select it in the strip above the table. To move a quarter at a time, use **‹** and **›**.
 - The quarters in view are tinted, and the current one is underlined. The quarter you chose stays filled blue until you scroll somewhere else.
 - From the keyboard, press Tab to reach the strip's quarters, and the arrow keys to move between them. Press Enter or Space to choose the quarter you're on.
 - To go back to the current month, select **Today**, at the end of the strip.
 
-The count after **Group by**, such as **Apr 2027: 137 people, 10 planned hires**, is for one month: the one you moved to, second in view, whose heading is filled blue. It counts the people working that month and the planned hires expected by then, and changes as you scroll.
+The count after **Group by** is for one month: the one you moved to, second in view, whose heading is filled blue.
 
-While a filter, a search or a month's own filter narrows the rows, the count says how many of that month's people and planned hires are shown, such as **Apr 2027: 6 of 137 people**, leaving out planned hires when none are shown. The rows stay the same as you scroll, so someone who has left by the month counted stays listed but isn't counted. Someone listed under two groups is counted once.
+- **On People:** such as **Apr 2027: 137 people, 10 planned hires**. It counts the people working that month and the planned hires expected by then, and changes as you scroll.
+- **On Features:** such as **Apr 2027: 21 features, 10 activities**. It counts every row, whatever its span.
+
+While a filter, a search or a month's own filter narrows the rows, the count says how many are shown, such as **Apr 2027: 6 of 137 people**, leaving out planned hires when none are shown. The rows stay the same as you scroll, so someone who has left by the month counted stays listed but isn't counted. Someone listed under two groups is counted once.
 
 You're done when the month you want is second in view.
 
@@ -47,13 +50,13 @@ You're done when the month you want is second in view.
 The table starts as one list. To put the rows under headings:
 
 1. Select **Group by**.
-1. Choose **Manager** or **Feature team**, or, on **Allocations**, **Allocated to**.
+1. On **People**, choose **Manager**, **Feature team** or **Allocated to**. On **Features**, choose **Feature team**.
 
 To turn the headings round, select **Group by** again, and choose **Z to A**. The heading for none, such as **No manager**, then comes first.
 
 To show one list again, choose **Clear grouping**, at the end of the menu, or **None** under **Group by**.
 
-On **Allocations**, grouped by **Manager**, someone who changed manager has a row under each one, holding only the months they reported to them. Grouped by **Feature team**, someone has a row under each team they're on, and one under **No feature team** for any months they're on none. Each group ends with a total row.
+On **People**, grouped by **Manager**, someone who changed manager has a row under each one, holding only the months they reported to them. Grouped by **Feature team**, someone has a row under each team they're on, and one under **No feature team** for any months they're on none. Each group ends with a total row.
 
 Grouped by **Allocated to**, each feature or activity is a heading, an activity's naming its project or release, and someone has a row under each one they're allocated to, showing it alone; those allocated to nothing come last, under **Not allocated**. The heading reads its hours:
 
@@ -73,26 +76,53 @@ Work with no estimate reads **Allocated** alone.
 
 Each group ends with an **Allocated** row, the hours it's given each month. A row for one feature or activity holds part of someone's month, so it marks no **Over** or **Under**; the **Over** and **Under** choices still keep someone's rows by their whole month.
 
-On **Feature teams**, someone on two feature teams has a row under each team. Grouped by **Manager**, each person is under the manager they report to today. **Manager** is offered only to roles that see Confidential data, since a later month's manager can be a reorganization not yet announced.
+**Manager** is offered only to roles that see Confidential data, since a later month's manager can be a reorganization not yet announced.
+
+On **Features**, grouped by **Feature team**, each feature and activity is under its team, and work with no team comes last, under **No feature team**. Each team's heading names its lead and how many people are on its work this month. Each group ends with a **Total, people** row.
 
 You're done when the rows show under the headings you chose.
 
 ### Find People
 
+On **People**:
+
 - To find people by name, type in the search box. You can also type a team's, a feature's or an activity's name, such as `Payments core`, `Checkout` or `Data migration`, to find everyone on it in any month.
-- To filter one month by team, feature or activity, open that month's column menu, select **Filter…**, and pick them.
-- To see only who is over or under, on **Allocations**, select **Views**, then **Over** or **Under**. They keep the rows **Over**, or **Under** or **Not allocated**, in the current month or any later month in the table.
-- To see only who has work allocated outside their employment, on **Allocations**, select **Views**, then **Warnings**.
+- To filter one month by feature or activity, open that month's column menu, select **Filter…**, and pick them.
+- To see only who is over or under, select **Views**, then **Over** or **Under**. They keep the rows **Over**, or **Under** or **Not allocated**, in the current month or any later month in the table.
+- To see only who has work allocated outside their employment, select **Views**, then **Warnings**.
 - To see who is either over or under, choose both. To turn one off, select it again.
-- To see only who is on some teams, features or activities in any month, select the button after the search box, and pick them. The button is **Feature teams** on the **Feature teams** tab, and **Allocations** on **Allocations**.
-- To see who has none in any month, pick **No feature team** or **Not allocated** there.
-- With teams, features or activities picked, the months you scroll to don't change the rows. To clear what you picked, select the **×** on its pill.
+- To see only who is allocated to some features or activities in any month, select **Allocations**, the button after the search box, and pick them. To see who has none in any month, pick **Not allocated** there.
+
+With features or activities picked, the months you scroll to don't change the rows. To clear what you picked, select the **×** on its pill.
 
 You're done when the table shows the people you're looking for.
 
+### Find a Feature's People
+
+On **Features**:
+
+- To find a feature or activity, type its name in the search box, **Search features and activities**.
+- To see only the work some people are allocated to in any month, select **People**, the button after the search box, and pick them. The pill names them, such as **Allocated: Casey Fictional**.
+- To see the work nobody is allocated to in any month, pick **Nobody allocated** there.
+
+To clear what you picked, select the **×** on its pill.
+
+You're done when the table shows the work you're looking for.
+
+### See Whether Work Is Short of People
+
+1. Select **Features** beside the heading.
+1. Find the feature or activity's row.
+1. Read the month's cell: each person or planned hire allocated that month, with their share, such as **Casey Fictional 50%**.
+1. Read the cell's last line, in red: **Short** or **Over**, with how far in people, such as **Short −0.4**. Point at it to see the team size and the people allocated, such as "Team size 2.1, 2.0 allocated".
+
+A cell with no last line has the people its team size needs, or the work is done or cancelled, or has no team size. Short and Over show only if your role sees the planning settings.
+
+You're done when you know who is on the work and whether it's short.
+
 ### Keep a View of the Table
 
-To come back to a tab as you've set it up, with its grouping and search, save it as a view. Each of **Feature teams** and **Allocations** has views of its own.
+To come back to a tab as you've set it up, with its grouping and search, save it as a view. Each of **People** and **Features** has views of its own.
 
 1. Set up the table the way you want it.
 1. Select **Views**, the last button after the search box.
@@ -112,21 +142,25 @@ You're done when the **Views** button shows the view's name.
 1. If Fathom asks first, select **Export**. It asks when the months hold Personal or Confidential data: people's start and end dates, and the hiring plan when planned hires are in the file.
 1. Choose where to save it, if your browser asks.
 
-The file has a row per person and planned hire, and a column per month of the grid. A month names the person's feature teams, or what they're allocated to with its share, such as Checkout 50%, and starts with Not employed in a month outside their employment. You're done when the file is saved. See [People](people.md#export-people) for the rest of what a file holds.
+The file has a row per row of the grid, and a column per month.
+
+- **People:** a month names what the person is allocated to with its share, such as Checkout 50%, and starts with Not employed in a month outside their employment.
+- **Features:** a month names each person allocated with their share, such as Casey Fictional 50%, and starts with Outside its span in a month outside the work's span.
+ You're done when the file is saved. See [People](people.md#export-people) for the rest of what a file holds.
 
 ### Put Someone on a Feature Team
 
-You put someone on a team by allocating them to one of its features or activities. Once the allocation is approved, the team shows in their cells on **Feature teams** for each month the allocation holds. To take them off, end the allocation.
+You put someone on a team by allocating them to one of its features or activities, on **People**. Once the allocation is approved, they show in that work's row on **Features**, and under the team on **People** grouped by **Feature team**, for each month the allocation holds. To take them off, end the allocation.
 
-You can't change **Feature teams** itself: its cells follow the allocations. See [Allocate Someone](capacity.md#allocate-someone).
+You can't change **Features** itself: its cells follow the allocations. See [Allocate Someone](capacity.md#allocate-someone).
 
-You're done when the team shows in the person's cells on **Feature teams**.
+You're done when the person shows in the work's cells on **Features**.
 
 ### Allocate Someone
 
 If your role allocates people, such as an Engineering Manager or Director:
 
-1. In **Allocations**, point at the person's cell in the month to start from, and select its pencil, or select the cell and press Enter. To start from the current month instead, select the row's **⋯**, then **New allocation**.
+1. In **People**, point at the person's cell in the month to start from, and select its pencil, or select the cell and press Enter. To start from the current month instead, select the row's **⋯**, then **New allocation**.
 1. The form opens beside the table, with the person filled in.
 1. Under **Work**, choose a feature or an activity. Features come first, then activities, each with its feature team under it, and an activity's release or project first.
 1. Under **Percentage**, choose the share of each month it takes. It starts at **100%**.
@@ -142,7 +176,7 @@ You're done when the work shows in the row's months, with a dot for your draft.
 
 If your role allocates people:
 
-1. In **Allocations**, select the feature or activity's name in a month's cell, or select the row's **⋯**, then **Show details of** it. Its details open beside the table, with each run of months and its percentage under **Months**.
+1. In **People**, select the feature or activity's name in a month's cell, or select the row's **⋯**, then **Show details of** it. Its details open beside the table, with each run of months and its percentage under **Months**.
 1. To change it, select **Change**. The form starts from the current month, on the run in force then. Choose another **Percentage**, or type other months under **From** and **To (optional)**, then select **Save**. The months before and after the ones you give keep their percentage.
 1. To end it, select **End**, type the last month it holds under **Last month**, then select **End**. To take the work off altogether, type the month before its first one.
 
@@ -152,7 +186,7 @@ You're done when the row's months show the change, with a dot for your draft.
 
 If your role approves allocations, such as the Engineering Director:
 
-1. In **Allocations**, select a row's **⋯**, then **Approve draft…** or **Reject draft…**. With one allocation drafted, the item names its work, such as **Approve Checkout's draft…**; with several, it decides them all.
+1. In **People**, select a row's **⋯**, then **Approve draft…** or **Reject draft…**. With one allocation drafted, the item names its work, such as **Approve Checkout's draft…**; with several, it decides them all.
 1. If your role allocates people too, you can decide one allocation alone: open its details from its line, select the **⋯** at their top, then **Approve draft…** or **Reject draft…**.
 1. To approve every allocation draft shown, open the **Draft** menu, then **Approve** and the number of drafts.
 1. In the dialog, select **Approve**, or give your reason and select **Reject**.
@@ -173,21 +207,14 @@ You're done when the cell shows its value from before the change.
 
 ## Marks and Terms
 
-### In Feature Teams
-
-- **A team in a cell** shows its name after a small square in its colour, or with no square when it has none. Point at a name to see all of it.
-- **Shaded months** come before someone started or after they left. Point at one, or move to it, to see why.
-- **Planned hires** have rows too. A hire's cells name the teams whose work it's allocated to, as a person's do. Months before it's expected are shaded.
-- **No feature team**, when grouped by **Feature team**, heads the people who are on no team in all the months shown.
-- **No manager**, when grouped by **Manager**, heads the people who report to nobody today.
-
-### In Allocations
+### In People
 
 - **A line in a cell** names a feature or an activity, after a small square in its own colour, or else its feature team's, and the share of the month it takes, such as **50%**. Point at the name to see all of it, with an activity's project or release, such as **General (Crane Control)**.
 - **Over**, in red, ends a month whose allocations add up to more than 100%, with how much more at the right, such as **+25%**. **Under**, in red, ends one under 100%, with how much less, such as **−90%**.
 - **Not allocated**, in red, ends a month with nothing allocated. A month at exactly 100% has no last line.
 - **Over**, **Under** and **Not allocated** show from the current month on, and features and activities whose status means Possible don't count. Point at **Over** or **Under** to see the month's total.
 - **An earlier month** has no last line, though the totals still count everyone who could be allocated then, a planned hire from the month it was expected included. A cell with nothing allocated is blank, and counts as **0 of 1**.
+- **Shaded months** come before someone started or after they left. Point at one, or move to it, to see why.
 - **Left** or **Not started**, in a red box after a line's name, marks work allocated in a shaded month outside someone's employment: **Left** after their last month, **Not started** before their first, or a planned hire's expected month. The line is greyed and doesn't count in the totals. Point at the box to see the month, such as **Left: last month Jan 2027**.
 - **Warnings**, at the foot of the **Views** menu with **Over** and **Under**, keeps only the rows with such a line.
 - **Planned hires** have rows of their own, under their manager, and under each feature team they're on or under **No feature team**. A group's heading counts people and planned hires apart, such as **2 people, 1 planned hire**. One with no name shows its position and ID in grey, such as **SDET, TBD-5**. Months before one is expected are shaded.
@@ -197,10 +224,22 @@ You're done when the cell shows its value from before the change.
 - **Someone on a feature team with nothing allocated** reads **Not allocated**, and counts as **0 of 1** in the totals. Being on a team doesn't allocate anyone to its features.
 - **A green dot inside a line**, in the light green Live row under a drafted row, marks a feature or activity the draft takes off or changes. With **Live only** chosen in the **Draft** menu, it marks each one a waiting draft would change.
 - **A dot before a feature's or activity's name** marks a draft renaming it, red for whoever made it once the rename is rejected. With **Drafts applied** chosen in the **Draft** menu, a rejected rename shows the name as it is. With **Live only**, every feature and activity shows its name as it is.
-- **Allocations** is read only, except for roles that allocate people.
+- **No manager**, when grouped by **Manager**, heads the people who report to nobody today.
+- **People** is read only, except for roles that allocate people.
+
+### In Features
+
+- **A line in a cell** names a person or planned hire allocated to the work that month, with their share, such as **Casey Fictional 50%**. A dot before the name marks a draft of the allocation.
+- **Short** or **Over**, in red, ends a month of the work's span whose people don't match its team size, with how far in people, such as **Short −0.4** or **Over +0.5**. The month's people are its shares added up, so 50% and 25% make 0.8. Point at it to see both, such as "Team size 2.1, 2.0 allocated". Done and cancelled work has none.
+- **Shaded months** are outside the work's span. Point at one to see "Outside its span". Their people still show, but nothing is compared.
+- **A team's heading**, when grouped by **Feature team**, shows the team's colour, its name and how many features and activities it has, such as **3 features, 1 activity**, then its lead and the people on all its work this month, even work a search hides, such as **Lead Avery Fictional · 5 people**.
+- **No feature team** heads the work with no team.
+- **Total, people**, in bold, ends each group, and **All work, people** stays at the foot of the table: each month's shares added up, in people, such as **2.9**.
+- Team sizes, shading, **Short** and **Over** show only if your role sees the planning settings.
+- **Features** is read only. Allocate people on **People**, and decide allocation drafts on **People** or the [Drafts page](drafts-page.md).
 
 ## Where Changes Go
 
-A change to someone's teams is a draft of the team, and it's approved with the team's other changes. Each month the draft changes has the draft's dot before the team. Each allocation you add, change or end is a draft of its own, approved by a role that approves allocations. See [Drafts](drafts.md).
+Each allocation you add, change or end is a draft of its own, approved by a role that approves allocations. See [Drafts](drafts.md).
 
 Every change is recorded in the change history.

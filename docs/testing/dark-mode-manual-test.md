@@ -455,28 +455,29 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The panel closes, and nothing is changed.
   - **Notes:**
 
-### DARK-05: Capacity's Feature Teams
+### DARK-05: Capacity's Features
 
 **Account:** Superuser, `superuser@fathom.test`, the same as DARK-04.
 
-**Preconditions:** **Dark** chosen in the Appearance menu. **Capacity** page open from the left-hand menu, with the **Feature teams** tab chosen.
+**Preconditions:** **Dark** chosen in the Appearance menu. **Capacity** page open from the left-hand menu, with the **Features** tab chosen.
 
-- [ ] `B608` Select **Manager** in the Group by menu.
-  - **Expected:** **Group by: Manager** shows.
+- [ ] `8983` Select **Feature team** in the Group by menu.
+  - **Expected:** **Group by: Feature team** shows.
   - **Notes:**
 
-- [ ] `7B1E` Look at the table.
-  - **Expected:** The team names, headings, group names and shaded cells are easy to read.
-  - **Notes:**
-
-- [ ] `F473` Type `Priscille Adam` in the search box.
+- [ ] `8CEB` Look at the table.
   - **Expected:**
-    - Every team name is easy to read.
-    - The square before each team name is easy to make out.
+    - The group headings, with their colour squares, counts, leads and people, are easy to read.
+    - The names and percentages in the cells are easy to read.
+    - The shaded months are easy to tell from the others.
   - **Notes:**
 
-- [ ] `AC5E` Clear the search box.
-  - **Expected:** Every person is listed.
+- [ ] `9248` Find a cell whose last line reads **Short** or **Over**.
+  - **Expected:** The red, bold line and the figure at its right are easy to read.
+  - **Notes:**
+
+- [ ] `94D1` Scroll the table down to its foot.
+  - **Expected:** The **Total, people** and **All work, people** rows are easy to read.
   - **Notes:**
 
 ### DARK-06: The Plan Pages
@@ -900,9 +901,9 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - Every value in the panel is easy to read.
   - **Notes:**
 
-- [ ] `D1A7` Select the **Capacity** page in the left-hand menu, then the **Allocations** tab.
+- [ ] `D1A7` Select the **Capacity** page in the left-hand menu, then the **People** tab.
   - **Expected:**
-    - The tabs read **Feature teams** and **Allocations**, with **Allocations** chosen.
+    - The tabs read **People** and **Features**, with **People** chosen.
     - The tabs, the column headings and the names are easy to read.
   - **Notes:**
 

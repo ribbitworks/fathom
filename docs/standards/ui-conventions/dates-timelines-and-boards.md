@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-14"
 ---
 
 # Dates, Timelines and Boards
@@ -113,16 +113,16 @@ Every view with time across it (the Releases timeline, the Plan and the project 
   - The chosen one, or the one stepped to by ‹ or ›, stays filled until the view moves elsewhere, even when the timeline's end leaves the view where it was. On the board, the period holding the month or cycle gone to is filled, including on opening and after Today.
   - For assistive technology, periods in view are named as in view, and the chosen one as selected.
   - **Drawn by:** `TimelineStrip` in `apps/web/src/timeline-strip.tsx`. A timeline's quarters come from `QuarterStrip` in `apps/web/src/timeline-view.tsx`, the board's months or cycles from `FeatureBoard` in `apps/web/src/feature-board-view.tsx`, and a month grid's quarters from `MonthStrip` in `apps/web/src/month-grid.tsx`, with the quarters and months in view from `apps/web/src/month-strip.ts`.
-  - **Example:** The strip above the Releases timeline, or above Capacity's Feature teams.
-- **Month grids:** A grid of months that is edited, such as Capacity's Feature teams and Allocations, stays an editable grid. It has the timeline's month names, today's mark, and cycle and release lines. It holds whole quarters under the [strip](#timelines), with a thin line between its columns.
+  - **Example:** The strip above the Releases timeline, or above Capacity's People.
+- **Month grids:** A grid of months that is edited, such as Capacity's People, stays an editable grid. It has the timeline's month names, today's mark, and cycle and release lines. It holds whole quarters under the [strip](#timelines), with a thin line between its columns.
   - Today's mark is the current month's heading, underlined in today's red.
-  - A month's cell marks each part a draft adds, takes away or changes (a team's line or a feature's line), with no dot or words for an empty value of its own.
+  - A month's cell marks each part a draft adds, takes away or changes (a person's line or a feature's line), with no dot or words for an empty value of its own.
   - Opening it, Today, a quarter chosen and ‹ or › put the month gone to second, with the month before it wholly in view after the frozen columns, and the current quarter is filled from the first drawing.
   - Its count, after the bar's buttons, is for that month and names it first, such as "Apr 2027: 137 people, 10 planned hires", even where the grid's end keeps that month from showing second. Its heading is filled in the accent colour, as the strip's chosen period is.
   - While a filter, a search or a month's own filter narrows the rows, the count is how many of the month's people and planned hires are shown, such as "Apr 2027: 6 of 137 people", naming only the kinds shown, or the kind the month has when none is. The rows stay put as the month changes, since a filter reads every month.
   - Scrolling by hand moves both the count and the filled heading to the first month wholly in view, or the one after it where it starts at the frozen columns' edge.
   - **Drawn by:** `MonthGrid` in `apps/web/src/month-grid.tsx`, through `RecordGrid`'s `columnBorders` and each month column's `current` in `apps/web/src/record-table.ts`. Each month's cell is in `apps/web/src/team-months.tsx` and `apps/web/src/allocation-months.tsx`, whose month columns set `marksParts` in `apps/web/src/record-table.ts`. The count and the filled heading are drawn by `MonthStrip` and `CountInView` in `apps/web/src/month-grid.tsx`, with the month from `countedColumn` in `apps/web/src/month-strip.ts`.
-  - **Example:** Capacity's Feature teams.
+  - **Example:** Capacity's People.
 
 ## Boards
 

@@ -51,7 +51,7 @@ An Engineering Manager gives the feature to the feature team that builds it, and
 
 1. On **Features**, choose the team in the feature's **Feature team**. See [Features](features.md#give-a-feature-to-a-team).
 1. Select the **Capacity** page.
-1. Choose **Allocations**.
+1. Choose **People**.
 1. Allocate a person to the feature, from the month they start on it. See [Capacity](capacity.md#allocate-someone).
 1. Do the same for each person.
 1. Select **Private** in the top bar.
@@ -60,4 +60,4 @@ An Engineering Manager gives the feature to the feature team that builds it, and
 
 A Project Manager or the Engineering Director then approves the feature's change and the allocations on the **Drafts** page, the same way as above. See [Capacity](capacity.md#put-someone-on-a-feature-team) for more.
 
-You're done when the feature shows on **Features** with its cycle and team, and the people allocated to it are on its team on **Capacity**'s **Feature teams**.
+You're done when the feature shows on **Features** with its cycle and team, and the people allocated to it show in its row on **Capacity**'s **Features**.

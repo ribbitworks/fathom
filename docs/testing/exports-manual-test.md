@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Exports
@@ -132,7 +132,7 @@ Proved by automated tests in `apps/web/src/exports.test.ts`: "holds the live row
 
 **Account:** Engineering Manager, `engineering.manager@fathom.test`, changed from EXP-04.
 
-**Preconditions:** Signed in with this account, in the browser EXP-01 used. **Capacity** open from the left-hand menu, with the **Allocations** tab chosen, nothing chosen in the Group by menu, nothing in the search box and no filters.
+**Preconditions:** Signed in with this account, in the browser EXP-01 used. **Capacity** open from the left-hand menu, with the **People** tab chosen, nothing chosen in the Group by menu, nothing in the search box and no filters.
 
 - [ ] `37EA` Choose **CSV file** from the Export button's menu, select **Export** in Fathom's question, then open the file in the spreadsheet application.
   - **Expected:**
@@ -142,10 +142,12 @@ Proved by automated tests in `apps/web/src/exports.test.ts`: "holds the live row
     - A month before someone starts or after they leave starts with `Not employed`.
   - **Notes:**
 
-- [ ] `2A10` Select the **Feature teams** tab, choose **CSV file** from the Export button's menu, select **Export** in Fathom's question, then open the file in the spreadsheet application.
+- [ ] `9A93` Select the **Features** tab, choose **CSV file** from the Export button's menu, select **Export** in Fathom's question, then open the file in the spreadsheet application.
   - **Expected:**
-    - The file is named `fathom_feature-teams-by-month_engineering-manager_drafts-and-live_` and today's date.
-    - A month's cell names the person's feature teams, several separated by `;`.
+    - The file is named `fathom_features-by-month_engineering-manager_drafts-and-live_` and today's date.
+    - After **Draft**, **Change** and **Work**, a column per month of the grid.
+    - A month's cell names each person allocated with their share, such as `Casey Fictional 50%`, several separated by `;`.
+    - A month outside a work's span starts with `Outside its span`.
   - **Notes:**
 
 ### EXP-06: Drafts' What Changes and Reason Count as Every Class Seen

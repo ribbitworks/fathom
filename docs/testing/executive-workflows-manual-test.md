@@ -18,7 +18,7 @@ Verifies the workflows of [Working as an Executive](../help/working-as-an-execut
 - Looking at people on the org chart, on another date, and counting them in Metrics, with their Personal and Confidential columns.
 - Following what changed in the change history and the access history.
 - Seeing accounts, roles and settings without changing them.
-- Seeing who is on each feature team and what each person works on, on Capacity.
+- Seeing who is on each feature and what each person works on, on Capacity.
 
 ## Test Environment
 
@@ -225,22 +225,22 @@ Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-
 
 **Preconditions:** None beyond EXECUTIVE-04.
 
-- [ ] `7C77` Select the **Capacity** page in the left-hand menu, then the **Feature teams** tab.
+- [ ] `B4D2` Select the **Capacity** page in the left-hand menu, then the **Features** tab.
   - **Expected:**
-    - **Feature teams** is chosen in the tabs.
-    - Each row is a person, and each column a month.
-    - The cells show feature teams, each name after a small square in its team's colour.
+    - **Features** is chosen in the tabs.
+    - Each row is a feature or an activity, and each column a month.
+    - A month's cell lists each person allocated to the work, with their percentage at the right, such as "50%".
   - **Notes:**
 
-- [ ] `B9F7` Select **Feature team** in the Group by menu.
+- [ ] `B55F` Select **Feature team** in the Group by menu.
   - **Expected:**
     - **Group by: Feature team** shows.
-    - A group heading names each feature team, such as 'Mobile apps' and 'Payments core', with its members under it.
+    - A group heading names each feature team, such as 'Mobile apps' and 'Payments core', with its features and activities under it.
   - **Notes:**
 
-- [ ] `19C9` Select the **Allocations** tab.
+- [ ] `B6FF` Select the **People** tab.
   - **Expected:**
-    - **Allocations** is chosen in the tabs.
+    - **People** is chosen in the tabs.
     - **Group by** shows, naming no grouping.
     - The cells list features or activities, each with its percentage, such as "50%".
   - **Notes:**

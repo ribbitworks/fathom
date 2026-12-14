@@ -35,6 +35,8 @@ See [Features](features.md#change-a-feature).
 
 To show another unit, open the **Effort** column's menu, and choose one under **Show in**. See [Features](features.md#give-an-estimate).
 
+Once the feature has an **Effort** and a **Target cycle**, its **Team size** shows how many people it needs, worked out from the planning settings. See [Features](features.md#marks-and-terms).
+
 ### Write a Note
 
 1. Select the feature's cell in the **Notes** column. The note opens in a panel beside the table.

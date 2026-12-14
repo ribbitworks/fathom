@@ -43,7 +43,7 @@ Once you've made your changes, submit them from **Private** in the top bar.
 
 Someone is on a team in each month they're allocated to one of its features or activities.
 
-1. On **Capacity**, select **Allocations**.
+1. On **Capacity**, select **People**.
 1. Allocate the person to one of the team's features or activities, from the month they start on it.
 
 To take someone off a team, end their allocations to its work. See [Capacity](capacity.md#put-someone-on-a-feature-team).
@@ -61,7 +61,7 @@ To take someone off a team, end their allocations to its work. See [Capacity](ca
 
 ### Group by Feature Team
 
-On **Capacity**, choose **Allocations**, then select **Group by** and **Feature team**. Each team ends with a total row. See [Capacity](capacity.md#group-the-rows).
+On **Capacity**, choose **People**, then select **Group by** and **Feature team**. Each team ends with a total row. See [Capacity](capacity.md#group-the-rows).
 
 ### Show Only Who Is Over or Under
 

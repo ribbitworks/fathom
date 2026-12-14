@@ -12,7 +12,7 @@ On some pages, a view keeps more:
 
 - On **People**, it also keeps whether **Show departed** is on.
 - On **Releases**, it also keeps whether **Show shipped**, **Show past cycles**, **Show later cycles** or **Show retired** is on.
-- On **Capacity**'s **Allocations**, it also keeps whether **Over**, **Under** or **Warnings** is on.
+- On **Capacity**'s **People**, it also keeps whether **Over**, **Under** or **Warnings** is on.
 - On **Lists**, it also keeps whether **Show retired** is on.
 - On **Drafts**, it also keeps its tab.
 - On **People** and the **Org chart**, it can keep the date shown, and on **Capacity**, the month. See [Keep a View's Day](saved-views.md#keep-a-views-day).
@@ -20,7 +20,7 @@ On some pages, a view keeps more:
 
 On the board on **Features**, the **Views** menu leaves out the sort, the units, and the columns' order, hidden columns, widths and frozen columns. They stay in the view and show again on the table.
 
-You can save views on the **People**, **Features**, **Activities**, **Projects**, **Releases**, **Lists**, **Org chart**, **Capacity**, **Accounts**, **Roles**, **Data classes** and **Drafts** pages. Each tab of **Projects** and of **Releases** has views of its own, and so do **Capacity**'s **Feature teams** and **Allocations**.
+You can save views on the **People**, **Features**, **Activities**, **Projects**, **Releases**, **Lists**, **Org chart**, **Capacity**, **Accounts**, **Roles**, **Data classes** and **Drafts** pages. Each tab of **Projects** and of **Releases** has views of its own, and so do **Capacity**'s **People** and **Features**.
 
 Each of your [private pages](private-pages.md) has views of its own too. Only you see them, and they can't be shared.
 
@@ -28,7 +28,7 @@ On the **Org chart**, a view keeps how the chart is drawn instead. See [Org char
 
 You save and apply views from the **Views** menu: the last button after the search box, or, on the **Org chart**, the last of the buttons on the left above the chart.
 
-The **Views** menu shows once there's a view to save or apply, a hidden column to show, or a choice such as **Show departed** on **People**, **Show shipped** on **Releases**, **Show retired** on **Lists** or **Over** on **Capacity**'s **Allocations**. On **Capacity**, and on **People** and the **Org chart** for roles that see other dates, it shows from the start, so a view can keep just its day.
+The **Views** menu shows once there's a view to save or apply, a hidden column to show, or a choice such as **Show departed** on **People**, **Show shipped** on **Releases**, **Show retired** on **Lists** or **Over** on **Capacity**'s **People**. On **Capacity**, and on **People** and the **Org chart** for roles that see other dates, it shows from the start, so a view can keep just its day.
 
 ## What to Know First
 
@@ -39,7 +39,7 @@ The **Views** menu shows once there's a view to save or apply, a hidden column t
 - **Where a page opens:** when you open a page from the left-hand menu, it shows the view you last left it on, in any browser you sign in to. That includes its tab, the view you applied, and whether it shows the table, the timeline, or on **Features** the board. It opens with no details open, on the date or month you left it on.
 - **Links to a view:** a link that shows a view opens that view instead, and the page then keeps it. To have the page open on the table's own view again, on today's date, select **Clear view**.
 - **Who can share:** you can share a view you saved yourself on a table whose records your role changes, such as **Features** if it edits features, or **People** and the **Org chart** if it edits people.
-  - On a page with tabs, each tab is its own table: on **Capacity**, sharing **Allocations** takes changing allocations, and **Feature teams** changing feature teams.
+  - On a page with tabs, each tab is its own table: on **Capacity**, sharing **People** takes changing allocations, and **Features** changing feature teams.
   - To share on **Lists** or **Drafts**, your role must change configuration; on **Accounts** or **Roles**, it must manage accounts; on **Data classes**, it must classify data.
   - Only a view's maker, or a role that can share views on the page, can change, rename or delete a shared view.
 

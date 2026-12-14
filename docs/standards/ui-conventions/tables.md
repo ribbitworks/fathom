@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Tables, Addresses and Search
@@ -101,12 +101,12 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **Checkbox columns:** A checkbox column is never empty, so it offers none.
   - **Drawn by:** `FilterForm` in `apps/web/src/table-filters.tsx` and `describeFilter` in `apps/web/src/filter-words.tsx`, with the match in `apps/web/src/table-rows.ts` and the filter's `notEmpty` in `packages/shared/src/views.ts`.
   - **Example:** On People, tick Not empty in the Onboarding column's filter.
-- **Filtering across a table:** A filter that is no one column's, such as a feature in any month of a grid of months, has a button of its own after the search field, named for what it filters by, such as Allocations on Capacity's Allocations.
+- **Filtering across a table:** A filter that is no one column's, such as a feature in any month of a grid of months, has a button of its own after the search field, named for what it filters by, such as Allocations on Capacity's People.
   - **Opening:** it opens the same filter as a column's, beside the button, and focus goes back to the button when it closes.
   - **While it filters:** the button is marked with a dot, as the Draft menu is, and its pill names it as a column's does, such as Allocated to: Offline Sync.
   - **Kept:** the view, the address and saved views keep it as they keep a column's filter.
   - **Drawn by:** a table's `barFilters` in `apps/web/src/record-table.ts`, each a `BarFilter`, drawn by `BarFilterButton` in `apps/web/src/table-filters.tsx` with `FilterPopover`, and filtering the rows with the draft filter through `filtersBesideColumns` in `apps/web/src/table-view.ts`.
-  - **Example:** on Capacity's Allocations, select Allocations, then Offline Sync.
+  - **Example:** on Capacity's People, select Allocations, then Offline Sync.
 - **A page's own filter:** A filter no one column can say, since column filters are joined by and, is the page's own, such as Features' filter to one customer's features. It is kept in the view, and in the address under its own name, as a page's choices are. Its pill names what it keeps, such as For Bluefin Harbour Authority, before the column filters' pills, which narrow it further. Its × takes it away, and so does Clear all. The count above the table reads as shown of all, as for any filter, or, on a month grid, as that month's shown of all, and Save view names it under Filter.
   - **When to use one:** A page filter reads several columns at once, joined by or, and has its own name in the address and its own words on its pill. A filter of one value no column shows, such as the Draft menu's filter on drafts, is a filter-only column instead, kept with the column filters and pilled as one, its column's name, a colon, then its choices.
   - **Drawn by:** A `PageFilter`, pilled by `FilterPill`, both in `apps/web/src/filter-pills.tsx`, given to `RecordGrid` as `pageFilter` in `apps/web/src/record-table.ts`, with its pill drawn by `ViewBar` in `apps/web/src/table-controls.tsx` and its Save view part by `viewParts` in `apps/web/src/views-menu.tsx`; Features' is `customerFilter` in `apps/web/src/customer-filter.ts`.
@@ -116,7 +116,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **Adding records:** A choice that shows records otherwise left out, such as Show retired, says how many it adds, such as Show retired (1). Save view's Includes names it Show.
   - **Keeping only some:** A choice that keeps only the records matching it, such as Over, says how many it keeps, such as Over (4). With two on, the table keeps the records matching either. Save view's Includes names it Only.
   - **Drawn by:** `hiddenUnlessShown` and `keptByChoices` in `apps/web/src/view-choices.ts`, each giving a `ViewChoice` from `apps/web/src/views-menu.tsx` as `RecordGrid`'s `viewChoices` in `apps/web/src/record-table.ts`, shown by `ViewsMenu` as a `MenuToggle` from `apps/web/src/app-menu.tsx`, and named in Save view's Includes by `viewParts`.
-  - **Example:** Show retired (1) in the Views menu on Releases, once Patches' retirement is approved; Over and Under on Capacity's Allocations.
+  - **Example:** Show retired (1) in the Views menu on Releases, once Patches' retirement is approved; Over and Under on Capacity's People.
 - **Saved views on every page:** Every page with saved views gets them from one hook, so no page has its own. The hook reads the table's views; saves, renames, updates, shares and deletes them; and draws the Save view and Rename view dialogs.
   - **What a view keeps:** The search, filters, sort, groupings, metrics and column choices.
   - **A view's day:** On a page showing a day or month, People, the Org chart and Capacity's grids, Save view offers Keep this day, or Keep this month, to a role offered other days, even with nothing else set. It starts ticked only when the view sets nothing else, and while ticked, Includes names the day. A view kept on a day opens on it, and its line in the Views menu names it, dimmed at the row's end; one keeping none opens on today. Update view keeps the day shown, and none on today. Saving refuses a day the role doesn't see, and a reader whose role doesn't see a shared view's day is sent the view without it, so it opens on today, saying nothing of the plan.
@@ -173,7 +173,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **Example:** On People, choose Manager in Group by, then open the menu again and choose Site under Then by.
 - **A long heading:** A group's heading stays within the table's visible width, also while the table scrolls sideways. Where its facts, such as a work's Effort and Allocated, don't fit beside its name and count, they move onto a second line, breaking only between facts where that line is too narrow, with nothing cut short and no tip needed. A heading that fits stays on one line.
   - **Drawn by:** The table's rows in `apps/web/src/grid-row.tsx`, with a group's `facts`, each kept whole by `.recordGroupFact`, and `.recordGroupLabel` in `apps/web/src/record-tables.module.css`.
-  - **Example:** As the Engineering Manager, on Capacity's Allocations, choose Allocated to in Group by and narrow the window to about 760 pixels: Mobile Approvals's facts, ending Short −0.6, read whole on a line under its name.
+  - **Example:** As the Engineering Manager, on Capacity's People, choose Allocated to in Group by and narrow the window to about 760 pixels: Mobile Approvals's facts, ending Short −0.6, read whole on a line under its name.
 
 ## Staying Put
 

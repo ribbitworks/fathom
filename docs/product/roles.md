@@ -1,6 +1,6 @@
 # Fathom: Roles
 
-**Last updated:** 2026-12-13
+**Last updated:** 2026-12-14
 
 What each role can see, change and approve. The [Administration Pages](../design/pages/administration.md#roles) describe the Roles page.
 
@@ -12,7 +12,7 @@ What each role can see, change and approve. The [Administration Pages](../design
 
 - **Team Member:** Sees the plan and people's General details.
 - **Product Manager:** Edits and approves the plan, features, releases, schedules and estimates, and sees people's General details and configuration.
-- **Feature Lead:** Sees the plan and people's General details, edits features and estimates, and edits feature teams and which team each feature has.
+- **Feature Lead:** Sees the plan, people's General details and the planning settings, edits features and estimates, and edits feature teams and which team each feature has.
 - **Project Manager:** Edits the plan, sees people with their Personal and Confidential data and the hiring plan, and approves drafts of everything the role sees, allocations and feature teams included.
 - **Engineering Manager:** Edits the plan and allocations, sees people with their Personal and Confidential data, the hiring plan and configuration, and edits feature teams and which team each feature has.
 - **Engineering Director:** Edits and approves everything but administration, sees all Personal and Confidential data, classifies data, and sees accounts, roles, settings and the access history without changing them.
@@ -33,7 +33,7 @@ Personas are defined in the [Product Brief](brief.md#users). A person with two p
 | People, teams, reporting lines, the org chart and the columns added to People | View | View | View | View, Approve | View | Edit, Approve | Edit | View | None |
 | Feature teams | View | View | Edit | View, Approve | Edit | Edit, Approve | Edit | View | None |
 | Hiring plan | None | None | None | View, Approve | View | Edit, Approve | Edit | View | None |
-| Configuration: lists and the planning settings | None | View | None | View, Approve | View | Edit, Approve | Edit | View | None |
+| Configuration: lists and the planning settings | None | View | View | View, Approve | View | Edit, Approve | Edit | View | None |
 | Personal details | None | None | None | View | View | Edit | Edit | View | None |
 | Confidential data | None | None | None | View | View | Edit | Edit | View | None |
 | Classify data | None | None | None | None | None | Yes | Yes | None | None |
@@ -89,8 +89,8 @@ The classes, and each built-in detail's default class, are set out in the [Domai
 
 - **Apart from pages:** A role views a class on every page it reaches, without needing People, such as employment dates on the Allocations grid.
 - **Pages that need a class:** A role without a page's classes doesn't get the page, tab or grouping, as [A page without its data](../standards/ui-conventions/drafts-and-values.md#access) sets out, and the Roles page lists what each role misses and why.
-  - **Personal:** Capacity's Feature teams and Allocations, and People and the Org chart on other dates need it, so Team Members, Product Managers and Feature Leads don't get them. Product Managers see the planning settings on a page of their own, Planning settings, but not Capacity.
-  - **Confidential too:** the Org chart's reporting view on future dates, and grouping Capacity's Feature teams or Allocations by manager.
+  - **Personal:** Capacity's People and Features, and People and the Org chart on other dates need it, so Team Members, Product Managers and Feature Leads don't get them. Product Managers and Feature Leads see the planning settings on a page of their own, Planning settings, but not Capacity.
+  - **Confidential too:** the Org chart's reporting view on future dates, and grouping Capacity's People by manager.
   - **General versions:** Demand, the Plan, and On track or Late will have a General version for roles without Personal data, such as Product Managers and Team Members. It shows totals, with no names and no Personal details. Not built yet ([#209](https://github.com/ribbitworks/fathom/issues/209), [#204](https://github.com/ribbitworks/fathom/issues/204)).
 - **Classify data:** Moves built-in details, lists and columns between classes, the hiring plan included. It is one permission across every class, and a move needs View on both the class left and the class entered.
 - **Lists and columns:** Making or changing a list or column, a list's choices and their order included, and approving or rejecting their drafts, need sight of its class besides the permission that changes or approves it.
@@ -130,7 +130,7 @@ The classes, and each built-in detail's default class, are set out in the [Domai
   - **Until the day comes:** Who starts or stops leading a feature team from a later date is told only to roles that see feature team dates, in its draft and the change history. The change history tells other roles on the day, once the change is approved. Discarding a draft they share leaves the later lead there, unless the draft was rejected or adds the team.
 - **Positions:** A role that can't see the Positions list's class can't add people, since each needs one. Removing a person, or drafting a change to their position, needs the right to change their position.
 - **Not staffed:** Everyone who sees features sees whether one is [Not staffed](../design/domain-model.md#feature), though reading the allocations needs Personal data.
-- **The work an allocation names:** An allocation names its feature only to a role that sees features. A role that reads allocations but not features, which only an Administrator can make, is told only that it's a feature: on Capacity's Allocations, in drafts, in the change history and in a refusal.
+- **The work an allocation names:** An allocation names its feature only to a role that sees features. A role that reads allocations but not features, which only an Administrator can make, is told only that it's a feature: on Capacity's People and Features, in drafts, in the change history and in a refusal.
 
 ## Planned Hires in the Plan
 
@@ -177,7 +177,7 @@ The classes, and each built-in detail's default class, are set out in the [Domai
     - **Features and Releases:** Edit Features and releases.
     - **Projects' tabs:** Edit Plan.
     - **Schedules and their cycles:** Edit Plan or Edit Configuration, as they are edited.
-    - **Capacity:** Edit Allocations on its Allocations, and Edit Feature teams on its Feature teams.
+    - **Capacity:** Edit Allocations on its People, and Edit Feature teams on its Features.
     - **Accounts and Roles:** Edit Administration.
     - **Lists and Drafts:** Edit Configuration.
     - **Data classes:** Classify data.

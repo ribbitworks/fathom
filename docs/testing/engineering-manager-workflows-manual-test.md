@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-an-engineering-manager.md", "docs/product/roles.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Engineering Manager Workflows
@@ -13,7 +13,7 @@ last_updated: "2026-12-13"
 
 Verifies the workflows of [Working as an Engineering Manager](../help/working-as-an-engineering-manager.md) on the seed data:
 
-- The role the Overview says the Engineering Manager is acting as, and its link to Capacity's feature teams.
+- The role the Overview says the Engineering Manager is acting as, and its link to Capacity's Features.
 - Estimating a feature, seeing what each cycle holds, and giving a feature that isn't staffed a team.
 - Putting someone on a feature team from a month ahead by allocating them, approved by a Project Manager, and changing a team's lead.
 - Finding who is over or under allocated, and allocating someone under from a month's cell.
@@ -57,20 +57,20 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
     - It reads "Acting as Engineering Manager".
   - **Notes:**
 
-- [ ] `08E3` Select the **Capacity › Feature teams** link beside **Staff the Feature Teams**.
+- [ ] `C1F3` Select the **Capacity › Features** link beside **Staff the Feature Teams**.
   - **Expected:**
-    - The **Capacity** page opens, with **Feature teams** chosen in its tabs.
+    - The **Capacity** page opens, with **Features** chosen in its tabs.
     - The Group by menu's button reads **Group by**, with nothing in the search box and no filters.
   - **Notes:**
 
-- [ ] `3DCD` Type `Candice` in the search box.
+- [ ] `C2B8` Type `Offline Sync` in the search box.
   - **Expected:**
-    - Only the row of 'Candice Swift' is listed.
-    - No cell in her row names 'Payments core'.
-    - Pointed at, her cells show no pencil.
+    - Only the row of 'Offline Sync' is listed.
+    - No cell in its row names 'Candice Swift'.
+    - Pointed at, its cells show no pencil.
   - **Notes:**
 
-- [ ] `5E92` Select the **Allocations** tab, search for `Candice`, point at her cell two months after the current month, and select its pencil.
+- [ ] `5E92` Select the **People** tab, search for `Candice`, point at her cell two months after the current month, and select its pencil.
   - **Expected:** **New allocation** opens beside the table, with **From** reading that month.
   - **Notes:**
 
@@ -80,8 +80,8 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
     - From that month on, her row shows 'Offline Sync' at 25%, after a hollow violet dot.
   - **Notes:**
 
-- [ ] `6918` Select the **Feature teams** tab, and search for `Candice`.
-  - **Expected:** No cell in her row names 'Payments core' yet.
+- [ ] `C361` Select the **Features** tab, and search for `Offline Sync`.
+  - **Expected:** From two months after the current month on, its cells list 'Candice Swift' at "25%", after a hollow violet dot.
   - **Notes:**
 
 - [ ] `F14B` Run Submit.
@@ -122,16 +122,16 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
 
 **Preconditions:** Signed out of the Project Manager, and signed in with this account.
 
-- [ ] `5768` Select the **Capacity** page in the left-hand menu, then the **Feature teams** tab, and search for `Candice`.
-  - **Expected:** From two months after the current month on, her cells name 'Payments core', with no dot.
+- [ ] `C6AF` Select the **Capacity** page in the left-hand menu, then the **Features** tab, and search for `Offline Sync`.
+  - **Expected:** From two months after the current month on, its cells list 'Candice Swift' at "25%", with no dot.
   - **Notes:**
 
 - [ ] `BE3E` Clear the search box.
   - **Expected:** Every row is listed again.
   - **Notes:**
 
-- [ ] `825A` Select the **Allocations** tab.
-  - **Expected:** **Allocations** is chosen in the **Capacity** page's tabs.
+- [ ] `825A` Select the **People** tab.
+  - **Expected:** **People** is chosen in the **Capacity** page's tabs.
   - **Notes:**
 
 - [ ] `CB7D` Select **Feature team** in the Group by menu.
@@ -324,8 +324,8 @@ Covered by [METRICS-05](metrics-manual-test.md#metrics-05-metrics-show-live-figu
 
 **Preconditions:** None beyond MANAGER-09.
 
-- [ ] `9850` Select the **Capacity** page in the left-hand menu, then the **Allocations** tab.
-  - **Expected:** **Allocations** is chosen in the **Capacity** page's tabs.
+- [ ] `9850` Select the **Capacity** page in the left-hand menu, then the **People** tab.
+  - **Expected:** **People** is chosen in the **Capacity** page's tabs.
   - **Notes:**
 
 - [ ] `D365` Select **None** in the Group by menu.
