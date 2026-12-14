@@ -127,6 +127,15 @@ export const allocations = fathomSchema.table(
     plannedHireId: uuid("planned_hire_id").references(() => plannedHires.id, {
       onDelete: "cascade",
     }),
+    // The planned hire whose fill moved this allocation, or merged it into its person's, and the
+    // months the hire held, so until the person starts a reader who doesn't see people sees the
+    // hire on those teams in their place, and never the person's own months.
+    filledFromHireId: uuid("filled_from_hire_id").references(
+      () => plannedHires.id,
+      { onDelete: "set null" },
+    ),
+    filledFromMonths:
+      jsonb("filled_from_months").$type<Record<string, number | null>>(),
     featureId: uuid("feature_id").references(() => features.id, {
       onDelete: "restrict",
     }),
@@ -161,6 +170,10 @@ export const allocations = fathomSchema.table(
     check(
       "allocations_one_assignee",
       sql`(${table.personId} IS NULL) <> (${table.plannedHireId} IS NULL)`,
+    ),
+    check(
+      "allocations_filled_from_months",
+      sql`${table.filledFromHireId} IS NULL OR ${table.filledFromMonths} IS NOT NULL`,
     ),
     check(
       "allocations_months_object",
