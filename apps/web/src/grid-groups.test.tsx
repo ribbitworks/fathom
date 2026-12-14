@@ -18,9 +18,9 @@ import {
   noop,
   recordCell,
   testTheme,
-  tipOn,
   waiting,
 } from "./test-support.tsx";
+import { tipOn } from "./test-tips.tsx";
 import {
   type Gadget,
   type GadgetChange,
