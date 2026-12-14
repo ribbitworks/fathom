@@ -336,7 +336,7 @@ Proved by automated tests in `apps/server/src/roles.test.ts` and `apps/web/src/r
 
 ### ROLE-13: Changing Fathom's Time Zone
 
-Covered by [ADMIN-07](administrator-workflows-manual-test.md#admin-07-the-time-zone-and-the-rules-for-passwords-are-changed).
+Covered by [ADMIN-07](administrator-workflows-manual-test.md#admin-07-the-time-zone-is-changed).
 
 ### ROLE-14: Put Every Role Back
 
