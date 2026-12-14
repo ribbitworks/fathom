@@ -28,7 +28,7 @@ import { and, inArray, or, sql } from "drizzle-orm";
 import { type Actor, requirePermission, requireView } from "../access.ts";
 import type { Draft, Recorded } from "./draft-records.ts";
 import { draftMakers } from "./draft-makers.ts";
-import { readDrafts } from "./drafts.ts";
+import { type DraftsRead, readDrafts } from "./drafts.ts";
 import {
   type Everyone,
   hasLeft,
@@ -235,7 +235,8 @@ export const readTeamDrafts = (
   reader: Reader,
   ids?: readonly string[],
   viewer?: string,
-) => readDrafts(reader, recordType, ids, viewer);
+  read?: DraftsRead,
+) => readDrafts(reader, recordType, ids, viewer, read);
 
 // Every lead record of the teams any of the people or planned hires given has led or will lead,
 // theirs and other leads'.
@@ -466,7 +467,9 @@ export async function readFeatureTeams(
       const draftsNow = seesDrafts
         ? new Map(
             [
-              ...(await readTeamDrafts(transaction, undefined, actor.user.id)),
+              ...(await readTeamDrafts(transaction, undefined, actor.user.id, {
+                shown: true,
+              })),
             ].filter(([, draft]) => draftShownTo(actor, draft)),
           )
         : new Map<string, Draft>();
