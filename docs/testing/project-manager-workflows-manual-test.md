@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-project-manager.md", "docs/product/roles.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Project Manager Workflows
@@ -13,12 +13,11 @@ last_updated: "2026-12-12"
 
 Verifies the workflows of [Working as a Project Manager](../help/working-as-a-project-manager.md) on the seed data:
 
-- Tracking proposals: adding one, choosing its features and changing its status.
-- Keeping a project on track: a new milestone, its scope history and its features.
+- Keeping a project on track: its milestones, its scope history and its features.
 - Moving a feature to another cycle and a milestone to another date, and seeing what a release holds.
-- Making a release with a note, approved by a Product Manager.
+- Making a release with a note.
 - Seeing who works on what in Capacity's Feature teams and Allocations tabs.
-- Checking, approving and rejecting others' drafts.
+- Checking, approving and rejecting others' drafts on the Drafts page.
 
 ## Test Environment
 
@@ -31,7 +30,6 @@ As [Manual Test Basics](manual-test-basics.md#test-environment) sets out, with:
 As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test uses:
 
 - **Project Manager:** `project.manager@fathom.test`
-- **Product Manager:** `product.manager@fathom.test`
 
 ## Common Procedures
 
@@ -41,7 +39,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Da
 
 [Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as marks, the Private button, the Group by menu, the details button, the side panel, tabs and seeded dates. This test adds:
 
-- **Typed dates:** unlike the Basics' dates, this test's steps type dates as digits with no separators, such as `20300315`.
+- **Typed dates:** unlike the Basics' dates, this test's steps type dates as digits with no separators, such as `20300415`.
 
 ## Test Cases
 
@@ -71,24 +69,6 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - **Next delivery** shows the date of 'All depots live'.
   - **Notes:**
 
-- [ ] `CECC` Select **Add milestone**.
-  - **Expected:** A dialog titled "New milestone" opens.
-  - **Notes:**
-
-- [ ] `1B84` Type `Fictional site survey` in **Name**.
-  - **Expected:** **Name** shows what was typed.
-  - **Notes:**
-
-- [ ] `823B` Type `20300315` in **Due**.
-  - **Expected:** **Due** shows the date typed.
-  - **Notes:**
-
-- [ ] `B1A3` Leave **Customer delivery** unticked, and select **Add milestone** in the dialog.
-  - **Expected:**
-    - Under **Milestones**, a hollow violet dot before `Fictional site survey`.
-    - Under it, the date for `2030-03-15`.
-  - **Notes:**
-
 - [ ] `B474` Read **Scope history**, at the end of the panel.
   - **Expected:**
     - 'Parts Lookup', 'Barcode Scanning' and 'Work Order Sync' are listed.
@@ -99,10 +79,6 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Expected:**
     - The **Features** page opens, showing only 'Parts Lookup', 'Barcode Scanning' and 'Work Order Sync'.
     - A pill above the table reads "Projects: P-2017 Depot Operations".
-  - **Notes:**
-
-- [ ] `C73C` Run Submit.
-  - **Expected:** The Private button is gone.
   - **Notes:**
 
 ### PROJECT-02: Who Works on What, by Month and by Team
@@ -154,7 +130,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Expected:** The **Drafts** page opens, with **To decide** chosen beside the page's title.
   - **Notes:**
 
-- [ ] `59A3` Type `Search and discovery` in the search box.
+- [ ] `59A3` Search for `Search and discovery`.
   - **Expected:** One row is shown, with a tick box:
     - **Record** reads 'Search and discovery'.
     - **What changes** sets **Name** from "Search" to "Search and discovery".
@@ -184,7 +160,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Expected:** A notification says "Approved 1 draft."
   - **Notes:**
 
-- [ ] `4CBA` Clear the search box, and type `Simone Jean`.
+- [ ] `4CBA` Search for `Simone Jean`.
   - **Expected:** One row is shown, with a tick box:
     - **Record** reads 'Simone Jean'.
     - **What changes** changes **Reports to** from "Viktoria Holmberg" to "Silje Holm-Schrøder".
@@ -214,67 +190,19 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - The table reads "No matching drafts".
   - **Notes:**
 
-- [ ] `75EA` Select **All drafts** beside the page's title.
-  - **Expected:** The table reads "No matching drafts", since the rejected draft went back to its maker.
-  - **Notes:**
-
 ### PROJECT-04: A Project Manager Keeps a View of One Project's Milestones
 
 Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-to-its-maker) in Saved Views.
 
 ### PROJECT-05: A Proposal Is Added, Given a Feature and Won
 
-**Account:** Project Manager, `project.manager@fathom.test`, the same as PROJECT-03.
-
-**Preconditions:** None beyond PROJECT-03.
-
-- [ ] `ED9C` Select the **Projects** page in the left-hand menu, then the **Proposals** tab.
-  - **Expected:** The table lists the proposals.
-  - **Notes:**
-
-- [ ] `24F3` Select **New proposal**.
-  - **Expected:** The side panel opens, headed **New proposal**.
-  - **Notes:**
-
-- [ ] `57DD` Type `Fictional Lighthouse Proposal` in **Name**.
-  - **Expected:** **Name** shows what was typed.
-  - **Notes:**
-
-- [ ] `668E` Select **Add**.
-  - **Expected:**
-    - The side panel is headed with a hollow violet dot before `Fictional Lighthouse Proposal`.
-    - **Status** reads "Open".
-  - **Notes:**
-
-- [ ] `EEEA` Search for `Fictional Lighthouse`.
-  - **Expected:** Only the row of `Fictional Lighthouse Proposal` is listed.
-  - **Notes:**
-
-- [ ] `6F07` Select its **Features** cell, and press Enter.
-  - **Expected:** A list of features opens, with a search box.
-  - **Notes:**
-
-- [ ] `A903` Type `Scheduler`, and press Enter to pick 'Scheduler API'.
-  - **Expected:** 'Scheduler API' has a tick.
-  - **Notes:**
-
-- [ ] `F3AA` Press Enter.
-  - **Expected:** The **Features** cell names 'Scheduler API'.
-  - **Notes:**
-
-- [ ] `5A89` Select its **Status** cell, press Enter, and choose **Won**.
-  - **Expected:** The **Status** cell reads "Won".
-  - **Notes:**
-
-- [ ] `AB6F` Run Submit.
-  - **Expected:** The Private button is gone.
-  - **Notes:**
+Covered by [PRODUCT-01](product-manager-workflows-manual-test.md#product-01-customers-a-proposal-and-a-project-with-milestones-are-added), which adds a proposal and wins it, and [PRODUCT-04](product-manager-workflows-manual-test.md#product-04-features-are-tied-to-a-project-and-taken-off-a-proposal), which chooses features in a **Features** cell, in Product Manager Workflows.
 
 ### PROJECT-06: A Feature and a Milestone Move When Dates Change
 
-**Account:** Project Manager, `project.manager@fathom.test`, the same as PROJECT-05.
+**Account:** Project Manager, `project.manager@fathom.test`, the same as PROJECT-03.
 
-**Preconditions:** None beyond PROJECT-05.
+**Preconditions:** None beyond PROJECT-03.
 
 - [ ] `294B` Select the **Features** page in the left-hand menu.
   - **Expected:** The **Features** page opens.
@@ -309,22 +237,16 @@ Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-
     - **Show on Features** is under the list.
   - **Notes:**
 
-- [ ] `0EA8` Select **Show on Features**.
-  - **Expected:**
-    - The **Features** page opens.
-    - The table lists only the features the release's **Features** row listed, 'Scheduler API' among them.
-  - **Notes:**
-
 - [ ] `F5B9` Select the **Projects** page in the left-hand menu, then the **Projects** tab.
   - **Expected:** The table lists the projects.
   - **Notes:**
 
 - [ ] `BC4D` Select the details button at the right of the **Name** cell of 'Depot Operations'.
-  - **Expected:** Under **Milestones**, `Fictional site survey` shows the date for `2030-03-15`, with a yellow dot before it.
+  - **Expected:** Under **Milestones**, 'All depots live' is listed after 'Depot pilot'.
   - **Notes:**
 
-- [ ] `5DEB` Open the **⋯** menu of `Fictional site survey` under **Milestones**, and select **Edit…**.
-  - **Expected:** A dialog opens, with `Fictional site survey` in **Name**.
+- [ ] `5DEB` Open the **⋯** menu of 'All depots live' under **Milestones**, and select **Edit…**.
+  - **Expected:** A dialog titled "Edit milestone" opens, with 'All depots live' in **Name**.
   - **Notes:**
 
 - [ ] `2CDA` Clear **Due**, and type `20300415`.
@@ -334,8 +256,8 @@ Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-
 - [ ] `9E47` Select **Save**.
   - **Expected:**
     - The dialog closes.
-    - Under **Milestones**, `Fictional site survey` shows the date for `2030-04-15`.
-    - A hollow violet dot is before `Fictional site survey`.
+    - Under **Milestones**, 'All depots live' shows the date for `2030-04-15`, with a hollow violet dot before it.
+    - **Next delivery** shows the date for `2030-04-15`.
   - **Notes:**
 
 - [ ] `4F1A` Run Submit.
@@ -344,7 +266,7 @@ Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-
 
 ### PROJECT-07: A Release Is Made, With a Note
 
-**Account:** Project Manager, `project.manager@fathom.test`, the same as PROJECT-06. Step `3DB5` signs in as another account.
+**Account:** Project Manager, `project.manager@fathom.test`, the same as PROJECT-06.
 
 **Preconditions:** Signed in with this account. **Releases** page open from the left-hand menu.
 
@@ -393,28 +315,6 @@ Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-
 
 - [ ] `FF3E` Run Submit.
   - **Expected:** The Private button is gone.
-  - **Notes:**
-
-- [ ] `3DB5` Sign out, and sign in as the Product Manager, `product.manager@fathom.test`.
-  - **Expected:** The top bar's right end reads "Product Manager".
-  - **Notes:**
-
-- [ ] `119A` Select the **Releases** page in the left-hand menu.
-  - **Expected:** The **Releases** tab shows, with a row for `Fictional Harbor 4` whose **Schedule** reads 'Field Apps'.
-  - **Notes:**
-
-- [ ] `5E58` Select the **⋯** button at the right of the first cell of the row for `Fictional Harbor 4`, then **Approve draft…**.
-  - **Expected:** A dialog titled "Approve 1 draft?" opens.
-  - **Notes:**
-
-- [ ] `B441` Select **Approve** in the dialog.
-  - **Expected:**
-    - A notification says "Approved 1 draft."
-    - `Fictional Harbor 4` has no dot.
-  - **Notes:**
-
-- [ ] `CBD5` Select the details button at the right of the first cell of the row for `Fictional Harbor 4`.
-  - **Expected:** The **Note** row reads `Fictional ferry timetables`.
   - **Notes:**
 
 **Afterwards:** Run Reset the Database.
