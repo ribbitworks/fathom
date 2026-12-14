@@ -39,6 +39,8 @@ export interface PlannedHire {
   firstDay: string;
   // Whether a date gives the month it's expected, rather than its standing in for the day read.
   dated: boolean;
+  // The month it is expected as a reader not told it is filled is shown it.
+  unfilled: { expected: string; undated?: true };
   filledBy: string | null;
   removing: boolean;
 }

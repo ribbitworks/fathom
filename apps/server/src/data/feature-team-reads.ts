@@ -20,6 +20,7 @@ import {
   knownColour,
   type PersonFeatureTeam,
   type Tier,
+  type WorkedOutMembership,
   bySubject,
   inForceOn,
   removedWhenApplied,
@@ -57,7 +58,7 @@ import {
   withoutLeavers,
 } from "./feature-team-sight.ts";
 import { recordType as hireRecordType } from "./hire-fields.ts";
-import { hiresOf, readFillsBy } from "./hire-reads.ts";
+import { hiresOf } from "./hire-reads.ts";
 import { notStarted } from "./people-reads.ts";
 import { type KeyNumbers, keyNumberOf, readKeyNumbers } from "./record-keys.ts";
 import { readToday } from "./settings.ts";
@@ -65,6 +66,7 @@ import { builtInTier } from "./values.ts";
 import {
   type Membership,
   readMemberships,
+  readStandIns,
 } from "./feature-team-memberships.ts";
 import { recordType } from "./feature-team-records.ts";
 import { text } from "./reporting.ts";
@@ -149,20 +151,7 @@ export async function readLiveTeams(
       ? await readMemberships(reader, ids === undefined ? {} : { teams: ids })
       : known.filter(({ teamId }) => asked.has(teamId));
   const memberships = everyDay.filter(({ fromDate }) => fromDate <= day);
-  // Each member's latest record for a team, as of the day, says whether they are on it, and the
-  // record that put them back on it after a leave, the day they joined.
-  const latest = new Map<string, Map<string, boolean>>();
-  const joined = new Map<string, Map<string, string>>();
-  for (const { teamId, memberId, member, fromDate } of memberships) {
-    const team = latest.get(teamId) ?? new Map<string, boolean>();
-    const days = joined.get(teamId) ?? new Map<string, string>();
-    // Allocations give each member's joining and leaving in turn, never two of one in a row.
-    if (member) days.set(memberId, fromDate);
-    else days.delete(memberId);
-    team.set(memberId, member);
-    latest.set(teamId, team);
-    joined.set(teamId, days);
-  }
+  const joined = joinedOn(memberships, day);
   const leads = bySubject(leadRecords, ({ teamId }) => teamId);
   const everyone = await readMembers(
     reader,
@@ -178,9 +167,7 @@ export async function readLiveTeams(
   const since = new Map<string, TeamDays>();
   const gone = (id: string) => hasLeft(everyone.get(id));
   for (const row of rows) {
-    const onTeam = [...(latest.get(row.id) ?? new Map<string, boolean>())]
-      .filter(([, member]) => member)
-      .map(([memberId]) => memberId);
+    const onTeam = [...(joined.get(row.id)?.keys() ?? [])];
     const leadRecordsOn = leads.get(row.id) ?? [];
     const leading = inForceOn(leadRecordsOn, day);
     const leadId = leading?.leadId ?? null;
@@ -201,6 +188,59 @@ export async function readLiveTeams(
   };
 }
 
+// By team, those on it as of a day and the day each then joined, from records of joining and leaving:
+// each member's latest record says whether they are on it, and the record that put them back on it
+// after a leave, the day they joined.
+function joinedOn(
+  memberships: readonly WorkedOutMembership[],
+  day: string,
+): Map<string, Map<string, string>> {
+  const joined = new Map<string, Map<string, string>>();
+  for (const { teamId, memberId, member, fromDate } of memberships) {
+    if (fromDate > day) continue;
+    const days = joined.get(teamId) ?? new Map<string, string>();
+    // Allocations give each member's joining and leaving in turn, never two of one in a row.
+    if (member) days.set(memberId, fromDate);
+    else days.delete(memberId);
+    joined.set(teamId, days);
+  }
+  return joined;
+}
+
+// A planned hire on a team as of a day through the allocations its fill moved, with who filled it
+// and the day it joined.
+export interface StandInOnTeam {
+  hireId: string;
+  filledBy: string;
+  from: string;
+}
+
+// By team, the planned hires on the teams given, or every team, as of a day, through the allocations
+// their fills moved to their people.
+export async function readStandInsOn(
+  reader: Reader,
+  day: string,
+  ids?: readonly string[],
+): Promise<Map<string, StandInOnTeam[]>> {
+  const records = await readStandIns(
+    reader,
+    ids === undefined ? {} : { teams: ids },
+  );
+  const filler = new Map(
+    records.map(({ memberId, filledBy }) => [memberId, filledBy]),
+  );
+  return new Map(
+    [...joinedOn(records, day)].map(([teamId, days]) => [
+      teamId,
+      [...days].map(([hireId, from]) => ({
+        hireId,
+        filledBy: filler.get(hireId) as string,
+        from,
+      })),
+    ]),
+  );
+}
+
 // A team as People names it, by name, with its colour.
 export const namedTeam = (
   id: string,
@@ -219,10 +259,15 @@ export async function readTeamsOfMembers(
   day: string,
 ): Promise<Map<string, PersonFeatureTeam[]>> {
   const { teams, members, colours } = await readLiveTeams(reader, day);
+  const standIns = await readStandInsOn(reader, day);
   const teamsOf = new Map<string, PersonFeatureTeam[]>();
   for (const [id, team] of teams) {
-    // Every live team has its list of members, if empty.
-    for (const memberId of members.get(id) as string[]) {
+    // Every live team has its list of members, if empty. A planned hire standing in for its person
+    // is shown only while they are hidden, as its row is.
+    for (const memberId of [
+      ...(members.get(id) as string[]),
+      ...(standIns.get(id) ?? []).map(({ hireId }) => hireId),
+    ]) {
       teamsOf.set(memberId, [
         ...(teamsOf.get(memberId) ?? []),
         namedTeam(id, team.name, colours.get(id)),
@@ -330,6 +375,7 @@ export async function readMembers(
       position: hire.position,
       firstDay: `${hire.expected}-01`,
       dated: hire.dated,
+      unfilled: hire.unfilled,
       filledBy: hire.filledBy,
       removing: removing.has(id),
     });
@@ -428,10 +474,10 @@ function hireDaysOn(
   live: Recorded | undefined,
   since: TeamDays | undefined,
   { everyone, seesDays }: Pick<TeamSight, "everyone" | "seesDays">,
-  fillerOf: ReadonlyMap<string, string>,
+  standingIn: readonly StandInOnTeam[],
 ): Pick<FeatureTeam, "hiresFrom" | "hireLeadFrom"> {
   const hires = members.flatMap((id): [string, string][] => {
-    const day = hireDayOn(id, since?.members, fillerOf);
+    const day = hireDayOn(id, since?.members, standingIn);
     return isPlannedHire(everyone, id) && day !== undefined ? [[id, day]] : [];
   });
   const lead = typeof team.leadId === "string" ? team.leadId : undefined;
@@ -502,18 +548,7 @@ export async function readFeatureTeams(
         const after = draftedOn(before, teamToday, draft);
         return { id, before, teamToday, draft, after, team: after ?? before };
       });
-      const fills = await readFillsBy(
-        transaction,
-        [...live.members.values()].flat(),
-      );
-      const fillerOf = new Map(fills.map(({ id, filledBy }) => [id, filledBy]));
-      const hiresFilledBy = new Map<string, string[]>();
-      for (const { id, filledBy } of fills) {
-        hiresFilledBy.set(filledBy, [
-          ...(hiresFilledBy.get(filledBy) ?? []),
-          id,
-        ]);
-      }
+      const standIns = await readStandInsOn(transaction, day);
       const everyone = await readMembers(
         transaction,
         [
@@ -523,7 +558,9 @@ export async function readFeatureTeams(
             ...peopleNamed(before),
             ...peopleNamed(teamToday),
           ]),
-          ...fillerOf.keys(),
+          ...[...standIns.values()]
+            .flat()
+            .flatMap(({ hireId, filledBy }) => [hireId, filledBy]),
         ],
         employmentDay,
         actor.user.id,
@@ -562,7 +599,8 @@ export async function readFeatureTeams(
           // A draft changing a team that is not live, as when seed data is removed, makes none.
           if (team === undefined) return [];
           const onTeam = live.members.get(id) ?? [];
-          const members = membersSeen(onTeam, sight, hiresFilledBy);
+          const standingIn = standIns.get(id) ?? [];
+          const members = membersSeen(onTeam, standingIn, sight);
           const names = namesSeen(sight, [
             ...members,
             ...onTeam,
@@ -592,7 +630,7 @@ export async function readFeatureTeams(
                 before,
                 live.since.get(id),
                 sight,
-                fillerOf,
+                standingIn,
               ),
               ...(disbanded.has(id)
                 ? { disbandedFrom: disbanded.get(id) }

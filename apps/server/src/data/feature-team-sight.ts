@@ -135,34 +135,32 @@ export const seenBy =
     );
   };
 
-// Those on a team whom the reader sees, sorted. A planned hire stands in for the person who filled
-// it until they start, while the reader isn't shown them, as People keeps it, so the hire leaving
-// its teams doesn't tell that reader it is filled.
+// Those on a team whom the reader sees, sorted. A planned hire whose fill moved its allocations to
+// someone yet to start stays on its teams in their place, unfilled, for a reader not shown them, so
+// the fill doesn't show in the hire leaving them.
 export function membersSeen(
   onTeam: readonly string[],
+  standingIn: readonly { hireId: string; filledBy: string }[],
   { everyone, shown }: Pick<TeamSight, "everyone" | "shown">,
-  hiresFilledBy: ReadonlyMap<string, readonly string[]>,
 ): string[] {
-  const standIns = (id: string): string[] =>
-    notYetStarted(everyone.get(id))
-      ? (hiresFilledBy.get(id) ?? []).filter(shown)
-      : [];
-  return [
-    ...new Set(onTeam.flatMap((id) => (shown(id) ? [id] : standIns(id)))),
-  ].sort();
+  const standIns = standingIn.flatMap(({ hireId, filledBy }) =>
+    !shown(filledBy) && notYetStarted(everyone.get(filledBy)) && shown(hireId)
+      ? [hireId]
+      : [],
+  );
+  return [...new Set([...onTeam.filter(shown), ...standIns])].sort();
 }
 
 // The day a planned hire joined a team: its own, or, standing in for the person who filled it, the
-// day they did.
+// day the allocations its fill moved put it there.
 export function hireDayOn(
   hireId: string,
   days: ReadonlyMap<string, string> | undefined,
-  fillerOf: ReadonlyMap<string, string>,
+  standingIn: readonly { hireId: string; from: string }[],
 ): string | undefined {
-  const own = days?.get(hireId);
-  if (own !== undefined) return own;
-  const filler = fillerOf.get(hireId);
-  return filler === undefined ? undefined : days?.get(filler);
+  return (
+    days?.get(hireId) ?? standingIn.find((one) => one.hireId === hireId)?.from
+  );
 }
 
 // A team on a day, with its draft's changes, judged against the team today, laid over it: a lead
@@ -373,8 +371,12 @@ export function hireOnTeamSeen(
     hire: {
       keyNumber,
       ...(hire.name === null ? { shownId: hire.shownId } : {}),
-      expected: monthOf(hire.firstDay),
-      ...(hire.dated ? {} : { undated: true as const }),
+      ...(fillerId === undefined
+        ? hire.unfilled
+        : {
+            expected: monthOf(hire.firstDay),
+            ...(hire.dated ? {} : { undated: true as const }),
+          }),
       ...(fillerId === undefined || filler === undefined
         ? {}
         : {
