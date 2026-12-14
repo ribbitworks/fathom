@@ -96,6 +96,16 @@ describe("whether a change to a team's lead shows no one", () => {
     ).toBe(true);
   });
 
+  it("is so where it changes the day only someone hidden takes over", () => {
+    const days = row(null, { cal: "2027-02-01" }, "leadFrom");
+    expect(teamRowShowsNoOne(days, new Set(["cal"]))).toBe(true);
+  });
+
+  it("isn't where it changes the day of someone seen", () => {
+    const days = row({ cal: "2027-02-01" }, { ana: "2027-03-01" }, "leadFrom");
+    expect(teamRowShowsNoOne(days, new Set(["cal"]))).toBe(false);
+  });
+
   it("isn't where its lead passes from another hire to someone hidden who fills one", () => {
     const fills = new Map([["cal", "hire-1"]]);
     expect(
