@@ -12,7 +12,7 @@ What each role can see, change and approve. The [Administration Pages](../design
 
 - **Team Member:** Sees the plan and people's General details.
 - **Product Manager:** Edits and approves the plan, features, releases, schedules and estimates, and sees people's General details and configuration.
-- **Feature Lead:** Sees the plan, people's General details and the planning settings, edits features and estimates, and edits feature teams and which team each feature has.
+- **Feature Lead:** Sees the plan, people's General details, allocations and the planning settings, edits features and estimates, and edits feature teams and which team each feature has.
 - **Project Manager:** Edits the plan, sees people with their Personal and Confidential data and the hiring plan, and approves drafts of everything the role sees, allocations and feature teams included.
 - **Engineering Manager:** Edits the plan and allocations, sees people with their Personal and Confidential data, the hiring plan and configuration, and edits feature teams and which team each feature has.
 - **Engineering Director:** Edits and approves everything but administration, sees all Personal and Confidential data, classifies data, and sees accounts, roles, settings and the access history without changing them.
@@ -29,7 +29,7 @@ Personas are defined in the [Product Brief](brief.md#users). A person with two p
 | Plan: projects, proposals, milestones and customers, and the columns added to Projects, Proposals, Customers and Milestones | View | Edit, Approve | View | Edit, Approve | Edit | Edit, Approve | View | View | None |
 | Features, activities and releases, with estimates, the cycles each release includes, and the columns added to Features, Activities and Releases | View | Edit, Approve | Edit | Edit, Approve | Edit | Edit, Approve | View | View | None |
 | Schedules and their cycles, and the columns added to Schedules | View | Edit, Approve | View | Edit, Approve | Edit | Edit, Approve | Edit | View | None |
-| Allocations | View | View | None | View, Approve | Edit | Edit, Approve | View | View | None |
+| Allocations | View | View | View | View, Approve | Edit | Edit, Approve | View | View | None |
 | People, teams, reporting lines, the org chart and the columns added to People | View | View | View | View, Approve | View | Edit, Approve | Edit | View | None |
 | Feature teams | View | View | Edit | View, Approve | Edit | Edit, Approve | Edit | View | None |
 | Hiring plan | None | None | None | View, Approve | View | Edit, Approve | Edit | View | None |
@@ -89,7 +89,7 @@ The classes, and each built-in detail's default class, are set out in the [Domai
 
 - **Apart from pages:** A role views a class on every page it reaches, without needing People, such as employment dates on the Allocations grid.
 - **Pages that need a class:** A role without a page's classes doesn't get the page, tab or grouping, as [A page without its data](../standards/ui-conventions/drafts-and-values.md#access) sets out, and the Roles page lists what each role misses and why.
-  - **Personal:** Capacity's People and Features, and People and the Org chart on other dates need it, so Team Members, Product Managers and Feature Leads don't get them. Product Managers and Feature Leads see the planning settings on a page of their own, Planning settings, but not Capacity.
+  - **Personal:** People and the Org chart on other dates need it, so Team Members, Product Managers and Feature Leads don't get them. Capacity's People and Features need only View Allocations, View Feature teams and View People: a role without it is shown only those current today, employed in every month, as People shows them, and a filled hire in its person's place until they start. Allocations' drafts and change history still need it, since they name anyone allocated and the months drafted.
   - **Confidential too:** the Org chart's reporting view on future dates, and grouping Capacity's People by manager.
   - **General versions:** Demand, the Plan, and On track or Late will have a General version for roles without Personal data, such as Product Managers and Team Members. It shows totals, with no names and no Personal details. Not built yet ([#209](https://github.com/ribbitworks/fathom/issues/209), [#204](https://github.com/ribbitworks/fathom/issues/204)).
 - **Classify data:** Moves built-in details, lists and columns between classes, the hiring plan included. It is one permission across every class, and a move needs View on both the class left and the class entered.

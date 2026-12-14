@@ -115,6 +115,7 @@ export {
 export {
   type CapacityMode,
   capacityModeNames,
+  allocationDraftsNeed,
   capacityModeNeeds,
   type GuardedPage,
   opensWith,
@@ -555,6 +556,7 @@ export {
   fixedClassesOf,
   classedDetails,
   monthGridColumnSchema,
+  monthGridDetails,
   type MonthGridTable,
   monthGridTables,
   monthGridTableSchema,

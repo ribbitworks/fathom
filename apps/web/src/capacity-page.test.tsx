@@ -94,7 +94,7 @@ describe("the tabs of the Capacity page", () => {
   );
 
   it.each([
-    ["sees no tab", ["allocations:view", "feature-teams:view", "people:view"]],
+    ["sees no feature teams", ["allocations:view", "people:view"]],
     ["sees only configuration", ["configuration:view", "people:view"]],
   ])("is not there for a role that %s", async (_role, permissions) => {
     openAllocations("", { permissions });

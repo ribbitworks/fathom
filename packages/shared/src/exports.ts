@@ -8,7 +8,6 @@ import { columnTables } from "./column-tables.ts";
 import {
   allocationsGridPermissions,
   type ClassifiedField,
-  type ClassifiedView,
   classifiedFieldNames,
   classifiedFieldSchema,
   classesSeen,
@@ -42,15 +41,15 @@ export const monthGridTableSchema = z.enum(monthGrids);
 export type MonthGridTable = z.infer<typeof monthGridTableSchema>;
 
 // Capacity's month grids, which hold no classified column, only classified details: each person's
-// months of employment. What an export of each is recorded as, the permissions and view that show
-// it, and the details every export of it holds. Its planned hires' rows are the hiring plan too, to a reader sent the plan.
+// months of employment. What an export of each is recorded as, the permissions that show it, and
+// the details an export of it holds for a reader who sees them. Its planned hires' rows are the
+// hiring plan too, to a reader sent the plan.
 export const monthGridTables: Readonly<
   Record<
     MonthGridTable,
     {
       name: string;
       needs: readonly Permission[];
-      view: ClassifiedView;
       details: readonly ClassifiedField[];
     }
   >
@@ -58,16 +57,24 @@ export const monthGridTables: Readonly<
   allocations: {
     name: "People on Capacity",
     needs: allocationsGridPermissions,
-    view: "allocations",
     details: ["startDate", "endDate"],
   },
   "capacity-features": {
     name: "Features on Capacity",
     needs: allocationsGridPermissions,
-    view: "allocations",
     details: ["startDate", "endDate"],
   },
 };
+
+// The details an export of a grid holds for a reader: its people's months of employment only for one
+// who sees start and end dates, since any other is sent everyone as employed every month.
+export const monthGridDetails = (
+  grid: MonthGridTable,
+  seesEmployment: boolean,
+): readonly ClassifiedField[] =>
+  // The grid is one of the typed grids, each a key of the grids.
+  // eslint-disable-next-line security/detect-object-injection
+  seesEmployment ? monthGridTables[grid].details : [];
 
 export const isMonthGridTable = (table: string): table is MonthGridTable =>
   monthGridTableSchema.safeParse(table).success;

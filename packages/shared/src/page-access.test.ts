@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { type Permission, withImplied } from "./access.ts";
 import { type ClassAccess, defaultClasses } from "./data-classes.ts";
 import {
+  allocationDraftsNeed,
   capacityModeNeeds,
   opensWith,
   pageNeeds,
@@ -22,7 +23,6 @@ const seesAllocations: Permission[] = [
   "allocations:view",
   "feature-teams:view",
   "people:view",
-  "personal:view",
 ];
 
 describe("the pages a role reaches", () => {
@@ -52,21 +52,7 @@ describe("the pages a role opens", () => {
     expect(opensWith(pageNeeds.people, access(["plan:view"]))).toBe(false);
   });
 
-  it("opens a page that needs data with the data the role sees", () => {
-    expect(
-      opensWith(
-        pageNeeds.capacity,
-        access([
-          "allocations:view",
-          "feature-teams:view",
-          "people:view",
-          "personal:view",
-        ]),
-      ),
-    ).toBe(true);
-  });
-
-  it("doesn't open a page without the data it needs", () => {
+  it("doesn't open a page without every permission it reads with", () => {
     expect(opensWith(pageNeeds.capacity, access(["feature-teams:view"]))).toBe(
       false,
     );
@@ -87,6 +73,18 @@ describe("the pages a role opens", () => {
       ).toBe(false);
     },
   );
+
+  it("opens allocations' drafts only with the data they need", () => {
+    expect(opensWith([allocationDraftsNeed], access(seesAllocations))).toBe(
+      false,
+    );
+    expect(
+      opensWith(
+        [allocationDraftsNeed],
+        access([...seesAllocations, "personal:view"]),
+      ),
+    ).toBe(true);
+  });
 
   it("opens a page through any one of its permissions", () => {
     expect(opensWith(pageNeeds.drafts, access(["configuration:view"]))).toBe(

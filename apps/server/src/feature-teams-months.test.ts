@@ -5,7 +5,7 @@
 
 import { type TeamMonths } from "@fathom/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { errorOf, ok, personalReader, unique } from "./test-app.ts";
+import { ok, personalReader, unique } from "./test-app.ts";
 import {
   test,
   editor,
@@ -46,14 +46,13 @@ describe("feature teams month by month", () => {
     ).toBe(true);
   });
 
-  it("is refused, saying why, to readers who do not see Personal details", async () => {
+  it("is given to readers who do not see Personal details", async () => {
     const response = await send(
       planner,
       "GET",
       "/api/feature-teams/months?from=2025-01&to=2025-03",
     );
-    expect(response.statusCode).toBe(403);
-    expect(errorOf(response)).toBe("Allocations needs Personal access.");
+    expect(response.statusCode).toBe(200);
   });
 
   it("is given to readers who see Personal details without seeing people", async () => {

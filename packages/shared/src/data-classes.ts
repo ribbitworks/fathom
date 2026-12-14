@@ -405,7 +405,9 @@ const classifiedViewSchema = z.enum([
 
 export type ClassifiedView = z.infer<typeof classifiedViewSchema>;
 
-// What each view needs. Capacity's tabs read people's months, so need what they hold.
+// What each view needs. Allocations' drafts and history name anyone allocated, and the months they
+// are drafted for, so need what people's months hold; Capacity's grids open without it, showing
+// only those current today.
 const viewNeeds: Record<ClassifiedView, readonly ClassifiedField[]> = {
   orgChartOtherDates: [...overTime, "pastValues"],
   orgChartFutureDates: [
@@ -433,7 +435,7 @@ const viewWords: Record<ClassifiedView, { subject: string; plural: boolean }> =
     orgChartOtherDates: { subject: "Other dates", plural: true },
     orgChartFutureDates: { subject: "Future dates", plural: true },
     groupingByManager: { subject: "Grouping by manager", plural: false },
-    allocations: { subject: "Allocations", plural: false },
+    allocations: { subject: "Allocation drafts and history", plural: true },
   };
 
 // Where each view is: each page holding it, its name there, and the permissions it needs there
@@ -459,8 +461,11 @@ const viewPlaces: Record<
     },
   ],
   allocations: [
-    { page: "Capacity", name: "People", needs: allocationsGridPermissions },
-    { page: "Capacity", name: "Features", needs: allocationsGridPermissions },
+    {
+      page: "Capacity",
+      name: "Allocation drafts and history",
+      needs: allocationsGridPermissions,
+    },
   ],
 };
 

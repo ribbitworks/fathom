@@ -740,15 +740,15 @@ export function CapacityAllocations({
       }),
     [records, marks, overOn, underOn, warningsOn],
   );
-  const { dataClasses, seesHiringPlan } = exportAccess;
+  const { dataClasses, seesHiringPlan, seesEmployment } = exportAccess;
   const exported = useMemo(
     () =>
       monthGridExport<AllocationRow>(
         "allocations",
-        { dataClasses, seesHiringPlan },
+        { dataClasses, seesHiringPlan, seesEmployment },
         (rows) => rows.some(({ plannedHire }) => plannedHire),
       ),
-    [dataClasses, seesHiringPlan],
+    [dataClasses, seesHiringPlan, seesEmployment],
   );
   return (
     <>

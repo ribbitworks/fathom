@@ -46,11 +46,15 @@ export type CapacityMode = (typeof capacityModeNames)[number];
 
 const [allocationsOpening, ...allocationsOthers] = allocationsGridPermissions;
 
-// Both tabs read the allocations, with the feature teams' months and the org chart's planned hires,
-// and the Personal details they need.
+// Both tabs read the allocations, with the feature teams' months and the org chart's planned hires.
 const allocationsNeed: PageNeed = {
   permission: allocationsOpening,
   with: allocationsOthers,
+};
+
+// Allocations' drafts, which name their people and months, need the Personal details too.
+export const allocationDraftsNeed: PageNeed = {
+  ...allocationsNeed,
   view: "allocations",
 };
 

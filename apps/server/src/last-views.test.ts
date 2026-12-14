@@ -353,9 +353,8 @@ describe("the last view of a page", () => {
   });
 
   it("is not sent to a role that no longer opens its page, and is sent with the others", async () => {
-    // Given a last view of Capacity's Features, which needs Personal data
-    const reader: Permission[] = [...generalReader, "personal:view"];
-    const { id, cookie } = await test.signedIn(reader);
+    // Given a last view of Capacity's Features
+    const { id, cookie } = await test.signedIn(generalReader);
     await remember(cookie, "capacity", {
       table: "feature-assignments",
       definition: { search: "fictional" },
@@ -363,7 +362,10 @@ describe("the last view of a page", () => {
     await remember(cookie, "people", peopleView);
 
     // When the role no longer opens it
-    await test.holdOnly(id, generalReader);
+    await test.holdOnly(
+      id,
+      generalReader.filter((one) => one !== "feature-teams:view"),
+    );
 
     // Then only the last views of the pages it opens are sent
     expect(Object.keys(await lastViewsOf(cookie))).toEqual(["people"]);

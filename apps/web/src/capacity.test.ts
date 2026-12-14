@@ -33,11 +33,18 @@ describe("the tabs a role sees", () => {
     ]);
   });
 
+  it("gives both tabs without Personal details", () => {
+    expect(
+      capacityModes(
+        access(seesAllocations.filter((one) => one !== "personal:view")),
+      ),
+    ).toEqual(["people", "features"]);
+  });
+
   it.each([
     ["allocations", "allocations:view"],
     ["feature teams", "feature-teams:view"],
     ["people", "people:view"],
-    ["Personal details", "personal:view"],
   ] as const)("gives no tab without %s", (_, missing) => {
     expect(
       capacityModes(access(seesAllocations.filter((one) => one !== missing))),

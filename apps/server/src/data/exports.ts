@@ -22,13 +22,13 @@ import {
   monthGridTables,
   type MonthGridTable,
   privatePageOfTable,
+  monthGridDetails,
   seesEmployment,
 } from "@fathom/shared";
 import {
   type Actor,
   requireAnyPermission,
   requirePermission,
-  requireView,
   seesSensitivity,
 } from "../access.ts";
 import { BadRequestError, ConflictError, ForbiddenError } from "../errors.ts";
@@ -112,11 +112,11 @@ async function recordMonthGridExport(
   // eslint-disable-next-line security/detect-object-injection
   const grid = monthGridTables[table];
   for (const permission of grid.needs) requirePermission(actor, permission);
-  requireView(actor, grid.view);
   if (!columns.every((key) => monthGridColumnSchema.safeParse(key).success)) {
     throw new ConflictError(changedColumns);
   }
-  const gridDetails: readonly string[] = grid.details;
+  const shownDetails = monthGridDetails(table, seesEmployment(actor));
+  const gridDetails: readonly string[] = shownDetails;
   if (
     !details.every(
       (field) => field === "hiringPlan" || gridDetails.includes(field),
@@ -128,7 +128,7 @@ async function recordMonthGridExport(
   const held = classifiedData(
     classedDetails(
       [
-        ...grid.details,
+        ...shownDetails,
         ...(details.includes("hiringPlan") ? (["hiringPlan"] as const) : []),
       ],
       await readDataClasses(database),

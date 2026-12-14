@@ -80,6 +80,15 @@ See [Features](features.md#see-features-as-a-board).
 
 **Members** lists the people allocated to your team's features and activities, and has no pencil. To change who is on your team, ask an Engineering Manager to allocate people to its work. See [Org chart](org-chart.md#change-a-feature-team).
 
+## See Who Works on What
+
+### See Who Is on Each Feature Team
+
+1. Open **Capacity**, and choose **Features**.
+1. Select **Group by**, then **Feature team**.
+
+Your team's heading lists its features and activities, with who works on each, and at what share, month by month. See [Capacity](capacity.md#find-a-features-people).
+
 ## Find Someone
 
 ### Find a Person or Team

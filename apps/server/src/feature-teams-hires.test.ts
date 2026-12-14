@@ -241,14 +241,6 @@ describe("who sees a planned hire on a team", () => {
   const seesTeams = new Set<Role>(
     roles.filter((role) => role !== "administrator"),
   );
-  // Capacity's Feature teams needs Personal details.
-  const seesMonths = new Set<Role>([
-    "project-manager",
-    "engineering-manager",
-    "engineering-director",
-    "workforce-administrator",
-    "executive",
-  ]);
   // Feature team dates are Personal by default.
   const seesTeamDates = new Set<Role>(
     roles.filter((role) =>
@@ -388,7 +380,7 @@ describe("who sees a planned hire on a team", () => {
         "/api/feature-teams/months?from=2026-06&to=2026-06",
       );
 
-      if (!seesMonths.has(role)) {
+      if (!seesTeams.has(role)) {
         expect(response.statusCode).toBe(403);
         return;
       }

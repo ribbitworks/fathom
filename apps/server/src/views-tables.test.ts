@@ -553,13 +553,6 @@ describe("every starting role on every view table", () => {
     "workforce-administrator",
     "executive",
   ];
-  const seesAssignments: readonly Role[] = [
-    "project-manager",
-    "engineering-manager",
-    "engineering-director",
-    "workforce-administrator",
-    "executive",
-  ];
   // Who shares each table's views: those who edit its records, as the Roles page sets out.
   const configurers: readonly Role[] = [
     "engineering-director",
@@ -584,8 +577,8 @@ describe("every starting role on every view table", () => {
     ...planEditors,
     "workforce-administrator",
   ];
-  // The Feature Lead edits feature teams but doesn't open Capacity.
   const teamEditors: readonly Role[] = [
+    "feature-lead",
     "engineering-manager",
     "engineering-director",
     "workforce-administrator",
@@ -617,8 +610,14 @@ describe("every starting role on every view table", () => {
       shares: scheduleEditors,
     },
     lists: { opens: seesConfiguration, shares: configurers },
-    "feature-assignments": { opens: seesAssignments, shares: teamEditors },
-    capacity: { opens: seesAssignments, shares: allocationEditors },
+    "feature-assignments": {
+      opens: everyoneButAdministrator,
+      shares: teamEditors,
+    },
+    capacity: {
+      opens: everyoneButAdministrator,
+      shares: allocationEditors,
+    },
     "org-chart": { opens: everyoneButAdministrator, shares: peopleEditors },
     drafts: { opens: everyoneButAdministrator, shares: configurers },
     accounts: {

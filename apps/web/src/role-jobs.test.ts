@@ -50,6 +50,8 @@ const startingJobs: Readonly<Record<Role, readonly string[]>> = {
     "Look at a Project",
     "Find Someone",
     "Look at the Teams",
+    "See Who Works on What",
+    "Check Who Is Over or Under Allocated",
     "Follow What Changed",
   ],
   "product-manager": [
@@ -65,6 +67,8 @@ const startingJobs: Readonly<Record<Role, readonly string[]>> = {
     "Find Someone",
     "Look at the Teams",
     "Set the Working Time and Cycles",
+    "See Who Works on What",
+    "Check Who Is Over or Under Allocated",
     "Approve or Reject Drafts",
     "Follow What Changed",
   ],
@@ -79,6 +83,8 @@ const startingJobs: Readonly<Record<Role, readonly string[]>> = {
     "Find Someone",
     "Look at the Teams",
     "Staff the Feature Teams",
+    "See Who Works on What",
+    "Check Who Is Over or Under Allocated",
     "Follow What Changed",
   ],
   "project-manager": [

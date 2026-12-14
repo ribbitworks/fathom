@@ -14,9 +14,9 @@ import {
   reaches,
   roleSchema,
   seesHiringPlan,
-  seesView,
   startingRoles,
   withImplied,
+  seesEmployment,
 } from "@fathom/shared";
 import { and, desc, eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
@@ -608,7 +608,7 @@ describe("recording an export of Capacity's month grids", () => {
   });
 
   // The access control pattern: every role on its own, allowed exactly when it holds what shows the
-  // grid and sees the classes its months are made from.
+  // grid, and recorded only when it sees the classes its months are made from.
   it.each(
     roleSchema.options.flatMap((role) =>
       monthGridTableSchema.options.map((grid) => [grid, role] as const),
@@ -621,16 +621,22 @@ describe("recording an export of Capacity's month grids", () => {
       const permissions = withImplied(startingRoles[role].permissions);
       // The grid is one of the typed grids, each a key of the grids.
       // eslint-disable-next-line security/detect-object-injection
-      const { needs, view } = monthGridTables[grid];
+      const { needs } = monthGridTables[grid];
       const reader = await test.signedIn(role);
 
       const response = await exported(reader.cookie, gridColumns, grid);
 
-      const sees =
-        needs.every((permission) => permissions.includes(permission)) &&
-        seesView(view, { permissions, dataClasses: defaultClasses });
+      const sees = needs.every((permission) =>
+        permissions.includes(permission),
+      );
+      const holdsMonths = seesEmployment({
+        permissions,
+        dataClasses: defaultClasses,
+      });
       expect(response.statusCode).toBe(sees ? 200 : 403);
-      expect(await exportsBy(reader.id)).toHaveLength(sees ? 1 : 0);
+      expect(await exportsBy(reader.id)).toHaveLength(
+        sees && holdsMonths ? 1 : 0,
+      );
     },
   );
 
@@ -653,9 +659,7 @@ describe("recording an export of Capacity's month grids", () => {
       const sees =
         monthGridTables["capacity-features"].needs.every((permission) =>
           permissions.includes(permission),
-        ) &&
-        seesView("allocations", access) &&
-        seesHiringPlan(access);
+        ) && seesHiringPlan(access);
       expect(response.statusCode).toBe(sees ? 200 : 403);
     },
   );

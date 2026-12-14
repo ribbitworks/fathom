@@ -169,7 +169,7 @@ export const routes: Route[] = [
   {
     method: "GET",
     pattern: "/api/allocations",
-    needs: allOf("allocations:view", "personal:view"),
+    needs: allOf("allocations:view"),
   },
   {
     method: "POST",
@@ -487,7 +487,7 @@ export const routes: Route[] = [
   {
     method: "GET",
     pattern: "/api/feature-teams/months",
-    needs: allOf("feature-teams:view", "personal:view"),
+    needs: allOf("feature-teams:view"),
     url: "/api/feature-teams/months?from=2025-01&to=2025-03",
   },
   {

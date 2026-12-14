@@ -3,7 +3,7 @@
 // Where a draft's record is shown, and its key.
 
 import {
-  capacityModeNeeds,
+  allocationDraftsNeed,
   type LinkedRecord,
   type PageNeeds,
   pageNeeds,
@@ -68,7 +68,7 @@ export function shownPlace(place: DraftPlace): ShownPlace {
   if (place.kind === "allocation") {
     return {
       pageName: "Capacity",
-      needs: [capacityModeNeeds.people],
+      needs: [allocationDraftsNeed],
       address: {
         to: "/capacity",
         search: allocationSearch(place.id),

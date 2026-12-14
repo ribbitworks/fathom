@@ -255,18 +255,18 @@ export function CapacityFeatures({
       ),
     });
   }, [read, records, currentMonth, show]);
-  const { dataClasses, seesHiringPlan } = exportAccess;
+  const { dataClasses, seesHiringPlan, seesEmployment } = exportAccess;
   const exported = useMemo(
     () =>
       monthGridExport<WorkRow>(
         "capacity-features",
-        { dataClasses, seesHiringPlan },
+        { dataClasses, seesHiringPlan, seesEmployment },
         () =>
           allocations?.allocations.some(
             ({ plannedHireId }) => plannedHireId !== null,
           ) === true,
       ),
-    [dataClasses, seesHiringPlan, allocations],
+    [dataClasses, seesHiringPlan, seesEmployment, allocations],
   );
   return (
     <MonthGrid

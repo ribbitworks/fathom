@@ -151,16 +151,12 @@ describe("approving", () => {
     ).toBe(404);
   });
 
-  it("refuses reading, changing and deciding allocations, saying why, to roles that do not see Personal details", async () => {
+  it("refuses changing and deciding allocations, saying why, to roles that do not see Personal details", async () => {
     const personId = await addPerson();
     const featureId = await addFeature();
     await changed({ personId, featureId, percentage: 50, from: month(0) });
     const id = String((await allocationOf({ personId }, featureId))?.id);
-    const why = "Allocations needs Personal access.";
-    const reader = await test.signedIn("team-member");
-    const read = await test.request(reader.cookie, "GET", "/api/allocations");
-    expect(read.statusCode).toBe(403);
-    expect(errorOf(read)).toBe(why);
+    const why = "Allocation drafts and history need Personal access.";
     const editor = await test.signedIn(generalReader);
     const edited = await change(
       { personId, featureId, percentage: 25, from: month(0) },
