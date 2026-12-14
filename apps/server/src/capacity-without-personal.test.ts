@@ -211,7 +211,7 @@ describe("a filled hire's allocations to a role without Personal data", () => {
     ).toBeDefined();
   });
 
-  it("shows the hire's allocation unchanged though the fill adds it to its person's own", async () => {
+  it("shows the hire's allocation unchanged though the fill adds its person's own to it", async () => {
     // Given a hire allocated to a feature, and the person filling it allocated to it too
     const { featureId, hire, starter, fill } = await hireFilled();
     await allocated({ personId: starter }, featureId, month(2));
