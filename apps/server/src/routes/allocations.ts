@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Allocations: read by those who see them, and changed as drafts, one allocation from a month at a
-// time, by those who edit them. A change answers with the change set it was saved in. The data
-// access layer checks the actor's permissions.
+// time or several together, by those who edit them. A change answers with the change set it was
+// saved in. The data access layer checks the actor's permissions.
 
 import {
   allocationChangeSchema,
+  allocationChangesSchema,
   allocationsSchema,
   savedSchema,
 } from "@fathom/shared";
@@ -30,7 +31,25 @@ export function allocationRoutes(data: DataAccess): FastifyPluginCallbackZod {
         },
       },
       async (request) => ({
-        changeSetId: await data.allocations.change(request.actor, request.body),
+        changeSetId: await data.allocations.change(request.actor, [
+          request.body,
+        ]),
+      }),
+    );
+    app.post(
+      `${path}/change-sets`,
+      {
+        schema: {
+          body: allocationChangesSchema,
+          response: { 200: savedSchema },
+        },
+      },
+      async (request) => ({
+        changeSetId: await data.allocations.change(
+          request.actor,
+          request.body.changes,
+          { pastRefused: true },
+        ),
       }),
     );
     done();

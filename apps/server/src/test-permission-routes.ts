@@ -182,6 +182,21 @@ export const routes: Route[] = [
       from: "2027-01",
     }),
   },
+  {
+    method: "POST",
+    pattern: "/api/allocations/change-sets",
+    needs: allOf("allocations:edit", "personal:view"),
+    body: () => ({
+      changes: [
+        {
+          personId: randomUUID(),
+          featureId: randomUUID(),
+          percentage: 50,
+          from: "2099-01",
+        },
+      ],
+    }),
+  },
 
   {
     method: "GET",

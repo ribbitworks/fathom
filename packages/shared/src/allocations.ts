@@ -62,6 +62,16 @@ export const allocationChangeSchema = z
 
 export type AllocationChange = z.infer<typeof allocationChangeSchema>;
 
+// The most allocations one change set changes together, more than a month's cell ever holds.
+const mostChangedTogether = 50;
+
+// Several allocations changed together, in one change set, such as a month's lines in a cell.
+export const allocationChangesSchema = z.object({
+  changes: z.array(allocationChangeSchema).min(1).max(mostChangedTogether),
+});
+
+export type AllocationChanges = z.infer<typeof allocationChangesSchema>;
+
 // The percentage in force in a month: the last given from then or before, or none.
 export function percentageIn(
   months: AllocationMonths,

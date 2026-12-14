@@ -179,7 +179,11 @@ export interface ProjectAccess {
 
 export interface AllocationAccess {
   read(actor: Actor): Promise<Allocations>;
-  change(actor: Actor, change: AllocationChange): Promise<ChangeSetId>;
+  change(
+    actor: Actor,
+    changes: readonly AllocationChange[],
+    options?: { pastRefused?: boolean },
+  ): Promise<ChangeSetId>;
 }
 
 export function createReleaseAccess(database: Database): ReleaseAccess {

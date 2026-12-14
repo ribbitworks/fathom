@@ -49,19 +49,23 @@ async function overWaitingAllocation(
     featureId: allocation.featureId,
   };
   const director = await actorOf(database, directorEmail);
-  await data.allocations.change(director, {
-    ...work,
-    percentage: 75,
-    from: addToMonth(current, 1),
-    to: addToMonth(current, 3),
-  });
+  await data.allocations.change(director, [
+    {
+      ...work,
+      percentage: 75,
+      from: addToMonth(current, 1),
+      to: addToMonth(current, 3),
+    },
+  ]);
   await publishMade(database, director);
-  await data.allocations.change(await actorOf(database, managerEmail), {
-    ...work,
-    percentage: 50,
-    from: addToMonth(current, 2),
-    to: addToMonth(current, 3),
-  });
+  await data.allocations.change(await actorOf(database, managerEmail), [
+    {
+      ...work,
+      percentage: 50,
+      from: addToMonth(current, 2),
+      to: addToMonth(current, 3),
+    },
+  ]);
   return true;
 }
 

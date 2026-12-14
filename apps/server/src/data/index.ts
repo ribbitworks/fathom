@@ -67,7 +67,7 @@ import {
   readEffortConversions,
   readPlanningSettings,
 } from "./planning-settings.ts";
-import { changeAllocation, readAllocations } from "./allocations.ts";
+import { changeAllocations, readAllocations } from "./allocations.ts";
 import { readGreeting } from "./greeting.ts";
 import * as columnDrafts from "./column-drafts.ts";
 import { readChangeHistory } from "./change-history.ts";
@@ -408,8 +408,13 @@ export function createDataAccess(
         }
         return read;
       },
-      change: async (actor, change) =>
-        changeAllocation(database, recordEditor(actor, "allocation"), change),
+      change: async (actor, changes, options) =>
+        changeAllocations(
+          database,
+          recordEditor(actor, "allocation"),
+          changes,
+          options,
+        ),
     },
     records: {
       discardDraft: async (actor, type, id) =>

@@ -24,6 +24,7 @@ import {
   knownColour,
   meaningSchema,
   monthInWords,
+  monthOf,
   type PaletteColour,
   type MonthSpan,
   shownColourOf,
@@ -53,7 +54,11 @@ import {
 } from "./allocation-sight.ts";
 import { planningColour } from "./planning-colours.ts";
 import { readTeamSizeSettings } from "./planning-settings.ts";
-import { drafting, saveRecordDraft } from "./record-drafting.ts";
+import {
+  drafting,
+  saveRecordDrafts,
+  type Wanted,
+} from "./record-drafting.ts";
 import {
   type Makers,
   noMakers,
@@ -146,6 +151,20 @@ function outsideOf(
   }
   return undefined;
 }
+
+const changedTwice = "Change each allocation once";
+
+export const pastMonths = "Past months can't be changed";
+
+// Whose allocation to which work a change is, so two changes to one are found before either has an
+// ID, such as two to an allocation not yet made.
+const subjectOf = (change: AllocationChange) =>
+  [
+    change.personId,
+    change.plannedHireId,
+    change.featureId,
+    change.activityId,
+  ].join("/");
 
 const nothingToStop = (work: string) =>
   `There is no allocation to stop on that ${work}`;
@@ -633,40 +652,49 @@ export async function checkAllocationDraft(
   }
 }
 
-// Changes one allocation as a draft, from a month, until a month or with no end. A change that
-// leaves an allocation only drafted to be added with no months takes it away, and one that leaves
-// a live allocation with none drafts its removal.
-export async function changeAllocation(
+// Changes allocations as drafts, each from a month, until a month or with no end, in one change
+// set, such as the lines of a month's cell, which refuses months already past. A change that leaves an allocation only drafted to be
+// added with no months takes it away, and one that leaves a live allocation with none drafts its
+// removal.
+export async function changeAllocations(
   database: Database,
   editor: Actor,
-  change: AllocationChange,
+  changes: readonly AllocationChange[],
+  { pastRefused = false }: { pastRefused?: boolean } = {},
 ): Promise<string | null> {
   requireView(editor, "allocations");
+  if (new Set(changes.map(subjectOf)).size < changes.length) {
+    throw new BadRequestError(changedTwice);
+  }
   const today = await readToday(database);
+  if (pastRefused && changes.some(({ from }) => from < monthOf(today))) {
+    throw new BadRequestError(pastMonths, "from");
+  }
   return drafting(database, editor.user.id, async (transaction, state) => {
-    const made = allocationFor(state, change);
-    const id = made ?? randomUUID();
-    const before = versionOf(state, type, id);
-    const months = withChange(monthsOf(before), change);
-    const wanted = {
-      personId: change.personId ?? null,
-      plannedHireId: change.plannedHireId ?? null,
-      featureId: change.featureId ?? null,
-      activityId: change.activityId ?? null,
-      months,
-    };
-    await checkAllocationDraft(transaction, state, wanted, before, today);
-    if (made === undefined && Object.keys(months).length === 0) {
-      throw new BadRequestError(nothingToStop(workOf(change).kind.type));
+    const wanted: Wanted[] = [];
+    for (const change of changes) {
+      const made = allocationFor(state, change);
+      const id = made ?? randomUUID();
+      const before = versionOf(state, type, id);
+      const months = withChange(monthsOf(before), change);
+      const record = {
+        personId: change.personId ?? null,
+        plannedHireId: change.plannedHireId ?? null,
+        featureId: change.featureId ?? null,
+        activityId: change.activityId ?? null,
+        months,
+      };
+      await checkAllocationDraft(transaction, state, record, before, today);
+      if (made === undefined && Object.keys(months).length === 0) {
+        throw new BadRequestError(nothingToStop(workOf(change).kind.type));
+      }
+      wanted.push({
+        type,
+        id,
+        record: Object.keys(months).length === 0 ? undefined : record,
+      });
     }
-    return saveRecordDraft(
-      transaction,
-      editor,
-      state,
-      type,
-      id,
-      Object.keys(months).length === 0 ? undefined : wanted,
-    );
+    return saveRecordDrafts(transaction, editor, state, wanted);
   });
 }
 
