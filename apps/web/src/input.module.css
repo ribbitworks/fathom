@@ -1,0 +1,9 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* Every field, through the theme. A refused value keeps the text's own colour: its red outline and
+   the reason under it mark it, and red words would read as part of the reason. */
+
+[data-error] > .input {
+  --input-color: var(--mantine-color-text);
+  --input-placeholder-color: var(--mantine-color-placeholder);
+}
