@@ -43,16 +43,21 @@ export function runnerSpeed(actions, reference) {
   return speeds;
 }
 
-// How a change stands against its reference at the runner's speed: within it; above it while the
-// base is above it too, by less than is allowed, so the change is held to its base instead, as a slow
-// runner reads both alike; or above it. A base past its reference fails every change, so small rises
-// can't pile up past one allowance.
+// How a change stands against its reference at the runner's speed. Past it while the base is above
+// it by no more than the allowance, the change is held to its base instead, since a slow runner reads
+// both alike; a base past it by more fails every change, until the reference is moved by hand.
+export const standings = {
+  within: "within",
+  baseAbove: "base above",
+  above: "above",
+};
+
 export function againstReference(before, after, expected) {
   if (expected === undefined || !isPast(after, expected, noticeable))
-    return "within";
+    return standings.within;
   return before > expected && !isPast(before, expected, noticeable)
-    ? "base above"
-    : "above";
+    ? standings.baseAbove
+    : standings.above;
 }
 
 // An action the base already takes over its budget on is held only to being no slower, so a change
@@ -68,8 +73,8 @@ export function judge({ name, budget, base, head }, expected) {
     after,
     expected,
     slower: isPast(after, before, noticeable),
-    aboveReference: standing === "above",
-    baseAboveReference: standing === "base above",
+    aboveReference: standing === standings.above,
+    baseAboveReference: standing === standings.baseAbove,
     overBudget: isPast(after, budget, budgetMargin) && before <= budget,
     baseOverBudget: before > budget,
   };
@@ -129,7 +134,7 @@ function outcome({
   if (words.length > 0) return `**Fails:** ${words.join(", ")}`;
   const notes = [
     ...(baseAboveReference
-      ? ["level with the base, which is above its reference"]
+      ? ["held to its base, which is above its reference"]
       : []),
     ...(baseOverBudget ? ["the base is over budget"] : []),
   ];
