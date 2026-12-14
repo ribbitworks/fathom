@@ -112,6 +112,7 @@ Logic, validation, access checks and data handling are never excluded. The code 
 
 ## Web App Tests
 
+- **Typing without pauses:** a test file may take `userEvent` from `apps/web/src/test-user.ts`, which types and clicks without the library's pause between keys, only where that is measured faster.
 - **Checking that nothing opened:** Mantine shows a menu, popover or dialog a frame after it opens. So a check that none opened, straight after an action, proves nothing: it usually passes even when one opens, and fails now and then. Before checking that one is absent, a test **Must** do one of these:
   - Wait for something the action does show.
   - Check that the control that opens it is absent, when that control is shown exactly when the menu or dialog can open in any way, such as from a key.
