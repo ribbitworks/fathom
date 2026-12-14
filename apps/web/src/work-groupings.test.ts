@@ -4,7 +4,7 @@
 
 import type { Show } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
-import { formatDay } from "./day-formats.ts";
+import { shipsWords } from "./projects.ts";
 import {
   fictionalRelease,
   fictionalStream,
@@ -74,19 +74,19 @@ describe("grouping work by release", () => {
 
   it("puts a feature under the release of the cycle it targets", () => {
     expect(label({ target: { streamId, startsOn: "2027-04-01" } })).toBe(
-      `Fictional Majors: Fictional One, ships ${formatDay("2027-06-30")}`,
+      `Fictional Majors: Fictional One, ${shipsWords("2027-06-30")}`,
     );
   });
 
   it("puts an activity under its release", () => {
     expect(label({ releaseId: "second" })).toBe(
-      `Fictional Majors: Fictional Two, ships ${formatDay("2027-08-15")}`,
+      `Fictional Majors: Fictional Two, ${shipsWords("2027-08-15")}`,
     );
   });
 
   it("puts an activity under its release when an earlier release holds its cycles", () => {
     expect(label({ releaseId: "overlapped" })).toBe(
-      `Fictional Majors: Fictional Overlapped, ships ${formatDay("2027-03-31")}`,
+      `Fictional Majors: Fictional Overlapped, ${shipsWords("2027-03-31")}`,
     );
   });
 
@@ -112,7 +112,7 @@ describe("grouping work by release", () => {
       byRelease([drafted], show).of(rowOf({ releaseId: "added" }))[0].label;
     expect([of("live"), of("drafts")]).toEqual([
       "No release",
-      `Fictional Majors: Fictional One, ships ${formatDay("2027-03-31")}`,
+      `Fictional Majors: Fictional One, ${shipsWords("2027-03-31")}`,
     ]);
   });
 });

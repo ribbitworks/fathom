@@ -10,11 +10,11 @@ import {
   listedPlanRecords,
   namersIn,
   releaseOfCycle,
+  shipsWords,
   streamOfReleaseGroup,
   withNamers,
 } from "./projects.ts";
 import { operationsOf } from "./plan-record-operations.ts";
-import { formatDay } from "./day-formats.ts";
 import {
   fictionalCycle,
   fictionalRelease,
@@ -257,15 +257,19 @@ describe("the release each cycle is in", () => {
 
   it("names a release with its stream and the end of its last cycle, when it has no day of its own", () => {
     expect(of(majors.id, "2027-04-01")).toMatchObject({
-      label: `Fictional Majors: Fictional One, ships ${formatDay("2027-06-30")}`,
+      label: `Fictional Majors: Fictional One, ${shipsWords("2027-06-30")}`,
       name: "Fictional Majors: Fictional One",
     });
   });
 
   it("names a release with the day it ships, when it has one of its own", () => {
     expect(of(majors.id, "2027-07-01")?.label).toBe(
-      `Fictional Majors: Fictional Two, ships ${formatDay("2027-10-15")}`,
+      `Fictional Majors: Fictional Two, ${shipsWords("2027-10-15")}`,
     );
+  });
+
+  it("keeps the day a release ships whole on one line", () => {
+    expect(shipsWords("2027-06-30")).not.toMatch(/ /u);
   });
 
   it("names a release whose ship day is not known without one", () => {
