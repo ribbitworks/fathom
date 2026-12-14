@@ -213,6 +213,26 @@ test("brings the tabs back beside the title as the window widens again", async (
 const panelTop = async (page: Page) =>
   (await box("The tab", page.getByRole("tabpanel"))).y;
 
+for (const width of [1200, 560, 390]) {
+  test(`keeps Table and Timeline's room on a tab without them at ${String(width)} pixels`, async ({
+    page,
+  }) => {
+    // Given Customers, whose table has no timeline
+    await openAt(page, width, "/projects?tab=customers", "Customers");
+    await expect(page.getByRole("button", { name: "Export" })).toBeVisible();
+    const onCustomers = await panelTop(page);
+
+    // When Projects is chosen
+    await chooseTab(page, "Projects");
+    await expect(
+      page.getByRole("radiogroup", { name: "What the page shows" }),
+    ).toBeVisible();
+
+    // Then the table starts where it did
+    expect(await panelTop(page)).toBe(onCustomers);
+  });
+}
+
 test("keeps the heading in place on every tab where one tab's actions need the tabs' line", async ({
   page,
 }) => {

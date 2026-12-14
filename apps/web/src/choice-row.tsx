@@ -97,6 +97,7 @@ export function ChoiceCells({
         className={listClasses.choiceDescription}
         role={cellRole}
         data-field="description"
+        data-hangs-dot
       >
         <DraftedValue
           draft={original.draft}

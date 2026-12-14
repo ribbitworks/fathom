@@ -20,6 +20,7 @@ export function PageHeader({
   tabs,
   action,
   tabActions,
+  tabSwitch,
 }: {
   title: string;
   // Before the title, such as a private page's ring.
@@ -33,6 +34,9 @@ export function PageHeader({
   // The action each tab shows, drawn out of sight only to be measured, so the tabs take the same line
   // on every tab, as the one whose action needs the most room.
   tabActions?: readonly ReactNode[] | undefined;
+  // The switch as the tabs that have one show it, holding its room after the tabs on a tab without it,
+  // so nothing moves between tabs.
+  tabSwitch?: ReactNode;
 }) {
   // The heading stays one line however long the title, so the whole title goes in a tip.
   const { words, shown, target } = useCutTip();
@@ -89,6 +93,11 @@ export function PageHeader({
           <div ref={tabsRef} className={headerClasses.tabs}>
             {tabs}
             {beside}
+            {!drawn(beside) && drawn(tabSwitch) && (
+              <div className={headerClasses.switchRoom} aria-hidden inert>
+                {tabSwitch}
+              </div>
+            )}
           </div>
         )}
       </Group>

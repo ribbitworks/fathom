@@ -110,6 +110,14 @@
   vertical-align: baseline;
 }
 
+/* A value set under another's, such as a choice's description under its name on a phone, hangs its
+   dot back as far as --dot-hang asks, 1 for the whole dot and its gap, so its words line up. */
+[data-hangs-dot] > .dotPlace:first-child {
+  margin-left: calc(
+    var(--dot-hang, 0) * -1 * (var(--fathom-dot-size) + var(--fathom-mark-gap))
+  );
+}
+
 /* In a centred column, such as a checkbox's, a dot hangs out before its value or heading too, so
    each stays centred in line with the rest of the column. */
 .slot + .dotPlace,

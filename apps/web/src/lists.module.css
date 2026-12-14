@@ -120,6 +120,8 @@
   }
 
   .choiceDescription {
+    --dot-hang: 1;
+
     grid-row: 2;
     grid-column: 1 / -2;
     padding-left: var(--choice-marks-room);

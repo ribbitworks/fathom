@@ -34,20 +34,23 @@ const widthOf = (element: Element) => element.getBoundingClientRect().width;
 const gapOf = (element: Element) =>
   Number.parseFloat(getComputedStyle(element).columnGap) || 0;
 
-// What follows the title side by side, however it is laid out now: tabs by their tab list, as the
-// box around them spans the whole heading once on their own line, and the switch by its own width.
-const followsWidth = (follows: HTMLElement) =>
+const listsWidth = (element: Element) =>
+  [...element.querySelectorAll('[role="tablist"]')].reduce(
+    (sum, list) => sum + rowWidth([...list.children].map(widthOf), gapOf(list)),
+    0,
+  );
+
+// What follows the title side by side, however it is laid out now: the tabs by their tab list, as
+// the box around them spans the whole heading once on their own line, and the switch, or the room
+// kept for it, by its own width.
+const followsWidth = (follows: HTMLElement): number =>
   rowWidth(
-    [...follows.children].map((part) => {
-      const lists = [...part.querySelectorAll('[role="tablist"]')];
-      return lists.length === 0
-        ? widthOf(part)
-        : lists.reduce(
-            (sum, list) =>
-              sum + rowWidth([...list.children].map(widthOf), gapOf(list)),
-            0,
-          );
-    }),
+    [
+      listsWidth(follows),
+      ...[...follows.children]
+        .filter((part) => part.querySelector('[role="tablist"]') === null)
+        .map(widthOf),
+    ].filter((width) => width > 0),
     gapOf(follows),
   );
 
@@ -60,21 +63,15 @@ function oneLineActionsWidth(actions: HTMLElement): number {
   return whole;
 }
 
-// The width the heading needs to hold all it holds on one line, each part at its whole width, with
-// what follows the title as wide as `following` and its actions as wide as `actionsWidth`.
+// The width the heading needs to hold its title, what follows it, `following` wide, and its actions,
+// `actionsWidth` wide, on one line, each at its whole width.
 function oneLineWidth(
-  parts: HeadingElements,
+  { heading, words, start }: HeadingElements,
   following: number,
   actionsWidth: number,
 ): number {
-  const { heading, words, start, follows } = parts;
-  const startWidths = [...start.children].map((part) => {
-    if (part.contains(words)) return widthOf(words);
-    if (part === follows) return following;
-    return widthOf(part);
-  });
   return rowWidth(
-    [rowWidth(startWidths, gapOf(start)), actionsWidth],
+    [rowWidth([widthOf(words), following], gapOf(start)), actionsWidth],
     gapOf(heading),
   );
 }
@@ -84,7 +81,6 @@ interface HeadingElements {
   // The title's words, whose width is the title's whole width however it is cut short.
   words: HTMLElement;
   start: HTMLElement;
-  follows: HTMLElement;
 }
 
 // Measured before first paint, and again on a title change, which no observed box reports. The
@@ -108,31 +104,21 @@ export function useTabsOnOwnLine({
   const actionsRef = useRef<HTMLDivElement>(null);
   const tabActionsRef = useRef<HTMLDivElement>(null);
   const widestActions = useRef(0);
-  // What follows the title at its widest so far, so a switch shown on only some tabs, such as
-  // Projects' Timeline, keeps the tabs on the line it needs on every tab.
-  const widestFollows = useRef(0);
   const [fontsLoaded, setFontsLoaded] = useState(false);
   useEffect(() => {
     if (!("fonts" in document)) return;
     void document.fonts.ready.then(() => {
       // Widths taken in the fallback font, before the web font loaded, are not kept.
       widestActions.current = 0;
-      widestFollows.current = 0;
       setFontsLoaded(true);
     });
   }, []);
   useLayoutEffect(() => {
-    const heading = headingRef.current;
-    const words = wordsRef.current;
-    const start = startRef.current;
-    const actions = actionsRef.current;
-    if (
-      heading === null ||
-      words === null ||
-      start === null ||
-      actions === null
-    )
-      return;
+    // Set before its effects run: every heading draws these parts.
+    const heading = headingRef.current as HTMLDivElement;
+    const words = wordsRef.current as HTMLSpanElement;
+    const start = startRef.current as HTMLDivElement;
+    const actions = actionsRef.current as HTMLDivElement;
     const follows = tabsRef.current;
     const tabActions = tabActionsRef.current;
     const measure = () => {
@@ -143,18 +129,15 @@ export function useTabsOnOwnLine({
         oneLineActionsWidth(actions),
         tabActions === null ? 0 : widthOf(tabActions),
       );
-      widestFollows.current = Math.max(
-        widestFollows.current,
-        followsWidth(follows),
-      );
-      // A switch drawing nothing, such as on a tab with no timeline, needs no line.
-      if (widestFollows.current === 0) {
+      const following = followsWidth(follows);
+      // A switch drawing nothing needs no line.
+      if (following === 0) {
         setOnOwnLine(false);
         return;
       }
       const oneLine = oneLineWidth(
-        { heading, words, start, follows },
-        widestFollows.current,
+        { heading, words, start },
+        following,
         widestActions.current,
       );
       setOnOwnLine((now) => tabsOnOwnLine(widthOf(heading), oneLine, now));

@@ -32,7 +32,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Restore t
 
 [Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses. This test adds:
 
-- **Switch:** **Table** and **Timeline**, just after the page's heading, on the same line.
+- **Switch:** **Table** and **Timeline**, just after the page's heading, on the same line, or after the tabs on **Projects**.
 - **Timeline:** what the page shows in place of the table once **Timeline** is chosen: a section with the zoom buttons at its top right, the strip, and a row for each record put on it, named on the left.
 - **Bar's menu:** the menu of a row on the timeline, from the **⋯** after its name, shown while the name is pointed at or has focus.
 

@@ -55,8 +55,6 @@ function useLabelEvery(months: number) {
   return { ref, every };
 }
 
-// How far down the arrows and timeline sit, to line up with the box under its label.
-const dayBoxLabelHeight = 24;
 const handleOffset = 6;
 
 // The day the page shows for the month this far from the current one: the first of that month, or
@@ -125,33 +123,34 @@ export function DateControl({
     },
   );
   return (
-    <Group gap="sm" align="flex-start" mb="xs">
-      <DayInput
-        key={boxCount}
-        id={dateBoxId}
-        label="Date"
-        size="xs"
-        required={false}
-        value={shown}
-        onChange={(typed) => {
-          setIncomplete(typed === undefined);
-          if (typed !== undefined) choose(typed);
-        }}
-        onBlur={() => {
-          if (incomplete) restartBox();
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "Escape" && !composingWord(event)) {
-            restartBox();
-            focusSoon(dateBoxId);
-          }
-        }}
-      />
+    <Group gap="sm" align="flex-start" mb="xs" className={classes.row}>
+      <div className={classes.dateBox}>
+        <DayInput
+          key={boxCount}
+          id={dateBoxId}
+          label="Date"
+          size="xs"
+          required={false}
+          value={shown}
+          onChange={(typed) => {
+            setIncomplete(typed === undefined);
+            if (typed !== undefined) choose(typed);
+          }}
+          onBlur={() => {
+            if (incomplete) restartBox();
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && !composingWord(event)) {
+              restartBox();
+              focusSoon(dateBoxId);
+            }
+          }}
+        />
+      </div>
       <Group
         gap="sm"
         align="flex-start"
         wrap="nowrap"
-        mt={dayBoxLabelHeight}
         className={classes.months}
       >
         <ActionIcon

@@ -68,12 +68,19 @@ export function PlanPageHeading({
             onMode={onMode}
           />
         ) : (
-          <TableModeSwitch
-            offered={timeline.offered}
-            mode={mode === "timeline" ? mode : undefined}
-            onMode={onMode}
-          />
+          timeline.offered && (
+            <TableModeSwitch
+              offered
+              mode={mode === "timeline" ? mode : undefined}
+              onMode={onMode}
+            />
+          )
         ))
+      }
+      tabSwitch={
+        tabbed && onMode !== undefined ? (
+          <TableModeSwitch offered mode={undefined} onMode={onMode} />
+        ) : undefined
       }
       tabs={
         tabbed ? (
