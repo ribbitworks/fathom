@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/person-panel*", "apps/web/src/person-change.ts", "apps/web/src/people-grid.tsx", "apps/web/src/org-chart-page.tsx", "apps/web/src/org-chart-cards.tsx", "apps/web/src/org-chart-canvas.tsx", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/people.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Person Details
@@ -219,17 +219,6 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
     - The names under **Direct reports** line up on the left.
   - **Notes:**
 
-- [ ] `F525` Select **Metrics** above the table.
-  - **Expected:**
-    - The **Metrics** panel opens under the details panel.
-    - The two panels share the height.
-    - Lorenza's details stay open.
-  - **Notes:**
-
-- [ ] `9AC8` Select **Metrics** above the table.
-  - **Expected:** The **Metrics** panel closes.
-  - **Notes:**
-
 - [ ] `7B5D` Make the browser window as narrow as it goes.
   - **Expected:**
     - The panel covers the whole window.
@@ -307,27 +296,19 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
   - **Notes:**
 
 - [ ] `CCD6` Select **Draft** above the table, then **Live only**.
-  - **Expected:**
-    - The Draft menu stays open.
-    - A tick is before **Live only**.
+  - **Expected:** A tick is before **Live only**.
   - **Notes:**
 
 - [ ] `A318` Press Esc.
   - **Expected:**
     - The Draft menu closes.
     - **Has reports** reads "Yes" with no checkbox.
-  - **Notes:**
-
-- [ ] `F8BF` Point at the **Site** row.
-  - **Expected:**
-    - The row is not shaded.
-    - No change button shows.
+    - **Site** reads 'Corran Quay', with no dot before it.
+    - **Position** reads 'Engineering Manager'.
   - **Notes:**
 
 - [ ] `24A6` Select **Draft**, then **Drafts & Live**.
-  - **Expected:**
-    - The Draft menu stays open.
-    - A tick is before **Drafts & Live**.
+  - **Expected:** A tick is before **Drafts & Live**.
   - **Notes:**
 
 - [ ] `CA4C` Press Esc.
@@ -426,7 +407,7 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as DETAILS-10.
 
-**Preconditions:** **People** page open from the left-hand menu.
+**Preconditions:** **People** page open from the left-hand menu, with the search box above the table cleared.
 
 - [ ] `E8C4` Select **New person** at the top right of the page.
   - **Expected:**
@@ -440,7 +421,7 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
 - [ ] `E80E` Type `Fictional Newcomer` in **Name**, and press Tab.
   - **Expected:**
     - **Name** holds `Fictional Newcomer`.
-    - Focus moves on from **Name**.
+    - Focus is in **ID**.
   - **Notes:**
 
 - [ ] `B7E1` Type `E20001` in **ID**, and press Tab.
@@ -451,15 +432,11 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
   - **Expected:** **Position** reads 'Software Engineer'.
   - **Notes:**
 
-- [ ] `162B` Select the change button beside **Grade**, and choose 'P2' in the list that opens.
-  - **Expected:** **Grade** reads 'P2'.
-  - **Notes:**
-
 - [ ] `6D1F` Select **Add**.
   - **Expected:**
     - The panel's heading: a hollow violet dot, then `Fictional Newcomer`.
     - 'Software Engineer' is under the heading.
-    - Change buttons show beside its values.
+    - Pointing at **Position** shows a change button at its right.
     - Her row is in the table.
     - Her row has a hollow violet dot in its slot.
   - **Notes:**

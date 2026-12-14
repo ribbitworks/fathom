@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/people.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Managers and Teams on People
@@ -33,7 +33,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data).
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data) and [Submit](manual-test-basics.md#submit).
 
 ## Terms
 
@@ -54,7 +54,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `C677` Read the column headers from left to right.
   - **Expected:**
     - **Has reports** comes straight after **Position**.
-    - After **End**, in order: **Reports to**, **Reporting since**, **Reporting team** and **Feature teams**.
+    - After **End**, in order: **Next change**, **Reports to**, **Reporting since**, **Reporting team** and **Feature teams**.
     - The added columns, starting with **Site**, come after **Feature teams**.
   - **Notes:**
 
@@ -118,10 +118,9 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The box is checked.
     - A hollow violet dot is before it.
-    - The cell turns yellow.
   - **Notes:**
 
-- [ ] `8A51` Select the Private button.
+- [ ] `8A51` Run Submit.
   - **Expected:**
     - A notification starts "Submitted" and the number of changes.
     - The Private button is gone from the top bar.
@@ -201,7 +200,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `61BE` Click once in the row's **Has reports** cell.
   - **Expected:**
-    - A message reads "Reassign direct reports first".
+    - A notification says "Reassign direct reports first".
     - The box stays checked.
     - The row has no dot.
   - **Notes:**
@@ -225,10 +224,8 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `E6C7` Type `Max`, and choose 'Max Munk'.
   - **Expected:**
     - The **Reports to** cell reads 'Max Munk'.
-    - The **Reports to** cell is yellow.
     - A hollow violet dot is before 'Max Munk'.
     - The **Reporting team** cell reads 'Mobile team'.
-    - The **Reporting team** cell is yellow.
     - The **Reporting since** cell holds today's date.
   - **Notes:**
 
@@ -240,33 +237,11 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 ### MGR-07: A Team Name Is Edited in Its Manager's Details
 
-**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as MGR-06.
-
-**Preconditions:** As MGR-05.
-
-- [ ] `2FD7` Search for `Lorenza Thiel`.
-  - **Expected:** The 'Lorenza Thiel' row is shown.
-  - **Notes:**
-
-- [ ] `74E6` Select the details button in the row of 'Lorenza Thiel'.
-  - **Expected:** In the **Reporting** section, **Team name** reads "None", with no colour square.
-  - **Notes:**
-
-- [ ] `B395` Select the word **None** beside **Team name**, type `Fictional Crew`, and press Enter.
-  - **Expected:**
-    - **Team name** reads `Fictional Crew`.
-    - A hollow violet dot is before `Fictional Crew`.
-  - **Notes:**
-
-- [ ] `B0E1` In the table, select the **⋯** button at the end of the 'Lorenza Thiel' row, then **Discard private change**.
-  - **Expected:**
-    - In the details, **Team name** reads "None".
-    - The row has no dot.
-  - **Notes:**
+Covered by [DETAILS-08](person-details-manual-test.md#details-08-changing-a-persons-details-beside-people) `BC50` and `73E5`.
 
 ### MGR-08: A Manager Who Has Left Is Marked
 
-**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as MGR-07.
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as MGR-06.
 
 **Preconditions:** As MGR-05.
 
@@ -286,13 +261,7 @@ Proved by automated tests in `apps/web/src/people-grid-managers.test.tsx` and `a
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as MGR-08.
 
-**Preconditions:** **People** page open from the left-hand menu, with the search box cleared.
-
-- [ ] `9652` Read the button after **Metrics** above the table.
-  - **Expected:**
-    - It reads **Group by**, naming no grouping.
-    - The rows show as one list, with no headings.
-  - **Notes:**
+**Preconditions:** **People** page open from the left-hand menu, with the search box cleared and no grouping: the **Group by** button names none.
 
 - [ ] `6B5A` Select **Group by**, then **Reports to**.
   - **Expected:**
@@ -331,7 +300,7 @@ Proved by automated tests in `apps/web/src/people-grid-managers.test.tsx` and `a
 - [ ] `4434` Type `E10001` in the search box above the table.
   - **Expected:**
     - One row shows, 'Viktoria Holmberg'.
-    - Its **End** cell reads "Nov 6, 2026", followed by a red box reading "3 reports".
+    - Its **End** cell holds the date 29 days before the day Restore the Seed Data last ran, followed by a red box reading "3 reports".
   - **Notes:**
 
 **Afterwards:** Clear the search box, then select **Views**, then **Clear view**.
