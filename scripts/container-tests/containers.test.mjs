@@ -259,6 +259,26 @@ describe("reaching Fathom", () => {
   });
 });
 
+// The time of the database's latest health check, by the Docker engine's clock.
+function lastHealthCheck() {
+  const checks = JSON.parse(
+    execFileSync(
+      "docker",
+      [
+        "inspect",
+        "--format",
+        "{{json .State.Health.Log}}",
+        `${project}-postgres-1`,
+      ],
+      { encoding: "utf8" },
+    ),
+  );
+  return checks.at(-1)?.End;
+}
+
+const healthCheckPollMilliseconds = 200;
+const healthCheckWaitMilliseconds = 30_000;
+
 describe("logs", () => {
   it("are capped for every container, so they can't fill the host's disk", () => {
     const containers = compose("ps", "--all", "--quiet")
@@ -278,6 +298,25 @@ describe("logs", () => {
       assert.equal(logConfig.Config["max-size"], "20m");
       assert.equal(logConfig.Config["max-file"], "5");
     }
+  });
+
+  it("hold no database error once started and checked for health", async () => {
+    const seenCheck = lastHealthCheck();
+    const deadline = Date.now() + healthCheckWaitMilliseconds;
+    while (lastHealthCheck() === seenCheck) {
+      if (Date.now() > deadline) {
+        assert.fail(
+          `No further health check within ${healthCheckWaitMilliseconds} ms`,
+        );
+      }
+      await new Promise((resolve) =>
+        setTimeout(resolve, healthCheckPollMilliseconds),
+      );
+    }
+    const errors = compose("logs", "--no-log-prefix", "postgres")
+      .split("\n")
+      .filter((line) => /\b(?:PANIC|FATAL|ERROR):/u.test(line));
+    assert.deepEqual(errors, []);
   });
 });
 
