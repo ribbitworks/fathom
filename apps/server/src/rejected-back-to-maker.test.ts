@@ -309,6 +309,35 @@ describe("giving a rejected draft back", () => {
     expect(await changesOf(limited)).toEqual([]);
   });
 
+  it("hides its reason from a maker of a private change over it who doesn't see it whole", async () => {
+    // Given a rename by someone who sees no Personal details, with a Personal value Bob set,
+    // rejected where it stands
+    const { column, choice } = await personalColumn();
+    const [person = ""] = await livePeople(1);
+    const limited = await user(["people:edit", "people:view"]);
+    await saved(bob, "PATCH", `/api/people/${person}`, {
+      values: { [column.id]: [choice.id] },
+    });
+    await publish(bob);
+    await saved(limited, "PATCH", `/api/people/${person}`, {
+      preferredName: unique("Fictional Renamed"),
+    });
+    await publish(limited);
+    await reject({ people: [person] });
+
+    // When that maker changes it privately
+    await saved(limited, "PATCH", `/api/people/${person}`, {
+      preferredName: unique("Fictional Again"),
+    });
+
+    // Then they see neither the draft's reason nor their own change's
+    const seen = (await personOf(limited, person))?.draft;
+    expect(seen).toMatchObject({ unpublished: true });
+    expect(seen).not.toHaveProperty("reason");
+    expect(seen?.shared).not.toHaveProperty("reason");
+    await discard(limited, { people: [person] });
+  });
+
   it("keeps a draft rejected where it stands when a deactivated editor's value would go to a maker who can't see it", async () => {
     // Given a Personal value set by an account since deactivated, and a rename by a role that sees
     // no Personal details
