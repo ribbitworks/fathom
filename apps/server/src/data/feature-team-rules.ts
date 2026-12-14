@@ -27,9 +27,10 @@ export type Person = Recorded & {
   left: boolean;
 };
 
-// A planned hire on feature teams, or leading one, from the first day of its own month, as allocations
-// count it and as a reader not shown its fill is told it, which a filled hire leads from as well. It has no start or end date, so it is never hidden as not started or left.
-// Its name, ID and position's label name it as People does.
+// A planned hire on feature teams, or leading one, from the first day of its own month, filled or
+// not, since its person's start month would tell a reader not shown the fill of it. It has no start
+// or end date, so it is never hidden as not started or left. Its name, ID and position's label name
+// it as People does.
 export interface PlannedHire {
   kind: "planned-hire";
   preferredName: string;
@@ -94,17 +95,29 @@ export function leadDayFields(
       };
 }
 
-// The filled planned hires given that are made leads, each with the person who fills it, whom
-// approving it carries their leads to as approving the fill did.
+// A filled planned hire made a team's lead, with the person who fills it.
+export interface FilledLead {
+  fillerId: string;
+  teamId: string;
+}
+
+// The filled planned hires the lead records given name, each with the first team it is made lead of.
 export function filledLeads(
-  leadIds: readonly (string | null)[],
+  records: readonly {
+    teamId: string;
+    leadPlannedHireId?: string | null | undefined;
+  }[],
   everyone: Everyone,
-): Map<string, string> {
-  const filled = new Map<string, string>();
-  for (const id of leadIds) {
-    const member = id === null ? undefined : everyone.get(id);
-    if (member?.kind === "planned-hire" && member.filledBy !== null) {
-      filled.set(String(id), member.filledBy);
+): Map<string, FilledLead> {
+  const filled = new Map<string, FilledLead>();
+  for (const { teamId, leadPlannedHireId: id } of records) {
+    const member = typeof id === "string" ? everyone.get(id) : undefined;
+    if (
+      member?.kind === "planned-hire" &&
+      member.filledBy !== null &&
+      !filled.has(String(id))
+    ) {
+      filled.set(String(id), { fillerId: member.filledBy, teamId });
     }
   }
   return filled;
@@ -151,10 +164,9 @@ export function nameIsTaken(
 }
 
 // Why a planned hire can't lead a team: it is filled, so its person takes its place, or a draft
-// removes it; undefined when it can. A reader not shown the fill may choose a filled hire as for an
-// unfilled one, since a refusal would tell of the fill; approving it hands the lead to its person
-// as approving a fill does. A reader who doesn't see the hiring plan isn't shown its drafts, so is
-// told only that it can't.
+// removes it; undefined when it can. A reader not shown the fill may choose a filled hire, since a
+// refusal would tell of the fill. A reader who doesn't see the hiring plan isn't shown its drafts, so
+// is told only that it can't.
 export function plannedHireRefusal(
   hire: PlannedHire,
   sees: { fill: boolean; drafts: boolean },
