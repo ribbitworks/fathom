@@ -476,7 +476,7 @@ function ChangeActive({
       <Stack>
         <Text size="sm">
           {own
-            ? "This account will be signed out everywhere, and won't be able to sign in until an Administrator reactivates it."
+            ? "This account will be signed out everywhere, and will not be able to sign in until another account that can manage accounts reactivates it."
             : account.active
               ? `${account.name} will be signed out everywhere, and will not be able to sign in until the account is reactivated.`
               : `${account.name} will be able to sign in again.`}
