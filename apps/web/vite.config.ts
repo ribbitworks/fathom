@@ -70,6 +70,15 @@ if (environment.VITEST !== undefined) environment.LC_ALL = "en_US.UTF-8";
 
 export default defineConfig({
   plugins: [react()],
+  // Loaded only on demand, so bundled at start: found later, Vite reloads every page mid-load.
+  optimizeDeps: {
+    include: [
+      "pdfjs-dist",
+      "@zxcvbn-ts/core",
+      "@zxcvbn-ts/language-common",
+      "@zxcvbn-ts/language-en",
+    ],
+  },
   define: {
     FATHOM_DEV_LABEL: JSON.stringify(devLabel()),
     FATHOM_BUILD: JSON.stringify(build()),
