@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-added-columns-manual-test.md", "docs/help/private-pages.md", "docs/help/saved-views.md"]
-last_updated: "2026-12-04"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Acceptance, Private Pages
@@ -194,4 +194,4 @@ Run the test cases in the order they are listed, in about 20 minutes, straight a
     - Under **Mine** in the left-hand menu, only **New page** shows.
   - **Notes:**
 
-**Afterwards:** Run [People Over Time](acceptance-people-over-time-manual-test.md) next, on this installation. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).
+**Afterwards:** Run [Reading the Plan](acceptance-reading-the-plan-manual-test.md) next, on this installation. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).

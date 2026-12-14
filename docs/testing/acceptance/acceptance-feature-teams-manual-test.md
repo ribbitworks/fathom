@@ -3,54 +3,55 @@ title: "Manual Test: Acceptance, Feature Teams"
 category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
-dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-setting-up-fathom-manual-test.md", "docs/help/setting-up-fathom.md", "docs/product/roles.md"]
-last_updated: "2026-12-13"
+dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-reviewing-the-plan-manual-test.md", "docs/help/setting-up-fathom.md", "docs/product/roles.md"]
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Acceptance, Feature Teams
 
 ## Scope
 
-Verifies the end of the last round of setting up a brand-new Fathom as [Setting Up Fathom](../../help/setting-up-fathom.md) describes:
+Verifies that the feature teams are set up as [Setting Up Fathom](../../help/setting-up-fathom.md) describes, once the plan [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md) approved is in place:
 
-- The Workforce Administrator records two feature teams, one with its lead, from six months ago and submits the whole round, with the managers, team names, sites, planned hire and probation columns [Setting Up Fathom](acceptance-setting-up-fathom-manual-test.md) drafted.
-- The Engineering Director signs in for the first time, approves them all in one pass, and reads the people and teams that result.
+- The Workforce Administrator records two feature teams, one with its lead, from six months ago, and submits them.
+- The Engineering Director approves them.
 
 ## Test Environment
 
-What [Setting Up Fathom](acceptance-setting-up-fathom-manual-test.md) left, run straight after it:
-
-- Fathom running on its installation, at `https://localhost:10443`, in a browser window at least 1,440 pixels wide, signed in as the Workforce Administrator with ten changes not yet submitted.
-- The password list, open in a plain text editor.
+What [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md) left, run straight after it: Fathom running on its installation, at `https://localhost:10443`, in a browser window at least 1,440 pixels wide, signed in as the Engineering Director, with no draft waiting.
 
 ## Test Accounts
 
-[Installing Fathom](acceptance-installing-fathom-manual-test.md) made these:
+[Installing Fathom](acceptance-installing-fathom-manual-test.md#test-accounts) made these:
 
-- **Workforce Administrator:** `ines.harrow@fathom.test`, shown in Fathom as `Ines Harrow`
-- **Engineering Director:** `odile.brandt@fathom.test`, shown in Fathom as `Odile Brandt`, whose first sign-in is in this test, with the new password `fictional odile password`
+- **Workforce Administrator:** `ines.harrow@fathom.test`, shown in Fathom as `Ines Harrow`, with the password `fictional ines password`
+- **Engineering Director:** `odile.brandt@fathom.test`, shown in Fathom as `Odile Brandt`, with the password `fictional odile password`
 
 ## Common Procedures
 
-This test uses [Change a Generated Password](../manual-test-basics.md#change-a-generated-password) and [Submit](../manual-test-basics.md#submit). [Start Again](../manual-test-basics.md#start-again) removes the installation, for a fresh run from [Installing Fathom](acceptance-installing-fathom-manual-test.md).
+This test uses [Submit](../manual-test-basics.md#submit). [Start Again](../manual-test-basics.md#start-again) removes the installation, for a fresh run from [Installing Fathom](acceptance-installing-fathom-manual-test.md).
 
 ## Terms
 
 [Manual Test Basics](../manual-test-basics.md#terms) defines the terms every test uses, such as marks, the Private button, the teams switch, the Feature teams button, the team panel, cards and the tick box. This test adds:
 
 - **Typed dates:** unlike the Basics' dates, this test's steps type dates as digits with no separators, such as `20260501`.
-- **Months from today:** the steps name months by where they fall from the current month: **six months ago** is the sixth month before it, and **three months from now** the third month after it. The examples after "such as" are for a run in November 2026, such as `20260501` for the first day of six months ago.
+- **Months from today:** the steps name months by where they fall from the current month: **six months ago** is the sixth month before it. The examples after "such as" are for a run in November 2026, such as `20260501` for the first day of six months ago.
 - **Date box:** the box labelled **Date** between the **Org chart** heading and the chart, before the left arrow, timeline, right arrow and **Today**.
 
 ## Test Cases
 
-Run the test cases in order, in about 25 minutes, straight after [Setting Up Fathom](acceptance-setting-up-fathom-manual-test.md). Check each step whose expected result you see, and write anything else under its notes.
+Run the test cases in order, in about 15 minutes, straight after [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Staffing the Work](acceptance-staffing-the-work-manual-test.md) follows on from the last test case.
 
 ### FTEAM-01: Two Feature Teams Are Recorded From Six Months Ago
 
-**Account:** Workforce Administrator, `ines.harrow@fathom.test`, the same as SETUP-19 in [Setting Up Fathom](acceptance-setting-up-fathom-manual-test.md); the first test case.
+**Account:** Workforce Administrator, `ines.harrow@fathom.test`, changed from REVIEW-11 in [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md); the first test case. The first step signs in as this account.
 
-**Preconditions:** [Setting Up Fathom](acceptance-setting-up-fathom-manual-test.md) run just before.
+**Preconditions:** [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md) run just before.
+
+- [ ] `FF26` Sign out from the account menu, and sign in as the Workforce Administrator, `ines.harrow@fathom.test`, with the password `fictional ines password`.
+  - **Expected:** The top bar's right end shows `Ines Harrow`.
+  - **Notes:**
 
 - [ ] `F0C5` Select the **Org chart** page in the left-hand menu.
   - **Expected:**
@@ -128,87 +129,45 @@ Run the test cases in order, in about 25 minutes, straight after [Setting Up Fat
 **Preconditions:** FTEAM-02 done.
 
 - [ ] `5F11` Run Submit.
-  - **Expected:** The Private button, which read **Private (12)**, is gone.
+  - **Expected:** The Private button, which read **Private (2)**, is gone.
   - **Notes:**
 
 ### FTEAM-04: The Engineering Director Signs In for the First Time
 
-**Account:** Engineering Director, `odile.brandt@fathom.test`, changed from FTEAM-03. The first step signs out the Workforce Administrator.
+Covered by [REVIEW-10](acceptance-reviewing-the-plan-manual-test.md#review-10-the-engineering-director-signs-in-and-approves-the-rest) in Reviewing the Plan.
+
+### FTEAM-05: The Engineering Director Approves Both Teams
+
+**Account:** Engineering Director, `odile.brandt@fathom.test`, changed from FTEAM-03. The first step signs in as this account.
 
 **Preconditions:** FTEAM-03 done.
 
-- [ ] `507F` Sign out from the account menu.
-  - **Expected:** The **Sign in** page shows.
+- [ ] `80B4` Sign out from the account menu, and sign in as the Engineering Director, `odile.brandt@fathom.test`, with the password `fictional odile password`.
+  - **Expected:** The top bar's right end shows `Odile Brandt`.
   - **Notes:**
-
-- [ ] `386D` Sign in as the Engineering Director, `odile.brandt@fathom.test`, with the password beside it in the password list.
-  - **Expected:** A page headed **Change password** shows, with no left-hand menu.
-  - **Notes:**
-
-- [ ] `AA16` Run Change a Generated Password, with the new password `fictional odile password`.
-  - **Expected:**
-    - Fathom opens on the **Overview**.
-    - The top bar's right end shows `Odile Brandt`.
-  - **Notes:**
-
-### FTEAM-05: The Engineering Director Approves the Whole Round
-
-**Account:** Engineering Director, `odile.brandt@fathom.test`, the same as FTEAM-04.
-
-**Preconditions:** FTEAM-04 done.
 
 - [ ] `2D2B` Select the **Drafts** page in the left-hand menu.
   - **Expected:**
     - **To decide** is chosen beside the page's title.
-    - Twelve rows are shown, each with a tick box, whose **Record** reads:
-      - each of the seven people, with **Type** "Person"
-      - `Probation` and `Probation ends`, each with **Type** "Column"
-      - `Fictional tide engineer`, with **Type** "Planned hire"
-      - `Tide team` and `Harbour team`, each with **Type** "Feature team"
+    - Two rows are shown, each with a tick box: `Tide team` and `Harbour team`, each with **Type** "Feature team".
   - **Notes:**
 
 - [ ] `58F3` Tick the tick box before **Record** in the table's header.
-  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 12 drafts…**.
+  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 2 drafts…**.
   - **Notes:**
 
-- [ ] `29DA` Select **Approve 12 drafts…** at the right of the page's heading.
-  - **Expected:** A dialog titled "Approve 12 drafts?" opens.
+- [ ] `29DA` Select **Approve 2 drafts…** at the right of the page's heading.
+  - **Expected:** A dialog titled "Approve 2 drafts?" opens.
   - **Notes:**
 
 - [ ] `6BEB` Select **Approve** in the dialog.
   - **Expected:**
-    - A notification says "Approved 12 drafts."
+    - A notification says "Approved 2 drafts."
     - The table reads "No drafts".
   - **Notes:**
 
 ### FTEAM-06: The Engineering Director Reads the People and Teams
 
-**Account:** Engineering Director, `odile.brandt@fathom.test`, the same as FTEAM-05.
+Covered by [SETUP-19](acceptance-setting-up-fathom-manual-test.md#setup-19-the-project-manager-reads-the-people-and-reporting-lines) in Setting Up Fathom.
 
-**Preconditions:** FTEAM-05 done.
-
-- [ ] `0DFB` Select the **People** page in the left-hand menu.
-  - **Expected:**
-    - No row has a dot.
-    - **Reporting team** reads `Lamp crew` for `Bram Oakes`, `Cleo Marsh`, `Freya Holt` and `Fictional tide engineer`.
-    - **Reporting team** reads `Keepers` for `Ada Quill`, `Dara Finch` and `Emil Stone`.
-    - **Site** reads `Harbourside` for `Odile Brandt`, `Bram Oakes`, `Dara Finch` and `Emil Stone`.
-    - **Site** reads `Northmere` for `Ada Quill`, `Cleo Marsh` and `Freya Holt`.
-  - **Notes:**
-
-- [ ] `F023` Select the **Org chart** page in the left-hand menu.
-  - **Expected:**
-    - `Odile Brandt` is at the top, with `Engineering Director` under the name and `Keepers` under that.
-    - `Dara Finch` and `Emil Stone` are in a column under her.
-    - `Ada Quill`, with `Engineering Manager` under the name and `Lamp crew` under that, is to the right of that column.
-    - Her card ends with "Show 4 reports".
-  - **Notes:**
-
-- [ ] `0B32` On the card for `Ada Quill`, select **Show 4 reports**.
-  - **Expected:**
-    - `Bram Oakes`, `Cleo Marsh` and `Freya Holt` appear in a column under her.
-    - After them is a card with a grey dashed edge for `Fictional tide engineer`, with "Software Engineer" under the name.
-    - On that card, a grey box reads "Planned, expected" and the month three months from now.
-  - **Notes:**
-
-**Afterwards:** Run [Hiring and Who Sees What](acceptance-hiring-and-who-sees-what-manual-test.md) next, staying signed in. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).
+**Afterwards:** Run [Staffing the Work](acceptance-staffing-the-work-manual-test.md) next, on this installation. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).
