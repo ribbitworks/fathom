@@ -549,7 +549,6 @@ export function ListsPage({
         shown: kept,
         unchangeable,
         onOpen: opensList,
-        show: steadyView.show,
         menuItems: (row) =>
           !row.live &&
           canEdit &&
@@ -557,7 +556,7 @@ export function ListsPage({
             <ListItems list={row.list} onRetire={retires} />
           ),
       }),
-    [all, kept, unchangeable, opensList, canEdit, retires, steadyView.show],
+    [all, kept, unchangeable, opensList, canEdit, retires],
   );
   const views = useSavedViews({
     table: "lists",

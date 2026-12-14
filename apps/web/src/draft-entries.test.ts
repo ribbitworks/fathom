@@ -159,41 +159,52 @@ describe("the Drafts page's entries", () => {
     ]);
   });
 
-  it("marks a private change taking back the waiting draft under it", () => {
-    const [own] = entriesOf(
-      reads({
-        people: [
-          {
-            id: "p1",
-            keyNumber: 1,
-            preferredName: "Robin Fictional",
-            employeeId: "E-p1",
-            startDate: null,
-            endDate: null,
-            values: {},
-            draft: {
+  // Robin's private change taking back the waiting draft that renames them.
+  const takingBack = () =>
+    reads({
+      people: [
+        {
+          id: "p1",
+          keyNumber: 1,
+          preferredName: "Robin Fictional",
+          employeeId: "E-p1",
+          startDate: null,
+          endDate: null,
+          values: {},
+          draft: {
+            action: "changed",
+            changed: [],
+            live: { values: {} },
+            state: "waiting",
+            madeBy: "Fictional Editor",
+            madeAt: "2026-10-30T15:00:00.000Z",
+            unpublished: true,
+            takesBack: true,
+            shared: {
               action: "changed",
-              changed: [],
-              live: { values: {} },
               state: "waiting",
-              madeBy: "Fictional Editor",
-              madeAt: "2026-10-30T15:00:00.000Z",
-              unpublished: true,
-              takesBack: true,
-              shared: {
-                action: "changed",
-                state: "waiting",
-                fields: { preferredName: "Robin Waiting", values: {} },
-                changed: ["preferredName"],
-              },
+              fields: { preferredName: "Robin Waiting", values: {} },
+              changed: ["preferredName"],
             },
           },
-        ],
-        fields: [],
-        order: [],
-      } as never),
-    );
+        },
+      ],
+      fields: [],
+      order: [],
+    } as never);
+
+  it("marks a private change taking back the waiting draft under it, naming what goes", () => {
+    const [own] = entriesOf(takingBack());
     expect(own?.takesBack).toBe(true);
+    expect(own?.details.map(phraseText)).toEqual([
+      "Name from Robin Fictional to Robin Waiting",
+    ]);
+  });
+
+  it("names nothing a change takes back where everyone else sees no draft", () => {
+    const [own] = entriesOf(takingBack(), () =>
+      reads({ people: [], fields: [], order: [] }),
+    );
     expect(own?.details).toEqual([]);
   });
 

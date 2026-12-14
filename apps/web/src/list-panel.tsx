@@ -27,9 +27,14 @@ import { builtInNote } from "./list-facts.tsx";
 import { type ListDraftActions, movedChoices } from "./list-drafts.tsx";
 import { ListActions, ListHeading, ListSubtitle } from "./list-panel-head.tsx";
 import { retiredLive } from "./lists.ts";
-import { LiveChoiceRow, movedLiveAfter } from "./live-choice-row.tsx";
+import {
+  LiveChoiceRow,
+  movedLiveAfter,
+  SharedChoiceRow,
+} from "./live-choice-row.tsx";
 import { count } from "./numbers.ts";
 import { cellClasses, listClasses, recordTableClasses } from "./page-styles.ts";
+import { choicesAsShared } from "./published-drafts.ts";
 import { originalOf } from "./record-drafts.ts";
 import { SidePanelFrame, sidePanelScroll } from "./side-panel.tsx";
 
@@ -98,6 +103,11 @@ export function ListPanel({
   const originalChoices = new Map(
     original.choices.map((choice) => [choice.id, choice]),
   );
+  const asShared = choicesAsShared(original);
+  const movedInShared =
+    asShared === undefined
+      ? new Map<string, number>()
+      : movedChoices(asShared.list);
   const movedInDraft = movedChoices(original);
   // Beside live, a choice a draft retires or restores stays where it is live until approved.
   const isRetired = (choice: Choice) =>
@@ -205,6 +215,7 @@ export function ListPanel({
           <ChoiceCells
             choice={choice}
             original={originalOf(originalChoices, choice)}
+            published={asShared?.choices.get(choice.id)}
             movedBy={
               movedInDraft.has(choice.id) ? original.orderDraft : undefined
             }
@@ -266,11 +277,33 @@ export function ListPanel({
     (movedAfter.get(previous) ?? []).map((choice) =>
       liveRow(choice, `live-place-${choice.id}`),
     );
-  // A choice whose draft changes it shows its live row just under it, as a person's does.
-  const liveUnder = (choice: Choice) =>
-    showLive && choice.draft?.action === "changed" && !moved.has(choice.id)
-      ? liveRow(choice, `live-${choice.id}`)
-      : null;
+  // A choice whose draft changes it shows its live row just under it, as a person's does, after
+  // the choice as everyone else sees it where the user's private change stands over their draft.
+  const liveUnder = (choice: Choice) => {
+    const published = showLive ? asShared?.choices.get(choice.id) : undefined;
+    return (
+      <>
+        {published !== undefined && (
+          <SharedChoiceRow
+            shared={published}
+            movedBy={
+              movedInShared.has(choice.id)
+                ? asShared?.list.orderDraft
+                : undefined
+            }
+            livePlace={movedInShared.get(choice.id)}
+            shape={shape}
+            meanings={meanings}
+            weighed={weighed}
+          />
+        )}
+        {showLive &&
+          choice.draft?.action === "changed" &&
+          !moved.has(choice.id) &&
+          liveRow(choice, `live-${choice.id}`)}
+      </>
+    );
+  };
 
   const gridRole = canEdit ? "grid" : "table";
 

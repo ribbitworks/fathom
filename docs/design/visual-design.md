@@ -210,7 +210,7 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
         - **Taken along:** it also marks a draft whose approval takes along one another approver must approve, such as a feature given a new choice made on Lists that the role can't approve, or filled in a column still drafted to be added that this account changed. It stays on To decide, since it can still be rejected.
       - **Change:** Added, Changed, Removed or Reordered, or Discarded for a private change discarding a submitted draft.
       - **State:** Waiting, Rejected or Private, shown from the start so it can be filtered by.
-      - **What changes:** In the lighter form of [A change in words](../standards/ui-conventions/pages-and-panels.md#history).
+      - **What changes:** In the lighter form of [A change in words](../standards/ui-conventions/pages-and-panels.md#history). A Discarded entry names what the submitted draft changes, which goes with it.
       - **Area:** The areas whose Approvers decide it.
       - **Made by:** Left out on Private.
       - **Drafted:** The day.

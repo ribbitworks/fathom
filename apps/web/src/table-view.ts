@@ -84,6 +84,9 @@ export interface TableColumn<Row> {
   // For choice columns: a cell's choices in words, where their names joined would not read as the
   // cell should, such as a run of cycles as "27.1 to 27.2", in its cell, its details and its drafts.
   choicesInWords?: (chosen: readonly string[]) => string;
+  // For a column whose values are its own records' identifiers: a record's name, which a rename
+  // changes though the value stays.
+  recordName?: (row: Row) => string;
   // Whether every row has a value, so its filter offers neither Empty nor Not empty.
   required?: boolean;
   // For a choice column of one choice whose blank simply means no, such as a cycle's Current: its

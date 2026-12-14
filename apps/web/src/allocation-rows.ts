@@ -23,7 +23,7 @@ import {
   type HeldRow,
   rowsByWork,
 } from "./allocation-groups.ts";
-import { type DraftLike, takenBackIn } from "./draft-marks.ts";
+import { type DraftLike, overPublished, takenBackIn } from "./draft-marks.ts";
 import { lastMaker } from "./drafts.ts";
 import { hireRows } from "./planned-hire-months.ts";
 import { type DraftedPart, viewedDraft } from "./status-mark.tsx";
@@ -442,9 +442,7 @@ export function withAllocations<Row extends LinedRow>(
     (allocation) => [allocation, asEveryoneSees(allocation)] as const,
   );
   const everyoneSees = seenBoth.map(([, seen]) => seen);
-  const shared = allocations.some(
-    ({ draft }) => draft?.unpublished === true && draft.shared !== undefined,
-  )
+  const shared = allocations.some(({ draft }) => overPublished(draft))
     ? withAllocations(base, everyoneSees, lineOf, allMonths, show)
     : undefined;
   if (changed.length === 0 && shared?.draft === undefined) return live;

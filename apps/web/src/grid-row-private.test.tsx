@@ -535,6 +535,61 @@ describe("a read-only table's rows under a private change over a published draft
     expect(sharedCellOf("g1", "named").textContent).toContain("Gadget g1");
   });
 
+  it("marks a published rename in a column naming the record by its identifier, as in its name", () => {
+    // Given a column naming each gadget by its identifier, and g1's private change to its code over
+    // a published draft renaming it
+    const shown = gadgetTable();
+    renderReadOnly({
+      table: {
+        ...shown,
+        columnsFor: (fields, lists, order, records, live) => [
+          ...shown.columnsFor(fields, lists, order, records, live),
+          {
+            ...wordsColumn<Gadget, GadgetChange>("named", "Named", records, {
+              from: "id",
+              named: (_id, record) => record.name,
+            }),
+            recordName: (record) => record.name,
+            changesWith: ["name"],
+          },
+        ],
+      },
+      gadgets: [
+        gadget("g1", {
+          name: "Gadget Published",
+          code: "MINE",
+          draft: {
+            ...waiting,
+            action: "changed",
+            changed: ["name", "code"],
+            live: { name: "Gadget g1", code: "OLD", values: {}, links: {} },
+            unpublished: true,
+            shared: {
+              action: "changed",
+              state: "waiting",
+              fields: {
+                name: "Gadget Published",
+                code: "OLD",
+                values: {},
+                links: {},
+              },
+              changed: ["name", "code"],
+            },
+          },
+        }),
+      ],
+    });
+
+    // Then both rows mark the rename where the record is named, as they mark its name
+    expect(marksOf(sharedCellOf("g1", "named"))).toEqual([
+      "draftCell",
+      "draftMark",
+    ]);
+    expect(marksOf(cellOf("g1", "named"))).toEqual(
+      marksOf(cellOf("g1", "name")),
+    );
+  });
+
   it("names another record in the published draft's row as everyone else sees it", () => {
     // Given g1's private change over a published draft, in a column naming g2, which the user
     // renamed privately

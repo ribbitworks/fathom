@@ -59,7 +59,12 @@ import type {
 } from "./record-table.ts";
 import { type GridTimeline, useTimelineAdding } from "./grid-timeline.tsx";
 import { besideLive } from "./status-mark.tsx";
-import { recordMark, tintsBeside, notYetLive } from "./draft-marks.ts";
+import {
+  recordMark,
+  tintsBeside,
+  notYetLive,
+  overPublished,
+} from "./draft-marks.ts";
 import {
   type View,
   alwaysShowing,
@@ -329,9 +334,7 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
   // again; most tables have none. A table whose rows hold their live versions works out its own.
   const { liveRecords, sharedRecords } = table;
   const { sharedById, asOthersSee } = useMemo(() => {
-    const overShared = everyone.filter(
-      ({ draft }) => draft?.unpublished === true && draft.shared !== undefined,
-    );
+    const overShared = everyone.filter(({ draft }) => overPublished(draft));
     if (overShared.length === 0) {
       return { sharedById: new Map<string, Rec>(), asOthersSee: [] };
     }

@@ -3,8 +3,14 @@
 // The dimmed live copy of a choice a draft changes or moves, shown in a list's panel beside the
 // choice as drafted.
 
-import type { Choice, Meaning } from "@fathom/shared";
-import { choiceRowFields, meaningText, weightText } from "./choice-row.tsx";
+import type { Choice, List, Meaning } from "@fathom/shared";
+import {
+  ChoiceCells,
+  choiceRowFields,
+  meaningText,
+  weightText,
+} from "./choice-row.tsx";
+import { draftRowClass } from "./list-drafts.tsx";
 import { listClasses, recordTableClasses } from "./page-styles.ts";
 import { recordMark } from "./draft-marks.ts";
 import { LiveRowMarks } from "./status-mark.tsx";
@@ -80,6 +86,46 @@ export function LiveChoiceRow({
           {weightText(liveWeight)}
         </span>
       )}
+    </div>
+  );
+}
+
+// The choice as everyone else sees it, under the user's private change over a published draft:
+// tinted, read only, skipped by the keyboard and not heard, as a table's row is.
+export function SharedChoiceRow({
+  shared,
+  movedBy,
+  livePlace,
+  shape,
+  meanings,
+  weighed,
+}: {
+  shared: Choice;
+  // The published draft of the list's order that moves the choice, and its live place, if it does.
+  movedBy: List["orderDraft"];
+  livePlace: number | undefined;
+  shape: readonly (string | undefined)[];
+  meanings: readonly Meaning[];
+  weighed: boolean;
+}) {
+  return (
+    <div
+      className={[
+        ...shape,
+        draftRowClass(shared.draft),
+        recordTableClasses.sharedRow,
+      ].join(" ")}
+      aria-hidden="true"
+    >
+      <ChoiceCells
+        choice={shared}
+        original={shared}
+        movedBy={movedBy}
+        livePlace={livePlace}
+        meanings={meanings}
+        weighed={weighed}
+        cellRole={undefined}
+      />
     </div>
   );
 }
