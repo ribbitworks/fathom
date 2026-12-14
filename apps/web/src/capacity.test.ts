@@ -18,8 +18,6 @@ const access = (permissions: readonly Permission[]) => ({
   dataClasses: defaultClasses,
 });
 
-const seesFeatureTeams: Permission[] = ["feature-teams:view", "personal:view"];
-
 const seesAllocations: Permission[] = [
   "allocations:view",
   "feature-teams:view",
@@ -28,58 +26,50 @@ const seesAllocations: Permission[] = [
 ];
 
 describe("the tabs a role sees", () => {
-  it("gives every tab, in order, to a role that sees them all", () => {
-    expect(
-      capacityModes(access([...seesAllocations, "configuration:view"])),
-    ).toEqual(["feature-teams", "allocations"]);
-  });
-
-  it("gives Feature teams to a role that sees feature teams and Personal details", () => {
-    expect(capacityModes(access(seesFeatureTeams))).toEqual(["feature-teams"]);
-  });
-
-  it("leaves out Feature teams without Personal details", () => {
-    expect(capacityModes(access(["feature-teams:view"]))).toEqual([]);
+  it("gives both tabs, People first, to a role that sees allocations", () => {
+    expect(capacityModes(access(seesAllocations))).toEqual([
+      "people",
+      "features",
+    ]);
   });
 
   it.each([
     ["allocations", "allocations:view"],
+    ["feature teams", "feature-teams:view"],
     ["people", "people:view"],
-  ] as const)("leaves out Allocations without %s", (_, missing) => {
+    ["Personal details", "personal:view"],
+  ] as const)("gives no tab without %s", (_, missing) => {
     expect(
       capacityModes(access(seesAllocations.filter((one) => one !== missing))),
-    ).toEqual(["feature-teams"]);
-  });
-
-  it("gives no tab to a role that sees configuration alone", () => {
-    expect(capacityModes(access(["configuration:view"]))).toEqual([]);
+    ).toEqual([]);
   });
 });
 
 describe("the tab shown", () => {
   it("is the one asked for, where the role sees it", () => {
-    expect(shownCapacityMode("allocations", access(seesAllocations))).toBe(
-      "allocations",
+    expect(shownCapacityMode("features", access(seesAllocations))).toBe(
+      "features",
     );
   });
 
-  it("is the first the role sees, when none or another is asked for", () => {
+  it("is the first the role sees, when none is asked for", () => {
     expect(shownCapacityMode(undefined, access(seesAllocations))).toBe(
-      "feature-teams",
-    );
-    expect(shownCapacityMode("allocations", access(seesFeatureTeams))).toBe(
-      "feature-teams",
+      "people",
     );
   });
 
   it("is the first of all for a role that sees no tab", () => {
-    expect(shownCapacityMode(undefined, access([]))).toBe("feature-teams");
+    expect(shownCapacityMode("features", access([]))).toBe("people");
   });
 });
 
 describe("an address's tab", () => {
-  it("opens Allocations for People, its name before", () => {
-    expect(capacityModeSchema.parse("people")).toBe("allocations");
+  it.each([
+    ["allocations", "people"],
+    ["feature-teams", "features"],
+    ["people", "people"],
+  ])("opens %s, from before the tabs were renamed, as %s", (asked, shown) => {
+    expect(capacityModeSchema.parse(asked)).toBe(shown);
   });
 
   it("refuses a tab Capacity doesn't have", () => {
@@ -90,9 +80,9 @@ describe("an address's tab", () => {
 describe("each grid tab's table", () => {
   it("names the tab of each table it keeps views for", () => {
     expect([
-      capacityModeOfTable(capacityTables["feature-teams"]),
-      capacityModeOfTable(capacityTables.allocations),
-    ]).toEqual(["feature-teams", "allocations"]);
+      capacityModeOfTable(capacityTables.people),
+      capacityModeOfTable(capacityTables.features),
+    ]).toEqual(["people", "features"]);
   });
 
   it("names no tab for a table on another page", () => {

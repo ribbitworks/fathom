@@ -317,17 +317,29 @@ export async function readAllocations(
         byKind: new Map([[type, found.makers]]),
         discardable: new Set(found.discardable),
       };
-      const idsOf = (field: "featureId" | "activityId") => [
-        ...new Set(
+      // The work the allocations name, and every feature and activity of a kind the reader reads,
+      // which Capacity's Features lists whether anyone is allocated to it or not.
+      const idsOf = (
+        field: "featureId" | "activityId",
+        kind: typeof featureKind | typeof activityKind,
+      ) => [
+        ...new Set([
           // The field is one of the two fixed ones.
           // eslint-disable-next-line security/detect-object-injection
-          records.flatMap(({ record }) => text(record[field]) ?? []),
-        ),
+          ...records.flatMap(({ record }) => text(record[field]) ?? []),
+          ...(readsKind(kind, actor) ? shownIds(state, kind.type) : []),
+        ]),
       ];
       // Features and activities alike hold a status and a feature team.
       const work = [
-        ...idsOf("featureId").map((id) => ({ type: "feature" as const, id })),
-        ...idsOf("activityId").map((id) => ({ type: "activity" as const, id })),
+        ...idsOf("featureId", featureKind).map((id) => ({
+          type: "feature" as const,
+          id,
+        })),
+        ...idsOf("activityId", activityKind).map((id) => ({
+          type: "activity" as const,
+          id,
+        })),
       ];
       type Named = (typeof work)[number];
       const statusOf = ({ type, id }: Named) =>
@@ -344,8 +356,9 @@ export async function readAllocations(
       );
       const teamOf = ({ type, id }: Named) =>
         text(shownVersion(state, type, id)?.featureTeamId);
-      // A feature team's colour is shown only to those who see feature teams.
-      const teamIds = actor.permissions.includes("feature-teams:view")
+      // A feature team, and its colour, is shown only to those who see feature teams.
+      const seesTeams = actor.permissions.includes("feature-teams:view");
+      const teamIds = seesTeams
         ? [...new Set(work.flatMap((one) => teamOf(one) ?? []))]
         : [];
       // Every feature and activity has a status, a choice of the feature statuses list, read above.
@@ -408,6 +421,7 @@ export async function readAllocations(
               ...planned(one),
               ...namedInList(featureNaming(state, one.id, actor)),
               ...(seen ? renameOf(featureKind, state, one.id) : {}),
+              ...(seen && seesTeams ? { teamId: teamOf(one) ?? null } : {}),
               colour: seen ? planned(one).colour : null,
               ...(seen ? effortOf("feature", one.id) : {}),
             };
@@ -432,6 +446,7 @@ export async function readAllocations(
             return {
               ...planned(one),
               name: String(activity.name),
+              ...(seesTeams ? { teamId: teamOf(one) ?? null } : {}),
               ...renameOf(activityKind, state, one.id),
               ...ownerOf(one.id),
               ...effortOf("activity", one.id),

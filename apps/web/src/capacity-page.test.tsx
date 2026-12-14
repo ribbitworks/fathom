@@ -31,83 +31,67 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const featuresGrid = () =>
+  screen.findByRole("grid", { name: "Features by month" });
+
 describe("the tabs of the Capacity page", () => {
-  it("opens on Feature teams for a role that sees every tab", async () => {
-    const history = openAllocations("?mode=feature-teams");
-    await screen.findByRole("grid", { name: "Feature teams by month" });
+  it("opens on People, then Features, for a role that sees allocations", async () => {
+    const history = openAllocations("?mode=people");
+    await grid();
 
     expect(
-      ["Feature teams", "Allocations"].map((name) =>
+      ["People", "Features"].map((name) =>
         tab(name).getAttribute("aria-selected"),
       ),
     ).toEqual(["true", "false"]);
     expect(screen.queryByRole("tab", { name: "Settings" })).toBeNull();
-    expect(address(history)).toBe("?mode=feature-teams");
+    expect(address(history)).toBe("?mode=people");
   });
 
   it("switches tabs, kept in the address", async () => {
-    const history = openAllocations("?mode=feature-teams");
-    await screen.findByRole("grid", { name: "Feature teams by month" });
-
-    await userEvent.click(tab("Allocations"));
+    const history = openAllocations("?mode=people");
     await grid();
-    expect(address(history)).toBe("?mode=allocations");
+
+    await userEvent.click(tab("Features"));
+    await featuresGrid();
+    expect(address(history)).toBe("?mode=features");
   });
 
   it("keeps the tab as the view changes", async () => {
-    const history = openAllocations();
-    await grid();
+    const history = openAllocations("?mode=features");
+    await featuresGrid();
 
     await userEvent.type(
-      screen.getByRole("textbox", { name: "Search people" }),
-      "Casey",
+      screen.getByRole("textbox", { name: "Search features and activities" }),
+      "Checkout",
     );
 
     await waitFor(() => {
-      expect(address(history)).toBe("?search=Casey&mode=allocations");
+      expect(address(history)).toBe("?search=Checkout&mode=features");
     });
   });
 
   it("opens on the first tab, naming none in the address, when none is asked for", async () => {
     const history = openAllocations("", { tab: null });
-    await screen.findByRole("grid", { name: "Feature teams by month" });
+    await grid();
 
-    expect(tab("Feature teams").getAttribute("aria-selected")).toBe("true");
+    expect(tab("People").getAttribute("aria-selected")).toBe("true");
     expect(address(history)).toBe("");
   });
 
-  it("opens Allocations for People, its name before", async () => {
-    const history = openAllocations("?mode=people");
-    await grid();
+  it.each([
+    ["allocations", "People", "people"],
+    ["feature-teams", "Features", "features"],
+  ])(
+    "opens the tab that took the place of %s, its name before",
+    async (before, name, mode) => {
+      const history = openAllocations(`?mode=${before}`);
+      await (mode === "people" ? grid() : featuresGrid());
 
-    expect(tab("Allocations").getAttribute("aria-selected")).toBe("true");
-    expect(address(history)).toBe("?mode=allocations");
-  });
-
-  it("keeps the tab shown in the address, not one the role doesn't see", async () => {
-    const history = openAllocations("?mode=allocations", {
-      permissions: ["feature-teams:view", "personal:view"],
-    });
-    await screen.findByRole("grid", { name: "Feature teams by month" });
-
-    await userEvent.type(
-      screen.getByRole("textbox", { name: "Search people" }),
-      "Casey",
-    );
-
-    await waitFor(() => {
-      expect(address(history)).toBe("?search=Casey&mode=feature-teams");
-    });
-  });
-
-  it("offers Allocations only with the feature teams and people its grid reads", async () => {
-    openAllocations("?mode=allocations", {
-      permissions: ["allocations:view", "feature-teams:view", "personal:view"],
-    });
-
-    await screen.findByRole("grid", { name: "Feature teams by month" });
-    expect(screen.queryByRole("tablist")).toBeNull();
-  });
+      expect(tab(name).getAttribute("aria-selected")).toBe("true");
+      expect(address(history)).toBe(`?mode=${mode}`);
+    },
+  );
 
   it.each([
     ["sees no tab", ["allocations:view", "feature-teams:view", "people:view"]],

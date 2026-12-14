@@ -547,6 +547,7 @@ describe("every starting role on every view table", () => {
   );
   const seesConfiguration: readonly Role[] = [
     "product-manager",
+    "feature-lead",
     "project-manager",
     "engineering-manager",
     "engineering-director",

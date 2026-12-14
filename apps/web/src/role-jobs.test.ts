@@ -324,8 +324,8 @@ describe("a job's place and Help", () => {
 describe("a part's link", () => {
   it.each([
     ["Drafts", "To decide", "/drafts", { tab: "decide" }],
-    ["Capacity", "Feature teams", "/capacity", { mode: "feature-teams" }],
-    ["Capacity", "Allocations", "/capacity", { mode: "allocations" }],
+    ["Capacity", "People", "/capacity", { mode: "people" }],
+    ["Capacity", "Features", "/capacity", { mode: "features" }],
     ["Org chart", "Feature teams", "/org-chart", { teams: "feature" }],
     ["Releases", "Schedules", "/releases/{-$streamId}", { tab: "schedules" }],
     ["People", "Metrics", "/people", { breakdown: [] }],

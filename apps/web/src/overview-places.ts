@@ -41,17 +41,17 @@ const parts = new Map<
     },
   ],
   [
-    "Capacity|Feature teams",
+    "Capacity|People",
     {
-      link: linkOptions({ to: "/capacity", search: { mode: "feature-teams" } }),
-      opens: opensMode("feature-teams"),
+      link: linkOptions({ to: "/capacity", search: { mode: "people" } }),
+      opens: opensMode("people"),
     },
   ],
   [
-    "Capacity|Allocations",
+    "Capacity|Features",
     {
-      link: linkOptions({ to: "/capacity", search: { mode: "allocations" } }),
-      opens: opensMode("allocations"),
+      link: linkOptions({ to: "/capacity", search: { mode: "features" } }),
+      opens: opensMode("features"),
     },
   ],
   [

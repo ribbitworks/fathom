@@ -1,0 +1,117 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// Tests for Capacity's Features tab: a row per feature and activity naming who is on it each month,
+// Short or Over against its team size, its feature team's heading with its lead, and the people
+// each month sums to.
+
+import type { Allocations } from "@fathom/shared";
+import { screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { allocations, openAllocations } from "./test-capacity.tsx";
+import { gridNow, mobile } from "./test-support.tsx";
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(`${gridNow}T12:00:00Z`));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+// Checkout on Mobile apps, needing two people from Mar 2027 to Apr 2027, and an activity on no team.
+const staffed: Allocations = {
+  ...allocations,
+  features: [
+    {
+      id: "f-checkout",
+      name: "Checkout",
+      meaning: "in-progress",
+      colour: null,
+      teamId: mobile.id,
+      effort: {
+        live: {
+          estimate: 100,
+          needed: 120,
+          firstMonth: "2027-03",
+          lastMonth: "2027-04",
+          ends: null,
+          team: {
+            people: 2,
+            first: "2027-03-01",
+            last: "2027-04-30",
+            hoursEach: 120,
+            bufferPercent: 20,
+            months: 2,
+          },
+        },
+      },
+    },
+  ],
+  activities: [
+    {
+      id: "a-general",
+      name: "General",
+      owner: "Crane Control",
+      meaning: "in-progress",
+      colour: null,
+      teamId: null,
+    },
+  ],
+};
+
+const openFeatures = (search = "") =>
+  openAllocations(`?mode=features${search}`, {
+    allocationsAnswer: () => Response.json(staffed),
+  });
+
+const cellOf = (row: string, month: string) => {
+  const grid = screen.getByRole("grid", { name: "Features by month" });
+  const heading = within(grid).getByRole("columnheader", { name: month });
+  const index = [...(heading.parentElement?.children ?? [])].indexOf(heading);
+  const named = within(grid)
+    .getAllByRole("row")
+    .find((one) => one.textContent.includes(row)) as HTMLElement;
+  return named.children[index] as HTMLElement;
+};
+
+describe("Capacity's Features", () => {
+  it("names who is on each work each month, then how far short of its team size they are", async () => {
+    openFeatures();
+    await screen.findByRole("grid", { name: "Features by month" });
+
+    await waitFor(() => {
+      expect(cellOf("Checkout", "Mar 2027").textContent).toContain(
+        "Casey Fictional50%",
+      );
+    });
+    expect(cellOf("Checkout", "Mar 2027").textContent).toContain("Short−1.5");
+    expect(
+      cellOf("Checkout", "Mar 2027")
+        .querySelector("[data-tip]")
+        ?.getAttribute("data-tip"),
+    ).toBeDefined();
+    expect(cellOf("General (Crane Control)", "Mar 2027").textContent).toBe("");
+  });
+
+  it("counts the features and activities", async () => {
+    openFeatures();
+
+    expect((await screen.findByRole("status")).textContent).toBe(
+      "Mar 2027: 1 feature, 1 activity",
+    );
+  });
+
+  it("heads each feature team with its lead and the people on its work this month, and sums each month's people", async () => {
+    openFeatures("&grouping=feature-team");
+    const grid = await screen.findByRole("grid", { name: "Features by month" });
+
+    await waitFor(() => {
+      expect(grid.textContent).toContain("Lead Blair Fictional");
+    });
+    expect(grid.textContent).toContain("1 person");
+    expect(grid.textContent).toContain("No feature team");
+    expect(cellOf("Total, people", "Mar 2027").textContent).toBe("0.5");
+  });
+});

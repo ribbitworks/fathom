@@ -31,7 +31,6 @@ import {
 } from "./record-table.ts";
 import { formatMonth } from "./day-formats.ts";
 import { groupedRowId, rankOfNone } from "./row-groups.ts";
-import { TeamLabels } from "./team-labels.tsx";
 import type { TableColumn } from "./table-view.ts";
 import { exportValue, joiner } from "./exports.ts";
 
@@ -40,16 +39,20 @@ const notEmployed = "Not employed";
 
 type MonthTeam = TeamMonths["teams"][number];
 
-// A row of the monthly grid, in either mode.
-export interface MonthRow extends CellRecord {
-  personId: string;
+// A row of a month grid: its name, and the months shaded, outside its time.
+export interface GridRow extends CellRecord {
   name: string;
-  manager: TeamMonths["people"][number]["manager"];
-  // The feature team this row is grouped under, when grouped by feature team.
-  group?: MonthTeam | undefined;
   outside: ReadonlySet<string>;
   // For a planned hire with no name: its position and ID, shown in grey in place of a name.
   madeName?: string;
+  // The feature team this row is grouped under, when grouped by feature team.
+  group?: MonthTeam | undefined;
+}
+
+// A person's or planned hire's row, whose shaded months are those outside their employment.
+export interface MonthRow extends GridRow {
+  personId: string;
+  manager: TeamMonths["people"][number]["manager"];
   plannedHire?: true;
   // For a planned hire: the month it's expected, from which it may be allocated.
   expected?: string;
@@ -116,8 +119,10 @@ function groupedByManager<Rec extends Pick<MonthRow, "manager">>(
   };
 }
 
-function groupedByFeatureTeam<Rec extends Pick<MonthRow, "group">>(
-  data: TeamMonths,
+export function groupedByFeatureTeam<Rec extends Pick<GridRow, "group">>(
+  data: Pick<TeamMonths, "teams">,
+  // What each team's heading says after its name, such as its lead.
+  factsOf?: (team: MonthTeam) => ReactNode,
 ): RowGrouping<Rec> {
   const ranks = new Map(
     [...data.teams].sort(byName).map(({ id }, rank) => [id, rank]),
@@ -136,28 +141,58 @@ function groupedByFeatureTeam<Rec extends Pick<MonthRow, "group">>(
             // Every team in the data is ranked above.
             rank: ranks.get(group.id) as number,
             colour: colours.get(group.id) ?? null,
+            ...(factsOf === undefined ? {} : { facts: factsOf(group) }),
           },
     ],
   };
 }
 
-const madeNameOf = ({ madeName }: MonthRow) => madeName ?? "";
+const madeNameOf = ({ madeName }: GridRow) => madeName ?? "";
 
 // A row's name, or, for a planned hire with none, its position and ID.
-const shownName = (record: MonthRow) => record.name || madeNameOf(record);
+const shownName = (record: GridRow) => record.name || madeNameOf(record);
+
+// What a grid's rows are, and what its shaded months say.
+export interface GridRows<Rec extends GridRow> {
+  // The name column's heading, and a row and the rows in words, such as person and people.
+  heading: string;
+  one: string;
+  noun: string;
+  // What one row counts as, such as the person whose rows they are.
+  countedAs: (record: Rec) => string;
+  // A shaded month's words, to a screen reader and in a file, and why it can't be changed.
+  outside: string;
+  outsideWhy: (record: Rec, month: string) => string;
+}
+
+// A person's or planned hire's rows, shaded outside their employment.
+export const peopleRows: GridRows<MonthRow> = {
+  heading: "Person",
+  one: "person",
+  noun: "people",
+  countedAs: ({ personId }) => personId,
+  outside: notEmployed,
+  // Nobody is on a team outside their employment, nor a planned hire before the month it's
+  // expected.
+  outsideWhy: (record) =>
+    record.expected === undefined
+      ? `${notEmployed} this month`
+      : `Can't join before ${formatMonth(record.expected)}`,
+};
 
 // The key of the filter by the choices in any month, in the address and in views.
 export const anyMonthKey = "any-month";
 
 // The table of the monthly grid: a row's name, frozen on the left, then a column for each month,
-// whose cells show what the content gives, shaded outside someone's employment.
+// whose cells show what the content gives, shaded outside the row's time.
 
 export function monthGridTable<
-  Rec extends MonthRow & {
+  Rec extends GridRow & {
     live?: Rec | undefined;
     shared?: Rec | undefined;
   },
 >({
+  rows,
   months,
   currentMonth,
   label,
@@ -169,6 +204,7 @@ export function monthGridTable<
   filter,
   choiceOf = (id) => id,
 }: {
+  rows: GridRows<Rec>;
   months: readonly string[];
   currentMonth: string;
   label: string;
@@ -214,10 +250,10 @@ export function monthGridTable<
     return {
       ...cell,
       value,
-      // A file says when someone wasn't employed, as the cell's shading does.
+      // A file says a month is outside the row's time, as the cell's shading does.
       inFile: (record) =>
         [
-          ...(record.outside.has(month) ? [notEmployed] : []),
+          ...(record.outside.has(month) ? [rows.outside] : []),
           inFile?.(record, month) ?? exportValue({ ...cell, value }, record),
         ]
           .filter((part) => part !== "")
@@ -230,27 +266,21 @@ export function monthGridTable<
       shaded: (record) => record.outside.has(month),
       mark: (record) =>
         record.outside.has(month) ? (
-          <VisuallyHidden>{notEmployed}</VisuallyHidden>
+          <VisuallyHidden>{rows.outside}</VisuallyHidden>
         ) : undefined,
       cellChars: monthCellChars,
       headingCentred: true,
       current: month === currentMonth,
       readOnly: readOnly(month),
-      // Nobody is on a team outside their employment, nor a planned hire before the month it's
-      // expected, so those months say why.
-      readOnlyIn: (record) => {
-        if (!record.outside.has(month)) return undefined;
-        return record.expected === undefined
-          ? `${notEmployed} this month`
-          : `Can't join before ${formatMonth(record.expected)}`;
-      },
+      readOnlyIn: (record) =>
+        record.outside.has(month) ? rows.outsideWhy(record, month) : undefined,
       choiceColour,
     };
   });
   const columns = [
     {
       ...fieldColumn<Rec, CellChange>("name", "text", {
-        label: "Person",
+        label: rows.heading,
         required: true,
         choices: [],
         multiple: false,
@@ -281,11 +311,11 @@ export function monthGridTable<
   return {
     ...readOnlyTableParts,
     label,
-    one: "person",
-    noun: "people",
+    one: rows.one,
+    noun: rows.noun,
     nameOf: shownName,
     nameColumn: "name",
-    countedAs: ({ personId }) => personId,
+    countedAs: rows.countedAs,
     columnsFor: () => columns,
     liveRecords: (records) => records.map((record) => record.live ?? record),
     sharedRecords: (records) =>
@@ -297,32 +327,6 @@ export function monthGridTable<
     oneLevel: true,
     barFilters: [{ button: filter.button, column: inAnyMonth }],
   };
-}
-
-// The Feature teams tab's table: each person's teams by month, worked out from their allocations,
-// so no cell is changed here.
-export function teamMonthsTable(
-  data: TeamMonths,
-  today: string,
-  // The managers to group by, for roles that may group by manager.
-  managers: readonly { id: string; name: string }[] | undefined,
-): RecordTable<PersonMonths, CellChange, CellChange> {
-  return monthGridTable<PersonMonths>({
-    months: data.months,
-    currentMonth: monthOf(today),
-    label: "Feature teams by month",
-    choices: data.teams,
-    content: (person, month) => (
-      <TeamLabels teams={person.teamsIn.get(month) ?? []} />
-    ),
-    readOnly: () => true,
-    groupings: monthGroupings(managers, data),
-    filter: {
-      button: "Feature teams",
-      label: "Feature team",
-      none: "No feature team",
-    },
-  });
 }
 
 export const peopleManagers = (data: TeamMonths) =>
@@ -422,25 +426,4 @@ export function teamMonthRecords(
       ]),
     ),
   }));
-}
-
-// The rows of the Feature teams tab: one for each person and planned hire, or, grouped by feature
-// team, one under each team they were on in the months shown, and one under none for those on no
-// team.
-export function groupedTeamMonthRecords(
-  data: TeamMonths,
-  grouping: string | undefined,
-  hires: readonly MonthRow[] = [],
-): PersonMonths[] {
-  return teamMonthRecords(data, hires).flatMap((record) => {
-    if (grouping !== featureTeamGrouping) return [record];
-    const teams = teamsAcross(record.teamsIn);
-    return teams.length === 0
-      ? [record]
-      : teams.map(({ team: group }) => ({
-          ...record,
-          id: groupedRowId(group.id, record.personId),
-          group,
-        }));
-  });
 }

@@ -79,8 +79,6 @@ describe("what a role allows", () => {
       "People on other dates",
       "Org chart",
       "Org chart on other dates",
-      "Capacity",
-      "Feature teams",
       "Drafts",
       "Change history",
     ]);
@@ -99,8 +97,8 @@ describe("what a role allows", () => {
       "Org chart",
       "Org chart on other dates",
       "Capacity",
-      "Feature teams",
-      "Allocations",
+      "People",
+      "Features",
       "Drafts",
       "Change history",
     ]);
@@ -111,8 +109,7 @@ describe("what a role allows", () => {
       "Releases",
       "People on future dates: needs Confidential",
       "Org chart on future dates: needs Confidential",
-      "Feature teams grouped by manager: needs Confidential",
-      "Allocations grouped by manager: needs Confidential",
+      "People grouped by manager: needs Confidential",
       "Accounts",
       "Roles",
       "Application settings",
@@ -121,13 +118,17 @@ describe("what a role allows", () => {
       "Data classes",
       "Access history",
     ]);
-    const withoutPersonal = allowed(["feature-teams:view"]);
+    const withoutPersonal = allowed([
+      "allocations:view",
+      "feature-teams:view",
+      "people:view",
+    ]);
     // A page missed whole opens only to its line saying why.
-    expect(withoutPersonal.sees).not.toContain("Feature teams");
+    expect(withoutPersonal.sees).not.toContain("Features");
     expect(withoutPersonal.doesNotSee).toEqual(
       expect.arrayContaining([
-        "Feature teams: needs Personal",
-        "Feature teams grouped by manager: needs Personal and Confidential",
+        "Features: needs Personal",
+        "People grouped by manager: needs Personal and Confidential",
       ]),
     );
   });
@@ -144,17 +145,6 @@ describe("what a role allows", () => {
     );
     expect(sees).toContain("Org chart on future dates");
     expect(doesNotSee.filter((line) => line.includes("needs"))).toEqual([]);
-  });
-
-  it("gives Personal views to a role that sees Personal data without People, on the pages it reaches", () => {
-    const { sees, doesNotSee } = allowed([
-      "feature-teams:view",
-      "personal:view",
-    ]);
-    expect(sees).toContain("Feature teams");
-    expect(doesNotSee).toContain(
-      "Feature teams grouped by manager: needs Confidential",
-    );
   });
 
   it("says what its holders can do, in the grid's order, including what editing brings", () => {
@@ -344,7 +334,7 @@ describe("what a change to an account's permissions does", () => {
     expect(doesNotSee).toEqual(
       expect.arrayContaining([
         "Capacity",
-        "Allocations: needs View Feature teams and View People",
+        "Features: needs View Feature teams and View People",
       ]),
     );
   });
@@ -357,7 +347,7 @@ describe("what a change to an account's permissions does", () => {
     ]);
     expect(sees).not.toContain("Capacity");
     expect(doesNotSee).toEqual(
-      expect.arrayContaining(["Capacity", "Allocations: needs Personal"]),
+      expect.arrayContaining(["Capacity", "Features: needs Personal"]),
     );
   });
 

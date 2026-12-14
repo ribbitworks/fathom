@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for the export of Capacity's Allocations and Feature teams grids: the question naming the
+// Tests for the export of Capacity's People and Features grids: the question naming the
 // details their months hold, the file's column per month, and what the server records.
 
 import { screen, waitFor, within } from "@testing-library/react";
@@ -12,7 +12,6 @@ import {
   openAllocations,
   seesAllocations,
 } from "./test-capacity.tsx";
-import { answer, featureTeamsAt, reader } from "./test-feature-teams.tsx";
 import {
   bodyOf,
   fictionalTeamMonths,
@@ -58,7 +57,7 @@ async function exported(files: ReturnType<typeof savedFiles>) {
 
 const sentExport = () => bodyOf(vi.mocked(fetch), "POST", "/api/exports")[0];
 
-describe("Exporting Capacity's Allocations", () => {
+describe("Exporting Capacity's People", () => {
   it("asks about the dates the months hold, then writes a column per month with each line's share, recorded as Allocations", async () => {
     // Given Casey on Checkout at 50% in March and April 2027
     const files = savedFiles();
@@ -144,26 +143,27 @@ describe("Exporting Capacity's Allocations under a feature's rename", () => {
   });
 });
 
-describe("Exporting Capacity's Feature teams", () => {
-  it("asks about the dates, then writes a column per month, recorded as Feature teams", async () => {
-    // Given the fictional people's teams month by month
+describe("Exporting Capacity's Features", () => {
+  it("asks about the dates, then writes a column per month, recorded as Features", async () => {
+    // Given the fictional allocations, a row for each work
     const files = savedFiles();
-    answer({
-      "GET /api/session": reader,
-      [monthsUrl]: () => Response.json(fictionalTeamMonths),
-      "POST /api/exports": recorded,
+    openAllocations("", {
+      tab: "features",
+      more: { "POST /api/exports": recorded },
     });
-    renderApp(featureTeamsAt());
-    await screen.findByRole("grid", { name: "Feature teams by month" });
+    await screen.findByRole("grid", { name: "Features by month" });
 
     // When the grid is exported
     const { question, lines } = await exported(files);
 
-    // Then the question names the dates, and the file a column per month
+    // Then the question names the dates, and the file a column per month with each share
     expect(question).toContain("(Start date, End date)");
-    expect(lines[0]).toMatch(/^Draft,Change,Person,.*Mar 2027,/u);
+    expect(lines[0]).toMatch(/^Draft,Change,Work,.*Mar 2027,/u);
+    expect(lines.find((line) => line.includes(",Checkout,"))).toContain(
+      "Casey Fictional 50%",
+    );
     expect(sentExport()).toMatchObject({
-      table: "feature-teams",
+      table: "capacity-features",
       details: ["startDate", "endDate"],
     });
   });

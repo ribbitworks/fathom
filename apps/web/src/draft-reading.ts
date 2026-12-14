@@ -88,7 +88,7 @@ export const draftsSeen = (
   seesProjects: permissions.includes("plan:view"),
   seesSettings: permissions.includes("configuration:view"),
   seesAllocations:
-    access !== undefined && opensWith([capacityModeNeeds.allocations], access),
+    access !== undefined && opensWith([capacityModeNeeds.people], access),
   permissions,
 });
 

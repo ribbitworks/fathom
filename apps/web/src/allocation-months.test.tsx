@@ -517,7 +517,7 @@ describe("a capacity total", () => {
 
 describe("monthTotal", () => {
   const line = (fields: Partial<AllocationLine>): AllocationLine => ({
-    workId: "f-checkout",
+    key: "f-checkout",
     name: "Checkout",
     tip: "Checkout",
     meaning: "in-progress",

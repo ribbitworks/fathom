@@ -694,6 +694,13 @@
       "when": 1797184468182,
       "tag": "0098_feature_teams_from_allocations",
       "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "7",
+      "when": 1797232104024,
+      "tag": "0100_feature_lead_configuration",
+      "breakpoints": true
     }
   ]
 }

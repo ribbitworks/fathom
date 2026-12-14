@@ -393,8 +393,9 @@ describe("Capacity opening on the view it last showed", () => {
     "GET /api/allocations": () =>
       Response.json({ allocations: [], features: [], activities: [] }),
     "GET /api/org-chart": () => Response.json({ people: [], drafted: [] }),
+    "GET /api/feature-teams": () => Response.json({ teams: [] }),
   };
-  // Allocations last showed a search, kept to those under.
+  // People last showed a search, kept to those under.
   const onAllocations = {
     table: "capacity",
     definition: { search: "Casey", choices: { under: "shown" } },
@@ -430,11 +431,11 @@ describe("Capacity opening on the view it last showed", () => {
       address().get("mode"),
       address().get("search"),
       address().get("under"),
-    ]).toEqual(["allocations", "Casey", "shown"]);
+    ]).toEqual(["people", "Casey", "shown"]);
   });
 
   it("opens on the last view when the address names the tab it was on", async () => {
-    const { address } = open("/capacity?mode=allocations");
+    const { address } = open("/capacity?mode=people");
 
     await screen.findByRole("grid", { name: "Allocations by month" });
     expect(address().get("search")).toBe("Casey");
@@ -442,20 +443,17 @@ describe("Capacity opening on the view it last showed", () => {
 
   it.each([
     ["Feature assignments' old address", "/feature-assignments"],
-    ["an address naming Feature teams", "/capacity?mode=feature-teams"],
-  ])(
-    "opens Feature teams for %s, though Allocations was last shown",
-    async (_, path) => {
-      const { address } = open(path);
+    ["an address naming Features", "/capacity?mode=features"],
+  ])("opens Features for %s, though People was last shown", async (_, path) => {
+    const { address } = open(path);
 
-      await screen.findByRole("grid", { name: "Feature teams by month" });
-      expect([
-        address().get("mode"),
-        address().get("search"),
-        address().get("under"),
-      ]).toEqual(["feature-teams", null, null]);
-    },
-  );
+    await screen.findByRole("grid", { name: "Features by month" });
+    expect([
+      address().get("mode"),
+      address().get("search"),
+      address().get("under"),
+    ]).toEqual(["features", null, null]);
+  });
 });
 
 describe("reading the views kept", () => {

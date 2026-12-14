@@ -544,20 +544,25 @@ describe("recording an export of Capacity's month grids", () => {
     expect(response.json()).toEqual({ recorded: true });
     const [entry] = await exportsBy(manager.id);
     expect(entry?.details).toEqual({
-      exported: "Allocations",
+      exported: "People on Capacity",
       personalColumns: ["End date"],
       confidentialColumns: ["Start date"],
     });
   });
 
-  it("records Feature teams by its own name", async () => {
+  it("records Features by its own name", async () => {
     const manager = await test.signedIn("engineering-manager");
 
-    await exported(manager.cookie, gridColumns, "feature-teams", employment);
+    await exported(
+      manager.cookie,
+      gridColumns,
+      "capacity-features",
+      employment,
+    );
 
     const [entry] = await exportsBy(manager.id);
     expect(entry?.details).toEqual({
-      exported: "Feature teams",
+      exported: "Features on Capacity",
       personalColumns: ["Start date", "End date"],
     });
   });
@@ -569,7 +574,7 @@ describe("recording an export of Capacity's month grids", () => {
 
     const [entry] = await exportsBy(manager.id);
     expect(entry?.details).toEqual({
-      exported: "Allocations",
+      exported: "People on Capacity",
       personalColumns: ["Start date", "End date"],
     });
   });
@@ -581,7 +586,7 @@ describe("recording an export of Capacity's month grids", () => {
 
     const [entry] = await exportsBy(director.id);
     expect(entry?.details).toEqual({
-      exported: "Allocations",
+      exported: "People on Capacity",
       personalColumns: ["Start date", "End date"],
       confidentialColumns: ["Hiring plan"],
     });
@@ -640,24 +645,25 @@ describe("recording an export of Capacity's month grids", () => {
       const response = await exported(
         reader.cookie,
         gridColumns,
-        "feature-teams",
+        "capacity-features",
         ["hiringPlan"],
       );
 
       const access = { permissions, dataClasses: defaultClasses };
       const sees =
-        monthGridTables["feature-teams"].needs.every((permission) =>
+        monthGridTables["capacity-features"].needs.every((permission) =>
           permissions.includes(permission),
         ) &&
-        seesView("featureAssignments", access) &&
+        seesView("allocations", access) &&
         seesHiringPlan(access);
       expect(response.statusCode).toBe(sees ? 200 : 403);
     },
   );
 
   it("refuses the hiring plan to a role that sees the grid but isn't sent the plan, recording nothing", async () => {
-    // Given a role seeing Feature teams' Personal and Confidential data, but not the hiring plan
+    // Given a role seeing Features' Personal and Confidential data, but not the hiring plan
     const reader = await test.signedIn([
+      "allocations:view",
       "feature-teams:view",
       "people:view",
       "personal:view",
@@ -667,7 +673,7 @@ describe("recording an export of Capacity's month grids", () => {
     const response = await exported(
       reader.cookie,
       gridColumns,
-      "feature-teams",
+      "capacity-features",
       ["hiringPlan"],
     );
 

@@ -131,14 +131,70 @@ export function addedNames(requests: readonly RowRequest[]): string {
     : "the people and planned hires";
 }
 
+// Two kinds of row counted apart, the second picked out by a test, such as people and planned
+// hires: what one of each is called, and several.
+export interface RowKinds {
+  first: readonly [one: string, several: string];
+  second: readonly [one: string, several: string];
+}
+
+export const peopleKinds: RowKinds = {
+  first: ["person", "people"],
+  second: ["planned hire", "planned hires"],
+};
+
+interface Counts {
+  first: number;
+  second: number;
+}
+
+// A kind of row: how many of it some counts hold, and what so many are called.
+interface Kind {
+  of: (counts: Counts) => number;
+  noun: (total: number) => string;
+}
+
+const kindsFor = ({ first, second }: RowKinds): readonly [Kind, Kind] => [
+  {
+    of: (counts) => counts.first,
+    noun: (total) => (total === 1 ? first[0] : first[1]),
+  },
+  {
+    of: (counts) => counts.second,
+    noun: (total) => (total === 1 ? second[0] : second[1]),
+  },
+];
+
+const people = kindsFor(peopleKinds);
+
 // How many of each kind given some counts hold, such as "150 people" and "6 planned hires".
 const kindWords = (kinds: readonly Kind[], counts: Counts): string[] =>
   kinds.map(
     (kind) => `${count(kind.of(counts))} ${kind.noun(kind.of(counts))}`,
   );
 
-const eachKind = (counts: Counts): string[] =>
-  kindWords(named(counts, counts), counts);
+const kindsOf = <Row>(
+  rows: readonly Row[],
+  isSecond: (row: Row) => boolean,
+): Counts => {
+  const second = rows.filter(isSecond).length;
+  return { first: rows.length - second, second };
+};
+
+// The kinds to name: those some rows are, and, when none is, the one there is any of in all, the
+// first when there are either or neither.
+const named = (
+  shown: Counts,
+  all: Counts,
+  [first, second]: readonly [Kind, Kind],
+): Kind[] => {
+  const kept = [first, second].filter((kind) => kind.of(shown) > 0);
+  if (kept.length > 0) return kept;
+  return all.first === 0 && all.second > 0 ? [second] : [first];
+};
+
+const eachKind = (counts: Counts, kinds: readonly [Kind, Kind]): string[] =>
+  kindWords(named(counts, counts, kinds), counts);
 
 // How many people some rows are, then how many planned hires, as peopleAndHires words them, such as
 // "150 people" then " and 6 planned hires". With people hidden, the people are named even when no
@@ -149,76 +205,42 @@ export function peopleFirst<Row>(
   peopleHidden = false,
 ): { people: string; rest: string } {
   const counts = kindsOf(rows, isPlanned);
-  const kinds = named(counts, counts);
+  const kinds = named(counts, counts, people);
+  const [person] = people;
   const shown =
-    peopleHidden && !kinds.includes(people) ? [people, ...kinds] : kinds;
+    peopleHidden && !kinds.includes(person) ? [person, ...kinds] : kinds;
   const words = kindWords(shown, counts);
   const joined = words.join(" and ");
-  const first = shown[0] === people ? words.slice(0, 1).join("") : "";
+  const first = shown[0] === person ? words.slice(0, 1).join("") : "";
   return { people: first, rest: joined.slice(first.length) };
 }
 
-// How many people and planned hires some rows are, for Metrics and the count above a table, such as
-// "150 people and 6 planned hires".
+// How many of each kind some rows are, for Metrics and the count above a table, such as "150 people
+// and 6 planned hires".
 export const peopleAndHires =
-  <Row>(isPlanned: (row: Row) => boolean) =>
-  (rows: readonly Row[]): string => {
-    const { people: counted, rest } = peopleFirst(isPlanned, rows);
-    return counted + rest;
-  };
+  <Row>(isSecond: (row: Row) => boolean, nouns: RowKinds = peopleKinds) =>
+  (rows: readonly Row[]): string =>
+    eachKind(kindsOf(rows, isSecond), kindsFor(nouns)).join(" and ");
 
 // The same under a group's heading, such as "2 people, 1 planned hire", as a month's count names them.
 export const peopleAndHiresInGroup =
-  <Row>(isPlanned: (row: Row) => boolean) =>
+  <Row>(isSecond: (row: Row) => boolean, nouns: RowKinds = peopleKinds) =>
   (rows: readonly Row[]): string =>
-    eachKind(kindsOf(rows, isPlanned)).join(", ");
-
-interface Counts {
-  people: number;
-  hires: number;
-}
-
-// A kind of row: how many of it some counts hold, and what so many are called.
-interface Kind {
-  of: (counts: Counts) => number;
-  noun: (total: number) => string;
-}
-const people: Kind = {
-  of: (counts) => counts.people,
-  noun: (total) => (total === 1 ? "person" : "people"),
-};
-const hires: Kind = {
-  of: (counts) => counts.hires,
-  noun: (total) => (total === 1 ? "planned hire" : "planned hires"),
-};
-
-const kindsOf = <Row>(
-  rows: readonly Row[],
-  isPlanned: (row: Row) => boolean,
-): Counts => {
-  const hires = rows.filter(isPlanned).length;
-  return { people: rows.length - hires, hires };
-};
-
-// The kinds to name: those some rows are, and, when none is, the one there is any of in all,
-// people when there are either or neither.
-const named = (shown: Counts, all: Counts): Kind[] => {
-  const kept = [people, hires].filter((kind) => kind.of(shown) > 0);
-  if (kept.length > 0) return kept;
-  return all.people === 0 && all.hires > 0 ? [hires] : [people];
-};
+    eachKind(kindsOf(rows, isSecond), kindsFor(nouns)).join(", ");
 
 // The month first, then how many of each kind it counts, or, while something narrows the rows, how
 // many of each are shown out of all.
 export function monthCount<Row>(
   month: string,
-  isPlanned: (row: Row) => boolean,
+  isSecond: (row: Row) => boolean,
   all: readonly Row[],
   shown?: readonly Row[],
+  nouns: RowKinds = peopleKinds,
 ): string {
-  const total = kindsOf(all, isPlanned);
-  const seen = shown === undefined ? total : kindsOf(shown, isPlanned);
-  const parts = named(seen, total).map((kind) => {
+  const kinds = kindsFor(nouns);
+  const total = kindsOf(all, isSecond);
+  const seen = shown === undefined ? total : kindsOf(shown, isSecond);
+  const parts = named(seen, total, kinds).map((kind) => {
     const of = `${count(kind.of(total))} ${kind.noun(kind.of(total))}`;
     return shown === undefined ? of : `${count(kind.of(seen))} of ${of}`;
   });

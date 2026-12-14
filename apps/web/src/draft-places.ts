@@ -55,7 +55,7 @@ const settingsPlace: ShownPlace = {
 };
 
 // What Capacity's address holds to show an allocation's details.
-const allocationSearch = (id: string) => ({ mode: "allocations", open: id });
+const allocationSearch = (id: string) => ({ mode: "people", open: id });
 
 // The address showing a record with no key, such as an allocation's details, which Copy link copies.
 export const placeAddress = (place: DraftPlace): string | undefined =>
@@ -68,7 +68,7 @@ export function shownPlace(place: DraftPlace): ShownPlace {
   if (place.kind === "allocation") {
     return {
       pageName: "Capacity",
-      needs: [capacityModeNeeds.allocations],
+      needs: [capacityModeNeeds.people],
       address: {
         to: "/capacity",
         search: allocationSearch(place.id),

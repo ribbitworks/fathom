@@ -53,9 +53,7 @@ describe("feature teams month by month", () => {
       "/api/feature-teams/months?from=2025-01&to=2025-03",
     );
     expect(response.statusCode).toBe(403);
-    expect(errorOf(response)).toBe(
-      "Feature teams on Capacity needs Personal access.",
-    );
+    expect(errorOf(response)).toBe("Allocations needs Personal access.");
   });
 
   it("is given to readers who see Personal details without seeing people", async () => {

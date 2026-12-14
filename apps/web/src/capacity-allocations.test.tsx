@@ -15,6 +15,7 @@ import {
   address,
   allocations,
   chart,
+  featureTeams,
   grid,
   openAllocations,
   seesAllocations,
@@ -533,13 +534,13 @@ describe("Allocations kept to those over or under", () => {
     ).toBeNull();
   });
 
-  it("keeps every row on Feature teams, which has no such choices", async () => {
-    openAllocations("?mode=feature-teams&over=shown", {
+  it("keeps every row on Features, which has no such choices", async () => {
+    openAllocations("?mode=features&over=shown", {
       allocationsAnswer: loads,
     });
 
-    await screen.findByRole("grid", { name: "Feature teams by month" });
-    expect(await screen.findByText("Casey Fictional")).toBeDefined();
+    await screen.findByRole("grid", { name: "Features by month" });
+    expect(await screen.findByText("Checkout")).toBeDefined();
   });
 });
 
@@ -663,7 +664,7 @@ describe("Allocations kept to what someone is allocated to", () => {
       "GET /api/org-chart": () => Response.json(chart),
       "GET /api/views/capacity": () => Response.json([saved]),
     });
-    renderApp("/capacity?mode=allocations");
+    renderApp("/capacity?mode=people");
     await grid();
 
     // When it is chosen in the Views menu
@@ -689,10 +690,11 @@ describe("Feature assignments' old addresses", () => {
       [monthsUrl]: () => Response.json(fictionalTeamMonths),
       "GET /api/allocations": () => Response.json(allocations),
       "GET /api/org-chart": () => Response.json(chart),
+      "GET /api/feature-teams": () => Response.json(featureTeams),
     });
   };
 
-  it("opens Allocations for its Allocations mode, with the same view", async () => {
+  it("opens People for its Allocations mode, with the same view", async () => {
     answered();
     const history = renderApp(
       "/feature-assignments?mode=allocations&grouping=feature-team",
@@ -701,18 +703,18 @@ describe("Feature assignments' old addresses", () => {
     await waitFor(() => {
       expect(history.location.pathname).toBe("/capacity");
     });
-    expect(address(history)).toBe("?grouping=feature-team&mode=allocations");
+    expect(address(history)).toBe("?grouping=feature-team&mode=people");
     expect(await grid()).toBeDefined();
   });
 
-  it("opens Feature teams for the page itself", async () => {
+  it("opens Features for the page itself", async () => {
     answered();
     const history = renderApp("/feature-assignments");
 
     await waitFor(() => {
       expect(history.location.pathname).toBe("/capacity");
     });
-    expect(address(history)).toBe("?mode=feature-teams");
+    expect(address(history)).toBe("?mode=features");
   });
 });
 
@@ -734,7 +736,7 @@ describe("Capacity's saved views", () => {
       "GET /api/org-chart": () => Response.json(chart),
       "GET /api/views/capacity": () => Response.json([saved]),
     });
-    const history = renderApp("/capacity?mode=allocations");
+    const history = renderApp("/capacity?mode=people");
     await grid();
 
     // When it is chosen in the Views menu
@@ -746,7 +748,7 @@ describe("Capacity's saved views", () => {
     // Then the view and the mode are both in the address, and Casey is shown alone
     await waitFor(() => {
       expect(address(history)).toBe(
-        `?search=Casey&view=${saved.id}&mode=allocations`,
+        `?search=Casey&view=${saved.id}&mode=people`,
       );
     });
     expect(screen.queryByText("Payments tester")).toBeNull();
@@ -769,7 +771,7 @@ describe("Capacity's saved views", () => {
         "GET /api/org-chart": () => Response.json(chart),
         "GET /api/views/capacity": () => Response.json([]),
       });
-      renderApp("/capacity?mode=allocations&search=Casey");
+      renderApp("/capacity?mode=people&search=Casey");
       await grid();
 
       await userEvent.click(

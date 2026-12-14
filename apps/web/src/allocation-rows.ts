@@ -28,10 +28,14 @@ import { lastMaker } from "./drafts.ts";
 import { hireRows } from "./planned-hire-months.ts";
 import { type DraftedPart, viewedDraft } from "./status-mark.tsx";
 import {
+  type GridRow,
   type MonthRow,
   personDraft,
   teamMonthRecords,
 } from "./team-months.tsx";
+
+// A row's lines before its allocations are read.
+export const noLines: ReadonlyMap<string, AllocationLine[]> = new Map();
 import { sharedBeside } from "./grid-drafts.ts";
 import { asPublishedDraft } from "./published-drafts.ts";
 
@@ -41,6 +45,7 @@ export interface AllocatedWork extends AllocatedFeature {
   tip: string;
   // The filter's choice it is: its own, or, for work the reader can't read, one for all of its kind.
   choice: string;
+  activity?: true;
 }
 
 // The one choice for every feature, or every activity, the reader can't read, never a record's own
@@ -62,13 +67,27 @@ export const allocatedWork = ({
   ...activities.map(({ owner, ...activity }) => ({
     ...activity,
     tip: owner === undefined ? activity.name : `${activity.name} (${owner})`,
+    activity: true as const,
     choice: activity.unseen === true ? unseenActivityChoice : activity.id,
   })),
 ];
 
+// The work some allocation names, which the People tab offers and groups by; Features lists every
+// work the allocations list.
+export function namedWork(allocations: Allocations): AllocatedWork[] {
+  const named = new Set(
+    allocations.allocations.map(
+      (allocation) => allocation.featureId ?? allocation.activityId,
+    ),
+  );
+  return allocatedWork(allocations).filter(({ id }) => named.has(id));
+}
+
 export interface AllocationLine {
-  workId: string;
-  // The feature's or activity's name as the Draft view shows it.
+  // What the line names: on a person's row, the feature or activity; on a work's row, the person or
+  // planned hire.
+  key: string;
+  // Its name as the Draft view shows it.
   name: string;
   tip: string;
   rename?: AllocatedFeature["rename"];
@@ -89,10 +108,10 @@ export interface AllocationLine {
   inLiveRow?: true;
 }
 
-// An allocation a row's draft changes, by its work's name as the Draft view shows it and its colour,
-// with its draft, as the row's menu says it.
+// An allocation a row's draft changes, by the name of what its line names as the Draft view shows
+// it and its colour, with its draft, as the row's menu says it.
 export interface DraftedWork {
-  workId: string;
+  key: string;
   name: string;
   colour: PaletteColour | null;
   // Its months as approved, against which the draft is said.
@@ -100,17 +119,30 @@ export interface DraftedWork {
   draft: AllocationDraft;
 }
 
-export interface AllocationRow extends HeldRow {
+// A row of allocation lines by month, as approved and as drafts make them.
+export interface LinedRow extends GridRow {
+  // The months this row holds, when a record has a row under each of several groups.
+  holds?: ReadonlySet<string>;
   allocated: ReadonlyMap<string, AllocationLine[]>;
   // The allocations the row's draft changes in the months it holds.
   draftedWork?: readonly DraftedWork[];
-  live?: AllocationRow | undefined;
+  live?: this | undefined;
   // The row as everyone else sees it, where the user's private change stands over a published
   // draft: made as that draft makes the months.
-  shared?: AllocationRow | undefined;
+  shared?: this | undefined;
   // Set on a drafted row's Live row; a row with no draft is alike either side.
   side?: Side;
 }
+
+export interface AllocationRow extends HeldRow, LinedRow {}
+
+// What a line names, from its allocation.
+export type LineNaming = (
+  allocation: Allocation,
+) => Pick<
+  AllocationLine,
+  "key" | "name" | "tip" | "rename" | "meaning" | "colour" | "monthHours"
+>;
 
 // Which of a record's rows: as drafts make it, or as it is live.
 export type Side = "drafted" | "live";
@@ -142,7 +174,7 @@ export const recordSide = (show: Show): Side =>
 export const totalsSide = (show: Show): Side =>
   show === "drafts" ? "drafted" : "live";
 
-export const holdsMonth = (row: Pick<AllocationRow, "holds">, month: string) =>
+export const holdsMonth = (row: Pick<LinedRow, "holds">, month: string) =>
   row.holds === undefined || row.holds.has(month);
 
 export function allocatableIn(row: AllocationRow, month: string): boolean {
@@ -221,29 +253,26 @@ export const firstAllocatable = (
   months.find((month) => month >= current && !row.outside.has(month)) ??
   current;
 
-// What a line of an allocation's names, with the hours a whole month of its person's time gives.
-function workOf(
-  works: ReadonlyMap<string, AllocatedWork>,
-  allocation: Allocation,
-): Pick<
-  AllocationLine,
-  "workId" | "name" | "tip" | "rename" | "meaning" | "colour" | "monthHours"
-> {
-  // Every allocation names a feature or an activity, which the server lists.
-  const workId = String(allocation.featureId ?? allocation.activityId);
-  const { name, tip, rename, meaning, colour } = works.get(
-    workId,
-  ) as AllocatedWork;
-  return {
-    workId,
-    name,
-    tip,
-    ...(rename === undefined ? {} : { rename }),
-    meaning,
-    colour,
-    monthHours: hoursOf(allocation),
+// A person's line names an allocation's work, with the hours a whole month of its person's time
+// gives.
+const workOf =
+  (works: ReadonlyMap<string, AllocatedWork>): LineNaming =>
+  (allocation) => {
+    // Every allocation names a feature or an activity, which the server lists.
+    const key = String(allocation.featureId ?? allocation.activityId);
+    const { name, tip, rename, meaning, colour } = works.get(
+      key,
+    ) as AllocatedWork;
+    return {
+      key,
+      name,
+      tip,
+      ...(rename === undefined ? {} : { rename }),
+      meaning,
+      colour,
+      monthHours: hoursOf(allocation),
+    };
   };
-}
 
 const liveNameOf = (work: Pick<AllocatedFeature, "name" | "rename">) =>
   typeof work.rename?.live.name === "string"
@@ -269,19 +298,20 @@ export function namedIn(allocations: Allocations, show: Show): Allocations {
 }
 
 // The hours a whole month of an allocation's person's time gives, none for a reader not sent them.
-const hoursOf = (allocation: Allocation): number => allocation.hours ?? 0;
+export const hoursOf = (allocation: Allocation): number =>
+  allocation.hours ?? 0;
 
 // A month's allocations as approved, each feature or activity by name.
 function liveLines(
   allocations: readonly Allocation[],
-  works: ReadonlyMap<string, AllocatedWork>,
+  lineOf: LineNaming,
   month: string,
 ): AllocationLine[] {
   return allocations.flatMap((allocation): AllocationLine[] => {
     const percentage = percentageIn(allocation.months, month);
     return percentage === null
       ? []
-      : [{ ...workOf(works, allocation), percentage, live: percentage }];
+      : [{ ...lineOf(allocation), percentage, live: percentage }];
   });
 }
 
@@ -330,7 +360,7 @@ function lineDraft(allocation: Drafted, month: string): AllocationDraft {
 // marked. With drafts applied, work a draft takes off is gone, rather than struck through.
 function draftedLines(
   allocations: readonly Drafted[],
-  works: ReadonlyMap<string, AllocatedWork>,
+  lineOf: LineNaming,
   month: string,
   show: Show,
 ): AllocationLine[] {
@@ -338,7 +368,7 @@ function draftedLines(
     const live = percentageIn(allocation.months, month);
     const draft = lineDraft(allocation, month);
     const drafted = draftedPercentage(allocation, month);
-    const work = workOf(works, allocation);
+    const work = lineOf(allocation);
     if (drafted === null) {
       return live === null || show === "drafts"
         ? []
@@ -357,10 +387,8 @@ function draftedLines(
   });
 }
 
-const workIdsOf = (lines: readonly AllocationLine[]) =>
-  lines
-    .filter(({ drafted }) => drafted !== "removed")
-    .map(({ workId }) => workId);
+const keysOf = (lines: readonly AllocationLine[]) =>
+  lines.filter(({ drafted }) => drafted !== "removed").map(({ key }) => key);
 
 // Each month's lines by name, leaving out the months with none.
 const linesByMonth = (
@@ -377,21 +405,21 @@ const linesByMonth = (
 // A row with its allocations, and, when drafts change any of its months shown, the row as drafted
 // with the row as approved kept for the Live row. Rejected drafts are with their makers, so drafts
 // applied leaves them out.
-function withAllocations(
-  base: BaseRow,
+export function withAllocations<Row extends LinedRow>(
+  base: Row,
   allocations: readonly Allocation[],
-  works: ReadonlyMap<string, AllocatedWork>,
+  lineOf: LineNaming,
   allMonths: readonly string[],
   show: Show,
-): AllocationRow {
+): Row {
   const months = allMonths.filter((month) => holdsMonth(base, month));
   const liveIn = linesByMonth(months, (month) =>
-    liveLines(allocations, works, month),
+    liveLines(allocations, lineOf, month),
   );
-  const live: AllocationRow = {
+  const live: Row = {
     ...base,
     values: Object.fromEntries(
-      [...liveIn].map(([month, lines]) => [month, workIdsOf(lines)]),
+      [...liveIn].map(([month, lines]) => [month, keysOf(lines)]),
     ),
     allocated: liveIn,
   };
@@ -416,7 +444,7 @@ function withAllocations(
   const shared = allocations.some(
     ({ draft }) => draft?.unpublished === true && draft.shared !== undefined,
   )
-    ? withAllocations(base, everyoneSees, works, allMonths, show)
+    ? withAllocations(base, everyoneSees, lineOf, allMonths, show)
     : undefined;
   if (changed.length === 0 && shared?.draft === undefined) return live;
   // A private row that changes nothing here would only repeat the published draft's.
@@ -434,11 +462,9 @@ function withAllocations(
     changed.some((month) => changes(allocation, month)),
   );
   const draftedWork = changing.map((allocation): DraftedWork => {
-    const workId = String(allocation.featureId ?? allocation.activityId);
-    // Every allocation names work the allocations list.
-    const { name, colour } = works.get(workId) as AllocatedWork;
+    const { key, name, colour } = lineOf(allocation);
     return {
-      workId,
+      key,
       name,
       colour,
       live: allocation.months,
@@ -450,13 +476,13 @@ function withAllocations(
   );
   const drafts = withDraftShown.map(({ draft }) => draft);
   const draftedIn = linesByMonth(months, (month) => [
-    ...draftedLines(withDraftShown, works, month, show),
-    ...liveLines(withoutDraftShown, works, month),
+    ...draftedLines(withDraftShown, lineOf, month, show),
+    ...liveLines(withoutDraftShown, lineOf, month),
   ]);
   return {
     ...live,
     values: Object.fromEntries(
-      [...draftedIn].map(([month, lines]) => [month, workIdsOf(lines)]),
+      [...draftedIn].map(([month, lines]) => [month, keysOf(lines)]),
     ),
     allocated: draftedIn,
     draft: {
@@ -467,8 +493,8 @@ function withAllocations(
       ...lastMaker(drafts),
       // Who last changed each allocation's draft, by its work, as the row's menu names them.
       changedBy: Object.fromEntries(
-        draftedWork.map(({ workId, draft }) => [
-          workId,
+        draftedWork.map(({ key, draft }) => [
+          key,
           draft.changedBy?.months ?? draft.madeBy,
         ]),
       ),
@@ -495,27 +521,27 @@ function withAllocations(
 
 // The row as approved, for its Live row, with each line a draft takes off or changes marked as
 // live.
-function withLiveMarks(
-  live: AllocationRow,
+function withLiveMarks<Row extends LinedRow>(
+  live: Row,
   draftedIn: ReadonlyMap<string, AllocationLine[]>,
-): AllocationRow {
+): Row {
   return {
     ...live,
     side: "live",
     allocated: new Map(
       [...live.allocated].map(([month, lines]): [string, AllocationLine[]] => {
         const changed = new Map(
-          (draftedIn.get(month) ?? []).flatMap(({ workId, drafted, draft }) =>
+          (draftedIn.get(month) ?? []).flatMap(({ key, drafted, draft }) =>
             (drafted === "removed" || drafted === "changed") &&
             draft !== undefined
-              ? [[workId, { drafted, draft }] as const]
+              ? [[key, { drafted, draft }] as const]
               : [],
           ),
         );
         return [
           month,
           lines.map((line) => {
-            const change = changed.get(line.workId);
+            const change = changed.get(line.key);
             const asLive = {
               ...line,
               name: liveNameOf(line),
@@ -531,7 +557,7 @@ function withLiveMarks(
   };
 }
 
-type BaseRow = MonthRow & Pick<AllocationRow, "holds">;
+type BaseRow = MonthRow & Pick<AllocationRow, "holds" | "allocated">;
 
 // Allocations by whom they name: a person, or a planned hire.
 function byAssignee(allocations: readonly Allocation[]) {
@@ -583,6 +609,7 @@ export function allocationMonthRecords({
         manager: person.manager,
         values: {},
         links: {},
+        allocated: noLines,
         outside: person.outside,
         ...(person.madeName === undefined ? {} : { madeName: person.madeName }),
         ...(person.plannedHire === undefined ? {} : { plannedHire: true }),
@@ -603,7 +630,13 @@ export function allocationMonthRecords({
         ? rowsByWork(base, theirs)
         : [{ row: base, allocations: theirs }]
     ).map(({ row, allocations: own }) =>
-      withAllocations(row, own, works, teamMonths.months, show),
+      withAllocations<AllocationRow>(
+        row,
+        own,
+        workOf(works),
+        teamMonths.months,
+        show,
+      ),
     );
   };
   return everyone.flatMap((row) =>

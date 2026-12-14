@@ -59,7 +59,7 @@ import {
 } from "./status-mark.tsx";
 import { DraftedValue, LiveValue } from "./drafted-value.tsx";
 import { tipAttribute } from "./table-tips.tsx";
-import { monthGridTable, monthGroupings } from "./team-months.tsx";
+import { monthGridTable, monthGroupings, peopleRows } from "./team-months.tsx";
 
 export const allocationsQuery = queryOptions({
   queryKey: ["allocations"],
@@ -146,7 +146,10 @@ export function AllocationLines({
   side,
   outside,
   onOpen,
+  foot,
 }: {
+  // The last line in place of a person's load, such as a work's Short or Over against its team size.
+  foot?: ReactNode;
   // For a month outside someone's employment: Left or Not started, and the month it's after or
   // before, which each line warns of.
   outside?: OutsideWords | undefined;
@@ -167,15 +170,17 @@ export function AllocationLines({
     allocatable,
     side,
   });
-  // The key is one of the union's own.
-  // eslint-disable-next-line security/detect-object-injection
-  const marked = mark === undefined ? undefined : marks[mark];
-  if (lines.length === 0 && marked === undefined) return null;
+  // A work's foot stands in place of a person's load. The key is one of the union's own.
+  const marked =
+    // eslint-disable-next-line security/detect-object-injection
+    mark === undefined || foot !== undefined ? undefined : marks[mark];
+  if (lines.length === 0 && marked === undefined && foot === undefined)
+    return null;
   return (
     <div className={styles.lines}>
       {lines.map(
         ({
-          workId,
+          key,
           name,
           tip,
           rename,
@@ -219,7 +224,7 @@ export function AllocationLines({
                 onClick={(event) => {
                   event.stopPropagation();
                   const cell = event.currentTarget.closest("td");
-                  onOpen(workId, () => {
+                  onOpen(key, () => {
                     cell?.focus();
                   });
                 }}
@@ -231,7 +236,7 @@ export function AllocationLines({
             );
           return (
             <div
-              key={workId}
+              key={key}
               className={[
                 styles.line,
                 drafted === "removed" && shownLive !== true
@@ -275,6 +280,7 @@ export function AllocationLines({
           );
         },
       )}
+      {foot}
       {/* Only a month off a whole month has a last line, so a whole month reads alike with one feature
           or several. */}
       {marked !== undefined && (
@@ -383,6 +389,7 @@ export function allocationMonthsTable({
   const choiceOf = new Map(works.map(({ id, choice }) => [id, choice]));
   return {
     ...monthGridTable<AllocationRow>({
+      rows: peopleRows,
       months: teamMonths.months,
       currentMonth,
       label: "Allocations by month",
@@ -456,8 +463,8 @@ export function allocationMonthsTable({
     draftFields: (row) =>
       // Only a drafted row has a draft to say.
       (row.draftedWork as readonly DraftedWork[]).map((drafted) => ({
-        key: drafted.workId,
-        field: { field: drafted.workId, oldValue: null, newValue: null },
+        key: drafted.key,
+        field: { field: drafted.key, oldValue: null, newValue: null },
         phrase: draftedWorkPhrase(drafted),
       })),
     totals: byWork ? workTotals(show) : capacityTotals(show),

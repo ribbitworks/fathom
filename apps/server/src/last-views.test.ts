@@ -288,9 +288,11 @@ describe("the last view of a page", () => {
   });
 
   it("keeps a grouping by manager only while the role sees the data it needs", async () => {
-    // Given a view of Feature teams grouped by manager
+    // Given a view of People grouped by manager
     const assignmentsReader: Permission[] = [
+      "allocations:view",
       "feature-teams:view",
+      "people:view",
       "personal:view",
     ];
     const { id, cookie } = await test.signedIn([
@@ -298,7 +300,7 @@ describe("the last view of a page", () => {
       "confidential:view",
     ]);
     const byManager = {
-      table: "feature-assignments",
+      table: "capacity",
       definition: { grouping: "manager", groupsReversed: true },
     };
     await remember(cookie, "capacity", byManager);
@@ -310,7 +312,7 @@ describe("the last view of a page", () => {
     // Then the grouping is kept until then
     expect([kept, await lastOf(cookie, "capacity")]).toEqual([
       byManager,
-      { table: "feature-assignments", definition: {} },
+      { table: "capacity", definition: {} },
     ]);
   });
 
@@ -351,7 +353,7 @@ describe("the last view of a page", () => {
   });
 
   it("is not sent to a role that no longer opens its page, and is sent with the others", async () => {
-    // Given a last view of Capacity's Feature teams, which needs Personal data
+    // Given a last view of Capacity's Features, which needs Personal data
     const reader: Permission[] = [...generalReader, "personal:view"];
     const { id, cookie } = await test.signedIn(reader);
     await remember(cookie, "capacity", {

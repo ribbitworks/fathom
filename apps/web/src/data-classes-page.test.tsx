@@ -121,7 +121,7 @@ describe("the table of data classes", () => {
       "Start date",
       "Built-in detail",
       "Personal",
-      "These need it: People on other dates, Org chart on other dates, People on future dates, Org chart on future dates, Feature teams, Feature teams grouped by manager, Allocations grouped by manager, Allocations, People's Start.",
+      "These need it: People on other dates, Org chart on other dates, People on future dates, Org chart on future dates, People grouped by manager, People, Features, People's Start.",
     ]);
     expect(cellsOf(profile.id)).toEqual([
       "Profile",

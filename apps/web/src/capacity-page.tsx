@@ -1,22 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The Capacity page: its tabs, Feature teams and Allocations, the tab shown, and a link to the
-// planning settings.
+// The Capacity page: its tabs, People and Features, the tab shown, and a link to the planning
+// settings.
 
 import type { CapacityMode, DecidedKind } from "@fathom/shared";
 import { Anchor, Stack } from "@mantine/core";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { CapacityAllocations } from "./capacity-allocations.tsx";
-import { CapacityFeatureTeams } from "./capacity-feature-teams.tsx";
+import { CapacityFeatures } from "./capacity-features.tsx";
 import type { MonthGridProps } from "./month-grid.tsx";
 import { HeadingTabPanel, HeadingTabs, PageHeader } from "./page-header.tsx";
 import { tablePageClasses } from "./page-styles.ts";
 import { today } from "./today.ts";
 
 const tabLabels: Record<CapacityMode, string> = {
-  "feature-teams": "Feature teams",
-  allocations: "Allocations",
+  people: "People",
+  features: "Features",
 };
 
 const tabsId = "capacity-tabs";
@@ -25,7 +25,6 @@ export function CapacityPage({
   modes,
   mode,
   onMode,
-  seesHires,
   opensSettings,
   allocates = false,
   open,
@@ -43,18 +42,13 @@ export function CapacityPage({
   modes: readonly CapacityMode[];
   mode: CapacityMode;
   onMode: (mode: CapacityMode) => void;
-  // Whether the reader sees planned hires, each a row with no teams on Feature teams.
-  seesHires: boolean;
   opensSettings: boolean;
   // Whether the reader allocates people to features and activities.
   allocates?: boolean;
 }) {
   const [now] = useState(today);
   const tabs: Record<CapacityMode, () => ReactNode> = {
-    "feature-teams": () => (
-      <CapacityFeatureTeams seesHires={seesHires} now={now} {...grid} />
-    ),
-    allocations: () => (
+    people: () => (
       <CapacityAllocations
         now={now}
         allocates={allocates}
@@ -64,6 +58,7 @@ export function CapacityPage({
         {...grid}
       />
     ),
+    features: () => <CapacityFeatures now={now} {...grid} />,
   };
   // The tab is always one of the fixed tabs.
   // eslint-disable-next-line security/detect-object-injection
