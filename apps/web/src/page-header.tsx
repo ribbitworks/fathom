@@ -3,6 +3,7 @@
 // The heading of a page: its title, its tabs and what switches how it shows its records, the Export
 // icon and its main action.
 
+import focusClasses from "./focus.module.css";
 import { Group, SegmentedControl, Tabs, Title, Tooltip } from "@mantine/core";
 import type { ReactNode } from "react";
 import { useCutTip } from "./cut-tip.ts";
@@ -80,7 +81,7 @@ export function PageHeader({
             id={pageHeadingId}
             tabIndex={-1}
             ref={words}
-            className={headerClasses.title}
+            className={[headerClasses.title, focusClasses.readFirst].join(" ")}
             {...target}
           >
             <span ref={wordsRef}>

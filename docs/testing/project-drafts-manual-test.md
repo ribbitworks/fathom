@@ -73,7 +73,7 @@ Covered by [PRODUCT-01](product-manager-workflows-manual-test.md#product-01-cust
   - **Expected:**
     - The side panel is headed `Testing Project`, with a hollow violet dot before it.
     - **First milestone**, **Last milestone** and **Next delivery** read "None".
-    - Under **Milestones** are "None" and an **Add milestone** button.
+    - Under **Milestones** are "None", then the **Add milestone** and **Show milestones** buttons.
     - The table has a row for `Testing Project`, with a hollow violet dot in its slot.
   - **Notes:**
 

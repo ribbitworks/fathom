@@ -41,7 +41,7 @@ import { theWorkingDays, today } from "./today.ts";
 
 // A record's values as they are live: those its draft changes from the draft, and the rest as the
 // record holds them, or the draft's alone without the record.
-function liveSource(
+export function liveSource(
   draft: { changed: readonly string[]; live: CellSource },
   record: CellSource | undefined,
 ): CellSource {

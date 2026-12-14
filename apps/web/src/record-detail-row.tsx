@@ -320,7 +320,8 @@ export function Row({
         // Facts about the live value, in boxes after it, as the drafted value's are after it.
         liveFacts?: ReactNode;
         // What the live value shows in place of its value in words, where the row's children draw
-        // the drafted value their own way, such as a pattern in the code font.
+        // the drafted value their own way, such as a pattern in the code font or an amount with its
+        // unit spelled out.
         liveContent?: ReactNode;
         // The draft's change in words, where the value doesn't say what the draft does.
         named?: string | undefined;

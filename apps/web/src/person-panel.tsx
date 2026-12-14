@@ -61,7 +61,7 @@ import {
   RecordPanel,
 } from "./record-details.tsx";
 import { ChoiceRenamings, inUnitsWords, Row } from "./record-detail-row.tsx";
-import { onRow } from "./grid-columns.tsx";
+import { isEmpty, onRow } from "./grid-columns.tsx";
 import {
   marksColumn,
   choiceRenamings,
@@ -545,6 +545,13 @@ export function PersonPanel({
                 draft,
                 warning: liveWarnings.get(column.key)?.(live as Person),
                 named: column.draftedChange?.(person),
+                // An amount spells its unit out, as the value above it does.
+                liveContent:
+                  spelled === undefined ||
+                  live === undefined ||
+                  isEmpty(column.live(draft, person))
+                    ? undefined
+                    : inUnitsWords(column, units, live),
               }
         }
         editing={

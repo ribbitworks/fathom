@@ -14,6 +14,7 @@ export interface ShortListAction {
   onClick: () => void;
   // For a button focus goes back to, such as after a form it opened closes.
   id?: string;
+  disabled?: boolean;
 }
 
 export function ShortList({
@@ -56,7 +57,6 @@ export function ShortList({
   );
 }
 
-// The actions on a list in a details panel, under it as outlined buttons, the main one first.
 export function ListActions({
   actions,
 }: {
@@ -65,8 +65,14 @@ export function ListActions({
   return (
     actions.length > 0 && (
       <Group gap="xs">
-        {actions.map(({ label, onClick, id }) => (
-          <Button key={label} id={id} variant="default" onClick={onClick}>
+        {actions.map(({ label, onClick, id, disabled }) => (
+          <Button
+            key={label}
+            id={id}
+            variant="default"
+            disabled={disabled === true}
+            onClick={onClick}
+          >
             {label}
           </Button>
         ))}

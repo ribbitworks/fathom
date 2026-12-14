@@ -28,6 +28,7 @@ import {
   type Answers,
   cell,
   choose as choosing,
+  draftOf,
   refused,
   settle,
 } from "./test-people-page.tsx";
@@ -287,6 +288,31 @@ describe("an Effort column", () => {
         .getByText("2.5 person-days (20 hours)")
         .hasAttribute("data-inherit"),
     ).toBe(true);
+  });
+
+  it("spells the unit out on a person's Live line, as on the amount above it", async () => {
+    const drafted = {
+      ...avery,
+      draft: draftOf({
+        action: "changed",
+        changed: ["f1"],
+        live: { values: {}, efforts: { f1: 16 } },
+      }),
+    };
+    await openPeopleWith(
+      peopleHolding([drafted, blake, casey], [rework]),
+      conversions,
+      `${inUnit("person-days")}&open=p1`,
+    );
+    const details = await screen.findByRole("region", {
+      name: "Avery Fictional",
+    });
+    expect(
+      within(details).getByText("2.5 person-days (20 hours)"),
+    ).not.toBeNull();
+    expect(
+      within(details).getByText("2 person-days (16 hours)"),
+    ).not.toBeNull();
   });
 
   it("changes an amount in a person's details in People's unit, or another chosen beside it", async () => {

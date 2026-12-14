@@ -3,7 +3,7 @@
 // The values of a record open beside its table, in its columns, whatever the table.
 
 import type { DiscussedKind } from "@fathom/shared";
-import { Button, Group, Stack, Text } from "@mantine/core";
+import { Stack, Text } from "@mantine/core";
 import { Fragment, type ReactNode } from "react";
 import { addedColumnsTitle } from "./added-columns.ts";
 import { DiscussionRow } from "./discussion-row.tsx";
@@ -43,6 +43,8 @@ import {
 import type { Saving } from "./saving.ts";
 import { FilledIn, useDraftView } from "./status-mark.tsx";
 import { isEmpty, onRow } from "./grid-columns.tsx";
+import { liveSource } from "./calculated-cells.tsx";
+import { ListActions } from "./short-list.tsx";
 import { type CellValue, standInOf, type View } from "./table-view.ts";
 
 // The kind of a record in a table of one kind.
@@ -221,11 +223,15 @@ function changedOf(
   const emptyLive = isEmpty(live) ? liveSide : undefined;
   const liveFilledIn =
     emptyLive && standInInView(emptyLive.column, units, emptyLive.record);
-  // An amount's live value spells its unit out, as the value above it does, read from the record
-  // with the live values its draft holds.
-  const liveContent = isEmpty(live)
-    ? undefined
-    : inUnitsWords(column, units, { ...record, ...draft.live });
+  // An amount's live value spells its unit out, as the value above it does, read from the record as
+  // it is live.
+  const liveRecord =
+    liveSide?.record ??
+    ("live" in draft ? liveSource(draft as never, record as never) : undefined);
+  const liveContent =
+    isEmpty(live) || liveRecord === undefined
+      ? undefined
+      : inUnitsWords(column, units, liveRecord);
   return { live, draft, liveFilledIn, liveContent };
 }
 
@@ -314,9 +320,11 @@ function DetailRow<Change>({
       <FilledIn>{standIn}</FilledIn>
     ) : undefined;
   const { adds, chooseWords } = column;
+  const start = editing?.onStart;
   const listed =
     chooseWords !== undefined &&
-    editing?.onStart !== undefined &&
+    editing !== undefined &&
+    start !== undefined &&
     !editing.open;
   return (
     <Row
@@ -334,28 +342,28 @@ function DetailRow<Change>({
       {listed ? (
         <Stack gap="xs" align="flex-start">
           {shown ?? <Text c="dimmed">{column.emptyLabel ?? "None"}</Text>}
-          <Group gap="xs">
-            <Button
-              variant="default"
-              id={changeId(column, editing.scope)}
-              onClick={editing.onStart}
-            >
-              {chooseWords}
-            </Button>
-            {adds !== undefined && (
-              <Button
-                variant="default"
-                id={`${changeId(column, editing.scope)}-new`}
-                onClick={() => {
-                  adds.onNew({ id: record.id }, "", () => {
-                    focusSoon(`${changeId(column, editing.scope)}-new`);
-                  });
-                }}
-              >
-                New {adds.one}
-              </Button>
-            )}
-          </Group>
+          <ListActions
+            actions={[
+              {
+                label: chooseWords,
+                id: changeId(column, editing.scope),
+                onClick: start,
+              },
+              ...(adds === undefined
+                ? []
+                : [
+                    {
+                      label: `New ${adds.one}`,
+                      id: `${changeId(column, editing.scope)}-new`,
+                      onClick: () => {
+                        adds.onNew({ id: record.id }, "", () => {
+                          focusSoon(`${changeId(column, editing.scope)}-new`);
+                        });
+                      },
+                    },
+                  ]),
+            ]}
+          />
         </Stack>
       ) : (
         shown

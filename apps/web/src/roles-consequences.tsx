@@ -3,6 +3,7 @@
 // What a role allows in plain English, marked against what it allowed first, and what a change to a
 // role does to each account holding it.
 
+import focusClasses from "./focus.module.css";
 import {
   classesNamedIn,
   type DataClasses,
@@ -156,7 +157,7 @@ export function Effects({
   }, []);
   return (
     <Stack gap="md">
-      <Text ref={heading} tabIndex={-1}>
+      <Text ref={heading} tabIndex={-1} className={focusClasses.readFirst}>
         {effects.length === 1
           ? "This change affects 1 account."
           : `This change affects ${String(effects.length)} accounts.`}

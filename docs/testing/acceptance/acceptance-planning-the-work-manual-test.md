@@ -204,7 +204,7 @@ Run the test cases in order, in about 60 minutes, straight after [Setting Up Fat
 - [ ] `399B` Select the details button at the right of the **Name** cell of `Fictional Lamp Room`.
   - **Expected:**
     - The side panel is headed with a hollow violet dot before `Fictional Lamp Room`.
-    - Under **Milestones**, "None" and an **Add milestone** button.
+    - Under **Milestones**, "None", then the **Add milestone** and **Show milestones** buttons.
   - **Notes:**
 
 - [ ] `53B8` Select the change button in the **Customers** row, and pick `Fictional Ferry Co-op`, and press Enter.

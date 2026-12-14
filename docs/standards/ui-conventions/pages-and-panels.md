@@ -198,7 +198,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the pa
   - **Example:** Features, whose columns start Name, Status, Description, Notes, as its details' Details section does; Projects' Customers tab, whose columns run Name, Description, Notes, Projects, Proposals, Features.
 - **Actions on a list in a panel:** Actions on a list inside a details panel sit under the list, at its left, as outlined buttons without an icon, the main one first. They sit where the next item would go, and the list's heading stays plain, like every other section's.
   - **Pickers:** A picker that adds to the list, such as a proposal's Choose features, is such an action: an outlined button under the list that opens the picker.
-  - **Drawn by:** `ListActions` in `apps/web/src/short-list.tsx`, which `ShortList` and a project's milestones in `apps/web/src/plan-record-details.tsx` use; a record's details draw a list's from its column's `chooseWords` and `adds`, in `DetailRow` in `apps/web/src/column-details.tsx`.
+  - **Drawn by:** `ListActions` in `apps/web/src/short-list.tsx`, which `ShortList`, a project's milestones in `apps/web/src/plan-record-details.tsx`, an allocation's details in `apps/web/src/allocation-details.tsx`, and `DetailRow` in `apps/web/src/column-details.tsx` use, the last from a column's `chooseWords` and `adds`.
   - **Example:** Choose features and New feature under a proposal's Features, in its details on Projects.
 
 ## Panels and Focus

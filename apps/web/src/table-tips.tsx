@@ -29,8 +29,14 @@ export function TableTips({ children }: { children: ReactNode }) {
 }
 
 // A tip for keyboard focus shows under its cell, since focus moves down a table, as Enter moves it
-// after a change, and a tip over the cell would cover the row just changed.
+// after a change, and a tip over the cell would cover the row just changed; with no room under it,
+// at the window's foot, it shows before the cell instead.
 type TipPlace = "top" | "bottom";
+const focusMiddlewares = {
+  flip: { fallbackPlacements: ["left" as const] },
+  shift: true,
+  inline: false,
+};
 
 function OneTip({ children }: { children: ReactNode }) {
   const [tip, setTip] = useState<{
@@ -79,6 +85,8 @@ function OneTip({ children }: { children: ReactNode }) {
           label={tip.text}
           target={tip.element}
           position={tip.place}
+          mod={{ place: tip.place }}
+          {...(tip.place === "bottom" ? { middlewares: focusMiddlewares } : {})}
           className={styles.tip}
         />
       )}

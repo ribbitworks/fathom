@@ -4,13 +4,14 @@
 // each run with its share, with Change and End under them; and End's form, asking for the last
 // month alone.
 
+import { ListActions } from "./short-list.tsx";
 import {
   addToMonth,
   type AllocationMonths,
   changedSpans,
   type MonthSpan,
 } from "@fathom/shared";
-import { Button, Group, Stack, Text } from "@mantine/core";
+import { Stack, Text } from "@mantine/core";
 import { useEffect, useState } from "react";
 import type { Refusal } from "./api.ts";
 import { formatMonth, formatMonthRange } from "./day-formats.ts";
@@ -185,24 +186,22 @@ export function AllocationDetails({
               </div>
             )}
             {changes && runs.length > 0 && (
-              <Group gap="xs">
-                <Button
-                  id={changeButtonId(id)}
-                  variant="default"
-                  disabled={saving}
-                  onClick={onChange}
-                >
-                  Change
-                </Button>
-                <Button
-                  id={endButtonId(id)}
-                  variant="default"
-                  disabled={saving}
-                  onClick={onEnd}
-                >
-                  End
-                </Button>
-              </Group>
+              <ListActions
+                actions={[
+                  {
+                    label: "Change",
+                    id: changeButtonId(id),
+                    disabled: saving,
+                    onClick: onChange,
+                  },
+                  {
+                    label: "End",
+                    id: endButtonId(id),
+                    disabled: saving,
+                    onClick: onEnd,
+                  },
+                ]}
+              />
             )}
           </Stack>
         }
