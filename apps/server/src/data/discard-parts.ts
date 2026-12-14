@@ -69,12 +69,14 @@ export function withOwnMarked<Change extends DiscardChange>(
     const { under } = found;
     return [
       { ...change, takesBackOwn: true as const },
-      ...(under !== undefined && Object.hasOwn(under.fields, change.field)
+      ...(under !== undefined &&
+      (under.action === "deleted" || Object.hasOwn(under.fields, change.field))
         ? [
             {
               ...change,
               action: discarding[under.action],
-              oldValue: under.fields[change.field],
+              oldValue:
+                under.action === "deleted" ? null : under.fields[change.field],
             },
           ]
         : []),

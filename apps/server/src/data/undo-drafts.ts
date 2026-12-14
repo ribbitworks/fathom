@@ -19,6 +19,7 @@ import {
 import { ConflictError, ForbiddenError } from "../errors.ts";
 import type { Transaction } from "./changes.ts";
 import {
+  changedUnder,
   drafted,
   fitsColumns,
   type Recorded,
@@ -129,7 +130,7 @@ export async function undoPersonDrafts(
       if (person.positionId === undefined)
         throw new ConflictError(changedSince);
     } else if (record.action === "changed") {
-      const now = drafted(live.get(record.id), draft);
+      const now = changedUnder(live.get(record.id), draft);
       if (now === undefined) throw new ConflictError(changedSince);
       replaced.push({ now, old });
       // Columns left with nothing chosen are left out.
@@ -345,7 +346,10 @@ export async function undoListDrafts(
       );
     } else if (record.action === "changed") {
       // Undoing is refused once anything changes the record since, so its draft is still there.
-      wanted = { ...(now as Recorded), ...Object.fromEntries(old) };
+      wanted = {
+        ...(changedUnder(live, draft) as Recorded),
+        ...Object.fromEntries(old),
+      };
     }
     if (isList) {
       // A list drafted to be added keeps its draft while choices are drafted into it.
@@ -434,7 +438,7 @@ export async function undoColumnDrafts(
       );
     } else if (record.action === "changed") {
       wanted = {
-        ...(drafted(live, draft) as Recorded),
+        ...(changedUnder(live, draft) as Recorded),
         ...Object.fromEntries(old),
       };
     }

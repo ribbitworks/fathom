@@ -114,6 +114,23 @@ describe("the changes a discard records", () => {
     ]);
   });
 
+  it("keep a submitted removal under the maker's change as taking the removal away", () => {
+    // Given the maker's rename over a submitted removal, which the discard takes away
+    const own = ownChange("changed", {});
+
+    // Then the rename is theirs, and the removal is kept as bringing the record back
+    expect(
+      withOwnMarked(
+        [made("preferredName", "Grace")],
+        own,
+        submittedOf("deleted", {}),
+      ),
+    ).toEqual([
+      { ...made("preferredName", "Grace"), takesBackOwn: true },
+      made("preferredName", null, "created"),
+    ]);
+  });
+
   it("mark those of a change doing what the submitted draft does, field by field", () => {
     const own = ownChange("deleted", { startDate: null });
     expect(

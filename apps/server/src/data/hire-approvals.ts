@@ -36,6 +36,7 @@ import { fieldOfValue, readColumns, valueRows } from "./values.ts";
 import { unseenColumnFields } from "./person-tiers.ts";
 import { type Change, type Transaction } from "./changes.ts";
 import {
+  changedUnder,
   type Draft,
   drafted,
   draftTier,
@@ -376,11 +377,15 @@ export async function undoHireDrafts(
       }
     } else if (record.action === "changed") {
       // A hire changed since is refused before this, so it is still there.
-      hire = { ...(now as Recorded), ...Object.fromEntries(old) };
+      const under = changedUnder(
+        live.get(record.id),
+        draftsNow.get(record.id),
+      ) as Recorded;
+      hire = { ...under, ...Object.fromEntries(old) };
       await refuseLosingHidden(
         transaction,
         actor,
-        [{ now: now as Recorded, old }],
+        [{ now: under, old }],
         await readToday(transaction),
         changedSince,
       );
