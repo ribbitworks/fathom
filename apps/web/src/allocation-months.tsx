@@ -28,6 +28,7 @@ import {
   type AllocatedWork,
   type AllocationLine,
   type AllocationRow,
+  type DraftedWork,
   type LinedRow,
   holdsMonth,
   type OutsideWords,
@@ -353,7 +354,6 @@ function groupedByWork(
   };
 }
 
-
 // A month's lines in an export: each with its share, less those a draft takes off, which the cell
 // strikes through.
 export const linesInFile = (row: LinedRow, month: string): string =>
@@ -365,10 +365,10 @@ export const linesInFile = (row: LinedRow, month: string): string =>
     .map(({ name, percentage }) => `${name} ${String(percentage)}%`)
     .join(joiner) ?? "";
 
-// Each allocation a row's draft changes, in the words the Drafts page says it in; only a drafted
-// row has a draft to say.
+// Each allocation a row's draft changes, in the words the Drafts page says it in, asked only of a
+// drafted row, which has its drafted work.
 export const draftedWorkFields = (row: LinedRow) =>
-  (row.draftedWork ?? []).map((drafted) => ({
+  (row.draftedWork as readonly DraftedWork[]).map((drafted) => ({
     key: drafted.key,
     field: { field: drafted.key, oldValue: null, newValue: null },
     phrase: draftedWorkPhrase(drafted),

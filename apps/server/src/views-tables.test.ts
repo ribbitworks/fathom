@@ -332,7 +332,9 @@ describe("views of every table", () => {
       ),
     ).toBe(true);
     expect(
-      (await capacityViews.list(viewer.cookie)).some(({ id }) => id === view.id),
+      (await capacityViews.list(viewer.cookie)).some(
+        ({ id }) => id === view.id,
+      ),
     ).toBe(false);
     expect(
       (
@@ -496,10 +498,7 @@ describe("views of every table", () => {
   });
 
   it("name a grouping whose data the maker no longer sees as what's missing", async () => {
-    const maker = await test.signedIn([
-      ...capacityReader,
-      "confidential:view",
-    ]);
+    const maker = await test.signedIn([...capacityReader, "confidential:view"]);
     const { view } = (
       await capacityViews.save(maker.cookie, unique("Managers"), {
         grouping: "manager",

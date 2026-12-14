@@ -8,7 +8,11 @@ import type { Allocations } from "@fathom/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { anyMonthKey } from "./team-months.tsx";
-import { allocations, openAllocations } from "./test-capacity.tsx";
+import {
+  allocations,
+  featureTeams,
+  openAllocations,
+} from "./test-capacity.tsx";
 import { gridNow, mobile } from "./test-support.tsx";
 
 beforeEach(() => {
@@ -137,5 +141,40 @@ describe("Capacity's Features", () => {
     expect(await shownFor({ any: ["p-casey"] })).toEqual([true, false]);
     document.body.replaceChildren();
     expect(await shownFor({ empty: true })).toEqual([false, true]);
+  });
+
+  it("names no lead for a team with none, and counts its people and planned hires", async () => {
+    openAllocations("?mode=features&grouping=feature-team", {
+      allocationsAnswer: () =>
+        Response.json({
+          ...staffed,
+          allocations: [
+            ...staffed.allocations,
+            {
+              id: "a-3",
+              personId: null,
+              plannedHireId: "h-tester",
+              featureId: "f-checkout",
+              activityId: null,
+              months: { "2027-03": 50 },
+            },
+          ],
+        }),
+      more: {
+        "GET /api/feature-teams": () =>
+          Response.json({
+            teams: featureTeams.teams.map((team) => ({
+              ...team,
+              leadId: null,
+            })),
+          }),
+      },
+    });
+    const grid = await screen.findByRole("grid", { name: "Features by month" });
+
+    await waitFor(() => {
+      expect(grid.textContent).toContain("2 people");
+    });
+    expect(grid.textContent).not.toContain("Lead ");
   });
 });

@@ -72,7 +72,8 @@ export function holderNames(
 ): ReadonlyMap<string, string> {
   return new Map(
     teamMonthRecords(teamMonths, hireRows(chart, teamMonths.months)).map(
-      (row) => [row.personId, row.name || (row.madeName ?? "")],
+      // A planned hire with no name has a made one.
+      (row) => [row.personId, row.madeName ?? row.name],
     ),
   );
 }

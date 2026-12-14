@@ -63,7 +63,6 @@ export function CapacityPage({
   // The tab is always one of the fixed tabs.
   // eslint-disable-next-line security/detect-object-injection
   const content = tabs[mode]();
-  const tabbed = modes.length > 1;
   return (
     <Stack gap="md" className={tablePageClasses.tablePage}>
       <PageHeader
@@ -81,29 +80,23 @@ export function CapacityPage({
           )
         }
         tabs={
-          tabbed ? (
-            <HeadingTabs
-              id={tabsId}
-              label="Capacity tabs"
-              tabs={modes.map((one) => ({
-                value: one,
-                // The tab is always one of the fixed tabs, each a key of the labels.
-                // eslint-disable-next-line security/detect-object-injection
-                label: tabLabels[one],
-              }))}
-              tab={mode}
-              onTab={onMode}
-            />
-          ) : undefined
+          <HeadingTabs
+            id={tabsId}
+            label="Capacity tabs"
+            tabs={modes.map((one) => ({
+              value: one,
+              // The tab is always one of the fixed tabs, each a key of the labels.
+              // eslint-disable-next-line security/detect-object-injection
+              label: tabLabels[one],
+            }))}
+            tab={mode}
+            onTab={onMode}
+          />
         }
       />
-      {tabbed ? (
-        <HeadingTabPanel key={mode} id={tabsId} tab={mode}>
-          {content}
-        </HeadingTabPanel>
-      ) : (
-        content
-      )}
+      <HeadingTabPanel key={mode} id={tabsId} tab={mode}>
+        {content}
+      </HeadingTabPanel>
     </Stack>
   );
 }
