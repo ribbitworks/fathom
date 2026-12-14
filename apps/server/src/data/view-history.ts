@@ -18,6 +18,7 @@ import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { type Actor, mostSensitive } from "../access.ts";
 import { ForbiddenError } from "../errors.ts";
 import type { Transaction } from "./changes.ts";
+import { changedSince } from "./undo-records.ts";
 import {
   isOthersPersonal,
   makesSharedViews,
@@ -27,7 +28,9 @@ import {
   notSharer,
   notYours,
   opensTable,
+  readTable,
   readTables,
+  refuseSeenSharedName,
   sees,
   type Table,
   usedTiers,
@@ -212,7 +215,7 @@ export async function readKeptViewChanges(
 // made it, or it is shared and they may share views on its table. A view the undo puts back is
 // checked against who made it and how it was kept. Undoing also needs what the undo does to the
 // view's scope: sharing it or taking it back as for doing so directly, and putting back a deleted
-// shared view as for saving one.
+// shared view as for saving one, its name too.
 export async function requireViewUndo(
   transaction: Transaction,
   actor: Actor,
@@ -224,7 +227,11 @@ export async function requireViewUndo(
     throw new ForbiddenError();
   }
   const [row] = await transaction
-    .select({ createdBy: savedViews.createdBy, scope: savedViews.scope })
+    .select({
+      createdBy: savedViews.createdBy,
+      scope: savedViews.scope,
+      name: savedViews.name,
+    })
     .from(savedViews)
     .where(eq(savedViews.id, id));
   // A view its maker has since taken back: the undo is refused as changed since.
@@ -247,4 +254,35 @@ export async function requireViewUndo(
   ) {
     throw new ForbiddenError(notSharer);
   }
+  // A shared view put back, or shared or renamed back, takes a name only no view the actor sees has.
+  const back = namedBack(row, old);
+  if (back?.scope === "shared") {
+    await refuseSeenSharedName(
+      transaction,
+      actor,
+      await readTable(transaction, name, actor.user.id),
+      { id, name: back.name },
+      changedSince,
+    );
+  }
+}
+
+// The name and scope undoing a change set puts back on a view, as it is now, or none when it puts
+// neither back: all of a deleted view, which its change set held whole, and of one still there, the
+// name or scope the change set changed. Undoing a view's making deletes it, so puts back nothing.
+export function namedBack(
+  row: Pick<ViewRow, "name" | "scope"> | undefined,
+  old: ReadonlyMap<string, unknown>,
+): Pick<ViewRow, "name" | "scope"> | undefined {
+  if (old.get("name") === null) return undefined;
+  if (row === undefined) {
+    return { name: String(old.get("name")), scope: String(old.get("scope")) };
+  }
+  if (!old.has("name") && !old.has("scope")) return undefined;
+  const back = (field: "name" | "scope") => {
+    const value = old.get(field);
+    if (typeof value === "string") return value;
+    return field === "name" ? row.name : row.scope;
+  };
+  return { name: back("name"), scope: back("scope") };
 }

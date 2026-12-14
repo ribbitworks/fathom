@@ -33,10 +33,15 @@ import {
   daysSeenBy,
   keptDaySent,
 } from "@fathom/shared";
-import { and, asc, eq, or, sql } from "drizzle-orm";
+import { and, asc, eq, ne, or, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { type Actor, mostSensitive } from "../access.ts";
-import { BadRequestError, ForbiddenError, NotFoundError } from "../errors.ts";
+import {
+  BadRequestError,
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+} from "../errors.ts";
 import {
   type Change,
   changesBetween,
@@ -440,6 +445,36 @@ const viewChanges = (
     () => tier,
   );
 
+// Refuses a shared view's name that another shared view of its table the actor sees has, ignoring
+// letter case, with the refusal given. Names are unique only among the shared views each saver sees,
+// so a name taken by a view kept from them never tells them it exists. The table's shared names are
+// locked until the change is made, so two savers checking one name at once take turns.
+export async function refuseSeenSharedName(
+  transaction: Transaction,
+  actor: Actor,
+  table: Table,
+  view: Pick<ViewRow, "id" | "name">,
+  refusal: string,
+): Promise<void> {
+  await transaction.execute(
+    sql`SELECT pg_advisory_xact_lock(hashtextextended(${`fathom.shared-views:${table.name}`}, 0))`,
+  );
+  const named = await transaction
+    .select({ definition: savedViews.definition })
+    .from(savedViews)
+    .where(
+      and(
+        eq(savedViews.tableName, table.name),
+        eq(savedViews.scope, "shared"),
+        sql`lower(${savedViews.name}) = lower(${view.name})`,
+        ne(savedViews.id, view.id),
+      ),
+    );
+  if (named.some((row) => sees(actor, table, definitionOf(row)))) {
+    throw new ConflictError(refusal);
+  }
+}
+
 export async function createView(
   database: Database,
   actor: Actor,
@@ -464,6 +499,15 @@ export async function createView(
       const tier = requireSeen(actor, table, request.definition);
       const today = await readToday(transaction);
       requireDaySeen(actor, table, request.definition, today);
+      if (row.scope === "shared") {
+        await refuseSeenSharedName(
+          transaction,
+          actor,
+          table,
+          row,
+          duplicateView,
+        );
+      }
       await transaction.insert(savedViews).values(row);
       const changeSetId = await recordChanges(
         transaction,
@@ -593,19 +637,25 @@ export async function updateView(
       );
       if (changeSetId !== null) {
         // Sharing or taking back has no dialog to show which name is taken, so the refusal says.
-        await refusingDuplicates(
+        const refusal =
           after.scope === before.scope
             ? duplicateView
-            : `Another ${after.scope} view is named ${after.name}`,
-          async () =>
-            transaction
-              .update(savedViews)
-              .set({
-                name: after.name,
-                scope: after.scope,
-                definition: after.definition,
-              })
-              .where(eq(savedViews.id, id)),
+            : `Another ${after.scope} view is named ${after.name}`;
+        if (
+          after.scope === "shared" &&
+          (after.scope !== before.scope || after.name !== before.name)
+        ) {
+          await refuseSeenSharedName(transaction, actor, table, after, refusal);
+        }
+        await refusingDuplicates(refusal, async () =>
+          transaction
+            .update(savedViews)
+            .set({
+              name: after.name,
+              scope: after.scope,
+              definition: after.definition,
+            })
+            .where(eq(savedViews.id, id)),
         );
       }
       return { result: toListedView(after, actor, table, today), changeSetId };
