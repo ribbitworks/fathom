@@ -97,6 +97,7 @@ import {
   refuseSensitivePlanColumn,
   refuseUnseenLinkedTable,
   seenByAll,
+  seesSubmittedDraftOf,
   seesLinksOf,
   table,
   toBeRemoved,
@@ -314,7 +315,8 @@ function changeableField(
   if (
     !fieldExists(state, id) ||
     !isOnTable(state, id, tableName) ||
-    !seesLinksOf(state, actor, id)
+    !seesLinksOf(state, actor, id) ||
+    !seesSubmittedDraftOf(state, actor, id)
   ) {
     throw new NotFoundError(noField);
   }
@@ -470,7 +472,11 @@ async function classifyAddedField(
 ): Promise<string | null> {
   // A column that isn't live is only ever a draft adding it.
   const field = draftedField(state, id);
-  if (field === undefined || !seesLinksOf(state, actor, id)) {
+  if (
+    field === undefined ||
+    !seesLinksOf(state, actor, id) ||
+    !seesSubmittedDraftOf(state, actor, id)
+  ) {
     throw new NotFoundError(noField);
   }
   columnEditor(actor, columnTableOf(field.tableName));
@@ -667,7 +673,8 @@ function draftOf(
 ): Draft {
   if (
     !isOnTable(state, target.id, target.table ?? table) ||
-    !seesLinksOf(state, actor, target.id)
+    !seesLinksOf(state, actor, target.id) ||
+    !seesSubmittedDraftOf(state, actor, target.id)
   ) {
     throw new NotFoundError("There is no such draft");
   }
