@@ -394,6 +394,20 @@ export function seesColumnIn(
   const live = state.fields.get(id);
   const field = drafted(live, state.fieldDrafts.get(id)) ?? live;
   if (field === undefined || !seesLinksOf(state, actor, id)) return false;
+  return seesClassesOf(state, actor, [
+    field,
+    ...(live === undefined ? [] : [live]),
+  ]);
+}
+
+// Whether the actor sees the strictest class of the versions of a column given, but on a table whose
+// columns are all General.
+function seesClassesOf(
+  state: ColumnsState,
+  actor: Actor,
+  versions: readonly [Recorded, ...Recorded[]],
+): boolean {
+  const [field] = versions;
   // A private page's columns take any class.
   if (
     field.tableName !== privateTable &&
@@ -403,10 +417,7 @@ export function seesColumnIn(
   }
   return seesSensitivity(
     actor,
-    mostSensitive([
-      columnTier(state, field),
-      ...(live === undefined ? [] : [columnTier(state, live)]),
-    ]),
+    mostSensitive(versions.map((version) => columnTier(state, version))),
   );
 }
 
@@ -467,11 +478,32 @@ export function mayRemoveValuesOf(
 
 const shownFieldFields = fieldFields.filter((field) => field !== "tableName");
 
-const draftOut = (
+// A column's draft, with the submitted draft a private change stands over told without its settings
+// where the actor doesn't see that draft's class, so discarding still asks first.
+function draftOut(
+  state: ColumnsState,
+  actor: Actor,
   live: Recorded | undefined,
   draft: Draft,
   maker: Maker | undefined,
-): FieldDraft => fieldsDraftOut(shownFieldFields, live, draft, maker);
+): FieldDraft {
+  const out = fieldsDraftOut<FieldDraft["live"]>(
+    shownFieldFields,
+    live,
+    draft,
+    maker,
+  );
+  const submitted =
+    draft.shared === undefined ? undefined : drafted(live, draft.shared);
+  return out.shared === undefined ||
+    submitted === undefined ||
+    seesClassesOf(state, actor, [submitted])
+    ? out
+    : {
+        ...out,
+        shared: { ...out.shared, fields: {}, changed: [], changedBy: {} },
+      };
+}
 
 // The columns given, in the order they were first added, which approving one leaves alone.
 // Features' columns have no stored order to keep them in until they can be moved.
@@ -523,7 +555,7 @@ export async function readColumnsOut(
       ...toFieldOut(id, keyNumberOf(keys, id), field),
       ...(draft === undefined
         ? {}
-        : { draft: draftOut(live, draft, makers.get(id)) }),
+        : { draft: draftOut(state, actor, live, draft, makers.get(id)) }),
     };
   });
   if (tableName !== "people") {

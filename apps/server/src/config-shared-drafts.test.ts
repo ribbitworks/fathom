@@ -8,6 +8,7 @@ import type { Field, List } from "@fathom/shared";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { unique } from "./test-app.ts";
 import {
+  approver,
   closeColumnDraftTests,
   editor,
   liveColumn,
@@ -131,5 +132,55 @@ it("reads a private change to a column with the submitted draft under it, as it 
   expect((await readColumn(field.id)).draft).toMatchObject({
     unpublished: true,
     shared: { state: "waiting", fields: { name: submitted } },
+  });
+});
+
+it("leaves out the settings of a submitted draft whose class the reader doesn't see", async () => {
+  // Given a note column drafted to be added, Personal, and changed privately by a reader who sees
+  // Personal but not Confidential details
+  const note = (cookie: string, settings: object, submitted: boolean) =>
+    test.request(cookie, "PUT", `/api/people/columns/${id}`, settings, {
+      publish: submitted,
+    });
+  const name = unique("Fictional Note");
+  const added = await test.request(
+    approver.cookie,
+    "POST",
+    "/api/people/columns",
+    { name, type: "note", visibility: "personal" },
+  );
+  const id = added.json<{ field: Field }>().field.id;
+  await test.holdOnly(editor.id, [
+    "configuration:edit",
+    "configuration:view",
+    "data:classify",
+    "people:edit",
+    "people:view",
+    "personal:view",
+  ]);
+  const own = await note(
+    editor.cookie,
+    { name, type: "note", visibility: "general" },
+    false,
+  );
+  expect(own.statusCode, own.body).toBe(200);
+
+  // When someone else submits it as Confidential, under a name of its own
+  const secret = unique("Fictional Confidential Note");
+  const theirs = await note(
+    approver.cookie,
+    { name: secret, type: "note", visibility: "confidential" },
+    true,
+  );
+  expect(theirs.statusCode, theirs.body).toBe(200);
+
+  // Then the reader is told a submitted draft stands under their change, but not its settings
+  const draft = (await readColumn(id)).draft;
+  expect(draft?.shared).toEqual({
+    action: "created",
+    state: "waiting",
+    fields: {},
+    changed: [],
+    changedBy: {},
   });
 });
