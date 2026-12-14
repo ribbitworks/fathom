@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
-# Runs the full check, 'pnpm check', on every pull request and every group in the merge queue.
+# Runs the full check, 'pnpm check', on every pull request, and on every group in the merge queue
+# with the server tests and the container tests only when its changes reach them.
 
 name: Check
 
@@ -10,9 +11,23 @@ on:
 
 permissions: {}
 
-# The packages whose tests are split across runners, by the name of their coverage part, each with
-# the folder its shards' reports are kept in.
+# The package tests' parts. The web app's and the server's tests take longest, so each is split
+# across three runners of four cores, its coverage checked once merged, under the name of its
+# coverage part; the rest share one runner, a worker each. A package added later runs with the rest.
+# A group in the merge queue whose changes reach no server test leaves out the parts whose "server"
+# is "all". Each part's settings are looked up by its name, so the matrix holds only the name, which
+# GitHub adds to the job's.
 env:
+  PARTS: >-
+    {"web 1 of 3": {"packages": "@fathom/web", "workers": 4, "shard": "1/3", "coverage": "web"},
+    "web 2 of 3": {"packages": "@fathom/web", "workers": 4, "shard": "2/3", "coverage": "web"},
+    "web 3 of 3": {"packages": "@fathom/web", "workers": 4, "shard": "3/3", "coverage": "web"},
+    "server 1 of 3": {"packages": "@fathom/server", "workers": 4, "shard": "1/3", "coverage": "server", "server": "all"},
+    "server 2 of 3": {"packages": "@fathom/server", "workers": 4, "shard": "2/3", "coverage": "server", "server": "all"},
+    "server 3 of 3": {"packages": "@fathom/server", "workers": 4, "shard": "3/3", "coverage": "server", "server": "all"},
+    "the rest": {"packages": "!@fathom/web !@fathom/server", "workers": 1}}
+  # The packages whose tests are split across runners, by the name of their coverage part, each with
+  # the folder its shards' reports are kept in.
   COVERAGE: >-
     {"web": {"packages": "@fathom/web", "folder": "apps/web"},
     "server": {"packages": "@fathom/server", "folder": "apps/server"}}
@@ -31,6 +46,9 @@ jobs:
       contents: read
     outputs:
       documentation-only: ${{ steps.decide.outputs.documentation-only }}
+      parts: ${{ steps.parts.outputs.parts }}
+      coverage: ${{ steps.parts.outputs.coverage }}
+      container-tests: ${{ steps.parts.outputs.container-tests }}
     steps:
       - name: Check out with full history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -55,6 +73,34 @@ jobs:
             only="$(node scripts/documentation-only.mjs "$BASE")" || only=false
           fi
           echo "documentation-only=$only" >>"$GITHUB_OUTPUT"
+
+      # A pull request runs every part. A group in the merge queue was checked as pull requests, so it
+      # runs the server tests and the container tests only when its changes since its base reach them;
+      # one that can't be told, or whose answer can't be read, runs everything. It is decided apart
+      # from documentation alone, which pull requests need too.
+      - name: Decide the parts the change needs
+        id: parts
+        env:
+          BASE: ${{ github.event.merge_group.base_sha }}
+        run: |
+          server=all
+          containers=true
+          if [ -n "$BASE" ] && decided="$(node scripts/merge-queue-parts.mjs "$BASE")"; then
+            server="$(sed -n 's/^server-tests=//p' <<<"$decided")"
+            containers="$(sed -n 's/^container-tests=//p' <<<"$decided")"
+          fi
+          case "$server" in all | none) ;; *) server=all ;; esac
+          case "$containers" in true | false) ;; *) containers=true ;; esac
+          echo "Server tests: $server, container tests: $containers"
+          parts="$(jq --compact-output --arg server "$server" \
+            '[to_entries[] | select(.value.server == null or .value.server == $server) | .key]' <<<"$PARTS")"
+          coverage="$(jq --compact-output --arg server "$server" \
+            '[.[] | select(.shard != null and (.server == null or .server == $server)) | .coverage] | unique' <<<"$PARTS")"
+          {
+            echo "parts=$parts"
+            echo "coverage=$coverage"
+            echo "container-tests=$containers"
+          } >>"$GITHUB_OUTPUT"
 
   check:
     name: Check without package tests
@@ -89,24 +135,10 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
-    # The web app's and the server's tests take longest, so each is split across three runners of a
-    # runner's four cores, its coverage checked once merged, under the name of its coverage part; the
-    # rest share one runner, a worker each. A package added later runs with the rest. Each part's
-    # settings are looked up by its name, so the matrix holds only the name, which GitHub adds to the
-    # job's.
-    env:
-      PARTS: >-
-        {"web 1 of 3": {"packages": "@fathom/web", "workers": 4, "shard": "1/3", "coverage": "web"},
-        "web 2 of 3": {"packages": "@fathom/web", "workers": 4, "shard": "2/3", "coverage": "web"},
-        "web 3 of 3": {"packages": "@fathom/web", "workers": 4, "shard": "3/3", "coverage": "web"},
-        "server 1 of 3": {"packages": "@fathom/server", "workers": 4, "shard": "1/3", "coverage": "server"},
-        "server 2 of 3": {"packages": "@fathom/server", "workers": 4, "shard": "2/3", "coverage": "server"},
-        "server 3 of 3": {"packages": "@fathom/server", "workers": 4, "shard": "3/3", "coverage": "server"},
-        "the rest": {"packages": "!@fathom/web !@fathom/server", "workers": 1}}
     strategy:
       fail-fast: false
       matrix:
-        part: [web 1 of 3, web 2 of 3, web 3 of 3, server 1 of 3, server 2 of 3, server 3 of 3, the rest]
+        part: ${{ fromJSON(needs.changes.outputs.parts) }}
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -164,7 +196,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [web, server]
+        part: ${{ fromJSON(needs.changes.outputs.coverage) }}
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -206,7 +238,7 @@ jobs:
   containers:
     name: Container tests
     needs: changes
-    if: needs.changes.outputs.documentation-only != 'true'
+    if: needs.changes.outputs.documentation-only != 'true' && needs.changes.outputs.container-tests != 'false'
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     permissions:
@@ -232,7 +264,8 @@ jobs:
     permissions: {}
     steps:
       # The package tests, the coverage and the container tests may be left out only for
-      # documentation alone; everything else must pass.
+      # documentation alone, and the container tests for a merge queue group that doesn't reach them;
+      # everything else must pass.
       # It runs even in a cancelled run, so a cancelled run fails rather than passing unchecked.
       - name: Pass only if every part passed
         if: always()
@@ -243,11 +276,14 @@ jobs:
           COVERED: ${{ needs.coverage.result }}
           CONTAINERS: ${{ needs.containers.result }}
           DOCUMENTATION_ONLY: ${{ needs.changes.outputs.documentation-only }}
+          CONTAINER_TESTS: ${{ needs.changes.outputs.container-tests }}
         run: |
-          echo "Decided: $DECIDED, checked: $CHECKED, package tests: $PACKAGES, coverage: $COVERED, container tests: $CONTAINERS, documentation only: $DOCUMENTATION_ONLY"
+          echo "Decided: $DECIDED, checked: $CHECKED, package tests: $PACKAGES, coverage: $COVERED, container tests: $CONTAINERS, documentation only: $DOCUMENTATION_ONLY, container tests needed: $CONTAINER_TESTS"
           [ "$DECIDED" = success ] && [ "$CHECKED" = success ] || exit 1
           if [ "$DOCUMENTATION_ONLY" = true ]; then
             [ "$PACKAGES" = skipped ] && [ "$COVERED" = skipped ] && [ "$CONTAINERS" = skipped ]
+          elif [ "$CONTAINER_TESTS" = false ]; then
+            [ "$PACKAGES" = success ] && [ "$COVERED" = success ] && [ "$CONTAINERS" = skipped ]
           else
             [ "$PACKAGES" = success ] && [ "$COVERED" = success ] && [ "$CONTAINERS" = success ]
           fi
