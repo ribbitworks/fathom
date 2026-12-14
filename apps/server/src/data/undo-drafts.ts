@@ -13,12 +13,12 @@ import { listsOfChosen } from "./added-columns.ts";
 import {
   refuseBringingBackLoop,
   refuseClassGap,
-  refuseRemovingUsed,
   refuseUnusableColumns,
 } from "./calculated-columns.ts";
-import { ConflictError, ForbiddenError } from "../errors.ts";
+import { ConflictError, ForbiddenError, NotFoundError } from "../errors.ts";
 import type { Transaction } from "./changes.ts";
 import {
+  type Draft,
   drafted,
   fitsColumns,
   type Recorded,
@@ -26,20 +26,22 @@ import {
   shownDrafted,
   tidy,
 } from "./draft-records.ts";
-import { draftsUse, takenEmployeeIds } from "./drafted-values.ts";
+import { takenEmployeeIds } from "./drafted-values.ts";
 import { keepFiles } from "./files-asked.ts";
 import { readPersonDrafts, writeDraft, writePersonDraft } from "./drafts.ts";
 import {
   checkList,
   columnRow,
-  columnTier,
   hiddenColumns,
-  mayRemoveValuesOf,
+  fieldExists,
   refuseSensitivePlanColumn,
   nameTaken,
+  noField,
   readColumnsState,
   refuseAddedColumnsPast,
+  seesColumnIn,
 } from "./column-state.ts";
+import { checkColumnRemoval, refuseTakingOutAdded } from "./column-drafts.ts";
 import { classifyDraft, readDataClasses } from "./data-classes.ts";
 import { checkValuesFit } from "./fields.ts";
 import {
@@ -434,6 +436,13 @@ export async function undoColumnDrafts(
   for (const record of records) {
     const state = await readColumnsState(transaction, editor);
     const old = withoutRejection(record.old);
+    // A column since moved past the actor's class is not there for them, as when drafting.
+    if (
+      fieldExists(state, record.id) &&
+      !seesColumnIn(state, actor, record.id)
+    ) {
+      throw new NotFoundError(noField);
+    }
     const live = state.fields.get(record.id);
     const draft = state.fieldDrafts.get(record.id);
     let wanted: Recorded | undefined;
@@ -501,21 +510,19 @@ export async function undoColumnDrafts(
       );
     } else if (live !== undefined) {
       // Putting back a removal: the column's values go once approved, so as when drafting it, no
-      // column may follow it, no draft of a person may change it, and the actor must be able to
-      // change its values.
-      refuseRemovingUsed(state, record.id, live.name, {
-        hiddenUsers: hiddenColumns(state, actor),
-      });
-      const tier = columnTier(state, live);
-      if (
-        (await draftsUse(transaction, { column: record.id }, editor)) ||
-        !mayRemoveValuesOf(actor, live, tier)
-      ) {
-        throw new ConflictError(changedSince);
-      }
-    } else if (await draftsUse(transaction, { column: record.id }, editor)) {
-      // Taking out a column drafted to be added, which people's drafts give values in.
-      throw new ConflictError(changedSince);
+      // column may follow it and no draft of a person may change it; the actor sees the column, as
+      // checked above, and so may remove its values.
+      await checkColumnRemoval(transaction, actor, state, record.id, live);
+    } else {
+      // Taking out a column drafted to be added, whose draft is there, as nothing has changed it
+      // since.
+      await refuseTakingOutAdded(
+        transaction,
+        actor,
+        state,
+        record.id,
+        (draft as Draft).fields,
+      );
     }
     await writeDraft(transaction, editor, "field", record.id, live, wanted);
   }

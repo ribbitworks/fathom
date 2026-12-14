@@ -61,7 +61,7 @@ export async function checkColumnDraft(
   const after = draftedField(mine, id);
   // A removal is of a live column, which a column seen without a draft adding it is.
   if (after === undefined) {
-    await checkColumnRemoval(transaction, actor, id, live as Recorded);
+    await checkColumnRemoval(transaction, actor, mine, id, live as Recorded);
     return;
   }
   // Where someone else's published draft removes the column, a change kept over it changes it live.

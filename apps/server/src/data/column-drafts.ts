@@ -568,6 +568,21 @@ function discardingField(state: ColumnsState, id: string): Change[] {
   ];
 }
 
+// Refuses taking out a column only drafted to be added while another column follows it, or people's
+// drafts, as the actor sees them, give anyone a value in it.
+export async function refuseTakingOutAdded(
+  transaction: Transaction,
+  actor: Actor,
+  state: ColumnsState,
+  id: string,
+  field: Recorded,
+): Promise<void> {
+  refuseRemovingUsed(state, id, field.name, {
+    hiddenUsers: hiddenColumns(state, actor),
+  });
+  await refuseIfDraftsFill(transaction, actor.user.id, id, field);
+}
+
 // Refuses discarding a column drafted to be added while people's drafts, as the editor sees them,
 // give anyone a value in it.
 export async function refuseIfDraftsFill(
@@ -583,14 +598,19 @@ export async function refuseIfDraftsFill(
   }
 }
 
-// Refuses removing a live column while drafts, as the actor sees them, change its values. Only
-// one who sees the column, as seesColumnIn checks, may remove it, and so its values.
+// Refuses removing a live column while another column follows it, or drafts, as the actor sees
+// them, change its values. Only one who sees the column, as seesColumnIn checks, may remove it, and
+// so its values.
 export async function checkColumnRemoval(
   transaction: Transaction,
   actor: Actor,
+  state: ColumnsState,
   id: string,
   field: Recorded,
 ): Promise<void> {
+  refuseRemovingUsed(state, id, field.name, {
+    hiddenUsers: hiddenColumns(state, actor),
+  });
   if (await draftsUse(transaction, { column: id }, actor.user.id)) {
     throw new ConflictError(
       `Drafts change ${String(field.name)}; approve or discard them before deleting the column`,
@@ -609,16 +629,13 @@ export async function deleteField(
 ): Promise<string | null> {
   return drafting(database, actor.user.id, async (transaction, state) => {
     const field = changeableField(actor, state, id, tableName);
-    refuseRemovingUsed(state, id, field.name, {
-      hiddenUsers: hiddenColumns(state, actor),
-    });
     const live = state.fields.get(id);
     if (live === undefined) {
       await refuseDiscardingOthers(transaction, actor, "field", id);
-      await refuseIfDraftsFill(transaction, actor.user.id, id, field);
+      await refuseTakingOutAdded(transaction, actor, state, id, field);
       return discardColumn(transaction, actor, state, id, field);
     }
-    await checkColumnRemoval(transaction, actor, id, field);
+    await checkColumnRemoval(transaction, actor, state, id, field);
     return saveFieldDraft(transaction, actor, state, id, field, undefined);
   });
 }
@@ -660,10 +677,7 @@ export async function discardColumnDraft(
     const live = state.fields.get(id);
     // A column not live is only drafted to be added, so its draft holds all its settings.
     if (live === undefined) {
-      refuseRemovingUsed(state, id, draft.fields.name, {
-        hiddenUsers: hiddenColumns(state, maker),
-      });
-      await refuseIfDraftsFill(transaction, maker.user.id, id, draft.fields);
+      await refuseTakingOutAdded(transaction, maker, state, id, draft.fields);
     } else {
       // The live column comes back, which other columns' drafts may now follow.
       refuseBringingBackLoop(
