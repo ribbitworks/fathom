@@ -26,7 +26,7 @@ How Fathom's changes are tested. Every change that adds or changes behaviour inc
 | --- | --- | --- |
 | Unit | Domain rules, calculations, validation, and other logic without I/O | Every change |
 | Integration | The API and data access working together against a real database of the same kind as production | Every change |
-| Access control | Every role's access to every protected operation and every level of protected data, allowed and denied | Every change |
+| Access control | Every role's access to every protected operation and every level of protected data, allowed and denied, as [Access Control Tests](#access-control-tests) sets out | Every change |
 | Security | Input handling, sessions, request forgery protection, rate limiting, audit records, and log contents | Every change |
 | Container | Behaviour that needs the built containers, such as network isolation | On every pull request but documentation alone, and on a merge queue group that changes what the containers are built or tested from; locally, every change that affects the containers, and before a stage is complete |
 | UI | Key user journeys in a real browser | Every change to a form's behaviour, before its pull request, as [UI Tests](#ui-tests) sets out; otherwise when the maintainer asks, and passing before a stage is complete |
@@ -43,7 +43,7 @@ Most tests are unit tests, and integration tests check only what needs the serve
 - **Must** write domain rules, calculations and validation as pure functions, with no I/O, in `packages/shared` or a server module, and unit-test each variation of a rule there: each role, edge, state and refusal.
 - **Must** keep integration tests to the wiring: each route, its permission check for every role as [Access Control Tests](#access-control-tests) requires, the queries, and the database's own constraints. One integration test shows that a route applies a rule, such as one refusal with its message; the rule's other variations are unit tests.
 - **Must Not** add an integration test that only re-checks a variation of a rule.
-- **Must** move an area's rules into pure functions when a change next works in it, if they are tested only through the database, and replace the matching integration tests with unit tests. The pull request lists what now covers each integration test it removes. Access control tests keep every role, allowed and denied.
+- **Must** move an area's rules into pure functions when a change next works in it, if they are tested only through the database, and replace the matching integration tests with unit tests. The pull request lists what now covers each integration test it removes. Access control tests keep the roles that [Access Control Tests](#access-control-tests) requires.
 
 The password settings show the split: `packages/shared/src/passwords.test.ts` unit-tests each rule for a password and a recipe, and the order in which a chosen password's problems are named, while `apps/server/src/password-settings.test.ts` checks the routes, the roles, the access history, and one refusal of each kind.
 
@@ -59,7 +59,8 @@ The password settings show the split: `packages/shared/src/passwords.test.ts` un
 
 Access control is tested as thoroughly as the features it protects:
 
-- **Every role, allowed and denied:** For each protected operation, a test for every role that should be allowed and every role that should be denied. Denials matter as much as allowed access.
+- **Every role, allowed and denied:** For each protected operation, a test for every role that should be allowed and every role that should be denied, except as the next rule allows. Denials matter as much as allowed access.
+- **One rule over many kinds:** where one unit-tested rule decides access for many kinds of a thing, and the kinds differ only in what they give that rule, such as the class each type of column maps to, every role is checked on one kind, and each other kind checks its wiring with one role allowed and one denied. A kind with sight logic of its own keeps a test for every role.
 - **Signed out:** Every protected operation rejects requests without a valid session.
 - **Data, not just screens:** Responses are checked to contain no fields above the caller's access, rather than relying on the user interface to hide them.
 - **Every path to the data:** Lists, single records, search, exports, and every other way the project reads data are each tested.

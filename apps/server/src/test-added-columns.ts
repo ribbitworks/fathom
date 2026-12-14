@@ -17,6 +17,7 @@ import {
   type Person,
   type PrivatePage,
   type ProjectPlan,
+  type Role,
   startingRoles,
 } from "@fathom/shared";
 import { and, eq } from "drizzle-orm";
@@ -518,13 +519,35 @@ const classes = {
   confidential: { sees: "confidential:view", exported: "confidentialColumns" },
 } as const satisfies Record<string, { sees: Permission; exported: string }>;
 
-// Who sees a column of the type in a class beyond General: every role that sees people, live and in
+// The roles granting a permission that a column of a class is checked with: every one, or, where the
+// rule is proved for every role on another column, one that sees the class and one that doesn't.
+function rolesChecked(
+  permission: Permission,
+  sees: Permission,
+  everyRole: boolean,
+): Role[] {
+  const granting = rolesGranting(permission);
+  if (everyRole) return granting;
+  const seeing = rolesGranting(sees);
+  const either = [
+    granting.find((role) => seeing.includes(role)),
+    granting.find((role) => !seeing.includes(role)),
+  ];
+  if (either.includes(undefined)) {
+    throw new Error(`No role with ${permission} falls on each side of ${sees}`);
+  }
+  return either as Role[];
+}
+
+// Who sees a column of the type in a class beyond General: roles that see people, live and in
 // drafts, a planned hire's placeholder, the change history, the access history, an export, and who
-// may change or send its values.
+// may change or send its values. The rule is seesColumnOf, unit-tested in packages/shared, so one column
+// type checks every role, and the rest the wiring, with a role each side of the class.
 export function describeClassedColumn(
   test: () => TestApp,
   kind: ColumnKind,
   visibility: keyof typeof classes,
+  { everyRole = false }: { everyRole?: boolean } = {},
 ) {
   // The class is always one of the fixed classes.
   // eslint-disable-next-line security/detect-object-injection
@@ -563,7 +586,7 @@ export function describeClassedColumn(
       await send(cookie, "POST", "/api/unpublished/publish", {});
     });
 
-    it.each(rolesGranting("people:view"))(
+    it.each(rolesChecked("people:view", sees, everyRole))(
       `a %s, a role that sees people, sees its values, live and in a draft, only if the role sees ${visibility} data`,
       async (role) => {
         const { cookie } = await test().signedIn(role);
@@ -584,7 +607,7 @@ export function describeClassedColumn(
       });
     });
 
-    it.each(rolesGranting("plan:view"))(
+    it.each(rolesChecked("plan:view", sees, everyRole))(
       `a %s, a role that sees the change history, sees changes to its values only if the role sees ${visibility} data`,
       async (role) => {
         const { cookie } = await test().signedIn(role);

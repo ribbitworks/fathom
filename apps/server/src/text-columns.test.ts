@@ -93,5 +93,5 @@ describe("a private page's text column", () => {
 });
 
 describeColumnValues(() => test, text);
-describeClassedColumn(() => test, text, "confidential");
-describeClassedColumn(() => test, text, "personal");
+describeClassedColumn(() => test, text, "confidential", { everyRole: true });
+describeClassedColumn(() => test, text, "personal", { everyRole: true });
