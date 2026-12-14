@@ -7,6 +7,7 @@
 import { plannedHires } from "@fathom/db";
 import {
   addDays,
+  type ChangeHistory,
   defaultClasses,
   seesEmployment,
   startingRoles,
@@ -14,7 +15,7 @@ import {
 } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { errorOf, ok, type User } from "./test-app.ts";
+import { errorOf, ok, unique, type User } from "./test-app.ts";
 import {
   test,
   editor,
@@ -44,16 +45,19 @@ afterAll(closeFeatureTeamTests);
 // A planned hire with no target date, so expected this month, filled by someone who starts in the
 // days given, and leaves in those given, if any.
 async function filledHire(startsIn = 40, endsIn?: number) {
+  const fillerName = unique("Fictional Filler");
   const filler = await person({
+    preferredName: fillerName,
     startDate: addDays(today, startsIn),
     ...(endsIn === undefined ? {} : { endDate: addDays(today, endsIn) }),
   });
-  const hire = await plannedHire({ targetDate: null });
+  const name = unique("Fictional Filled Hire");
+  const hire = await plannedHire({ name, targetDate: null });
   await test.connection
     .update(plannedHires)
     .set({ filledBy: filler })
     .where(eq(plannedHires.id, hire));
-  return { hire, filler, start: addDays(today, startsIn) };
+  return { hire, name, filler, fillerName, start: addDays(today, startsIn) };
 }
 
 const seesFill = (role: keyof typeof startingRoles) =>
@@ -134,13 +138,32 @@ describe("approving a filled planned hire as a team's lead", () => {
     },
   );
 
+  it("carries a second team's lead and keeps the first's, once the hire already leads one", async () => {
+    // Given a filled hire already made the lead of one team, approved
+    const { hire, filler, start } = await filledHire();
+    const { id: first } = await drafted({ leadId: hire }, proposer);
+    await approved(first, approverWithoutPersonal);
+
+    // When it is made the lead of another, approved
+    const { id: second } = await drafted({ leadId: hire }, proposer);
+    await approved(second, approverWithoutPersonal);
+
+    // Then each team has the hire lead until the start and the person from then
+    for (const id of [first, second]) {
+      expect(await leads(id)).toEqual([
+        { leadId: null, leadPlannedHireId: hire, fromDate: today },
+        { leadId: filler, leadPlannedHireId: null, fromDate: start },
+      ]);
+    }
+  });
+
   it("is expected in the hire's own month, not its person's", async () => {
     // Given a filled hire with no target date, whose person starts months from now
     const { hire } = await filledHire(120);
 
     // When a role not shown the fill makes it lead from today
     const response = await create(
-      { name: "Fictional Team Led This Month", leadId: hire },
+      { name: unique("Fictional Team Led This Month"), leadId: hire },
       proposer,
     );
 
@@ -148,13 +171,52 @@ describe("approving a filled planned hire as a team's lead", () => {
     expect(response.statusCode).toBe(201);
   });
 
-  it("refuses an Approver not shown the fill without naming the person who would lead after leaving", async () => {
+  it("tells a reader who sees the days but not people of a filled hire made lead as of an unfilled one", async () => {
+    // Given a filled hire and an unfilled one, with the days leads take over in General
+    const { hire, name: filledName } = await filledHire();
+    const openName = unique("Fictional Open Hire");
+    const open = await plannedHire({ name: openName, targetDate: null });
+    await moveTeamDates("general");
+    try {
+      // When each is made a new team's lead, approved
+      const teams = [
+        [hire, filledName, unique("Fictional Team Filled Told")],
+        [open, openName, unique("Fictional Team Open Told")],
+      ] as const;
+      for (const [leadId, , name] of teams) {
+        const { id } = await drafted({ name, leadId }, proposer);
+        await approved(id, approverWithoutPersonal);
+      }
+
+      // Then the reader's history of each reads the same, its names aside
+      const { entries } = await ok<ChangeHistory>(
+        await send(planner, "GET", "/api/changes"),
+      );
+      const [filled, unfilled] = teams.map(([, hireName, name]) =>
+        JSON.stringify(
+          entries.flatMap(({ kind, records }) =>
+            records
+              .filter((record) => record.name === name)
+              .map((record) => ({ entry: kind, ...record })),
+          ),
+        )
+          .replaceAll(name, "the team")
+          .replaceAll(hireName, "the hire"),
+      );
+      expect(filled).toBe(unfilled);
+    } finally {
+      await moveTeamDates("personal");
+    }
+  });
+
+  it("refuses an Approver not shown the fill a person leading after leaving as any day that no longer fits", async () => {
     // Given a filled hire whose person starts in 10 days and leaves in 20, led from 30 days on
-    const { hire } = await filledHire(10, 20);
+    const { hire, name, fillerName } = await filledHire(10, 20);
+    const team = unique("Fictional Team Led After Leaving");
     await moveTeamDates("general");
     try {
       const { id } = await drafted(
-        { leadId: hire, from: addDays(today, 30) },
+        { name: team, leadId: hire, from: addDays(today, 30) },
         proposer,
       );
 
@@ -162,13 +224,15 @@ describe("approving a filled planned hire as a team's lead", () => {
       const unseen = await approve(id, approverWithoutPersonal);
       const seen = await approve(id, approver);
 
-      // Then the first is told only that the hire can't lead from its day, and the second who leaves
+      // Then the first is told the hire's day no longer fits, and the second who leaves
       expect(unseen.statusCode).toBe(409);
       expect(errorOf(unseen)).toBe(
-        "A planned hire in this draft can't lead from its day; reject the draft so it can be changed",
+        `${name}'s day in the draft of ${team} no longer fits; reject the draft so it can be changed`,
       );
       expect(seen.statusCode).toBe(409);
-      expect(errorOf(seen)).toContain("leaves before they would lead");
+      expect(errorOf(seen)).toBe(
+        `${fillerName} leaves before they would lead one of the planned hire's feature teams; change the team's lead day or ${fillerName}'s end date first`,
+      );
     } finally {
       await moveTeamDates("personal");
     }

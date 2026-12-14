@@ -44,9 +44,10 @@ export function changeAsToday<Change extends Told>(
 const namedIn = (value: unknown): string[] =>
   typeof value === "string" ? [value] : [];
 
-// Whether a change to a team's lead changes no one the reader sees, once those hidden from them are
-// taken out of its old and new values. A hidden person who fills a hire counts as the hire, as the
-// reader is shown it in their place, so a fill's lead passing to them tells of no fill.
+// Whether a change to a team's lead, or to the day a lead takes over, changes no one the reader sees,
+// once those hidden from them are taken out of its old and new values. A hidden person who fills a
+// hire counts as the hire, as the reader is shown it in their place, so a fill's lead passing to them
+// tells of no fill; their day is still theirs, so is taken out.
 export function teamRowShowsNoOne(
   row: Pick<
     StoredChange,
@@ -59,9 +60,18 @@ export function teamRowShowsNoOne(
     hidden.size === 0 ||
     row.recordType !== recordType ||
     row.action !== "changed" ||
-    row.field !== "leadId"
+    !["leadId", "leadFrom"].includes(row.field)
   ) {
     return false;
+  }
+  if (row.field === "leadFrom") {
+    const daysSeen = (value: unknown) =>
+      JSON.stringify(
+        Object.entries(daysIn(value))
+          .filter(([id]) => !hidden.has(id))
+          .sort(),
+      );
+    return daysSeen(row.oldValue) === daysSeen(row.newValue);
   }
   const seenOf = (value: unknown) =>
     namedIn(value)
