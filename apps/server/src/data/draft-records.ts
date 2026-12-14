@@ -162,20 +162,27 @@ export function startedFrom(
   return from;
 }
 
+// Whether a user's private change holds the whole draft rather than its own fields over the
+// published one: a change that names no field it started from, such as a record its maker adds, or
+// an addition or removal in place of a draft of another action.
+export const holdsWholeDraft = (
+  change: { action: string; startedFrom: Readonly<Record<string, unknown>> },
+  publishedAction: string | undefined,
+): boolean =>
+  Object.keys(change.startedFrom).length === 0 ||
+  (change.action !== "changed" && change.action !== publishedAction);
+
 // A user's private change over the published draft it started from, or none when it leaves the
-// record as it is live. The fields its maker changed are the keys of what they started from; a
-// change that names none, such as a record its maker adds, holds the whole draft, as does an
-// addition or removal in place of a draft of another action. A change stands over the live record
-// where no published draft changes it, as once that is discarded or replaced by a removal.
+// record as it is live. The fields its maker changed are the keys of what they started from, unless
+// it holds the whole draft. A change stands over the live record where no published draft changes
+// it, as once that is discarded or replaced by a removal.
 export function withOwnFields(
   published: Draft | undefined,
   row: UnpublishedRow,
 ): Draft | undefined {
   const own = Object.keys(row.startedFrom);
   const over = published?.action === row.action ? published.fields : undefined;
-  const whole =
-    own.length === 0 || (over === undefined && row.action !== "changed");
-  const fields = whole
+  const fields = holdsWholeDraft(row, published?.action)
     ? row.fields
     : Object.fromEntries([
         ...Object.entries(over ?? {}).filter(([field]) => !own.includes(field)),

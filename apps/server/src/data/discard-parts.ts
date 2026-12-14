@@ -1,0 +1,133 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// Which changes in a discard took back their maker's own private change, and what undoing the
+// discard puts back for everyone and what it puts back as private.
+
+import { holdsWholeDraft } from "./draft-records.ts";
+
+// A maker's private change to a record as the discard found it: what it does, and the fields it
+// stood over the submitted draft with, by the values they started from.
+export interface OwnChange {
+  recordType: string;
+  recordId: string;
+  action: string;
+  startedFrom: Readonly<Record<string, unknown>>;
+}
+
+// A change a discard made, as far as telling whose part of the draft it took away.
+export interface DiscardChange {
+  recordType: string;
+  recordId: string;
+  action: "created" | "changed" | "deleted";
+  field: string;
+  oldValue: unknown;
+}
+
+// A record's submitted draft just before the discard: what it does, and the values it holds.
+export interface SubmittedDraft {
+  action: DiscardChange["action"];
+  fields: Readonly<Record<string, unknown>>;
+}
+
+// The key a record's submitted draft is found by.
+export const discardRecordKey = ({
+  recordType,
+  recordId,
+}: Pick<DiscardChange, "recordType" | "recordId">): string =>
+  `${recordType} ${recordId}`;
+
+// What a change in a discard does to its record, taking away a draft that does the action given.
+const discarding: Readonly<
+  Record<DiscardChange["action"], DiscardChange["action"]>
+> = {
+  created: "deleted",
+  deleted: "created",
+  changed: "changed",
+};
+
+// The changes a discard records, given those it made, its maker's private changes and the submitted
+// drafts under them, by record, just before it. A change taking back the maker's own is marked so;
+// where the submitted draft also held the field, another change keeps the value it held, which the
+// maker's own hid, so undoing the discard can put both back.
+export function withOwnMarked<Change extends DiscardChange>(
+  made: readonly Change[],
+  own: readonly OwnChange[],
+  submitted: ReadonlyMap<string, SubmittedDraft>,
+): (Change & { takesBackOwn?: true })[] {
+  const owned = new Map(
+    own.map((change) => {
+      const under = submitted.get(discardRecordKey(change));
+      const isOwn = holdsWholeDraft(change, under?.action)
+        ? () => true
+        : (field: string) => Object.hasOwn(change.startedFrom, field);
+      return [discardRecordKey(change), { isOwn, under }];
+    }),
+  );
+  return made.flatMap((change) => {
+    const found = owned.get(discardRecordKey(change));
+    if (found?.isOwn(change.field) !== true) return [change];
+    const { under } = found;
+    return [
+      { ...change, takesBackOwn: true as const },
+      ...(under !== undefined && Object.hasOwn(under.fields, change.field)
+        ? [
+            {
+              ...change,
+              action: discarding[under.action],
+              oldValue: under.fields[change.field],
+            },
+          ]
+        : []),
+    ];
+  });
+}
+
+// What undoing a discard puts back: for everyone, at once, the submitted draft it took away, and
+// as the undoer's private change, what was their own. Their own goes over the submitted draft put
+// back, so where that draft adds the record it changes it rather than adding it again.
+export function undoneParts<
+  Change extends Pick<DiscardChange, "recordType" | "recordId"> & {
+    action: string;
+    takesBackOwn: boolean;
+  },
+>(changes: readonly Change[]): { submitted: Change[]; own: Change[] } {
+  const submitted = changes.filter((change) => !change.takesBackOwn);
+  const putBack = new Set(submitted.map(discardRecordKey));
+  return {
+    submitted,
+    own: changes
+      .filter((change) => change.takesBackOwn)
+      .map((change) =>
+        change.action === "deleted" && putBack.has(discardRecordKey(change))
+          ? { ...change, action: "changed" }
+          : change,
+      ),
+  };
+}
+
+// The changes the history shows of discards: a value only a discard's maker held, never submitted,
+// only to them, and a field whose submitted value was kept with that value alone.
+export function shownInHistory<
+  Change extends Pick<DiscardChange, "recordType" | "recordId" | "field"> & {
+    changeSetId: string;
+    takesBackOwn: boolean;
+  },
+>(
+  changes: readonly Change[],
+  readerMade: (changeSetId: string) => boolean,
+): Change[] {
+  const fieldOf = (change: Change) =>
+    JSON.stringify([
+      change.changeSetId,
+      discardRecordKey(change),
+      change.field,
+    ]);
+  const submitted = new Set(
+    changes.filter((change) => !change.takesBackOwn).map(fieldOf),
+  );
+  return changes.filter(
+    (change) =>
+      !change.takesBackOwn ||
+      (readerMade(change.changeSetId) && !submitted.has(fieldOf(change))),
+  );
+}

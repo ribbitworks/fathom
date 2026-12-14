@@ -97,6 +97,7 @@ const changeTo = (
   newValue: value,
   draft: true,
   keepsDraft: false,
+  takesBackOwn: false,
   takesBack: null,
   peopleDays,
 });

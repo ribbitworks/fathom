@@ -121,6 +121,7 @@ const saved = (field: string, draft: boolean): StoredChange => ({
   newValue: "Fictional value",
   draft,
   keepsDraft: false,
+  takesBackOwn: false,
   takesBack: null,
   peopleDays: null,
 });

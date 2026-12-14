@@ -701,6 +701,13 @@
       "when": 1797232104024,
       "tag": "0099_feature_lead_configuration",
       "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "7",
+      "when": 1797253714624,
+      "tag": "0100_changes_taking_back_own",
+      "breakpoints": true
     }
   ]
 }

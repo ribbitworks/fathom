@@ -134,7 +134,7 @@ describe("a list's class", () => {
     );
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      "A change of class can't be undone; change it back instead",
+      "A change of class can't be undone; change it back instead.",
     );
   });
 

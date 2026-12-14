@@ -675,6 +675,21 @@ describe("planned hires given what is only drafted to be added", () => {
     ).toEqual([{ choiceId: alpha }]);
   });
 
+  it("undoes a change to a hire that keeps a choice drafted to be added", async () => {
+    const { choices, field } = await addedColumn();
+    const [alpha] = choiceIds(choices);
+    const id = await hireWith({ [field.id]: [String(alpha)] });
+    const changed = await send("PATCH", `/api/planned-hires/${id}`, {
+      requisition: unique("R"),
+    });
+    expect(changed.statusCode, changed.body).toBe(200);
+    const { changeSetId } = changed.json<{ changeSetId: string }>();
+
+    const undone = await send("POST", `/api/undo/${changeSetId}`);
+
+    expect(undone.statusCode, undone.body).toBe(200);
+  });
+
   it("refuses rejecting a column a hire's draft uses without the hire", async () => {
     const { choices, field } = await addedColumn();
     const [alpha] = choiceIds(choices);

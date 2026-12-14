@@ -26,6 +26,7 @@ import { and, eq, inArray, type SQL } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 import { ConflictError } from "../errors.ts";
 import { kindsWhere } from "./change-set-kinds.ts";
+import { markedInDiscard } from "./own-taken-back.ts";
 
 export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
@@ -50,6 +51,8 @@ export interface Change {
   draft?: boolean;
   // Whether a change in a discard leaves the record's draft in place.
   keepsDraft?: boolean;
+  // Whether a change in a discard took back its maker's own private change.
+  takesBackOwn?: boolean;
   // The change this one takes back, for a private change given up.
   takesBack?: number;
   // The days a change to a feature team's members or lead gives people.
@@ -213,7 +216,7 @@ export async function recordChangesAs(
   return recordChangeSet(
     transaction,
     maker,
-    made,
+    kind === "discard" ? markedInDiscard(made) : made,
     kind,
     unpublished,
     madeAt,

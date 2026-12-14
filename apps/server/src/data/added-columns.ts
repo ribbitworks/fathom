@@ -7,13 +7,14 @@ import { type Reader } from "@fathom/db";
 import type { ColumnTable } from "@fathom/shared";
 import { mostSensitive } from "../access.ts";
 import type { ColumnsState } from "./column-state.ts";
-import type { Draft, Viewer } from "./draft-records.ts";
+import type { Draft, Recorded, Viewer } from "./draft-records.ts";
 import { readDrafts } from "./drafts.ts";
 import { typeOf } from "./column-types.ts";
 import { draftedList, listTier, readState } from "./list-state.ts";
 import {
   builtInTiersOf,
   type ColumnInfo,
+  fieldOfValue,
   inListOrder,
   type TableColumns,
   readColumns,
@@ -82,6 +83,28 @@ export async function columnsWithAdded(
     }),
   ];
   return Object.assign(all, builtInTiersOf(live), { today: live.today });
+}
+
+// The list of each choice the records given hold, of the live choices and, given the editor, those
+// they drafted adding too.
+export async function listsOfChosen(
+  reader: Reader,
+  records: readonly (Recorded | undefined)[],
+  editor?: string,
+): Promise<Map<string, string>> {
+  const chosen = records.flatMap((record) =>
+    Object.entries(record ?? {}).flatMap(([field, value]) =>
+      fieldOfValue(field) !== null && Array.isArray(value)
+        ? value.map(String)
+        : [],
+    ),
+  );
+  return new Map(
+    (editor === undefined
+      ? await inListOrder(reader, chosen)
+      : await choicesWithAdded(reader, editor, chosen)
+    ).map(({ id, listId }) => [id, listId]),
+  );
 }
 
 // The choices given that are live, in list order, then those drafted to be added that the editor

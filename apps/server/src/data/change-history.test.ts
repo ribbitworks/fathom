@@ -29,6 +29,7 @@ const change = (
     newValue,
     draft: true,
     keepsDraft: false,
+    takesBackOwn: false,
     takesBack: null,
     peopleDays: null,
   },

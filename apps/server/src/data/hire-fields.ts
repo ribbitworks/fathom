@@ -14,14 +14,13 @@ import {
 import {
   type ColumnInfo,
   type FieldValue,
-  fieldOfValue,
-  inListOrder,
   readColumns,
   valueField,
   recordedValues,
   type TableColumns,
   valueFieldsIn,
 } from "./values.ts";
+import { listsOfChosen } from "./added-columns.ts";
 import { type Change, changesBetween } from "./changes.ts";
 import { fitsColumns, type Recorded, rejectedField } from "./draft-records.ts";
 import { recordEvent } from "./history.ts";
@@ -122,22 +121,15 @@ export async function readHireTier(
 }
 
 // Whether hires' values fit People's columns, where none is required of a planned hire: each in
-// such a column, and one its column's type holds.
+// such a column, and one its column's type holds, of the live choices and, given the editor, those
+// they drafted adding too.
 export async function fitOffered(
   reader: Reader,
   columns: readonly ColumnInfo[],
   hires: readonly Recorded[],
+  editor?: string,
 ): Promise<boolean> {
-  const chosen = hires.flatMap((hire) =>
-    Object.entries(hire).flatMap(([field, value]) =>
-      fieldOfValue(field) !== null && Array.isArray(value)
-        ? value.map(String)
-        : [],
-    ),
-  );
-  const listOf = new Map(
-    (await inListOrder(reader, chosen)).map(({ id, listId }) => [id, listId]),
-  );
+  const listOf = await listsOfChosen(reader, hires, editor);
   const offered = columns.map((column) => ({
     ...column,
     required: false,

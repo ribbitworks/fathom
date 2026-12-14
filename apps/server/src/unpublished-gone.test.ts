@@ -353,7 +353,7 @@ async function benAfterMoGoes() {
 }
 
 const goneUndoRefused =
-  "Changes withdrawn because their record is gone can't be undone";
+  "Changes withdrawn because their record is gone can't be undone.";
 
 const entryIds = async (who: User) => (await history(who)).map(({ id }) => id);
 
