@@ -64,7 +64,7 @@ The views follow [The three Draft views](../../standards/ui-conventions/drafts-a
 
 ## Planned Hires
 
-- **Who is drawn:** Every hire not yet filled, for every reader, and each filled one whose person hasn't started, for readers who don't see Personal details. On Feature teams, a filled hire stands in for its person on their teams until they start, for readers who don't see Personal details, as [Feature Teams](#feature-teams) sets out.
+- **Who is drawn:** Every hire not yet filled, for every reader, and each filled one whose person hasn't started, for readers who don't see Personal details. On Feature teams, a filled hire stays on the teams its allocations put it on until its person starts, for readers who don't see Personal details, as [Feature Teams](#feature-teams) sets out.
 - **Card:** A placeholder with a grey dashed edge, after the people under its manager, named as its People row is, opening its details as [A planned hire's card](#cards) sets out. One with no name of its own goes by its position and ID, in grey italics, so it has no line for its position, unless a draft changes it. Where the name doesn't fit, the position is cut short, never the ID.
 - **Status:** A grey Planned, expected box with its month, never the day, except for a filled hire on Feature teams, as [Feature Teams](#feature-teams) sets out.
 - **A hire whose manager hasn't started:** Drawn at the top until the manager starts, since the chart draws today.

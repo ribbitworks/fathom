@@ -44,6 +44,7 @@ import {
   notYetStarted,
   type PlannedHire,
 } from "./feature-team-rules.ts";
+import { expectedShown } from "./hire-fields.ts";
 import { text } from "./reporting.ts";
 
 // The days people start and stop leading are in Feature team dates' class; the rest, and planned
@@ -136,18 +137,22 @@ export const seenBy =
   };
 
 // Those on a team whom the reader sees, sorted. A planned hire whose fill moved its allocations to
-// someone yet to start stays on its teams in their place, unfilled, for a reader not shown them, so
-// the fill doesn't show in the hire leaving them.
+// someone yet to start stays on the teams its months make, unfilled, for a reader who doesn't see
+// people, so the fill doesn't show in the hire leaving them.
 export function membersSeen(
   onTeam: readonly string[],
   standingIn: readonly { hireId: string; filledBy: string }[],
-  { everyone, shown }: Pick<TeamSight, "everyone" | "shown">,
+  {
+    everyone,
+    seesPeople,
+    shown,
+  }: Pick<TeamSight, "everyone" | "seesPeople" | "shown">,
 ): string[] {
-  const standIns = standingIn.flatMap(({ hireId, filledBy }) =>
-    !shown(filledBy) && notYetStarted(everyone.get(filledBy)) && shown(hireId)
-      ? [hireId]
-      : [],
-  );
+  const standIns = seesPeople
+    ? []
+    : standingIn.flatMap(({ hireId, filledBy }) =>
+        notYetStarted(everyone.get(filledBy)) && shown(hireId) ? [hireId] : [],
+      );
   return [...new Set([...onTeam.filter(shown), ...standIns])].sort();
 }
 
@@ -353,7 +358,11 @@ export type FillerSight = Pick<
 // yet filled, as its placeholder does.
 export function hireOnTeamSeen(
   hire: PlannedHire,
-  { keyNumber, positionTier }: { keyNumber: number; positionTier: Tier },
+  {
+    keyNumber,
+    positionTier,
+    day,
+  }: { keyNumber: number; positionTier: Tier; day: string },
   { everyone, seesPeople, seesTier, shown }: FillerSight,
 ): { name: string; hire: TeamHire } {
   const fillerId =
@@ -371,12 +380,7 @@ export function hireOnTeamSeen(
     hire: {
       keyNumber,
       ...(hire.name === null ? { shownId: hire.shownId } : {}),
-      ...(fillerId === undefined
-        ? hire.unfilled
-        : {
-            expected: monthOf(hire.firstDay),
-            ...(hire.dated ? {} : { undated: true as const }),
-          }),
+      ...expectedShown(hire, day, fillerId !== undefined),
       ...(fillerId === undefined || filler === undefined
         ? {}
         : {

@@ -185,7 +185,7 @@ export async function moveAllocationsOnFill(
   if (alone.length > 0) {
     await transaction
       .update(allocations)
-      .set(moved)
+      .set({ ...moved, filledFromMonths: sql`${allocations.months}` })
       .where(
         inArray(
           allocations.id,
@@ -217,7 +217,7 @@ export async function moveAllocationsOnFill(
     // Each allocation it adds to takes its own months.
     await transaction
       .update(allocations)
-      .set({ months, filledFromHireId: hireId })
+      .set({ months, filledFromHireId: hireId, filledFromMonths: row.months })
       .where(eq(allocations.id, theirs.id));
     made.push(
       ...changesBetween(

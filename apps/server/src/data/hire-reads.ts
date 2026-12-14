@@ -527,8 +527,8 @@ export interface HireFacts {
   expected: string;
   // Whether a date gives the month it is expected, rather than its standing in for today.
   dated: boolean;
-  // The month it is expected as a reader not told it is filled is shown it.
-  unfilled: { expected: string; undated?: true };
+  targetDate: string | null;
+  fillerStart: string | null;
   filledBy: string | null;
   called: string;
   name: string | null;
@@ -573,7 +573,8 @@ export async function hiresOf(
         {
           expected: expectedMonth(hire, today),
           dated: undatedMark(hire).undated !== true,
-          unfilled: expectedShown(hire, today, false),
+          targetDate: hire.targetDate,
+          fillerStart: hire.fillerStart,
           filledBy: hire.filledBy,
           called: hireCalled(hire.name, shownId, undefined),
           name: hire.name,

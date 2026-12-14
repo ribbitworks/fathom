@@ -160,7 +160,7 @@ describe("the hiring plan", () => {
     const forPlanner = (await hiresSeen(planner)).hires.map(({ id }) => id);
     expect(forPlanner).toContain(waiting);
     expect(forPlanner).not.toContain(done);
-    expect((await hireSeen(waiting, planner))?.expected).toBe("2099-01");
+    expect((await hireSeen(waiting, planner))?.expected).toBe("2098-06");
     const personalReader = await test.signedIn("engineering-manager");
     expect(await hireSeen(waiting, personalReader)).toBeUndefined();
     expect(await hireSeen(waiting)).toBeUndefined();

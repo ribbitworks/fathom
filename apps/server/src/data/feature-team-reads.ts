@@ -24,6 +24,7 @@ import {
   bySubject,
   inForceOn,
   removedWhenApplied,
+  seesEmployment,
 } from "@fathom/shared";
 import { and, inArray, or, sql } from "drizzle-orm";
 import { type Actor, requirePermission, requireView } from "../access.ts";
@@ -215,26 +216,20 @@ export interface StandInOnTeam {
   from: string;
 }
 
-// By team, the planned hires on the teams given, or every team, as of a day, through the allocations
-// their fills moved to their people.
-export async function readStandInsOn(
+// By team, the planned hires on teams as of a day through the months their fills moved, of people
+// who start after the day their employment is judged on.
+async function readStandInsOn(
   reader: Reader,
   day: string,
-  ids?: readonly string[],
+  employmentDay: string,
 ): Promise<Map<string, StandInOnTeam[]>> {
-  const records = await readStandIns(
-    reader,
-    ids === undefined ? {} : { teams: ids },
-  );
-  const filler = new Map(
-    records.map(({ memberId, filledBy }) => [memberId, filledBy]),
-  );
+  const { records, fillers } = await readStandIns(reader, employmentDay);
   return new Map(
     [...joinedOn(records, day)].map(([teamId, days]) => [
       teamId,
       [...days].map(([hireId, from]) => ({
         hireId,
-        filledBy: filler.get(hireId) as string,
+        filledBy: String(fillers.get(hireId)),
         from,
       })),
     ]),
@@ -253,20 +248,26 @@ export const namedTeam = (
 });
 
 // The live teams each person and planned hire is on as of a day, by name, each with its colour, by
-// person or planned hire.
+// person or planned hire, a hire standing in for any of the people given on the teams its fill's
+// months make.
 export async function readTeamsOfMembers(
   reader: Reader,
   day: string,
+  standingInFor: ReadonlySet<string> = new Set(),
 ): Promise<Map<string, PersonFeatureTeam[]>> {
   const { teams, members, colours } = await readLiveTeams(reader, day);
-  const standIns = await readStandInsOn(reader, day);
+  const standIns =
+    standingInFor.size === 0
+      ? new Map<string, StandInOnTeam[]>()
+      : await readStandInsOn(reader, day, day);
   const teamsOf = new Map<string, PersonFeatureTeam[]>();
   for (const [id, team] of teams) {
-    // Every live team has its list of members, if empty. A planned hire standing in for its person
-    // is shown only while they are hidden, as its row is.
+    // Every live team has its list of members, if empty.
     for (const memberId of [
       ...(members.get(id) as string[]),
-      ...(standIns.get(id) ?? []).map(({ hireId }) => hireId),
+      ...(standIns.get(id) ?? []).flatMap(({ hireId, filledBy }) =>
+        standingInFor.has(filledBy) ? [hireId] : [],
+      ),
     ]) {
       teamsOf.set(memberId, [
         ...(teamsOf.get(memberId) ?? []),
@@ -375,7 +376,8 @@ export async function readMembers(
       position: hire.position,
       firstDay: `${hire.expected}-01`,
       dated: hire.dated,
-      unfilled: hire.unfilled,
+      targetDate: hire.targetDate,
+      fillerStart: hire.fillerStart,
       filledBy: hire.filledBy,
       removing: removing.has(id),
     });
@@ -432,7 +434,11 @@ async function readDisbandedMonths(
 function hiresNamed(
   names: Record<string, string>,
   everyone: Everyone,
-  { keys, positionTier }: { keys: KeyNumbers; positionTier: Tier },
+  {
+    keys,
+    positionTier,
+    day,
+  }: { keys: KeyNumbers; positionTier: Tier; day: string },
   fillerSight: FillerSight,
 ): Pick<FeatureTeam, "names" | "hires"> {
   const seen = Object.keys(names)
@@ -445,7 +451,7 @@ function hiresNamed(
               id,
               hireOnTeamSeen(
                 hire,
-                { keyNumber: keyNumberOf(keys, id), positionTier },
+                { keyNumber: keyNumberOf(keys, id), positionTier, day },
                 fillerSight,
               ),
             ] as const,
@@ -548,7 +554,9 @@ export async function readFeatureTeams(
         const after = draftedOn(before, teamToday, draft);
         return { id, before, teamToday, draft, after, team: after ?? before };
       });
-      const standIns = await readStandInsOn(transaction, day);
+      const standIns = seesEmployment(actor)
+        ? new Map<string, StandInOnTeam[]>()
+        : await readStandInsOn(transaction, day, employmentDay);
       const everyone = await readMembers(
         transaction,
         [
@@ -571,6 +579,7 @@ export async function readFeatureTeams(
       const hireNaming = {
         keys: await readKeyNumbers(transaction, "hire", hireIds),
         positionTier: await builtInTier(transaction, "positions"),
+        day: employmentDay,
       };
       // Those who fill the hires, kept apart from those the teams name, and judged as they are.
       const fillers = teamSight(
