@@ -7,10 +7,17 @@ import { fields, lists } from "@fathom/db";
 import { defaultClasses, type List, type Permission } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+} from "vitest";
 import { recordChanges } from "./data/changes.ts";
 import { createDataAccess } from "./data/index.ts";
-import { ConflictError, ForbiddenError } from "./errors.ts";
+import { ForbiddenError, NotFoundError } from "./errors.ts";
 import { testPosition, unique } from "./test-app.ts";
 import {
   test,
@@ -360,7 +367,7 @@ describe("undoing changes to column drafts", () => {
     ).rejects.toThrow(ForbiddenError);
   });
 
-  it("refuses to put back a removal of a column whose list has since moved past its maker's class", async () => {
+  it("answers putting back a removal of a column whose list has since moved past its maker's class as for a column that isn't there", async () => {
     // Given a column on a Personal list, its removal drafted and discarded, and the list since moved
     // to Confidential
     const { remover, list, changeSetId } = await discardedRemoval();
@@ -385,10 +392,10 @@ describe("undoing changes to column drafts", () => {
     };
 
     // When its maker, who sees Personal details but not Confidential ones, undoes the discard,
-    // Then it is refused, as the column's values are now past their class
+    // Then there is no such column for them
     await expect(
       createDataAccess(test.connection).undo(withoutConfidential, changeSetId),
-    ).rejects.toThrow(ConflictError);
+    ).rejects.toThrow(NotFoundError);
   });
 
   it("puts back a column drafted to be added once its discarding is undone", async () => {
@@ -425,5 +432,94 @@ describe("undoing changes to column drafts", () => {
     expect(
       (await readPeople()).fields.find(({ id }) => id === column.id),
     ).not.toHaveProperty("draft");
+  });
+});
+
+describe("undoing a column's draft as drafting would", () => {
+  it("refuses taking out a column drafted to be added while a calculated column works out from it", async () => {
+    // Given a Date column drafted to be added, and a calculated date drafted to work out from it
+    const added = await send("POST", "/api/people/columns", {
+      name: unique("Fictional Raised"),
+      type: "date",
+      visibility: "general",
+    });
+    expect(added.statusCode, added.body).toBe(201);
+    const date = added.json<{ field: { id: string } }>().field;
+    const followerName = unique("Fictional Chase By");
+    const follower = await send("POST", "/api/people/columns", {
+      name: followerName,
+      type: "calculated_date",
+      visibility: "general",
+      calculation: {
+        start: { column: date.id },
+        add: { length: { amount: 2, unit: "wk" } },
+      },
+    });
+    expect(follower.statusCode, follower.body).toBe(201);
+    // Leave neither draft for later tests to meet, whatever the undo did
+    onTestFinished(async () => {
+      const followerId = follower.json<{ field: { id: string } }>().field.id;
+      for (const id of [followerId, date.id]) {
+        await send("DELETE", `/api/people/columns/${id}/draft`);
+      }
+    });
+
+    // When the change that added the Date column is undone
+    const undone = await send("POST", `/api/undo/${changeSet(added)}`);
+
+    // Then it is refused, as discarding it is, naming the column that follows it, and the Date
+    // column's draft stays
+    expect(undone.statusCode, undone.body).toBe(409);
+    expect(undone.json<{ error: string }>().error).toContain(followerName);
+    expect(
+      (await readPeople()).fields.find(({ id }) => id === date.id),
+    ).toBeDefined();
+  });
+
+  it("answers undoing a change to a column whose list has since moved past the role's class as for a column that isn't there", async () => {
+    // Given a renamer, who sees Personal details but not Confidential ones, and their rename of a
+    // column on a General list, which then moves to Confidential
+    const renamer = await test.signedIn([
+      "configuration:edit",
+      "configuration:view",
+      "people:edit",
+      "people:view",
+      "personal:view",
+    ]);
+    const { list } = await liveList(["A"]);
+    const column = await liveColumn(list.id);
+    const name = unique("Fictional Renamed");
+    const renamed = await test.request(
+      renamer.cookie,
+      "PUT",
+      `/api/people/columns/${column.id}`,
+      { name, listId: list.id },
+    );
+    expect(renamed.statusCode, renamed.body).toBe(200);
+    const moved = await test.request(
+      approver.cookie,
+      "PUT",
+      `/api/lists/${list.id}/class`,
+      { dataClass: "confidential" },
+    );
+    expect(moved.statusCode, moved.body).toBe(200);
+
+    // When the renamer undoes the rename
+    const undone = await test.request(
+      renamer.cookie,
+      "POST",
+      `/api/undo/${changeSet(renamed)}`,
+    );
+
+    // Then there is no such column, and its draft is as it was
+    expect(undone.statusCode, undone.body).toBe(404);
+    expect(undone.json<{ error: string }>().error).toBe(
+      "There is no such column",
+    );
+    expect(
+      (await readPeople(approver.cookie)).fields.find(
+        ({ id }) => id === column.id,
+      )?.name,
+    ).toBe(name);
   });
 });

@@ -492,16 +492,6 @@ export function refuseSensitivePlanColumn(
   }
 }
 
-// Whether one who may change a table's columns may also remove a column's values: on People, only
-// one who sees how sensitive they are; on Features, whose values are General, anyone.
-export function mayRemoveValuesOf(
-  actor: Actor,
-  field: Recorded,
-  tier: Tier,
-): boolean {
-  return policyOf(field.tableName).generalOnly || seesSensitivity(actor, tier);
-}
-
 const shownFieldFields = fieldFields.filter((field) => field !== "tableName");
 
 // The columns given, in the order they were first added, which approving one leaves alone.
