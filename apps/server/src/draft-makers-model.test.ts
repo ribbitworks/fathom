@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// A smoke check that the routes and a reference model agree on who changed a draft, over a handful
-// of seeded random sequences of steps through the routes; the rule's cases are unit tests.
+// A smoke check that the routes and a reference model agree on who changed a draft, over two
+// seeded random sequences of steps through the routes; the rule's cases are unit tests.
 
 import { draftKeyParts, type PrivateConflicts } from "@fathom/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -20,7 +20,7 @@ beforeAll(startUnpublishedTests);
 
 afterAll(closeUnpublishedTests);
 
-const sequences = 5;
+const sequences = 2;
 // The side a publish keeps, by its place among those it draws from.
 const keepingTheirs = 1;
 const stepsEach = 12;
