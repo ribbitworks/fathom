@@ -55,9 +55,9 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `00C3` Select the **Capacity** page in the left-hand menu, then the **Features** tab.
   - **Expected:**
     - Just after the heading, on the same line, the tabs read **People** and **Features**, with **Features** chosen.
-    - Above the table, the search box reads "Search features and activities", and a **People** button follows it.
+    - Above the table, a search box reads "Search", and a **People** button follows it.
     - The table has a **Work** column on the left and a column for each month.
-    - The current month is the second month beside the **Work** column, after last month, and its heading is underlined in red.
+    - The current month is the second month beside the **Work** column, after last month, and its heading is filled, and underlined in red.
   - **Notes:**
 
 - [ ] `032A` Look at the rows in the **Work** column.
@@ -113,10 +113,10 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - Each line has a percentage at its right, such as "50%".
   - **Notes:**
 
-- [ ] `2BFA` Under the 'Search' group, look at the 'Usage Alerts' row in the current month.
+- [ ] `2BFA` Under the 'Search' group, look at a 'Usage Alerts' row in the current month, either the draft's or Live.
   - **Expected:**
     - After the people, the span line reads **Over**, with a number of people at its right, such as "+0.5".
-    - The number has one decimal place.
+    - The number has one decimal place, or none when it is whole, such as "+12".
   - **Notes:**
 
 - [ ] `32C7` Point at **Over** in that cell.
@@ -160,7 +160,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `49A4` Scroll down to the end of the 'Payments core' group.
   - **Expected:**
     - The group ends with a row in bold headed **Total, people**.
-    - Each of its month cells reads a number with one decimal place, such as "2.9".
+    - Each of its month cells reads a number to one decimal place, or none when it is whole, such as "2.9" or "6".
   - **Notes:**
 
 - [ ] `4FBE` Scroll the table down.
@@ -178,7 +178,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `53E0` Select **People**, the button after the search box.
   - **Expected:**
     - A list opens under the button: a box to narrow it, then the people and planned hires allocated, each with a tick box.
-    - The list also offers **Nobody allocated**.
+    - The list also offers **Nobody allocated** and **Not empty**.
   - **Notes:**
 
 - [ ] `57B3` Tick the first person in the list, and note their name.
