@@ -399,14 +399,13 @@ const overTime = [...months, "featureTeamDates"] as const;
 const classifiedViewSchema = z.enum([
   "orgChartOtherDates",
   "orgChartFutureDates",
-  "featureAssignments",
   "groupingByManager",
   "allocations",
 ]);
 
 export type ClassifiedView = z.infer<typeof classifiedViewSchema>;
 
-// What each view needs. Allocations reads the months of Feature teams, so needs what it does.
+// What each view needs. Capacity's tabs read people's months, so need what they hold.
 const viewNeeds: Record<ClassifiedView, readonly ClassifiedField[]> = {
   orgChartOtherDates: [...overTime, "pastValues"],
   orgChartFutureDates: [
@@ -415,7 +414,6 @@ const viewNeeds: Record<ClassifiedView, readonly ClassifiedField[]> = {
     "futureReorganizations",
     "plannedValues",
   ],
-  featureAssignments: months,
   groupingByManager: [...overTime, "futureReorganizations"],
   allocations: months,
 };
@@ -428,18 +426,12 @@ export const allocationsGridPermissions = [
   "people:view",
 ] as const satisfies readonly Permission[];
 
-// What Capacity's Feature teams tab reads, as a role must hold it to see the tab.
-export const featureTeamsTabPermissions = [
-  "feature-teams:view",
-] as const satisfies readonly Permission[];
-
 // How a sentence on the view's page names it, and whether it reads as plural. Every view must be
 // named, which the compiler checks.
 const viewWords: Record<ClassifiedView, { subject: string; plural: boolean }> =
   {
     orgChartOtherDates: { subject: "Other dates", plural: true },
     orgChartFutureDates: { subject: "Future dates", plural: true },
-    featureAssignments: { subject: "Feature teams on Capacity", plural: false },
     groupingByManager: { subject: "Grouping by manager", plural: false },
     allocations: { subject: "Allocations", plural: false },
   };
@@ -459,31 +451,16 @@ const viewPlaces: Record<
     { page: "People", name: "People on future dates" },
     { page: "Org chart", name: "Org chart on future dates" },
   ],
-  featureAssignments: [
-    {
-      page: "Capacity",
-      name: "Feature teams",
-      needs: featureTeamsTabPermissions,
-    },
-  ],
   groupingByManager: [
     {
       page: "Capacity",
-      name: "Feature teams grouped by manager",
-      needs: featureTeamsTabPermissions,
-    },
-    {
-      page: "Capacity",
-      name: "Allocations grouped by manager",
+      name: "People grouped by manager",
       needs: allocationsGridPermissions,
     },
   ],
   allocations: [
-    {
-      page: "Capacity",
-      name: "Allocations",
-      needs: allocationsGridPermissions,
-    },
+    { page: "Capacity", name: "People", needs: allocationsGridPermissions },
+    { page: "Capacity", name: "Features", needs: allocationsGridPermissions },
   ],
 };
 

@@ -119,7 +119,7 @@ describe("drafts of allocations on the Drafts page", () => {
   it("links one to its details on Capacity's Allocations", async () => {
     await open(approver);
     expect(await showOn("Casey Fictional on Checkout", "Capacity")).toBe(
-      "/capacity?mode=allocations&open=a-1",
+      "/capacity?mode=people&open=a-1",
     );
   });
 
@@ -136,7 +136,7 @@ describe("drafts of allocations on the Drafts page", () => {
     );
     expect(await screen.findByText("Link copied.")).toBeDefined();
     expect(await navigator.clipboard.readText()).toBe(
-      `${window.location.origin}/capacity?mode=allocations&open=a-1`,
+      `${window.location.origin}/capacity?mode=people&open=a-1`,
     );
   });
 

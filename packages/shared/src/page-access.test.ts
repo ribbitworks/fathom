@@ -35,7 +35,7 @@ describe("the pages a role reaches", () => {
   });
 
   it("reaches a page with its permission whatever data the role sees", () => {
-    expect(reaches(pageNeeds.capacity, ["feature-teams:view"])).toBe(true);
+    expect(reaches(pageNeeds.capacity, ["allocations:view"])).toBe(true);
   });
 
   it("doesn't reach a page without any of its permissions", () => {
@@ -56,7 +56,12 @@ describe("the pages a role opens", () => {
     expect(
       opensWith(
         pageNeeds.capacity,
-        access(["feature-teams:view", "personal:view"]),
+        access([
+          "allocations:view",
+          "feature-teams:view",
+          "people:view",
+          "personal:view",
+        ]),
       ),
     ).toBe(true);
   });
@@ -76,7 +81,7 @@ describe("the pages a role opens", () => {
     (missing) => {
       expect(
         opensWith(
-          [capacityModeNeeds.allocations],
+          [capacityModeNeeds.people],
           access(seesAllocations.filter((one) => one !== missing)),
         ),
       ).toBe(false);

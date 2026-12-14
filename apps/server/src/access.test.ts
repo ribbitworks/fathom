@@ -67,6 +67,7 @@ const expected: [Role, Permission[]][] = [
       "people:view",
       "feature-teams:view",
       "feature-teams:edit",
+      "configuration:view",
       "private-pages:make",
     ],
   ],

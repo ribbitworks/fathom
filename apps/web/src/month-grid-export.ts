@@ -9,7 +9,7 @@ import {
   monthGridTables,
 } from "@fathom/shared";
 import type { RecordTable } from "./record-table.ts";
-import type { MonthRow } from "./team-months.tsx";
+import type { GridRow } from "./team-months.tsx";
 
 // What a reader is shown of the details a grid's export holds.
 export interface GridExportAccess {
@@ -17,11 +17,12 @@ export interface GridExportAccess {
   seesHiringPlan: boolean;
 }
 
-// Every row's months are made from the grid's details, whatever rows are exported; planned hires'
-// rows are the hiring plan too, to a reader sent the plan, as on People.
-export function monthGridExport<Rec extends MonthRow>(
+// Every row's months are made from the grid's details, whatever rows are exported; planned hires
+// named are the hiring plan too, to a reader sent the plan, as on People.
+export function monthGridExport<Rec extends GridRow>(
   grid: MonthGridTable,
   { dataClasses, seesHiringPlan }: GridExportAccess,
+  namesHires: (rows: readonly Rec[]) => boolean,
 ): NonNullable<RecordTable<Rec, unknown, unknown>["exported"]> {
   // The grid is one of the typed grids, each a key of the grids.
   // eslint-disable-next-line security/detect-object-injection
@@ -32,7 +33,7 @@ export function monthGridExport<Rec extends MonthRow>(
       classedDetails(
         [
           ...details,
-          ...(seesHiringPlan && rows.some(({ plannedHire }) => plannedHire)
+          ...(seesHiringPlan && namesHires(rows)
             ? (["hiringPlan"] as const)
             : []),
         ],

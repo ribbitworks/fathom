@@ -14,7 +14,6 @@ import {
   classesSeen,
   classNames,
   type DataClasses,
-  featureTeamsTabPermissions,
 } from "./data-classes.ts";
 import { monthSchema } from "./days.ts";
 import { pageNeeds } from "./page-access.ts";
@@ -36,7 +35,7 @@ export const isFixedClassTable = (
 ): table is FixedClassTable =>
   (fixedTables as readonly string[]).includes(table);
 
-const monthGrids = ["allocations", "feature-teams"] as const;
+const monthGrids = ["allocations", "capacity-features"] as const;
 
 export const monthGridTableSchema = z.enum(monthGrids);
 
@@ -57,15 +56,15 @@ export const monthGridTables: Readonly<
   >
 > = {
   allocations: {
-    name: "Allocations",
+    name: "People on Capacity",
     needs: allocationsGridPermissions,
     view: "allocations",
     details: ["startDate", "endDate"],
   },
-  "feature-teams": {
-    name: "Feature teams",
-    needs: featureTeamsTabPermissions,
-    view: "featureAssignments",
+  "capacity-features": {
+    name: "Features on Capacity",
+    needs: allocationsGridPermissions,
+    view: "allocations",
     details: ["startDate", "endDate"],
   },
 };

@@ -140,7 +140,7 @@ describe("a month's cell", () => {
         <AllocationLines
           lines={[
             {
-              workId: "f-checkout",
+              key: "f-checkout",
               name: "Checkout",
               tip: "Checkout",
               meaning: "in-progress",
@@ -678,7 +678,7 @@ describe("the table grouped by what each is allocated to", () => {
 
 describe("monthHoursOf", () => {
   const line = (percentage: number, live: number | null) => ({
-    workId: "f-checkout",
+    key: "f-checkout",
     name: "Checkout",
     tip: "Checkout",
     meaning: "in-progress" as const,

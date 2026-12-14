@@ -7,15 +7,13 @@
 import type { TeamMonths } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import {
-  featureTeamGrouping,
   gridMonthsAround,
-  groupedTeamMonthRecords,
   readOnlyMonthActions,
   type PersonMonths,
   personDraft,
   teamMonthRecords,
-  teamMonthsTable,
 } from "./team-months.tsx";
+import { teamsTable } from "./test-month-grid.tsx";
 
 const today = "2027-03-10";
 
@@ -36,11 +34,7 @@ describe("gridMonthsAround", () => {
 });
 
 describe("the table", () => {
-  const table = teamMonthsTable(
-    { months: [], teams: [], people: [] },
-    today,
-    [],
-  );
+  const table = teamsTable({ months: [], teams: [], people: [] }, today, []);
 
   it("is never asked to add or remove records, and has no drafts of its own", () => {
     expect(table.drafts([]).people).toEqual([]);
@@ -61,7 +55,7 @@ describe("the table", () => {
   });
 
   it("marks the current month's column as current, and no other", () => {
-    const withMonths = teamMonthsTable(
+    const withMonths = teamsTable(
       {
         months: ["2027-02", "2027-03", "2027-04"],
         teams: [],
@@ -81,7 +75,7 @@ describe("the table", () => {
 
   it("filters across the whole grid by the teams in any month, from a Feature teams button", () => {
     // Given a person on Search in February and Mobile in April
-    const withMonths = teamMonthsTable(
+    const withMonths = teamsTable(
       {
         months: ["2027-02", "2027-03", "2027-04"],
         teams: [
@@ -118,7 +112,7 @@ describe("the table", () => {
 describe("a month in an exported file", () => {
   it("names the month's teams, and says when someone wasn't employed", () => {
     // Given someone on Search and Mobile in February, on no team in March, and gone by April
-    const table = teamMonthsTable(
+    const table = teamsTable(
       {
         months: ["2027-02", "2027-03", "2027-04"],
         teams: [
@@ -206,34 +200,6 @@ describe("a person's months", () => {
       ["p-casey", [mobile, search]],
     ]);
   });
-
-  it("lists someone under each team they are on, and someone on none once", () => {
-    const groups = groupedTeamMonthRecords(data, featureTeamGrouping).map(
-      ({ id, group }) => [id, group?.id],
-    );
-
-    expect(groups).toEqual([
-      ["p-avery", undefined],
-      [`${mobile.id} p-casey`, mobile.id],
-      [`${search.id} p-casey`, search.id],
-    ]);
-  });
-
-  it("lists each person once when not grouped by feature team", () => {
-    expect(
-      groupedTeamMonthRecords(data, undefined).map(({ id }) => id),
-    ).toEqual(["p-avery", "p-casey"]);
-  });
-
-  it("shows a month's teams in its cell", () => {
-    const [, casey] = teamMonthRecords(data);
-    const cell = teamMonthsTable(data, today, [])
-      .columnsFor([], [], [], [])
-      .find(({ key }) => key === "2027-04")
-      ?.content?.(casey as never);
-
-    expect(cell).toMatchObject({ props: { teams: [mobile, search] } });
-  });
 });
 
 describe("a planned hire's months", () => {
@@ -284,20 +250,6 @@ describe("a planned hire's months", () => {
       outside: new Set(["2027-03"]),
     });
     expect(records[2]?.teamsIn.size).toBe(0);
-  });
-
-  it("lists a hire under its team when grouped by feature team, and one on none under none", () => {
-    const groups = groupedTeamMonthRecords(
-      data,
-      featureTeamGrouping,
-      hires,
-    ).map(({ id, group }) => [id, group?.id]);
-
-    expect(groups).toEqual([
-      ["p-casey", undefined],
-      [`${field.id} h-joining`, field.id],
-      ["h-none", undefined],
-    ]);
   });
 
   it("gives hires no teams when the data names none", () => {

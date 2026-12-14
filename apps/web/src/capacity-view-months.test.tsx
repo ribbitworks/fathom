@@ -6,14 +6,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openAllocations } from "./test-capacity.tsx";
-import { answer, featureTeamsAt, reader } from "./test-feature-teams.tsx";
-import {
-  bodyOf,
-  fictionalTeamMonths,
-  gridNow,
-  monthsUrl,
-  renderApp,
-} from "./test-support.tsx";
+import { bodyOf, gridNow } from "./test-support.tsx";
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -30,21 +23,21 @@ describe("a saved view keeping its month", () => {
     id: "00000000-0000-4000-8000-0000000000c1",
     name: "Autumn",
     scope: "personal",
-    definition: { grouping: "manager", day: "2027-09-01" },
+    definition: { grouping: "feature-team", day: "2027-09-01" },
     canChange: true,
     canShare: false,
   };
 
   function open(search: string, views: object[] = []) {
-    const fetch = answer({
-      "GET /api/session": reader,
-      [monthsUrl]: () => Response.json(fictionalTeamMonths),
-      "GET /api/views/feature-assignments": () => Response.json(views),
-      "POST /api/views/feature-assignments": () =>
-        Response.json({ view: later, changeSetId: null }, { status: 201 }),
+    const history = openAllocations(search, {
+      tab: "features",
+      more: {
+        "GET /api/views/feature-assignments": () => Response.json(views),
+        "POST /api/views/feature-assignments": () =>
+          Response.json({ view: later, changeSetId: null }, { status: 201 }),
+      },
     });
-    const history = renderApp(featureTeamsAt(search));
-    return { fetch, history };
+    return { fetch: vi.mocked(fetch), history };
   }
 
   const counted = async () => (await screen.findByRole("status")).textContent;
@@ -68,7 +61,7 @@ describe("a saved view keeping its month", () => {
 
   it("keeps the month counted when Keep this month is ticked", async () => {
     // Given the grid on the current month
-    const { fetch } = open("?grouping=manager");
+    const { fetch } = open("?grouping=feature-team");
 
     // When the view is saved keeping the month
     await saveKeepingMonth();
@@ -79,7 +72,7 @@ describe("a saved view keeping its month", () => {
         {
           name: "Autumn",
           scope: "personal",
-          definition: { grouping: "manager", day: "2027-03-01" },
+          definition: { grouping: "feature-team", day: "2027-03-01" },
         },
       ]);
     });
@@ -105,7 +98,7 @@ describe("a saved view keeping its month", () => {
 
   it("applies the view just saved on the month it keeps", async () => {
     // Given the grid on the current month
-    const { history } = open("?grouping=manager");
+    const { history } = open("?grouping=feature-team");
 
     // When the view is saved keeping the month
     await saveKeepingMonth();
@@ -145,8 +138,8 @@ describe("a saved view keeping its month", () => {
     });
   });
 
-  it("keeps the month on Allocations too", async () => {
-    // Given Allocations, with a view kept on a later month
+  it("keeps the month on People too", async () => {
+    // Given People, with a view kept on a later month
     const allocationsView = { ...later, definition: { day: "2027-09-01" } };
     const history = openAllocations("", {
       more: {

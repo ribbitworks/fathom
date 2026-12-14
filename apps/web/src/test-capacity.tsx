@@ -4,6 +4,7 @@
 
 import {
   type Allocations,
+  type FeatureTeams,
   type OrgChart,
   startingPlanningSettings,
 } from "@fathom/shared";
@@ -11,10 +12,24 @@ import { screen } from "@testing-library/react";
 import {
   fictionalTeamMonths,
   fictionalUser,
+  mobile,
   monthsUrl,
   renderApp,
   serverAnswers,
 } from "./test-support.tsx";
+
+// The feature teams, as the Features tab names their leads.
+export const featureTeams: FeatureTeams = {
+  teams: [
+    {
+      ...mobile,
+      keyNumber: 1,
+      leadId: "p-blair",
+      members: [],
+      names: {},
+    },
+  ],
+};
 
 export const allocations: Allocations = {
   allocations: [
@@ -73,7 +88,7 @@ export const chart: OrgChart = {
   drafted: [],
 };
 
-// What Allocations reads: allocations, the feature teams' months and the org chart's planned hires, with
+// What Capacity's tabs read: allocations, the feature teams' months and the org chart's planned hires, with
 // the Personal details they need.
 export const seesAllocations = [
   "allocations:view",
@@ -85,7 +100,7 @@ export const seesAllocations = [
 export const session = (permissions: readonly string[]) => () =>
   Response.json({ ...fictionalUser, permissions });
 
-// Capacity on the tab the search names, or Allocations.
+// Capacity on the tab the search names, or People.
 export function openAllocations(
   search = "",
   {
@@ -95,7 +110,7 @@ export function openAllocations(
       "configuration:view",
     ],
     allocationsAnswer = () => Response.json(allocations),
-    tab = "allocations",
+    tab = "people",
     more = {},
   }: {
     permissions?: readonly string[];
@@ -111,6 +126,7 @@ export function openAllocations(
     [monthsUrl]: () => Response.json(fictionalTeamMonths),
     "GET /api/allocations": allocationsAnswer,
     "GET /api/org-chart": () => Response.json(chart),
+    "GET /api/feature-teams": () => Response.json(featureTeams),
     "GET /api/planning-settings": () => Response.json(startingPlanningSettings),
     ...more,
   });

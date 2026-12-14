@@ -253,6 +253,9 @@ export const allocatedFeatureSchema = z.object({
   meaning: meaningSchema.nullable(),
   // Its feature team's, sent only to those who see feature teams.
   colour: paletteColourSchema.nullable(),
+  // Its feature team, none for work with none; sent for work the reader reads, to those who see
+  // feature teams.
+  teamId: z.string().nullable().optional(),
   // Set for a feature the reader can't read, named only by its kind.
   unseen: z.literal(true).optional(),
   // The feature's draft, where it renames the feature, with its live name.

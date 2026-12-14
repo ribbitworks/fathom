@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for the grid of months, as Capacity's Feature teams tab shows it: the strip of quarters
-// moving it, the month it counts people in, and that month's heading.
+// Tests for the grid of months, as Capacity's People tab shows it: the strip of quarters moving it,
+// the month it counts people in, and that month's heading.
 
 import { MantineProvider } from "@mantine/core";
 import {
@@ -15,16 +15,21 @@ import {
 } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MonthGrid, monthGridCount, useViewMonths } from "./month-grid.tsx";
+import {
+  MonthGrid,
+  monthGridCount,
+  peopleCounting,
+  useViewMonths,
+} from "./month-grid.tsx";
 import type { SidePanel } from "./side-panel.tsx";
 import { emptyView, type View } from "./table-view.ts";
 import {
   type PersonMonths,
   readOnlyMonthActions,
   teamMonthRecords,
-  teamMonthsTable,
 } from "./team-months.tsx";
-import { openPage } from "./test-feature-teams.tsx";
+import { grid as allocationsGrid, openAllocations } from "./test-capacity.tsx";
+import { teamsTable } from "./test-month-grid.tsx";
 import {
   fictionalTeamMonths,
   gridNow,
@@ -80,7 +85,8 @@ describe("the strip of quarters", () => {
   let opened = 0;
   const atMonth = (index: number) => opened + (index - openedAt) * columnWidth;
   const openStrip = async () => {
-    const grid = await openPage();
+    openAllocations();
+    const grid = await allocationsGrid();
     opened = scroller(grid).scrollLeft;
     return grid;
   };
@@ -335,7 +341,8 @@ describe("a grid of months that doesn't hold today", () => {
         <OpenedGrid
           what="the months"
           reads={[]}
-          table={teamMonthsTable(fictionalTeamMonths, gridNow, undefined)}
+          table={teamsTable(fictionalTeamMonths, gridNow, undefined)}
+          counting={peopleCounting}
           records={teamMonthRecords(fictionalTeamMonths)}
           actions={readOnlyMonthActions}
           canEdit={false}
@@ -451,15 +458,15 @@ describe("a month grid's count", () => {
 
   it("counts only the people employed in the month and the planned hires expected by then", () => {
     expect([
-      monthGridCount("2026-12", rows),
-      monthGridCount("2027-01", rows),
+      monthGridCount("2026-12", rows, undefined, peopleCounting),
+      monthGridCount("2027-01", rows, undefined, peopleCounting),
     ]).toEqual(["Dec 2026: 2 people", "Jan 2027: 1 person, 1 planned hire"]);
   });
 
   it("keeps a row the filter shows out of a month it isn't employed in", () => {
     expect([
-      monthGridCount("2026-12", rows, [leaving]),
-      monthGridCount("2027-01", rows, [leaving]),
+      monthGridCount("2026-12", rows, [leaving], peopleCounting),
+      monthGridCount("2027-01", rows, [leaving], peopleCounting),
     ]).toEqual(["Dec 2026: 1 of 2 people", "Jan 2027: 0 of 1 person"]);
   });
 });
@@ -482,9 +489,9 @@ describe("a panel opening beside the grid", () => {
   };
   const range = { from: "2026-03", to: "2028-02" };
   const records = teamMonthRecords(fictionalTeamMonths);
-  // The Feature teams table, counting each row it draws, by the record drawn.
+  // A teams table, counting each row it draws, by the record drawn.
   const drawn = vi.fn();
-  const base = teamMonthsTable(fictionalTeamMonths, gridNow, [
+  const base = teamsTable(fictionalTeamMonths, gridNow, [
     { id: "p-blair", name: "Blair Fictional" },
   ]);
   const table: typeof base = {
@@ -512,6 +519,7 @@ describe("a panel opening beside the grid", () => {
         what="the months"
         reads={[]}
         table={table}
+        counting={peopleCounting}
         records={records}
         actions={readOnlyMonthActions}
         canEdit={false}

@@ -1,0 +1,15 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Gives the Feature Lead starting role View Configuration, since a feature's team size, and so
+-- whether it is short or over, needs the planning settings, and words its description to say so,
+-- only where the role still has the description Fathom gave it.
+
+INSERT INTO "fathom"."role_permissions" ("role_id", "permission")
+SELECT "id", 'configuration:view' FROM "fathom"."roles"
+WHERE "key" = 'feature-lead'
+ON CONFLICT DO NOTHING;
+--> statement-breakpoint
+UPDATE "fathom"."roles"
+SET "description" = 'Sees the plan, people''s General details and the planning settings, edits features and estimates, and edits feature teams and which team each feature has.'
+WHERE "key" = 'feature-lead'
+  AND "description" = 'Sees the plan and people''s General details, edits features and estimates, and edits feature teams and which team each feature has.';

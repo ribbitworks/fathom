@@ -6,7 +6,6 @@
 import { changeHistoryViews, type Permission } from "./access.ts";
 import {
   allocationsGridPermissions,
-  featureTeamsTabPermissions,
   type ClassAccess,
   type ClassifiedView,
   seesView,
@@ -41,25 +40,23 @@ export const opensWith = (needs: PageNeeds, access: ClassAccess) =>
       (view === undefined || seesView(view, access)),
   );
 
-export const capacityModeNames = ["feature-teams", "allocations"] as const;
+export const capacityModeNames = ["people", "features"] as const;
 
 export type CapacityMode = (typeof capacityModeNames)[number];
 
 const [allocationsOpening, ...allocationsOthers] = allocationsGridPermissions;
-const [featureTeamsOpening] = featureTeamsTabPermissions;
 
-// Allocations also needs what its grid reads, the feature teams' months and the org chart's planned
-// hires, with the Personal details they need.
+// Both tabs read the allocations, with the feature teams' months and the org chart's planned hires,
+// and the Personal details they need.
+const allocationsNeed: PageNeed = {
+  permission: allocationsOpening,
+  with: allocationsOthers,
+  view: "allocations",
+};
+
 export const capacityModeNeeds: Record<CapacityMode, PageNeed> = {
-  "feature-teams": {
-    permission: featureTeamsOpening,
-    view: "featureAssignments",
-  },
-  allocations: {
-    permission: allocationsOpening,
-    with: allocationsOthers,
-    view: "allocations",
-  },
+  people: allocationsNeed,
+  features: allocationsNeed,
 };
 
 // The pages that need a permission; every other page, such as Help, is open to everyone signed in.

@@ -51,7 +51,7 @@ const worksShown = (row: AllocationRow) =>
       side === undefined
         ? []
         : [...side.allocated.values()].flatMap((lines) =>
-            lines.map(({ workId }) => workId),
+            lines.map(({ key }) => key),
           ),
     ),
   );

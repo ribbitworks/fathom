@@ -327,18 +327,18 @@ export const overviewJobs: readonly JobTag[] = [
     title: "Staff the Feature Teams",
     area: "Capacity",
     needs: ["feature-teams:edit"],
-    place: on("Capacity", "Feature teams"),
+    place: on("Capacity", "Features"),
     help: ["engineering-manager", "workforce-administrator", "feature-lead"],
     tasks: [
       {
         title: "Put Someone on a Team",
         needs: ["allocations:edit"],
-        place: on("Capacity", "Allocations"),
+        place: on("Capacity", "People"),
         help: ["engineering-manager"],
       },
       {
         title: "Check Who Is on a Team",
-        place: on("Capacity", "Feature teams"),
+        place: on("Capacity", "Features"),
         help: ["workforce-administrator"],
       },
       {
@@ -380,11 +380,11 @@ export const overviewJobs: readonly JobTag[] = [
     tasks: [
       {
         title: "See Who Is on Each Feature Team",
-        place: on("Capacity", "Feature teams"),
+        place: on("Capacity", "Features"),
       },
       {
         title: "See What Each Person Works On",
-        place: on("Capacity", "Allocations"),
+        place: on("Capacity", "People"),
       },
     ],
   },
@@ -392,17 +392,17 @@ export const overviewJobs: readonly JobTag[] = [
     title: "Check Who Is Over or Under Allocated",
     area: "Capacity",
     needs: ["allocations:view"],
-    place: on("Capacity", "Allocations"),
+    place: on("Capacity", "People"),
     help: ["engineering-manager"],
     tasks: [
       {
         title: "Group by Feature Team",
-        place: on("Capacity", "Allocations"),
+        place: on("Capacity", "People"),
         help: ["engineering-manager", "project-manager"],
       },
       {
         title: "Show Only Who Is Over or Under",
-        place: on("Capacity", "Allocations"),
+        place: on("Capacity", "People"),
       },
     ],
   },

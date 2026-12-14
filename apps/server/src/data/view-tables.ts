@@ -132,12 +132,9 @@ const viewTables: Record<FixedViewTable, ViewTableRules> = {
   "release-streams": generalTable(pageNeeds.releases),
   lists: generalTable(pageNeeds.lists),
   // Capacity's tabs, each a table of its own but Settings, which keeps no view.
-  "feature-assignments": {
-    ...generalTable([capacityModeNeeds["feature-teams"]]),
-    groupingNeeds: byManager,
-  },
+  "feature-assignments": generalTable([capacityModeNeeds.features]),
   capacity: {
-    ...generalTable([capacityModeNeeds.allocations]),
+    ...generalTable([capacityModeNeeds.people]),
     groupingNeeds: byManager,
   },
   "org-chart": generalTable(pageNeeds["org-chart"]),

@@ -281,7 +281,6 @@ export const capacityRoute = createRoute({
         }}
         byManager={seesView("groupingByManager", access)}
         groupsByWork={permissions.includes("configuration:view")}
-        seesHires={opensWith(pageNeeds["org-chart"], access)}
         allocates={
           permissions.includes("allocations:edit") &&
           permissions.includes("personal:view")
@@ -605,10 +604,15 @@ export const projectsRoute = createRoute({
   },
 });
 
-// Feature assignments' old address, as a saved link may have it, opens its tab on Capacity with the
-// same view, or Allocations for its old Allocations mode.
+// Feature assignments' old address, as a saved link may have it, opens Features on Capacity with the
+// same view, or People for its old Allocations mode.
 const featureAssignmentsSearch = viewSearchSchema.extend({
-  mode: z.literal("allocations").optional().catch(undefined),
+  // Read again once read, so it takes the name it is read as too.
+  mode: z
+    .enum(["allocations", "people"])
+    .transform(() => "people" as const)
+    .optional()
+    .catch(undefined),
 });
 
 export const featureAssignmentsRoute = createRoute({
@@ -619,7 +623,7 @@ export const featureAssignmentsRoute = createRoute({
     // eslint-disable-next-line @typescript-eslint/only-throw-error -- the router's way to redirect
     throw redirect({
       to: "/capacity",
-      search: { ...shown, mode: mode ?? "feature-teams" },
+      search: { ...shown, mode: mode ?? "features" },
       replace: true,
     });
   },

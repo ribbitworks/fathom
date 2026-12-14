@@ -28,6 +28,8 @@ import {
   monthCount,
   peopleAndHires,
   peopleAndHiresInGroup,
+  peopleKinds,
+  type RowKinds,
 } from "./people-rows.ts";
 import { type TableScroll, useTableScroll } from "./grid-layout.ts";
 import { RecordGrid } from "./record-grid.tsx";
@@ -49,7 +51,7 @@ import {
   quarterPeriod,
   quarterSteps,
 } from "./month-strip.ts";
-import type { MonthRow } from "./team-months.tsx";
+import type { GridRow, MonthRow } from "./team-months.tsx";
 import type { GridExportAccess } from "./month-grid-export.ts";
 import { quarterWords, stillChosen, TimelineStrip } from "./timeline-strip.tsx";
 
@@ -173,7 +175,7 @@ const noFields: [] = [];
 const noOrder: [] = [];
 const noLists: [] = [];
 
-export function MonthGrid<Rec extends MonthRow>({
+export function MonthGrid<Rec extends GridRow>({
   what,
   reads,
   table,
@@ -192,7 +194,10 @@ export function MonthGrid<Rec extends MonthRow>({
   panels,
   approves,
   exported,
+  counting,
 }: {
+  // What the grid's count counts, such as people and planned hires.
+  counting: GridCounting<Rec>;
   // What an export of the grid holds and is recorded as; a grid without it offers no export.
   exported?: RecordTable<Rec, CellChange, CellChange>["exported"];
   // The kinds of draft the reader's role approves and rejects, offered from each row's menu and the
@@ -230,16 +235,21 @@ export function MonthGrid<Rec extends MonthRow>({
       table === undefined
         ? undefined
         : {
-            ...countedAsPeople(table),
+            ...countedBy(table, counting),
             ...(exported === undefined ? {} : { exported }),
           },
-    [table, exported],
+    [table, exported, counting],
   );
   const count = useCallback(
     (rows: readonly Rec[], shown?: readonly Rec[]) => (
-      <CountInView rows={rows} shown={shown} month={countedMonth} />
+      <CountInView
+        rows={rows}
+        shown={shown}
+        month={countedMonth}
+        counting={counting}
+      />
     ),
-    [countedMonth],
+    [countedMonth, counting],
   );
   // Kept the same, as is the strip above, so the table needn't be drawn again whenever the page is,
   // as when a panel opens beside it.
@@ -305,48 +315,66 @@ export function MonthGrid<Rec extends MonthRow>({
   );
 }
 
-// Both grids count people and planned hires alike.
-function countedAsPeople<Rec extends MonthRow>(
+// What a grid counts: two kinds of row, the second picked out, and the rows counted in a month.
+export interface GridCounting<Rec> {
+  kinds: RowKinds;
+  isSecond: (row: Rec) => boolean;
+  inMonth: (row: Rec, month: string) => boolean;
+}
+
+// People and planned hires alike: those employed in the month and the planned hires expected by
+// then.
+export const peopleCounting: GridCounting<
+  Pick<MonthRow, "outside" | "plannedHire">
+> = {
+  kinds: peopleKinds,
+  isSecond: (row) => row.plannedHire === true,
+  inMonth: (row, month) => !row.outside.has(month),
+};
+
+function countedBy<Rec extends GridRow>(
   table: RecordTable<Rec, CellChange, CellChange>,
+  { kinds, isSecond }: GridCounting<Rec>,
 ): RecordTable<Rec, CellChange, CellChange> {
   return {
     ...table,
-    countKinds: peopleAndHires((row: Rec) => row.plannedHire === true),
-    countInGroup: peopleAndHiresInGroup((row: Rec) => row.plannedHire === true),
+    countKinds: peopleAndHires(isSecond, kinds),
+    countInGroup: peopleAndHiresInGroup(isSecond, kinds),
   };
 }
 
-type Counted = Pick<MonthRow, "outside" | "plannedHire">;
-
-// What both grids count in a month: the people employed then and the planned hires expected by
-// then, of all the rows and, while something narrows them, of those shown, as the rows stay put
-// while the month changes.
-export function monthGridCount(
+// What a grid counts in a month, of all the rows and, while something narrows them, of those shown,
+// as the rows stay put while the month changes.
+export function monthGridCount<Rec>(
   month: string,
-  rows: readonly Counted[],
-  shown?: readonly Counted[],
+  rows: readonly Rec[],
+  shown: readonly Rec[] | undefined,
+  { kinds, isSecond, inMonth }: GridCounting<Rec>,
 ): string {
-  const inMonth = (some: readonly Counted[]) =>
-    some.filter((row) => !row.outside.has(month));
+  const counted = (some: readonly Rec[]) =>
+    some.filter((row) => inMonth(row, month));
   return monthCount(
     formatMonth(month),
-    (row: Counted) => row.plannedHire === true,
-    inMonth(rows),
-    shown === undefined ? undefined : inMonth(shown),
+    isSecond,
+    counted(rows),
+    shown === undefined ? undefined : counted(shown),
+    kinds,
   );
 }
 
-function CountInView({
+function CountInView<Rec>({
   rows,
   shown,
   month,
+  counting,
 }: {
-  rows: readonly MonthRow[];
-  shown?: readonly MonthRow[] | undefined;
+  rows: readonly Rec[];
+  shown?: readonly Rec[] | undefined;
   month: ValueStore<string, string>;
+  counting: GridCounting<Rec>;
 }) {
   const counted = useSyncExternalStore(month.subscribe, month.get);
-  return monthGridCount(counted, rows, shown);
+  return monthGridCount(counted, rows, shown, counting);
 }
 
 // Where each month's column is in the table, from its heading.

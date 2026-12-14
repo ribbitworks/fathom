@@ -50,7 +50,7 @@ import {
 } from "./allocation-months.tsx";
 import {
   allocatableIn,
-  allocatedWork,
+  namedWork,
   employmentAhead,
   warned,
   allocationMonthRecords,
@@ -62,6 +62,7 @@ import { allocatedToGrouping } from "./allocation-groups.ts";
 import {
   MonthGrid,
   type MonthGridProps,
+  peopleCounting,
   useViewMonths,
 } from "./month-grid.tsx";
 import { useSavedViews } from "./saved-views.tsx";
@@ -263,7 +264,7 @@ export function CapacityAllocations({
         ? undefined
         : allocationMonthsTable({
             teamMonths: sources.teamMonths,
-            works: allocatedWork(sources.allocations),
+            works: namedWork(sources.allocations),
             allocations: sources.allocations.allocations,
             managers: byManager
               ? monthManagers(sources.teamMonths, sources.chart)
@@ -741,7 +742,12 @@ export function CapacityAllocations({
   );
   const { dataClasses, seesHiringPlan } = exportAccess;
   const exported = useMemo(
-    () => monthGridExport("allocations", { dataClasses, seesHiringPlan }),
+    () =>
+      monthGridExport<AllocationRow>(
+        "allocations",
+        { dataClasses, seesHiringPlan },
+        (rows) => rows.some(({ plannedHire }) => plannedHire),
+      ),
     [dataClasses, seesHiringPlan],
   );
   return (
@@ -749,6 +755,7 @@ export function CapacityAllocations({
       <ReadsAllocatableWork allocates={allocates} />
       <MonthGrid
         what="the allocations"
+        counting={peopleCounting}
         exported={exported}
         reads={[monthsRead, allocationsRead, chartRead]}
         table={deciding.table}

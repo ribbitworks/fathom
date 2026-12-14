@@ -228,25 +228,25 @@ describe("saved views' changes in the change history", () => {
     ).toBe(403);
   });
 
-  it("keeps a view grouped by manager on Capacity's Feature teams from readers without the data it needs", async () => {
-    const maker = await test.signedIn([
+  it("keeps a view grouped by manager on Capacity's People from readers without the data it needs", async () => {
+    const capacityReader = [
+      "allocations:view",
       "feature-teams:view",
+      "people:view",
       "personal:view",
+    ] as const;
+    const maker = await test.signedIn([
+      ...capacityReader,
       "confidential:view",
-      "feature-teams:edit",
+      "allocations:edit",
     ]);
-    const reader = await test.signedIn(["feature-teams:view", "personal:view"]);
+    const reader = await test.signedIn([...capacityReader]);
     const { changeSetId } = (
-      await test.request(
-        maker.cookie,
-        "POST",
-        "/api/views/feature-assignments",
-        {
-          name: "Assignments by manager",
-          scope: "shared",
-          definition: { grouping: "manager" },
-        },
-      )
+      await test.request(maker.cookie, "POST", "/api/views/capacity", {
+        name: "People by manager",
+        scope: "shared",
+        definition: { grouping: "manager" },
+      })
     ).json<{ changeSetId: string }>();
     expect(await entryFor(maker.cookie, changeSetId)).toBeDefined();
     expect(await entryFor(reader.cookie, changeSetId)).toBeUndefined();

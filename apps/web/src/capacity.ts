@@ -14,9 +14,14 @@ import {
 } from "@fathom/shared";
 import { z } from "zod";
 
-// An address from before Allocations was named so opens it.
+// Addresses from before the tabs were named for their rows open the tab that took each one's place.
+const formerModes = new Map<unknown, CapacityMode>([
+  ["allocations", "people"],
+  ["feature-teams", "features"],
+]);
+
 export const capacityModeSchema = z.preprocess(
-  (mode) => (mode === "people" ? "allocations" : mode),
+  (mode) => formerModes.get(mode) ?? mode,
   z.enum(capacityModeNames),
 );
 
@@ -26,8 +31,8 @@ export const settingsMode = "settings";
 
 // Each tab's table, whose views it keeps.
 export const capacityTables = {
-  "feature-teams": "feature-assignments",
-  allocations: "capacity",
+  people: "capacity",
+  features: "feature-assignments",
 } as const satisfies Record<CapacityMode, ViewTable>;
 
 export type CapacityGridMode = keyof typeof capacityTables;
@@ -37,14 +42,14 @@ export const capacityTabChoices: Record<
   CapacityMode,
   readonly (keyof typeof allocationsViewChoices.shape)[]
 > = {
-  "feature-teams": [],
-  allocations: allocationsViewChoices.keyof().options,
+  people: allocationsViewChoices.keyof().options,
+  features: [],
 };
 
 // The grid tab each table is shown on; none for another page's table.
 const capacityModesOfTables: Partial<Record<ViewTable, CapacityGridMode>> = {
-  [capacityTables["feature-teams"]]: "feature-teams",
-  [capacityTables.allocations]: "allocations",
+  [capacityTables.people]: "people",
+  [capacityTables.features]: "features",
 };
 
 export const capacityModeOfTable = (

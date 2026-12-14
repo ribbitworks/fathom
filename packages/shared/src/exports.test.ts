@@ -140,7 +140,7 @@ describe("fixedClassesOf", () => {
 describe("isMonthGridTable", () => {
   it("is true only of Capacity's month grids", () => {
     expect(
-      ["allocations", "feature-teams", "people"].map(isMonthGridTable),
+      ["allocations", "capacity-features", "people"].map(isMonthGridTable),
     ).toEqual([true, true, false]);
   });
 });

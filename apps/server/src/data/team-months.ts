@@ -67,7 +67,7 @@ export async function readTeamMonths(
   { from, to }: MonthRange,
 ): Promise<TeamMonths> {
   requirePermission(actor, "feature-teams:view");
-  requireView(actor, "featureAssignments");
+  requireView(actor, "allocations");
   const today = await readToday(database);
   const read: TeamMonthsRead = await database.transaction(
     async (transaction) => ({
