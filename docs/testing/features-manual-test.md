@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/features.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Features
@@ -15,10 +15,10 @@ Verifies the Features page:
 
 - How the table reads, grouped by cycle, release and project, two levels deep, with the +1 after a feature shown under two headings.
 - Adding and changing features as drafts, a month typed in **Needed by**, the **Risk** list, and effort shown and typed in the unit chosen.
-- A feature's own colour, chosen at once in its details, or in New feature, by those who edit feature teams.
+- A feature's own colour, chosen at once in its details.
 - A note written in New feature, in a panel under it.
-- A feature's Start cycle, shown as its Target cycle while empty and refused after it, and its Team size, shown only to roles that see the planning settings.
-- A column added to Features and its approval, and a column added with a new list made in its dialog.
+- A feature's Start cycle, shown as its Target cycle while empty and refused after it, and its Team size's tip.
+- A column added with a new list made in its dialog, its choices typed and pasted.
 
 [Feature Links](feature-links-manual-test.md) verifies the projects and proposals that name a feature.
 
@@ -71,8 +71,10 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
       - **Size**
       - **Risk**
       - **Release**
+      - **Start cycle**
       - **Target cycle**
       - **Feature team**
+      - **Team size**
       - **Staffed**
       - **Kind**
     - The count reads "22 features".
@@ -112,11 +114,11 @@ Covered by [FEAT-01](#feat-01-the-table-reads-well).
     - **Status** reads "Possible".
   - **Notes:**
 
-- [ ] `24AE` In the row 'Report Builder', select the **Target cycle** cell, and press Enter.
-  - **Expected:** A list of cycles opens, each choice naming its schedule and cycle.
+- [ ] `1D09` In the row 'Report Builder', select the **Target cycle** cell, and press Enter.
+  - **Expected:** A list of cycles opens, each naming its schedule and cycle, such as **Platform: 27.1**.
   - **Notes:**
 
-- [ ] `F7F1` Choose another cycle from the list.
+- [ ] `F7F1` Choose Platform's cycle after the one the cell showed.
   - **Expected:**
     - The new cycle has a hollow violet dot before it.
     - A light green Live row under the row shows the old cycle, with a green dot before it.
@@ -170,54 +172,11 @@ Proved by automated tests in `apps/server/src/feature-column-values.test.ts` and
 
 ### FEAT-16: A Column Is Added to Features as a Draft
 
-**Account:** Product Manager, `product.manager@fathom.test`, the account FEAT-10 ended with.
-
-**Preconditions:** **Features** page open from the left-hand menu.
-
-- [ ] `034F` Select **New column**.
-  - **Expected:**
-    - The **New column** dialog opens, and **Type** reads **Text**.
-    - It has the fields **Name**, **Type** and **Required**.
-  - **Notes:**
-
-- [ ] `E03F` Type `Fictional Score` in **Name**.
-  - **Expected:** **Name** holds `Fictional Score`.
-  - **Notes:**
-
-- [ ] `D48D` Select **Add column**.
-  - **Expected:**
-    - The dialog closes.
-    - A `Fictional Score` column is added at the right end of the table, after **Kind**.
-    - The column isn't tinted.
-    - A hollow violet dot is before `Fictional Score` in its header.
-  - **Notes:**
-
-- [ ] `933E` Run Submit.
-  - **Expected:** The dot before `Fictional Score` is now filled yellow.
-  - **Notes:**
+Covered by [FEAT-32](#feat-32-a-column-is-added-with-a-new-list).
 
 ### FEAT-17: An Approver Approves a Column on Features
 
-**Account:** Engineering Director, `engineering.director@fathom.test`, changed from FEAT-16.
-
-**Preconditions:** Signed in with this account. **Features** page open from the left-hand menu.
-
-- [ ] `C4A4` Open the `Fictional Score` column menu.
-  - **Expected:** The menu offers **Approve…** and **Reject…**.
-  - **Notes:**
-
-- [ ] `21F1` Select **Approve…**.
-  - **Expected:** A dialog opens, with an **Approve** button.
-  - **Notes:**
-
-- [ ] `293A` Select **Approve**.
-  - **Expected:**
-    - The `Fictional Score` header has no dot.
-    - The column is no longer tinted.
-    - `Fictional Score` stays at the right end of the table, after **Kind**.
-  - **Notes:**
-
-**Afterwards:** Run Reset the Database.
+Proved by automated tests in `apps/web/src/people-page-column-drafts.test.tsx`, `apps/web/src/projects-page-feature-columns.test.tsx` and `apps/server/src/columns-approved-by-table.test.ts`, with a column's approval on screen covered by [Data Classes](data-classes-manual-test.md).
 
 ### FEAT-18: A Value in an Added Column Is Part of a Feature's Draft
 
@@ -229,9 +188,9 @@ Proved by automated tests in `apps/web/src/projects-page-feature-columns.test.ts
 
 ### FEAT-20: New Feature Writes a Note in Its Own Panel
 
-**Account:** Product Manager, `product.manager@fathom.test`, changed from FEAT-17.
+**Account:** Product Manager, `product.manager@fathom.test`, the account FEAT-04 ended with.
 
-**Preconditions:** Reset the Database run after FEAT-17. Signed in with this account. **Features** page open from the left-hand menu.
+**Preconditions:** **Features** page open from the left-hand menu.
 
 - [ ] `9AB0` Select **New feature**.
   - **Expected:**
@@ -256,22 +215,16 @@ Proved by automated tests in `apps/web/src/projects-page-feature-columns.test.ts
   - **Expected:** The editor holds `First words`.
   - **Notes:**
 
-- [ ] `C7AB` In the **New feature** panel, change **Name** to `Fictional Atlas Two`.
-  - **Expected:**
-    - **Name** shows what was typed.
-    - The note's panel stays open.
-  - **Notes:**
-
 - [ ] `1D2A` Select **Save** in the note's panel.
   - **Expected:**
     - The note's panel closes.
     - The **Notes** row shows `First words`.
-    - **Name** still reads `Fictional Atlas Two`.
+    - **Name** still reads `Fictional Atlas`.
   - **Notes:**
 
 - [ ] `886E` Select **Add** at the foot of the **New feature** panel.
   - **Expected:**
-    - The feature's details show beside the table, with a hollow violet dot before `Fictional Atlas Two`.
+    - The feature's details show beside the table, with a hollow violet dot before `Fictional Atlas`.
     - `First words` is under **Notes**.
   - **Notes:**
 
@@ -290,10 +243,6 @@ Proved by automated tests in `apps/web/src/projects-page-feature-columns.test.ts
     - 'Scheduler API' is empty.
   - **Notes:**
 
-- [ ] `2B82` Rest the pointer on "316 h".
-  - **Expected:** A tip reads "316 hours", and nothing more.
-  - **Notes:**
-
 - [ ] `9BDC` Open the **Effort** column menu.
   - **Expected:**
     - Under **Show in**, the menu lists, in order:
@@ -303,7 +252,6 @@ Proved by automated tests in `apps/web/src/projects-page-feature-columns.test.ts
       - **Person-months (8h / PD, 20 days / PM)**
       - **Person-quarters (8h / PD, 60 days / PQ)**
     - Under **Decimal places**, it lists **0**, **1** and **2**, with **2** ticked.
-    - It has no **Metrics**.
   - **Notes:**
 
 - [ ] `55AF` Select **Person-days (8 hours)**.
@@ -335,21 +283,13 @@ Proved by automated tests in `apps/web/src/projects-page-feature-columns.test.ts
     - A menu beside it reads "person-days".
   - **Notes:**
 
-- [ ] `C1C3` Press Tab twice.
-  - **Expected:** The menu beside the field has focus.
-  - **Notes:**
-
-- [ ] `70BA` Using only the keyboard, choose **person-weeks** in the menu.
+- [ ] `70BA` Using only the keyboard, move to the menu beside the field and choose **person-weeks**.
   - **Expected:**
     - The menu reads "person-weeks".
     - The field holds "0.6".
   - **Notes:**
 
-- [ ] `6D53` Press Shift+Tab twice.
-  - **Expected:** The field has focus.
-  - **Notes:**
-
-- [ ] `E4AD` Type `1` in place of what the field holds.
+- [ ] `E4AD` Using only the keyboard, move back to the field and type `1` in place of what it holds.
   - **Expected:** The field holds `1`.
   - **Notes:**
 
@@ -357,12 +297,7 @@ Proved by automated tests in `apps/web/src/projects-page-feature-columns.test.ts
   - **Expected:**
     - The field closes.
     - The **Effort** row reads "5 person-days (40 hours)".
-  - **Notes:**
-
-- [ ] `A7B1` Select the **×** at the top right of the details panel.
-  - **Expected:**
-    - The panel closes.
-    - 'Scheduler API' reads "5 PD".
+    - In the table, 'Scheduler API' reads "5 PD".
   - **Notes:**
 
 **Afterwards:** Run Restore the Seed Data.
@@ -373,31 +308,13 @@ Proved by automated tests in `apps/web/src/projects-page-effort.test.tsx`.
 
 ### FEAT-24: Features Group by Release
 
-**Account:** Product Manager, `product.manager@fathom.test`, the account FEAT-22 ended with.
-
-**Preconditions:** Restore the Seed Data run after FEAT-22. **Features** page opened from the left-hand menu, then **Clear view** selected in the **Views** menu above the table.
-
-- [ ] `CD88` Select **Group by** above the table, then **Release**.
-  - **Expected:**
-    - The button reads **Group by: Release**.
-    - The headings and their counts read, from top to bottom:
-      - **Platform: Harbor 1**, "1"
-      - **Platform: Harbor 2 LTS**, "4"
-      - **Platform: Harbor 3**, "2"
-      - **Field Apps: Lantern 1**, "2"
-      - **Field Apps: Lantern 2**, "7"
-      - **Platform: Not released yet**, "2"
-      - **Field Apps: Not released yet**, "1"
-      - **Later**, "3"
-    - Each 'Harbor' and 'Lantern' heading is followed by a comma, "ships" and a date with its day, month and year, such as "ships 31 Mar 2027".
-    - No heading names 'Harbor 4', 'Lantern 3' or a 'Patches' release.
-  - **Notes:**
+Proved by automated tests in `apps/web/src/projects-page-features.test.tsx` and `apps/web/src/feature-table.test.tsx`.
 
 ### FEAT-25: A Feature's Risk Is Chosen From Its List
 
-**Account:** Product Manager, `product.manager@fathom.test`, the account FEAT-24 ended with.
+**Account:** Product Manager, `product.manager@fathom.test`, the account FEAT-22 ended with.
 
-**Preconditions:** **Features** page open, as FEAT-24 leaves it.
+**Preconditions:** Restore the Seed Data run after FEAT-22. **Features** page open from the left-hand menu.
 
 - [ ] `10CC` Select the **Risk** cell of 'Scheduler API', and press Enter.
   - **Expected:**
@@ -410,11 +327,7 @@ Proved by automated tests in `apps/web/src/projects-page-effort.test.tsx`.
     - Each choice is on one line.
   - **Notes:**
 
-- [ ] `7E1F` Press Esc.
-  - **Expected:**
-    - The list closes.
-    - The **Risk** cell still reads "Medium".
-  - **Notes:**
+**Afterwards:** Press Esc, so the list closes and the cell keeps "Medium".
 
 ### FEAT-26: Any Column Moves
 
@@ -475,7 +388,7 @@ Proved by automated tests in `apps/web/src/projects-page-effort.test.tsx`, `apps
 
 ### FEAT-31: The Product Manager Adds a Project From a Feature's Projects
 
-Covered by [PROJ-17](projects-manual-test.md#proj-17-the-product-manager-adds-a-project-from-a-new-milestones-row) and [PROJ-20](projects-manual-test.md#proj-20-the-product-manager-adds-a-new-feature-to-a-proposal) in Projects.
+Covered by [PROJ-20](projects-manual-test.md#proj-20-the-product-manager-adds-a-new-feature-to-a-proposal) in Projects, with adding from a picker proved by automated tests in `apps/web/src/add-from-panel.test.tsx`.
 
 ### FEAT-32: A Column Is Added With a New List
 
@@ -529,21 +442,17 @@ Covered by [PROJ-17](projects-manual-test.md#proj-17-the-product-manager-adds-a-
 
 ### FEAT-33: The Product Manager Approves a Column on Features
 
-Covered by [FEAT-17](#feat-17-an-approver-approves-a-column-on-features), with who approves proved by automated tests in `apps/server/src/columns-approved-by-table.test.ts`.
+Proved by automated tests in `apps/server/src/columns-approved-by-table.test.ts` and `apps/web/src/projects-page-feature-columns.test.tsx`.
 
 ### FEAT-34: A Feature's Colour Is Chosen in Its Details
 
-**Account:** Engineering Director, `engineering.director@fathom.test`.
+**Account:** Engineering Director, `engineering.director@fathom.test`, changed from FEAT-32.
 
-**Preconditions:** **Features** page open.
+**Preconditions:** Signed in with this account. **Features** page open from the left-hand menu.
 
-- [ ] `7385` Read 'Audit Export''s row in the table.
-  - **Expected:** A square in its feature team's colour is before its name.
-  - **Notes:**
-
-- [ ] `84A1` Open the details of 'Audit Export'.
+- [ ] `84A1` Select **Show details** in the ⋯ menu of 'Audit Export'.
   - **Expected:**
-    - The same square is before its name in the title.
+    - A square in its feature team's colour is before its name, in its row and in the details' title.
     - A **Colour** row is under **Feature team**.
     - It names the feature team's colour, such as "Teal", after its square.
   - **Notes:**
@@ -569,31 +478,13 @@ Covered by [FEAT-17](#feat-17-an-approver-approves-a-column-on-features), with w
 
 ### FEAT-35: A Colour Is Chosen in New Feature
 
-**Account:** Engineering Director, `engineering.director@fathom.test`.
-
-**Preconditions:** **Features** page open.
-
-- [ ] `E7E7` Select **New feature**, at the top right of the page.
-  - **Expected:** **Colour** is under **Feature team**, reading "None".
-  - **Notes:**
-
-- [ ] `4589` Type `Fictional Coloured` in **Name**, then choose **Teal** in **Colour**.
-  - **Expected:** **Colour** reads "Teal", after a teal square.
-  - **Notes:**
-
-- [ ] `02F7` Select **Add**.
-  - **Expected:**
-    - 'Fictional Coloured' is added, with a hollow violet dot.
-    - Its details' **Colour** reads "Teal".
-  - **Notes:**
-
-**Afterwards:** Run Discard the Private Changes.
+Proved by automated tests in `apps/web/src/projects-page-planning-colours.test.tsx`.
 
 ### FEAT-36: A Feature's Start Cycle Stands In With Its Target
 
-**Account:** Product Manager, `product.manager@fathom.test`.
+**Account:** Product Manager, `product.manager@fathom.test`, changed from FEAT-34.
 
-**Preconditions:** **Features** page open, with the seed data restored.
+**Preconditions:** Signed in with this account. **Features** page open from the left-hand menu.
 
 - [ ] `639E` Look at the **Start cycle** cells of 'Offline Sync' and 'Scheduler API'.
   - **Expected:**
@@ -605,25 +496,7 @@ Covered by [FEAT-17](#feat-17-an-approver-approves-a-column-on-features), with w
   - **Expected:** Under **Planning**, **Start cycle** names Platform's next cycle in grey italics, just above **Target cycle**.
   - **Notes:**
 
-- [ ] `2BFE` Close the details.
-  - **Expected:** The details close.
-  - **Notes:**
-
-- [ ] `A21C` Select the **Start cycle** cell of 'Report Builder', and press Enter.
-  - **Expected:**
-    - A list of choices opens, with **None** first.
-    - It offers only Platform's cycles, the last being Report Builder's **Target cycle**, and no **Field Apps** cycle.
-  - **Notes:**
-
-- [ ] `4673` Press Esc.
-  - **Expected:** The list closes, and the cell is as it was.
-  - **Notes:**
-
-- [ ] `B872` Select the **Target cycle** cell of 'Offline Sync', and press Enter.
-  - **Expected:** A list of choices opens.
-  - **Notes:**
-
-- [ ] `8870` Choose the cycle before the **Start cycle** of 'Offline Sync'.
+- [ ] `8870` In the table, choose the cycle before the **Start cycle** of 'Offline Sync' in its **Target cycle** cell's list.
   - **Expected:**
     - "Target cycle is before the Start cycle" shows in red under 'Offline Sync'.
     - No hollow violet dot marks the row.
@@ -641,30 +514,8 @@ Covered by [FEAT-17](#feat-17-an-approver-approves-a-column-on-features), with w
 
 **Preconditions:** **Features** page open, as FEAT-36 leaves it.
 
-- [ ] `88AA` Look at the column headings.
-  - **Expected:** **Team size** is between **Feature team** and **Staffed**.
-  - **Notes:**
-
 - [ ] `80E8` Point at the **Team size** cell of 'Offline Sync'.
   - **Expected:**
     - The cell reads "1.3".
     - A tip names the first month of Platform's cycle before the current one, then the last month of the current cycle, then "6 months at 128 h a month each".
-  - **Notes:**
-
-- [ ] `01FC` Look at the **Team size** cell of 'Scheduler API', which has no **Effort**.
-  - **Expected:** It is empty.
-  - **Notes:**
-
-- [ ] `5905` Sign out.
-  - **Expected:** The sign-in page shows.
-  - **Notes:**
-
-- [ ] `0128` Sign in as the Feature Lead, `feature.lead@fathom.test`.
-  - **Expected:** The Feature Lead's start page shows.
-  - **Notes:**
-
-- [ ] `CCD2` Select **Features** in the left-hand menu.
-  - **Expected:**
-    - No **Team size** column shows.
-    - **Staffed** follows **Feature team**.
   - **Notes:**

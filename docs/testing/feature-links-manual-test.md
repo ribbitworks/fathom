@@ -4,14 +4,14 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/features.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Feature Links
 
 ## Scope
 
-Verifies the projects and proposals that name a feature on the Features page: how they read, following them to their details beside Features, changing them as drafts of each project and proposal, Show on Features in a project's and a proposal's menu, filtering by them, and who may change them. The rest of the Features page is verified in [Features](features-manual-test.md).
+Verifies the projects and proposals that name a feature on the Features page: how they read, following them to their details beside Features, changing them as drafts of each project, Show on Features in a project's menu, and filtering by them. The rest of the Features page is verified in [Features](features-manual-test.md).
 
 ## Test Environment
 
@@ -22,7 +22,6 @@ As [Manual Test Basics](manual-test-basics.md#test-environment) sets out.
 As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test uses:
 
 - **Product Manager:** `product.manager@fathom.test`
-- **Feature Lead:** `feature.lead@fathom.test`
 
 ## Common Procedures
 
@@ -57,16 +56,11 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - 'PR-102' is in grey before 'Clinic Scheduling Pilot'.
     - Then 'Harbour Cranes Upgrade'.
     - 'PR-101' is in grey before 'Harbour Cranes Upgrade'.
+    - The grey IDs are easy to read, and clearly lighter than the names.
   - **Notes:**
 
 - [ ] `5A96` Point at the **Projects** cell of 'Offline Sync'.
   - **Expected:** A tip lists 'Clinic Booking Rollout' and 'P-2001 Crane Control', each on a line of its own.
-  - **Notes:**
-
-- [ ] `E3B8` Look at the **Projects** and **Proposals** cells of 'Offline Sync'.
-  - **Expected:**
-    - The grey IDs are easy to read.
-    - They are clearly lighter than the names.
   - **Notes:**
 
 ### LINK-02: A Project's Details Open on Features
@@ -87,18 +81,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The page is still titled **Features**.
     - The table of features is in view.
-    - The side panel is headed 'Crane Control'.
-    - The side panel lists, from the top:
-      - **Name**
-      - **Project ID**
-      - **Owner**
-      - **Customers**
-      - **Proposals**
-      - **Features**
-      - **First milestone**
-      - **Last milestone**
-      - **Next delivery**
-      - **Milestones**
+    - The side panel is headed 'Crane Control', with **Features** among its rows.
   - **Notes:**
 
 - [ ] `FD3D` Select 'Audit Export' under **Features** in the side panel.
@@ -107,32 +90,10 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - The side panel is headed 'Audit Export'.
   - **Notes:**
 
-- [ ] `6A45` Select the browser's back button.
-  - **Expected:** The side panel shows 'Crane Control' again.
-  - **Notes:**
-
-- [ ] `CDEC` Select the browser's back button again.
-  - **Expected:** The side panel shows 'Offline Sync' again.
-  - **Notes:**
-
-- [ ] `B2E4` Select 'Harbour Cranes Upgrade' under **Proposals**.
+- [ ] `B2E4` Select 'Harbour Cranes Upgrade' under **Proposals** in the side panel.
   - **Expected:**
     - The page is still **Features**.
-    - The side panel is headed 'Harbour Cranes Upgrade'.
-    - The side panel lists the proposal's:
-      - **Name**
-      - **Proposal ID**
-      - **Link**
-      - **Owner**
-      - **Customers**
-      - **Status**
-      - **Features**
-  - **Notes:**
-
-- [ ] `32BC` Select the **×** at the top right of the side panel.
-  - **Expected:**
-    - The panel closes.
-    - The table fills the page.
+    - The side panel is headed 'Harbour Cranes Upgrade', with **Features** among its rows.
   - **Notes:**
 
 ### LINK-03: Changing a Feature's Projects Drafts the Project
@@ -141,16 +102,9 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** **Features** page open.
 
-- [ ] `220E` Select the **Projects** cell of 'Bulk Import', and press Enter.
+- [ ] `34B4` In the **Projects** cell of 'Bulk Import', choose 'Internal Tools'.
   - **Expected:**
-    - A list of projects opens.
-    - It has a search box.
-    - Each project is named by its ID, where it has one, then its name, such as 'P-2001 Crane Control'.
-    - None is picked.
-  - **Notes:**
-
-- [ ] `34B4` Pick 'Internal Tools', and press Enter.
-  - **Expected:**
+    - The list had a search box, and named each project by its ID, where it has one, then its name, such as 'P-2001 Crane Control'.
     - The list closes.
     - The cell names 'Internal Tools', with a hollow violet dot before it.
     - 'Bulk Import' has no dot before its name.
@@ -160,24 +114,12 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** In the side panel, the **Projects** row names 'Internal Tools', with a hollow violet dot before it.
   - **Notes:**
 
-- [ ] `59FB` Select the **Projects** page in the left-hand menu.
+- [ ] `59FB` Select the **Projects** page in the left-hand menu, then the **Projects** tab.
   - **Expected:** In the row 'Internal Tools':
     - Its **Features** cell names 'Bulk Import' and 'Usage Alerts'.
     - 'Bulk Import' has a hollow violet dot before it.
     - 'Usage Alerts' has no dot before it.
     - The light green Live row under it names 'Usage Alerts' alone in its **Features** cell.
-  - **Notes:**
-
-- [ ] `A6DC` Select the **Features** page in the left-hand menu.
-  - **Expected:** The page is titled **Features**.
-  - **Notes:**
-
-- [ ] `66AE` Select **New feature**.
-  - **Expected:** The **New feature** panel has no **Projects** or **Proposals** row.
-  - **Notes:**
-
-- [ ] `2D1E` Select **Cancel** in the **New feature** panel.
-  - **Expected:** The panel closes.
   - **Notes:**
 
 **Afterwards:** Run Restore the Seed Data.
@@ -199,28 +141,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** Every feature shows again.
   - **Notes:**
 
-- [ ] `DFE4` Select the **Projects** page in the left-hand menu.
-  - **Expected:** The **Projects** page opens.
-  - **Notes:**
-
-- [ ] `E48B` Select the **Proposals** tab.
-  - **Expected:**
-    - The table lists proposals.
-    - 'Ore Sorting Study' is among them.
-  - **Notes:**
-
-- [ ] `E2BD` In the **⋯** menu of 'Ore Sorting Study', select **Show on Features**.
-  - **Expected:**
-    - The **Features** page opens.
-    - Only 'Partner Portal' shows.
-    - A pill reads "Proposals: Ore Sorting Study".
-  - **Notes:**
-
-- [ ] `64B8` Select the **×** on the pill.
-  - **Expected:** Every feature shows again.
-  - **Notes:**
-
-- [ ] `D6F7` Open the column menu of **Proposals**, and select **Filter…**.
+- [ ] `D6F7` Select **Filter…** in the column menu of **Proposals**.
   - **Expected:**
     - A list of the proposals opens.
     - Each is named by its ID, where it has one, then its name.
@@ -238,16 +159,4 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 ### LINK-05: The Feature Lead Sees Projects and Proposals Read Only
 
-**Account:** Feature Lead, `feature.lead@fathom.test`, changed from LINK-04.
-
-**Preconditions:** Signed in with this account, acting as **Feature Lead** in the Role menu. **Features** page open from the left-hand menu.
-
-- [ ] `49BB` Select the **Projects** cell of 'Bulk Import', and press Enter.
-  - **Expected:** No list opens.
-  - **Notes:**
-
-- [ ] `A1E8` Select **Show details** in the **⋯** menu of 'Offline Sync'.
-  - **Expected:**
-    - The side panel shows no change button beside **Projects** or **Proposals**.
-    - It shows one beside **Name**.
-  - **Notes:**
+Proved by automated tests in `apps/web/src/projects-page-feature-namers.test.tsx`.

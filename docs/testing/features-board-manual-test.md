@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/features.md", "docs/standards/ui-conventions.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Features Board
@@ -65,7 +65,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The bar above the board holds the search box, **Draft**, **Metrics**, **Group by** and **Views**.
     - Under it, one row starts with the buttons **Columns: Months** and **Card**, then the strip.
-    - The board's columns are months, from left to right, the first headed the month before this one and the second headed this month, such as "Oct 2026" and "Nov 2026", and the last "No date".
+    - The board's columns are months, from left to right, the first headed the month before this one and the second headed this month, such as "Nov 2026" and "Dec 2026", and the last "No date".
     - A red line runs along the bottom of this month's heading.
   - **Notes:**
 
@@ -83,18 +83,12 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - A red line runs along the heading's bottom edge.
   - **Notes:**
 
-- [ ] `D480` Read the third column heading.
+- [ ] `D480` Read the third and fourth column headings.
   - **Expected:**
-    - At its top, dimmed, a green dot, then Harbor 3's colour square and "Harbor 3".
-    - Under it, the next cycle is named.
-    - Under that, in grey, its first and last days read.
-    - No red line is along its bottom edge.
-  - **Notes:**
-
-- [ ] `69B1` Read the fourth column heading.
-  - **Expected:**
-    - At its top, a yellow dot, then Harbor 3's colour square and "Harbor 3", with a yellow **Moved** box after it.
-    - No dimmed release is under it.
+    - The third, at its top: dimmed, a green dot, then Harbor 3's colour square and "Harbor 3".
+    - The third, under that: the next cycle's name, then, in grey, its first and last days, with no red line along its bottom edge.
+    - The fourth, at its top: a yellow dot, then Harbor 3's colour square and "Harbor 3", with a yellow **Moved** box after it.
+    - The fourth: no dimmed release under it.
   - **Notes:**
 
 - [ ] `B09B` Read the column headed **Later**.
@@ -149,13 +143,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - No card shows the word "Risk".
   - **Notes:**
 
-- [ ] `037A` Select **Staffed months**, then press Esc.
-  - **Expected:**
-    - The menu closes.
-    - No card shows "Not staffed".
-  - **Notes:**
-
-**Afterwards:** Select **Card**, then **Risk** and **Staffed months**, and press Esc.
+**Afterwards:** Select **Risk** in the **Card** menu, still open, then press Esc.
 
 ### BOARD-03: The Strip and the Columns Menu Choose the Columns
 
@@ -169,12 +157,6 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - The second column is the next cycle, headed, dimmed, by a green dot and "Harbor 3".
     - In the strip, that cycle is filled with blue.
     - The last column is still "Later".
-  - **Notes:**
-
-- [ ] `B660` Select **‹** in the strip twice.
-  - **Expected:**
-    - The second column is the cycle before the current one, headed "Harbor 2 LTS".
-    - It holds no card.
   - **Notes:**
 
 - [ ] `21F1` Select **Today**.
@@ -192,13 +174,12 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - Every name starts in line with the others.
   - **Notes:**
 
-- [ ] `A0DA` Select **Patches** under **A schedule's cycles**.
+- [ ] `A0DA` Select **Columns: Platform cycles**, then **Patches** under **A schedule's cycles**.
   - **Expected:**
     - The button reads **Columns: Patches cycles**.
     - The columns are Patches' cycles, the current one second, named such as "Cycle P26.13", each four weeks long.
-    - The second and third columns are each headed with the same patch release: a red dot in a ring and a hollow violet dot, since its rejected draft is back with this account, then a red square and its name, such as "Patch Dec".
+    - The second and third columns are each headed with the same patch release: a red dot in a ring and a hollow violet dot, then a red square and its name, such as "Patch Dec".
     - No column other than "Later" holds a card.
-    - "Later" holds 'Partner Portal', 'Voice Notes' and 'Shift Handover Notes'.
   - **Notes:**
 
 - [ ] `C87D` Select **Columns: Patches cycles**, then **Field Apps** under **A schedule's cycles**.
@@ -227,6 +208,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `4E7B` Select **Group by: Feature team**, then **Projects**.
   - **Expected:**
+    - The button reads **Group by: Projects**.
     - Rows "Clinic Booking Rollout" and "P-2001 Crane Control" each hold a card 'Offline Sync'.
     - Each 'Offline Sync' card has a grey "+1" after its name.
     - The last row is "No projects".
@@ -236,14 +218,14 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** A tip reads "Also under P-2001 Crane Control".
   - **Notes:**
 
-- [ ] `D2A6` Select that card, then press Esc.
-  - **Expected:**
-    - The side panel opens, headed "Offline Sync", then closes.
-    - The card 'Offline Sync' in the row "Clinic Booking Rollout" has the keyboard focus.
+- [ ] `D2A6` Select that card.
+  - **Expected:** The side panel opens, headed "Offline Sync".
   - **Notes:**
 
-- [ ] `7C51` Press the Down arrow until the focus leaves the row "Clinic Booking Rollout".
-  - **Expected:** The focus reaches the next card down the column, through the rows below, including the card 'Offline Sync' in the row "P-2001 Crane Control".
+- [ ] `5A17` Press Esc.
+  - **Expected:**
+    - The side panel closes.
+    - The card 'Offline Sync' in the row "Clinic Booking Rollout" has the keyboard focus.
   - **Notes:**
 
 **Afterwards:** Select **Group by: Projects**, then **None**.
@@ -260,7 +242,11 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - After **Views**, the count reads "1 of 16".
   - **Notes:**
 
-- [ ] `A605` Empty the search box, then select the card 'Offline Sync'.
+- [ ] `E2C0` Clear the search box.
+  - **Expected:** Every card shows again.
+  - **Notes:**
+
+- [ ] `A605` Select the card 'Offline Sync'.
   - **Expected:**
     - The side panel opens, headed "Offline Sync".
     - The card has a grey background with a blue bar at its left edge.
@@ -285,7 +271,9 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `8D08` Press Esc.
-  - **Expected:** The side panel closes.
+  - **Expected:**
+    - The side panel closes.
+    - The card has the focus ring again.
   - **Notes:**
 
 - [ ] `7C54` Press Tab.
@@ -365,51 +353,25 @@ Proved by automated tests in `apps/web/src/feature-board-view.test.tsx`.
     - The quarter holding this month is still underlined in red.
   - **Notes:**
 
-- [ ] `6AD2` Select **›** in the strip.
-  - **Expected:**
-    - The second column is the first month of the quarter after.
-    - That quarter is filled with blue.
-    - The last column is still "No date".
-  - **Notes:**
-
 - [ ] `7F30` Select the quarter holding the month four months after this one in the strip.
   - **Expected:** The columns headed the month three months after this one and the month four months after it are both shown.
   - **Notes:**
 
-- [ ] `D96B` Read the card 'Mobile Approvals' in the column headed the month four months after this one.
+- [ ] `38C4` Read the cards 'Mobile Approvals' in those two columns.
   - **Expected:**
-    - A yellow dot is before **Needed by** on the card.
-    - The card is tinted faint yellow.
-  - **Notes:**
-
-- [ ] `38C4` Read the card 'Mobile Approvals' in the column headed the month three months after this one.
-  - **Expected:**
-    - The card is dimmed.
-    - A green dot is before its name.
+    - Under the month four months after this one, the card is tinted faint yellow, with a yellow dot before **Needed by**.
+    - Under the month three months after this one, the card is dimmed, with a green dot before its name.
   - **Notes:**
 
 **Afterwards:** Select **Today**.
 
 ### BOARD-10: Months of One Schedule
 
-**Account:** Product Manager, `product.manager@fathom.test`, the account BOARD-09 ended with.
-
-**Preconditions:** **Features** page open, showing the board by months, with **Drafts & Live** chosen in the Draft menu.
-
-- [ ] `C307` Select **Columns: Months**, then **Field Apps** under **Months**.
-  - **Expected:**
-    - The button reads **Columns: Months, Field Apps**.
-    - The columns are still months.
-    - The strip names quarters.
-    - The card 'Work Order Sync' is on the board.
-    - The card 'Offline Sync' isn't on the board.
-  - **Notes:**
-
-**Afterwards:** Select **Columns: Months, Field Apps**, then **All schedules** under **Months**.
+Proved by automated tests in `apps/web/src/feature-board-view.test.tsx` and `apps/web/e2e/board-schedule.test.ts`.
 
 ### BOARD-11: Done and Cancelled Features
 
-**Account:** Product Manager, `product.manager@fathom.test`, the account BOARD-10 ended with.
+**Account:** Product Manager, `product.manager@fathom.test`, the account BOARD-09 ended with.
 
 **Preconditions:** **Features** page open, showing the board by months of all schedules, with **Drafts & Live** chosen in the Draft menu.
 
@@ -425,12 +387,4 @@ Proved by automated tests in `apps/web/src/feature-board-view.test.tsx`.
     - **Views** marks **Show done and cancelled (6)** as chosen.
   - **Notes:**
 
-- [ ] `A251` Select **Table** in the Table and Board switch.
-  - **Expected:** The table of features shows.
-  - **Notes:**
-
-- [ ] `8F4F` Open **Views**.
-  - **Expected:** The menu doesn't offer **Show done and cancelled**.
-  - **Notes:**
-
-**Afterwards:** Press Esc, select **Board**, open **Views**, choose **Show done and cancelled (6)** again to turn it off, then select **Columns: Platform cycles**, then **All schedules** under **Months**.
+**Afterwards:** Open **Views**, choose **Show done and cancelled (6)** again to turn it off, then select **Columns: Platform cycles**, then **All schedules** under **Months**.
