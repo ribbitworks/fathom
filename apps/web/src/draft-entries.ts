@@ -61,6 +61,7 @@ import {
   tableChoices,
 } from "./projects.ts";
 import { type AnyRecordDraft, recordKey } from "./record-drafts.ts";
+import { readsAsShared } from "./drafts-as-shared.ts";
 import {
   allocationNode,
   draftedAllocations,
@@ -671,8 +672,33 @@ const columnsRead = ({ plan, releases }: DraftReads) => [
   ...(releases === undefined ? [] : columnsWithReleases(releases)),
 ];
 
-// Every draft read, newest first.
-export function entriesOf(read: DraftReads): Entry[] {
+// Newest first, and those with no time recorded last.
+const newestFirst = (a: Entry, b: Entry) =>
+  (b.madeAt ?? "").localeCompare(a.madeAt ?? "");
+
+// Every draft read, newest first: the user's private changes, and every published draft as everyone
+// else sees it, so none names a record by the user's private change. A published draft under a
+// private change has a key of its own.
+export function entriesOf(
+  read: DraftReads,
+  asOthersSee: DraftReads = readsAsShared(read),
+): Entry[] {
+  const own = entriesFrom(read);
+  const privateKeys = new Set(
+    own.filter((one) => one.unpublished).map(({ key }) => key),
+  );
+  if (privateKeys.size === 0) return own;
+  const published = entriesFrom(asOthersSee)
+    .filter((one) => !one.unpublished)
+    .map((one) =>
+      privateKeys.has(one.key) ? { ...one, key: `shared ${one.key}` } : one,
+    );
+  return [...own.filter((one) => one.unpublished), ...published].sort(
+    newestFirst,
+  );
+}
+
+function entriesFrom(read: DraftReads): Entry[] {
   const peopleData = read.people ?? noPeople;
   const listsData = read.lists ?? [];
   const { plan: planData, settings: settingsData, releases } = read;
@@ -720,7 +746,7 @@ export function entriesOf(read: DraftReads): Entry[] {
       : allocationEntries(
           namedAllocations(read.allocations, peopleData, listsData),
         )),
-  ].sort((a, b) => (b.madeAt ?? "").localeCompare(a.madeAt ?? ""));
+  ].sort(newestFirst);
 }
 
 // What deciding the drafts read checks them against.

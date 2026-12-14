@@ -34,6 +34,103 @@ afterEach(() => {
 });
 
 describe("the Drafts page", () => {
+  it("lists a submitted draft under the reader's own private change, to decide and among all drafts", async () => {
+    // Given the reader's private description over a submitted one
+    await openDrafts(
+      {
+        "GET /api/people": peopleWith([]),
+        "GET /api/lists": () =>
+          Response.json({
+            lists: [
+              {
+                ...sites,
+                description: "Fictional B",
+                draft: draft({
+                  action: "changed",
+                  changed: ["description"],
+                  live: { description: "" },
+                  unpublished: true,
+                  shared: {
+                    action: "changed",
+                    state: "waiting",
+                    fields: { description: "Fictional A" },
+                    changed: ["description"],
+                  },
+                }),
+              },
+            ],
+          }),
+      },
+      "/drafts?tab=all",
+    );
+
+    // Then All drafts and To decide list the submitted draft, as everyone else sees it
+    const submitted =
+      "Sites, Draft | Changed | Waiting | Description filled in: Fictional A | List | Configuration | Fictional Editor | Oct 30, 2026 | ";
+    expect(await entries()).toEqual([submitted]);
+    await userEvent.click(screen.getByRole("tab", { name: /^To decide/u }));
+    expect(await entries()).toEqual([submitted]);
+
+    // And Private lists the reader's own change
+    await userEvent.click(screen.getByRole("tab", { name: /^Private/u }));
+    expect((await entries()).join()).toContain("Fictional B");
+  });
+
+  it("names a record a decision takes along as everyone else sees it, not by the reader's private change", async () => {
+    // Given a waiting new list with a new choice, which the reader has privately renamed
+    const added = (more: object = {}) =>
+      draft({ action: "created", changed: [], live: {}, ...more });
+    const teams = {
+      id: "l2",
+      keyNumber: 2,
+      name: "Fictional Mine",
+      description: "",
+      visibility: "general",
+      retired: false,
+      choices: [
+        {
+          id: "c3",
+          label: "Platform",
+          description: "",
+          retired: false,
+          draft: added(),
+        },
+      ],
+      draft: added({
+        unpublished: true,
+        shared: {
+          action: "created",
+          state: "waiting",
+          fields: { name: "Teams" },
+          changed: [],
+        },
+      }),
+    };
+    await openDrafts(
+      {
+        "GET /api/people": peopleWith([]),
+        "GET /api/lists": () => Response.json({ lists: [teams] }),
+      },
+      "/drafts?tab=decide",
+    );
+
+    // When the reader approves the choice
+    await userEvent.click(
+      await screen.findByRole("checkbox", {
+        name: "Select the draft of Platform in Teams",
+      }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Approve 1 draft…" }),
+    );
+
+    // Then the list it takes along is named as everyone else sees it
+    const dialog = await screen.findByRole("dialog", {
+      name: "Approve 2 drafts?",
+    });
+    expect(within(dialog).getByText("the list Teams")).toBeDefined();
+  });
+
   it("puts each draft in words, newest first, with what it changes", async () => {
     await openDrafts({}, "/drafts?tab=all");
     expect(await entries()).toEqual([

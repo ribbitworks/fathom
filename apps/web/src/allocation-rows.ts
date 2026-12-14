@@ -326,7 +326,7 @@ const draftedPercentage = ({ draft }: Drafted, month: string) =>
 
 // The allocation as everyone else sees it: the user's private change put back as the published
 // draft it stands over, or as it is where it stands over none.
-function asEveryoneSees(drafted: Allocation): Allocation {
+export function asEveryoneSees(drafted: Allocation): Allocation {
   if (drafted.draft?.unpublished !== true) return drafted;
   const { draft, ...allocation } = drafted;
   const { shared } = draft;

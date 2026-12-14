@@ -321,6 +321,7 @@ describe("the table of lists", () => {
     shown: [],
     unchangeable: new Map(),
     onOpen: () => undefined,
+    show: "both",
     menuItems: () => null,
   });
 
