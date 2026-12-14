@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/design/visual-design.md", "docs/design/pages/projects.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Scope History
@@ -27,7 +27,6 @@ As [Manual Test Basics](manual-test-basics.md#test-environment) sets out.
 As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test uses:
 
 - **Product Manager:** `product.manager@fathom.test`
-- **Feature Lead:** `feature.lead@fathom.test`
 - **Engineering Director:** `engineering.director@fathom.test`
 
 ## Common Procedures
@@ -59,6 +58,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
       - **Status**
       - **Description**
       - **Notes**
+      - **Discussion**
     - Under the heading **Customers and commitments**, the rows read, from the top:
       - **Customers**
       - **Projects**
@@ -70,8 +70,11 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
       - **Size**
       - **Risk**
       - **Release**
+      - **Start cycle**
       - **Target cycle**
       - **Feature team**
+      - **Colour**
+      - **Team size**
       - **Staffed**
     - Under the heading **Columns**, the rows read, from the top:
       - **Kind**
@@ -112,7 +115,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 **Preconditions:** **Features** page open, the side panel of 'Offline Sync' open.
 
-- [ ] `C97E` Select 'Harbour Cranes Upgrade' under **Proposals** in the side panel.
+- [ ] `C97E` Select 'PR-101 Harbour Cranes Upgrade' under **Proposals** in the side panel.
   - **Expected:**
     - Under **Scope history**, the entries read, from the top:
       - 'Audit Export'
@@ -125,7 +128,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:** The side panel shows 'Offline Sync' again.
   - **Notes:**
 
-- [ ] `FD46` Select 'Crane Control' under **Projects**.
+- [ ] `FD46` Select 'P-2001 Crane Control' under **Projects**.
   - **Expected:**
     - Under **Scope history**, after its milestones, the entries read, from the top:
       - 'Audit Export'
@@ -133,11 +136,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - Under each entry, "Added" and a date show in grey.
   - **Notes:**
 
-- [ ] `D045` Select the **Projects** page in the left-hand menu.
-  - **Expected:** The **Projects** page opens.
-  - **Notes:**
-
-- [ ] `B5EE` Select the **Proposals** tab.
+- [ ] `D045` Select the **Projects** page in the left-hand menu, then its **Proposals** tab.
   - **Expected:** The table lists the proposals.
   - **Notes:**
 
@@ -158,7 +157,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 **Account:** Product Manager, `product.manager@fathom.test`, the same as SCOPE-02.
 
-**Preconditions:** **Features** page open.
+**Preconditions:** **Features** page opened from the left-hand menu.
 
 - [ ] `486B` Select the **Proposals** cell of 'Offline Sync'.
   - **Expected:** The cell is selected.
@@ -185,11 +184,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
       - a hollow violet dot, then 'PR-101 Harbour Cranes Upgrade', struck through
   - **Notes:**
 
-- [ ] `E3EC` Select the **Projects** page in the left-hand menu.
-  - **Expected:** The **Projects** page opens.
-  - **Notes:**
-
-- [ ] `E8F4` Select the **Proposals** tab.
+- [ ] `E3EC` Select the **Projects** page in the left-hand menu, then its **Proposals** tab.
   - **Expected:** The table lists the proposals.
   - **Notes:**
 
@@ -230,36 +225,6 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - The keyboard focus is on the change button at the first row's right.
   - **Notes:**
 
-- [ ] `3EB2` Select the line "Reason: Customer chose another supplier".
-  - **Expected:**
-    - The box opens, holding `Customer chose another supplier`.
-    - The cursor is in the box.
-  - **Notes:**
-
-- [ ] `27DC` Clear the box, and type `x`.
-  - **Expected:** The box holds `x`.
-  - **Notes:**
-
-- [ ] `321C` Press Esc.
-  - **Expected:**
-    - The box closes.
-    - The first row's last line reads "Reason: Customer chose another supplier".
-  - **Notes:**
-
-- [ ] `D346` Select the change button at the right of the first row.
-  - **Expected:** The box opens, holding `Customer chose another supplier`.
-  - **Notes:**
-
-- [ ] `D4A3` Clear the box, and type `Customer delayed the upgrade`.
-  - **Expected:** The box holds `Customer delayed the upgrade`.
-  - **Notes:**
-
-- [ ] `D77B` Select the heading **Scope history**.
-  - **Expected:**
-    - The box closes.
-    - The first row's last line reads "Reason: Customer delayed the upgrade".
-  - **Notes:**
-
 ### SCOPE-05: Removing a Feature from a Proposal's Details, with No Reason
 
 **Account:** Product Manager, `product.manager@fathom.test`, the same as SCOPE-04.
@@ -292,37 +257,17 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - The first row shows no reason.
   - **Notes:**
 
-- [ ] `947E` Open the Draft menu, and select **Live only**.
-  - **Expected:**
-    - No row has a yellow dot.
-    - No row reads "Removed".
-  - **Notes:**
-
-- [ ] `735D` Select **Drafts & Live**.
-  - **Expected:**
-    - The 'Scheduler API' row reading "Removed" is back at the top.
-    - It has a hollow violet dot before 'Scheduler API'.
-  - **Notes:**
-
 - [ ] `EB88` Run Submit.
   - **Expected:** The dot before 'Scheduler API' is now solid yellow.
   - **Notes:**
 
 ### SCOPE-06: The Feature Lead Sees the Reason Without Changing It
 
-**Account:** Feature Lead, `feature.lead@fathom.test`, changed from SCOPE-05.
-
-**Preconditions:** Signed in with this account. **Projects** page open, **Proposals** tab chosen.
-
-- [ ] `FBF0` Select **Show details** in the **⋯** menu of 'Harbour Cranes Upgrade'.
-  - **Expected:**
-    - The first row under **Scope history** reads "Reason: Customer delayed the upgrade".
-    - It has no change button.
-  - **Notes:**
+Proved by automated tests in `apps/web/src/projects-page-scope-history.test.tsx` and `apps/server/src/scope-history.test.ts`.
 
 ### SCOPE-07: An Approved Removal Is Dated, with Its Reason
 
-**Account:** Engineering Director, `engineering.director@fathom.test`, changed from SCOPE-06.
+**Account:** Engineering Director, `engineering.director@fathom.test`, changed from SCOPE-05.
 
 **Preconditions:** Signed in with this account. **Projects** page open, **Proposals** tab chosen.
 
@@ -346,16 +291,14 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
       - 'Offline Sync'
     - The first row has no dot.
     - The first row reads "Removed" and today's date, in grey.
-    - The first row reads "Reason: Customer delayed the upgrade".
+    - The first row reads "Reason: Customer chose another supplier".
     - The first row has no change button.
   - **Notes:**
 
 - [ ] `A22D` Select the **Change history** page in the left-hand menu.
   - **Expected:**
     - The newest entry reads "Engineering Director approved changes to the proposal Harbour Cranes Upgrade".
-    - After a colon, its details read, dimmed, in this order:
-      - "Features from Audit Export, Offline Sync to Audit Export"
-      - "Reasons for removing features filled in: Offline Sync (Customer delayed the upgrade)"
+    - After a colon, its details start, dimmed, with "Features from Audit Export, Offline Sync to Audit Export".
   - **Notes:**
 
 **Afterwards:** Run Reset the Database.

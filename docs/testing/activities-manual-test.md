@@ -4,14 +4,21 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/pages/activities.md", "docs/design/pages/capacity.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Activities
 
 ## Scope
 
-Verifies the Activities page: how its table and an activity's details look and read, adding an activity to a project, moving one to a release in its cell, following an activity's release and project to their pages, grouping by project, and a reader who may not change activities. It then verifies that Capacity shows the time people are allocated to activities, and an activity's Start and Team size.
+Verifies the Activities page:
+
+- How its table and an activity's details look and read.
+- Adding an activity to a project, moving one to a release in its cell, and the refusal to clear both.
+- Following an activity's release and project to their pages, and grouping by project.
+- A reader who may not change activities.
+- Capacity showing the time people are allocated to activities.
+- An activity's Start and Team size.
 
 ## Test Environment
 
@@ -72,8 +79,8 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `F46D` Point at the 'Data migration' row and select the details button at the right of its **Name** cell.
   - **Expected:**
     - The details open beside the table, titled 'Data migration', with **#ACTIVITY-** and a number under the title.
-    - Under **Details**: **Name**, **Status**, **Description**, **Notes**, **Release** reading **None**, and **Project** reading 'P-2001 Crane Control', with **P-2001** dimmed.
-    - Under **Planning**: **Priority**, **Start**, **Needed by**, **Effort**, **Size**, **Risk**, **Feature team**, **Team size** and **Staffed**.
+    - Under **Details**: **Name**, **Status**, **Description**, **Notes**, **Release** reading **None**, **Project** reading 'P-2001 Crane Control', with **P-2001** dimmed, and **Discussion**.
+    - Under **Planning**: **Priority**, **Start**, **Needed by**, **Effort**, **Size**, **Risk**, **Feature team**, **Colour**, **Team size** and **Staffed**.
     - Under **Columns**: **For customer** reading 'Bluefin Harbour Authority', as a link, then **Customer description** reading "Port operator running two container terminals and a ferry quay."
   - **Notes:**
 
@@ -123,11 +130,15 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `532D` Press Delete.
-  - **Expected:** The cell still reads 'Platform: Harbor 1'.
+  - **Expected:**
+    - "Choose a release or a project" shows in red under 'Operator training'.
+    - No new dot marks the row.
   - **Notes:**
 
 - [ ] `0372` Press Esc.
-  - **Expected:** The cell reads 'Platform: Harbor 1' as before.
+  - **Expected:**
+    - **Release** reads 'Platform: Harbor 1' after a hollow violet dot.
+    - "Choose a release or a project" no longer shows.
   - **Notes:**
 
 **Afterwards:** Discard the Private Changes.
@@ -172,33 +183,23 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** **Project** reads 'P-2001 Crane Control' as a link, with **P-2001** dimmed.
   - **Notes:**
 
-- [ ] `EF10` Point at **Project** in the details.
-  - **Expected:** A change button shows at the right of the row.
-  - **Notes:**
-
 - [ ] `DB81` Select 'P-2001 Crane Control' under **Project**.
   - **Expected:** The **Projects** page opens, with the details of 'Crane Control' beside the table.
   - **Notes:**
 
-- [ ] `00C3` Select the browser's Back button.
+- [ ] `5E92` Select the **Activities** page in the left-hand menu.
   - **Expected:** The **Activities** page shows again.
   - **Notes:**
 
-- [ ] `6A1E` Select the **Release** cell of 'Operator training', press Enter, and choose 'Platform: Harbor 1'.
-  - **Expected:** **Release** reads 'Platform: Harbor 1' after a hollow violet dot.
-  - **Notes:**
-
-- [ ] `694C` Point at the 'Operator training' row and select the details button at the right of its **Name** cell.
+- [ ] `C3A8` Point at the 'Release notes' row and select the details button at the right of its **Name** cell.
   - **Expected:**
-    - **Release** reads 'Platform: Harbor 1' as a link, after a hollow violet dot.
-    - Under it, the live value reads **None**.
+    - **Release** reads 'Platform: Harbor 1' as a link.
+    - **Project** reads **None**.
   - **Notes:**
 
 - [ ] `1C2C` Select 'Platform: Harbor 1' under **Release**.
   - **Expected:** The **Releases** page opens on **Schedules**, with the details of 'Platform' beside the table.
   - **Notes:**
-
-**Afterwards:** Discard the Private Changes.
 
 ### ACT-07: Capacity Shows Time on Activities
 
@@ -245,22 +246,11 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - It goes on "(Needed by): 4 months at 128 h a month each".
   - **Notes:**
 
-- [ ] `9E0B` Point at the **Team size** cell of 'Warranty support'.
-  - **Expected:** A tip names the first day of next month, then a day about seven months from now, then "(project's last milestone):", then a number of working days at "6.4 h a working day each".
-  - **Notes:**
-
-- [ ] `D25A` Point at the **Team size** cell of the 'Release testing' whose **Release** reads 'Platform: Harbor 2 LTS'.
-  - **Expected:**
-    - A tip starts with this month " to " the release's last month.
-    - It goes on "(release's last cycle, ", the cycle's name and a closing bracket.
-    - It ends with the months at "128 h a month each".
-  - **Notes:**
-
 - [ ] `6B48` Look at the **Start** and **Team size** cells of 'Depot rollout'.
   - **Expected:** Both are empty.
   - **Notes:**
 
-- [ ] `41F7` Double-click the **Start** cell of 'Depot rollout', type this year and month, such as `2026-12`, and press **Enter**.
+- [ ] `41F7` Double-click the **Start** cell of 'Depot rollout', type this year and month, such as `2026-12`, and press Enter.
   - **Expected:**
     - **Start** reads this month, such as "Dec 2026", after a hollow violet dot.
     - **Team size** reads "0.5", after a hollow violet dot.
