@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Integration tests for deciding allocations, removing the features, people and planned hires they
-// name, and the change history, against a PostgreSQL server of their own.
+// name, the change history, and changes kept over an approval, against a PostgreSQL server of their
+// own.
 
 import { features, people, plannedHires } from "@fathom/db";
 import { type ChangeHistory, monthInWords } from "@fathom/shared";
@@ -25,6 +26,7 @@ import {
   addFeature,
   addActivity,
   activityAllocation,
+  type Change,
   change,
   changed,
   read,
@@ -360,5 +362,53 @@ describe("the change history", () => {
     expect(naming(await allocationRecords(director))).not.toHaveLength(0);
     const reader = await test.signedIn(generalReader);
     expect(naming(await allocationRecords(reader))).toHaveLength(0);
+  });
+});
+
+describe("a later joining approved before someone else's unpublished change to it", () => {
+  // A person allocated to a new feature from next month, published, with a change to it by someone
+  // else, unpublished, then the joining approved and the change published.
+  const changedOverApproval = async (
+    over: (joining: { personId: string; featureId: string }) => Change[],
+  ) => {
+    const personId = await addPerson();
+    const featureId = await addFeature();
+    await changed({ personId, featureId, percentage: 50, from: month(1) });
+    const id = String((await allocationOf({ personId }, featureId))?.id);
+    const other = await test.signedIn([...generalReader, "personal:view"]);
+    for (const body of over({ personId, featureId })) {
+      const made = await change(body, other, false);
+      expect(made.statusCode, made.body).toBe(200);
+    }
+    await approved(id);
+    const published = await test.request(
+      other.cookie,
+      "POST",
+      "/api/unpublished/publish",
+      undefined,
+      { publish: false },
+    );
+    expect(published.statusCode, published.body).toBe(200);
+    return allocationOf({ personId }, featureId, director);
+  };
+
+  it("keeps the joining taken out, as a removal waiting for approval", async () => {
+    const allocation = await changedOverApproval((joining) => [
+      { ...joining, percentage: null, from: month(1) },
+    ]);
+    expect(allocation?.months).toEqual({ [month(1)]: 50 });
+    expect(allocation?.draft).toMatchObject({ action: "deleted", months: {} });
+  });
+
+  it("keeps the joining moved to a later month, as a change waiting for approval", async () => {
+    const allocation = await changedOverApproval((joining) => [
+      { ...joining, percentage: null, from: month(1), to: month(1) },
+      { ...joining, percentage: 50, from: month(2) },
+    ]);
+    expect(allocation?.months).toEqual({ [month(1)]: 50 });
+    expect(allocation?.draft).toMatchObject({
+      action: "changed",
+      months: { [month(2)]: 50 },
+    });
   });
 });
