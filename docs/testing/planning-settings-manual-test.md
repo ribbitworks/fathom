@@ -17,6 +17,7 @@ Verifies the Planning settings page:
 - Drafting a change, undoing it and submitting it.
 - Choosing the working days from the keyboard, none refused, and the day a week starts on, in a narrow window.
 - Approving a draft and seeing the Effort column on Features follow it once approved.
+- A private change over another's waiting draft, with the waiting value between it and live.
 
 ## Test Environment
 
@@ -309,6 +310,43 @@ Proved by automated tests in `apps/server/src/planning-settings.test.ts`, "the h
 
 - [ ] `3BBD` Select **Person-days (4 hours)**.
   - **Expected:** 'Audit Export' reads "79 PD".
+  - **Notes:**
+
+**Afterwards:** Run Reset the Database, to leave the planning settings as Fathom starts them.
+
+### PSET-10: A Private Change Over a Waiting Draft
+
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, changed from PSET-09. Step `D5C1` signs in as another account.
+
+**Preconditions:** Signed in with this account. Reset the Database has been run, as PSET-09 ends.
+
+- [ ] `FA3F` Select the **Planning settings** page in the left-hand menu, then select "8" beside **Hours a day**.
+  - **Expected:** A field in place of "8" holds "8".
+  - **Notes:**
+
+- [ ] `5A72` Replace the value with `7.5`, and press Enter.
+  - **Expected:** **Hours a day** reads "7.5" after a hollow violet dot.
+  - **Notes:**
+
+- [ ] `2997` Run Submit.
+  - **Expected:** The mark before "7.5" beside **Hours a day** is filled yellow.
+  - **Notes:**
+
+- [ ] `D5C1` Sign in as the Engineering Director, `engineering.director@fathom.test`, and select the **Planning settings** page in the left-hand menu.
+  - **Expected:**
+    - **Hours a day** reads "7.5" after a yellow dot.
+    - Under it, "8" follows a green dot.
+  - **Notes:**
+
+- [ ] `BE36` Select "7.5" beside **Hours a day**.
+  - **Expected:** A field in place of "7.5" holds "7.5".
+  - **Notes:**
+
+- [ ] `07E2` Replace the value with `7`, and press Enter.
+  - **Expected:**
+    - **Hours a day** reads "7" after a hollow violet dot.
+    - Under it, "7.5" follows a yellow dot.
+    - Under that, "8" follows a green dot.
   - **Notes:**
 
 **Afterwards:** Run Reset the Database, to leave the planning settings as Fathom starts them.

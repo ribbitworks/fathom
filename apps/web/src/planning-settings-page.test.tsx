@@ -428,7 +428,64 @@ describe("a draft of the settings", () => {
     ).toEqual([
       "7.5, Draft: changed from “8”8, live",
       "20",
-      "70%, Draft: changed from “80”80, live",
+      "70%, Draft: changed from “80%”80%, live",
+    ]);
+  });
+
+  it("puts a published draft's value between the user's own over it and live, marking with its dot a value it gives", async () => {
+    // Given the user's private change over a published draft of the settings
+    draftServer(editor, {
+      ...startingPlanningSettings,
+      hoursPerDay: 7,
+      focusPercent: 75,
+      workingDays: [0, 1, 2, 3],
+      draft: recordDraft({
+        changed: ["hoursPerDay", "focusPercent", "workingDays"],
+        live: {
+          hoursPerDay: 8,
+          focusPercent: 80,
+          workingDays: [0, 1, 2, 3, 4],
+        },
+        unpublished: true,
+        shared: {
+          action: "changed",
+          state: "waiting",
+          fields: {
+            hoursPerDay: 7.5,
+            focusPercent: 75,
+            workingDays: [0, 1, 2],
+          },
+          changed: ["hoursPerDay", "focusPercent", "workingDays"],
+        },
+      }),
+    });
+
+    // When the settings are shown
+    await openSettings();
+
+    // Then each setting reads the user's own value, the published draft's waiting, then live
+    expect(
+      ["Hours a day", "Default focus", "Working days"].map((label) =>
+        detailValue(label),
+      ),
+    ).toEqual([
+      "7, Draft: changed from “8”, private7.5, Draft: changed from “8”8, live",
+      "75%, Draft: changed from “80%”80%, live",
+      "Mon to Thu, Draft: changed from “Mon to Fri”, privateMon to Wed, Draft: changed from “Mon to Fri”Mon to Fri, live",
+    ]);
+
+    // And the views without Live lines show neither the waiting values nor live ones
+    const shown = () =>
+      ["Hours a day", "Default focus"].map((label) => detailValue(label));
+    await chooseInDraftMenu("Drafts applied");
+    const applied = shown();
+    await chooseInDraftMenu("Live only");
+    expect([applied, shown()]).toEqual([
+      ["7, Draft: changed from “8”, private", "75%, Draft: changed from “80%”"],
+      [
+        "8, Live. A private change isn't submitted yet.",
+        "80%, Live. A change is waiting for approval.",
+      ],
     ]);
   });
 

@@ -12,6 +12,7 @@ import {
   type PlanningSettingsShown,
   type RecordDraft,
   planningSettingNames,
+  planningSettingsChangeSchema,
   planningSettingsId,
   planningSettingsSchema,
   type Show,
@@ -27,6 +28,7 @@ import { useState } from "react";
 import { DecisionModal } from "./decision-dialog.tsx";
 import { configDraftFields, draftLines } from "./draft-details.tsx";
 import { noDrafts } from "./drafts.ts";
+import { overShared } from "./grid-drafts.ts";
 import { type Decision, decisionFor } from "./draft-decisions.ts";
 import { LoadProblem } from "./load-problem.tsx";
 import { percentage } from "./numbers.ts";
@@ -170,7 +172,7 @@ function settingsProblem(
 }
 
 function Percentage({ value }: { value: number }) {
-  return <Text>{percentage(value)}</Text>;
+  return <Text fw="inherit">{percentage(value)}</Text>;
 }
 
 // The settings as they are live, with their draft taken back.
@@ -242,6 +244,31 @@ export function PlanningSettingsPage({
   // The draft, where it changes a setting.
   const draftOf = (key: keyof PlanningSettings) =>
     draft?.changed.includes(key) === true ? draft : undefined;
+  const waitingSettings = changedSettings(
+    live,
+    planningSettingsChangeSchema.parse(draft?.shared?.fields ?? {}),
+  );
+  const changedOf = (
+    key: keyof PlanningSettings,
+    words: (settings: PlanningSettings) => CellValue,
+  ) => {
+    const { draft: marking, waiting } = overShared(draftOf(key), key, {
+      // The key is one of the typed settings.
+      // eslint-disable-next-line security/detect-object-injection
+      value: original[key],
+      // The key is one of the typed settings.
+      // eslint-disable-next-line security/detect-object-injection
+      live: live[key],
+    });
+    return {
+      draft: marking,
+      live: words(live),
+      waiting: waiting && {
+        value: words(waitingSettings),
+        draft: waiting.draft,
+      },
+    };
+  };
   const editable = canEdit && show !== "live";
 
   // Saves a change at once, as a draft, then offers Undo, with focus going back where the change
@@ -349,29 +376,26 @@ export function PlanningSettingsPage({
   // A setting's row, marked where the draft changes it, with its live value beside it.
   const row = (
     column: SettingColumn,
-    value: number,
-    liveValue: number,
-    {
-      asPercent = false,
-      drafted,
-    }: {
-      asPercent?: boolean;
-      drafted?: RecordDraft | undefined;
-    } = {},
+    key: SingleSetting,
+    asPercent: boolean,
   ) => {
+    const drafted = draftOf(key);
     const menu = draftMenu(drafted);
+    // The key is one of the typed settings.
+    // eslint-disable-next-line security/detect-object-injection
+    const value = current[key];
     return (
       <Row
         key={column.key}
         column={column}
         value={String(value)}
         changed={
-          drafted
-            ? {
-                draft: drafted,
-                live: String(liveValue),
-              }
-            : undefined
+          drafted &&
+          changedOf(key, (settings) =>
+            // The key is one of the typed settings.
+            // eslint-disable-next-line security/detect-object-injection
+            asPercent ? percentage(settings[key]) : String(settings[key]),
+          )
         }
         editing={editing(column)}
         action={menu || undefined}
@@ -383,26 +407,25 @@ export function PlanningSettingsPage({
   // A row of the working week, its value in words or a choice.
   const weekRow = (
     column: DetailColumn,
-    value: CellValue,
-    liveValue: CellValue,
-    drafted: RecordDraft | undefined,
+    key: "workingDays" | "weekStartsOn",
+    words: (settings: PlanningSettings) => CellValue,
     rowEditing: Editing | undefined,
-  ) => (
-    <Row
-      column={column}
-      value={value}
-      changed={drafted && { draft: drafted, live: liveValue }}
-      editing={rowEditing}
-      action={draftMenu(drafted)}
-    />
-  );
+  ) => {
+    const drafted = draftOf(key);
+    return (
+      <Row
+        column={column}
+        value={words(current)}
+        changed={drafted && changedOf(key, words)}
+        editing={rowEditing}
+        action={draftMenu(drafted)}
+      />
+    );
+  };
   const settingRow = (key: SingleSetting, asPercent = false) =>
     // The key is one of the typed settings.
     // eslint-disable-next-line security/detect-object-injection
-    row(columns[key], current[key], live[key], {
-      asPercent,
-      drafted: draftOf(key),
-    });
+    row(columns[key], key, asPercent);
   return (
     <DraftView show={show}>
       {heading}
@@ -420,9 +443,8 @@ export function PlanningSettingsPage({
           {settingRow("hoursPerDay")}
           {weekRow(
             workingDaysColumn,
-            daysWords(current),
-            daysWords(live),
-            draftOf("workingDays"),
+            "workingDays",
+            daysWords,
             workingDaysEditing.editingOf({
               days: current.workingDays,
               startsOn: current.weekStartsOn,
@@ -438,9 +460,8 @@ export function PlanningSettingsPage({
           )}
           {weekRow(
             weekStartsOnColumn,
-            [String(current.weekStartsOn)],
-            [String(live.weekStartsOn)],
-            draftOf("weekStartsOn"),
+            "weekStartsOn",
+            ({ weekStartsOn }) => [String(weekStartsOn)],
             editing(weekStartsOnColumn),
           )}
           {settingRow("daysPerMonth")}

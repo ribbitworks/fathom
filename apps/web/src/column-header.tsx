@@ -98,6 +98,7 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
     | "approves"
     | "decidedBy"
     | "renamedFrom"
+    | "renamedWaiting"
     | "columnTint"
     | "tickedShown"
     | "dragging"
@@ -131,6 +132,7 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
     approves,
     decidedBy,
     renamedFrom,
+    renamedWaiting,
     columnTint,
     tickedShown,
     dragging,
@@ -209,6 +211,7 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
       ...noDrafts(),
       columns: ownWaiting ? [field.id] : [],
     };
+    const waiting = renamedWaiting(column);
     // A rejected draft is back with its makers until they send it again, so it isn't decided.
     const columnOffer = draftOffer({
       hasDraft: field?.draft !== undefined,
@@ -286,7 +289,12 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
                 }
               }}
             >
-              <span className={recordTableClasses.headerNames}>
+              <span
+                className={[
+                  recordTableClasses.headerNames,
+                  waiting === undefined ? "" : recordTableClasses.stackedNames,
+                ].join(" ")}
+              >
                 <span className={recordTableClasses.headerName}>
                   <DraftedItem
                     slot={index === 0}
@@ -300,6 +308,15 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
                     </span>
                   </DraftedItem>
                 </span>
+                {waiting !== undefined && (
+                  <span className={recordTableClasses.headerName}>
+                    <DraftedItem draft={waiting.draft}>
+                      <span className={recordTableClasses.headerLabel}>
+                        {waiting.name}
+                      </span>
+                    </DraftedItem>
+                  </span>
+                )}
                 {renamedFrom(column) !== undefined && (
                   <LiveLine>{renamedFrom(column)}</LiveLine>
                 )}

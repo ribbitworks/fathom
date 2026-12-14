@@ -160,6 +160,7 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
     draftedById,
     liveBeside,
     renamedFrom,
+    renamedWaiting,
     besides,
     withActions,
     groupOf,
@@ -237,13 +238,19 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
                 recordTableClasses.tableScroll,
                 tablePageClasses.scrollBars,
               ].join(" ")}
-              // Cells reached from the keyboard scroll clear of the header, with its second line when a
-              // column's draft renames it, and of the frozen columns.
+              // Cells reached from the keyboard scroll clear of the header, with its lines under a
+              // name a column's draft changes, and of the frozen columns.
               style={{
                 scrollPaddingTop: `max(var(--fathom-table-head-height), ${String(
-                  columns.some((column) => renamedFrom(column) !== undefined)
-                    ? 2
-                    : 1,
+                  Math.max(
+                    1,
+                    ...columns.map(
+                      (column) =>
+                        1 +
+                        Number(renamedFrom(column) !== undefined) +
+                        Number(renamedWaiting(column) !== undefined),
+                    ),
+                  ),
                 )} * ${headerLineHeight} + ${headerPadding})`,
                 // Rows drawn as they come into view keep the one at the top in place themselves.
                 overflowAnchor: "none",

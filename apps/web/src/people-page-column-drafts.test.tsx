@@ -185,6 +185,43 @@ describe("drafts of columns", () => {
     ).toBeDefined();
   });
 
+  it("names a column the submitted draft under one's private rename gives, between it and the live name", async () => {
+    // Given one's own private rename of a column whose submitted rename waits
+    await openPeople({
+      "GET /api/session": approverEditor,
+      "GET /api/people": () =>
+        Response.json({
+          people: [avery, blake],
+          fields: [
+            site,
+            {
+              ...renamed,
+              draft: {
+                ...renamed.draft,
+                state: "waiting",
+                unpublished: true,
+                shared: {
+                  action: "changed",
+                  state: "waiting",
+                  fields: { name: "Team parts" },
+                  changed: ["name"],
+                },
+              },
+            },
+          ],
+          order,
+        }),
+    });
+
+    // Then its header reads the private name, the waiting one, then the live one
+    expect(header("Team roles").textContent).toMatch(
+      /^.*Team roles.*Team parts.*Role on team, live$/u,
+    );
+    // And cells reached from the keyboard scroll clear of all three lines
+    const scroller = screen.getByRole("grid", { name: "People" }).parentElement;
+    expect(scroller?.style.scrollPaddingTop).toContain("3 * 1.125rem");
+  });
+
   it("asks before discarding one's private change to a column over a submitted draft", async () => {
     // Given one's own private rename of a column whose submitted rename waits
     const fetch = await openPeople({

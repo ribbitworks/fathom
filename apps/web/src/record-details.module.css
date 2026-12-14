@@ -108,6 +108,13 @@
   color: var(--mantine-color-dimmed);
 }
 
+/* As tall as the value's line with its buttons, Mantine's default action icon, so the three lines
+   step down evenly. */
+.waiting {
+  min-height: 28px;
+  margin-top: 4px;
+}
+
 .reports {
   margin: 0;
   padding: 0;

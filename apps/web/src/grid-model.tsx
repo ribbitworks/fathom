@@ -38,6 +38,7 @@ import {
   heldBack,
   isPending,
   liveName,
+  waitingName,
 } from "./grid-drafts.ts";
 import type { Row } from "./grid-places.ts";
 import { liveLists, listsWithDraftsUndone } from "./lists.ts";
@@ -509,6 +510,8 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
     liveCopies.get(column.key);
   const renamedFrom = (column: Column<Rec, Change>) =>
     liveName(column, view.show);
+  const renamedWaiting = (column: Column<Rec, Change>) =>
+    waitingName(column, view.show);
   const besides = columns.filter((column) => liveCopies.has(column.key));
   // A record's value in a column as it is live, for the column's live copy: none for one only
   // drafted to be added, or for a new row.
@@ -652,6 +655,7 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
     fieldsLive,
     liveBeside,
     renamedFrom,
+    renamedWaiting,
     besides,
     liveCell,
     columnTint,

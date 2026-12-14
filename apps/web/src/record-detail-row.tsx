@@ -319,6 +319,9 @@ export function Row({
   changed?:
     | {
         live?: CellValue;
+        // The published draft's value and that draft, where the user's private change over it gives
+        // another value. It shows between the drafted value and the live one, only with the live one.
+        waiting?: { value: CellValue; draft: DraftLike } | undefined;
         // The live value's colour, where it has one, for its square under the drafted value.
         liveColour?: string | null;
         draft?: DraftLike | undefined;
@@ -529,6 +532,24 @@ export function Row({
           <Text id={problemId(column, scope)} c="red" size="xs" mt={4}>
             {editing.problem}
           </Text>
+        )}
+        {liveUnder?.waiting !== undefined && (
+          <MarkRow
+            className={[classes.waiting, recordTableClasses.changedValue].join(
+              " ",
+            )}
+          >
+            <DraftedItem
+              draft={liveUnder.waiting.draft}
+              was={liveWords(withLiveNames(column, renamings), liveUnder.live)}
+            >
+              <Value
+                column={withLiveNames(column, renamings)}
+                value={liveUnder.waiting.value}
+                drafted
+              />
+            </DraftedItem>
+          </MarkRow>
         )}
         {liveUnder !== undefined && (
           <MarkRow className={classes.live}>
