@@ -8,7 +8,11 @@ import {
   listItems,
   plannedHireTemporaryNumbers,
 } from "@fathom/db";
-import { type HireChange, type HireRequest } from "@fathom/shared";
+import {
+  beforeFilling,
+  type HireChange,
+  type HireRequest,
+} from "@fathom/shared";
 import { eq, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import {
@@ -364,7 +368,7 @@ export async function draftReportsMoved(
     )
   ) {
     throw new ConflictError(
-      "A planned hire reporting to this one has a draft; approve or discard it before filling this one",
+      `A planned hire reporting to this one has a draft. ${beforeFilling(1)}`,
     );
   }
   const reports = [...live].flatMap(([id, hire]) =>

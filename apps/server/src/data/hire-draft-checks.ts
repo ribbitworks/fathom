@@ -33,7 +33,7 @@ import {
 import { notStarted, currentOn } from "./people-reads.ts";
 import { plannedHires } from "@fathom/db";
 import { eq } from "drizzle-orm";
-import { seesEmployment } from "@fathom/shared";
+import { beforeFilling, seesEmployment } from "@fathom/shared";
 import { noPerson } from "./person-fields.ts";
 
 // A planned hire as a change makes it, from how it was before, if anyone had it.
@@ -175,7 +175,7 @@ export function refuseUnfillable(
   if (!unfilled(hire)) throw new ConflictError(filledAlready);
   if (hire.managerId !== live.managerId) {
     throw new ConflictError(
-      "This planned hire's draft changes its manager; approve or discard that draft before filling it",
+      `This planned hire's draft changes its manager. ${beforeFilling(1)}`,
     );
   }
 }
