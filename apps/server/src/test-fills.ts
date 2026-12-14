@@ -54,6 +54,17 @@ export async function closeFillTests(): Promise<void> {
 
 export const send = sender(() => test);
 
+// An editor of people and the hiring plan who doesn't see Personal details.
+export const withoutPersonal = () =>
+  test.signedIn([
+    "people:view",
+    "people:edit",
+    "hiring-plan:view",
+    "confidential:view",
+    "hiring-plan:edit",
+    "confidential:edit",
+  ]);
+
 export const partOfFill =
   "This is part of filling a planned hire; discard the fill to change it";
 

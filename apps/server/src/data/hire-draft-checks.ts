@@ -5,7 +5,7 @@
 
 import { readToday } from "./today.ts";
 import { type Actor, seesSensitivity } from "../access.ts";
-import { BadRequestError, ConflictError, NotFoundError } from "../errors.ts";
+import { BadRequestError, ConflictError } from "../errors.ts";
 import { checkBuiltInChoice } from "./built-in-lists.ts";
 import { type Change, type Transaction } from "./changes.ts";
 import { type Recorded, same } from "./draft-records.ts";
@@ -30,11 +30,11 @@ import {
   refuseRemovingOnTeams,
   onTeamsRefusals,
 } from "./feature-team-removals.ts";
-import { notStarted, currentOn } from "./people-reads.ts";
+import { notStarted } from "./people-reads.ts";
+import { refuseHidden } from "./listed-people.ts";
 import { plannedHires } from "@fathom/db";
 import { eq } from "drizzle-orm";
-import { beforeFilling, seesEmployment } from "@fathom/shared";
-import { noPerson } from "./person-fields.ts";
+import { beforeFilling } from "@fathom/shared";
 
 // A planned hire as a change makes it, from how it was before, if anyone had it.
 export interface HireChecked {
@@ -180,10 +180,6 @@ export function refuseUnfillable(
   }
 }
 
-// Whether the actor sees a live person, who may have left or not yet started.
-export const seesFiller = (actor: Actor, person: Recorded, today: string) =>
-  seesEmployment(actor) || currentOn(person, today);
-
 export const fillerGone =
   "The person filling this planned hire is no longer in Fathom; discard the fill";
 
@@ -197,7 +193,7 @@ export async function refuseFiller(
   today: string,
   { editor, except }: { editor: string | undefined; except: readonly string[] },
 ): Promise<void> {
-  if (!seesFiller(actor, person, today)) throw new NotFoundError(noPerson);
+  refuseHidden(actor, person, today);
   const name = String(person.preferredName);
   if (typeof person.endDate === "string" && person.endDate < today) {
     throw new ConflictError(`${name} has left, so can't fill a planned hire`);

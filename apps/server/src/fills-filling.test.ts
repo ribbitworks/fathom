@@ -39,6 +39,7 @@ import {
   liveHire,
   livePerson,
   startFillTests,
+  withoutPersonal,
   closeFillTests,
 } from "./test-fills.ts";
 
@@ -293,14 +294,7 @@ describe("filling a planned hire with someone already in Fathom", () => {
       endDate: "2021-01-01",
       isManager: false,
     });
-    const actor = await test.signedIn([
-      "people:view",
-      "people:edit",
-      "hiring-plan:view",
-      "confidential:view",
-      "hiring-plan:edit",
-      "confidential:edit",
-    ]);
+    const actor = await withoutPersonal();
 
     const response = await fill(id, existing(former), actor);
 
@@ -311,14 +305,7 @@ describe("filling a planned hire with someone already in Fathom", () => {
   it("answers someone who has not started as no one to an actor who does not see Personal details", async () => {
     const id = await hire();
     const starter = await person({ startDate: "2099-01-01", isManager: false });
-    const actor = await test.signedIn([
-      "people:view",
-      "people:edit",
-      "hiring-plan:view",
-      "confidential:view",
-      "hiring-plan:edit",
-      "confidential:edit",
-    ]);
+    const actor = await withoutPersonal();
 
     const response = await fill(id, existing(starter), actor);
 
