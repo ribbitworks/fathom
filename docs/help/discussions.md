@@ -54,7 +54,7 @@ To delete a message:
 2. Select **Delete message…**.
 3. Select **Delete**. The message reads "Message deleted" in its place.
 
-To take a change back, select **Undo** in the notification after a deletion, or press Cmd+Z on a Mac or Ctrl+Z elsewhere.
+To take a change back, select **Undo** in the notification after a deletion, or press Cmd+Z on a Mac or Ctrl+Z elsewhere, which also takes back an edit.
 
 You're done when the message reads as you changed it.
 

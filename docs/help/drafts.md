@@ -45,7 +45,7 @@ To throw your change away instead, select **Discard private change** in the same
 
 If you had already submitted part of the draft, the menu offers **Discard draft…** instead, which asks first and discards that part too. To keep it, discard your change from the [Drafts page](drafts-page.md#discard-some-of-your-changes).
 
-A rejected draft is your private change again, so the menu offers **Submit for approval…** for it. The menu also offers **Approve draft…** and **Reject draft…** if your role approves the draft.
+A rejected draft is your private change again, so the menu offers **Submit for approval…** for it. If your role approves the draft, the menu also offers **Approve draft…** and **Reject draft…**. A choice's menu and an added column's heading menu offer **Approve…** and **Reject…**.
 
 A rejected draft that couldn't go back to its maker, such as one whose maker's account was deactivated, stays where everyone who sees the record sees it. Its menu offers **Resubmit**, to send it for approval again unchanged.
 

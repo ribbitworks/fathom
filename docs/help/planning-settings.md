@@ -65,6 +65,8 @@ You're done when the dot is gone and the setting shows its new value, or its old
 
 Press Cmd+Z on a Mac, or Ctrl+Z elsewhere, straight after the change, before you leave the page.
 
+Or select **Discard private change** in the setting's **⋯**, any time before you submit it.
+
 You're done when the setting shows its value from before the change.
 
 ## Marks and Terms

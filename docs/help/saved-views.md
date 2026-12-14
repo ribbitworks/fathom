@@ -106,7 +106,7 @@ You're done when the view moves to **Shared views**, or back to **My views**.
 1. Select **Views**.
 1. Select **Clear view**.
 
-**Clear all**, above the table, does the same, but leaves the **Metrics** panel open.
+**Clear all**, above the table, does the same, but leaves the **Metrics** panel open, as it was.
 
 You're done when the **Views** button no longer names a view.
 

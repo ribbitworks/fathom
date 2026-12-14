@@ -135,5 +135,5 @@ See [People](people.md#export-people) for more on what a file holds.
 - **A weight**, such as **2**, ends each choice in **Feature sizes**. It's how many of size S the size counts as.
 - **Needed for** and a meaning, under a choice's greyed-out **Retire** and **Remove**, means it's the last choice with that meaning, so it has to stay.
 - **Needs a choice**, after the list's name under the same greyed-out items, such as **Positions needs a choice**, says the same for a list that must keep at least one choice.
-- **Retired**, in a yellow box, marks a list or choice drafted to be retired.
+- **Retired**, in a yellow box, marks a list or choice drafted to be retired; in a grey box, one that is retired.
 - **An eye with a line through it** before a list's name means its class is **Personal**, and **a lock with a keyhole** means **Confidential**. Point at it to see the class. A **General** list has none.
