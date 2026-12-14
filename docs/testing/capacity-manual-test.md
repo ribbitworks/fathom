@@ -160,7 +160,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-08-the-change
 
 - [ ] `1F82` Look along the row under 'Payments core' from its first month to the right.
   - **Expected:**
-    - The cells before the month noted in step `4CD5` are empty.
+    - The cells before the month noted in step `4CD5` read "Not employed".
     - For six months from that month, cells list a feature with "100%".
     - The cells after those six months list no feature.
   - **Notes:**
