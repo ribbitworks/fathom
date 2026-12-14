@@ -128,6 +128,14 @@ describe("a draft dated from another day", () => {
     ).toBe(true);
   });
 
+  it("is judged, for a change taking back a dated draft, by the draft it takes back", () => {
+    const dated = draftOf({ leadFrom: { [member]: "2026-08-01" } });
+    const takingBack = draftOf({}, { unpublished: true, shared: dated });
+
+    expect(draftShownTo(teamMember, takingBack)).toBe(false);
+    expect(draftShownTo(teamMemberSeeingDays, takingBack)).toBe(true);
+  });
+
   it("is told apart from an undated draft, which every reader is shown", () => {
     expect(draftShownTo(teamMember, undated)).toBe(true);
   });

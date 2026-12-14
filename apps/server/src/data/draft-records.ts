@@ -192,14 +192,6 @@ export function withOwnFields(
   return wantsNoDraft(draft) ? undefined : toUnpublished({ ...row, fields });
 }
 
-// The version of a record a change is put back over: as its draft makes it, or, under a draft
-// removing it, as it is live, since undoing a discard puts a private change back over the removal.
-export const changedUnder = (
-  live: Recorded | undefined,
-  draft: Draft | undefined,
-): Recorded | undefined =>
-  draft?.action === "deleted" ? live : drafted(live, draft);
-
 // The action that takes a record from one version to another.
 export function actionTo(
   before: Recorded | undefined,

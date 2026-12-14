@@ -216,7 +216,7 @@ export function draftAsSeen(
     [version?.leadId].filter(shown);
   // A change taking back the published draft is judged by what that draft makes the team.
   const listedAfter = takesBack(draft)
-    ? { ...before, ...draft.shared.fields }
+    ? draftedOn(before, teamToday, draft.shared)
     : after;
   const changesWhoIsSeen = (field: string) =>
     field !== "leadId" ||

@@ -208,6 +208,8 @@ describe("the makers of a draft", () => {
     id,
     takesBack: null,
     undidMadeAtMicros: null,
+    changeSetId: String(id),
+    undoes: null,
     recordType: "person",
     recordId: "r1",
     field,
