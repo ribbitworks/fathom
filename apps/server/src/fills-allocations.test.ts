@@ -125,16 +125,16 @@ describe("filling a planned hire with allocations", () => {
     });
   });
 
-  it("adds them to the person's own on the same feature, recording both, and withdraws private changes to the hire's", async () => {
+  it("adds the person's own on the same feature to them, keeping the hire's, recording both, and withdraws private changes to the person's", async () => {
     // Given a hire and the person filling it, both allocated to a feature, and a private change to
-    // the hire's allocation
+    // the person's allocation
     const plannedHireId = await addHire();
     const personId = await addPerson();
     const featureId = await addFeature();
     const hires = await allocated({ plannedHireId }, featureId, 10);
     const theirs = await allocated({ personId }, featureId, 25);
     const privately = await change(
-      { plannedHireId, featureId, percentage: 50, from: month(1) },
+      { personId, featureId, percentage: 50, from: month(1) },
       allocator,
       false,
     );
@@ -144,10 +144,11 @@ describe("filling a planned hire with allocations", () => {
     // When the fill is approved
     expect((await approveFill(plannedHireId)).statusCode).toBe(200);
 
-    // Then the two are one, the change history records it, and the private change is withdrawn
-    expect((await allocationOf({ personId }, featureId))?.months).toEqual({
-      [month(0)]: 35,
-    });
+    // Then the two are one, the hire's, the change history records it, and the private change is
+    // withdrawn
+    const merged = await allocationOf({ personId }, featureId);
+    expect(merged?.months).toEqual({ [month(0)]: 35 });
+    expect(merged?.id).toBe(hires);
     const recorded = async (recordId: string) =>
       (
         await test.connection
@@ -155,15 +156,15 @@ describe("filling a planned hire with allocations", () => {
           .from(changes)
           .where(and(eq(changes.recordId, recordId), eq(changes.draft, false)))
       ).map(({ action, field }) => `${action} ${field}`);
-    expect(await recorded(hires)).toContain("deleted months");
-    expect(await recorded(theirs)).toContain("changed months");
+    expect(await recorded(theirs)).toContain("deleted months");
+    expect(await recorded(hires)).toContain("changed months");
     expect(
       await test.connection
         .select()
         .from(privateChanges)
         .where(
           and(
-            eq(privateChanges.recordId, hires),
+            eq(privateChanges.recordId, theirs),
             eq(privateChanges.userId, allocator.id),
           ),
         ),
