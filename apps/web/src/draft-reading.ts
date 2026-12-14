@@ -5,7 +5,7 @@
 
 import {
   approvableKinds,
-  capacityModeNeeds,
+  allocationDraftsNeed,
   type ClassAccess,
   type DecidedKind,
   draftKeysOf,
@@ -89,7 +89,7 @@ export const draftsSeen = (
   seesProjects: permissions.includes("plan:view"),
   seesSettings: permissions.includes("configuration:view"),
   seesAllocations:
-    access !== undefined && opensWith([capacityModeNeeds.people], access),
+    access !== undefined && opensWith([allocationDraftsNeed], access),
   permissions,
 });
 

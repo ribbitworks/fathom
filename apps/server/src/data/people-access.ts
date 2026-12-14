@@ -169,10 +169,10 @@ export function createFeatureTeamAccess(database: Database): FeatureTeamAccess {
     readMonths: async (actor, range) => {
       const read = await readTeamMonths(database, actor, range);
       const thisMonth = (await readToday(database)).slice(0, 7);
-      // Rows and shaded months follow employment dates, in their classes; later months' managers
-      // are planned reorganizations.
+      // Rows and shaded months follow employment dates, in their classes, for a reader who sees
+      // them; later months' managers are planned reorganizations.
       await recordViews(database, actor, {
-        personal: true,
+        personal: seesEmployment(actor),
         hiringPlan: false,
         reorganizations:
           read.people.some(({ managers }) => managers !== undefined) &&

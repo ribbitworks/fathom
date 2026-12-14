@@ -14,11 +14,12 @@ import {
   bySubject,
   currentRecordOn,
   inForceOn,
+  seesEmployment,
   type WorkedOutMembership,
 } from "@fathom/shared";
-import { isNull } from "drizzle-orm";
-import { type Actor, requirePermission, requireView } from "../access.ts";
-import { readMemberships } from "./feature-team-memberships.ts";
+import { inArray, isNull, or } from "drizzle-orm";
+import { type Actor, requirePermission } from "../access.ts";
+import { readMemberships, readStandIns } from "./feature-team-memberships.ts";
 import { expectedMonth } from "./hire-fields.ts";
 import { currentOn, employedMonths, type Employment } from "./people-reads.ts";
 import { type LineRow, readLines } from "./reporting.ts";
@@ -47,7 +48,8 @@ export interface TeamMonthsRead {
     id: string;
     preferredName: string;
   })[];
-  // The planned hires not yet filled, each on teams from the first day of the month it's expected.
+  // The planned hires not yet filled, and those standing in for their person, each on teams from the
+  // first day of its own month.
   readonly hires: readonly { id: string; firstDay: string }[];
   readonly lines: ReadonlyMap<
     string,
@@ -67,37 +69,54 @@ export async function readTeamMonths(
   { from, to }: MonthRange,
 ): Promise<TeamMonths> {
   requirePermission(actor, "feature-teams:view");
-  requireView(actor, "allocations");
   const today = await readToday(database);
+  const seesPersonal = seesEmployment(actor);
   const read: TeamMonthsRead = await database.transaction(
-    async (transaction) => ({
-      rows: await transaction
-        .select({
-          id: people.id,
-          preferredName: people.preferredName,
-          startDate: people.startDate,
-          endDate: people.endDate,
-        })
-        .from(people),
-      hires: (
-        await transaction
-          .select({ id: plannedHires.id, targetDate: plannedHires.targetDate })
-          .from(plannedHires)
-          .where(isNull(plannedHires.filledBy))
-      ).map(({ id, targetDate }) => ({
-        id,
-        firstDay: `${expectedMonth({ fillerStart: null, targetDate }, today)}-01`,
-      })),
-      lines: await readLines(transaction),
-      teams: await transaction
-        .select({
-          id: featureTeams.id,
-          name: featureTeams.name,
-          colour: featureTeams.colour,
-        })
-        .from(featureTeams),
-      memberships: await readMemberships(transaction),
-    }),
+    async (transaction) => {
+      // A reader who doesn't see people yet to start is shown a filled hire in their place.
+      const standIns = seesPersonal
+        ? { records: [], fillers: new Map<string, string>() }
+        : await readStandIns(transaction, today);
+      return {
+        rows: await transaction
+          .select({
+            id: people.id,
+            preferredName: people.preferredName,
+            startDate: people.startDate,
+            endDate: people.endDate,
+          })
+          .from(people),
+        hires: (
+          await transaction
+            .select({
+              id: plannedHires.id,
+              targetDate: plannedHires.targetDate,
+            })
+            .from(plannedHires)
+            .where(
+              or(
+                isNull(plannedHires.filledBy),
+                inArray(plannedHires.id, [...standIns.fillers.keys()]),
+              ),
+            )
+        ).map(({ id, targetDate }) => ({
+          id,
+          firstDay: `${expectedMonth({ fillerStart: null, targetDate }, today)}-01`,
+        })),
+        lines: await readLines(transaction),
+        teams: await transaction
+          .select({
+            id: featureTeams.id,
+            name: featureTeams.name,
+            colour: featureTeams.colour,
+          })
+          .from(featureTeams),
+        memberships: [
+          ...(await readMemberships(transaction)),
+          ...standIns.records,
+        ],
+      };
+    },
     { isolationLevel: "repeatable read", accessMode: "read only" },
   );
   return teamMonthsFrom(read, {
@@ -105,6 +124,7 @@ export async function readTeamMonths(
     today,
     byManager: seesView("groupingByManager", actor),
     seesPeople: actor.permissions.includes("people:view"),
+    seesPersonal,
   });
 }
 
@@ -115,17 +135,25 @@ export function teamMonthsFrom(
     today,
     byManager,
     seesPeople,
+    seesPersonal,
   }: {
     months: readonly string[];
     today: string;
     byManager: boolean;
     seesPeople: boolean;
+    seesPersonal: boolean;
   },
 ): TeamMonths {
   const nameOf = new Map(rows.map((row) => [row.id, row.preferredName]));
   const recordsOf = bySubject(memberships, ({ memberId }) => memberId);
+  // A reader who doesn't see start and end dates sees those current today, as People shows them,
+  // employed in every month, so no month tells when they start or leave.
+  const employmentShown = (person: Employment): Employment =>
+    seesPersonal ? person : { startDate: null, endDate: null };
   const shown = rows.filter((person) =>
-    months.some((month) => employedIn(person, month)),
+    seesPersonal
+      ? months.some((month) => employedIn(person, month))
+      : currentOn(person, today),
   );
   const managerOn = (personId: string, day: string) => {
     const managerId =
@@ -148,7 +176,9 @@ export function teamMonthsFrom(
     );
   };
   const shownPeople = shown.map((person) => {
-    const outside = months.filter((month) => !employedIn(person, month));
+    const outside = months.filter(
+      (month) => !employedIn(employmentShown(person), month),
+    );
     return {
       id: person.id,
       preferredName: person.preferredName,
@@ -165,7 +195,7 @@ export function teamMonthsFrom(
             ),
           }
         : {}),
-      teams: monthsOf(person.id, person),
+      teams: monthsOf(person.id, employmentShown(person)),
       ...(outside.length > 0 ? { outside } : {}),
     };
   });

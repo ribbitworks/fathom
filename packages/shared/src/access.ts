@@ -507,10 +507,12 @@ export const startingRoles: Record<
   "feature-lead": {
     name: "Feature Lead",
     description:
-      "Sees the plan, people's General details and the planning settings, edits features and estimates, and edits feature teams and which team each feature has.",
+      "Sees the plan, people's General details, allocations and the planning settings, edits features and estimates, and edits feature teams and which team each feature has.",
     permissions: [
       "plan:view",
       "features:edit",
+      // Capacity shows who is on its team, and at what share.
+      "allocations:view",
       "people:view",
       "feature-teams:edit",
       // Team size, and so whether a feature is short or over, needs the planning settings.

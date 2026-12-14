@@ -31,6 +31,7 @@ import {
   type TeamSizeSettings,
   withChange,
   type WorkEffort,
+  seesEmployment,
 } from "@fathom/shared";
 import { inArray } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -44,6 +45,11 @@ import { editorsOf, sharedVersion } from "./draft-makers.ts";
 import { allocationKind, workOf } from "./allocation-kinds.ts";
 import { type HireFacts, hiresOf } from "./hire-reads.ts";
 import { currentOn, employedMonths, type Employment } from "./people-reads.ts";
+import {
+  allocationShown,
+  type FilledFrom,
+  readFilledFrom,
+} from "./allocation-sight.ts";
 import { planningColour } from "./planning-colours.ts";
 import { readTeamSizeSettings } from "./planning-settings.ts";
 import { drafting, saveRecordDraft } from "./record-drafting.ts";
@@ -234,22 +240,41 @@ export async function readAllocations(
   actor: Actor,
 ): Promise<Allocations & { includedPersonal: boolean }> {
   requirePermission(actor, "allocations:view");
-  requireView(actor, "allocations");
   const today = await readToday(database);
   return database.transaction(
     async (transaction) => {
       const state = await readRecordsState(transaction, actor.user.id);
-      const records = shownIds(state, type).map((id) => ({
+      const listed = shownIds(state, type).map((id) => ({
         id,
         // Every record listed is shown, live or as its draft makes it.
         record: shownVersion(state, type, id) as Recorded,
       }));
       const employment = await employmentOf(
         transaction,
-        records.flatMap(({ record }) => text(record.personId) ?? []),
+        listed.flatMap(({ record }) => text(record.personId) ?? []),
       );
       const personOf = (record: Recorded) =>
         employment.get(String(record.personId));
+      const sight = { today, seesEmployment: seesEmployment(actor) };
+      const filledFrom = sight.seesEmployment
+        ? new Map<string, FilledFrom>()
+        : await readFilledFrom(
+            transaction,
+            listed.flatMap(({ id, record }) => {
+              const person = personOf(record);
+              return person === undefined || currentOn(person, today)
+                ? []
+                : [id];
+            }),
+          );
+      const records = listed.flatMap(({ id, record }) => {
+        const shown = allocationShown(
+          personOf(record),
+          filledFrom.get(id),
+          sight,
+        );
+        return shown.as === "nothing" ? [] : [{ id, record, shown }];
+      });
       // The hours, which tell the planning settings, go only to a reader who sees them.
       const settings = actor.permissions.includes("configuration:view")
         ? await readTeamSizeSettings(transaction)
@@ -380,8 +405,22 @@ export async function readAllocations(
                 .where(inArray(featureTeams.id, teamIds))
             ).map(({ id, colour }) => [id, knownColour(colour)]),
       );
+      const hours =
+        settings === undefined ? {} : { hours: allocationHours(settings) };
       return {
-        allocations: records.map(({ id, record }) => {
+        allocations: records.map(({ id, record, shown }) => {
+          // A filled hire stands in for its person with the months it held, and no draft of theirs.
+          if (shown.as === "hire") {
+            return {
+              id,
+              personId: null,
+              plannedHireId: shown.filledFrom.hireId,
+              featureId: text(record.featureId),
+              activityId: text(record.activityId),
+              months: shown.filledFrom.months,
+              ...hours,
+            };
+          }
           const draft = stateOf(state, allocationKind.type).drafts.get(id);
           return {
             id,
@@ -390,9 +429,7 @@ export async function readAllocations(
             featureId: text(record.featureId),
             activityId: text(record.activityId),
             months: monthsOf(stateOf(state, type).live.get(id)),
-            ...(settings === undefined
-              ? {}
-              : { hours: allocationHours(settings) }),
+            ...hours,
             ...(draft === undefined
               ? {}
               : {
@@ -458,7 +495,9 @@ export async function readAllocations(
               bufferPercent: settings.bufferPercent,
               monthHours: allocationHours(settings),
             }),
-        includedPersonal: records.some(({ record }) => {
+        // Only a reader who sees them is shown anyone not current today.
+        includedPersonal: records.some(({ record, shown }) => {
+          if (shown.as === "hire") return false;
           const person = personOf(record);
           return person !== undefined && !currentOn(person, today);
         }),

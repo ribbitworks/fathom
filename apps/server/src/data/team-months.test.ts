@@ -42,6 +42,7 @@ function grid(
   months: string[],
   byManager = true,
   seesPeople = true,
+  seesPersonal = true,
 ) {
   return teamMonthsFrom(
     {
@@ -52,7 +53,7 @@ function grid(
       memberships: [],
       ...read,
     },
-    { months, today, byManager, seesPeople },
+    { months, today, byManager, seesPeople, seesPersonal },
   );
 }
 
@@ -148,6 +149,31 @@ describe("who is listed, and the months outside their employment", () => {
       "2025-02",
     ]);
     expect(rowOf(made)?.outside).toBeUndefined();
+  });
+
+  it("lists to a reader who doesn't see start and end dates only those current today, employed every month", () => {
+    const leaving = "00000000-0000-4000-8000-0000000000b4";
+    const starting = "00000000-0000-4000-8000-0000000000b5";
+    const made = grid(
+      {
+        rows: [
+          personRow(member, { startDate: "2025-02-10", endDate: "2025-07-20" }),
+          personRow(leaving, { endDate: "2025-03-20" }),
+          personRow(starting, { startDate: "2025-08-01" }),
+        ],
+        memberships: [joins("2024-12-15")],
+      },
+      ["2025-01", "2025-08"],
+      false,
+      true,
+      false,
+    );
+    expect(made.people.map(({ id }) => id)).toEqual([member]);
+    expect(rowOf(made)?.outside).toBeUndefined();
+    expect(rowOf(made)?.teams).toEqual({
+      "2025-01": [team],
+      "2025-08": [team],
+    });
   });
 
   it("lists no one employed in none of the months", () => {

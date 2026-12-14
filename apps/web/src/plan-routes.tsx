@@ -13,6 +13,7 @@ import {
   pageNeeds,
   planModeSchema,
   releasesViewChoices,
+  seesEmployment,
   seesHiringPlan,
   seesView,
   sharesViews,
@@ -296,6 +297,7 @@ export const capacityRoute = createRoute({
         exportAccess={{
           dataClasses: access.dataClasses,
           seesHiringPlan: seesHiringPlan(access),
+          seesEmployment: seesEmployment(access),
         }}
         // The tab is always one of the fixed tabs.
         // eslint-disable-next-line security/detect-object-injection

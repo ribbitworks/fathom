@@ -71,14 +71,8 @@ export const viewTableNeeds: Record<ViewTable, Needs> = {
     "allocations:view",
     "feature-teams:view",
     "people:view",
-    "personal:view",
   ),
-  capacity: allOf(
-    "allocations:view",
-    "feature-teams:view",
-    "people:view",
-    "personal:view",
-  ),
+  capacity: allOf("allocations:view", "feature-teams:view", "people:view"),
   "org-chart": allOf("people:view"),
   drafts: anyOf(
     "people:view",

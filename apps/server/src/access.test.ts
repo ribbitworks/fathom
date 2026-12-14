@@ -64,6 +64,7 @@ const expected: [Role, Permission[]][] = [
       "plan:view",
       "features:view",
       "features:edit",
+      "allocations:view",
       "people:view",
       "feature-teams:view",
       "feature-teams:edit",

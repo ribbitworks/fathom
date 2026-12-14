@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/people.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Fathom: People Page
@@ -22,7 +22,7 @@ People lists everyone employed, one row each, with planned hires beside them. It
 - **People who have left:** Left out while their end date has passed by the day shown, and shown with **Show departed** in the Views menu, as Releases' shipped releases are with Show shipped ([What the Views menu holds](../../standards/ui-conventions/tables.md#tables)). On another day, People lists only those employed then, so nobody listed has left.
 - **Hidden rows:** A reader who doesn't see Personal details misses those yet to start today. The server sends only how many, and the page says so as [Tables](../../standards/ui-conventions/tables.md#tables) sets out, after the people it counts: 135 people (5 hidden) and 11 planned hires on Dec 11, 2026, or, with no person shown, 0 people (5 hidden) and 3 planned hires.
   - **Not counted:** Someone a filled hire's placeholder stands in for, since the reader sees the placeholder; someone only drafted, who is no row yet; and those who have left, which People lists to no reader unless Show departed brings them back, and only a reader who sees dates is sent them. Other days are only for readers who see dates, so nothing is hidden there.
-  - **Other pages:** The Org chart says nothing, having no count. Capacity hides nobody: its tabs need Start date's and End date's classes, as [Data classes](../../product/roles.md#data-classes) sets out, and its months list everyone employed in them.
+  - **Other pages:** The Org chart says nothing, having no count. Capacity hides nobody from a reader who sees start and end dates, listing everyone employed in its months; any other reader is shown those current today, as People shows them.
 - **Still reachable:** A link to someone who has left, such as from Reports to, the history or a timeline, opens their details beside the table, whether their row shows or not.
 
 ## Columns

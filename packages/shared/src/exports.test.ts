@@ -16,6 +16,7 @@ import {
   isFixedClassTable,
   isMonthGridTable,
   monthGridColumnSchema,
+  monthGridDetails,
 } from "./exports.ts";
 
 describe("the classified data an export holds", () => {
@@ -142,6 +143,16 @@ describe("isMonthGridTable", () => {
     expect(
       ["allocations", "capacity-features", "people"].map(isMonthGridTable),
     ).toEqual([true, true, false]);
+  });
+});
+
+describe("monthGridDetails", () => {
+  it("holds a grid's months of employment only for a reader who sees them", () => {
+    expect(monthGridDetails("allocations", true)).toEqual([
+      "startDate",
+      "endDate",
+    ]);
+    expect(monthGridDetails("capacity-features", false)).toEqual([]);
   });
 });
 

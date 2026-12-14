@@ -16,7 +16,8 @@ Capacity shows who is allocated to what, month by month: by person on People, an
 ## Tabs and Access
 
 - **Tabs:** People, then Features, kept in the address as `mode=people` and `mode=features`, in the page's heading. Both are named for their rows.
-- **Access:** both need View Allocations, plus View Feature teams, View People and Personal details, since their months name the people allocated and shade the months outside employment. A role without them has no page.
+- **Access:** both need View Allocations, plus View Feature teams and View People, since their months name the people allocated. A role without them has no page.
+  - **Without Start date's and End date's classes:** the grids list only those current today, as People does, employed in every month, with no month shaded, Not started or Left. A filled hire stands in for its person, with the hire's own months, until they start.
 - **Planning settings:** a plain link at the right of the heading opens [Planning settings](administration.md#planning-settings), for a role that opens it. A tab shows something in place, so the link isn't among the tabs.
 - **The last view:** the page opens on the tab and view it last showed, as [The last view](../../standards/ui-conventions/tables.md#tables) sets out. Each tab has its own saved views.
 - **Old addresses:** `mode=allocations` opens People and `mode=feature-teams` opens Features, the tabs that took their places. The Feature assignments page's old address opens Features, with the same view, and its old Allocations mode opens People. Views saved on Feature teams open on Features, without their filter by feature team or their grouping by manager, which work rows can't use. The old Settings tab's address, `/capacity?mode=settings`, redirects to Planning settings.
@@ -47,7 +48,7 @@ People and Features are one month grid, on the shared table, with the same month
   - The view and the address keep it as the filter `any-month`, with a pill such as Allocated to: Offline Sync, or Allocated: Casey Fictional. People offers an activity by its name and its project or release, such as General (Crane Control).
 - **Export:** the Export icon in the page's heading saves either tab's grid as a file, as [Exporting](../../standards/ui-conventions/tables.md#exporting) sets out, with a column per month of the grid.
   - A month's cell holds what its cell shows, each line joined by a semicolon: on People each allocation as its work and share, such as Checkout 50%, with Not employed first in a month outside employment; on Features each person and share, such as Casey Fictional 50%, with Outside its span first in a month outside it.
-  - Every column is General, but the months are made from people's start and end dates. The export names those details at the classes set on Data classes, asking first when any is Personal or Confidential, and the server records them as held, as People on Capacity or Features on Capacity, whatever the page sends.
+  - Every column is General, but to a reader who sees start and end dates the months are made from them. The export names those details at the classes set on Data classes, asking first when any is Personal or Confidential, and the server records them as held, as People on Capacity or Features on Capacity, whatever the page sends.
   - To a role that sees the hiring plan, planned hires are the plan, as on People, so a file of People holding a hire's row, or of Features while any allocation is a hire's, names the hiring plan too; the server refuses it to a role that doesn't see the plan.
   - The file is named for the grid, such as fathom_allocations-by-month_engineering-manager_drafts-and-live_2027-03-31.csv.
 

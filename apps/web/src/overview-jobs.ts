@@ -376,7 +376,7 @@ export const overviewJobs: readonly JobTag[] = [
     area: "Capacity",
     needs: [["feature-teams:view", "allocations:view"]],
     place: on("Capacity"),
-    help: ["project-manager", "executive"],
+    help: ["project-manager", "executive", "feature-lead"],
     tasks: [
       {
         title: "See Who Is on Each Feature Team",
@@ -385,6 +385,7 @@ export const overviewJobs: readonly JobTag[] = [
       {
         title: "See What Each Person Works On",
         place: on("Capacity", "People"),
+        help: ["project-manager", "executive"],
       },
     ],
   },

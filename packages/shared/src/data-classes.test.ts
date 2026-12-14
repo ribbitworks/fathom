@@ -471,7 +471,7 @@ describe("whether a role sees a view", () => {
 
 describe("why a view is missing", () => {
   it.each([
-    ["allocations", [], "Allocations needs Personal access."],
+    ["allocations", [], "Allocation drafts and history need Personal access."],
     ["orgChartOtherDates", [], "Other dates need Personal access."],
     [
       "groupingByManager",
@@ -491,7 +491,7 @@ describe("why a view is missing", () => {
   it("names the class a detail was moved to", () => {
     expect(
       whyMissing("allocations", access(personal, { endDate: "confidential" })),
-    ).toBe("Allocations needs Confidential access.");
+    ).toBe("Allocation drafts and history need Confidential access.");
   });
 
   it("says nothing when the role sees the view", () => {
@@ -562,15 +562,17 @@ describe("the views on the pages a role reaches", () => {
         "feature-teams:view",
         "people:view",
       ]),
-    ).toEqual(["People grouped by manager", "People", "Features"]);
+    ).toEqual(["People grouped by manager", "Allocation drafts and history"]);
   });
 
   it("names the permissions a view needs beyond the one opening its page, with the classes", () => {
     expect(
       viewsOfRole(access(["allocations:view"]), ["Capacity"]).find(
-        ({ name }) => name === "Features",
+        ({ name }) => name === "Allocation drafts and history",
       )?.why,
-    ).toBe("Features: needs View Feature teams, View People, and Personal");
+    ).toBe(
+      "Allocation drafts and history: needs View Feature teams, View People, and Personal",
+    );
   });
 
   it("names grouping by manager on each page it is on, with why the role misses it there", () => {

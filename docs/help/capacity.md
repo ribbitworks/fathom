@@ -14,7 +14,7 @@ If your role sees the planning settings, a **Planning settings** link at the rig
 - **Planned hires:** a planned hire is a job you plan to fill. It has a row like a person's, so the work planned for it shows too.
 - **Person-months:** a person-month is one person's work for a month. The planning settings decide how many hours and days that is.
 - **Team size:** how many people a feature's or activity's effort needs over its span, as **Features** and **Activities** show it. It shows only if your role sees the planning settings.
-- **Who sees the page:** both tabs need the same permissions. If your role lacks them, you don't have the page. See [Pages](pages.md) for the permissions.
+- **Who sees the page:** both tabs need the same permissions. If your role lacks them, you don't have the page. See [Pages](pages.md) for the permissions. If your role doesn't see people's start and end dates, you see only the people working today, and a planned hire someone has filled stays as the hire until they start.
 - **Drafts:** a change to someone's allocations is a draft. Nobody else sees it until you submit it from **Private** in the top bar, and it takes effect once it's approved.
 
 See [Drafts](drafts.md) for more.

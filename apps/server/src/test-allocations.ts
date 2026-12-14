@@ -43,7 +43,7 @@ export let test: TestApp;
 let today: string;
 let current: string;
 export type Account = { id: string; cookie: string };
-// Allocations need Personal details, so every account here sees them. The allocator and the
+// Allocation drafts need Personal details, so every account here sees them. The allocator and the
 // Engineering Manager edit allocations, the Director and the Project Manager approve them, and the
 // viewer only sees them.
 export let allocator: Account;

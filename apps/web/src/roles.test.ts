@@ -97,8 +97,7 @@ describe("what a role allows", () => {
       "Org chart",
       "Org chart on other dates",
       "Capacity",
-      "People",
-      "Features",
+      "Allocation drafts and history",
       "Drafts",
       "Change history",
     ]);
@@ -123,11 +122,10 @@ describe("what a role allows", () => {
       "feature-teams:view",
       "people:view",
     ]);
-    // A page missed whole opens only to its line saying why.
-    expect(withoutPersonal.sees).not.toContain("Features");
+    expect(withoutPersonal.sees).not.toContain("Allocation drafts and history");
     expect(withoutPersonal.doesNotSee).toEqual(
       expect.arrayContaining([
-        "Features: needs Personal",
+        "Allocation drafts and history: needs Personal",
         "People grouped by manager: needs Personal and Confidential",
       ]),
     );
@@ -316,38 +314,26 @@ describe("what a change to an account's permissions does", () => {
     });
   });
 
-  it("counts a page gained only once its data is seen too", () => {
-    const reaching: Permission[] = [
-      "allocations:view",
-      "feature-teams:view",
-      "people:view",
-    ];
-    expect(
-      difference(reaching, [...reaching, "personal:view"], defaultClasses)
-        .gains,
-    ).toContain("Sees the Capacity page.");
-  });
-
   it("says which permissions a page reached needs to open, beside the classes", () => {
     const { sees, doesNotSee } = allowed(["allocations:view", "personal:view"]);
     expect(sees).not.toContain("Capacity");
     expect(doesNotSee).toEqual(
       expect.arrayContaining([
         "Capacity",
-        "Features: needs View Feature teams and View People",
+        "Allocation drafts and history: needs View Feature teams and View People",
       ]),
     );
   });
 
-  it("names a page reached without the data to open it, with why", () => {
+  it("opens Capacity without Personal details, saying why its drafts and history are missed", () => {
     const { sees, doesNotSee } = allowed([
       "allocations:view",
       "feature-teams:view",
       "people:view",
     ]);
-    expect(sees).not.toContain("Capacity");
-    expect(doesNotSee).toEqual(
-      expect.arrayContaining(["Capacity", "Features: needs Personal"]),
+    expect(sees).toContain("Capacity");
+    expect(doesNotSee).toContain(
+      "Allocation drafts and history: needs Personal",
     );
   });
 
