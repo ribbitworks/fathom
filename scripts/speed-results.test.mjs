@@ -13,6 +13,7 @@ import {
   median,
   report,
   runnerSpeed,
+  standings,
 } from "./speed-results.mjs";
 
 const action = (base, head, budget = 100) => ({
@@ -49,22 +50,20 @@ test("takes the runner's speed for first paints and for actions as the middle of
   assert.deepEqual(runnerSpeed(timed, {}), {});
 });
 
-test("holds an action to its base, not its reference, while the base is above its reference by less than is allowed", () => {
+test("holds an action to its base, not its reference, while the base is above its reference by no more than is allowed", () => {
+  const { within, baseAbove, above } = standings;
   const cases = [
-    ["both within", 100, 120, "within"],
-    ["the change above, the base within", 100, 151, "above"],
-    ["both above, level", 140, 160, "base above"],
-    [
-      "both above, the change slower past the allowance",
-      140,
-      191,
-      "base above",
-    ],
-    ["the base past its reference too", 151, 155, "above"],
+    ["both within", 100, 120, within],
+    ["the change above, the base within", 90, 151, above],
+    ["the change above, the base at its reference", 100, 151, above],
+    ["both above, level", 140, 160, baseAbove],
+    ["both above, the change slower past the allowance", 140, 191, baseAbove],
+    ["the base above by the whole allowance", 150, 160, baseAbove],
+    ["the base past its reference too", 151, 155, above],
   ];
   for (const [what, before, after, standing] of cases)
     assert.equal(againstReference(before, after, 100), standing, what);
-  assert.equal(againstReference(140, 191, undefined), "within");
+  assert.equal(againstReference(140, 191, undefined), within);
   const levelOverBase = judge(action([140], [160], 200), 100);
   assert.equal(levelOverBase.aboveReference, false);
   assert.equal(levelOverBase.baseAboveReference, true);
@@ -72,6 +71,18 @@ test("holds an action to its base, not its reference, while the base is above it
   const slowerOverBase = judge(action([140], [191], 200), 100);
   assert.equal(slowerOverBase.slower, true);
   assert.equal(failures([slowerOverBase]).length, 1);
+});
+
+test("holds a second set of times to its own base while that base is above its reference", () => {
+  const judging = {
+    reference: { "Open a row's menu": 100 },
+    speeds: { actions: 1 },
+  };
+  const first = action([90], [160], 200);
+  const [again] = judgeTwice([first], [action([140], [160], 200)], judging);
+  assert.equal(again.before, 140);
+  assert.equal(again.baseAboveReference, true);
+  assert.equal(failures([again]).length, 0);
 });
 
 test("fails an action past its reference at the runner's speed by more than 50 ms or 5%, however close to the base", () => {
@@ -172,6 +183,7 @@ test("reports each action's times, reference, budget and result", () => {
     action([50], [120]),
     action([150], [151]),
     action([105], [115], 200),
+    action([105], [115]),
     action([50], [50.4]),
     { ...action([50], [50]), name: "Close a row's menu" },
   ];
@@ -189,7 +201,8 @@ test("reports each action's times, reference, budget and result", () => {
   ]);
   assert.deepEqual(report(verdicts, speeds).split("\n").slice(5), [
     "| Open a row's menu | 150 ms | 151 ms | 60 ms | 100 ms | **Fails:** above its reference |",
-    "| Open a row's menu | 105 ms | 115 ms | 60 ms | 200 ms | Passes; level with the base, which is above its reference |",
+    "| Open a row's menu | 105 ms | 115 ms | 60 ms | 200 ms | Passes; held to its base, which is above its reference |",
+    "| Open a row's menu | 105 ms | 115 ms | 60 ms | 100 ms | Passes; held to its base, which is above its reference; the base is over budget |",
     "| Open a row's menu | 50 ms | 50 ms | 60 ms | 100 ms | Passes |",
     "| Close a row's menu | 50 ms | 50 ms | none | 100 ms | **Fails:** no reference |",
   ]);
