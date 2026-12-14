@@ -3,7 +3,7 @@ title: "Manual Test: Acceptance, Feature Teams"
 category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
-dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-reporting-lines-manual-test.md", "docs/help/setting-up-fathom.md", "docs/product/roles.md"]
+dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-setting-up-fathom-manual-test.md", "docs/help/setting-up-fathom.md", "docs/product/roles.md"]
 last_updated: "2026-12-13"
 ---
 
@@ -13,19 +13,19 @@ last_updated: "2026-12-13"
 
 Verifies the end of the last round of setting up a brand-new Fathom as [Setting Up Fathom](../../help/setting-up-fathom.md) describes:
 
-- The Workforce Administrator records two feature teams, one with its lead, from six months ago and submits the whole round, with the managers, team names, sites, planned hire and probation columns [Reporting Lines](acceptance-reporting-lines-manual-test.md) drafted.
+- The Workforce Administrator records two feature teams, one with its lead, from six months ago and submits the whole round, with the managers, team names, sites, planned hire and probation columns [Setting Up Fathom](acceptance-setting-up-fathom-manual-test.md) drafted.
 - The Engineering Director signs in for the first time, approves them all in one pass, and reads the people and teams that result.
 
 ## Test Environment
 
-What [Reporting Lines](acceptance-reporting-lines-manual-test.md) left, run straight after it:
+What [Setting Up Fathom](acceptance-setting-up-fathom-manual-test.md) left, run straight after it:
 
 - Fathom running on its installation, at `https://localhost:10443`, in a browser window at least 1,440 pixels wide, signed in as the Workforce Administrator with ten changes not yet submitted.
 - The password list, open in a plain text editor.
 
 ## Test Accounts
 
-[The Team's Accounts](acceptance-team-accounts-manual-test.md) made these:
+[Installing Fathom](acceptance-installing-fathom-manual-test.md) made these:
 
 - **Workforce Administrator:** `ines.harrow@fathom.test`, shown in Fathom as `Ines Harrow`
 - **Engineering Director:** `odile.brandt@fathom.test`, shown in Fathom as `Odile Brandt`, whose first sign-in is in this test, with the new password `fictional odile password`
@@ -44,13 +44,13 @@ This test uses [Change a Generated Password](../manual-test-basics.md#change-a-g
 
 ## Test Cases
 
-Run the test cases in order, in about 25 minutes, straight after [Reporting Lines](acceptance-reporting-lines-manual-test.md). Check each step whose expected result you see, and write anything else under its notes.
+Run the test cases in order, in about 25 minutes, straight after [Setting Up Fathom](acceptance-setting-up-fathom-manual-test.md). Check each step whose expected result you see, and write anything else under its notes.
 
 ### FTEAM-01: Two Feature Teams Are Recorded From Six Months Ago
 
-**Account:** Workforce Administrator, `ines.harrow@fathom.test`, the same as LINES-05 in [Reporting Lines](acceptance-reporting-lines-manual-test.md); the first test case.
+**Account:** Workforce Administrator, `ines.harrow@fathom.test`, the same as SETUP-19 in [Setting Up Fathom](acceptance-setting-up-fathom-manual-test.md); the first test case.
 
-**Preconditions:** [Reporting Lines](acceptance-reporting-lines-manual-test.md) run just before.
+**Preconditions:** [Setting Up Fathom](acceptance-setting-up-fathom-manual-test.md) run just before.
 
 - [ ] `F0C5` Select the **Org chart** page in the left-hand menu.
   - **Expected:**

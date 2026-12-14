@@ -29,7 +29,7 @@ What [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md) left, ru
 
 ## Test Accounts
 
-[The Team's Accounts](acceptance-team-accounts-manual-test.md) made these, and each signs in for the first time in this test:
+[Installing Fathom](acceptance-installing-fathom-manual-test.md) made these, and each signs in for the first time in this test:
 
 - **Feature Lead:** `dara.finch@fathom.test`, shown in Fathom as `Dara Finch`, with the new password `fictional dara password`
 - **Engineering Manager:** `ada.quill@fathom.test`, shown in Fathom as `Ada Quill`, with the new password `fictional ada password`
@@ -43,7 +43,7 @@ This test uses [Change a Generated Password](../manual-test-basics.md#change-a-g
 [Manual Test Basics](../manual-test-basics.md#terms) defines the terms every test uses, such as marks, the Private button, the teams switch, the Feature teams button, the team panel, the Group by menu and the tabs. This test adds:
 
 - **Next month:** the month after the current one.
-- **Depends on cell:** a cell in the **Depends on** column, which the Product Manager added at the right end of the Features table in [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md); scroll right to reach it.
+- **Depends on cell:** a cell in the **Depends on** column, which the Product Manager added at the right end of the Features table in [Planning the Work](acceptance-planning-the-work-manual-test.md); scroll right to reach it.
 
 ## Test Cases
 

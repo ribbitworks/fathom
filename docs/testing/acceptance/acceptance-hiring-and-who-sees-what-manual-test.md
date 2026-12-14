@@ -24,7 +24,7 @@ What [Feature Teams](acceptance-feature-teams-manual-test.md) left, run straight
 
 ## Test Accounts
 
-[The Team's Accounts](acceptance-team-accounts-manual-test.md) made this account:
+[Installing Fathom](acceptance-installing-fathom-manual-test.md) made this account:
 
 - **Engineering Director:** `odile.brandt@fathom.test`, shown in Fathom as `Odile Brandt`, with the password `fictional odile password`
 
@@ -38,7 +38,7 @@ This test uses [Submit](../manual-test-basics.md#submit). [Start Again](../manua
 
 ## Test Cases
 
-Run the test cases in order, in about 30 minutes, straight after [Feature Teams](acceptance-feature-teams-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Planning Projects](acceptance-planning-projects-manual-test.md) follows on from the last test case.
+Run the test cases in order, in about 30 minutes, straight after [Feature Teams](acceptance-feature-teams-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Planning the Work](acceptance-planning-the-work-manual-test.md) follows on from the last test case.
 
 ### HIRING-01: The Planned Hire Is Agreed, and the Director Approves It
 
@@ -250,4 +250,4 @@ Run the test cases in order, in about 30 minutes, straight after [Feature Teams]
   - **Expected:** The heading **Shared views** is above `Fictional teams`.
   - **Notes:**
 
-**Afterwards:** Run [Planning Projects](acceptance-planning-projects-manual-test.md) next, on this installation. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).
+**Afterwards:** Run [Planning the Work](acceptance-planning-the-work-manual-test.md) next, on this installation. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).

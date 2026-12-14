@@ -22,7 +22,7 @@ What [Added Columns](acceptance-added-columns-manual-test.md) left, run straight
 
 ## Test Accounts
 
-[The Team's Accounts](acceptance-team-accounts-manual-test.md) made these:
+[Installing Fathom](acceptance-installing-fathom-manual-test.md) made these:
 
 - **Product Manager:** `priya.lund@fathom.test`, shown in Fathom as `Priya Lund`, with the password `fictional priya password`
 - **Engineering Director:** `odile.brandt@fathom.test`, shown in Fathom as `Odile Brandt`, with the password `fictional odile password`

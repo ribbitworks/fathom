@@ -25,7 +25,7 @@ What [Staffing the Work](acceptance-staffing-the-work-manual-test.md) left, run 
 
 ## Test Accounts
 
-[The Team's Accounts](acceptance-team-accounts-manual-test.md) made these:
+[Installing Fathom](acceptance-installing-fathom-manual-test.md) made these:
 
 - **Product Manager:** `priya.lund@fathom.test`, shown in Fathom as `Priya Lund`, with the password `fictional priya password`
 - **Engineering Director:** `odile.brandt@fathom.test`, shown in Fathom as `Odile Brandt`, with the password `fictional odile password`
@@ -315,7 +315,7 @@ Run the test cases in order, in about 35 minutes, straight after [Staffing the W
     - `Priya Lund` "drafted changes to the release Fictional Spring in Fictional Mainline"
     - `Priya Lund` "drafted adding the release Fictional Spring in Fictional Mainline"
     - `Tomas Reed` "rejected the draft of" the release, with the reason "Fictional reason: ship it at the end of the second cycle."
-    - `Priya Lund`'s entries from [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md), among them "drafted adding the release Fictional Spring in Fictional Mainline"
+    - `Priya Lund`'s entries from [Planning the Work](acceptance-planning-the-work-manual-test.md), among them "drafted adding the release Fictional Spring in Fictional Mainline"
   - **Notes:**
 
 **Afterwards:** Run [Added Columns](acceptance-added-columns-manual-test.md) next, on this installation. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).

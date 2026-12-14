@@ -13,33 +13,23 @@ last_updated: "2026-12-12"
 
 Verifies what a team adds to the plan once it is built:
 
-- The Product Manager adds a column to Projects, Customers, Milestones, Releases and Schedules, each of a different type, and an activity to a project.
 - The Product Manager reads the features on the Board, copies a feature's link and exports the features.
 - The Engineering Director approves the additions, and compares the work's effort with what is allocated to it, then reads a person's timeline and goes to a job from the Overview.
 
 ## Test Environment
 
-What [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md) left, run straight after it: Fathom running on its installation, at `https://localhost:10443`, in a browser window at least 1,440 pixels wide.
+What [People Over Time](acceptance-people-over-time-manual-test.md) left, run straight after it: Fathom running on its installation, at `https://localhost:10443`, in a browser window at least 1,440 pixels wide.
 
 ## Test Accounts
 
-[The Team's Accounts](acceptance-team-accounts-manual-test.md) made these:
+[Installing Fathom](acceptance-installing-fathom-manual-test.md) made these:
 
 - **Product Manager:** `priya.lund@fathom.test`, shown in Fathom as `Priya Lund`, with the password `fictional priya password`
 - **Engineering Director:** `odile.brandt@fathom.test`, shown in Fathom as `Odile Brandt`, with the password `fictional odile password`
 
 ## Common Procedures
 
-This test uses [Submit](../manual-test-basics.md#submit). [Start Again](../manual-test-basics.md#start-again) removes the installation, for a fresh run from [Installing Fathom](acceptance-installing-fathom-manual-test.md). This test adds:
-
-### Add a Column
-
-For the name and type a step gives, on the tab it names:
-
-1. Select **New column**, at the right of the page's heading.
-2. Type the name in **Name**, and choose the type in **Type**.
-3. Select **Add column**.
-4. Confirm that the table's last column is headed with the name, after a hollow violet dot.
+This test uses [Submit](../manual-test-basics.md#submit). [Start Again](../manual-test-basics.md#start-again) removes the installation, for a fresh run from [Installing Fathom](acceptance-installing-fathom-manual-test.md).
 
 ## Terms
 
@@ -47,147 +37,27 @@ For the name and type a step gives, on the tab it names:
 
 ## Test Cases
 
-Run the test cases in order, in about 30 minutes, straight after [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Private Pages](acceptance-private-pages-manual-test.md) follows on from the last test case.
+Run the test cases in order, in about 30 minutes, straight after [People Over Time](acceptance-people-over-time-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Private Pages](acceptance-private-pages-manual-test.md) follows on from the last test case.
 
 ### ADDED-01: Columns Are Added to Projects, Customers and Milestones
 
-**Account:** Product Manager, `priya.lund@fathom.test`, changed from DECIDE-05 in [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md); the first test case. The first step signs in as this account.
-
-**Preconditions:** [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md) run just before.
-
-- [ ] `545B` Sign out from the account menu, and sign in as the Product Manager, `priya.lund@fathom.test`, with the password `fictional priya password`.
-  - **Expected:** The top bar's right end shows `Priya Lund`.
-  - **Notes:**
-
-- [ ] `6BE7` Select the **Projects** page in the left-hand menu, then the **Projects** tab.
-  - **Expected:** The table lists the three projects.
-  - **Notes:**
-
-- [ ] `8BF3` Run Add a Column, with the name `Fictional support` and the type **Effort**.
-  - **Expected:** The dialog closes, and the column's cells are empty.
-  - **Notes:**
-
-- [ ] `18B3` Select the `Fictional support` cell of `Fictional Lamp Room`, type `40`, and press Enter.
-  - **Expected:** The cell reads "40 h", after a hollow violet dot.
-  - **Notes:**
-
-- [ ] `3EC4` Select the **Customers** tab.
-  - **Expected:** The table lists the three customers.
-  - **Notes:**
-
-- [ ] `2FB7` Run Add a Column, with the name `Fictional berths` and the type **Number**.
-  - **Expected:** The dialog closes, and the column's cells are empty.
-  - **Notes:**
-
-- [ ] `73A3` Select the `Fictional berths` cell of `Fictional Ferry Co-op`, type `12`, and press Enter.
-  - **Expected:** The cell reads "12", after a hollow violet dot.
-  - **Notes:**
-
-- [ ] `0F90` Select the **Milestones** tab.
-  - **Expected:** `Lamp trial` is listed.
-  - **Notes:**
-
-- [ ] `8F24` Run Add a Column, with the name `Fictional sign-off` and the type **Checkbox**.
-  - **Expected:** The dialog closes, and the column's boxes are unticked.
-  - **Notes:**
-
-- [ ] `5C85` Select the `Fictional sign-off` cell of `Lamp trial`.
-  - **Expected:** Its box is ticked, after a hollow violet dot.
-  - **Notes:**
+Covered by [PLAN-05](acceptance-planning-the-work-manual-test.md#plan-05-columns-are-added-to-projects-customers-and-milestones) in Planning the Work.
 
 ### ADDED-02: Columns Are Added to Releases and Schedules
 
-**Account:** Product Manager, `priya.lund@fathom.test`, the same as ADDED-01.
-
-**Preconditions:** ADDED-01 done.
-
-- [ ] `A2C0` Select the **Releases** page in the left-hand menu, then the **Releases** tab.
-  - **Expected:** The table lists `Fictional Spring`.
-  - **Notes:**
-
-- [ ] `DC40` Run Add a Column, with the name `Fictional notice` and the type **Web link**.
-  - **Expected:** The dialog closes, and the column's cells are empty.
-  - **Notes:**
-
-- [ ] `E975` Select the details button at the right of the first cell of the row for `Fictional Spring`.
-  - **Expected:**
-    - The side panel ends in a section headed **Columns**.
-    - **Fictional notice** reads "None".
-  - **Notes:**
-
-- [ ] `C895` Select the pencil at the right of the **Fictional notice** row, type `https://example.com/notice`, and press Enter.
-  - **Expected:** The row reads `example.com`, as a link, after a hollow violet dot.
-  - **Notes:**
-
-- [ ] `58A6` Select the **Schedules** tab.
-  - **Expected:** The table lists `Fictional Mainline`.
-  - **Notes:**
-
-- [ ] `F4EC` Run Add a Column, with the name `Fictional review` and the type **Date**.
-  - **Expected:** The dialog closes, and the column's cells are empty.
-  - **Notes:**
-
-- [ ] `23FB` Select the details button at the right of the first cell of the row for `Fictional Mainline`.
-  - **Expected:**
-    - The side panel has a section headed **Columns**.
-    - **Fictional review** reads "None".
-  - **Notes:**
-
-- [ ] `D24C` Select the pencil at the right of the **Fictional review** row, type `2030-03-01`, and press Enter.
-  - **Expected:** The row reads the date for `2030-03-01`, after a hollow violet dot.
-  - **Notes:**
+Covered by [PLAN-11](acceptance-planning-the-work-manual-test.md#plan-11-columns-are-added-to-releases-and-schedules) in Planning the Work.
 
 ### ADDED-03: A Feature Is Estimated
 
-**Account:** Product Manager, `priya.lund@fathom.test`, the same as ADDED-02.
-
-**Preconditions:** ADDED-02 done.
-
-- [ ] `7C4C` Select the **Features** page in the left-hand menu.
-  - **Expected:** The table lists the three features.
-  - **Notes:**
-
-- [ ] `D2FA` Select the **Effort** cell of `Fictional Tide Tables`, type `400`, and press Enter.
-  - **Expected:** The cell reads "400 h", after a hollow violet dot.
-  - **Notes:**
+Covered by [PLAN-07](acceptance-planning-the-work-manual-test.md#plan-07-each-feature-is-planned-and-one-is-estimated) in Planning the Work.
 
 ### ADDED-04: An Activity Is Added to a Project
 
-**Account:** Product Manager, `priya.lund@fathom.test`, the same as ADDED-03.
-
-**Preconditions:** ADDED-03 done.
-
-- [ ] `C4E4` Select the **Activities** page in the left-hand menu.
-  - **Expected:** The **Activities** page opens, with no activities.
-  - **Notes:**
-
-- [ ] `E102` Select **New activity**.
-  - **Expected:** The **New activity** form opens beside the table, with the cursor in **Name**.
-  - **Notes:**
-
-- [ ] `A2B5` Type `Fictional keeper briefing` in **Name**.
-  - **Expected:** **Name** shows what was typed.
-  - **Notes:**
-
-- [ ] `0A7A` Select the change button in the **Project** row, and pick "FLR-1 Fictional Lamp Room".
-  - **Expected:** **Project** reads "FLR-1 Fictional Lamp Room".
-  - **Notes:**
-
-- [ ] `E7D0` Select **Add**.
-  - **Expected:**
-    - The side panel is headed with a hollow violet dot before `Fictional keeper briefing`.
-    - The table lists `Fictional keeper briefing`, with a hollow violet dot in its slot.
-  - **Notes:**
+Covered by [PLAN-09](acceptance-planning-the-work-manual-test.md#plan-09-an-activity-is-added-to-a-project) in Planning the Work.
 
 ### ADDED-05: The Additions Are Submitted
 
-**Account:** Product Manager, `priya.lund@fathom.test`, the same as ADDED-04.
-
-**Preconditions:** ADDED-04 done.
-
-- [ ] `0EE9` Run Submit.
-  - **Expected:** The Private button, which read **Private (12)**, is gone.
-  - **Notes:**
+Covered by [PLAN-12](acceptance-planning-the-work-manual-test.md#plan-12-the-plan-is-submitted-and-a-later-change-isnt) in Planning the Work.
 
 ### ADDED-06: A Private Page Names People
 
@@ -199,9 +69,9 @@ Covered by [MINE-03](acceptance-private-pages-manual-test.md#mine-03-a-removed-r
 
 ### ADDED-08: The Features Are Read on the Board
 
-**Account:** Product Manager, `priya.lund@fathom.test`, the same as ADDED-05.
+**Account:** Product Manager, `priya.lund@fathom.test`.
 
-**Preconditions:** ADDED-05 done.
+**Preconditions:** Signed in with this account.
 
 - [ ] `DCC5` Select the **Features** page in the left-hand menu, then **Board**, just after the page's heading.
   - **Expected:** The board shows, with a button reading **Columns: Months** above it.
