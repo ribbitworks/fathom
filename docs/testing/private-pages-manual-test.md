@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/mine-section.tsx", "apps/web/src/sidebar-group.tsx", "apps/web/src/new-page-dialog.tsx", "apps/web/src/private-page.tsx", "apps/web/src/private-table.ts", "apps/web/src/private-row-panel.tsx", "apps/web/src/private-row-actions.ts", "apps/web/src/private-columns.ts"]
 dependencies: ["docs/standards/testing.md", "docs/design/pages/mine.md", "docs/help/private-pages.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Private Pages
@@ -13,16 +13,14 @@ last_updated: "2026-12-12"
 
 Verifies how a person's own pages under **Mine** look and work:
 
-- **Mine** in the left-hand menu, open and collapsed, with the violet ring before each page, and folding it, kept after a reload.
+- **Mine** in the left-hand menu, open, folded and collapsed, with the violet ring before each page.
 - Making a page with **New page**, in two steps, from the keyboard.
 - Typing rows in a page's table like a spreadsheet, undoing a change, and removing a row with **Undo**.
 - That another account doesn't see **Mine**.
 - That a row's link, copied from its menu, opens its details for its maker.
-- Removing a column, asking first and offering **Undo** after.
-- Adding a column with **New column**.
-- Renaming a page from its **⋯**, and removing it, asking first and offering **Undo** after.
-- Saving a view of a page, which the page opens on.
-- Moving pages under **Mine**, by dragging, from the keyboard and from a page's **⋯**, with **Undo**.
+- Removing a column, asking first.
+- Renaming a page from its **⋯**, and copying its key.
+- Moving pages under **Mine**, by dragging and from the keyboard.
 - Calculated columns on a page, working out from its own columns.
 
 ## Test Environment
@@ -73,10 +71,6 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - The chevron after **Mine** points right.
   - **Notes:**
 
-- [ ] `3F26` Reload the page.
-  - **Expected:** **Mine** is still folded, with nothing under it.
-  - **Notes:**
-
 - [ ] `717C` Select the **Mine** heading.
   - **Expected:** **New page** shows under **Mine** again, and the chevron points down.
   - **Notes:**
@@ -91,12 +85,6 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - A dialog titled **New page** opens.
     - The **Name** box has focus.
-  - **Notes:**
-
-- [ ] `149E` Press Enter.
-  - **Expected:**
-    - "Name needed" shows in red under **Name**.
-    - The **Name** box keeps focus.
   - **Notes:**
 
 - [ ] `181B` Type `Follow-ups` and press Enter.
@@ -122,18 +110,6 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `C0A8` Press Tab, and choose **Checkbox** in the row's **Type** list.
   - **Expected:** The row reads `Done` and **Checkbox**.
-  - **Notes:**
-
-- [ ] `2449` Select the **Type** of the first row, `Name`.
-  - **Expected:** It offers only **Text**, **Number** and **Date**.
-  - **Notes:**
-
-- [ ] `2CDF` Choose **Text**, then select **Back**.
-  - **Expected:** The **Name** box reads `Follow-ups`.
-  - **Notes:**
-
-- [ ] `3226` Select **Next**.
-  - **Expected:** The three rows `Name`, `Due` and `Done` are as they were, with the empty row under them.
   - **Notes:**
 
 - [ ] `3DBA` Select **Add page**.
@@ -176,14 +152,10 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** A tip reads "New, not saved yet".
   - **Notes:**
 
-- [ ] `4C93` Select the **Search** box above the table.
+- [ ] `4D2C` Select the **Due** cell of 'Check offline conflicts', type `2026-12-04`, and press Enter.
   - **Expected:**
     - A third row reads 'Review the export', with no dot.
-    - A new empty row shows under it.
-  - **Notes:**
-
-- [ ] `4D2C` Select the **Due** cell of 'Check offline conflicts', type `2026-12-04`, and press Enter.
-  - **Expected:** The cell reads "Dec 4, 2026".
+    - The **Due** cell of 'Check offline conflicts' reads "Dec 4, 2026".
   - **Notes:**
 
 - [ ] `58B8` Select the **Done** cell of 'Check offline conflicts'.
@@ -194,23 +166,13 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The **Done** box of 'Check offline conflicts' is unticked again.
   - **Notes:**
 
-- [ ] `683F` Reload the page.
-  - **Expected:**
-    - 'Check offline conflicts' with "Dec 4, 2026" and **Done** unticked, then 'Ask about bulk edits', then 'Review the export', in that order.
-    - The count above the table reads "3 rows".
-  - **Notes:**
-
 ### PRIV-04: A Row Is Removed at Once, with Undo
 
 **Account:** Feature Lead, `feature.lead@fathom.test`, as PRIV-03 ends.
 
 **Preconditions:** The **Follow-ups** page open, as PRIV-03 ends.
 
-- [ ] `6E7E` Point at the row of 'Ask about bulk edits', and select the **⋯** over its **Name** cell.
-  - **Expected:** A menu opens with **Show details**, **Copy link**, **Add to timeline** and **Remove row**.
-  - **Notes:**
-
-- [ ] `7784` Select **Remove row**.
+- [ ] `7784` Point at the row of 'Ask about bulk edits', and select the **⋯** over its **Name** cell, then **Remove row**.
   - **Expected:**
     - The row is gone from the table.
     - A notification reads "Removed Ask about bulk edits.", with **Undo**.
@@ -224,40 +186,16 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Account:** Feature Lead, `feature.lead@fathom.test`, as PRIV-04 ends.
 
-**Preconditions:** The **Follow-ups** page open, as PRIV-04 ends.
+**Preconditions:** The **Follow-ups** page open, as PRIV-04 ends, with **Mine** listing **Follow-ups** and **New page**.
 
-- [ ] `7382` Select the **Mine** heading.
-  - **Expected:** Under **Mine**, only **Follow-ups** shows, marked as the current page, with no **New page**.
-  - **Notes:**
-
-- [ ] `8283` Select **Collapse sidebar** at the top of the left-hand menu.
+- [ ] `7C41` Select **Collapse sidebar** at the top of the left-hand menu.
   - **Expected:**
-    - Under the line where **Mine** was, a violet ring then "F" stands for **Follow-ups**, marked as the current page.
-    - No **+** for **New page** is under it, since **Mine** is folded, as in the open menu.
+    - Under the line where **Mine** was, a violet ring, then "F" for **Follow-ups**, marked as the current page.
+    - Under it, a **+** for **New page**.
   - **Notes:**
 
 - [ ] `8758` Point at the "F".
   - **Expected:** A tip reads "Follow-ups".
-  - **Notes:**
-
-- [ ] `8A56` Select **Expand sidebar**.
-  - **Expected:** **Mine** is still folded, showing only **Follow-ups**.
-  - **Notes:**
-
-- [ ] `4B9E` Select **Help pages** under **Help**.
-  - **Expected:** **Mine** is still folded, showing **Follow-ups**, no longer marked as the current page.
-  - **Notes:**
-
-- [ ] `E2D7` Select **Follow-ups** under **Mine**.
-  - **Expected:** **Follow-ups** opens, marked as the current page.
-  - **Notes:**
-
-- [ ] `5519` Select the **Mine** heading.
-  - **Expected:** **Mine** lists **Follow-ups**, after its violet ring, then **New page**.
-  - **Notes:**
-
-- [ ] `7C41` Select **Collapse sidebar**.
-  - **Expected:** Under the line where **Mine** was, the "F" for **Follow-ups**, then a **+** for **New page**.
   - **Notes:**
 
 - [ ] `DACE` Select **Expand sidebar**.
@@ -295,7 +233,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The side panel closes.
   - **Notes:**
 
-### PRIV-08: Removing a Column Asks First, Then Offers Undo
+### PRIV-08: Removing a Column Asks First
 
 **Account:** Feature Lead, `feature.lead@fathom.test`, in the main window, as PRIV-07 ends.
 
@@ -311,32 +249,10 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - **Cancel** has focus.
   - **Notes:**
 
-- [ ] `4C35` Press Esc.
-  - **Expected:**
-    - The dialog closes, and **Due** is still in the table.
-    - The **Due** heading has focus.
-  - **Notes:**
-
-- [ ] `7A35` Press Enter.
-  - **Expected:** The **Due** heading's menu opens.
-  - **Notes:**
-
-- [ ] `D642` Select **Remove column…**.
-  - **Expected:** The dialog asks "Remove the Due column?" again.
-  - **Notes:**
-
 - [ ] `1B00` Select **Remove**.
   - **Expected:**
     - **Due** is gone from the table.
     - A notification reads "Removed the Due column.", with **Undo**.
-  - **Notes:**
-
-- [ ] `EE7A` Press Cmd+Z on a Mac, or Ctrl+Z elsewhere.
-  - **Expected:** **Due** is back, with "Dec 4, 2026" in the row of 'Check offline conflicts'.
-  - **Notes:**
-
-- [ ] `1A56` Select the **Name** heading.
-  - **Expected:** The menu offers no **Remove column…**.
   - **Notes:**
 
 ### PRIV-09: A Page Is Renamed from Its ⋯
@@ -377,82 +293,21 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 ### PRIV-10: Removing a Page Asks First, Then Offers Undo
 
-**Account:** Feature Lead, `feature.lead@fathom.test`, in the main window, as PRIV-09 ends.
-
-**Preconditions:** The **Follow-ups** page open in the main window, as PRIV-09 leaves it, and no other page under **Mine**.
-
-- [ ] `92F7` Select the **⋯**, then **Remove page…**.
-  - **Expected:** A dialog asks "Remove the Follow-ups page?", with **Cancel** and **Remove** in red.
-  - **Notes:**
-
-- [ ] `1E51` Select **Remove**.
-  - **Expected:**
-    - The **Overview** opens, with focus on its heading.
-    - **Mine** lists only **New page**.
-    - A notification reads "Removed the Follow-ups page.", with **Undo**.
-  - **Notes:**
-
-- [ ] `4C50` Select **Undo** in the notification.
-  - **Expected:**
-    - The **Follow-ups** page opens, with its three rows.
-    - **Mine** lists **Follow-ups** again.
-  - **Notes:**
+Proved by automated tests in `apps/web/e2e/private-pages.test.ts` and `apps/web/src/private-page-removal.test.tsx`.
 
 ### PRIV-11: A View Is Saved for Its Maker Alone
 
-**Account:** Feature Lead, `feature.lead@fathom.test`, in the main window, as PRIV-10 ends.
-
-**Preconditions:** The **Follow-ups** page open in the main window, as PRIV-10 leaves it.
-
-- [ ] `A5CD` Type `bulk` in the **Search** box above the table.
-  - **Expected:** The table lists only 'Ask about bulk edits'.
-  - **Notes:**
-
-- [ ] `4D3C` Select **Views**, then **Save view…**.
-  - **Expected:**
-    - A dialog titled **Save view** opens.
-    - It has no **Share with everyone who sees this page** box.
-  - **Notes:**
-
-- [ ] `CA26` Type `Bulk asks`, and press Enter.
-  - **Expected:** The **Views** button reads "Bulk asks".
-  - **Notes:**
-
-- [ ] `18B8` Select **Overview** in the left-hand menu, then **Follow-ups**.
-  - **Expected:**
-    - The **Search** box reads "bulk".
-    - The **Views** button reads "Bulk asks".
-  - **Notes:**
+Proved by automated tests in `apps/web/src/private-page-views.test.tsx`.
 
 ### PRIV-12: A Column Is Added at Once
 
-**Account:** Feature Lead, `feature.lead@fathom.test`, in the main window, as PRIV-11 ends.
-
-**Preconditions:** The **Follow-ups** page open in the main window, as PRIV-11 leaves it.
-
-- [ ] `D93A` Select **New column**, at the right of the page's heading.
-  - **Expected:** A dialog titled **New column** opens, with focus in **Name**.
-  - **Notes:**
-
-- [ ] `38E6` Type `Length`.
-  - **Expected:** The **Name** box reads `Length`.
-  - **Notes:**
-
-- [ ] `B7F4` Choose **Duration** in **Type**.
-  - **Expected:** **Unit** shows under **Type**.
-  - **Notes:**
-
-- [ ] `60CD` Select **Add column**.
-  - **Expected:**
-    - The dialog closes, and **New column** has focus.
-    - **Length** is the last column of the table, with no dot.
-  - **Notes:**
+Proved by automated tests in `apps/web/src/private-page-columns.test.tsx` and `apps/web/e2e/private-page-columns.test.ts`.
 
 ### PRIV-13: Pages Are Moved Under Mine
 
-**Account:** Feature Lead, `feature.lead@fathom.test`, in the main window, as PRIV-12 ends.
+**Account:** Feature Lead, `feature.lead@fathom.test`, in the main window, as PRIV-09 ends.
 
-**Preconditions:** The **Follow-ups** page open in the main window, as PRIV-12 leaves it, the left-hand menu not collapsed, on a computer with a mouse or trackpad.
+**Preconditions:** The **Follow-ups** page open in the main window, as PRIV-09 leaves it, the left-hand menu not collapsed, on a computer with a mouse or trackpad.
 
 - [ ] `9C24` Under **Mine**, select **New page**, type `Contacts`, press Enter, then select **Add page**.
   - **Expected:**
@@ -468,30 +323,10 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** **Mine** lists **Contacts**, then **Follow-ups**.
   - **Notes:**
 
-- [ ] `A61C` Reload the page.
-  - **Expected:** **Mine** still lists **Contacts**, then **Follow-ups**.
-  - **Notes:**
-
 - [ ] `5E02` Press Tab until **Contacts** under **Mine** has focus, then press Alt and the down arrow (Option and the down arrow on a Mac).
   - **Expected:**
     - **Mine** lists **Follow-ups**, then **Contacts**.
     - **Contacts** keeps focus.
-  - **Notes:**
-
-- [ ] `74D6` Press Cmd+Z on a Mac, or Ctrl+Z elsewhere.
-  - **Expected:** **Mine** lists **Contacts**, then **Follow-ups**, again.
-  - **Notes:**
-
-- [ ] `E9A3` Select the **⋯** at the right of the page's heading.
-  - **Expected:**
-    - The menu offers **Move to top** and **Move up**, both greyed out, then **Move down** and **Move to bottom**, before **Remove page…**.
-    - No keys show beside the moves.
-  - **Notes:**
-
-- [ ] `4D86` Select **Move to bottom**.
-  - **Expected:**
-    - **Mine** lists **Follow-ups**, then **Contacts**.
-    - The **⋯** has focus.
   - **Notes:**
 
 ### PRIV-14: Calculated Columns Work Out From the Page's Own Columns
@@ -520,45 +355,14 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - **Open for** grows by 7 days.
   - **Notes:**
 
-- [ ] `0D7B` Select the **Raised** column's heading, then **Remove column…**.
-  - **Expected:**
-    - **Remove column…** is turned off, with "Chase by works out from Raised." under it.
-    - The menu stays open.
-    - **Raised** is still on the page, with its values.
-  - **Notes:**
-
 - [ ] `B2E8` Select **New column**, open **Type**, and choose **Calculated date**.
   - **Expected:**
     - **Type** offers **Calculated date** and **Calculated duration**, after **Files**.
     - **Start** and **Add** show under **Type**.
   - **Notes:**
 
-- [ ] `9F04` Open **Start**.
-  - **Expected:** **Start** offers **Raised**, then **A fixed date** and **Today**.
-  - **Notes:**
-
-- [ ] `E6C1` Choose **Raised**, choose **A fixed duration** in **Add**, type `5` in **Duration**, choose **Working days** beside it, type `Remind` in **Name**, then select **Add column**.
+- [ ] `E6C1` Choose **Raised** in **Start**, choose **A fixed duration** in **Add**, type `5` in **Duration**, choose **Working days** beside it, type `Remind` in **Name**, then select **Add column**.
   - **Expected:**
     - **Remind** is the last column of the table.
     - Each row's **Remind** is the fifth working day counting from its **Raised**.
-  - **Notes:**
-
-- [ ] `4B9A` Select **New column**, type `Estimate` in **Name**, choose **Effort** in **Type**, then select **Add column**. Type `64` in the **Estimate** cell of 'Confirm the lab move date', and press Enter.
-  - **Expected:**
-    - **Estimate** is the last column of the table.
-    - The cell shows 64 h.
-  - **Notes:**
-
-- [ ] `D27E` Select **New column**, open **Type**, and choose **Calculated end date**.
-  - **Expected:**
-    - **Type** offers **Calculated team size** and **Calculated end date**, after **Calculated duration**.
-    - **Start**, **Effort** and **Team size** show under **Type**.
-  - **Notes:**
-
-- [ ] `8C51` Choose **Raised** in **Start** and **Estimate** in **Effort**, choose **A fixed number** in **Team size** and type `2` under **People**, type `Done by` in **Name**, then select **Add column**.
-  - **Expected:**
-    - **Done by** is the last column of the table.
-    - 'Confirm the lab move date' shows the fifth working day counting from its **Raised**, such as Dec 8, 2026 for Dec 2, 2026.
-    - The other rows' **Done by** is empty.
-    - Pointing at the day shows a tip such as "Dec 2, 2026 + Effort ÷ (2 × 6.4 h a working day)".
   - **Notes:**

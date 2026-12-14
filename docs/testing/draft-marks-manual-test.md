@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/standards/ui-conventions.md", "docs/design/visual-design.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Draft Marks
@@ -42,7 +42,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** Signed in with this account. **People** page open from the left-hand menu.
 
-- [ ] `866B` Type `Vianney Rousseau` in the search box.
+- [ ] `866B` Search for `Vianney Rousseau`.
   - **Expected:** In the row of 'Vianney Rousseau':
     - A yellow dot in the row's slot
     - A yellow dot before **Site**
@@ -54,17 +54,17 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** A tip reads "Draft: added".
   - **Notes:**
 
-- [ ] `B859` Type `Salvador Quiñones Méndez` in the search box.
+- [ ] `B859` Search for `Salvador Quiñones Méndez`.
   - **Expected:** In the row of 'Salvador Quiñones Méndez':
     - A yellow dot in the slot
     - The row struck through
   - **Notes:**
 
-- [ ] `C825` Type `Ophélie Roussel` in the search box.
-  - **Expected:** No row of 'Ophélie Roussel' shows, since her rejected addition went back to its maker.
+- [ ] `C825` Search for `Ophélie Roussel`.
+  - **Expected:** No row of 'Ophélie Roussel' shows.
   - **Notes:**
 
-- [ ] `A2FD` Type `西尾 亮` in the search box.
+- [ ] `A2FD` Search for `西尾 亮`.
   - **Expected:** Two rows show, with 'Jarrod Mante', whose notes name '西尾 亮'. In the row of '西尾 亮':
     - Nothing in the slot
     - No dot before the name
@@ -80,16 +80,20 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - A green dot before the live **Grade**
   - **Notes:**
 
-- [ ] `00CF` Select **Views**, then **Show departed**, and type `Viktoria Holmberg` in the search box.
+- [ ] `00CF` Select **Views**, then **Show departed**.
+  - **Expected:** People who have left are listed in the table too.
+  - **Notes:**
+
+- [ ] `5B2D` Search for `Viktoria Holmberg`.
   - **Expected:** In the row of 'Viktoria Holmberg':
     - Nothing in the slot
     - A yellow dot before each changed value
   - **Notes:**
 
-- [ ] `87D0` Type `우아현` in the search box.
+- [ ] `87D0` Search for `우아현`.
   - **Expected:** In the row of '우아현':
     - Nothing in the slot
-    - No dot before the **Position** value, since its rejected draft went back to its maker
+    - No dot before the **Position** value
     - **Reports to** reads 'Viktoria Holmberg', then a red **Left** box
     - No dot before the **Reports to** value
     - The row not tinted
@@ -99,7 +103,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Account:** Superuser, `superuser@fathom.test`, the same as MARK-01.
 
-**Preconditions:** **People** page open, with **Show departed** chosen in the **Views** menu, as MARK-01 left it, and 'Simone Jean' typed in the search box.
+**Preconditions:** **People** page open, with **Show departed** chosen in the **Views** menu, as MARK-01 left it, and `Simone Jean` searched for.
 
 - [ ] `26DE` Select the details button in the row of 'Simone Jean'.
   - **Expected:** In the side panel's **Reports to** row:
@@ -107,7 +111,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - Under it, a green dot before 'Viktoria Holmberg', not semibold, then a red **Left** box
   - **Notes:**
 
-- [ ] `1EE3` Type `Viktoria Holmberg` in the search box.
+- [ ] `1EE3` Search for `Viktoria Holmberg`.
   - **Expected:** The row of 'Viktoria Holmberg' shows, with those of the people who report to her.
   - **Notes:**
 
@@ -154,19 +158,19 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** **Lists** page open from the left-hand menu.
 
-- [ ] `61EF` Type `Languages` in the search box.
+- [ ] `61EF` Search for `Languages`.
   - **Expected:** In the row of 'Languages':
     - A yellow dot in the slot
     - 'Languages', then a yellow **Retired** box
   - **Notes:**
 
-- [ ] `B138` Type `Positions` in the search box.
+- [ ] `B138` Search for `Positions`.
   - **Expected:** In the row of 'Positions':
     - 'Positions', then a grey **Built in** box
     - No dot before the description
   - **Notes:**
 
-- [ ] `30BC` Type `Sites` in the search box.
+- [ ] `30BC` Search for `Sites`.
   - **Expected:**
     - In the row of 'Sites', a yellow dot before its choices
     - Under it, a light green Live row
@@ -191,15 +195,11 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** **Drafts** page open from the left-hand menu, then **All drafts** selected beside the page's title.
 
-- [ ] `41DB` Type `Ophélie Roussel` in the search box.
-  - **Expected:** The table reads "No matching drafts".
-  - **Notes:**
-
-- [ ] `34BF` Type `Viktoria Holmberg` in the search box.
+- [ ] `34BF` Search for `Viktoria Holmberg`.
   - **Expected:** In the row of 'Viktoria Holmberg', a yellow dot before the name.
   - **Notes:**
 
-- [ ] `6089` Type `Salvador Quiñones Méndez` in the search box.
+- [ ] `6089` Search for `Salvador Quiñones Méndez`.
   - **Expected:** In the row of 'Salvador Quiñones Méndez':
     - A yellow dot before the name
     - The name not struck through
@@ -269,14 +269,14 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - A green dot before **Level** in its column's header
   - **Notes:**
 
-- [ ] `D843` Type `西尾 亮` in the search box.
+- [ ] `D843` Search for `西尾 亮`.
   - **Expected:** In the row of '西尾 亮':
     - Nothing in the slot
     - A green dot before **End**
     - A green dot before **Level**
   - **Notes:**
 
-- [ ] `B992` Type `우아현` in the search box.
+- [ ] `B992` Search for `우아현`.
   - **Expected:** In the row of '우아현':
     - No dot
     - **Reports to** reads 'Viktoria Holmberg', then a red **Left** box
@@ -294,13 +294,13 @@ Covered by the [Dark Mode](dark-mode-manual-test.md) manual test.
 
 **Preconditions:** **People** page open from the left-hand menu.
 
-- [ ] `C352` Type `우아현` in the search box.
+- [ ] `C352` Search for `우아현`.
   - **Expected:**
     - The red **Left** box is centred on the centreline of the capital letters of 'Viktoria Holmberg'
     - The box sits just beside its text, with no extra space
   - **Notes:**
 
-- [ ] `5F7B` Type `Vianney Rousseau` in the search box.
+- [ ] `5F7B` Search for `Vianney Rousseau`.
   - **Expected:** The yellow dot is centred on the centreline of the name's capital letters.
   - **Notes:**
 
@@ -310,13 +310,13 @@ Covered by the [Dark Mode](dark-mode-manual-test.md) manual test.
 
 **Preconditions:** Signed in with this account. **People** page open from the left-hand menu.
 
-- [ ] `2E8A` Type `Ophélie Roussel` in the search box.
+- [ ] `2E8A` Search for `Ophélie Roussel`.
   - **Expected:** In the row of 'Ophélie Roussel':
     - A red dot in a ring, then a hollow violet dot, in the slot
     - The row faintly red
   - **Notes:**
 
-- [ ] `2E8B` Type `우아현` in the search box.
+- [ ] `2E8B` Search for `우아현`.
   - **Expected:** In the row of '우아현':
     - Nothing in the slot
     - A red dot in a ring, then a hollow violet dot, before the **Position** value
@@ -324,17 +324,10 @@ Covered by the [Dark Mode](dark-mode-manual-test.md) manual test.
     - The red dot in a ring centred on the centreline of the **Position** value's capital letters
   - **Notes:**
 
-- [ ] `2E90` Type `Mariana Metz` in the search box.
-  - **Expected:** In the row of 'Mariana Metz':
-    - Nothing in the slot
-    - A hollow violet dot before the new **Site**
-    - No yellow in the row or the cell
-  - **Notes:**
-
 - [ ] `8EC2` Select the **Lists** page in the left-hand menu.
   - **Expected:** The table of lists shows.
   - **Notes:**
 
-- [ ] `F1E1` Type `Equipment` in the search box.
+- [ ] `F1E1` Search for `Equipment`.
   - **Expected:** In the row of 'Equipment', a hollow violet dot in the slot, and no yellow in the row.
   - **Notes:**

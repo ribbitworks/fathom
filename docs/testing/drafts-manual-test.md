@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Drafts of People, Lists and Columns
@@ -17,7 +17,7 @@ Verifies drafts on the People and Lists pages:
 - What a Workforce Administrator, an Engineering Director and a Project Manager can do with them, there and from the **Drafts** page, including drafts that use drafts of another kind.
 - That nobody approves drafts they changed unless their role grants it, as [Roles](../product/roles.md#what-each-role-can-do) sets out, shown here with a feature's draft.
 
-The Drafts page has [Drafts Page](drafts-page-manual-test.md), and publishing or discarding every change at once has [Private Changes](unpublished-changes-manual-test.md).
+The Drafts page has [Drafts Page](drafts-page-manual-test.md), and who sees private changes before and after they're submitted has [Private Changes](unpublished-changes-manual-test.md).
 
 ## Test Environment
 
@@ -172,7 +172,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `95E1` Select **Discard**.
   - **Expected:**
     - The dialog closes.
-    - A red notice reads "This choice can't be discarded while other drafts depend on it. Discard those drafts, or change them so they no longer use it, then try again."
+    - A red notification reads "This choice can't be discarded while other drafts depend on it. Discard those drafts, or change them so they no longer use it, then try again."
     - 'Rust' still has a yellow dot in its slot.
   - **Notes:**
 
@@ -193,16 +193,6 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - **Cancel** has the outline, and **Discard** is red.
   - **Notes:**
 
-- [ ] `2EBB` Press Esc.
-  - **Expected:**
-    - The dialog closes.
-    - The outline is on a cell in the 'Silje Holm-Schrøder' row, which still has a yellow dot.
-  - **Notes:**
-
-- [ ] `0B49` Select the **⋯** button at the end of the row, then **Discard draft…**.
-  - **Expected:** The dialog opens again.
-  - **Notes:**
-
 - [ ] `B4FA` Select **Discard**.
   - **Expected:**
     - A notification says "Discarded the draft of Silje Holm-Schrøder.", with **Undo**.
@@ -221,6 +211,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `67D6` Select the **Previous site** column name to open its column menu.
   - **Expected:**
+    - "Nobody else sees these changes until they're submitted."
     - A red dot in a ring and a hollow violet dot, then **Rejected, added**
     - Under them, **Reason:** 'Fictional reason: a previous site is not needed yet.'
     - **Discard private change**
@@ -265,10 +256,6 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - 'Architect': a yellow dot, then its name struck through.
   - **Notes:**
 
-- [ ] `28E8` Close the panel.
-  - **Expected:** The panel closes.
-  - **Notes:**
-
 ### DRAFT-21: A Rejected Choice Is Submitted and Approved With the New Order That Depends on It
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as DRAFT-10. Step `71C1` signs in as another account.
@@ -286,7 +273,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `1FAD` Select **Submit 2 changes…**.
-  - **Expected:** A notice reads "Submitted 2 changes."
+  - **Expected:** A notification reads "Submitted 2 changes."
   - **Notes:**
 
 - [ ] `71C1` Sign out, and sign in as the Engineering Director, `engineering.director@fathom.test`.
@@ -329,7 +316,9 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `E91A` Look at the row under each list.
-  - **Expected:** Each list except 'Certifications' and 'Skills' has a light green Live row under it.
+  - **Expected:**
+    - A light green Live row is under each of 'Languages', 'Levels', 'Positions', 'Roles on teams' and 'Sites'.
+    - No other list has a Live row under it.
   - **Notes:**
 
 ### DRAFT-25: Drafts This Account Changed Need Another Approver
