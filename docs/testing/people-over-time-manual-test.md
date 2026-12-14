@@ -322,7 +322,7 @@ Covered by [PEOPLE-TIME-10](#people-time-10-a-role-that-sees-no-other-dates-sees
   - **Notes:**
 
 - [ ] `23FA` Select **Show timeline** at the end of the details.
-  - **Expected:** Above the red line, on the first day of next quarter: "**Direct reports** Lilian Lang added".
+  - **Expected:** Above the red line, among its entries, on the first day of next quarter: "**Direct reports** Lilian Lang added".
   - **Notes:**
 
 ### PEOPLE-TIME-12: A Change of Position Planned for a Later Date

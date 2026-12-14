@@ -152,7 +152,7 @@ Covered by [DISC-10](#disc-10-an-own-message-is-edited-and-deleted).
   - **Notes:**
 
 - [ ] `3C70` Search for `E10002`.
-  - **Expected:** One person shows.
+  - **Expected:** One person shows, with a light green Live row under the row of their waiting draft.
   - **Notes:**
 
 - [ ] `E4A6` Open the side panel of the person shown.

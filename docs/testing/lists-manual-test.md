@@ -60,7 +60,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:**
     - Each name has a grey **Built in** box after it.
     - These seven lists are the first in the table, in this order.
-    - The **Positions** row is tinted faint red, with a light green Live row under it.
+    - In the **Positions** row, the **Description** and **Choices** cells are tinted faint red, each with a red ring and a hollow violet dot, and a light green Live row is under it.
     - No other list has a **Built in** box.
   - **Notes:**
 
@@ -194,7 +194,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `03C9` Select **Change**.
   - **Expected:**
     - The dialog closes.
-    - The Private button doesn't appear.
+    - The number on the Private button doesn't change.
     - An eye with a line through it is before **Positions** in its panel.
     - An eye with a line through it is before **Positions** in the table of lists, and its **Class** reads "Personal".
   - **Notes:**
