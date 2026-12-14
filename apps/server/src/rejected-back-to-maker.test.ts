@@ -281,8 +281,8 @@ describe("giving a rejected draft back", () => {
     );
   });
 
-  it("keeps a draft rejected where it stands when a maker given part back doesn't see it whole", async () => {
-    // Given a rename by someone who sees no Personal details, with a Personal value Bob set
+  // A rename submitted by someone who sees no Personal details, over a Personal value Bob submitted.
+  const renameOverPersonalValue = async () => {
     const { column, choice } = await personalColumn();
     const [person = ""] = await livePeople(1);
     const limited = await user(["people:edit", "people:view"]);
@@ -294,6 +294,12 @@ describe("giving a rejected draft back", () => {
       preferredName: unique("Fictional Renamed"),
     });
     await publish(limited);
+    return { person, limited };
+  };
+
+  it("keeps a draft rejected where it stands when a maker given part back doesn't see it whole", async () => {
+    // Given a rename by someone who sees no Personal details, with a Personal value Bob set
+    const { person, limited } = await renameOverPersonalValue();
 
     // When it is rejected
     await reject({ people: [person] });
@@ -312,17 +318,7 @@ describe("giving a rejected draft back", () => {
   it("hides its reason from a maker of a private change over it who doesn't see it whole", async () => {
     // Given a rename by someone who sees no Personal details, with a Personal value Bob set,
     // rejected where it stands
-    const { column, choice } = await personalColumn();
-    const [person = ""] = await livePeople(1);
-    const limited = await user(["people:edit", "people:view"]);
-    await saved(bob, "PATCH", `/api/people/${person}`, {
-      values: { [column.id]: [choice.id] },
-    });
-    await publish(bob);
-    await saved(limited, "PATCH", `/api/people/${person}`, {
-      preferredName: unique("Fictional Renamed"),
-    });
-    await publish(limited);
+    const { person, limited } = await renameOverPersonalValue();
     await reject({ people: [person] });
 
     // When that maker changes it privately
