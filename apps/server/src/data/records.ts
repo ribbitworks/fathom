@@ -261,31 +261,65 @@ export async function readRecordsState(
   kinds: readonly RecordKind[] = recordKinds,
   read: DraftsRead = {},
 ): Promise<RecordsState> {
-  const entries: [RecordType, KindState][] = [];
-  const keys = await readKindsKeyNumbers(
-    reader,
-    kinds.flatMap((kind) => draftKeyKinds[kind.type] ?? []),
-  );
-  const types = kinds.map(({ type }) => type);
-  const draftsOf = await readKindsDrafts(reader, types, viewer, read);
   const columns = await addedColumnsOf(reader, kinds);
-  for (const kind of kinds) {
-    const keyKind = draftKeyKinds[kind.type];
+  return withDraftsRead(reader, viewer, kinds, read, async (kind) => {
     const rows = (await reader
       .select()
       .from(kind.table)
       .orderBy(idOf(kind.table))) as unknown as Recorded[];
     const added = await addedValues(reader, kind, rows, columns);
+    return {
+      live: new Map(
+        rows.map((row) => [
+          String(row.id),
+          { ...ownFields(kind, row), ...added.get(String(row.id)) },
+        ]),
+      ),
+      rows: new Map(rows.map((row) => [String(row.id), row])),
+    };
+  });
+}
+
+// The records as `before` read them, with their drafts and key numbers read again: the state after a
+// change to drafts alone, which leaves the live records and the added columns as they were, without
+// reading every record again.
+export const readDraftsAgain = (
+  reader: Reader,
+  viewer: Viewer,
+  before: RecordsState,
+  kinds: readonly RecordKind[],
+  read: DraftsRead,
+): Promise<RecordsState> =>
+  withDraftsRead(reader, viewer, kinds, read, ({ type }) => {
+    const { live, rows } = stateOf(before, type);
+    return Promise.resolve({ live, rows });
+  });
+
+// Each kind's live records, as `liveOf` gives them, with the drafts and key numbers read for them.
+async function withDraftsRead(
+  reader: Reader,
+  viewer: Viewer | undefined,
+  kinds: readonly RecordKind[],
+  read: DraftsRead,
+  liveOf: (kind: RecordKind) => Promise<Pick<KindState, "live" | "rows">>,
+): Promise<RecordsState> {
+  const entries: [RecordType, KindState][] = [];
+  const keys = await readKindsKeyNumbers(
+    reader,
+    kinds.flatMap((kind) => draftKeyKinds[kind.type] ?? []),
+  );
+  const draftsOf = await readKindsDrafts(
+    reader,
+    kinds.map(({ type }) => type),
+    viewer,
+    read,
+  );
+  for (const kind of kinds) {
+    const keyKind = draftKeyKinds[kind.type];
     entries.push([
       kind.type,
       {
-        live: new Map(
-          rows.map((row) => [
-            String(row.id),
-            { ...ownFields(kind, row), ...added.get(String(row.id)) },
-          ]),
-        ),
-        rows: new Map(rows.map((row) => [String(row.id), row])),
+        ...(await liveOf(kind)),
         drafts: draftsOf(kind.type),
         keys: (keyKind === null ? undefined : keys.get(keyKind)) ?? new Map(),
       },

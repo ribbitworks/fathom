@@ -66,7 +66,7 @@ import {
 } from "./record-drafting.ts";
 import { withUsedRecords } from "./bound-drafts.ts";
 import { discardRecordAtOnce } from "./discard-at-once.ts";
-import { keptNote, noDraft, readRecordsState, recordKinds } from "./records.ts";
+import { keptNote, noDraft, readDraftsAgain, recordKinds } from "./records.ts";
 import {
   linkingTableOf,
   readRecordsShown,
@@ -83,7 +83,8 @@ import {
   seenField,
 } from "./project-reads.ts";
 
-// Runs a change, and answers with every record as the editor now sees them.
+// Runs a change, and answers with every record as the editor now sees them. The change writes only
+// drafts, since the answer reads only them again.
 export async function changingPlan(
   database: Database,
   editor: Actor,
@@ -96,9 +97,10 @@ export async function changingPlan(
   const today = asOf ?? (await readToday(database));
   return drafting(database, editor.user.id, async (transaction, state) => {
     const changeSetId = await change(transaction, state);
-    const now = await readRecordsState(
+    const now = await readDraftsAgain(
       transaction,
       editor.user.id,
+      state,
       recordKinds,
       { shown: true },
     );

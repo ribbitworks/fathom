@@ -42,7 +42,12 @@ import {
 import { columnsOutOf, noColumns } from "./project-reads.ts";
 import { readRecordMakers } from "./record-makers.ts";
 import { releaseKinds } from "./release-kinds.ts";
-import { keptNote, readRecordsState, recordKinds } from "./records.ts";
+import {
+  keptNote,
+  readDraftsAgain,
+  readRecordsState,
+  recordKinds,
+} from "./records.ts";
 import { streamAsSeen, streamOut, streamsOut } from "./release-stream-view.ts";
 import { readToday } from "./settings.ts";
 import { fieldOfValue } from "./values.ts";
@@ -93,7 +98,7 @@ export async function readReleaseStreams(
 }
 
 // Runs a change to a stream or what belongs to it, and answers with the stream as the editor now
-// sees it.
+// sees it. The change writes only drafts, since the answer reads only them again.
 async function changingStream(
   database: Database,
   editor: Actor,
@@ -105,9 +110,10 @@ async function changingStream(
 ): Promise<Saved<ReleaseStream>> {
   return drafting(database, editor.user.id, async (transaction, state) => {
     const changeSetId = await change(transaction, state);
-    const now = await readRecordsState(
+    const now = await readDraftsAgain(
       transaction,
       editor.user.id,
+      state,
       recordKinds,
       { shown: true },
     );
