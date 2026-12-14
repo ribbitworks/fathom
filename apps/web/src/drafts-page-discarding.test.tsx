@@ -24,6 +24,7 @@ import {
   rejected,
   s1,
   session,
+  sites,
 } from "./test-drafts-page.tsx";
 
 afterEach(() => {
@@ -105,6 +106,47 @@ describe("a published draft on the Drafts page", () => {
     ).toBeDefined();
     expect(sentTo(fetch, "DELETE")).toEqual(["/api/people/p1/draft"]);
     expect(detailsButton("Avery Fictional")).toBeNull();
+  });
+
+  it("is discarded from its row's menu under the maker's own private change, asking first", async () => {
+    // Given the maker's private description over their submitted one
+    const { fetch } = await openDrafts(
+      {
+        "GET /api/people": peopleWith([]),
+        "GET /api/lists": () =>
+          Response.json({
+            lists: [
+              {
+                ...sites,
+                description: "Fictional B",
+                draft: draft({
+                  action: "changed",
+                  changed: ["description"],
+                  live: { description: "" },
+                  unpublished: true,
+                  discardable: true,
+                  shared: {
+                    action: "changed",
+                    state: "waiting",
+                    fields: { description: "Fictional A" },
+                    changed: ["description"],
+                  },
+                }),
+              },
+            ],
+          }),
+        "DELETE /api/lists/l1/draft": saved,
+      },
+      "/drafts?tab=all",
+    );
+
+    // When they discard the submitted draft from its row
+    await discardFromRow("Sites");
+
+    // Then the draft is discarded, the private change with it
+    await waitFor(() => {
+      expect(sentTo(fetch, "DELETE")).toEqual(["/api/lists/l1/draft"]);
+    });
   });
 
   it("leaves the table at once, before the drafts are read again", async () => {

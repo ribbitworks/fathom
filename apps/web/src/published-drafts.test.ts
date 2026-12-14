@@ -91,14 +91,14 @@ describe("a record as everyone else sees it", () => {
     ]);
   });
 
-  it("has the published draft, changing only what differs from live", () => {
+  it("has the published draft, changing only what differs from live, discarded as the private change is", () => {
     expect(asShared(record).draft).toMatchObject({
       action: "changed",
       state: "waiting",
       changed: ["c1"],
       unpublished: undefined,
       shared: undefined,
-      discardable: undefined,
+      discardable: true,
     });
   });
 

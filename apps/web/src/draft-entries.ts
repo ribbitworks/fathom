@@ -681,14 +681,14 @@ const newestFirst = (a: Entry, b: Entry) =>
 // private change has a key of its own.
 export function entriesOf(
   read: DraftReads,
-  asOthersSee: DraftReads = readsAsShared(read),
+  asOthersSee: () => DraftReads = () => readsAsShared(read),
 ): Entry[] {
   const own = entriesFrom(read);
   const privateKeys = new Set(
     own.filter((one) => one.unpublished).map(({ key }) => key),
   );
   if (privateKeys.size === 0) return own;
-  const published = entriesFrom(asOthersSee)
+  const published = entriesFrom(asOthersSee())
     .filter((one) => !one.unpublished)
     .map((one) =>
       privateKeys.has(one.key) ? { ...one, key: `shared ${one.key}` } : one,
