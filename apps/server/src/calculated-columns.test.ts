@@ -344,6 +344,38 @@ describe("the columns a calculated column uses", () => {
     expect(discarded.statusCode).toBe(409);
   });
 
+  it("aren't discarded while someone else's calculated column uses them", async () => {
+    // Given a column only drafted to be added, and a calculated date following it, published by
+    // someone else
+    const { cookie } = await editor();
+    const { field: award } = await ok<{ field: Field }>(
+      await send(cookie, "POST", "/api/people/columns", {
+        name: unique("Fictional Award"),
+        type: "date",
+        visibility: "general",
+      }),
+      201,
+    );
+    const { field: kickOff } = await ok<{ field: Field }>(
+      await calculated((await editor()).cookie, "calculated_date", {
+        start: { column: award.id },
+        add: { length: { amount: 1, unit: "wk" } },
+      }),
+      201,
+    );
+
+    // When its maker discards it
+    const discarded = await send(
+      cookie,
+      "DELETE",
+      `/api/people/columns/${award.id}/draft`,
+    );
+
+    // Then it is refused, naming the calculated date
+    expect(discarded.statusCode, discarded.body).toBe(409);
+    expect(errorOf(discarded)).toContain(kickOff.name);
+  });
+
   it("are approved before, or with, the calculated column", async () => {
     const { cookie } = await editor();
     const { field: award } = await ok<{ field: Field }>(
