@@ -10,6 +10,13 @@ on:
 
 permissions: {}
 
+# The packages whose tests are split across runners, by the name of their coverage part, each with
+# the folder its shards' reports are kept in.
+env:
+  COVERAGE: >-
+    {"web": {"packages": "@fathom/web", "folder": "apps/web"},
+    "server": {"packages": "@fathom/server", "folder": "apps/server"}}
+
 concurrency:
   group: check-${{ github.event.pull_request.number || github.ref }}
   # Only a pull request's older runs are cancelled; a merge group's run always finishes.
@@ -82,22 +89,24 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
-    # The web app's and the server's tests take longest, so each has a runner's four cores, and the
-    # server's, the longest, are split across three runners, their coverage checked once merged; the
+    # The web app's and the server's tests take longest, so each is split across three runners of a
+    # runner's four cores, its coverage checked once merged, under the name of its coverage part; the
     # rest share one runner, a worker each. A package added later runs with the rest. Each part's
     # settings are looked up by its name, so the matrix holds only the name, which GitHub adds to the
     # job's.
     env:
       PARTS: >-
-        {"web": {"packages": "@fathom/web", "workers": 4},
-        "server 1 of 3": {"packages": "@fathom/server", "workers": 4, "shard": "1/3"},
-        "server 2 of 3": {"packages": "@fathom/server", "workers": 4, "shard": "2/3"},
-        "server 3 of 3": {"packages": "@fathom/server", "workers": 4, "shard": "3/3"},
+        {"web 1 of 3": {"packages": "@fathom/web", "workers": 4, "shard": "1/3", "coverage": "web"},
+        "web 2 of 3": {"packages": "@fathom/web", "workers": 4, "shard": "2/3", "coverage": "web"},
+        "web 3 of 3": {"packages": "@fathom/web", "workers": 4, "shard": "3/3", "coverage": "web"},
+        "server 1 of 3": {"packages": "@fathom/server", "workers": 4, "shard": "1/3", "coverage": "server"},
+        "server 2 of 3": {"packages": "@fathom/server", "workers": 4, "shard": "2/3", "coverage": "server"},
+        "server 3 of 3": {"packages": "@fathom/server", "workers": 4, "shard": "3/3", "coverage": "server"},
         "the rest": {"packages": "!@fathom/web !@fathom/server", "workers": 1}}
     strategy:
       fail-fast: false
       matrix:
-        part: [web, server 1 of 3, server 2 of 3, server 3 of 3, the rest]
+        part: [web 1 of 3, web 2 of 3, web 3 of 3, server 1 of 3, server 2 of 3, server 3 of 3, the rest]
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -134,23 +143,28 @@ jobs:
         if: fromJSON(env.PARTS)[matrix.part].shard != null
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: server-tests-${{ matrix.part }}
-          path: apps/server/.vitest/blob/
+          name: tests-${{ fromJSON(env.PARTS)[matrix.part].coverage }}-${{ matrix.part }}
+          path: ${{ fromJSON(env.COVERAGE)[fromJSON(env.PARTS)[matrix.part].coverage].folder }}/.vitest/blob/
           # Vitest keeps its reports in a hidden folder, which uploads leave out by default.
           include-hidden-files: true
           if-no-files-found: error
           overwrite: true
           retention-days: 1
 
-  # The server's shards' reports merged, which checks its coverage as a whole run would.
-  server-coverage:
-    name: Server coverage
+  # Each split package's shards' reports merged, which checks its coverage as a whole run would.
+  coverage:
+    # A skipped job's name is shown unexpanded, so it names no matrix value, as Package tests' does.
+    name: Coverage
     needs: [changes, packages]
     if: needs.changes.outputs.documentation-only != 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [web, server]
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -163,27 +177,31 @@ jobs:
       - name: Gather the shards' reports
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: server-tests-*
-          path: apps/server/.vitest/blob/
+          pattern: tests-${{ matrix.part }}-*
+          path: ${{ fromJSON(env.COVERAGE)[matrix.part].folder }}/.vitest/blob/
           merge-multiple: true
 
       # Each report is named for its shard and the shards' count, such as blob-1-3.json, so a report
       # missing names its cause rather than failing on the coverage alone.
       - name: Merge the reports and check the coverage
+        env:
+          FOLDER: ${{ fromJSON(env.COVERAGE)[matrix.part].folder }}
+          PACKAGES: ${{ fromJSON(env.COVERAGE)[matrix.part].packages }}
+          PART: ${{ matrix.part }}
         run: |
-          reports=(apps/server/.vitest/blob/blob-*-*.json)
+          reports=("$FOLDER"/.vitest/blob/blob-*-*.json)
           if [ ! -e "${reports[0]}" ]; then
-            echo "error: found none of the server's shard reports" >&2
+            echo "error: found none of the $PART shard reports" >&2
             exit 1
           fi
           name="${reports[0]##*/}"
           expected="${name##*-}"
           expected="${expected%.json}"
           if [ "${#reports[@]}" -ne "$expected" ]; then
-            echo "error: found ${#reports[@]} of the server's $expected shard reports" >&2
+            echo "error: found ${#reports[@]} of the $PART $expected shard reports" >&2
             exit 1
           fi
-          pnpm --filter @fathom/server test:merge
+          pnpm --filter "$PACKAGES" test:merge
 
   containers:
     name: Container tests
@@ -207,13 +225,13 @@ jobs:
 
   full:
     name: Full check
-    needs: [changes, check, packages, server-coverage, containers]
+    needs: [changes, check, packages, coverage, containers]
     if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions: {}
     steps:
-      # The package tests, the server's coverage and the container tests may be left out only for
+      # The package tests, the coverage and the container tests may be left out only for
       # documentation alone; everything else must pass.
       # It runs even in a cancelled run, so a cancelled run fails rather than passing unchecked.
       - name: Pass only if every part passed
@@ -222,14 +240,14 @@ jobs:
           DECIDED: ${{ needs.changes.result }}
           CHECKED: ${{ needs.check.result }}
           PACKAGES: ${{ needs.packages.result }}
-          COVERAGE: ${{ needs.server-coverage.result }}
+          COVERED: ${{ needs.coverage.result }}
           CONTAINERS: ${{ needs.containers.result }}
           DOCUMENTATION_ONLY: ${{ needs.changes.outputs.documentation-only }}
         run: |
-          echo "Decided: $DECIDED, checked: $CHECKED, package tests: $PACKAGES, server coverage: $COVERAGE, container tests: $CONTAINERS, documentation only: $DOCUMENTATION_ONLY"
+          echo "Decided: $DECIDED, checked: $CHECKED, package tests: $PACKAGES, coverage: $COVERED, container tests: $CONTAINERS, documentation only: $DOCUMENTATION_ONLY"
           [ "$DECIDED" = success ] && [ "$CHECKED" = success ] || exit 1
           if [ "$DOCUMENTATION_ONLY" = true ]; then
-            [ "$PACKAGES" = skipped ] && [ "$COVERAGE" = skipped ] && [ "$CONTAINERS" = skipped ]
+            [ "$PACKAGES" = skipped ] && [ "$COVERED" = skipped ] && [ "$CONTAINERS" = skipped ]
           else
-            [ "$PACKAGES" = success ] && [ "$COVERAGE" = success ] && [ "$CONTAINERS" = success ]
+            [ "$PACKAGES" = success ] && [ "$COVERED" = success ] && [ "$CONTAINERS" = success ]
           fi

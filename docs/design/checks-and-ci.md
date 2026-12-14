@@ -111,7 +111,7 @@ flowchart TD
 ```
 
 - **Every push** to a pull request, and every group in the merge queue, runs the full `pnpm check`, its package tests on runners of their own.
-- **Documentation alone** means Markdown files, and files under `docs/` other than Help pages, which are built into Fathom. On a pull request or in the merge queue, it leaves out the package tests, the server's merged coverage and the container tests.
+- **Documentation alone** means Markdown files, and files under `docs/` other than Help pages, which are built into Fathom. On a pull request or in the merge queue, it leaves out the package tests, their merged coverage and the container tests.
 - **The security report** runs on every pull request, documentation alone included. It scans the container images whenever anything they're built from has changed, as the [Security Plan](../security/security-plan.md#vulnerability-scanning) sets out.
 - **The full suite:** the green check on a pull request's latest push is the full suite's run, once for the whole branch of an [issue batch](../standards/issues.md#issue-batches) too.
 - **Merging:** the merge queue checks each pull request on top of the `main` it lands on, and those ahead of it, so two changes that pass alone can't break `main` together. Its settings are in [Development Setup § Rulesets](development-setup.md#rulesets).
@@ -419,17 +419,17 @@ flowchart TD
     Starts --> Check["Check without package tests: pnpm check --skip Package tests, every job at once"]
     Starts --> Decide["Decide what the change needs: documentation-only.mjs; a change that can't be told isn't documentation alone"]
     Decide --> DocsOnly{"Did the decision succeed, with more than documentation?"}
-    DocsOnly -- Yes --> Packages["Package tests on five runners: web; server 1 of 3, 2 of 3 and 3 of 3, each keeping its coverage report; and the rest"]
+    DocsOnly -- Yes --> Packages["Package tests on seven runners: web 1 of 3, 2 of 3 and 3 of 3, and server 1 of 3, 2 of 3 and 3 of 3, each keeping its coverage report; and the rest"]
     Packages --> PartsPassed{"Did every Package tests runner pass?"}
-    PartsPassed -- No --> CoverageSkipped["Server coverage is skipped"]
-    PartsPassed -- Yes --> Coverage{"Server coverage: are all 3 of the server's reports there?"}
-    Coverage -- No --> MissingReports["Server coverage fails, naming the reports missing"]
-    Coverage -- Yes --> MergeCoverage["pnpm --filter @fathom/server test:merge checks the merged coverage"]
-    DocsOnly -- No --> Skipped["Package tests, Server coverage and Container tests are skipped"]
+    PartsPassed -- No --> CoverageSkipped["Coverage is skipped"]
+    PartsPassed -- Yes --> Coverage{"Coverage, for web and for server: are all 3 of the package's reports there?"}
+    Coverage -- No --> MissingReports["Coverage fails, naming the reports missing"]
+    Coverage -- Yes --> MergeCoverage["The package's test:merge checks its merged coverage"]
+    DocsOnly -- No --> Skipped["Package tests, Coverage and Container tests are skipped"]
     CoverageSkipped --> Full
     DocsOnly -- Yes --> TestContainers["Container tests: pnpm test:containers builds the images and tests them"]
     TestContainers --> Full
-    Check --> Full{"Full check: did the decision and Check without package tests pass, and did Package tests, Server coverage and Container tests pass, or, for documentation alone, skip?"}
+    Check --> Full{"Full check: did the decision and Check without package tests pass, and did Package tests, Coverage and Container tests pass, or, for documentation alone, skip?"}
     MergeCoverage --> Full
     MissingReports --> Full
     Skipped --> Full
@@ -437,5 +437,5 @@ flowchart TD
     Full -- Yes --> FullPassed["Full check passes"]
 ```
 
-- **Time limits:** Check without package tests, each Package tests runner and Container tests stop after 60 minutes, Server coverage after 15, Decide what the change needs after 10 and Full check after 5, and each job of `pnpm check` after its own limit, as [The Local Check](#the-local-check) draws.
+- **Time limits:** Check without package tests, each Package tests runner and Container tests stop after 60 minutes, each Coverage runner after 15, Decide what the change needs after 10 and Full check after 5, and each job of `pnpm check` after its own limit, as [The Local Check](#the-local-check) draws.
 - **A failure in one part** fails Full check, though the other parts still run to the end, so a run reports every failure at once.
