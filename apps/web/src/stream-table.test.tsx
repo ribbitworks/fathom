@@ -41,7 +41,13 @@ const rowOf = (stream: ReleaseStream, show: Show = "both") => {
   return row as NonNullable<typeof row>;
 };
 const table = (streams: ReleaseStream[] = []) =>
-  streamTable({ added: noPlanColumns, streams, day, onOpen: vi.fn() });
+  streamTable({
+    added: noPlanColumns,
+    streams,
+    day,
+    show: "both",
+    onOpen: vi.fn(),
+  });
 const columnOf = (key: string) =>
   table()
     .columnsFor([], [], [], [])
@@ -504,6 +510,33 @@ describe("the schedules as they are live", () => {
     ]);
   });
 
+  it("are each schedule as the published draft under one's private change makes it, for that draft's row", () => {
+    // Given one's private rename over a submitted rename
+    const drafted = fictionalStream({
+      name: "Fictional Mine",
+      draft: recordDraft({
+        changed: ["name"],
+        live: { name: "Fictional Majors" },
+        unpublished: true,
+        shared: {
+          action: "changed",
+          state: "waiting",
+          fields: { name: "Fictional Submitted" },
+          changed: ["name"],
+        },
+      }),
+    });
+
+    // Then the published draft's row has the submitted name, and its draft
+    const [shared] =
+      table([drafted]).sharedRecords?.(streamRows([drafted], "both", day)) ??
+      [];
+    expect([shared?.name, shared?.draft?.unpublished]).toEqual([
+      "Fictional Submitted",
+      undefined,
+    ]);
+  });
+
   it("leave out a schedule only drafted to be added", () => {
     const added = fictionalStream({
       draft: recordDraft({ action: "created" }),
@@ -633,6 +666,7 @@ describe("the table of schedules", () => {
       added: noPlanColumns,
       streams: [],
       day,
+      show: "both",
       onOpen: vi.fn(),
       menuItems: retire,
     });
@@ -669,6 +703,7 @@ describe("the table of schedules", () => {
       added: noPlanColumns,
       streams: [stream],
       day,
+      show: "both",
       onOpen: vi.fn(),
       planned,
     });
@@ -694,6 +729,7 @@ describe("the table of schedules", () => {
       added: noPlanColumns,
       streams: [],
       day,
+      show: "both",
       onOpen: vi.fn(),
       planned: plannedFeatures([]),
     });

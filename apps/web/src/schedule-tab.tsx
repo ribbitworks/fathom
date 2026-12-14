@@ -302,6 +302,7 @@ export function SchedulesTable({
         added,
         streams: kept,
         day,
+        show: view.show,
         ...handlers,
         planned,
         // A record only drafted to be added is never removed or retired; its draft is discarded.
@@ -314,7 +315,7 @@ export function SchedulesTable({
       }),
     handlers: { onOpen, run: actions.run },
     // What may be changed follows from whether schedules may be.
-    from: [added, kept, day, planned, actions.canEditStreams],
+    from: [added, kept, day, planned, actions.canEditStreams, view.show],
   });
   const panels =
     open && openRows

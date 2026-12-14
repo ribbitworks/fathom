@@ -45,7 +45,7 @@ const manager = {
 
 describe("the Drafts page's entries", () => {
   it("lists only what a private change over a waiting draft changes itself", () => {
-    const [own] = entriesOf(
+    const [own, shared] = entriesOf(
       reads({
         people: [
           manager,
@@ -93,10 +93,14 @@ describe("the Drafts page's entries", () => {
     expect(own?.details.map(phraseText)).toEqual([
       expect.stringContaining("Robin Before"),
     ]);
+    expect([shared?.key, shared?.unpublished]).toEqual([
+      "shared person p1",
+      false,
+    ]);
   });
 
   it("lists only what a private change of a plan record over a waiting draft changes itself", () => {
-    const [own] = entriesOf(
+    const [own, shared] = entriesOf(
       reads({ people: [], fields: [], order: [] }, {
         ...noPlanRecords,
         customers: [
@@ -133,6 +137,10 @@ describe("the Drafts page's entries", () => {
     );
     expect(own?.details.map(phraseText)).toEqual([
       expect.stringContaining("Customer Before"),
+    ]);
+    expect([shared?.unpublished, shared?.details.map(phraseText)]).toEqual([
+      false,
+      ["Description filled in: Waiting words"],
     ]);
   });
 
@@ -172,5 +180,164 @@ describe("the Drafts page's entries", () => {
     );
     expect(own?.takesBack).toBe(true);
     expect(own?.details).toEqual([]);
+  });
+
+  describe("a private change over a published draft", () => {
+    const list = (draft: object, extra: object = {}) => ({
+      id: "l1",
+      keyNumber: 1,
+      name: "Kind",
+      description: "Fictional B",
+      visibility: "general",
+      retired: false,
+      choices: [],
+      draft: {
+        action: "changed",
+        changed: ["description"],
+        live: { description: "" },
+        state: "waiting",
+        madeBy: "Fictional Editor",
+        madeAt: "2026-10-30T15:00:00.000Z",
+        unpublished: true,
+        ...draft,
+      },
+      ...extra,
+    });
+    const listed = (lists: object[]) =>
+      entriesOf({
+        ...reads({ people: [], fields: [], order: [] }),
+        lists: lists as never,
+      });
+    // Fathom's own draft, with no time recorded, so it is listed last.
+    const waitingDraft = {
+      state: "waiting",
+      madeBy: null,
+      madeAt: null,
+    };
+    const shared = {
+      action: "changed",
+      state: "waiting",
+      fields: { description: "Fictional A" },
+      changed: ["description"],
+    };
+
+    it("lists the published draft too, under its own key, as everyone else sees it", () => {
+      const entries = listed([list({ shared })]);
+
+      expect(
+        entries.map(({ key, unpublished, details }) => ({
+          key,
+          unpublished,
+          details: details.map(phraseText),
+        })),
+      ).toEqual([
+        {
+          key: "list l1",
+          unpublished: true,
+          details: [expect.stringContaining("Fictional B")],
+        },
+        {
+          key: "shared list l1",
+          unpublished: false,
+          details: [expect.stringContaining("Fictional A")],
+        },
+      ]);
+    });
+
+    it("lists the published draft of a field the change puts back as it is live", () => {
+      // Given a private change taking back the published description
+      const entries = listed([
+        list(
+          { changed: [], live: {}, takesBack: true, shared },
+          { description: "Fictional Live" },
+        ),
+      ]);
+
+      // Then the published draft still changes the description from what it is live
+      expect(entries[1]?.details.map(phraseText)).toEqual([
+        expect.stringMatching(/Fictional Live.*Fictional A/u),
+      ]);
+    });
+
+    it("lists only the user's own draft where it stands over none", () => {
+      expect(listed([list({})]).map(({ key }) => key)).toEqual(["list l1"]);
+    });
+
+    it("puts a list's choices in the published order under the user's own, a choice it lacks last", () => {
+      const choice = (id: string, label: string) => ({
+        id,
+        keyNumber: Number(id.slice(1)),
+        label,
+        retired: false,
+      });
+      const entries = listed([
+        {
+          ...list({}),
+          draft: undefined,
+          choices: [
+            choice("c2", "Second"),
+            choice("c3", "Third"),
+            choice("c1", "First"),
+          ],
+          orderDraft: {
+            live: ["c1", "c2"],
+            state: "waiting",
+            madeBy: "Fictional Editor",
+            madeAt: "2026-10-30T15:00:00.000Z",
+            unpublished: true,
+            shared: {
+              action: "changed",
+              state: "waiting",
+              fields: ["c1", "c2"],
+              changed: [],
+            },
+          },
+        },
+      ]);
+      expect(
+        entries.map(({ action, details }) => [action, details.map(phraseText)]),
+      ).toEqual([
+        [undefined, [expect.stringMatching(/to Second, Third, First$/u)]],
+        [undefined, [expect.stringMatching(/to First, Second, Third$/u)]],
+      ]);
+    });
+
+    it("names a record a published draft belongs to as everyone else sees it", () => {
+      // Given one's private rename of a list, with someone's waiting draft of a choice in it
+      const entries = listed([
+        {
+          ...list(
+            {
+              changed: ["name"],
+              live: { name: "Kind" },
+              madeAt: "2026-10-31T15:00:00.000Z",
+            },
+            { name: "Fictional Mine" },
+          ),
+          choices: [
+            {
+              id: "c1",
+              keyNumber: 1,
+              label: "Fictional Choice",
+              retired: false,
+              draft: {
+                action: "changed",
+                changed: ["label"],
+                live: { label: "Before" },
+                ...waitingDraft,
+              },
+            },
+          ],
+        },
+      ]);
+
+      // Then the choice's draft names the list as it is live
+      expect(
+        entries.map(({ name, unpublished }) => [name, unpublished]),
+      ).toEqual([
+        ["Fictional Mine", true],
+        ["Fictional Choice in Kind", false],
+      ]);
+    });
   });
 });

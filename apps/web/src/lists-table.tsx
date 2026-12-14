@@ -27,6 +27,7 @@ import {
 } from "./grid-columns.tsx";
 import { approvableIn, draftsWaitingIn } from "./list-changes.ts";
 import { listDraftFields, listMark } from "./list-drafts.tsx";
+import { listAsShared } from "./published-drafts.ts";
 import {
   builtInFirst,
   draftedLists,
@@ -290,6 +291,7 @@ export function listTable({
   unchangeable,
   onOpen,
   menuItems,
+  show,
 }: {
   // Every list, with its drafts, whatever the view.
   lists: readonly List[];
@@ -298,6 +300,8 @@ export function listTable({
   // The lists the role may not change, by identifier.
   unchangeable: ReadonlyMap<string, string>;
   onOpen: (list: List) => void;
+  // The view's choice of drafts, which the rows were made for.
+  show: Show;
   // What else a list's menu offers, such as retiring it.
   menuItems: NonNullable<
     RecordTable<ListRow, ListChange, undefined>["menuItems"]
@@ -345,6 +349,13 @@ export function listTable({
     keyOf: listKeyOf,
     columnsFor: (_fields, _lists, _order, records) => listColumns(records),
     liveRecords: liveRows,
+    // The rows as everyone else sees them, made again from their lists, since the live rows are
+    // worked out from a row's list and would miss the published draft under a private change.
+    sharedRecords: (rows) =>
+      listRows(
+        rows.map(({ original }) => listAsShared(original)),
+        show,
+      ),
     // The list's own fields as its panel's menu words them, then what its choices' drafts change.
     draftFields: (row, draft) => [
       ...(row.list.draft === undefined

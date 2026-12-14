@@ -49,6 +49,7 @@ import {
 import { endedFacts, factBoxes } from "./status-mark.tsx";
 import { type DraftLike, keptIn, takenBackIn } from "./draft-marks.ts";
 import type { AnyRecordDraft } from "./record-drafts.ts";
+import { streamAsShared } from "./published-drafts.ts";
 import { type AddedColumns, heldValues } from "./added-columns.ts";
 import type { CellSource } from "./cell-kinds.tsx";
 import { addedGroupings, readOnlyAdded } from "./release-tabs.ts";
@@ -382,10 +383,13 @@ export function streamTable({
   menuItems,
   planned,
   added,
+  show,
 }: {
   // Every stream, with its drafts, whatever the view.
   streams: readonly ReleaseStream[];
   day: string;
+  // The view's choice of drafts, which the rows were made for.
+  show: Show;
   added: AddedColumns;
   planned?: PlannedFeatures | undefined;
   onOpen: (stream: ReleaseStream) => void;
@@ -428,6 +432,17 @@ export function streamTable({
       ...readOnlyAdded<StreamRow>({ ...added, fields, lists, order }),
     ],
     liveRecords: (rows) => liveRows(rows, streams, day),
+    // The rows as everyone else sees them, made again from their schedules, since the live rows are
+    // worked out from the schedule and would miss the published draft under a private change. Each
+    // is made from the schedule with every draft, not the row's own, which the Draft view applies.
+    sharedRecords: (rows) =>
+      streamRows(
+        streams
+          .filter(({ id }) => rows.some((row) => row.id === id))
+          .map(streamAsShared),
+        show,
+        day,
+      ),
     draftFields: (row, draft) =>
       draftFieldsOf(describedColumns(row), row, draft),
     drafts,

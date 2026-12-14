@@ -1,14 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// A private change's draft as the published draft it stands over, for each kind's row as everyone
-// else sees it, where a table works that row out itself.
+// A private change's draft, and its record, as the published draft it stands over, for each kind's
+// row as everyone else sees it, where a table works that row out itself, and for the Drafts page.
 
+import { columnValueMaps, type List, type ReleaseStream } from "@fathom/shared";
+import { sameValue } from "./drafts.ts";
+import { withLiveValues } from "./live-records.ts";
 import type { GridDraft } from "./record-table.ts";
 
 // The published draft a private change stands over, as a read sends it beside the change, and who
-// made it where the read names them.
+// made it where the read names them. An order's draft says only that it reorders, so it is given no
+// action.
 interface PublishedOver {
-  action: NonNullable<GridDraft["shared"]>["action"];
+  action?: NonNullable<GridDraft["shared"]>["action"] | undefined;
   state: GridDraft["state"];
   reason?: string | undefined;
   changedBy?: Record<string, string | null> | undefined;
@@ -27,7 +31,7 @@ export function asPublishedDraft<Draft extends object>(
 ) {
   return {
     ...draft,
-    action,
+    ...(action === undefined ? {} : { action }),
     state,
     reason,
     changedBy,
@@ -37,3 +41,167 @@ export function asPublishedDraft<Draft extends object>(
     shared: undefined,
   };
 }
+
+type Valued = Record<string, unknown>;
+
+// A draft as a read sends it, with the published draft a user's private change stands over, of any
+// kind whose live values are in the record's own shape: all but an allocation's and an order's.
+interface RecordDraft {
+  action: "created" | "changed" | "deleted";
+  discardable?: boolean | undefined;
+  changed: string[];
+  live: object;
+  unpublished?: boolean | undefined;
+  shared?:
+    | (PublishedOver & {
+        action: "created" | "changed" | "deleted";
+        fields: object;
+        changed: string[];
+      })
+    | undefined;
+}
+
+// The maps a record holds its columns' values in, beside its own fields.
+const valueMaps = ["values", ...columnValueMaps] as const;
+
+const isValued = (value: unknown): value is Valued =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+// A record's values with others put in for the fields given: its own fields, and its columns' values
+// in whichever map holds them, so a column the others leave out of every map is left empty.
+function withValues(
+  record: Valued,
+  fields: Valued,
+  changed: readonly string[],
+): Valued {
+  const maps = valueMaps.flatMap((map): [string, Valued][] => {
+    /* eslint-disable security/detect-object-injection -- the map is one of a record's own */
+    const held = record[map];
+    const given = fields[map];
+    return isValued(held) || isValued(given)
+      ? [
+          [
+            map,
+            withLiveValues<unknown>(
+              isValued(held) ? held : undefined,
+              changed,
+              isValued(given) ? given : undefined,
+            ),
+          ],
+        ]
+      : [];
+    /* eslint-enable security/detect-object-injection */
+  });
+  return { ...record, ...fields, ...Object.fromEntries(maps) };
+}
+
+// A field's value, by its key: a record's own field, or a column's value in whichever map holds it.
+function valueAt(values: Valued, key: string): unknown {
+  if (Object.hasOwn(values, key)) {
+    // The key is checked to be the record's own.
+    // eslint-disable-next-line security/detect-object-injection
+    return values[key];
+  }
+  for (const map of valueMaps) {
+    // eslint-disable-next-line security/detect-object-injection
+    const held = values[map];
+    // eslint-disable-next-line security/detect-object-injection
+    if (isValued(held) && Object.hasOwn(held, key)) return held[key];
+  }
+  return undefined;
+}
+
+// Whether a value is empty, as a column left out of every map is.
+const isEmpty = (value: unknown) =>
+  value === undefined ||
+  value === null ||
+  value === "" ||
+  (Array.isArray(value) && value.length === 0);
+
+const sameOrEmpty = (one: unknown, other: unknown) =>
+  (isEmpty(one) && isEmpty(other)) || sameValue(one, other);
+
+// A record as everyone else sees it: as the published draft under the user's private change makes
+// it, with that draft, changing only what differs from live; as it is live under a private change
+// over none; or as it is. The read names the fields the private change holds, the published draft's
+// values among them, and a field the change puts back as it is live has no live value sent, so the
+// record gives it.
+export function asShared<Rec extends { draft?: RecordDraft | undefined }>(
+  record: Rec,
+): Rec {
+  const { draft } = record;
+  if (draft?.unpublished !== true) return record;
+  const values = record as unknown as Valued;
+  const live = draft.live as Valued;
+  const { shared } = draft;
+  if (shared === undefined) {
+    return {
+      ...(draft.action === "changed"
+        ? withValues(values, live, draft.changed)
+        : values),
+      draft: undefined,
+    } as unknown as Rec;
+  }
+  const liveOf = (key: string) =>
+    draft.changed.includes(key) ? valueAt(live, key) : valueAt(values, key);
+  const fields = shared.fields as Valued;
+  const changed =
+    shared.action === "changed"
+      ? shared.changed.filter(
+          (key) => !sameOrEmpty(valueAt(fields, key), liveOf(key)),
+        )
+      : shared.changed;
+  const keptLive = Object.fromEntries(
+    shared.changed
+      .filter(
+        (key) => !draft.changed.includes(key) && Object.hasOwn(values, key),
+      )
+      // The key is checked to be the record's own.
+      // eslint-disable-next-line security/detect-object-injection
+      .map((key) => [key, values[key]]),
+  );
+  return {
+    ...withValues(values, fields, shared.changed),
+    draft: {
+      ...asPublishedDraft(draft, shared),
+      changed,
+      live: { ...keptLive, ...live },
+      // Discarding goes through the private change, which asks first, as its row's menu does.
+      discardable: undefined,
+    },
+  } as unknown as Rec;
+}
+
+// A list's order of choices as everyone else sees it: the published order under the user's private
+// one, with its draft, or the live order under a private one over none.
+function orderAsShared(list: List): Pick<List, "choices" | "orderDraft"> {
+  const { orderDraft, choices } = list;
+  if (orderDraft?.unpublished !== true) return { choices, orderDraft };
+  const order = orderDraft.shared?.fields ?? orderDraft.live;
+  const at = new Map(order.map((id, index) => [id, index]));
+  const place = (id: string) => at.get(id) ?? at.size;
+  const sorted = [...choices].sort((a, b) => place(a.id) - place(b.id));
+  if (orderDraft.shared === undefined) {
+    return { choices: sorted, orderDraft: undefined };
+  }
+  return {
+    choices: sorted,
+    orderDraft: asPublishedDraft(orderDraft, {
+      ...orderDraft.shared,
+      action: undefined,
+    }),
+  };
+}
+
+// A list as everyone else sees it, with its choices and their order.
+export const listAsShared = (list: List): List => ({
+  ...asShared(list),
+  ...orderAsShared({ ...list, choices: list.choices.map(asShared) }),
+});
+
+// A schedule as everyone else sees it, with its cycle patterns and releases.
+export const streamAsShared = (stream: ReleaseStream): ReleaseStream => ({
+  ...asShared(stream),
+  patterns: stream.patterns.map(asShared),
+  releases: stream.releases.map(asShared),
+});

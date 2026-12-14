@@ -26,6 +26,7 @@ import {
   type Entry,
   entriesOf,
 } from "./draft-entries.ts";
+import { readsAsShared } from "./drafts-as-shared.ts";
 import { placeKey } from "./draft-places.ts";
 import {
   decidable,
@@ -217,14 +218,16 @@ const wordsOf = <Word extends string>(joined: string): Word[] =>
   joined === "" ? [] : (joined.split(",") as Word[]);
 
 // The drafts read, with what decides each, each draft's taking along of others worked out once.
+// Deciding is of published drafts, so it works from the records as everyone else sees them.
 function loadedEntries(
   read: DraftReads,
 ): Extract<DraftEntries, { state: "loaded" }> {
-  const all = entriesOf(read);
-  const drafted = draftedOf(read);
+  const asOthersSee = readsAsShared(read);
+  const all = entriesOf(read, asOthersSee);
+  const drafted = draftedOf(asOthersSee);
   const { approves, permissions } = read;
   const listsData = drafted.lists;
-  const peopleData = read.people?.people ?? [];
+  const peopleData = asOthersSee.people?.people ?? [];
   const unchangeable = unchangeableLists(listsData, permissions);
   const takesAlongOthers = new Map<string, boolean>();
   const unseen = ({ selects }: Entry) =>
@@ -291,15 +294,18 @@ export interface NamedDraft {
 }
 
 // The drafts in a selection, named as a decision names them, each after its record's key, taken
-// from its row; any the reader has no row for have no key.
+// from its row; any the reader has no row for have no key. A decision takes published drafts, so
+// a private change over one doesn't name it again.
 export function namedDrafts(
   selection: DraftSelection,
   entries: readonly Entry[],
   namesOf: (drafts: DraftSelection) => string[],
 ): NamedDraft[] {
   const wanted = new Set(draftKeysOf(selection));
-  const found = entries.filter((one) =>
-    draftKeysOf(one.selects).some((key) => wanted.has(key)),
+  const found = entries.filter(
+    (one) =>
+      !one.unpublished &&
+      draftKeysOf(one.selects).some((key) => wanted.has(key)),
   );
   const rest = found.reduce(
     (left, one) => without(left, one.selects),
