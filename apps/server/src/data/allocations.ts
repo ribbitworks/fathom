@@ -32,6 +32,7 @@ import {
   withChange,
   type WorkEffort,
   seesEmployment,
+  seesView,
 } from "@fathom/shared";
 import { inArray } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -244,10 +245,21 @@ export async function readAllocations(
   return database.transaction(
     async (transaction) => {
       const state = await readRecordsState(transaction, actor.user.id);
-      const listed = shownIds(state, type).map((id) => ({
+      // Allocations' drafts name who and when they are drafted for, so go only to a reader who sees
+      // that; any other is shown the approved allocations alone.
+      const seesDrafts = seesView("allocations", actor);
+      const { live } = stateOf(state, type);
+      const drafts = seesDrafts
+        ? stateOf(state, type).drafts
+        : new Map<string, never>();
+      const listed = (
+        seesDrafts ? shownIds(state, type) : [...live.keys()]
+      ).map((id) => ({
         id,
         // Every record listed is shown, live or as its draft makes it.
-        record: shownVersion(state, type, id) as Recorded,
+        record: (seesDrafts
+          ? shownVersion(state, type, id)
+          : live.get(id)) as Recorded,
       }));
       const employment = await employmentOf(
         transaction,
@@ -334,9 +346,7 @@ export async function readAllocations(
         actor,
         planDiscardRule(state, actor),
         type,
-        records
-          .map(({ id }) => id)
-          .filter((id) => stateOf(state, type).drafts.has(id)),
+        records.map(({ id }) => id).filter((id) => drafts.has(id)),
       );
       const makers: Makers = {
         byKind: new Map([[type, found.makers]]),
@@ -421,7 +431,7 @@ export async function readAllocations(
               ...hours,
             };
           }
-          const draft = stateOf(state, allocationKind.type).drafts.get(id);
+          const draft = drafts.get(id);
           return {
             id,
             personId: text(record.personId),

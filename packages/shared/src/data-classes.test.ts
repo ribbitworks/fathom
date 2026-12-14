@@ -550,9 +550,9 @@ describe("the views on the pages a role reaches", () => {
     expect(viewsOfRole(access(everything), [])).toEqual([]);
   });
 
-  it("needs View Allocations as well as Capacity for its tabs", () => {
+  it("needs View Allocations as well as Drafts for allocations' drafts", () => {
     const names = (permissions: readonly Permission[]) =>
-      viewsOfRole(access(permissions), ["Capacity"]).map(({ name }) => name);
+      viewsOfRole(access(permissions), ["Drafts"]).map(({ name }) => name);
     expect(names(everything)).toEqual([]);
     expect(names([...everything, "feature-teams:view"])).toEqual([]);
     expect(
@@ -562,12 +562,12 @@ describe("the views on the pages a role reaches", () => {
         "feature-teams:view",
         "people:view",
       ]),
-    ).toEqual(["People grouped by manager", "Allocation drafts and history"]);
+    ).toEqual(["Allocation drafts and history"]);
   });
 
   it("names the permissions a view needs beyond the one opening its page, with the classes", () => {
     expect(
-      viewsOfRole(access(["allocations:view"]), ["Capacity"]).find(
+      viewsOfRole(access(["allocations:view"]), ["Drafts"]).find(
         ({ name }) => name === "Allocation drafts and history",
       )?.why,
     ).toBe(

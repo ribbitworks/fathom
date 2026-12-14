@@ -7,7 +7,7 @@
 import { allocations, type Reader, readInChunks } from "@fathom/db";
 import type { AllocationMonths } from "@fathom/shared";
 import { and, inArray, isNotNull } from "drizzle-orm";
-import { currentOn, type Employment } from "./people-reads.ts";
+import { currentOn, type Employment, notStarted } from "./people-reads.ts";
 
 // The planned hire whose fill moved an allocation to its person, and the months the hire held.
 export interface FilledFrom {
@@ -29,8 +29,7 @@ export function allocationShown(
   if (seesEmployment || person === undefined || currentOn(person, today)) {
     return { as: "itself" };
   }
-  const notStarted = person.startDate !== null && person.startDate > today;
-  return notStarted && filledFrom !== undefined
+  return notStarted(person, today) && filledFrom !== undefined
     ? { as: "hire", filledFrom }
     : { as: "nothing" };
 }

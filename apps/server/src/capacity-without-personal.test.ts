@@ -4,10 +4,17 @@
 // only those current today, as People shows them, a filled hire in its person's place until they
 // start, and a change history that tells nothing of the fill.
 
-import { accessHistory as accessTable } from "@fathom/db";
+import {
+  accessHistory as accessTable,
+  features,
+  featureTeams,
+  people as peopleTable,
+} from "@fathom/db";
 import type { Allocations, ChangeHistory, TeamMonths } from "@fathom/shared";
 import { and, eq } from "drizzle-orm";
+import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { unique } from "./test-app.ts";
 import {
   test,
   type Account,
@@ -53,12 +60,18 @@ describe("Capacity to a role without Personal data", () => {
   it.each(roles.map((role) => [role]))(
     "opens to the %s, showing only those current today",
     async (role) => {
-      // Given a person working now, and one starting in two months, each allocated
+      // Given a person working now, one starting in two months and one who has left, each allocated
       const featureId = await addFeature();
       const current = await addPerson();
       const starting = await addPerson({ startDate: dayIn(2) });
+      const left = await addPerson();
       await allocated({ personId: current }, featureId);
       await allocated({ personId: starting }, featureId, month(2));
+      await allocated({ personId: left }, featureId);
+      await test.connection
+        .update(peopleTable)
+        .set({ endDate: dayIn(-1) })
+        .where(eq(peopleTable.id, left));
       const reader = await test.signedIn(role);
 
       // When the role reads the allocations and the teams' months
@@ -77,6 +90,7 @@ describe("Capacity to a role without Personal data", () => {
         .map(({ personId }) => personId);
       expect(people).toEqual([current]);
       expect(months.people.map(({ id }) => id)).not.toContain(starting);
+      expect(months.people.map(({ id }) => id)).not.toContain(left);
       expect(months.people.filter((one) => one.outside !== undefined)).toEqual(
         [],
       );
@@ -93,12 +107,57 @@ describe("Capacity to a role without Personal data", () => {
       ).toEqual([]);
     },
   );
+
+  it("sends no allocation's draft, which names who and when it is for", async () => {
+    // Given an approved allocation with a draft changing it, and a draft adding another
+    const featureId = await addFeature();
+    const addedTo = await addFeature();
+    const current = await addPerson();
+    await allocated({ personId: current }, featureId);
+    await changed({
+      personId: current,
+      featureId,
+      percentage: 25,
+      from: month(0),
+    });
+    await changed({
+      personId: current,
+      featureId: addedTo,
+      percentage: 25,
+      from: month(0),
+    });
+    const reader = await test.signedIn("team-member");
+
+    // When the role reads the allocations
+    const shown = await allocationOf({ personId: current }, featureId, reader);
+
+    // Then it is shown the approved allocation alone, and an Approver its drafts
+    expect(shown?.draft).toBeUndefined();
+    expect(shown?.months).toEqual(
+      (await allocationOf({ personId: current }, featureId, director))?.months,
+    );
+    expect(await allocationOf({ personId: current }, addedTo, reader)).toBe(
+      undefined,
+    );
+    expect(
+      (await allocationOf({ personId: current }, featureId, director))?.draft,
+    ).toBeDefined();
+  });
 });
 
 describe("a filled hire's allocations to a role without Personal data", () => {
-  // A planned hire allocated to a feature, and the fill of it by someone starting in two months.
+  // A planned hire allocated to a feature of a team, and the fill of it by someone starting in two
+  // months.
   async function hireFilled() {
     const featureId = await addFeature();
+    const teamId = randomUUID();
+    await test.connection
+      .insert(featureTeams)
+      .values({ id: teamId, name: unique("Fictional Team") });
+    await test.connection
+      .update(features)
+      .set({ featureTeamId: teamId })
+      .where(eq(features.id, featureId));
     const hire = await addHire();
     const starter = await addPerson({ startDate: dayIn(2) });
     await allocated({ plannedHireId: hire }, featureId);
@@ -150,6 +209,27 @@ describe("a filled hire's allocations to a role without Personal data", () => {
     expect(
       await allocationOf({ personId: starter }, featureId, allocator),
     ).toBeDefined();
+  });
+
+  it("keeps the hire on its team's months in its person's place until they start", async () => {
+    // Given a hire allocated to a feature of a team, and a reader without Personal data
+    const { hire, fill } = await hireFilled();
+    const reader = await test.signedIn("team-member");
+    const teamsOf = async () =>
+      (
+        await readAs<TeamMonths>(
+          reader,
+          `/api/feature-teams/months?from=${month(0)}&to=${month(3)}`,
+        )
+      ).hires?.find(({ id }) => id === hire)?.teams;
+    const before = await teamsOf();
+
+    // When the hire is filled by someone yet to start
+    await fill();
+
+    // Then the reader is shown the hire on the same teams in the same months
+    expect(Object.keys(before ?? {})).not.toEqual([]);
+    expect(await teamsOf()).toEqual(before);
   });
 
   it("tells nothing of the fill in the change history", async () => {

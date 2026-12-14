@@ -232,16 +232,14 @@ Proved by automated tests in `apps/web/src/allocation-months.test.tsx`.
 
 Proved by automated tests in `apps/web/src/allocation-months.test.tsx` and `apps/server/src/data/team-months.test.ts`.
 
-### CAP-14: A Role That Sees No Tab Has No Capacity Page
+### CAP-14: A Team Member Has Capacity
 
 **Account:** Team Member, `team.member@fathom.test`, changed from CAP-11.
 
 **Preconditions:** Signed in with this account.
 
 - [ ] `3C47` Look at the **People** section of the left-hand menu.
-  - **Expected:**
-    - It shows **People** and **Org chart**.
-    - There is no **Capacity**.
+  - **Expected:** It shows **People**, **Org chart** and **Capacity**.
   - **Notes:**
 
 ### CAP-15: A Draft Approved, Then Followed on Features

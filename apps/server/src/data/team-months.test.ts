@@ -157,11 +157,11 @@ describe("who is listed, and the months outside their employment", () => {
     const made = grid(
       {
         rows: [
-          personRow(member, { startDate: "2025-02-10", endDate: "2025-07-20" }),
+          personRow(member, { startDate: "2025-02-10" }),
           personRow(leaving, { endDate: "2025-03-20" }),
           personRow(starting, { startDate: "2025-08-01" }),
         ],
-        memberships: [joins("2024-12-15")],
+        memberships: [joins("2025-02-10")],
       },
       ["2025-01", "2025-08"],
       false,
@@ -170,10 +170,7 @@ describe("who is listed, and the months outside their employment", () => {
     );
     expect(made.people.map(({ id }) => id)).toEqual([member]);
     expect(rowOf(made)?.outside).toBeUndefined();
-    expect(rowOf(made)?.teams).toEqual({
-      "2025-01": [team],
-      "2025-08": [team],
-    });
+    expect(rowOf(made)?.teams).toEqual({ "2025-08": [team] });
   });
 
   it("lists no one employed in none of the months", () => {

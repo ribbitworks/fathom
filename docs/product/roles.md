@@ -129,7 +129,7 @@ The classes, and each built-in detail's default class, are set out in the [Domai
   - **Planned reorganizations:** Changing a reporting line from a later date also needs Edit on future reorganizations' class, Confidential unless moved. So the Engineering Director and the Workforce Administrator plan them. Only roles that see that class see the plan, in its draft and the change history.
   - **Until the day comes:** Who starts or stops leading a feature team from a later date is told only to roles that see feature team dates, in its draft and the change history. The change history tells other roles on the day, once the change is approved. Discarding a draft they share leaves the later lead there, unless the draft was rejected or adds the team.
 - **Positions:** A role that can't see the Positions list's class can't add people, since each needs one. Removing a person, or drafting a change to their position, needs the right to change their position.
-- **Not staffed:** Everyone who sees features sees whether one is [Not staffed](../design/domain-model.md#feature), though reading the allocations needs Personal data.
+- **Not staffed:** Everyone who sees features sees whether one is [Not staffed](../design/domain-model.md#feature), though only roles that read allocations see who is allocated.
 - **The work an allocation names:** An allocation names its feature only to a role that sees features. A role that reads allocations but not features, which only an Administrator can make, is told only that it's a feature: on Capacity's People and Features, in drafts, in the change history and in a refusal.
 
 ## Planned Hires in the Plan

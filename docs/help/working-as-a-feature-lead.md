@@ -84,7 +84,8 @@ See [Features](features.md#see-features-as-a-board).
 
 ### See Who Is on Each Feature Team
 
-1. Open **Capacity**, and choose **Features**.
+1. Open **Capacity**.
+1. Choose **Features**.
 1. Select **Group by**, then **Feature team**.
 
 Your team's heading lists its features and activities, with who works on each, and at what share, month by month. See [Capacity](capacity.md#find-a-features-people).
