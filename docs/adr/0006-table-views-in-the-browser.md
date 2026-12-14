@@ -3,7 +3,7 @@
 - **ADR:** 0006
 - **Status:** Accepted
 - **Date:** 2026-10-31
-- **Revised:** 2026-11-02, for the metrics' breakdown, kept in the view; 2026-11-14, for saved views of every table, read apart from its rows; 2026-11-19, to note that TanStack Table is not adopted yet, and to say data classes, as Fathom does, rather than tiers; 2026-11-24, for the column the metrics add up, kept in the view
+- **Revised:** 2026-11-02, for the metrics' breakdown, kept in the view; 2026-11-14, for saved views of every table, read apart from its rows; 2026-11-19, to note that TanStack Table is not adopted yet, and to say data classes, as Fathom does, rather than tiers; 2026-11-24, for the column the metrics add up, kept in the view; 2026-12-14, for shared views' names, unique only among those each saver sees
 
 ## Context
 
@@ -27,6 +27,7 @@ Each table's read already sends every row the user may see, leaving out every va
   - **Read apart:** It is read apart from the table's rows, so a change to the views never reloads the rows.
   - **Who receives it:** It is sent only to users who open its table's page and see every column it filters, sorts, breaks down, or groups by, and a personal view only to its maker.
   - **Columns:** Saving one on a column the user may not see is refused. Columns deleted since are ignored, as in the address.
+  - **Names:** A shared view's name is unique, ignoring letter case, only among the table's shared views its saver sees, so a refusal never tells a saver that a view kept from them exists. The server checks it, holding a lock on the table's shared names, since the database can't tell which views a saver sees. Personal views' names stay unique for each maker in the database.
   - **In the address:** The address names the saved view the view started from, beside the view itself, so a link still shows what its sender saw.
 - **Own code, not TanStack Table's:** [TanStack Table](https://tanstack.com/table), chosen for plain tables in ADR 0002 but not adopted yet, has its own filtering and sorting.
   - **Why Fathom keeps its own:** Tables edited like a spreadsheet are not built on it, and the logic it would replace is small.

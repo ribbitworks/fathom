@@ -193,6 +193,7 @@ flowchart LR
 - **Shared views of Drafts:** Drafts shows each role the drafts of the areas it sees, but its shared views open to every role that opens Drafts.
   - **Sharing:** only roles with Edit Configuration can share a Drafts view.
   - **Accepted:** a shared view's filters show what its maker typed or chose, such as a person's name in a Record filter, to readers who don't see that area, though never a row they may not see.
+- **Shared view names:** a shared view's name is checked only against the shared views of its table the saver sees, when saving, renaming, sharing or undoing, so no refusal tells a saver that a view kept from them exists, or what it is called. A reader who sees both may see two shared views of one name. Tests in `apps/server/src/views-sharing.test.ts` prove it.
 - **Last views:** Each account's last view of each page is read and written only by that account.
   - **Saving:** saving one refuses a column or grouping the role can't see, as saving a view does. It leaves out one the table no longer has, such as a column removed since, and takes a drafted column the account sees: its own, or one published for approval, at the class its draft gives it, or a live one at the stricter of its live and drafted classes.
   - **Reading:** reading it leaves out the filters, sorts, breakdowns, groupings and columns on what the role can no longer see, the whole view once the role no longer opens its page, and a saved view the account may no longer apply.

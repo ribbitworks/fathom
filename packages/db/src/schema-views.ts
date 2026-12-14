@@ -14,10 +14,10 @@ import { users } from "./schema-accounts.ts";
 import { fathomSchema } from "./schema-core.ts";
 
 // Saved views: a table's search, filters, and sort, saved under a name, personal to its maker or
-// shared with everyone who sees the table. A name is unique, ignoring letter case, among the table's
-// shared views and among each maker's personal ones, so a personal view's name never tells anyone
-// else that it exists. Who made each view is kept with it, since its maker may change it; the
-// change history records every change to it.
+// shared with everyone who sees the table. A name is unique, ignoring letter case, among each
+// maker's personal views, and among the table's shared views each saver sees, which the server
+// checks, so no view's name tells someone it is kept from that it exists. Who made each view is
+// kept with it, since its maker may change it; the change history records every change to it.
 export const savedViews = fathomSchema.table(
   "saved_views",
   {
@@ -34,9 +34,6 @@ export const savedViews = fathomSchema.table(
       .references(() => users.id),
   },
   (table) => [
-    uniqueIndex("saved_views_shared_name_index")
-      .on(table.tableName, sql`lower(${table.name})`)
-      .where(sql`${table.scope} = 'shared'`),
     uniqueIndex("saved_views_personal_name_index")
       .on(table.tableName, table.createdBy, sql`lower(${table.name})`)
       .where(sql`${table.scope} = 'personal'`),

@@ -332,7 +332,7 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
 - **Column order:** A table's own order of its columns, built-in and custom alike, which every view starts from. A view may hold an order of its own.
 - **Saved view:** A table's view saved under a name, with the table it belongs to, one of a fixed set or a [private page's](#private-pages), the user who saved it, and whether it is personal to them or shared.
   - **What it holds:** the table's search, filters, sort, what its Draft menu shows, the columns its metrics break down by and the one they add up (or Nothing), kept with or without a breakdown, its grouping, the columns it hides, and its page's own choices, such as the schedule the Features Board shows. On People and the Org chart it may also keep the day it opens on, and on Capacity's People and Features the month, as its first day.
-  - **Name:** unique, ignoring letter case, among the table's shared views and among each user's personal views on it.
+  - **Name:** unique, ignoring letter case, among each user's personal views on the table, and among the table's shared views the saver sees.
   - **Sensitivity:** that of the most sensitive column it filters, sorts, breaks down, adds up, or groups by, and of the data its grouping needs. A People view may also filter on drafts, which is General, since each user is sent only the drafts they may see.
 - **Last view:** The view an account last showed on a page with a Views menu, one for each account and page.
   - **What it holds:** the table shown, which on Projects and Releases is its tab, the view as a saved view holds it, the saved view it started from, if any, and the page's mode, such as Features' Board.
