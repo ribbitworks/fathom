@@ -427,6 +427,105 @@ describe("changing a person's details", () => {
       });
     });
 
+    it("asks before an earlier month on the org chart discards a changed note", async () => {
+      // Given Sasha's note changed, beside the org chart
+      editAnswers();
+      const history = renderApp("/org-chart?open=E2");
+      await panel("Sasha Fictional");
+      await userEvent.click(open("Background"));
+      await panel(sashasNote);
+      await userEvent.click(screen.getByRole("radio", { name: "Markdown" }));
+      await userEvent.type(
+        screen.getByRole("textbox", { name: "Markdown" }),
+        " more",
+      );
+      // When the month before is chosen, then it asks first
+      await userEvent.click(
+        screen.getByRole("button", { name: "Previous month" }),
+      );
+      const question = await screen.findByRole("dialog", {
+        name: "Discard changes to the note?",
+      });
+      // And keeping the note leaves it as it was
+      await userEvent.click(
+        within(question).getByRole("button", { name: "Keep writing" }),
+      );
+      expect(
+        screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Markdown" })
+          .value,
+      ).toMatch(/ more$/);
+      expect(history.location.search).not.toContain("day=");
+      // When it is chosen again, and the note discarded
+      await userEvent.click(
+        screen.getByRole("button", { name: "Previous month" }),
+      );
+      await userEvent.click(
+        within(
+          await screen.findByRole("dialog", {
+            name: "Discard changes to the note?",
+          }),
+        ).getByRole("button", { name: "Discard" }),
+      );
+      // Then the org chart moves to that month
+      await waitFor(() => {
+        expect(history.location.search).toContain("day=");
+      });
+    });
+
+    it("asks once before a day on the timeline discards a changed note, then moves the org chart", async () => {
+      // Given Sasha's note changed, beside the org chart and her timeline
+      editAnswers({
+        "GET /api/feature-teams": () => Response.json({ teams: [] }),
+        "GET /api/people/2/timeline": () =>
+          Response.json({
+            days: [
+              {
+                day: "2024-03-01",
+                changes: [
+                  {
+                    field: "manager",
+                    value: { id: "3", name: "Uma Fictional" },
+                    was: { id: "1", name: "Robin Fictional" },
+                  },
+                ],
+              },
+            ],
+          }),
+      });
+      const history = renderApp("/org-chart?open=E2&timeline=true");
+      await panel("Sasha Fictional");
+      await userEvent.click(open("Background"));
+      await panel(sashasNote);
+      await userEvent.click(screen.getByRole("radio", { name: "Markdown" }));
+      await userEvent.type(
+        screen.getByRole("textbox", { name: "Markdown" }),
+        " more",
+      );
+      // When a day on her timeline is chosen, and the note discarded
+      const [day] = await screen.findAllByRole("button", {
+        name: "Mar 1, 2024",
+      });
+      await userEvent.click(day as HTMLElement);
+      await userEvent.click(
+        within(
+          await screen.findByRole("dialog", {
+            name: "Discard changes to the note?",
+          }),
+        ).getByRole("button", { name: "Discard" }),
+      );
+      // Then the org chart moves to that day, without asking again
+      await waitFor(() => {
+        expect(history.location.search).toContain("day=2024-03-01");
+      });
+      await waitFor(() => {
+        expect(
+          screen.queryByRole("dialog", {
+            name: "Discard changes to the note?",
+          }),
+        ).toBeNull();
+      });
+    });
+
     it("opens under the details beside the org chart too", async () => {
       editAnswers();
       renderApp("/org-chart?open=E2");
