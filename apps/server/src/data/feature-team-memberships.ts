@@ -46,7 +46,6 @@ interface AllocationRow {
   personId: string | null;
   plannedHireId: string | null;
   filledFromHireId: string | null;
-  filledFromMonths: AllocationMonths;
   teamId: string | null;
   months: AllocationMonths;
 }
@@ -57,6 +56,8 @@ async function readAllocationRows(
   reader: Reader,
   only: AllocationScope,
   which?: SQL,
+  monthsOf:
+    SQL<AllocationMonths> | typeof allocations.months = allocations.months,
 ): Promise<AllocationRow[]> {
   const rows: AllocationRow[] = [];
   const read = async (where?: SQL) => {
@@ -66,9 +67,8 @@ async function readAllocationRows(
           personId: allocations.personId,
           plannedHireId: allocations.plannedHireId,
           filledFromHireId: allocations.filledFromHireId,
-          filledFromMonths: sql<AllocationMonths>`coalesce(${allocations.filledFromMonths}, '{}'::jsonb)`,
           teamId: teamOfWork,
-          months: allocations.months,
+          months: monthsOf,
         })
         .from(allocations)
         .leftJoin(features, eq(features.id, allocations.featureId))
@@ -126,7 +126,7 @@ export async function readMemberships(
 
 // The records of joining and leaving teams that the months fills moved would make for their hires,
 // earliest first, of hires whose people start after the day given, with who filled each hire, so
-// a reader not shown such a person can be shown the hire in their place.
+// a reader who doesn't see people can be shown the hire in their place.
 export async function readStandIns(
   reader: Reader,
   startingAfter: string,
@@ -147,13 +147,15 @@ export async function readStandIns(
           .where(gt(people.startDate, startingAfter)),
       ),
     ),
+    // The months the hire held, which a check keeps on every allocation a fill marks.
+    sql<AllocationMonths>`${allocations.filledFromMonths}`,
   );
   return {
     records: membershipsFromAllocations(
-      rows.map(({ filledFromHireId, filledFromMonths, teamId }) => ({
+      rows.map(({ filledFromHireId, teamId, months }) => ({
         memberId: String(filledFromHireId),
         teamId,
-        months: filledFromMonths,
+        months,
       })),
     ),
     fillers: new Map(

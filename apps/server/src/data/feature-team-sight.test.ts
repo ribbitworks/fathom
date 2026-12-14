@@ -321,6 +321,16 @@ describe("those on a team whom a reader sees", () => {
   ])("is %s", (_, onTeam, standingIn, seesPersonal, seen) => {
     expect(membersSeen(onTeam, standingIn, sight(seesPersonal))).toEqual(seen);
   });
+
+  it("is no hire standing in to a reader who sees people, though not shown its person", () => {
+    expect(
+      membersSeen([starter], [{ hireId: hire, filledBy: starter }], {
+        everyone,
+        seesPeople: true,
+        shown: seenBy(everyone, false),
+      }),
+    ).toEqual([]);
+  });
 });
 
 describe("the day a planned hire joined a team", () => {
@@ -565,11 +575,8 @@ describe("a planned hire as a team's details name it", () => {
 
   it("says when its month comes from no target date", () => {
     expect(
-      hireOnTeamSeen(
-        { ...open, dated: false, targetDate: null },
-        naming,
-        seenBy(teamMember),
-      ).hire,
+      hireOnTeamSeen({ ...open, targetDate: null }, naming, seenBy(teamMember))
+        .hire,
     ).toEqual({ keyNumber: 9, expected: monthOf(today), undated: true });
   });
 

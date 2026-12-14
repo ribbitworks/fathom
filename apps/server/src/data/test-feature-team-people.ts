@@ -24,7 +24,6 @@ export const plannedHire = (
   shownId: "REQ-FICTIONAL-1",
   position: "Fictional Engineer",
   firstDay: "2026-06-01",
-  dated: true,
   targetDate: "2026-06-15",
   fillerStart: null,
   filledBy: null,
