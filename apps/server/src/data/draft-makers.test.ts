@@ -16,7 +16,7 @@ import {
   sharedVersion,
   viewerMarks,
 } from "./draft-makers.ts";
-import type { Draft } from "./draft-records.ts";
+import { type Draft, noDraft, touchedIn } from "./draft-records.ts";
 
 const maker = (changedByUser: boolean): Maker => ({
   madeBy: "Fictional Maker",
@@ -132,9 +132,8 @@ describe("what a read of a draft says about it", () => {
 
     const { shared: sent } = sharedVersion(own, {
       before: undefined,
-      changed: [],
-      valuesIn: () => ({}),
-      editorsIn: () => ({}),
+      fieldsIn: () => [],
+      valuesOf: () => () => ({}),
       maker: undefined,
       reasonShown,
     });
@@ -165,6 +164,111 @@ describe("what a read of a draft says about it", () => {
         marks: viewerMarks(maker(false), true),
       }).discardable,
     ).toBe(true);
+  });
+});
+
+describe("the published draft beneath a private change, as a read sends it", () => {
+  const live = { name: "Fictional Gadget", description: null };
+  const published = (
+    action: Draft["action"],
+    fields: Draft["fields"],
+  ): Draft => ({ action, fields, state: "waiting", reason: null, sequence: 1 });
+  const over = (
+    shared: Draft,
+    action: Draft["action"],
+    fields: Draft["fields"],
+  ): Draft => ({ ...shared, action, fields, unpublished: true, shared });
+  const sent = (draft: Draft) =>
+    sharedVersion(draft, {
+      before: live,
+      fieldsIn: (judged) => touchedIn(live, judged),
+      valuesOf: (fields) => (version) =>
+        Object.fromEntries(
+          // The fields are the record's own.
+          // eslint-disable-next-line security/detect-object-injection
+          fields.map((field) => [field, version[field] ?? null]),
+        ),
+      keyOf: (field) => `field-${field}`,
+      maker: {
+        ...maker(true),
+        sharedFieldEditors: new Map([["description", "Fictional Editor"]]),
+      },
+    });
+
+  it("sends nothing, and asks no fields, for a draft over no published one", () => {
+    const asked: (readonly Draft[])[] = [];
+
+    const out = sharedVersion(published("changed", { name: "Fictional" }), {
+      before: live,
+      fieldsIn: (judged) => {
+        asked.push(judged);
+        return [];
+      },
+      valuesOf: () => () => ({}),
+      maker: undefined,
+    });
+
+    expect([out, asked]).toEqual([{}, []]);
+  });
+
+  it("sends a field the private change sets back to live with the published draft's value", () => {
+    const shared = published("changed", {
+      name: "Fictional Renamed",
+      description: "Fictional waiting",
+    });
+
+    const out = sent(over(shared, "changed", { name: "Fictional Again" }));
+
+    expect(out.shared).toMatchObject({
+      changed: ["field-name", "field-description"],
+      fields: { name: "Fictional Renamed", description: "Fictional waiting" },
+      changedBy: {
+        "field-name": null,
+        "field-description": "Fictional Editor",
+      },
+    });
+  });
+
+  it("sends the published change's field filled from empty beneath a private removal", () => {
+    const shared = published("changed", { description: "Fictional waiting" });
+
+    const out = sent(over(shared, "deleted", {}));
+
+    expect(out.shared).toMatchObject({
+      action: "changed",
+      changed: ["field-name", "field-description"],
+      fields: { description: "Fictional waiting" },
+    });
+  });
+
+  it("sends the published addition's field a private addition clears", () => {
+    const shared = published("created", {
+      name: "Fictional New",
+      description: "Fictional waiting",
+    });
+
+    const out = sent(
+      over(shared, "created", { name: "Fictional New", description: null }),
+    );
+
+    expect(out.shared).toMatchObject({
+      changed: ["field-name", "field-description"],
+      fields: { description: "Fictional waiting" },
+    });
+  });
+
+  it("sends the published addition's own fields beneath a taking back", () => {
+    const shared = published("created", {
+      name: "Fictional New",
+      description: null,
+    });
+
+    const out = sent(over(shared, noDraft.action, noDraft.fields));
+
+    expect(out).toMatchObject({
+      shared: { action: "created", changed: ["field-name"] },
+      takesBack: true,
+    });
   });
 });
 

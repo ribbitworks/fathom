@@ -267,6 +267,14 @@ export function draftFields(
     .map(([field]) => field);
 }
 
+// The fields any of the drafts given changes, each by its own action, in the order they come.
+export const touchedIn = (
+  live: Recorded | undefined,
+  drafts: readonly Draft[],
+): string[] => [
+  ...new Set(drafts.flatMap((draft) => draftFields(live, draft))),
+];
+
 // How sensitive a draft is: as its most sensitive field, which a rejection's reason takes too.
 export function draftTier(
   tierOf: (field: string) => Tier,

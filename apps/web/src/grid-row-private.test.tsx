@@ -489,6 +489,49 @@ describe("a read-only table's rows under a private change over a published draft
     expect(marksOf(sharedCellOf("g1", "name"))).toEqual([undefined, undefined]);
   });
 
+  it("marks on the published draft's row a value the private change sets back to live", () => {
+    // Given g1's private change to its code over a published draft renaming it, which the private
+    // change sets back to its live name
+    renderReadOnly({
+      gadgets: [
+        gadget("g1", {
+          code: "MINE",
+          draft: {
+            ...waiting,
+            action: "changed",
+            changed: ["code"],
+            live: { code: "OLD", values: {}, links: {} },
+            unpublished: true,
+            shared: {
+              action: "changed",
+              state: "waiting",
+              fields: {
+                name: "Gadget Published",
+                code: "OLD",
+                values: {},
+                links: {},
+              },
+              changed: ["code", "name"],
+            },
+          },
+        }),
+      ],
+    });
+
+    // Then the published draft's row shows and marks its name, and the private row its live one
+    expect([
+      sharedCellOf("g1", "name").textContent,
+      marksOf(sharedCellOf("g1", "name")),
+      cellOf("g1", "name").textContent,
+      marksOf(cellOf("g1", "name")),
+    ]).toEqual([
+      expect.stringContaining("Gadget Published"),
+      ["draftCell", "draftMark"],
+      expect.stringContaining("Gadget g1"),
+      [undefined, undefined],
+    ]);
+  });
+
   it("names a value by its record as the published draft has it, not as the private change does", () => {
     // Given a column naming each gadget by its identifier, and g1 renamed privately over a published
     // draft that changes its code

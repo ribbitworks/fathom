@@ -34,6 +34,7 @@ import {
   livePeople,
   liveList,
   startUnpublishedTests,
+  user,
   closeUnpublishedTests,
 } from "./test-unpublished.ts";
 
@@ -167,6 +168,61 @@ describe("drafts of people, until published", () => {
       expect(seen?.values[siteColumn.id]).toEqual([north.id]);
     }
     await discard(bob);
+  });
+
+  it("come with the published draft's value where the private change sets it back to live", async () => {
+    // Given a person whose site Alice's published draft changes
+    const [person = ""] = await livePeople(1);
+    const liveSite = (await personOf(bob, person))?.values[siteColumn.id] ?? [];
+    await saved(alice, "PATCH", `/api/people/${person}`, {
+      values: { [siteColumn.id]: [north.id] },
+    });
+    await publish(alice);
+
+    // When Bob puts the site back as it is live and renames them, privately
+    await saved(bob, "PATCH", `/api/people/${person}`, {
+      preferredName: unique("Fictional Private Name"),
+      values: { [siteColumn.id]: liveSite },
+    });
+
+    // Then the published site still comes beside the private change
+    const shared = (await personOf(bob, person))?.draft?.shared;
+    expect([shared?.changed, shared?.fields.values]).toEqual([
+      expect.arrayContaining([siteColumn.id, "preferredName"]),
+      expect.objectContaining({ [siteColumn.id]: [north.id] }),
+    ]);
+    await discard(bob);
+  });
+
+  it("come with the published draft's value though the private change holds only fields the reader can't see", async () => {
+    // Given a person whose preferred name and start date Alice's published draft changes, and an
+    // editor who doesn't see Personal data
+    const [person = ""] = await livePeople(1);
+    const liveName = (await personOf(alice, person))?.preferredName;
+    const waitingName = unique("Fictional Waiting Name");
+    await saved(alice, "PATCH", `/api/people/${person}`, {
+      preferredName: waitingName,
+      startDate: "2020-02-03",
+    });
+    await publish(alice);
+    const editor = await user(["people:edit", "plan:view"]);
+
+    // When the editor puts the preferred name back as it is live, privately
+    await saved(editor, "PATCH", `/api/people/${person}`, {
+      preferredName: liveName,
+    });
+
+    // Then the published name still comes beside the private change, and the start date doesn't
+    const draft = (await personOf(editor, person))?.draft;
+    expect(draft).toMatchObject({
+      changed: [],
+      unpublished: true,
+      shared: {
+        changed: ["preferredName"],
+        fields: { preferredName: waitingName },
+      },
+    });
+    await discard(editor);
   });
 
   it("take the published draft away for everyone at once, once its maker discards it", async () => {

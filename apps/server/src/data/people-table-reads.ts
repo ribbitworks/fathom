@@ -42,8 +42,8 @@ import {
 import {
   draftMakers,
   draftStanding,
-  editorsOf,
   fieldEditorsOf,
+  sharedFieldsOf,
   sharedVersion,
 } from "./draft-makers.ts";
 import { fillsBeyondSight } from "./fills.ts";
@@ -519,16 +519,18 @@ async function readPeopleIn(
         ...(nextMoved(id) ? ["nextChange"] : []),
       ];
     };
-    const held = heldIn(draft);
-    const fields = held
-      .filter((field) => shownFields.has(field))
-      .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
-    if (fields.length === 0) return undefined;
+    const fieldsIn = (judged: readonly Draft[]) =>
+      [...new Set(judged.flatMap(heldIn))]
+        .filter((field) => shownFields.has(field))
+        .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+    const fields = fieldsIn([draft]);
+    if (fields.length === 0 && sharedFieldsOf(draft, fieldsIn).length === 0)
+      return undefined;
     // The fields' values in a version of the person: as they are live, or as a published draft makes
     // them.
-    const valuesIn = (version: Recorded) => {
+    const valuesOf = (sent: readonly string[]) => (version: Recorded) => {
       const liveValues: PersonDraft["live"] & LiveValues = noLiveValues();
-      for (const field of fields) {
+      for (const field of sent) {
         if (columnOfComing(field) !== null) continue;
         const fieldId = fieldOfValue(field);
         // The fields are the person's own, named just above.
@@ -554,12 +556,13 @@ async function readPeopleIn(
       Object.assign(
         liveValues,
         comingColumnValuesShown(version, (columnId) =>
-          fields.some((field) => columnOfComing(field) === columnId),
+          sent.some((field) => columnOfComing(field) === columnId),
         ),
       );
       return liveValues;
     };
-    const liveValues = before === undefined ? noLiveValues() : valuesIn(before);
+    const liveValues =
+      before === undefined ? noLiveValues() : valuesOf(fields)(before);
     const maker = makers.get(id);
     // A rejected draft's reason covers all of it, so is shown only to those who see all it holds.
     const reasonShown = (rejected: Draft) =>
@@ -574,9 +577,9 @@ async function readPeopleIn(
       live: liveValues,
       ...sharedVersion(draft, {
         before,
-        changed: fields.map(readerKeyOf),
-        valuesIn,
-        editorsIn: (editors) => editorsOf(editors, fields, readerKeyOf),
+        fieldsIn,
+        valuesOf,
+        keyOf: readerKeyOf,
         maker,
         reasonShown,
       }),

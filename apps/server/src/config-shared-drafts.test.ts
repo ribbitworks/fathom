@@ -133,3 +133,37 @@ it("reads a private change to a column with the submitted draft under it, as it 
     shared: { state: "waiting", fields: { name: submitted } },
   });
 });
+
+it("reads a private change setting a value back to live with the submitted value under it", async () => {
+  // Given a live list described and submitted, then described as it is live again privately, and
+  // renamed privately so the private change has a field of its own
+  const { list } = await liveList(["A"]);
+  const submitted = unique("Fictional Submitted Description");
+  await change(
+    `/api/lists/${list.id}`,
+    { name: list.name, description: submitted, visibility: list.visibility },
+    true,
+  );
+  const renamed = unique("Fictional Private List");
+  await change(
+    `/api/lists/${list.id}`,
+    {
+      name: renamed,
+      description: list.description,
+      visibility: list.visibility,
+    },
+    false,
+  );
+
+  // When it is read, then the submitted draft under it still changes the description
+  const { draft } = await readList(list.id);
+  expect([
+    draft?.changed,
+    draft?.shared?.changed,
+    draft?.shared?.fields,
+  ]).toEqual([
+    ["name"],
+    expect.arrayContaining(["name", "description"]),
+    expect.objectContaining({ name: list.name, description: submitted }),
+  ]);
+});

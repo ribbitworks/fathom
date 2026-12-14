@@ -14,6 +14,7 @@ import {
   requireRejected,
   shownDrafted,
   startedFrom,
+  touchedIn,
   withOwnFields,
 } from "./draft-records.ts";
 
@@ -190,6 +191,31 @@ describe("a private change over the published draft", () => {
     ],
   ])("holds the whole draft when it %s", (_, under, change) => {
     expect(withOwnFields(under, change)?.fields).toEqual(change.fields);
+  });
+});
+
+describe("the fields several drafts change", () => {
+  it("lists each field once, by each draft's own action, in the order they come", () => {
+    const live = { name: "Fictional Gadget", description: null, size: 3 };
+
+    const fields = touchedIn(live, [
+      {
+        action: "changed",
+        fields: { size: 4 },
+        state: "waiting",
+        reason: null,
+        sequence: 1,
+      },
+      {
+        action: "deleted",
+        fields: {},
+        state: "waiting",
+        reason: null,
+        sequence: 1,
+      },
+    ]);
+
+    expect(fields).toEqual(["size", "name"]);
   });
 });
 

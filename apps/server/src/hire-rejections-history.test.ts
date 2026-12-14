@@ -3,15 +3,15 @@
 // Integration tests for who reads a rejected hire draft's reason in the change history: those who
 // see the changes it rejected, with the hire's own details judged by the hiring plan.
 
-import { type Choice, type Field, type List } from "@fathom/shared";
 import { dataClasses } from "@fathom/db";
 import { afterAll, afterEach, beforeAll, expect, it } from "vitest";
-import { changeEntry, moveClass, ok, unique, type User } from "./test-app.ts";
+import { changeEntry, moveClass, ok, type User } from "./test-app.ts";
 import {
   approver,
   changed,
   closeHireTests,
   editor,
+  listColumn,
   liveHire,
   person,
   approved,
@@ -66,27 +66,7 @@ it("shows a rejected target date's reason to those who see the hiring plan, in i
 
 it("hides a rejected hire value's reason once its list has become more sensitive", async () => {
   // Given a hire's draft choosing from a list, rejected, and a reader who sees the hiring plan
-  const { list } = await ok<{ list: List }>(
-    await send(editor, "POST", "/api/lists", {
-      name: unique("Fictional Teams"),
-    }),
-    201,
-  );
-  const { choices } = await ok<{ choices: Choice[] }>(
-    await send(editor, "POST", `/api/lists/${list.id}/choices`, {
-      choices: [{ label: "Fictional Blue" }],
-    }),
-    201,
-  );
-  await test.approveLists();
-  const { field } = await ok<{ field: Field }>(
-    await send(editor, "POST", "/api/people/columns", {
-      name: unique("Fictional Team"),
-      listId: list.id,
-    }),
-    201,
-  );
-  await test.approveLists();
+  const { list, choices, field } = await listColumn();
   const id = await liveHire();
   await changed(id, { values: { [field.id]: choices.map(({ id }) => id) } });
   const changeSetId = await rejected(id);
