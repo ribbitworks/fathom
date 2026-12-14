@@ -191,7 +191,7 @@ describe("the loops a wanted line would close", () => {
         "first",
         draftedLines(
           [line("top", "2024-01-01")],
-          { managerId: "second", managerFrom: "2024-01-01" },
+          { managerId: "second" },
           today,
         ),
       ],

@@ -205,7 +205,7 @@ describe("a reporting line", () => {
     expect(response.statusCode, response.body).toBe(400);
   });
 
-  it("refuses approving drafts that together make a loop", async () => {
+  it("refuses drafting a manager whose own draft reports to the person", async () => {
     const first = await person();
     const second = await person();
     await changed(first, { managerId: second });
@@ -341,6 +341,20 @@ describe("a reporting line", () => {
       (await change(loner, { managerFrom: "2024-03-01" })).statusCode,
     ).toBe(400);
     expect(await linesOf(loner)).toEqual([]);
+  });
+
+  it("counts a draft that changes only the manager, keeping the line's date, when looking for loops", async () => {
+    const top = await person();
+    const first = await person();
+    const second = await person();
+    await reportsTo(first, top, "2024-01-01");
+    await reportsTo(second, top, "2024-01-01");
+    // The first is drafted to the second from the same day, so the draft holds no date of its own.
+    await changed(first, { managerId: second, managerFrom: "2024-01-01" });
+    expect(
+      (await change(second, { managerId: first, managerFrom: "2024-02-01" }))
+        .statusCode,
+    ).toBe(400);
   });
 
   it("keeps a line where it is when the start date is corrected to earlier", async () => {
