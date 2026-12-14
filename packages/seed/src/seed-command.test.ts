@@ -418,12 +418,13 @@ describe("the seed command", () => {
   );
 
   ownDatabaseTest(
-    "seeds again after the drafted Skills and Equipment lists are approved, keeping them and not drafting them again",
+    "seeds again after its drafted Skills and Equipment lists are approved and two lists it drafts change class, keeping each list once and both classes",
     wholeSeedWork,
     async ({ own }) => {
       const { connection, command } = own;
       // Given the seed data, with its drafts adding the Skills list and the Equipment list, once
-      // published, approved
+      // published, approved, and Positions and Roles on the team, kept by a choice added by hand, moved
+      // to Personal
       vi.spyOn(console, "log").mockImplementation(() => undefined);
       expect(await seedCommand(["seed"], command.environment())).toBe(0);
       await createDataAccess(connection).unpublished.publish(
@@ -457,15 +458,44 @@ describe("the seed command", () => {
       );
       expect(await skills()).toHaveLength(1);
       expect(await listsNamed("Equipment")).toHaveLength(1);
+      const [positions] = await connection
+        .select({ id: lists.id })
+        .from(lists)
+        .where(eq(lists.builtIn, "positions"));
+      const teamRoles = String(
+        organization.lists.find(({ name }) => name === "Roles on the team")?.id,
+      );
+      await connection
+        .insert(listItems)
+        .values({ listId: teamRoles, label: "Fictional Hand Role" });
+      const classifier = await actorOf(
+        connection,
+        "engineering.operations.manager@fathom.test",
+      );
+      for (const id of [String(positions?.id), teamRoles]) {
+        await createDataAccess(connection).moveListClass(
+          classifier,
+          id,
+          "personal",
+        );
+      }
 
       // When the seed data is removed and added again
       expect(await seedCommand(["unseed"], command.environment())).toBe(0);
       const seededAgain = await seedCommand(["seed"], command.environment());
 
-      // Then it is added again, with one of each list
+      // Then it is added again, with one of each list, and both moved lists keep their class
       expect(seededAgain).toBe(0);
       expect(await skills()).toHaveLength(1);
       expect(await listsNamed("Equipment")).toHaveLength(1);
+      const moved = await connection
+        .select({ visibility: lists.visibility })
+        .from(lists)
+        .where(inArray(lists.id, [String(positions?.id), teamRoles]));
+      expect(moved.map(({ visibility }) => visibility)).toEqual([
+        "personal",
+        "personal",
+      ]);
     },
   );
 
