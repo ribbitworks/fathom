@@ -473,7 +473,7 @@ Removed: a hire is on a team through its allocations, and a hire with allocation
   - **Expected:** The form closes, and the panel is headed `Fictional team lead`.
   - **Notes:**
 
-- [ ] `A7F5` Select the Private button.
+- [ ] `A7F5` Run Submit.
   - **Expected:** A notification says "Submitted" followed by the number of changes.
   - **Notes:**
 
