@@ -1,0 +1,7 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* Words focus is put on to be read first, such as a panel's or page's title, with no stop for Tab:
+   they aren't a control, so they show no ring. */
+.readFirst:focus {
+  outline: none;
+}

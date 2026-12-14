@@ -25,7 +25,7 @@ import {
 } from "./project-grids.tsx";
 import { type PlanTab, streamOfReleaseGroup } from "./projects.ts";
 import { Row } from "./record-detail-row.tsx";
-import { RecordLink } from "./record-details.tsx";
+import { RecordLink, RecordSection } from "./record-details.tsx";
 import { linkedRecords, type RecordAddress } from "./record-links.ts";
 import { type RecordNode, recordNode } from "./record-drafts.ts";
 import { noDrafts } from "./drafts.ts";
@@ -168,115 +168,119 @@ export function ProjectMilestones({
           )
         : project.milestones;
   return (
-    <section aria-labelledby="project-milestones">
-      <h3 className={details.heading} id="project-milestones">
-        Milestones
-      </h3>
-      <Stack gap="xs">
-        {milestones.length === 0 && <Text c="dimmed">None</Text>}
-        <Stack gap={0}>
-          {milestones.map((milestone) => (
-            <div
-              key={milestone.id}
-              className={[details.row, details.itemRow].join(" ")}
-            >
-              <div>
-                <MarkRow>
-                  <DraftedItem draft={milestone.draft}>
-                    <Text
-                      fz="sm"
-                      td={
-                        viewedDraft(milestone.draft, show).draft?.action ===
-                        "deleted"
-                          ? "line-through"
-                          : undefined
-                      }
-                    >
-                      <RecordLink
-                        name={milestone.name}
-                        onShow={() => {
-                          showMilestone(milestone);
-                        }}
-                      />
+    <RecordSection
+      id="project-milestones"
+      title="Milestones"
+      body={
+        <Stack gap="xs">
+          {milestones.length === 0 ? (
+            <Text c="dimmed">None</Text>
+          ) : (
+            <Stack gap={0}>
+              {milestones.map((milestone) => (
+                <div
+                  key={milestone.id}
+                  className={[details.row, details.itemRow].join(" ")}
+                >
+                  <div>
+                    <MarkRow>
+                      <DraftedItem draft={milestone.draft}>
+                        <Text
+                          fz="sm"
+                          td={
+                            viewedDraft(milestone.draft, show).draft?.action ===
+                            "deleted"
+                              ? "line-through"
+                              : undefined
+                          }
+                        >
+                          <RecordLink
+                            name={milestone.name}
+                            onShow={() => {
+                              showMilestone(milestone);
+                            }}
+                          />
+                        </Text>
+                      </DraftedItem>
+                    </MarkRow>
+                    <Text fz="xs" c="dimmed">
+                      {formatDay(milestone.date)}
+                      {milestone.customerDelivery && ", customer delivery"}
                     </Text>
-                  </DraftedItem>
-                </MarkRow>
-                <Text fz="xs" c="dimmed">
-                  {formatDay(milestone.date)}
-                  {milestone.customerDelivery && ", customer delivery"}
-                </Text>
-              </div>
-              <RecordMenu
-                title={milestone.name}
-                node={recordNode("milestone", milestone, "")}
-                canEditDraft={canEdit}
-                actions={{
-                  approves,
-                  nodes,
-                  decide: menu.decide,
-                  resubmit: () => {
-                    menu.resubmit(milestone);
-                  },
-                  discard: () => {
-                    menu.discard(milestone);
-                  },
-                  publish:
-                    publishDraft &&
-                    ((ref) => {
-                      publishDraft({ ...noDrafts(), records: [ref] });
-                    }),
-                }}
-              >
-                {canEdit && milestone.draft?.action !== "deleted" ? (
-                  <>
-                    <Menu.Item
-                      onClick={() => {
-                        menu.edit(project, milestone);
-                      }}
-                    >
-                      Edit…
-                    </Menu.Item>
-                    {!notYetLive(milestone.draft) && (
-                      <Menu.Item
-                        color={removingColour}
-                        onClick={() => {
-                          menu.remove(milestone);
-                        }}
-                      >
-                        Remove milestone
-                      </Menu.Item>
-                    )}
-                  </>
-                ) : undefined}
-              </RecordMenu>
-            </div>
-          ))}
+                  </div>
+                  <RecordMenu
+                    title={milestone.name}
+                    node={recordNode("milestone", milestone, "")}
+                    canEditDraft={canEdit}
+                    actions={{
+                      approves,
+                      nodes,
+                      decide: menu.decide,
+                      resubmit: () => {
+                        menu.resubmit(milestone);
+                      },
+                      discard: () => {
+                        menu.discard(milestone);
+                      },
+                      publish:
+                        publishDraft &&
+                        ((ref) => {
+                          publishDraft({ ...noDrafts(), records: [ref] });
+                        }),
+                    }}
+                  >
+                    {canEdit && milestone.draft?.action !== "deleted" ? (
+                      <>
+                        <Menu.Item
+                          onClick={() => {
+                            menu.edit(project, milestone);
+                          }}
+                        >
+                          Edit…
+                        </Menu.Item>
+                        {!notYetLive(milestone.draft) && (
+                          <Menu.Item
+                            color={removingColour}
+                            onClick={() => {
+                              menu.remove(milestone);
+                            }}
+                          >
+                            Remove milestone
+                          </Menu.Item>
+                        )}
+                      </>
+                    ) : undefined}
+                  </RecordMenu>
+                </div>
+              ))}
+            </Stack>
+          )}
+          <ListActions
+            actions={[
+              ...(editable
+                ? [
+                    {
+                      label: "Add milestone",
+                      onClick: () => {
+                        menu.edit(project);
+                      },
+                    },
+                  ]
+                : []),
+              ...(pending
+                ? []
+                : [
+                    {
+                      label: "Show milestones",
+                      onClick: () => {
+                        showMilestones(project);
+                      },
+                    },
+                  ]),
+            ]}
+          />
         </Stack>
-        <ListActions
-          actions={[
-            ...(editable
-              ? [
-                  {
-                    label: "Add milestone",
-                    onClick: () => {
-                      menu.edit(project);
-                    },
-                  },
-                ]
-              : []),
-            ...(pending
-              ? []
-              : [
-                  {
-                    label: "Show milestones",
-                    onClick: () => {
-                      showMilestones(project);
-                    },
-                  },
-                ]),
-          ]}
-        />
-      </Stack>
-    </section>
+      }
+    />
   );
 }

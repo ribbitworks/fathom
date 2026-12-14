@@ -3,6 +3,7 @@
 // A page's content with side panels beside it: their width and slide, the stack of panels open at
 // once, and each panel's frame.
 
+import focusClasses from "./focus.module.css";
 import { allOf, sameItems } from "@fathom/shared";
 import { ActionIcon, FocusTrap } from "@mantine/core";
 import {
@@ -668,13 +669,21 @@ export function SidePanelFrame({
       >
         <div className={classes.head}>
           {marked === undefined ? (
-            <h2 id={titleId} className={classes.title} tabIndex={-1}>
+            <h2
+              id={titleId}
+              className={joined(classes.title, focusClasses.readFirst)}
+              tabIndex={-1}
+            >
               {title}
             </h2>
           ) : (
             <div className={classes.markedTitle}>
               {marked(
-                <h2 id={titleId} className={classes.title} tabIndex={-1}>
+                <h2
+                  id={titleId}
+                  className={joined(classes.title, focusClasses.readFirst)}
+                  tabIndex={-1}
+                >
                   {title}
                 </h2>,
               )}

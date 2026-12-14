@@ -139,6 +139,15 @@ describe("a release's details", () => {
     });
   });
 
+  it("show the release's colour before its name in their title", async () => {
+    await openRelease(inStream(release));
+    const title = await screen.findByRole("heading", {
+      name: "Fictional One",
+      level: 2,
+    });
+    expect(title.parentElement?.querySelector("[data-colour]")).not.toBeNull();
+  });
+
   it("close from Close details, putting focus back on the release's name in the table", async () => {
     const { history } = await openRelease(inStream(release));
     await userEvent.click(

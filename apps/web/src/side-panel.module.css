@@ -347,12 +347,6 @@
   font-weight: 600;
 }
 
-/* Focus is put on the title as the panel opens, for it to be read first; the title isn't a control,
-   so it shows no ring. */
-.title:focus {
-  outline: none;
-}
-
 .subtitle {
   font-size: var(--mantine-font-size-sm);
   line-height: normal;

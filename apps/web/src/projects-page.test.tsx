@@ -373,6 +373,22 @@ describe("the side panel", () => {
     expect(history.location.search).toContain(milestoneId);
   });
 
+  it("offers Add milestone, then Show milestones, under the project's milestones", async () => {
+    await openPage(
+      `/projects?open=${projectId}`,
+      plan({ projects: [project({ milestones: [milestone()] })] }),
+    );
+    const milestones = await screen.findByRole("region", {
+      name: "Milestones",
+    });
+    expect(
+      within(milestones)
+        .getAllByRole("button")
+        .map((button) => button.textContent)
+        .filter((name) => name !== ""),
+    ).toEqual(["Fictional Kickoff", "Add milestone", "Show milestones"]);
+  });
+
   it("shows a milestone's details from its link in its project's details", async () => {
     const { history } = await openPage(
       `/projects?open=${projectId}`,
