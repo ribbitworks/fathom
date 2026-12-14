@@ -67,7 +67,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `E578` Read the row labels of the **Details** section, from top to bottom.
   - **Expected:**
-    - They are **Name**, **ID**, **Position**, **Has reports**, **State**, **Start**, **End**, **Reports to**, **Reporting since**, **Reporting team** and **Feature teams**, in that order.
+    - They are **Name**, **ID**, **Position**, **Has reports**, **State**, **Start**, **End**, **Reports to**, **Reporting since**, **Reporting team**, **Feature teams** and **Discussion**, in that order.
     - **Has reports** reads "Yes".
     - **Reports to** reads "No manager".
   - **Notes:**

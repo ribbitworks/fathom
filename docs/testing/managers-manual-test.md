@@ -123,7 +123,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `8A51` Run Submit.
   - **Expected:**
     - A notification starts "Submitted" and the number of changes.
-    - The Private button is gone from the top bar.
+    - The Private button is gone, or counts only the account's rejected drafts.
   - **Notes:**
 
 ### MGR-04: An Approved Check Makes Someone a Manager Who Can Be Picked
