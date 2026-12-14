@@ -18,6 +18,7 @@ import {
   hireOnTeamSeen,
   type LeadRecord,
   leadRunOf,
+  membersSeen,
   namesFillerAbovePersonal,
   namesSeen,
   peopleAsTodayOn,
@@ -261,6 +262,55 @@ describe("whether a reader sees someone on a team", () => {
     ["no one", null, true, false],
   ])("decides for %s", (_, personId, seesPersonal, seen) => {
     expect(seenBy(everyone, seesPersonal)(personId)).toBe(seen);
+  });
+});
+
+describe("those on a team whom a reader sees", () => {
+  const sight = (seesPersonal: boolean) => ({
+    everyone,
+    shown: seenBy(everyone, seesPersonal),
+  });
+
+  it.each([
+    [
+      "the hire in place of someone not started, without Personal data",
+      [member, starter],
+      new Map([[starter, [hire]]]),
+      false,
+      [hire, member],
+    ],
+    [
+      "someone not started, with Personal data",
+      [starter],
+      new Map([[starter, [hire]]]),
+      true,
+      [starter],
+    ],
+    [
+      "no hire in place of someone who has left",
+      [leaver],
+      new Map([[leaver, [hire]]]),
+      false,
+      [],
+    ],
+    [
+      "the hire once, on the team and in place of its person",
+      [hire, starter],
+      new Map([[starter, [hire]]]),
+      false,
+      [hire],
+    ],
+    [
+      "no one in place of someone not started who fills no hire",
+      [starter],
+      new Map<string, string[]>(),
+      false,
+      [],
+    ],
+  ])("is %s", (_, onTeam, hiresFilledBy, seesPersonal, seen) => {
+    expect(membersSeen(onTeam, sight(seesPersonal), hiresFilledBy)).toEqual(
+      seen,
+    );
   });
 });
 

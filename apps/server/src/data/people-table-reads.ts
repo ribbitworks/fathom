@@ -604,7 +604,7 @@ async function readPeopleIn(
           includedPersonal: false,
           wholePlan: false,
           filled: new Map<string, string>(),
-          standingIn: new Set<string>(),
+          standingIn: new Map<string, string>(),
         };
   const hiresFilled =
     on === undefined
@@ -632,9 +632,11 @@ async function readPeopleIn(
   const withFeatureTeams = (row: Person): Person => {
     if (featureTeamsOf === undefined) return row;
     const carried = carriedOf.get(row.id);
+    // A hire kept in place of the person who filled it has the teams the fill moved to them.
     return {
       ...row,
-      featureTeams: featureTeamsOf.get(row.id) ?? [],
+      featureTeams:
+        featureTeamsOf.get(hiring.standingIn.get(row.id) ?? row.id) ?? [],
       ...(carried === undefined ? {} : { teamsCarried: carried }),
     };
   };
@@ -655,6 +657,7 @@ async function readPeopleIn(
           },
         }
       : row;
+  const keptFor = new Set(hiring.standingIn.values());
   return {
     people: [
       ...(stateOf === undefined
@@ -672,7 +675,7 @@ async function readPeopleIn(
       .map(markedBeyondSight),
     columns,
     positionHidden: !shownFields.has("positionId"),
-    hiddenRows: hidden.filter((id) => !hiring.standingIn.has(id)).length,
+    hiddenRows: hidden.filter((id) => !keptFor.has(id)).length,
     ...(fillsShown ? { hiresFilled } : {}),
     viewsOf: (sent, filled) =>
       peopleViewsOf(

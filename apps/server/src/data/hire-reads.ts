@@ -171,11 +171,11 @@ export async function readHires(
 
 // The hires read, and, for those who see the whole plan, who filled each hire left out because its
 // person is shown instead: the person's identifier, by hire. Then who filled each hire kept as a
-// placeholder until they start, whom People doesn't list beside it.
+// placeholder until they start, whom People doesn't list beside it, by hire.
 export type HiresRead = Hires & {
   includedPersonal: boolean;
   filled: ReadonlyMap<string, string>;
-  standingIn: ReadonlySet<string>;
+  standingIn: ReadonlyMap<string, string>;
 };
 
 // The hires the actor may see, as readHires sets out, read within a transaction of the caller's.
@@ -290,7 +290,7 @@ export async function readHiresIn(
   );
   const keys = await readKeyNumbers(transaction, "hire");
   const filled = new Map<string, string>();
-  const standingIn = new Set<string>();
+  const standingIn = new Map<string, string>();
   const hires = versions.flatMap(({ id, before, draft, hire }): Hire[] => {
     const filledBy = text(before?.filledBy);
     const filler = filledBy === null ? undefined : named.get(filledBy);
@@ -306,7 +306,7 @@ export async function readHiresIn(
       if (wholePlan) filled.set(id, filledBy);
       return [];
     }
-    if (filledBy !== null) standingIn.add(filledBy);
+    if (filledBy !== null) standingIn.set(id, filledBy);
     const managerId = text(hire.managerId);
     const managingHire =
       managerId === null ? undefined : hireManagers.get(managerId);
@@ -531,6 +531,23 @@ export interface HireFacts {
   name: string | null;
   shownId: string;
   position: string;
+}
+
+// The planned hires filled by any of the people given, each with its person.
+export async function readFillsBy(
+  reader: Reader,
+  personIds: readonly string[],
+): Promise<{ id: string; filledBy: string }[]> {
+  const fills: { id: string; filledBy: string }[] = [];
+  for (const chunk of inChunks([...new Set(personIds)])) {
+    for (const { id, filledBy } of await reader
+      .select({ id: plannedHires.id, filledBy: plannedHires.filledBy })
+      .from(plannedHires)
+      .where(inArray(plannedHires.filledBy, chunk))) {
+      fills.push({ id, filledBy: String(filledBy) });
+    }
+  }
+  return fills;
 }
 
 // The planned hires given, with what the rules need: the month each is expected, whether it is

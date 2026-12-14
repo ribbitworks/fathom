@@ -500,3 +500,46 @@ describe("removing a planned hire on a team", () => {
     ]);
   });
 });
+
+describe("a filled planned hire whose person hasn't started", () => {
+  // A hire filled by someone starting later, on a team through the allocations its fill moved to
+  // them, as approving the fill leaves it.
+  const filledOnTeam = async () => {
+    const hire = await plannedHire({ name: "Fictional Filled Hire" });
+    const starter = await person({ startDate: "2026-08-03" });
+    await test.connection
+      .update(plannedHires)
+      .set({ filledBy: starter })
+      .where(eq(plannedHires.id, hire));
+    const id = await liveTeam();
+    await onTeam(id, { personId: starter });
+    return { hire, starter, id };
+  };
+
+  it("stays on its teams, unfilled, in place of its person, to a reader without Personal details", async () => {
+    const { hire, starter, id } = await filledOnTeam();
+
+    const hidden = await teamSeen(id, planner);
+    const seen = await teamSeen(id, editor);
+
+    expect(hidden?.members).toEqual([hire]);
+    expect(hidden?.names).toEqual({ [hire]: "Fictional Filled Hire" });
+    expect(hidden?.hires?.[hire]).not.toHaveProperty("filledBy");
+    expect(hidden?.hiresFrom).toEqual({ [hire]: "2026-06-01" });
+    expect(seen?.members).toEqual([starter]);
+  });
+
+  it("keeps its teams in its People row to a reader without Personal details", async () => {
+    const { hire, id } = await filledOnTeam();
+
+    const { people } = await ok<{ people: Person[] }>(
+      await send(planner, "GET", "/api/people"),
+    );
+
+    expect(
+      people
+        .find((row) => row.id === hire)
+        ?.featureTeams?.map(({ id: one }) => one),
+    ).toEqual([id]);
+  });
+});

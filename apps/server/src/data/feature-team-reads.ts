@@ -43,6 +43,7 @@ import {
   type FillerSight,
   hireLeadDaySeen,
   hireOnTeamSeen,
+  membersSeen,
   type LeadRecord,
   type LeadRun,
   leadRunOf,
@@ -55,7 +56,7 @@ import {
   withoutLeavers,
 } from "./feature-team-sight.ts";
 import { recordType as hireRecordType } from "./hire-fields.ts";
-import { hiresOf } from "./hire-reads.ts";
+import { hiresOf, readFillsBy } from "./hire-reads.ts";
 import { notStarted } from "./people-reads.ts";
 import { type KeyNumbers, keyNumberOf, readKeyNumbers } from "./record-keys.ts";
 import { readToday } from "./settings.ts";
@@ -416,17 +417,22 @@ function hiresNamed(
   };
 }
 
-// The days the planned hires on a team, as approved, joined it, and the day one leading it started
-// to, which every reader sees, since a planned hire's days are General; but the day it took over
-// from a person, the day the person stopped leading, only a reader who sees Feature team dates.
+// The days the planned hires on a team, as approved, joined it, a filled one standing in for its
+// person the day they did, and the day one leading it started to, which every reader sees, since a
+// planned hire's days are General; but the day it took over from a person, the day the person
+// stopped leading, only a reader who sees Feature team dates.
 function hireDaysOn(
   { team, members }: { team: Recorded; members: readonly string[] },
   live: Recorded | undefined,
   since: TeamDays | undefined,
   { everyone, seesDays }: Pick<TeamSight, "everyone" | "seesDays">,
+  fillerOf: ReadonlyMap<string, string>,
 ): Pick<FeatureTeam, "hiresFrom" | "hireLeadFrom"> {
   const hires = members.flatMap((id): [string, string][] => {
-    const day = since?.members.get(id);
+    const filler = fillerOf.get(id);
+    const day =
+      since?.members.get(id) ??
+      (filler === undefined ? undefined : since?.members.get(filler));
     return isPlannedHire(everyone, id) && day !== undefined ? [[id, day]] : [];
   });
   const lead = typeof team.leadId === "string" ? team.leadId : undefined;
@@ -495,14 +501,28 @@ export async function readFeatureTeams(
         const after = draftedOn(before, teamToday, draft);
         return { id, before, teamToday, draft, after, team: after ?? before };
       });
+      const fills = await readFillsBy(transaction, [
+        ...live.members.values(),
+      ].flat());
+      const fillerOf = new Map(fills.map(({ id, filledBy }) => [id, filledBy]));
+      const hiresFilledBy = new Map<string, string[]>();
+      for (const { id, filledBy } of fills) {
+        hiresFilledBy.set(filledBy, [
+          ...(hiresFilledBy.get(filledBy) ?? []),
+          id,
+        ]);
+      }
       const everyone = await readMembers(
         transaction,
-        versions.flatMap(({ id, team, before, teamToday }) => [
-          ...(live.members.get(id) ?? []),
-          ...peopleNamed(team),
-          ...peopleNamed(before),
-          ...peopleNamed(teamToday),
-        ]),
+        [
+          ...versions.flatMap(({ id, team, before, teamToday }) => [
+            ...(live.members.get(id) ?? []),
+            ...peopleNamed(team),
+            ...peopleNamed(before),
+            ...peopleNamed(teamToday),
+          ]),
+          ...fillerOf.keys(),
+        ],
         employmentDay,
         actor.user.id,
       );
@@ -540,8 +560,9 @@ export async function readFeatureTeams(
           // A draft changing a team that is not live, as when seed data is removed, makes none.
           if (team === undefined) return [];
           const onTeam = live.members.get(id) ?? [];
-          const members = onTeam.filter(shown);
+          const members = membersSeen(onTeam, sight, hiresFilledBy);
           const names = namesSeen(sight, [
+            ...members,
             ...onTeam,
             ...peopleNamed(team),
             ...peopleNamed(before),
@@ -565,10 +586,11 @@ export async function readFeatureTeams(
               members,
               ...hiresNamed(names, everyone, hireNaming, fillers),
               ...hireDaysOn(
-                { team, members: onTeam },
+                { team, members },
                 before,
                 live.since.get(id),
                 sight,
+                fillerOf,
               ),
               ...(disbanded.has(id)
                 ? { disbandedFrom: disbanded.get(id) }
