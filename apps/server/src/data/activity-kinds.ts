@@ -22,6 +22,7 @@ import {
   type RecordKind,
   type RecordsState,
   shownVersion,
+  versionOnSide,
 } from "./record-state.ts";
 
 // What an activity belongs to: its release, with its schedule, since releases are seen with
@@ -49,7 +50,7 @@ export function activityOwnersCalled(
 ) {
   return (id: string): Pick<AllocatedActivity, "owner" | "owners"> => {
     const ownerIn = (seen: RecordsState) => {
-      const activity = shownVersion(seen, "activity", id) as Recorded;
+      const activity = versionOnSide(state, seen, "activity", id);
       const { projectId, releaseId } = activity;
       // Its project or release may be only drafted to be added, by a draft since rejected.
       const held =

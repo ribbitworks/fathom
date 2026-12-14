@@ -385,6 +385,16 @@ export const liveOnly = (state: RecordsState): RecordsState =>
 // applied show it.
 export type DraftSides = { live: RecordsState; applied: RecordsState };
 
+// A record as one side shows it. Work only drafted to be added is listed once an allocation names
+// it, and with no version on a side, it is as its draft makes it.
+export const versionOnSide = (
+  state: RecordsState,
+  seen: RecordsState,
+  type: RecordType,
+  id: string,
+): Recorded =>
+  shownVersion(seen, type, id) ?? (shownVersion(state, type, id) as Recorded);
+
 export const draftSides = (state: RecordsState): DraftSides => ({
   live: liveOnly(state),
   applied: withDraftsWhere(state, (draft) => draft.state !== "rejected"),

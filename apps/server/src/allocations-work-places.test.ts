@@ -284,10 +284,34 @@ describe("where allocated work sits", () => {
         months: { [month(0)]: 50 },
       },
     });
-    const feature = (await read(director)).features.find(
-      ({ id }) => id === featureId,
+    const { projectId, project } = await addActivity();
+    const activityName = unique("Fictional Activity");
+    const addedActivity = await test.request(
+      director.cookie,
+      "POST",
+      "/api/activities",
+      addingOne({ name: activityName, projectId }),
     );
+    expect(addedActivity.statusCode, addedActivity.body).toBe(201);
+    const [activityId] = addedActivity.json<{ ids: string[] }>().ids;
+    await test.connection.insert(drafts).values({
+      recordType: "allocation",
+      recordId: randomUUID(),
+      action: "created",
+      fields: {
+        personId: await addPerson(),
+        plannedHireId: null,
+        featureId: null,
+        activityId,
+        months: { [month(0)]: 50 },
+      },
+    });
+    const answer = await read(director);
+    const feature = answer.features.find(({ id }) => id === featureId);
     expect(feature).toMatchObject({ projectIds: [], target: null });
     expect(feature).not.toHaveProperty("places");
+    const activity = answer.activities.find(({ id }) => id === activityId);
+    expect(activity).toMatchObject({ owner: project, projectIds: [projectId] });
+    expect(activity).not.toHaveProperty("places");
   });
 });

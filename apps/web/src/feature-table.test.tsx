@@ -478,7 +478,7 @@ describe("features by release", () => {
 
   it("groups a feature under the release its target cycle is in", () => {
     expect(releaseGroupOf(targeting("2027-04-01"))?.label).toMatch(
-      /^Fictional Majors: Fictional One, ships /,
+      /^Fictional Majors: Fictional One, ships\u00a0/u,
     );
   });
 

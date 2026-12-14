@@ -15,7 +15,7 @@ import {
   renderApp,
   serverAnswers,
 } from "./test-support.tsx";
-import { formatDay } from "./day-formats.ts";
+import { shipsWords } from "./projects.ts";
 import { operationsOf } from "./plan-record-operations.ts";
 import {
   addingAnswer,
@@ -348,7 +348,7 @@ describe("the Features page", () => {
         .map((cell) => cell.textContent)
         .filter((text) => / features?$/.test(text)),
     ).toEqual([
-      `Fictional Stream: Fictional Release, ships ${formatDay("2027-03-31")}1 feature`,
+      `Fictional Stream: Fictional Release, ${shipsWords("2027-03-31")}1 feature`,
       "Fictional Stream: Not released yet1 feature",
       "Later1 feature",
     ]);

@@ -11,12 +11,12 @@ import type {
   WorkPlace,
 } from "@fathom/shared";
 import { isDeepStrictEqual } from "node:util";
-import type { Recorded } from "./draft-records.ts";
 import {
   type DraftSides,
   linkingTo,
   type RecordsState,
   shownVersion,
+  versionOnSide,
 } from "./record-state.ts";
 import { text } from "./reporting.ts";
 
@@ -38,23 +38,26 @@ export function workPlaces(
   { live, applied }: DraftSides,
   readsPlan: boolean,
 ) {
-  const sides = [state, live, applied].map((seen) => ({
+  const side = (seen: RecordsState) => ({
     seen,
     needing: readsPlan
       ? linkingTo(seen, "project", "featureIds")
       : new Map<string, string[]>(),
-  }));
-  const eachSide = <Value>(valueIn: (side: (typeof sides)[number]) => Value) =>
-    sides.map(valueIn) as unknown as readonly [Value, Value, Value];
+  });
+  const sides = [side(state), side(live), side(applied)] as const;
+  const eachSide = <Value>(
+    valueIn: (side: (typeof sides)[number]) => Value,
+  ): readonly [Value, Value, Value] => [
+    valueIn(sides[0]),
+    valueIn(sides[1]),
+    valueIn(sides[2]),
+  ];
   const projectIds = (ids: string[]) => (readsPlan ? { projectIds: ids } : {});
-  // Work only drafted to be added is listed once an allocation names it. With no live version, it
-  // sits on every side where its draft puts it.
   const versionIn = (
     seen: RecordsState,
     type: "feature" | "activity",
     id: string,
-  ): Recorded =>
-    shownVersion(seen, type, id) ?? (shownVersion(state, type, id) as Recorded);
+  ) => versionOnSide(state, seen, type, id);
   return {
     feature: (id: string): Placed =>
       sided(

@@ -602,6 +602,10 @@ export const streamsOfRelease = (
 export const streamOfReleaseGroup = (key: string): string =>
   key.slice(0, key.indexOf(" "));
 
+// The day a release ships, as its heading reads it, kept whole on one line.
+export const shipsWords = (day: string): string =>
+  `ships ${formatDay(day)}`.replaceAll(" ", "\u00a0");
+
 // The release each cycle a feature can target is in, by the cycle's choice: every stream's
 // releases, streams in their order and releases by date, each named with its stream and the day it
 // ships, then each stream's cycles in no release, as Not released yet.
@@ -637,8 +641,7 @@ export function releaseGroups(streams: readonly ReleaseStream[]): {
     const name = withSchedule(stream, release.name);
     const group = {
       key: releaseGroupKey(stream.id, release.id),
-      label:
-        shipsOn === undefined ? name : `${name}, ships ${formatDay(shipsOn)}`,
+      label: shipsOn === undefined ? name : `${name}, ${shipsWords(shipsOn)}`,
       rank,
       name,
       colour: shownColour(release.colour),
