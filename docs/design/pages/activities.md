@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/design/pages/features.md", "docs/help/activities.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Fathom: Activities Page
@@ -17,6 +17,7 @@ Activities lists the work releases and projects need that isn't a feature, such 
 
 - **Heading:** the title, with no Board, and Table | Timeline beside it, from Needed by or any Date or Month column the reader sees ([A table's timeline](../../standards/ui-conventions/dates-timelines-and-boards.md#timelines)); at the right, New column for those who edit features and see people, then New activity.
 - **The table:** the shared table, edited as Features' is, with its search, Draft menu, Metrics, Group by, Views and Export.
+- **Remove activity:** turned off while the activity has allocations, with "This activity has allocations, so cancel it instead.", as [Features](features.md#layout) sets out for a feature.
 - **Details:** grouped under Details (Name to Notes, then Release and Project, then Discussion), Planning (Priority to Staffed), then Columns, the added ones. The table starts its columns in the details' order.
   - **Release and Project:** links, with their pencils, as a feature's Release and Projects: the release, named with its schedule, opens its schedule on Releases; the project, its Project ID first and dimmed, opens its details on Projects.
   - **Record columns:** a linked feature opens its details on [Features](features.md), a linked person opens theirs on [People](people.md), and any other record opens on its own page. A column linking to another table is left out, with its values, for roles that don't see that table. [Roles](../../product/roles.md#who-sees-which-people) sets out which linked people each role sees.

@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for Remove in a record's menu: turned off, before it is chosen, while another record names
-// the record, with a line naming the first that does, which describes the item.
+// the record or the work has allocations, with a line saying why, which describes the item.
 
 import { within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { allocatedFeatureWords } from "./feature-table.tsx";
 import { turnedOffItem } from "./test-menus.tsx";
 import { recordDraft } from "./test-support.tsx";
 import {
@@ -120,7 +119,9 @@ describe("removing a record another names", () => {
       ),
     ).toBeDefined();
   });
+});
 
+describe("removing work with allocations", () => {
   it("is turned off for a feature with allocations, before any project naming it", async () => {
     await openFeatures({
       features: [{ ...first, staffed: true }],
@@ -131,7 +132,28 @@ describe("removing a record another names", () => {
       turnedOffItem(
         await rowMenu("Fictional First"),
         "Remove feature",
-        allocatedFeatureWords,
+        "This feature has allocations, so cancel it instead.",
+      ),
+    ).toBeDefined();
+  });
+
+  it("is turned off for an activity with allocations", async () => {
+    await openPage(
+      "/activities",
+      plan({
+        projects: [project()],
+        activities: [activity({ staffed: true })],
+        canEditFeatures: true,
+      }),
+      answers,
+      planEditor,
+    );
+
+    expect(
+      turnedOffItem(
+        await rowMenu("Fictional Migration"),
+        "Remove activity",
+        "This activity has allocations, so cancel it instead.",
       ),
     ).toBeDefined();
   });

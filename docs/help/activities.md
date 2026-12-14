@@ -123,7 +123,7 @@ The file holds what the table shows. You're done when the file is saved. See [Pe
 1. Open the activity's **⋯** menu.
 1. Select **Remove activity**.
 
-Fathom won't remove an activity once people are allocated to it, since that time was spent. Choose a status that means Cancelled instead.
+Once people are allocated to an activity, **Remove activity** is greyed out, since that time was spent. Choose a status that means Cancelled instead.
 
 You're done when the row is struck through. It's removed once the removal is approved.
 
