@@ -5,6 +5,8 @@
 
 import type { Choice, FeatureTeam, Field, List, Person } from "@fathom/shared";
 import { permissionSchema, planningSettingsId } from "@fathom/shared";
+import { drafts } from "@fathom/db";
+import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   approvedPerson,
@@ -80,6 +82,8 @@ interface Drafted {
   discard: string;
   change: (who: User) => Promise<unknown>;
   approval: object;
+  // Where a removal of the record is sent, and the draft it makes, for those that can be removed.
+  removal?: { url: string; type: string; id: string };
 }
 
 let settingsHours = 8;
@@ -110,6 +114,7 @@ const kinds: [string, () => Promise<Drafted>][] = [
             }),
           ),
         approval: { people: ids },
+        removal: { url, type: "person", id: String(ids[0]) },
       };
     },
   ],
@@ -128,6 +133,7 @@ const kinds: [string, () => Promise<Drafted>][] = [
         change: async (who) =>
           ok(await send(who, "PATCH", url, { name: unique("Fictional Hire") })),
         approval: { plannedHires: ids },
+        removal: { url, type: "planned-hire", id: String(ids[0]) },
       };
     },
   ],
@@ -150,6 +156,7 @@ const kinds: [string, () => Promise<Drafted>][] = [
             }),
           ),
         approval: { featureTeams: [id] },
+        removal: { url, type: "feature-team", id },
       };
     },
   ],
@@ -166,6 +173,7 @@ const kinds: [string, () => Promise<Drafted>][] = [
             }),
           ),
         approval: { lists: [id] },
+        removal: { url: `/api/lists/${id}`, type: "list", id },
       };
     },
   ],
@@ -185,6 +193,7 @@ const kinds: [string, () => Promise<Drafted>][] = [
             }),
           ),
         approval: { choices: [choice?.id] },
+        removal: { url, type: "list-item", id: String(choice?.id) },
       };
     },
   ],
@@ -235,6 +244,7 @@ const kinds: [string, () => Promise<Drafted>][] = [
             }),
           ),
         approval: { columns: [field.id] },
+        removal: { url, type: "field", id: field.id },
       };
     },
   ],
@@ -261,6 +271,7 @@ const kinds: [string, () => Promise<Drafted>][] = [
             }),
           ),
         approval: { columns: [field.id] },
+        removal: { url, type: "field", id: field.id },
       };
     },
   ],
@@ -340,6 +351,52 @@ describe("undoing the discard of a submitted draft with its own maker's private 
       expect(changes).toHaveLength(1);
       await ok(await send(other, "POST", "/api/drafts/approval", approval));
       await ok(await send(maker, "POST", "/api/unpublished/discard"));
+    },
+  );
+});
+
+describe("undoing the discard of a submitted removal with the undoer's private change under it", () => {
+  it.each(
+    kinds.filter(
+      ([kind]) => kind !== "a list's order" && kind !== "the planning settings",
+    ),
+  )(
+    "puts the removal of %s back and keeps the private change private",
+    async (_, draft) => {
+      // Given the other's private change, with the maker's removal submitted over it since
+      const { discard, change, approval, removal } = await draft();
+      await ok(await send(other, "POST", "/api/drafts/approval", approval));
+      const { url, type, id } = removal as NonNullable<Drafted["removal"]>;
+      await privately(async () => change(other));
+      await ok(await send(maker, "DELETE", url));
+
+      // When the other discards both and undoes it
+      const { changeSetId } = await ok<{ changeSetId: string }>(
+        await test.request(other.cookie, "DELETE", discard, undefined, {
+          publish: false,
+        }),
+      );
+      await ok(
+        await test.request(
+          other.cookie,
+          "POST",
+          `/api/undo/${changeSetId}`,
+          undefined,
+          { publish: false },
+        ),
+      );
+
+      // Then the removal waits again, with the private change still the other's alone
+      const [waiting] = await test.connection
+        .select({ action: drafts.action })
+        .from(drafts)
+        .where(and(eq(drafts.recordType, type), eq(drafts.recordId, id)));
+      expect(waiting?.action).toBe("deleted");
+      const { changes } = await ok<{ changes: unknown[] }>(
+        await test.request(other.cookie, "GET", "/api/unpublished"),
+      );
+      expect(changes).toHaveLength(1);
+      await ok(await send(other, "POST", "/api/unpublished/discard"));
     },
   );
 });

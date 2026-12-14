@@ -19,7 +19,7 @@ A draft goes through these stages:
 - **Discarded:** the draft is removed, and the record stays as it was.
   - Discarding a submitted draft takes it away for everyone at once, as approving or rejecting it does. Fathom asks you first. A new record goes, and a changed one is back as it is live.
   - You can undo discarding a draft of a person, a planned hire, a feature team, a list, a column or the planning settings, from the notice or with Cmd+Z or Ctrl+Z.
-  - Undoing it puts the submitted draft back for everyone, and your own change back over it, still private. A submitted removal isn't put back, nor a submitted addition you had removed.
+  - Undoing it puts the submitted draft back for everyone, and your own change back over it, still private.
   - Only someone who changed the draft since it was last approved or discarded can discard it. If you disagree with someone else's draft, ask an approver to reject it.
   - A change to a schedule's cycles is the exception, which anyone who changes schedules can discard. Only they can discard a draft that goes with it, such as a release that a change of length moves.
   - Discarding a new record, or removing a project, also discards the new records that go with it, whoever made them, such as a new list's choices or a removed project's new milestones.
