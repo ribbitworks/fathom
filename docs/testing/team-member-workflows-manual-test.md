@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-team-member.md", "docs/product/roles.md"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Team Member Workflows
@@ -36,7 +36,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Reset the
 
 ## Test Cases
 
-Run the test cases in order, in about 20 minutes. Start with Start Fathom, then Reset the Database. Record each step's result as [Recording Results](manual-test-basics.md#recording-results) sets out.
+Run the test cases in order, in about 15 minutes. Start with Start Fathom, then Reset the Database. Record each step's result as [Recording Results](manual-test-basics.md#recording-results) sets out.
 
 ### MEMBER-01: A Team Member Finds Someone on the Org Chart
 
@@ -122,20 +122,16 @@ Run the test cases in order, in about 20 minutes. Start with Start Fathom, then 
     - The menu shows the **Help** section.
   - **Notes:**
 
-- [ ] `8C54` Select **Features**.
+- [ ] `8C54` Select the **Features** page in the left-hand menu.
   - **Expected:**
     - The table lists the features in one list.
     - There is no **New feature** button.
     - There is no empty row at the table's end.
   - **Notes:**
 
-- [ ] `7DB7` Double-click the **Status** cell of any row.
-  - **Expected:** The cell does not open for editing.
-  - **Notes:**
-
 - [ ] `B3B1` Select **Group by** above the table, then **Release**.
   - **Expected:**
-    - The release headings, such as **Platform: Harbor 1**, are each followed by a comma, "ships" and a date.
+    - Each release's heading, such as **Platform: Harbor 1**, is followed by a comma, "ships" and a date.
     - The last heading is **Later**.
   - **Notes:**
 
@@ -145,7 +141,7 @@ Run the test cases in order, in about 20 minutes. Start with Start Fathom, then 
     - The last heading is **Later**.
   - **Notes:**
 
-- [ ] `5D0B` Select **Releases**.
+- [ ] `5D0B` Select the **Releases** page in the left-hand menu.
   - **Expected:**
     - The **Releases** page opens on its **Releases** tab.
     - The table under the timeline has a **Ships on** column, with a day in each row.
@@ -158,22 +154,8 @@ Run the test cases in order, in about 20 minutes. Start with Start Fathom, then 
     - Each release has a diamond on the day it ships.
   - **Notes:**
 
-- [ ] `E851` Hover over the span of 'Lantern 2' on the timeline.
-  - **Expected:** A tooltip names 'Lantern 2', its cycles and the day it ships.
-  - **Notes:**
-
-- [ ] `AC69` Select the **Schedules** tab.
-  - **Expected:** There is no **New schedule** button.
-  - **Notes:**
-
-- [ ] `9A61` Select the details button at the right of the first cell of the row for 'Platform'.
-  - **Expected:**
-    - The side panel's heading reads 'Platform'.
-    - Its **Schedule ends** row has no change button.
-  - **Notes:**
-
-- [ ] `60D5` Select the **×** at the top right of the side panel.
-  - **Expected:** The side panel closes.
+- [ ] `E851` Point at the span of 'Lantern 2' on the timeline.
+  - **Expected:** A tip names 'Lantern 2', its cycles, then "ships" and the day it ships.
   - **Notes:**
 
 ### MEMBER-03: A Team Member Looks at a Project

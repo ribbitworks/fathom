@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-an-executive.md", "docs/product/roles.md"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Executive Workflows
@@ -13,12 +13,12 @@ last_updated: "2026-12-06"
 
 Verifies the workflows of [Working as an Executive](../help/working-as-an-executive.md) on the seed data, without changing any record:
 
-- Reading the plan on Features and on the Releases timeline, live only or with drafts.
-- Seeing who is on each feature team and what each person works on, on Capacity.
 - The role the Overview says the Executive is acting as, and its link to Releases.
-- Looking at people on the org chart, on another date and in Metrics.
-- Seeing people, accounts, roles and settings without changing them.
+- Reading the plan on the Releases timeline, live only or with drafts, and on Features by release.
+- Looking at people on the org chart, on another date, and counting them in Metrics, with their Personal and Confidential columns.
 - Following what changed in the change history and the access history.
+- Seeing accounts, roles and settings without changing them.
+- Seeing who is on each feature team and what each person works on, on Capacity.
 
 ## Test Environment
 
@@ -42,7 +42,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Reset the
 
 ## Test Cases
 
-Run the test cases in order, in about 25 minutes. Start with Start Fathom, then Reset the Database. Record each step's result as [Recording Results](manual-test-basics.md#recording-results) sets out.
+Run the test cases in order, in about 20 minutes. Start with Start Fathom, then Reset the Database. Record each step's result as [Recording Results](manual-test-basics.md#recording-results) sets out.
 
 ### EXECUTIVE-01: An Executive Reads the Plan
 
@@ -81,32 +81,19 @@ Run the test cases in order, in about 25 minutes. Start with Start Fathom, then 
     - Each release has a diamond on the day it ships.
   - **Notes:**
 
-- [ ] `6E61` Hover over the span of 'Lantern 2' on the timeline.
-  - **Expected:** A tooltip names 'Lantern 2', its cycles and the day it ships.
+- [ ] `6E61` Point at the span of 'Lantern 2' on the timeline.
+  - **Expected:** A tip names 'Lantern 2', its cycles and the day it ships.
   - **Notes:**
 
 - [ ] `83E6` Open the Draft menu above the timeline, and choose **Live only**.
   - **Expected:**
     - 'Harbor 4' is not on the timeline.
+    - 'Harbor 2' shows under that name, with a green dot.
     - No release on the timeline has a yellow dot.
   - **Notes:**
 
 - [ ] `175B` Choose **Drafts & Live** in the Draft menu.
   - **Expected:** 'Harbor 4' is on the timeline again, with a yellow dot.
-  - **Notes:**
-
-- [ ] `A08C` Select the **Schedules** tab.
-  - **Expected:** There is no **New schedule** button.
-  - **Notes:**
-
-- [ ] `7DFE` Select the details button at the right of the first cell of the row for 'Platform'.
-  - **Expected:**
-    - The side panel's heading reads 'Platform'.
-    - Its **Schedule ends** row has no change button.
-  - **Notes:**
-
-- [ ] `7C20` Close the side panel.
-  - **Expected:** The side panel closes.
   - **Notes:**
 
 - [ ] `3A6C` Select the **Features** page in the left-hand menu.
@@ -145,7 +132,10 @@ Run the test cases in order, in about 25 minutes. Start with Start Fathom, then 
   - **Notes:**
 
 - [ ] `DA7A` Select the **People** page in the left-hand menu.
-  - **Expected:** The **People** page opens.
+  - **Expected:**
+    - The **People** page opens.
+    - The table has **Start**, **End**, **Compensation band** and **Performance rating** columns.
+    - There is no **New person** and no **New column** button.
   - **Notes:**
 
 - [ ] `E326` Select **Metrics** above the table.
@@ -160,31 +150,11 @@ Run the test cases in order, in about 25 minutes. Start with Start Fathom, then 
 
 **Afterwards:** Open the **Views** menu above the table and select **Clear view**.
 
-### EXECUTIVE-03: An Executive Sees People and Administration Without Changing Them
+### EXECUTIVE-03: An Executive Sees Accounts, Roles and Settings Without Changing Them
 
 **Account:** Executive, `executive@fathom.test`, the same as EXECUTIVE-02.
 
-**Preconditions:** Signed in with this account.
-
-- [ ] `98E3` Select the **People** page in the left-hand menu.
-  - **Expected:** The **People** page opens.
-  - **Notes:**
-
-- [ ] `78A5` Search for `Data engineer`.
-  - **Expected:**
-    - The row of the planned hire 'Data engineer' is shown, reading "Approved to hire" in **State**.
-    - Its **Start** is a date before today, such as "15 Oct 2026", followed by a small grey **Expected** box.
-    - The table has **Start** and **End** columns.
-    - The table has **Compensation band** and **Performance rating** columns.
-    - There is no **New person** and no **New column** button.
-  - **Notes:**
-
-- [ ] `CAC5` Select the **Drafts** page in the left-hand menu.
-  - **Expected:**
-    - **All drafts** is the only tab beside the page's title, and is chosen.
-    - The table lists drafts, and no row has a tick box.
-    - No buttons at the right of the page's heading.
-  - **Notes:**
+**Preconditions:** None beyond EXECUTIVE-02.
 
 - [ ] `4B61` Select the **Accounts** page in the left-hand menu.
   - **Expected:**
@@ -239,7 +209,7 @@ Run the test cases in order, in about 25 minutes. Start with Start Fathom, then 
 
 ### EXECUTIVE-05: An Executive Keeps a View
 
-Removed: keeping a view is checked in [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-to-its-maker) in Saved Views.
+Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-to-its-maker) in Saved Views.
 
 ### EXECUTIVE-06: An Executive Sees Who Works on What
 

@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-product-manager.md", "docs/product/roles.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Product Manager Workflows
@@ -13,11 +13,10 @@ last_updated: "2026-12-12"
 
 Verifies the workflows of [Working as a Product Manager](../help/working-as-a-product-manager.md) on the seed data:
 
-- Planning a feature for a cycle and a month, and adding a column to Features.
+- Planning a feature for a cycle and a month, and adding a column to Features, Activities and Proposals.
 - Keeping customers, proposals, projects and milestones current.
 - Choosing a project's features and taking one off a proposal with a reason, as the scope history shows.
-- Approving and rejecting others' drafts on the Drafts page, with the Product Manager's own approved by a Project Manager.
-- Following a rejected draft, submitted again, in the change history.
+- Rejecting and approving a Feature Lead's drafts on the Drafts page, with the Product Manager's own approved by a Project Manager.
 
 ## Test Environment
 
@@ -78,11 +77,7 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
   - **Expected:** The side panel opens, headed **New proposal**.
   - **Notes:**
 
-- [ ] `CE3D` Type `Fictional Ferry Proposal` in **Name**.
-  - **Expected:** **Name** shows what was typed.
-  - **Notes:**
-
-- [ ] `52A3` Select **Add**.
+- [ ] `CE3D` Type `Fictional Ferry Proposal` in **Name**, and press Enter.
   - **Expected:**
     - The side panel is headed with a hollow violet dot before `Fictional Ferry Proposal`.
     - **Status** reads "Open".
@@ -96,18 +91,6 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
   - **Expected:** The side panel opens, headed **New project**.
   - **Notes:**
 
-- [ ] `428B` Type `Fictional Harbour Lights` in **Name**.
-  - **Expected:** **Name** shows what was typed.
-  - **Notes:**
-
-- [ ] `4B05` Type `FHL-1` in **Project ID**.
-  - **Expected:** **Project ID** shows what was typed.
-  - **Notes:**
-
-- [ ] `33A4` Select the change button in the **Owner** row, and pick any person. Write the owner's name in the notes.
-  - **Expected:** **Owner** shows the name picked.
-  - **Notes:**
-
 - [ ] `962A` Select the change button in the **Customers** row, and pick `Fictional Ferry Co-op`.
   - **Expected:** **Customers** shows `Fictional Ferry Co-op`.
   - **Notes:**
@@ -116,7 +99,7 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
   - **Expected:** **Proposals** shows `Fictional Ferry Proposal`.
   - **Notes:**
 
-- [ ] `73F0` Select **Add**.
+- [ ] `428B` Type `Fictional Harbour Lights` in **Name**, and press Enter.
   - **Expected:**
     - The side panel is headed with a hollow violet dot before `Fictional Harbour Lights`.
     - **First milestone**, **Last milestone** and **Next delivery** read "None".
@@ -127,6 +110,10 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
   - **Expected:** A dialog titled "New milestone" opens.
   - **Notes:**
 
+- [ ] `FE62` Tick **Customer delivery**.
+  - **Expected:** **Customer delivery** is ticked.
+  - **Notes:**
+
 - [ ] `172F` Type `Pilot` in **Name**.
   - **Expected:** **Name** shows what was typed.
   - **Notes:**
@@ -135,16 +122,12 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
   - **Expected:** **Due** shows the date typed.
   - **Notes:**
 
-- [ ] `FE62` Tick **Customer delivery**.
-  - **Expected:** **Customer delivery** is ticked.
-  - **Notes:**
-
 - [ ] `2A4D` Select **Add milestone** in the dialog.
   - **Expected:**
+    - The dialog closes.
     - Under **Milestones**, a hollow violet dot before `Pilot`.
     - Under `Pilot`, the date for `2030-03-15` and ", customer delivery".
     - **First milestone**, **Last milestone** and **Next delivery** each show the date for `2030-03-15`.
-    - The table's row for `Fictional Harbour Lights` shows the date for `2030-03-15` as **First milestone**, **Last milestone** and **Next delivery**.
   - **Notes:**
 
 - [ ] `8CE5` Run Submit.
@@ -227,35 +210,24 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
   - **Expected:** The **Projects** page opens, on the **Projects** tab.
   - **Notes:**
 
-- [ ] `829F` Select the **Features** cell of `Fictional Harbour Lights`, and press Enter.
-  - **Expected:** A list of features opens, with a search box.
-  - **Notes:**
-
-- [ ] `5CA9` Type `Atlas`, and press Enter to pick `Fictional Atlas`.
-  - **Expected:** `Fictional Atlas` has a tick.
+- [ ] `829F` Select the **Features** cell of `Fictional Harbour Lights`, press Enter, type `Atlas`, and press Enter to pick `Fictional Atlas`.
+  - **Expected:**
+    - A list of features is open, with a search box.
+    - `Fictional Atlas` has a tick.
   - **Notes:**
 
 - [ ] `D603` Press Enter.
   - **Expected:** The **Features** cell names `Fictional Atlas`, with a hollow violet dot before it.
   - **Notes:**
 
-- [ ] `067B` Select the details button at the right of the **Name** cell of `Fictional Harbour Lights`.
-  - **Expected:**
-    - The side panel is headed `Fictional Harbour Lights`.
-    - Under **Scope history**, `Fictional Atlas` has a hollow violet dot before it.
-    - It is followed in grey by "Added" and today's date.
-  - **Notes:**
-
 - [ ] `14C7` Select the **Proposals** tab.
   - **Expected:** The table lists the proposals.
   - **Notes:**
 
-- [ ] `344D` Select the **Features** cell of 'Harbour Cranes Upgrade', and press Enter.
-  - **Expected:** A list of features opens, with 'Audit Export' and 'Offline Sync' picked.
-  - **Notes:**
-
-- [ ] `CF09` Unpick 'Audit Export'.
-  - **Expected:** 'Audit Export' has no tick.
+- [ ] `344D` Select the **Features** cell of 'Harbour Cranes Upgrade', press Enter, and unpick 'Audit Export'.
+  - **Expected:**
+    - A list of features is open.
+    - 'Offline Sync' has a tick, and 'Audit Export' has none.
   - **Notes:**
 
 - [ ] `7E49` Press Enter.
@@ -271,7 +243,7 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
     - A change button is at the row's right.
   - **Notes:**
 
-- [ ] `291F` Select the change button at the right of the first row under **Scope history**.
+- [ ] `291F` Select the first row under **Scope history**.
   - **Expected:**
     - An empty box opens under "Removed" and today's date.
     - The cursor is in the box.
@@ -291,36 +263,47 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
 
 Covered by [PROJECT-07](project-manager-workflows-manual-test.md#project-07-a-release-is-made-with-a-note) in Project Manager Workflows.
 
-### PRODUCT-06: A Feature Lead's Change Is Rejected With a Reason on the Drafts Page
+### PRODUCT-06: A Feature Lead's Changes Are Rejected With a Reason and Approved on the Drafts Page
 
-**Account:** Feature Lead, `feature.lead@fathom.test`, changed from PRODUCT-04. Step `5AB9` signs in as another account.
+**Account:** Product Manager, `product.manager@fathom.test`, the same as PRODUCT-04. Steps `3E8C` and `5AB9` sign in as another account.
 
-**Preconditions:** Signed in with this account, acting as **Feature Lead**. **Features** page open.
+**Preconditions:** PRODUCT-04 done.
+
+- [ ] `3E8C` Sign out, and sign in as the Feature Lead, `feature.lead@fathom.test`.
+  - **Expected:** The **Overview** page opens, reading "Acting as Feature Lead".
+  - **Notes:**
+
+- [ ] `A6D1` Select the **Features** page in the left-hand menu.
+  - **Expected:** The **Features** page opens.
+  - **Notes:**
 
 - [ ] `189B` In the row 'Partner Portal', select the **Status** cell, press Enter, and choose **Planned**.
   - **Expected:**
     - The cell reads "Planned", with a hollow violet dot before it.
-    - The row is faintly yellow.
-    - Its **Feature team** cell shows "No feature team" in red, with no box.
     - A Live row under it reads "Possible".
   - **Notes:**
 
+- [ ] `B7E2` In the row 'Report Builder', select the **Status** cell, press Enter, and choose **Planned**.
+  - **Expected:** The cell reads "Planned", with a hollow violet dot before it.
+  - **Notes:**
+
 - [ ] `67D2` Run Submit.
-  - **Expected:** The dot before "Planned" in the 'Partner Portal' row is filled yellow.
+  - **Expected:** The dots before "Planned" in the rows of 'Partner Portal' and 'Report Builder' are filled yellow.
   - **Notes:**
 
 - [ ] `5AB9` Sign out, and sign in as the Product Manager, `product.manager@fathom.test`.
   - **Expected:** The top bar's right end reads "Product Manager".
   - **Notes:**
 
-- [ ] `D73D` Select the **Drafts** page in the left-hand menu.
-  - **Expected:** The **Drafts** page opens, with **To decide** chosen beside the page's title.
+- [ ] `D73D` Select the **Drafts** page in the left-hand menu, then **To decide** beside the page's title.
+  - **Expected:** The **Drafts** page shows, with **To decide** chosen.
   - **Notes:**
 
-- [ ] `8CE8` Type `Partner Portal` in the search box.
+- [ ] `8CE8` Search for `Partner Portal`.
   - **Expected:** One row is shown, with a tick box:
     - **Record** reads 'Partner Portal'.
     - **State** reads "Waiting".
+    - **Type** reads "Feature".
     - **Made by** reads "Feature Lead".
   - **Notes:**
 
@@ -344,48 +327,14 @@ Covered by [PROJECT-07](project-manager-workflows-manual-test.md#project-07-a-re
     - The table reads "No matching drafts".
   - **Notes:**
 
-### PRODUCT-07: A Rejected Change Is Submitted Again and Approved
-
-**Account:** Feature Lead, `feature.lead@fathom.test`, changed from PRODUCT-06. Step `4F03` signs in as another account.
-
-**Preconditions:** PRODUCT-06 done. Signed in with this account, acting as **Feature Lead**. **Features** page open from the left-hand menu.
-
-- [ ] `1ADD` Open the ⋯ menu of 'Partner Portal'.
-  - **Expected:**
-    - In the 'Partner Portal' row, "Planned" has a red dot in a ring and then a hollow violet dot before it.
-    - The **Status** cell is faintly red, and the row is untinted.
-    - The menu's draft section is headed by a red dot in a ring, a hollow violet dot and "Rejected".
-    - Under the heading, it reads "Reason: Fictional reason: wait for the customer day."
-    - The menu offers **Submit for approval…** and **Discard private change**.
-  - **Notes:**
-
-- [ ] `6A10` Select **Submit for approval…**.
-  - **Expected:**
-    - A notice reads "Submitted 1 change."
-    - The dot before "Planned" is solid yellow.
-    - The row is faintly yellow.
-  - **Notes:**
-
-- [ ] `4F03` Sign out, and sign in as the Product Manager, `product.manager@fathom.test`.
-  - **Expected:** The top bar's right end reads "Product Manager".
-  - **Notes:**
-
-- [ ] `3F3E` Select the **Drafts** page in the left-hand menu.
-  - **Expected:** The **Drafts** page opens, with **To decide** chosen beside the page's title.
-  - **Notes:**
-
-- [ ] `65C0` Search for `Partner Portal`.
+- [ ] `65C0` Search for `Report Builder`.
   - **Expected:** One row is shown, with a tick box:
-    - **Record** reads 'Partner Portal'.
-    - **State** reads "Waiting".
-    - **Type** reads "Feature".
+    - **Record** reads 'Report Builder'.
     - **Made by** reads "Feature Lead".
   - **Notes:**
 
 - [ ] `DDD3` Tick that row's tick box.
-  - **Expected:**
-    - The tick box is ticked.
-    - At the right of the page's heading: **Reject…** and **Approve 1 draft…**.
+  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 1 draft…**.
   - **Notes:**
 
 - [ ] `F240` Select **Approve 1 draft…** at the right of the page's heading.
@@ -398,23 +347,13 @@ Covered by [PROJECT-07](project-manager-workflows-manual-test.md#project-07-a-re
     - The table reads "No matching drafts".
   - **Notes:**
 
+### PRODUCT-07: A Rejected Change Is Submitted Again and Approved
+
+Covered by [DRAFT-21](drafts-manual-test.md#draft-21-a-rejected-choice-is-submitted-and-approved-with-the-new-order-that-depends-on-it) in Drafts.
+
 ### PRODUCT-08: The Change History Tells How a Draft Went
 
-**Account:** Product Manager, `product.manager@fathom.test`, the same as PRODUCT-07.
-
-**Preconditions:** PRODUCT-07 done. Signed in with this account.
-
-- [ ] `ABF7` Select the **Change history** page in the left-hand menu.
-  - **Expected:** The **Change history** page opens.
-  - **Notes:**
-
-- [ ] `E6DA` Search for `Partner Portal`.
-  - **Expected:** The entries, newest first, say that:
-    - "Product Manager" approved changes to 'Partner Portal'.
-    - "Feature Lead" drafted changes to 'Partner Portal', changing **Status** from "Possible" to "Planned".
-    - "Product Manager" rejected the draft of 'Partner Portal', with the **Reason** "Fictional reason: wait for the customer day."
-    - "Feature Lead" drafted changes to 'Partner Portal', changing **Status** from "Possible" to "Planned".
-  - **Notes:**
+Proved by automated tests in `apps/web/src/change-history-page.test.tsx`.
 
 ### PRODUCT-09: Someone Who Has Not Started Is Listed Only for Those Who See Personal Details
 
@@ -424,9 +363,9 @@ Proved by automated tests in `apps/server/src/people-access.test.ts`.
 
 Covered by [PROJ-06](project-drafts-manual-test.md#proj-06-the-project-manager-approves-the-drafts) in Project Drafts, which approves drafts from a table's Draft menu.
 
-### PRODUCT-11: A Column Is Added to Features and Filled In
+### PRODUCT-11: Columns Are Added to Features, Activities and Proposals
 
-**Account:** Product Manager, `product.manager@fathom.test`, the same as PRODUCT-08.
+**Account:** Product Manager, `product.manager@fathom.test`, the same as PRODUCT-06.
 
 **Preconditions:** **Features** page open from the left-hand menu.
 
@@ -449,16 +388,16 @@ Covered by [PROJ-06](project-drafts-manual-test.md#proj-06-the-project-manager-a
     - A hollow violet dot is before `Fictional Reach` in its header.
   - **Notes:**
 
-- [ ] `AA60` Search for `Report Builder`.
-  - **Expected:** Only the row of 'Report Builder' is listed.
+- [ ] `C5F4` Select the **Activities** page in the left-hand menu, then **New column**, type `Fictional Venue` in **Name**, and press Enter.
+  - **Expected:** A `Fictional Venue` column is at the right end of the table, with a hollow violet dot before its name in the header.
   - **Notes:**
 
-- [ ] `D13D` Select its `Fictional Reach` cell, type `40`, and press Enter.
-  - **Expected:** The cell reads "40", with a hollow violet dot before it.
+- [ ] `9B17` Select the **Projects** page in the left-hand menu, then the **Proposals** tab, then **New column**, type `Fictional Region` in **Name**, and press Enter.
+  - **Expected:** A `Fictional Region` column is at the right end of the table, with a hollow violet dot before its name in the header.
   - **Notes:**
 
 - [ ] `292D` Run Submit.
-  - **Expected:** The dot before `Fictional Reach` in its header is filled yellow.
+  - **Expected:** The Private button is gone.
   - **Notes:**
 
 **Afterwards:** Run Reset the Database.

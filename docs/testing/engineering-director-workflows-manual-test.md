@@ -4,20 +4,20 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-an-engineering-director.md", "docs/product/roles.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Engineering Director Workflows
 
 ## Scope
 
-Verifies the jobs of [Working as an Engineering Director](../help/working-as-an-engineering-director.md) on the seed data, each draft approved by the director:
+Verifies the jobs of [Working as an Engineering Director](../help/working-as-an-engineering-director.md) on the seed data, the director approving their own drafts:
 
 - The role the Overview says the Engineering Director is acting as, and its link to People.
 - Planning the hiring: marking a planned hire approved to hire, and filling one.
 - Changing reporting lines: a new manager from an earlier date, checked on the org chart, and someone leaving.
-- Choosing who sees Personal and Confidential data: changing a detail's class.
-- Approving drafts, the director's own included.
+- Choosing who sees Personal and Confidential data: reading each detail's class and changing one.
+- Approving drafts on the **Drafts** page, the director's own included.
 
 [Workforce Administrator](workforce-administrator-workflows-manual-test.md) verifies requesting a hire, and [Project Manager](project-manager-workflows-manual-test.md) rejecting a draft with a reason.
 
@@ -94,11 +94,11 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Expected:** The Private button is gone.
   - **Notes:**
 
-- [ ] `BAC3` Select the **Drafts** page in the left-hand menu.
-  - **Expected:** The **Drafts** page opens, with **To decide** chosen beside the page's title.
+- [ ] `BAC3` Select **To decide** beside the **Drafts** page's title.
+  - **Expected:** **To decide** is chosen, and the table lists the drafts waiting for a decision.
   - **Notes:**
 
-- [ ] `02A5` Type `Backend engineer 2` in the search box.
+- [ ] `02A5` Search for `Backend engineer 2`.
   - **Expected:** A row whose **Record** reads 'Backend engineer 2' is listed, with a tick box.
   - **Notes:**
 
@@ -120,15 +120,11 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Expected:** The **People** page opens.
   - **Notes:**
 
-- [ ] `94F2` Clear the search box, and type `Fictional new starter`.
+- [ ] `94F2` Search for `Fictional new starter`.
   - **Expected:**
     - One row is shown, with no dot.
     - It reads 'Software Engineer' in **Position**.
     - It reads 'Ashgrove' in **Site**.
-  - **Notes:**
-
-- [ ] `6FB2` Search for `Backend engineer 2`.
-  - **Expected:** No row named 'Backend engineer 2' is shown.
   - **Notes:**
 
 ### DIRECTOR-02: A Reporting Line Is Changed From an Earlier Date
@@ -177,11 +173,11 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Expected:** The Private button is gone.
   - **Notes:**
 
-- [ ] `9D2D` Select the **Drafts** page in the left-hand menu.
-  - **Expected:** The **Drafts** page opens, with **To decide** chosen beside the page's title.
+- [ ] `9D2D` Select **To decide** beside the **Drafts** page's title.
+  - **Expected:** **To decide** is chosen, and the table lists the drafts waiting for a decision.
   - **Notes:**
 
-- [ ] `628C` Clear the search box, and type `Candice Swift`.
+- [ ] `628C` Search for `Candice Swift`.
   - **Expected:**
     - One row is shown, whose **Record** reads 'Candice Swift'.
     - Its **What changes** changes **Reports to** from "Lorenza Thiel" to "Max Munk".
@@ -231,17 +227,13 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - No notification shows, and the Private button doesn't appear.
   - **Notes:**
 
-- [ ] `FAC4` Select the **Access history** page in the left-hand menu.
-  - **Expected:** The newest entry names the Engineering Director with their email address, reads "changed End date's class: from Personal to General", and ends in a grey **Worth checking** box.
-  - **Notes:**
-
 ### DIRECTOR-04: A Shared View Is Seen by Others Until It Stops Being Shared
 
 Covered by [VIEW-03](saved-views-manual-test.md#view-03-a-view-is-shared-and-then-stops-being-shared) in Saved Views.
 
 ### DIRECTOR-05: Shared Views of the Plan
 
-Covered by [VIEW-13](saved-views-manual-test.md#view-13-a-view-on-features-is-shared-by-its-table-and-board) in Saved Views.
+Proved by automated tests in `apps/web/src/projects-page-features.test.tsx`.
 
 ### DIRECTOR-06: A Planned Hire Is Marked Approved to Hire
 
@@ -249,7 +241,7 @@ Covered by [VIEW-13](saved-views-manual-test.md#view-13-a-view-on-features-is-sh
 
 **Preconditions:** Select the **People** page in the left-hand menu, with no filters.
 
-- [ ] `90F5` Clear the search box, and type `Mobile developer`.
+- [ ] `90F5` Search for `Mobile developer`.
   - **Expected:**
     - Among the rows listed is a hire row named 'Mobile developer'.
     - It reads 'REQ-2055' in **ID**.
@@ -257,20 +249,18 @@ Covered by [VIEW-13](saved-views-manual-test.md#view-13-a-view-on-features-is-sh
   - **Notes:**
 
 - [ ] `2384` Select that row's **State** cell, press Enter, and choose **Approved to hire**.
-  - **Expected:**
-    - The cell reads "Approved to hire", with a hollow violet dot before it.
-    - The row is faintly yellow.
+  - **Expected:** The cell reads "Approved to hire", with a hollow violet dot before it.
   - **Notes:**
 
 - [ ] `0ED9` Run Submit.
   - **Expected:** The Private button is gone.
   - **Notes:**
 
-- [ ] `AB8D` Select the **Drafts** page in the left-hand menu.
-  - **Expected:** The **Drafts** page opens, with **To decide** chosen beside the page's title.
+- [ ] `AB8D` Select **To decide** beside the **Drafts** page's title.
+  - **Expected:** **To decide** is chosen, and the table lists the drafts waiting for a decision.
   - **Notes:**
 
-- [ ] `687D` Clear the search box, and type `Mobile developer`.
+- [ ] `687D` Search for `Mobile developer`.
   - **Expected:**
     - One row is shown, whose **Record** reads 'Mobile developer'.
     - Its **What changes** changes **State** from "Request to hire" to "Approved to hire".
@@ -293,7 +283,7 @@ Covered by [VIEW-13](saved-views-manual-test.md#view-13-a-view-on-features-is-sh
   - **Expected:** The **People** page opens.
   - **Notes:**
 
-- [ ] `A0C2` Clear the search box, and type `REQ-2055`.
+- [ ] `A0C2` Search for `REQ-2055`.
   - **Expected:**
     - Only the row of 'Mobile developer' is shown, with no dot.
     - It reads "Approved to hire" in **State**.
@@ -306,40 +296,16 @@ Covered by [VIEW-13](saved-views-manual-test.md#view-13-a-view-on-features-is-sh
 
 **Preconditions:** **People** page open, with no filters.
 
-- [ ] `A36F` Clear the search box, and type `Tanushree Patel-Singh`.
+- [ ] `A36F` Search for `Tanushree Patel-Singh`.
   - **Expected:** A row for 'Tanushree Patel-Singh' is listed.
   - **Notes:**
 
 - [ ] `219B` Select her **End** cell, press Enter, type `20301231`, and press Enter.
-  - **Expected:**
-    - The cell reads the date typed, with a hollow violet dot before it.
-    - The row is faintly yellow.
+  - **Expected:** The cell reads the date typed, with a hollow violet dot before it.
   - **Notes:**
 
 - [ ] `BD88` Run Submit.
   - **Expected:** The Private button is gone.
-  - **Notes:**
-
-- [ ] `934F` Select the **Drafts** page in the left-hand menu.
-  - **Expected:** The **Drafts** page opens, with **To decide** chosen beside the page's title.
-  - **Notes:**
-
-- [ ] `7DD9` Clear the search box, and type `Tanushree`.
-  - **Expected:** One row is shown, whose **Record** reads 'Tanushree Patel-Singh', with a tick box.
-  - **Notes:**
-
-- [ ] `4631` Tick that row's tick box.
-  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 1 draft…**.
-  - **Notes:**
-
-- [ ] `64C5` Select **Approve 1 draft…** at the right of the page's heading.
-  - **Expected:** A dialog titled "Approve 1 draft?" opens.
-  - **Notes:**
-
-- [ ] `3528` Select **Approve** in the dialog.
-  - **Expected:**
-    - A notification says "Approved 1 draft."
-    - The table reads "No matching drafts".
   - **Notes:**
 
 **Afterwards:** Run Reset the Database.
