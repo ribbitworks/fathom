@@ -42,6 +42,7 @@ import {
 import { FilterPopover } from "./table-filters.tsx";
 import { discardWords } from "./draft-marks.ts";
 import { type View, orderAfterMove, withHidden } from "./table-view.ts";
+import { removingColour } from "./theme.ts";
 
 const headerId = (column: { key: string }) => `${column.key}-heading`;
 
@@ -465,7 +466,7 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
                   </Menu.Item>
                   {removesColumn && (
                     <ReasonedItem
-                      color="red"
+                      color={removingColour}
                       reason={removalBlockedBy(
                         draftedFields,
                         field,

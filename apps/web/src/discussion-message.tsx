@@ -14,6 +14,7 @@ import { NoteView } from "./note-view.tsx";
 import { type WritingSetup, useNoteWriter } from "./note-writer.tsx";
 import { PanelMoreMenu } from "./panel-menu.tsx";
 import { actionsFor } from "./row-controls.tsx";
+import { removingColour } from "./theme.ts";
 
 // A message being written: the editor, its refusal under it, and Cancel and the button that sends
 // it. An empty message is refused here; the server's refusal stays until it is sent again.
@@ -154,7 +155,7 @@ export function MessageItem({
               >
                 Edit message
               </Menu.Item>
-              <Menu.Item color="red" onClick={onDelete}>
+              <Menu.Item color={removingColour} onClick={onDelete}>
                 Delete message…
               </Menu.Item>
             </PanelMoreMenu>

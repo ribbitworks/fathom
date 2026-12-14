@@ -46,6 +46,7 @@ import { usePageSaves } from "./saves-settled.ts";
 import { panelFrame } from "./side-panel.tsx";
 import { tipAttribute } from "./table-tips.tsx";
 import type { CellValue } from "./table-view.ts";
+import { removingColour } from "./theme.ts";
 
 // Where a record's files are kept: its kind as a download names it, its own ID, and whether a change
 // to it is saved live at once, as a private page's is, rather than drafted.
@@ -338,7 +339,7 @@ export function FilesField({
             )}
             {onFiles !== undefined && (
               <Menu.Item
-                color="red"
+                color={removingColour}
                 // An upload under way saves the files as they were, so a removal waits for it.
                 disabled={adding}
                 onClick={() => {

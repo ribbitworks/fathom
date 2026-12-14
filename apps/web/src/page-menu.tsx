@@ -13,6 +13,7 @@ import { PanelMoreMenu } from "./panel-menu.tsx";
 import { privatePagesQuery } from "./private-pages.ts";
 import { CopyItems } from "./record-key.tsx";
 import { actionsFor } from "./row-controls.tsx";
+import { removingColour } from "./theme.ts";
 
 const pageMenuId = "page-menu";
 
@@ -57,7 +58,7 @@ export function PageMenu({
       )}
       <Menu.Divider />
       <Menu.Item
-        color="red"
+        color={removingColour}
         onClick={() => {
           changes.remove(page, back);
         }}

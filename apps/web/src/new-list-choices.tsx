@@ -16,6 +16,7 @@ import { focusSoon } from "./focus.ts";
 import { shortcutsFor } from "./menu-shortcuts.ts";
 import { listClasses } from "./page-styles.ts";
 import { actionsFor, MoreButton } from "./row-controls.tsx";
+import { removingColour } from "./theme.ts";
 
 // A choice typed for a new list: its name and description.
 export type NewChoice = Pick<ChoiceRequest, "label" | "description">;
@@ -147,7 +148,7 @@ export function NewListChoices({
                 >
                   <MenuTitle>{choice.label}</MenuTitle>
                   <Menu.Item
-                    color="red"
+                    color={removingColour}
                     rightSection={<kbd>{shortcuts.remove}</kbd>}
                     onClick={() => {
                       remove(choice);

@@ -39,6 +39,7 @@ import {
   groupOrderNames,
   unsorted,
 } from "./table-view-changes.ts";
+import { removingColour } from "./theme.ts";
 
 // The columns the view shows in a unit or to decimal places of their own, such as Effort in
 // person-weeks to 1 decimal place.
@@ -277,7 +278,7 @@ function UnusableItem({
       </Menu.Sub.Target>
       <Menu.Sub.Dropdown>
         <Menu.Item onClick={onRename}>Rename…</Menu.Item>
-        <Menu.Item color="red" onClick={onDelete}>
+        <Menu.Item color={removingColour} onClick={onDelete}>
           Delete…
         </Menu.Item>
       </Menu.Sub.Dropdown>
@@ -652,7 +653,7 @@ export function ViewsMenu({
               </Menu.Item>
             )}
             <Menu.Item
-              color="red"
+              color={removingColour}
               onClick={() => {
                 saved.onDelete(current);
               }}
