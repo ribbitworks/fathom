@@ -24,6 +24,7 @@ import { recordTableClasses } from "./page-styles.ts";
 import { PanelMoreMenu } from "./panel-menu.tsx";
 import { DecideItems } from "./row-menus.tsx";
 import {
+  discardsPrivately,
   discardWords,
   type DraftLike,
   keptIn,
@@ -303,7 +304,7 @@ export function ListDraftMenu({
             unpublished={orderDraft.unpublished === true}
             waits={orderWaits}
             discard={
-              orderDraft.unpublished === true
+              discardsPrivately(orderDraft)
                 ? "Discard new order"
                 : "Discard new order…"
             }

@@ -44,15 +44,13 @@ import { readColumnOrder } from "./column-order.ts";
 import {
   type Draft,
   drafted,
-  draftFields,
   type Recorded,
   type Viewer,
 } from "./draft-records.ts";
 import {
   draftMakers,
-  draftStanding,
   everything,
-  fieldEditorsOf,
+  fieldsDraftOut,
   type Maker,
 } from "./draft-makers.ts";
 import { readDrafts } from "./drafts.ts";
@@ -467,29 +465,13 @@ export function mayRemoveValuesOf(
   return policyOf(field.tableName).generalOnly || seesSensitivity(actor, tier);
 }
 
-function draftOut(
+const shownFieldFields = fieldFields.filter((field) => field !== "tableName");
+
+const draftOut = (
   live: Recorded | undefined,
   draft: Draft,
   maker: Maker | undefined,
-): FieldDraft {
-  const touched = draftFields(live, draft);
-  const shown = fieldFields.filter((field) => field !== "tableName");
-  const changed = shown.filter((field) => touched.includes(field));
-  return {
-    action: draft.action,
-    changed,
-    live:
-      live === undefined
-        ? {}
-        : Object.fromEntries(
-            // The fields are the column's own, named just above.
-            // eslint-disable-next-line security/detect-object-injection
-            changed.map((field) => [field, live[field]]),
-          ),
-    ...draftStanding(draft, maker),
-    changedBy: fieldEditorsOf(maker, changed),
-  };
-}
+): FieldDraft => fieldsDraftOut(shownFieldFields, live, draft, maker);
 
 // The columns given, in the order they were first added, which approving one leaves alone.
 // Features' columns have no stored order to keep them in until they can be moved.

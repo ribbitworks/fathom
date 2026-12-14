@@ -17,19 +17,24 @@ export interface PersonRow {
   draft?: unknown;
 }
 
-// The changes to one person, as publishing and discarding ask for them.
-export const personOnly = (id: string) => ({
-  drafts: {
-    people: [id],
-    plannedHires: [],
-    featureTeams: [],
-    lists: [],
-    choices: [],
-    orders: [],
-    columns: [],
-    records: [],
-  },
+const noDrafts = {
+  people: [],
+  plannedHires: [],
+  featureTeams: [],
+  lists: [],
+  choices: [],
+  orders: [],
+  columns: [],
+  records: [],
+};
+
+// The changes to one record of a kind, as publishing and discarding ask for them.
+const only = (kind: keyof typeof noDrafts) => (id: string) => ({
+  drafts: { ...noDrafts, [kind]: [id] },
 });
+
+export const personOnly = only("people");
+export const listOnly = only("lists");
 
 // Expects a request sent from the page to have been done, naming its answer where it wasn't.
 export const ok = async (sent: Promise<{ ok: boolean; body: unknown }>) => {
