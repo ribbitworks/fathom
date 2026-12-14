@@ -210,7 +210,7 @@ export async function activityAllocation(): Promise<{
   return { personId, id, activityId, project };
 }
 
-type Change = {
+export type Change = {
   personId?: string;
   plannedHireId?: string;
   featureId?: string;
