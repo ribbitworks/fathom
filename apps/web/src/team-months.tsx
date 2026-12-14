@@ -30,7 +30,7 @@ import {
   type RowGrouping,
 } from "./record-table.ts";
 import { formatMonth } from "./day-formats.ts";
-import { groupedRowId, rankOfNone } from "./row-groups.ts";
+import { rankOfNone } from "./row-groups.ts";
 import type { TableColumn } from "./table-view.ts";
 import { exportValue, joiner } from "./exports.ts";
 
@@ -128,6 +128,12 @@ export function groupedByFeatureTeam<Rec extends Pick<GridRow, "group">>(
     [...data.teams].sort(byName).map(({ id }, rank) => [id, rank]),
   );
   const colours = new Map(data.teams.map(({ id, colour }) => [id, colour]));
+  // Each team's facts, made once for all its rows.
+  const facts = new Map<string, ReactNode>();
+  const factsFor = (team: MonthTeam, made: NonNullable<typeof factsOf>) => {
+    if (!facts.has(team.id)) facts.set(team.id, made(team));
+    return facts.get(team.id);
+  };
   return {
     key: featureTeamGrouping,
     label: "Feature team",
@@ -141,7 +147,9 @@ export function groupedByFeatureTeam<Rec extends Pick<GridRow, "group">>(
             // Every team in the data is ranked above.
             rank: ranks.get(group.id) as number,
             colour: colours.get(group.id) ?? null,
-            ...(factsOf === undefined ? {} : { facts: factsOf(group) }),
+            ...(factsOf === undefined
+              ? {}
+              : { facts: factsFor(group, factsOf) }),
           },
     ],
   };

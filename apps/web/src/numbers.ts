@@ -38,6 +38,9 @@ export function decimalTo(value: number, places: number): string {
   return decimalsTo(places).format(value);
 }
 
+// A number of people to a tenth, as team sizes and allocated people are shown.
+export const tenths = (value: number): string => decimalTo(value, 1);
+
 // A formatter for each number of decimal places, made once, since a table formats many numbers.
 const formatters = new Map<number, Intl.NumberFormat>();
 function decimalsTo(places: number): Intl.NumberFormat {

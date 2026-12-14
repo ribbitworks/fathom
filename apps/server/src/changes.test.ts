@@ -198,7 +198,7 @@ describe("the change history", () => {
     // Whether each role sees the General, Personal, and Confidential changes, and the configuration.
     const expected: [Role, boolean[]][] = [
       ["product-manager", [true, false, false, true]],
-      ["feature-lead", [true, false, false, false]],
+      ["feature-lead", [true, false, false, true]],
       ["project-manager", [true, true, true, true]],
       ["engineering-manager", [true, true, true, true]],
       ["engineering-director", [true, true, true, true]],

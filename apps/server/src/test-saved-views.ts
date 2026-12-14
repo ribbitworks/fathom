@@ -101,15 +101,17 @@ export const onTable = (table: ViewTable) => ({
 });
 
 export const features = onTable("features");
-export const assignments = onTable("feature-assignments");
+export const capacityViews = onTable("capacity");
 export const accounts = onTable("accounts");
 export const chart = onTable("org-chart");
 
 export const nameOf = (key: string) => String(builtInColumnNames.get(key));
 
-// Sees feature assignments, which need Personal data, and so may group them by manager only with
+// Opens Capacity, which needs Personal data, and so may group its people by manager only with
 // Confidential data too.
-export const assignmentsReader: Permission[] = [
+export const capacityReader: Permission[] = [
+  "allocations:view",
   "feature-teams:view",
+  "people:view",
   "personal:view",
 ];

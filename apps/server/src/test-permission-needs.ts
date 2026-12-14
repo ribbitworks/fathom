@@ -67,8 +67,12 @@ export const viewTableNeeds: Record<ViewTable, Needs> = {
   cycles: anyOf("features:view", "configuration:view"),
   "release-streams": anyOf("features:view", "configuration:view"),
   lists: allOf("configuration:view"),
-  // Feature teams' start and end dates, past managers, and team dates are Personal.
-  "feature-assignments": allOf("feature-teams:view", "personal:view"),
+  "feature-assignments": allOf(
+    "allocations:view",
+    "feature-teams:view",
+    "people:view",
+    "personal:view",
+  ),
   capacity: allOf(
     "allocations:view",
     "feature-teams:view",

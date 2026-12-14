@@ -13,7 +13,12 @@ import {
 import { allocationHours, type ProjectPlan } from "@fathom/shared";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { generalReader, rejectedInPlace, unique } from "./test-app.ts";
+import {
+  addingOne,
+  generalReader,
+  rejectedInPlace,
+  unique,
+} from "./test-app.ts";
 import {
   test,
   type Account,
@@ -25,6 +30,7 @@ import {
   dayIn,
   addPerson,
   addFeature,
+  addActivity,
   activityAllocation,
   director,
   nameOfFeature,
@@ -414,6 +420,40 @@ describe("reading", () => {
     expect(listed.find(({ id }) => id === activityId)).not.toHaveProperty(
       "teamId",
     );
+  });
+
+  it("lists only the work some allocation names to a role that doesn't read features or activities", async () => {
+    const nobodyOn = await addFeature();
+    const { activityId: allocated } = await activityAllocation();
+    const { activityId: idle } = await addActivity();
+    const noWork = await test.signedIn([
+      "allocations:view",
+      "people:view",
+      "personal:view",
+      "feature-teams:view",
+    ]);
+    const { features: named, activities: listed } = await read(noWork);
+
+    expect([
+      named.some(({ id }) => id === nobodyOn),
+      listed.some(({ id }) => id === idle),
+      listed.some(({ id }) => id === allocated),
+    ]).toEqual([false, false, true]);
+  });
+
+  it("leaves out a feature only drafted to be added, which isn't on the plan yet", async () => {
+    const name = unique("Fictional Feature");
+    const drafted = await test.request(
+      director.cookie,
+      "POST",
+      "/api/features",
+      addingOne({ name }),
+    );
+    expect(drafted.statusCode, drafted.body).toBe(201);
+
+    const { features: named } = await read(director);
+
+    expect(named.some((feature) => feature.name === name)).toBe(false);
   });
 
   it("gives a feature its own colour over its team's, whether or not the role sees feature teams", async () => {

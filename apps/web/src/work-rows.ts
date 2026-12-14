@@ -15,9 +15,9 @@ import {
   teamGap,
   type TeamMonths,
   wholeMonth,
+  type WorkEffort,
 } from "@fathom/shared";
 import { holderOf, workIdOf } from "./allocation-draft-words.ts";
-import { effortShown } from "./allocated-work.tsx";
 import {
   type AllocatedWork,
   allocatedWork,
@@ -28,6 +28,7 @@ import {
   noLines,
   percentageOn,
   type Side,
+  totalsSide,
   withAllocations,
 } from "./allocation-rows.ts";
 import { hireRows } from "./planned-hire-months.ts";
@@ -37,15 +38,27 @@ export interface WorkRow extends LinedRow {
   work: AllocatedWork;
 }
 
-// The months outside a work's span, which its row shades; none for work with no span the reader is
-// sent.
+// A work's effort on a row's side: as drafts make it on a drafted row, unless only Live shows, and
+// as approved on a Live row.
+const effortOn = (
+  effort: NonNullable<AllocatedWork["effort"]>,
+  show: Show,
+  side: Side,
+): WorkEffort =>
+  show !== "live" && side === "drafted" && effort.drafted !== undefined
+    ? effort.drafted
+    : effort.live;
+
+// The months outside a work's span on a row's side, which the row shades; none for work with no
+// span the reader is sent.
 function outsideSpan(
   work: AllocatedWork,
   months: readonly string[],
   show: Show,
+  side: Side,
 ): ReadonlySet<string> {
   if (work.effort === undefined) return new Set();
-  const { firstMonth, lastMonth } = effortShown(work.effort, show);
+  const { firstMonth, lastMonth } = effortOn(work.effort, show, side);
   if (firstMonth === null || lastMonth === null) return new Set();
   const span = new Set(monthsBetween(firstMonth, lastMonth));
   return new Set(months.filter((month) => !span.has(month)));
@@ -69,15 +82,15 @@ export function holderNames(
 export function workMonthRecords({
   teamMonths,
   allocations,
-  chart,
+  names,
   show,
 }: {
   teamMonths: TeamMonths;
   allocations: Allocations;
-  chart: OrgChart;
+  // Who each allocation is for, by name, as holderNames gives them.
+  names: ReadonlyMap<string, string>;
   show: Show;
 }): WorkRow[] {
-  const names = holderNames(teamMonths, chart);
   const teams = new Map(teamMonths.teams.map((team) => [team.id, team]));
   const byWork = byKey(allocations.allocations, workIdOf);
   return allocatedWork(allocations)
@@ -85,7 +98,7 @@ export function workMonthRecords({
     .map((work) => {
       const lineOf: LineNaming = (allocation) => {
         const key = holderOf(allocation);
-        const name = names.get(key) ?? "";
+        const name = String(names.get(key));
         return {
           key,
           name,
@@ -99,22 +112,34 @@ export function workMonthRecords({
         work.teamId === undefined || work.teamId === null
           ? undefined
           : teams.get(work.teamId);
-      return withAllocations<WorkRow>(
+      const row = withAllocations<WorkRow>(
         {
           id: work.id,
           name: work.tip,
           values: {},
           links: {},
-          outside: outsideSpan(work, teamMonths.months, show),
+          outside: outsideSpan(work, teamMonths.months, show, "drafted"),
           allocated: noLines,
           work,
           ...(group === undefined ? {} : { group }),
         },
-        byWork.get(work.id) ?? [],
+        // Someone outside the grid's months has no row on People either.
+        (byWork.get(work.id) ?? []).filter((allocation) =>
+          names.has(holderOf(allocation)),
+        ),
         lineOf,
         teamMonths.months,
         show,
       );
+      return row.live === undefined
+        ? row
+        : {
+            ...row,
+            live: {
+              ...row.live,
+              outside: outsideSpan(work, teamMonths.months, show, "live"),
+            },
+          };
     });
 }
 
@@ -142,22 +167,42 @@ export function monthGap(
   ) {
     return undefined;
   }
-  const { team } = effortShown(work.effort, show);
+  const { team } = effortOn(work.effort, show, side);
   if (team === null) return undefined;
   const people = monthPeople(row.allocated.get(month) ?? [], side);
   const gap = teamGap(team.people, people);
   return gap === undefined ? undefined : { gap, team: team.people, people };
 }
 
-// Who is on a team's work in a month, as the rows under it name them.
+// Who is on a team's work in a month, as the rows under it name them, counted on the side the
+// totals count, so a heading and its team's total agree.
 export const teamPeopleIn = (
   rows: readonly WorkRow[],
   month: string,
+  show: Show,
 ): ReadonlySet<string> =>
   new Set(
     rows.flatMap((row) =>
       (row.allocated.get(month) ?? [])
-        .filter(({ drafted }) => drafted !== "removed")
+        .filter((line) => percentageOn(line, totalsSide(show)) > 0)
         .map(({ key }) => key),
     ),
   );
+
+// Whoever some row's lines name, in any month and on either side, in the order the names are given:
+// the People filter's choices.
+export function allocatedHolders(
+  rows: readonly WorkRow[],
+  names: ReadonlyMap<string, string>,
+): { id: string; name: string }[] {
+  const named = new Set(
+    rows.flatMap((row) =>
+      [row, ...(row.live === undefined ? [] : [row.live])].flatMap((one) =>
+        [...one.allocated.values()].flat().map(({ key }) => key),
+      ),
+    ),
+  );
+  return [...names]
+    .filter(([id]) => named.has(id))
+    .map(([id, name]) => ({ id, name }));
+}

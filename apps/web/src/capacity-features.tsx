@@ -9,16 +9,19 @@ import { Text, VisuallyHidden } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { type ReactNode, useMemo, useState } from "react";
 import styles from "./allocation-lines.module.css";
-import { draftedWorkPhrase } from "./allocation-draft-words.ts";
-import { AllocationLines, allocationsQuery } from "./allocation-months.tsx";
+import { gapWords } from "./allocated-work.tsx";
 import {
-  type DraftedWork,
+  AllocationLines,
+  allocationsQuery,
+  draftedWorkFields,
+  linesInFile,
+} from "./allocation-months.tsx";
+import {
   namedIn,
   sideOf,
   totalsSide,
 } from "./allocation-rows.ts";
 import type { CellChange } from "./cell-kinds.tsx";
-import { joiner } from "./exports.ts";
 import { featureTeamsQuery } from "./feature-teams.ts";
 import {
   type GridCounting,
@@ -27,7 +30,7 @@ import {
   useViewMonths,
 } from "./month-grid.tsx";
 import { monthGridExport } from "./month-grid-export.ts";
-import { decimalTo } from "./numbers.ts";
+import { count, tenths } from "./numbers.ts";
 import { orgChartQuery } from "./org-chart.ts";
 import { recordTableClasses } from "./page-styles.ts";
 import { noRecordActions, type RecordTable } from "./record-table.ts";
@@ -41,6 +44,7 @@ import {
   teamMonthsQuery,
 } from "./team-months.tsx";
 import {
+  allocatedHolders,
   holderNames,
   monthGap,
   monthPeople,
@@ -67,8 +71,6 @@ export const workCounting: GridCounting<WorkRow> = {
   inMonth: () => true,
 };
 
-const tenths = (value: number) => decimalTo(value, 1);
-
 // A work's month's last line: Short or Over against its team size, with both in its tip.
 function GapLine({
   row,
@@ -81,24 +83,14 @@ function GapLine({
 }) {
   const found = monthGap(row, month, sideOf(row), show);
   if (found === undefined) return null;
-  const { gap, team, people } = found;
-  const tip = `Team size ${tenths(team)}, ${tenths(people)} allocated`;
+  const { label, figure, tip } = gapWords(found.gap, found.team, found.people);
   return (
     <div
       className={[styles.line, styles.total, styles.marked].join(" ")}
       {...{ [tipAttribute]: tip }}
     >
-      {"short" in gap ? (
-        <>
-          <span>Short</span>
-          <span>{`−${tenths(gap.short)}`}</span>
-        </>
-      ) : (
-        <>
-          <span>Over</span>
-          <span>{`+${tenths(gap.over)}`}</span>
-        </>
-      )}
+      <span>{label}</span>
+      <span>{figure}</span>
       <VisuallyHidden>, {tip.toLowerCase()}</VisuallyHidden>
     </div>
   );
@@ -123,7 +115,7 @@ function TeamFacts({
         </>
       )}
       <span className={recordTableClasses.recordGroupFact}>
-        {people} {people === 1 ? "person" : "people"}
+        {count(people)} {people === 1 ? "person" : "people"}
       </span>
     </Text>
   );
@@ -137,8 +129,8 @@ export function workMonthsTable({
   teamFacts,
 }: {
   teamMonths: TeamMonths;
-  // Everyone the lines may name, by ID, which the filter offers.
-  holders: ReadonlyMap<string, string>;
+  // Whoever the lines name, which the filter offers.
+  holders: readonly { id: string; name: string }[];
   currentMonth: string;
   show: Show;
   // What each team's heading says after its name.
@@ -150,7 +142,7 @@ export function workMonthsTable({
       months: teamMonths.months,
       currentMonth,
       label: "Features by month",
-      choices: [...holders].map(([id, name]) => ({ id, name })),
+      choices: holders,
       filter: {
         button: "People",
         label: "Allocated",
@@ -167,26 +159,11 @@ export function workMonthsTable({
           foot={<GapLine row={row} month={month} show={show} />}
         />
       ),
-      // Each person with their share, less those a draft takes off, which the cell strikes through.
-      inFile: (row, month) =>
-        row.allocated
-          .get(month)
-          ?.filter(
-            ({ drafted, shownLive }) =>
-              drafted !== "removed" || shownLive === true,
-          )
-          .map(({ name, percentage }) => `${name} ${String(percentage)}%`)
-          .join(joiner) ?? "",
+      inFile: linesInFile,
       readOnly: () => true,
       groupings: [groupedByFeatureTeam<WorkRow>(teamMonths, teamFacts)],
     }),
-    draftFields: (row) =>
-      // Only a drafted row has a draft to say.
-      (row.draftedWork as readonly DraftedWork[]).map((drafted) => ({
-        key: drafted.key,
-        field: { field: drafted.key, oldValue: null, newValue: null },
-        phrase: draftedWorkPhrase(drafted),
-      })),
+    draftFields: draftedWorkFields,
     totals: {
       label: "Total, people",
       overall: "All work, people",
@@ -247,7 +224,7 @@ export function CapacityFeatures({
         : {
             teamMonths,
             allocations: namedIn(allocations, show),
-            chart,
+            names: holderNames(teamMonths, chart),
             teams,
           },
     [teamMonths, allocations, chart, teams, show],
@@ -258,23 +235,22 @@ export function CapacityFeatures({
   );
   const table = useMemo(() => {
     if (read === undefined) return undefined;
-    const holders = holderNames(read.teamMonths, read.chart);
     const leads = new Map(
       read.teams.teams.map(({ id, leadId }) => [
         id,
-        leadId === null ? undefined : holders.get(leadId),
+        leadId === null ? undefined : read.names.get(leadId),
       ]),
     );
     const byTeam = byKey(records, ({ group }) => group?.id ?? "");
     return workMonthsTable({
       teamMonths: read.teamMonths,
-      holders,
+      holders: allocatedHolders(records, read.names),
       currentMonth,
       show,
       teamFacts: (team) => (
         <TeamFacts
           lead={leads.get(team.id)}
-          people={teamPeopleIn(byTeam.get(team.id) ?? [], currentMonth).size}
+          people={teamPeopleIn(byTeam.get(team.id) ?? [], currentMonth, show).size}
         />
       ),
     });

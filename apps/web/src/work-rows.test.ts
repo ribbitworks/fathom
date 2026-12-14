@@ -16,6 +16,8 @@ import {
   teamMonths,
 } from "./test-allocation-months.ts";
 import {
+  allocatedHolders,
+  holderNames,
   monthGap,
   monthPeople,
   teamPeopleIn,
@@ -31,6 +33,23 @@ const hireCard = card({
 });
 
 const chart = { people: [card({}), hireCard], drafted: [] };
+
+// The grid's people: Casey, and Avery, on no team.
+const gridMonths = {
+  ...teamMonths,
+  people: [
+    ...teamMonths.people,
+    {
+      id: "p-avery",
+      preferredName: "Avery Fictional",
+      manager: { id: "p-blair", name: "Blair Fictional" },
+      managers: {},
+      teams: {},
+      outside: [],
+    },
+  ],
+};
+const names = holderNames(gridMonths, chart);
 
 // Effort over Mar 2027 to Apr 2027, needing a team of the people given.
 const effort = (people: number): AllocatedFeature["effort"] => {
@@ -60,9 +79,9 @@ const rowsOf = (
   }: { show?: "both" | "drafts" | "live"; work?: typeof features } = {},
 ) =>
   workMonthRecords({
-    teamMonths,
+    teamMonths: gridMonths,
     allocations: { allocations: [...allocated], features: work, activities },
-    chart,
+    names,
     show,
   });
 
@@ -139,7 +158,7 @@ describe("the rows", () => {
     expect(rowOf(rows, "f-billing").group).toBeUndefined();
   });
 
-  it("shades the months outside the work's span, and none for work with no span sent", () => {
+  it("shades the months outside the work's span, and none for work sent no effort", () => {
     const spanned = features.map((feature) =>
       feature.id === "f-checkout" ? { ...feature, effort: effort(1) } : feature,
     );
@@ -169,6 +188,85 @@ describe("the rows", () => {
     expect(rowOf(rowsOf([], { work: noSpan }), "f-checkout").outside.size).toBe(
       0,
     );
+  });
+
+  it("shades no month for a span with only its first month", () => {
+    const opened = features.map((feature) =>
+      feature.id === "f-checkout"
+        ? {
+            ...feature,
+            effort: {
+              live: { ...(effort(1)?.live as WorkEffort), lastMonth: null },
+            },
+          }
+        : feature,
+    );
+
+    expect(rowOf(rowsOf([], { work: opened }), "f-checkout").outside.size).toBe(
+      0,
+    );
+  });
+
+  it("leaves out the allocations of someone outside the grid's people", () => {
+    const row = rowOf(
+      rowsOf([allocation(), allocation({ id: "a-2", personId: "p-gone" })]),
+      "f-checkout",
+    );
+
+    expect(linesIn(row, "2027-03")).toEqual(["Casey Fictional 50%"]);
+  });
+
+  it("offers in the filter only whoever some line names, a draft's or the Live row's", () => {
+    const rows = rowsOf([
+      allocation({
+        draft: draft({ action: "deleted", months: {} }),
+      }),
+    ]);
+
+    expect(allocatedHolders(rows, names).map(({ id }) => id)).toEqual([
+      "p-casey",
+    ]);
+  });
+});
+
+describe("a drafted span or team size", () => {
+  // Approved over Mar 2027 to Apr 2027 for 2 people; drafted to Apr 2027 alone for 1.
+  const moved = features.map((feature) => {
+    if (feature.id !== "f-checkout") return feature;
+    const live = effort(2)?.live as WorkEffort;
+    const drafted: WorkEffort = {
+      ...live,
+      firstMonth: "2027-04",
+      team: { ...(live.team as NonNullable<WorkEffort["team"]>), people: 1 },
+    };
+    return { ...feature, effort: { live, drafted } };
+  });
+  const rowShowing = (show: "both" | "drafts" | "live") =>
+    rowOf(
+      rowsOf([allocation({ draft: draft() })], { work: moved, show }),
+      "f-checkout",
+    );
+
+  it("shades a drafted row by the drafted span, and its Live row by the approved one", () => {
+    const row = rowShowing("both");
+
+    expect([[...row.outside], [...(row.live?.outside ?? [])]]).toEqual([
+      ["2027-02", "2027-03"],
+      ["2027-02"],
+    ]);
+  });
+
+  it("compares a drafted row with the drafted team size, and its Live row with the approved one", () => {
+    const row = rowShowing("both");
+
+    expect([
+      monthGap(row, "2027-04", "drafted", "both")?.team,
+      row.live && monthGap(row.live, "2027-04", "live", "both")?.team,
+    ]).toEqual([1, 2]);
+  });
+
+  it("is left out under Live", () => {
+    expect([...rowShowing("live").outside]).toEqual(["2027-02"]);
   });
 });
 
@@ -245,18 +343,29 @@ describe("a month's people and gap", () => {
 });
 
 describe("a team's people in a month", () => {
-  it("names each person on any of its work once, leaving out those a draft takes off", () => {
-    const rows = rowsOf([
-      allocation(),
-      allocation({ id: "a-2", featureId: "f-billing" }),
-      allocation({
-        id: "a-3",
-        personId: "p-avery",
-        featureId: "f-billing",
-        draft: draft({ action: "deleted", months: {} }),
-      }),
-    ]);
+  const allocated = [
+    allocation(),
+    allocation({ id: "a-2", featureId: "f-billing" }),
+    allocation({
+      id: "a-3",
+      personId: "p-avery",
+      featureId: "f-billing",
+      draft: draft({ action: "deleted", months: {} }),
+    }),
+  ];
 
-    expect([...teamPeopleIn(rows, "2027-03")]).toEqual(["p-casey"]);
+  it("names each person on any of its work once, as approved, as the team's total counts them", () => {
+    const rows = rowsOf(allocated, { show: "both" });
+
+    expect([...teamPeopleIn(rows, "2027-03", "both")]).toEqual([
+      "p-casey",
+      "p-avery",
+    ]);
+  });
+
+  it("leaves out those a draft takes off with drafts applied", () => {
+    const rows = rowsOf(allocated, { show: "drafts" });
+
+    expect([...teamPeopleIn(rows, "2027-03", "drafts")]).toEqual(["p-casey"]);
   });
 });
