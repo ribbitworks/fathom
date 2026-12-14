@@ -95,7 +95,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - Under it, "8" follows a green dot.
     - The change button of **Hours a day** has focus.
     - No notification shows.
-    - The Private button shows a number one more than before, or reads "Private (1)" where it didn't show before.
+    - The Private button shows, its number one more than before the change.
   - **Notes:**
 
 - [ ] `B912` Press Cmd+Z on a Mac, or Ctrl+Z elsewhere.

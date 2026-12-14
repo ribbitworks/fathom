@@ -186,16 +186,17 @@ Covered by [REL-39](releases-manual-test.md#rel-39-a-release-is-added-to-a-sched
 
 #### REL-06: The Seed Data Adds Three Schedules
 
-**Account:** Team Member, `team.member@fathom.test`, changed from REL-05.
+**Account:** Team Member, `team.member@fathom.test`, changed from REL-05. Step `6E1D` signs in with this account.
 
-**Preconditions:** Run after REL-05. Signed in with this account. **Releases** page open from the left-hand menu, then the **Schedules** tab.
+**Preconditions:** Run after REL-05, with its account signed in. **Releases** page open from the left-hand menu, then the **Schedules** tab.
 
 - [ ] `9A9D` Run Restore the Seed Data.
   - **Expected:** After the page reloads, **Sign in** shows.
   - **Notes:**
 
-- [ ] `6E1D` Sign in as the Team Member, `team.member@fathom.test`.
+- [ ] `6E1D` Sign in as the Team Member, `team.member@fathom.test`, changing account.
   - **Expected:**
+    - The top bar's right end reads "Team Member".
     - The **Releases** page opens, with the **Schedules** tab chosen.
     - The table shows `Testing Schedule`, 'Platform', 'Patches' and 'Field Apps', in that order, under no heading.
     - 'Patches' has a yellow dot in its slot, and the yellow **Retired** box follows its name.

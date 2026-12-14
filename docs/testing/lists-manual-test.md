@@ -60,7 +60,9 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:**
     - Each name has a grey **Built in** box after it.
     - These seven lists are the first in the table, in this order.
-    - In the **Positions** row, the **Description** and **Choices** cells are tinted faint red, each with a red ring and a hollow violet dot, and a light green Live row is under it.
+    - In the **Positions** row, the **Description** and **Choices** cells are tinted faint red.
+    - Each of those cells has a red ring and a hollow violet dot.
+    - A light green Live row is under the **Positions** row.
     - No other list has a **Built in** box.
   - **Notes:**
 
@@ -148,7 +150,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `2F42` Run Submit.
   - **Expected:**
     - A notification says "Submitted" followed by the number of changes.
-    - The Private button is gone from the top bar.
+    - The Private button is gone, or counts only the account's rejected drafts.
   - **Notes:**
 
 ### LIST-06: Approving Cannot Leave a Meaning With No Choice

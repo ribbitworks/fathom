@@ -84,6 +84,7 @@ Run after Start Fathom, before the first test case unless the test starts anothe
 
 - Removes and adds: the [Fictional Data](../design/development-setup.md#fictional-data) and every draft of it, including drafts made during the test, then adds the seed data again.
 - Keeps: accounts and anything else added by hand.
+- Signs out: every development account, so the page reloads on **Sign in**.
 - Forgets views: the view each development account last showed on each page, so every page opens on its own view.
 - Opens the menu: every section of the left-hand menu a development account folded opens again.
 - Doesn't remake approved seed drafts: the seed data's own drafts that were approved since it was added are not made again; run Reset the Database to have them back.
@@ -164,7 +165,7 @@ This deletes the installation's containers, its database, its secrets and its fo
 1. Select the **Private** button in the top bar, which shows the number of changes, such as **Private (4)**.
 2. Tick the box in the heading of the **Drafts** page's table.
 3. Select **Submit**, followed by the number of changes, such as **Submit 4 changes…**, at the right of the page's heading.
-4. Confirm that a notification says "Submitted" followed by the number of changes, and that the **Private** button is gone.
+4. Confirm that a notification says "Submitted" followed by the number of changes, and that the **Private** button is gone, or counts only the account's rejected drafts, which Submit leaves.
 
 ### Discard the Private Changes
 
