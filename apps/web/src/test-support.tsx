@@ -66,6 +66,12 @@ export function bodyOf(
     .map(([, init]) => JSON.parse(init?.body as string) as unknown);
 }
 
+// How many times an address was read.
+export const readsOf = (fetch: ReturnType<typeof serverAnswers>, url: string) =>
+  fetch.mock.calls.filter(
+    ([called, init]) => called === url && (init?.method ?? "GET") === "GET",
+  ).length;
+
 // The view a page with saved views keeps, which it sends on its own a second after its view
 // settles, so it can land in any test that runs past that.
 const lastViewSaves = `${lastViewsPath}/`;

@@ -28,7 +28,7 @@ import type {
   GridRecord,
   RowGrouping,
 } from "./record-table.ts";
-import { resubmitRecordDraft } from "./releases.ts";
+import { resubmitRecordDraft, type SavedStream } from "./releases.ts";
 
 // Each row's schedule, a choice of every schedule, by its ID in the row's schedule field, which
 // every row has, read only, as on the Releases and Cycles tabs.
@@ -181,10 +181,14 @@ export const featuresColumn = <
   };
 };
 
+// What a row's change answers: its stream as saved, or only the change set that recorded it.
+export type TabAnswer =
+  SavedStream | { changeSetId: string | null } | string | null;
+
 // A discard is apart from other changes since it shows the record at once, before the server
 // answers.
 export interface TabChanges {
-  run: (work: () => Promise<unknown>, done: string) => void;
+  run: (work: () => Promise<TabAnswer>, done: string) => void;
   discard: (ref: RecordRef) => void;
 }
 

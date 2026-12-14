@@ -471,14 +471,14 @@ export function ListsPage({
     },
   };
 
-  // The dialog saved the list itself, so the page shows it at once, then reloads the lists once no
+  // The dialog saved the list itself, so the page shows it at once, then the list as saved once no
   // other change is saving. Undoing a new list deletes it again.
   const saved = (list: List, changeSetId: string | null) => {
     closeDialog();
     const created = !lists.some((other) => other.id === list.id);
     shown(
       (current) => [...current.filter((other) => other.id !== list.id), list],
-      changeSetId,
+      { changeSetId, rows: { changed: [list], gone: [] } },
       (_saved, before) => {
         undoable(changeSetId, before, created ? newListId : undefined);
       },

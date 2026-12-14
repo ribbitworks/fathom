@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   fictionalUser,
   positions,
+  readsOf,
   renderApp,
   serverAnswers,
 } from "./test-support.tsx";
@@ -71,12 +72,7 @@ async function openPeople(
   });
   renderApp("/people");
   await screen.findByRole("grid", { name: "People" });
-  const peopleReads = () =>
-    fetch.mock.calls.filter(
-      ([url, init]) =>
-        (init?.method ?? "GET") === "GET" && url === "/api/people",
-    ).length;
-  return { reads: peopleReads };
+  return { reads: () => readsOf(fetch, "/api/people") };
 }
 
 async function rename() {

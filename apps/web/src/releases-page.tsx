@@ -20,7 +20,6 @@ import { Alert, Button, Group, Loader, Modal, Stack } from "@mantine/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type MouseEvent, type ReactNode, useState } from "react";
 import { z } from "zod";
-import { describeProblem } from "./api.ts";
 import {
   columnDraftActions,
   ColumnModal,
@@ -38,7 +37,7 @@ import { changesOf, PageChanges } from "./saves-settled.ts";
 import { type DraftSelection } from "./drafts.ts";
 import { type Decision, decisionFor } from "./draft-decisions.ts";
 import { heldBack } from "./grid-drafts.ts";
-import { changeMade, notifyFailure, notifySuccess } from "./notices.tsx";
+import { notifySuccess } from "./notices.tsx";
 import { HeadingTabPanel, HeadingTabs, PageHeader } from "./page-header.tsx";
 import { tablePageClasses } from "./page-styles.ts";
 import { ReleasesDialogForm, type SavedAs } from "./releases-dialog-form.tsx";
@@ -75,7 +74,6 @@ import {
 } from "./releases.ts";
 import { focusWhereOpened } from "./details-focus.ts";
 import { useNarrow } from "./side-panel.tsx";
-import { unpublishedQuery } from "./unpublished-read.ts";
 import { today } from "./today.ts";
 import type { ChangeView } from "./table-view-changes.ts";
 import { useSavedViews } from "./saved-views.tsx";
@@ -87,7 +85,11 @@ import {
 } from "./schedule-tab.tsx";
 import { CyclesTable } from "./cycle-tab.tsx";
 import { allPlanColumns, planNodes } from "./projects.ts";
-import { type FeaturesAt, type ShowIn } from "./release-tabs.ts";
+import {
+  type FeaturesAt,
+  type ShowIn,
+  type TabAnswer,
+} from "./release-tabs.ts";
 import { useReleasesShown } from "./releases-shown.ts";
 import {
   newReleaseReason,
@@ -127,6 +129,16 @@ export const releasesTabTables = {
   cycles: "cycles",
   schedules: "release-streams",
 } as const satisfies Record<ReleasesTab, ViewTable>;
+
+// A row's change as saving takes it: the stream it answered with as its row, or, when it answered
+// none, its change set alone, so the streams are read again.
+const rowsOf = (answer: TabAnswer) =>
+  typeof answer === "object" && answer !== null && "stream" in answer
+    ? {
+        changeSetId: answer.changeSetId,
+        rows: { changed: [answer.stream], gone: [] },
+      }
+    : answer;
 
 const withStreams = (
   data: ReleaseStreams,
@@ -257,13 +269,6 @@ export function ReleasesPage({
     removed: "Someone else has removed this. The releases have been refreshed.",
     blocked: blocked || views.opened,
   });
-  const refresh = async () => {
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: releaseStreamsQuery.queryKey }),
-      queryClient.invalidateQueries({ queryKey: unpublishedQuery.queryKey }),
-      queryClient.invalidateQueries({ queryKey: ["changes"] }),
-    ]);
-  };
   const showIn: ShowIn = (next, record) => {
     leave(() => {
       onTab(next, { open: record });
@@ -397,20 +402,15 @@ export function ReleasesPage({
       setDialog(dialogFor({ ...stream, patterns }, change));
     },
     run: (work, done) => {
-      work()
-        .then(async () => {
-          changeMade();
+      changes.save({
+        next: (data) => data,
+        save: async () => rowsOf(await work()),
+        failure: "Fathom could not make this change. Try again in a moment.",
+        onSaved: () => {
           notifySuccess(done);
-          await refresh();
-        })
-        .catch((error: unknown) => {
-          notifyFailure(
-            describeProblem(
-              error,
-              "Fathom could not make this change. Try again in a moment.",
-            ),
-          );
-        });
+          void queryClient.invalidateQueries({ queryKey: ["changes"] });
+        },
+      });
     },
     discard: (ref) => {
       discardAsking(
@@ -736,7 +736,6 @@ export function ReleasesPage({
             }}
             onDone={() => {
               setDeciding(false);
-              void refresh();
             }}
           />
         </Stack>

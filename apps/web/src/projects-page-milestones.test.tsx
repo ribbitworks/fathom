@@ -7,7 +7,7 @@ import { noColumnValues, projectLengths } from "@fathom/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { recordDraft, confirmDiscard } from "./test-support.tsx";
+import { confirmDiscard, readsOf, recordDraft } from "./test-support.tsx";
 import {
   addingAnswer,
   projectId,
@@ -160,7 +160,9 @@ describe("a project's milestones in its panel", () => {
   it("changes one from a dialog", async () => {
     const start = withMilestone();
     const { fetch } = await openPage(atProject, start, {
-      [`PUT ${path}/${milestoneId}`]: saved(() => start),
+      [`PUT ${path}/${milestoneId}`]: saved(() =>
+        withMilestone({ name: "Fictional Kickoff As Saved" }),
+      ),
     });
     await userEvent.click(
       await screen.findByRole("button", {
@@ -186,6 +188,13 @@ describe("a project's milestones in its panel", () => {
         ...noColumnValues(),
       },
     ]);
+    // Shown as the save answered, without reading the plan again.
+    expect(
+      await screen.findByRole("button", {
+        name: "Actions for Fictional Kickoff As Saved",
+      }),
+    ).toBeTruthy();
+    expect(readsOf(fetch, "/api/projects")).toBe(1);
   });
 
   it("removes one", async () => {

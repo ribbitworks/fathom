@@ -17,6 +17,7 @@ import {
 } from "./test-releases.ts";
 import {
   recordCell,
+  readsOf,
   recordDraft,
   renderApp,
   serverAnswers,
@@ -341,14 +342,17 @@ describe("changing streams", () => {
 
   it("drafts restoring a retired schedule from its row's menu", async () => {
     // Given a retired schedule, shown with the retired ones
-    serverAnswers({
+    const fetch = serverAnswers({
       "GET /api/session": signedIn,
       "GET /api/release-streams": streamsAnswer(
         [fictionalStream({ retired: true })],
         editsAll,
       ),
       [`PUT ${streamPath}/retired`]: () =>
-        Response.json({ stream: fictionalStream(), changeSetId }),
+        Response.json({
+          stream: fictionalStream({ name: "Fictional Majors As Saved" }),
+          changeSetId,
+        }),
     });
     renderApp("/releases?tab=schedules&retired=true");
     await detailsOf("Fictional Majors");
@@ -356,10 +360,15 @@ describe("changing streams", () => {
     // When Restore is chosen from its row's menu
     await chooseRowAction("Restore");
 
-    // Then restoring it is drafted
+    // Then restoring it is drafted, and shown as the save answered, without reading the schedules
+    // again
     expect(
       await screen.findByText("Drafted restoring Fictional Majors."),
     ).toBeDefined();
+    expect(
+      await screen.findAllByText("Fictional Majors As Saved"),
+    ).not.toHaveLength(0);
+    expect(readsOf(fetch, "/api/release-streams")).toBe(1);
   });
 
   it("says when a change could not be made", async () => {

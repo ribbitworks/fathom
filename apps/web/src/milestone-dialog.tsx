@@ -2,7 +2,7 @@
 
 // The dialog that adds a milestone to a project, or changes one, in the project's details.
 
-import type { Milestone, MilestoneRequest } from "@fathom/shared";
+import type { Milestone, MilestoneRequest, ProjectPlan } from "@fathom/shared";
 import { Modal } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -21,11 +21,13 @@ import { isMilestoneField, MilestoneField } from "./milestone-field.tsx";
 import { checkTyped, useAfterUpdate } from "./new-form-enter.ts";
 import type { FormValues } from "./new-record-panel.tsx";
 import { onlyKind } from "./column-details.tsx";
+import { planSaved } from "./plan-record-actions.ts";
 import { milestoneRequest } from "./plan-record-operations.ts";
 import { type PlanChange, wordsOf } from "./plan-table.tsx";
 import { type MilestoneChoices, milestoneColumns } from "./project-grids.tsx";
 import { addRecords, changeMilestone } from "./projects.ts";
 import { type Column, noOthers, noRecordProblem } from "./record-table.ts";
+import type { Saved } from "./saving.ts";
 import type { CellValue } from "./table-view.ts";
 
 const { one } = wordsOf("milestones");
@@ -46,7 +48,7 @@ export function MilestoneDialog({
   editing: MilestoneEditing | undefined;
   choices: MilestoneChoices;
   onClose: () => void;
-  onSaved: (changeSetId: string | null) => void;
+  onSaved: (saved: Saved<never, ProjectPlan>) => void;
 }) {
   const [busy, setBusy] = useState(false);
   const changed = useRef(false);
@@ -127,7 +129,7 @@ function MilestoneForm({
   onBusy: (busy: boolean) => void;
   // Given the same, as it is once the last value typed is taken.
   onCancel: (changed: boolean) => void;
-  onSaved: (changeSetId: string | null) => void;
+  onSaved: (saved: Saved<never, ProjectPlan>) => void;
 }) {
   const ownFields = milestoneColumns(choices)
     .filter(({ field }) => field === undefined)
@@ -154,19 +156,20 @@ function MilestoneForm({
   }, [onChanged, changed]);
   const mutation = useMutation({
     mutationFn: async (request: MilestoneRequest) =>
-      (milestone === undefined
-        ? await addRecords("milestone", [{ ...request, projectId }])
-        : await changeMilestone(milestone, request)
-      ).changeSetId,
+      planSaved(
+        milestone === undefined
+          ? await addRecords("milestone", [{ ...request, projectId }])
+          : await changeMilestone(milestone, request),
+      ),
     onMutate: () => {
       onBusy(true);
     },
     onSettled: () => {
       onBusy(false);
     },
-    onSuccess: (changeSetId) => {
+    onSuccess: (saved) => {
       // A removed file can't be brought back.
-      onSaved(added.removesFiles ? null : changeSetId);
+      onSaved(added.removesFiles ? { ...saved, changeSetId: null } : saved);
     },
   });
   const problems = newRecordProblems(

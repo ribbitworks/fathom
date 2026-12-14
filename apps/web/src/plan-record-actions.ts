@@ -43,7 +43,7 @@ import { discardRecordDraft, resubmitRecordDraft } from "./releases.ts";
 import { type RecordSaving, type Saved, undoOffered } from "./saving.ts";
 
 // A save's answer, with the plan as it now is, which the page shows without reading it again.
-const planSaved = ({
+export const planSaved = ({
   plan,
   changeSetId,
 }: PlanAnswer): Saved<never, ProjectPlan> => ({ changeSetId, data: plan });
