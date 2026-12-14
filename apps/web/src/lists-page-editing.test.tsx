@@ -8,6 +8,7 @@ import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   bodyOf,
+  readsOf,
   renderApp,
   serverAnswers,
   undoWithKeys,
@@ -207,6 +208,9 @@ describe("creating and editing lists", () => {
     await waitFor(() => {
       expect(bodyOf(fetch, "PUT", "/api/lists/l2")).toHaveLength(1);
     });
+    // Shown as the save answered, without reading the lists again
+    expect(await screen.findAllByText("Strengths")).not.toHaveLength(0);
+    expect(readsOf(fetch, "/api/lists")).toBe(1);
     await undoWithKeys(fetch);
     await waitFor(() => {
       expect(undone(fetch)).toEqual([s1]);

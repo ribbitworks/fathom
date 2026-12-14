@@ -744,14 +744,14 @@ export function ProjectsPage({
               onClose={() => {
                 setDialogOpened(false);
               }}
-              onSaved={(changeSetId) => {
+              onSaved={(saved) => {
                 setDialogOpened(false);
                 const before = query.data as ProjectPlan;
                 shown(
                   (plan) => plan,
-                  changeSetId,
+                  saved,
                   () => {
-                    undoable(changeSetId, before);
+                    undoable(saved.changeSetId, before);
                   },
                 );
               }}
