@@ -1,17 +1,20 @@
 ---
-title: "Manual Test: Acceptance, Backing Up Fathom"
+title: "Manual Test: Acceptance, Keeping Fathom Safe"
 category: "How-To"
 audience: "Contributors"
-applies_to: ["deploy/**", "packages/db/migrations/**"]
-dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/operations/backing-up-fathom.md", "docs/testing/acceptance/acceptance-installing-fathom-manual-test.md", "docs/testing/acceptance/acceptance-reading-the-plan-manual-test.md"]
-last_updated: "2026-12-04"
+applies_to: ["deploy/**", "packages/db/migrations/**", "apps/server/src/**", "apps/web/src/**"]
+dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/operations/backing-up-fathom.md", "docs/testing/acceptance/acceptance-installing-fathom-manual-test.md", "docs/testing/acceptance/acceptance-reading-the-plan-manual-test.md", "docs/help/working-as-an-administrator.md", "docs/help/access-history.md"]
+last_updated: "2026-12-14"
 ---
 
-# Manual Test: Acceptance, Backing Up Fathom
+# Manual Test: Acceptance, Keeping Fathom Safe
 
 ## Scope
 
-Verifies that Fathom's database is backed up with age, tested, restored onto a new installation, and found there with its accounts and data, by following [Backing Up Fathom](../../operations/backing-up-fathom.md).
+Verifies that the Administrator keeps Fathom safe at the end of the run:
+
+- The Administrator finds in the access history each account's first sign-in of the whole run, as [Working as an Administrator](../../help/working-as-an-administrator.md#check-the-access-history) describes.
+- Fathom's database is backed up with age, tested, restored onto a new installation, and found there with its accounts and access history, by following [Backing Up Fathom](../../operations/backing-up-fathom.md).
 
 It is the last acceptance test. Folders on the machine stand in for the key holder's machine and the storage off the host.
 
@@ -19,7 +22,7 @@ It is the last acceptance test. Folders on the machine stand in for the key hold
 
 What [Reading the Plan](acceptance-reading-the-plan-manual-test.md) left, run straight after it:
 
-- Fathom running on its installation, at `https://localhost:10443`, in a desktop web browser.
+- Fathom running on its installation, at `https://localhost:10443`, in a desktop web browser, signed in as the Engineering Director on the **Overview**, with no private change.
 - One new terminal.
 - [age](https://github.com/FiloSottile/age#installation) and [rclone](https://rclone.org/install/) installed.
 - No `~/fathom-key-holder` or `~/fathom-storage` folder.
@@ -27,9 +30,9 @@ What [Reading the Plan](acceptance-reading-the-plan-manual-test.md) left, run st
 
 ## Test Accounts
 
-[Installing Fathom](acceptance-installing-fathom-manual-test.md) made this account:
+[Installing Fathom](acceptance-installing-fathom-manual-test.md#test-accounts) made this account:
 
-- **Executive:** `vera.marlow@fathom.test`, shown in Fathom as `Vera Marlow`, with the password `fictional vera password`
+- **Administrator:** `install.administrator@fathom.test`, shown in Fathom as "Fathom Administrator", with the password `fictional install password`
 
 ## Common Procedures
 
@@ -87,13 +90,44 @@ Run after the last test case. This deletes the key pair and every backup this te
 
 ## Test Cases
 
-Run the test cases in order, in about 30 minutes, straight after [Reading the Plan](acceptance-reading-the-plan-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. Where a step can't be followed as the document says, write under its notes what had to change.
+Run the test cases in order, in about 25 minutes, straight after [Reading the Plan](acceptance-reading-the-plan-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. Where a step can't be followed as the document says, write under its notes what had to change.
 
-### BACKUP-01: Fathom Is Backed Up
+### SAFE-01: The Access History Follows the Whole Run
 
-**Account:** Executive, `vera.marlow@fathom.test`, the same as READ-09 in [Reading the Plan](acceptance-reading-the-plan-manual-test.md); the first test case.
+**Account:** Administrator, `install.administrator@fathom.test`, changed from READ-18 in [Reading the Plan](acceptance-reading-the-plan-manual-test.md); the first test case. The first step signs out the Engineering Director.
 
-**Preconditions:** Reading the Plan run just before.
+**Preconditions:** [Reading the Plan](acceptance-reading-the-plan-manual-test.md) run just before.
+
+- [ ] `BC77` Sign out from the account menu, and sign in as the Administrator, `install.administrator@fathom.test`, with the password `fictional install password`.
+  - **Expected:**
+    - Fathom opens on the **Overview**, and asks for no new password.
+    - The top bar's right end shows "Fathom Administrator".
+  - **Notes:**
+
+- [ ] `A067` Select the **Access history** page in the left-hand menu.
+  - **Expected:** The **Access history** page opens.
+  - **Notes:**
+
+- [ ] `F62B` Type `own password` in the search box at the top of the page.
+  - **Expected:**
+    - Nine entries are shown, each a name, its email address in brackets, then "changed their own password".
+    - Their names read, newest first:
+      - `Vera Marlow`
+      - `Bram Oakes`
+      - `Ada Quill`
+      - `Dara Finch`
+      - `Odile Brandt`
+      - `Priya Lund`
+      - `Tomas Reed`
+      - `Ines Harrow`
+      - "Fathom Administrator"
+  - **Notes:**
+
+### SAFE-02: Fathom Is Backed Up
+
+**Account:** Administrator, `install.administrator@fathom.test`, the same as SAFE-01.
+
+**Preconditions:** SAFE-01 done.
 
 - [ ] `A4D7` Follow [Getting the Script](../../operations/backing-up-fathom.md#getting-the-script) on the host.
   - **Expected:**
@@ -116,11 +150,11 @@ Run the test cases in order, in about 30 minutes, straight after [Reading the Pl
     - No line says "error".
   - **Notes:**
 
-### BACKUP-02: The Backup Passes the Restore Test
+### SAFE-03: The Backup Passes the Restore Test
 
-**Account:** Executive, `vera.marlow@fathom.test`, the same as BACKUP-01.
+**Account:** Administrator, `install.administrator@fathom.test`, the same as SAFE-02.
 
-**Preconditions:** BACKUP-01 done.
+**Preconditions:** SAFE-02 done.
 
 - [ ] `C9B3` Follow [Testing That Backups Restore](../../operations/backing-up-fathom.md#testing-that-backups-restore) with age, on the key holder's machine, without scheduling it.
   - **Expected:**
@@ -128,11 +162,11 @@ Run the test cases in order, in about 30 minutes, straight after [Reading the Pl
     - The last line says "The restore test passed", with today's date in UTC.
   - **Notes:**
 
-### BACKUP-03: The Backup Is Restored Onto a New Installation
+### SAFE-04: The Backup Is Restored Onto a New Installation
 
-**Account:** None, changed from BACKUP-02: the installation the Executive is signed in to is removed.
+**Account:** None, changed from SAFE-03: the installation the Administrator is signed in to is removed.
 
-**Preconditions:** BACKUP-02 done.
+**Preconditions:** SAFE-03 done.
 
 - [ ] `7C10` Run Start Again in the Terminal.
   - **Expected:** `docker compose ls --all` lists no project named `fathom`.
@@ -162,24 +196,20 @@ Run the test cases in order, in about 30 minutes, straight after [Reading the Pl
   - **Expected:** The last lines name `fathom-postgres-1`, `fathom-migrate-1`, `fathom-app-1` and `fathom-proxy-1`, with no line saying "Error".
   - **Notes:**
 
-### BACKUP-04: The Data Is There
+### SAFE-05: The Data Is There
 
-**Account:** Executive, `vera.marlow@fathom.test`, changed from BACKUP-03.
+**Account:** Administrator, `install.administrator@fathom.test`, changed from SAFE-04.
 
-**Preconditions:** BACKUP-03 done.
+**Preconditions:** SAFE-04 done.
 
 - [ ] `DD28` Open the web address `https://localhost:10443` in the browser.
   - **Expected:** The **Sign in** page shows.
   - **Notes:**
 
-- [ ] `6A99` Sign in as the Executive, `vera.marlow@fathom.test`, with the password `fictional vera password`.
+- [ ] `6A99` Sign in as the Administrator, `install.administrator@fathom.test`, with the password `fictional install password`.
   - **Expected:**
     - Fathom opens with the left-hand menu, and asks for no new password.
-    - The top bar's right end shows `Vera Marlow`.
-  - **Notes:**
-
-- [ ] `4E8B` Select the **Features** page in the left-hand menu.
-  - **Expected:** The table lists three features: `Fictional Tide Tables`, `Fictional Gauge Alerts` and `Fictional Lamp Schedule`.
+    - The top bar's right end shows "Fathom Administrator".
   - **Notes:**
 
 - [ ] `0048` Select the **Accounts** page in the left-hand menu.
@@ -187,7 +217,9 @@ Run the test cases in order, in about 30 minutes, straight after [Reading the Pl
   - **Notes:**
 
 - [ ] `FA60` Select the **Access history** page in the left-hand menu.
-  - **Expected:** The newest entry is `Vera Marlow` signing in, with the entries from before the backup under it.
+  - **Expected:**
+    - The newest entry reads "Fathom Administrator", then `install.administrator@fathom.test` in brackets, "signed in".
+    - The entry under it reads the same.
   - **Notes:**
 
 **Afterwards:** Run Remove the Backups, then [Start Again](../manual-test-basics.md#start-again) to end the run.

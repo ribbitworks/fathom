@@ -236,7 +236,7 @@ Run the test cases in order, in about 60 minutes, straight after [Feature Colour
     - The table reads "No drafts".
   - **Notes:**
 
-### CHANGE-06: Dara Finch's Timeline and an Earlier Day
+### CHANGE-06: Two Timelines and an Earlier Day
 
 **Account:** Engineering Director, `odile.brandt@fathom.test`, the same as CHANGE-05.
 
@@ -276,6 +276,16 @@ Run the test cases in order, in about 60 minutes, straight after [Feature Colour
   - **Expected:**
     - The **Date** box shows today.
     - `Dara Finch` reads "Engineering Manager" in **Position**, and her **Has reports** box is checked.
+  - **Notes:**
+
+- [ ] `62DA` Select the details button at the right of the **Name** cell of `Cleo Marsh`.
+  - **Expected:** The side panel ends in a section headed **Timeline**.
+  - **Notes:**
+
+- [ ] `F41E` Select **Show timeline**.
+  - **Expected:**
+    - The timeline opens under the details, newest first.
+    - It names `Ada Quill` as the manager, and `Tide team`.
   - **Notes:**
 
 ### CHANGE-07: The Sites List Is Moved to Personal
@@ -569,4 +579,4 @@ Run the test cases in order, in about 60 minutes, straight after [Feature Colour
   - **Expected:** The panel counts 4 at `Harbourside`, 3 at `Northmere` and 1 under **Empty**.
   - **Notes:**
 
-**Afterwards:** Run [Added Columns](acceptance-added-columns-manual-test.md) next, on this installation, signed in as the Engineering Manager on the **People** page, with the Metrics panel open. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).
+**Afterwards:** Run [Reading the Plan](acceptance-reading-the-plan-manual-test.md) next, on this installation, signed in as the Engineering Manager on the **People** page, with the Metrics panel open. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).
