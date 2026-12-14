@@ -27,6 +27,7 @@ import {
   seesEmployment,
   type Tier,
   withImplied,
+  withoutUndoneDecisions,
 } from "@fathom/shared";
 import { and, eq, inArray, not, or, type SQL, sql } from "drizzle-orm";
 import { type Actor, storedTier } from "../access.ts";
@@ -140,7 +141,10 @@ export function makersOf(
   const makers = new Map<string, Maker>();
   // Private changes are read only to pair the changes given up with them. Unpublished changes
   // count only for the viewer's own unpublished drafts, which hold them.
-  const marked = inCountedOrder(rows, makerKinds).map((row) => ({
+  const marked = inCountedOrder(
+    withoutUndoneDecisions(rows, makerKinds, (row) => !row.unpublished),
+    makerKinds,
+  ).map((row) => ({
     ...row,
     counts: !row.unpublished || (row.open && own.has(row.recordId)),
   }));
@@ -673,7 +677,12 @@ export async function refuseOwnDrafts(
             or(eq(changes.draft, true), inArray(changeSets.kind, resetting)),
           ),
         );
-      if (draftsNeedingAnother(rows, actor.user.id, makerKinds).size > 0) {
+      const standing = withoutUndoneDecisions(
+        rows,
+        makerKinds,
+        ({ counts }) => counts,
+      );
+      if (draftsNeedingAnother(standing, actor.user.id, makerKinds).size > 0) {
         throw new ForbiddenError(
           "Drafts changed by the approver need another approver",
         );
