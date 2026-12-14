@@ -26,6 +26,7 @@ import {
   valuedRequest,
   wordsOf,
   savedKind,
+  workRemoveTurnedOff,
 } from "./plan-table.tsx";
 import {
   byNeededBy,
@@ -221,6 +222,7 @@ export function activityTable(
       groupings: [byNeededBy, ...byListed],
       request: (changes) => valuedRequest(changes) as ActivityFields,
       showDetails: onOpen,
+      removeTurnedOff: (activity) => workRemoveTurnedOff(activity, "activity"),
     }),
     // Only those who change activities add them, and they choose an activity's colour too.
     formColumns: [colourFormColumn<Activity>(choices)],

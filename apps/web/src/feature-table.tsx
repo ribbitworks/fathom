@@ -36,7 +36,7 @@ import {
   newKind,
   type PlanChange,
   planTable,
-  removeTurnedOffBy,
+  workRemoveTurnedOff,
   savedKind,
   valuedRequest,
   wordsOf,
@@ -344,11 +344,6 @@ const groupedByChoice = (column: Column<Feature, PlanChange>) =>
   column.key !== "startCycle" &&
   column.key !== releaseColumnKey;
 
-// Why a feature with allocations can't be removed. Being staffed, an allocation giving it a month,
-// stands for having allocations, which the plan doesn't send.
-export const allocatedFeatureWords =
-  "This feature has allocations, so cancel it instead.";
-
 // Features' table, or, for the board, whose columns are cycles, its rows grouped by anything else.
 export function featureTable(
   choices: TableChoices,
@@ -383,11 +378,12 @@ export function featureTable(
     request: (changes) => valuedRequest(changes) as FeatureFields,
     recordProblem: featureRecordProblem,
     showDetails: onOpen,
-    // Allocations keep a feature first, as the server checks them first.
     removeTurnedOff: (feature) =>
-      feature.staffed
-        ? allocatedFeatureWords
-        : removeTurnedOffBy(featureKeptBy(choices, feature.id), "feature"),
+      workRemoveTurnedOff(
+        feature,
+        "feature",
+        featureKeptBy(choices, feature.id),
+      ),
   });
   return edits.coloursFeatures === true
     ? { ...table, formColumns: [colourFormColumn<Feature>(choices)] }

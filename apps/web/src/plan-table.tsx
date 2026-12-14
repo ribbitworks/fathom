@@ -202,6 +202,19 @@ export function removeTurnedOffBy(
     : `${identifiedLabel(first)} ${andOthers(others.length)} name this ${one}.`;
 }
 
+const allocatedWords = (one: string): string =>
+  `This ${one} has allocations, so cancel it instead.`;
+
+// Why a feature or activity can't be removed: its allocations first, as the server checks them
+// first, then the records naming it. Being staffed, an allocation giving it a month, stands for
+// having allocations, which the plan doesn't send.
+export const workRemoveTurnedOff = (
+  work: { staffed: boolean },
+  one: string,
+  namers: readonly Identified[] = [],
+): string | undefined =>
+  work.staffed ? allocatedWords(one) : removeTurnedOffBy(namers, one);
+
 // Why a project can't be removed while milestones of its whose removal was rejected stay, naming
 // the first and counting the rest.
 export function keptMilestonesReason(
