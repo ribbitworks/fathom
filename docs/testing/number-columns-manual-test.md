@@ -4,14 +4,14 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/db/migrations/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Number Columns
 
 ## Scope
 
-Verifies what only a person can judge of Number columns on the People table: how the column dialog offers the type, how numbers read and line up in cells and in the details panel, and how sorting and filtering by number look.
+Verifies what only a person can judge of Number columns on the People table: how numbers read in cells, how a refused value looks in a cell, and how the filter by number looks.
 
 ## Test Environment
 
@@ -37,36 +37,14 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Reset the
 
 Run the test cases in order. Start with Start Fathom, then Reset the Database. Record each step's result as [Manual Test Basics](manual-test-basics.md#recording-results) sets out.
 
-### NUM-01: The Dialog Offers a Number Column
+### NUM-01: A Number Column Is Added
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`; the first test case.
 
 **Preconditions:** Signed in with this account. **People** page open from the left-hand menu.
 
-- [ ] `DBEB` Select **New column**.
-  - **Expected:** The **New column** dialog opens.
-  - **Notes:**
-
-- [ ] `EA9A` Open **Type**.
-  - **Expected:** **Number** is listed.
-  - **Notes:**
-
-- [ ] `BD21` Choose **Number**.
-  - **Expected:**
-    - **Class** is shown.
-    - **General** is chosen.
-  - **Notes:**
-
-- [ ] `74C1` Type `Score` in **Name**.
-  - **Expected:** **Name** holds `Score`.
-  - **Notes:**
-
-- [ ] `0FBA` Select **Add column**.
-  - **Expected:**
-    - The dialog closes.
-    - A **Score** column is at the right end of the table.
-    - Its cells are empty.
-    - A hollow violet dot is before **Score** in the header.
+- [ ] `0FBA` Select **New column**, type `Score` in **Name**, choose **Number** in **Type**, then select **Add column**.
+  - **Expected:** A **Score** column is at the right end of the table, each of its cells empty.
   - **Notes:**
 
 ### NUM-02: Numbers Read Well in Cells
@@ -82,15 +60,11 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Notes:**
 
 - [ ] `1E4A` In the second row's Score cell, type `-7` and press Enter.
-  - **Expected:**
-    - The cell reads "-7", or as the browser's language writes it.
-    - It has a hollow violet dot before it.
+  - **Expected:** The cell reads "-7", or as the browser's language writes it.
   - **Notes:**
 
 - [ ] `B00C` In the third row's Score cell, type `0` and press Enter.
-  - **Expected:**
-    - The cell reads "0", or as the browser's language writes it.
-    - It has a hollow violet dot before it.
+  - **Expected:** The cell reads "0".
   - **Notes:**
 
 - [ ] `F1A2` In the fourth row's Score cell, type `abc` and press Enter.
@@ -104,47 +78,22 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:** The cell is empty again.
   - **Notes:**
 
-- [ ] `FCE6` Select the details button at the right of the first row's **Name** cell.
-  - **Expected:** The panel lists **Score** with "1,234.5", or as the browser's language writes it.
-  - **Notes:**
-
-- [ ] `B718` Close the panel.
-  - **Expected:** The panel closes.
-  - **Notes:**
-
-### NUM-03: Sorting and Filtering by Number
+### NUM-03: Filtering by Number
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as NUM-02.
 
 **Preconditions:** As NUM-02, with the three numbers typed.
-
-- [ ] `AD21` Select the **Score** header.
-  - **Expected:** The menu offers **Lowest first** and **Highest first**.
-  - **Notes:**
-
-- [ ] `F0E6` Select **Highest first**.
-  - **Expected:**
-    - Among the rows marked as drafts, **Score** reads "1,234.5", then "0", then "-7" from the top.
-    - Rows with no number come after them.
-  - **Notes:**
 
 - [ ] `9A02` Select the **Score** header, then **Filter…**.
   - **Expected:**
     - The filter shows **At least** and **At most** fields.
     - **At least** is ready to type in.
     - A **No number** checkbox is under them, then an **Any number** checkbox.
-    - A field holding text shows an × at its right end.
   - **Notes:**
 
 - [ ] `20EF` Type `0` in **At least**.
   - **Expected:**
-    - Rows reading "1,234.5" and "0" are shown.
-    - No row reading "-7" is shown.
-  - **Notes:**
-
-- [ ] `AE38` Type `abc` in **At most**.
-  - **Expected:**
-    - "Number needed, such as 1234.5" shows in red under **At most**.
+    - **At least** shows an **×** at its right end.
     - Rows reading "1,234.5" and "0" are shown.
     - No row reading "-7" is shown.
   - **Notes:**

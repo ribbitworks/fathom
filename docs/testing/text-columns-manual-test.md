@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Text Columns
@@ -45,8 +45,8 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `5E2A` Select **New column**, type `Directions` in **Name**, choose **Text** in **Type**, then select **Add column**.
   - **Expected:**
-    - The dialog closes.
-    - A **Directions** column is at the right end of the table, with a hollow violet dot before its name.
+    - A **Directions** column is at the right end of the table.
+    - A hollow violet dot is before its name.
     - Each of its cells is empty.
   - **Notes:**
 

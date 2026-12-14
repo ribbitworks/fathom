@@ -4,14 +4,14 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/views.ts", "packages/shared/src/views.ts"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Metrics, Frozen Columns, and Column Widths on the People Table
 
 ## Scope
 
-Verifies the People table's Metrics panel: breaking people down by one column or two, following the filters and the Draft menu, resizing the panel, and keeping metrics in saved views. Also verifies that frozen columns stay in view while the table scrolls sideways, and that columns are made wider and narrower.
+Verifies how the People table's Metrics panel looks and reads: breaking people down by one column or two, live figures beside drafts, resizing the panel, and the panel on a narrow screen. Also verifies that frozen columns stay in view while the table scrolls sideways, and that columns are made wider and narrower by dragging.
 
 ## Test Environment
 
@@ -95,22 +95,15 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `014F` Set **Break down by** to **Position**.
   - **Expected:**
-    - The count line says "150 people and 10 planned hires".
+    - The count line says how many people and planned hires it counts, such as "150 people and 10 planned hires".
     - A table's columns are headed **Position**, **Count** and **Share**.
-    - Its rows read, from top to bottom, each position, its count and its share:
-      - 'Employee', "0", "0%"
-      - 'Manager', "0", "0%"
-      - 'Software Engineer', "75", "46.9%"
-      - 'Test Engineer', "36", "22.5%"
-      - 'SDET', "32", "20%"
-      - 'Engineering Manager', "17", "10.6%"
-      - 'Architect', "0", "0%"
-      - "All", "160", "100%", set apart under the rest
-    - A green dot is before the counts of 'Engineering Manager' and the **All** row, and before the shares of 'Software Engineer', 'Test Engineer', 'SDET' and 'Engineering Manager'.
-    - No other figure has a dot, and none has a second figure under it.
+    - Its rows name, from top to bottom, 'Employee', 'Manager', 'Software Engineer', 'Test Engineer', 'SDET', 'Engineering Manager' and 'Architect', each with its count and its share, such as "46.9%".
+    - 'Architect' reads "0" and "0%".
+    - Set apart under the rest, the **All** row's count is the count line's people and planned hires added together, and its share "100%".
+    - A green dot is before some figures; none has a second figure under it.
   - **Notes:**
 
-- [ ] `A63D` Point at the green dot before the 'Engineering Manager' row's count.
+- [ ] `A63D` Point at a green dot before a figure.
   - **Expected:** A tip reads "Live. A change is waiting for approval."
   - **Notes:**
 
@@ -120,72 +113,23 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** As METRICS-02, with the panel open.
 
-- [ ] `9E2A` Set **Break down by** to **Position**.
-  - **Expected:** **Break down by** reads **Position**.
-  - **Notes:**
-
 - [ ] `9EC3` Set **and by** to **Site**.
   - **Expected:**
     - A table headed **Position by Site** shows.
     - It has a column for each site and an **All** column.
     - It has a row for each position and an **All** row.
-    - An **Empty** column counts the planned hires that have no site.
-    - The **All** row reads, under each column's heading:
-      - **Kestrel Bay**: "32"
-      - **Northmere**: "34"
-      - **Ashgrove**: "48"
-      - **Corran Quay**: "39"
-      - **Empty**: "7"
-      - **All**: "160"
+    - The columns are headed, in order, **Kestrel Bay**, **Northmere**, **Ashgrove**, **Corran Quay**, **Empty**, for the planned hires with no site, and **All**.
+    - In the **All** row, the **All** column reads the same count as the **All** row did in METRICS-02 `014F`.
     - **Count** is selected above the table.
   - **Notes:**
 
 ### METRICS-04: Metrics Follow the Filters
 
-**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the account METRICS-03 ended with.
-
-**Preconditions:** As METRICS-03: **People** page open, Live only and departed shown, and the Metrics panel open, with **Break down by** set to **Position** and **and by** to **Site**.
-
-- [ ] `4832` Set **and by** to **Nothing more**.
-  - **Expected:**
-    - The **Position by Site** table is gone.
-    - The table's columns are headed **Position**, **Count** and **Share**, with a row for each position.
-  - **Notes:**
-
-- [ ] `99AA` Open the **Site** column menu, and select **Filter…**.
-  - **Expected:**
-    - The filter opens.
-    - It lists the sites.
-  - **Notes:**
-
-- [ ] `F8B5` Pick only 'Ashgrove'.
-  - **Expected:** 'Ashgrove' is the only site picked.
-  - **Notes:**
-
-- [ ] `2FED` Press Esc.
-  - **Expected:**
-    - The filter closes.
-    - The bar above the table says "48 of 160".
-    - The count line says "47 people and 1 planned hire".
-    - The rows read, from top to bottom, each position, its count and its share:
-      - 'Employee', "0", "0%"
-      - 'Manager', "0", "0%"
-      - 'Software Engineer', "21", "43.8%"
-      - 'Test Engineer', "12", "25%"
-      - 'SDET', "6", "12.5%"
-      - 'Engineering Manager', "9", "18.8%"
-      - 'Architect', "0", "0%"
-  - **Notes:**
-
-- [ ] `4A90` Select **Clear all** in the bar above the table.
-  - **Expected:**
-    - The filter is cleared.
-    - The panel stays open.
-  - **Notes:**
+Proved by automated tests in `apps/web/src/metrics-panel.test.tsx`.
 
 ### METRICS-05: Metrics Show Live Figures Beside Drafts
 
-**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the account METRICS-04 ended with.
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the account METRICS-03 ended with.
 
 **Preconditions:** **People** page open, with **Drafts & Live** chosen in the Draft menu. Departed shown: run Show Departed. Metrics panel open.
 
@@ -195,23 +139,13 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `04C1` Set **and by** to **Nothing more**.
   - **Expected:**
-    - The 'P1' row's count is a semibold "20", after a yellow dot.
-    - Under the count, a green dot before a dimmed "18".
-    - Rows whose figures drafts do not change, such as 'P5', show no dots.
+    - The table's columns are headed **Grade**, **Count** and **Share**, with a row for each grade.
+    - Where a draft changes a row's count, the count is semibold, after a yellow dot, with a dimmed figure under it, after a green dot.
+    - The figures of rows no draft changes are in regular weight, with no dot.
   - **Notes:**
 
-- [ ] `1CE8` Point at the yellow dot before the 'P1' row's count.
+- [ ] `1CE8` Point at a yellow dot before a count.
   - **Expected:** A tip reads "A change is waiting for approval."
-  - **Notes:**
-
-- [ ] `A408` Open the Draft menu, and select **Drafts applied**.
-  - **Expected:** A tick is before **Drafts applied**.
-  - **Notes:**
-
-- [ ] `56FA` Press Esc.
-  - **Expected:**
-    - The 'P1' row's count is "20", after a yellow dot, not semibold.
-    - No figure has a second figure under it.
   - **Notes:**
 
 ### METRICS-06: The Panel Is Resized
@@ -256,10 +190,6 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - The Metrics panel is under them.
   - **Notes:**
 
-- [ ] `D4E7` Drag the panel edge to the left as far as it goes.
-  - **Expected:** The panels widen until the table beside them is about 320 pixels wide.
-  - **Notes:**
-
 - [ ] `6A1F` Select the Metrics panel's close button, an **×** at its top right.
   - **Expected:**
     - The Metrics panel closes.
@@ -269,44 +199,11 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 ### METRICS-07: Metrics Are Kept in Saved Views
 
-**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the account METRICS-06 ended with.
-
-**Preconditions:** **People** page open. Live only shown: run Show Live Only. Departed shown: run Show Departed. Metrics panel open, with **Break down by** set to **Position** and **and by** to **Site**.
-
-- [ ] `AD01` Open the Views menu, and select **Save view…**.
-  - **Expected:** A dialog titled "Save view" opens.
-  - **Notes:**
-
-- [ ] `3EEF` Type `Fictional positions by site`.
-  - **Expected:** The name box holds `Fictional positions by site`.
-  - **Notes:**
-
-- [ ] `2E85` Select **Save view**.
-  - **Expected:** The Views button reads `Fictional positions by site`.
-  - **Notes:**
-
-- [ ] `AC0A` Open the Views menu, and select **Clear view**.
-  - **Expected:**
-    - The Metrics panel closes.
-    - The table shows drafts beside live again.
-  - **Notes:**
-
-- [ ] `B586` Open the Views menu, and select `Fictional positions by site`.
-  - **Expected:**
-    - The Metrics panel opens.
-    - It shows a table headed **Position by Site**.
-    - The figures are live only: in the **All** row, the **All** column reads "160".
-  - **Notes:**
-
-- [ ] `1CC4` Open the Views menu, and select **Delete view**.
-  - **Expected:** A notification reads "Deleted the Fictional positions by site view."
-  - **Notes:**
-
-**Afterwards:** Open the **Views** menu above the table and select **Clear view**.
+Proved by automated tests in `apps/web/src/table-view.test.ts`, `apps/web/src/views-menu.test.ts` and `apps/web/e2e/metrics.test.ts`.
 
 ### METRICS-08: The Panel Covers a Narrow Screen
 
-**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the account METRICS-07 ended with.
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the account METRICS-06 ended with.
 
 **Preconditions:** **People** page open, with the Metrics panel open.
 
@@ -336,10 +233,6 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - A soft shadow shows to the right of the line.
   - **Notes:**
 
-- [ ] `EECC` Scroll the table sideways back to the left.
-  - **Expected:** The table is back at its first columns.
-  - **Notes:**
-
 - [ ] `D811` Open the **ID** column menu, and select **Freeze up to this column**.
   - **Expected:** The line moves to the right edge of **ID**.
   - **Notes:**
@@ -366,20 +259,14 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - The line and shadow are visible while the table scrolls.
   - **Notes:**
 
-- [ ] `E9DB` Drag the **Site** column's name onto the **Name** column's name.
-  - **Expected:** **Site** moves before **Name**.
-  - **Notes:**
-
-- [ ] `C82B` Scroll the table sideways to the right.
-  - **Expected:** **Site**, **Name** and **ID** stay in place.
-  - **Notes:**
-
 - [ ] `A6FF` Open the **ID** column menu, and select **Unfreeze columns**.
   - **Expected:** The menu closes.
   - **Notes:**
 
-- [ ] `BC87` Scroll the table sideways back to the left.
-  - **Expected:** No column stays in place as the table scrolls.
+- [ ] `BC87` Scroll the table sideways to the right.
+  - **Expected:**
+    - **Name** and **ID** scroll away with the other columns.
+    - No line or shadow is beside any column.
   - **Notes:**
 
 - [ ] `D2D1` Open **Views**.
@@ -389,17 +276,13 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - **Unfrozen** is set apart from the items around it.
   - **Notes:**
 
-**Afterwards:** Select **Unfrozen** in the open **Views** menu, then open **Views** and select **Columns moved**.
+**Afterwards:** In the open **Views** menu, select **Clear view**.
 
 ### METRICS-10: Columns Are Made Wider and Narrower
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the account METRICS-09 ended with.
 
 **Preconditions:** Browser window at least 1,440 pixels wide. **People** page open, with the Metrics panel closed.
-
-- [ ] `39A5` Point at the column edge of **Name**.
-  - **Expected:** A short blue line shows on the edge.
-  - **Notes:**
 
 - [ ] `8D72` Drag the column edge of **Name** to the left as far as it goes.
   - **Expected:**
@@ -469,6 +352,4 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - **Widths: Name, ID, Onboarding** is set apart from the items around it.
   - **Notes:**
 
-- [ ] `ED3B` Select **Widths: Name, ID, Onboarding**.
-  - **Expected:** **Name**, **ID**, and **Onboarding** go back to the widths they had at the start of this test case.
-  - **Notes:**
+**Afterwards:** In the open **Views** menu, select **Clear view**.

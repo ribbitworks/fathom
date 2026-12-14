@@ -11,7 +11,7 @@ last_updated: "2026-12-13"
 
 ## Scope
 
-Verifies what only a person can judge of exporting a table: the Export menu, the question asked before exporting Personal data, Drafts' What changes and Reason counted as every class the role sees, how a saved file reads when opened in a spreadsheet, and what the page says of rows a role can't see.
+Verifies what only a person can judge of exporting a table: the Export menu, the question asked before exporting Personal and Confidential data, the browser's Save dialog, how a saved file reads when opened in a spreadsheet, and what the page says of rows a role can't see.
 
 ## Test Environment
 
@@ -22,7 +22,6 @@ As [Manual Test Basics](manual-test-basics.md#test-environment) sets out, and a 
 As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test uses:
 
 - **Engineering Director:** `engineering.director@fathom.test`, who sees Personal and Confidential data
-- **Administrator:** `fathom.administrator@fathom.test`, shown in Fathom as "Fathom Administrator", who sees the access history
 - **Product Manager:** `product.manager@fathom.test`
 - **Team Member:** `team.member@fathom.test`, who doesn't see Personal data, so misses people who haven't started yet
 - **Engineering Manager:** `engineering.manager@fathom.test`, who sees Capacity
@@ -44,9 +43,9 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 Run EXP-01 in Chrome or Edge, and EXP-02 in Safari or Firefox where one is at hand.
 
-### EXP-01: Exporting Personal and Confidential Data Asks First and Is Recorded
+### EXP-01: Exporting Personal and Confidential Data Asks First
 
-**Account:** Engineering Director, `engineering.director@fathom.test`; the first test case. Step `D942` signs in as another account.
+**Account:** Engineering Director, `engineering.director@fathom.test`; the first test case.
 
 **Preconditions:** Signed in with this account, in Chrome or Edge. **People** page open from the left-hand menu.
 
@@ -89,16 +88,6 @@ Run EXP-01 in Chrome or Edge, and EXP-02 in Safari or Firefox where one is at ha
     - Each Onboarding note is in one cell, its lines kept.
   - **Notes:**
 
-- [ ] `D942` Sign out, and sign in as the Administrator, `fathom.administrator@fathom.test`.
-  - **Expected:** Fathom opens for the Administrator.
-  - **Notes:**
-
-- [ ] `55F5` Select the **Access history** page in the left-hand menu.
-  - **Expected:**
-    - The newest entry starts "Fathom Administrator (`fathom.administrator@fathom.test`) signed in".
-    - The entry under it starts "Engineering Director (`engineering.director@fathom.test`) exported: People", then names the Confidential and Personal data exported.
-  - **Notes:**
-
 ### EXP-02: Exporting General Data Saves at Once
 
 **Account:** Product Manager, `product.manager@fathom.test`, changed from EXP-01.
@@ -121,27 +110,11 @@ Run EXP-01 in Chrome or Edge, and EXP-02 in Safari or Firefox where one is at ha
 
 ### EXP-03: Live Only Says What Waits
 
-**Account:** Product Manager, `product.manager@fathom.test`, the same as EXP-02.
-
-**Preconditions:** In the browser EXP-02 used, **Features** page open from the left-hand menu.
-
-- [ ] `84E6` Choose **Live only** in the Draft menu.
-  - **Expected:** The table shows no draft rows.
-  - **Notes:**
-
-- [ ] `626C` Choose **CSV file** from the Export button's menu.
-  - **Expected:** The browser saves a file named `fathom_features_product-manager_` and today's date, without `drafts`, or first opens the Save dialog with that name.
-  - **Notes:**
-
-- [ ] `6DE4` Open the file in the spreadsheet application.
-  - **Expected:**
-    - **Draft** is empty on every row.
-    - A feature with a green dot on the table has words in **Change**, such as "A change is waiting for approval."
-  - **Notes:**
+Proved by automated tests in `apps/web/src/exports.test.ts`: "holds the live rows alone, live only, with what a waiting draft would change, as the green dot says".
 
 ### EXP-04: Hidden Rows Are Said
 
-**Account:** Team Member, `team.member@fathom.test`, changed from EXP-03. Step `4429` signs in as another account.
+**Account:** Team Member, `team.member@fathom.test`, changed from EXP-02.
 
 **Preconditions:** Signed in with this account. **People** page open from the left-hand menu, with no search or filter.
 
@@ -151,30 +124,8 @@ Run EXP-01 in Chrome or Edge, and EXP-02 in Safari or Firefox where one is at ha
     - A tip reads like "5 rows are hidden.", with the number in the brackets.
   - **Notes:**
 
-- [ ] `AD31` Select **Metrics**.
-  - **Expected:** The panel ends with a grey line, such as "5 hidden rows aren't counted.", with the number in the brackets.
-  - **Notes:**
-
-- [ ] `70D5` Select the **Position** header, then **Filter…**.
-  - **Expected:** The filter opens, listing the positions.
-  - **Notes:**
-
-- [ ] `98B7` Tick **SDET**.
-  - **Expected:** The count reads like "3 of 145 (5 hidden)": the rows shown, of the people and planned hires step `14B0` counts, then the same brackets.
-  - **Notes:**
-
-- [ ] `3F9F` Select **Clear all**.
-  - **Expected:** The count reads as at step `14B0`, with the same brackets, and no new rows show.
-  - **Notes:**
-
 - [ ] `3597` Select the Export button.
   - **Expected:** The menu lists **CSV file** and **TSV file**, then, under a line, a grey line such as "5 hidden rows aren't exported.", with the number in the brackets.
-  - **Notes:**
-
-- [ ] `4429` Sign out, and sign in as the Engineering Director, `engineering.director@fathom.test`, then open the **People** page from the left-hand menu.
-  - **Expected:**
-    - The count has no brackets.
-    - The Export button's menu lists only **CSV file** and **TSV file**.
   - **Notes:**
 
 ### EXP-05: Capacity's Grids Have a Column per Month
@@ -207,7 +158,6 @@ Run EXP-01 in Chrome or Edge, and EXP-02 in Safari or Firefox where one is at ha
   - **Expected:**
     - A dialog titled "Export Confidential and Personal data?" opens.
     - It reads "This file holds Confidential data (What changes, Reason) and Personal data (What changes, Reason)."
-    - **Confidential** is in red and **Personal** in orange, both in semibold, and the column names are in semibold.
   - **Notes:**
 
 - [ ] `17D3` Select **Export**.

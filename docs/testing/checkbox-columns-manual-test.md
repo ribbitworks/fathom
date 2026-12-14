@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/db/migrations/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 ---
 
 # Manual Test: Checkbox Columns
@@ -44,10 +44,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 **Preconditions:** Signed in with this account. **People** page open from the left-hand menu.
 
 - [ ] `D6B8` Select **New column**, type `First aider` in **Name**, choose **Checkbox** in **Type**, then select **Add column**.
-  - **Expected:**
-    - The dialog closes.
-    - A **First aider** column is at the right end of the table, with a hollow violet dot before its name.
-    - Each of its cells holds an empty box.
+  - **Expected:** A **First aider** column is at the right end of the table, each of its cells holding an empty box.
   - **Notes:**
 
 ### CHK-02: A Ticked Box Reads Well
