@@ -11,7 +11,7 @@ test.use({ storageState: signedInAs("engineeringDirector") });
 
 const groupedByAllocatedTo = async (page: Page, width: number) => {
   await page.setViewportSize({ width, height: 900 });
-  await page.goto("/capacity?mode=allocations");
+  await page.goto("/capacity?mode=people");
   const grid = page.getByRole("grid", { name: "Allocations by month" });
   await expect(grid).toBeVisible();
   await page.getByRole("button", { name: /^Group by/u }).click();
