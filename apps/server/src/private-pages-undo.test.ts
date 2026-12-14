@@ -43,7 +43,7 @@ type Transaction = Parameters<
   Parameters<TestApp["connection"]["transaction"]>[0]
 >[0];
 const changedSince =
-  "This has been changed since, so it can no longer be undone";
+  "This has been changed since, so it can no longer be undone.";
 
 // A live list with choices, made and approved by the maker.
 async function liveList(maker: TestUser, labels = ["Calm", "Busy"]) {

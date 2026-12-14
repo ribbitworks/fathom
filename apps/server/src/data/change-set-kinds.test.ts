@@ -24,7 +24,7 @@ describe("a kind of change set as stored", () => {
 describe("undoing a withdrawal because its record is gone", () => {
   it("is refused, since there is no record to put the changes back on", () => {
     expect(rulesOf("gone").undoRefused).toBe(
-      "Changes withdrawn because their record is gone can't be undone",
+      "Changes withdrawn because their record is gone can't be undone.",
     );
   });
 });

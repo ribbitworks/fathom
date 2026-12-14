@@ -25,6 +25,7 @@ import {
 import { and, asc, eq, inArray, or, sql } from "drizzle-orm";
 import { madeWithColumn } from "./new-lists.ts";
 import { submittedAtOnce } from "./discard-at-once.ts";
+import { undoneParts } from "./discard-parts.ts";
 import { rulesOf } from "./change-set-kinds.ts";
 import { undoMessageChange } from "./message-changes.ts";
 import { seenSets } from "./gone-sets.ts";
@@ -211,10 +212,50 @@ async function lockRecords(
     .for("update");
 }
 
+// Refuses undoing a change set once a record it changed has changed since, other than by the part
+// of the same undo already made, if any, and what submitting that part did. Only changes the user
+// may see count: another user's unpublished changes stay theirs, and a record they hold refuses the
+// undo for that reason instead.
+async function refuseChangedSince(
+  transaction: Transaction,
+  actor: Actor,
+  changeSetId: string,
+  rows: readonly StoredChange[],
+  partMade: string | null,
+): Promise<void> {
+  const later = await transaction
+    .select({ id: changes.id })
+    .from(changes)
+    .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
+    .where(
+      and(
+        or(
+          madeAfter(changeSetId, Math.max(...rows.map(({ id }) => id))),
+          publishedOver(changeSetId),
+        ),
+        seenSets(actor),
+        partMade === null
+          ? undefined
+          : sql`NOT (${changeSets.madeBy} IS NOT DISTINCT FROM ${actor.user.id} AND ${changeSets.madeAt} >= (SELECT made_at FROM fathom.change_sets WHERE id = ${partMade}))`,
+        or(
+          ...recordsOf(rows).map((record) =>
+            and(
+              eq(changes.recordType, record.recordType),
+              eq(changes.recordId, record.id),
+            ),
+          ),
+        ),
+      ),
+    )
+    .limit(1);
+  if (later.length > 0) throw new ConflictError(changedSince);
+}
+
 async function undoIn(
   transaction: Transaction,
   actor: Actor,
   changeSetId: string,
+  part?: { of: keyof ReturnType<typeof undoneParts>; after: string | null },
 ): Promise<string | null> {
   // Unpublished changes are seen only by their maker, so for anyone else they are not there.
   const [changeSet] = await transaction
@@ -239,15 +280,17 @@ async function undoIn(
   await transaction.execute(
     sql`SELECT pg_advisory_xact_lock(hashtextextended(${changeSetId}, 0))`,
   );
-  const rows = await transaction
+  const all = await transaction
     .select()
     .from(changes)
     .where(eq(changes.changeSetId, changeSetId))
     .orderBy(asc(changes.id));
+  const rows = part === undefined ? all : undoneParts(all)[part.of];
+  if (rows.length === 0) return null;
   const records = recordsOf(rows);
   if (records.some(isClassMove)) {
     throw new ConflictError(
-      "A change of class can't be undone; change it back instead",
+      "A change of class can't be undone; change it back instead.",
     );
   }
   if (privatePage) {
@@ -255,7 +298,7 @@ async function undoIn(
   }
   if (records.some(({ recordType }) => planRecordTypes.has(recordType))) {
     throw new ConflictError(
-      "Changes to the plan and allocations can't be undone yet; change or discard the draft instead",
+      "Changes to the plan and allocations can't be undone yet; change or discard the draft instead.",
     );
   }
   // Before the planning settings were drafted, their changes were saved live, with nothing to put
@@ -266,7 +309,7 @@ async function undoIn(
     )
   ) {
     throw new ConflictError(
-      "This change to the planning settings can't be undone; change them instead",
+      "This change to the planning settings can't be undone; change them instead.",
     );
   }
   for (const record of records) {
@@ -384,31 +427,13 @@ async function undoIn(
       );
     }
   }
-  // Only changes the user may see count: another user's unpublished changes stay theirs, and a
-  // record they hold refuses the undo for that reason instead.
-  const later = await transaction
-    .select({ id: changes.id })
-    .from(changes)
-    .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
-    .where(
-      and(
-        or(
-          madeAfter(changeSetId, Math.max(...rows.map(({ id }) => id))),
-          publishedOver(changeSetId),
-        ),
-        seenSets(actor),
-        or(
-          ...records.map((record) =>
-            and(
-              eq(changes.recordType, record.recordType),
-              eq(changes.recordId, record.id),
-            ),
-          ),
-        ),
-      ),
-    )
-    .limit(1);
-  if (later.length > 0) throw new ConflictError(changedSince);
+  await refuseChangedSince(
+    transaction,
+    actor,
+    changeSetId,
+    all,
+    part?.after ?? null,
+  );
   // Undoing a private removal takes its discards back the way discarding it by choice does.
   if (rulesOf(changeSet.kind).resetsMakers) {
     await givingUpDiscards(transaction, actor, rows, changeSetId);
@@ -597,12 +622,21 @@ export async function undoChangeSet(
   }
   try {
     return await database.transaction(async (transaction) => {
-      const undoneBy = await undoIn(transaction, actor, changeSetId);
-      // A discard takes effect at once, so undoing it puts the draft back at once too.
-      if (undoneBy !== null && (await isDiscard(transaction, changeSetId))) {
-        await submittedAtOnce(transaction, actor, undoneBy);
+      if (!(await isDiscard(transaction, changeSetId))) {
+        return undoIn(transaction, actor, changeSetId);
       }
-      return undoneBy;
+      // A discard takes effect at once, so undoing it puts the submitted draft back at once too,
+      // and what was the undoer's own back as their private change.
+      const submitted = await undoIn(transaction, actor, changeSetId, {
+        of: "submitted",
+        after: null,
+      });
+      await submittedAtOnce(transaction, actor, submitted);
+      const own = await undoIn(transaction, actor, changeSetId, {
+        of: "own",
+        after: submitted,
+      });
+      return own ?? submitted;
     });
   } catch (error) {
     // Something the undo would put back conflicts with a change made since, such as a name now

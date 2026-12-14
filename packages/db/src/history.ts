@@ -24,6 +24,8 @@ export interface ChangeRecord {
   draft?: boolean;
   // Whether a change in a discard leaves the record's draft in place.
   keepsDraft?: boolean;
+  // Whether a change in a discard took back its maker's own private change.
+  takesBackOwn?: boolean;
   // The change this one takes back, for a private change given up.
   takesBack?: number;
   peopleDays?: PeopleDays | null;

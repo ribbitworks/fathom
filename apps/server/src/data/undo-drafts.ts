@@ -9,7 +9,7 @@ import {
   type Tier,
 } from "@fathom/shared";
 import { type Actor, seesSensitivity, storedTier } from "../access.ts";
-import { choicesWithAdded } from "./added-columns.ts";
+import { listsOfChosen } from "./added-columns.ts";
 import {
   refuseBringingBackLoop,
   refuseClassGap,
@@ -68,7 +68,7 @@ import {
   refuseUnmarkingManagers,
 } from "./reporting-refusals.ts";
 import { typeOf } from "./column-types.ts";
-import { type ColumnInfo, fieldOfValue } from "./values.ts";
+import { type ColumnInfo } from "./values.ts";
 import { stateOf, versionOf } from "./record-state.ts";
 import { readRecordsState } from "./records.ts";
 import { readToday } from "./settings.ts";
@@ -141,17 +141,10 @@ export async function undoPersonDrafts(
     return { id: record.id, person };
   });
   await refuseLosingHidden(transaction, undoer, replaced, today, changedSince);
-  const chosen = wanted.flatMap(({ person }) =>
-    Object.entries(person ?? {}).flatMap(([field, value]) =>
-      fieldOfValue(field) !== null && Array.isArray(value)
-        ? value.map(String)
-        : [],
-    ),
-  );
-  const listOf = new Map(
-    (await choicesWithAdded(transaction, editor, chosen)).map(
-      ({ id, listId }) => [id, listId],
-    ),
+  const listOf = await listsOfChosen(
+    transaction,
+    wanted.map(({ person }) => person),
+    editor,
   );
   await keepFiles(
     transaction,

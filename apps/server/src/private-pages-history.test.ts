@@ -370,7 +370,7 @@ describe("undoing a page's changes", () => {
       const response = await undo(maker, changeSetId);
       expect(response.statusCode).toBe(409);
       expect(errorOf(response)).toBe(
-        "This has been changed since, so it can no longer be undone",
+        "This has been changed since, so it can no longer be undone.",
       );
     }
   });

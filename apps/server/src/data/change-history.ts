@@ -41,6 +41,7 @@ import {
 } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 import { rejectedField } from "./draft-records.ts";
+import { shownInHistory } from "./discard-parts.ts";
 import { rulesOf } from "./change-set-kinds.ts";
 import { seenSets } from "./gone-sets.ts";
 import { changesOnlyHidden } from "./linked-people.ts";
@@ -450,6 +451,7 @@ async function readBatch(
       madeAt: changeSets.madeAt,
       madeBy: users.name,
       madeAs: roles.name,
+      makerId: changeSets.madeBy,
     })
     .from(changeSets)
     .leftJoin(users, eq(users.id, changeSets.madeBy))
@@ -475,9 +477,9 @@ async function readBatch(
     .orderBy(desc(changeSets.madeAt), desc(changeSets.id))
     .limit(limit + 1);
   const page = sets.slice(0, limit);
-  const rows: StoredChange[] = [];
+  const read: StoredChange[] = [];
   for (const chunk of inChunks(page.map(({ id }) => id))) {
-    rows.push(
+    read.push(
       ...(await database
         .select()
         .from(changes)
@@ -485,6 +487,10 @@ async function readBatch(
         .orderBy(asc(changes.id))),
     );
   }
+  const made = new Set(
+    page.filter(({ makerId }) => makerId === actor.user.id).map(({ id }) => id),
+  );
+  const rows = shownInHistory(read, (changeSetId) => made.has(changeSetId));
   const rule = await readMessageRule(
     database,
     actor,

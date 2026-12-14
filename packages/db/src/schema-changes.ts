@@ -102,6 +102,9 @@ export const changes = fathomSchema.table(
     // Whether a change in a discard leaves its record's draft in place, as taking a fill out of the
     // fill's other drafts does, so it changes the draft rather than ending it.
     keepsDraft: boolean("keeps_draft").notNull().default(false),
+    // Whether a change in a discard took back its maker's own private change, rather than the
+    // submitted draft under it, so undoing the discard puts it back as private.
+    takesBackOwn: boolean("takes_back_own").notNull().default(false),
     // For a change taking back one of its maker's private changes, as giving it up on publishing
     // does, the change it takes back, so each is taken back exactly once; null otherwise.
     takesBack: bigint("takes_back", { mode: "number" }).references(

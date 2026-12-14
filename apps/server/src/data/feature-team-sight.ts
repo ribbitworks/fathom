@@ -27,7 +27,13 @@ import {
   type Recorded,
   tidy,
 } from "./draft-records.ts";
-import { draftStanding, fieldEditorsOf, type Maker } from "./draft-makers.ts";
+import {
+  draftStanding,
+  editorsOf,
+  fieldEditorsOf,
+  type Maker,
+  sharedVersion,
+} from "./draft-makers.ts";
 import {
   daysIn,
   type Everyone,
@@ -213,8 +219,7 @@ export function draftAsSeen(
     Object.entries(daysIn(held)).filter(([personId]) => shown(personId));
   const leadDay = seesDays ? shownDays(team.leadFrom)[0]?.[1] : undefined;
   const hireLeadDay = shownDays(team.hireLeadFrom)[0]?.[1];
-  const fields = draftFields(before, draft);
-  const changed = fields.filter(
+  const changed = draftFields(before, draft).filter(
     (field) =>
       seen(field) &&
       changesWhoIsSeen(field) &&
@@ -225,33 +230,33 @@ export function draftAsSeen(
   // the draft, so it stays listed for them to clear. For others it may hide someone who has not
   // started.
   if (changed.length === 0 && !seesPeople) return {};
+  const valuesIn = (version: Recorded) => ({
+    ...(changed.includes("name") ? { name: String(version.name) } : {}),
+    ...(changed.includes("leadId")
+      ? { leadId: shown(version.leadId) ? version.leadId : null }
+      : {}),
+  });
+  // A rejected draft's reason covers all of it, so is shown only to those who see all of it.
+  const reasonShownOf = (rejected: Draft) => () =>
+    draftFields(before, rejected).every(seen) &&
+    (seesPeople ||
+      !draftHoldsNotStarted(teamToday, drafted(teamToday, rejected), everyone));
   return {
     draft: {
       action: draft.action,
       changed,
-      live:
-        before === undefined
-          ? {}
-          : {
-              ...(changed.includes("name")
-                ? { name: String(before.name) }
-                : {}),
-              ...(changed.includes("leadId")
-                ? { leadId: shown(before.leadId) ? before.leadId : null }
-                : {}),
-            },
+      live: before === undefined ? {} : valuesIn(before),
+      ...sharedVersion(draft, {
+        before,
+        changed,
+        valuesIn,
+        editorsIn: (editors) => editorsOf(editors, changed, (field) => field),
+        maker,
+        reasonShown: reasonShownOf(draft.shared ?? draft),
+      }),
       ...(leadDay === undefined ? {} : { leadDay }),
       ...(hireLeadDay === undefined ? {} : { hireLeadDay }),
-      ...draftStanding(draft, maker, {
-        reasonShown: () =>
-          fields.every(seen) &&
-          (seesPeople ||
-            !draftHoldsNotStarted(
-              teamToday,
-              drafted(teamToday, draft),
-              everyone,
-            )),
-      }),
+      ...draftStanding(draft, maker, { reasonShown: reasonShownOf(draft) }),
       changedBy: fieldEditorsOf(maker, changed),
     },
   };

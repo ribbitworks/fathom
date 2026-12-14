@@ -270,7 +270,7 @@ describe("personal and shared views", () => {
     const refused = await undo(other.cookie, renamed.changeSetId);
     expect(refused.statusCode).toBe(409);
     expect(refused.json()).toEqual({
-      error: "This has been changed since, so it can no longer be undone",
+      error: "This has been changed since, so it can no longer be undone.",
     });
   });
 });

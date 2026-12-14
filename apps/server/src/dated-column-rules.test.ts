@@ -242,7 +242,7 @@ describe("a column that changes over time", () => {
 
     expect([refused.statusCode, errorOf(refused)]).toEqual([
       409,
-      "This has been changed since, so it can no longer be undone",
+      "This has been changed since, so it can no longer be undone.",
     ]);
   });
 

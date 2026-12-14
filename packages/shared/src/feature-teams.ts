@@ -6,7 +6,7 @@
 import { z } from "zod";
 import { addDays, addMonths } from "./cycles.ts";
 import { daySchema, isFirstOfMonth, monthOf, monthSchema } from "./days.ts";
-import { draftActionSchema, draftShape } from "./drafts.ts";
+import { draftActionSchema, draftShape, sharedDraftOf } from "./drafts.ts";
 import { paletteColourSchema } from "./palette.ts";
 import { keyNumberSchema } from "./record-keys.ts";
 
@@ -20,15 +20,19 @@ export const featureTeamLengths = { name: 60 } as const;
 
 const name = z.string().trim().min(1).max(featureTeamLengths.name);
 
+const teamLiveSchema = z.object({
+  name: z.string().optional(),
+  leadId: z.string().nullable().optional(),
+});
+
 // A team's draft, as the reader may see it: whether it adds, changes, or removes the team, the
-// fields it changes, and their live values, which a draft adding the team has none of.
+// fields it changes, and their live values, which a draft adding the team has none of, and the
+// published draft a private one stands over.
 export const featureTeamDraftSchema = z.object({
   action: draftActionSchema,
   changed: z.array(z.string()),
-  live: z.object({
-    name: z.string().optional(),
-    leadId: z.string().nullable().optional(),
-  }),
+  live: teamLiveSchema,
+  shared: sharedDraftOf(teamLiveSchema),
   // The day the draft's change of lead takes effect, for readers who see Personal details, when a
   // person leads live or is made the lead.
   leadDay: daySchema.optional(),

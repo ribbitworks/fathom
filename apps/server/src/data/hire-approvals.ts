@@ -387,7 +387,7 @@ export async function undoHireDrafts(
     }
     if (
       (hire !== undefined &&
-        !(await fitOffered(transaction, columns, [hire]))) ||
+        !(await fitOffered(transaction, columns, [hire], editor))) ||
       !(await managerAllowed(transaction, hire?.managerId, editor)) ||
       (typeof hire?.requisition === "string" &&
         (

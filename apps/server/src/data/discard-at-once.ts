@@ -12,6 +12,8 @@ import {
 import type { Actor } from "../access.ts";
 import { ConflictError } from "../errors.ts";
 import { type ChangeSetId, type Transaction } from "./changes.ts";
+import { lockDrafts } from "./drafts.ts";
+import { takingBackOwn } from "./own-taken-back.ts";
 import { discardRecordDraft } from "./record-decisions.ts";
 import { publishUnpublished, stillPrivateIn } from "./unpublished.ts";
 
@@ -34,8 +36,9 @@ const askedOf = (keys: readonly string[]) =>
 export async function submittedAtOnce(
   transaction: Transaction,
   actor: Actor,
-  changeSetId: string,
+  changeSetId: ChangeSetId,
 ): Promise<void> {
+  if (changeSetId === null) return;
   const keys = keysOf(
     await stillPrivateIn(transaction, actor.user.id, changeSetId),
   );
@@ -74,8 +77,10 @@ export function discardAtOnce(
   discard: (transactor: Transactor) => Promise<ChangeSetId>,
 ): Promise<ChangeSetId> {
   return database.transaction(async (transaction) => {
-    const changeSetId = await discard(transaction);
-    if (changeSetId === null) return null;
+    await lockDrafts(transaction);
+    const changeSetId = await takingBackOwn(transaction, actor.user.id, () =>
+      discard(transaction),
+    );
     try {
       await submittedAtOnce(transaction, actor, changeSetId);
     } catch (error) {

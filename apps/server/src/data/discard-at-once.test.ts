@@ -15,6 +15,10 @@ vi.mock("./unpublished.ts", () => ({
   publishUnpublished: vi.fn(),
 }));
 vi.mock("./record-decisions.ts", () => ({ discardRecordDraft: vi.fn() }));
+vi.mock("./drafts.ts", () => ({ lockDrafts: vi.fn() }));
+vi.mock("./own-taken-back.ts", () => ({
+  takingBackOwn: (_: unknown, __: unknown, discard: () => unknown) => discard(),
+}));
 
 const actor = { user: { id: "u1" } } as Actor;
 const own = {

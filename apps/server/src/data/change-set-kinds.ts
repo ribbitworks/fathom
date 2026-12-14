@@ -28,7 +28,7 @@ interface KindRules {
 }
 
 const decision =
-  "Approving and rejecting drafts cannot be undone; change the draft or the data instead";
+  "Approving and rejecting drafts cannot be undone; change the draft or the data instead.";
 
 export const changeSetKinds: Record<ChangeSetKind, KindRules> = {
   edit: {
@@ -97,7 +97,7 @@ export const changeSetKinds: Record<ChangeSetKind, KindRules> = {
     publishedNext: false,
     endsOpen: false,
     undoRefused:
-      "Changes withdrawn because their record is gone can't be undone",
+      "Changes withdrawn because their record is gone can't be undone.",
     resetsMakers: false,
     changesDraft: true,
     undoneBy: "puttingBack",
@@ -108,7 +108,7 @@ export const changeSetKinds: Record<ChangeSetKind, KindRules> = {
     publishedNext: false,
     endsOpen: false,
     undoRefused:
-      "Keeping the other change's value can't be undone; change the draft instead",
+      "Keeping the other change's value can't be undone; change the draft instead.",
     resetsMakers: false,
     changesDraft: true,
     undoneBy: "puttingBack",
@@ -130,7 +130,7 @@ export const changeSetKinds: Record<ChangeSetKind, KindRules> = {
     publishedNext: true,
     endsOpen: false,
     undoRefused:
-      "A rejected change given back can't be undone; change or discard it instead",
+      "A rejected change given back can't be undone; change or discard it instead.",
     resetsMakers: false,
     changesDraft: true,
     undoneBy: "puttingBack",

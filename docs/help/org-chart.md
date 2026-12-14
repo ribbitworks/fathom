@@ -105,7 +105,7 @@ Then give the team its features and activities, and allocate people to them.
 
 To remove a feature team, select **Remove feature team** at the foot of its panel.
 
-The foot of the panel also has **Discard private change** while the team has your private change, **Discard draft…** while it has a draft you changed, and **Resubmit** for a rejected draft that couldn't go back to its maker, such as one whose maker's account was deactivated.
+The foot of the panel also has **Discard private change** while the team has only your private change, **Discard draft…** while it has a submitted draft you changed, which asks first, since others see it go, and **Resubmit** for a rejected draft that couldn't go back to its maker, such as one whose maker's account was deactivated.
 
 You're done when the change shows in the team's panel. A change of colour applies straight away; any other change is a draft until it's approved.
 
