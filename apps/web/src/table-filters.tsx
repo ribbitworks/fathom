@@ -20,7 +20,13 @@ import {
   numberProblemWords,
   typedNumber,
 } from "@fathom/shared";
-import { type ReactNode, useId, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { DayInput } from "./day-input.tsx";
 import { Icon } from "./icons.tsx";
 import {
@@ -363,6 +369,19 @@ function NumberBound({
   );
 }
 
+// The width something has as it first draws, kept after, so a list narrowed by typing stays put
+// rather than its edge following its longest choice.
+function useOpenedWidth<Element extends HTMLElement>() {
+  const ref = useRef<Element>(null);
+  const [width, setWidth] = useState<number>();
+  useLayoutEffect(() => {
+    const drawn = ref.current?.getBoundingClientRect().width ?? 0;
+    // Nothing is kept while it isn't drawn yet, as in a list hidden as it opens.
+    if (width === undefined && drawn > 0) setWidth(drawn);
+  }, [width]);
+  return { ref, style: width === undefined ? undefined : { width } };
+}
+
 // The choices to show, offered ones first, then retired ones under their own heading.
 function ChoiceFilter({
   column,
@@ -377,6 +396,8 @@ function ChoiceFilter({
 }) {
   const [narrow, setNarrow] = useState("");
   const retiredId = useId();
+  const { ref: openedRef, style: openedStyle } =
+    useOpenedWidth<HTMLDivElement>();
   const picked = filter.any ?? [];
   const shown = column.choices.filter((choice) =>
     folded(choice.label).includes(folded(narrow.trim())),
@@ -408,7 +429,12 @@ function ChoiceFilter({
     />
   );
   return (
-    <Stack gap="xs" className={recordTableClasses.choiceFilter}>
+    <Stack
+      gap="xs"
+      className={recordTableClasses.choiceFilter}
+      ref={openedRef}
+      style={openedStyle}
+    >
       {many && (
         <TextInput
           aria-label={`Narrow ${column.label}${column.kind === "record" ? "" : " choices"}`}
