@@ -11,6 +11,7 @@ import {
   mayDateLineChange,
   mayDateChange,
   type Person,
+  seesPeopleOverTime,
 } from "@fathom/shared";
 import { Alert, Anchor, Box, Button, Group, Loader, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
@@ -458,6 +459,7 @@ export function OrgChartPage({
                             teams={featureView ? "feature-teams" : "reporting"}
                             show={show}
                             showDates={showDates}
+                            showReportingSince={seesPeopleOverTime(access)}
                             narrow={narrow}
                             elsewhere={(person) => (
                               <Anchor

@@ -21,6 +21,7 @@ import {
   recordsReads,
   seesEmployment,
   seesField,
+  seesPeopleOverTime,
   takenBack,
 } from "@fathom/shared";
 import { eq } from "drizzle-orm";
@@ -28,7 +29,6 @@ import {
   type Actor,
   holdsAnyPermission,
   requireView,
-  seesPeopleOverTime,
   seesSensitivity,
 } from "../access.ts";
 import { type Draft, drafted, type Recorded } from "./draft-records.ts";

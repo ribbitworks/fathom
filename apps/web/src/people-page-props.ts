@@ -35,6 +35,8 @@ export type PeoplePageProps = TableModeProps & {
   approves?: readonly DecidedKind[];
   canEditColumns: boolean;
   showDates: boolean;
+  // Whether the user is sent the day each person's manager is theirs from.
+  showReportingSince: boolean;
   // Whether the user is sent the hiring plan: planned hires' target dates, drafts and history.
   seesHiringPlan: boolean;
   view: View;

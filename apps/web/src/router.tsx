@@ -22,6 +22,7 @@ import {
   personLengths,
   seesEmployment,
   seesHiringPlan,
+  seesPeopleOverTime,
   seesView,
   privateViewTable,
   sharesViews,
@@ -483,6 +484,7 @@ const peopleRoute = createRoute({
             : undefined
         }
         showDates={seesEmployment(access)}
+        showReportingSince={seesPeopleOverTime(access)}
         seesHiringPlan={seesHiringPlan(access)}
         {...viewProps(
           { ...search, day: asked },

@@ -19,8 +19,6 @@ import {
   editsClass,
   roleSchema,
   seesClass,
-  seesEmployment,
-  seesField,
   seesHiringPlan,
   startingRoles,
   tierSchema,
@@ -154,10 +152,6 @@ export const seesSensitivity = (
   actor: Actor,
   sensitivity: Sensitivity,
 ): boolean => accessOf(sensitivity).sees(actor);
-
-// Whether the actor sees people's employment and their past managers, as the org chart draws them.
-export const seesPeopleOverTime = (actor: Actor): boolean =>
-  seesEmployment(actor) && seesField(actor, "managerHistory");
 
 // Refuses changing a built-in detail to an actor who cannot see and change its class.
 export function requireFieldEdit(actor: Actor, field: ClassifiedField): void {

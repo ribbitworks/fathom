@@ -119,6 +119,7 @@ export function Table({
         canEdit={false}
         canEditColumns={false}
         showDates={showDates}
+        showReportingSince={showDates}
         seesHiringPlan={showDates}
         view={view}
         onView={(next) => {
