@@ -180,7 +180,7 @@ export async function moveAllocationsOnFill(
     return theirs === undefined ? [] : [{ row, theirs }];
   });
   const alone = rows.filter((row) => !merged.some((one) => one.row === row));
-  const moved = { personId, plannedHireId: null };
+  const moved = { personId, plannedHireId: null, filledFromHireId: hireId };
   const made: Change[] = [];
   if (alone.length > 0) {
     await transaction
@@ -217,7 +217,7 @@ export async function moveAllocationsOnFill(
     // Each allocation it adds to takes its own months.
     await transaction
       .update(allocations)
-      .set({ months })
+      .set({ months, filledFromHireId: hireId })
       .where(eq(allocations.id, theirs.id));
     made.push(
       ...changesBetween(

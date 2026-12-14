@@ -15,7 +15,7 @@ import {
   membershipsFromAllocations,
   type WorkedOutMembership,
 } from "@fathom/shared";
-import { and, eq, inArray, or, type SQL, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, or, type SQL, sql } from "drizzle-orm";
 
 // Someone joining or leaving a team from a day, with whether they are a person or a planned hire.
 export interface Membership extends WorkedOutMembership {
@@ -27,24 +27,31 @@ const teamOfWork = sql<
   string | null
 >`coalesce(${features.featureTeamId}, ${activities.featureTeamId})`;
 
-// The records of joining and leaving teams that the approved allocations make, earliest first: of
-// the teams given, or of the people and planned hires given, or of everyone.
-export async function readMemberships(
+type Only = { teams?: readonly string[]; members?: readonly string[] };
+
+interface AllocationRow {
+  personId: string | null;
+  plannedHireId: string | null;
+  filledFromHireId: string | null;
+  teamId: string | null;
+  months: AllocationMonths;
+}
+
+// The approved allocations to work on a team: of the teams given, or of the people and planned hires
+// given, or of everyone.
+async function readAllocationRows(
   reader: Reader,
-  only: { teams?: readonly string[]; members?: readonly string[] } = {},
-): Promise<Membership[]> {
-  const rows: {
-    personId: string | null;
-    plannedHireId: string | null;
-    teamId: string | null;
-    months: AllocationMonths;
-  }[] = [];
+  only: Only,
+  which?: SQL,
+): Promise<AllocationRow[]> {
+  const rows: AllocationRow[] = [];
   const read = async (where?: SQL) => {
     rows.push(
       ...(await reader
         .select({
           personId: allocations.personId,
           plannedHireId: allocations.plannedHireId,
+          filledFromHireId: allocations.filledFromHireId,
           teamId: teamOfWork,
           months: allocations.months,
         })
@@ -52,7 +59,7 @@ export async function readMemberships(
         .leftJoin(features, eq(features.id, allocations.featureId))
         .leftJoin(activities, eq(activities.id, allocations.activityId))
         // Work on no team makes no membership, so it isn't sent.
-        .where(and(sql`${teamOfWork} is not null`, where))),
+        .where(and(sql`${teamOfWork} is not null`, which, where))),
     );
   };
   if (only.teams !== undefined) {
@@ -76,6 +83,16 @@ export async function readMemberships(
   } else {
     await read();
   }
+  return rows;
+}
+
+// The records of joining and leaving teams that the approved allocations make, earliest first: of
+// the teams given, or of the people and planned hires given, or of everyone.
+export async function readMemberships(
+  reader: Reader,
+  only: Only = {},
+): Promise<Membership[]> {
+  const rows = await readAllocationRows(reader, only);
   const hires = new Set(
     rows.flatMap(({ plannedHireId }) => plannedHireId ?? []),
   );
@@ -89,5 +106,38 @@ export async function readMemberships(
     ...record,
     personId: hires.has(record.memberId) ? null : record.memberId,
     plannedHireId: hires.has(record.memberId) ? record.memberId : null,
+  }));
+}
+
+// A planned hire joining or leaving a team through the allocations its fill moved to its person.
+export interface StandIn extends WorkedOutMembership {
+  filledBy: string;
+}
+
+// The records of joining and leaving teams that the allocations fills moved would make for their
+// hires, earliest first, of the teams given or of everyone, so a reader not shown a person yet to
+// start can be shown the hire in their place.
+export async function readStandIns(
+  reader: Reader,
+  only: Pick<Only, "teams"> = {},
+): Promise<StandIn[]> {
+  const fillers = new Map<string, string>();
+  const moved = (
+    await readAllocationRows(
+      reader,
+      only,
+      and(
+        isNotNull(allocations.filledFromHireId),
+        isNotNull(allocations.personId),
+      ),
+    )
+  ).flatMap(({ personId, filledFromHireId, teamId, months }) => {
+    if (personId === null || filledFromHireId === null) return [];
+    fillers.set(filledFromHireId, personId);
+    return [{ memberId: filledFromHireId, teamId, months }];
+  });
+  return membershipsFromAllocations(moved).map((record) => ({
+    ...record,
+    filledBy: fillers.get(record.memberId) as string,
   }));
 }

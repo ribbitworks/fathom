@@ -271,83 +271,86 @@ describe("those on a team whom a reader sees", () => {
     everyone,
     shown: seenBy(everyone, seesPersonal),
   });
+  const standing = (filledBy: string) => [{ hireId: hire, filledBy }];
 
   it.each([
     [
-      "the hire in place of someone not started, without Personal data",
+      "the hire in place of someone not started, to a reader not shown them",
       [member, starter],
-      new Map([[starter, [hire]]]),
+      standing(starter),
       false,
       [hire, member],
     ],
     [
-      "someone not started, with Personal data",
+      "someone not started, to a reader shown them",
       [starter],
-      new Map([[starter, [hire]]]),
+      standing(starter),
       true,
       [starter],
     ],
     [
+      "no hire in place of someone who has started",
+      [member],
+      standing(member),
+      false,
+      [member],
+    ],
+    [
       "no hire in place of someone who has left",
-      [leaver],
-      new Map([[leaver, [hire]]]),
+      [],
+      standing(leaver),
       false,
       [],
     ],
     [
-      "the hire once, on the team and in place of its person",
+      "the hire once, on the team itself and standing in",
       [hire, starter],
-      new Map([[starter, [hire]]]),
+      standing(starter),
       false,
       [hire],
     ],
     [
-      "no one in place of someone not started who fills no hire",
-      [starter],
-      new Map<string, string[]>(),
-      false,
+      "only those shown, with no hire standing in",
+      [member, starter],
       [],
+      false,
+      [member],
     ],
-  ])("is %s", (_, onTeam, hiresFilledBy, seesPersonal, seen) => {
-    expect(membersSeen(onTeam, sight(seesPersonal), hiresFilledBy)).toEqual(
-      seen,
-    );
+  ])("is %s", (_, onTeam, standingIn, seesPersonal, seen) => {
+    expect(membersSeen(onTeam, standingIn, sight(seesPersonal))).toEqual(seen);
   });
 });
 
 describe("the day a planned hire joined a team", () => {
-  const days = new Map([
-    [hire, "2026-05-01"],
-    [starter, "2026-07-01"],
-  ]);
+  const standingIn = [{ hireId: hire, from: "2026-07-01" }];
 
   it.each([
     [
       "its own, when on the team itself",
-      days,
-      new Map([[hire, starter]]),
+      new Map([[hire, "2026-05-01"]]),
+      standingIn,
       "2026-05-01",
     ],
     [
-      "its person's, standing in for them",
-      new Map([[starter, "2026-07-01"]]),
-      new Map([[hire, starter]]),
+      "the day it stood in from, standing in for its person",
+      new Map<string, string>(),
+      standingIn,
       "2026-07-01",
     ],
     [
-      "none, when unfilled and not on the team",
+      "none, when on the team neither way",
       new Map<string, string>(),
-      new Map<string, string>(),
+      [],
       undefined,
     ],
     [
-      "none, for a team with no days",
+      "the day it stood in from, for a team with no days",
       undefined,
-      new Map([[hire, starter]]),
-      undefined,
+      standingIn,
+      "2026-07-01",
     ],
-  ])("is %s", (_, onTeam, fillerOf, day) => {
-    expect(hireDayOn(hire, onTeam, fillerOf)).toBe(day);
+  ])("is %s", (_, days, standing, day) => {
+    expect(hireDayOn(hire, days, standing)).toBe(day);
   });
 });
 
@@ -599,10 +602,32 @@ describe("a planned hire as a team's details name it", () => {
       "2100-01-01",
     ],
   ])("shows it not yet filled to %s", (_, filler, access, day) => {
+    const filled = {
+      ...open,
+      filledBy: filler,
+      firstDay: "2099-01-01",
+      unfilled: { expected: "2027-03", undated: true as const },
+    };
+    expect(hireOnTeamSeen(filled, naming, seenBy(access, day)).hire).toEqual({
+      keyNumber: 9,
+      expected: "2027-03",
+      undated: true,
+    });
+  });
+
+  it("gives the month its person starts to a reader told who fills it", () => {
+    const filled = {
+      ...open,
+      filledBy: starter,
+      firstDay: "2099-01-01",
+      unfilled: { expected: "2027-03", undated: true as const },
+    };
     expect(
-      hireOnTeamSeen({ ...open, filledBy: filler }, naming, seenBy(access, day))
-        .hire,
-    ).toEqual({ keyNumber: 9, expected: "2027-03" });
+      hireOnTeamSeen(filled, naming, seenBy(workforceAdministrator)).hire,
+    ).toMatchObject({ expected: "2099-01" });
+    expect(
+      hireOnTeamSeen(filled, naming, seenBy(workforceAdministrator)).hire,
+    ).not.toHaveProperty("undated");
   });
 });
 

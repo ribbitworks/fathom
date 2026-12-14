@@ -30,7 +30,6 @@ import { NotFoundError } from "../errors.ts";
 import type { Transaction } from "./changes.ts";
 import { readMemberships } from "./feature-team-memberships.ts";
 import { readLeadsOfTeamsLedBy } from "./feature-team-reads.ts";
-import { readFillsBy } from "./hire-reads.ts";
 import { ledTeamMembers, reportsOf } from "./manager-timeline.ts";
 import {
   leadingDays,
@@ -334,7 +333,10 @@ async function fillsOf(
   timeZone: string,
 ): Promise<Map<string, TimelineSources["fills"]>> {
   if (!seesHiringPlan(actor)) return new Map();
-  const hires = await readFillsBy(reader, ids);
+  const hires = await reader
+    .select({ id: plannedHires.id, filledBy: plannedHires.filledBy })
+    .from(plannedHires)
+    .where(inArray(plannedHires.filledBy, [...ids]));
   if (hires.length === 0) return new Map();
   const hireIds = hires.map(({ id }) => id);
   const filledBy = new Map(hires.map(({ id, filledBy: by }) => [id, by]));

@@ -34,7 +34,7 @@ import {
 import { type Draft, drafted, type Recorded } from "./draft-records.ts";
 import { readPersonDrafts } from "./drafts.ts";
 import { showsFillsAbovePersonal } from "./feature-team-sight.ts";
-import { expectedMonth, undatedMark, hireIdOf } from "./hire-fields.ts";
+import { expectedShown, hireIdOf } from "./hire-fields.ts";
 import { readHireDrafts, readLiveHires } from "./hire-reads.ts";
 import {
   type ChartRecord,
@@ -451,14 +451,11 @@ function placeholderOf(
       positionId,
       position,
       managerId: managerShown(text(hire.managerId)),
-      expected: expectedMonth(
+      ...expectedShown(
         { fillerStart: fillerStart ?? null, targetDate: text(hire.targetDate) },
         today,
+        reader.seesPersonal,
       ),
-      ...undatedMark({
-        fillerStart: fillerStart ?? null,
-        targetDate: text(hire.targetDate),
-      }),
     };
     return { record, place: hireCardPlace({ filledBy, fillerStart }, reader) };
   };

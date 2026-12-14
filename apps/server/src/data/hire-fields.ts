@@ -50,6 +50,18 @@ export const undatedMark = ({
 }): { undated?: true } =>
   fillerStart === null && targetDate === null ? { undated: true } : {};
 
+// The month a planned hire is expected, and whether a date gives it, as a reader is shown it: from
+// its person's start date only to a reader who sees start dates, since to any other the hire is not
+// yet filled.
+export function expectedShown(
+  hire: { fillerStart: string | null; targetDate: string | null },
+  today: string,
+  seesStart: boolean,
+): { expected: string; undated?: true } {
+  const shown = { ...hire, fillerStart: seesStart ? hire.fillerStart : null };
+  return { expected: expectedMonth(shown, today), ...undatedMark(shown) };
+}
+
 const hireFields = [
   "name",
   "requisition",

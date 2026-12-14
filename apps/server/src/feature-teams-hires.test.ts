@@ -7,9 +7,12 @@
 
 import { featureTeamLeads, plannedHires } from "@fathom/db";
 import {
+  addDays,
   type ChangeHistory,
   type FeatureTeam,
+  type Hire,
   monthOf,
+  type OrgChartPerson,
   type Person,
   type Role,
   roleSchema,
@@ -19,7 +22,7 @@ import {
 } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { errorOf, ok } from "./test-app.ts";
+import { builtInChoice, errorOf, ok, type User } from "./test-app.ts";
 import {
   test,
   editor,
@@ -502,44 +505,100 @@ describe("removing a planned hire on a team", () => {
 });
 
 describe("a filled planned hire whose person hasn't started", () => {
-  // A hire filled by someone starting later, on a team through the allocations its fill moved to
-  // them, as approving the fill leaves it.
-  const filledOnTeam = async () => {
-    const hire = await plannedHire({ name: "Fictional Filled Hire" });
-    const starter = await person({ startDate: "2026-08-03" });
-    await test.connection
-      .update(plannedHires)
-      .set({ filledBy: starter })
-      .where(eq(plannedHires.id, hire));
-    const id = await liveTeam();
-    await onTeam(id, { personId: starter });
-    return { hire, starter, id };
-  };
+  // A hire on one team, filled by someone starting later who is on another team of their own, with
+  // the fill approved, so its allocations move to them.
+  async function filledOnTeam() {
+    const hire = await plannedHire({
+      name: "Fictional Filled Hire",
+      targetDate: null,
+      stateId: await builtInChoice(test.connection, "hiring-states", "open"),
+    });
+    const starter = await person({ startDate: addDays(today, 40) });
+    const hiresTeam = await liveTeam();
+    const ownTeam = await liveTeam();
+    await onTeam(hiresTeam, { plannedHireId: hire });
+    await onTeam(ownTeam, { personId: starter });
+    const fill = async () => {
+      await ok(
+        await send(editor, "POST", `/api/planned-hires/${hire}/fill`, {
+          by: "existing person",
+          personId: starter,
+        }),
+      );
+      await ok(await approveHire(hire));
+    };
+    return { hire, starter, hiresTeam, ownTeam, fill };
+  }
 
-  it("stays on its teams, unfilled, in place of its person, to a reader without Personal details", async () => {
-    const { hire, starter, id } = await filledOnTeam();
+  // What a reader is sent of the two teams and of the hire's People row.
+  async function seenBy(
+    who: User,
+    { hire, hiresTeam, ownTeam }: Awaited<ReturnType<typeof filledOnTeam>>,
+  ) {
+    const teamOf = async (id: string) => {
+      const team = await teamSeen(id, who);
+      return {
+        members: team?.members,
+        names: team?.names,
+        hires: team?.hires,
+        hiresFrom: team?.hiresFrom,
+      };
+    };
+    const { people } = await ok<{ people: Person[] }>(
+      await send(who, "GET", "/api/people"),
+    );
+    const { hires } = await ok<{ hires: Hire[] }>(
+      await send(who, "GET", "/api/planned-hires"),
+    );
+    const chart = await ok<{ people: OrgChartPerson[] }>(
+      await send(who, "GET", "/api/org-chart"),
+    );
+    const row = hires.find((one) => one.id === hire);
+    const card = chart.people.find((one) => one.id === hire);
+    return {
+      hiresTeam: await teamOf(hiresTeam),
+      ownTeam: await teamOf(ownTeam),
+      teams: people
+        .find((one) => one.id === hire)
+        ?.featureTeams?.map(({ id }) => id),
+      row: { expected: row?.expected, undated: row?.undated },
+      card: card?.planned,
+    };
+  }
 
-    const hidden = await teamSeen(id, planner);
-    const seen = await teamSeen(id, editor);
+  it("leaves a reader not seeing people sent the same teams and Expected month as before the fill", async () => {
+    // Given a hire on a team, and the starter who will fill it on another
+    const filling = await filledOnTeam();
+    const before = await seenBy(planner, filling);
 
-    expect(hidden?.members).toEqual([hire]);
-    expect(hidden?.names).toEqual({ [hire]: "Fictional Filled Hire" });
-    expect(hidden?.hires?.[hire]).not.toHaveProperty("filledBy");
-    expect(hidden?.hiresFrom).toEqual({ [hire]: "2026-06-01" });
-    expect(seen?.members).toEqual([starter]);
+    // When the fill is approved
+    await filling.fill();
+
+    // Then that reader is sent the hire on its own team alone, unfilled, with no target date, as before
+    expect(await seenBy(planner, filling)).toEqual(before);
+    expect(before.hiresTeam.members).toEqual([filling.hire]);
+    expect(before.ownTeam.members).toEqual([]);
+    expect(before.teams).toEqual([filling.hiresTeam]);
+    expect(before.row).toEqual({ expected: monthOf(today), undated: true });
+    expect(before.card).toMatchObject({
+      expected: monthOf(today),
+      undated: true,
+    });
   });
 
-  it("keeps its teams in its People row to a reader without Personal details", async () => {
-    const { hire, id } = await filledOnTeam();
+  it.each([
+    ["the Workforce Administrator", () => editor],
+    ["a reader of the chart with Personal details", () => chartOnly],
+  ])("shows %s its person on both teams in its place", async (_, who) => {
+    const filling = await filledOnTeam();
 
-    const { people } = await ok<{ people: Person[] }>(
-      await send(planner, "GET", "/api/people"),
-    );
+    await filling.fill();
 
-    expect(
-      people
-        .find((row) => row.id === hire)
-        ?.featureTeams?.map(({ id: one }) => one),
-    ).toEqual([id]);
+    expect((await teamSeen(filling.hiresTeam, who()))?.members).toEqual([
+      filling.starter,
+    ]);
+    expect((await teamSeen(filling.ownTeam, who()))?.members).toEqual([
+      filling.starter,
+    ]);
   });
 });
