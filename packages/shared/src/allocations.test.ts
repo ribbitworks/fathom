@@ -6,6 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  addedMonths,
   allocationChangeSchema,
   allocationMonthsSchema,
   allocatedTotal,
@@ -111,6 +112,23 @@ describe("withChange", () => {
         { percentage: 50, from: "2027-03", to: "2027-04" },
       ),
     ).toEqual({ "2027-01": 50 });
+  });
+});
+
+describe("addedMonths", () => {
+  it("adds the percentages in force month by month, keeping a sum not offered", () => {
+    expect(
+      addedMonths(
+        { "2031-01": 25, "2031-04": null },
+        { "2031-03": 10, "2031-06": null },
+      ),
+    ).toEqual({ "2031-01": 25, "2031-03": 35, "2031-04": 10, "2031-06": null });
+  });
+
+  it("holds a month at most whole", () => {
+    expect(addedMonths({ "2031-01": 75 }, { "2031-01": 50 })).toEqual({
+      "2031-01": 100,
+    });
   });
 });
 

@@ -4,7 +4,11 @@
 // to them. Part of the data access layer.
 
 import { lockHireDiscussion, moveHireDiscussion } from "./message-changes.ts";
-import { refuseFillingAllocated, removeAllocationsOf } from "./allocations.ts";
+import {
+  moveAllocationsOnFill,
+  refuseFillingInAllocationDrafts,
+  removeAllocationsOf,
+} from "./allocation-moves.ts";
 import {
   carryLeadsOnFill,
   refuseFillingInTeamDrafts,
@@ -173,11 +177,17 @@ export async function approveHiresIn(
       removed.push(id);
       continue;
     }
-    // Whoever fills it may have been given an end date that has passed since the fill was drafted,
-    // and the hire allocations since, which filling can't move yet. Its teams and leads go to them.
+    // Whoever fills it may have been given an end date that has passed since the fill was drafted.
+    // The hire's allocations and leads go to them.
     const filling = unfilled(before ?? {}) ? text(hire.filledBy) : null;
     if (filling !== null) {
-      await refuseFillingAllocated(transaction, id);
+      await refuseFillingInAllocationDrafts(
+        transaction,
+        actor,
+        id,
+        filling,
+        undefined,
+      );
       await refuseFillingInTeamDrafts(transaction, id, today, undefined);
       const [filler] = await transaction
         .select({
@@ -198,6 +208,7 @@ export async function approveHiresIn(
       }
       made.push(
         ...(await carryLeadsOnFill(transaction, actor, id, filler, today)),
+        ...(await moveAllocationsOnFill(transaction, id, filler.id)),
       );
     }
     // The state may have come to mean Hired or Left since the draft was made.

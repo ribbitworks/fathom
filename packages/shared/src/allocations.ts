@@ -114,6 +114,24 @@ export function withChange(
   );
 }
 
+// Two allocations to the same work as one, as filling a planned hire makes them: their percentages
+// added month by month, up to a whole month.
+export function addedMonths(
+  one: AllocationMonths,
+  other: AllocationMonths,
+): AllocationMonths {
+  const starts = [...new Set([...Object.keys(one), ...Object.keys(other)])];
+  return tidiedMonths(
+    Object.fromEntries(
+      starts.map((month) => {
+        const sum =
+          (percentageIn(one, month) ?? 0) + (percentageIn(other, month) ?? 0);
+        return [month, sum === 0 ? null : Math.min(sum, wholeMonth)];
+      }),
+    ),
+  );
+}
+
 // A run of months, with no last month when it runs on, and the percentage in force through it.
 export interface MonthSpan {
   from: string;

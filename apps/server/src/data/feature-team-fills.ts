@@ -11,6 +11,7 @@ import {
   type Reader,
 } from "@fathom/db";
 import {
+  beforeFilling,
   byName,
   bySubject,
   type Carried,
@@ -35,8 +36,7 @@ import {
 import { leadsAfterEnd, teamDraftsBlockingFill } from "./feature-team-rules.ts";
 import { teamChanges } from "./feature-teams.ts";
 
-export const inTeamDraftRefusal =
-  "A draft of a feature team this planned hire leads, or one making it a lead, is waiting. Approve or discard it before filling the hire.";
+export const inTeamDraftRefusal = `A draft of a feature team this planned hire leads, or one making it a lead, is waiting. ${beforeFilling(1)}`;
 
 // A team's lead record, naming a person, a planned hire, or no lead.
 interface LeadRecord {

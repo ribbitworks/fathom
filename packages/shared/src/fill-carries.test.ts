@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Unit tests for what filling a planned hire carries to its person: the feature teams it leads, today
-// or later.
+// or later, and its allocations, with the drafts of them a fill waits on.
 
 import { describe, expect, it } from "vitest";
 import {
+  allocationDraftsBlockingFill,
+  type AllocationOnFill,
   carriedByFill,
   carriedOnFill,
   ledByFill,
+  heldAllocationsRefusal,
   leadsTodayOrLater,
 } from "./fill-carries.ts";
 
@@ -274,5 +277,135 @@ describe("the teams a fill has its person lead", () => {
         carriedByFill({ leads: [] }, { id: person, startDate: start }, today),
       ),
     ]).toEqual([]);
+  });
+});
+
+describe("allocationDraftsBlockingFill", () => {
+  const hire = "hire-1";
+  const allocation = (
+    id: string,
+    of: Partial<AllocationOnFill>,
+  ): AllocationOnFill => ({
+    id,
+    personId: null,
+    plannedHireId: null,
+    featureId: null,
+    activityId: null,
+    ...of,
+  });
+  const hireOn = allocation("hire-on-feature", {
+    plannedHireId: hire,
+    featureId: "feature-1",
+  });
+
+  it.each<[string, AllocationOnFill, boolean]>([
+    ["the hire's", hireOn, true],
+    [
+      "the hire's, drafted to be added",
+      allocation("added", { plannedHireId: hire, activityId: "activity-1" }),
+      true,
+    ],
+    [
+      "the person's on the hire's feature",
+      allocation("same", { personId: person, featureId: "feature-1" }),
+      true,
+    ],
+    [
+      "the person's on another feature",
+      allocation("other", { personId: person, featureId: "feature-2" }),
+      false,
+    ],
+    [
+      "the person's on an activity the hire isn't on",
+      allocation("activity", { personId: person, activityId: "activity-2" }),
+      false,
+    ],
+    [
+      "someone else's on the hire's feature",
+      allocation("else", { personId: "someone-else", featureId: "feature-1" }),
+      false,
+    ],
+    [
+      "another hire's",
+      allocation("hire-2", { plannedHireId: "hire-2", featureId: "feature-1" }),
+      false,
+    ],
+  ])("judges a draft of %s", (_, drafted, blocks) => {
+    expect(
+      allocationDraftsBlockingFill([drafted], [hireOn], hire, person),
+    ).toEqual(blocks ? [drafted.id] : []);
+  });
+
+  it("holds a draft of the person's on work the hire's draft adds", () => {
+    const added = allocation("added", {
+      plannedHireId: hire,
+      featureId: "feature-3",
+    });
+    const theirs = allocation("theirs", {
+      personId: person,
+      featureId: "feature-3",
+    });
+
+    expect(
+      allocationDraftsBlockingFill([added, theirs], [], hire, person),
+    ).toEqual(["added", "theirs"]);
+  });
+
+  it("holds a draft of the person's on an activity the hire is on", () => {
+    const hireOnActivity = allocation("hire-on-activity", {
+      plannedHireId: hire,
+      activityId: "activity-1",
+    });
+    const theirs = allocation("theirs", {
+      personId: person,
+      activityId: "activity-1",
+    });
+
+    expect(
+      allocationDraftsBlockingFill([theirs], [hireOnActivity], hire, person),
+    ).toEqual(["theirs"]);
+  });
+
+  it("judges no person's drafts for a new person", () => {
+    const theirs = allocation("theirs", {
+      personId: person,
+      featureId: "feature-1",
+    });
+
+    expect(
+      allocationDraftsBlockingFill([theirs], [hireOn], hire, null),
+    ).toEqual([]);
+  });
+});
+
+describe("heldAllocationsRefusal", () => {
+  it.each<[(string | null)[], number, string]>([
+    [
+      [],
+      1,
+      "A draft of allocations this fill changes is waiting. Approve or discard it before filling the hire.",
+    ],
+    [
+      [],
+      2,
+      "Drafts of allocations this fill changes are waiting. Approve or discard them before filling the hire.",
+    ],
+    [
+      ["Ana Fictional"],
+      1,
+      "Ana Fictional has a draft of allocations this fill changes. Approve or discard it before filling the hire.",
+    ],
+    [
+      ["Ana Fictional"],
+      2,
+      "Ana Fictional has drafts of allocations this fill changes. Approve or discard them before filling the hire.",
+    ],
+    [
+      ["Bo Sample", null, "Ana Fictional", "Bo Sample"],
+      2,
+      "Ana Fictional and Bo Sample have drafts of allocations this fill changes. Approve or discard them before filling the hire.",
+    ],
+  ])("names %j for %d drafts", (makers, drafts, words) => {
+    expect(heldAllocationsRefusal(makers, drafts)).toBe(words);
   });
 });

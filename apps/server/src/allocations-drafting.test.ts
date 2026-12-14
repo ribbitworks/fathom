@@ -199,50 +199,6 @@ describe("allocating", () => {
     expect(errorOf(response)).toBe("This planned hire can't be allocated yet");
   });
 
-  it("refuses filling a planned hire with allocations, which filling can't move yet", async () => {
-    const plannedHireId = await addHire();
-    await changed({
-      plannedHireId,
-      featureId: await addFeature(),
-      percentage: 50,
-      from: month(0),
-    });
-    const response = await test.request(
-      director.cookie,
-      "POST",
-      `/api/planned-hires/${plannedHireId}/fill`,
-      { by: "existing person", personId: await addPerson() },
-    );
-    expect(response.statusCode).toBe(409);
-    expect(errorOf(response)).toBe(
-      "This planned hire has allocations, which filling it can't move yet. Remove them first.",
-    );
-  });
-
-  it("refuses approving a fill once the planned hire has been allocated", async () => {
-    const plannedHireId = await addHire();
-    const filling = await test.request(
-      director.cookie,
-      "POST",
-      `/api/planned-hires/${plannedHireId}/fill`,
-      { by: "existing person", personId: await addPerson() },
-    );
-    expect(filling.statusCode, filling.body).toBe(200);
-    await changed({
-      plannedHireId,
-      featureId: await addFeature(),
-      percentage: 50,
-      from: month(0),
-    });
-    const response = await test.request(
-      director.cookie,
-      "POST",
-      "/api/drafts/approval",
-      { plannedHires: [plannedHireId] },
-    );
-    expect(response.statusCode).toBe(409);
-  });
-
   it.each([
     ["person", { personId: randomUUID() }],
     ["planned hire", { plannedHireId: randomUUID() }],

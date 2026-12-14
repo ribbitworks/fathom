@@ -43,7 +43,7 @@ See [People](people.md#change-a-person).
 1. Tick the box in the table's heading, to tick all your changes.
 1. Select **Submit** at the right of the page's heading, and approve the draft.
 
-If the hire has allocations, remove them first, since Fathom doesn't move them to the person. Its feature teams do move: the form lists them under **Feature teams** and **Leads**. See [People](people.md#fill-a-planned-hire).
+Once the fill is approved, the hire's allocations move to the person, and with them its feature teams. The teams it leads move too: the form lists them under **Leads**. See [People](people.md#fill-a-planned-hire).
 
 ## Keep People Current
 

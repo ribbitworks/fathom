@@ -3,7 +3,7 @@
 // Filling planned hires: one draft spread over the hire, the person who fills it, and the hires
 // that report to it. Part of the data access layer.
 
-import { refuseFillingAllocated } from "./allocations.ts";
+import { refuseFillingInAllocationDrafts } from "./allocation-moves.ts";
 import {
   type Database,
   privateChanges,
@@ -350,7 +350,13 @@ export async function fillHire(
   return database.transaction(async (transaction) => {
     await lockDrafts(transaction);
     const { before, hire } = await fillableHire(transaction, actor, hireId);
-    await refuseFillingAllocated(transaction, hireId);
+    await refuseFillingInAllocationDrafts(
+      transaction,
+      actor,
+      hireId,
+      fill.by === "existing person" ? fill.personId : null,
+      actor.user.id,
+    );
     await refuseFillingInTeamDrafts(transaction, hireId, today, actor.user.id);
     // Someone already in Fathom given no manager keeps the one they have; a new person needs one.
     const keepsOwn = fill.managerId === null && fill.by === "existing person";

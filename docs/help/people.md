@@ -143,7 +143,11 @@ When you hire someone for a planned job, you fill the planned hire with them. **
 - While the hire has no rejected draft, and no draft that adds it, removes it or changes its manager.
 - On today's **People**, not on another date or under **Live only**.
 
-Fathom doesn't move a planned hire's allocations to the person. An allocation is the time planned for someone on a feature or activity. So if the hire has any, remove them first, and have that approved. See [Capacity](capacity.md#change-or-end-an-allocation).
+Once the fill is approved, the hire's allocations move to the person. An allocation is the time planned for someone on a feature or activity.
+
+- **Same work:** where the person already works on the same feature or activity, the two are added together, up to 100% of a month.
+- **Outside their employment:** months before the person starts, or after they leave, stay. They're marked **Not started** or **Left** on Capacity, and don't count. See [Capacity](capacity.md#in-allocations).
+- **Drafts:** Fathom refuses the fill while a draft of those allocations waits, naming who made it.
 
 1. In the planned hire's **Name** cell, select **Fill**.
 1. Choose **New person** to add someone new, or **Existing person** to move someone who's already here.
