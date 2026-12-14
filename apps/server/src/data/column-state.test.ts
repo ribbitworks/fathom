@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { actorWith } from "../access.ts";
 import {
   columnChangeTier,
+  columnTierIn,
   type ColumnsState,
   emptyColumns,
   seesColumnIn,
@@ -187,5 +188,71 @@ describe("columnChangeTier", () => {
     expect(
       columnChangeTier(emptyColumns(lists), [onList, note("general")]),
     ).toBe("confidential");
+  });
+});
+
+describe("columnTierIn", () => {
+  // A General and a Confidential list, and by default a live People column on the General one
+  const lists = emptyLists();
+  lists.lists.set("general", {
+    name: "Fictional General",
+    visibility: "general",
+  });
+  lists.lists.set("secret", {
+    name: "Fictional Secret",
+    visibility: "confidential",
+  });
+  const onList = (listId: string, tableName = "people"): Recorded => ({
+    ...note("general", tableName),
+    type: "choice",
+    listId,
+    visibility: null,
+  });
+  const live = (
+    fieldDraft?: Draft,
+    field = onList("general"),
+  ): ColumnsState => ({
+    ...emptyColumns(lists),
+    fields: new Map([["column-1", field]]),
+    fieldDrafts: new Map(
+      fieldDraft === undefined ? [] : [["column-1", fieldDraft]],
+    ),
+  });
+
+  it("is the live class of a column with no draft", () => {
+    expect(columnTierIn(live(), "column-1")).toBe("general");
+  });
+
+  it("is the stricter class a draft gives a live column", () => {
+    expect(
+      columnTierIn(live(draft("changed", onList("secret"))), "column-1"),
+    ).toBe("confidential");
+  });
+
+  it("is the live class of a column drafted to be removed", () => {
+    expect(
+      columnTierIn(live(draft("deleted", onList("general"))), "column-1"),
+    ).toBe("general");
+  });
+
+  it("is the stricter live class of a column a draft would make less strict", () => {
+    expect(
+      columnTierIn(
+        live(draft("changed", onList("general")), onList("secret")),
+        "column-1",
+      ),
+    ).toBe("confidential");
+  });
+
+  it("is General on a table whose columns are all General", () => {
+    expect(
+      columnTierIn(
+        live(
+          draft("changed", onList("secret", "features")),
+          onList("secret", "features"),
+        ),
+        "column-1",
+      ),
+    ).toBe("general");
   });
 });
