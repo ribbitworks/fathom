@@ -329,7 +329,15 @@ export function OrgChartPage({
     columnWords,
   });
   const dateRow = dayChoice !== undefined && (
-    <DateControl day={day} {...dayChoice} />
+    <DateControl
+      day={day}
+      laterDays={dayChoice.laterDays}
+      onDay={(next) => {
+        leave(() => {
+          dayChoice.onDay(next);
+        });
+      }}
+    />
   );
   return (
     <DiscussionProvider value={discussion.opening}>
