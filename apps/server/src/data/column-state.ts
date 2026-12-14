@@ -246,6 +246,11 @@ export function columnTier(state: ColumnsState, field: Recorded): Tier {
   );
 }
 
+// Whether a column is on a table whose columns are all General; a private page's columns take any
+// class.
+const allGeneralOn = (tableName: unknown): boolean =>
+  tableName !== privateTable && policyOf(tableName).generalOnly;
+
 // The class a change between versions of a column is recorded at: the strictest of theirs, as
 // columnTier gives each, since its name and settings are as sensitive as its values. On a table
 // whose columns are all General it is General, as a list drafted with one there, which the state
@@ -256,13 +261,7 @@ export function columnChangeTier(
 ): Tier {
   const known = versions.filter((version) => version !== undefined);
   const [field] = known;
-  if (
-    field !== undefined &&
-    field.tableName !== privateTable &&
-    policyOf(field.tableName).generalOnly
-  ) {
-    return "general";
-  }
+  if (field !== undefined && allGeneralOn(field.tableName)) return "general";
   return mostSensitive(known.map((version) => columnTier(state, version)));
 }
 
@@ -398,54 +397,40 @@ export const unseenColumns = (state: ColumnsState, actor: Actor): Set<string> =>
     ),
   );
 
+// The class one must see to see a column, live or drafted to be added: the strictest of its classes
+// live, as its draft makes it, and as the submitted draft a private change stands over makes it, or
+// General on a table whose columns are all General.
+export function columnTierIn(state: ColumnsState, id: string): Tier {
+  const live = state.fields.get(id);
+  const draft = state.fieldDrafts.get(id);
+  return columnChangeTier(state, [
+    drafted(live, draft) ?? live,
+    live,
+    submittedUnder(live, draft),
+  ]);
+}
+
 // Whether the actor sees a column's values, live or drafted to be added, once it may read the table:
-// the table it links to, and, but on a table whose columns are all General, the strictest of its
-// classes live, as its draft makes it, and as the submitted draft a private change stands over
-// makes it. A column they don't see is not there for them: not shown, not named, and refused as
-// one that doesn't exist.
+// the table it links to, and the class columnTierIn gives it. A column they don't see is not there
+// for them: not shown, not named, and refused as one that doesn't exist. A table whose columns are
+// all General is checked by itself, since a role that reads it may not see the General class.
 export function seesColumnIn(
   state: ColumnsState,
   actor: Actor,
   id: string,
 ): boolean {
   const live = state.fields.get(id);
-  const draft = state.fieldDrafts.get(id);
-  const field = drafted(live, draft) ?? live;
-  if (field === undefined || !seesLinksOf(state, actor, id)) return false;
-  return seesClassesOf(state, actor, [
-    field,
-    live,
-    submittedUnder(live, draft),
-  ]);
+  const field = drafted(live, state.fieldDrafts.get(id)) ?? live;
+  return (
+    field !== undefined &&
+    seesLinksOf(state, actor, id) &&
+    (allGeneralOn(field.tableName) ||
+      seesSensitivity(actor, columnTierIn(state, id)))
+  );
 }
 
 const submittedUnder = (live: Recorded | undefined, draft: Draft | undefined) =>
   draft?.shared && drafted(live, draft.shared);
-
-// Whether the actor sees the strictest class of the versions of a column given, but on a table whose
-// columns are all General.
-function seesClassesOf(
-  state: ColumnsState,
-  actor: Actor,
-  versions: readonly [Recorded, ...(Recorded | undefined)[]],
-): boolean {
-  const [field] = versions;
-  // A private page's columns take any class.
-  if (
-    field.tableName !== privateTable &&
-    policyOf(field.tableName).generalOnly
-  ) {
-    return true;
-  }
-  return seesSensitivity(
-    actor,
-    mostSensitive(
-      versions
-        .filter((version) => version !== undefined)
-        .map((version) => columnTier(state, version)),
-    ),
-  );
-}
 
 // The columns a refusal mustn't name, as the actor doesn't see them.
 export interface Hidden {

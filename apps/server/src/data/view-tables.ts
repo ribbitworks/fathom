@@ -27,31 +27,41 @@ import {
 } from "./values.ts";
 import {
   addedFields,
-  columnTier,
+  columnTierIn,
   draftedField,
   readColumnsState,
 } from "./column-state.ts";
 import type { Recorded } from "./draft-records.ts";
 
-// The People columns a viewer sees only in drafts, their own unpublished ones included, by key.
+// The People columns a viewer sees in drafts, their own unpublished ones included, by key: each
+// drafted to be added, as its draft makes it, and each live one with a draft, under its live name and
+// at the strictest of its classes live and drafted, so a draft making it stricter counts at once
+// while its drafted name stays with those who see the draft.
 async function draftedColumns(
   reader: Reader,
   viewer: string,
 ): Promise<[string, ClassedColumn][]> {
   const state = await readColumnsState(reader, viewer);
-  return addedFields(state).map((id) => {
+  const columns: [string, Recorded][] = [
     // A column drafted to be added is always as its draft makes it.
-    const field = draftedField(state, id) as Recorded;
-    return [
+    ...addedFields(state).map((id): [string, Recorded] => [
       id,
-      {
-        name: String(field.name),
-        tier: columnTier(state, field),
-        table: "people",
-        linkedTable: (field.linkedTable as string | null | undefined) ?? null,
-      },
-    ];
-  });
+      draftedField(state, id) as Recorded,
+    ]),
+    ...[...state.fields].filter(
+      ([id, field]) =>
+        field.tableName === "people" && state.fieldDrafts.has(id),
+    ),
+  ];
+  return columns.map(([id, field]) => [
+    id,
+    {
+      name: String(field.name),
+      tier: columnTierIn(state, id),
+      table: "people",
+      linkedTable: (field.linkedTable as string | null | undefined) ?? null,
+    },
+  ]);
 }
 
 // A table's columns as its views are checked against: those of each class, by key, and whether a
