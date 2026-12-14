@@ -10,6 +10,7 @@ import {
   type ComboboxParsedItem,
   type CSSVariablesResolver,
   createTheme,
+  Input,
   isOptionsGroup,
   type MantineColorsTuple,
   Menu,
@@ -25,6 +26,7 @@ import {
 } from "@mantine/core";
 import checkboxClasses from "./checkbox.module.css";
 import comboboxClasses from "./combobox.module.css";
+import inputClasses from "./input.module.css";
 import overlayClasses from "./overlay.module.css";
 import tableClasses from "./table.module.css";
 import visuallyHiddenClasses from "./visually-hidden.module.css";
@@ -145,6 +147,9 @@ export const theme = createTheme({
       },
       defaultProps: { middlewares: heldToWindow },
     }),
+    Input: Input.extend({
+      classNames: { input: inputClasses.input },
+    }),
     Checkbox: Checkbox.extend({
       classNames: {
         root: checkboxClasses.root,
@@ -188,6 +193,10 @@ export const theme = createTheme({
     }),
   },
 });
+
+// What removes or deletes, in a menu or as an outlined button, in the red of red words, which reads
+// on white and on the dark panel, rather than Mantine's red, too faint for text on white.
+export const removingColour = "var(--mantine-color-error)";
 
 // The room a planned hire's Fill button takes beside its name, in a table's characters, so a name
 // column measured in them makes room for it.
