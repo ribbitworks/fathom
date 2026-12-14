@@ -7,6 +7,7 @@
 import type { TeamMonths } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import {
+  groupedByFeatureTeam,
   gridMonthsAround,
   readOnlyMonthActions,
   type PersonMonths,
@@ -106,6 +107,50 @@ describe("the table", () => {
       ["Mobile", "Search"],
       ["t-search", "t-mobile"],
     ]);
+  });
+});
+
+describe("the grid's choices and groupings", () => {
+  const data = {
+    months: ["2027-03"],
+    teams: [{ id: "t-search", name: "Search", colour: "teal" as const }],
+    people: [],
+  };
+
+  it("colours each choice as its team, and a choice no longer offered with none", () => {
+    const [filter] = teamsTable(data, today, []).barFilters ?? [];
+    const colourOf = filter?.column.choiceColour;
+    const [search] = filter?.column.choices ?? [];
+
+    expect([colourOf?.(String(search?.id)), colourOf?.("t-gone")]).toEqual([
+      "teal",
+      null,
+    ]);
+  });
+
+  it("makes each feature team's heading facts once, for all its rows", () => {
+    const made: string[] = [];
+    const byTeam = groupedByFeatureTeam(data, (team) => {
+      made.push(team.id);
+      return team.name;
+    });
+    const [search] = data.teams;
+    const facts = [1, 2].map(() => byTeam.of({ group: search })[0].facts);
+
+    expect([facts, made]).toEqual([["Search", "Search"], ["t-search"]]);
+  });
+
+  it("puts a row with no manager under No manager, after the managers", () => {
+    const byManager = teamsTable(data, today, [
+      { id: "p-blair", name: "Blair Fictional" },
+    ]).groupings?.find(({ key }) => key === "manager");
+    const under = (manager: PersonMonths["manager"]) =>
+      byManager?.of({ manager } as PersonMonths).map(({ label }) => label);
+
+    expect([
+      under({ id: "p-blair", name: "Blair Fictional" }),
+      under(null),
+    ]).toEqual([["Blair Fictional"], ["No manager"]]);
   });
 });
 

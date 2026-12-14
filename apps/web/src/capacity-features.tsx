@@ -16,11 +16,7 @@ import {
   draftedWorkFields,
   linesInFile,
 } from "./allocation-months.tsx";
-import {
-  namedIn,
-  sideOf,
-  totalsSide,
-} from "./allocation-rows.ts";
+import { namedIn, sideOf, totalsSide } from "./allocation-rows.ts";
 import type { CellChange } from "./cell-kinds.tsx";
 import { featureTeamsQuery } from "./feature-teams.ts";
 import {
@@ -250,7 +246,11 @@ export function CapacityFeatures({
       teamFacts: (team) => (
         <TeamFacts
           lead={leads.get(team.id)}
-          people={teamPeopleIn(byTeam.get(team.id) ?? [], currentMonth, show).size}
+          people={
+            // A heading is drawn only over a team's rows.
+            teamPeopleIn(byTeam.get(team.id) as WorkRow[], currentMonth, show)
+              .size
+          }
         />
       ),
     });
