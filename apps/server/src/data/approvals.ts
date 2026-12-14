@@ -24,7 +24,6 @@ import {
   draftKeysOf,
   draftKeyParts,
   type DraftsRequest,
-  seesEmployment,
   sameItems,
 } from "@fathom/shared";
 import { and, eq, inArray, or } from "drizzle-orm";
@@ -49,16 +48,17 @@ import {
   readDraftAuthors,
   refuseOwnDrafts,
 } from "./draft-makers.ts";
-import { readRecordsShown, sightOfDraft } from "./linked-people.ts";
+import { personDraftSights } from "./linked-people.ts";
+import { listedTo } from "./listed-people.ts";
 import {
   refuseLinkedRemovals,
   dropPastLinksTo,
   removePrivateLinksTo,
 } from "./linked-records.ts";
 import { readDecided, refuseBeyondRole } from "./draft-deciders.ts";
-import { currentOn, readLive } from "./people-reads.ts";
+import { readLive } from "./people-reads.ts";
 import { personChanges, recordSensitiveChanges } from "./person-fields.ts";
-import { requiredOf, seesPersonField } from "./person-tiers.ts";
+import { requiredOf } from "./person-tiers.ts";
 import { approveColumnDrafts, asksForColumns } from "./column-approvals.ts";
 import { columnsWithAdded } from "./added-columns.ts";
 import { refuseTakenAlongBeyondRole, withUsedAcross } from "./draft-uses.ts";
@@ -128,24 +128,20 @@ export async function seenAsked(
     lock: true,
     asOf: today,
   });
-  // Those who do not see start and end dates see only people current today, as the live dates say.
-  const listed = (id: string, draft: Draft) =>
-    seesEmployment(actor) || currentOn(live.get(id) ?? draft.fields, today);
-  const shown = await readRecordsShown(
+  const sightOf = await personDraftSights(
     transaction,
     actor,
+    columns,
     { live, drafts: found },
-    "people",
     today,
   );
   for (const [id, draft] of found) {
-    const versions = [live.get(id), drafted(live.get(id), draft)];
-    const sight = sightOfDraft(
-      shown,
-      id,
-      seesPersonField(actor, columns, versions),
-    );
-    if (sight === "none" || !listed(id, draft)) {
+    const sight = sightOf(id);
+    // Those who do not see start and end dates see only people People lists, as the live dates say.
+    if (
+      sight === "none" ||
+      !listedTo(actor, live.get(id) ?? draft.fields, today)
+    ) {
       throw new NotFoundError(noDraft);
     }
     if (sight === "part") throw new ForbiddenError(unseenDraft);

@@ -14,9 +14,11 @@ import {
 import { type ColumnTable, seesEmployment } from "@fathom/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import type { Actor } from "../access.ts";
+import { NotFoundError } from "../errors.ts";
 import type { Recorded } from "./draft-records.ts";
 import { seenSets } from "./gone-sets.ts";
 import { madeInOrder } from "./history-order.ts";
+import { noPerson } from "./person-fields.ts";
 import { readToday } from "./today.ts";
 
 // Whether a person has a start date still to come on a day.
@@ -139,6 +141,21 @@ export async function hiddenPeople(
       hiddenWithoutDates(person, table, today) ? [id] : [],
     ),
   );
+}
+
+// Whether People lists a person to the actor today, judged by their dates as read: those of someone
+// live, or of the draft adding someone not yet live.
+export const listedTo = (actor: Actor, person: Recorded, today: string) =>
+  listedToday(seesEmployment(actor), person, today);
+
+// Refuses someone People hides from the actor as no one, so that no refusal tells them the person or
+// their drafts exist before their role may see them.
+export function refuseHidden(
+  actor: Actor,
+  person: Recorded,
+  today: string,
+): void {
+  if (!listedTo(actor, person, today)) throw new NotFoundError(noPerson);
 }
 
 // Who a table hides from a reader, read once for a whole save however many records ask.

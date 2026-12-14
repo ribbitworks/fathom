@@ -33,7 +33,7 @@ import {
   tidy,
 } from "./draft-records.ts";
 import { peopleAsked } from "./linked-records.ts";
-import { hiddenReader } from "./listed-people.ts";
+import { hiddenReader, refuseHidden } from "./listed-people.ts";
 import { columnsWithAdded } from "./added-columns.ts";
 import { readToday } from "./settings.ts";
 import { refuseDiscardingOthers } from "./record-discards.ts";
@@ -271,6 +271,7 @@ export async function draftPersonChange(
     if (before === undefined) throw new NotFoundError(noPerson);
     throw new ConflictError(toBeRemoved);
   }
+  refuseHidden(actor, before ?? person, today);
   // What a fill waiting for approval sets on its person is kept until the fill is discarded.
   await refuseChangingFilled(
     transaction,
@@ -424,6 +425,11 @@ export async function deletePerson(
       actor,
       columns,
       id,
+    );
+    refuseHidden(
+      actor,
+      before ?? (person as Recorded),
+      await readToday(transaction),
     );
     // Already drafted to be removed.
     if (person === undefined) return null;

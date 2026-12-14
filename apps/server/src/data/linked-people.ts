@@ -13,8 +13,15 @@ import {
 } from "@fathom/shared";
 import type { Actor } from "../access.ts";
 import { linkedPeopleChanged, linkedPeopleOf } from "./column-types.ts";
-import { type Draft, draftFields, type Recorded } from "./draft-records.ts";
+import {
+  type Draft,
+  drafted,
+  draftFields,
+  type Recorded,
+} from "./draft-records.ts";
 import { hiddenPeople } from "./listed-people.ts";
+import { seesPersonField } from "./person-tiers.ts";
+import type { TableColumns } from "./values.ts";
 
 // The kinds of record whose Record columns can link to people, by the table that shows them.
 const linkingTables: ReadonlyMap<string, ColumnTable> = new Map([
@@ -199,4 +206,33 @@ export function sightOfDraft(
   if (draft === undefined) return "none";
   const sight = draftSight(draftFields(live.get(id), draft), seen);
   return sight === "all" && partlySeen.has(id) ? "part" : sight;
+}
+
+// How much of each person's draft given a role sees, by the details it sees and the people hidden
+// from it, as approving one and filling a planned hire with someone judge it.
+export async function personDraftSights(
+  reader: Reader,
+  viewer: Actor,
+  columns: TableColumns,
+  records: Records,
+  today: string,
+): Promise<(id: string) => DraftSight> {
+  const shown = await readRecordsShown(
+    reader,
+    viewer,
+    records,
+    "people",
+    today,
+  );
+  return (id) => {
+    const live = records.live.get(id);
+    return sightOfDraft(
+      shown,
+      id,
+      seesPersonField(viewer, columns, [
+        live,
+        drafted(live, records.drafts.get(id)),
+      ]),
+    );
+  };
 }

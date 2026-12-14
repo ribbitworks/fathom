@@ -20,6 +20,7 @@ import {
   type HireFill,
   holdsAny,
   type Permission,
+  seesEmployment,
   seesField,
 } from "@fathom/shared";
 import {
@@ -76,7 +77,9 @@ import {
 import { readLive } from "./people-reads.ts";
 import { text } from "./reporting.ts";
 import { readToday } from "./settings.ts";
-import { refuseFiller, seesFiller } from "./hire-draft-checks.ts";
+import { refuseFiller } from "./hire-draft-checks.ts";
+import { datesOf, refuseHidden } from "./listed-people.ts";
+import { personDraftSights } from "./linked-people.ts";
 
 // The drafts of one fill: the hire filled, its person when the fill drafts them, with the fields it
 // drafts on someone already in Fathom, and the hires moved to them from a planned manager.
@@ -304,8 +307,8 @@ export async function teamsBeforeFills(
 // The person asked to fill a hire, as the actor's drafts make them, refusing someone with a draft of
 // their own, so the fill's draft of them holds only the fill, someone who has left, and someone who
 // fills another hire, in a published draft, or live without having started. With no draft, they are as
-// they are live. An actor who does not see Personal details has someone not started answered as
-// no one, as People hides them.
+// they are live. Someone People hides from the actor, and a draft that shows them nothing, are
+// answered as no one.
 async function fillingPerson(
   transaction: Transaction,
   actor: Actor,
@@ -320,7 +323,24 @@ async function fillingPerson(
   const draft = (
     await readPersonDrafts(transaction, [personId], actor.user.id)
   ).get(personId);
-  if (live === undefined || !seesFiller(actor, live, today)) {
+  if (live === undefined) throw new NotFoundError(noPerson);
+  refuseHidden(actor, live, today);
+  // A draft that shows the actor nothing is not theirs to know of, as approving it judges it.
+  if (
+    draft !== undefined &&
+    (
+      await personDraftSights(
+        transaction,
+        actor,
+        columns,
+        {
+          live: new Map([[personId, live]]),
+          drafts: new Map([[personId, draft]]),
+        },
+        today,
+      )
+    )(personId) === "none"
+  ) {
     throw new NotFoundError(noPerson);
   }
   const name = String(live.preferredName);
@@ -644,6 +664,18 @@ async function resubmitWithFill(
   return made;
 }
 
+// Refuses the draft of a person People hides from the actor as that of no one, before anything about
+// it, such as its fill, is looked at.
+async function refuseHiddenAsked(
+  reader: Transaction,
+  actor: Actor,
+  asked: Asked,
+): Promise<void> {
+  if (asked.kind !== "person" || seesEmployment(actor)) return;
+  const dates = (await datesOf(reader, actor, [asked.id])).get(asked.id);
+  if (dates !== undefined) refuseHidden(actor, dates, await readToday(reader));
+}
+
 // Does one of the two to the draft asked for, in one change, recorded as given.
 async function inOneChange(
   database: Transactor,
@@ -653,6 +685,7 @@ async function inOneChange(
 ): Promise<string | null> {
   return database.transaction(async (transaction) => {
     await lockDrafts(transaction);
+    await refuseHiddenAsked(transaction, actor, asked);
     const made = await (how === "discard" ? discardWithFill : resubmitWithFill)(
       transaction,
       actor,
