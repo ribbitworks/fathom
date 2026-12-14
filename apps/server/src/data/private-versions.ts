@@ -29,6 +29,7 @@ import {
   draftedField,
   emptyColumns,
   readColumnsState,
+  seesSubmittedDraftOf,
 } from "./column-state.ts";
 import { type Draft, drafted, type Recorded } from "./draft-records.ts";
 import { overPublished, readPersonDrafts } from "./drafts.ts";
@@ -269,12 +270,13 @@ interface OtherKind {
 
 // A column goes with its table's records, so it is named to those who see them.
 // A column is read by a role that sees its table, and, for one linking to another table, that table
-// too.
+// too, and the class of the submitted draft its private change stands over.
 const readsColumn = (actor: Actor, versions: Versions, id: string) => {
   const column = versionOf(versions, "field", id);
   return (
     seesColumnTable(actor.permissions, columnTableOf(column?.tableName)) &&
-    seesLinksTo(actor, column?.linkedTable)
+    seesLinksTo(actor, column?.linkedTable) &&
+    seesSubmittedDraftOf(versions.mine.columns, actor, id)
   );
 };
 

@@ -47,12 +47,7 @@ import {
   type Recorded,
   type Viewer,
 } from "./draft-records.ts";
-import {
-  draftMakers,
-  everything,
-  fieldsDraftOut,
-  type Maker,
-} from "./draft-makers.ts";
+import { draftMakers, everything, fieldsDraftOut } from "./draft-makers.ts";
 import { readDrafts } from "./drafts.ts";
 import { seesLinksTo, typeOf } from "./column-types.ts";
 import { fieldFields } from "./fields.ts";
@@ -385,27 +380,47 @@ export const unseenColumns = (state: ColumnsState, actor: Actor): Set<string> =>
 
 // Whether the actor sees a column's values, live or drafted to be added, once it may read the table:
 // the table it links to, and, but on a table whose columns are all General, the strictest of its
-// classes live and as its draft makes it.
+// classes live, as its draft makes it, and as the submitted draft a private change stands over
+// makes it.
 export function seesColumnIn(
   state: ColumnsState,
   actor: Actor,
   id: string,
 ): boolean {
   const live = state.fields.get(id);
-  const field = drafted(live, state.fieldDrafts.get(id)) ?? live;
+  const draft = state.fieldDrafts.get(id);
+  const field = drafted(live, draft) ?? live;
   if (field === undefined || !seesLinksOf(state, actor, id)) return false;
   return seesClassesOf(state, actor, [
     field,
-    ...(live === undefined ? [] : [live]),
+    live,
+    submittedUnder(live, draft),
   ]);
 }
+
+// Whether the actor sees the class of the submitted draft their private change to a column stands
+// over, where there is one.
+export function seesSubmittedDraftOf(
+  state: ColumnsState,
+  actor: Actor,
+  id: string,
+): boolean {
+  const submitted = submittedUnder(
+    state.fields.get(id),
+    state.fieldDrafts.get(id),
+  );
+  return submitted === undefined || seesClassesOf(state, actor, [submitted]);
+}
+
+const submittedUnder = (live: Recorded | undefined, draft: Draft | undefined) =>
+  draft?.shared && drafted(live, draft.shared);
 
 // Whether the actor sees the strictest class of the versions of a column given, but on a table whose
 // columns are all General.
 function seesClassesOf(
   state: ColumnsState,
   actor: Actor,
-  versions: readonly [Recorded, ...Recorded[]],
+  versions: readonly [Recorded, ...(Recorded | undefined)[]],
 ): boolean {
   const [field] = versions;
   // A private page's columns take any class.
@@ -417,7 +432,11 @@ function seesClassesOf(
   }
   return seesSensitivity(
     actor,
-    mostSensitive(versions.map((version) => columnTier(state, version))),
+    mostSensitive(
+      versions
+        .filter((version) => version !== undefined)
+        .map((version) => columnTier(state, version)),
+    ),
   );
 }
 
@@ -478,33 +497,6 @@ export function mayRemoveValuesOf(
 
 const shownFieldFields = fieldFields.filter((field) => field !== "tableName");
 
-// A column's draft, with the submitted draft a private change stands over told without its settings
-// where the actor doesn't see that draft's class, so discarding still asks first.
-function draftOut(
-  state: ColumnsState,
-  actor: Actor,
-  live: Recorded | undefined,
-  draft: Draft,
-  maker: Maker | undefined,
-): FieldDraft {
-  const out = fieldsDraftOut<FieldDraft["live"]>(
-    shownFieldFields,
-    live,
-    draft,
-    maker,
-  );
-  const submitted =
-    draft.shared === undefined ? undefined : drafted(live, draft.shared);
-  return out.shared === undefined ||
-    submitted === undefined ||
-    seesClassesOf(state, actor, [submitted])
-    ? out
-    : {
-        ...out,
-        shared: { ...out.shared, fields: {}, changed: [], changedBy: {} },
-      };
-}
-
 // The columns given, in the order they were first added, which approving one leaves alone.
 // Features' columns have no stored order to keep them in until they can be moved.
 async function columnsAsAdded(
@@ -555,7 +547,14 @@ export async function readColumnsOut(
       ...toFieldOut(id, keyNumberOf(keys, id), field),
       ...(draft === undefined
         ? {}
-        : { draft: draftOut(state, actor, live, draft, makers.get(id)) }),
+        : {
+            draft: fieldsDraftOut<FieldDraft["live"]>(
+              shownFieldFields,
+              live,
+              draft,
+              makers.get(id),
+            ),
+          }),
     };
   });
   if (tableName !== "people") {
