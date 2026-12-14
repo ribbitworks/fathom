@@ -1,6 +1,6 @@
 # Fathom: Backing Up Fathom
 
-**Last updated:** 2026-12-04
+**Last updated:** 2026-12-13
 
 How to make automated, encrypted backups of Fathom's database, keep them off the host, restore them, and prove each month that they restore. It continues from [Installing Fathom](installing-fathom.md), and [Securing Your Environment](securing-your-environment.md#backups) says what a backup must be.
 
@@ -373,7 +373,7 @@ Accounts, roles and passwords are as they were at the backup, so there is no fir
 
 ### From pgBackRest
 
-This brings back the whole database server, its accounts' passwords among them, so it needs the old installation's secrets.
+This brings back the whole database server, its accounts' passwords among them, so it needs the database passwords in place at the moment restored, as [Changing Passwords and Secrets](securing-your-environment.md#changing-passwords-and-secrets) sets out.
 
 1. Follow [Installing Fathom](installing-fathom.md#steps) as far as pulling the images, with the old database passwords in the secrets folder.
 1. Set up pgBackRest's folders, tools and `compose.override.yaml` as [Setting Up pgBackRest](#setting-up-pgbackrest) describes, with the key holder's copy of `pgbackrest.conf`. Don't start Fathom.

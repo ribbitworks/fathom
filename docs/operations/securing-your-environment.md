@@ -1,6 +1,6 @@
 # Fathom: Securing Your Environment
 
-**Last updated:** 2026-12-04
+**Last updated:** 2026-12-13
 
 What Fathom can't secure for itself, and recommendations for securing it. The [Security Plan](../security/security-plan.md) covers what it does; everything below is up to whoever runs it. Settings named here are in `deploy/compose.env.example`, and [Installing Fathom](installing-fathom.md) sets out the installation itself.
 
@@ -21,7 +21,73 @@ What Fathom can't secure for itself, and recommendations for securing it. The [S
 - **Use a trusted certificate:** Set `FATHOM_TLS_CERT` and `FATHOM_TLS_KEY` to a certificate whose name matches `FATHOM_PUBLIC_URL`, and renew it before it expires.
 - **Generate the secrets:** Fill `FATHOM_SECRETS_DIR` with random passwords for the database's three accounts and a session secret of at least 32 random characters, one file each. Never reuse the development secrets.
 - **Protect the folder:** The files must be readable by all (mode 644), so keep them in a folder only the account that runs Fathom can open, with the certificate's private key.
-- **Keep master copies elsewhere:** Store each secret in a password manager or secret store. The database's passwords are set when its data is first created, so changing one later means changing it in PostgreSQL too. Changing the session secret signs everyone out.
+- **Keep master copies elsewhere:** Store each secret in a password manager or secret store.
+- **Change them when needed:** After a suspected leak, when someone who knew them leaves, or as a routine, as [Changing Passwords and Secrets](#changing-passwords-and-secrets) sets out.
+
+## Changing Passwords and Secrets
+
+The database's passwords are set when its data is first created, so a new password goes into PostgreSQL first and then into its file. Run every step in `/srv/fathom`, with Fathom running.
+
+### A Database Password
+
+The steps change `fathom_app`'s password, in the file `fathom_app_password`. For the others, use `fathom_migrator` and `fathom_migrator_password`, or `postgres` and `postgres_superuser_password`. Run steps 2 to 4 one straight after the other: until step 4, Fathom can't open new connections with that account.
+
+1. Make the new password, in a file beside the old one. Use `openssl` as shown: a quote in a password would break the next step.
+
+   ```sh
+   openssl rand -hex 32 >secrets/fathom_app_password.new
+   ```
+
+1. Set it in PostgreSQL, signing in as the superuser with its current password. The new password goes in on standard input, so it shows on no command line, and in no log with the settings Fathom ships:
+
+   ```sh
+   {
+     printf 'SET log_min_error_statement = panic;\n'
+     printf "ALTER ROLE fathom_app PASSWORD '%s';\n" "$(cat secrets/fathom_app_password.new)"
+   } | docker compose exec -T postgres sh -c 'PGPASSWORD="$(cat /run/secrets/postgres_superuser_password)" exec psql --no-psqlrc --quiet --set ON_ERROR_STOP=1 --username postgres --dbname fathom'
+   ```
+
+   It prints nothing when it works. If it prints an error, nothing changed: delete the new file and stop.
+
+1. Write the new password over the old file, which keeps the file the containers read:
+
+   ```sh
+   cat secrets/fathom_app_password.new >secrets/fathom_app_password
+   ```
+
+1. For `fathom_app`, restart the application with `docker compose restart app`. The others need no restart, as migrations and backups read their password each time they run.
+1. Check the account signs in with its new password:
+   - `fathom_app`: sign in to Fathom.
+   - `fathom_migrator`: run `docker compose start migrate`, then `docker compose logs --tail 1 migrate`, which shows "Migrations applied".
+   - `postgres`: run the command below, which prints 1.
+
+     ```sh
+     docker compose exec -T postgres sh -c 'PGPASSWORD="$(cat /run/secrets/postgres_superuser_password)" exec psql --no-psqlrc --tuples-only --username postgres --dbname fathom --command "SELECT 1"'
+     ```
+
+1. Store the new password as the master copy, then delete the new file with `rm secrets/fathom_app_password.new`.
+
+If a step after step 2 fails, the database already holds the new password, which is still in the new file: finish steps 3 to 6 with it.
+
+You're done when the check passes and, where backups are set up, `/srv/fathom/backup.sh run` makes a backup.
+
+**With pgBackRest:** a restore brings back every account's password, `postgres` among them, as it was at the moment restored. Keep the old passwords while a backup from before the change is kept, and put them in the secrets folder to restore to a moment before it, as [Restoring From pgBackRest](backing-up-fathom.md#from-pgbackrest) sets out.
+
+### The Session Secret
+
+A new session secret signs everyone out; each person signs in again with their own password.
+
+1. Make the new secret, write it over the old one, and restart the application:
+
+   ```sh
+   openssl rand -hex 32 >secrets/fathom_auth_secret.new
+   cat secrets/fathom_auth_secret.new >secrets/fathom_auth_secret
+   docker compose restart app
+   ```
+
+1. Store the new secret as the master copy, then delete the new file with `rm secrets/fathom_auth_secret.new`.
+
+You're done when Fathom shows the **Sign in** page, and signing in works.
 
 ## Backups
 

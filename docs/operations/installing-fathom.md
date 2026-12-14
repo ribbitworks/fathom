@@ -1,6 +1,6 @@
 # Fathom: Installing Fathom
 
-**Last updated:** 2026-12-04
+**Last updated:** 2026-12-13
 
 How to install Fathom on a host, through to the first Administrator's sign-in, from a release's published images. The host builds nothing: it runs the images the release scanned and published. [Supported Platforms](supported-platforms.md) says which hosts Fathom runs on, and [Securing Your Environment](securing-your-environment.md) what whoever runs it must secure.
 
@@ -102,4 +102,5 @@ These steps install Fathom in `/srv/fathom`. To use another folder, put its path
   ```
 
   A private page's files count as one line, "Private pages", and are left out of each person's total. Raise the setting in `.env` and start Fathom again to give files more room.
+- **Changing passwords and secrets:** change a database password or the session secret as [Securing Your Environment](securing-your-environment.md#changing-passwords-and-secrets) sets out. Never replace a database password's file alone: the database keeps the old password, so Fathom or its backups would fail.
 - **After installing:** secure the host, the network, backups and accounts as [Securing Your Environment](securing-your-environment.md) sets out, starting with giving the Administrator role to a named person. Set up [encrypted backups](backing-up-fathom.md) before real data goes in.
