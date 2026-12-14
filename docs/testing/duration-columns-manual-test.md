@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/db/migrations/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Duration Columns
@@ -61,13 +61,14 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:**
     - The cell reads "3 mo".
     - It has a hollow violet dot before it.
+    - A light green Live row is under the row.
   - **Notes:**
 
-- [ ] `7B7E` In the second row's Notice cell, type `10` and press Enter.
+- [ ] `7B7E` In the Notice cell of the second person's row, the row under the first row's Live row, type `10` and press Enter.
   - **Expected:** The cell reads "10 wk".
   - **Notes:**
 
-- [ ] `BF20` In the third row's Notice cell, type `-5 wd` and press Enter.
+- [ ] `BF20` In the Notice cell of the third person's row, under the second person's Live row, type `-5 wd` and press Enter.
   - **Expected:** The cell reads "−5 wd", with a minus sign as long as the digits are wide.
   - **Notes:**
 
@@ -84,7 +85,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Notes:**
 
 - [ ] `7A39` Choose **Weeks (wk)**.
-  - **Expected:** The first three rows' Notice cells read "13 wk", "10 wk" and "−1 wk".
+  - **Expected:** The first three people's Notice cells, in the rows above their Live rows, read "13 wk", "10 wk" and "−1 wk".
   - **Notes:**
 
 **Afterwards:** Run Reset the Database.

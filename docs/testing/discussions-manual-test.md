@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/standards/ui-conventions/pages-and-panels.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Discussions
@@ -93,7 +93,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Notes:**
 
 - [ ] `3E8F` Open the side panel of 'Offline Sync'.
-  - **Expected:** The Discussion row reads "5 messages".
+  - **Expected:** The Discussion row reads "5 messages", in semibold and in the link colour.
   - **Notes:**
 
 - [ ] `9A4D` Select the Discussion row.

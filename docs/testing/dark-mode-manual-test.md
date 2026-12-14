@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Dark Mode
@@ -155,7 +155,6 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** These are all easy to read and tell apart:
     - the grey names of the planned hires
     - the faint yellow rows of drafted hires
-    - the faint red row of 'Payments tester'
     - the light green Live rows under the drafted hires
   - **Notes:**
 

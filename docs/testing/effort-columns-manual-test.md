@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/db/migrations/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Effort Columns
@@ -57,6 +57,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:**
     - The cell reads "20 h".
     - It has a hollow violet dot before it.
+    - A light green Live row is under the row.
   - **Notes:**
 
 - [ ] `5A0B` Point at the first row's Handover cell.
@@ -73,11 +74,11 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:** The first row's Handover cell reads "2.5 PD".
   - **Notes:**
 
-- [ ] `D47B` In the second row's Handover cell, type `2` and press Enter.
+- [ ] `D47B` In the Handover cell of the second person's row, the row under the first row's Live row, type `2` and press Enter.
   - **Expected:** The cell reads "2 PD".
   - **Notes:**
 
-- [ ] `1C9A` Point at the second row's Handover cell.
+- [ ] `1C9A` Point at the second person's Handover cell.
   - **Expected:** A tip reads "16 hours".
   - **Notes:**
 

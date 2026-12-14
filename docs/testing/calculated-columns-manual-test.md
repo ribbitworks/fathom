@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/db/migrations/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Calculated Columns
@@ -87,7 +87,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - It has a hollow violet dot before it.
   - **Notes:**
 
-- [ ] `CCAB` In the second row, type `-2 wk` in the After cell and press Enter.
+- [ ] `CCAB` In the second person's row, the row under the first row's Live row, type `-2 wk` in the After cell and press Enter.
   - **Expected:** The Kick-off cell reads "Award − 2 wk", in grey italics.
   - **Notes:**
 

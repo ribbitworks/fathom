@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-team-member.md", "docs/product/roles.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Team Member Workflows
@@ -132,6 +132,7 @@ Run the test cases in order, in about 15 minutes. Start with Start Fathom, then 
 - [ ] `B3B1` Select **Group by** above the table, then **Release**.
   - **Expected:**
     - Each release's heading, such as **Platform: Harbor 1**, is followed by a comma, "ships" and a date.
+    - Headings such as "Platform: Not released yet" and "Field Apps: Not released yet" have no "ships".
     - The last heading is **Later**.
   - **Notes:**
 

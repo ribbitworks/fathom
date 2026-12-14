@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Drafts of People, Lists and Columns
@@ -183,7 +183,10 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 **Preconditions:** **People** page open from the left-hand menu.
 
 - [ ] `A10F` Search for `Silje`.
-  - **Expected:** The 'Silje Holm-Schrøder' row has a yellow dot in its slot.
+  - **Expected:**
+    - The people who report to her, such as 'Blaise Gislason', are listed above the 'Silje Holm-Schrøder' row.
+    - The 'Silje Holm-Schrøder' row's slot is empty.
+    - A yellow dot is before her **Skills** value, 'Rust'.
   - **Notes:**
 
 - [ ] `87EE` Select the **⋯** button at the end of the 'Silje Holm-Schrøder' row, then **Discard draft…**.
@@ -200,7 +203,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `836D` Select **Undo**.
-  - **Expected:** The row has a yellow dot in its slot again.
+  - **Expected:** A yellow dot is before her **Skills** value, 'Rust', again.
   - **Notes:**
 
 ### DRAFT-05: A Rejected Column Draft Goes Back to Its Maker
@@ -214,6 +217,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - "Nobody else sees these changes until they're submitted."
     - A red dot in a ring and a hollow violet dot, then **Rejected, added**
     - Under them, **Reason:** 'Fictional reason: a previous site is not needed yet.'
+    - "Added by Engineering Operations Manager"
     - **Discard private change**
     - No **Approve…** and no **Reject…**
   - **Notes:**
