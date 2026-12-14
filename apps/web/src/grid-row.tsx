@@ -485,13 +485,15 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                     })}
                 role="gridcell"
                 aria-colindex={columnIndex + 1}
-                // A cell that opens a form names itself to the grid's one pencil, drawn in it while
-                // it's pointed at or has focus.
-                {...(row.record !== undefined &&
-                !editingHere &&
-                column.opens?.offered(row.record) === true
-                  ? opensAttributes(cell, column.opens.label(row.record))
-                  : {})}
+                // A cell that opens a form, or an editor of its own, names itself to the grid's one
+                // pencil, drawn in it while it's pointed at or has focus.
+                {...(row.record === undefined || editingHere
+                  ? {}
+                  : column.opens?.offered(row.record) === true
+                    ? opensAttributes(cell, column.opens.label(row.record))
+                    : column.edits?.offered(row.record) === true
+                      ? opensAttributes(cell, column.edits.label(row.record))
+                      : {})}
                 activeAt={activeAt}
                 columnBorders={columnBorders}
                 isSelectedAt={(place) => {
@@ -532,7 +534,10 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                 }
                 {...{ [tipAttribute]: readOnlyWhy }}
                 aria-readonly={
-                  readOnlyInCell(column, rowKind(row)) ||
+                  // A cell with an editor of its own is read only where it isn't offered.
+                  (row.record !== undefined && column.edits !== undefined
+                    ? !column.edits.offered(row.record)
+                    : readOnlyInCell(column, rowKind(row))) ||
                   (row.record && table.readOnlyRecord?.(row.record)) ||
                   readOnlyWhy !== undefined ||
                   draft?.action === "deleted" ||

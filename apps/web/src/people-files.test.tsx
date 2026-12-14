@@ -230,6 +230,22 @@ describe("a person's Files cell", () => {
     await addFilesIn(await panel());
   });
 
+  it("opens nothing from typing in it", async () => {
+    await focusedCell();
+    await userEvent.keyboard("a");
+    expect(
+      screen.queryByRole("region", { name: "Avery Fictional" }),
+    ).toBeNull();
+  });
+
+  it("opens nothing from Enter for one who may only read it", async () => {
+    await focusedCell({ "GET /api/session": viewer });
+    await userEvent.keyboard("{Enter}");
+    expect(
+      screen.queryByRole("region", { name: "Avery Fictional" }),
+    ).toBeNull();
+  });
+
   it("offers one who may only read it no pencil, and leaves a paste alone", async () => {
     const { fetch, cell } = await focusedCell({ "GET /api/session": viewer });
     await userEvent.hover(cell);

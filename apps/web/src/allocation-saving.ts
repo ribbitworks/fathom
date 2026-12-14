@@ -81,17 +81,30 @@ const allocationChange = async (change: AllocationChange) =>
   (await sendJsonFor("POST", "/api/allocations/changes", change, savedSchema))
     .changeSetId;
 
-// Saving a change to someone's allocation, shown at once and saved as its draft, with the server's
-// refusal of a month shown under its field. Changes to the plan and allocations can't be undone yet,
-// so none is offered; the draft is changed or discarded instead.
-export function useAllocating(blocked: boolean) {
-  const { save } = useSaving<Allocations>({
+const allocationChanges = async (changes: readonly AllocationChange[]) =>
+  (
+    await sendJsonFor(
+      "POST",
+      "/api/allocations/change-sets",
+      { changes },
+      savedSchema,
+    )
+  ).changeSetId;
+
+const useAllocationSaving = (blocked: boolean) =>
+  useSaving<Allocations>({
     queryKey: allocationsQuery.queryKey,
     refreshes: [],
     removed:
       "Someone else has removed this. The allocations have been refreshed.",
     blocked,
-  });
+  }).save;
+
+// Saving a change to someone's allocation, shown at once and saved as its draft, with the server's
+// refusal of a month shown under its field. Changes to the plan and allocations can't be undone yet,
+// so none is offered; the draft is changed or discarded instead.
+export function useAllocating(blocked: boolean) {
+  const save = useAllocationSaving(blocked);
   return (
     change: AllocationChange,
     {
@@ -115,6 +128,19 @@ export function useAllocating(blocked: boolean) {
       onSaved,
       onFailed,
       onRefused,
+    });
+  };
+}
+
+// Saving a month's changes from its cell, several allocations in one change set, shown at once. A
+// refusal is said in a notification, the cell's editor having closed.
+export function useAllocatingMonth() {
+  const save = useAllocationSaving(false);
+  return (changes: readonly AllocationChange[], failure: string) => {
+    save({
+      next: (data) => changes.reduce(withAllocationChange, data),
+      save: () => allocationChanges(changes),
+      failure,
     });
   };
 }

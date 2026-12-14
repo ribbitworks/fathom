@@ -20,7 +20,7 @@ Verifies the Capacity page's tabs, switching between them, and its link to the p
   - The count of people and planned hires, in the month the grid was moved to.
   - The rows kept to those over or under from the Views menu, and the rows kept to what someone is allocated to in any month.
   - Work allocated outside someone's employment, and the rows kept to it.
-  - Allocating someone from a row's menu or a month's cell, and changing or ending an allocation from its details.
+  - Allocating someone from a row's menu, changing a month's allocations in its cell, with past months read only, and changing or ending an allocation from its details.
   - Approving and rejecting allocation drafts from a row's menu and the Draft menu.
 - Features, which has its own [Capacity's Features](capacity-features-manual-test.md) test.
 
@@ -433,7 +433,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
     - A light green Live row sits under it.
   - **Notes:**
 
-### CAP-21: New Allocation From a Month's Cell
+### CAP-21: A Month's Allocations Changed in Its Cell
 
 **Account:** Engineering Manager, `engineering.manager@fathom.test`, the same as CAP-20.
 
@@ -445,12 +445,42 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
     - The cell's values move left to make room for it; none is covered.
   - **Notes:**
 
-- [ ] `501C` Select the pencil.
-  - **Expected:** **New allocation** opens beside the table, with **From** reading that month.
+- [ ] `73ED` Point at the same person's cell in the month before the current one.
+  - **Expected:**
+    - The cell is shaded, with no pencil.
+    - Its tip reads "Past months can't be changed".
   - **Notes:**
 
-- [ ] `B40E` Select **Cancel**, then press Enter.
-  - **Expected:** **New allocation** opens again from the same month.
+- [ ] `6FAE` Select the pencil of the cell two months ahead.
+  - **Expected:**
+    - A panel opens under the cell, titled with the person's name and the month.
+    - It lists the month's work, each with its share in a box at the right, then an empty line with the cursor in it.
+  - **Notes:**
+
+- [ ] `2788` Press the Up arrow, then type the first digit of a share the last line doesn't have, such as `7` for 75%.
+  - **Expected:** The last line is outlined, and its share reads the share typed.
+  - **Notes:**
+
+- [ ] `58A8` Press the Down arrow, and type the first letters of a feature the person isn't on.
+  - **Expected:** The feature is listed under **Features**, with its feature team under its name.
+  - **Notes:**
+
+- [ ] `31D6` Press Tab, then type `2`.
+  - **Expected:** The feature is added as the last line, at **25%**.
+  - **Notes:**
+
+- [ ] `6ADC` Press Enter.
+  - **Expected:**
+    - The panel closes, and the cell under it has focus.
+    - The person's row shows both changes from that month on, each with a hollow violet dot before it, and a light green Live row under it.
+  - **Notes:**
+
+- [ ] `320A` Select the person's cell a month later, press Enter, then press Delete.
+  - **Expected:** The outlined line is struck through, reading **Ends** in place of its share.
+  - **Notes:**
+
+- [ ] `6195` Press Esc.
+  - **Expected:** The panel closes, and the row is as it was.
   - **Notes:**
 
 ### CAP-22: An Allocation Changed and Ended From Its Details

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI tests of New allocation on Capacity's Allocations: opened from a row's menu, refusing Add with
-// no work, then saving a feature chosen as a draft and closing; and opened from a month's pencil or
-// Enter on its cell; and an allocation's details, from a click on its line, changing and ending it.
+// no work, then saving a feature chosen as a draft and closing; and an allocation's details, from a
+// click on its line, changing and ending it.
 
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
@@ -102,46 +102,6 @@ test("highlights the work whose name is typed before work of a team with that na
   await expect(page.locator("[data-combobox-selected]")).toContainText(
     "Mobile Approvals",
   );
-});
-
-test("opens New allocation from a month's pencil, from that month, and Enter on the cell after", async ({
-  page,
-}) => {
-  // Given a person's month cell, pointed at
-  const grid = page.getByRole("grid", { name: "Allocations by month" });
-  await expect(grid).toBeVisible();
-  const row = grid.getByRole("row").nth(2);
-  await row.locator("td[data-opens]").nth(2).hover();
-  // Its pencil, the only one in the grid
-  const pencil = grid.getByRole("button", {
-    name: /^New allocation for .* from /,
-  });
-  await expect(pencil).toHaveCount(1);
-  const label = String(await pencil.getAttribute("aria-label"));
-  const month = label.slice(label.lastIndexOf(" from ") + " from ".length);
-
-  // When its pencil is selected
-  await pencil.click();
-
-  // Then New allocation opens from that month, its cursor in Work
-  const form = page.getByRole("region", { name: "New allocation" });
-  await expect(form.getByRole("combobox", { name: "Work" })).toBeFocused();
-  const from = await form.getByLabel("From", { exact: true }).inputValue();
-  expect(
-    new Date(`${from}-01T12:00:00Z`).toLocaleString("en", {
-      month: "short",
-      year: "numeric",
-      timeZone: "UTC",
-    }),
-  ).toBe(month);
-
-  // And once it's cancelled, Enter on the cell, which has focus again, opens it again
-  await form.getByRole("button", { name: "Cancel" }).click();
-  await expect(form).toHaveCount(0);
-  await page.keyboard.press("Enter");
-  await expect(
-    page.getByRole("region", { name: "New allocation" }),
-  ).toBeVisible();
 });
 
 test("opens an allocation's details from a click on its line, and ends it from there", async ({

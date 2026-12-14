@@ -154,19 +154,33 @@ The file has a row per row of the grid, and a column per month.
 
 You put someone on a team by allocating them to one of its features or activities, on **People**. Once the allocation is approved, they show in that work's row on **Features**, and under the team on **People** grouped by **Feature team**, for each month the allocation holds. To take them off, end the allocation.
 
-You can't change **Features** itself: its cells follow the allocations. See [Allocate Someone](capacity.md#allocate-someone).
+If your role allocates people, you can change a work's month in its cell. See [Change a Month's Allocations](capacity.md#change-a-months-allocations).
 
 You're done when the person shows in the work's cells on **Features**.
 
+### Change a Month's Allocations
+
+If your role allocates people, such as an Engineering Manager or Director, you can change a month in its cell, on **People** or **Features**:
+
+1. Select a month's cell from the current month on, and press Enter or select its pencil. The month's lines open over the cell, each with its share, with an empty line last.
+1. To change a share, use the arrow keys to reach a line and type its first digits: **5** for 50%, **2** for 25%, **1** for 10%, or **1**, **0**, **0** for 100%.
+1. To end a line from that month, press Delete on it. Press Delete again to keep it.
+1. To add a line, type in the empty line. On **People** it finds features and activities by their name or team; on **Features** it finds people and planned hires, each with their month, such as **50% allocated in Jan 2027**. Press Enter or Tab to add it at 100%, then type its share to change it.
+1. Press Enter to save and move down, or Tab to save and move across. Press Esc to cancel.
+
+Each change holds from that month on, as your draft. Past months are shaded and can't be changed in their cells; to correct one, use the allocation's details. For a change that ends in a later month, use **New allocation** or **Change**.
+
+You're done when the month and the ones after it show the change, with a dot for your draft.
+
 ### Allocate Someone
 
-If your role allocates people, such as an Engineering Manager or Director:
+If your role allocates people:
 
-1. In **People**, point at the person's cell in the month to start from, and select its pencil, or select the cell and press Enter. To start from the current month instead, select the row's **⋯**, then **New allocation**.
+1. In **People**, select the row's **⋯**, then **New allocation**.
 1. The form opens beside the table, with the person filled in.
 1. Under **Work**, choose a feature or an activity. Features come first, then activities, each with its feature team under it, and an activity's release or project first.
 1. Under **Percentage**, choose the share of each month it takes. It starts at **100%**.
-1. **From** starts on the month you chose, or, from the row's menu, on the current month, or the month a planned hire is expected. Type another month to change it, such as `2027-03`.
+1. **From** starts on the current month, or the month a planned hire is expected. Type another month to change it, such as `2027-03`.
 1. Under **To (optional)**, type the last month, or leave it empty for no end.
 1. Select **Add**.
 
@@ -227,7 +241,7 @@ You're done when the cell shows its value from before the change.
 - **A green dot inside a line**, in the light green Live row under a drafted row, marks a feature or activity the draft takes off or changes. With **Live only** chosen in the **Draft** menu, it marks each one a waiting draft would change.
 - **A dot before a feature's or activity's name** marks a draft renaming it, red for whoever made it once the rename is rejected. With **Drafts applied** chosen in the **Draft** menu, a rejected rename shows the name as it is. With **Live only**, every feature and activity shows its name as it is.
 - **No manager**, when grouped by **Manager**, heads the people who report to nobody today.
-- **People** is read only, except for roles that allocate people.
+- **People** is read only, except for roles that allocate people. Months before the current one are shaded for them: point at one to see "Past months can't be changed".
 
 ### In Features
 
@@ -238,7 +252,7 @@ You're done when the cell shows its value from before the change.
 - **No feature team** heads the work with no team.
 - **Total, people**, in bold, ends each group, and **All work, people** stays at the foot of the table: each month's shares added up, in people, such as **2.9**.
 - Team sizes, shading, **Short** and **Over** show only if your role sees the planning settings.
-- **Features** is read only. Allocate people on **People**, and decide allocation drafts on **People** or the [Drafts page](drafts-page.md).
+- **Features** is read only, except for roles that allocate people, who change a month in its cell as on **People**. Decide allocation drafts on **People** or the [Drafts page](drafts-page.md).
 
 ## Where Changes Go
 

@@ -18,7 +18,8 @@ Verifies the **Features** tab of the **Capacity** page:
 - Its project and release headings.
 - Each month's people and shares, and how far a work falls short of its team size or goes over it.
 - The months outside a work's span, and the totals of people.
-- Keeping it to the work someone is allocated to, and that its cells can't be changed.
+- Keeping it to the work someone is allocated to.
+- Changing a work's month in its cell, with past months read only, and that its rows have no menu.
 - Its old address opening it.
 
 The seeded features, activities, feature teams and allocations are listed in [Development Setup](../design/development-setup.md#fictional-data).
@@ -194,20 +195,40 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The table lists every row again, and the pill is gone.
   - **Notes:**
 
-### FA-07: The Cells and Rows Can't Be Changed
+### FA-07: A Work's Month Changed in Its Cell
 
 **Account:** Engineering Director, `engineering.director@fathom.test`, the same as FA-06.
 
 **Preconditions:** **Capacity** open, with the **Features** tab chosen, no grouping, nothing in the search box and no filters.
 
 - [ ] `5A2B` Point at a cell in the current month's column that lists people.
-  - **Expected:** No pencil shows in the cell.
+  - **Expected:** A pencil shows at the cell's right, and only in that cell.
   - **Notes:**
 
-- [ ] `5B94` Select the cell, and press Enter.
+- [ ] `2E96` Point at the same row's cell in the month before.
   - **Expected:**
-    - The cell has a blue outline.
-    - No box for editing or form opens.
+    - The cell is shaded, with no pencil.
+    - Its tip reads "Past months can't be changed".
+  - **Notes:**
+
+- [ ] `5B94` Select the current month's cell, and press Enter.
+  - **Expected:**
+    - A panel opens under the cell, titled with the work's name and the month.
+    - It lists the month's people, each with their share in a box at the right, then an empty line with the cursor in it.
+  - **Notes:**
+
+- [ ] `0182` Type the first letters of the name of someone the panel doesn't list.
+  - **Expected:** They're listed under **People**, with their month under their name, such as "50% allocated in Dec 2026" or "Not allocated in Dec 2026".
+  - **Notes:**
+
+- [ ] `3BCB` Press Enter.
+  - **Expected:** The person is added as the panel's last line, at **100%**.
+  - **Notes:**
+
+- [ ] `6935` Press Enter.
+  - **Expected:**
+    - The panel closes.
+    - The work's row shows the person from that month on, with a hollow violet dot before their name.
   - **Notes:**
 
 - [ ] `652C` Right-click the row.

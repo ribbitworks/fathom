@@ -45,9 +45,21 @@ import {
   type GridRows,
   groupedByFeatureTeam,
   monthGridTable,
+  type MonthRow,
+  teamMonthRecords,
   teamMonthsQuery,
 } from "./team-months.tsx";
 import { byProject, byRelease } from "./work-groupings.ts";
+import {
+  editableLines,
+  holderChoices,
+  monthTotals,
+  withMonthEdits,
+} from "./allocation-month-edits.tsx";
+import { holderIdOf } from "./allocation-holders.ts";
+import { useAllocatingMonth } from "./allocation-saving.ts";
+import type { LineChoice } from "./month-lines-editor.tsx";
+import { hireRows } from "./planned-hire-months.ts";
 import {
   allocatedHolders,
   holderNames,
@@ -198,6 +210,7 @@ export function workMonthsTable({
 const readOnlyWorkActions = noRecordActions<WorkRow, CellChange, CellChange>();
 
 export function CapacityFeatures({
+  allocates = false,
   exportAccess,
   now,
   view,
@@ -208,7 +221,10 @@ export function CapacityFeatures({
   day,
   onDay,
   readsReleases = false,
-}: MonthGridProps) {
+}: MonthGridProps & {
+  // Whether the reader allocates people, which each work's month offers.
+  allocates?: boolean;
+}) {
   const [range] = useState(() => gridMonthsAround(now));
   const viewMonths = useViewMonths({ day, now, range, onApply, onDay });
   const monthsRead = useQuery(teamMonthsQuery(range));
@@ -246,6 +262,7 @@ export function CapacityFeatures({
             teamMonths,
             allocations: namedIn(allocations, show),
             names: holderNames(teamMonths, chart),
+            chart,
             teams,
           },
     [teamMonths, allocations, chart, teams, show],
@@ -282,6 +299,67 @@ export function CapacityFeatures({
       ),
     });
   }, [read, records, currentMonth, show, streams]);
+  const allocateMonth = useAllocatingMonth();
+  // A work's month edited in its cell, from the current month on, for those who allocate.
+  const shownTable = useMemo(() => {
+    if (table === undefined || read === undefined || !allocates) return table;
+    const months = new Set(read.teamMonths.months);
+    const holders = teamMonthRecords(
+      read.teamMonths,
+      hireRows(read.chart, read.teamMonths.months),
+    );
+    // Each month's choices, worked out once it's first edited.
+    const choicesIn = new Map<string, LineChoice[]>();
+    const choicesOf = (month: string) => {
+      const found =
+        choicesIn.get(month) ??
+        holderChoices(
+          holders,
+          monthTotals(read.allocations.allocations, month),
+          month,
+        );
+      choicesIn.set(month, found);
+      return found;
+    };
+    const monthEditsOf = (month: string) => ({
+      name: (row: WorkRow) => row.work.name,
+      allows: (row: WorkRow) => !row.outside.has(month),
+      lines: (row: WorkRow) => editableLines(row, month),
+      useChoices: () => choicesOf(month),
+      subject: (row: WorkRow, key: string) => {
+        // Every line and choice names someone the holders list.
+        const holder = holders.find(
+          ({ personId }) => personId === key,
+        ) as MonthRow;
+        return {
+          ...holderIdOf(holder),
+          ...(row.work.activity === true
+            ? { activityId: row.work.id }
+            : { featureId: row.work.id }),
+        };
+      },
+      save: allocateMonth,
+    });
+    return {
+      ...table,
+      columnsFor: (...given: Parameters<typeof table.columnsFor>) =>
+        table
+          .columnsFor(...given)
+          .map((column) =>
+            months.has(column.key)
+              ? withMonthEdits(
+                  column,
+                  column.key,
+                  currentMonth,
+                  show !== "live",
+                  monthEditsOf(column.key),
+                )
+              : column,
+          ),
+    };
+    // Saving reads the latest change's state when a month is saved.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [table, read, allocates, currentMonth, show]);
   const { dataClasses, seesHiringPlan, seesEmployment } = exportAccess;
   const exported = useMemo(
     () =>
@@ -301,7 +379,7 @@ export function CapacityFeatures({
       counting={workCounting}
       exported={exported}
       reads={[monthsRead, allocationsRead, chartRead, teamsRead]}
-      table={table}
+      table={shownTable}
       records={records}
       actions={readOnlyWorkActions}
       canEdit={false}

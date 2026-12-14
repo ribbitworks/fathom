@@ -1,0 +1,104 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* A month's allocation lines edited in place: its lines with their shares, the empty line that
+   adds one, and the choices it finds. */
+
+.anchor {
+  height: 0;
+}
+
+.editor {
+  --line-height: 1.875rem;
+
+  min-width: 18rem;
+  overflow-y: auto;
+  padding: var(--mantine-spacing-xs);
+  font-size: var(--mantine-font-size-sm);
+}
+
+/* A few lines or choices each, so the editor stays beside its cell; the lines are cut at a whole
+   line. */
+.list {
+  max-height: 12rem;
+  overflow-y: auto;
+}
+
+.lines {
+  max-height: calc(6 * var(--line-height));
+}
+
+.title {
+  font-weight: 600;
+  padding: 0 6px 4px;
+}
+
+.line,
+.choice {
+  border-radius: var(--mantine-radius-sm);
+  cursor: pointer;
+  padding: 3px 6px;
+}
+
+.line {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+  height: var(--line-height);
+}
+
+.line[data-at] {
+  background-color: var(--mantine-color-default-hover);
+  outline: 1px solid var(--mantine-primary-color-filled);
+}
+
+.line[data-ended] .name {
+  color: var(--mantine-color-dimmed);
+  text-decoration: line-through;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.share {
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  min-width: 3.25rem;
+  padding: 0 6px;
+  text-align: right;
+}
+
+.line[data-at] .share {
+  border-color: var(--mantine-color-anchor);
+  color: var(--mantine-color-anchor);
+  font-weight: 600;
+}
+
+.empty {
+  background: var(--mantine-color-body);
+  border: 1px solid var(--mantine-primary-color-filled);
+  border-radius: var(--mantine-radius-sm);
+  color: inherit;
+  font: inherit;
+  margin-top: 4px;
+  outline: none;
+  padding: 2px 6px;
+  width: 100%;
+}
+
+/* As every drop-down list's group labels. */
+.heading {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
+  padding: 6px 6px 2px;
+}
+
+.none {
+  color: var(--mantine-color-dimmed);
+  padding: 3px 6px;
+}
