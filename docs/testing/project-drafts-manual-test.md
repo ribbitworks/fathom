@@ -87,7 +87,7 @@ Covered by [PRODUCT-01](product-manager-workflows-manual-test.md#product-01-cust
   - **Expected:**
     - The **Milestones** tab opens.
     - A pill above the table reads "Project: TP-1 Testing Project".
-    - The table lists no milestones.
+    - The table reads "No matching milestones".
   - **Notes:**
 
 - [ ] `10CE` Select **New milestone**.
@@ -223,7 +223,7 @@ Covered by [PRODUCT-01](product-manager-workflows-manual-test.md#product-01-cust
 - [ ] `3D0B` Open the ⋯ menu of `Testing Project` and select **Approve draft…**.
   - **Expected:**
     - The dialog names "the project Testing Project".
-    - As drafts it includes, it names `Sign-off`.
+    - Under "Also approves the drafts these depend on:", it names "the milestone Sign-off of Testing Project".
   - **Notes:**
 
 - [ ] `240C` Select **Approve** in the dialog.

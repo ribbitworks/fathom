@@ -283,7 +283,7 @@ Proved by automated tests in `apps/web/src/projects-page-record-lists.test.tsx`,
 
 - [ ] `9737` Open the ⋯ menu of 'Crane Control' and select **Show details**.
   - **Expected:**
-    - Under **Activities**, the side panel lists 'General', 'Data migration' and 'Operator training', each a link on a line of its own.
+    - Under **Activities**, the side panel lists 'Data migration', 'General' and 'Operator training', each a link on a line of its own.
     - **Activities**, the row's name, is a link, and **Add activity** is under the list.
   - **Notes:**
 
@@ -397,7 +397,7 @@ Proved by automated tests in `apps/web/src/projects-metrics.test.tsx` and `apps/
     - The side panel opens, headed 'Crane Control'.
     - Its sections are headed **Details**, **Columns**, **Milestones** and **Scope history**, in that order.
     - **Details** runs from **Name** to **Next delivery**, then **Discussion**.
-    - Under **Columns**, **Papers** names four files: 'crane-site-notes.txt', 'quay-layout.png', 'berth-plan.png' and 'crane-inspection.pdf'.
+    - Under **Columns**, **Papers** names four files: 'crane-inspection.pdf', 'berth-plan.png', 'quay-layout.png' and 'crane-site-notes.txt', in that order.
   - **Notes:**
 
 ### PROJ-25: A Milestone's Details

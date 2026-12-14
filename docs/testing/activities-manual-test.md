@@ -79,7 +79,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `F46D` Point at the 'Data migration' row and select the details button at the right of its **Name** cell.
   - **Expected:**
     - The details open beside the table, titled 'Data migration', with **#ACTIVITY-** and a number under the title.
-    - Under **Details**: **Name**, **Status**, **Description**, **Notes**, **Release** reading **None**, **Project** reading 'P-2001 Crane Control', with **P-2001** dimmed, and **Discussion**.
+    - Under **Details**: **Name**, **Status**, **Description**, **Notes**, **Release** empty, **Project** reading 'P-2001 Crane Control', with **P-2001** dimmed, and **Discussion**.
     - Under **Planning**: **Priority**, **Start**, **Needed by**, **Effort**, **Size**, **Risk**, **Feature team**, **Colour**, **Team size** and **Staffed**.
     - Under **Columns**: **For customer** reading 'Bluefin Harbour Authority', as a link, then **Customer description** reading "Port operator running two container terminals and a ferry quay."
   - **Notes:**

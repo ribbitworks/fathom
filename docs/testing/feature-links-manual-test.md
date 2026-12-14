@@ -43,7 +43,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `6F72` Find the row 'Offline Sync', and look at its **Projects** cell.
   - **Expected:**
-    - It names 'Clinic Booking Rollout' first.
+    - It names 'Clinic Booking Rollout' first, after a yellow dot.
     - No ID is before 'Clinic Booking Rollout'.
     - Then 'Crane Control'.
     - 'P-2001' is in grey before 'Crane Control'.
