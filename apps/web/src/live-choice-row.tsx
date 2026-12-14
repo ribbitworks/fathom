@@ -59,7 +59,7 @@ export function LiveChoiceRow({
           </LiveValue>
         </LiveRowMarks>
       </span>
-      <span className={listClasses.choiceDescription}>
+      <span className={listClasses.choiceDescription} data-hangs-dot>
         <LiveValue
           draft={choice.draft}
           fields={["description"]}

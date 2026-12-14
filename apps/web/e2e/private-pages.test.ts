@@ -158,6 +158,27 @@ test("cuts a long page name short in the top bar before the account's, keeping i
   await expect(page.getByRole("menu")).toBeVisible();
 });
 
+for (const width of [560, 1000]) {
+  test(`keeps a long page name's actions on one line beside it at ${String(width)} pixels`, async ({
+    page,
+  }) => {
+    // Given a page with a long name, cut short in its heading
+    await page.setViewportSize({ width, height: 800 });
+    const name = `Fictional follow-ups for the spring planning round ${Date.now().toString(36)}`;
+    await openNewPage(page, made, name, [{ name: "Name", type: "text" }]);
+    await page.evaluate("document.fonts.ready");
+
+    // Then Export and its ⋯ share one line
+    const middle = async (label: string) => {
+      const found = await page
+        .getByRole("button", { name: label })
+        .boundingBox();
+      return found === null ? undefined : found.y + found.height / 2;
+    };
+    expect(await middle(`Actions for ${name}`)).toBe(await middle("Export"));
+  });
+}
+
 // A page of the Feature Lead's own with a second column, opened, made through the API.
 async function openTwoColumnPage(page: Page) {
   const name = `Fictional follow-ups ${Date.now().toString(36)}`;

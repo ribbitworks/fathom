@@ -86,6 +86,7 @@ The Administration pages hold accounts, roles, settings, lists, the planning set
 - **Lists with meanings:** In a [list with meanings](../../product/domain.md#people-terms), each choice shows its meaning, chosen from a menu.
   - The only choice with a given meaning, and the last choice offered in Positions, can't be retired or removed.
 - **A choice only drafted to be added:** Offers no Retire or Restore, from its menu or with R, as a list only drafted to be added offers none.
+- **A choice's description:** Beside its name, or under it where the choices are too narrow for both, such as on a phone and always in New column's New list.
 - **Feature sizes:** Each choice ends with its weight, typed as a Number column's value is.
 - **A list of a class the role can't see:** For a role that changes or decides lists, the panel is read only, with one dimmed line under the choices saying why, such as This role can't see Personal data, so it can't change this list. The Draft menu's approving and rejecting every draft waiting leave its drafts out.
 

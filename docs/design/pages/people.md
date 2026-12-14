@@ -57,7 +57,7 @@ People lists everyone employed, one row each, with planned hires beside them. It
 
 The date row sits above the table here and above the [Org chart](org-chart.md), only for a role that sees other dates. People's timeline hides it and shows people as they are today; the table shows the day chosen again.
 
-- **Parts, in order:** a Date box, a back arrow, a timeline of 24 months either side of today, a forward arrow, and Today.
+- **Parts, in order:** a Date box, a back arrow, a timeline of 24 months either side of today, a forward arrow, and Today. Where the row is too narrow for the months' names beside the Date box, the arrows, the timeline and Today go under it.
   - **The timeline's names:** It names each year's January, or the January of every few years where it's narrow, so the handle on a month shown never sits beside another month's name, such as Nov 2026 beside Feb 2027.
 - **Range:** Without Confidential data, People and Reporting teams stop at today. Feature teams reach future dates with Personal details alone.
 - **Feature teams on future dates:** Draw people as they are today.

@@ -38,6 +38,7 @@
 
 /* Broken anywhere where they must be, such as an email address, rather than cut at the right. */
 .entryWords {
+  flex-grow: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -52,6 +53,10 @@
 
   .entryTime {
     width: auto;
+  }
+
+  .entryWords {
+    align-self: stretch;
   }
 }
 

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 
-/* A page heading's own styles: its title and its tabs. */
+/* A page heading's own styles: its title, its tabs and switch, and its actions. */
 
 /* Cut short before anything beside it shrinks, but never to less than its first few letters, so
    once the heading is that narrow the actions wrap instead. */
@@ -19,13 +19,15 @@
 
 /* Always on the title's line, wrapping among themselves at the right where it can't hold them. */
 .actions {
+  flex-shrink: 0;
   max-width: calc(100% - var(--title-least) - var(--mantine-spacing-md));
   row-gap: var(--mantine-spacing-xs);
 }
 
-/* The title's whole width, measured, up to a few letters of the title's size. */
+/* The least of the title shown: its whole width, measured, up to its first few letters. */
 .heading {
-  --title-least: min(var(--title-whole, 0px), 9.625rem);
+  --title-few-letters: 9.625rem;
+  --title-least: min(var(--title-whole, 0px), var(--title-few-letters));
 
   position: relative;
 }
@@ -38,6 +40,11 @@
   width: 0;
   height: 0;
   overflow: hidden;
+  visibility: hidden;
+}
+
+/* Holds the switch's room on a tab without it. */
+.switchRoom {
   visibility: hidden;
 }
 

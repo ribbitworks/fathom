@@ -28,9 +28,9 @@ const ownLineClass = `.${String(headerClasses.tabsOnOwnLine)}`;
 
 // Each part's width: the title's words `sizes.words` pixels, 120 unless given, each tab 60, the
 // actions `sizes.actions`, 40 unless given, another tab's actions `sizes.wider`, and anything beside
-// the title 50, so one line needs 280 pixels with no gaps, or 330 with something beside the title,
-// in a heading `sizes.heading` wide. Each part is found by what it shows, so a wrapper in the markup
-// changes nothing.
+// the title 50, or the room kept for it, so one line needs 280 pixels with no gaps, or 330 with
+// something beside the title, in a heading `sizes.heading` wide. Each part is found by what it
+// shows, so a wrapper in the markup changes nothing.
 function laidOut(
   sizes: { heading: number; words?: number; actions?: number; wider?: number },
   gap = "normal",
@@ -59,7 +59,12 @@ function laidOut(
     if (element.textContent === "Fictional wider action")
       return sizes.wider ?? 0;
     if (element.getAttribute("role") === "tab") return 60;
-    if (element.getAttribute("data-beside") !== null) return 50;
+    // The switch, or the room kept for it.
+    if (
+      element.hasAttribute("data-beside") ||
+      element.firstElementChild?.hasAttribute("data-beside") === true
+    )
+      return 50;
     if (!element.contains(action)) return 0;
     return element.contains(title) ? sizes.heading : (sizes.actions ?? 40);
   };
@@ -86,6 +91,7 @@ const heading = (given: {
   tabs?: ReactNode;
   beside?: ReactNode;
   tabActions?: readonly ReactNode[];
+  tabSwitch?: ReactNode;
 }) => (
   <MantineProvider theme={testTheme}>
     <PageHeader
@@ -100,6 +106,7 @@ const renderHeading = (given: {
   tabs?: ReactNode;
   beside?: ReactNode;
   tabActions?: readonly ReactNode[];
+  tabSwitch?: ReactNode;
 }) => {
   render(heading(given));
   return screen.getByRole("heading", { name: "Fictional Page" });
@@ -260,6 +267,33 @@ describe("a page heading's tabs and switch", () => {
     ).not.toBeNull();
   });
 
+  it("keeps a tab's switch held for its room from assistive technology and the keyboard", () => {
+    laidOut({ heading: 400 });
+    renderHeading({
+      tabs,
+      tabSwitch: <button type="button">Fictional switch</button>,
+    });
+    expect(
+      screen.queryByRole("button", { name: "Fictional switch" }),
+    ).toBeNull();
+    expect(
+      screen.getByText("Fictional switch").closest("[inert]"),
+    ).not.toBeNull();
+  });
+
+  it("counts the switch once where a tab shows it", () => {
+    laidOut({ heading: 330 });
+    expect(
+      tabsOnOwnLine(
+        renderHeading({
+          tabs,
+          beside: <span data-beside>Beside</span>,
+          tabSwitch: <span data-beside>Beside</span>,
+        }),
+      ),
+    ).toBe(false);
+  });
+
   it("leaves a heading without tabs on one line", () => {
     laidOut({ heading: 100 });
     expect(tabsOnOwnLine(renderHeading({}))).toBe(false);
@@ -296,23 +330,34 @@ describe("a page heading's tabs and switch", () => {
     expect(tabsOnOwnLine(renderHeading({ beside: <Nothing /> }))).toBe(false);
   });
 
-  it("keeps the line a switch needed after it goes, such as on a tab with no timeline", () => {
-    // Given tabs on a line of their own beside a switch too wide for one line
-    const sizes = { heading: 329 };
-    const { resized } = laidOut(sizes);
+  it("takes the line a tab's switch needs on a tab without it", () => {
+    laidOut({ heading: 329 });
+    expect(
+      tabsOnOwnLine(
+        renderHeading({
+          tabs,
+          tabSwitch: <span data-beside>Beside</span>,
+        }),
+      ),
+    ).toBe(true);
+  });
+
+  it("gives up the line a switch without tabs took once it goes", () => {
+    // Given a switch without tabs on a line of its own
+    const Nothing = () => null;
+    const { resized } = laidOut({ heading: 209 });
     const { rerender } = render(
-      heading({ tabs, beside: <span data-beside>Beside</span> }),
+      heading({ beside: <span data-beside>Beside</span> }),
     );
 
-    // When the switch goes, leaving room to spare without it
-    rerender(heading({ tabs }));
-    sizes.heading = 320;
+    // When the switch draws nothing, such as with the last date column hidden
+    rerender(heading({ beside: <Nothing /> }));
     resized();
 
-    // Then the tabs stay on their own line
+    // Then the heading is one line again
     expect(
       tabsOnOwnLine(screen.getByRole("heading", { name: "Fictional Page" })),
-    ).toBe(true);
+    ).toBe(false);
   });
 
   it("keeps the title's whole width, so it is never cut to less than a few letters", () => {
