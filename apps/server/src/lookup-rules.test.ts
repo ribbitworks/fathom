@@ -165,6 +165,14 @@ describe("refuseUnusableLookup", () => {
     );
   });
 
+  it("refuses showing a column its editor doesn't see, as though it weren't there", () => {
+    expect(() => {
+      refuseUnusableLookup(state, lookup(ids.mentor, ids.note), undefined, {
+        has: (id) => id === ids.note,
+      });
+    }).toThrow("Choose a column of the table it links to");
+  });
+
   it("checks nothing for a column that isn't a lookup", () => {
     expect(() => {
       refuseUnusableLookup(state, column({ name: "Desk", type: "text" }));

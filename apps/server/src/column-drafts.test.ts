@@ -10,7 +10,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type Actor } from "./access.ts";
 import { createDataAccess } from "./data/index.ts";
-import { ForbiddenError } from "./errors.ts";
+import { ForbiddenError, NotFoundError } from "./errors.ts";
 import {
   generalApprover,
   generalReader,
@@ -220,8 +220,8 @@ describe("drafting columns", () => {
       generalPeopleOnly,
       field.id,
     );
-    await expect(refusal).rejects.toThrow(/this role can't see/);
-    await expect(refusal).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(refusal).rejects.toThrow("There is no such column");
+    await expect(refusal).rejects.toBeInstanceOf(NotFoundError);
   });
 
   // An actor who may change configuration and people, but not see Personal details, as no role
@@ -299,7 +299,7 @@ describe("drafting columns", () => {
         hidden.id,
         choice(general.id, hidden.name),
       ),
-    ).rejects.toThrow(/this role can't see/);
+    ).rejects.toThrow("There is no such column");
     await send("DELETE", `/api/people/columns/${hidden.id}/draft`);
   });
 

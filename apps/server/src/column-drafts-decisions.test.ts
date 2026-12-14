@@ -60,7 +60,7 @@ describe("discarding and sending drafts of columns again", () => {
 
       // When its maker still changes people but no longer sees Personal details, then once they do
       await test.holdOnly(maker.id, ["people:edit", "people:view"]);
-      expect((await resubmit()).statusCode).toBe(403);
+      expect((await resubmit()).statusCode).toBe(404);
       await test.holdOnly(maker.id, [
         "people:edit",
         "people:view",

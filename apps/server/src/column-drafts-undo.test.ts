@@ -10,7 +10,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { recordChanges } from "./data/changes.ts";
 import { createDataAccess } from "./data/index.ts";
-import { ConflictError } from "./errors.ts";
+import { ConflictError, ForbiddenError } from "./errors.ts";
 import { testPosition, unique } from "./test-app.ts";
 import {
   test,
@@ -326,7 +326,8 @@ describe("undoing changes to column drafts", () => {
     ).toBe(409);
   });
 
-  it("refuses to put back a removal once its maker may no longer see the column's values", async () => {
+  // A column on a Personal list whose removal its remover drafted and then discarded.
+  async function discardedRemoval() {
     const remover = await test.signedIn("workforce-administrator");
     const { list } = await liveList(["A"], "personal");
     const column = await liveColumn(list.id);
@@ -342,6 +343,11 @@ describe("undoing changes to column drafts", () => {
         `/api/people/columns/${column.id}/draft`,
       )
     ).json<{ changeSetId: string }>();
+    return { remover, list, changeSetId };
+  }
+
+  it("refuses to put back a removal once its maker may no longer see the column's values", async () => {
+    const { remover, changeSetId } = await discardedRemoval();
     // No role changes people without seeing Personal details today, so the actor is made by hand.
     const generalPeopleOnly = {
       user: { id: remover.id, name: "Fictional Remover", email: "" },
@@ -351,25 +357,20 @@ describe("undoing changes to column drafts", () => {
     };
     await expect(
       createDataAccess(test.connection).undo(generalPeopleOnly, changeSetId),
-    ).rejects.toThrow(ConflictError);
+    ).rejects.toThrow(ForbiddenError);
   });
 
-  it("refuses to put back a removal of a column whose values its maker can no longer see", async () => {
-    const remover = await test.signedIn("workforce-administrator");
-    const { list } = await liveList(["A"], "confidential");
-    const column = await liveColumn(list.id);
-    await test.request(
+  it("refuses to put back a removal of a column whose list has since moved past its maker's class", async () => {
+    // Given a column on a Personal list, its removal drafted and discarded, and the list since moved
+    // to Confidential
+    const { remover, list, changeSetId } = await discardedRemoval();
+    const moved = await test.request(
       remover.cookie,
-      "DELETE",
-      `/api/people/columns/${column.id}`,
+      "PUT",
+      `/api/lists/${list.id}/class`,
+      { dataClass: "confidential" },
     );
-    const { changeSetId } = (
-      await test.request(
-        remover.cookie,
-        "DELETE",
-        `/api/people/columns/${column.id}/draft`,
-      )
-    ).json<{ changeSetId: string }>();
+    expect(moved.statusCode, moved.body).toBe(200);
     const withoutConfidential = {
       user: { id: remover.id, name: "Fictional Remover", email: "" },
       roleId: null,
@@ -379,8 +380,12 @@ describe("undoing changes to column drafts", () => {
         "configuration:view",
         "people:edit",
         "people:view",
+        "personal:view",
       ] as Permission[],
     };
+
+    // When its maker, who sees Personal details but not Confidential ones, undoes the discard,
+    // Then it is refused, as the column's values are now past their class
     await expect(
       createDataAccess(test.connection).undo(withoutConfidential, changeSetId),
     ).rejects.toThrow(ConflictError);

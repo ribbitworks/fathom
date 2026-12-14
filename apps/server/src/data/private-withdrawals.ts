@@ -11,7 +11,8 @@ import {
 } from "@fathom/db";
 import { type DataClasses } from "@fathom/shared";
 import { type Change, recordChangesAs, type Transaction } from "./changes.ts";
-import { columnRow, draftedField } from "./column-state.ts";
+import { mostSensitive } from "../access.ts";
+import { columnChangeTier, columnRow, draftedField } from "./column-state.ts";
 import { actionTo, asDraft, drafted } from "./draft-records.ts";
 import { fieldChanges } from "./fields.ts";
 import {
@@ -98,6 +99,10 @@ export function takingBack(
     actionTo(before, after),
     before && columnRow(id, before),
     after && columnRow(id, after),
+    mostSensitive([
+      columnChangeTier(mine.columns, [before]),
+      columnChangeTier(theirs.columns, [after]),
+    ]),
   );
 }
 

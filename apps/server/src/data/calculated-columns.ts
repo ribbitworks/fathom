@@ -125,8 +125,10 @@ export function refuseUnusableColumns(
   field: Recorded,
   refusal: (message: string) => Error = (message) =>
     new BadRequestError(message),
+  // The columns the editor doesn't see, which a lookup can't show.
+  hidden?: Hidden,
 ): void {
-  refuseUnusableLookup(state, field, refusal);
+  refuseUnusableLookup(state, field, refusal, hidden);
   const calculation = calculationOf(field);
   if (calculation === null) return;
   const table = field.tableName as ColumnTable;

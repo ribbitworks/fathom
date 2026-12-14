@@ -381,8 +381,8 @@ async function undoIn(
       : change;
   });
   // Each tier is its own permission, so the actor needs every tier a change had and has now, not
-  // only the most sensitive. A view's tier is that of the columns it uses, which its maker needs
-  // only to see.
+  // only the most sensitive. A view's tier is that of the columns it uses, and a column's that of its
+  // values, which, as when drafting them, are needed only to be seen.
   const tiersOf = (change: StoredChange): Sensitivity[] => {
     const recorded = storedTier(change.tier);
     if (change.recordType === "person") {
@@ -401,7 +401,7 @@ async function undoIn(
   };
   for (const change of rows) {
     for (const tier of new Set(tiersOf(change))) {
-      if (change.recordType === "saved-view") {
+      if (change.recordType === "saved-view" || change.recordType === "field") {
         if (
           !seesClass(
             actor.permissions,

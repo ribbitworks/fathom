@@ -246,6 +246,26 @@ export function columnTier(state: ColumnsState, field: Recorded): Tier {
   );
 }
 
+// The class a change between versions of a column is recorded at: the strictest of theirs, as
+// columnTier gives each, since its name and settings are as sensitive as its values. On a table
+// whose columns are all General it is General, as a list drafted with one there, which the state
+// may not hold yet, always is.
+export function columnChangeTier(
+  state: ColumnsState,
+  versions: readonly (Recorded | undefined)[],
+): Tier {
+  const known = versions.filter((version) => version !== undefined);
+  const [field] = known;
+  if (
+    field !== undefined &&
+    field.tableName !== privateTable &&
+    policyOf(field.tableName).generalOnly
+  ) {
+    return "general";
+  }
+  return mostSensitive(known.map((version) => columnTier(state, version)));
+}
+
 // Whether a column's draft draws on a list only drafted to be added, whose draft it then uses.
 export function usesAddedList(state: ColumnsState, field: Recorded): boolean {
   const { listId } = typeOf(field).settings(field);
@@ -381,7 +401,8 @@ export const unseenColumns = (state: ColumnsState, actor: Actor): Set<string> =>
 // Whether the actor sees a column's values, live or drafted to be added, once it may read the table:
 // the table it links to, and, but on a table whose columns are all General, the strictest of its
 // classes live, as its draft makes it, and as the submitted draft a private change stands over
-// makes it.
+// makes it. A column they don't see is not there for them: not shown, not named, and refused as
+// one that doesn't exist.
 export function seesColumnIn(
   state: ColumnsState,
   actor: Actor,
@@ -396,20 +417,6 @@ export function seesColumnIn(
     live,
     submittedUnder(live, draft),
   ]);
-}
-
-// Whether the actor sees the class of the submitted draft their private change to a column stands
-// over, where there is one.
-export function seesSubmittedDraftOf(
-  state: ColumnsState,
-  actor: Actor,
-  id: string,
-): boolean {
-  const submitted = submittedUnder(
-    state.fields.get(id),
-    state.fieldDrafts.get(id),
-  );
-  return submitted === undefined || seesClassesOf(state, actor, [submitted]);
 }
 
 const submittedUnder = (live: Recorded | undefined, draft: Draft | undefined) =>

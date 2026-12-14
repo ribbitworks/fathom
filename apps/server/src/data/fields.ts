@@ -22,6 +22,7 @@ import {
   type ColumnTable,
   columnTableOf,
   type FieldRequest,
+  type Tier,
 } from "@fathom/shared";
 import {
   and,
@@ -75,12 +76,16 @@ export const fieldFields = [
   "dated",
 ] as const;
 
+// The changes between two versions of a column, each recorded at the tier given, which
+// columnChangeTier works out.
 export const fieldChanges = (
   id: string,
   action: Change["action"],
   before: FieldRow | undefined,
   after: FieldRow | undefined,
-) => changesBetween("field", id, action, before, after, fieldFields);
+  tier: Tier,
+) =>
+  changesBetween("field", id, action, before, after, fieldFields, () => tier);
 
 // Every column on people, locked.
 export async function lockFields(
@@ -326,6 +331,8 @@ export async function checkValuesFit(
 export async function deleteLiveField(
   transaction: Transaction,
   id: string,
+  // The column's class, which its removal is recorded at.
+  tier: Tier,
 ): Promise<Change[]> {
   // Approved only for a live column.
   const [before] = (await transaction
@@ -400,5 +407,8 @@ export async function deleteLiveField(
   ];
   await transaction.delete(fields).where(eq(fields.id, id));
   // The column's key stays in the order, so it would come back in its place.
-  return [...fieldChanges(id, "deleted", before, undefined), ...valueChanges];
+  return [
+    ...fieldChanges(id, "deleted", before, undefined, tier),
+    ...valueChanges,
+  ];
 }

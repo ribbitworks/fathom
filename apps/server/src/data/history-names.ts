@@ -135,7 +135,8 @@ const calculationIn = (row: StoredChange, value: unknown) =>
 // A lookup's settings naming the columns it follows, an added one by its identifier, on a table or
 // on a private page.
 const lookupFields = new Set(["lookupVia", "lookupShows"]);
-const isColumn = (recordType: string) =>
+// Whether a change is to a column's name or settings, on a table or a private page.
+export const isColumn = (recordType: string) =>
   recordType === "field" || recordType === "private-column";
 
 // What a built-in column a lookup shows is named by among the history's names, by the lookup and

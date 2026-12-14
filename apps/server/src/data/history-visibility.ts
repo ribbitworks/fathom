@@ -77,7 +77,12 @@ import {
   type ViewNow,
   viewsNow,
 } from "./view-history.ts";
-import { type Facts, type HistoryReader, strings } from "./history-names.ts";
+import {
+  type Facts,
+  type HistoryReader,
+  isColumn,
+  strings,
+} from "./history-names.ts";
 import { madeInOrder, placeMade } from "./history-order.ts";
 import { ownPrivateChanges } from "./private-history.ts";
 
@@ -151,7 +156,7 @@ function seesRowOfKind(
       seesClass(actor.permissions, tier)
     );
   }
-  // Configuration and columns are General data, seen without people.
+  // Configuration and columns are seen without people, at the classes their changes need.
   if (judgedByClass.has(row.recordType)) {
     return seesClass(actor.permissions, tier);
   }
@@ -244,16 +249,17 @@ export async function readRejected(
   );
 }
 
-// The class now of each private page's column the rows change, as its page reads it, so a lookup
-// is as sensitive as the column it shows. A column since removed has none.
-async function pageColumnTiersNow(
+// The class now of each column the rows change, its list's included, and on a private page as its
+// page reads it, so a lookup there is as sensitive as the column it shows. A column since removed
+// has none.
+async function changedColumnTiers(
   database: HistoryReader,
   rows: readonly StoredChange[],
 ): Promise<Map<string, Tier>> {
   const ids = [
     ...new Set(
       rows
-        .filter(({ recordType }) => recordType === "private-column")
+        .filter(({ recordType }) => isColumn(recordType))
         .map(({ recordId }) => recordId),
     ),
   ];
@@ -289,7 +295,7 @@ export async function visibleRows(
   subjects: ReadonlyMap<string, { kind: DiscussedKind }>,
 ): Promise<{ row: StoredChange; tier: Tier }[]> {
   const listTier = await listTiersNow(database, facts);
-  const pageColumnTier = await pageColumnTiersNow(database, rows);
+  const columnTierNow = await changedColumnTiers(database, rows);
   // Each read only when a change judged needs it, since each reads every column.
   const judged = [...rows, ...[...rejected.values()].flat()];
   const columnTier = judged.some(judgedByColumn) ? await tierNow() : undefined;
@@ -354,10 +360,9 @@ export async function visibleRows(
   // A Record column's changes, and the values recorded in it, are seen only by those who see the
   // table it links to, as recorded with the column or, failing that, as the values name it.
   const linksSeen = (row: StoredChange): boolean => {
-    const columnId =
-      row.recordType === "field" || row.recordType === "private-column"
-        ? row.recordId
-        : columnOfField(row.field);
+    const columnId = isColumn(row.recordType)
+      ? row.recordId
+      : columnOfField(row.field);
     if (columnId === null) return true;
     const linkedTable =
       facts.linkedTables.get(columnId) ??
@@ -375,8 +380,8 @@ export async function visibleRows(
     ...(row.recordType === "feature-team"
       ? [featureTeamTier(actor.dataClasses)(row.field)]
       : []),
-    ...(row.recordType === "private-column"
-      ? [pageColumnTier.get(row.recordId)].filter((tier) => tier !== undefined)
+    ...(isColumn(row.recordType)
+      ? [columnTierNow.get(row.recordId)].filter((tier) => tier !== undefined)
       : []),
     ...(isHire(row)
       ? // Read above, since this row is a hire's.
@@ -552,8 +557,8 @@ const onDiscussed = (kinds: readonly DiscussedKind[]): SQL =>
 const seenColumnTables = (actor: Actor): ColumnTable[] =>
   columnTables.filter((table) => seesColumnTable(actor.permissions, table));
 
-// The changes each area the actor sees shows. Configuration and columns are General data whether
-// or not the role sees people, so each area shows the classes the role sees.
+// The changes each area the actor sees shows. Configuration and columns are seen whether or not
+// the role sees people, so each area shows the classes the role sees.
 function shownAreas(actor: Actor): ShownChanges[] {
   const has = (permission: Permission) =>
     actor.permissions.includes(permission);

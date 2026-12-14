@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Unit tests for which classes of a column a role must see to be shown it: live, as drafted, and as
-// the submitted draft a private change stands over makes it.
+// Unit tests for which classes of a column a role must see to be shown it, refused it as though it
+// weren't there, or told of a change to it by name: live, as drafted, and as the submitted draft a
+// private change stands over makes it.
 
 import type { Permission } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import { actorWith } from "../access.ts";
 import {
+  columnChangeTier,
   type ColumnsState,
   emptyColumns,
   seesColumnIn,
-  seesSubmittedDraftOf,
 } from "./column-state.ts";
 import type { Draft, Recorded } from "./draft-records.ts";
 import { emptyLists } from "./list-state.ts";
@@ -67,12 +68,10 @@ describe("the submitted draft under a private change to a column", () => {
   const stricter = overSubmitted(draft("created", note("confidential")));
 
   it("hides the column from a role that doesn't see the submitted draft's class", () => {
-    expect(seesSubmittedDraftOf(stricter, personal, id)).toBe(false);
     expect(seesColumnIn(stricter, personal, id)).toBe(false);
   });
 
   it("leaves the column to a role that sees the submitted draft's class", () => {
-    expect(seesSubmittedDraftOf(stricter, confidential, id)).toBe(true);
     expect(seesColumnIn(stricter, confidential, id)).toBe(true);
   });
 
@@ -88,7 +87,6 @@ describe("the submitted draft under a private change to a column", () => {
     };
 
     // Then a role that sees no class beyond General still sees the column
-    expect(seesSubmittedDraftOf(removed, reader([]), id)).toBe(true);
     expect(seesColumnIn(removed, reader([]), id)).toBe(true);
   });
 
@@ -98,7 +96,7 @@ describe("the submitted draft under a private change to a column", () => {
       fieldDrafts: new Map([[id, draft("created", note("general"))]]),
     };
 
-    expect(seesSubmittedDraftOf(own, reader([]), id)).toBe(true);
+    expect(seesColumnIn(own, reader([]), id)).toBe(true);
   });
 
   it("counts for nothing on a table whose columns are all General", () => {
@@ -107,6 +105,87 @@ describe("the submitted draft under a private change to a column", () => {
       note("general", "features"),
     );
 
-    expect(seesSubmittedDraftOf(features, personal, id)).toBe(true);
+    expect(seesColumnIn(features, personal, id)).toBe(true);
+  });
+});
+
+describe("a live column", () => {
+  const changed = (live: Recorded, own: Recorded): ColumnsState => ({
+    ...emptyColumns(emptyLists()),
+    fields: new Map([[id, live]]),
+    fieldDrafts: new Map([[id, draft("changed", own)]]),
+  });
+
+  it("is hidden from a role that doesn't see its live class, whatever a draft makes it", () => {
+    expect(
+      seesColumnIn(
+        changed(note("confidential"), note("general")),
+        personal,
+        id,
+      ),
+    ).toBe(false);
+  });
+
+  it("is hidden from a role that doesn't see the class a draft gives it", () => {
+    expect(
+      seesColumnIn(
+        changed(note("general"), note("confidential")),
+        personal,
+        id,
+      ),
+    ).toBe(false);
+  });
+
+  it("is seen by a role that sees its live and drafted classes", () => {
+    expect(
+      seesColumnIn(
+        changed(note("confidential"), note("general")),
+        confidential,
+        id,
+      ),
+    ).toBe(true);
+  });
+});
+
+describe("columnChangeTier", () => {
+  const none = emptyColumns(emptyLists());
+
+  it("is the strictest of the column's classes across the versions given", () => {
+    expect(
+      columnChangeTier(none, [note("confidential"), note("general")]),
+    ).toBe("confidential");
+    expect(columnChangeTier(none, [undefined, note("personal")])).toBe(
+      "personal",
+    );
+  });
+
+  it("is General on a table whose columns are all General, whatever list it draws on", () => {
+    const onUnknownList = {
+      ...note("general", "features"),
+      type: "choice",
+      listId: "list-drafted-since",
+      visibility: null,
+    };
+
+    expect(columnChangeTier(none, [undefined, onUnknownList])).toBe("general");
+  });
+
+  it("is the class of the list a column draws on", () => {
+    // Given a Confidential list, and a column drawing on it, then on none
+    const lists = emptyLists();
+    lists.lists.set("list-1", {
+      name: "Fictional List",
+      visibility: "confidential",
+    });
+    const onList = {
+      ...note("general"),
+      type: "choice",
+      listId: "list-1",
+      visibility: null,
+    };
+
+    expect(
+      columnChangeTier(emptyColumns(lists), [onList, note("general")]),
+    ).toBe("confidential");
   });
 });
