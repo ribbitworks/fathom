@@ -117,7 +117,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `7164` Select **Views**.
-  - **Expected:** The menu offers **Add all to the timeline** first.
+  - **Expected:** The menu offers **Add all to the timeline**, after any saved views.
   - **Notes:**
 
 - [ ] `2F0F` Select **Add all to the timeline**.
