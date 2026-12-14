@@ -20,10 +20,12 @@ import {
   renamedWas,
   rowState,
   sharedChanges,
+  overShared,
   waitingDrafts,
+  waitingName,
   heldBack,
 } from "./grid-drafts.ts";
-import type { GridDraft, GridRecord } from "./record-table.ts";
+import type { AnyColumn, GridDraft, GridRecord } from "./record-table.ts";
 import type { CellValue } from "./table-view.ts";
 
 const waiting = { state: "waiting" as const, madeBy: null };
@@ -468,6 +470,89 @@ describe("a private change over a published draft", () => {
     expect(
       sharedChanges(site, record({ site: "Leeds", level: "L4" }), live),
     ).toBe(false);
+  });
+  describe("a value under it, as a panel or a column's name shows it", () => {
+    const over = (fields: object): GridDraft => ({
+      ...waiting,
+      action: "changed",
+      changed: ["hours"],
+      unpublished: true,
+      shared: {
+        action: "changed",
+        state: "waiting",
+        fields,
+        changed: ["hours"],
+      },
+    });
+
+    it("waits between the user's own value and live where the published draft gives another", () => {
+      const own = over({ hours: 7.5 });
+      const { draft, waiting: under } = overShared(own, "hours", {
+        value: 7,
+        live: 8,
+      });
+      expect(draft).toBe(own);
+      expect(under?.value).toBe(7.5);
+      expect(under?.draft).toMatchObject({
+        state: "waiting",
+        unpublished: undefined,
+        shared: undefined,
+      });
+    });
+
+    it("is marked by the published draft where the user's own value is the one it gives", () => {
+      const { draft, waiting: under } = overShared(
+        over({ hours: 7.5 }),
+        "hours",
+        { value: 7.5, live: 8 },
+      );
+      expect(draft).toMatchObject({ unpublished: undefined });
+      expect(under).toBeUndefined();
+    });
+
+    it("is the private change's alone where the published draft leaves it live, or changes nothing of it", () => {
+      const own = over({ hours: 8 });
+      expect(overShared(own, "hours", { value: 7, live: 8 })).toEqual({
+        draft: own,
+      });
+      expect(overShared(own, "days", { value: 4, live: 5 })).toEqual({
+        draft: own,
+      });
+      const plain = { ...own, unpublished: undefined };
+      expect(overShared(plain, "hours", { value: 7, live: 8 })).toEqual({
+        draft: plain,
+      });
+      expect(overShared(undefined, "hours", { value: 7, live: 8 })).toEqual({
+        draft: undefined,
+      });
+    });
+
+    it("names a column the published draft renames otherwise, only where its live name shows", () => {
+      const named = (name: string, draft: Field["draft"]) =>
+        ({ key: "f1", field: { name, draft } }) as unknown as AnyColumn;
+      const renaming: NonNullable<Field["draft"]> = {
+        ...columnDraft,
+        changed: ["name"],
+        live: { name: "Work pattern" },
+        unpublished: true,
+        shared: {
+          action: "changed",
+          state: "waiting",
+          fields: { name: "Schedule" },
+          changed: ["name"],
+        },
+      };
+      expect(waitingName(named("Work rhythm", renaming), "both")).toMatchObject(
+        {
+          name: "Schedule",
+          draft: { state: "waiting", unpublished: undefined },
+        },
+      );
+      expect(waitingName(named("Schedule", renaming), "both")).toBeUndefined();
+      expect(
+        waitingName(named("Work rhythm", renaming), "drafts"),
+      ).toBeUndefined();
+    });
   });
 });
 

@@ -15,6 +15,7 @@ Verifies drafts on the People and Lists pages:
 
 - How drafts of people, columns, lists, choices, and choice orders are shown.
 - What a Workforce Administrator, an Engineering Director and a Project Manager can do with them, there and from the **Drafts** page, including drafts that use drafts of another kind.
+- A private rename of a column over another's waiting rename, in its header and in Edit column.
 - That nobody approves drafts they changed unless their role grants it, as [Roles](../product/roles.md#what-each-role-can-do) sets out, shown here with a feature's draft.
 
 The Drafts page has [Drafts Page](drafts-page-manual-test.md), and who sees private changes before and after they're submitted has [Private Changes](unpublished-changes-manual-test.md).
@@ -372,3 +373,33 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 **Afterwards:** Run Reset the Database.
+
+### DRAFT-28: A Private Rename Over a Waiting Rename Names Both
+
+**Account:** Engineering Director, `engineering.director@fathom.test`, the same as DRAFT-25.
+
+**Preconditions:** Reset the Database has been run, as DRAFT-25 ends. Run Restore the Seed Data, then sign in with this account.
+
+- [ ] `A03E` Select the **People** page in the left-hand menu, then select the **Grade** column name and **Edit column…**.
+  - **Expected:** A dialog headed **Edit column** opens.
+  - **Notes:**
+
+- [ ] `916C` Replace the name with `Pay grade`, and select **Save**.
+  - **Expected:** The **Pay grade** column header reads, from the top:
+    - A hollow violet dot before **Pay grade**
+    - A yellow dot before "Grade"
+    - A green dot before "Level"
+  - **Notes:**
+
+- [ ] `F918` Select the **Pay grade** column name and **Edit column…**.
+  - **Expected:**
+    - Under the heading, "A change is waiting for approval."
+    - **Name** holds "Pay grade".
+    - Under it, a yellow dot before "Grade", then under that a green dot before "Level".
+  - **Notes:**
+
+- [ ] `478A` Select **Cancel**.
+  - **Expected:** The dialog closes.
+  - **Notes:**
+
+**Afterwards:** Run Restore the Seed Data.

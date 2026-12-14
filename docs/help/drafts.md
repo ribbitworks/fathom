@@ -93,7 +93,7 @@ You're done when the notification says your changes were submitted.
 
 Each table of records, such as People or Features, has a **Draft** menu, which chooses how drafts show. Its button names the choice, such as **Drafts & Live**:
 
-- **Drafts & Live** shows each draft next to how the record is now. If you changed a record whose submitted draft is waiting or rejected, three rows show: yours, the submitted draft as everyone else sees it, then Live. Your row has a dot only on the values you changed. A value the submitted draft changed, and you left as it is, keeps that draft's dot.
+- **Drafts & Live** shows each draft next to how the record is now. If you changed a record whose submitted draft is waiting or rejected, three rows show: yours, the submitted draft as everyone else sees it, then Live. Your row has a dot only on the values you changed. A value the submitted draft changed, and you left as it is, keeps that draft's dot. On Planning settings and in a column's name, the submitted draft's value has a line of its own between yours and Live, and Edit column names it under Name.
 - **Drafts applied** shows everything as it will be once the waiting drafts are approved. You see the drafts' dots, but no tints, bold or Live rows.
 - **Live only** shows everything as it is now. A green dot marks each record or value a waiting draft would change. Point at it to see what kind of change is waiting.
 

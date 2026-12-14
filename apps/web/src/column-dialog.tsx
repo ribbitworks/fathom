@@ -33,6 +33,7 @@ import { focusRefusedSoon } from "./focus.ts";
 import { addingLabel } from "./choice-picker.tsx";
 import comboboxClasses from "./combobox.module.css";
 import { CountedInput } from "./counted-input.tsx";
+import { ColumnWaitingFact, ColumnWaitingNames } from "./column-waiting.tsx";
 import { unitsOffered } from "./duration-cells.ts";
 import { type NewChoice, NewListChoices } from "./new-list-choices.tsx";
 import { listsQuery, nameProblem, nameTaken } from "./lists.ts";
@@ -405,14 +406,18 @@ export function ColumnDialog({
       }}
     >
       <Stack gap="md">
-        <CountedInput
-          label="Name"
-          data-autofocus
-          value={name}
-          maximum={personLengths.column}
-          error={shownProblem}
-          onValue={setName}
-        />
+        <ColumnWaitingFact field={field} />
+        <Stack gap={6}>
+          <CountedInput
+            label="Name"
+            data-autofocus
+            value={name}
+            maximum={personLengths.column}
+            error={shownProblem}
+            onValue={setName}
+          />
+          <ColumnWaitingNames field={field} />
+        </Stack>
         {/* Drop-down lists that open on Enter, as the browser's own list would take Enter as
             adding the column. */}
         <Select

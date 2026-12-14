@@ -15,6 +15,7 @@ import {
 import { configDraftFields, draftLines } from "./draft-details.tsx";
 import { type DraftSelection, decidable, sameValue } from "./drafts.ts";
 import type { Phrase } from "./phrase.tsx";
+import { asPublishedDraft } from "./published-drafts.ts";
 import type { AnyColumn, GridDraft, GridRecord } from "./record-table.ts";
 import { besideLive, marksIn } from "./status-mark.tsx";
 import { type CellKind, cellKinds } from "./cell-kinds.tsx";
@@ -160,6 +161,20 @@ export function liveName(
     draft.changed.every((key) => headingOnly.has(key))
     ? draft.live.name
     : undefined;
+}
+
+// A column's name in the published draft under the user's private change, with that draft, where
+// the two names differ. It shows between them only where liveName shows the live name.
+export function waitingName(column: AnyColumn, show: View["show"]) {
+  const live = liveName(column, show);
+  const waiting =
+    live === undefined
+      ? undefined
+      : overShared(column.field?.draft, "name", {
+          value: column.field?.name,
+          live,
+        }).waiting;
+  return waiting && { name: String(waiting.value), draft: waiting.draft };
 }
 
 // The state a row's tint shows: of its own draft and the drafts of other records marking its
@@ -371,6 +386,15 @@ export const renamedWas = (
       cellKinds[column.kind].inWords(withLiveNames(column, renamings), value),
   );
 
+// Whether a published draft changes a value, given the value as it has it and as it is live.
+const changesValue = (shared: unknown, live: unknown): boolean =>
+  !sameValue(shared, live);
+
+// Under a private change over a published draft, whether a value comes from that draft: it changes
+// the value, and the private change leaves it as that draft has it.
+const givesValue = (value: unknown, shared: unknown, live: unknown): boolean =>
+  sameValue(value, shared) && changesValue(shared, live);
+
 // A column's value of a record, and the record's name where the value is its identifier.
 type ValueColumn<Rec> = {
   value: (record: Rec) => unknown;
@@ -422,6 +446,34 @@ const showsOtherwise = <Rec>(
 ): boolean =>
   !sameValue(column.value(one), column.value(other)) ||
   column.recordName?.(one) !== column.recordName?.(other);
+
+// The published draft the user's private change stands over, if any.
+export const sharedUnder = <Shared>(
+  draft: { unpublished?: boolean | undefined; shared?: Shared } | undefined,
+): Shared | undefined =>
+  draft?.unpublished === true ? draft.shared : undefined;
+
+// A field under the user's private change over a published draft, as a panel's value or a column's
+// name shows it: marked by that draft where it holds the value as that draft gives it, or by the
+// private change, with that draft's value waiting between it and live where the two differ. A field
+// that draft leaves as it is live is the private change's alone.
+export function overShared<Draft extends GridDraft>(
+  draft: Draft | undefined,
+  key: string,
+  { value, live }: { value: unknown; live: unknown },
+): { draft: Draft | undefined; waiting?: { value: unknown; draft: Draft } } {
+  const shared = sharedUnder(draft);
+  if (draft === undefined || shared?.changed.includes(key) !== true)
+    return { draft };
+  const waiting: unknown = Object.entries(shared.fields).find(
+    ([field]) => field === key,
+  )?.[1];
+  if (!changesValue(waiting, live)) return { draft };
+  const published = asPublishedDraft(draft, shared);
+  return givesValue(value, waiting, live)
+    ? { draft: published }
+    : { draft, waiting: { value: waiting, draft: published } };
+}
 
 // What a row's private change stands over, for a table that makes the row as everyone else sees it
 // itself: that row's draft, with its values shaped as the row's live ones; none without a draft.

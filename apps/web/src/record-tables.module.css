@@ -150,6 +150,12 @@ th[data-centred] .headerMarks:empty {
   min-width: 0;
 }
 
+/* Three names stacked, the private, waiting and live ones, padded so they don't touch the header's
+   edges; headerPadding in record-grid.tsx counts this padding. */
+.stackedNames {
+  padding-block: 0.25rem;
+}
+
 /* A column's name, after any mark's dot, shortened rather than wrapped when the column is narrow. */
 .headerName {
   display: flex;
