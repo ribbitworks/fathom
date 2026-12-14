@@ -24,6 +24,7 @@ import { withRetiring } from "./lists.ts";
 import { decimal } from "./numbers.ts";
 import { listClasses } from "./page-styles.ts";
 import { recordMark } from "./draft-marks.ts";
+import { fromShared } from "./grid-drafts.ts";
 import { DraftedItem } from "./status-mark.tsx";
 import { DraftedValue } from "./drafted-value.tsx";
 
@@ -45,9 +46,30 @@ export const choiceShape = (meanings: readonly Meaning[], weighed: boolean) => [
   weighed ? listClasses.choiceWithWeight : "",
 ];
 
+// The draft a choice's value is marked with: under the user's private change, the published draft
+// it stands over, where the value comes from that draft; else the choice's own.
+const valueDraft = (
+  original: Choice,
+  published: Choice | undefined,
+  field: "label" | "description",
+) =>
+  published !== undefined &&
+  fromShared(
+    {
+      value: (choice: Partial<Record<typeof field, string | undefined>>) =>
+        field === "label" ? choice.label : choice.description,
+    },
+    original,
+    published,
+    { ...original, ...original.draft?.live },
+  )
+    ? published.draft
+    : original.draft;
+
 export function ChoiceCells({
   choice,
   original,
+  published,
   movedBy,
   livePlace,
   meanings,
@@ -57,13 +79,16 @@ export function ChoiceCells({
   choice: Choice;
   // The choice with every draft, which the marks are worked out from.
   original: Choice;
+  // The choice as the published draft the user's private change stands over makes it, if it does.
+  published?: Choice | undefined;
   // The draft of the list's order that moves the choice, if one does.
   movedBy: List["orderDraft"];
   // The choice's place in the live order, when the order shown moves it.
   livePlace: number | undefined;
   meanings: readonly Meaning[];
   weighed: boolean;
-  cellRole: "gridcell" | "cell";
+  // None in a row assistive technology doesn't hear.
+  cellRole: "gridcell" | "cell" | undefined;
 }) {
   return (
     <>
@@ -85,7 +110,11 @@ export function ChoiceCells({
           }
           slot
         >
-          <DraftedValue draft={original.draft} fields={["label"]} named="Name">
+          <DraftedValue
+            draft={valueDraft(original, published, "label")}
+            fields={["label"]}
+            named="Name"
+          >
             {choice.label}
           </DraftedValue>
         </DraftedItem>
@@ -100,7 +129,7 @@ export function ChoiceCells({
         data-hangs-dot
       >
         <DraftedValue
-          draft={original.draft}
+          draft={valueDraft(original, published, "description")}
           fields={["description"]}
           named="Description"
           emptied={choice.description === ""}

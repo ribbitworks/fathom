@@ -12,7 +12,7 @@ import {
   sameName,
 } from "@fathom/shared";
 import { Menu } from "@mantine/core";
-import { type DraftLike, keptIn } from "./draft-marks.ts";
+import { type DraftLike, keptIn, overPublished } from "./draft-marks.ts";
 import {
   type DraftSelection,
   draftTotal,
@@ -27,6 +27,7 @@ import {
 } from "./grid-columns.tsx";
 import { approvableIn, draftsWaitingIn } from "./list-changes.ts";
 import { listDraftFields, listMark } from "./list-drafts.tsx";
+import { sharedBeside } from "./grid-drafts.ts";
 import { listAsShared } from "./published-drafts.ts";
 import {
   builtInFirst,
@@ -76,6 +77,8 @@ export interface ListRow extends GridRecord, ListValues {
   // The mark of its choices' drafts and its order's, leaving out rejected ones where the view does.
   choicesMark: DraftLike | undefined;
   live: boolean;
+  // The row as everyone else sees it, where the user's private change stands over a published draft.
+  shared?: ListRow | undefined;
 }
 
 export type ListChange = { name: string };
@@ -148,26 +151,57 @@ function rowDraft(
 // every draft under Live only, whose rows the table makes live itself. The lists Fathom builds in
 // come first, then an organization's own, each in the order given.
 export function listRows(lists: readonly List[], show: Show): ListRow[] {
-  return builtInFirst(lists).map((original) => {
-    const [list = original] = show === "drafts" ? draftedLists([original]) : [];
-    const [live] = liveLists([original]);
-    const values = valuesOf(list);
-    const parts = choicesMark(original, show);
-    return {
-      id: original.id,
-      ...values,
-      ...rowDraft(
-        original,
-        live === undefined ? values : valuesOf(live),
-        show,
-        parts,
-      ),
-      list,
+  return builtInFirst(lists).map((original) =>
+    withShared(listRow(original, show), original, show),
+  );
+}
+
+function listRow(original: List, show: Show): ListRow {
+  const [list = original] = show === "drafts" ? draftedLists([original]) : [];
+  const [live] = liveLists([original]);
+  const values = valuesOf(list);
+  const parts = choicesMark(original, show);
+  return {
+    id: original.id,
+    ...values,
+    ...rowDraft(
       original,
-      choicesMark: parts,
-      live: false,
-    };
-  });
+      live === undefined ? values : valuesOf(live),
+      show,
+      parts,
+    ),
+    list,
+    original,
+    choicesMark: parts,
+    live: false,
+  };
+}
+
+const holdsPrivateOverPublished = (list: List) =>
+  overPublished(list.draft) ||
+  overPublished(list.orderDraft) ||
+  list.choices.some(({ draft }) => overPublished(draft));
+
+// The row standing over the list as everyone else sees it, where the user's private change to the
+// list, its order or one of its choices stands over a published draft, so the grid draws that row
+// beside. The row is the user's own then, as its private change is, whoever else's drafts its
+// other choices hold, since those show in the row beside. Made in every view, since the row's menu
+// names only what the private change makes itself.
+function withShared(row: ListRow, original: List, show: Show): ListRow {
+  if (row.draft === undefined || !holdsPrivateOverPublished(original)) {
+    return row;
+  }
+  const shared = listRow(listAsShared(original), show);
+  if (shared.draft === undefined) return row;
+  return {
+    ...row,
+    draft: {
+      ...row.draft,
+      unpublished: true,
+      ...sharedBeside(shared.draft, valuesOf(shared.list)),
+    },
+    shared,
+  };
 }
 
 // Each row as its list is live, without drafts, leaving out one only drafted to be added.
@@ -178,6 +212,7 @@ const liveRows = (rows: readonly ListRow[]): ListRow[] =>
       ...valuesOf(list),
       draft: undefined,
       cellDrafts: undefined,
+      shared: undefined,
       list,
       live: true,
     })),
@@ -291,7 +326,6 @@ export function listTable({
   unchangeable,
   onOpen,
   menuItems,
-  show,
 }: {
   // Every list, with its drafts, whatever the view.
   lists: readonly List[];
@@ -300,8 +334,6 @@ export function listTable({
   // The lists the role may not change, by identifier.
   unchangeable: ReadonlyMap<string, string>;
   onOpen: (list: List) => void;
-  // The view's choice of drafts, which the rows were made for.
-  show: Show;
   // What else a list's menu offers, such as retiring it.
   menuItems: NonNullable<
     RecordTable<ListRow, ListChange, undefined>["menuItems"]
@@ -349,13 +381,7 @@ export function listTable({
     keyOf: listKeyOf,
     columnsFor: (_fields, _lists, _order, records) => listColumns(records),
     liveRecords: liveRows,
-    // The rows as everyone else sees them, made again from their lists, since the live rows are
-    // worked out from a row's list and would miss the published draft under a private change.
-    sharedRecords: (rows) =>
-      listRows(
-        rows.map(({ original }) => listAsShared(original)),
-        show,
-      ),
+    sharedRecords: (rows) => rows.flatMap(({ shared }) => shared ?? []),
     // The list's own fields as its panel's menu words them, then what its choices' drafts change.
     draftFields: (row, draft) => [
       ...(row.list.draft === undefined

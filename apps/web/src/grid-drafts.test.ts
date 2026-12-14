@@ -379,6 +379,21 @@ describe("a private change over a published draft", () => {
     expect(fromShared(site, mine, sharedLive, live)).toBe(false);
   });
 
+  it("names in the record's menu a rename only the private change makes, in a column of identifiers", () => {
+    // Given a column naming each record by its site, holding its identifier
+    const named = {
+      key: "named",
+      value: (one: Rec): CellValue => one.id,
+      recordName: (one: Rec) => one.site,
+    };
+    const changed = [{ key: "named" }];
+    const own = (site: string) =>
+      ownChanges(changed, [named], record({ site, level: "L5" }), shared, live);
+
+    // Then a rename kept from the published draft is not the change's own, and its own rename is
+    expect([own("Porto"), own("Lisbon")]).toEqual([[], changed]);
+  });
+
   it("names in the record's menu only the private change's own values, and those with no column", () => {
     const mine = record({ site: "Porto", level: "L5" });
     const columns = [

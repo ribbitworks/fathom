@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/db/migrations/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/administration.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: The Lists Table, Built-in Lists and Lists with Meanings
@@ -19,7 +19,7 @@ Verifies the Lists page's built-in lists, **Positions**, **Hiring states**, **Pr
 - The rules that keep a choice offered for every meaning, when drafting and when approving.
 - Each size's weight.
 
-It also verifies the table of lists: the columns that use each list, filtering by them, and renaming a list in its row.
+It also verifies the table of lists: the columns that use each list, filtering by them, and renaming a list in its row; and a private change to a choice over someone else's waiting draft, in the table and a list's panel.
 
 ## Test Environment
 
@@ -35,7 +35,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Database](manual-test-basics.md#reset-the-database) and [Submit](manual-test-basics.md#submit).
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Database](manual-test-basics.md#reset-the-database), [Submit](manual-test-basics.md#submit) and [Discard the Private Changes](manual-test-basics.md#discard-the-private-changes).
 
 ## Terms
 
@@ -308,3 +308,32 @@ Proved by automated tests in `apps/web/src/lists-page.test.tsx` ("shows all list
   - **Notes:**
 
 **Afterwards:** Run Reset the Database.
+
+### LIST-12: A Private Change Over a Waiting Choice Draft
+
+**Account:** Engineering Director, `engineering.director@fathom.test`, changed from LIST-11.
+
+**Preconditions:** Signed in with this account. **Lists** page open from the left-hand menu, with nothing in the search box.
+
+- [ ] `F0BE` Type `Sites` in the search box, then select the details button of 'Sites'.
+  - **Expected:**
+    - The panel lists 'Northmere Labs' with "The research site." after a yellow dot.
+    - Under it, a light green row reads 'Northmere'.
+  - **Notes:**
+
+- [ ] `2E3F` Select the description of 'Northmere Labs', clear it, type `The research site, with its test lab.`, and press Enter.
+  - **Expected:**
+    - First row: 'Northmere Labs' after a yellow dot, then "The research site, with its test lab." after a hollow violet dot.
+    - Second row, faint yellow: 'Northmere Labs' after a yellow dot, then "The research site." after a yellow dot.
+    - Third row, light green: 'Northmere' after a green dot.
+    - The top bar shows **Private (1)**.
+  - **Notes:**
+
+- [ ] `128C` Close the panel.
+  - **Expected:** The table has three rows of 'Sites':
+    - First row: its choices after a hollow violet dot, naming 'Northmere Labs'.
+    - Second row, faint yellow: its choices after a yellow dot, naming 'Northmere Labs'.
+    - Third row, light green: its choices after a green dot, naming 'Northmere'.
+  - **Notes:**
+
+**Afterwards:** Run Discard the Private Changes.

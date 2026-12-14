@@ -371,22 +371,28 @@ export const renamedWas = (
       cellKinds[column.kind].inWords(withLiveNames(column, renamings), value),
   );
 
+// A column's value of a record, and the record's name where the value is its identifier.
+type ValueColumn<Rec> = {
+  value: (record: Rec) => unknown;
+  recordName?: ((record: Rec) => string) | undefined;
+};
+
 // Under a private change over a published draft, whether a column's value comes from that draft:
 // it changes the value, and the private change leaves it as that draft has it.
 export const fromShared = <Rec>(
-  column: { value: (record: Rec) => unknown },
+  column: ValueColumn<Rec>,
   record: Rec,
   shared: Rec,
   live: Rec,
 ): boolean =>
-  sameValue(column.value(record), column.value(shared)) &&
+  !showsOtherwise(column, record, shared) &&
   sharedChanges(column, shared, live);
 
 // What a private change over a published draft changes itself, as its row rings them: each change
 // but those whose column takes its value from that draft. A change with no column stays.
 export const ownChanges = <Rec, Change extends { key: string }>(
   changes: readonly Change[],
-  columns: readonly { key: string; value: (record: Rec) => unknown }[],
+  columns: readonly (ValueColumn<Rec> & { key: string })[],
   record: Rec,
   shared: Rec | undefined,
   live: Rec | undefined,
@@ -402,10 +408,20 @@ export const ownChanges = <Rec, Change extends { key: string }>(
 
 // Whether a published draft a private change stands over changes a column's value.
 export const sharedChanges = <Rec>(
-  column: { value: (record: Rec) => unknown },
+  column: ValueColumn<Rec>,
   shared: Rec,
   live: Rec,
-): boolean => !sameValue(column.value(shared), column.value(live));
+): boolean => showsOtherwise(column, shared, live);
+
+// Whether a column shows two records otherwise: by their values, or by their names in a column of
+// their identifiers, since a rename leaves the identifier as it is.
+const showsOtherwise = <Rec>(
+  column: ValueColumn<Rec>,
+  one: Rec,
+  other: Rec,
+): boolean =>
+  !sameValue(column.value(one), column.value(other)) ||
+  column.recordName?.(one) !== column.recordName?.(other);
 
 // What a row's private change stands over, for a table that makes the row as everyone else sees it
 // itself: that row's draft, with its values shaped as the row's live ones; none without a draft.

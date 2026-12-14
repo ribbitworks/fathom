@@ -307,6 +307,7 @@ export function releaseColumns(
           named: (_id, row) => listed(row.stream, row),
         },
       ),
+      recordName: (row) => listed(row.stream, row),
       // A release's cell reads its name alone, beside its schedule; its filter names the schedule
       // where two releases share a name.
       choicesInWords: choicesNamed(names),

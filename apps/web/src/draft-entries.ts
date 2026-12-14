@@ -688,14 +688,20 @@ export function entriesOf(
     own.filter((one) => one.unpublished).map(({ key }) => key),
   );
   if (privateKeys.size === 0) return own;
-  const published = entriesFrom(asOthersSee())
-    .filter((one) => !one.unpublished)
-    .map((one) =>
-      privateKeys.has(one.key) ? { ...one, key: `shared ${one.key}` } : one,
-    );
-  return [...own.filter((one) => one.unpublished), ...published].sort(
-    newestFirst,
+  const everyone = entriesFrom(asOthersSee()).filter((one) => !one.unpublished);
+  const publishedByKey = new Map(everyone.map((one) => [one.key, one]));
+  const published = everyone.map((one) =>
+    privateKeys.has(one.key) ? { ...one, key: `shared ${one.key}` } : one,
   );
+  // A change taking back the published draft changes nothing itself, so it names what goes.
+  const mine = own
+    .filter((one) => one.unpublished)
+    .map((one) =>
+      one.takesBack === true
+        ? { ...one, details: publishedByKey.get(one.key)?.details ?? [] }
+        : one,
+    );
+  return [...mine, ...published].sort(newestFirst);
 }
 
 function entriesFrom(read: DraftReads): Entry[] {

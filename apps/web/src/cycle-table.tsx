@@ -493,6 +493,7 @@ export function cycleColumns(
         from: "cycleId",
         named: (_id, row) => listedName(row),
       }),
+      recordName: listedName,
       // A cycle's cell reads its name alone, beside its schedule; its filter tells apart cycles that
       // share a name.
       choicesInWords: choicesNamed(names),

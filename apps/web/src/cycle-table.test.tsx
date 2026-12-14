@@ -9,7 +9,12 @@ import type {
   ReleaseStream,
 } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
-import { type CycleRow, cycleRows, cycleTable } from "./cycle-table.tsx";
+import {
+  type CycleRow,
+  cycleColumns,
+  cycleRows,
+  cycleTable,
+} from "./cycle-table.tsx";
 import {
   fictionalCycle,
   fictionalPattern,
@@ -44,6 +49,18 @@ describe("the Cycles tab's rows", () => {
       ["Freeze", "deleted"],
     ]);
     expect(new Set(rows.map(({ id }) => id)).size).toBe(rows.length);
+  });
+
+  it("name each cycle in the Cycle column, which holds its identifier", () => {
+    const stream = fictionalStream({
+      cycles: [fictionalCycle("27.2", "2027-04-01", "2027-06-15")],
+    });
+    const rows = cycleRows([stream], "both", "2027-05-15");
+    const [cycle] = cycleColumns([stream], rows);
+
+    expect(
+      rows.map((row) => [cycle?.value(row), cycle?.recordName?.(row)]),
+    ).toEqual([[[rows[0]?.cycleId], "27.2"]]);
   });
 
   describe("a cycle both a new length and its release's own draft change", () => {

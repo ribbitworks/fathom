@@ -444,6 +444,7 @@ describe("the table of releases", () => {
     expect([
       column.choices.map(({ id, label }) => [id, label]),
       rows.map((row) => column.value(row)),
+      rows.map((row) => column.recordName?.(row)),
       cellKinds.choice.inWords(column, ["r2"]),
       cellKinds.choice.inWords(column, ["Fictional Gone"]),
     ]).toEqual([
@@ -452,6 +453,7 @@ describe("the table of releases", () => {
         ["r2", "Fictional Minors: Fictional One"],
       ],
       [["r2"], ["r3"]],
+      ["Fictional Minors: Fictional One", "Fictional Lone"],
       "Fictional One",
       "Fictional Gone",
     ]);

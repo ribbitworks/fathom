@@ -19,7 +19,12 @@ import {
 import { withoutColumnValues } from "./added-columns.ts";
 import { addedByDraft } from "./drafts.ts";
 import { ownChanges } from "./grid-drafts.ts";
-import { discardRemoves, notYetLive, takesBackAdding } from "./draft-marks.ts";
+import {
+  discardRemoves,
+  notYetLive,
+  overPublished,
+  takesBackAdding,
+} from "./draft-marks.ts";
 import { draftedLists, liveLists } from "./lists.ts";
 import type { CountedDrafts } from "./metrics-panel.tsx";
 import type { CellRecord, GridRecord } from "./record-table.ts";
@@ -327,9 +332,7 @@ export function withPrivateUndone<Rec extends GridRecord>(
   liveRecords: (records: readonly Rec[]) => Rec[],
 ): Rec[] {
   const overShared = ({ draft }: Rec) =>
-    draft?.unpublished === true && draft.shared !== undefined
-      ? { draft, shared: draft.shared }
-      : undefined;
+    overPublished(draft) ? { draft, shared: draft.shared } : undefined;
   const asShared = records.map((record) => {
     const over = overShared(record);
     return over === undefined

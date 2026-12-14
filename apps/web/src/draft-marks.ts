@@ -32,6 +32,14 @@ export type AddingDraft =
     }
   | undefined;
 
+// Whether a draft is the user's private change standing over a published draft.
+export const overPublished = <
+  Draft extends { unpublished?: boolean | undefined; shared?: unknown },
+>(
+  draft: Draft | undefined,
+): draft is Draft & { shared: NonNullable<Draft["shared"]> } =>
+  draft?.unpublished === true && draft.shared !== undefined;
+
 // Whether a draft is the user's private discard of a published draft adding its record, which is
 // still not live.
 export const takesBackAdding = (draft: AddingDraft): boolean =>

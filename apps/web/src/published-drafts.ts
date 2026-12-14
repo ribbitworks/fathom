@@ -4,6 +4,7 @@
 // row as everyone else sees it, where a table works that row out itself, and for the Drafts page.
 
 import { columnValueMaps, type List, type ReleaseStream } from "@fathom/shared";
+import { overPublished } from "./draft-marks.ts";
 import { sameValue } from "./drafts.ts";
 import { withLiveValues } from "./live-records.ts";
 import type { GridDraft } from "./record-table.ts";
@@ -195,6 +196,28 @@ export const listAsShared = (list: List): List => ({
   ...asShared(list),
   ...orderAsShared({ ...list, choices: list.choices.map(asShared) }),
 });
+
+// A list as everyone else sees it, with each choice the user changed privately over a published
+// draft, as that draft makes it; none where the user changed none so.
+export function choicesAsShared(
+  list: List,
+):
+  | { list: List; choices: ReadonlyMap<string, List["choices"][number]> }
+  | undefined {
+  const over = new Set(
+    list.choices.flatMap(({ id, draft }) => (overPublished(draft) ? [id] : [])),
+  );
+  if (over.size === 0) return undefined;
+  const shared = listAsShared(list);
+  return {
+    list: shared,
+    choices: new Map(
+      shared.choices.flatMap((choice) =>
+        over.has(choice.id) ? [[choice.id, choice] as const] : [],
+      ),
+    ),
+  };
+}
 
 // A schedule as everyone else sees it, with its cycle patterns and releases.
 export const streamAsShared = (stream: ReleaseStream): ReleaseStream => ({

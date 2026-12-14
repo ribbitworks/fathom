@@ -321,8 +321,11 @@ describe("the table of lists", () => {
     shown: [],
     unchangeable: new Map(),
     onOpen: () => undefined,
-    show: "both",
     menuItems: () => null,
+  });
+
+  it("gives no row as everyone else sees it for a row that has none", () => {
+    expect(table.sharedRecords?.([rowOf(hidden)])).toEqual([]);
   });
 
   it.each([
@@ -354,5 +357,136 @@ describe("the table of lists", () => {
       [{ key: "built-in", label: "Built in", rank: 0 }],
       [{ key: "custom", label: "Custom", rank: 1 }],
     ]);
+  });
+});
+
+describe("a list's row under the user's private change over a published draft", () => {
+  // Levels, with the user's private change to its description over a published draft's, in the
+  // state given.
+  const levels = (state: "waiting" | "rejected") =>
+    list("l1", {
+      name: "Levels",
+      description: "Engineering levels",
+      choices: [choice("c1", "P1")],
+      draft: {
+        ...made("Fictional User", "2026-11-02T10:00:00.000Z"),
+        action: "changed",
+        changed: ["description"],
+        live: { description: "" },
+        unpublished: true,
+        shared: {
+          action: "changed",
+          state,
+          fields: { description: "Waiting levels" },
+          changed: ["description"],
+        },
+      },
+    });
+
+  it("stands over the published draft, as everyone else sees the list", () => {
+    expect(rowOf(levels("waiting")).draft?.shared).toEqual(
+      expect.objectContaining({
+        state: "waiting",
+        fields: expect.objectContaining({
+          description: "Waiting levels",
+        }) as unknown,
+      }),
+    );
+  });
+
+  it("stands over nothing with drafts applied where a choice's published draft was rejected", () => {
+    // Given only P1 changed privately, over a rejected published draft renaming it
+    const overChoice = (state: "waiting" | "rejected") =>
+      list("l1", {
+        name: "Levels",
+        choices: [
+          choice("c1", "P1 private", {
+            draft: {
+              ...made("Fictional User", "2026-11-02T10:00:00.000Z"),
+              action: "changed",
+              changed: ["label"],
+              live: { label: "P1" },
+              unpublished: true,
+              shared: {
+                action: "changed",
+                state,
+                fields: { label: "P1 published" },
+                changed: ["label"],
+              },
+            },
+          }),
+        ],
+      });
+
+    expect([
+      rowOf(overChoice("rejected")).draft?.shared?.state,
+      rowOf(overChoice("waiting"), "drafts").draft?.shared?.state,
+      rowOf(overChoice("rejected"), "drafts").draft?.shared,
+    ]).toEqual(["rejected", "waiting", undefined]);
+  });
+});
+
+describe("a list's row under the user's private reorder or a mixed list", () => {
+  it("stands over a published reorder the user's private reorder changes", () => {
+    // Given P2 then P1, the user's private reorder over a waiting reorder putting P2 first
+    const row = rowOf(
+      list("l1", {
+        name: "Levels",
+        choices: [choice("c1", "P1"), choice("c2", "P2")],
+        orderDraft: {
+          ...made("Fictional User", "2026-11-02T10:00:00.000Z"),
+          unpublished: true,
+          live: ["c1", "c2"],
+          shared: {
+            action: "changed",
+            state: "waiting",
+            fields: ["c2", "c1"],
+            changed: ["order"],
+          },
+        },
+      }),
+    );
+
+    // Then the row stands over the list as everyone else sees it, with the waiting order
+    expect([row.draft?.shared?.state, row.shared?.choices]).toEqual([
+      "waiting",
+      ["P2", "P1"],
+    ]);
+  });
+
+  it("is the user's own where another's waiting draft changes another choice", () => {
+    // Given P1 changed privately over a waiting rename, and P2 added by another's waiting draft
+    const row = rowOf(
+      list("l1", {
+        name: "Levels",
+        choices: [
+          choice("c1", "P1 private", {
+            draft: {
+              ...made("Fictional User", "2026-11-02T10:00:00.000Z"),
+              action: "changed",
+              changed: ["label"],
+              live: { label: "P1" },
+              unpublished: true,
+              shared: {
+                action: "changed",
+                state: "waiting",
+                fields: { label: "P1 published" },
+                changed: ["label"],
+              },
+            },
+          }),
+          choice("c2", "P2", {
+            draft: addedChoice("Fictional Editor", "2026-11-01T10:00:00.000Z"),
+          }),
+        ],
+      }),
+    );
+
+    // Then its own row is private, beside the list as everyone else sees it
+    expect([
+      row.draft?.unpublished,
+      row.draft?.shared?.state,
+      row.shared?.choices,
+    ]).toEqual([true, "waiting", ["P1 published", "P2"]]);
   });
 });
