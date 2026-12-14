@@ -28,7 +28,7 @@ import {
   type AllocatedWork,
   type AllocationLine,
   type AllocationRow,
-  type DraftedWork,
+  type LinedRow,
   holdsMonth,
   type OutsideWords,
   outsideWords,
@@ -353,6 +353,27 @@ function groupedByWork(
   };
 }
 
+
+// A month's lines in an export: each with its share, less those a draft takes off, which the cell
+// strikes through.
+export const linesInFile = (row: LinedRow, month: string): string =>
+  row.allocated
+    .get(month)
+    ?.filter(
+      ({ drafted, shownLive }) => drafted !== "removed" || shownLive === true,
+    )
+    .map(({ name, percentage }) => `${name} ${String(percentage)}%`)
+    .join(joiner) ?? "";
+
+// Each allocation a row's draft changes, in the words the Drafts page says it in; only a drafted
+// row has a draft to say.
+export const draftedWorkFields = (row: LinedRow) =>
+  (row.draftedWork ?? []).map((drafted) => ({
+    key: drafted.key,
+    field: { field: drafted.key, oldValue: null, newValue: null },
+    phrase: draftedWorkPhrase(drafted),
+  }));
+
 export function allocationMonthsTable({
   teamMonths,
   works,
@@ -422,16 +443,7 @@ export function allocationMonthsTable({
             outside={outsideWords(row, teamMonths.months, month)}
           />
         ),
-      // Each work with its percentage, less work a draft takes off, which the cell strikes through.
-      inFile: (row, month) =>
-        row.allocated
-          .get(month)
-          ?.filter(
-            ({ drafted, shownLive }) =>
-              drafted !== "removed" || shownLive === true,
-          )
-          .map(({ name, percentage }) => `${name} ${String(percentage)}%`)
-          .join(joiner) ?? "",
+      inFile: linesInFile,
       readOnly: () => true,
       groupings: [
         ...monthGroupings<AllocationRow>(managers, teamMonths),
@@ -459,14 +471,7 @@ export function allocationMonthsTable({
           : []),
       ],
     }),
-    // Each allocation the row's draft changes, in the words the Drafts page says it in.
-    draftFields: (row) =>
-      // Only a drafted row has a draft to say.
-      (row.draftedWork as readonly DraftedWork[]).map((drafted) => ({
-        key: drafted.key,
-        field: { field: drafted.key, oldValue: null, newValue: null },
-        phrase: draftedWorkPhrase(drafted),
-      })),
+    draftFields: draftedWorkFields,
     totals: byWork ? workTotals(show) : capacityTotals(show),
   };
 }

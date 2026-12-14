@@ -7,6 +7,7 @@
 import type { Allocations } from "@fathom/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { anyMonthKey } from "./team-months.tsx";
 import { allocations, openAllocations } from "./test-capacity.tsx";
 import { gridNow, mobile } from "./test-support.tsx";
 
@@ -73,7 +74,7 @@ const cellOf = (row: string, month: string) => {
   const named = within(grid)
     .getAllByRole("row")
     .find((one) => one.textContent.includes(row)) as HTMLElement;
-  return named.children[index] as HTMLElement;
+  return named.children.item(index) as HTMLElement;
 };
 
 describe("Capacity's Features", () => {
@@ -87,11 +88,12 @@ describe("Capacity's Features", () => {
       );
     });
     expect(cellOf("Checkout", "Mar 2027").textContent).toContain("Short−1.5");
+    // The gap's line is the cell's last, after the names'.
     expect(
-      cellOf("Checkout", "Mar 2027")
-        .querySelector("[data-tip]")
+      [...cellOf("Checkout", "Mar 2027").querySelectorAll("[data-tip]")]
+        .at(-1)
         ?.getAttribute("data-tip"),
-    ).toBeDefined();
+    ).toBe("Team size 2, 0.5 allocated");
     expect(cellOf("General (Crane Control)", "Mar 2027").textContent).toBe("");
   });
 
@@ -113,5 +115,27 @@ describe("Capacity's Features", () => {
     expect(grid.textContent).toContain("1 person");
     expect(grid.textContent).toContain("No feature team");
     expect(cellOf("Total, people", "Mar 2027").textContent).toBe("0.5");
+  });
+
+  it("keeps the work someone is allocated to, or that nobody is, by the People filter", async () => {
+    const shownFor = async (filter: object) => {
+      openFeatures(
+        `&filters=${encodeURIComponent(JSON.stringify({ [anyMonthKey]: filter }))}`,
+      );
+      const grid = await screen.findByRole("grid", {
+        name: "Features by month",
+      });
+      await waitFor(() => {
+        expect(within(grid).getAllByRole("row").length).toBeGreaterThan(1);
+      });
+      return [
+        grid.textContent.includes("Checkout"),
+        grid.textContent.includes("General (Crane Control)"),
+      ];
+    };
+
+    expect(await shownFor({ any: ["p-casey"] })).toEqual([true, false]);
+    document.body.replaceChildren();
+    expect(await shownFor({ empty: true })).toEqual([false, true]);
   });
 });

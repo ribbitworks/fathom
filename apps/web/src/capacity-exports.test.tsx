@@ -12,14 +12,7 @@ import {
   openAllocations,
   seesAllocations,
 } from "./test-capacity.tsx";
-import {
-  bodyOf,
-  fictionalTeamMonths,
-  gridNow,
-  monthsUrl,
-  renderApp,
-  savedFiles,
-} from "./test-support.tsx";
+import { bodyOf, gridNow, savedFiles } from "./test-support.tsx";
 
 const recorded = () => Response.json({ recorded: true });
 
@@ -165,6 +158,31 @@ describe("Exporting Capacity's Features", () => {
     expect(sentExport()).toMatchObject({
       table: "capacity-features",
       details: ["startDate", "endDate"],
+    });
+  });
+  it("names the hiring plan too, where a reader sent the plan exports a planned hire's allocation", async () => {
+    // Given a reader sent the hiring plan, with Payments tester, a planned hire, on Checkout
+    const files = savedFiles();
+    openAllocations("", {
+      tab: "features",
+      permissions: [
+        ...seesAllocations,
+        "confidential:view",
+        "configuration:view",
+        "hiring-plan:view",
+      ],
+      more: { "POST /api/exports": recorded },
+    });
+    await screen.findByRole("grid", { name: "Features by month" });
+
+    // When the grid is exported
+    const { question } = await exported(files);
+
+    // Then the question and the server are told of the hiring plan
+    expect(question).toContain("Hiring plan");
+    expect(sentExport()).toMatchObject({
+      table: "capacity-features",
+      details: ["startDate", "endDate", "hiringPlan"],
     });
   });
 });

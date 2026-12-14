@@ -14,13 +14,14 @@ import {
   peopleAllocated,
   remainingHours,
   type Show,
+  type TeamGap,
   teamGap,
   type WorkEffort,
 } from "@fathom/shared";
 import { Text, VisuallyHidden } from "@mantine/core";
 import { formatMonthRange } from "./day-formats.ts";
 import { takenBackIn } from "./draft-marks.ts";
-import { decimal, decimalTo, percentage } from "./numbers.ts";
+import { decimal, percentage, tenths } from "./numbers.ts";
 import { recordTableClasses } from "./page-styles.ts";
 import { spanEndWords, teamSizeTip } from "./planning-columns.tsx";
 import { lengthWords } from "./schedules.ts";
@@ -107,9 +108,16 @@ function countedTip({ firstMonth, lastMonth, ends }: WorkEffort): string {
   return `${formatMonthRange(firstMonth, lastMonth)}: ${from}`;
 }
 
-const tenths = (value: number) => decimalTo(value, 1);
-
 const hours = (value: number) => `${decimal(value)} h`;
+
+// How far a work's people fall short of its team size or go over it, as its label and figure, with
+// both numbers in its tip: Short −0.4, Team size 2.9, 2.5 allocated.
+export const gapWords = (gap: TeamGap, team: number, people: number) => ({
+  label: "short" in gap ? "Short" : "Over",
+  figure:
+    "short" in gap ? `\u2212${tenths(gap.short)}` : `+${tenths(gap.over)}`,
+  tip: `Team size ${tenths(team)}, ${tenths(people)} allocated`,
+});
 
 // Team size, the people allocated over the span, and how far they fall short of it or go over it,
 // in red, for forecast work; none without a team size.
@@ -144,7 +152,8 @@ function TeamFacts({
   // Each tip is read aloud too, as only one tip shows on focus.
   const teamTip = teamSizeTip(team, endsWith);
   const peopleTip = `${hours(allocated)} \u00f7 (${lengthWords(months, "months")} \u00d7 ${hours(monthHours)})`;
-  const gapTip = `Team size ${tenths(team.people)}, ${tenths(people)} allocated`;
+  const gapShown =
+    gap === undefined ? undefined : gapWords(gap, team.people, people);
   return (
     <>
       {"\u00a0· "}
@@ -163,7 +172,7 @@ function TeamFacts({
         Allocated {tenths(people)} {people === 1 ? "person" : "people"}
         <VisuallyHidden>{`, ${peopleTip}`}</VisuallyHidden>
       </span>
-      {gap !== undefined && (
+      {gap !== undefined && gapShown !== undefined && (
         <>
           {" "}
           <Text
@@ -171,13 +180,11 @@ function TeamFacts({
             inherit
             c="red"
             className={recordTableClasses.recordGroupFact}
-            {...{ [tipAttribute]: gapTip }}
+            {...{ [tipAttribute]: gapShown.tip }}
             data-gap={"short" in gap ? "short" : "over"}
           >
-            {"short" in gap
-              ? `Short \u2212${tenths(gap.short)}`
-              : `Over +${tenths(gap.over)}`}
-            <VisuallyHidden>{`, ${gapTip.toLowerCase()}`}</VisuallyHidden>
+            {`${gapShown.label} ${gapShown.figure}`}
+            <VisuallyHidden>{`, ${gapShown.tip.toLowerCase()}`}</VisuallyHidden>
           </Text>
         </>
       )}

@@ -25,12 +25,12 @@ import {
   remove,
   undo,
   features,
-  assignments,
+  capacityViews,
   accounts,
   chart,
   nameOf,
   onTable,
-  assignmentsReader,
+  capacityReader,
 } from "./test-saved-views.ts";
 
 beforeAll(startViewTests);
@@ -264,16 +264,16 @@ describe("views of every table", () => {
     ).toBe(400);
   });
 
-  it("group Feature teams by manager under another grouping only for readers who see the data it needs", async () => {
+  it("group Capacity's people by manager under another grouping only for readers who see the data it needs", async () => {
     const maker = await test.signedIn([
-      ...assignmentsReader,
+      ...capacityReader,
       "confidential:view",
-      "feature-teams:edit",
+      "allocations:edit",
     ]);
-    const viewer = await test.signedIn(assignmentsReader);
+    const viewer = await test.signedIn(capacityReader);
     const definition = { grouping: "feature-team", thenBy: "manager" };
     const shared = (
-      await assignments.save(
+      await capacityViews.save(
         maker.cookie,
         unique("Shared teams then managers"),
         definition,
@@ -281,12 +281,12 @@ describe("views of every table", () => {
       )
     ).json<Saved>().view;
     expect(
-      (await assignments.list(viewer.cookie)).some(
+      (await capacityViews.list(viewer.cookie)).some(
         ({ id }) => id === shared.id,
       ),
     ).toBe(false);
     const { view } = (
-      await assignments.save(
+      await capacityViews.save(
         maker.cookie,
         unique("Teams then managers"),
         definition,
@@ -299,44 +299,44 @@ describe("views of every table", () => {
     ).toBe(true);
     expect(
       (
-        await assignments.save(viewer.cookie, "Then by manager", definition)
+        await capacityViews.save(viewer.cookie, "Then by manager", definition)
       ).json(),
     ).toEqual({ error: "Choose only columns this role can see" });
-    await test.holdOnly(maker.id, assignmentsReader);
-    expect(await assignments.list(maker.cookie)).toContainEqual({
+    await test.holdOnly(maker.id, capacityReader);
+    expect(await capacityViews.list(maker.cookie)).toContainEqual({
       id: view.id,
       name: view.name,
       missing: { columns: [], groupings: ["Manager"] },
     });
   });
 
-  it("group Feature teams by manager only for readers who see the data it needs", async () => {
+  it("group Capacity's people by manager only for readers who see the data it needs", async () => {
     const maker = await test.signedIn([
-      ...assignmentsReader,
+      ...capacityReader,
       "confidential:view",
-      "feature-teams:edit",
+      "allocations:edit",
     ]);
-    const viewer = await test.signedIn(assignmentsReader);
+    const viewer = await test.signedIn(capacityReader);
     const { view } = (
-      await assignments.save(
+      await capacityViews.save(
         maker.cookie,
         unique("By manager"),
         { grouping: "manager" },
         "shared",
       )
     ).json<Saved>();
-    expect(await assignments.list(maker.cookie)).toContainEqual(view);
+    expect(await capacityViews.list(maker.cookie)).toContainEqual(view);
     expect(
       (await test.historyOf(view.id)).every(
         ({ tier }) => tier === "confidential",
       ),
     ).toBe(true);
     expect(
-      (await assignments.list(viewer.cookie)).some(({ id }) => id === view.id),
+      (await capacityViews.list(viewer.cookie)).some(({ id }) => id === view.id),
     ).toBe(false);
     expect(
       (
-        await assignments.save(viewer.cookie, "By manager", {
+        await capacityViews.save(viewer.cookie, "By manager", {
           grouping: "manager",
         })
       ).json(),
@@ -497,16 +497,16 @@ describe("views of every table", () => {
 
   it("name a grouping whose data the maker no longer sees as what's missing", async () => {
     const maker = await test.signedIn([
-      ...assignmentsReader,
+      ...capacityReader,
       "confidential:view",
     ]);
     const { view } = (
-      await assignments.save(maker.cookie, unique("Managers"), {
+      await capacityViews.save(maker.cookie, unique("Managers"), {
         grouping: "manager",
       })
     ).json<Saved>();
-    await test.holdOnly(maker.id, assignmentsReader);
-    expect(await assignments.list(maker.cookie)).toContainEqual({
+    await test.holdOnly(maker.id, capacityReader);
+    expect(await capacityViews.list(maker.cookie)).toContainEqual({
       id: view.id,
       name: view.name,
       missing: { columns: [], groupings: ["Manager"] },

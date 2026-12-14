@@ -317,17 +317,18 @@ export async function readAllocations(
         byKind: new Map([[type, found.makers]]),
         discardable: new Set(found.discardable),
       };
-      // The work the allocations name, and every feature and activity of a kind the reader reads,
-      // which Capacity's Features lists whether anyone is allocated to it or not.
+      // The work the allocations name, and every approved feature and activity of a kind the reader
+      // reads, which Capacity's Features lists whether anyone is allocated to it or not. Work only
+      // drafted to be added isn't on the plan yet, so is listed only once an allocation names it.
       const idsOf = (
         field: "featureId" | "activityId",
-        kind: typeof featureKind | typeof activityKind,
+        kind: RecordKind,
       ) => [
         ...new Set([
           // The field is one of the two fixed ones.
           // eslint-disable-next-line security/detect-object-injection
           ...records.flatMap(({ record }) => text(record[field]) ?? []),
-          ...(readsKind(kind, actor) ? shownIds(state, kind.type) : []),
+          ...(readsKind(kind, actor) ? stateOf(state, kind.type).live.keys() : []),
         ]),
       ];
       // Features and activities alike hold a status and a feature team.

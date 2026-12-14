@@ -19,7 +19,7 @@ Capacity shows who is allocated to what, month by month: by person on People, an
 - **Access:** both need View Allocations, plus View Feature teams, View People and Personal details, since their months name the people allocated and shade the months outside employment. A role without them has no page.
 - **Planning settings:** a plain link at the right of the heading opens [Planning settings](administration.md#planning-settings), for a role that opens it. A tab shows something in place, so the link isn't among the tabs.
 - **The last view:** the page opens on the tab and view it last showed, as [The last view](../../standards/ui-conventions/tables.md#tables) sets out. Each tab has its own saved views.
-- **Old addresses:** `mode=allocations` opens People and `mode=feature-teams` opens Features, the tabs that took their places. The Feature assignments page's old address opens Features, with the same view, and its old Allocations mode opens People. The old Settings tab's address, `/capacity?mode=settings`, redirects to Planning settings.
+- **Old addresses:** `mode=allocations` opens People and `mode=feature-teams` opens Features, the tabs that took their places. The Feature assignments page's old address opens Features, with the same view, and its old Allocations mode opens People. Views saved on Feature teams open on Features, without their filter by feature team or their grouping by manager, which work rows can't use. The old Settings tab's address, `/capacity?mode=settings`, redirects to Planning settings.
 
 ## The Grid Tabs
 
@@ -40,7 +40,7 @@ People and Features are one month grid, on the shared table, with the same month
   - That month's heading is filled in the accent colour, as the strip's chosen quarter is.
   - **‹** and **›** step a quarter from that month.
 - **Drafts:** marks as [Month grids](../../standards/ui-conventions/dates-timelines-and-boards.md#timelines) sets out, carried by each line: a feature's or activity's on People, a person's on Features.
-- **Filter across the grid:** a button after the search box opens a filter of the choices its months' filters offer, as [Filtering across a table](../../standards/ui-conventions/tables.md#tables) sets out: Allocations on People, offering everything someone is allocated to, and People on Features, offering everyone allocated.
+- **Filter across the grid:** a button after the search box opens a filter of the choices its months' filters offer, as [Filtering across a table](../../standards/ui-conventions/tables.md#tables) sets out: Allocations on People, offering everything someone is allocated to, and People on Features, offering everyone allocated to some work in the grid's months.
   - It keeps the rows with a chosen one in any month of the grid, or, with Not allocated or Nobody allocated, those with none in any month. On People, a row under a group counts only that group's months, as its cells do.
   - It reads every month of the grid, not only those in view, so scrolling never changes the rows.
   - The cells still show every line of their month, since a filter chooses rows, not what a cell holds.
@@ -115,13 +115,14 @@ People and Features are one month grid, on the shared table, with the same month
 
 ## Features
 
-- **Rows:** one per feature and activity the reader reads, whether anyone is allocated to it or not, an activity named with its project or release, such as General (Crane Control). Group by offers None and Feature team.
+- **Rows:** one per approved feature and activity the reader reads, whether anyone is allocated to it or not, work only drafted to be added showing once an allocation names it, an activity named with its project or release, such as General (Crane Control). Group by offers None and Feature team.
 - **Read only:** allocating is on People, from New allocation and an allocation's details, so no cell edits here, and rows have no menu. Allocation drafts are decided on People and the Drafts page.
 - **A month's cell:** each person or planned hire allocated to the work that month, by name, with their share at the right, such as Casey Fictional 50%, marked for drafts as People's lines are.
   - **Short or Over:** then, for work not done or cancelled with a team size, in a month of its span, a last line, in red and bold, over a faint rule: Short or Over with how far, in people to one decimal, such as Short −0.4 or Over +0.5, against its Team size, by the rule the Features and Activities tables share. The month's people are its lines' shares summed, such as 50% and 25% making 0.8. Its tip names both, such as Team size 2.1, 2.0 allocated, read aloud after it. Nothing shows when they match.
   - **Only with Configuration View:** the team size and span come with each work's effort, which the server sends only to roles with Configuration View, so without it no month is shaded and no cell compares.
   - A work's months outside its span are shaded, with the tip Outside its span, and compare with nothing; its people still show.
-- **Feature team headings:** a heading per feature team, by name, after its colour's square, then No feature team. After its count, the team's lead, such as Lead Avery Fictional, and how many people are on all its work in the current month, such as 5 people, each counted once, whatever the search or filter shows, as a heading describes its team.
+  - **Drafted spans and team sizes:** a row drawn as drafts make it takes its span and team size as drafted, and its Live row as approved; under Live, both are as approved.
+- **Feature team headings:** a heading per feature team, by name, after its colour's square, then No feature team. After its count, the team's lead, such as Lead Avery Fictional, and how many people and planned hires are on all its work in the current month, such as 5 people, each counted once, whatever the search or filter shows, as a heading describes its team. They are counted as the totals count, so drafts only under Drafts applied.
 - **Totals:** a Total, people row per group and an All work, people row fixed at the foot: each month's shares summed, in people to one decimal, such as 2.9. Drafts count only under Drafts applied.
 
 ## Planned

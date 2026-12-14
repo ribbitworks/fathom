@@ -34,10 +34,11 @@ import {
   teamMonthRecords,
 } from "./team-months.tsx";
 
-// A row's lines before its allocations are read.
-export const noLines: ReadonlyMap<string, AllocationLine[]> = new Map();
 import { sharedBeside } from "./grid-drafts.ts";
 import { asPublishedDraft } from "./published-drafts.ts";
+
+// A row's lines before its allocations are read.
+export const noLines: ReadonlyMap<string, AllocationLine[]> = new Map();
 
 // A feature or activity as allocation lines name it, counted alike. An activity's tip names its
 // project or release, which tells apart activities of one name.
