@@ -130,3 +130,8 @@
   font-weight: 400;
   line-height: 20px;
 }
+
+/* Clear all, beside the table's count: the count wraps, the button keeps its words whole. */
+.clearAll {
+  flex-shrink: 0;
+}
