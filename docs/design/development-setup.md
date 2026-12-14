@@ -457,7 +457,7 @@ Under **Settings** → **Rules** → **Rulesets**:
 
 - **main:** on the default branch, with nobody allowed to bypass it.
   - Changes reach it only through a pull request, merged by rebasing, so each commit lands as written, as the [Agent Workflow](../standards/agent-workflow.md#rules-for-both-modes) sets out. No approving review is required, since the maintainer merges.
-  - **Full check**, from GitHub Actions, must pass. It needs every other job of the Check workflow, the container tests included.
+  - **Full check**, from GitHub Actions, must pass. It needs every other job of the Check workflow, the container tests included, but for a merge queue group that doesn't reach them, as [Checks and CI](checks-and-ci.md#the-check-workflow) sets out.
   - It can't be deleted or force-pushed.
   - **Merge queue:** each group runs the Check workflow on the pull requests rebased onto `main`, so a branch needn't be up to date with it, as [Checks and CI](checks-and-ci.md#the-check-on-github) sets out. Its settings:
     - **Merge method:** Rebase

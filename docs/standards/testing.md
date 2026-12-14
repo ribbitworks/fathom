@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["**/*"]
 dependencies: ["docs/standards/code-review.md", "docs/standards/typescript.md", "docs/design/checks-and-ci.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Testing Standards
@@ -28,7 +28,7 @@ How Fathom's changes are tested. Every change that adds or changes behaviour inc
 | Integration | The API and data access working together against a real database of the same kind as production | Every change |
 | Access control | Every role's access to every protected operation and every level of protected data, allowed and denied | Every change |
 | Security | Input handling, sessions, request forgery protection, rate limiting, audit records, and log contents | Every change |
-| Container | Behaviour that needs the built containers, such as network isolation | On every pull request and merge queue group but documentation alone; locally, every change that affects the containers, and before a stage is complete |
+| Container | Behaviour that needs the built containers, such as network isolation | On every pull request but documentation alone, and on a merge queue group that changes what the containers are built or tested from; locally, every change that affects the containers, and before a stage is complete |
 | UI | Key user journeys in a real browser | Every change to a form's behaviour, before its pull request, as [UI Tests](#ui-tests) sets out; otherwise when the maintainer asks, and passing before a stage is complete |
 | Manual | What a person sees and does in a feature, by hand in a real browser, as [Manual Tests](#manual-tests) describes | Before a stage that changes the feature is complete, and when the maintainer asks |
 
@@ -152,7 +152,7 @@ Run tests only through Fathom's own commands, never the underlying tools directl
 
 - **Each round of work:** `pnpm test:changed --unit`, the unit tests a change can affect and the type check, in a few minutes at most. It shows coverage without checking it, since a file may be covered by tests that need a database.
 - **Before a push:** `pnpm test:changed`, the tests a change can affect, holding each changed file to 100% coverage. After a change to a package both apps use, the packages the change isn't in run their unit tests alone.
-- **On GitHub:** the full suite, on every push to a pull request and in the merge queue.
+- **On GitHub:** the full suite, on every push to a pull request, and in the merge queue the parts of it a group's changes reach, as [Checks and CI § The Check Workflow](../design/checks-and-ci.md#the-check-workflow) sets out.
 
 ### The Commands
 

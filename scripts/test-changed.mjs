@@ -15,6 +15,7 @@ import { databaseTests } from "./database-tests.mjs";
 import { runPackageTests, runPnpm } from "./package-tests.mjs";
 import { packageGroups, workspaceManifests } from "./workspace.mjs";
 
+export const serverApp = "apps/server";
 const webApp = "apps/web";
 const helpPages = "docs/help/";
 // Gathers the Help pages, so it stands for each of them, a removed one included, which no test
@@ -24,7 +25,7 @@ const helpPagesModule = `${webApp}/src/help-pages.ts`;
 const scriptOrModule = /\.(?:[cm]?[jt]s|tsx)$/;
 // The packages' coverage settings measure their TypeScript source, and leave out its tests.
 const typeScriptSource = /\.tsx?$/;
-const typeScriptTest = /\.test\.tsx?$/;
+export const typeScriptTest = /\.test\.tsx?$/;
 
 // Whether a changed path is documentation alone, which no test reads; Help pages are built into the
 // web app, so they are not.
@@ -296,7 +297,7 @@ async function inPackages(
   );
 }
 
-const apps = ["apps/server", webApp];
+const apps = [serverApp, webApp];
 
 // The packages a change reaches only through packages both apps use, such as packages/shared, which
 // nearly every test imports: they run their unit tests alone, and GitHub the rest.
