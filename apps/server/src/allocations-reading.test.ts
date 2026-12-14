@@ -305,6 +305,7 @@ describe("reading", () => {
       owner: project,
       meaning: "in-progress",
       colour: null,
+      teamId: null,
     });
   });
 
@@ -379,6 +380,40 @@ describe("reading", () => {
 
     // Then neither feature has a colour
     expect(await coloursFor(noTeams, ids)).toEqual([null, null]);
+  });
+
+  it("lists every feature, allocated or not, each with its feature team, to a role that sees feature teams", async () => {
+    const [teamed, teamless] = await tealAndTeamless();
+    const nobodyOn = await addFeature();
+    const teamOf = new Map(
+      (await read(viewer)).features.map(({ id, teamId }) => [id, teamId]),
+    );
+    const [team] = await test.connection
+      .select({ id: features.featureTeamId })
+      .from(features)
+      .where(eq(features.id, teamed));
+
+    expect([
+      teamOf.get(teamed),
+      teamOf.get(teamless),
+      teamOf.has(nobodyOn),
+    ]).toEqual([team?.id, null, true]);
+  });
+
+  it("gives no feature or activity its team for a role that doesn't see feature teams", async () => {
+    const [teamed] = await tealAndTeamless();
+    const noTeams = await test.signedIn([
+      "allocations:view",
+      "personal:view",
+      "features:view",
+    ]);
+    const { activityId } = await activityAllocation();
+    const { features: named, activities: listed } = await read(noTeams);
+
+    expect(named.find(({ id }) => id === teamed)).not.toHaveProperty("teamId");
+    expect(listed.find(({ id }) => id === activityId)).not.toHaveProperty(
+      "teamId",
+    );
   });
 
   it("gives a feature its own colour over its team's, whether or not the role sees feature teams", async () => {
