@@ -14,6 +14,7 @@ import {
   draftHoldsNotStarted,
   draftShownTo,
   featureTeamTier,
+  hireDayOn,
   hireLeadDaySeen,
   hireOnTeamSeen,
   type LeadRecord,
@@ -311,6 +312,42 @@ describe("those on a team whom a reader sees", () => {
     expect(membersSeen(onTeam, sight(seesPersonal), hiresFilledBy)).toEqual(
       seen,
     );
+  });
+});
+
+describe("the day a planned hire joined a team", () => {
+  const days = new Map([
+    [hire, "2026-05-01"],
+    [starter, "2026-07-01"],
+  ]);
+
+  it.each([
+    [
+      "its own, when on the team itself",
+      days,
+      new Map([[hire, starter]]),
+      "2026-05-01",
+    ],
+    [
+      "its person's, standing in for them",
+      new Map([[starter, "2026-07-01"]]),
+      new Map([[hire, starter]]),
+      "2026-07-01",
+    ],
+    [
+      "none, when unfilled and not on the team",
+      new Map<string, string>(),
+      new Map<string, string>(),
+      undefined,
+    ],
+    [
+      "none, for a team with no days",
+      undefined,
+      new Map([[hire, starter]]),
+      undefined,
+    ],
+  ])("is %s", (_, onTeam, fillerOf, day) => {
+    expect(hireDayOn(hire, onTeam, fillerOf)).toBe(day);
   });
 });
 

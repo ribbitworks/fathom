@@ -150,6 +150,19 @@ export function membersSeen(
   ].sort();
 }
 
+// The day a planned hire joined a team: its own, or, standing in for the person who filled it, the
+// day they did.
+export function hireDayOn(
+  hireId: string,
+  days: ReadonlyMap<string, string> | undefined,
+  fillerOf: ReadonlyMap<string, string>,
+): string | undefined {
+  const own = days?.get(hireId);
+  if (own !== undefined) return own;
+  const filler = fillerOf.get(hireId);
+  return filler === undefined ? undefined : days?.get(filler);
+}
+
 // A team on a day, with its draft's changes, judged against the team today, laid over it: a lead
 // it changes is its lead. A draft adding the team makes it as drafted, and one removing it makes
 // none.
