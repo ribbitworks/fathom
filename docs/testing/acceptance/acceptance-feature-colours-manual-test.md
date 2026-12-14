@@ -3,8 +3,8 @@ title: "Manual Test: Acceptance, Feature Colours"
 category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
-dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-people-over-time-manual-test.md", "docs/help/features.md", "docs/help/activities.md", "docs/help/org-chart.md"]
-last_updated: "2026-12-05"
+dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-staffing-the-work-manual-test.md", "docs/help/features.md", "docs/help/activities.md", "docs/help/org-chart.md"]
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Acceptance, Feature Colours
@@ -20,11 +20,11 @@ Verifies that features and activities are shown in a colour, their own or their 
 
 ## Test Environment
 
-What [People Over Time](acceptance-people-over-time-manual-test.md) left, run straight after it: Fathom running on its installation, at `https://localhost:10443`, in a browser window at least 1,440 pixels wide.
+What [Staffing the Work](acceptance-staffing-the-work-manual-test.md) left, run straight after it: Fathom running on its installation, at `https://localhost:10443`, in a browser window at least 1,440 pixels wide, signed in as the Engineering Director, with no draft waiting.
 
 ## Test Accounts
 
-[Installing Fathom](acceptance-installing-fathom-manual-test.md) made this:
+[Installing Fathom](acceptance-installing-fathom-manual-test.md#test-accounts) made this:
 
 - **Engineering Director:** `odile.brandt@fathom.test`, shown in Fathom as `Odile Brandt`, with the password `fictional odile password`
 
@@ -41,13 +41,13 @@ This test uses [Start Again](../manual-test-basics.md#start-again), which remove
 
 ## Test Cases
 
-Run the test cases in order, in about 20 minutes, straight after [People Over Time](acceptance-people-over-time-manual-test.md). Check each step whose expected result you see, and write anything else under its notes.
+Run the test cases in order, in about 20 minutes, straight after [Staffing the Work](acceptance-staffing-the-work-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Changing the Team Over Time](acceptance-changing-the-team-over-time-manual-test.md) follows on from the last test case.
 
 ### COLOUR-01: The Tide Team Gets a Colour
 
-**Account:** Engineering Director, `odile.brandt@fathom.test`, the same as TIME-06 in [People Over Time](acceptance-people-over-time-manual-test.md); the first test case.
+**Account:** Engineering Director, `odile.brandt@fathom.test`, the same as STAFF-12 in [Staffing the Work](acceptance-staffing-the-work-manual-test.md); the first test case.
 
-**Preconditions:** [People Over Time](acceptance-people-over-time-manual-test.md) run just before.
+**Preconditions:** [Staffing the Work](acceptance-staffing-the-work-manual-test.md) run just before.
 
 - [ ] `7918` Select the **Org chart** page in the left-hand menu.
   - **Expected:** The chart opens.
@@ -190,4 +190,4 @@ Run the test cases in order, in about 20 minutes, straight after [People Over Ti
     - The table still lists `Fictional keeper briefing` alone.
   - **Notes:**
 
-**Afterwards:** Run [Reading the Plan](acceptance-reading-the-plan-manual-test.md) next, on this installation. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).
+**Afterwards:** Run [Changing the Team Over Time](acceptance-changing-the-team-over-time-manual-test.md) next, on this installation. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).

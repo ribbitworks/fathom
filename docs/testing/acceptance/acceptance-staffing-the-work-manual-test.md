@@ -3,8 +3,8 @@ title: "Manual Test: Acceptance, Staffing the Work"
 category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
-dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-reviewing-the-plan-manual-test.md", "docs/help/working-as-a-feature-lead.md", "docs/help/working-as-an-engineering-manager.md", "docs/product/roles.md"]
-last_updated: "2026-12-13"
+dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-feature-teams-manual-test.md", "docs/help/working-as-a-feature-lead.md", "docs/help/working-as-an-engineering-manager.md", "docs/help/working-as-an-engineering-director.md", "docs/product/roles.md"]
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Acceptance, Staffing the Work
@@ -14,25 +14,26 @@ last_updated: "2026-12-13"
 Verifies that the people who build the plan pick it up once it's approved:
 
 - The Feature Lead keeps her team's feature and team current, as [Working as a Feature Lead](../../help/working-as-a-feature-lead.md) describes: the feature's team, a status, an estimate and the feature it depends on, then her team, whose members come from allocations.
-- The Engineering Manager staffs the work, as [Working as an Engineering Manager](../../help/working-as-an-engineering-manager.md) describes: a team's lead changed, and two features given their team, one of them estimated. The Engineering Manager then checks who is over or under allocated, allocates someone who isn't to a feature from next month, which puts them on its team once approved, and counts the people by site.
-
-Both roles' changes wait for the approvers in [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md).
+- The Engineering Manager staffs the work, as [Working as an Engineering Manager](../../help/working-as-an-engineering-manager.md) describes: a team's lead changed, and two features given their team, one of them estimated. The Engineering Manager then checks who is over or under allocated, and allocates someone who isn't to a feature from next month, which puts them on its team once approved.
+- The Engineering Director approves both roles' drafts, as [Working as an Engineering Director](../../help/working-as-an-engineering-director.md#approve-on-the-drafts-page) describes, reads the features they staffed, and compares a feature's effort with what is allocated to it.
 
 Nobody on a new Fathom is allocated to a feature or an activity, so every month from the current one reads **Not allocated** on Capacity's **Allocations** tab until the Engineering Manager allocates someone, and nobody is on a feature team.
 
 ## Test Environment
 
-What [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md) left, run straight after it:
+What [Feature Teams](acceptance-feature-teams-manual-test.md) left, run straight after it:
 
 - Fathom running on its installation, at `https://localhost:10443`, in a browser window at least 1,440 pixels wide.
+- The Engineering Director signed in, with no draft waiting.
 - The password list, open in a plain text editor.
 
 ## Test Accounts
 
-[Installing Fathom](acceptance-installing-fathom-manual-test.md) made these, and each signs in for the first time in this test:
+[Installing Fathom](acceptance-installing-fathom-manual-test.md#test-accounts) made these:
 
-- **Feature Lead:** `dara.finch@fathom.test`, shown in Fathom as `Dara Finch`, with the new password `fictional dara password`
-- **Engineering Manager:** `ada.quill@fathom.test`, shown in Fathom as `Ada Quill`, with the new password `fictional ada password`
+- **Feature Lead:** `dara.finch@fathom.test`, shown in Fathom as `Dara Finch`, whose first sign-in is in this test, with the new password `fictional dara password`
+- **Engineering Manager:** `ada.quill@fathom.test`, shown in Fathom as `Ada Quill`, whose first sign-in is in this test, with the new password `fictional ada password`
+- **Engineering Director:** `odile.brandt@fathom.test`, shown in Fathom as `Odile Brandt`, with the password `fictional odile password`
 
 ## Common Procedures
 
@@ -47,13 +48,13 @@ This test uses [Change a Generated Password](../manual-test-basics.md#change-a-g
 
 ## Test Cases
 
-Run the test cases in order, in about 30 minutes, straight after [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md) follows on from the last test case.
+Run the test cases in order, in about 35 minutes, straight after [Feature Teams](acceptance-feature-teams-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Feature Colours](acceptance-feature-colours-manual-test.md) follows on from the last test case.
 
 ### STAFF-01: The Feature Lead Signs In for the First Time
 
-**Account:** Feature Lead, `dara.finch@fathom.test`, changed from REVIEW-04 in [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md); the first test case. The first step signs out the Project Manager.
+**Account:** Feature Lead, `dara.finch@fathom.test`, changed from FTEAM-05 in [Feature Teams](acceptance-feature-teams-manual-test.md); the first test case. The first step signs out the Engineering Director.
 
-**Preconditions:** [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md) run just before.
+**Preconditions:** [Feature Teams](acceptance-feature-teams-manual-test.md) run just before.
 
 - [ ] `C2C6` Sign out from the account menu.
   - **Expected:** The **Sign in** page shows.
@@ -259,20 +260,63 @@ Removed: an allocation puts someone on a team, as [STAFF-09](#staff-09-someone-n
 
 ### STAFF-10: The People Are Counted by Site
 
-**Account:** Engineering Manager, `ada.quill@fathom.test`, the same as STAFF-09.
+Covered by [CHANGE-14](acceptance-changing-the-team-over-time-manual-test.md#change-14-the-people-are-counted-by-site) in Changing the Team Over Time.
+
+### STAFF-11: The Engineering Director Approves the Staffing
+
+**Account:** Engineering Director, `odile.brandt@fathom.test`, changed from STAFF-09. The first step signs in as this account.
 
 **Preconditions:** STAFF-09 done.
 
-- [ ] `7C01` Select the **People** page in the left-hand menu.
-  - **Expected:** The **Site** column's name has an eye with a line through it before it.
+- [ ] `1F8D` Sign out from the account menu, and sign in as the Engineering Director, `odile.brandt@fathom.test`, with the password `fictional odile password`.
+  - **Expected:** The top bar's right end shows `Odile Brandt`.
   - **Notes:**
 
-- [ ] `0A4A` Select **Metrics** above the table.
-  - **Expected:** The Metrics panel opens on the right.
+- [ ] `6664` Select the **Drafts** page in the left-hand menu.
+  - **Expected:**
+    - **To decide** is chosen beside the page's title.
+    - Five rows are shown, each with a tick box:
+      - `Fictional Gauge Alerts`, with **Type** "Feature" and **Made by** "Dara Finch as Feature Lead"
+      - `Fictional Lamp Schedule` and `Fictional Tide Tables`, each with **Type** "Feature" and **Made by** "Ada Quill as Engineering Manager"
+      - `Tide team`, with **Type** "Feature team" and **Made by** "Ada Quill as Engineering Manager"
+      - "Cleo Marsh on Fictional Tide Tables", with **Type** "Allocation" and **Made by** "Ada Quill as Engineering Manager"
   - **Notes:**
 
-- [ ] `E19A` Set **Break down by** to **Site**.
-  - **Expected:** The panel counts 4 at `Harbourside`, 3 at `Northmere` and 1 under **Empty**.
+- [ ] `DED9` Tick the tick box before **Record** in the table's header.
+  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 5 drafts…**.
   - **Notes:**
 
-**Afterwards:** Run [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md) next, on this installation. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).
+- [ ] `ED09` Select **Approve 5 drafts…** at the right of the page's heading.
+  - **Expected:** A dialog titled "Approve 5 drafts?" opens.
+  - **Notes:**
+
+- [ ] `A734` Select **Approve** in the dialog.
+  - **Expected:**
+    - A notification says "Approved 5 drafts."
+    - The table reads "No drafts".
+  - **Notes:**
+
+- [ ] `FAAD` Select the **Features** page in the left-hand menu.
+  - **Expected:**
+    - No row has a dot.
+    - `Fictional Gauge Alerts` reads "In progress" and "40 h"; `Fictional Lamp Schedule` reads "80 h".
+    - **Staffed** reads "Yes" for `Fictional Tide Tables` and "No" for `Fictional Gauge Alerts`.
+  - **Notes:**
+
+### STAFF-12: Effort Is Compared With What Is Allocated
+
+**Account:** Engineering Director, `odile.brandt@fathom.test`, the same as STAFF-11.
+
+**Preconditions:** STAFF-11 done.
+
+- [ ] `59CA` Select the **Capacity** page in the left-hand menu, then the **Allocations** tab.
+  - **Expected:** There is a row for each person and a column for each month.
+  - **Notes:**
+
+- [ ] `B1BF` Select **Allocated to** in the Group by menu.
+  - **Expected:**
+    - A heading reads `Fictional Tide Tables`, then "1 person" and "Effort 400 h".
+    - **Allocated** and **Remaining** follow, each with its hours.
+  - **Notes:**
+
+**Afterwards:** Run [Feature Colours](acceptance-feature-colours-manual-test.md) next, on this installation. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).

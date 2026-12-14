@@ -3,8 +3,8 @@ title: "Manual Test: Acceptance, Added Columns"
 category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
-dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-deciding-the-changes-manual-test.md", "docs/help/projects.md", "docs/help/releases.md", "docs/help/activities.md", "docs/help/keys-and-links.md"]
-last_updated: "2026-12-12"
+dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-changing-the-team-over-time-manual-test.md", "docs/help/projects.md", "docs/help/releases.md", "docs/help/activities.md", "docs/help/keys-and-links.md"]
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Acceptance, Added Columns
@@ -18,7 +18,7 @@ Verifies what a team adds to the plan once it is built:
 
 ## Test Environment
 
-What [People Over Time](acceptance-people-over-time-manual-test.md) left, run straight after it: Fathom running on its installation, at `https://localhost:10443`, in a browser window at least 1,440 pixels wide.
+What [Changing the Team Over Time](acceptance-changing-the-team-over-time-manual-test.md) left, run straight after it: Fathom running on its installation, at `https://localhost:10443`, in a browser window at least 1,440 pixels wide.
 
 ## Test Accounts
 
@@ -37,7 +37,7 @@ This test uses [Submit](../manual-test-basics.md#submit). [Start Again](../manua
 
 ## Test Cases
 
-Run the test cases in order, in about 30 minutes, straight after [People Over Time](acceptance-people-over-time-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Private Pages](acceptance-private-pages-manual-test.md) follows on from the last test case.
+Run the test cases in order, in about 30 minutes, straight after [Changing the Team Over Time](acceptance-changing-the-team-over-time-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Private Pages](acceptance-private-pages-manual-test.md) follows on from the last test case.
 
 ### ADDED-01: Columns Are Added to Projects, Customers and Milestones
 
@@ -156,25 +156,13 @@ Covered by [MINE-03](acceptance-private-pages-manual-test.md#mine-03-a-removed-r
 
 ### ADDED-12: Effort Is Compared With What Is Allocated
 
-**Account:** Engineering Director, `odile.brandt@fathom.test`, the same as ADDED-11.
-
-**Preconditions:** ADDED-11 done.
-
-- [ ] `59CA` Select the **Capacity** page in the left-hand menu, then the **Allocations** tab.
-  - **Expected:** There is a row for each person and a column for each month.
-  - **Notes:**
-
-- [ ] `B1BF` Select **Allocated to** in the Group by menu.
-  - **Expected:**
-    - A heading reads `Fictional Tide Tables`, then "1 person" and "Effort 400 h".
-    - **Allocated** and **Remaining** follow, each with its hours.
-  - **Notes:**
+Covered by [STAFF-12](acceptance-staffing-the-work-manual-test.md#staff-12-effort-is-compared-with-what-is-allocated) in Staffing the Work.
 
 ### ADDED-13: A Person's Timeline Is Read
 
-**Account:** Engineering Director, `odile.brandt@fathom.test`, the same as ADDED-12.
+**Account:** Engineering Director, `odile.brandt@fathom.test`, the same as ADDED-11.
 
-**Preconditions:** ADDED-12 done.
+**Preconditions:** ADDED-11 done.
 
 - [ ] `B3C7` Select the **People** page in the left-hand menu.
   - **Expected:** The **People** page opens, and `Cleo Marsh` is in the table.

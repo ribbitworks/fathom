@@ -9,20 +9,18 @@ The acceptance tests install Fathom, set it up, and follow work as it passes bet
 | 1 | [Installing Fathom](acceptance-installing-fathom-manual-test.md) | Its own [Prepare the Installation](acceptance-installing-fathom-manual-test.md#prepare-the-installation), on a machine with no earlier installation | 10 | 50 minutes, plus the images' download |
 | 2 | [Setting Up Fathom](acceptance-setting-up-fathom-manual-test.md) | What Installing Fathom leaves | 17 | 60 minutes |
 | 3 | [Planning the Work](acceptance-planning-the-work-manual-test.md) | What Setting Up Fathom leaves | 12 | 60 minutes |
-| 4 | [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md) | What Planning the Work leaves | 5 | 25 minutes |
-| 5 | [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md) | What Reviewing the Plan leaves | 6 | 35 minutes |
-| 6 | [Feature Teams](acceptance-feature-teams-manual-test.md) | What Deciding the Changes leaves | 6 | 25 minutes |
-| 7 | [Staffing the Work](acceptance-staffing-the-work-manual-test.md) | What Feature Teams leaves | 9 | 30 minutes |
-| 8 | [Feature Colours](acceptance-feature-colours-manual-test.md) | What Staffing the Work leaves | 4 | 20 minutes |
-| 9 | [Hiring and Who Sees What](acceptance-hiring-and-who-sees-what-manual-test.md) | What Feature Colours leaves | 5 | 30 minutes |
-| 10 | [People Over Time](acceptance-people-over-time-manual-test.md) | What Hiring and Who Sees What leaves | 6 | 30 minutes |
-| 11 | [Added Columns](acceptance-added-columns-manual-test.md) | What People Over Time leaves | 7 | 30 minutes |
-| 12 | [Private Pages](acceptance-private-pages-manual-test.md) | What Added Columns leaves | 6 | 20 minutes |
-| 13 | [Reading the Plan](acceptance-reading-the-plan-manual-test.md) | What Private Pages leaves | 9 | 30 minutes |
-| 14 | [Backing Up Fathom](acceptance-backing-up-fathom-manual-test.md) | What Reading the Plan leaves | 4 | 30 minutes |
-| | **Total** | | **106** | **About 8 hours, plus the images' download** |
+| 4 | [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md) | What Planning the Work leaves | 11 | 50 minutes |
+| 5 | [Feature Teams](acceptance-feature-teams-manual-test.md) | What Reviewing the Plan leaves | 4 | 15 minutes |
+| 6 | [Staffing the Work](acceptance-staffing-the-work-manual-test.md) | What Feature Teams leaves | 11 | 35 minutes |
+| 7 | [Feature Colours](acceptance-feature-colours-manual-test.md) | What Staffing the Work leaves | 4 | 20 minutes |
+| 8 | [Changing the Team Over Time](acceptance-changing-the-team-over-time-manual-test.md) | What Feature Colours leaves | 14 | 60 minutes |
+| 9 | [Added Columns](acceptance-added-columns-manual-test.md) | What Changing the Team Over Time leaves | 6 | 30 minutes |
+| 10 | [Private Pages](acceptance-private-pages-manual-test.md) | What Added Columns leaves | 6 | 20 minutes |
+| 11 | [Reading the Plan](acceptance-reading-the-plan-manual-test.md) | What Private Pages leaves | 9 | 30 minutes |
+| 12 | [Backing Up Fathom](acceptance-backing-up-fathom-manual-test.md) | What Reading the Plan leaves | 4 | 30 minutes |
+| | **Total** | | **108** | **About 7 hours and 40 minutes, plus the images' download** |
 
-Tests 4 to 14 still start from what they followed in the earlier order, so a whole run passes only up to the end of Planning the Work.
+Tests 9 to 12 still start from what they followed in the earlier order, so a whole run passes only up to the end of Changing the Team Over Time.
 
 Installing Fathom installs a release's published images, with their own secrets, containers and database, in a folder of their own. Every later test runs on that installation, straight after the one before, using only what the run has made: no seed data and no development accounts.
 
