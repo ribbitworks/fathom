@@ -68,7 +68,7 @@ The date row sits above the table here and above the [Org chart](org-chart.md), 
 - **Saved views:** A view may keep the date shown, as [Tables § A view's day](../../standards/ui-conventions/tables.md#tables) sets out.
   - One with no target date reads Planned, no target date, with Start empty, on every date, since the date shown's month would read as one someone set.
 - **What changes:** The date changes the rows and dated values, such as Reports to, Reporting team, Feature teams, Position, Has reports and the columns that change over time, never the columns shown.
-- **The count:** After the bar's buttons, it names the day it counts, such as 137 people and 10 planned hires on Nov 20, 2026, as a [month grid's](capacity.md) count names its month.
+- **The count:** After the bar's buttons, it names the day it counts, such as 137 people and 10 planned hires on Nov 20, 2026, as a [month grid's](capacity.md) count names its month. While a filter or a search narrows the rows, it names how many of each kind are shown of all, such as 6 of 137 people and 1 of 10 planned hires on Nov 20, 2026, naming only the kinds shown, or the kind there is when none is, as a month grid's does.
 - **Back:** Choosing another date adds to the browser's Back, here and on the Org chart.
 - **Place:** Under People's search row, as the Org chart's is under its finder.
 

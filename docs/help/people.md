@@ -90,7 +90,7 @@ People can show another day, in the past or the future. Your role needs to see P
 1. In the date row above the table, type a day in **Date**. You can also select an arrow to move a month, or drag the timeline.
 1. To come back to today, select **Today**.
 
-The count above the table names the day it counts, such as "137 people and 10 planned hires on Nov 20, 2026".
+The count above the table names the day it counts, such as "137 people and 10 planned hires on Nov 20, 2026". While a filter or a search narrows the rows, it says how many of each are shown, such as "6 of 137 people and 1 of 10 planned hires on Nov 20, 2026", leaving out planned hires when none are shown.
 
 On another day, the table lists the people employed then, with their positions, managers and teams as they were, or will be. A person's details beside the table show them as on that day. Someone who has left by then shows as they are today, with **Left**, so a manager's **End** can still warn of the people reporting to them. Their details can't be changed there.
 
@@ -447,7 +447,7 @@ You're done when the row is struck through. It's removed once the removal is app
 
 ## Hidden Rows
 
-Some roles can't see every row: a role that doesn't see Personal data doesn't see people who haven't started yet. The count above the table says how many rows are hidden, such as *134 people (5 hidden) and 11 planned hires on Nov 20, 2026*. Metrics doesn't count hidden rows, and exports leave them out. A filter's count, such as *3 of 145 (5 hidden)*, counts only the rows shown. **Clear all** doesn't show hidden rows.
+Some roles can't see every row: a role that doesn't see Personal data doesn't see people who haven't started yet. The count above the table says how many rows are hidden, such as *134 people (5 hidden) and 11 planned hires on Nov 20, 2026*. Metrics doesn't count hidden rows, and exports leave them out. A filter's count, such as *3 of 145 people (5 hidden) on Nov 20, 2026*, counts only the rows shown. **Clear all** doesn't show hidden rows.
 
 ## Marks and Terms
 

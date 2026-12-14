@@ -118,7 +118,9 @@ describe("filtering", () => {
     // sorted on, even from a hand-made address.
     history.push('/people?search=waiting&sort=["draft"]');
     await waitFor(() => {
-      expect(screen.getByText("0 of 3").getAttribute("role")).toBe("status");
+      expect(screen.getByText(/^0 of 3 people on /u).getAttribute("role")).toBe(
+        "status",
+      );
     });
     expect(screen.queryByText("Draft ↑")).toBeNull();
     expect(

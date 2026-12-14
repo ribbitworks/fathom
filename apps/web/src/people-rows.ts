@@ -167,12 +167,6 @@ const kindsFor = ({ first, second }: RowKinds): readonly [Kind, Kind] => [
 
 const people = kindsFor(peopleKinds);
 
-// How many of each kind given some counts hold, such as "150 people" and "6 planned hires".
-const kindWords = (kinds: readonly Kind[], counts: Counts): string[] =>
-  kinds.map(
-    (kind) => `${count(kind.of(counts))} ${kind.noun(kind.of(counts))}`,
-  );
-
 const kindsOf = <Row>(
   rows: readonly Row[],
   isSecond: (row: Row) => boolean,
@@ -193,25 +187,53 @@ const named = (
   return all.first === 0 && all.second > 0 ? [second] : [first];
 };
 
-const eachKind = (counts: Counts, kinds: readonly [Kind, Kind]): string[] =>
-  kindWords(named(counts, counts, kinds), counts);
+// How many of each kind to name some rows are, such as "150 people", or, given those shown, how
+// many of all are shown, such as "3 of 150 people". The kind always named comes first even when no
+// row is one.
+const eachKind = <Row>(
+  isSecond: (row: Row) => boolean,
+  kinds: readonly [Kind, Kind],
+  all: readonly Row[],
+  shown?: readonly Row[],
+  always?: Kind,
+): { kind: Kind; words: string }[] => {
+  const total = kindsOf(all, isSecond);
+  const seen = shown === undefined ? total : kindsOf(shown, isSecond);
+  const kept = named(seen, total, kinds);
+  const listed =
+    always === undefined || kept.includes(always) ? kept : [always, ...kept];
+  return listed.map((kind) => {
+    const of = `${count(kind.of(total))} ${kind.noun(kind.of(total))}`;
+    return {
+      kind,
+      words: shown === undefined ? of : `${count(kind.of(seen))} of ${of}`,
+    };
+  });
+};
+
+const wordsOf = (parts: readonly { words: string }[], between: string) =>
+  parts.map(({ words }) => words).join(between);
 
 // How many people some rows are, then how many planned hires, as peopleAndHires words them, such as
-// "150 people" then " and 6 planned hires". With people hidden, the people are named even when no
-// row is one, as "0 people", so what says they are hidden follows them.
+// "150 people" then " and 6 planned hires", or, given those shown, "3 of 150 people" then " and 1 of
+// 6 planned hires". With people hidden, the people are named even when no row is one, as "0
+// people", so what says they are hidden follows them.
 export function peopleFirst<Row>(
   isPlanned: (row: Row) => boolean,
   rows: readonly Row[],
   peopleHidden = false,
+  shown?: readonly Row[],
 ): { people: string; rest: string } {
-  const counts = kindsOf(rows, isPlanned);
-  const kinds = named(counts, counts, people);
   const [person] = people;
-  const shown =
-    peopleHidden && !kinds.includes(person) ? [person, ...kinds] : kinds;
-  const words = kindWords(shown, counts);
-  const joined = words.join(" and ");
-  const first = shown[0] === person ? words.slice(0, 1).join("") : "";
+  const parts = eachKind(
+    isPlanned,
+    people,
+    rows,
+    shown,
+    peopleHidden ? person : undefined,
+  );
+  const first = parts[0]?.kind === person ? parts[0].words : "";
+  const joined = wordsOf(parts, " and ");
   return { people: first, rest: joined.slice(first.length) };
 }
 
@@ -220,13 +242,13 @@ export function peopleFirst<Row>(
 export const peopleAndHires =
   <Row>(isSecond: (row: Row) => boolean, nouns: RowKinds = peopleKinds) =>
   (rows: readonly Row[]): string =>
-    eachKind(kindsOf(rows, isSecond), kindsFor(nouns)).join(" and ");
+    wordsOf(eachKind(isSecond, kindsFor(nouns), rows), " and ");
 
 // The same under a group's heading, such as "2 people, 1 planned hire", as a month's count names them.
 export const peopleAndHiresInGroup =
   <Row>(isSecond: (row: Row) => boolean, nouns: RowKinds = peopleKinds) =>
   (rows: readonly Row[]): string =>
-    eachKind(kindsOf(rows, isSecond), kindsFor(nouns)).join(", ");
+    wordsOf(eachKind(isSecond, kindsFor(nouns), rows), ", ");
 
 // The month first, then how many of each kind it counts, or, while something narrows the rows, how
 // many of each are shown out of all.
@@ -237,12 +259,5 @@ export function monthCount<Row>(
   shown?: readonly Row[],
   nouns: RowKinds = peopleKinds,
 ): string {
-  const kinds = kindsFor(nouns);
-  const total = kindsOf(all, isSecond);
-  const seen = shown === undefined ? total : kindsOf(shown, isSecond);
-  const parts = named(seen, total, kinds).map((kind) => {
-    const of = `${count(kind.of(total))} ${kind.noun(kind.of(total))}`;
-    return shown === undefined ? of : `${count(kind.of(seen))} of ${of}`;
-  });
-  return `${month}: ${parts.join(", ")}`;
+  return `${month}: ${wordsOf(eachKind(isSecond, kindsFor(nouns), all, shown), ", ")}`;
 }

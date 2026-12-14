@@ -75,7 +75,9 @@ describe("rows hidden from the reader on People", () => {
     );
 
     // Then the count is of the rows the reader sees, the hidden one after it
-    expect(await countReading(/^1 of 2 \(1 hidden\)$/u)).toBeDefined();
+    expect(
+      await countReading(/^1 of 2 people \(1 hidden\) on /u),
+    ).toBeDefined();
   });
 
   it("tells Metrics and the Export menu that the hidden rows are left out", async () => {

@@ -49,7 +49,7 @@ describe("searching and sorting", () => {
     await userEvent.clear(search);
     await userEvent.type(search, "team lead");
     expect(shownNames()).toEqual(["Avery Fictional"]);
-    expect(screen.getByText("1 of 2")).toBeDefined();
+    expect(screen.getByText(/^1 of 2 people on /u)).toBeDefined();
     expect(history.location.search).toBe("?search=team+lead");
     await userEvent.keyboard("{Escape}");
     expect(shownNames()).toEqual(["Avery Fictional", "Blake Fictional"]);
