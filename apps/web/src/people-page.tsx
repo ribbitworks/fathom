@@ -116,6 +116,7 @@ export function PeoplePage({
   approves = [],
   canEditColumns,
   showDates,
+  showReportingSince,
   seesHiringPlan,
   view,
   onView,
@@ -502,6 +503,7 @@ export function PeoplePage({
                             {
                               showPosition: !positionHidden,
                               showHireDates: seesHiringPlan,
+                              showReportingSince,
                               canAddHires: canEditHires,
                               linked,
                               effortConversions: effort.conversions,
@@ -557,6 +559,7 @@ export function PeoplePage({
                           show={view.show}
                           units={view}
                           showDates={showDates}
+                          showReportingSince={showReportingSince}
                           showNextChange={showNextChange}
                           showHireDates={seesHiringPlan}
                           canEditHires={canEditHires}
@@ -670,6 +673,7 @@ export function PeoplePage({
             saving={saving}
             canEditColumns={canEditColumns}
             showDates={showDates}
+            showReportingSince={showReportingSince}
             seesHiringPlan={seesHiringPlan}
             showPosition={query.data.positionHidden !== true}
             actions={actions}

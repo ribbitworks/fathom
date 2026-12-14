@@ -99,6 +99,7 @@ export {
   seesClass,
   classesSeen,
   seesEmployment,
+  seesPeopleOverTime,
   seesNextChange,
   seesField,
   seesHiringPlan,

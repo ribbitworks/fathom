@@ -111,6 +111,7 @@ describe("how wide each column is", () => {
         canEdit={false}
         canEditColumns={false}
         showDates
+        showReportingSince
         seesHiringPlan
         view={emptyView}
         onView={noop}
@@ -243,6 +244,7 @@ describe("adding people without dates", () => {
           canEdit
           canEditColumns={false}
           showDates={false}
+          showReportingSince={false}
           seesHiringPlan={false}
           view={emptyView}
           onView={noop}
@@ -314,6 +316,7 @@ describe("adding someone with an Employee ID already taken", () => {
           canEdit
           canEditColumns={false}
           showDates={false}
+          showReportingSince={false}
           seesHiringPlan={false}
           view={emptyView}
           onView={noop}
@@ -378,6 +381,7 @@ describe("a start date after the end date", () => {
           canEdit
           canEditColumns={false}
           showDates
+          showReportingSince
           seesHiringPlan
           // Jo has left, so shows only with Show departed.
           view={{ ...emptyView, choices: { departed: "shown" } }}
@@ -458,6 +462,7 @@ describe("the cells of a person with changes planned for a later day", () => {
           canEdit={false}
           canEditColumns={false}
           showDates
+          showReportingSince
           seesHiringPlan
           view={emptyView}
           onView={noop}
@@ -501,6 +506,7 @@ describe("Reports to on an earlier day", () => {
           canEdit
           canEditColumns={false}
           showDates
+          showReportingSince
           seesHiringPlan
           changesFrom={{
             day: "2024-06-01",

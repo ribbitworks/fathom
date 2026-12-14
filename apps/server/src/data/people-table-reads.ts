@@ -15,6 +15,7 @@ import {
   seesEmployment,
   seesField,
   seesNextChange,
+  seesPeopleOverTime,
   unseenMark,
   columnOfComing,
   comingDayField,
@@ -262,6 +263,7 @@ async function readPeopleIn(
     dataClasses: allColumns.dataClasses,
   };
   const seesPersonal = seesEmployment(access);
+  const seesReportingSince = seesPeopleOverTime(access);
   // Today shows each person's coming manager to those who see future reorganizations.
   const comingShown =
     on === undefined && seesField(access, "futureReorganizations");
@@ -480,7 +482,7 @@ async function readPeopleIn(
         ...shownReporting(person, before, {
           everyone,
           live,
-          seesPersonal: seesPersonal && seesField(access, "managerHistory"),
+          seesPersonal: seesReportingSince,
           today: day,
         }),
         ...shownValuesOf(person, (columnId) =>

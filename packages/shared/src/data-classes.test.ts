@@ -30,6 +30,7 @@ import {
   seesClass,
   classesSeen,
   seesEmployment,
+  seesPeopleOverTime,
   seesNextChange,
   seesField,
   seesHiringPlan,
@@ -272,6 +273,18 @@ describe("seesEmployment", () => {
       false,
     );
     expect(seesEmployment(access([], { startDate: "general" }))).toBe(false);
+  });
+});
+
+describe("seesPeopleOverTime", () => {
+  it("needs past managers' class as well as start and end dates'", () => {
+    expect(seesPeopleOverTime(access(personal))).toBe(true);
+    expect(
+      seesPeopleOverTime(access(personal, { managerHistory: "confidential" })),
+    ).toBe(false);
+    expect(
+      seesPeopleOverTime(access(personal, { endDate: "confidential" })),
+    ).toBe(false);
   });
 });
 

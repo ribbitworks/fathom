@@ -127,6 +127,8 @@ function featureTeamsColumn(people: readonly Person[]): Column | undefined {
 export interface PeopleColumnOptions {
   showPosition?: boolean;
   showHireDates?: boolean;
+  // Whether the role is sent the day each person's manager is theirs from.
+  showReportingSince?: boolean;
   canAddHires?: boolean;
   // The records of the tables other than People a Record column may link a row to.
   linked?: LinkableRecords;
@@ -146,7 +148,7 @@ export interface PeopleColumnOptions {
 // planned hire, its ID, and position, from the built-in Positions list, for those who may see them,
 // whether they have reports, its state, Hired for every person, start dates, for those sent people's
 // or hires' dates, end dates, their manager, for those who may see it, the date their manager is
-// theirs from, their team, feature teams, and the added columns, which planned hires have too. A column the order does not name yet comes at
+// theirs from, for those sent it, their team, feature teams, and the added columns, which planned hires have too. A column the order does not name yet comes at
 // the end. Managers are picked from the people given.
 export function columnsFor(
   fields: readonly Field[],
@@ -157,6 +159,7 @@ export function columnsFor(
   {
     showPosition = true,
     showHireDates = showDates,
+    showReportingSince = showDates,
     canAddHires = false,
     linked = noneLinked,
     effortConversions,
@@ -298,7 +301,7 @@ export function columnsFor(
             ),
           ]),
       coming(reportsTo),
-      ...(showDates
+      ...(showReportingSince
         ? [
             // Fathom takes today, or a new person's start date, when no date is given.
             onPeopleOnly({
@@ -431,6 +434,7 @@ function peopleTable(
   // The columns and lists as the Draft menu's choice shows them, which the rows can be grouped by.
   schema: { fields: readonly Field[]; lists: readonly List[] },
   showDates: boolean,
+  showReportingSince: boolean,
   seesHiringPlan: boolean,
   showPosition: boolean,
   people: readonly Person[],
@@ -476,6 +480,7 @@ function peopleTable(
       columnsFor(shownFields, shownLists, order, showDates, records, {
         showPosition,
         showHireDates: seesHiringPlan,
+        showReportingSince,
         canAddHires: canEditHires,
         linked,
         effortConversions,
@@ -593,6 +598,8 @@ type PeopleGridProps = Omit<
   // what order.
   people: Person[];
   showDates: boolean;
+  // Whether the user is sent the day each person's manager is theirs from.
+  showReportingSince: boolean;
   // Whether the user is sent the hiring plan: planned hires' target dates, drafts and history, which
   // an export of their rows then holds.
   seesHiringPlan: boolean;
@@ -628,6 +635,7 @@ type PeopleGridProps = Omit<
 export function PeopleGrid({
   people,
   showDates,
+  showReportingSince,
   seesHiringPlan,
   showPosition = true,
   canEditHires = false,
@@ -659,6 +667,7 @@ export function PeopleGrid({
       peopleTable(
         shownSchema(show, fields, lists),
         showDates,
+        showReportingSince,
         seesHiringPlan,
         showPosition,
         people,
@@ -680,6 +689,7 @@ export function PeopleGrid({
       fields,
       lists,
       showDates,
+      showReportingSince,
       seesHiringPlan,
       showPosition,
       people,

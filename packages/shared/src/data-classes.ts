@@ -348,6 +348,11 @@ export function hiringPlanWithoutClass(
 export const seesEmployment = (access: ClassAccess): boolean =>
   seesField(access, "startDate") && seesField(access, "endDate");
 
+// Whether a role sees people over time: their employment and their past managers, such as the day each
+// person's manager is theirs from, which comes only with the start and end dates around it.
+export const seesPeopleOverTime = (access: ClassAccess): boolean =>
+  seesEmployment(access) && seesField(access, "managerHistory");
+
 // Whether a role is sent people's Next change, which needs planned values and the start and end
 // dates a timeline holds.
 export const seesNextChange = (access: ClassAccess): boolean =>

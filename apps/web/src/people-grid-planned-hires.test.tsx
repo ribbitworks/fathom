@@ -94,6 +94,7 @@ describe("planned hires beside people", () => {
           canEditColumns={false}
           canEditHires
           showDates
+          showReportingSince
           seesHiringPlan={seesHiringPlan}
           view={emptyView}
           onView={noop}
@@ -225,6 +226,7 @@ describe("planned hires beside people", () => {
           canEditColumns={false}
           canEditHires
           showDates
+          showReportingSince
           seesHiringPlan
           view={emptyView}
           onView={noop}
@@ -262,6 +264,7 @@ describe("planned hires beside people", () => {
             canEdit={false}
             canEditColumns={false}
             showDates
+            showReportingSince
             seesHiringPlan
             view={{ ...emptyView, breakdown: ["positionId"] }}
             onView={noop}
@@ -306,6 +309,7 @@ describe("planned hires beside people", () => {
           canEditColumns={false}
           canEditHires
           showDates
+          showReportingSince
           seesHiringPlan
           view={emptyView}
           onView={noop}
@@ -334,6 +338,7 @@ describe("planned hires beside people", () => {
           canEditColumns={false}
           canEditHires
           showDates
+          showReportingSince
           seesHiringPlan
           view={{
             ...emptyView,

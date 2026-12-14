@@ -101,6 +101,7 @@ export function PersonPanel({
   adding,
   show,
   showDates,
+  showReportingSince,
   showNextChange = false,
   showHireDates = showDates,
   canEditHires = false,
@@ -136,6 +137,8 @@ export function PersonPanel({
   // What the Draft menu of the page beside it shows.
   show: Show;
   showDates: boolean;
+  // Whether the reader is sent the day each person's manager is theirs from.
+  showReportingSince: boolean;
   // Whether the reader is sent people's Next change, which its date links to the page's day.
   showNextChange?: boolean;
   // Whether the reader sees planned hires' target dates, which come with the hiring plan.
@@ -349,6 +352,7 @@ export function PersonPanel({
       {
         showPosition: query.data.positionHidden !== true,
         showHireDates,
+        showReportingSince,
         linked,
         effortConversions: effort.conversions,
         lookups,
