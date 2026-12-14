@@ -222,8 +222,13 @@ const wordsOf = <Word extends string>(joined: string): Word[] =>
 function loadedEntries(
   read: DraftReads,
 ): Extract<DraftEntries, { state: "loaded" }> {
-  const asOthersSee = readsAsShared(read);
-  const all = entriesOf(read, asOthersSee);
+  // Others see the reads as read unless the user holds a private change.
+  let othersSee: DraftReads | undefined;
+  const shared = () => (othersSee ??= readsAsShared(read));
+  const all = entriesOf(read, shared);
+  const asOthersSee = all.some(({ unpublished }) => unpublished)
+    ? shared()
+    : read;
   const drafted = draftedOf(asOthersSee);
   const { approves, permissions } = read;
   const listsData = drafted.lists;

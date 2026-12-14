@@ -48,7 +48,6 @@ type Valued = Record<string, unknown>;
 // kind whose live values are in the record's own shape: all but an allocation's and an order's.
 interface RecordDraft {
   action: "created" | "changed" | "deleted";
-  discardable?: boolean | undefined;
   changed: string[];
   live: object;
   unpublished?: boolean | undefined;
@@ -166,8 +165,6 @@ export function asShared<Rec extends { draft?: RecordDraft | undefined }>(
       ...asPublishedDraft(draft, shared),
       changed,
       live: { ...keptLive, ...live },
-      // Discarding goes through the private change, which asks first, as its row's menu does.
-      discardable: undefined,
     },
   } as unknown as Rec;
 }

@@ -100,9 +100,22 @@ describe("the Drafts page's entries", () => {
   });
 
   it("lists only what a private change of a plan record over a waiting draft changes itself", () => {
-    const [own, shared] = entriesOf(
+    const entries = entriesOf(
       reads({ people: [], fields: [], order: [] }, {
         ...noPlanRecords,
+        // A live project and its milestone, which list nothing.
+        projects: [
+          {
+            id: "p0000000-0000-4000-8000-000000000001",
+            keyNumber: 1,
+            name: "Project Live",
+            values: {},
+            links: {},
+            milestones: [
+              { id: "m1", name: "Milestone Live", values: {}, links: {} },
+            ],
+          },
+        ],
         customers: [
           {
             id: "c0000000-0000-4000-8000-000000000001",
@@ -135,6 +148,8 @@ describe("the Drafts page's entries", () => {
         ],
       } as never),
     );
+    const [own, shared] = entries;
+    expect(entries).toHaveLength(2);
     expect(own?.details.map(phraseText)).toEqual([
       expect.stringContaining("Customer Before"),
     ]);
