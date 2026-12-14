@@ -24,15 +24,16 @@ import {
   drafted,
   draftFields,
   listedDraft,
+  touchedIn,
   type Recorded,
   takesBack,
   tidy,
 } from "./draft-records.ts";
 import {
   draftStanding,
-  editorsOf,
   fieldEditorsOf,
   type Maker,
+  sharedFieldsOf,
   sharedVersion,
 } from "./draft-makers.ts";
 import {
@@ -257,20 +258,27 @@ export function draftAsSeen(
     Object.entries(daysIn(held)).filter(([personId]) => shown(personId));
   const leadDay = seesDays ? shownDays(team.leadFrom)[0]?.[1] : undefined;
   const hireLeadDay = shownDays(team.hireLeadFrom)[0]?.[1];
-  const changed = draftFields(before, listedDraft(draft)).filter(
-    (field) =>
-      seen(field) &&
-      changesWhoIsSeen(field) &&
-      (field !== "leadFrom" || leadDay !== undefined) &&
-      (field !== "hireLeadFrom" || hireLeadDay !== undefined),
-  );
+  const changedIn = (judged: readonly Draft[]) =>
+    touchedIn(before, judged.map(listedDraft)).filter(
+      (field) =>
+        seen(field) &&
+        changesWhoIsSeen(field) &&
+        (field !== "leadFrom" || leadDay !== undefined) &&
+        (field !== "hireLeadFrom" || hireLeadDay !== undefined),
+    );
+  const changed = changedIn([draft]);
   // Nothing left to show those who see start and end dates means only a lead who has left remains in
   // the draft, so it stays listed for them to clear. For others it may hide someone who has not
   // started.
-  if (changed.length === 0 && !seesPeople) return {};
-  const valuesIn = (version: Recorded) => ({
-    ...(changed.includes("name") ? { name: String(version.name) } : {}),
-    ...(changed.includes("leadId")
+  if (
+    changed.length === 0 &&
+    !seesPeople &&
+    sharedFieldsOf(draft, changedIn).length === 0
+  )
+    return {};
+  const valuesOf = (sent: readonly string[]) => (version: Recorded) => ({
+    ...(sent.includes("name") ? { name: String(version.name) } : {}),
+    ...(sent.includes("leadId")
       ? { leadId: shown(version.leadId) ? version.leadId : null }
       : {}),
   });
@@ -283,12 +291,11 @@ export function draftAsSeen(
     draft: {
       action: draft.action,
       changed: takesBack(draft) ? [] : changed,
-      live: before === undefined ? {} : valuesIn(before),
+      live: before === undefined ? {} : valuesOf(changed)(before),
       ...sharedVersion(draft, {
         before,
-        changed,
-        valuesIn,
-        editorsIn: (editors) => editorsOf(editors, changed, (field) => field),
+        fieldsIn: changedIn,
+        valuesOf,
         maker,
         reasonShown,
       }),

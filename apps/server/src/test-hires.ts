@@ -5,7 +5,13 @@
 // the routes.
 
 import { listItems, lists, plannedHires } from "@fathom/db";
-import { type Hire, type Hires } from "@fathom/shared";
+import {
+  type Choice,
+  type Field,
+  type Hire,
+  type Hires,
+  type List,
+} from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { vi } from "vitest";
 import {
@@ -16,6 +22,7 @@ import {
   startTestApp,
   type TestApp,
   testPosition,
+  unique,
   type User,
 } from "./test-app.ts";
 
@@ -128,6 +135,36 @@ export async function liveHire(details: object = {}): Promise<string> {
   const { id } = await draftHire(details);
   await approved({ plannedHires: [id] });
   return id;
+}
+
+// A live list with one choice, and a live People column choosing from it.
+export async function listColumn(): Promise<{
+  list: List;
+  choices: Choice[];
+  field: Field;
+}> {
+  const { list } = await ok<{ list: List }>(
+    await send(editor, "POST", "/api/lists", {
+      name: unique("Fictional Teams"),
+    }),
+    201,
+  );
+  const { choices } = await ok<{ choices: Choice[] }>(
+    await send(editor, "POST", `/api/lists/${list.id}/choices`, {
+      choices: [{ label: "Fictional Blue" }],
+    }),
+    201,
+  );
+  await test.approveLists();
+  const { field } = await ok<{ field: Field }>(
+    await send(editor, "POST", "/api/people/columns", {
+      name: unique("Fictional Team"),
+      listId: list.id,
+    }),
+    201,
+  );
+  await test.approveLists();
+  return { list, choices, field };
 }
 
 export async function hiresSeen(who: User): Promise<Hires> {

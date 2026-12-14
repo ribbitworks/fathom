@@ -42,7 +42,7 @@ import type { Transaction } from "./changes.ts";
 import { kindMakers } from "./record-makers.ts";
 import { planDiscardRule } from "./record-discards.ts";
 import type { Recorded } from "./draft-records.ts";
-import { editorsOf, sharedVersion } from "./draft-makers.ts";
+import { sharedVersion } from "./draft-makers.ts";
 import { allocationKind, workOf } from "./allocation-kinds.ts";
 import { type HireFacts, hiresOf } from "./hire-reads.ts";
 import { currentOn, employedMonths, type Employment } from "./people-reads.ts";
@@ -448,10 +448,10 @@ export async function readAllocations(
                     months: monthsOf(versionOf(state, type, id)),
                     ...sharedVersion(draft, {
                       before: stateOf(state, type).live.get(id),
-                      changed: draftedFields,
-                      valuesIn: (version) => ({ months: monthsOf(version) }),
-                      editorsIn: (editors) =>
-                        editorsOf(editors, draftedFields, (field) => field),
+                      fieldsIn: () => draftedFields,
+                      valuesOf: () => (version) => ({
+                        months: monthsOf(version),
+                      }),
                       maker: makers.byKind.get(type)?.get(id),
                     }),
                     ...recordDraftStanding(allocationKind, makers, id, draft),

@@ -44,8 +44,8 @@ import {
 import {
   type Draft,
   shownDrafted,
-  draftFields,
   listedDraft,
+  touchedIn,
   type Recorded,
   takesBack,
   type Viewer,
@@ -53,8 +53,8 @@ import {
 import {
   draftMakers,
   draftStanding,
-  editorsOf,
   fieldEditorsOf,
+  sharedFieldsOf,
   sharedVersion,
 } from "./draft-makers.ts";
 import { readDrafts } from "./drafts.ts";
@@ -362,27 +362,28 @@ export async function readHiresIn(
     draft: Draft | undefined,
   ): { draft?: HireDraft } {
     if (draft === undefined) return {};
-    const drafted = draftFields(before, listedDraft(draft));
     const seen = (field: string) => {
       const fieldId = fieldOfValue(field);
       return fieldId === null ? seesField(field) : shownValue.has(fieldId);
     };
-    const sight = sightOfDraft(records, id, seen);
-    if (sight === "none") return {};
     // A hire's ID is one field to the reader, whichever of the two a draft changes.
-    const fields = [
+    const fieldsIn = (judged: readonly Draft[]) => [
       ...new Set(
-        drafted
+        touchedIn(before, judged.map(listedDraft))
           .filter(seen)
           .map((field) =>
             field === "temporaryNumber" ? "requisition" : field,
           ),
       ),
     ];
+    const sight = sightOfDraft(records, id, seen);
+    if (sight === "none" && sharedFieldsOf(draft, fieldsIn).length === 0)
+      return {};
+    const fields = fieldsIn([draft]);
     // The fields' values in a version of the hire: live, or as a published draft makes it.
-    const valuesIn = (version: Recorded) => {
+    const valuesOf = (sent: readonly string[]) => (version: Recorded) => {
       const liveValues: HireDraft["live"] & LiveValues = noLiveValues();
-      for (const field of fields) {
+      for (const field of sent) {
         const fieldId = fieldOfValue(field);
         if (fieldId !== null) {
           // Only the fields of the columns shown are kept above.
@@ -413,7 +414,8 @@ export async function readHiresIn(
       }
       return liveValues;
     };
-    const liveValues = before === undefined ? noLiveValues() : valuesIn(before);
+    const liveValues =
+      before === undefined ? noLiveValues() : valuesOf(fields)(before);
     const maker = makers.get(id);
     // A rejected draft's reason covers all of it, so is shown only to those who see all of it.
     const reasonShown = (rejected: Draft) =>
@@ -424,9 +426,9 @@ export async function readHiresIn(
       live: liveValues,
       ...sharedVersion(draft, {
         before,
-        changed: fields.map(readerKeyOf),
-        valuesIn,
-        editorsIn: (editors) => editorsOf(editors, fields, readerKeyOf),
+        fieldsIn,
+        valuesOf,
+        keyOf: readerKeyOf,
         maker,
         reasonShown,
       }),

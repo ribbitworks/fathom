@@ -36,7 +36,7 @@ import { kindsWhere, listedKinds, makerKinds } from "./change-set-kinds.ts";
 import { linkedPeopleOf } from "./column-types.ts";
 import {
   type Draft,
-  draftFields,
+  touchedIn,
   type Recorded,
   takesBack,
 } from "./draft-records.ts";
@@ -271,6 +271,15 @@ export const editorsOf = (
     fields.map((field) => [keyOf(field), editors?.get(field) ?? null]),
   );
 
+// The fields a read sends for the published draft a private change stands over, by the kind's own
+// rule: those of the private change and of that draft, each judged by its own action, since the
+// private change leaves out a field it sets back to live, whose waiting value would then go unseen.
+export const sharedFieldsOf = (
+  draft: Draft,
+  fieldsIn: (judged: readonly Draft[]) => readonly string[],
+): readonly string[] =>
+  draft.shared === undefined ? [] : fieldsIn([draft, draft.shared]);
+
 // The published draft a private one stands over, as a read sends it beside the private one: what it
 // does, its state, the record's values as it makes them, who last changed each field in it, and,
 // once rejected, why, where the reader may see it; and whether the private one takes it back.
@@ -278,17 +287,22 @@ export function sharedVersion<Values>(
   draft: Draft,
   {
     before,
-    changed,
-    valuesIn,
-    editorsIn,
+    fieldsIn,
+    valuesOf,
+    keyOf = (field) => field,
+    editorsIn = (fields) => (editors) => editorsOf(editors, fields, keyOf),
     maker,
     reasonShown = () => true,
   }: {
     before: Recorded | undefined;
-    // The keys of the fields the values are of, as the reader names them.
-    changed: readonly string[];
-    valuesIn: (version: Recorded) => Values;
-    editorsIn: (
+    // The fields the drafts given change, by the kind's own rule, as stored.
+    fieldsIn: (judged: readonly Draft[]) => readonly string[];
+    valuesOf: (fields: readonly string[]) => (version: Recorded) => Values;
+    // A field's key, as the reader names it.
+    keyOf?: (field: string) => string;
+    editorsIn?: (
+      fields: readonly string[],
+    ) => (
       editors: ReadonlyMap<string, string | null> | undefined,
     ) => Record<string, string | null>;
     maker: Maker | undefined;
@@ -306,23 +320,23 @@ export function sharedVersion<Values>(
   takesBack?: true;
 } {
   const { shared } = draft;
-  return shared === undefined
-    ? {}
-    : {
-        shared: {
-          action: shared.action,
-          state: shared.state,
-          fields: valuesIn({ ...before, ...shared.fields }),
-          changed: [...changed],
-          changedBy: editorsIn(maker?.sharedFieldEditors),
-          ...(shared.state === "rejected" &&
-          shared.reason !== null &&
-          reasonShown(shared)
-            ? { reason: shared.reason }
-            : {}),
-        },
-        ...(takesBack(draft) ? { takesBack: true as const } : {}),
-      };
+  if (shared === undefined) return {};
+  const fields = sharedFieldsOf(draft, fieldsIn);
+  return {
+    shared: {
+      action: shared.action,
+      state: shared.state,
+      fields: valuesOf(fields)({ ...before, ...shared.fields }),
+      changed: fields.map(keyOf),
+      changedBy: editorsIn(fields)(maker?.sharedFieldEditors),
+      ...(shared.state === "rejected" &&
+      shared.reason !== null &&
+      reasonShown(shared)
+        ? { reason: shared.reason }
+        : {}),
+    },
+    ...(takesBack(draft) ? { takesBack: true as const } : {}),
+  };
 }
 
 // Who last changed a draft, with the role they acted as and when, as every read of one names them.
@@ -373,23 +387,25 @@ export function fieldsDraftOut<Live extends Record<string, unknown>>(
   draft: Draft,
   maker: Maker | undefined,
 ) {
-  const touched = draftFields(live, draft);
-  const changed = fieldNames.filter((field) => touched.includes(field));
-  const valuesIn = (version: Recorded) =>
+  const changedIn = (judged: readonly Draft[]) => {
+    const touched = touchedIn(live, judged);
+    return fieldNames.filter((field) => touched.includes(field));
+  };
+  const valuesOf = (fields: readonly string[]) => (version: Recorded) =>
     Object.fromEntries(
       // The fields are the record's own, named just above.
       // eslint-disable-next-line security/detect-object-injection
-      changed.map((field) => [field, version[field]]),
+      fields.map((field) => [field, version[field]]),
     ) as Partial<Live>;
+  const changed = changedIn([draft]);
   return {
     action: draft.action,
     changed,
-    live: live === undefined ? {} : valuesIn(live),
+    live: live === undefined ? {} : valuesOf(changed)(live),
     ...sharedVersion(draft, {
       before: live,
-      changed,
-      valuesIn,
-      editorsIn: (editors) => editorsOf(editors, changed, (field) => field),
+      fieldsIn: changedIn,
+      valuesOf,
       maker,
     }),
     ...draftStanding(draft, maker),

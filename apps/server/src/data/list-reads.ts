@@ -155,9 +155,8 @@ export function listsOut(
             uses: choicesOrderUses(state, id),
             ...sharedVersion(orderDraft, {
               before: undefined,
-              changed: [],
-              valuesIn: (version) => orderIn(state, id, version),
-              editorsIn: () => ({}),
+              fieldsIn: () => [],
+              valuesOf: () => (version) => orderIn(state, id, version),
               maker: makers.order.get(id),
             }),
             ...draftStanding(orderDraft, makers.order.get(id)),

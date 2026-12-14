@@ -60,6 +60,29 @@ describe("a private change to a feature over a published draft", () => {
     });
   });
 
+  it("comes with the value that draft gives where the private change sets it back to live", async () => {
+    // Given a live feature the approver renames, published
+    const feature = await liveFeature();
+    const published = unique("Fictional Published");
+    await put(feature.id, { name: published }, approver.cookie);
+
+    // When the planner puts its name back as it is live and describes it, privately
+    const mine = await test.request(
+      planner.cookie,
+      "PUT",
+      `/api/features/${feature.id}`,
+      { name: feature.name, description: "Fictional words" },
+      { publish: false },
+    );
+    expect(mine.statusCode, mine.body).toBe(200);
+
+    // Then the published rename still comes beside it
+    expect(await sharedOf(feature.id)).toMatchObject({
+      fields: { name: published },
+      changed: expect.arrayContaining(["name", "description"]) as unknown,
+    });
+  });
+
   it("names the reason of that draft rejected where it stands", async () => {
     // Given a live feature whose published rename is rejected where it stands
     const feature = await liveFeature();

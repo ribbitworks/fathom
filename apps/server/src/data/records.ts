@@ -19,8 +19,8 @@ import type { Actor } from "../access.ts";
 import { BadRequestError, ConflictError } from "../errors.ts";
 import {
   type Draft,
-  draftFields,
   listedDraft,
+  touchedIn,
   type Recorded,
   takesBack,
   type Viewer,
@@ -375,18 +375,21 @@ export function recordDraftOut(
   const draft = stateOf(state, kind.type).drafts.get(id);
   if (draft === undefined) return undefined;
   const live = stateOf(state, kind.type).live.get(id);
-  const listed = listedDraft(draft);
-  const touched = draftFields(live, listed);
   const together = togetherWith(kind.changedTogether ?? []);
-  const changed = [
-    ...kind.fields,
-    ...valueFieldsIn(live, listed.fields),
-  ].filter((name) => together(name).some((other) => touched.includes(other)));
+  const changedIn = (judged: readonly Draft[]) => {
+    const listed = judged.map(listedDraft);
+    const touched = touchedIn(live, listed);
+    return [
+      ...kind.fields,
+      ...valueFieldsIn(live, ...listed.map(({ fields }) => fields)),
+    ].filter((name) => together(name).some((other) => touched.includes(other)));
+  };
+  const changed = changedIn([draft]);
   const maker = makers.byKind.get(kind.type)?.get(id);
-  // The changed fields' values in a version of the record: live, or as a published draft makes it.
-  const valuesIn = (version: Recorded) =>
+  // The fields' values in a version of the record: live, or as a published draft makes it.
+  const valuesOf = (fields: readonly string[]) => (version: Recorded) =>
     Object.fromEntries(
-      changed.map((name) => [
+      fields.map((name) => [
         name,
         // The fields are the kind's own, named just above.
         // eslint-disable-next-line security/detect-object-injection
@@ -394,29 +397,31 @@ export function recordDraftOut(
       ]),
     );
   // Who last changed each field, by the field or another changed together with it.
-  const editorsIn = (editors: ReadonlyMap<string, string | null> | undefined) =>
-    Object.fromEntries(
-      changed.map((name) => [
-        name,
-        [name, ...together(name)]
-          .map((field) => editors?.get(field))
-          .find((editor) => editor !== undefined) ?? null,
-      ]),
-    );
+  const editorsFor =
+    (fields: readonly string[]) =>
+    (editors: ReadonlyMap<string, string | null> | undefined) =>
+      Object.fromEntries(
+        fields.map((name) => [
+          name,
+          [name, ...together(name)]
+            .map((field) => editors?.get(field))
+            .find((editor) => editor !== undefined) ?? null,
+        ]),
+      );
   return {
     action: draft.action,
     changed: takesBack(draft) ? [] : changed,
-    live: live === undefined ? {} : valuesIn(live),
+    live: live === undefined ? {} : valuesOf(changed)(live),
     ...sharedVersion(draft, {
       before: live,
-      changed,
-      valuesIn,
-      editorsIn,
+      fieldsIn: changedIn,
+      valuesOf,
+      editorsIn: editorsFor,
       maker,
     }),
     uses: usesOf(kind, state, id),
     ...recordDraftStanding(kind, makers, id, draft),
-    changedBy: editorsIn(maker?.fieldEditors),
+    changedBy: editorsFor(changed)(maker?.fieldEditors),
   };
 }
 
