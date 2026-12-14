@@ -51,7 +51,8 @@ export function DialogActions({
       <Stack gap={reasonGap}>
         <Group justify="space-between" align="flex-start" wrap="nowrap">
           <Group gap="xs">{others}</Group>
-          <Group gap="xs">
+          {/* Whole, so a long reason beside them, such as one under a turned-off Remove, wraps instead. */}
+          <Group gap="xs" wrap="nowrap" flex="none">
             {beforeCancel}
             <Button
               variant="default"
