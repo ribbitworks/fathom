@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-feature-lead.md", "docs/product/roles.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Feature Lead Workflows
@@ -352,7 +352,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 - [ ] `39E5` Select the **⋯** button at the right of the first cell of the row for `Fictional Side Schedule`, then **Discard draft…**.
   - **Expected:**
     - A dialog titled "Discard adding Fictional Side Schedule?" opens.
-    - It says "This cannot be undone."
+    - It says "This can't be undone."
   - **Notes:**
 
 - [ ] `0D0D` Select **Discard**.

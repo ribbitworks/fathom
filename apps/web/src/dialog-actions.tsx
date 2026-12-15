@@ -9,6 +9,9 @@ import { changeFailed } from "./api.ts";
 import { Problem } from "./named-words.tsx";
 import { reasonGap, RightReasonLine, useTurnedOff } from "./turned-off.tsx";
 
+// What a question says of a change it asks about that has no Undo.
+export const noUndo = "This can't be undone.";
+
 export function DialogActions({
   error,
   pending,

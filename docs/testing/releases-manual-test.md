@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Releases
@@ -287,7 +287,7 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
 - [ ] `5D17` Select the **⋯** at the right of the first cell of the row for `Lantern Three`, then **Discard draft…**.
   - **Expected:**
     - A dialog titled "Discard the draft of Lantern Three?" opens.
-    - It says "This cannot be undone."
+    - It says "This can't be undone."
   - **Notes:**
 
 - [ ] `EF75` Select **Discard**.

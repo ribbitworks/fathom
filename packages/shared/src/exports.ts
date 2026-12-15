@@ -250,12 +250,12 @@ export interface HeldData {
 export function heldData(columns: ClassifiedColumns): HeldData[] {
   const byColumns = new Map<string, HeldData>();
   for (const dataClass of heldTiers(columns)) {
-    const its = columnsIn(columns, dataClass);
-    const key = its.join("\n");
+    const held = columnsIn(columns, dataClass);
+    const key = held.join("\n");
     const same = byColumns.get(key);
     byColumns.set(key, {
       dataClasses: [...(same?.dataClasses ?? []), dataClass],
-      columns: its,
+      columns: held,
     });
   }
   return [...byColumns.values()];
@@ -270,8 +270,8 @@ export const heldClassNames = (columns: ClassifiedColumns): string =>
 export const classifiedDataWords = (columns: ClassifiedColumns): string =>
   allOf(
     heldData(columns).map(
-      ({ dataClasses, columns: its }) =>
-        `${allOf(dataClasses.map(nameOf))} data (${its.join(", ")})`,
+      ({ dataClasses, columns: held }) =>
+        `${allOf(dataClasses.map(nameOf))} data (${held.join(", ")})`,
     ),
   );
 

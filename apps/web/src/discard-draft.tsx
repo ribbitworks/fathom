@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useDialogState } from "./dialog-actions.tsx";
+import { noUndo, useDialogState } from "./dialog-actions.tsx";
 import { type DraftTarget, discardUndoable } from "./draft-targets.ts";
 import { focusFoundSoon, focusOrigin, nowhere } from "./focus.ts";
 import { tableCellOrHeading } from "./grid-row.tsx";
@@ -20,16 +20,18 @@ import {
   discardsPrivately,
   draftSubject,
   type AddingDraft,
+  type DiscardNamed,
   discardRemoves,
 } from "./draft-marks.ts";
 import { notifySuccess } from "./notices.tsx";
 import { useSteady } from "./steady.ts";
 import { DiscardChangesModal } from "./unpublished.tsx";
 
-// The draft asked about, as its notification names it, such as "the draft of Mobile Approvals", and
-// whether its discard can be undone.
+// The draft asked about, as its notification names it, such as "the draft of Mobile Approvals", as
+// its question names it, such as "adding Harbor 4", and whether its discard can be undone.
 export interface DiscardAsked {
   subject: string;
+  asked: string;
   undoable: boolean;
 }
 
@@ -65,11 +67,11 @@ export function notifyDiscarded(
   if (changeSetId !== null) notifySuccess(discardedWords(subject));
 }
 
-// A draft to discard, what it is a draft of, and its record's name, or the words naming the draft
-// where a name alone doesn't.
-export type DiscardOf = { draft: AddingDraft; target: DraftTarget } & (
-  { name: string } | { subject: string }
-);
+// A draft to discard, what it is a draft of, and how it is named.
+export type DiscardOf = {
+  draft: AddingDraft;
+  target: DraftTarget;
+} & DiscardNamed;
 
 // Saving a discard: the save itself, told its failure's words and what follows once it is saved,
 // and, where the discard can be undone, saying it is done with its Undo.
@@ -88,16 +90,15 @@ export function discardAsking<Before>(
   of: DiscardOf,
   { save, done }: DiscardSaving<Before>,
 ): void {
-  const asked =
-    "subject" in of
-      ? of.subject
-      : draftSubject(of.name, discardRemoves(of.draft));
+  const adding = "name" in of ? (of.adding ?? discardRemoves(of.draft)) : false;
+  const subject = "name" in of ? draftSubject(of.name, adding) : of.subject;
+  const asked = "name" in of ? askedSubject(of.name, adding) : of.subject;
   const undoable = discardUndoable(of.target);
-  ask(of.draft, { subject: asked, undoable }, () => {
-    save(`Fathom could not discard ${asked}.`, (changeSetId, before) => {
+  ask(of.draft, { subject, asked, undoable }, () => {
+    save(`Fathom could not discard ${subject}.`, (changeSetId, before) => {
       if (undoable && done !== undefined) {
-        done(discardedWords(asked), changeSetId, before);
-      } else notifyDiscarded(asked, changeSetId);
+        done(discardedWords(subject), changeSetId, before);
+      } else notifyDiscarded(subject, changeSetId);
     });
   });
 }
@@ -148,7 +149,7 @@ export function DiscardDraftProvider({ children }: { children: ReactNode }) {
       <DiscardChangesModal
         opened={question.opened}
         returnFocus={false}
-        what={askedSubject(shown?.subject ?? "")}
+        what={shown?.asked ?? ""}
         pending={false}
         onCancel={() => {
           question.close();
@@ -160,7 +161,7 @@ export function DiscardDraftProvider({ children }: { children: ReactNode }) {
           answered(true);
         }}
       >
-        {shown?.undoable === true ? undefined : "This cannot be undone."}
+        {shown?.undoable === true ? undefined : noUndo}
       </DiscardChangesModal>
     </DiscardDraftContext.Provider>
   );

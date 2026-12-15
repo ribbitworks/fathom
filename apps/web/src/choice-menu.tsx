@@ -32,7 +32,7 @@ import { shortcutsFor } from "./menu-shortcuts.ts";
 import { MoveItems } from "./move-items.tsx";
 import { discardWords } from "./draft-marks.ts";
 import { actionsFor, MoreButton } from "./row-controls.tsx";
-import { DecideItems, draftItemLabel } from "./row-menus.tsx";
+import { DecideItems } from "./row-menus.tsx";
 import { removingColour } from "./theme.ts";
 
 const shortcuts = shortcutsFor(navigator.userAgent);
@@ -240,14 +240,11 @@ export function ChoiceMenu({
             )}
             {choiceOffer.decide && (
               <DecideItems
-                approve={draftItemLabel("Approve", undefined)}
-                reject={draftItemLabel("Reject", undefined)}
                 waits={choiceWaits}
                 othersApprove={choice.draft?.needsOtherApprover === true}
                 onDecide={(asking) => {
-                  act(() => {
-                    draftActions.decide(asking, on);
-                  })();
+                  setOpened(false);
+                  draftActions.decide(asking, on);
                 }}
               />
             )}

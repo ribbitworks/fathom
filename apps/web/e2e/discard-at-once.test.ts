@@ -67,7 +67,7 @@ test("asks before discarding a submitted draft, then takes it away at once, with
     // When Discard draft… is chosen, Then it asks, offering Undo, so it has no line under its title
     await chooseDiscard();
     await expect(question).toBeVisible();
-    await expect(question).not.toContainText("This cannot be undone.");
+    await expect(question.locator("p")).toHaveCount(0);
 
     // When Cancel is chosen, and then Esc, Then the draft stays and nothing is sent
     await question.getByRole("button", { name: "Cancel" }).click();

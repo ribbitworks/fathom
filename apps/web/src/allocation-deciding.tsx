@@ -17,7 +17,7 @@ import { useDecisionDialog } from "./decision-dialog.tsx";
 import { decisionFor } from "./draft-decisions.ts";
 import { decidable, type DraftSelection, noDrafts } from "./drafts.ts";
 import type { PanelMenus } from "./panel-menu.tsx";
-import { DecideItems, draftItemLabel } from "./row-menus.tsx";
+import { DecideItems } from "./row-menus.tsx";
 import { readOnlyMonthActions } from "./team-months.tsx";
 
 // One of someone's allocations, by its work's name as the Draft view shows it, with the months it
@@ -145,8 +145,6 @@ export function useAllocationDeciding<Table extends object>({
     approves.includes("allocation") && decidable(shown)
       ? () => (
           <DecideItems
-            approve={draftItemLabel("Approve", undefined)}
-            reject={draftItemLabel("Reject", undefined)}
             othersApprove={shown.draft?.needsOtherApprover === true}
             onDecide={(asking) => {
               decide(asking, selectionOf([shown]));

@@ -282,8 +282,8 @@ export async function readFacts(
       else if (field === "linkedTable") facts.linkedTables.set(recordId, value);
       else facts.names.set(recordId, String(value));
     }
-    // Lists and choices Fathom made itself, such as Positions and the hiring states it starts with,
-    // have no history, so are named as they are.
+    // Lists and choices with no history of their name, such as Positions and the hiring states
+    // Fathom starts with, are named as they are.
     const unnamed = chunk.filter(
       (id) => !facts.names.has(id) && uuidPattern.test(id),
     );

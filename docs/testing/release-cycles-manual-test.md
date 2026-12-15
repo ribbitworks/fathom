@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Cycles
@@ -161,7 +161,7 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
 - [ ] `B25E` Select the **⋯** at the right of the first cell of the row for 'Patches', then **Discard draft…**.
   - **Expected:**
     - A dialog titled "Discard the draft of Patches?" opens.
-    - It says "This cannot be undone."
+    - It says "This can't be undone."
   - **Notes:**
 
 - [ ] `4B82` Select **Discard**.

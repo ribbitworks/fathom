@@ -97,7 +97,7 @@ describe("a card's menu and finding by key", () => {
   ])("finds by the key %s only who has it", async (typed, name) => {
     await openChart(keyed);
     await userEvent.type(
-      screen.getByRole("combobox", { name: "Find a person or team" }),
+      screen.getByRole("combobox", { name: "Search people and teams" }),
       typed,
     );
     await screen.findByRole("option", {
@@ -111,7 +111,7 @@ describe("a card's menu and finding by key", () => {
   it("says nobody has a key nobody on the chart has", async () => {
     await openChart(keyed);
     await userEvent.type(
-      screen.getByRole("combobox", { name: "Find a person or team" }),
+      screen.getByRole("combobox", { name: "Search people and teams" }),
       "#PERSON-40",
     );
     expect(await screen.findByText("Nobody has that key")).toBeDefined();

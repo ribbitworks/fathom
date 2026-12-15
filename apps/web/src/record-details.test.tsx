@@ -170,6 +170,43 @@ describe("a row's colour", () => {
   });
 });
 
+describe("a row's live value under a draft", () => {
+  it("is named in its draft's words as the details give it, with its unit", () => {
+    // The details hand a row their whole column, unit included.
+    const effort = {
+      ...column,
+      key: "effort",
+      label: "Effort",
+      kind: "number" as const,
+      unit: {
+        key: "hours",
+        label: "Hours",
+        code: "h",
+        name: "hours",
+        one: "hour",
+      },
+    };
+    render(
+      <MantineProvider theme={testTheme}>
+        <dl>
+          <Row
+            column={effort}
+            value="800"
+            changed={{
+              live: "640",
+              liveColour: null,
+              draft: { action: "changed", state: "waiting" },
+            }}
+          />
+        </dl>
+      </MantineProvider>,
+    );
+    expect(
+      screen.getByText("Draft: changed from “640 hours”", { exact: false }),
+    ).toBeDefined();
+  });
+});
+
 describe("a record's link in its details", () => {
   it("inherits its row's weight, which a draft's change sets to semibold", () => {
     render(

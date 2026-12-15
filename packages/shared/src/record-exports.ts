@@ -411,3 +411,20 @@ export {
   namedRecordsRequestSchema,
   namedRecordsSchema,
 } from "./record-names.ts";
+export {
+  type Duration,
+  type DurationRefusal,
+  durationRefusalWords,
+  type DurationUnit,
+  durationDays,
+  durationIn,
+  durationLimit,
+  durationSchema,
+  durationText,
+  durationUnitSchema,
+  durationUnits,
+  parseDuration,
+  plusDuration,
+  spanBetween,
+  unitDays,
+} from "./durations.ts";

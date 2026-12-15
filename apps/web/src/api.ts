@@ -37,7 +37,7 @@ export class ApiError extends Error {
     field?: string,
     body?: unknown,
   ) {
-    super(message ?? changeFailed);
+    super(message ?? `The server answered with status ${String(status)}`);
     this.status = status;
     this.code = code;
     this.serverMessage = message;

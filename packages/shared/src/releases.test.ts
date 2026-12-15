@@ -177,7 +177,7 @@ describe("planSubjects", () => {
   it("names a stream, a change of its cycles, and a release as drafts name them", () => {
     expect([
       planSubjects.stream("Fictional Majors"),
-      planSubjects.pattern("Fictional Majors", "2027-07-01"),
+      planSubjects.pattern("Fictional Majors", "Jul 1, 2027"),
       planSubjects.release("Fictional One", "Fictional Majors"),
     ]).toEqual([
       "the schedule Fictional Majors",

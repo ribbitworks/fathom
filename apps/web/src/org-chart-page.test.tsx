@@ -236,7 +236,7 @@ describe("the org chart", () => {
     );
     await screen.findByRole("link", { name: "Sasha Fictional" });
     await userEvent.type(
-      screen.getByRole("combobox", { name: "Find a person or team" }),
+      screen.getByRole("combobox", { name: "Search people and teams" }),
       "Vic",
     );
     expect(
@@ -525,7 +525,7 @@ describe("the org chart", () => {
     );
     expect(screen.queryByRole("link", { name: "Uma Fictional" })).toBeNull();
     const finder = screen.getByRole("combobox", {
-      name: "Find a person or team",
+      name: "Search people and teams",
     });
     await userEvent.type(finder, "Uma");
     await userEvent.click(
@@ -549,7 +549,7 @@ describe("the org chart", () => {
       within(card("Uma Fictional")).queryByText("Fictional Engineer"),
     ).toBeNull();
     await userEvent.type(
-      screen.getByRole("combobox", { name: "Find a person or team" }),
+      screen.getByRole("combobox", { name: "Search people and teams" }),
       "Uma",
     );
     expect(
@@ -562,7 +562,7 @@ describe("the org chart", () => {
     await openChart();
     await screen.findByRole("link", { name: "Uma Fictional" });
     const finder = screen.getByRole("combobox", {
-      name: "Find a person or team",
+      name: "Search people and teams",
     });
     await userEvent.type(finder, "Robin");
     await userEvent.click(
@@ -584,7 +584,7 @@ describe("the org chart", () => {
     await openChart(chartAnswer, false);
     await screen.findByRole("link", { name: "Sasha Fictional" });
     await userEvent.type(
-      screen.getByRole("combobox", { name: "Find a person or team" }),
+      screen.getByRole("combobox", { name: "Search people and teams" }),
       "Fictional team",
     );
     await userEvent.click(
@@ -604,7 +604,7 @@ describe("the org chart", () => {
     await openChart();
     await screen.findByRole("link", { name: "Uma Fictional" });
     const finder = screen.getByRole("combobox", {
-      name: "Find a person or team",
+      name: "Search people and teams",
     });
     const clear = () =>
       within(finder.parentElement as HTMLElement).queryByRole("button", {
@@ -636,7 +636,7 @@ describe("the org chart", () => {
     ).toBeNull();
     expect(history.location.search).toBe("?team=p2&levels=all");
     await userEvent.type(
-      screen.getByRole("combobox", { name: "Find a person or team" }),
+      screen.getByRole("combobox", { name: "Search people and teams" }),
       "Robin",
     );
     expect(
@@ -686,7 +686,7 @@ describe("the org chart", () => {
   it("brings back the person found when chosen again after their card was hidden", async () => {
     await openChart();
     const finder = await screen.findByRole("combobox", {
-      name: "Find a person or team",
+      name: "Search people and teams",
     });
     await userEvent.type(finder, "Uma");
     await userEvent.click(
@@ -740,7 +740,7 @@ describe("the org chart", () => {
     expect(screen.queryByText(/Only the team of/)).toBeNull();
     expect(
       screen.getByRole<HTMLInputElement>("combobox", {
-        name: "Find a person or team",
+        name: "Search people and teams",
       }).value,
     ).toBe("");
   });

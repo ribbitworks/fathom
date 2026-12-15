@@ -232,7 +232,7 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
 - [ ] `6CE5` Select **Discard 1 change…**.
   - **Expected:**
     - A dialog titled "Discard 1 change?" opens.
-    - It reads "The chosen change is discarded. This cannot be undone."
+    - It reads "The chosen change is discarded. This can't be undone."
   - **Notes:**
 
 - [ ] `4A43` Select **Discard** in the dialog.

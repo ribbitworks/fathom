@@ -17,7 +17,6 @@ import {
   partsMark,
   recordMark,
   takenBackIn,
-  draftSubject,
   tintsBeside,
   wasWords,
 } from "./draft-marks.ts";
@@ -167,13 +166,13 @@ describe("a draft's heading in its record's menu", () => {
 
 describe("a discard's question", () => {
   it("names what a draft adds without the draft, which its Discard already says", () => {
-    expect(askedSubject(draftSubject("Fictional Harbor", true))).toBe(
+    expect(askedSubject("Fictional Harbor", true)).toBe(
       "adding Fictional Harbor",
     );
   });
 
   it("names the draft of a record already there", () => {
-    expect(askedSubject(draftSubject("Fictional Harbor", false))).toBe(
+    expect(askedSubject("Fictional Harbor", false)).toBe(
       "the draft of Fictional Harbor",
     );
   });

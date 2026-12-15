@@ -23,6 +23,7 @@ import {
   describeEntry,
   madeByName,
   type RecordWords,
+  shownNames,
 } from "./changes.ts";
 import { EntryDetails, EntryList, EntryRow } from "./history-entries.tsx";
 import { HistorySearch } from "./history-search.tsx";
@@ -32,10 +33,8 @@ import { FoldedWords } from "./folded-note.tsx";
 import { PhraseList, phraseText } from "./phrase.tsx";
 import { count } from "./numbers.ts";
 
-// The lines an entry shows before Show more, and the names a line shows before Show all, so a
-// large paste stays out of the way.
+// The lines an entry shows before Show more, so a large paste stays out of the way.
 const shownLines = 5;
-const shownNames = 10;
 
 // Items with their places, those holding more of the words searched for first, so what a search
 // found is seldom only behind Show all or Show more; when its words are spread over many lines that

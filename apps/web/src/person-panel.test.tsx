@@ -762,7 +762,7 @@ describe("a person's details", () => {
     expect(history.location.search).not.toContain("open=");
     await waitFor(() => {
       expect(document.activeElement).toBe(
-        screen.getByRole("combobox", { name: "Find a person or team" }),
+        screen.getByRole("combobox", { name: "Search people and teams" }),
       );
     });
   });

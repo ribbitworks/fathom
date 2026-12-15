@@ -127,7 +127,7 @@ describe("the org chart", () => {
     ).toBeNull();
     expect(
       within(team).queryByRole("button", {
-        name: "Name of Sasha Fictional's team",
+        name: "Add a name to Sasha Fictional's team",
       }),
     ).toBeNull();
     expect(within(team).queryByText("No name")).toBeNull();
@@ -258,7 +258,7 @@ describe("the org chart", () => {
     expect(within(top).getByText("Fictional Director")).toBeDefined();
     expect(within(top).getByText(", live")).toBeDefined();
     await userEvent.type(
-      screen.getByRole("combobox", { name: "Find a person or team" }),
+      screen.getByRole("combobox", { name: "Search people and teams" }),
       "Robin",
     );
     expect(
