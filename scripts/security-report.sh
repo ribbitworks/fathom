@@ -39,13 +39,18 @@ scan_files_for_secrets() {
 }
 
 scan_history_for_secrets() {
-  # Mounts git's shared folder, which also works when this is a git worktree.
-  local git_dir
-  git_dir="$(git rev-parse --path-format=absolute --git-common-dir)"
+  # Mounts git's shared folder, which also works when this is a git worktree. The commit is named by
+  # its ID, since the shared folder's HEAD is the main checkout's.
+  local git_dir commit
+  if ! git_dir="$(git rev-parse --path-format=absolute --git-common-dir)" ||
+    ! commit="$(git rev-parse HEAD)"; then
+    info "The scan of git history for secrets did not complete"
+    return 0
+  fi
   docker run --rm --label "$fathom_scan_label" --network none --volume "$git_dir:/repo/.git:ro" \
     --env GIT_CONFIG_COUNT=1 --env GIT_CONFIG_KEY_0=safe.directory --env GIT_CONFIG_VALUE_0='*' \
     "$fathom_gitleaks_image" git /repo --no-banner --redact --log-level warn --exit-code 0 \
-    --report-format json --report-path - \
+    --log-opts="$commit" --report-format json --report-path - \
     >"$report_dir/secrets-history.json" || info "The scan of git history for secrets did not complete"
 }
 
