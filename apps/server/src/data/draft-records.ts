@@ -55,7 +55,7 @@ export function refuseRejected(found: Iterable<Draft | undefined>): void {
   for (const draft of found) {
     if (draft?.state === "rejected") {
       throw new ConflictError(
-        "A draft these depend on was rejected. They can be approved once it's resubmitted.",
+        "A draft here, or one these depend on, was rejected. They can be approved once it's resubmitted.",
       );
     }
   }

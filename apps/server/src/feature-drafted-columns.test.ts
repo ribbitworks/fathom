@@ -311,7 +311,7 @@ describe("a feature given a value in a column drafted to be added", () => {
     });
 
     expect(alone.statusCode).toBe(409);
-    expect(errorOf(alone)).toContain("Reject them together");
+    expect(errorOf(alone)).toContain("must be rejected together");
     expect(together.statusCode, together.body).toBe(200);
     // Both are back with their maker, with the reason.
     expect(await draftState("field", column.id)).toBeUndefined();

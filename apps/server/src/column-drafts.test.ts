@@ -85,14 +85,15 @@ describe("drafting columns", () => {
     expect(
       (await send("DELETE", `/api/people/columns/${field.id}`)).statusCode,
     ).toBe(200);
-    expect(
-      (
-        await send("PUT", `/api/people/columns/${field.id}`, {
-          name: renamed,
-          listId: list.id,
-        })
-      ).statusCode,
-    ).toBe(409);
+    const changedWhileRemoved = await send(
+      "PUT",
+      `/api/people/columns/${field.id}`,
+      { name: renamed, listId: list.id },
+    );
+    expect(changedWhileRemoved.statusCode).toBe(409);
+    expect(changedWhileRemoved.json<{ error: string }>().error).toBe(
+      "This column is drafted to be removed. Discard that draft to change the column.",
+    );
     expect((await decide("approval", { columns: [field.id] })).statusCode).toBe(
       200,
     );
@@ -541,8 +542,10 @@ describe("more refusals", () => {
         },
       ],
     });
-    expect((await decide("approval", { columns: [field.id] })).statusCode).toBe(
-      409,
+    const approved = await decide("approval", { columns: [field.id] });
+    expect(approved.statusCode).toBe(409);
+    expect(approved.json<{ error: string }>().error).toBe(
+      `Other drafts change ${field.name}, which is drafted to be removed. Approve or reject them first.`,
     );
     const [personId = ""] = drafted.json<{ ids: string[] }>().ids;
     await send("DELETE", `/api/people/${personId}/draft`);

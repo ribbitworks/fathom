@@ -294,14 +294,22 @@ describe("personal and shared views", () => {
     expect(
       (await viewsOf(other.cookie)).find(({ id }) => id === view.id),
     ).toMatchObject({ canChange: true, canShare: false });
-    expect(
-      (await change(other.cookie, view.id, { scope: "personal" })).statusCode,
-    ).toBe(403);
+    const notTheirs = await change(other.cookie, view.id, {
+      scope: "personal",
+    });
+    expect([
+      notTheirs.statusCode,
+      notTheirs.json<{ error: string }>().error,
+    ]).toEqual([403, "Only the view's maker can share it or stop sharing it."]);
 
     await demote(maker.id);
-    expect(
-      (await change(maker.cookie, view.id, { scope: "personal" })).statusCode,
-    ).toBe(403);
+    const notSharing = await change(maker.cookie, view.id, {
+      scope: "personal",
+    });
+    expect([
+      notSharing.statusCode,
+      notSharing.json<{ error: string }>().error,
+    ]).toEqual([403, "This role can't share views on this table."]);
     expect(
       (await change(maker.cookie, view.id, { name: "Still mine" })).statusCode,
     ).toBe(200);

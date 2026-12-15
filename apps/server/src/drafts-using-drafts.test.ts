@@ -609,7 +609,7 @@ describe("rejecting a draft only with the drafts that use it", () => {
       const refused = await decide("rejection", { ...asked, reason: "No" });
       expect(refused.statusCode, JSON.stringify(asked)).toBe(409);
       expect(refused.json<{ error: string }>().error).toContain(
-        "Reject them together",
+        "must be rejected together",
       );
     }
     expect(

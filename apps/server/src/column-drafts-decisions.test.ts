@@ -95,8 +95,10 @@ describe("discarding and sending drafts of columns again", () => {
       (await send("DELETE", `/api/people/columns/${field.id}/draft`))
         .statusCode,
     ).toBe(404);
-    expect((await decide("approval", { columns: [field.id] })).statusCode).toBe(
-      404,
+    const approved = await decide("approval", { columns: [field.id] });
+    expect(approved.statusCode).toBe(404);
+    expect(approved.json<{ error: string }>().error).toBe(
+      "A draft here was decided or discarded since. Refresh to see the latest.",
     );
   });
 });
@@ -313,7 +315,7 @@ describe("columns drawing on lists drafted to be added", () => {
     });
     expect(alone.statusCode).toBe(409);
     expect(alone.json<{ error: string }>().error).toContain(
-      "Reject them together",
+      "must be rejected together",
     );
     expect(
       (

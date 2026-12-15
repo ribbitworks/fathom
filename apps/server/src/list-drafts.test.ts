@@ -148,8 +148,10 @@ describe("approving drafts of lists", () => {
 
   it("refuses drafts that do not exist", async () => {
     const { list } = await liveList(["A"]);
-    expect((await decide("approval", { lists: [list.id] })).statusCode).toBe(
-      404,
+    const response = await decide("approval", { lists: [list.id] });
+    expect(response.statusCode).toBe(404);
+    expect(response.json<{ error: string }>().error).toBe(
+      "A draft here was decided or discarded since. Refresh to see the latest.",
     );
   });
 });
@@ -197,7 +199,7 @@ describe("rejecting drafts of lists", () => {
     expect(waiting.statusCode).toBe(409);
     expect(waiting.json()).toEqual({
       error:
-        "A draft these depend on was rejected. They can be approved once it's resubmitted.",
+        "A draft here, or one these depend on, was rejected. They can be approved once it's resubmitted.",
     });
     await test.request(
       editor.cookie,
@@ -275,11 +277,45 @@ describe("names and removals in drafts", () => {
       { label: "B" },
     );
     expect(changed.statusCode).toBe(409);
+    expect(changed.json<{ error: string }>().error).toBe(
+      "This list is drafted to be removed. Discard that draft to change the list.",
+    );
+    const renamed = await test.request(
+      editor.cookie,
+      "PUT",
+      `/api/lists/${list.id}`,
+      { name: unique("Fictional Renamed") },
+    );
+    expect(renamed.statusCode).toBe(409);
+    expect(renamed.json<{ error: string }>().error).toBe(
+      "This list is drafted to be removed. Discard that draft to change the list.",
+    );
     expect((await decide("approval", { lists: [list.id] })).statusCode).toBe(
       200,
     );
     expect(await readList(list.id)).toBeUndefined();
     expect(await liveChoices(list.id)).toEqual([]);
+  });
+
+  it("refuses changing a choice drafted to be removed", async () => {
+    // Given a live choice drafted to be removed
+    const { list, choices } = await liveList(["A", "B"]);
+    const removed = String(choices[0]?.id);
+    await send("DELETE", `/api/lists/${list.id}/choices/${removed}`);
+
+    // When someone changes it
+    const changed = await test.request(
+      editor.cookie,
+      "PUT",
+      `/api/lists/${list.id}/choices/${removed}`,
+      { label: "C" },
+    );
+
+    // Then it is refused until the removal is discarded
+    expect(changed.statusCode).toBe(409);
+    expect(changed.json<{ error: string }>().error).toBe(
+      "This choice is drafted to be removed. Discard that draft to change the choice.",
+    );
   });
 
   it("refuses drafting the deletion of a list whose choices have drafts", async () => {
@@ -291,6 +327,27 @@ describe("names and removals in drafts", () => {
       `/api/lists/${list.id}`,
     );
     expect(deleted.statusCode).toBe(409);
+  });
+});
+
+describe("moving a choice", () => {
+  it("is refused after a choice of another list", async () => {
+    // Given a choice in one list and another in a second list
+    const first = await liveList(["A"]);
+    const second = await liveList(["B"]);
+
+    // When the first is moved after the second's
+    const response = await move(
+      first.list.id,
+      String(first.choices[0]?.id),
+      String(second.choices[0]?.id),
+    );
+
+    // Then it is refused
+    expect(response.statusCode).toBe(400);
+    expect(response.json<{ error: string }>().error).toBe(
+      "Choices can only follow choices in the same list.",
+    );
   });
 });
 
@@ -443,7 +500,7 @@ describe("drafts made under several roles", () => {
     expect(refused.statusCode).toBe(403);
     expect(refused.json()).toEqual({
       error:
-        "This account changed these drafts, so another approver must approve them.",
+        "This account changed a draft here, so another approver must approve it.",
     });
     expect((await decide("approval", { lists: [list.id] })).statusCode).toBe(
       200,
@@ -499,8 +556,10 @@ describe("approving and rejecting drafts of lists, refused", () => {
         retired: false,
       },
     });
-    expect((await decide("approval", { lists: [list.id] })).statusCode).toBe(
-      409,
+    const response = await decide("approval", { lists: [list.id] });
+    expect(response.statusCode).toBe(409);
+    expect(response.json<{ error: string }>().error).toBe(
+      `${list.name} is drafted to be removed, and its choices have drafts. Approve or reject them first.`,
     );
   });
 

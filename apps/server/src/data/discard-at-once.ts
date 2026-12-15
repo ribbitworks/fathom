@@ -14,6 +14,7 @@ import { ConflictError } from "../errors.ts";
 import { type ChangeSetId, type Transaction } from "./changes.ts";
 import { lockDrafts } from "./drafts.ts";
 import { takingBackOwn } from "./own-taken-back.ts";
+import { MisfitError } from "./misfit-error.ts";
 import { discardRecordDraft } from "./record-decisions.ts";
 import { publishUnpublished, stillPrivateIn } from "./unpublished.ts";
 
@@ -56,16 +57,12 @@ export async function submittedAtOnce(
   }
 }
 
-const submitAgain = /\. [^.]*, then submit again\.$/;
-
 // A refusal of submitting what a discard changed, in the words of the discard the user asked for.
 function inDiscardWords(error: unknown): unknown {
-  if (!(error instanceof ConflictError) || !submitAgain.test(error.message)) {
-    return error;
-  }
-  const reason = error.message.replace(submitAgain, "");
+  if (!(error instanceof MisfitError)) return error;
+  const { reason } = error;
   return new ConflictError(
-    `The draft can't be discarded, as ${reason.charAt(0).toLowerCase()}${reason.slice(1)}.`,
+    `The draft can't be discarded, as ${reason.charAt(0).toLowerCase()}${reason.slice(1)}`,
   );
 }
 

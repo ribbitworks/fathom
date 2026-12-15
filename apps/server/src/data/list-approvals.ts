@@ -276,7 +276,7 @@ export async function approveListDrafts(
     );
     if (waitingChoices || state.orderDrafts.has(id)) {
       throw new ConflictError(
-        "This list is drafted to be removed, and its choices have drafts. Approve or discard them first.",
+        `${String(state.lists.get(id)?.name)} is drafted to be removed, and its choices have drafts. Approve or reject them first.`,
       );
     }
     const choiceIdsNow = liveOrder(state, id).filter(

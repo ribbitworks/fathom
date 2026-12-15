@@ -116,7 +116,7 @@ export async function approveColumnDrafts(
       refuseRemovingUsed(state, id, live?.name, { hiddenUsers: hidden });
       if (await draftsUse(transaction, { column: id }, undefined)) {
         throw new ConflictError(
-          "Other drafts change this column, which is drafted to be removed. Approve or discard them first.",
+          `Other drafts change ${String(live?.name)}, which is drafted to be removed. Approve or reject them first.`,
         );
       }
       // The values deleted are as sensitive as the column, which the Approver sees, as checked above.

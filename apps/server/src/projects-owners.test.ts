@@ -38,7 +38,7 @@ describe("owners", () => {
       `/api/people/${live}`,
     );
     expect(errorOf(refused)).toBe(
-      `The project ${project.name} uses this person. Change it first.`,
+      `The project ${project.name} uses this person, so this person can't be removed until the project ${project.name} changes.`,
     );
   });
 
@@ -54,7 +54,7 @@ describe("owners", () => {
     );
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      "A project uses this person. Change it first.",
+      "A project uses this person, so this person can't be removed until a project changes.",
     );
   });
 
@@ -86,7 +86,7 @@ describe("owners", () => {
       );
       expect(response.statusCode).toBe(409);
       expect(errorOf(response)).toBe(
-        `${named ? `The project ${project.name}` : "A project"} uses this person. Change it first.`,
+        `${named ? `The project ${project.name}` : "A project"} uses this person, so this person can't be removed until ${named ? `the project ${project.name}` : "a project"} changes.`,
       );
     },
   );
@@ -118,7 +118,7 @@ describe("owners", () => {
     );
     expect(byMaker.statusCode).toBe(409);
     expect(errorOf(byMaker)).toBe(
-      `The project ${project} uses this person. Change it first.`,
+      `The project ${project} uses this person, so this person can't be removed until the project ${project} changes.`,
     );
     expect(byOther.statusCode, byOther.body).toBe(200);
     await test.request(owner.cookie, "POST", "/api/unpublished/discard");

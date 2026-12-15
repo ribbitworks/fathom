@@ -387,6 +387,9 @@ describe("a set of changes given up", () => {
     const response = await undo(bob, String(givenUp?.id));
 
     expect(response.statusCode, response.body).toBe(409);
+    expect(response.json<{ error: string }>().error).toBe(
+      "Choosing which value to keep can't be undone. Change the draft instead.",
+    );
   });
 
   it("records the opposite of a removal given up, as adding back what it removed", async () => {

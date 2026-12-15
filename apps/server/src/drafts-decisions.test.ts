@@ -182,7 +182,7 @@ describe("approving and rejecting", () => {
     ] as const;
     const refusal = {
       error:
-        "This account changed these drafts, so another approver must approve them.",
+        "This account changed a draft here, so another approver must approve it.",
     };
 
     async function draftedBy(cookie: string): Promise<string> {
@@ -346,6 +346,9 @@ describe("approving and rejecting", () => {
   it("refuses drafts that are gone, rejected, or no longer fit", async () => {
     const missing = await approve([randomUUID()]);
     expect(missing.statusCode).toBe(404);
+    expect(missing.json()).toEqual({
+      error: "A person here no longer has a draft. Refresh to see the latest.",
+    });
     expect((await reject([randomUUID()], "Fictional")).statusCode).toBe(404);
 
     // A rejected draft is back with its makers, so is approved only once they submit it again.
@@ -367,7 +370,7 @@ describe("approving and rejecting", () => {
     expect(rejected.statusCode).toBe(409);
     expect(rejected.json()).toEqual({
       error:
-        "A draft these depend on was rejected. They can be approved once it's resubmitted.",
+        "A draft here, or one these depend on, was rejected. They can be approved once it's resubmitted.",
     });
     await send(
       editor.cookie,
@@ -417,7 +420,7 @@ describe("approving and rejecting", () => {
     const strayed = await approve([stray]);
     expect(strayed.json()).toEqual({
       error:
-        "The draft of Fictional Stray no longer matches its columns. Change the draft, then approve it.",
+        "The draft of Fictional Stray no longer matches People's columns. Change the draft, then approve it.",
     });
     // No one changed them, so no one may discard them.
     await test.connection

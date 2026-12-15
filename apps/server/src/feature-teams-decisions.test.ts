@@ -59,7 +59,7 @@ describe("discarding and resubmitting a team's draft", () => {
     await test.connection
       .insert(features)
       .values({ name: feature, featureTeamId: id, statusId });
-    const named = `The feature ${feature} uses this feature team. Change it first.`;
+    const named = `The feature ${feature} uses this feature team, so this feature team can't be removed until the feature ${feature} changes.`;
 
     // When the removal is sent again, it is refused
     const resent = await resubmit(id);

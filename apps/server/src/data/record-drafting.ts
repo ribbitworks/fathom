@@ -72,6 +72,9 @@ export function recordToChange(
     : { record: version };
 }
 
+export const linkGone =
+  "Something this links to was removed. Refresh to see the latest.";
+
 // The error a refusal to change a record is sent as.
 export function refusalError(refusal: RecordRefusal): RequestError {
   switch (refusal.reason) {
@@ -132,11 +135,11 @@ function misfitOf(
     for (const [name, type] of Object.entries(kind.links)) {
       for (const target of linkedIds(wanted, name)) {
         if (!recordExists(state, type, target)) {
-          return new NotFoundError(noRecord);
+          return new NotFoundError(linkGone);
         }
         if (keptVersion(state, type, target) === undefined) {
           return new ConflictError(
-            `This links to ${subjectFor(kindOf(type), state, target, access)}, which is drafted to be removed; discard that draft first`,
+            `This links to ${subjectFor(kindOf(type), state, target, access)}, which is drafted to be removed. Discard that draft first.`,
           );
         }
       }

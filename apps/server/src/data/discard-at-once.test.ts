@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Actor } from "../access.ts";
 import { ConflictError } from "../errors.ts";
 import { discardAtOnce } from "./discard-at-once.ts";
+import { MisfitError } from "./misfit-error.ts";
 import { publishUnpublished, stillPrivateIn } from "./unpublished.ts";
 
 vi.mock("./unpublished.ts", () => ({
@@ -97,15 +98,17 @@ describe("discarding a published draft at once", () => {
 
   it("refuses in the discard's own words where what it changed no longer fits", async () => {
     vi.mocked(publishUnpublished).mockRejectedValue(
-      new ConflictError(
-        "The change to Fictional One conflicts with changes made since. Change or discard that change, then submit again.",
+      new MisfitError(
+        "The change to Fictional One conflicts with changes made since.",
       ),
     );
 
     await expect(
       discardAtOnce(database, actor, discarding("set-1")),
-    ).rejects.toThrow(
-      "The draft can't be discarded, as the change to Fictional One conflicts with changes made since.",
+    ).rejects.toEqual(
+      new ConflictError(
+        "The draft can't be discarded, as the change to Fictional One conflicts with changes made since.",
+      ),
     );
   });
 

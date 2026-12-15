@@ -8,11 +8,13 @@ import { usedByDrafts, usedTogether } from "./draft-use-refusals.ts";
 describe("what other drafts use", () => {
   it("can't be discarded, naming what they use and what to do", () => {
     expect(usedByDrafts("this choice")).toBe(
-      "Other drafts use this choice. Discard or change them first.",
+      "Other drafts use this choice, so this choice can't be discarded until they no longer do.",
     );
   });
 
   it("is rejected only with them", () => {
-    expect(usedTogether).toBe("Other drafts use these. Reject them together.");
+    expect(usedTogether).toBe(
+      "Other drafts use these, so all of them must be rejected together.",
+    );
   });
 });
