@@ -1,0 +1,30 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* The edge dragged to change a column's width, at the right of its header, marked by a line while
+   pointed at or dragged. */
+
+.columnEdge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.columnEdge::after {
+  position: absolute;
+  top: 20%;
+  right: 0;
+  bottom: 20%;
+  width: 2px;
+  border-radius: 1px;
+  content: "";
+}
+
+.columnEdge:hover::after,
+.columnEdge:active::after {
+  background: var(--mantine-primary-color-filled);
+}

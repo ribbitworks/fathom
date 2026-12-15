@@ -23,7 +23,8 @@ import {
 import { ColouredNames } from "./colour-swatch.tsx";
 import { choice } from "./lists.ts";
 import { isSaved } from "./record-key.tsx";
-import { ClassName, FilledIn } from "./status-mark.tsx";
+import { ClassName } from "./class-marks.tsx";
+import { FilledIn } from "./status-mark.tsx";
 import type {
   AnyColumn,
   CellRecord,

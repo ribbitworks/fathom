@@ -237,6 +237,12 @@ export const cssVariables: CSSVariablesResolver = (mantine) => ({
     "--fathom-dot-size": "7px",
     "--fathom-mark-gap": "6px",
     "--fathom-ring-room": "3px",
+    // A dot's place before what it marks: the dot and its gap.
+    "--fathom-dot-place":
+      "calc(var(--fathom-dot-size) + var(--fathom-mark-gap))",
+    // The room a dot hung back before a line takes, its ring's room too.
+    "--fathom-hang-room":
+      "calc(var(--fathom-ring-room) + var(--fathom-dot-place))",
     // A row's slot before its first value: a ring's room, then two places for a mark and its gap.
     "--fathom-slot-width":
       "calc(var(--fathom-ring-room) + 2 * (var(--fathom-dot-size) + var(--fathom-mark-gap)))",
@@ -273,7 +279,6 @@ export const cssVariables: CSSVariablesResolver = (mantine) => ({
     "--fathom-rejected-tint": "var(--mantine-color-red-0)",
     "--fathom-rejected-cell-tint": "var(--fathom-rejected-tint)",
     "--fathom-private": "var(--mantine-color-violet-6)",
-    // The hollow violet dot's line.
     "--fathom-private-line": "1.5px",
     // A size's blocks, light to dark blue-grey by position.
     "--fathom-size-1": "#b4c3d0",

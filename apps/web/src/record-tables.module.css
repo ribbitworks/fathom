@@ -315,12 +315,12 @@ th[data-centred] .headerMarks:empty {
   width: 16rem;
 }
 
-/* Beside a saved view's name, when the table's view has changed since it was applied. */
-.changedMark {
+/* The dot after a button's words while its view or filter has changed. */
+.changedMark .statusDot {
   color: var(--mantine-primary-color-filled);
 }
 
-:global([data-mantine-color-scheme="dark"]) .changedMark {
+:global([data-mantine-color-scheme="dark"]) .changedMark .statusDot {
   color: var(--mantine-color-sea-4);
 }
 
@@ -625,34 +625,6 @@ th.liveColumn {
 }
 
 /* The bar above a table whose rows are ticked, marked with the accent while any are. */
-/* The edge dragged to change a column's width, at the right of its header, marked by a line while
-   pointed at or dragged. */
-.columnEdge {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 1;
-  width: 8px;
-  cursor: col-resize;
-  touch-action: none;
-}
-
-.columnEdge::after {
-  position: absolute;
-  top: 20%;
-  right: 0;
-  bottom: 20%;
-  width: 2px;
-  border-radius: 1px;
-  content: "";
-}
-
-.columnEdge:hover::after,
-.columnEdge:active::after {
-  background: var(--mantine-primary-color-filled);
-}
-
 /* A button a fraction too wide for its cell, as at some browser zooms, would otherwise bring an
    ellipsis beside it. */
 .recordActionsCell {

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI tests of how a table's row is drawn around its values: its refusal in line with its name, its
-// buttons level with the name, and a drafted row's one tint across every cell.
+// buttons level with the name, a drafted row's one tint across every cell, and a month's lines'
+// colours in line, drafted or not.
 
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
@@ -174,6 +175,13 @@ test("tints a drafted row and its Live row alike in every cell, the drafted colu
   expect(new Set(grounds.flat())).toEqual(new Set(["rgba(0, 0, 0, 0)"]));
 });
 
+// What a line's measure needs of the page's elements, as the browser gives them.
+interface Drawn {
+  getBoundingClientRect(): { left: number };
+  querySelector(selector: string): Drawn | null;
+  querySelectorAll(selector: string): Iterable<Drawn>;
+}
+
 test("lines a drafted feature's colour up with the undrafted ones in a person's months", async ({
   page,
 }) => {
@@ -181,19 +189,29 @@ test("lines a drafted feature's colour up with the undrafted ones in a person's 
   // to Usage Alerts and Dec 2026 has none
   await page.goto("/capacity");
   await page.getByRole("textbox", { name: "Search" }).fill("Yara Habel");
-  const row = page.getByRole("row").filter({ hasText: "Usage Alerts" }).first();
-  await expect(row.getByText("Under")).not.toHaveCount(0);
+  const row = page.getByRole("row").filter({ hasText: "Under" }).first();
+  await expect(row).toBeVisible();
 
-  // Then every month's colour square sits the same way into its cell, drafted or not
-  const offsets: number[] = await page.evaluate(`(() => {
-    const row = [...document.querySelectorAll("tr")].find((each) =>
-      each.textContent.includes("Under"));
-    return [...row.querySelectorAll("td")].flatMap((cell) =>
-      [...cell.querySelectorAll("[class*='swatch']")].map(
-        (square) => square.getBoundingClientRect().left - cell.getBoundingClientRect().left,
-      ),
-    );
-  })()`);
-  expect(offsets.length).toBeGreaterThan(1);
-  expect(new Set(offsets.map(Math.round)).size).toBe(1);
+  // Then every month's colour square sits the same way into its cell, drafted or not. The classes'
+  // names are the style sheets' own, with a hash after them.
+  const lines = await row.evaluate((element: Drawn) =>
+    [...element.querySelectorAll("td")].flatMap((cell) =>
+      [...cell.querySelectorAll("[class*='_line_']")].flatMap((line) => {
+        const square = line.querySelector("[class*='_swatch_']");
+        return square === null
+          ? []
+          : [
+              {
+                drafted: line.querySelector("[class*='_dotPlace_']") !== null,
+                offset:
+                  square.getBoundingClientRect().left -
+                  cell.getBoundingClientRect().left,
+              },
+            ];
+      }),
+    ),
+  );
+  expect(lines.some(({ drafted }) => drafted)).toBe(true);
+  expect(lines.some(({ drafted }) => !drafted)).toBe(true);
+  expect(new Set(lines.map(({ offset }) => Math.round(offset))).size).toBe(1);
 });

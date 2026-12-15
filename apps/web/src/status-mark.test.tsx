@@ -12,7 +12,6 @@ import { describe, expect, it } from "vitest";
 import {
   ChangedWords,
   classMarkChars,
-  classWords,
   DraftedItem,
   DraftedPartItem,
   DraftView,
@@ -20,10 +19,13 @@ import {
   LiveRowMarks,
   MarkedItem,
   marksIn,
+  partLineClass,
   partShownIn,
   RowMarks,
   viewedDraft,
 } from "./status-mark.tsx";
+import { classWords } from "./class-marks.tsx";
+import marks from "./status-mark.module.css";
 import { DraftedValue, LiveValue } from "./drafted-value.tsx";
 import {
   rejectedDraft as rejected,
@@ -446,16 +448,57 @@ describe("a day after an item", () => {
   });
 });
 
+describe("a part on a line of its own", () => {
+  // The dots partLine hangs back, as status-mark.module.css selects them.
+  const line = `.${String(marks.partLine)}`;
+  const dot = `.${String(marks.dotPlace)}`;
+  const hung = [
+    `${line} > ${dot}:first-child`,
+    `${line} > :first-child > ${dot}:first-child`,
+  ].join(", ");
+  const renamed = {
+    action: "changed" as const,
+    state: "waiting" as const,
+    changed: ["name"],
+    live: { name: "Fictional Before" },
+  };
+  const partLine = (part: boolean) =>
+    renderIn(
+      "both",
+      <span className={partLineClass}>
+        <DraftedPartItem draft={part ? waiting : undefined} part="added">
+          <DraftedValue draft={renamed} fields={["name"]} named="Name">
+            Fictional Feature
+          </DraftedValue>
+        </DraftedPartItem>
+      </span>,
+    );
+
+  it("hangs back only the part's own dot, not a rename's after it", () => {
+    const { container } = partLine(true);
+    expect(container.querySelectorAll(dot)).toHaveLength(2);
+    expect(container.querySelectorAll(hung)).toHaveLength(1);
+  });
+
+  it("hangs back a rename's dot where the part has none", () => {
+    const { container } = partLine(false);
+    expect(container.querySelectorAll(dot)).toHaveLength(1);
+    expect(container.querySelectorAll(hung)).toHaveLength(1);
+  });
+});
+
 describe("a button's changed dot", () => {
   it("draws a dot after the words, hidden from screen readers, only while changed", () => {
     const { container, rerender } = render(
       <ChangedWords changed>Views</ChangedWords>,
     );
+    const row = container.firstElementChild;
     expect(container.textContent).toBe("Views");
-    expect(container.querySelectorAll("[aria-hidden='true']")).toHaveLength(1);
+    expect(row?.children).toHaveLength(1);
+    expect(row?.lastElementChild?.getAttribute("aria-hidden")).toBe("true");
 
     rerender(<ChangedWords changed={false}>Views</ChangedWords>);
     expect(container.textContent).toBe("Views");
-    expect(container.querySelectorAll("[aria-hidden='true']")).toHaveLength(0);
+    expect(container.firstElementChild?.children).toHaveLength(0);
   });
 });

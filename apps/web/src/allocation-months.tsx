@@ -215,13 +215,6 @@ export function AllocationLines({
               </DraftedPartItem>
             );
           const opens = onOpen !== undefined && inLiveRow !== true;
-          // The innermost part that cuts the name short keeps the dot's place, since the dot hangs
-          // into it.
-          const cutBy = opens
-            ? "button"
-            : warns === undefined
-              ? "name"
-              : "warned";
           const nameNode = opens ? (
             <button
               type="button"
@@ -265,8 +258,8 @@ export function AllocationLines({
               <span
                 className={[
                   styles.name,
-                  warns === undefined ? "" : styles.warned,
-                  cutBy === "name" ? partLineClass : "",
+                  // Each part that cuts the line short gives its dot room to hang back.
+                  warns === undefined ? partLineClass : styles.warned,
                   inLiveRow !== true &&
                   besideLive(show) &&
                   viewedDraft(rename, show).draft !== undefined
@@ -284,10 +277,7 @@ export function AllocationLines({
                     spoken={outsideWhen(warns)}
                   >
                     <span
-                      className={[
-                        styles.warnedName,
-                        cutBy === "warned" ? partLineClass : "",
-                      ].join(" ")}
+                      className={[styles.warnedName, partLineClass].join(" ")}
                     >
                       {nameNode}
                     </span>

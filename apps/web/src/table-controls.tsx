@@ -32,7 +32,7 @@ import { AppMenu, MenuChoices } from "./app-menu.tsx";
 import type { ColumnUnits } from "./record-table.ts";
 import { pageClasses, recordTableClasses } from "./page-styles.ts";
 import { FilterWords } from "./filter-words.tsx";
-import { classWords } from "./status-mark.tsx";
+import { classWords } from "./class-marks.tsx";
 import { count } from "./numbers.ts";
 import { HiddenCount } from "./hidden-rows-shown.tsx";
 import { DraftMenu } from "./draft-menu.tsx";

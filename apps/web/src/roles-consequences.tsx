@@ -14,7 +14,7 @@ import { List, Paper, Stack, Text, Title, VisuallyHidden } from "@mantine/core";
 import { useEffect, useRef } from "react";
 import roleClasses from "./roles-consequences.module.css";
 import { consequences, difference, markedLines } from "./roles.ts";
-import { ClassName } from "./status-mark.tsx";
+import { ClassName } from "./class-marks.tsx";
 
 // A line of the summary or the confirmation, which Fathom writes, with each class it names marked
 // as a class.
