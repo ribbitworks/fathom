@@ -5,6 +5,7 @@
 // never working from themselves, nor published with another editor's drafts, nor brought back by a
 // discard or an undo, so they would.
 
+import { named } from "@fathom/shared";
 import type { Field } from "@fathom/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { errorOf, ok, startTestApp, type TestApp, unique } from "./test-app.ts";
@@ -218,7 +219,7 @@ describe("a Calculated end date", () => {
     );
 
     // Then it's refused, as it would work from itself
-    refused(changed, `${finish.name} would work from itself.`);
+    refused(changed, `${named(finish.name)} would use itself.`);
   });
 
   it("refuses publishing a draft that, with another editor's published draft, works from itself", async () => {
@@ -270,7 +271,7 @@ describe("a Calculated end date", () => {
     // Then the second is refused, as the end date would work from itself
     expect(published.statusCode, published.body).toBe(409);
     expect(errorOf(published)).toBe(
-      `The column ${finish.name}: ${finish.name} would work from itself.`,
+      `The column ${finish.name}: ${named(finish.name)} would use itself.`,
     );
   });
 });
@@ -345,7 +346,7 @@ describe("a loop brought back", () => {
   ) => {
     expect(response.statusCode, response.body).toBe(409);
     expect(errorOf(response)).toBe(
-      `${prefix}${finish.name} works out from ${needed.name}, so change or discard ${finish.name} first.`,
+      `${prefix}${named(finish.name)} uses ${named(needed.name)}, so change or discard ${named(finish.name)} first.`,
     );
   };
 
@@ -437,7 +438,7 @@ describe("a loop brought back", () => {
     // Then it's refused, as the end date would work from itself once live
     expect(approved.statusCode, approved.body).toBe(400);
     expect(errorOf(approved)).toContain(
-      `${columns.finish.name} would work from itself.`,
+      `${named(columns.finish.name)} would use itself.`,
     );
   });
 });

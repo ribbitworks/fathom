@@ -6,6 +6,7 @@
 import { Alert, Button, Group, Stack } from "@mantine/core";
 import { type ReactNode, useState } from "react";
 import { describeProblem } from "./api.ts";
+import { NamedWords } from "./named-words.tsx";
 import { reasonGap, RightReasonLine, useTurnedOff } from "./turned-off.tsx";
 
 export function DialogActions({
@@ -45,7 +46,7 @@ export function DialogActions({
     <>
       {error && (
         <Alert color="red" role="alert">
-          {describeProblem(error, failure)}
+          <NamedWords words={describeProblem(error, failure)} />
         </Alert>
       )}
       <Stack gap={reasonGap}>

@@ -5,7 +5,7 @@
 // a value, the columns they use kept while they do, and undoing changes to them.
 
 import { columnOrders } from "@fathom/db";
-import { type PrivatePage, startingRoles } from "@fathom/shared";
+import { type PrivatePage, startingRoles, named } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -117,7 +117,7 @@ describe("a calculated date on a private page", () => {
     // Then it is refused, naming the class it needs
     expect([added.statusCode, errorOf(added)]).toEqual([
       400,
-      `Award is Personal, so ${column.name} needs that class or a stricter one.`,
+      `${named("Award")} is Personal, so ${named(column.name)} needs that class or a stricter one.`,
     ]);
   });
 
@@ -176,7 +176,7 @@ describe("a calculated date on a private page", () => {
     // Then it is refused, naming the column that uses it
     expect([removed.statusCode, errorOf(removed)]).toEqual([
       409,
-      `${String(field?.name)} works out from Award, so change or remove ${String(field?.name)} first.`,
+      `${named(String(field?.name))} uses ${named("Award")}, so change or remove ${named(String(field?.name))} first.`,
     ]);
   });
 
@@ -201,7 +201,7 @@ describe("a calculated date on a private page", () => {
         ],
       })
       .where(eq(columnOrders.tableName, `private:${page.id}`));
-    const named = (await read(as, page)).columns.find(
+    const leftMost = (await read(as, page)).columns.find(
       ({ id }) => id === first,
     )?.name;
 
@@ -214,7 +214,7 @@ describe("a calculated date on a private page", () => {
 
     // Then it is refused, naming the left-most
     expect(errorOf(removed)).toBe(
-      `${String(named)} works out from Award, so change or remove ${String(named)} first.`,
+      `${named(leftMost)} uses ${named("Award")}, so change or remove ${named(leftMost)} first.`,
     );
   });
 });
@@ -347,7 +347,7 @@ describe("a private page's Date column used by a calculated column", () => {
     // Then it is refused, naming the calculated date
     expect([moved.statusCode, errorOf(moved)]).toEqual([
       409,
-      `${column.name} works out from Award, so give ${column.name} that class first.`,
+      `${named(column.name)} uses ${named("Award")}, so give ${named(column.name)} that class first.`,
     ]);
   });
 });
@@ -459,7 +459,7 @@ describe("a team size or end date on a private page", () => {
     // Then it is refused, naming it
     expect([changed.statusCode, errorOf(changed)]).toEqual([
       400,
-      `${ending.name} would work from itself.`,
+      `${named(ending.name)} would use itself.`,
     ]);
   });
 
@@ -524,7 +524,7 @@ describe("a team size or end date on a private page", () => {
     // Then it is refused, naming the end date
     expect([undoing.statusCode, errorOf(undoing)]).toEqual([
       409,
-      `${ending.name} works out from ${sizing.name}, so change or remove ${ending.name} first.`,
+      `${named(ending.name)} uses ${named(sizing.name)}, so change or remove ${named(ending.name)} first.`,
     ]);
   });
 

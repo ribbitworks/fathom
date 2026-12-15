@@ -23,8 +23,9 @@ import {
   linkedTableSchema,
   fieldTypeSchema,
   type FieldType,
-  followsLine,
+  named,
   leftMostOf,
+  usesLine,
   hasPlannedEffort,
   holdsDays,
   lookupShowable,
@@ -96,11 +97,11 @@ const hiddenFollows = (
   name: unknown,
   stays: string,
 ) => {
-  const called = String(name);
+  const called = named(name);
   return new ConflictError(
     columnTableName(state, id) === privateTable
-      ? `A column on this page follows ${called}, so remove ${called} first.`
-      : `A column you can't see follows ${called}, so ${called} ${stays}.`,
+      ? `A column on this page uses ${called}, so remove ${called} first.`
+      : `A column this role can't see uses ${called}, so ${called} ${stays}.`,
   );
 };
 
@@ -244,7 +245,7 @@ export function refuseWorkingFromItself(
     new BadRequestError(message),
 ): void {
   if (columnsReachedFrom(state, id, field).has(id)) {
-    throw refusal(`${String(field.name)} would work from itself.`);
+    throw refusal(`${named(field.name)} would use itself.`);
   }
 }
 
@@ -274,11 +275,10 @@ export function refuseBringingBackLoop(
       (field) => field !== undefined && columnsFollowed(field).includes(id),
     );
   if (closing === undefined) {
-    throw new ConflictError(`${name} would work from itself.`);
+    throw new ConflictError(`${named(name)} would use itself.`);
   }
-  const by = String(closing.name);
   throw new ConflictError(
-    `${by} works out from ${name}, so change or ${letGo} ${by} first.`,
+    `${usesLine(closing.name, name)}, so change or ${letGo} ${named(closing.name)} first.`,
   );
 }
 
@@ -302,7 +302,7 @@ export function refuseRemovingUsed(
     }
     const user = found.version;
     throw new ConflictError(
-      `${followsLine(user, name)}, so change or remove ${String(user.name)} first.`,
+      `${usesLine(user.name, name)}, so change or remove ${named(user.name)} first.`,
     );
   }
 }
@@ -319,9 +319,9 @@ export function refuseUnapprovedInputs(
     if (!isAddedColumnId(id)) continue;
     if (!state.fields.has(id) && !approvedWith.includes(id)) {
       // The column exists as a draft, as refuseUnusableColumns has checked.
-      const name = String(draftedField(state, id)?.name);
+      const name = draftedField(state, id)?.name;
       throw new ConflictError(
-        `${followsLine(field, name)}, which isn't approved yet, so approve ${name} first or with it.`,
+        `${usesLine(field.name, name)}, which isn't approved yet. Approve ${named(name)} first, or with ${named(field.name)}.`,
       );
     }
   }
@@ -335,7 +335,7 @@ const needsStricter = (input: string, tier: Tier, field: unknown) =>
   new BadRequestError(
     // The class is always one of the fixed classes.
     // eslint-disable-next-line security/detect-object-injection
-    `${input} is ${classNames[tier]}, so ${String(field)} needs that class or a stricter one.`,
+    `${named(input)} is ${classNames[tier]}, so ${named(field)} needs that class or a stricter one.`,
   );
 
 function refuseLooserUser(
@@ -354,7 +354,7 @@ function refuseLooserUser(
     }
     const user = found.version;
     throw new ConflictError(
-      `${followsLine(user, input)}, so give ${String(user.name)} that class first.`,
+      `${usesLine(user.name, input)}, so give ${named(user.name)} that class first.`,
     );
   }
 }
@@ -460,7 +460,7 @@ export function refuseLooserThan(
   }
   if (hidden.has(used)) {
     throw new BadRequestError(
-      `${followsLine(field, "a column you can't see")}, so it needs a stricter class.`,
+      `${named(field.name)} uses a column this role can't see, so ${named(field.name)} needs a stricter class.`,
     );
   }
   throw needsStricter(input.name, input.tier, field.name);

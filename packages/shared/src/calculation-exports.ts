@@ -17,7 +17,7 @@ export {
   columnsFollowedBy,
   columnsUsed,
   columnsReached,
-  followsLine,
+  usesLine,
   leftMostOf,
   leadsTo,
   type DaySource,

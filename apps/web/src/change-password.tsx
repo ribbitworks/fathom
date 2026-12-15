@@ -37,6 +37,7 @@ import { type ReactNode, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { ApiError, describeProblem } from "./api.ts";
+import { NamedWords } from "./named-words.tsx";
 import { changePassword } from "./accounts.ts";
 import { Brand } from "./brand.tsx";
 import { DialogActions } from "./dialog-actions.tsx";
@@ -337,10 +338,12 @@ export function FirstPasswordChange({
                 <>
                   {error && (
                     <Alert color="red" role="alert">
-                      {describeProblem(
-                        error,
-                        "Fathom could not change the password. Try again in a moment.",
-                      )}
+                      <NamedWords
+                        words={describeProblem(
+                          error,
+                          "Fathom could not change the password. Try again in a moment.",
+                        )}
+                      />
                     </Alert>
                   )}
                   {signOutFailed && (

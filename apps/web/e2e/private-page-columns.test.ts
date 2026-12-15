@@ -219,9 +219,7 @@ test("turns off removing a column a calculated column works out from, saying whi
   // Then Remove column… is turned off, saying which column works out from it
   const remove = page.getByRole("menuitem", { name: "Remove column…" });
   await expect(remove).toHaveAttribute("aria-disabled", "true");
-  await expect(remove).toHaveAccessibleDescription(
-    "Chase by works out from Raised.",
-  );
+  await expect(remove).toHaveAccessibleDescription("Chase by uses Raised.");
 
   // And so is the button in its dialog
   await page.getByRole("menuitem", { name: "Edit column…" }).click();
@@ -229,7 +227,5 @@ test("turns off removing a column a calculated column works out from, saying whi
     .getByRole("dialog", { name: "Edit column" })
     .getByRole("button", { name: "Remove column…" });
   await expect(button).toBeDisabled();
-  await expect(button).toHaveAccessibleDescription(
-    "Chase by works out from Raised.",
-  );
+  await expect(button).toHaveAccessibleDescription("Chase by uses Raised.");
 });

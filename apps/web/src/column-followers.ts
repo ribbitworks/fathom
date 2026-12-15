@@ -6,8 +6,8 @@
 import {
   type Field,
   columnsFollowedBy,
-  followsLine,
   leftMostOf,
+  usesLine,
 } from "@fathom/shared";
 
 // Whether a column, as it is live or as its draft makes it, follows the one given.
@@ -30,5 +30,5 @@ export function removalBlockedBy(
   );
   return follower === undefined
     ? undefined
-    : `${followsLine(follower, column.name)}.`;
+    : `${usesLine(follower.name, column.name)}.`;
 }

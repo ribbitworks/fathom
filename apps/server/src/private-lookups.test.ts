@@ -4,7 +4,12 @@
 // their checks on adding, changing, removing and undoing, and how they are hidden once their maker
 // no longer sees what they show.
 
-import { type Field, type PrivatePage, startingRoles } from "@fathom/shared";
+import {
+  type Field,
+  type PrivatePage,
+  startingRoles,
+  named,
+} from "@fathom/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   errorOf,
@@ -131,7 +136,7 @@ describe("a lookup on a private page", () => {
     // Then it is refused, naming the lookup
     expect(moved.statusCode).toBe(409);
     expect(errorOf(moved)).toBe(
-      `${column.name} follows Mentor, so give ${column.name} that class first.`,
+      `${named(column.name)} uses ${named("Mentor")}, so give ${named(column.name)} that class first.`,
     );
   });
 
@@ -155,7 +160,7 @@ describe("a lookup on a private page", () => {
     // Then each is refused, naming the lookup
     expect(removed.statusCode).toBe(409);
     expect(errorOf(removed)).toBe(
-      `${column.name} follows Mentor, so change or remove ${column.name} first.`,
+      `${named(column.name)} uses ${named("Mentor")}, so change or remove ${named(column.name)} first.`,
     );
     expect(undoneVia.statusCode).toBe(409);
   });

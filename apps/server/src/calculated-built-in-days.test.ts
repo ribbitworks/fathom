@@ -4,6 +4,7 @@
 // migrated PostgreSQL server: kept once approved, offered on People alone and only as a day, the
 // column at least as strict as their class, and their class not moved past it.
 
+import { named, plainWords } from "@fathom/shared";
 import { dataClasses } from "@fathom/db";
 import type { Field } from "@fathom/shared";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
@@ -64,7 +65,7 @@ describe("People's own dates in a calculation", () => {
     // Then it's refused, naming the column; moving it to General isn't
     expect(moved.statusCode).toBe(409);
     expect(errorOf(moved)).toBe(
-      `${field.name} works out from Start date, so give ${field.name} that class first.`,
+      `${named(field.name)} uses ${named("Start date")}, so give ${named(field.name)} that class first.`,
     );
     await ok(
       await test.request(cookie, "PUT", "/api/data-classes/startDate", {
@@ -98,7 +99,7 @@ describe("People's own dates in a calculation", () => {
       visibility: "general",
     });
     expect(general.statusCode).toBe(400);
-    expect(errorOf(general)).toMatch(
+    expect(plainWords(errorOf(general))).toMatch(
       /^Start date is Personal, so .* needs that class or a stricter one\.$/u,
     );
   });

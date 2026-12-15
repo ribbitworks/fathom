@@ -321,7 +321,7 @@ The start day counts as the first day:
 
 Until a person's start has a day, a **Calculated date** shows the start's name and the length added in grey, such as *Contract award + 2 wk*. A **Calculated duration** whose end is before its start says so in red, such as **Delivery is before Contract award**. A **Calculated duration** starts in calendar days; choose another unit under **Show in** in the column's menu.
 
-Its class starts at the strictest of the columns it works out from, a person's **Start** and **End** among them, in the class of **Start date** and **End date** on [Data classes](data-classes.md), and can't be less strict, since it shows their values. You can't remove a column while a calculated column works out from it; change or remove the calculated column first. If it's one you can't see, Fathom says so without naming it; ask someone who sees it to change or remove it.
+Its class starts at the strictest of the columns it works out from, a person's **Start** and **End** among them, in the class of **Start date** and **End date** on [Data classes](data-classes.md), and can't be less strict, since it shows their values. You can't remove a column while a calculated column uses it; change or remove the calculated column first. If it's one you can't see, Fathom says so without naming it; ask someone who sees it to change or remove it.
 
 ### Show a Linked Record's Column
 
@@ -332,7 +332,7 @@ A lookup shows a column of the record a **Record** column links to, such as each
 
 A cell linking to several records shows each one's value, separated by commas. Where a draft of a linked record changes the value shown, the cell has that draft's dot, and its tip says what the value is live; a private change of your own shows its hollow violet dot, to you alone. Under **Live only** in the **Draft** menu, it shows the link and the values as they are live.
 
-Its class starts at the strictest of its **Record** column's and the column it shows, and can't be less strict, since it shows their values. You can't remove either column while a lookup follows it; change or remove the lookup first. If it's one you can't see, Fathom says so without naming it; ask someone who sees it to change or remove it.
+Its class starts at the strictest of its **Record** column's and the column it shows, and can't be less strict, since it shows their values. You can't remove either column while a lookup uses it; change or remove the lookup first. If it's one you can't see, Fathom says so without naming it; ask someone who sees it to change or remove it.
 
 ### Change or Remove a Column
 
@@ -341,7 +341,7 @@ Its class starts at the strictest of its **Record** column's and the column it s
 1. Make your change.
 1. Select **Save**.
 
-To remove the column instead, select **Remove column** in the same menu, or in that dialog. It's removed as a draft, and you can undo it. While a calculated column works out from the column, or a lookup follows it, **Remove column** is greyed out, naming that column; change or remove that column first.
+To remove the column instead, select **Remove column** in the same menu, or in that dialog. It's removed as a draft, and you can undo it. While a calculated column or a lookup uses the column, **Remove column** is greyed out, naming that column; change or remove that column first.
 
 You're done when the column shows your change, with a hollow violet dot until you submit it.
 

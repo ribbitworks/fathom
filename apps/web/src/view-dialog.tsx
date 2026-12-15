@@ -15,6 +15,7 @@ import { changeWordClasses } from "./page-styles.ts";
 import { useMutation } from "@tanstack/react-query";
 import { Fragment, useState } from "react";
 import { describeProblem, isConflict } from "./api.ts";
+import { NamedWords } from "./named-words.tsx";
 import { focusRefusedSoon } from "./focus.ts";
 import { CountedInput } from "./counted-input.tsx";
 import { takenNameProblem } from "./lists.ts";
@@ -167,10 +168,12 @@ export function ViewDialog({
         )}
         {saving.error && !isConflict(saving.error) && (
           <Text fz="sm" c="red" role="alert">
-            {describeProblem(
-              saving.error,
-              "Fathom could not save the view. Try again in a moment.",
-            )}
+            <NamedWords
+              words={describeProblem(
+                saving.error,
+                "Fathom could not save the view. Try again in a moment.",
+              )}
+            />
           </Text>
         )}
         <Group gap="xs" justify="flex-end" mt="xs">

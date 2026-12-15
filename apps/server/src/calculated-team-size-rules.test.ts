@@ -3,6 +3,7 @@
 // Tests for the inputs a Calculated team size or end date may work from, against the columns as
 // drafts make them, and for the walk that refuses a column working from itself.
 
+import { named } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import {
   refuseBringingBackLoop,
@@ -222,13 +223,13 @@ describe("refuseWorkingFromItself", () => {
   it("refuses a column that works from itself through another", () => {
     const columns = state([[ids.finish, finishFrom(ids.size)]]);
     expect(refusalOfLoop(ids.size, sizeFrom(ids.finish), columns)).toBe(
-      "Team needed would work from itself.",
+      `${named("Team needed")} would use itself.`,
     );
   });
 
   it("refuses a column that names itself", () => {
     expect(refusalOfLoop(ids.size, sizeFrom(ids.size), state())).toBe(
-      "Team needed would work from itself.",
+      `${named("Team needed")} would use itself.`,
     );
   });
 
@@ -292,15 +293,14 @@ describe("refuseBringingBackLoop", () => {
     // Then it's refused as a conflict, naming the end date to change first
     expect(refusal(ids.size, sizeEndingOn(ids.finish), columns)).toEqual({
       status: 409,
-      message:
-        "Done by works out from Team needed, so change or discard Done by first.",
+      message: `${named("Done by")} uses ${named("Team needed")}, so change or discard ${named("Done by")} first.`,
     });
   });
 
   it("refuses settings put back that name their own column", () => {
     expect(refusal(ids.size, sizeEndingOn(ids.size), state())).toEqual({
       status: 409,
-      message: "Team needed would work from itself.",
+      message: `${named("Team needed")} would use itself.`,
     });
   });
 

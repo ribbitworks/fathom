@@ -11,7 +11,7 @@ import {
   lists,
   plannedHires,
 } from "@fathom/db";
-import { type Hire } from "@fathom/shared";
+import { type Hire, named } from "@fathom/shared";
 import { and, count as total, eq, inArray } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -534,14 +534,14 @@ describe("the built-in lists", () => {
     const removed = await send(who, "DELETE", `/api/lists/${positions.id}`);
     expect(removed.statusCode).toBe(409);
     expect(errorOf(removed)).toBe(
-      "This list cannot be deleted while a column draws on it: Position",
+      `This list cannot be removed while a column uses it: ${named("Position")}.`,
     );
     const retired = await send(who, "PUT", `/api/lists/${states.id}/retired`, {
       retired: true,
     });
     expect(retired.statusCode).toBe(409);
     expect(errorOf(retired)).toBe(
-      "This list cannot be retired while a column draws on it: State",
+      `This list cannot be retired while a column uses it: ${named("State")}.`,
     );
   });
 

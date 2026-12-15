@@ -3,7 +3,7 @@
 // Integration tests for unpublished drafts of lists, choices and People's columns, against a
 // PostgreSQL server of their own, including a list that a column only drafted draws on.
 
-import { type Choice, type Field, type List } from "@fathom/shared";
+import { type Choice, type Field, type List, named } from "@fathom/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { rejectedInPlace, unique } from "./test-app.ts";
 import {
@@ -267,14 +267,14 @@ describe("a list a column only drafted draws on", () => {
       "DELETE",
       `/api/lists/${list.id}`,
       undefined,
-      `This list cannot be deleted while a column draws on it: ${renamed}`,
+      `This list cannot be removed while a column uses it: ${named(renamed)}.`,
     );
     await refused(
       bob,
       "DELETE",
       `/api/lists/${list.id}`,
       undefined,
-      `This list cannot be deleted while columns draw on it: ${hidden}, ${live.name}`,
+      `This list cannot be removed while columns use it: ${named(hidden)}, ${named(live.name)}.`,
     );
     const others = ["Fictional Other Hidden", "Fictional Third Hidden"].map(
       unique,
@@ -290,7 +290,7 @@ describe("a list a column only drafted draws on", () => {
       "PUT",
       `/api/lists/${list.id}/retired`,
       { retired: true },
-      `This list cannot be retired while columns draw on it: ${String(others[0])}, ${renamed}, ${String(others[1])}`,
+      `This list cannot be retired while columns use it: ${named(others[0])}, ${named(renamed)}, ${named(others[1])}.`,
     );
     await discard(alice);
     await discard(bob);
@@ -317,7 +317,7 @@ describe("a list a column only drafted draws on", () => {
       "DELETE",
       `/api/lists/${list.id}`,
       undefined,
-      `This list cannot be deleted while a column draws on it: ${column.name}`,
+      `This list cannot be removed while a column uses it: ${named(column.name)}.`,
     );
     // The list it moves off stays in use until that move is approved.
     await refused(
@@ -325,7 +325,7 @@ describe("a list a column only drafted draws on", () => {
       "DELETE",
       `/api/lists/${other.id}`,
       undefined,
-      `This list cannot be deleted while a column draws on it: ${column.name}`,
+      `This list cannot be removed while a column uses it: ${named(column.name)}.`,
     );
     await discard(alice);
   });
@@ -376,7 +376,7 @@ describe("publishing a change to a list or a column, checked again", () => {
       "POST",
       "/api/unpublished/publish",
       undefined,
-      `The list ${list.name}: This list cannot be discarded while a column draws on it: ${column.name}`,
+      `The list ${list.name}: This list cannot be discarded while a column uses it: ${named(column.name)}.`,
     );
     await discard(bob);
   });

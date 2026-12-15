@@ -24,6 +24,11 @@
 
 /* A short field's name or value, such as a few days' names, kept whole rather than split over two
    lines. */
+/* A name in a sentence, such as a column's in a refusal, in the sentence's own colour. */
+.named {
+  font-weight: 600;
+}
+
 .phraseWhole {
   white-space: nowrap;
 }

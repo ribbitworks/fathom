@@ -268,7 +268,7 @@ export async function approveListDrafts(
     await transaction.delete(listItems).where(eq(listItems.id, id));
   }
   for (const id of removedLists) {
-    await refuseIfUsed(transaction, id, "deleted", undefined);
+    await refuseIfUsed(transaction, id, "removed", undefined);
     const waitingChoices = [...state.choiceDrafts.keys()].some(
       (choiceId) =>
         listOfChoice(state, choiceId) === id &&

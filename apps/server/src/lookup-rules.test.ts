@@ -7,6 +7,7 @@ import {
   defaultClasses,
   type Permission,
   permissionSchema,
+  named,
 } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import {
@@ -470,7 +471,7 @@ describe("a lookup or calculated column on a private page", () => {
 
   it("refuses a looser class than the column it shows", () => {
     expect(refusalOfPage(added, pageLookup(page.award))).toBe(
-      "Fictional Award is Personal, so Mentor's desk needs that class or a stricter one.",
+      `${named("Fictional Award")} is Personal, so ${named("Mentor's desk")} needs that class or a stricter one.`,
     );
   });
 
@@ -483,7 +484,7 @@ describe("a lookup or calculated column on a private page", () => {
 
   it("refuses moving the page's Record column to a stricter class than a lookup following it", () => {
     expect(refusalOfPage(page.mentor, movedMentor)).toBe(
-      "Mentor's desk follows Mentor, so give Mentor's desk that class first.",
+      `${named("Mentor's desk")} uses ${named("Mentor")}, so give ${named("Mentor's desk")} that class first.`,
     );
   });
 
@@ -492,7 +493,9 @@ describe("a lookup or calculated column on a private page", () => {
       refusalOfPage(page.mentor, movedMentor, {
         hiddenUsers: new Set([page.name]),
       }),
-    ).toBe("A column on this page follows Mentor, so remove Mentor first.");
+    ).toBe(
+      `A column on this page uses ${named("Mentor")}, so remove ${named("Mentor")} first.`,
+    );
   });
 
   it("puts back a lookup kept hidden without checking what it shows", () => {
@@ -524,7 +527,7 @@ describe("a lookup or calculated column on a private page", () => {
         },
       ),
     ).toThrow(
-      "Mentor is Personal, so Mentor's desk needs that class or a stricter one.",
+      `${named("Mentor")} is Personal, so ${named("Mentor's desk")} needs that class or a stricter one.`,
     );
   });
 
@@ -536,12 +539,14 @@ describe("a lookup or calculated column on a private page", () => {
   it("holds back removing the page's own Record column, naming no hidden lookup", () => {
     expect(() => {
       refuseRemovingUsed(pageState, page.mentor, "Mentor");
-    }).toThrow("Mentor's desk follows Mentor");
+    }).toThrow(`${named("Mentor's desk")} uses ${named("Mentor")}`);
     expect(() => {
       refuseRemovingUsed(pageState, page.mentor, "Mentor", {
         hiddenUsers: new Set([page.name]),
       });
-    }).toThrow("A column on this page follows Mentor, so remove Mentor first.");
+    }).toThrow(
+      `A column on this page uses ${named("Mentor")}, so remove ${named("Mentor")} first.`,
+    );
   });
 
   it("holds back no removal or move of a shared column a page's lookup shows", () => {
@@ -583,15 +588,14 @@ describe("a column several others work out from", () => {
   };
 
   it("names the left-most of them by the table's order, whatever their identifiers", () => {
-    const named =
-      "Chase by works out from Award, so change or remove Chase by first.";
+    const refusal = `${named("Chase by")} uses ${named("Award")}, so change or remove ${named("Chase by")} first.`;
     expect(() => {
       refuseRemovingUsed(followed, ids.start, "Award");
-    }).toThrow(named);
+    }).toThrow(refusal);
     expect(() => {
       refuseRemovingUsed({ ...followed, liveOrder: [] }, ids.start, "Award", {
         order: [later, earlier],
       });
-    }).toThrow(named);
+    }).toThrow(refusal);
   });
 });

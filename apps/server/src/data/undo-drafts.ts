@@ -402,7 +402,7 @@ export async function undoListDrafts(
     }
     if (isList && live !== undefined) {
       if (wanted === undefined) {
-        await refuseIfUsed(transaction, record.id, "deleted", editor);
+        await refuseIfUsed(transaction, record.id, "removed", editor);
         if (choicesHaveDrafts(state, record.id)) {
           throw new ConflictError(changedSince);
         }

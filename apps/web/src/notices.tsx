@@ -7,6 +7,7 @@
 
 import { Button, Group, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { NamedWords } from "./named-words.tsx";
 
 const successSeconds = 5;
 const undoSeconds = 8;
@@ -70,7 +71,7 @@ export function notifyUndoable(message: string, undo: () => void): void {
 
 export function notifyFailure(message: string): void {
   notifications.show({
-    message,
+    message: <NamedWords words={message} />,
     color: "red",
     role: "alert",
     autoClose: false,

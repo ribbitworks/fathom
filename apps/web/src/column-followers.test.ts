@@ -3,7 +3,7 @@
 // Tests for why a column can't be removed: the left-most calculated column or lookup following it,
 // live or as its draft makes it, named as the server's refusal names it.
 
-import type { Field } from "@fathom/shared";
+import { type Field, named } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import { removalBlockedBy } from "./column-followers.ts";
 
@@ -35,7 +35,7 @@ describe("why a column can't be removed", () => {
 
   it("names a calculated column working out from it", () => {
     expect(removalBlockedBy([raised, chaseBy], raised, [])).toBe(
-      "Chase by works out from Raised.",
+      `${named("Chase by")} uses ${named("Raised")}.`,
     );
   });
 
@@ -51,13 +51,13 @@ describe("why a column can't be removed", () => {
 
     it("is named for the Record column it follows", () => {
       expect(removalBlockedBy([site, room, desk], site, [])).toBe(
-        "Desk follows Site.",
+        `${named("Desk")} uses ${named("Site")}.`,
       );
     });
 
     it("is named for the column it shows", () => {
       expect(removalBlockedBy([site, room, desk], room, [])).toBe(
-        "Desk follows Room.",
+        `${named("Desk")} uses ${named("Room")}.`,
       );
     });
 
@@ -83,7 +83,7 @@ describe("why a column can't be removed", () => {
 
     // When removing Raised is asked about, then Chase by is still named
     expect(removalBlockedBy([raised, drafted], raised, [])).toBe(
-      "Chase by works out from Raised.",
+      `${named("Chase by")} uses ${named("Raised")}.`,
     );
   });
 
@@ -103,7 +103,7 @@ describe("why a column can't be removed", () => {
 
     // When removing Raised is asked about, then Chase by is named
     expect(removalBlockedBy([raised, drafted], raised, [])).toBe(
-      "Chase by works out from Raised.",
+      `${named("Chase by")} uses ${named("Raised")}.`,
     );
   });
 
@@ -118,6 +118,6 @@ describe("why a column can't be removed", () => {
         raised.id,
         remindOn.id,
       ]),
-    ).toBe("Remind on works out from Raised.");
+    ).toBe(`${named("Remind on")} uses ${named("Raised")}.`);
   });
 });

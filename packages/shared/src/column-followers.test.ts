@@ -3,7 +3,8 @@
 // Tests for the columns a column follows, how that is said, and which of several is named first.
 
 import { describe, expect, it } from "vitest";
-import { columnsFollowedBy, followsLine, leftMostOf } from "./calculations.ts";
+import { columnsFollowedBy, leftMostOf, usesLine } from "./calculations.ts";
+import { namesIn } from "./names-in-words.ts";
 
 describe("the columns a column follows", () => {
   it("are those its calculation works out from", () => {
@@ -37,16 +38,12 @@ describe("the columns a column follows", () => {
 });
 
 describe("how a column says it follows another", () => {
-  it("follows, for a lookup", () => {
-    expect(followsLine({ name: "Desk", type: "lookup" }, "Site")).toBe(
-      "Desk follows Site",
-    );
-  });
-
-  it("works out from, for a calculated column", () => {
-    expect(
-      followsLine({ name: "Chase by", type: "calculated_date" }, "Raised"),
-    ).toBe("Chase by works out from Raised");
+  it("uses, for a lookup or a calculated column alike, naming both", () => {
+    expect(namesIn(usesLine("Desk", "Site"))).toEqual([
+      { name: "Desk" },
+      " uses ",
+      { name: "Site" },
+    ]);
   });
 });
 

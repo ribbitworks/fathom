@@ -164,6 +164,7 @@ export {
   recordSearchText,
 } from "./changes.ts";
 export * from "./changed-kinds.ts";
+export * from "./names-in-words.ts";
 export {
   type Hire,
   type HireChange,

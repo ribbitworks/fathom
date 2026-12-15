@@ -4,7 +4,7 @@
 // adding, changing, ordering and deleting them, settings the data does not fit, and lists and
 // choices in use.
 
-import { type Field, startingRoles } from "@fathom/shared";
+import { type Field, startingRoles, named } from "@fathom/shared";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hiresHave, peopleHave } from "./data/fields.ts";
@@ -305,7 +305,7 @@ describe("lists and choices in use", () => {
       const response = await send(cookie, method, url, payload);
       expect(response.statusCode).toBe(409);
       expect(response.json<{ error: string }>().error).toMatch(
-        /^This list cannot be (retired|deleted) while columns draw on it: /,
+        /^This list cannot be (retired|removed) while columns use it: /,
       );
     }
     const removed = await send(
@@ -331,7 +331,7 @@ describe("lists and choices in use", () => {
     const { list, field } = await columnWith(cookie, ["A"]);
     const response = await send(cookie, "DELETE", `/api/lists/${list.id}`);
     expect(response.json()).toEqual({
-      error: `This list cannot be deleted while a column draws on it: ${field.name}`,
+      error: `This list cannot be removed while a column uses it: ${named(field.name)}.`,
     });
   });
 });

@@ -8,6 +8,7 @@ import { Swatch, teamSwatchSize } from "./colour-swatch.tsx";
 import { RecordLink } from "./record-details.tsx";
 import { Fragment, type ReactNode } from "react";
 import { changeWordClasses } from "./page-styles.ts";
+import { kept } from "./named-words.tsx";
 import { textChars } from "./text-width.ts";
 
 // A part is plain words, a name to stand out, such as a field's, after its colour's square where it
@@ -28,16 +29,6 @@ export const phraseText = (phrase: Phrase): string =>
   phrase.map(partText).join("");
 
 const leadingMark = /^[,.;:]/;
-
-// The longest field's name or value kept whole on one line, such as a few days' names, which read
-// wrongly split; a longer one, such as a description, wraps as the words around it do.
-const wholeLength = 30;
-
-const kept = (words: string, className: string | undefined) =>
-  [
-    className,
-    words.length > wholeLength ? "" : changeWordClasses.phraseWhole,
-  ].join(" ");
 
 // Whether words start with punctuation straight after a value, whose padding would otherwise set the
 // mark apart, as if after a space.
