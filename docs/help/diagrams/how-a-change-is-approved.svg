@@ -1,0 +1,60 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+<!-- How a change is approved: its states from private to approved, rejected or discarded, which the Drafts Help pages show. -->
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 0 820 245" width="820" height="245" role="img" aria-labelledby="how-a-change-is-approved-title" aria-describedby="how-a-change-is-approved-desc" class="help-diagram">
+  <title id="how-a-change-is-approved-title">How a change is approved</title>
+  <desc id="how-a-change-is-approved-desc">A change starts as Private, which only its maker sees. Submit sends it to Waiting, unless someone else's waiting draft changes the same value, which holds it as Private until that draft is decided. From Waiting, Approve makes it Approved, and it goes live. Reject makes it Rejected, and it goes back to its maker as their private change. Discard makes it Discarded, and the record stays as it was. A Private change can be discarded too.</desc>
+  <style>
+    .help-diagram { font-family: "IBM Plex Sans", system-ui, sans-serif; }
+    .help-diagram .box { fill: #ffffff; stroke: #ced4da; }
+    .help-diagram .name { fill: #212529; font-size: 14px; }
+    .help-diagram .line { fill: none; stroke: #868e96; stroke-width: 1.5px; }
+    .help-diagram .head { fill: #868e96; }
+    .help-diagram .label { fill: #868e96; font-size: 12px; paint-order: stroke; stroke: #ffffff; stroke-width: 8px; stroke-linejoin: round; }
+    @media (prefers-color-scheme: dark) {
+      .help-diagram .box { fill: #161b22; stroke: #424242; }
+      .help-diagram .name { fill: #c9c9c9; }
+      .help-diagram .label { stroke: #0d1117; }
+    }
+  </style>
+  <defs>
+    <marker id="how-a-change-is-approved-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+
+  <g>
+    <line class="line" x1="170" y1="132" x2="330" y2="132" marker-end="url(#how-a-change-is-approved-arrow)"/>
+    <line class="line" x1="480" y1="120" x2="640" y2="70" marker-end="url(#how-a-change-is-approved-arrow)"/>
+    <line class="line" x1="480" y1="132" x2="640" y2="132" marker-end="url(#how-a-change-is-approved-arrow)"/>
+    <line class="line" x1="480" y1="144" x2="640" y2="200" marker-end="url(#how-a-change-is-approved-arrow)"/>
+    <path class="line" d="M95,154 V224 H640" marker-end="url(#how-a-change-is-approved-arrow)"/>
+    <path class="line" d="M790,132 H815 V14 H95 V110" marker-end="url(#how-a-change-is-approved-arrow)"/>
+  </g>
+
+  <g text-anchor="middle" dominant-baseline="central">
+    <text class="label" x="250" y="132">Submit</text>
+    <text class="label" x="250" y="160">Held while someone</text>
+    <text class="label" x="250" y="176">else's draft on the</text>
+    <text class="label" x="250" y="192">same value waits</text>
+    <text class="label" x="560" y="95">Approve</text>
+    <text class="label" x="560" y="132">Reject</text>
+    <text class="label" x="560" y="172">Discard</text>
+    <text class="label" x="400" y="224">Discard</text>
+    <text class="label" x="450" y="14">Back to its maker, as their private change</text>
+  </g>
+
+  <g text-anchor="middle" dominant-baseline="central">
+    <rect class="box" x="20" y="110" width="150" height="44" rx="6"/>
+    <text class="name" x="95" y="132">Private</text>
+    <rect class="box" x="330" y="110" width="150" height="44" rx="6"/>
+    <text class="name" x="405" y="132">Waiting</text>
+    <rect class="box" x="640" y="40" width="150" height="44" rx="6"/>
+    <text class="name" x="715" y="62">Approved</text>
+    <rect class="box" x="640" y="110" width="150" height="44" rx="6"/>
+    <text class="name" x="715" y="132">Rejected</text>
+    <rect class="box" x="640" y="190" width="150" height="44" rx="6"/>
+    <text class="name" x="715" y="212">Discarded</text>
+  </g>
+</svg>
