@@ -86,7 +86,7 @@ export const fieldAppsFeatures: readonly SeededFeature[] = (
       risk: "Low",
       cycle: -1,
       hours: 400,
-      team: 2,
+      team: 4,
       description: "Who is on which crew, each day.",
     },
     {
@@ -135,7 +135,7 @@ export const fieldAppsFeatures: readonly SeededFeature[] = (
       risk: "High",
       cycle: 0,
       hours: 720,
-      team: 2,
+      team: 4,
       description: null,
     },
     {
@@ -159,7 +159,7 @@ export const fieldAppsFeatures: readonly SeededFeature[] = (
       risk: "Low",
       cycle: 0,
       hours: 60,
-      team: 2,
+      team: 4,
       description: null,
     },
     {
@@ -171,7 +171,7 @@ export const fieldAppsFeatures: readonly SeededFeature[] = (
       risk: "Medium",
       cycle: 0,
       hours: 160,
-      team: 2,
+      team: 5,
       description: null,
     },
     {

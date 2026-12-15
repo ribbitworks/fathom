@@ -79,7 +79,7 @@ export const seededFeatures: readonly SeededFeature[] = [
     risk: "Medium",
     cycle: -1,
     hours: 480,
-    team: 1,
+    team: 6,
     description: null,
   },
   {
@@ -148,7 +148,7 @@ export const seededFeatures: readonly SeededFeature[] = [
     risk: "Medium",
     cycle: 1,
     hours: null,
-    team: null,
+    team: 6,
     description: "Let other systems book work through an API.",
   },
   {

@@ -16,7 +16,8 @@ import {
   type AllocationMonths,
   monthOf,
 } from "@fathom/shared";
-import { activityId } from "./activities.ts";
+import { activityId, seededActivities } from "./activities.ts";
+import { seededFeatures } from "./features.ts";
 import { featureId } from "./projects.ts";
 
 // What people work on: a seeded feature, by key, or a seeded activity, by its project's key and its
@@ -35,13 +36,14 @@ export const workIds = (
         activityId: activityId(item.activity.project, item.activity.key),
       };
 
-// Work under way this month, which the workload spreads people across.
+// Work under way this month, which the workload gives each feature team's people.
 export const currentWork: readonly WorkItem[] = [
   { feature: "offline-sync" },
   { feature: "usage-alerts" },
   { activity: { project: "crane-control", key: "general" } },
   { activity: { project: "clinic-booking", key: "general" } },
   { activity: { project: "transit-displays", key: "warranty-support" } },
+  { activity: { project: "crane-control", key: "operator-training" } },
   { activity: { project: "internal-tools", key: "general" } },
   { activity: { project: "depot-operations", key: "depot-rollout" } },
   { feature: "signature-capture" },
@@ -49,7 +51,24 @@ export const currentWork: readonly WorkItem[] = [
   { feature: "barcode-scanning" },
   { feature: "site-diary" },
   { feature: "timesheet-sync" },
+  { activity: { project: "crane-control", key: "data-migration" } },
 ];
+
+// The place, among the organization's feature teams, of the team a piece of work belongs to; null
+// for none.
+export const teamOf = (item: WorkItem): number | null =>
+  ("feature" in item
+    ? seededFeatures.find(({ key }) => key === item.feature)?.team
+    : seededActivities.find(
+        ({ project, key }) =>
+          project === item.activity.project && key === item.activity.key,
+      )?.team) ?? null;
+
+// The team whose work only one person does, and which no one leads.
+export const teamOfOne = 2;
+
+// How much of a lead's time goes to their own team's work; the rest goes to the next team's.
+export const leadShare = 25;
 
 // Earlier work, on features now done, which some did before their current work.
 export const earlierWork: readonly WorkItem[] = [
@@ -75,6 +94,26 @@ const shares: readonly (readonly number[])[] = [
   [100],
   [100],
 ];
+
+// Current work by the feature team it belongs to, in the teams' order, for the teams the
+// organization has, then the rest, of a team it lacks or of none, as one more.
+function workByTeam(
+  organization: FictionalOrganization,
+): { team: number | null; work: WorkItem[] }[] {
+  const present = (team: number | null): team is number =>
+    team !== null && organization.featureTeams.at(team) !== undefined;
+  const teams = [...new Set(currentWork.map(teamOf).filter(present))].sort(
+    (one, other) => one - other,
+  );
+  const rest = currentWork.filter((item) => !present(teamOf(item)));
+  return [
+    ...teams.map((team) => ({
+      team,
+      work: currentWork.filter((item) => teamOf(item) === team),
+    })),
+    ...(rest.length > 0 ? [{ team: null, work: rest }] : []),
+  ];
+}
 
 // One in this many people allocated is left with none, so some are free.
 const freeEvery = 30;
@@ -187,6 +226,33 @@ export function workloadRows(
     ...workIds(item),
     months: allocated,
   });
+  const groups = workByTeam(organization);
+  const alone = groups.find(({ team }) => team === teamOfOne);
+  // Everyone but the team of one's person shares the other teams' work, a team at a time.
+  const shared = groups.filter((group) => group !== alone);
+  const leading = new Map(
+    organization.featureTeams.map(({ leadId }, team) => [leadId, team]),
+  );
+  // The team a person works for, and the work of each of their shares: their own team's, in turn,
+  // then the next team's first, so those on a team with less work than shares work across two.
+  const sharesOf = (person: FictionalPerson, place: number, count: number) => {
+    const led = shared.findIndex(({ team }) => team === leading.get(person.id));
+    if (led >= 0) {
+      const next = shared[(led + 1) % shared.length] as (typeof shared)[number];
+      return [
+        { percentage: leadShare, item: shared[led]?.work[0] as WorkItem },
+        { percentage: 100 - leadShare, item: next.work[0] as WorkItem },
+      ];
+    }
+    const at = shared.length === 0 ? -1 : place % shared.length;
+    const home = place === 0 && alone !== undefined ? alone : shared[at];
+    const next = shared[(at + 1) % shared.length];
+    const split = shares[place % shares.length] as readonly number[];
+    return split.slice(0, count).map((percentage, turn) => ({
+      percentage,
+      item: (home?.work[turn] ?? next?.work[0]) as WorkItem,
+    }));
+  };
   const ofWorking = working.flatMap((person, place) => {
     if (place % freeEvery === freeEvery - 1) return [];
     // Counted in days, as start dates move with the seed day, so the same allocations come out
@@ -207,7 +273,7 @@ export function workloadRows(
       place % endingEvery === 2
         ? addToMonth(current, 3 + (place % 7))
         : undefined;
-    const split = shares[place % shares.length] as readonly number[];
+    const split = sharesOf(person, place, 2);
     return [
       ...(earlier
         ? [
@@ -222,11 +288,11 @@ export function workloadRows(
             ),
           ]
         : []),
-      ...split.map((percentage, at) =>
+      ...split.map(({ percentage, item }, at) =>
         row(
           `${person.id}:${String(at)}`,
           person,
-          currentWork[(place + at * 2) % currentWork.length] as WorkItem,
+          item,
           months(
             nowFrom,
             percentage,
@@ -236,11 +302,16 @@ export function workloadRows(
       ),
     ];
   });
+  // A manager gives their time to work of a team they don't lead.
+  const notLed = (manager: FictionalPerson) =>
+    [...currentWork]
+      .reverse()
+      .filter((item) => teamOf(item) !== leading.get(manager.id));
   const ofManagers = managers.map((manager, at) =>
     row(
       `${manager.id}:manager`,
       manager,
-      currentWork[currentWork.length - 1 - at] as WorkItem,
+      notLed(manager)[at] as WorkItem,
       months(addToMonth(current, -2), Number(managerShares.at(at)), undefined),
     ),
   );
