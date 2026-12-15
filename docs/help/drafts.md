@@ -48,7 +48,7 @@ To throw your change away instead, select **Discard private change** in the same
 
 If you had already submitted part of the draft, the menu offers **Discard draft…** instead, which asks first and discards that part too. To keep it, discard your change from the [Drafts page](drafts-page.md#discard-some-of-your-changes).
 
-A rejected draft is your private change again, so the menu offers **Submit for approval…** for it. If your role approves the draft, the menu also offers **Approve draft…** and **Reject draft…**. A choice's menu and an added column's heading menu offer **Approve…** and **Reject…**.
+A rejected draft is your private change again, so the menu offers **Submit for approval…** for it. If your role approves the draft, the menu also offers **Approve draft…** and **Reject draft…**, as a choice's menu and an added column's heading menu do.
 
 A rejected draft that couldn't go back to its maker, such as one whose maker's account was deactivated, stays where everyone who sees the record sees it. Its menu offers **Resubmit**, to send it for approval again unchanged.
 
@@ -101,7 +101,7 @@ Each table of records, such as People or Features, has a **Draft** menu, which c
 
 On the tables of records, such as People, Features, Projects and Releases, the menu also filters the rows, under **Filter**. Choose **Waiting**, **Rejected** or **No draft** to show only the records with that kind of draft, or none. **Rejected** shows your own rejected changes.
 
-The menu's button has a dot after its name while the filter is on. The filter needs drafts shown, so it's greyed out under **Live only**, and **Rejected** is greyed out under **Drafts applied**.
+The menu's button has a dot after its name while the filter is on. The filter is shown with drafts, so it's greyed out under **Live only**, and **Rejected** is greyed out under **Drafts applied**.
 
 If your role approves drafts, the menu ends with **Approve** and **Reject** for every waiting draft the table shows, such as **Approve 4 drafts…**. When a search, a filter or a hidden column hides some, the menu says so, such as **4 of 6 waiting drafts shown**.
 

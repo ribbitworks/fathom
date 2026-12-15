@@ -287,9 +287,7 @@ export function useGridTimeline<Rec extends GridRecord, Change, Request>({
     },
     addAll: (shownRecords) =>
       shownRecords.some((record) => !isOnTimeline(view, record, table)) && (
-        <Menu.Item onClick={adding(onceEach(shownRecords))}>
-          Add all to the timeline
-        </Menu.Item>
+        <Menu.Item onClick={adding(onceEach(shownRecords))}>Add all</Menu.Item>
       ),
   };
 }

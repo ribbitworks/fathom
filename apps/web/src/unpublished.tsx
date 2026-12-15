@@ -284,8 +284,9 @@ export function DiscardChangesModal({
   pending: boolean;
   onCancel: () => void;
   onDiscard: () => void;
-  // What happens, ending with "This cannot be undone." unless Undo is offered.
-  children: ReactNode;
+  // What happens, ending with "This cannot be undone." unless Undo is offered, or nothing where the
+  // title says it all.
+  children?: ReactNode;
 }) {
   return (
     <Modal
@@ -298,7 +299,7 @@ export function DiscardChangesModal({
       withCloseButton={!pending}
     >
       <Stack gap="md">
-        <Text fz="sm">{children}</Text>
+        {children !== undefined && <Text fz="sm">{children}</Text>}
         <Group justify="flex-end">
           <Button
             variant="default"

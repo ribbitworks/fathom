@@ -72,7 +72,7 @@ Once that day has passed, they show as having left. See [People](people.md#remov
 
 1. Select the **Org chart** page.
 1. Type a day in **Date**, or select an arrow to move a month.
-1. Type a name in **Find a person or team**.
+1. Type a name in **Search**.
 1. Choose the person, and check they're under the right manager.
 1. To come back to today, select **Today**.
 

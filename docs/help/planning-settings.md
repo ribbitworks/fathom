@@ -54,7 +54,7 @@ You're done when **Week starts on** names the day, after a dot.
 You need the Approve Configuration permission to do this.
 
 1. Select the **⋯** at the right of a changed setting.
-1. Select **Approve…** or **Reject…**.
+1. Select **Approve draft…** or **Reject draft…**.
 1. Confirm.
 
 The menu lists every change in the draft, and approving or rejecting takes them all. You can also approve the draft on the [Drafts page](drafts-page.md).

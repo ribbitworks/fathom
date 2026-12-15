@@ -73,7 +73,7 @@ To give someone more work, or change their shares, select their cell in the mont
 
 ### Find a Person or Team
 
-On the **Org chart**, type part of a person's or team's name in **Find a person or team**, and choose them. See [Org chart](org-chart.md#find-a-person-or-team).
+On the **Org chart**, type part of a person's or team's name in **Search**, and choose them. See [Org chart](org-chart.md#find-a-person-or-team).
 
 ### Show One Team Alone
 
@@ -84,7 +84,7 @@ See [Org chart](org-chart.md#show-one-team-alone).
 
 ### See Another Date
 
-1. In the date row under **Find a person or team**, type a day in **Date**, or select an arrow to move a month.
+1. In the date row under **Search**, type a day in **Date**, or select an arrow to move a month.
 1. To come back to today, select **Today**.
 
 See [Org chart](org-chart.md#see-another-date).

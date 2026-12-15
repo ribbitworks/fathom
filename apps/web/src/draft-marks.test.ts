@@ -4,6 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  askedSubject,
   changedValue,
   discardWords,
   draftHeading,
@@ -16,6 +17,7 @@ import {
   partsMark,
   recordMark,
   takenBackIn,
+  draftSubject,
   tintsBeside,
   wasWords,
 } from "./draft-marks.ts";
@@ -160,6 +162,20 @@ describe("a draft's heading in its record's menu", () => {
     expect(
       draftHeading({ action: "created", state: "rejected", unpublished: true }),
     ).toBe("Rejected, added");
+  });
+});
+
+describe("a discard's question", () => {
+  it("names what a draft adds without the draft, which its Discard already says", () => {
+    expect(askedSubject(draftSubject("Fictional Harbor", true))).toBe(
+      "adding Fictional Harbor",
+    );
+  });
+
+  it("names the draft of a record already there", () => {
+    expect(askedSubject(draftSubject("Fictional Harbor", false))).toBe(
+      "the draft of Fictional Harbor",
+    );
   });
 });
 

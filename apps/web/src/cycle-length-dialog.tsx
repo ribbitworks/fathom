@@ -20,7 +20,7 @@ import { CyclesPreview, type Saving, useSave } from "./release-dialogs.tsx";
 import { changeCycleLength, lengthChangeOf } from "./releases.ts";
 import { cycleLengthProblem, cycleUnitWords, patternOn } from "./schedules.ts";
 import { sessionQuery } from "./session.ts";
-import { formatDayRange } from "./day-formats.ts";
+import { formatDay, formatDayRange } from "./day-formats.ts";
 
 function MovedList({
   title,
@@ -134,7 +134,7 @@ export function CycleLengthDialog({
         <MovedList title="Features that move" names={moved.features} />
         {ships.map(({ name, on }) => (
           <Text key={name} fz="sm">
-            {name} ships {on}.
+            {name} ships {formatDay(on)}.
           </Text>
         ))}
         {lengthOk &&

@@ -360,7 +360,7 @@ describe("changing one's own account", () => {
     });
     expect(
       within(dialog).getByText(
-        "This account will be signed out everywhere, and will not be able to sign in until another account that can manage accounts reactivates it.",
+        "This account is signed out everywhere until an account that manages accounts reactivates it.",
       ),
     ).toBeDefined();
   });

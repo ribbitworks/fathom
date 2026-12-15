@@ -105,7 +105,7 @@ describe("a Files column on a private page", () => {
       name: `Remove ${survey.name}?`,
     });
     expect(
-      within(question).getByText("It can't be brought back."),
+      within(question).getByText("The file can't be restored."),
     ).toBeDefined();
     await userEvent.click(
       within(question).getByRole("button", { name: "Remove" }),

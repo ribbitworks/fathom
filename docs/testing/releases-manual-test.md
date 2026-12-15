@@ -287,7 +287,7 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
 - [ ] `5D17` Select the **⋯** at the right of the first cell of the row for `Lantern Three`, then **Discard draft…**.
   - **Expected:**
     - A dialog titled "Discard the draft of Lantern Three?" opens.
-    - It says "The draft is discarded. This cannot be undone."
+    - It says "This cannot be undone."
   - **Notes:**
 
 - [ ] `EF75` Select **Discard**.

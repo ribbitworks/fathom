@@ -447,7 +447,7 @@ describe("a web link column", () => {
       await screen.findByRole("menuitem", { name: "Change class…" }),
     );
     const dialog = await screen.findByRole("dialog", {
-      name: "Change the class of Profile",
+      name: "Change class of Profile",
     });
     expect(
       within(dialog).getByRole<HTMLInputElement>("radio", {
@@ -572,7 +572,7 @@ describe("a web link column", () => {
       await screen.findByRole("menuitem", { name: "Change class…" }),
     );
     const dialog = await screen.findByRole("dialog", {
-      name: "Change the class of Profile",
+      name: "Change class of Profile",
     });
     await userEvent.click(
       within(dialog).getByRole("radio", { name: /^Confidential/ }),

@@ -254,8 +254,8 @@ describe("the timeline", () => {
       false,
     ]);
     expect(releases.map((item) => item.getAttribute("data-tip"))).toEqual([
-      "Fictional One: 27.1 to 27.2, ships 2027-06-30.",
-      "Fictional Two: 27.3, ships 2027-08-14. Draft.",
+      "Fictional One: 27.1 to 27.2, ships Jun 30, 2027.",
+      "Fictional Two: 27.3, ships Aug 14, 2027. Draft.",
     ]);
     expect(
       releases[1]
@@ -635,12 +635,12 @@ describe("the timeline", () => {
         "releases",
       );
       expect(names(timeline, "Releases of Fictional Majors")).toEqual([
-        "Fictional One: 27.2, ships 2027-06-30. Draft: moved.",
-        "Fictional Two: 27.3, ships 2027-09-30. Draft: removed.",
-        "Fictional Three: 27.4, ships 2027-12-31. Draft: added.",
+        "Fictional One: 27.2, ships Jun 30, 2027. Draft: moved.",
+        "Fictional Two: 27.3, ships Sep 30, 2027. Draft: removed.",
+        "Fictional Three: 27.4, ships Dec 31, 2027. Draft: added.",
       ]);
       expect(names(timeline, liveList)).toEqual([
-        "Fictional One: 27.1, ships 2027-03-31. Live.",
+        "Fictional One: 27.1, ships Mar 31, 2027. Live.",
       ]);
       expect(
         within(items(timeline, "Schedules")[0] as HTMLElement).getByText(
@@ -657,8 +657,8 @@ describe("the timeline", () => {
         "releases",
       );
       expect(names(timeline, "Releases of Fictional Majors")).toEqual([
-        "Fictional One: 27.2, ships 2027-06-30. Draft: moved.",
-        "Fictional Three: 27.4, ships 2027-12-31. Draft: added.",
+        "Fictional One: 27.2, ships Jun 30, 2027. Draft: moved.",
+        "Fictional Three: 27.4, ships Dec 31, 2027. Draft: added.",
       ]);
       expect(
         within(timeline).queryByRole("list", { name: liveList }),
@@ -673,8 +673,8 @@ describe("the timeline", () => {
         "releases",
       );
       expect(names(timeline, "Releases of Fictional Majors")).toEqual([
-        "Fictional One: 27.1, ships 2027-03-31. Live. A move is waiting for approval.",
-        "Fictional Two: 27.3, ships 2027-09-30. Live. Its removal is waiting for approval.",
+        "Fictional One: 27.1, ships Mar 31, 2027. Live. A move is waiting for approval.",
+        "Fictional Two: 27.3, ships Sep 30, 2027. Live. Its removal is waiting for approval.",
       ]);
     });
 
@@ -745,8 +745,8 @@ describe("the timeline", () => {
       expect(
         names(timeline, "Releases of Fictional Majors").slice(0, 2),
       ).toEqual([
-        "Fictional One: 27.1, ships 2027-03-31.",
-        "Fictional Two: 27.3, ships 2027-09-30.",
+        "Fictional One: 27.1, ships Mar 31, 2027.",
+        "Fictional Two: 27.3, ships Sep 30, 2027.",
       ]);
     });
   });

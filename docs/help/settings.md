@@ -30,7 +30,7 @@ You're done when **Save** is greyed out again, and the day and time under **Time
 1. Tick what each password **Must have**.
 1. Under **Generated passwords**, set the **Length**.
 1. Tick what generated passwords **Use**.
-1. Tick **Leave out characters that look alike**, if you want them left out.
+1. Tick **No look-alike characters**, if you want them left out.
 1. Select **Save**.
 
 A tighter rule applies the next time each person changes their password.

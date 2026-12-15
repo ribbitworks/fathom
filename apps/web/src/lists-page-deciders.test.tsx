@@ -58,7 +58,7 @@ async function offersApprove(button: HTMLElement | null): Promise<boolean> {
   await userEvent.click(button);
   const menu = await screen.findByRole("menu");
   const offered =
-    within(menu).queryByRole("menuitem", { name: "Approve…" }) !== null;
+    within(menu).queryByRole("menuitem", { name: "Approve draft…" }) !== null;
   await userEvent.keyboard("{Escape}");
   await waitFor(() => {
     expect(screen.queryByRole("menu")).toBeNull();

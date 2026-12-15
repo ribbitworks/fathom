@@ -52,7 +52,7 @@ The **Views** menu shows once there's a view to save or apply, a hidden column t
 1. Select **Save view…**. While a view is applied, it reads **Save as new view…**, and the view applied stays as it was.
 1. Type the view's **Name**.
 1. Check what the view keeps, under **Includes**.
-1. To share it, tick **Share with everyone who sees this page**.
+1. To share it, tick **Share**.
 1. Select **Save view**.
 
 You're done when the **Views** button shows the view's name.
@@ -97,7 +97,7 @@ You're done when the dot after the button's name is gone.
 
 1. Apply a view you saved.
 1. Select **Views**.
-1. Select **Share current view** to share it, or **Stop sharing current view** to make it personal again.
+1. Select **Share** to share it, or **Stop sharing** to make it personal again.
 
 You're done when the view moves to **Shared views**, or back to **My views**.
 

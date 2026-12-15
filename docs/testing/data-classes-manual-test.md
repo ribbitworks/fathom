@@ -62,10 +62,10 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:**
     - It lists **Start date**, **End date**, **Past managers**, **Feature team dates**, **Future reorganizations**, **Past values**, **Planned values**, **Hiring plan** and **Person discussions**
     - **Start date**'s class is an eye with a line through it, then **Personal**
-    - **Start date**'s **About** starts "These need it: People on other dates"
+    - **Start date**'s **About** starts "People on other dates"
     - **Hiring plan**'s class is a lock with a keyhole, then **Confidential**
     - The three class names in **Class** start at the same place
-    - **Hiring plan**'s **About** reads "These need it: Planned hires' target dates, drafts and history."
+    - **Hiring plan**'s **About** reads "Planned hires' target dates, drafts and history need this class."
   - **Notes:**
 
 - [ ] `A726` Look at the rows whose **Kind** is **Column**.
@@ -75,7 +75,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - **Work pattern**'s class is an eye with a line through it, then **Personal**
     - **Compensation band**'s class is a lock with a keyhole, then **Confidential**
     - **Performance rating**'s class is a lock with a keyhole, then **Confidential**
-    - **Site**'s **About** reads "People shows it. It takes its list's class, Sites."
+    - **Site**'s **About** reads "People shows this column, with the class of the Sites list."
   - **Notes:**
 
 - [ ] `2A27` Look at the rows whose **Kind** is **List**.
@@ -125,7 +125,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `0B9F` Press Down arrow until **Change class…** is highlighted, then press Enter.
   - **Expected:**
-    - A dialog titled "Change the class of Start date" opens
+    - A dialog titled "Change class of Start date" opens
     - **Personal** is chosen
     - **General**, **Personal** and **Confidential** are listed, with no line under any of them
   - **Notes:**
@@ -201,7 +201,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:** The **People** table shows, with **Portfolio** at its right end, after a yellow dot.
   - **Notes:**
 
-- [ ] `525B` Open the **Portfolio** column menu, and select **Approve…**.
+- [ ] `525B` Open the **Portfolio** column menu, and select **Approve draft…**.
   - **Expected:**
     - A dialog opens
     - It has an **Approve** button
@@ -213,7 +213,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `F2C4` Open the **Portfolio** column menu, and select **Change class…**.
   - **Expected:**
-    - A dialog titled "Change the class of Portfolio" opens
+    - A dialog titled "Change class of Portfolio" opens
     - **General** is chosen
   - **Notes:**
 
@@ -263,7 +263,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `924D` Open the **Portfolio** column menu, and select **Change class…**.
   - **Expected:**
-    - A dialog titled "Change the class of Portfolio" opens
+    - A dialog titled "Change class of Portfolio" opens
     - **General** is chosen
   - **Notes:**
 

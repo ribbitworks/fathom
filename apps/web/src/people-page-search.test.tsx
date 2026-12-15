@@ -191,7 +191,7 @@ describe("searching and sorting", () => {
     expect(frozen(String(first))).toBe(true);
     expect(frozen("Site")).toBe(false);
 
-    await choose("Site", "Freeze up to this column");
+    await choose("Site", "Freeze to here");
     expect(frozen("Site")).toBe(true);
     expect(address(history)).toMatch(/frozen=\d/);
     expect(screen.queryByText("Frozen to Site")).toBeNull();
@@ -210,7 +210,7 @@ describe("searching and sorting", () => {
       name: "Unfreeze columns",
     });
     expect(
-      screen.queryByRole("menuitem", { name: "Freeze up to this column" }),
+      screen.queryByRole("menuitem", { name: "Freeze to here" }),
     ).toBeNull();
     await userEvent.click(unfreeze);
     expect(address(history)).toContain("frozen=0");
@@ -222,7 +222,7 @@ describe("searching and sorting", () => {
     expect(history.location.search).toBe("");
     expect(frozen(String(first))).toBe(true);
 
-    await choose("Site", "Freeze up to this column");
+    await choose("Site", "Freeze to here");
     await userEvent.click(screen.getByRole("button", { name: "Clear all" }));
     expect(history.location.search).toBe("");
   });
@@ -248,7 +248,7 @@ describe("searching and sorting", () => {
     expect(shownNames()).toEqual(["Blake Fictional", "Avery Fictional"]);
     expect(address(history)).toContain('sort=["-f1","-preferredName"]');
     expect(screen.queryByText(/Site ↓/)).toBeNull();
-    await choose("Site", "Freeze up to this column");
+    await choose("Site", "Freeze to here");
     expect(await viewsMenuLayout()).toEqual([
       "Sort",
       "Site ↓descending, remove sort",

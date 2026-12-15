@@ -262,7 +262,7 @@ Covered by [PEOPLE-TIME-10](#people-time-10-a-role-that-sees-no-other-dates-sees
   - **Expected:** The **Date** box shows the date chosen.
   - **Notes:**
 
-- [ ] `9B3E` Type `Candice` in **Find a person or team**, and choose 'Candice Swift'.
+- [ ] `9B3E` Type `Candice` in **Search**, and choose 'Candice Swift'.
   - **Expected:** The card of 'Candice Swift' is under 'Max Munk'.
   - **Notes:**
 

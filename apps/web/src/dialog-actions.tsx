@@ -5,6 +5,7 @@
 
 import { Alert, Button, Group, Stack } from "@mantine/core";
 import { type ReactNode, useState } from "react";
+import { changeFailed } from "./api.ts";
 import { Problem } from "./named-words.tsx";
 import { reasonGap, RightReasonLine, useTurnedOff } from "./turned-off.tsx";
 
@@ -18,7 +19,7 @@ export function DialogActions({
   removes = false,
   cancelFocused = false,
   cancel = "Cancel",
-  failure = "Fathom could not make this change. Try again in a moment.",
+  failure = changeFailed,
   turnedOff,
 }: {
   error: Error | null;

@@ -94,7 +94,7 @@ Your team's heading lists its features and activities, with who works on each, a
 
 ### Find a Person or Team
 
-1. On the **Org chart**, type part of a name in **Find a person or team**.
+1. On the **Org chart**, type part of a name in **Search**.
 1. Choose the person or team. The chart centres the card, with a blue ring around it.
 
 See [Org chart](org-chart.md#find-a-person-or-team).

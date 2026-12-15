@@ -457,7 +457,6 @@ describe("drafts", () => {
     const question = await screen.findByRole("dialog", {
       name: "Discard the draft of Avery Fictional?",
     });
-    expect(question.textContent).toContain("The draft is discarded.");
     expect(question.textContent).not.toContain("This cannot be undone.");
     await confirmDiscard();
     await waitFor(() => {
@@ -735,7 +734,7 @@ describe("unpublished and held changes", () => {
     const menu = await menuOf(header("Role on team"));
     expect(within(menu).getByText(mine)).toBeDefined();
     expect(
-      within(menu).queryByRole("menuitem", { name: "Approve…" }),
+      within(menu).queryByRole("menuitem", { name: "Approve draft…" }),
     ).toBeNull();
     expect(
       within(menu).getByRole("menuitem", { name: "Edit column…" }),

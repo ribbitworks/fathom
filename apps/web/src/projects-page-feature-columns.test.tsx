@@ -400,7 +400,8 @@ describe("the Features page", () => {
         );
         const menu = await screen.findByRole("menu");
         expect(
-          within(menu).queryByRole("menuitem", { name: "Approve…" }) !== null,
+          within(menu).queryByRole("menuitem", { name: "Approve draft…" }) !==
+            null,
         ).toBe(offered);
       },
     );

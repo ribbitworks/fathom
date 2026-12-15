@@ -42,6 +42,18 @@ const monthWords = new Intl.DateTimeFormat("en", {
 export const monthInWords = (month: string): string =>
   monthWords.format(new Date(`${month}-01T00:00:00Z`));
 
+const dayWords = new Intl.DateTimeFormat("en", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+// A day, such as 2027-03-01, as words naming a record say it, such as Mar 1, 2027, in English as
+// monthInWords is.
+export const dayInWords = (day: string): string =>
+  dayWords.format(new Date(`${day}T00:00:00Z`));
+
 export const monthsInYear = 12;
 
 // A month, or the month of a day, as a count of months, so two can be compared or subtracted.

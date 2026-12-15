@@ -16,8 +16,8 @@ import { testTheme } from "./test-support.tsx";
 const question = {
   title: "Export Confidential and Personal data?",
   held: [
-    { dataClass: "confidential", columns: ["Salary"] },
-    { dataClass: "personal", columns: ["Home address", "Start"] },
+    { dataClasses: ["confidential"], columns: ["Salary"] },
+    { dataClasses: ["personal"], columns: ["Home address", "Start"] },
   ],
 } as const;
 

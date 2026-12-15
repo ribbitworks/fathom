@@ -5,6 +5,7 @@
 
 import { allocations } from "@fathom/db";
 import {
+  allocatedRefusal,
   type AllocationMonths,
   capitalized,
   type ClassAccess,
@@ -103,12 +104,11 @@ export function allocationProblem(
       versionOf(state, type, id) === undefined &&
       allocationsTo(state, { kind, id }).length > 0
     ) {
-      return allocatedRefusal(subjectFor(kind, state, id, access), type);
+      return allocatedRefusal(
+        capitalized(subjectFor(kind, state, id, access)),
+        type,
+      );
     }
   }
   return undefined;
 }
-
-// Why work with allocations can't be removed, naming it and the kind of work it is.
-const allocatedRefusal = (subject: string, kind: string): string =>
-  `${capitalized(subject)} has allocations, so it can't be removed. Allocations are time spent, so cancel the ${kind} instead.`;

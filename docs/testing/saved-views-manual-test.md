@@ -106,11 +106,11 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `B284` Open the Views menu and select **Save view…**.
   - **Expected:**
-    - The dialog shows a checkbox, **Share with everyone who sees this page**, below **Name**.
+    - The dialog shows a checkbox, **Share**, below **Name**.
     - The checkbox is not ticked.
   - **Notes:**
 
-- [ ] `5E73` Tick **Share with everyone who sees this page**.
+- [ ] `5E73` Tick **Share**.
   - **Expected:** The checkbox is ticked.
   - **Notes:**
 
@@ -143,7 +143,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `3AB9` In the main window, open the Views menu and select **Save as new view…**.
   - **Expected:**
     - A dialog titled "Save view" shows.
-    - **Share with everyone who sees this page** is not ticked.
+    - **Share** is not ticked.
   - **Notes:**
 
 - [ ] `FBAE` Type `Fictional passed round` in **Name** and press Enter.
@@ -152,11 +152,11 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - The Views menu's button reads `Fictional passed round`.
   - **Notes:**
 
-- [ ] `019D` Open the Views menu and select **Share current view**.
+- [ ] `019D` Open the Views menu and select **Share**.
   - **Expected:** A notification reads "Shared the Fictional passed round view.", with **Undo**.
   - **Notes:**
 
-- [ ] `13B2` Open the Views menu and select **Stop sharing current view**.
+- [ ] `13B2` Open the Views menu and select **Stop sharing**.
   - **Expected:** A notification reads "Stopped sharing the Fictional passed round view.", with **Undo**.
   - **Notes:**
 
@@ -203,7 +203,7 @@ Covered by [VIEW-01](#view-01-a-personal-view-is-kept-to-its-maker) and [VIEW-02
   - **Notes:**
 
 - [ ] `F9C3` Press Tab.
-  - **Expected:** Focus moves to **Share with everyone who sees this page**.
+  - **Expected:** Focus moves to **Share**.
   - **Notes:**
 
 - [ ] `3B05` Select **Cancel**.

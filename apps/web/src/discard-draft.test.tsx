@@ -138,18 +138,16 @@ describe("asking before a submitted draft is discarded", () => {
     const onDiscard = renderAsking();
     await chooseDiscard();
     const dialog = await question();
-    expect(dialog.textContent).toContain(
-      "The draft is discarded. This cannot be undone.",
-    );
+    expect(dialog.textContent).toContain("This cannot be undone.");
     expect(document.activeElement?.textContent).toBe("Cancel");
     expect(onDiscard).not.toHaveBeenCalled();
   });
 
-  it("leaves out that it can't be undone where Undo is offered", async () => {
+  it("has no line under the question where Undo is offered", async () => {
     renderAsking({ undoable: true });
     await chooseDiscard();
     const dialog = await question();
-    expect(dialog.textContent).toContain("The draft is discarded.");
+    expect(dialog.querySelector("p")).toBeNull();
     expect(dialog.textContent).not.toContain("This cannot be undone.");
   });
 

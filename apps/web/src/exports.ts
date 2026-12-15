@@ -7,7 +7,6 @@ import {
   type ClassifiedColumns,
   classifiedData as classifiedOf,
   type ClassifiedField,
-  type ClassifiedTier,
   type Choice,
   type Tier,
   type ExportRequest,
@@ -15,6 +14,7 @@ import {
   exportRecordedSchema,
   heldClassNames,
   heldData,
+  type HeldData,
   type Link,
   linkInWords,
   notePlainText,
@@ -462,7 +462,7 @@ export function shownForExport<
 // sensitive first, with its columns.
 export interface ExportQuestionWords {
   title: string;
-  held: readonly { dataClass: ClassifiedTier; columns: readonly string[] }[];
+  held: readonly HeldData[];
 }
 
 export function exportQuestion(
@@ -506,7 +506,8 @@ export const failedExport =
 
 // Why an export holding Personal or Confidential data from a table the server can't record one of
 // fails.
-export const unrecordedExport = "This table's export can't be recorded";
+export const unrecordedExport =
+  "This table can't be exported, since its export can't be kept in the access history.";
 
 // Asks where to save an export holding Personal or Confidential data, then records it, then saves
 // it there, so an export is recorded only once a place is chosen, and a refusal writes nothing.

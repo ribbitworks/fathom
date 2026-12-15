@@ -369,7 +369,9 @@ describe("creating an account", () => {
     );
     expect(await within(dialog).findByText("Name needed")).toBeDefined();
     expect(
-      within(dialog).getByText("Enter a valid email address."),
+      within(dialog).getByText(
+        "Email address needed, such as name@example.com",
+      ),
     ).toBeDefined();
   });
 
@@ -474,7 +476,9 @@ describe("changing an account", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
     expect(await within(dialog).findByText("Name needed")).toBeDefined();
     expect(
-      within(dialog).getByText("Enter a valid email address."),
+      within(dialog).getByText(
+        "Email address needed, such as name@example.com",
+      ),
     ).toBeDefined();
     expect(fetch).not.toHaveBeenCalledWith(
       "/api/accounts/10000000-0000-4000-8000-000000000002",
@@ -495,7 +499,7 @@ describe("changing an account", () => {
     const dialog = await screen.findByRole("dialog");
     expect(
       within(dialog).getByText(
-        "Fictional Planner will be signed out of every session. Fathom will generate a new password, which Fictional Planner must change at the next sign-in.",
+        "Fictional Planner is signed out everywhere and gets a new password, to change at the next sign-in.",
       ),
     ).toBeDefined();
     expect(within(dialog).queryByLabelText(/password/iu)).toBeNull();

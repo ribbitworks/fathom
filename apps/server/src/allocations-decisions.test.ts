@@ -209,7 +209,7 @@ describe("removing what allocations name", () => {
     );
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toMatch(
-      /^The feature Fictional Feature \d+ has allocations, so it can't be removed\. Allocations are time spent, so cancel the feature instead\.$/,
+      /^The feature Fictional Feature \d+ has allocations, so it can't be removed\. Cancel the feature instead\.$/,
     );
   });
 

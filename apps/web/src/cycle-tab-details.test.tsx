@@ -193,7 +193,7 @@ describe("changing a cycle's Duration from its details", () => {
       await screen.findByRole("menuitem", { name: "This and later cycles…" }),
     );
     const dialog = await screen.findByRole("dialog", {
-      name: "Change the length or names of Fictional Majors's cycles",
+      name: "Change Fictional Majors's cycles",
     });
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Change cycles" }),

@@ -45,7 +45,7 @@ See [Projects](projects.md#go-from-a-project-to-its-milestones-features-or-activ
 
 ### Find a Person or Team
 
-1. On the **Org chart**, type part of their name in **Find a person or team**.
+1. On the **Org chart**, type part of their name in **Search**.
 1. Choose them. The chart centres their card, with a blue ring around it.
 
 See [Org chart](org-chart.md#find-a-person-or-team).

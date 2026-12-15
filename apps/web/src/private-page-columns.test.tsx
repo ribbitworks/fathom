@@ -384,7 +384,7 @@ describe("a column's menu on a page under Mine", () => {
     );
     await fromDueMenu("Change class…");
     const dialog = await screen.findByRole("dialog", {
-      name: "Change the class of Due",
+      name: "Change class of Due",
     });
     await userEvent.click(
       within(dialog).getByRole("radio", { name: "Personal" }),

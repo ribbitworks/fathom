@@ -224,7 +224,7 @@ describe("a draft's details", () => {
     [
       "rejected",
       { one: entry({ state: "rejected" }) },
-      "Rejected until it's resubmitted.",
+      "This draft is rejected until it's resubmitted.",
     ],
     [
       "of an area this role doesn't approve",

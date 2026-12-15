@@ -159,7 +159,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 **Preconditions:** LIST-05 done. Signed in with this account. **Lists** page open, with the **Hiring states** panel open.
 
-- [ ] `95B3` Select the **⋯** button at the end of the **Approved to hire** row, then select **Approve…**.
+- [ ] `95B3` Select the **⋯** button at the end of the **Approved to hire** row, then select **Approve draft…**.
   - **Expected:** A dialog titled "Approve 1 draft?" opens.
   - **Notes:**
 
@@ -184,7 +184,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `BE18` Select **Change class…**.
   - **Expected:**
-    - A dialog titled "Change the class of Positions" opens
+    - A dialog titled "Change class of Positions" opens
     - **General** is chosen
     - **Personal** and **Confidential** can each be chosen
   - **Notes:**

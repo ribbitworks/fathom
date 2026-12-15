@@ -106,7 +106,7 @@ describe("frozen columns", () => {
     expect(leftOf("Code")).toBe("");
     await userEvent.click(headerOf("Code"));
     const freeze = await screen.findByRole("menuitem", {
-      name: "Freeze up to this column",
+      name: "Freeze to here",
     });
     expect(freeze.hasAttribute("disabled")).toBe(true);
     unmount();
@@ -383,7 +383,7 @@ describe("frozen columns", () => {
     await userEvent.click(headerOf("Name"));
     await userEvent.click(
       await screen.findByRole("menuitem", {
-        name: "Freeze up to this column",
+        name: "Freeze to here",
       }),
     );
     expect(onView).toHaveBeenLastCalledWith(

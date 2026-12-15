@@ -148,7 +148,7 @@ Covered by [ROLE-01](roles-manual-test.md#role-01-only-those-who-may-see-roles-s
     - The page shows only Fathom's name and mark above a panel headed **Change password**
     - The panel says "Fathom generated this password. A new password is required to continue."
     - It has **Current password**, **New password**, **New password again**, **Sign out**, and **Change password**
-    - Under **New password**, a checklist shows "12 to 128 characters" and "Not a common or easily guessed password", each with a dimmed circle
+    - Under **New password**, a checklist shows "12 to 128 characters" and "Not easily guessed", each with a dimmed circle
     - There is no left-hand menu and no account button
   - **Notes:**
 
@@ -174,7 +174,7 @@ Covered by [ROLE-01](roles-manual-test.md#role-01-only-those-who-may-see-roles-s
 
 - [ ] `6AF1` Select **Change password**.
   - **Expected:**
-    - A notification says "The password has been changed, and every other session has been signed out."
+    - A notification says "Password changed. Other sessions are signed out."
     - Fathom opens on the **Overview**, with the left-hand menu and the account button
   - **Notes:**
 
@@ -204,7 +204,7 @@ Proved by automated tests in `apps/server/src/accounts-administering.test.ts` an
 - [ ] `45E7` Select **Deactivate…** in the side panel.
   - **Expected:**
     - A dialog titled "Deactivate Test Newcomer" opens
-    - It says "Test Newcomer will be signed out everywhere, and will not be able to sign in until the account is reactivated."
+    - It says "Test Newcomer is signed out everywhere until the account is reactivated."
     - Its buttons are **Cancel** and a red **Deactivate**
   - **Notes:**
 
@@ -220,7 +220,7 @@ Proved by automated tests in `apps/server/src/accounts-administering.test.ts` an
 - [ ] `E8F7` Select **Reactivate…** in the side panel.
   - **Expected:**
     - A dialog titled "Reactivate Test Newcomer" opens
-    - It says "Test Newcomer will be able to sign in again."
+    - It says "Test Newcomer can sign in again."
   - **Notes:**
 
 - [ ] `2E69` Select **Reactivate** in the dialog.
@@ -285,7 +285,7 @@ Proved by automated tests in `apps/server/src/accounts-administering.test.ts` an
     - Then the dimmed line "Changes apply the next time each person changes their password."
     - **Generated passwords** shows **Length** at "20"
     - Its **Use** shows **Uppercase letters**, **Lowercase letters**, and **Digits** ticked, and **Symbols:** `! # $ % & * + - = ? @ ^ _ ~` not ticked
-    - **Leave out characters that look alike:** `I L O i l o 0 1` is ticked
+    - **No look-alike characters:** `I L O i l o 0 1` is ticked
     - The panel's **Save** is turned off
   - **Notes:**
 
@@ -310,7 +310,7 @@ Proved by automated tests in `apps/server/src/accounts-administering.test.ts` an
 - [ ] `DF22` Open the account menu, and select **Change password…**.
   - **Expected:**
     - A dialog titled "Change password" opens
-    - Under **New password**, before anything is typed, a checklist shows "12 to 128 characters", "A symbol", and "Not a common or easily guessed password", each with a dimmed circle
+    - Under **New password**, before anything is typed, a checklist shows "12 to 128 characters", "A symbol", and "Not easily guessed", each with a dimmed circle
   - **Notes:**
 
 - [ ] `BAE4` Select **Cancel**.

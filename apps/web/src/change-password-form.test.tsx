@@ -73,7 +73,7 @@ describe("changing one's own password", () => {
     );
     expect(
       await screen.findByText(
-        "The password has been changed, and every other session has been signed out.",
+        "Password changed. Other sessions are signed out.",
       ),
     ).toBeDefined();
     await waitFor(() => {
@@ -117,13 +117,13 @@ describe("changing one's own password", () => {
     const dialog = await openDialog();
     expect(checklist(dialog)).toEqual([
       ["12 to 128 characters (not met)", "pending"],
-      ["Not a common or easily guessed password (not met)", "pending"],
+      ["Not easily guessed (not met)", "pending"],
     ]);
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Change password" }),
     );
     expect(
-      await within(dialog).findByText("Enter the current password."),
+      await within(dialog).findByText("Current password needed"),
     ).toBeDefined();
     expect(
       within(dialog).getByText(
@@ -158,7 +158,7 @@ describe("changing one's own password", () => {
       "14 to 128 characters (not met)",
       "An uppercase letter (not met)",
       "A symbol (not met)",
-      "Not a common or easily guessed password (not met)",
+      "Not easily guessed (not met)",
     ]);
     await changePassword(
       dialog,
@@ -294,7 +294,7 @@ describe("changing one's own password", () => {
     answer(Response.json({}));
     expect(
       await screen.findByText(
-        "The password has been changed, and every other session has been signed out.",
+        "Password changed. Other sessions are signed out.",
       ),
     ).toBeDefined();
   });
@@ -361,7 +361,7 @@ describe("the checklist for a new password", () => {
       ["A lowercase letter (met)", "met"],
       ["A digit (met)", "met"],
       ["A symbol (not met)", "pending"],
-      ["Not a common or easily guessed password (not met)", "pending"],
+      ["Not easily guessed (not met)", "pending"],
     ]);
     await userEvent.clear(field);
     await userEvent.type(field, "Correct-horse-91");
@@ -376,7 +376,7 @@ describe("the checklist for a new password", () => {
       "A lowercase letter (met)",
       "A digit (met)",
       "A symbol (met)",
-      "Not a common or easily guessed password (met)",
+      "Not easily guessed (met)",
     ]);
   });
 
@@ -394,12 +394,12 @@ describe("the checklist for a new password", () => {
     await userEvent.type(field, "test1234");
     expect(checklist(dialog)).toEqual([
       ["12 to 128 characters (not met)", "pending"],
-      ["Not a common or easily guessed password (not met)", "pending"],
+      ["Not easily guessed (not met)", "pending"],
     ]);
     await userEvent.tab();
     expect(checklist(dialog)).toEqual([
       ["12 to 128 characters (not met)", "unmet"],
-      ["Not a common or easily guessed password (not met)", "unmet"],
+      ["Not easily guessed (not met)", "unmet"],
     ]);
   });
 
@@ -416,7 +416,7 @@ describe("the checklist for a new password", () => {
     await waitFor(() => {
       expect(checklist(dialog)).toEqual([
         ["12 to 128 characters (not met)", "unmet"],
-        ["Not a common or easily guessed password (not met)", "unmet"],
+        ["Not easily guessed (not met)", "unmet"],
       ]);
     });
     expect(fetch).not.toHaveBeenCalledWith(
@@ -447,7 +447,7 @@ describe("the checklist for a new password", () => {
     await userEvent.clear(field);
     await userEvent.type(field, password);
     expect(checklist(dialog).at(-1)).toEqual([
-      "Not a common or easily guessed password (not met)",
+      "Not easily guessed (not met)",
       "pending",
     ]);
     await userEvent.type(
@@ -529,7 +529,7 @@ describe("changing a generated password first", () => {
     expect(checklist(document.body).map(([text]) => text)).toEqual([
       "16 to 128 characters (not met)",
       "A digit (not met)",
-      "Not a common or easily guessed password (not met)",
+      "Not easily guessed (not met)",
     ]);
     await change(generated, "fictional 2");
     expect(
@@ -570,9 +570,7 @@ describe("changing a generated password first", () => {
       }),
     ).toBeDefined();
     expect(
-      screen.getByText(
-        "The password has been changed, and every other session has been signed out.",
-      ),
+      screen.getByText("Password changed. Other sessions are signed out."),
     ).toBeDefined();
     expect(fetch).toHaveBeenCalledWith(
       "/api/auth/change-password",

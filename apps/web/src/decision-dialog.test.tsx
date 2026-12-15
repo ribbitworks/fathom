@@ -124,6 +124,26 @@ describe("the dialog before approving", () => {
     expect(dialog.textContent).not.toContain("other");
   });
 
+  it.each([
+    [
+      1,
+      "The draft goes back to its maker with the reason. This can't be undone.",
+    ],
+    [
+      2,
+      "The drafts go back to their makers with the reason. This can't be undone.",
+    ],
+  ])("says where %i rejected drafts go", async (total, words) => {
+    showDecision({
+      asking: "reject",
+      selection: { ...noDrafts(), people: fictional(total) },
+      named: fictional(total),
+    });
+    expect(
+      within(await screen.findByRole("dialog")).getByText(words),
+    ).toBeDefined();
+  });
+
   it("puts focus in Reason when rejecting without one, rejecting nothing", async () => {
     // Given the dialog asking to reject a draft
     const fetch = showDecision({

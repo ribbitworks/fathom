@@ -10,6 +10,7 @@ import {
   fieldOfValue,
   inChunks,
   listItems,
+  lists,
   plannedHires,
 } from "@fathom/db";
 import {
@@ -281,8 +282,8 @@ export async function readFacts(
       else if (field === "linkedTable") facts.linkedTables.set(recordId, value);
       else facts.names.set(recordId, String(value));
     }
-    // Choices Fathom made itself, such as the hiring states it starts with, have no history, so
-    // are named as they are.
+    // Lists and choices Fathom made itself, such as Positions and the hiring states it starts with,
+    // have no history, so are named as they are.
     const unnamed = chunk.filter(
       (id) => !facts.names.has(id) && uuidPattern.test(id),
     );
@@ -297,6 +298,12 @@ export async function readFacts(
         .where(inArray(listItems.id, unnamed))) {
         facts.names.set(choice.id, choice.label);
         facts.lists.set(choice.id, choice.listId);
+      }
+      for (const list of await database
+        .select({ id: lists.id, name: lists.name })
+        .from(lists)
+        .where(inArray(lists.id, unnamed))) {
+        facts.names.set(list.id, list.name);
       }
     }
   }

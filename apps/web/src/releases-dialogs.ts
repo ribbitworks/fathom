@@ -44,7 +44,7 @@ export const dialogTitle = (dialog: ReleasesDialog): string => {
   }
   return dialog.stream.patterns.length === 0
     ? `Set up cycles for ${dialog.stream.name}`
-    : `Change the length or names of ${dialog.stream.name}'s cycles`;
+    : `Change ${dialog.stream.name}'s cycles`;
 };
 
 // The dialog a change from a schedule's details opens.

@@ -170,7 +170,7 @@ function NameAndEmail({
       <TextInput
         label="Email address"
         type="email"
-        error={errors.email && "Enter a valid email address."}
+        error={errors.email && "Email address needed, such as name@example.com"}
         {...form.register("email")}
       />
     </>
@@ -435,9 +435,8 @@ function ResetPassword({
     >
       <Stack>
         <Text size="sm">
-          {account.name} will be signed out of every session. Fathom will
-          generate a new password, which {account.name} must change at the next
-          sign-in.
+          {account.name} is signed out everywhere and gets a new password, to
+          change at the next sign-in.
         </Text>
         <DialogActions
           error={resetting.error}
@@ -476,10 +475,10 @@ function ChangeActive({
       <Stack>
         <Text size="sm">
           {own
-            ? "This account will be signed out everywhere, and will not be able to sign in until another account that can manage accounts reactivates it."
+            ? "This account is signed out everywhere until an account that manages accounts reactivates it."
             : account.active
-              ? `${account.name} will be signed out everywhere, and will not be able to sign in until the account is reactivated.`
-              : `${account.name} will be able to sign in again.`}
+              ? `${account.name} is signed out everywhere until the account is reactivated.`
+              : `${account.name} can sign in again.`}
         </Text>
         <DialogActions
           error={changing.error}

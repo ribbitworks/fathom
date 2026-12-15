@@ -47,10 +47,7 @@ describe("before the check for guessable passwords has loaded", () => {
       within(dialog)
         .getAllByRole("listitem")
         .map((item) => item.textContent),
-    ).toEqual([
-      "12 to 128 characters (met)",
-      "Not a common or easily guessed password (not met)",
-    ]);
+    ).toEqual(["12 to 128 characters (met)", "Not easily guessed (not met)"]);
     await userEvent.type(
       within(dialog).getByLabelText("New password again"),
       "test12345678",

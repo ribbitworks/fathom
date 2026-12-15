@@ -392,7 +392,7 @@ describe("a schedule's details", () => {
     });
     await userEvent.click(pencil("Name pattern"));
     const dialog = await screen.findByRole("dialog", {
-      name: "Change the length or names of Fictional Majors's cycles",
+      name: "Change Fictional Majors's cycles",
     });
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Change cycles" }),
@@ -593,7 +593,7 @@ describe("a schedule's details", () => {
       screen.getByRole("menuitem", { name: "This and later cycles…" }),
     );
     const dialog = await screen.findByRole("dialog", {
-      name: "Change the length or names of Fictional Majors's cycles",
+      name: "Change Fictional Majors's cycles",
     });
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Change cycles" }),

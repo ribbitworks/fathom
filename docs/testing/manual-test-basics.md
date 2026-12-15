@@ -134,7 +134,7 @@ Run straight after signing in with a password Fathom generated, with the new pas
 1. On the **Change password** page, which says "Fathom generated this password. A new password is required to continue.", type the generated password in **Current password**.
 2. Type the new password in **New password**, and again in **New password again**.
 3. Select **Change password**.
-4. Confirm that a notification says "The password has been changed, and every other session has been signed out.", and that Fathom opens with the left-hand menu.
+4. Confirm that a notification says "Password changed. Other sessions are signed out.", and that Fathom opens with the left-hand menu.
 
 ### Start Again
 
@@ -232,7 +232,7 @@ This deletes the installation's containers, its database, its secrets and its fo
   - Checking for one: to check whether a value or row has a change button, or whether a panel shows any, point at each row the step names, or at each of the panel's rows.
 - **Grid:** the table on the left of the role dialog, with an area in each row and the columns **Area**, **View**, **Approve** and **Edit**. Under a **Data classification** heading, its last rows are the classes **General**, **Personal** and **Confidential**.
 - **Chart:** on the **Org chart** page, the large panel under the finder and the date row that holds the cards.
-- **Finder:** the box reading **Find a person or team** at the left, just under the **Org chart** heading.
+- **Finder:** the box reading **Search** at the left, just under the **Org chart** heading.
 - **Teams switch:** the two-part switch reading **Reporting teams** and **Feature teams** just after the **Org chart** heading, on the same line.
 - **Card:** the box for one person on the chart, showing their name, their position under it, and the team's name under that on the card of a reporting team's manager, when the team has a name, and on a feature team's first card.
 - **Band:** the strip of colour along the top edge of a card.

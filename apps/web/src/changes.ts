@@ -530,7 +530,8 @@ const wholeOf = (
     : undefined;
 
 // A record added or removed with the records that belong to it, in one sentence, such as "added
-// the private page Reading list, with the column Name and 2 rows".
+// the private page Reading list, with 2 columns (Name, Pages) and a row". A kind counted is named
+// after its count, unless none of its records has a name, as rows have none.
 function describeWhole(
   whole: ChangedRecord,
   parts: readonly ChangedRecord[],
@@ -541,19 +542,17 @@ function describeWhole(
   for (const part of parts) {
     kinds.set(part.kind, [...(kinds.get(part.kind) ?? []), part]);
   }
-  // Each kind counted is named, unless none of its records has a name, as rows have none.
-  const names = [...kinds.values()]
-    .filter((ofKind) => ofKind.length > 1)
-    .flatMap((ofKind) => namesOf(ofKind).names ?? []);
-  const each = [...kinds].map(([partKind, ofKind]) =>
-    ofKind.length === 1
-      ? thing({ ...(ofKind[0] as ChangedRecord), list: null })
-      : counted(partKind, ofKind.length),
-  );
+  const each = [...kinds].map(([partKind, ofKind]) => {
+    if (ofKind.length === 1) {
+      return thing({ ...(ofKind[0] as ChangedRecord), list: null });
+    }
+    const { names } = namesOf(ofKind);
+    const several = counted(partKind, ofKind.length);
+    return names === undefined ? several : `${several} (${names.join(", ")})`;
+  });
   return {
     ...words,
     sentence: `${words.sentence}, with ${allOf(each)}`,
-    ...(names.length === 0 ? {} : { names }),
     searched: [words.searched, ...parts.map(recordSearchText)].join(" "),
   };
 }

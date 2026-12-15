@@ -85,7 +85,7 @@ describe("who sees the Change history page", () => {
       await screen.findByRole("heading", { name: "Change history" }),
     ).toBeDefined();
     expect(
-      await screen.findByText("No changes yet to data this account can see."),
+      await screen.findByText("No changes yet that this account can see."),
     ).toBeDefined();
   });
 
@@ -618,7 +618,7 @@ describe("the entries", () => {
     });
     renderApp("/changes");
     expect(
-      await screen.findByText("None found in the changes read so far."),
+      await screen.findByText("No matches in the changes loaded so far."),
     ).toBeDefined();
     await userEvent.click(
       await screen.findByRole("button", { name: "Show more" }),
@@ -651,7 +651,7 @@ describe("the entries", () => {
     answer = page([]);
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(
-      await screen.findByText("No changes yet to data this account can see."),
+      await screen.findByText("No changes yet that this account can see."),
     ).toBeDefined();
   });
 });

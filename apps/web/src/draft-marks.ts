@@ -100,8 +100,17 @@ export const discardWords = (draft: DiscardedDraft): string =>
   discardsPrivately(draft) ? "Discard private change" : "Discard draft…";
 
 // The draft a discard is about, in the words its question and its notification share.
+const addingLead = "the draft adding ";
+
 export const draftSubject = (name: string, adding: boolean): string =>
-  adding ? `the draft adding ${name}` : `the draft of ${name}`;
+  adding ? `${addingLead}${name}` : `the draft of ${name}`;
+
+// What a discard's question names, where "the draft" before what it adds would repeat its Discard,
+// such as Discard adding Harbor 4?
+export const askedSubject = (subject: string): string =>
+  subject.startsWith(addingLead)
+    ? `adding ${subject.slice(addingLead.length)}`
+    : subject;
 
 export const discardedWords = (subject: string): string =>
   `Discarded ${subject}.`;

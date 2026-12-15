@@ -55,7 +55,7 @@ describe("drafts on the Lists page", () => {
     await screen.findByRole("heading", { name: "Teams", level: 2 });
     expect(
       within(await listMenu("Teams")).getByRole("menuitem", {
-        name: "Approve…",
+        name: "Approve draft…",
       }),
     ).toBeDefined();
     // Other keys move within the menu; Esc closes it, leaving the panel open.
@@ -71,7 +71,7 @@ describe("drafts on the Lists page", () => {
     );
     expect(
       within(await screen.findByRole("menu")).getByRole("menuitem", {
-        name: "Approve…",
+        name: "Approve draft…",
       }),
     ).toBeDefined();
   });
@@ -101,7 +101,7 @@ describe("drafts on the Lists page", () => {
     );
     const own = await screen.findByRole("menu");
     expect(
-      turnedOffItem(own, "Approve…", "Needs another approver"),
+      turnedOffItem(own, "Approve draft…", "Needs another approver"),
     ).toBeDefined();
     await userEvent.keyboard("{Escape}");
     await waitFor(() => {
@@ -112,7 +112,7 @@ describe("drafts on the Lists page", () => {
     );
     const menu = await screen.findByRole("menu");
     expect(
-      turnedOffItem(menu, "Approve…", "Needs another approver"),
+      turnedOffItem(menu, "Approve draft…", "Needs another approver"),
     ).toBeDefined();
     await userEvent.keyboard("{Escape}");
     await waitFor(() => {
@@ -162,7 +162,7 @@ describe("drafts on the Lists page", () => {
     const menu = await screen.findByRole("menu");
     const approve = turnedOffItem(
       menu,
-      "Approve…",
+      "Approve draft…",
       "Waits on a rejected draft",
     );
     await userEvent.click(approve);
@@ -205,9 +205,11 @@ describe("drafts on the Lists page", () => {
     renderApp("/lists/l1");
     await screen.findByRole("heading", { name: "Locations", level: 2 });
     const menu = await listMenu("Locations");
-    expect(within(menu).getAllByRole("menuitem", { name: "Approve…" })).toEqual(
-      [turnedOffItem(menu, "Approve…", "Waits on a rejected draft")],
-    );
+    expect(
+      within(menu).getAllByRole("menuitem", { name: "Approve draft…" }),
+    ).toEqual([
+      turnedOffItem(menu, "Approve draft…", "Waits on a rejected draft"),
+    ]);
     await userEvent.keyboard("{Escape}");
     await waitFor(() => {
       expect(screen.queryByRole("menu")).toBeNull();
@@ -340,7 +342,7 @@ describe("drafts on the Lists page", () => {
     await screen.findByRole("heading", { name: "Locations", level: 2 });
     const menu = await listMenu("Locations");
     expect(
-      turnedOffItem(menu, "Approve…", "Waits on a rejected draft"),
+      turnedOffItem(menu, "Approve draft…", "Waits on a rejected draft"),
     ).toBeDefined();
     await userEvent.keyboard("{Escape}");
     await waitFor(() => {

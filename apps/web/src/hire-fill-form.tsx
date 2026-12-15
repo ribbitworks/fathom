@@ -423,7 +423,7 @@ export function HireFillForm({
       <section aria-labelledby="hire-fill-heading" inert={saving}>
         <Stack gap="md">
           <h3 className={classes.heading} id="hire-fill-heading">
-            Fill this planned hire
+            Fill planned hire
           </h3>
           <SegmentedControl
             aria-labelledby="hire-fill-heading"

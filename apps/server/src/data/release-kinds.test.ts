@@ -433,7 +433,7 @@ describe("the name a record is given", () => {
       "names a pattern by its stream and first day",
       patternKind,
       patternId,
-      "the cycles of Fictional Stream from 2027-01-01",
+      "the cycles of Fictional Stream from Jan 1, 2027",
     ],
     [
       "names a release with its stream",

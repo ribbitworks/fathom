@@ -86,7 +86,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `4D46` Look at the actions in the menu.
   - **Expected:**
     - **Discard draft…** is among them.
-    - **Approve…** and **Reject…** are not.
+    - **Approve draft…** and **Reject draft…** are not.
   - **Notes:**
 
 - [ ] `FB5D` Press Esc.
@@ -123,7 +123,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `054F` Look at the filter section of the Draft menu, which stays open.
   - **Expected:**
-    - The filter section is headed **Filter (needs drafts shown)**.
+    - The filter section is headed **Filter**, with "Shown with drafts" under it.
     - Its choices are greyed out.
   - **Notes:**
 
@@ -165,8 +165,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `CAE8` Select the **⋯** button at the end of the row of 'Rust', then **Discard draft…**.
   - **Expected:**
-    - A dialog titled "Discard the draft adding Rust?" opens.
-    - It says "The draft is discarded."
+    - A dialog titled "Discard adding Rust?" opens, with no line under its title.
     - **Cancel** has the outline.
   - **Notes:**
 
@@ -193,7 +192,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `87EE` Select the **⋯** button at the end of the first 'Silje Holm-Schrøder' row, the yellow one above her Live row, then **Discard draft…**.
   - **Expected:**
     - A dialog titled "Discard the draft of Silje Holm-Schrøder?" opens.
-    - It says "The draft is discarded.", with no "This cannot be undone."
+    - It has no line under its title, and no "This cannot be undone."
     - **Cancel** has the outline, and **Discard** is red.
   - **Notes:**
 
@@ -220,7 +219,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - Under them, **Reason:** 'Fictional reason: a previous site is not needed yet.'
     - "Added by Engineering Operations Manager"
     - **Discard private change**
-    - No **Approve…** and no **Reject…**
+    - No **Approve draft…** and no **Reject draft…**
   - **Notes:**
 
 - [ ] `67D7` Press Esc.
@@ -293,7 +292,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** A panel opens with 'Sites' at the top.
   - **Notes:**
 
-- [ ] `2D66` Select the **⋯** button beside 'Sites' at the top of the panel, then **Approve…**.
+- [ ] `2D66` Select the **⋯** button beside 'Sites' at the top of the panel, then **Approve draft…**.
   - **Expected:**
     - A dialog titled "Approve 2 drafts?" opens.
     - Under "Also approves the drafts these depend on:" it lists "the choice Harbourside in Sites".

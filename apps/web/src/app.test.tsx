@@ -158,8 +158,8 @@ describe("signing in", () => {
     const fetch = serverAnswers({ "GET /api/session": signedOut });
     renderApp("/sign-in");
     await fillIn("not an address", "");
-    expect(await screen.findByText("Enter the email address.")).toBeDefined();
-    expect(screen.getByText("Enter the password.")).toBeDefined();
+    expect(await screen.findByText("Email address needed")).toBeDefined();
+    expect(screen.getByText("Password needed")).toBeDefined();
     expect(fetch).not.toHaveBeenCalledWith(
       "/api/auth/sign-in/email",
       expect.anything(),

@@ -79,7 +79,7 @@ You're done when the record's details are open.
 
 Type the whole key in the search box above a table, such as `#FEATURE-123`. Capital letters and the **#** don't matter, so `feature-123` works too. The table shows that record alone.
 
-The **Search lists** box on **Lists** and the **Find a person or team** field on the **Org chart** find a record by its key in the same way.
+The **Search lists** box on **Lists** and the **Search** field on the **Org chart** find a record by its key in the same way.
 
 Only the whole key finds a record by its key. Its number alone doesn't.
 

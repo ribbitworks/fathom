@@ -240,14 +240,26 @@ const nameOf = (tier: ClassifiedTier): string => classNames[tier];
 export const heldTiers = (columns: ClassifiedColumns): ClassifiedTier[] =>
   mostSensitiveFirst.filter((tier) => columnsIn(columns, tier).length > 0);
 
-// The classified data an export holds, the most sensitive class first, each with its columns.
-export const heldData = (
-  columns: ClassifiedColumns,
-): { dataClass: ClassifiedTier; columns: readonly string[] }[] =>
-  heldTiers(columns).map((dataClass) => ({
-    dataClass,
-    columns: columnsIn(columns, dataClass),
-  }));
+export interface HeldData {
+  dataClasses: readonly ClassifiedTier[];
+  columns: readonly string[];
+}
+
+// The classified data an export holds, the most sensitive class first, each with its columns, and
+// classes holding the same columns together, such as Confidential and Personal data (Reason).
+export function heldData(columns: ClassifiedColumns): HeldData[] {
+  const byColumns = new Map<string, HeldData>();
+  for (const dataClass of heldTiers(columns)) {
+    const its = columnsIn(columns, dataClass);
+    const key = its.join("\n");
+    const same = byColumns.get(key);
+    byColumns.set(key, {
+      dataClasses: [...(same?.dataClasses ?? []), dataClass],
+      columns: its,
+    });
+  }
+  return [...byColumns.values()];
+}
 
 // The classes an export holds, such as Confidential and Personal.
 export const heldClassNames = (columns: ClassifiedColumns): string =>
@@ -257,8 +269,9 @@ export const heldClassNames = (columns: ClassifiedColumns): string =>
 // Confidential data (Salary) and Personal data (Home address).
 export const classifiedDataWords = (columns: ClassifiedColumns): string =>
   allOf(
-    heldTiers(columns).map(
-      (tier) => `${nameOf(tier)} data (${columnsIn(columns, tier).join(", ")})`,
+    heldData(columns).map(
+      ({ dataClasses, columns: its }) =>
+        `${allOf(dataClasses.map(nameOf))} data (${its.join(", ")})`,
     ),
   );
 

@@ -10,7 +10,6 @@ import { closesOnBlankClick } from "./app-menu.tsx";
 import { actionsId, rowId } from "./choice-ids.ts";
 import { lastKept, removedChoice, retirable } from "./choice-rules.ts";
 import {
-  approveTurnedOff,
   configDraftFields,
   draftLines,
   MenuDraftLines,
@@ -33,6 +32,7 @@ import { shortcutsFor } from "./menu-shortcuts.ts";
 import { MoveItems } from "./move-items.tsx";
 import { discardWords } from "./draft-marks.ts";
 import { actionsFor, MoreButton } from "./row-controls.tsx";
+import { DecideItems, draftItemLabel } from "./row-menus.tsx";
 import { removingColour } from "./theme.ts";
 
 const shortcuts = shortcutsFor(navigator.userAgent);
@@ -239,26 +239,17 @@ export function ChoiceMenu({
               </Menu.Item>
             )}
             {choiceOffer.decide && (
-              <>
-                <ReasonedItem
-                  reason={approveTurnedOff({
-                    waits: choiceWaits,
-                    othersApprove: choice.draft?.needsOtherApprover === true,
-                  })}
-                  onClick={act(() => {
-                    draftActions.decide("approve", on);
-                  })}
-                >
-                  Approve…
-                </ReasonedItem>
-                <Menu.Item
-                  onClick={act(() => {
-                    draftActions.decide("reject", on);
-                  })}
-                >
-                  Reject…
-                </Menu.Item>
-              </>
+              <DecideItems
+                approve={draftItemLabel("Approve", undefined)}
+                reject={draftItemLabel("Reject", undefined)}
+                waits={choiceWaits}
+                othersApprove={choice.draft?.needsOtherApprover === true}
+                onDecide={(asking) => {
+                  act(() => {
+                    draftActions.decide(asking, on);
+                  })();
+                }}
+              />
             )}
           </>
         )}

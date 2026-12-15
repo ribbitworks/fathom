@@ -162,7 +162,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The table's first rows show.
   - **Notes:**
 
-- [ ] `62E5` Open the **ID** column menu, and select **Freeze up to this column**.
+- [ ] `62E5` Open the **ID** column menu, and select **Freeze to here**.
   - **Expected:** A line is at the right edge of **ID**.
   - **Notes:**
 

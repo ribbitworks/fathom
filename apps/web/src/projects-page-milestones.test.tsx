@@ -382,7 +382,7 @@ describe("a project's milestones in its panel", () => {
       );
       return screen.findByRole("menu");
     };
-    await chooseFrom(await open(), "Approve…");
+    await chooseFrom(await open(), "Approve draft…");
     const approve = await screen.findByRole("dialog");
     await userEvent.click(
       within(approve).getByRole("button", { name: "Cancel" }),
@@ -390,7 +390,7 @@ describe("a project's milestones in its panel", () => {
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
-    await chooseFrom(await open(), "Reject…");
+    await chooseFrom(await open(), "Reject draft…");
     expect(await screen.findByRole("dialog")).toBeTruthy();
   });
 

@@ -181,7 +181,7 @@ describe("planSubjects", () => {
       planSubjects.release("Fictional One", "Fictional Majors"),
     ]).toEqual([
       "the schedule Fictional Majors",
-      "the cycles of Fictional Majors from 2027-07-01",
+      "the cycles of Fictional Majors from Jul 1, 2027",
       "the release Fictional One in Fictional Majors",
     ]);
   });

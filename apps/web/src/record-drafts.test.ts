@@ -46,7 +46,7 @@ const nodes = [
   node(stream, "the schedule Fictional Majors", recordDraft()),
   node(
     pattern,
-    "the cycles of Fictional Majors from 2027-01-01",
+    "the cycles of Fictional Majors from Jan 1, 2027",
     recordDraft({ uses: [stream] }),
   ),
   node(

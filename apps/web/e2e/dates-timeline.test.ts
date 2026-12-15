@@ -84,7 +84,7 @@ test("adds every person People shows to the timeline from the Views menu", async
 
   // When they add all from the Views menu
   await page.getByRole("button", { name: /^Views/ }).click();
-  await page.getByRole("menuitem", { name: "Add all to the timeline" }).click();
+  await page.getByRole("menuitem", { name: "Add all" }).click();
 
   // Then each person shown has a row, and the empty line is gone
   await expect(page.getByText("No people on the timeline yet")).toBeHidden();

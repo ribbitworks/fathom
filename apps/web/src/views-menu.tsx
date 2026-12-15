@@ -320,13 +320,13 @@ export const viewScopes: Record<
   personal: {
     heading: "My views",
     changesTo: "shared",
-    changeLabel: "Share current view",
+    changeLabel: "Share",
     changedVerb: "Shared",
   },
   shared: {
     heading: "Shared views",
     changesTo: "personal",
-    changeLabel: "Stop sharing current view",
+    changeLabel: "Stop sharing",
     changedVerb: "Stopped sharing",
   },
 };

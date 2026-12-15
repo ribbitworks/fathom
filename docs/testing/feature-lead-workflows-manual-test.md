@@ -351,8 +351,8 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `39E5` Select the **⋯** button at the right of the first cell of the row for `Fictional Side Schedule`, then **Discard draft…**.
   - **Expected:**
-    - A dialog titled "Discard the draft adding Fictional Side Schedule?" opens.
-    - It says "The draft is discarded. This cannot be undone."
+    - A dialog titled "Discard adding Fictional Side Schedule?" opens.
+    - It says "This cannot be undone."
   - **Notes:**
 
 - [ ] `0D0D` Select **Discard**.

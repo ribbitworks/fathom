@@ -208,7 +208,7 @@ describe("drafts of feature teams on the Drafts page", () => {
       }),
     ]);
     expect(await entries()).toEqual([
-      "Fictional Pier, Draft | Changed | Waiting | Nothing is left to change, since the people it named have left | Feature team | Feature teams | Fictional Editor | Oct 30, 2026 | ",
+      "Fictional Pier, Draft | Changed | Waiting | Nothing is left to change, since everyone this draft named has left | Feature team | Feature teams | Fictional Editor | Oct 30, 2026 | ",
     ]);
   });
 

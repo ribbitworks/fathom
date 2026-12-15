@@ -87,7 +87,7 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
   - **Checkbox cells:** Such as Has reports on People, and every added Checkbox column. A click, Space, or Enter toggles the box; typing does nothing. The box is centred in its cell, under its centred heading, and a draft's dot hangs before it, so the boxes stay in line. A box a draft unticks is still drawn, after its dot, never words for none.
   - **Widths:** Each column starts as [Column widths](../standards/ui-conventions/tables.md#tables) sets out. Anyone can set it narrower or wider, as part of the view, and Reset width brings back its start.
   - **Column menu:** Grouped as the column's link; sorting; filtering, Metrics, and units; freezing, width, moving, and hiding; then changing and removing, and its class.
-    - **In order:** Copy link | the sort orders | Filter…, Metrics, Show in and Decimal places, where a column has units | Freeze up to this column, Unfreeze columns, Wider, Narrower, Reset width, Move left, Move right, Hide column | Edit column…, Remove column | Change class….
+    - **In order:** Copy link | the sort orders | Filter…, Metrics, Show in and Decimal places, where a column has units | Freeze to here, Unfreeze columns, Wider, Narrower, Reset width, Move left, Move right, Hide column | Edit column…, Remove column | Change class….
     - **Remove column:** shown to those who may remove the column, it drafts its removal with Undo, as the column dialog's does. While a calculated column or lookup uses the column, it and the dialog's button are turned off, with a line naming the left-most such column, such as Chase by uses Raised.
   - **Can't add:** A role that can't see a column every record needs, such as Position, has no empty row, and New is turned off with a line saying why.
 - **Searching, filtering, and sorting:** A search field above a table works as [Search](../standards/ui-conventions/tables.md#search) sets out, with a × to clear it once something is typed.
@@ -152,7 +152,7 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
   ```
 
 - **Hiding columns:** As [Hiding columns](../standards/ui-conventions/tables.md#tables) sets out, for every column but the one naming each record. Focus moves to the heading that takes its place.
-- **Frozen columns:** Freeze up to this column keeps that column and those before it on the left while the rest scroll sideways. Which columns are frozen is part of the view.
+- **Frozen columns:** Freeze to here keeps that column and those before it on the left while the rest scroll sideways. Which columns are frozen is part of the view.
   - **Edge:** A thin line, with a soft shadow while scrolled sideways; a fade at either edge shows more columns that way.
   - **Limit:** Frozen columns take at most half the table's width.
   - **Default:** The first column is frozen; any other choice shows in the Views menu.

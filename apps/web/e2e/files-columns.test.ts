@@ -163,7 +163,7 @@ test("asks before removing a file, Cancel keeping it and Remove taking it out", 
   // When Remove file… is chosen, then Cancel, the file stays, with focus back on its ⋯
   const question = await ask();
   await expect(
-    question.getByText("It can't be brought back once approved."),
+    question.getByText("Once approved, the file can't be restored."),
   ).toBeVisible();
   await question.getByRole("button", { name: "Cancel" }).click();
   await expect(question).toHaveCount(0);

@@ -4,7 +4,7 @@
 // in terms of names rather than identifiers, holding only the changes each reader's roles let them
 // see, with Personal and Confidential changes recorded in the access history.
 
-import { accessHistory, recordChanges } from "@fathom/db";
+import { accessHistory, lists, recordChanges } from "@fathom/db";
 import { type Field, type List, type Role, roleSchema } from "@fathom/shared";
 import { and, eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -474,6 +474,29 @@ describe("the change history", () => {
         fields: [{ field: "value", oldValue: [], newValue: null }],
       },
     ]);
+  });
+
+  it("names a list Fathom made itself, which has no history of its name", async () => {
+    const [positions] = await test.connection
+      .select({ id: lists.id, name: lists.name })
+      .from(lists)
+      .where(eq(lists.builtIn, "positions"));
+    const changeSetId = await test.connection.transaction((transaction) =>
+      recordChanges(transaction, null, [
+        {
+          recordType: "list",
+          recordId: positions?.id ?? "",
+          action: "changed",
+          field: "description",
+          tier: "general",
+          oldValue: "",
+          newValue: "Fictional jobs",
+        },
+      ]),
+    );
+    expect((await entryFor(admin.cookie, changeSetId))?.records[0]?.name).toBe(
+      positions?.name,
+    );
   });
 
   it("records in the access history that a reader saw Personal changes, and only then", async () => {

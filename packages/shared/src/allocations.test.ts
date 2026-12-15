@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 import {
   addedMonths,
+  allocatedRefusal,
   allocationChangeSchema,
   allocationMonthsSchema,
   allocatedTotal,
@@ -320,5 +321,13 @@ describe("summedCapacity", () => {
 
   it("is nothing for no months", () => {
     expect(summedCapacity([])).toEqual({ allocated: 0, available: 0 });
+  });
+});
+
+describe("allocatedRefusal", () => {
+  it("says why work with allocations can't be removed, and what to do instead", () => {
+    expect(allocatedRefusal("This feature", "feature")).toBe(
+      "This feature has allocations, so it can't be removed. Cancel the feature instead.",
+    );
   });
 });

@@ -35,7 +35,7 @@ const leading = hire({
 
 const form = () =>
   screen
-    .getByRole("heading", { name: "Fill this planned hire" })
+    .getByRole("heading", { name: "Fill planned hire" })
     .closest("section") as HTMLElement;
 const formRow = (label: string) => detailRow(label, form());
 const listed = (label: string) =>

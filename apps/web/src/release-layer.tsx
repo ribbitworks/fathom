@@ -140,7 +140,7 @@ function ReleaseBar({
   );
   // The release, then each mark in a sentence of its own.
   const sentences = [
-    `${release.name}: ${span.cycleWords}, ships ${span.shipsOn}`,
+    `${release.name}: ${span.cycleWords}, ships ${formatDay(span.shipsOn)}`,
     ...(mark.live ? ["Live"] : []),
     ...(viewed.draft === undefined ? [] : [draftTip(viewed.draft)]),
     ...(draft !== undefined && viewed.live ? [liveWaitingWords(draft)] : []),

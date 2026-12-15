@@ -154,7 +154,7 @@ export function MoveClassModal({
       closeOnEscape={!busy}
       closeOnClickOutside={!busy}
       withCloseButton={!busy}
-      title={moving && `Change the class of ${moving.name}`}
+      title={moving && `Change class of ${moving.name}`}
     >
       {moving && (
         <MoveClassDialog

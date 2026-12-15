@@ -239,10 +239,10 @@ export function ChangeHistoryPage({
           {entries.length === 0 && (
             <Text p="md" fz="sm" c="dimmed">
               {changes.hasNextPage
-                ? "None found in the changes read so far."
+                ? "No matches in the changes loaded so far."
                 : words.length > 0
                   ? "No changes match the search."
-                  : "No changes yet to data this account can see."}
+                  : "No changes yet that this account can see."}
             </Text>
           )}
           <EntryList>

@@ -114,7 +114,7 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
     - **New dates** lists the cycle two months long, then the next a quarter and the first half half a year, such as `27.1`, `Jan 1 to Feb 28, 2027`; `27.2`, `Mar 1 to May 31, 2027`; and `27.3`, `Jun 1 to Nov 30, 2027`.
     - Under **Releases that move**: 'Harbor 3' and 'Harbor 4'.
     - Under **Features that move**: 'Data Retention Controls' and 'Report Builder'.
-    - Below them, a line for each release that moves says the day it now ships, such as "Harbor 3 ships 2028-05-31." and "Harbor 4 ships 2028-11-30."
+    - Below them, a line for each release that moves says the day it now ships, such as "Harbor 3 ships May 31, 2028." and "Harbor 4 ships Nov 30, 2028."
   - **Notes:**
 
 - [ ] `CDF0` Select **Change length**.
@@ -161,7 +161,7 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
 - [ ] `B25E` Select the **⋯** at the right of the first cell of the row for 'Patches', then **Discard draft…**.
   - **Expected:**
     - A dialog titled "Discard the draft of Patches?" opens.
-    - It says "The draft is discarded. This cannot be undone."
+    - It says "This cannot be undone."
   - **Notes:**
 
 - [ ] `4B82` Select **Discard**.
@@ -199,7 +199,7 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
 - [ ] `B0CC` Select **Keep their dates**.
   - **Expected:**
     - **New dates** lists that cycle two weeks long, then the next cycle from the day after to the end of the cycle after it, six weeks long, then the cycle after that, four weeks long.
-    - Below it, a line says the later patch release ships on the changed cycle's new last day, such as "Patch January ships 2026-12-27."
+    - Below it, a line says the later patch release ships on the changed cycle's new last day, such as "Patch January ships Dec 27, 2026."
   - **Notes:**
 
 - [ ] `58F4` Select **Change length**.

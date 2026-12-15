@@ -382,7 +382,7 @@ describe("saved views", () => {
           changeSetId: s1,
         }),
     });
-    await chooseView("Share current view");
+    await chooseView("Share");
     await screen.findByText("Shared the Harbour view.");
     expect(bodyOf(fetch, "PUT", url)).toEqual([{ scope: "shared" }]);
     await userEvent.click(screen.getByRole("button", { name: "Undo" }));
@@ -402,7 +402,7 @@ describe("saved views", () => {
           changeSetId: s1,
         }),
     });
-    await chooseView("Stop sharing current view");
+    await chooseView("Stop sharing");
     await screen.findByText("Stopped sharing the Harbour view.");
     expect(bodyOf(fetch, "PUT", url)).toEqual([{ scope: "personal" }]);
     await userEvent.click(screen.getByRole("button", { name: "Undo" }));
@@ -426,7 +426,7 @@ describe("saved views", () => {
           { status: 409 },
         ),
     });
-    await chooseView("Share current view");
+    await chooseView("Share");
     await screen.findByText("Another shared view is named Harbour");
     expect(await viewsMenuLayout()).toContain("My views");
   });
@@ -437,7 +437,7 @@ describe("saved views", () => {
     });
     const items = await viewsMenuItems();
     expect(items).toContain("Rename…");
-    expect(items).not.toContain("Stop sharing current view");
+    expect(items).not.toContain("Stop sharing");
   });
 
   it("saves a view as shared when the box is ticked", async () => {
@@ -450,7 +450,7 @@ describe("saved views", () => {
     const dialog = await screen.findByRole("dialog", { name: "Save view" });
     await userEvent.click(
       within(dialog).getByRole("checkbox", {
-        name: "Share with everyone who sees this page",
+        name: "Share",
       }),
     );
     await userEvent.type(
@@ -493,7 +493,7 @@ describe("saved views", () => {
       const dialog = await screen.findByRole("dialog", { name: "Save view" });
       expect(
         within(dialog).queryByRole("checkbox", {
-          name: "Share with everyone who sees this page",
+          name: "Share",
         }) !== null,
       ).toBe(offered);
     },
@@ -509,7 +509,7 @@ describe("saved views", () => {
     expect(within(dialog).queryByText("Another view has that name")).toBeNull();
     await userEvent.click(
       within(dialog).getByRole("checkbox", {
-        name: "Share with everyone who sees this page",
+        name: "Share",
       }),
     );
     expect(
@@ -517,7 +517,7 @@ describe("saved views", () => {
     ).toBeDefined();
     await userEvent.click(
       within(dialog).getByRole("checkbox", {
-        name: "Share with everyone who sees this page",
+        name: "Share",
       }),
     );
     expect(within(dialog).queryByText("Another view has that name")).toBeNull();
@@ -537,7 +537,7 @@ describe("saved views", () => {
     ).toBeDefined();
     await userEvent.click(
       within(dialog).getByRole("checkbox", {
-        name: "Share with everyone who sees this page",
+        name: "Share",
       }),
     );
     expect(within(dialog).queryByText("Another view has that name")).toBeNull();

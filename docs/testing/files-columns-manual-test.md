@@ -105,7 +105,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `3D90` Open `crane.png`'s **⋯**, then select **Remove file…**.
   - **Expected:**
     - A question opens, titled **Remove crane.png?**.
-    - It reads **It can't be brought back once approved.**
+    - It reads **Once approved, the file can't be restored.**
     - **Remove** is red.
   - **Notes:**
 

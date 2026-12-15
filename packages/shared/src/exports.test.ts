@@ -32,9 +32,25 @@ describe("the classified data an export holds", () => {
 
   it("gives each class held with its columns, the most sensitive first", () => {
     expect(heldData(both)).toEqual([
-      { dataClass: "confidential", columns: ["Salary"] },
-      { dataClass: "personal", columns: ["Home address", "Start"] },
+      { dataClasses: ["confidential"], columns: ["Salary"] },
+      { dataClasses: ["personal"], columns: ["Home address", "Start"] },
     ]);
+  });
+
+  it("names classes holding the same columns together", () => {
+    const same = {
+      personal: ["What changes", "Reason"],
+      confidential: ["What changes", "Reason"],
+    };
+    expect(heldData(same)).toEqual([
+      {
+        dataClasses: ["confidential", "personal"],
+        columns: ["What changes", "Reason"],
+      },
+    ]);
+    expect(classifiedDataWords(same)).toBe(
+      "Confidential and Personal data (What changes, Reason)",
+    );
   });
 
   it("names each class's columns after it", () => {

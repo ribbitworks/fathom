@@ -62,6 +62,11 @@ export const allocationChangeSchema = z
 
 export type AllocationChange = z.infer<typeof allocationChangeSchema>;
 
+// Why work with allocations can't be removed, from the subject naming it, as the server refuses it
+// and as its Remove item says.
+export const allocatedRefusal = (subject: string, kind: string): string =>
+  `${subject} has allocations, so it can't be removed. Cancel the ${kind} instead.`;
+
 // Why a month before the current one can't change in its cell.
 export const pastMonthsRefusal = "Past months can't be changed";
 

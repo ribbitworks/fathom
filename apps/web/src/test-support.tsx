@@ -741,7 +741,7 @@ export const pinToday = () => {
 // Answers Discard to the question that discarding a submitted draft asks.
 export async function confirmDiscard(): Promise<void> {
   const question = await screen.findByRole("dialog", {
-    name: /^Discard the draft/u,
+    name: /^Discard (the draft|adding) /u,
   });
   await userEvent.click(
     within(question).getByRole("button", { name: "Discard" }),

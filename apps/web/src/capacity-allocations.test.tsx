@@ -784,7 +784,7 @@ describe("Capacity's saved views", () => {
       const dialog = await screen.findByRole("dialog", { name: "Save view" });
       expect(
         within(dialog).queryByRole("checkbox", {
-          name: "Share with everyone who sees this page",
+          name: "Share",
         }) !== null,
       ).toBe(offered);
     },
