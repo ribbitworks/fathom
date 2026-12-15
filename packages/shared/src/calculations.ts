@@ -194,8 +194,7 @@ export const columnsFollowedBy = ({
     : [lookupVia, lookupShows];
 };
 
-// How a column that follows another says so, a lookup or a calculated column alike, with both
-// names marked.
+// One column using another, with both names marked.
 export const usesLine = (user: unknown, used: unknown): string =>
   `${named(user)} uses ${named(used)}`;
 

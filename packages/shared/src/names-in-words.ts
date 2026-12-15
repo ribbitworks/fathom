@@ -4,40 +4,39 @@
 // or the screen wrote it. The marks are Unicode's isolates, which also keep a name in another
 // script from reordering the words around it, and show as nothing where a sentence is read plain.
 
+import { plainTextOf } from "./text.ts";
+
 const opens = String.fromCodePoint(0x20_68);
 const closes = String.fromCodePoint(0x20_69);
 
-export const nameMarks = { opens, closes };
-
+// The name as plain text, so no mark of its own can end it early or turn the words after it around.
 export const named = (name: unknown): string =>
-  `${opens}${String(name).replaceAll(opens, "").replaceAll(closes, "")}${closes}`;
+  `${opens}${plainTextOf(String(name))}${closes}`;
 
-// A sentence's words and the names marked in it, in order; a mark without its pair is dropped.
 export type NamedPart = string | { name: string };
 
+// A mark without its pair, or a name nothing was given for, is dropped, leaving the words around it.
 export function namesIn(words: string): NamedPart[] {
   const parts: NamedPart[] = [];
-  let plain = "";
+  const add = (part: NamedPart) => {
+    const last = parts.at(-1);
+    if (typeof part === "string" && typeof last === "string") {
+      parts[parts.length - 1] = last + part;
+    } else if (part !== "" && (typeof part === "string" || part.name !== "")) {
+      parts.push(part);
+    }
+  };
   let at = 0;
   while (at < words.length) {
     const start = words.indexOf(opens, at);
     const end = start === -1 ? -1 : words.indexOf(closes, start);
     if (end === -1) {
-      plain += words.slice(at).replaceAll(opens, "").replaceAll(closes, "");
+      add(plainTextOf(words.slice(at)));
       break;
     }
-    plain += words.slice(at, start).replaceAll(closes, "");
-    if (plain !== "") parts.push(plain);
-    plain = "";
-    parts.push({ name: words.slice(start + 1, end) });
+    add(plainTextOf(words.slice(at, start)));
+    add({ name: plainTextOf(words.slice(start + 1, end)) });
     at = end + 1;
   }
-  if (plain !== "") parts.push(plain);
   return parts;
 }
-
-// The words as read, without the marks, such as for a field's accessible description.
-export const plainWords = (words: string): string =>
-  namesIn(words)
-    .map((part) => (typeof part === "string" ? part : part.name))
-    .join("");

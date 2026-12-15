@@ -28,8 +28,8 @@ import {
 import { Checkbox, Select, Stack, Text } from "@mantine/core";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { ApiError, describeProblem } from "./api.ts";
-import { NamedWords } from "./named-words.tsx";
+import { ApiError } from "./api.ts";
+import { Problem } from "./named-words.tsx";
 import { focusRefusedSoon } from "./focus.ts";
 import { addingLabel } from "./choice-picker.tsx";
 import comboboxClasses from "./combobox.module.css";
@@ -613,11 +613,9 @@ export function ColumnDialog({
         )}
         {saving.error && !refusedAsTaken && !listRefusedAsTaken && (
           <Text fz="sm" c="red" role="alert">
-            <NamedWords
-              words={describeProblem(
-                saving.error,
-                "Fathom could not save the column. Try again in a moment.",
-              )}
+            <Problem
+              error={saving.error}
+              fallback="Fathom could not save the column. Try again in a moment."
             />
           </Text>
         )}

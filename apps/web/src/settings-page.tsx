@@ -21,8 +21,8 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { describeProblem, sendJsonFor } from "./api.ts";
-import { NamedWords } from "./named-words.tsx";
+import { sendJsonFor } from "./api.ts";
+import { Problem } from "./named-words.tsx";
 import { notifySuccess } from "./notices.tsx";
 import { PageHeader } from "./page-header.tsx";
 import { PasswordSettingsPanel } from "./password-settings.tsx";
@@ -120,11 +120,9 @@ export function SettingsPage({
             )}
             {changing.error && (
               <Alert color="red" role="alert">
-                <NamedWords
-                  words={describeProblem(
-                    changing.error,
-                    "Fathom could not change its time zone. Try again in a moment.",
-                  )}
+                <Problem
+                  error={changing.error}
+                  fallback="Fathom could not change its time zone. Try again in a moment."
                 />
               </Alert>
             )}

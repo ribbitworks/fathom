@@ -36,8 +36,8 @@ import { useNavigate, useRouter } from "@tanstack/react-router";
 import { type ReactNode, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
-import { ApiError, describeProblem } from "./api.ts";
-import { NamedWords } from "./named-words.tsx";
+import { ApiError } from "./api.ts";
+import { Problem } from "./named-words.tsx";
 import { changePassword } from "./accounts.ts";
 import { Brand } from "./brand.tsx";
 import { DialogActions } from "./dialog-actions.tsx";
@@ -338,11 +338,9 @@ export function FirstPasswordChange({
                 <>
                   {error && (
                     <Alert color="red" role="alert">
-                      <NamedWords
-                        words={describeProblem(
-                          error,
-                          "Fathom could not change the password. Try again in a moment.",
-                        )}
+                      <Problem
+                        error={error}
+                        fallback="Fathom could not change the password. Try again in a moment."
                       />
                     </Alert>
                   )}

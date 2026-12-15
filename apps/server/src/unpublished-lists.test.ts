@@ -267,14 +267,14 @@ describe("a list a column only drafted draws on", () => {
       "DELETE",
       `/api/lists/${list.id}`,
       undefined,
-      `This list cannot be removed while a column uses it: ${named(renamed)}.`,
+      `This list can't be removed while a column uses it: ${named(renamed)}.`,
     );
     await refused(
       bob,
       "DELETE",
       `/api/lists/${list.id}`,
       undefined,
-      `This list cannot be removed while columns use it: ${named(hidden)}, ${named(live.name)}.`,
+      `This list can't be removed while columns use it: ${named(hidden)}, ${named(live.name)}.`,
     );
     const others = ["Fictional Other Hidden", "Fictional Third Hidden"].map(
       unique,
@@ -290,7 +290,7 @@ describe("a list a column only drafted draws on", () => {
       "PUT",
       `/api/lists/${list.id}/retired`,
       { retired: true },
-      `This list cannot be retired while columns use it: ${named(others[0])}, ${named(renamed)}, ${named(others[1])}.`,
+      `This list can't be retired while columns use it: ${named(others[0])}, ${named(renamed)}, ${named(others[1])}.`,
     );
     await discard(alice);
     await discard(bob);
@@ -317,7 +317,7 @@ describe("a list a column only drafted draws on", () => {
       "DELETE",
       `/api/lists/${list.id}`,
       undefined,
-      `This list cannot be removed while a column uses it: ${named(column.name)}.`,
+      `This list can't be removed while a column uses it: ${named(column.name)}.`,
     );
     // The list it moves off stays in use until that move is approved.
     await refused(
@@ -325,7 +325,7 @@ describe("a list a column only drafted draws on", () => {
       "DELETE",
       `/api/lists/${other.id}`,
       undefined,
-      `This list cannot be removed while a column uses it: ${named(column.name)}.`,
+      `This list can't be removed while a column uses it: ${named(column.name)}.`,
     );
     await discard(alice);
   });
@@ -376,7 +376,7 @@ describe("publishing a change to a list or a column, checked again", () => {
       "POST",
       "/api/unpublished/publish",
       undefined,
-      `The list ${list.name}: This list cannot be discarded while a column uses it: ${named(column.name)}.`,
+      `The list ${list.name}: This list can't be discarded while a column uses it: ${named(column.name)}.`,
     );
     await discard(bob);
   });

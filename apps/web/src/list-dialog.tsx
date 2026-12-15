@@ -14,8 +14,8 @@ import {
 import { Button, Group, Stack, Text, Textarea } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { describeProblem, isConflict } from "./api.ts";
-import { NamedWords } from "./named-words.tsx";
+import { isConflict } from "./api.ts";
+import { Problem } from "./named-words.tsx";
 import { focusRefusedSoon } from "./focus.ts";
 import {
   createList,
@@ -150,11 +150,9 @@ export function ListDialog({
         )}
         {saving.error && !refusedAsTaken && (
           <Text fz="sm" c="red" role="alert">
-            <NamedWords
-              words={describeProblem(
-                saving.error,
-                "Fathom could not save the list. Try again in a moment.",
-              )}
+            <Problem
+              error={saving.error}
+              fallback="Fathom could not save the list. Try again in a moment."
             />
           </Text>
         )}

@@ -223,13 +223,13 @@ describe("refuseWorkingFromItself", () => {
   it("refuses a column that works from itself through another", () => {
     const columns = state([[ids.finish, finishFrom(ids.size)]]);
     expect(refusalOfLoop(ids.size, sizeFrom(ids.finish), columns)).toBe(
-      `${named("Team needed")} would use itself.`,
+      `${named("Team needed")} can't use itself.`,
     );
   });
 
   it("refuses a column that names itself", () => {
     expect(refusalOfLoop(ids.size, sizeFrom(ids.size), state())).toBe(
-      `${named("Team needed")} would use itself.`,
+      `${named("Team needed")} can't use itself.`,
     );
   });
 
@@ -300,7 +300,7 @@ describe("refuseBringingBackLoop", () => {
   it("refuses settings put back that name their own column", () => {
     expect(refusal(ids.size, sizeEndingOn(ids.size), state())).toEqual({
       status: 409,
-      message: `${named("Team needed")} would use itself.`,
+      message: `${named("Team needed")} can't use itself.`,
     });
   });
 

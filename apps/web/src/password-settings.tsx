@@ -30,8 +30,8 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
-import { describeProblem, sendJsonFor } from "./api.ts";
-import { NamedWords } from "./named-words.tsx";
+import { sendJsonFor } from "./api.ts";
+import { Problem } from "./named-words.tsx";
 import { notifySuccess } from "./notices.tsx";
 import { sessionQuery } from "./session.ts";
 
@@ -276,11 +276,9 @@ export function PasswordSettingsPanel({
           )}
           {saving.error && (
             <Alert color="red" role="alert">
-              <NamedWords
-                words={describeProblem(
-                  saving.error,
-                  "Fathom could not save the password settings. Try again in a moment.",
-                )}
+              <Problem
+                error={saving.error}
+                fallback="Fathom could not save the password settings. Try again in a moment."
               />
             </Alert>
           )}

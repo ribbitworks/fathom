@@ -459,7 +459,7 @@ describe("a team size or end date on a private page", () => {
     // Then it is refused, naming it
     expect([changed.statusCode, errorOf(changed)]).toEqual([
       400,
-      `${named(ending.name)} would use itself.`,
+      `${named(ending.name)} can't use itself.`,
     ]);
   });
 

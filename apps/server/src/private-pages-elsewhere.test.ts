@@ -72,7 +72,7 @@ describe("a private page's columns elsewhere", () => {
     );
     expect(retired.statusCode).toBe(409);
     expect(errorOf(retired)).toBe(
-      "This list cannot be retired while a column uses it: a column on a private page.",
+      "This list can't be retired while a column uses it: a column on a private page.",
     );
 
     // And once another private column draws on it, both are counted
@@ -84,7 +84,7 @@ describe("a private page's columns elsewhere", () => {
     );
     expect(deleted.statusCode).toBe(409);
     expect(errorOf(deleted)).toBe(
-      "This list cannot be removed while columns use it: columns on private pages.",
+      "This list can't be removed while columns use it: columns on private pages.",
     );
     expect(errorOf(deleted)).not.toContain(hidden);
   });

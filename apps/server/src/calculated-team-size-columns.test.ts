@@ -219,7 +219,7 @@ describe("a Calculated end date", () => {
     );
 
     // Then it's refused, as it would work from itself
-    refused(changed, `${named(finish.name)} would use itself.`);
+    refused(changed, `${named(finish.name)} can't use itself.`);
   });
 
   it("refuses publishing a draft that, with another editor's published draft, works from itself", async () => {
@@ -271,7 +271,7 @@ describe("a Calculated end date", () => {
     // Then the second is refused, as the end date would work from itself
     expect(published.statusCode, published.body).toBe(409);
     expect(errorOf(published)).toBe(
-      `The column ${finish.name}: ${named(finish.name)} would use itself.`,
+      `The column ${finish.name}: ${named(finish.name)} can't use itself.`,
     );
   });
 });
@@ -438,7 +438,7 @@ describe("a loop brought back", () => {
     // Then it's refused, as the end date would work from itself once live
     expect(approved.statusCode, approved.body).toBe(400);
     expect(errorOf(approved)).toContain(
-      `${named(columns.finish.name)} would use itself.`,
+      `${named(columns.finish.name)} can't use itself.`,
     );
   });
 });
