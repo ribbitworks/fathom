@@ -745,33 +745,6 @@ th.liveColumn {
   );
 }
 
-/* The editor fills its cell exactly, whatever is typed. */
-.recordEditor {
-  box-sizing: border-box;
-  width: calc(100% + 2 * var(--fathom-cell-editor-bleed));
-  height: var(--fathom-cell-editor-height);
-  margin: 0 calc(-1 * var(--fathom-cell-editor-bleed));
-  padding: 3px 7px;
-}
-
-.recordEditor:focus {
-  border-color: var(--mantine-color-sea-filled);
-  outline: none;
-}
-
-/* A picker shows what is chosen until something is typed, in the text's colour, since it is the
-   value, not a hint. */
-.pickerEditor::placeholder {
-  color: inherit;
-  opacity: 1;
-}
-
-/* A value refused, marked in its editor; the problem is named under the row. */
-.recordEditorInvalid,
-.recordEditorInvalid:focus {
-  border-color: var(--mantine-color-error);
-}
-
 /* A value that is wrong, in red in its cell. */
 .recordProblemCell {
   color: var(--mantine-color-error);
@@ -786,24 +759,6 @@ th.liveColumn {
 .timelineEmpty .recordNoneWords {
   position: static;
   transform: none;
-}
-
-/* A number's editor in a unit, with the unit's code after it, filling its cell as other editors do. */
-.recordUnitEditor {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-  margin: 0 calc(-1 * var(--fathom-cell-editor-bleed));
-}
-
-.recordUnitEditor .recordEditor {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-}
-
-.recordUnitCode {
-  color: var(--mantine-color-dimmed);
 }
 
 /* A Name cell's name, then its +1 for the other headings it's under and its column's mark, such as

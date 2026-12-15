@@ -8,11 +8,13 @@ import listClasses from "./lists.module.css";
 import cellClasses from "./cells.module.css";
 import tablePageClasses from "./table-pages.module.css";
 import recordTableClasses from "./record-tables.module.css";
+import cellEditorClasses from "./cell-editors.module.css";
 import changeWordClasses from "./change-words.module.css";
 import timelineClasses from "./timelines.module.css";
 
 export {
   cellClasses,
+  cellEditorClasses,
   changeWordClasses,
   listClasses,
   pageClasses,
