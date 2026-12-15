@@ -109,12 +109,12 @@ describe("people's states", () => {
     const early = await add({ stateId: left });
     expect(early.statusCode).toBe(400);
     expect(errorOf(early)).toBe(
-      "A Left state is for someone whose end date has passed",
+      "A Left state is for someone whose end date has passed.",
     );
     const late = await add({ endDate: "2021-01-01", stateId: hired });
     expect(late.statusCode).toBe(400);
     expect(errorOf(late)).toBe(
-      "This person has left, so choose a state meaning Left",
+      "This person has left, so choose a state that means Left.",
     );
     const hiring = await add({ stateId: open });
     expect(hiring.statusCode).toBe(400);

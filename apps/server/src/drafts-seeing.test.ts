@@ -260,7 +260,7 @@ describe("changing drafts", () => {
     expect(change.statusCode).toBe(409);
     expect(change.json()).toEqual({
       error:
-        "This person's draft removes them; discard the draft to change them",
+        "This person is drafted to be removed. Discard that draft to change their details.",
     });
     for (const [method, url] of [
       ["PATCH", `/api/people/${randomUUID()}`],

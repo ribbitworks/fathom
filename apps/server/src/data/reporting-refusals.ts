@@ -129,7 +129,7 @@ export async function refuseRemovingManagers(
     );
     if (named.length > 0 || drafted.length > 0) {
       throw new ConflictError(
-        "People report, have reported, or are drafted to report to this person, so they cannot be removed",
+        "This person can't be removed while anyone reports, has reported, or is drafted to report to them.",
       );
     }
   }

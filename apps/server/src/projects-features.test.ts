@@ -212,7 +212,7 @@ describe("a feature's projects and proposals", () => {
       projectIds: [project.id],
     });
     expect(response.statusCode).toBe(404);
-    expect(errorOf(response)).toBe("There is no such feature");
+    expect(errorOf(response)).toBe("There is no such feature.");
   });
 
   it("leave a project drafted to be removed as it is, and refuse adding the feature to one", async () => {
@@ -236,7 +236,7 @@ describe("a feature's projects and proposals", () => {
     });
     expect(refused.statusCode).toBe(409);
     expect(errorOf(refused)).toBe(
-      `The project ${added.name} is drafted to be removed, so it can't be changed`,
+      `The project ${added.name} is drafted to be removed, so it can't be changed.`,
     );
   });
 

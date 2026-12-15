@@ -216,7 +216,7 @@ describe("the Position column", () => {
     const response = await add();
     expect(response.statusCode).toBe(403);
     expect(errorOf(response)).toBe(
-      "Every person needs a position, and this role can't see positions",
+      "Every person needs a position, and this role can't see positions.",
     );
   });
 
@@ -418,7 +418,7 @@ describe("changes to positions and states", () => {
     const unseenState = await add();
     expect(unseenState.statusCode).toBe(403);
     expect(errorOf(unseenState)).toBe(
-      "Every planned hire needs a state, and this role can't see hiring states",
+      "Every planned hire needs a state, and this role can't see hiring states.",
     );
     await setVisibility("hiring-states", "general");
     // A hire added while its state could be seen can still be taken back.
@@ -430,7 +430,7 @@ describe("changes to positions and states", () => {
     await setVisibility("positions", "personal");
     const unseenPosition = await add();
     expect(errorOf(unseenPosition)).toBe(
-      "Every planned hire needs a position, and this role can't see positions",
+      "Every planned hire needs a position, and this role can't see positions.",
     );
     const moved = await send(hireEditor, "PATCH", `/api/planned-hires/${id}`, {
       positionId: otherTestPosition,
@@ -481,7 +481,7 @@ describe("changes to positions and states", () => {
     // A draft changing only what the role can't see is no draft to it.
     expect(refused.statusCode).toBe(404);
     expect(errorOf(refused)).toBe(
-      "One of these planned hires has no draft; refresh to see the latest",
+      "A planned hire here no longer has a draft. Refresh to see the latest.",
     );
     const approved = await send(approver, "POST", "/api/drafts/approval", {
       plannedHires: [id],

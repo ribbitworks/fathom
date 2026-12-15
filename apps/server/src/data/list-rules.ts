@@ -25,6 +25,7 @@ import {
   builtInListSchema,
   type Kept,
   keptOf,
+  listNeeds,
   type Meaning,
   meaningName,
   meaningsOf,
@@ -352,12 +353,6 @@ const othersOffer = (
     (other) => other !== id && offers(keptChoice(state, other), kept),
   );
 
-// What a built-in list lacks, in words, once it has no choice for what it keeps.
-const needs = (name: string, kept: Kept) =>
-  kept === "any"
-    ? `${name} needs a choice.`
-    : `${name} needs a choice that means ${meaningName(kept)}.`;
-
 // Refuses a draft of a choice that would leave a built-in list with no choice offered for something
 // it keeps, as the editor sees the list's drafts: retiring, removing, or giving another meaning to
 // the only choice offered for a meaning, or to the last choice offered in Positions.
@@ -392,7 +387,7 @@ function refuseNeeded(
 ): void {
   if (!othersOffer(state, listId, except, kept)) {
     throw new ConflictError(
-      needs(String(draftedList(state, listId)?.name), kept),
+      listNeeds(String(draftedList(state, listId)?.name), kept),
     );
   }
 }

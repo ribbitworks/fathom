@@ -515,7 +515,7 @@ describe("changing an account", () => {
       "GET /api/roles": roleList,
       "GET /api/accounts": accountList,
       "POST /api/accounts/10000000-0000-4000-8000-000000000002/password": () =>
-        Response.json({ error: "There is no such account" }, { status: 404 }),
+        Response.json({ error: "There is no such account." }, { status: 404 }),
     });
     renderApp("/accounts");
     await openAction("Fictional Planner", "Reset password");
@@ -524,7 +524,7 @@ describe("changing an account", () => {
       within(dialog).getByRole("button", { name: "Reset password" }),
     );
     expect((await within(dialog).findByRole("alert")).textContent).toBe(
-      "There is no such account",
+      "There is no such account.",
     );
   });
 

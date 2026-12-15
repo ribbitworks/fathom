@@ -41,8 +41,7 @@ const seesConfigurationAlone: Permission[] = [
   "configuration:edit",
 ];
 
-const patternStart =
-  "Cycles can change only from the start of one of the schedule's cycles";
+const patternStart = "Cycles can change only from a day a cycle starts.";
 const releaseNotOfStream =
   "Choose a first and last cycle of the release's schedule";
 const featureNotOfStream = "Choose a cycle of the feature's schedule";
@@ -51,7 +50,7 @@ const alphaAfterPlan =
 const alphaOffCycles =
   "The release Fictional Alpha would no longer start and end with cycles of its schedule. Change the release first.";
 const clashWithAlpha =
-  "The release Fictional Alpha already includes some of those cycles";
+  "The release Fictional Alpha already includes some of those cycles.";
 
 // Two live streams with cycles in quarters from 2027, the first with the end, releases and features
 // given, live.

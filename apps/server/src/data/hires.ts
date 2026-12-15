@@ -98,9 +98,9 @@ async function idAsChanged(
   };
 }
 
-const noHire = "There is no such planned hire";
+const noHire = "There is no such planned hire.";
 const toBeRemoved =
-  "This planned hire's draft removes it; discard the draft to change it";
+  "This planned hire is drafted to be removed. Discard that draft to change the planned hire.";
 
 // Drafts adding the hires asked for, together in one change, so they are undone together, or none
 // of them when any is refused.
@@ -116,12 +116,12 @@ export async function createHires(
     const tierOf = await readHireTier(transaction, columns);
     if (!seesSensitivity(actor, tierOf("positionId"))) {
       throw new ForbiddenError(
-        "Every planned hire needs a position, and this role can't see positions",
+        "Every planned hire needs a position, and this role can't see positions.",
       );
     }
     if (!seesSensitivity(actor, tierOf("stateId"))) {
       throw new ForbiddenError(
-        "Every planned hire needs a state, and this role can't see hiring states",
+        "Every planned hire needs a state, and this role can't see hiring states.",
       );
     }
     await lockDrafts(transaction);
@@ -290,7 +290,7 @@ export async function updateHire(
 }
 
 const notApproved =
-  "This planned hire's headcount isn't approved yet; move it to an approved state before filling it";
+  "This planned hire isn't approved yet. Move it to an approved state first.";
 
 // The hire asked to be filled, as the actor's draft makes it, with it as it is live: one not drafted
 // to be removed or already filled, with no rejected draft, whose changes a fill would otherwise send
@@ -304,12 +304,12 @@ export async function fillableHire(
   const { before, draft, hire } = await lockDraftedHire(transaction, actor, id);
   if (hire === undefined) {
     throw new ConflictError(
-      "This planned hire's draft removes it; discard the draft to fill it",
+      "This planned hire is drafted to be removed. Discard that draft to fill the planned hire.",
     );
   }
   if (draft?.state === "rejected") {
     throw new ConflictError(
-      "This planned hire has a rejected draft; discard it or send it for approval again before filling it",
+      "This planned hire has a rejected draft. Discard it or send it again first.",
     );
   }
   refuseUnfillable(before, hire);
@@ -500,7 +500,7 @@ export async function discardHireDraftIn(
   requireHiringEdit(actor);
   const { before, draft, hire } = await lockDraftedHire(transaction, actor, id);
   if (draft === undefined) {
-    throw new NotFoundError("This planned hire has no draft");
+    throw new NotFoundError("This planned hire has no draft.");
   }
   const action = actionTo(hire, before);
   const tierOf = await readHireTier(transaction);

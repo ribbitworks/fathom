@@ -4,10 +4,16 @@
 // Part of the data access layer.
 
 import {
+  addDays,
+  builtInColumnNames,
   bySubject,
+  changesNotBefore,
   currentRecordOn,
+  dayInWords,
   defaultLineFrom,
   inForceOn,
+  named,
+  notAfterEnd,
   removedWhenApplied,
 } from "@fathom/shared";
 import {
@@ -33,6 +39,8 @@ export const reportingFields = [
 ] as const;
 
 export const lineFields = new Set(["managerId", "managerFrom"]);
+
+const reportingSince = named(builtInColumnNames.get("managerFrom"));
 
 export const text = (value: unknown) =>
   typeof value === "string" ? value : null;
@@ -295,7 +303,7 @@ export function changedReporting(
     from === null
   ) {
     throw new BadRequestError(
-      "This person has no reporting line to move; choose their manager, or none",
+      `This person has no manager yet. Choose a manager, or leave ${reportingSince} empty.`,
     );
   }
   const newManager =
@@ -325,10 +333,10 @@ export function changedReporting(
 
 // Why someone cannot be named as a manager until marked as one, which takes an approval first.
 export const notMarked = ({ preferredName }: { preferredName: string }) =>
-  `${preferredName} is not a manager yet: check Has reports on their row and have it approved first`;
+  `${preferredName} is not a manager yet. Turn on ${named(builtInColumnNames.get("isManager"))} for ${preferredName}, and get that approved first.`;
 
 // Why someone, or a planned manager, stays a manager while others report to them.
-export const reassignReports = "Reassign direct reports first";
+export const reassignReports = "Reassign direct reports first.";
 
 // Whether a draft's fields change a line: its manager, or the date it runs from.
 export const changesLineFields = (fields: Recorded) =>
@@ -384,12 +392,10 @@ export function lineDayRefusal(
   plansLater: boolean,
 ): string | undefined {
   if (from > today && from !== text(person.startDate) && !plansLater) {
-    return "This role can't plan a change of manager on a later day";
+    return "This role can't plan a change of manager on a later day.";
   }
   const end = text(person.endDate);
-  return end !== null && from > end
-    ? `This person's end date is ${end}. Choose a day by then`
-    : undefined;
+  return end !== null && from > end ? notAfterEnd(end) : undefined;
 }
 
 // Refuses a line that breaks the rules: one starting before the person does, on a day
@@ -424,14 +430,12 @@ export async function checkLine(
       current.fromDate === from &&
       current.managerId === managerId);
   if (!unchanged && start !== null && from < start) {
-    throw new BadRequestError(
-      "A reporting line cannot start before the person's start date",
-    );
+    throw new BadRequestError(changesNotBefore("manager", start));
   }
   const after = unchanged ? lines : withLine(lines, managerId, from, today);
   if (start !== null && after.some(({ fromDate }) => fromDate < start)) {
     throw new BadRequestError(
-      "This person has a reporting line from before that start date",
+      `This person has a manager from before that start date. Change ${reportingSince} first.`,
     );
   }
   if (unchanged) return;
@@ -439,9 +443,7 @@ export async function checkLine(
   if (refused !== undefined) throw new BadRequestError(refused);
   if (current !== undefined) {
     if (managerId !== current.managerId && from < current.fromDate) {
-      throw new BadRequestError(
-        `A new reporting line cannot start before the current one, from ${current.fromDate}`,
-      );
+      throw new BadRequestError(changesNotBefore("manager", current.fromDate));
     }
     const before = lines[lines.indexOf(current) - 1];
     if (
@@ -450,25 +452,25 @@ export async function checkLine(
       from <= before.fromDate
     ) {
       throw new BadRequestError(
-        `This reporting line must start after the one before it, from ${before.fromDate}`,
+        changesNotBefore("manager", addDays(before.fromDate, 1)),
       );
     }
   }
   if (managerId === null) return;
   if (managerId === id) {
-    throw new BadRequestError("Nobody can report to themselves");
+    throw new BadRequestError("Nobody can report to themselves.");
   }
   const manager = (
     known ?? (await readManagers(reader, [managerId], editor, today))
   ).get(managerId);
   if (manager === undefined) {
     throw new BadRequestError(
-      "Choose a manager from People who has been approved",
+      "Choose a manager from People who has been approved.",
     );
   }
   if (manager.removing) {
     throw new BadRequestError(
-      `${manager.preferredName} is drafted to be removed, so cannot be anyone's manager`,
+      `${manager.preferredName} is drafted to be removed, so can't be anyone's manager.`,
     );
   }
   if (!manager.isManager) throw new BadRequestError(notMarked(manager));
@@ -477,7 +479,7 @@ export async function checkLine(
     (manager.endDate !== null && manager.endDate < from)
   ) {
     throw new BadRequestError(
-      `${manager.preferredName} is not employed on ${from}`,
+      `${manager.preferredName} is not employed on ${dayInWords(from)}.`,
     );
   }
 }
@@ -555,7 +557,7 @@ function earlier(
 }
 
 const loopMessage =
-  "That manager reports to this person, directly or through others";
+  "That manager reports to this person, directly or through others.";
 
 // Refuses a manager who reports to the person, directly or through others, on the day the line
 // starts or after, counting every draft as the editor sees them, with the person's own wanted line
@@ -639,20 +641,20 @@ export async function refuseReportsOutside(
   }
   const who =
     editor === undefined
-      ? "People report"
-      : "People report, or are drafted to report,";
+      ? "Someone reports"
+      : "Someone reports, or is drafted to report,";
   for (const { id, person } of dated) {
     const start = text(person.startDate);
     const end = text(person.endDate);
-    const named = froms.get(id) ?? [];
-    if (start !== null && named.some((from) => from < start)) {
+    const reportsFrom = froms.get(id) ?? [];
+    if (start !== null && reportsFrom.some((from) => from < start)) {
       throw new BadRequestError(
-        `${who} to this person from before that start date`,
+        `${who} to this person from before that start date. Change their ${reportingSince} first.`,
       );
     }
-    if (end !== null && named.some((from) => from > end)) {
+    if (end !== null && reportsFrom.some((from) => from > end)) {
       throw new BadRequestError(
-        `${who} to this person from after that end date`,
+        `${who} to this person from after that end date. Change their ${reportingSince} first.`,
       );
     }
   }

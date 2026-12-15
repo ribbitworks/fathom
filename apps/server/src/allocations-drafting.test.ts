@@ -196,7 +196,7 @@ describe("allocating", () => {
       from: month(0),
     });
     expect(response.statusCode).toBe(409);
-    expect(errorOf(response)).toBe("This planned hire can't be allocated yet");
+    expect(errorOf(response)).toBe("This planned hire can't be allocated yet.");
   });
 
   it.each([
@@ -304,7 +304,7 @@ describe("allocating", () => {
       from: month(0),
     });
     expect(response.statusCode).toBe(404);
-    expect(errorOf(response)).toBe("There is no such activity");
+    expect(errorOf(response)).toBe("There is no such activity.");
   });
 
   it("refuses stopping an allocation to an activity someone doesn't have", async () => {

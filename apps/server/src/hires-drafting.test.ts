@@ -579,7 +579,7 @@ describe("the built-in lists", () => {
       );
       expect(response.statusCode).toBe(409);
       expect(errorOf(response)).toBe(
-        "No state means Proposed. Choose one for the hire.",
+        "Hiring states needs a choice that means Proposed. Add one first.",
       );
     } finally {
       await retire(false);

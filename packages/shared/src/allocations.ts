@@ -35,6 +35,9 @@ export type AllocationMonths = z.infer<typeof allocationMonthsSchema>;
 
 // A change to one allocation: a percentage, or none to stop it, from a month, until a month or with
 // no end.
+// A last month before the first, refused under the last month's field.
+export const lastBeforeFirst = "The last month can't be before the first month";
+
 export const allocationChangeSchema = z
   .object({
     personId: z.uuid().optional(),
@@ -55,10 +58,7 @@ export const allocationChangeSchema = z
       (featureId === undefined) !== (activityId === undefined),
     "Choose a feature or an activity",
   )
-  .refine(
-    ({ from, to }) => to === undefined || from <= to,
-    "Choose a last month from the first month on",
-  );
+  .refine(({ from, to }) => to === undefined || from <= to, lastBeforeFirst);
 
 export type AllocationChange = z.infer<typeof allocationChangeSchema>;
 

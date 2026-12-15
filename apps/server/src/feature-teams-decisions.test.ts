@@ -106,7 +106,7 @@ describe("discarding and resubmitting a team's draft", () => {
     const id = await liveTeam();
     const response = await discard(id);
     expect(response.statusCode).toBe(404);
-    expect(errorOf(response)).toBe("This feature team has no draft");
+    expect(errorOf(response)).toBe("This feature team has no draft.");
   });
 
   it("resubmits a rejected draft", async () => {
@@ -319,7 +319,7 @@ describe("approving a team's draft", () => {
     const response = await approve(id);
     expect(response.statusCode).toBe(404);
     expect(errorOf(response)).toBe(
-      "One of these feature teams has no draft; refresh to see the latest",
+      "A feature team here no longer has a draft. Refresh to see the latest.",
     );
   });
 

@@ -395,7 +395,8 @@ export function createAccountAdministration(
         and(eq(recordKeys.kind, "account"), eq(recordKeys.recordId, users.id)),
       )
       .where(eq(users.id, userId));
-    if (user === undefined) throw new NotFoundError("There is no such account");
+    if (user === undefined)
+      throw new NotFoundError("There is no such account.");
     const { roles, defaultRoleId } = await readRoles(reader, userId);
     const { deactivatedAt, createdAt, ...details } = user;
     const shown = roles.map(({ id, name }) => ({ id, name }));
@@ -497,7 +498,7 @@ export function createAccountAdministration(
       // to take the account over.
       if (actor.user.id === userId) {
         throw new ForbiddenError(
-          "This account's own password is changed from its account menu, with the current password",
+          "This account's password can't be reset here. Change it with Change password in the account menu.",
         );
       }
       await readAccount(userId);

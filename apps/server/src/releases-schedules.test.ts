@@ -230,7 +230,7 @@ describe("cycle patterns", () => {
     });
     expect(response.statusCode).toBe(409);
     expect(response.json<{ error: string }>().error).toBe(
-      "Cycles can change only from the start of one of the schedule's cycles",
+      "Cycles can change only from a day a cycle starts.",
     );
   });
 

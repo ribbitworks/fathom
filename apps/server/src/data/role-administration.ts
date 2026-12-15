@@ -107,7 +107,7 @@ export function createRoleAdministration(
 
   async function readRole(reader: Reader, id: string): Promise<RoleSummary> {
     const [role] = await readRoles(reader, id);
-    if (role === undefined) throw new NotFoundError("There is no such role");
+    if (role === undefined) throw new NotFoundError("There is no such role.");
     return role;
   }
 
@@ -191,7 +191,7 @@ export function createRoleAdministration(
           const previous = await readRole(transaction, id);
           if (previous.updatedAt !== updatedAt) {
             throw new ConflictError(
-              "Someone else changed this role after it was opened; close it and open it again",
+              "Someone else changed this role since it opened. Open it again.",
             );
           }
           const granted = permissions.filter(
@@ -221,7 +221,7 @@ export function createRoleAdministration(
           if (withdrawn.length > 0) {
             await keepAccessManaged(
               transaction,
-              "Some active account must keep Edit Administration",
+              "Some active account must keep Edit Administration.",
             );
           }
           await recordEvent(transaction, {

@@ -71,7 +71,7 @@ export async function findRole(
     .select({ id: roleTable.id, name: roleTable.name })
     .from(roleTable)
     .where(eq(roleTable.id, roleId));
-  if (found === undefined) throw new BadRequestError("There is no such role");
+  if (found === undefined) throw new BadRequestError("There is no such role.");
   return found;
 }
 

@@ -149,7 +149,7 @@ function outsideOf(
   return undefined;
 }
 
-const changedTwice = "Each allocation can change only once in a save";
+const changedTwice = "Each allocation can change only once in a save.";
 
 // Whose allocation to which work a change is, so two changes to one are found before either has an
 // ID, such as two to an allocation not yet made.
@@ -188,14 +188,14 @@ function approvingRefusal(
 
 function outsideInWords(outside: Outside, person: boolean): string {
   if ("after" in outside) {
-    return `runs past their last month, ${outside.after}`;
+    return `runs past their last month, ${monthInWords(outside.after)}`;
   }
   return person
-    ? `starts before their first month, ${outside.before}`
+    ? `starts before their first month, ${monthInWords(outside.before)}`
     : `starts before ${monthInWords(outside.before)}, the month they're expected`;
 }
 
-const notAllocatedYet = "This planned hire can't be allocated yet";
+const notAllocatedYet = "This planned hire can't be allocated yet.";
 const chooseSomeone = "Choose someone from People";
 
 async function employmentOf(
@@ -575,7 +575,7 @@ function checkWork(state: RecordsState, work: Work): void {
     );
   }
   if (!stateOf(state, type).live.has(id)) {
-    throw new NotFoundError(`There is no such ${type}`);
+    throw new NotFoundError(`There is no such ${type}.`);
   }
 }
 

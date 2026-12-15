@@ -287,6 +287,6 @@ describe("recording an export of a private page", () => {
       details: ["hiringPlan"],
     });
     expect(details.statusCode).toBe(400);
-    expect(errorOf(details)).toBe("This table's rows don't hold that detail");
+    expect(errorOf(details)).toBe("This table's rows don't hold that detail.");
   });
 });

@@ -71,7 +71,7 @@ import {
 } from "./person-checks.ts";
 
 const toBeRemoved =
-  "This person's draft removes them; discard the draft to change them";
+  "This person is drafted to be removed. Discard that draft to change their details.";
 
 // Drafts adding people, all saved together, and returns them with the change set they were saved
 // in.
@@ -113,7 +113,7 @@ export async function draftNewPeople(
   const columns = await columnsWithAdded(transaction, actor.user.id, true);
   if (!seesSensitivity(actor, columns.positionTier)) {
     throw new ForbiddenError(
-      "Every person needs a position, and this role can't see positions",
+      "Every person needs a position, and this role can't see positions.",
     );
   }
   const known = await choicesAskedFor(transaction, actor.user.id, requests);
@@ -302,6 +302,7 @@ export async function draftPersonChange(
       added: before === undefined,
       current: await currentDays(transaction, id, today),
       dated: datedDayFieldsOf(columns),
+      columns,
     },
     today,
   );

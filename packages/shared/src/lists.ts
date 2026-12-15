@@ -227,6 +227,12 @@ export const meaningsOf = (
 // and a list someone defined, nothing.
 export type Kept = Meaning | "any";
 
+// What a built-in list lacks, in words, once it has no choice for what it keeps.
+export const listNeeds = (name: string, kept: Kept): string =>
+  kept === "any"
+    ? `${name} needs a choice.`
+    : `${name} needs a choice that means ${meaningName(kept)}.`;
+
 export const keptOf = (
   builtIn: BuiltInList | null | undefined,
 ): readonly Kept[] => {

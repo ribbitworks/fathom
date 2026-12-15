@@ -134,7 +134,7 @@ export async function checkHireRemoval(
 ): Promise<Change[]> {
   if (typeof hire.filledBy === "string") {
     throw new ConflictError(
-      "A filled hire is kept; give its person an end date instead",
+      "A filled hire is kept. Give its person an end date instead.",
     );
   }
   if (await movedByFill(transaction, actor, live, hire)) {
@@ -159,7 +159,7 @@ export async function checkHireRemoval(
   return made;
 }
 
-const filledAlready = "This planned hire is already filled";
+const filledAlready = "This planned hire is already filled.";
 
 // Refuses filling a planned hire, as it is live and as the change starts from: one only drafted to
 // be added, already filled, or whose draft changes its manager.
@@ -169,7 +169,7 @@ export function refuseUnfillable(
 ): void {
   if (live === undefined) {
     throw new ConflictError(
-      "This planned hire is only drafted to be added; approve it before filling it",
+      "This planned hire is only drafted to be added. Approve it before filling it.",
     );
   }
   if (!unfilled(hire)) throw new ConflictError(filledAlready);
@@ -196,7 +196,7 @@ export async function refuseFiller(
   refuseHidden(actor, person, today);
   const name = String(person.preferredName);
   if (typeof person.endDate === "string" && person.endDate < today) {
-    throw new ConflictError(`${name} has left, so can't fill a planned hire`);
+    throw new ConflictError(`${name} has left, so can't fill a planned hire.`);
   }
   if (
     await hireDraftsNaming(transaction, "filledBy", [person.id], editor, {
@@ -215,7 +215,7 @@ export async function refuseFiller(
     .limit(1);
   if (filled !== undefined) {
     throw new ConflictError(
-      `${name} is already filling a planned hire and hasn't started it yet`,
+      `${name} is already filling a planned hire and hasn't started yet.`,
     );
   }
 }

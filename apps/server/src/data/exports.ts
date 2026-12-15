@@ -40,7 +40,8 @@ import { checkedPage, seenColumns } from "./private-page-reads.ts";
 import { columnClasses } from "./values.ts";
 
 // Said when an export names the hiring plan to a role it isn't sent to.
-const unseenPlan = "This file holds the hiring plan, which this role can't see";
+const unseenPlan =
+  "This file holds the hiring plan, which this role can't see.";
 
 // Said when the page names a column the server no longer has, such as one removed since it opened,
 // whose class can't be checked.
@@ -49,7 +50,7 @@ const changedColumns =
 
 // Said when an export names a detail its table's rows don't hold, such as any for a table whose rows
 // hold nothing apart from their columns.
-const noDetails = "This table's rows don't hold that detail";
+const noDetails = "This table's rows don't hold that detail.";
 
 // An export of a table whose columns' classes are fixed. Everyone the table is shown to sees all its
 // columns, as they hold only the classes it shows that reader, so it is recorded but never refused
@@ -94,7 +95,7 @@ function requireHeldSeen(actor: Actor, held: ClassifiedColumns): void {
   if (unseen !== undefined) {
     throw new ForbiddenError(
       // eslint-disable-next-line security/detect-object-injection
-      `This file holds ${classNames[unseen]} data, which this role can't see`,
+      `This file holds ${classNames[unseen]} data, which this role can't see.`,
     );
   }
 }

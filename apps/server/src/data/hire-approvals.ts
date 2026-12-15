@@ -76,7 +76,7 @@ import {
 } from "./hire-checks.ts";
 
 const noDraft =
-  "One of these planned hires has no draft; refresh to see the latest";
+  "A planned hire here no longer has a draft. Refresh to see the latest.";
 
 // Checks the actor may approve or reject the drafts of the hires asked for, and reads them with the
 // hires as they are live. Only those who see the hiring plan see hires' drafts, so for anyone else
@@ -146,7 +146,7 @@ export async function approveHiresIn(
     ))
   ) {
     throw new ConflictError(
-      "A planned hire's draft no longer fits the columns; change it, then approve it",
+      "A planned hire's draft no longer fits the columns. Change it, then approve it.",
     );
   }
   const made: Change[] = [];

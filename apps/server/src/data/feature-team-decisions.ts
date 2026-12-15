@@ -153,7 +153,7 @@ async function seenTeams(
   const found = await readTeamDrafts(transaction, ids);
   if (found.size !== ids.length) {
     throw new NotFoundError(
-      "One of these feature teams has no draft; refresh to see the latest",
+      "A feature team here no longer has a draft. Refresh to see the latest.",
     );
   }
   const live = (await readLiveTeams(transaction, today, { ids })).teams;
