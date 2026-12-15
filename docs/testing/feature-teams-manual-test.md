@@ -15,7 +15,8 @@ Verifies feature teams on the **Org chart** page:
 
 - How each team is drawn under its lead, and a team's panel.
 - What a reader who may not change teams sees: no change buttons and no **New feature team**.
-- Proposing a lead, adding a team and removing one, as drafts, with their marks on the chart and in the panel.
+- Proposing a lead and adding a team, as drafts, with their marks on the chart and in the panel.
+- Removing a team: refused while a feature uses it, and taking back a team just added.
 - Planned hires on a team, from their allocations, and as its lead, chosen in a team's panel.
 - Changing teams from another date.
 - Approving a team's draft on the Drafts page.
@@ -58,7 +59,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `0FC9` Choose **Feature teams** in the teams switch.
   - **Expected:**
     - The chart is drawn again with the feature teams side by side.
-    - 'Mobile apps' is on the card of 'Sharda Varrier'.
+    - 'Mobile apps' is on the card of 'Atmananda Ganaka'.
     - 'Payments core' is on the card of 'Gilda Effertz'.
     - 'Search and discovery' is on the card of 'Lorenza Thiel'.
     - A yellow dot is before 'Search and discovery' on that card.
@@ -152,7 +153,9 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `5C99` Run [Submit](manual-test-basics.md#submit).
-  - **Expected:** The Private button is gone.
+  - **Expected:**
+    - A notification says "Submitted 1 change. 2 wait for drafts by Engineering Operations Manager and Engineering Director."
+    - The Private button reads **Private (2)**.
   - **Notes:**
 
 ### FT-03: A Workforce Administrator Adds and Removes
@@ -191,19 +194,25 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The team panel is titled 'Data pipeline'.
   - **Notes:**
 
-- [ ] `3A39` Select **Remove feature team**, under the **Members** section.
+- [ ] `473A` Select **Remove feature team**, under the **Members** section.
   - **Expected:**
-    - The panel's title is a hollow violet dot, then 'Data pipeline'.
-    - No row has a change button.
-    - **Discard private change** is under the **Members** section.
-    - **Remove feature team** is gone.
+    - A notification says "The feature Timesheet Sync uses this feature team, so this feature team can't be removed while it does."
+    - The panel's title, 'Data pipeline', has no dot.
+    - **Remove feature team** is still there.
   - **Notes:**
 
-- [ ] `9CE3` Select **Discard private change**.
+- [ ] `CF25` Select the Feature teams button, then `Fictional data team`.
   - **Expected:**
-    - The panel's title, 'Data pipeline', has no dot.
-    - **Remove feature team** is back.
-    - **Discard private change** is gone.
+    - The panel's title is a hollow violet dot, then `Fictional data team`.
+    - **Members** reads "None".
+    - **Discard private change** and **Remove feature team** are under the **Members** section.
+  - **Notes:**
+
+- [ ] `B569` Select **Remove feature team**.
+  - **Expected:**
+    - The team panel closes.
+    - No card on the chart names `Fictional data team`.
+    - The Feature teams button's list doesn't offer `Fictional data team`.
   - **Notes:**
 
 **Afterwards:** Run Discard the Private Changes.
@@ -297,17 +306,17 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `1C5A` Look at the row between the page's heading and the chart.
   - **Expected:**
-    - A **Date** box shows today's date, written as year, month and day, such as "2026-11-11".
-    - Beside it are a left arrow, a timeline marked with one month in each year, such as "Nov 2024" and "Nov 2025", a right arrow and a **Today** button.
+    - A **Date** box shows today's date, written as year, month and day, such as "2026-12-14".
+    - Beside it are a left arrow, a timeline marked with January of each year, such as "Jan 2026" and "Jan 2027", a right arrow and a **Today** button.
   - **Notes:**
 
-- [ ] `E122` Clear the **Date** box, and type the first day of the month seven months before the current one, as digits alone, such as `20260401` on a seed restored on 15 November 2026.
+- [ ] `E122` Clear the **Date** box, and type the first day of the month seven months before the current one, as digits alone, such as `20260501` on a seed restored on 14 December 2026.
   - **Expected:**
     - The **Date** box shows the date typed.
     - 'Data pipeline' is on the card of 'Carmine Labadie'.
   - **Notes:**
 
-- [ ] `9C4A` Clear the **Date** box, and type the first day of the month five months before the current one, as digits alone, such as `20260601` on a seed restored on 15 November 2026.
+- [ ] `9C4A` Clear the **Date** box, and type the first day of the month five months before the current one, as digits alone, such as `20260701` on a seed restored on 14 December 2026.
   - **Expected:**
     - The **Date** box shows the date typed.
     - The card of 'Aymon Garcia' is under 'Mobile apps'.
@@ -360,7 +369,7 @@ Proved by automated tests in `apps/web/src/org-chart-page-feature-team-changes.t
 - [ ] `F487` Select **Today**.
   - **Expected:**
     - **Feature lead** still reads 'Branson O'Keefe', after a hollow violet dot.
-    - After his name, in grey, "from" and the first day of next month, such as "from Dec 1, 2026".
+    - After his name, in grey, "from" and the first day of next month, such as "from Jan 1, 2027".
   - **Notes:**
 
 - [ ] `77F1` Select **Discard private change**, under the **Members** section.
@@ -395,8 +404,7 @@ Covered by [FT-13](#ft-13-people-grouped-by-feature-teams).
   - **Expected:**
     - The button reads **Group by: Feature teams**.
     - The group headings name the feature teams in order of name, from "Data pipeline" to "Search", then "No feature team".
-    - Each heading shows how many people and planned hires are under it, such as "4 people".
-    - The "Field tools" heading reads a number of people, then ", 1 planned hire".
+    - Each heading shows how many people and planned hires are under it, such as "15 people".
   - **Notes:**
 
 - [ ] `DC77` Search for `Carson`.
@@ -420,8 +428,8 @@ Covered by [FT-13](#ft-13-people-grouped-by-feature-teams).
 
 - [ ] `30E0` Search for `REQ-2053`.
   - **Expected:**
-    - One row shows, 'Data engineer', under "Field tools".
-    - Its **Feature teams** cell reads 'Field tools'.
+    - One row shows, 'Data engineer', under "No feature team".
+    - Its **Feature teams** cell is empty.
   - **Notes:**
 
 **Afterwards:** Open the Views menu and select **Clear view**.
@@ -434,22 +442,23 @@ Covered by [FT-13](#ft-13-people-grouped-by-feature-teams).
 
 - [ ] `7464` Type `Data engineer` in the finder, and select the one planned hire it offers.
   - **Expected:**
-    - The chart centres on a card with a grey dashed edge, under the card that names 'Field tools'.
+    - The chart centres on a card with a dashed edge, at the top of 'Field tools' as its lead.
     - It reads 'Data engineer', then 'Software Engineer'.
-    - Under them, a grey box reads "Planned, expected" and the name of last month, such as "Planned, expected Oct 2026".
-    - It is the last card under 'Field tools', after the people.
+    - Under them, a grey box reads "Planned, expected" and the name of last month, such as "Planned, expected Nov 2026".
+    - Under that, a small square in the team's colour and 'Field tools', then "Hide" and a number of members.
+    - The team's people are under it.
   - **Notes:**
 
 - [ ] `ABCE` Select the Feature teams button, then 'Field tools'.
   - **Expected:**
     - The team panel opens, titled 'Field tools'.
     - **Feature lead** reads 'Data engineer', then "#HIRE-" and a number.
-    - Under them, in small grey text, it reads "Expected" and the name of last month, such as "Expected Oct 2026".
+    - Under them, in small grey text, it reads "Expected" and the name of last month, such as "Expected Nov 2026".
     - **Members** lists people by name, and not 'Data engineer'.
     - No grey box reads "Planned".
   - **Notes:**
 
-- [ ] `B55C` Clear the **Date** box, and type the first day of the month three months after the current one, as digits alone, such as `20270201` on a seed restored on 26 November 2026.
+- [ ] `B55C` Clear the **Date** box, and type the first day of the month three months after the current one, as digits alone, such as `20270301` on a seed restored on 14 December 2026.
   - **Expected:**
     - The **Date** box shows the date typed.
     - The team panel still shows 'Field tools'.
@@ -461,22 +470,22 @@ Covered by [FT-13](#ft-13-people-grouped-by-feature-teams).
     - Under them, in small grey text, it reads "No target date".
   - **Notes:**
 
-- [ ] `131A` Read the **Members** and **Planned hires** rows of the team panel.
-  - **Expected:**
-    - **Members** lists people by name alone.
-    - **Planned hires** lists 'Data engineer' first, then "Engineering Manager, TBD-" and the same number.
-    - Each is followed by "#HIRE-" and a number, with a small grey line under it: "Expected" and the name of last month, then "No target date".
-    - "Engineering Manager, TBD-" and its number are in grey italics; 'Data engineer' is not.
-    - No grey box reads "Planned".
-  - **Notes:**
-
 - [ ] `0C0A` Close the team panel, and find the card that names 'Field tools'.
   - **Expected:**
     - The card has a grey dashed edge.
     - It reads "Engineering Manager, TBD-" and the number, in grey italics, with no position under it.
     - Under them, in order: a grey box reading "Planned, no target date"; a small square in the team's colour and 'Field tools'; then "Hide" and a number of members.
     - Nothing on the card overlaps the cards under it.
-    - The cards under it include the people and 'Data engineer'.
+    - The cards under it are the team's people; none reads 'Data engineer'.
+  - **Notes:**
+
+- [ ] `E261` Select the Feature teams button, then 'Payments core'.
+  - **Expected:**
+    - The **Date** box still shows the date typed at `B55C`.
+    - **Members** lists people by name alone.
+    - **Planned hires** lists 'Payments tester', then "#HIRE-" and a number.
+    - Under it, in small grey text, it reads "Expected" and a month, such as "Expected Mar 2027".
+    - No grey box reads "Planned".
   - **Notes:**
 
 **Afterwards:** Select **Today**.
@@ -493,9 +502,9 @@ Covered by [FT-13](#ft-13-people-grouped-by-feature-teams).
 
 - [ ] `C0F4` Select the change button in the **Feature lead** row, and type `SDET`.
   - **Expected:**
-    - The list shows people first, then planned hires.
-    - "SDET, TBD-" and a number is listed after the people, in grey italics, with "No target date" in grey under it.
-    - 'SDET, REQ-2042' is greyed out, with "Can't lead before" and a month in grey under it.
+    - The list shows planned hires first, then people.
+    - 'SDET, REQ-2042' is first, greyed out, with "Can't lead before" and a month in grey under it, such as "Can't lead before Feb 2027".
+    - "SDET, TBD-" and a number is next, in grey italics, with "No target date" in grey under it.
   - **Notes:**
 
 - [ ] `2D6E` Choose "SDET, TBD-" and its number.
