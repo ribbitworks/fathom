@@ -172,7 +172,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `95E1` Select **Discard**.
   - **Expected:**
     - The dialog closes.
-    - A red notification reads "Other drafts use this choice. Discard or change them first."
+    - A red notification reads "Other drafts use this choice, so this choice can't be discarded until they no longer do."
     - 'Rust' still has a yellow dot in its slot.
   - **Notes:**
 

@@ -64,6 +64,8 @@ const duplicateView = "Another view has that name";
 export const notYours =
   "Only the view's maker, or a role that shares views on its table, can change it.";
 export const notSharer = "This role can't share views on this table.";
+export const notMaker =
+  "Only the view's maker can share it or stop sharing it.";
 export const notSharedViewMaker =
   "This role can't save shared views on this table.";
 const hiddenColumns = "Choose only columns this role can see";
@@ -570,7 +572,9 @@ export async function updateView(
         change.scope !== before.scope &&
         !mayShare(actor, name, before.createdBy)
       ) {
-        throw new ForbiddenError(notSharer);
+        throw new ForbiddenError(
+          makesSharedViews(actor, name) ? notMaker : notSharer,
+        );
       }
       const today = await readToday(transaction);
       if (change.definition !== undefined) {

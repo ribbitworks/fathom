@@ -385,7 +385,7 @@ async function approvePeopleIn(
       !fitsColumns(columns, listOf, person, requiredOf(author, columns))
     ) {
       throw new ConflictError(
-        `The draft of ${String(person.preferredName)} no longer matches its columns. Change the draft, then approve it.`,
+        `The draft of ${String(person.preferredName)} no longer matches People's columns. Change the draft, then approve it.`,
       );
     }
   }

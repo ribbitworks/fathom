@@ -720,7 +720,7 @@ export async function moveChoice(
     const at = after === null ? 0 : others.indexOf(after) + 1;
     if (after !== null && at === 0) {
       throw new BadRequestError(
-        "The choice before it must be in the same list.",
+        "Choices can only follow choices in the same list.",
       );
     }
     const wanted = [...others.slice(0, at), id, ...others.slice(at)];

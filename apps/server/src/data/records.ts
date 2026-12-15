@@ -132,7 +132,8 @@ export const isRecordType = (type: string): type is RecordType =>
 
 export const noRecord = "This was removed. Refresh to see the latest.";
 export const noDraft = "There is no such draft";
-export const gone = "A draft here was removed. Refresh to see the latest.";
+export const gone =
+  "A draft here was decided or discarded since. Refresh to see the latest.";
 
 // The table's id column, which every kind's table has.
 export const idOf = (table: PgTable) =>
@@ -208,10 +209,12 @@ export async function refuseRemovingNamed(
   const naming = await namingRecord(reader, named, ids, actor.user.id);
   if (naming !== undefined) {
     const { kind, state, id } = naming;
+    const subject = subjectFor(kind, state, id, actor);
+    // The kind of record removed is one of the two named above.
+    // eslint-disable-next-line security/detect-object-injection
+    const removed = removedWords[named];
     throw new ConflictError(
-      // The kind of record removed is one of the two named above.
-      // eslint-disable-next-line security/detect-object-injection
-      `${capitalized(subjectFor(kind, state, id, actor))} uses ${removedWords[named]}. Change it first.`,
+      `${capitalized(subject)} uses ${removed}, so ${removed} can't be removed until ${subject} changes.`,
     );
   }
 }

@@ -423,7 +423,7 @@ describe("undoing the discard of a draft two people changed", () => {
       const own = await send(maker, "POST", "/api/drafts/approval", approval);
       expect(own.statusCode, own.body).toBe(403);
       expect(errorOf(own)).toBe(
-        "This account changed these drafts, so another approver must approve them.",
+        "This account changed a draft here, so another approver must approve it.",
       );
     },
   );

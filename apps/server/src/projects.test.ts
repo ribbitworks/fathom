@@ -333,7 +333,7 @@ describe("projects", () => {
     });
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      `This links to the customer ${customer.name}, which is drafted to be removed; discard that draft first`,
+      `This links to the customer ${customer.name}, which is drafted to be removed. Discard that draft first.`,
     );
   });
 

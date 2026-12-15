@@ -56,6 +56,7 @@ import {
 import { checkOwnedDraft, checkProposalDraft } from "./projects.ts";
 import { askedOfDraft, checkDraftValues } from "./person-fields.ts";
 import { refuseChangingFill, refuseChangingFilled } from "./hire-checks.ts";
+import { MisfitError } from "./misfit-error.ts";
 import { recordMisfit } from "./record-drafting.ts";
 import { stateOf, versionOf } from "./record-state.ts";
 import { readToday } from "./settings.ts";
@@ -89,7 +90,7 @@ interface Checking {
 // A refusal with no reason a fresh change gets.
 class NoLongerFits extends ConflictError {
   constructor() {
-    super("Changed by someone else since. Change or discard this change.");
+    super("No longer fits the data");
   }
 }
 
@@ -570,8 +571,8 @@ export async function refuseMisfits(
             : `${named}: ${error.message}`,
         );
       }
-      throw new ConflictError(
-        `The change to ${subject} conflicts with changes made since. Change or discard that change, then submit again.`,
+      throw new MisfitError(
+        `The change to ${subject} conflicts with changes made since.`,
       );
     }
   }

@@ -218,3 +218,24 @@ describe.each([
     expect(kept).not.toContain(asked[0]);
   });
 });
+
+describe("adding an activity to a project that was removed", () => {
+  it("is refused, saying to refresh", async () => {
+    // Given a project that no longer exists
+    const projectId = randomUUID();
+
+    // When an activity is added to it
+    const response = await send(
+      "POST",
+      "/api/activities",
+      { records: [{ name: unique("Fictional Orphan"), projectId }] },
+      { publish: false },
+    );
+
+    // Then it is refused
+    expect(response.statusCode).toBe(404);
+    expect(errorOf(response)).toBe(
+      "Something this links to was removed. Refresh to see the latest.",
+    );
+  });
+});

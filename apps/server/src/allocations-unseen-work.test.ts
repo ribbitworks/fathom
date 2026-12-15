@@ -275,7 +275,7 @@ describe("allocations to an activity a role can't read", () => {
     );
     expect(unseen.statusCode).toBe(409);
     expect(errorOf(unseen)).toBe(
-      "This links to an activity, which is drafted to be removed; discard that draft first",
+      "This links to an activity, which is drafted to be removed. Discard that draft first.",
     );
     const seen = await change(
       request,

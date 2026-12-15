@@ -243,7 +243,7 @@ describe("publishing and discarding chosen changes", () => {
     expect(refused.statusCode).toBe(403);
     expect(refused.json()).toEqual({
       error:
-        "This account changed these drafts, so another approver must approve them.",
+        "This account changed a draft here, so another approver must approve it.",
     });
   });
 
