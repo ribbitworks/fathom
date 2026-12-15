@@ -6,7 +6,7 @@ Only a role with **Edit** on **Administration**, such as the Administrator, chan
 
 ## What to Know First
 
-- **Time zone:** Fathom's time zone decides which day is today, for everyone. That's the day a change takes effect when none is given, and it decides who still works here. Times on screen still follow each person's own settings.
+- **Time zone:** sets which day is today, such as when a change takes effect. Today is the same for everyone, and decides who still works here. Times on screen still follow each person's own settings.
 - **Password requirements:** the rules for the passwords people choose.
 - **Generated passwords:** the passwords Fathom makes itself, such as for a new account.
 - **No drafts:** a change here takes effect straight away, for everyone, without approval. Each change is recorded in the access history.
