@@ -53,7 +53,7 @@ let database: TestDatabase;
 let pool: ReturnType<typeof createPool>;
 let connection: Database;
 let owner: string;
-const teamIds = [randomUUID(), randomUUID(), randomUUID()];
+const teamIds = Array.from({ length: 8 }, () => randomUUID());
 
 beforeAll(async () => {
   database = await startTestDatabase();
@@ -250,7 +250,7 @@ describe("seeding projects", () => {
     expect(await choiceOf(migration?.sizeId)).toMatchObject({ label: "XL" });
     expect(await choiceOf(migration?.riskId)).toMatchObject({ label: "High" });
     expect(migration).toMatchObject({
-      featureTeamId: teamIds[1],
+      featureTeamId: teamIds[5],
       neededBy: "2027-01",
     });
     const [warranty] = await connection
@@ -259,7 +259,7 @@ describe("seeding projects", () => {
       .where(
         eq(activities.id, activityId("transit-displays", "warranty-support")),
       );
-    expect(warranty).toEqual({ featureTeamId: null });
+    expect(warranty).toEqual({ featureTeamId: teamIds[7] });
   });
 });
 

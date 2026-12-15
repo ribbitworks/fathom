@@ -25,6 +25,9 @@ import { featureId } from "./projects.ts";
 import {
   currentWork,
   earlierWork,
+  leadShare,
+  teamOf,
+  teamOfOne,
   workIds,
   workloadPeople,
   workloadRows,
@@ -128,7 +131,7 @@ describe("the workload", () => {
       over: totals.filter((total) => total > 100).length,
       under: totals.filter((total) => total > 0 && total < 100).length,
       none: totals.filter((total) => total === 0).length,
-    }).toEqual({ full: 86, over: 10, under: 10, none: 12 });
+    }).toEqual({ full: 88, over: 9, under: 9, none: 12 });
     const percentages = new Set(
       rows.flatMap(({ months }) => Object.values(months)),
     );
@@ -266,5 +269,86 @@ describe("what Overview counts on the seed day", () => {
           endDate <= addDays(referenceDate, 30),
       ),
     ).toHaveLength(1);
+  });
+});
+
+describe("feature teams on the seed day", () => {
+  // Each allocation this month, by the name of the feature team its work belongs to, if any.
+  const items = [...currentWork, ...earlierWork];
+  const teamOfWork = new Map(
+    items.map((item) => [workOf(workIds(item)), teamOf(item)]),
+  );
+  const teamName = (team: number | null | undefined) =>
+    team === null || team === undefined
+      ? undefined
+      : organization.featureTeams.at(team)?.name;
+  const thisMonth = [...seeded, ...rows].flatMap((allocation) => {
+    const percentage = percentageIn(allocation.months, month) ?? 0;
+    return allocation.personId === null || percentage === 0
+      ? []
+      : [
+          {
+            personId: allocation.personId,
+            team: teamName(teamOfWork.get(workOf(allocation))),
+            percentage,
+          },
+        ];
+  });
+  const teamsOf = (personId: string) =>
+    new Set(
+      thisMonth
+        .filter((allocation) => allocation.personId === personId)
+        .map(({ team }) => team),
+    );
+
+  it("puts most people on one team's work, and a few across two", () => {
+    const people = [...new Set(thisMonth.map(({ personId }) => personId))];
+    expect({
+      one: people.filter((id) => teamsOf(id).size === 1).length,
+      two: people.filter((id) => teamsOf(id).size === 2).length,
+    }).toEqual({ one: 99, two: 13 });
+  });
+
+  it("gives most leads a share of their team's work, one leading from outside with none", () => {
+    expect(
+      Object.fromEntries(
+        organization.featureTeams.flatMap(({ name, leadId }) =>
+          leadId === null
+            ? []
+            : [
+                [
+                  name,
+                  thisMonth
+                    .filter(
+                      (allocation) =>
+                        allocation.personId === leadId &&
+                        allocation.team === name,
+                    )
+                    .reduce((total, { percentage }) => total + percentage, 0),
+                ],
+              ],
+        ),
+      ),
+    ).toEqual({
+      "Payments core": 100,
+      Search: 0,
+      "Mobile apps": leadShare,
+      "Field tools": leadShare,
+      "Data pipeline": leadShare,
+      Identity: leadShare,
+      Integrations: leadShare,
+    });
+  });
+
+  it("has a team of one, with no lead", () => {
+    const alone = organization.featureTeams.at(teamOfOne);
+    expect(alone?.leadId).toBeNull();
+    expect(
+      new Set(
+        thisMonth
+          .filter(({ team }) => team === alone?.name)
+          .map(({ personId }) => personId),
+      ).size,
+    ).toBe(1);
   });
 });
