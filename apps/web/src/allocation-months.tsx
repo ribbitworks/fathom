@@ -259,7 +259,8 @@ export function AllocationLines({
                 className={[
                   styles.name,
                   // Each part that cuts the line short gives its dot room to hang back.
-                  warns === undefined ? partLineClass : styles.warned,
+                  partLineClass,
+                  warns === undefined ? "" : styles.warned,
                   inLiveRow !== true &&
                   besideLive(show) &&
                   viewedDraft(rename, show).draft !== undefined
