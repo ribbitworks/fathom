@@ -4,6 +4,10 @@
     "rootDir": ".",
     "outDir": "build"
   },
-  "include": ["vite.config.ts", "playwright.config.ts"],
+  "include": [
+    "vite.config.ts",
+    "playwright.config.ts",
+    "playwright.presentation.config.ts"
+  ],
   "references": [{ "path": "./src" }, { "path": "./e2e" }]
 }

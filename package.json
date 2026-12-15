@@ -54,6 +54,7 @@
     "admin:create": "bash scripts/create-administrator.sh",
     "files:space": "bash scripts/file-space.sh",
     "test:ui": "bash scripts/test-ui.sh",
+    "presentation:screens": "bash scripts/presentation-screens.sh",
     "test:containers": "node --test --test-timeout=1800000 \"scripts/container-tests/*.test.mjs\"",
     "typecheck": "tsc --build",
     "build": "pnpm --filter @fathom/web build"
