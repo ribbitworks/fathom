@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/org-chart*", "apps/web/src/people-grid.tsx", "apps/web/src/feature-team*", "apps/web/src/choice-picker.tsx", "apps/server/src/data/feature-teams.ts", "apps/server/src/data/feature-team-days.ts", "apps/server/src/data/feature-team-rules.ts", "apps/server/src/data/feature-team-memberships.ts", "apps/server/src/data/feature-team-sight.ts", "apps/server/src/data/feature-team-reads.ts", "apps/server/src/data/feature-team-records.ts", "apps/server/src/data/feature-team-decisions.ts", "apps/server/src/data/feature-team-undo.ts", "apps/server/src/data/feature-team-removals.ts", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/org-chart.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Feature Teams
@@ -78,7 +78,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
       - **Colour**, reading "None".
     - A **Members** section has two rows:
       - **Feature lead**, reading "None".
-      - **Members**, listing 'Bilwa Iyer', 'Fulcran Deschamps', 'Gloria Armas Guardado', 'Polly Smith', 'Thad Heidenreich' and 'Valéry Caron'.
+      - **Members**, listing 'Fulcran Deschamps' alone.
     - No row has a change button.
     - There are no buttons under the **Members** section.
   - **Notes:**
@@ -89,7 +89,8 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - **Name** has a yellow dot before 'Search and discovery'.
     - Under it, a green dot is before 'Search'.
     - **Feature lead** reads 'Lorenza Thiel'.
-    - **Members** lists 'Lorenza Thiel', 'Nicole Grüner', 'Yara Habel' and '杨治涛'.
+    - **Members** lists 'Valéry Caron' and 'Yara Habel', among others.
+    - **Members** does not list 'Lorenza Thiel'.
   - **Notes:**
 
 - [ ] `B796` Choose **Reporting teams** in the teams switch.
@@ -304,8 +305,8 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The **Date** box shows the date typed.
     - 'Data pipeline' is on the card of 'Carmine Labadie'.
-    - The card of 'Maribel Dare' is under 'Identity'.
-    - No card of 'Maribel Dare' is under 'Integrations'.
+    - The card of 'Aymon Garcia' is under 'Mobile apps'.
+    - No card of 'Aymon Garcia' is under 'Integrations'.
   - **Notes:**
 
 - [ ] `E48C` Drag the timeline's handle well to the left, and let go.
@@ -393,17 +394,17 @@ Covered by [FT-13](#ft-13-people-grouped-by-feature-teams).
     - The "Field tools" heading reads a number of people, then ", 1 planned hire".
   - **Notes:**
 
-- [ ] `DC77` Search for `Lorenza`.
+- [ ] `DC77` Search for `Carson`.
   - **Expected:**
-    - 'Lorenza Thiel' shows under "Payments core" and again under "Search".
+    - 'Carson Mills' shows under "Integrations" and again under "Payments core".
     - Each of the two rows has a dimmed "+1" after the name.
     - A **Feature teams** column follows the **Reporting team** column.
-    - Its cells read "Payments core, Search", each name after a small square in its team's colour.
+    - Its cells read "Integrations, Payments core", each name after a small square in its team's colour.
     - Pointed at, a **Feature teams** cell shows no pencil.
   - **Notes:**
 
 - [ ] `E9DE` Point at the "+1" in the row under "Payments core".
-  - **Expected:** A tip reads "Also under Search".
+  - **Expected:** A tip reads "Also under Integrations".
   - **Notes:**
 
 - [ ] `7128` Search for `Backend engineer 1`.

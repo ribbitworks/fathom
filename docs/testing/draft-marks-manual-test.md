@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/standards/ui-conventions.md", "docs/design/visual-design.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Draft Marks
@@ -143,11 +143,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `2B1C` Choose **Feature teams** in the teams switch.
-  - **Expected:**
-    - On the card of 'Search and discovery', a yellow dot before the team's name, under its lead's
-    - Under 'Mobile apps', a yellow dot before 'Atmananda Ganaka'
-    - Under 'Mobile apps', a yellow dot before 'Priscille Adam'
-    - 'Priscille Adam' struck through
+  - **Expected:** On the card of 'Lorenza Thiel', a yellow dot before 'Search and discovery', under her name.
   - **Notes:**
 
 **Afterwards:** Choose **Reporting teams** in the teams switch.
