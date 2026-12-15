@@ -43,7 +43,7 @@ The Engineering Director, or another role that approves the plan and features, d
 
 To reject the drafts instead, select **Reject…**, type the reason, and select **Reject**.
 
-An approved draft goes live straight away. A rejected draft goes back to the person who made it, as their private change, to change and submit again or discard. See [Drafts page](drafts-page.md#approve-drafts) for more.
+An approved draft goes live straight away. A rejected draft goes back to the person who made it, as their private change, to change and submit again or discard. See [Drafts page](drafts-page.md#approve-drafts) for more. This is every way a draft can go:
 
 ![How a change is approved](diagrams/how-a-change-is-approved.svg)
 

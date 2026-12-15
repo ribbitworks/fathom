@@ -4,7 +4,7 @@
 
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="10 0 820 245" width="820" height="245" role="img" aria-labelledby="how-a-change-is-approved-title" aria-describedby="how-a-change-is-approved-desc" class="help-diagram">
   <title id="how-a-change-is-approved-title">How a change is approved</title>
-  <desc id="how-a-change-is-approved-desc">A change starts as Private, which only its maker sees. Submit sends it to Waiting, unless someone else's waiting draft changes the same value, which holds it as Private until that draft is decided. From Waiting, Approve makes it Approved, and it goes live. Reject makes it Rejected, and it goes back to its maker as their private change. Discard makes it Discarded, and the record stays as it was. A Private change can be discarded too.</desc>
+  <desc id="how-a-change-is-approved-desc">A change starts as Private, which only its maker sees. Submit sends it to Waiting, unless someone else's waiting draft changes the same value, which holds it as Private until that draft is decided. From Waiting, Approve makes it Approved, and it goes live. Reject makes it Rejected, and it goes back to its maker as their private change. Discard makes it Discarded, and the record stays as it was. Discard also takes a Private change to Discarded.</desc>
   <style>
     .help-diagram { font-family: "IBM Plex Sans", system-ui, sans-serif; }
     .help-diagram .box { fill: #ffffff; stroke: #ced4da; }
@@ -35,9 +35,9 @@
 
   <g text-anchor="middle" dominant-baseline="central">
     <text class="label" x="250" y="132">Submit</text>
-    <text class="label" x="250" y="160">Held while someone</text>
-    <text class="label" x="250" y="176">else's draft on the</text>
-    <text class="label" x="250" y="192">same value waits</text>
+    <text class="label" x="250" y="160">Stays Private while</text>
+    <text class="label" x="250" y="176">someone else's draft on</text>
+    <text class="label" x="250" y="192">the same value waits</text>
     <text class="label" x="560" y="95">Approve</text>
     <text class="label" x="560" y="132">Reject</text>
     <text class="label" x="560" y="172">Discard</text>

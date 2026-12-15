@@ -68,6 +68,6 @@ Fathom has no page for asking for a feature. Ask in Fathom's issues on GitHub in
 1. If someone has asked for it, add a thumbs-up reaction to their issue to vote for it.
 1. If nobody has, open a new issue with the **Feature** form.
 
-Only people invited to Fathom's repository on GitHub can open an issue. Anyone signed in to GitHub can vote.
+Issues are for people invited to Fathom's repository on GitHub, so an issue from anyone else may be closed. Anyone signed in to GitHub can vote.
 
 You're done when the issue shows your thumbs-up, or your new issue is listed.
