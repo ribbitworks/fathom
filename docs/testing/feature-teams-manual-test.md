@@ -305,6 +305,11 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The **Date** box shows the date typed.
     - 'Data pipeline' is on the card of 'Carmine Labadie'.
+  - **Notes:**
+
+- [ ] `9C4A` Clear the **Date** box, and type the first day of the month five months before the current one, as digits alone, such as `20260601` on a seed restored on 15 November 2026.
+  - **Expected:**
+    - The **Date** box shows the date typed.
     - The card of 'Aymon Garcia' is under 'Mobile apps'.
     - No card of 'Aymon Garcia' is under 'Integrations'.
   - **Notes:**

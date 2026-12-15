@@ -15,6 +15,7 @@ import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { seedHires } from "./hires.ts";
 import { seed } from "./seed.ts";
+import { present } from "./seeded-planning.ts";
 import { unseed } from "./unseed.ts";
 import {
   organization,
@@ -38,10 +39,6 @@ describe("planned hires leading feature teams", () => {
   // The organization with two of its open hires on its first two feature teams, the second
   // leading its team, as a larger organization puts them on one of its grown teams. A fixture
   // without them stops the tests rather than leaving them nothing to check.
-  const present = <Value>(value: Value | undefined, what: string): Value => {
-    if (value === undefined) throw new Error(`The fixture has no ${what}`);
-    return value;
-  };
   const [joining, leading] = organization.hires.filter(
     ({ filledBy }) => filledBy === null,
   );

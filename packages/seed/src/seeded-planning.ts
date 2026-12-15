@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The planning values seeded features and activities share, turned into their columns from the
-// built-in lists as Fathom starts them. A development-only package, never in the runtime image.
+// built-in lists as Fathom starts them, and the seeded records they name. A development-only
+// package, never in the runtime image.
 
 import { listItems, lists, type Reader } from "@fathom/db";
 import {
@@ -32,6 +33,18 @@ export interface PlanningColumns {
   neededBy: string | null;
   featureTeamId: string | null;
 }
+
+// A seeded record the seed needs, which the fixtures always make; stops the seed, naming it, if not.
+export function present<Value>(value: Value | undefined, what: string): Value {
+  if (value === undefined) throw new Error(`The seed data has no ${what}`);
+  return value;
+}
+
+// The feature team at a place among the organization's; none where it has fewer teams.
+export const teamPlaced = <Team>(
+  teams: readonly Team[],
+  team: number | null,
+): Team | undefined => (team === null ? undefined : teams.at(team));
 
 // Reads the built-in lists once, then gives each seeded record's planning columns. A new record
 // starts in the first status in use for its meaning, as one added by hand does.
@@ -77,8 +90,7 @@ export async function planningColumns(
         seeded.neededIn === undefined
           ? null
           : monthOf(addMonths(today, seeded.neededIn)),
-      featureTeamId:
-        seeded.team === null ? null : (teamIds.at(seeded.team) ?? null),
+      featureTeamId: teamPlaced(teamIds, seeded.team) ?? null,
     };
   };
 }

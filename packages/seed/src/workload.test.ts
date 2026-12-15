@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for the fictional workload: who it allocates and who it leaves alone, how this month reads
-// across the organization, and the allocations that fall outside someone's employment on purpose.
+// across the organization and its feature teams, and the allocations that fall outside someone's
+// employment on purpose.
 
 import {
   fictionalOrganization,
@@ -18,6 +19,7 @@ import {
   percentageIn,
 } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
+import { activityId, seededActivities } from "./activities.ts";
 import { seededAllocationRows } from "./allocations.ts";
 import { fieldAppsFeatures } from "./field-apps.ts";
 import { seededFeatures } from "./features.ts";
@@ -274,10 +276,12 @@ describe("what Overview counts on the seed day", () => {
 
 describe("feature teams on the seed day", () => {
   // Each allocation this month, by the name of the feature team its work belongs to, if any.
-  const items = [...currentWork, ...earlierWork];
-  const teamOfWork = new Map(
-    items.map((item) => [workOf(workIds(item)), teamOf(item)]),
-  );
+  const teamOfWork = new Map([
+    ...seededFeatures.map(({ key, team }) => [featureId(key), team] as const),
+    ...seededActivities.map(
+      ({ project, key, team }) => [activityId(project, key), team] as const,
+    ),
+  ]);
   const teamName = (team: number | null | undefined) =>
     team === null || team === undefined
       ? undefined
@@ -298,7 +302,7 @@ describe("feature teams on the seed day", () => {
     new Set(
       thisMonth
         .filter((allocation) => allocation.personId === personId)
-        .map(({ team }) => team),
+        .flatMap(({ team }) => team ?? []),
     );
 
   it("puts most people on one team's work, and a few across two", () => {
@@ -306,7 +310,7 @@ describe("feature teams on the seed day", () => {
     expect({
       one: people.filter((id) => teamsOf(id).size === 1).length,
       two: people.filter((id) => teamsOf(id).size === 2).length,
-    }).toEqual({ one: 99, two: 13 });
+    }).toEqual({ one: 100, two: 12 });
   });
 
   it("gives most leads a share of their team's work, one leading from outside with none", () => {
