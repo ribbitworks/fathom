@@ -170,13 +170,13 @@ function hireTurnedOff(
 // Whether a choice is a planned hire named by its position and ID, as its card names it.
 function hireMadeName(
   people: readonly OrgChartPerson[],
-): (choice: Choice) => boolean {
+): (id: string) => boolean {
   const made = new Set(
     people.flatMap(({ id, planned }) =>
       planned?.shownId === undefined ? [] : [id],
     ),
   );
-  return ({ id }) => made.has(id);
+  return (id) => made.has(id);
 }
 
 // The rows the team's values are shown and changed in, offering everyone on the chart as its lead.

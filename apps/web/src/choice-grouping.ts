@@ -28,7 +28,9 @@ export function byChoice<Rec extends GridRecord, Change>(
     choices: column.choices.map((choice) => ({
       id: choice.id,
       label: headingOf(choice),
-      ...(column.choiceFilledIn?.(choice) === true ? { filledIn: true } : {}),
+      ...(column.choiceFilledIn?.(choice.id) === true
+        ? { filledIn: true }
+        : {}),
     })),
     chosenIn: (record) => column.value(record) as string[],
     ...(column.choiceColour === undefined

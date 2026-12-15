@@ -101,6 +101,32 @@ describe("managers and teams", () => {
     );
   });
 
+  it("names a planned hire's made name in grey italics in a Live row under a drafted move", () => {
+    render(
+      grid({
+        people: withMadeManager.map((each) =>
+          each.id === "p2"
+            ? {
+                ...each,
+                manager: lead("p3"),
+                draft: {
+                  state: "waiting",
+                  madeBy: null,
+                  madeAt: null,
+                  action: "changed",
+                  changed: ["managerId"],
+                  live: { managerId: "h1", values: {}, links: {} },
+                },
+              }
+            : each,
+        ),
+      }),
+    );
+    const liveRow = document.getElementById("cell-p2-managerId")?.closest("tr")
+      ?.nextElementSibling as HTMLElement;
+    madeLook(within(liveRow).getAllByText(madeName)[0] as HTMLElement);
+  });
+
   it("names a planned hire's team by its own name, not as made, once it has one", () => {
     render(
       grid({

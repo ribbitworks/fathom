@@ -385,9 +385,8 @@ export function PersonPanel({
     person.isManager === true ? byKey.get(teamNameColumn.key) : undefined;
   const manager = asShown.find(({ id }) => id === person.manager?.id);
   const nameOf = (one: Person) => rowName(one, lists.data);
-  // Someone named in the panel, a name Fathom made in grey italics, as made names are everywhere.
   const named = (one: Person) =>
-    hasMadeName(one) ? <FilledIn>{nameOf(one)}</FilledIn> : nameOf(one);
+    hasMadeName(one) ? <FilledIn inLink>{nameOf(one)}</FilledIn> : nameOf(one);
   // Today's reports, and those who have not started yet, by name; those who have left are not. A
   // person's planned reports are on People, beside them; a planned manager's are its only reports.
   const day = shownOn ?? today();
