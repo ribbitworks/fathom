@@ -454,10 +454,10 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 - [ ] `6FAE` Select the pencil of the cell two months ahead.
   - **Expected:**
     - A panel opens over the cell, titled with the person's name and the month.
-    - It lists the month's work, each with its share in a box at the right, then an empty line with the cursor in it.
+    - It lists the month's work, each with its share in a box at the right, then an empty line. The first line is outlined.
   - **Notes:**
 
-- [ ] `2788` Press the Up arrow, then type the first digit of a share the last line doesn't have, such as `7` for 75%.
+- [ ] `2788` Press the Down arrow until the last work listed is outlined, then type the first digit of a share the last line doesn't have, such as `7` for 75%.
   - **Expected:** The last line is outlined, and its share reads the share typed.
   - **Notes:**
 
