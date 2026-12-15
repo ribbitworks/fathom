@@ -126,6 +126,10 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the pa
   - **In a table's cell:** In a table's cell, such as the Drafts table's What changes, it is lighter: the field in medium weight and each value on a fainter ground, so a column of changes doesn't outweigh the rows' names.
   - **Drawn by:** `PhraseText` and `PhraseList` in `apps/web/src/phrase.tsx`, with `PhraseList`'s `light` for the lighter form.
   - **Example:** The seeded draft of the Level column, Name from Level to Grade, in the Drafts table's What changes and in its details.
+  - **Names in sentences:** Every sentence naming a column, such as a tip, a turned-off control's reason, a refusal or a dialog's line, sets the name in semibold, in the sentence's own colour, as a change in words sets its field. A change's values keep their light ground.
+    - **Marked where written:** A name is marked where its sentence is written, by the server for its refusals and by the screen for its own words, so every place that shows the sentence draws it the same.
+    - **Drawn by:** `named` in `packages/shared/src/names-in-words.ts` marks a name, and `NamedWords` in `apps/web/src/named-words.tsx` draws the sentence, in a turned-off control's line through `useTurnedOff` in `apps/web/src/turned-off.tsx`, in a notification through `notifyFailure` in `apps/web/src/notices.tsx`, and in a dialog's refusal through `DialogActions` in `apps/web/src/dialog-actions.tsx`. `usesLine` in `packages/shared/src/calculations.ts` words a column that another uses, such as Chase by uses Raised.
+    - **Example:** As Engineering Manager, on the Follow-ups private page, open Raised's Edit column…: Remove column… is turned off, with Chase by uses Raised. under it, both names semibold.
 - **A message's words:** An entry for a message has the message's words as plain text under its line, dimmed and folded after two lines, with Show more to unfold them in place.
   - **Drawn by:** `FoldedWords` in `apps/web/src/folded-note.tsx`, inside `Line` in `apps/web/src/change-history-page.tsx`.
   - **Example:** A message posted on a person, then edited, on the Change history page.

@@ -76,6 +76,16 @@ The rest follow from them:
   - **Naming patterns:** A naming pattern is shown as typed, such as {YY}.{N}, only where it is set: the Names field of the dialog that sets a schedule's cycles, and the row in the schedule's details that names its pattern. Everywhere else, cycles show their real names, such as 27.1.
   - **Drawn by:** The words themselves, with `draftWords` in `apps/web/src/draft-marks.ts` and `DraftedWords` in `apps/web/src/status-mark.tsx` for drafts.
   - **Example:** Draft: removed.
+- **Labels:** A menu item, button, tick box or tab is a verb and its object, or a noun, usually one or two words. It never names who it's for, what its menu or panel already names, or how to use it.
+  - **Bad:** "Make default for everyone", "Stop sharing current view", "Freeze up to this column", "Add all to the timeline", "Filter (needs drafts shown)", "Warn once it's passed".
+  - **Good:** "Make default", "Stop sharing", "Freeze to here", "Add all", "Filter", turned off with its reason line, and "Show overdue".
+  - **Drawn by:** The words themselves.
+  - **Example:** On People, a column's menu offers Edit column… and Remove column.
+- **Under a field:** A field's own refusal is the noun and "needed", never an instruction. A line under a field states a fact, never how to fill it in.
+  - **Bad:** "Enter the email address.", "Leave empty to show the address."
+  - **Good:** "Email address needed", and "Text to show (optional)" as the label.
+  - **Drawn by:** The words themselves.
+  - **Example:** As Operations Manager, on People, choose New person, then Add with the ID empty: ID needed shows under ID.
 - **Good and bad words:** Words that failed on screen, then the words that replaced them, and why. Match every new string against them, and against the examples in [Words people say](#principles).
   - **Say what is refused, with the day:** Name what can't be done and give the date, never a field's name for it.
     - **Bad:** "Their manager can change only from their Reporting since day"
@@ -96,6 +106,7 @@ The rest follow from them:
   - **No internal words:** No database or code words, such as record, ID field, null or kind names nobody says, unless the screen shows that word too, as People shows the ID column.
   - **Names the field or the day:** Says which field, choice or day it is about, never "it" or "one of them".
   - **Says what happens or what to do:** A refusal says what can't be done, or what would make it work; an empty state says what isn't there.
+  - **Labels counted:** A label of three words or more names something its place doesn't already say.
 - **Tips:** A tip of one phrase has no period, such as Also under Search; a tip of several sentences ends each with one.
   - **Drawn by:** The words themselves, shown by `TableTips` or `Tipped` in `apps/web/src/table-tips.tsx` on tables.
   - **Example:** On People, choose Feature teams in Group by, and point at the +1 after Lorenza Thiel's name.
@@ -136,6 +147,7 @@ Where Fathom doesn't yet follow the conventions, by the section that sets each o
 - **[Saving and Undo](ui-conventions/entering-and-saving.md#saving-and-undo):** The Application settings page, which confirms a save in a notification with no Undo, and doesn't ask when left with a change unsaved ([issue #64](https://github.com/ribbitworks/fathom/issues/64)); accounts, edited in a dialog with Save, and changing an account's roles, which doesn't ask first ([issue #252](https://github.com/ribbitworks/fathom/issues/252)).
 - **[Refusals](ui-conventions/entering-and-saving.md#refusals):** A table's empty row, which names the server's refusal of a new record in a notification, not under the row ([issue #947](https://github.com/ribbitworks/fathom/issues/947)); and the Fill form, whose Fill can miss a click when leaving a field shows or takes away the reason under it ([issue #941](https://github.com/ribbitworks/fathom/issues/941)).
 - **[Leaving Unsaved Work](ui-conventions/entering-and-saving.md#leaving-unsaved-work):** Leaving a fill, which asks Stop filling this planned hire? with Keep filling ([issue #141](https://github.com/ribbitworks/fathom/issues/141)); and these, left without asking: the role and account dialogs ([issue #242](https://github.com/ribbitworks/fathom/issues/242)), the list dialog ([issue #71](https://github.com/ribbitworks/fathom/issues/71)), the view dialog ([issue #129](https://github.com/ribbitworks/fathom/issues/129)) and New feature team ([issue #150](https://github.com/ribbitworks/fathom/issues/150)).
+- **[Names in sentences](ui-conventions/pages-and-panels.md#history):** The screen's own sentences naming a column, such as a table's tips and a dialog's lines, and the server's refusals other than calculated columns', lookups' and lists' in-use refusals, which don't yet mark the names they give; and a refusal under its field, which shows the names it marks in plain text.
 - **[Controls turned off](ui-conventions/entering-and-saving.md#refusals):** The lines under turned-off menu items, such as Retire and Remove in a list's choices, not yet tied to their items, nor drawn by `useTurnedOff` ([issue #464](https://github.com/ribbitworks/fathom/issues/464)).
 - **[The Address](ui-conventions/tables.md#the-address):** The New and Fill forms, and a note in a form, all still kept in the page alone ([issue #138](https://github.com/ribbitworks/fathom/issues/138)).
 - **[Panels and Focus](ui-conventions/pages-and-panels.md#panels-and-focus):** The Org chart's Teams, still a drawer kept out of the address ([issue #146](https://github.com/ribbitworks/fathom/issues/146)).
