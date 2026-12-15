@@ -309,7 +309,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `899B` Select the change button beside **State**, and choose **Request to hire**.
   - **Expected:**
     - The heading reads **New planned hire**.
-    - Under **State**, a grey line reads "End was cleared, since a planned hire doesn't have it."
+    - Under **State**, a grey line reads "A planned hire has no End, so it was cleared."
     - The grey line is easy to read.
   - **Notes:**
 

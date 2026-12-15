@@ -9,7 +9,7 @@
 
 import { z } from "zod";
 import { helpLinkOfPath, isHelpLink, isMarkdownFile } from "./help-links.ts";
-import { isPlainText } from "./text.ts";
+import { isPlainText, plainTextNeeded } from "./text.ts";
 
 export const linkLengths = { address: 2000, text: 200 } as const;
 
@@ -166,7 +166,7 @@ export function linkProblems(
   if (text.length > linkLengths.text) {
     problems.text = "Text to show is too long";
   } else if (!isPlainText(text)) {
-    problems.text = "Use plain text, without control characters";
+    problems.text = plainTextNeeded;
   }
   return problems;
 }

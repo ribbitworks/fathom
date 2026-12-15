@@ -63,7 +63,6 @@ export function EndsDialog({
       <Stack gap="md">
         <DayInput
           label="Schedule ends"
-          description="The last cycle ends on this day."
           placeholder="No end date"
           autoFocus
           required={false}

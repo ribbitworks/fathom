@@ -86,7 +86,7 @@ describe("built-in lists and lists with meanings", () => {
     expect(screen.queryByRole("button", { name: "Change class…" })).toBe(null);
     expect(
       within(panel()).getByText(
-        /Proposed: the request to hire is not yet approved\.\s+Open: the request to hire is approved\.\s+Hired: everyone in People who hasn't left\. A planned hire is hired when someone fills it\.\s+Left: everyone in People whose end date has passed\.\s+Keep at least one choice for each\./,
+        /Proposed: not yet approved\.\s+Open: approved\.\s+Hired: filled, or in People and not left\.\s+Left: end date passed\.\s+Keep at least one of each\./,
       ),
     ).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: "Edit list…" }));

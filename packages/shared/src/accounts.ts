@@ -6,7 +6,7 @@
 
 import { z } from "zod";
 import { keyNumberSchema } from "./record-keys.ts";
-import { isPlainText } from "./text.ts";
+import { isPlainText, plainTextNeeded } from "./text.ts";
 
 // The bounds of every password: the rules an organization sets in Settings may ask for more than the
 // minimum, which the server checks on each password a person chooses.
@@ -23,11 +23,11 @@ const invisible = /[\u00AD\u200B\u2060]/u;
 export const accountName = z
   .string()
   .overwrite((name) => name.replace(/\s+/gu, " ").trim())
-  .min(1, "Enter a name")
+  .min(1, "Name needed")
   .max(accountLengths.name, "Name is too long")
   .refine(
     (name) => isPlainText(name) && !invisible.test(name),
-    "Use plain text, without control characters",
+    plainTextNeeded,
   );
 
 const newPasswordSchema = z

@@ -17,7 +17,7 @@ import {
 import { monthSchema } from "./days.ts";
 import { pageNeeds } from "./page-access.ts";
 import { privateTableSchema } from "./view-tables.ts";
-import { allOf } from "./words.ts";
+import { allOf, eachOnce } from "./words.ts";
 
 const fixedTables = ["accounts", "drafts"] as const;
 
@@ -193,7 +193,7 @@ export const exportRequestSchema = z.object({
     .array(classifiedFieldSchema)
     .max(classifiedFieldSchema.options.length)
     .refine((details) => new Set(details).size === details.length, {
-      error: "Each detail is exported once",
+      error: eachOnce("detail"),
     })
     .default([]),
   columns: z
@@ -201,7 +201,7 @@ export const exportRequestSchema = z.object({
     .min(1)
     .max(mostColumns)
     .refine((keys) => new Set(keys).size === keys.length, {
-      error: "Each column is exported once",
+      error: eachOnce("column"),
     }),
 });
 

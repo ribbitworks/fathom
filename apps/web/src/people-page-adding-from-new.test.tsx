@@ -370,9 +370,7 @@ describe("adding from New", () => {
     expect(field("Name").value).toBe("Casey Fictional");
     expect(screen.queryByRole("textbox", { name: "End" })).toBeNull();
     expect(
-      screen.getByText(
-        "End was cleared, since a planned hire doesn't have it.",
-      ),
+      screen.getByText("A planned hire has no End, so it was cleared."),
     ).toBeDefined();
     // When it is changed back to Hired
     await choose("State", "Hired");
@@ -536,7 +534,7 @@ describe("adding from New", () => {
     await choose("State", "Request to hire");
     expect(
       await screen.findByText(
-        "End and Reporting since were cleared, since a planned hire doesn't have them.",
+        "A planned hire has no End or Reporting since, so they were cleared.",
       ),
     ).toBeDefined();
   });
@@ -596,9 +594,7 @@ describe("adding from New", () => {
     await choose("State", "Hired");
     // Then the date is cleared, and named
     expect(
-      await screen.findByText(
-        "Start was cleared, since a person doesn't have it.",
-      ),
+      await screen.findByText("A person has no Start, so it was cleared."),
     ).toBeDefined();
   });
 });

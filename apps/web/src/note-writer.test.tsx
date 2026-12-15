@@ -256,9 +256,9 @@ describe("a link in the editor", () => {
 
   it("links the text chosen, with the address typed", async () => {
     const { form } = await editorWith("Some words");
-    expect((field(form, "Text to show") as HTMLInputElement).value).toBe(
-      "Some words",
-    );
+    expect(
+      (field(form, "Text to show (optional)") as HTMLInputElement).value,
+    ).toBe("Some words");
     await userEvent.type(field(form, "Address"), "example.com{Enter}");
     expect(await markdownOnSave()).toBe("[Some words](https://example.com/)");
   });
@@ -294,28 +294,30 @@ describe("a link in the editor", () => {
     expect((field(form, "Address") as HTMLInputElement).value).toBe(
       "https://example.com/",
     );
-    await userEvent.clear(field(form, "Text to show"));
-    await userEvent.type(field(form, "Text to show"), "Home");
+    await userEvent.clear(field(form, "Text to show (optional)"));
+    await userEvent.type(field(form, "Text to show (optional)"), "Home");
     await userEvent.click(within(form).getByRole("button", { name: "Save" }));
     expect(await markdownOnSave()).toBe("[Home](https://example.com/)");
   });
 
   it("shows the address when there is no text to show", async () => {
     const { form } = await editorWith("[Site](https://example.com/news)");
-    await userEvent.clear(field(form, "Text to show"));
+    await userEvent.clear(field(form, "Text to show (optional)"));
     await userEvent.click(within(form).getByRole("button", { name: "Save" }));
     expect(await markdownOnSave()).toBe("<https://example.com/news>");
   });
 
   it("offers no text to show for a link showing its address", async () => {
     const { form } = await editorWith("<https://example.com/news>");
-    expect((field(form, "Text to show") as HTMLInputElement).value).toBe("");
+    expect(
+      (field(form, "Text to show (optional)") as HTMLInputElement).value,
+    ).toBe("");
   });
 
   it("takes the link off its text when both fields are emptied", async () => {
     const { form } = await editorWith("[Site](https://example.com/)");
     await userEvent.clear(field(form, "Address"));
-    await userEvent.clear(field(form, "Text to show"));
+    await userEvent.clear(field(form, "Text to show (optional)"));
     await userEvent.click(within(form).getByRole("button", { name: "Save" }));
     expect(await markdownOnSave()).toBe("Site");
   });

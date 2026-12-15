@@ -66,7 +66,7 @@ function NameForm({
           name="name"
           label="Name"
           maximum={accountLengths.name}
-          description="How Fathom shows this account to others. Only an Administrator can change the email address."
+          description="Only an Administrator can change the email address."
           autoComplete="name"
           autoFocus
           error={nameProblem(errors.name, "Name needed")}

@@ -153,7 +153,7 @@ const viewChoiceSchemas: Record<FixedViewTable, z.ZodType<ViewChoices>> = {
     })
     .refine(
       ({ stream, schedule }) => stream === undefined || schedule === undefined,
-      "Columns of a schedule's cycles or of months, not both",
+      "Choose columns of a schedule's cycles or of months, not both.",
     ),
   activities: noChoices,
   projects: noChoices,

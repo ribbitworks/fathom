@@ -3,7 +3,7 @@
 // The form beside People that adds a person or a planned hire.
 
 import type { Refusal } from "./api.ts";
-import { allOf, hireCalled, type List, type Person } from "@fathom/shared";
+import { eitherOf, hireCalled, type List, type Person } from "@fathom/shared";
 import { Text } from "@mantine/core";
 import { type Column } from "./people-grid.tsx";
 import {
@@ -198,7 +198,7 @@ export function NewPersonPanel({
         )}
         <Text size="sm" c="dimmed" role="status" mt={4}>
           {record.cleared.length > 0 &&
-            `${allOf(record.cleared)} ${record.cleared.length === 1 ? "was" : "were"} cleared, since a ${kind === hireKind ? "planned hire" : "person"} doesn't have ${record.cleared.length === 1 ? "it" : "them"}.`}
+            `A ${kind === hireKind ? "planned hire" : "person"} has no ${eitherOf(record.cleared)}, so ${record.cleared.length === 1 ? "it was" : "they were"} cleared.`}
         </Text>
       </div>
       <RecordSection id="new-record-details" title="Details">

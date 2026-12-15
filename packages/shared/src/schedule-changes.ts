@@ -31,12 +31,12 @@ const afterEnd: Readonly<
   Record<PlannedWork["type"], (name: string) => string>
 > = {
   release: (name) =>
-    `The release ${name} includes cycles after that day; change it first`,
+    `The release ${name} includes cycles after that day. Change the release first.`,
   feature: (name) =>
-    `The feature ${name} targets a cycle after that day; change it first`,
+    `The feature ${name} targets a cycle after that day. Change the feature first.`,
 };
 
-const unnamedAfterEnd = "Work is planned on cycles after that day";
+const unnamedAfterEnd = "Work is planned on cycles after that day.";
 
 const typeRank: Readonly<Record<PlannedWork["type"], number>> = {
   release: 0,
@@ -134,17 +134,17 @@ interface Removing {
 }
 
 const rewritesRemoving =
-  "These cycles are drafted to be removed; discard that draft to change them.";
+  "These cycles are drafted to be removed. Discard that draft to change them.";
 const movesUnnamedRemoving =
-  "Work planned on these cycles is drafted to be removed; discard that draft first.";
+  "Work planned on these cycles is drafted to be removed. Discard that draft first.";
 
 const movesRemoving: Readonly<
   Record<PlannedWork["type"], (name: string) => string>
 > = {
   release: (name) =>
-    `The release ${name} is drafted to be removed; discard that draft to move it.`,
+    `The release ${name} is drafted to be removed. Discard that draft to move it.`,
   feature: (name) =>
-    `The feature ${name} is drafted to be removed; discard that draft to move it.`,
+    `The feature ${name} is drafted to be removed. Discard that draft to move it.`,
 };
 
 // Why a change of a schedule's cycles can't be made over a record drafted to be removed, or

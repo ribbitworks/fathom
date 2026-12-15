@@ -334,10 +334,10 @@ export function PersonPanel({
       name,
       <Text>
         {drafted.draft?.action === "deleted"
-          ? `${name} is drafted to be removed.`
+          ? "Drafted to be removed."
           : drafted.draft?.state === "rejected"
             ? `Adding ${name} was rejected.`
-            : `${name} is only drafted to be added, so is not live yet.`}
+            : "Only drafted to be added, so not live yet."}
       </Text>,
     );
   }

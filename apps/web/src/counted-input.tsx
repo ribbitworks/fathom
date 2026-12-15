@@ -47,6 +47,7 @@ export function CountedInput({
   value,
   maximum,
   label,
+  optional = false,
   onValue,
   ...props
 }: Omit<
@@ -56,6 +57,7 @@ export function CountedInput({
   value: string;
   maximum: number;
   label: string;
+  optional?: boolean;
   // The text as typed, or emptied by the ×.
   onValue: (value: string) => void;
   inputRef?: Ref<HTMLInputElement>;
@@ -64,7 +66,15 @@ export function CountedInput({
   return (
     <ClearableInput
       {...props}
-      label={label}
+      label={
+        optional ? (
+          <>
+            {label} <span className={pageClasses.optional}>(optional)</span>
+          </>
+        ) : (
+          label
+        )
+      }
       value={value}
       clearLabel={`Clear ${label}`}
       onChange={(event) => {

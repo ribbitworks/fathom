@@ -608,7 +608,7 @@ export const fieldRequestSchema = z
       context.addIssue({ code: "custom", message });
     };
     if (request.type !== "record" && request.linkedTable !== undefined) {
-      issue("Only a link column links to a table");
+      issue("Only a Record column links to a table.");
     }
     if (request.type === "choice") {
       if (request.listId === undefined && request.newList === undefined) {

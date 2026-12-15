@@ -332,7 +332,7 @@ describe("the table of lists", () => {
     });
     expect(
       screen.getByText(
-        /Possible: the feature may come, and needs no feature team yet\.[\s\S]+Keep at least one choice for each\./,
+        /Possible: may come; no feature team needed yet\.[\s\S]+Keep at least one of each\./,
       ),
     ).toBeTruthy();
   });
@@ -341,7 +341,7 @@ describe("the table of lists", () => {
     [
       "feature-priorities",
       "Feature priorities",
-      /How much a feature matters to the organization, apart from its status, highest first\.\s+Keep at least one\./,
+      /How much a feature matters, highest first\.\s+Keep at least one\./,
     ],
     [
       "feature-sizes",

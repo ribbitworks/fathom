@@ -494,7 +494,7 @@ describe("a new length for one cycle", () => {
 
     // Then the change is refused
     expect(problem).toBe(
-      "These cycles are drafted to be removed; discard that draft to change them.",
+      "These cycles are drafted to be removed. Discard that draft to change them.",
     );
   });
 
@@ -521,7 +521,7 @@ describe("a new length for one cycle", () => {
 
     // Then the change is refused, naming the release, and nothing moves
     expect([problem, moved.releases]).toEqual([
-      "The release Fictional Rejected is drafted to be removed; discard that draft to move it.",
+      "The release Fictional Rejected is drafted to be removed. Discard that draft to move it.",
       [],
     ]);
   });
@@ -546,7 +546,7 @@ describe("a new length for one cycle", () => {
 
     // Then the change is refused, naming the feature
     expect(problem).toBe(
-      "The feature Fictional Rejected Feature is drafted to be removed; discard that draft to move it.",
+      "The feature Fictional Rejected Feature is drafted to be removed. Discard that draft to move it.",
     );
   });
 });

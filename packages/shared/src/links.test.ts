@@ -17,6 +17,7 @@ import {
   shownLinkText,
   webAddress,
 } from "./links.ts";
+import { plainTextNeeded } from "./text.ts";
 
 const web = "https://proposals.example.test/P-1";
 const proposal = { address: web, text: "P-1 proposal" };
@@ -173,7 +174,7 @@ describe("a link's problems", () => {
     ["a line break", "P-1\nP-2"],
   ])("refuse text with %s", (_name, text) => {
     expect(linkProblems({ address: web, text })).toEqual({
-      text: "Use plain text, without control characters",
+      text: plainTextNeeded,
     });
   });
 
