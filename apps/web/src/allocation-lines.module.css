@@ -3,7 +3,13 @@
 /* A month's allocations in a table's cell: a line for each feature with its percentage, and the
    month's total, or Over or Under in its place from the current month on. */
 
+/* Its cell's padding and its own give a line's dot room to hang back, as partLine in
+   status-mark.module.css sets out; the table's cells are padded by its horizontal spacing. */
 .lines {
+  padding-left: calc(
+    var(--fathom-hang-room) -
+      var(--table-horizontal-spacing, var(--mantine-spacing-sm))
+  );
   display: flex;
   flex-direction: column;
   font-size: var(--mantine-font-size-xs);
@@ -39,7 +45,8 @@
    always shows whole. */
 .warnedName {
   flex: 0 1000 auto;
-  min-width: 3em;
+  /* A few letters, and the room its dot hangs into. */
+  min-width: calc(3em + var(--fathom-hang-room));
   overflow: hidden;
   text-overflow: ellipsis;
 }

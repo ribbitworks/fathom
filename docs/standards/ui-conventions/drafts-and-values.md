@@ -50,8 +50,8 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
 - **A part a draft adds or removes:** A part of a record, such as a manager's direct report or a team in a month's cell, has the draft's dot before it, and is struck through when the draft takes it away.
   - **A list of records:** A record listing others, such as a project's customers, marks only those its draft adds or takes away, each with its own dot, in its cell and its details alike. The rest have no mark, but for one a draft renames, which has that draft's dot, and its details have no Live line for the list.
   - **Read aloud:** Screen readers read added, removed or changed after it, since the dot and line are only seen.
-  - **One to a line:** In a cell listing parts one to a line, such as a month's features on Capacity, each line keeps a dot's place before it, and a drafted part's dot hangs into it, so every part's colour and name line up, drafted or not, in every cell of the column.
-    - **Drawn by:** `partLineClass` in `apps/web/src/status-mark.tsx`, set on the part that cuts a line short.
+  - **One to a line:** In a cell listing parts one to a line, such as a month's features on Capacity, the line's first dot, the part's own or a rename's, hangs back before it, so every part's colour and name line up, drafted or not, in every cell of the column. A second dot, such as a rejected change's hollow violet dot, follows it in the line.
+    - **Drawn by:** `partLineClass` in `apps/web/src/status-mark.tsx`, set on each part that cuts a line short, with the room `--fathom-hang-room` in `apps/web/src/theme.ts`.
     - **Example:** On Capacity's People, Yara Habel's months from Jan 2027, beside Dec 2026.
   - **A record's parts:** A record whose parts have drafts, such as a list and its choices, has one dot before its parts. That dot is rejected, with its hollow violet dot, where a rejection gave any part back to the user, since only they can act on it. Otherwise it is waiting while any part's draft waits, the hollow violet dot where those are all the user's own private changes, and rejected only once every one was.
   - **As it is live:** As it is live, in a Live row or live only, a part a draft takes away or changes has Live's green dot before it, its tip, live only, naming the change waiting, such as Live. Its removal is waiting for approval.
@@ -187,7 +187,7 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
   - **Example:** Start, End and Work pattern on People, with Compensation band and Performance rating marked Confidential; Work patterns and Compensation bands on the Lists page.
 - **The private ring:** A page only its maker reads has a violet ring before its name, in the sidebar and its heading only, never on each value, since everything on it is private.
   - **Its tip:** Private. Nobody else sees this page. In the heading, it is also read aloud before the name; in the sidebar, the Mine section says it.
-  - **Drawn by:** `PrivateRing` in `apps/web/src/status-mark.tsx`, a dot of its own tone, `private`, in the theme's `--fathom-private` from `apps/web/src/theme.ts`.
+  - **Drawn by:** `PrivateRing` in `apps/web/src/status-mark.tsx`, a dot of its own tone, `private`, in the theme's `--fathom-private` from `apps/web/src/theme.ts`, its line `--fathom-private-line` there, thicker in dark mode.
   - **Example:** Sign in as the Feature Lead, select New page under Mine, and make a page: it shows under Mine, and in its heading, after the ring.
 - **Changing a class:** Wherever it starts, Change class… opens one dialog, as [Data Classes](../../design/pages/administration.md#data-classes) sets out.
   - **Takes effect at once:** Never as a draft, and is changed back rather than undone. A move is recorded in the access history and marked worth checking. A list's or column's move is recorded in the change history too.

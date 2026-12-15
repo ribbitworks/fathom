@@ -3,6 +3,7 @@
 // A column's header in the shared table: its name and marks, its menu, and moving, freezing and
 // sizing the column.
 
+import edgeClasses from "./column-edge.module.css";
 import { Menu, Table } from "@mantine/core";
 import type { DragEvent } from "react";
 import { AppMenu } from "./app-menu.tsx";
@@ -555,7 +556,7 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
           headerMenu
         )}
         <ResizeEdge
-          className={recordTableClasses.columnEdge}
+          className={edgeClasses.columnEdge}
           {...widths.edge(column.key, index)}
         />
       </Table.Th>

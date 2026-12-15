@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Marks on records: a draft's dot, the boxes for what a dot can't say and for facts,
-// Live's dot and data classes' symbols, drawn the same on every page.
+// Marks on records: a draft's dot, the boxes for what a dot can't say and for facts, and Live's
+// dot, drawn the same on every page, with data classes' symbols from class-marks.tsx.
 
 import {
-  classNames,
   hasEnded,
   type Show,
   type ScheduleEnd,
@@ -15,7 +14,7 @@ import { createContext, type ReactNode, useContext } from "react";
 import { useHeldTip } from "./held-context.tsx";
 import { recordTableClasses } from "./page-styles.ts";
 import marks from "./status-mark.module.css";
-import { Icon, type IconName } from "./icons.tsx";
+import { ClassMark, classWords } from "./class-marks.tsx";
 import { Tipped } from "./table-tips.tsx";
 import { characterWidth, textChars, textWidth } from "./text-width.ts";
 import {
@@ -44,13 +43,22 @@ const boxWordsWeight = 500;
 export const factBoxChars = (words: string): number =>
   Math.ceil(textChars(words, boxWordsWeight) * boxWordsScale) + kindBoxChars;
 
+// How many characters a class's mark takes, as a header's width counts it: a symbol, as wide as a
+// draft's dot with its gap.
+export const classMarkChars = (dataClass: Tier | undefined): number =>
+  classWords(dataClass).length * draftMarkChars;
+
 export type Tone = "draft" | "rejected" | "live" | "private";
 
-const toneClass = new Map<Tone, string | undefined>([
+// A dot's tones: a draft's, and a button's mark that what it chooses has changed.
+type DotTone = Tone | "changed";
+
+const toneClass = new Map<DotTone, string | undefined>([
   ["draft", recordTableClasses.draftMark],
   ["rejected", recordTableClasses.draftRejected],
   ["live", recordTableClasses.liveMark],
   ["private", recordTableClasses.privateMark],
+  ["changed", recordTableClasses.changedMark],
 ]);
 
 // A draft's tone: red once rejected, otherwise the violet ring while it holds the user's private
@@ -69,12 +77,19 @@ function Dot({
   tone,
   tip,
   beforeFigure = false,
+  after = false,
 }: {
-  tone: Tone;
+  tone: DotTone;
   tip?: string;
   beforeFigure?: boolean;
+  // After the words it marks, rather than before them.
+  after?: boolean;
 }) {
-  const place = [toneClass.get(tone), marks.dotPlace].join(" ");
+  const place = [
+    toneClass.get(tone),
+    marks.dotPlace,
+    after ? marks.dotAfter : "",
+  ].join(" ");
   const dot = (
     <span
       className={[
@@ -99,8 +114,10 @@ function Dot({
 // The violet ring alone, before words that already say it is private, such as a button's.
 export const PrivateDot = () => <Dot tone="private" />;
 
-// A part on a line of its own in a list of parts, which keeps its dot's place, as partLine sets out
-// in status-mark.module.css.
+export const WaitingDot = () => <Dot tone="draft" />;
+
+// A part on a line of its own in a list of parts, whose first dot hangs back before it, as partLine
+// sets out in status-mark.module.css.
 export const partLineClass = marks.partLine;
 
 // A button's words, followed by a dot while what it chooses differs from the table's own, such as a
@@ -115,23 +132,10 @@ export function ChangedWords({
   return (
     <MarkRow>
       {children}
-      {changed && (
-        <span
-          aria-hidden="true"
-          className={[marks.dotPlace, marks.dotAfter].join(" ")}
-        >
-          <span
-            className={[
-              recordTableClasses.statusDot,
-              recordTableClasses.changedMark,
-            ].join(" ")}
-          />
-        </span>
-      )}
+      {changed && <Dot tone="changed" after />}
     </MarkRow>
   );
 }
-export const WaitingDot = () => <Dot tone="draft" />;
 
 // The violet ring before the name of a page only its maker sees, read aloud where nothing else says
 // the page is private.
@@ -547,67 +551,6 @@ const endedBoxes = factBoxes(
 
 export function EndedBox(ended: { stream: ScheduleEnd; day: string }) {
   return endedBoxes.boxes(ended);
-}
-
-// The words for a class's mark, as a header's spoken name adds them: none for General.
-export const classWords = (dataClass: Tier | undefined): string[] =>
-  dataClass === undefined || dataClass === "general"
-    ? []
-    : // The class is always one of the fixed classes.
-      // eslint-disable-next-line security/detect-object-injection
-      [classNames[dataClass]];
-
-// A class's symbol's size, as its mark's --mark-size in status-mark.module.css gives it too, so it is
-// centred as every mark is.
-const symbolSize = 12;
-
-const classSymbols: Record<Tier, IconName> = {
-  general: "generalData",
-  personal: "personalData",
-  confidential: "confidentialData",
-};
-
-// How many characters a class's mark takes, as a header's width counts it: a symbol, as wide as a
-// draft's dot with its gap.
-export const classMarkChars = (dataClass: Tier | undefined): number =>
-  classWords(dataClass).length * draftMarkChars;
-
-function ClassSymbol({ dataClass }: { dataClass: Tier }) {
-  return (
-    // The class is always one of the fixed classes.
-    // eslint-disable-next-line security/detect-object-injection
-    <Icon name={classSymbols[dataClass]} size={symbolSize} />
-  );
-}
-
-// The class of data an item's values belong to, as its symbol before the item, so nobody shares
-// them by mistake, naming the class as its tip; nothing for General, which everyone reaching the page
-// sees. The item it marks says the class aloud.
-function ClassMark({ dataClass }: { dataClass: Tier }) {
-  return classWords(dataClass).map((words) => (
-    <Tipped
-      key={words}
-      tip={words}
-      className={[marks.classSymbol, marks.dotPlace].join(" ")}
-    >
-      <ClassSymbol dataClass={dataClass} />
-    </Tipped>
-  ));
-}
-
-// A class named in words, its symbol before its name. General has a symbol here too, so no class in
-// a list of them is drawn differently, though an item in General is left unmarked.
-export function ClassName({ dataClass }: { dataClass: Tier }) {
-  return (
-    <span className={marks.className}>
-      <span className={[marks.classSymbol, marks.dotPlace].join(" ")}>
-        <ClassSymbol dataClass={dataClass} />
-      </span>
-      {/* The class is always one of the fixed classes. */}
-      {/* eslint-disable-next-line security/detect-object-injection */}
-      {classNames[dataClass]}
-    </span>
-  );
 }
 
 // An empty side a dot alone shows, read aloud as empty after the dot's own words.
