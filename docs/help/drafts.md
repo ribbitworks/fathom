@@ -6,6 +6,8 @@ Most changes you make to the plan and its people are drafts at first. A draft is
 
 A draft goes through these stages:
 
+![How a change is approved](diagrams/how-a-change-is-approved.svg)
+
 - **Private:** nobody else sees your change yet. **Private** in the top bar says how many changes you have, such as **Private (3)**. Select it to see them on the **Private** tab of the [Drafts page](drafts-page.md#submit-some-of-your-changes), where you submit or discard them, all at once or some.
   - Changes you made under another role that your current role can't make stay private. Switch roles to submit them.
   - Changes waiting for someone else's draft stay private too. **Submit** counts only the changes it submits, and a line says how many wait, such as "1 waits for Ana Brandt's draft." See [When Someone Else Changes It Too](drafts.md#when-someone-else-changes-it-too).

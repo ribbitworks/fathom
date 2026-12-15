@@ -45,6 +45,8 @@ To reject the drafts instead, select **Reject…**, type the reason, and select 
 
 An approved draft goes live straight away. A rejected draft goes back to the person who made it, as their private change, to change and submit again or discard. See [Drafts page](drafts-page.md#approve-drafts) for more.
 
+![How a change is approved](diagrams/how-a-change-is-approved.svg)
+
 ## Staff the Feature
 
 An Engineering Manager gives the feature to the feature team that builds it, and allocates people to it, which puts them on that team. Only a role that edits feature teams, such as the Engineering Manager's or the Feature Lead's, chooses a feature's team.
