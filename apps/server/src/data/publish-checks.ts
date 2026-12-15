@@ -87,7 +87,7 @@ interface Checking {
   readsOf: (table: RecordTable) => Promise<ColumnReads>;
 }
 
-// A refusal with no reason a fresh change gets.
+// A refusal with no reason a fresh change gets. Its words are never shown: only its kind is read.
 class NoLongerFits extends ConflictError {
   constructor() {
     super("No longer fits the data");

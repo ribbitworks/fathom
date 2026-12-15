@@ -196,15 +196,15 @@ describe("what decides and keeps column drafts safe", () => {
       "configuration:approve",
       "people:view",
     ]);
-    expect(
-      (
-        await decide(
-          "rejection",
-          { columns: [field.id], reason: "No" },
-          generalOnly.cookie,
-        )
-      ).statusCode,
-    ).toBe(403);
+    const unseen = await decide(
+      "rejection",
+      { columns: [field.id], reason: "No" },
+      generalOnly.cookie,
+    );
+    expect(unseen.statusCode).toBe(403);
+    expect(unseen.json<{ error: string }>().error).toBe(
+      "A draft here is of a column whose details this role can't see, so an Approver who sees them must decide it.",
+    );
     expect((await decide("approval", { columns: [field.id] })).statusCode).toBe(
       200,
     );

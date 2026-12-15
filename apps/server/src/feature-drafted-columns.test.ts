@@ -14,7 +14,7 @@ import {
   privateChanges,
 } from "@fathom/db";
 import type { Choice, Feature, Field, ProjectPlan, Role } from "@fathom/shared";
-import { startingRoles } from "@fathom/shared";
+import { named, startingRoles } from "@fathom/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { randomUUID } from "node:crypto";
@@ -331,6 +331,9 @@ describe("a feature given a value in a column drafted to be added", () => {
       `/api/features/columns/${column.id}/draft`,
     );
     expect(discarded.statusCode).toBe(409);
+    expect(discarded.json<{ error: string }>().error).toBe(
+      `Other drafts use ${named(column.name)}, so it can't be discarded until they no longer do.`,
+    );
     expect(await draftState("field", column.id)).toBe("waiting");
   });
 

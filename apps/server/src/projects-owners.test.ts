@@ -38,7 +38,7 @@ describe("owners", () => {
       `/api/people/${live}`,
     );
     expect(errorOf(refused)).toBe(
-      `The project ${project.name} uses this person, so this person can't be removed until the project ${project.name} changes.`,
+      `The project ${project.name} uses this person, so this person can't be removed while it does.`,
     );
   });
 
@@ -54,7 +54,7 @@ describe("owners", () => {
     );
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      "A project uses this person, so this person can't be removed until a project changes.",
+      "A project uses this person, so this person can't be removed while it does.",
     );
   });
 
@@ -86,10 +86,39 @@ describe("owners", () => {
       );
       expect(response.statusCode).toBe(409);
       expect(errorOf(response)).toBe(
-        `${named ? `The project ${project.name}` : "A project"} uses this person, so this person can't be removed until ${named ? `the project ${project.name}` : "a project"} changes.`,
+        `${named ? `The project ${project.name}` : "A project"} uses this person, so this person can't be removed while it does.`,
       );
     },
   );
+
+  it("cannot be approved removed with others once one owns a project, saying a person here", async () => {
+    const editor = await test.signedIn("workforce-administrator");
+    const people = [await addPerson(), await addPerson()];
+    for (const person of people) {
+      const removed = await test.request(
+        editor.cookie,
+        "DELETE",
+        `/api/people/${person}`,
+      );
+      expect(removed.statusCode).toBe(200);
+    }
+    const project = await addProject({ ownerId: people[1] });
+    const decider = await test.signedIn([
+      "people:view",
+      "people:approve",
+      "plan:view",
+    ]);
+    const response = await test.request(
+      decider.cookie,
+      "POST",
+      "/api/drafts/approval",
+      { people },
+    );
+    expect(response.statusCode).toBe(409);
+    expect(errorOf(response)).toBe(
+      `The project ${project.name} uses a person here, so that person can't be removed while it does.`,
+    );
+  });
 
   it("cannot be removed while the remover's own unpublished changes name them, but can by anyone else", async () => {
     const editor = await test.signedIn("workforce-administrator");
@@ -118,7 +147,7 @@ describe("owners", () => {
     );
     expect(byMaker.statusCode).toBe(409);
     expect(errorOf(byMaker)).toBe(
-      `The project ${project} uses this person, so this person can't be removed until the project ${project} changes.`,
+      `The project ${project} uses this person, so this person can't be removed while it does.`,
     );
     expect(byOther.statusCode, byOther.body).toBe(200);
     await test.request(owner.cookie, "POST", "/api/unpublished/discard");

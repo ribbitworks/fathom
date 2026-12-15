@@ -129,9 +129,11 @@ describe("discarding and resubmitting drafts of the plan's records", () => {
       firstCycle: "2027-08-01",
       lastCycle: "2027-08-01",
     });
-    expect(
-      (await discard("cycle-pattern", String(pattern?.id))).statusCode,
-    ).toBe(409);
+    const refused = await discard("cycle-pattern", String(pattern?.id));
+    expect(refused.statusCode).toBe(409);
+    expect(refused.json<{ error: string }>().error).toBe(
+      "Other drafts use what this draft adds, so it can't be discarded until they no longer do.",
+    );
   });
 
   it("discards a stream that only someone else's unpublished release belongs to", async () => {
