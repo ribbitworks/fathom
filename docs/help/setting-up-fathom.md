@@ -211,7 +211,7 @@ A feature can only be given an approved team.
 
 See [Features](features.md#give-a-feature-to-a-team) for more.
 
-You're done when each approved feature shows its team. Until people are allocated, every month on **Capacity**'s **People** reads **Not allocated**.
+You're done when each approved feature shows its team. Until people are allocated, each month on **Capacity**'s **People**, from the current month on, reads **Not allocated**.
 
 ## Allocate the People
 
