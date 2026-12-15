@@ -197,7 +197,7 @@ const draftsAsked = z.object({
       (given) =>
         new Set(given.map(({ type, id }) => `${type} ${id}`)).size ===
         given.length,
-      "Each record once",
+      eachOnce("record"),
     )
     .default([]),
 });
