@@ -192,7 +192,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `87EE` Select the **⋯** button at the end of the 'Silje Holm-Schrøder' row, then **Discard draft…**.
   - **Expected:**
     - A dialog titled "Discard the draft of Silje Holm-Schrøder?" opens.
-    - It has no line under its title, and no "This cannot be undone."
+    - It has no line under its title, and no "This can't be undone."
     - **Cancel** has the outline, and **Discard** is red.
   - **Notes:**
 

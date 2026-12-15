@@ -147,7 +147,7 @@ export function DecideAllItems({
 }
 
 // Why the filter is turned off: live records alone have no drafts to filter by.
-export const filterReason = "Shown with drafts";
+const filterReason = "Shown with drafts";
 
 interface DraftFilter {
   column: AnyColumn;

@@ -60,7 +60,7 @@ function Asking({
   const [gone, setGone] = useState(false);
   const ask = () => {
     const draft = shared ? { unpublished, shared: {} } : { unpublished };
-    askDiscard(draft, { subject, undoable }, () => {
+    askDiscard(draft, { subject, asked: subject, undoable }, () => {
       onDiscard();
       if (after === "redrawn") setDrawn((count) => count + 1);
       if (after === "gone") setGone(true);
@@ -138,7 +138,7 @@ describe("asking before a submitted draft is discarded", () => {
     const onDiscard = renderAsking();
     await chooseDiscard();
     const dialog = await question();
-    expect(dialog.textContent).toContain("This cannot be undone.");
+    expect(dialog.textContent).toContain("This can't be undone.");
     expect(document.activeElement?.textContent).toBe("Cancel");
     expect(onDiscard).not.toHaveBeenCalled();
   });
@@ -148,7 +148,7 @@ describe("asking before a submitted draft is discarded", () => {
     await chooseDiscard();
     const dialog = await question();
     expect(dialog.querySelector("p")).toBeNull();
-    expect(dialog.textContent).not.toContain("This cannot be undone.");
+    expect(dialog.textContent).not.toContain("This can't be undone.");
   });
 
   it("discards nothing once cancelled, putting focus back on the ⋯", async () => {
@@ -232,7 +232,11 @@ describe("asking outside the provider", () => {
     }));
     const refusal = "A discard is asked for outside DiscardDraftProvider";
     expect(() => {
-      result.current.ask(undefined, { subject, undoable: false }, vi.fn());
+      result.current.ask(
+        undefined,
+        { subject, asked: subject, undoable: false },
+        vi.fn(),
+      );
     }).toThrow(refusal);
     expect(() => {
       result.current.after(vi.fn());
@@ -270,7 +274,7 @@ describe("discarding a record's draft as every page does", () => {
     );
     expect(asking).toHaveBeenCalledWith(
       { action: "changed" },
-      { subject, undoable: true },
+      { subject, asked: subject, undoable: true },
       expect.any(Function),
     );
     expect(saved.save).toHaveBeenCalledWith(
@@ -295,10 +299,41 @@ describe("discarding a record's draft as every page does", () => {
       },
       saved,
     );
+    expect(asking).toHaveBeenCalledWith(
+      { action: "created" },
+      {
+        subject: "the draft adding Fictional Row",
+        asked: "adding Fictional Row",
+        undoable: true,
+      },
+      expect.any(Function),
+    );
     expect(saved.done).toHaveBeenCalledWith(
       "Discarded the draft adding Fictional Row.",
       "change-1",
       "before",
+    );
+  });
+
+  it("names a draft as adding its record where told so, whatever the draft says", () => {
+    discardAsking(
+      asking,
+      {
+        draft: undefined,
+        target: { kind: "record", ref: { type: "release", id: "r1" } },
+        name: "Fictional Four",
+        adding: true,
+      },
+      saving(),
+    );
+    expect(asking).toHaveBeenCalledWith(
+      undefined,
+      {
+        subject: "the draft adding Fictional Four",
+        asked: "adding Fictional Four",
+        undoable: false,
+      },
+      expect.any(Function),
     );
   });
 

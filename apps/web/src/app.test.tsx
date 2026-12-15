@@ -8,6 +8,7 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { emailNeeded } from "./email-field.tsx";
 import {
   fictionalUser,
   overviewGreeting,
@@ -158,7 +159,7 @@ describe("signing in", () => {
     const fetch = serverAnswers({ "GET /api/session": signedOut });
     renderApp("/sign-in");
     await fillIn("not an address", "");
-    expect(await screen.findByText("Email address needed")).toBeDefined();
+    expect(await screen.findByText(emailNeeded)).toBeDefined();
     expect(screen.getByText("Password needed")).toBeDefined();
     expect(fetch).not.toHaveBeenCalledWith(
       "/api/auth/sign-in/email",

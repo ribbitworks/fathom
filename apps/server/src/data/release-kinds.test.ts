@@ -436,6 +436,12 @@ describe("the name a record is given", () => {
       "the cycles of Fictional Stream from Jan 1, 2027",
     ],
     [
+      "names a pattern gone from the state as one not seen",
+      patternKind,
+      "missing",
+      "a change of a schedule's cycles",
+    ],
+    [
       "names a release with its stream",
       releaseKind,
       "record",

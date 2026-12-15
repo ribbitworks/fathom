@@ -60,7 +60,7 @@ import { DiscussionProvider } from "./discussion-row.tsx";
 import {
   columnsWithReleases,
   discardRecordDraft,
-  discardSubject,
+  discardNamed,
   withDraftDiscarded,
   saveReleaseValues,
   saveScheduleValues,
@@ -418,7 +418,7 @@ export function ReleasesPage({
         {
           draft: drafts.get(ref.id),
           target: { kind: "record", ref },
-          subject: discardSubject(query.data, ref),
+          ...discardNamed(query.data, ref),
         },
         {
           save: (failure, onSaved) => {

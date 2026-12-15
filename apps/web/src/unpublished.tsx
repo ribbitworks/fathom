@@ -284,7 +284,7 @@ export function DiscardChangesModal({
   pending: boolean;
   onCancel: () => void;
   onDiscard: () => void;
-  // What happens, ending with "This cannot be undone." unless Undo is offered, or nothing where the
+  // What happens, ending with noUndo unless Undo is offered, or nothing where the
   // title says it all.
   children?: ReactNode;
 }) {

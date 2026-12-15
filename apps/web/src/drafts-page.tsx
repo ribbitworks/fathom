@@ -51,6 +51,7 @@ import { unpublishedQuery } from "./unpublished-read.ts";
 import { changeCount, heldReasons, heldSubmit } from "./unpublished-words.ts";
 import { goingKeys } from "./unpublished-links.ts";
 import { TableReasonLine } from "./turned-off.tsx";
+import { noUndo } from "./dialog-actions.tsx";
 
 const draftsKey = ["drafts"] as const;
 
@@ -518,8 +519,8 @@ export function DraftsPage({
           }}
         >
           {discarding.length === 1
-            ? "The chosen change is discarded. This cannot be undone."
-            : "The chosen changes are discarded. This cannot be undone."}
+            ? `The chosen change is discarded. ${noUndo}`
+            : `The chosen changes are discarded. ${noUndo}`}
         </DiscardChangesModal>
       )}
       {sent.question}

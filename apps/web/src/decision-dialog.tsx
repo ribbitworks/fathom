@@ -16,7 +16,7 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { CountedList } from "./counted-list.tsx";
-import { DialogActions, useDialogState } from "./dialog-actions.tsx";
+import { DialogActions, noUndo, useDialogState } from "./dialog-actions.tsx";
 import { waitingSentence } from "./draft-details.tsx";
 import { focusRefusedSoon } from "./focus.ts";
 import {
@@ -69,8 +69,8 @@ export const drafts = (total: number) =>
 
 const rejectWords = (total: number) =>
   total === 1
-    ? "The draft goes back to its maker with the reason. This can't be undone."
-    : "The drafts go back to their makers with the reason. This can't be undone.";
+    ? `The draft goes back to its maker with the reason. ${noUndo}`
+    : `The drafts go back to their makers with the reason. ${noUndo}`;
 
 // Asks before approving or rejecting the drafts selected, with a reason for rejecting them.
 function DecisionDialog({
@@ -141,9 +141,7 @@ function DecisionDialog({
     >
       <Stack gap="md">
         <Text fz="sm">
-          {asking === "approve"
-            ? "Approving cannot be undone."
-            : rejectWords(draftTotal(selection))}
+          {asking === "approve" ? noUndo : rejectWords(draftTotal(selection))}
         </Text>
         {named.length > 0 && (
           <CountedList

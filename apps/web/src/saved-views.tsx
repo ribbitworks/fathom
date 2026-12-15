@@ -36,6 +36,7 @@ import {
   type SavedViewResult,
   ViewDialog,
 } from "./view-dialog.tsx";
+import { noUndo } from "./dialog-actions.tsx";
 
 const viewsPath = (table: ViewTable) => `/api/views/${table}`;
 const viewPath = (table: ViewTable, id: string) =>
@@ -238,7 +239,7 @@ export function useSavedViews({
       deleteQuestion.ask(
         {
           title: `Delete the ${view.name} view?`,
-          detail: "This can't be undone.",
+          detail: noUndo,
           action: "Delete",
         },
         () => {

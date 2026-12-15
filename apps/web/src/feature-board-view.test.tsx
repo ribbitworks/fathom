@@ -70,6 +70,11 @@ describe("the columns", () => {
     ]);
   });
 
+  it("gives each cycle's days under its heading, naming a year they share once", async () => {
+    await openBoard();
+    expect(screen.getByText("Jan 1 to Mar 31, 2027")).toBeTruthy();
+  });
+
   it("marks the current cycle, and its release's draft with what it was", async () => {
     await openBoard();
     const current = screen.getByText("Cycle 27.2").parentElement as HTMLElement;

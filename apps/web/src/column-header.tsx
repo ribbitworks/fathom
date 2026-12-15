@@ -31,7 +31,7 @@ import { recordTableClasses } from "./page-styles.ts";
 import { CopyLinkItem, isSaved } from "./record-key.tsx";
 import type { Column, GridRecord } from "./record-table.ts";
 import { ResizeEdge } from "./resize-edge.tsx";
-import { DecideItems, draftItemLabel } from "./row-menus.tsx";
+import { DecideItems } from "./row-menus.tsx";
 import { AllTick } from "./row-ticks.tsx";
 import { DraftedItem, LiveLine } from "./status-mark.tsx";
 import {
@@ -344,8 +344,6 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
                 />
                 {columnOffer.decide && (
                   <DecideItems
-                    approve={draftItemLabel("Approve", undefined)}
-                    reject={draftItemLabel("Reject", undefined)}
                     othersApprove={field.draft.needsOtherApprover === true}
                     onDecide={(asking) => {
                       actions.decide(asking, deciding);

@@ -101,7 +101,7 @@ Each table of records, such as People or Features, has a **Draft** menu, which c
 
 On the tables of records, such as People, Features, Projects and Releases, the menu also filters the rows, under **Filter**. Choose **Waiting**, **Rejected** or **No draft** to show only the records with that kind of draft, or none. **Rejected** shows your own rejected changes.
 
-The menu's button has a dot after its name while the filter is on. The filter is shown with drafts, so it's greyed out under **Live only**, and **Rejected** is greyed out under **Drafts applied**.
+The menu's button has a dot after its name while the filter is on. The filter works only with drafts shown, so under **Live only** it's greyed out with "Shown with drafts" under it, and **Rejected** is greyed out under **Drafts applied**.
 
 If your role approves drafts, the menu ends with **Approve** and **Reject** for every waiting draft the table shows, such as **Approve 4 drafts…**. When a search, a filter or a hidden column hides some, the menu says so, such as **4 of 6 waiting drafts shown**.
 

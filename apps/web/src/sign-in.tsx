@@ -18,7 +18,6 @@ import {
   Paper,
   PasswordInput,
   Stack,
-  TextInput,
   VisuallyHidden,
 } from "@mantine/core";
 import { useQueryClient } from "@tanstack/react-query";
@@ -26,6 +25,7 @@ import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Brand } from "./brand.tsx";
+import { EmailField } from "./email-field.tsx";
 import { pageClasses } from "./page-styles.ts";
 import { safeRedirect, signIn } from "./session.ts";
 
@@ -98,11 +98,9 @@ export function SignIn({
                   </Alert>
                 )
               )}
-              <TextInput
-                label="Email address"
-                type="email"
+              <EmailField
                 autoComplete="username"
-                error={errors.email && "Email address needed"}
+                refused={errors.email !== undefined}
                 {...form.register("email")}
               />
               <PasswordInput

@@ -36,7 +36,7 @@ import {
   setStreamEnd,
   shipsOffCycle,
   cycleRunWords,
-  discardSubject,
+  discardNamed,
   withDraftDiscarded,
 } from "./releases.ts";
 import {
@@ -695,17 +695,21 @@ describe("streams once a draft is discarded, before the server answers", () => {
     withDraftDiscarded(data, { type, id }).streams;
 
   it("names a discard by the record's name, or its schedule's for cycles, saying adding where it goes", () => {
-    const subject = (type: RecordRef["type"], id: string) =>
-      discardSubject(data, { type, id });
-    expect(subject("release", renamed.id)).toBe("the draft of Fictional 2 LTS");
-    expect(subject("release", added.id)).toBe("the draft adding Fictional 4");
-    expect(subject("release-stream", drafted.id)).toBe(
-      "the draft of Fictional Majors Renamed",
-    );
-    expect(subject("cycle-pattern", lengthened.id)).toBe(
-      "the draft of Fictional Majors Renamed",
-    );
-    expect(subject("release", "release-unknown")).toBe("the draft");
+    const named = (type: RecordRef["type"], id: string) =>
+      discardNamed(data, { type, id });
+    expect([
+      named("release", renamed.id),
+      named("release", added.id),
+      named("release-stream", drafted.id),
+      named("cycle-pattern", lengthened.id),
+      named("release", "release-unknown"),
+    ]).toEqual([
+      { name: "Fictional 2 LTS", adding: false },
+      { name: "Fictional 4", adding: true },
+      { name: "Fictional Majors Renamed", adding: false },
+      { name: "Fictional Majors Renamed", adding: false },
+      { subject: "the draft" },
+    ]);
   });
 
   it("shows a release as it is live once discarded, keeping the rest", () => {

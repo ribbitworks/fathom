@@ -279,7 +279,7 @@ describe("feature teams on the org chart", () => {
       });
       await screen.findByRole("link", { name: "Sasha Fictional" });
       await userEvent.type(
-        screen.getByRole("combobox", { name: "Find a person or team" }),
+        screen.getByRole("combobox", { name: "Search people and teams" }),
         typed,
       );
       await screen.findByRole("option", {
@@ -293,7 +293,7 @@ describe("feature teams on the org chart", () => {
     await openFeatureTeams();
     await screen.findByRole("link", { name: "Sasha Fictional" });
     await userEvent.type(
-      screen.getByRole("combobox", { name: "Find a person or team" }),
+      screen.getByRole("combobox", { name: "Search people and teams" }),
       "#TEAM-40",
     );
     expect(await screen.findByText("No team has that key")).toBeDefined();
@@ -378,7 +378,7 @@ describe("feature teams on the org chart", () => {
     await openFeatureTeams();
     await screen.findByRole("link", { name: "Sasha Fictional" });
     const finder = screen.getByRole("combobox", {
-      name: "Find a person or team",
+      name: "Search people and teams",
     });
     await userEvent.type(finder, "Fictional");
     await screen.findByRole("option", { name: /^Sasha Fictional/ });

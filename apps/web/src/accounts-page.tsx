@@ -23,7 +23,6 @@ import {
   Radio,
   Stack,
   Text,
-  TextInput,
 } from "@mantine/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
@@ -41,6 +40,7 @@ import {
   updateAccount,
 } from "./accounts.ts";
 import { CountedField } from "./counted-field.tsx";
+import { EmailField } from "./email-field.tsx";
 import { DialogActions, useDialogState } from "./dialog-actions.tsx";
 import {
   passwordQuestion,
@@ -167,10 +167,8 @@ function NameAndEmail({
         maximum={accountLengths.name}
         error={nameProblem(errors.name, "Name needed")}
       />
-      <TextInput
-        label="Email address"
-        type="email"
-        error={errors.email && "Email address needed, such as name@example.com"}
+      <EmailField
+        refused={errors.email !== undefined}
         {...form.register("email")}
       />
     </>

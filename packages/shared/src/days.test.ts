@@ -18,6 +18,7 @@ import {
   mayDateLineChange,
   monthNumber,
   monthInWords,
+  dayInWords,
   monthOf,
   typedDay,
   typedInPlace,
@@ -35,6 +36,15 @@ describe("monthInWords", () => {
     expect([monthInWords("2027-05"), monthInWords("2026-12")]).toEqual([
       "May 2027",
       "Dec 2026",
+    ]);
+  });
+});
+
+describe("dayInWords", () => {
+  it("names a day as the server's sentences give it, whatever the time zone", () => {
+    expect([dayInWords("2027-03-01"), dayInWords("2026-12-31")]).toEqual([
+      "Mar 1, 2027",
+      "Dec 31, 2026",
     ]);
   });
 });

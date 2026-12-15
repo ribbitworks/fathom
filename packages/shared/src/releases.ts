@@ -13,7 +13,7 @@ import {
   type ScheduleEnd,
 } from "./cycles.ts";
 import { changedColumnValues } from "./column-values.ts";
-import { dayInWords, daySchema } from "./days.ts";
+import { daySchema } from "./days.ts";
 import { recordDraftSchema } from "./drafts.ts";
 import { valuedRecordShape } from "./features.ts";
 import { paletteColourSchema } from "./palette.ts";
@@ -30,11 +30,11 @@ export const withSchedule = (stream: { name: string }, name: string): string =>
   `${stream.name}: ${name}`;
 
 // How drafts and decisions name a stream, a change of its cycles, and a release, in the server and
-// the browser alike.
+// the browser alike, each giving a day in its own words.
 export const planSubjects = {
   stream: (stream: string) => `the schedule ${stream}`,
-  pattern: (stream: string, startsOn: string) =>
-    `the cycles of ${stream} from ${dayInWords(startsOn)}`,
+  pattern: (stream: string, startsOnInWords: string) =>
+    `the cycles of ${stream} from ${startsOnInWords}`,
   release: (release: string, stream: string) =>
     `the release ${release} in ${stream}`,
 };

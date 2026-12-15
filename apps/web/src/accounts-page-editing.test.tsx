@@ -31,6 +31,7 @@ import {
   showsGeneratedPassword,
   teamMemberRole,
 } from "./test-accounts-page.tsx";
+import { emailNeeded } from "./email-field.tsx";
 import {
   fictionalUser,
   recordCell,
@@ -368,11 +369,7 @@ describe("creating an account", () => {
       within(dialog).getByRole("button", { name: "Create account" }),
     );
     expect(await within(dialog).findByText("Name needed")).toBeDefined();
-    expect(
-      within(dialog).getByText(
-        "Email address needed, such as name@example.com",
-      ),
-    ).toBeDefined();
+    expect(within(dialog).getByText(emailNeeded)).toBeDefined();
   });
 
   it("shows the server's message when it refuses, and stays open", async () => {
@@ -475,11 +472,7 @@ describe("changing an account", () => {
     await userEvent.type(email, "not an address");
     await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
     expect(await within(dialog).findByText("Name needed")).toBeDefined();
-    expect(
-      within(dialog).getByText(
-        "Email address needed, such as name@example.com",
-      ),
-    ).toBeDefined();
+    expect(within(dialog).getByText(emailNeeded)).toBeDefined();
     expect(fetch).not.toHaveBeenCalledWith(
       "/api/accounts/10000000-0000-4000-8000-000000000002",
       expect.anything(),

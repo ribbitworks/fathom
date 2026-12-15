@@ -44,6 +44,7 @@ import type { CSSProperties } from "react";
 import { z } from "zod";
 import { getJson, sendDeleteFor, sendJsonFor } from "./api.ts";
 import { colourVariable, colourWords } from "./colours.ts";
+import { formatDay } from "./day-formats.ts";
 import {
   type AnyRecordDraft,
   type RecordNode,
@@ -62,7 +63,7 @@ import {
 import type { CellRecord, GridRecord } from "./record-table.ts";
 import { withCellChange } from "./added-columns.ts";
 import type { CellChange } from "./cell-kinds.tsx";
-import { recordMark, draftSubject } from "./draft-marks.ts";
+import { type DiscardNamed, recordMark } from "./draft-marks.ts";
 
 export const releaseStreamsQuery = queryOptions({
   queryKey: ["release-streams"],
@@ -486,9 +487,12 @@ export const withDraftDiscarded = (
   );
 };
 
-// The words a discard of a record's draft names it by: a schedule's or release's own name, or, for
-// cycles, their schedule's, saying whether the discard takes the record away.
-export function discardSubject(data: ReleaseStreams, ref: RecordRef): string {
+// How a discard of a record's draft names it: a schedule's or release's own name, or, for cycles,
+// their schedule's, with whether the discard takes the record away.
+export function discardNamed(
+  data: ReleaseStreams,
+  ref: RecordRef,
+): DiscardNamed {
   const named = (streams: readonly ReleaseStream[]) =>
     ref.type === "cycle-pattern"
       ? streams.find(({ patterns }) => patterns.some(({ id }) => id === ref.id))
@@ -497,11 +501,11 @@ export function discardSubject(data: ReleaseStreams, ref: RecordRef): string {
           : streams.flatMap(({ releases }) => releases)
         ).find(({ id }) => id === ref.id);
   const before = named(data.streams);
-  if (before === undefined) return "the draft";
+  if (before === undefined) return { subject: "the draft" };
   const adding =
     ref.type !== "cycle-pattern" &&
     named(withDraftDiscarded(data, ref).streams) === undefined;
-  return draftSubject(before.name, adding);
+  return { name: before.name, adding };
 }
 
 // The tables sent with the schedules that take added columns, by where the data holds them.
@@ -745,7 +749,7 @@ export const releaseListNames = (streams: readonly ReleaseStream[]) =>
 export const recordSubjects = {
   stream: (stream: ReleaseStream) => planSubjects.stream(stream.name),
   pattern: (stream: ReleaseStream, pattern: { startsOn: string }) =>
-    planSubjects.pattern(stream.name, pattern.startsOn),
+    planSubjects.pattern(stream.name, formatDay(pattern.startsOn)),
   release: (stream: ReleaseStream, release: { name: string }) =>
     planSubjects.release(release.name, stream.name),
 };

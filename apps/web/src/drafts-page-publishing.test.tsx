@@ -443,7 +443,7 @@ describe("publishing and discarding one's own changes on the Drafts page", () =>
     });
     expect(
       within(asking).getByText(
-        "The chosen change is discarded. This cannot be undone.",
+        "The chosen change is discarded. This can't be undone.",
       ),
     ).toBeDefined();
     await userEvent.click(
@@ -483,7 +483,7 @@ describe("publishing and discarding one's own changes on the Drafts page", () =>
     expect(
       within(
         await screen.findByRole("dialog", { name: "Discard 2 changes?" }),
-      ).getByText("The chosen changes are discarded. This cannot be undone."),
+      ).getByText("The chosen changes are discarded. This can't be undone."),
     ).toBeDefined();
   });
 

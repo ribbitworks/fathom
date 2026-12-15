@@ -105,14 +105,14 @@ export const draftItemLabel = (verb: string, of: string | undefined) => {
 // Approving and rejecting a draft from a menu, Approve turned off where only another approver may
 // approve it, or while the draft waits for another.
 export function DecideItems({
-  approve,
-  reject,
+  approve = draftItemLabel("Approve", undefined),
+  reject = draftItemLabel("Reject", undefined),
   othersApprove,
   waits = false,
   onDecide,
 }: {
-  approve: string;
-  reject: string;
+  approve?: string;
+  reject?: string;
   othersApprove: boolean;
   waits?: boolean | undefined;
   onDecide: (asking: Asking) => void;

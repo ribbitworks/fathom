@@ -99,18 +99,19 @@ export const discardsPrivately = (draft: DiscardedDraft): boolean =>
 export const discardWords = (draft: DiscardedDraft): string =>
   discardsPrivately(draft) ? "Discard private change" : "Discard draft…";
 
-// The draft a discard is about, in the words its question and its notification share.
-const addingLead = "the draft adding ";
+// A record's name, and whether its draft adds it where the draft alone doesn't say, or the words
+// naming the draft where there is no name.
+export type DiscardNamed =
+  { name: string; adding?: boolean } | { subject: string };
 
+// The draft a discard is about, in the words its notification gives.
 export const draftSubject = (name: string, adding: boolean): string =>
-  adding ? `${addingLead}${name}` : `the draft of ${name}`;
+  adding ? `the draft adding ${name}` : `the draft of ${name}`;
 
 // What a discard's question names, where "the draft" before what it adds would repeat its Discard,
 // such as Discard adding Harbor 4?
-export const askedSubject = (subject: string): string =>
-  subject.startsWith(addingLead)
-    ? `adding ${subject.slice(addingLead.length)}`
-    : subject;
+export const askedSubject = (name: string, adding: boolean): string =>
+  adding ? `adding ${name}` : draftSubject(name, false);
 
 export const discardedWords = (subject: string): string =>
   `Discarded ${subject}.`;

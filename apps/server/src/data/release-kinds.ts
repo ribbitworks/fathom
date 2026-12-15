@@ -8,6 +8,7 @@ import {
   changedTogether,
   type ClassAccess,
   cyclesOf,
+  dayInWords,
   knownColour,
   type Permission,
   planSubjects,
@@ -71,6 +72,8 @@ export const streamKind: RecordKind = {
   }),
 };
 
+const patternUnseen = "a change of a schedule's cycles";
+
 export const patternKind: RecordKind = {
   type: "cycle-pattern",
   table: cyclePatterns,
@@ -85,12 +88,13 @@ export const patternKind: RecordKind = {
     },
   ],
   readWith: featuresOrConfiguration,
-  unseenSubject: "a change of a schedule's cycles",
+  unseenSubject: patternUnseen,
   subject: (state, id) => {
     const pattern = shownVersion(state, "cycle-pattern", id);
+    if (pattern === undefined) return patternUnseen;
     return planSubjects.pattern(
-      nameIn(state, String(pattern?.streamId)),
-      String(pattern?.startsOn),
+      nameIn(state, String(pattern.streamId)),
+      dayInWords(String(pattern.startsOn)),
     );
   },
   // A stream's drafts of its cycles, and of its releases' cycles, are decided together, so a

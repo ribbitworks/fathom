@@ -457,7 +457,7 @@ describe("drafts", () => {
     const question = await screen.findByRole("dialog", {
       name: "Discard the draft of Avery Fictional?",
     });
-    expect(question.textContent).not.toContain("This cannot be undone.");
+    expect(question.textContent).not.toContain("This can't be undone.");
     await confirmDiscard();
     await waitFor(() => {
       expect(screen.getAllByText("Avery Live").length).toBeGreaterThan(0);

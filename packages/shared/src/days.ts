@@ -49,8 +49,8 @@ const dayWords = new Intl.DateTimeFormat("en", {
   timeZone: "UTC",
 });
 
-// A day, such as 2027-03-01, as words naming a record say it, such as Mar 1, 2027, in English as
-// monthInWords is.
+// A day, such as 2027-03-01, as the server's sentences say it, such as Mar 1, 2027, in English as
+// monthInWords is; the browser words a day in its reader's language instead.
 export const dayInWords = (day: string): string =>
   dayWords.format(new Date(`${day}T00:00:00Z`));
 

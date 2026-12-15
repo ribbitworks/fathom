@@ -8,7 +8,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import {
   ApiError,
-  changeFailed,
   fileAddress,
   getFile,
   getJson,
@@ -78,7 +77,7 @@ describe("reading JSON from the API", () => {
         getJson("/api/fictional", answerSchema),
       ).rejects.toMatchObject({
         status: 502,
-        message: changeFailed,
+        message: "The server answered with status 502",
       });
     },
   );

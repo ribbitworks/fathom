@@ -529,9 +529,13 @@ const wholeOf = (
       )
     : undefined;
 
+// The names a line shows before Show all, so a large paste stays out of the way.
+export const shownNames = 10;
+
 // A record added or removed with the records that belong to it, in one sentence, such as "added
 // the private page Reading list, with 2 columns (Name, Pages) and a row". A kind counted is named
-// after its count, unless none of its records has a name, as rows have none.
+// after its count, unless none of its records has a name, as rows have none; past shownNames, the
+// names go under the line instead, with Show all.
 function describeWhole(
   whole: ChangedRecord,
   parts: readonly ChangedRecord[],
@@ -542,17 +546,26 @@ function describeWhole(
   for (const part of parts) {
     kinds.set(part.kind, [...(kinds.get(part.kind) ?? []), part]);
   }
-  const each = [...kinds].map(([partKind, ofKind]) => {
-    if (ofKind.length === 1) {
-      return thing({ ...(ofKind[0] as ChangedRecord), list: null });
-    }
-    const { names } = namesOf(ofKind);
-    const several = counted(partKind, ofKind.length);
-    return names === undefined ? several : `${several} (${names.join(", ")})`;
-  });
+  const each = [...kinds].map(([partKind, ofKind]) =>
+    ofKind.length === 1
+      ? {
+          thing: thing({ ...(ofKind[0] as ChangedRecord), list: null }),
+          names: [],
+        }
+      : {
+          thing: counted(partKind, ofKind.length),
+          names: namesOf(ofKind).names ?? [],
+        },
+  );
+  const names = each.flatMap((part) => part.names);
+  const inline = names.length <= shownNames;
+  const phrases = each.map(({ thing: phrase, names: its }) =>
+    inline && its.length > 0 ? `${phrase} (${its.join(", ")})` : phrase,
+  );
   return {
     ...words,
-    sentence: `${words.sentence}, with ${allOf(each)}`,
+    sentence: `${words.sentence}, with ${allOf(phrases)}`,
+    ...(inline ? {} : { names }),
     searched: [words.searched, ...parts.map(recordSearchText)].join(" "),
   };
 }

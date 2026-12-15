@@ -110,7 +110,7 @@ export function ChartControls({
       <Group gap="xs">
         <Select
           id={findFieldId}
-          aria-label="Find a person or team"
+          aria-label="Search people and teams"
           placeholder="Search"
           leftSection={<Icon name="search" />}
           data={choices}

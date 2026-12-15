@@ -22,7 +22,7 @@ import type { GridDraft } from "./record-table.ts";
 import { ownListChanges, withRetiring } from "./lists.ts";
 import { recordTableClasses } from "./page-styles.ts";
 import { PanelMoreMenu } from "./panel-menu.tsx";
-import { DecideItems, draftItemLabel } from "./row-menus.tsx";
+import { DecideItems } from "./row-menus.tsx";
 import {
   discardsPrivately,
   discardWords,
@@ -411,8 +411,6 @@ export function DraftItems({
       {offersDraft(offer) && <Menu.Divider />}
       {offer.decide && (
         <DecideItems
-          approve={draftItemLabel("Approve", undefined)}
-          reject={draftItemLabel("Reject", undefined)}
           othersApprove={othersApprove}
           waits={waits}
           onDecide={(asking) => {

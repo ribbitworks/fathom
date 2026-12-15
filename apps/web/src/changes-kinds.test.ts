@@ -143,6 +143,24 @@ describe("a record added or removed with its parts in the change history", () =>
     ]);
   });
 
+  it("names a page's columns under its line, with Show all, once there are too many to name in it", () => {
+    const columns = Array.from(
+      { length: 11 },
+      (_, at) => `Column ${String(at + 1)}`,
+    );
+    expect(
+      entryOf([
+        part("private-page", "created", "Fictional Reading", null),
+        ...columns.map((name) => part("private-column", "created", name)),
+      ]),
+    ).toEqual([
+      {
+        sentence: "added the private page Fictional Reading, with 11 columns",
+        names: columns,
+      },
+    ]);
+  });
+
   it("leaves apart a column of another page, and counts pages added alone", () => {
     expect(
       entryOf([
