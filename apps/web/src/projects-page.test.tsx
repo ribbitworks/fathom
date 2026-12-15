@@ -361,6 +361,19 @@ describe("the side panel", () => {
     });
   });
 
+  it("names a Link column in its menu's words, as Open link", async () => {
+    await openPage(
+      "/projects?tab=proposals",
+      plan({
+        proposals: [proposal({ link: "https://example.com/spec" })],
+      }),
+    );
+    const menu = await rowMenu("Fictional Proposal");
+    expect(
+      within(menu).getByRole("menuitem", { name: "Open link" }),
+    ).toBeTruthy();
+  });
+
   it("shows a milestone's details from its row", async () => {
     const { history } = await openPage(
       "/projects?tab=milestones",

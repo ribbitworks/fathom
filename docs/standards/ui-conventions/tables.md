@@ -41,7 +41,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **The ⋯ at the row's end:** Always shown.
   - **Right-click and keyboard:** A right-click anywhere on the row opens the same menu beside the pointer, except in a cell being typed in, which keeps the browser's own. Shift+F10 and the menu key open it from the keyboard.
   - **The menu:** A record's menu holds, in this order:
-    - **Links:** Open and the column's name, such as Open Spec, for each Web link column holding a link.
+    - **Links:** Open and the column's name, such as Open Spec, for each Web link column holding a link. A column Fathom names keeps the menu's sentence case, such as Open link; a name someone typed stays as typed.
     - **The record:** Show details, where it has details, and Copy link, where it has a key.
     - **The table's own:** items such as Add note….
     - **Deciding:** Approve draft… and Reject draft…, to a role that decides its draft now.

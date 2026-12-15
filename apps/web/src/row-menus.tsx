@@ -35,7 +35,7 @@ import {
   offersOwn,
   recordMenuOffer,
 } from "./menu-offer.ts";
-import type { DraftOf, GridRecord } from "./record-table.ts";
+import type { Column, DraftOf, GridRecord } from "./record-table.ts";
 import { MoreButton, RowControls, actionsFor } from "./row-controls.tsx";
 import { focusSoon } from "./focus.ts";
 import { besideOnTimeline } from "./timeline-row-name.tsx";
@@ -54,6 +54,13 @@ interface OwnItemLook {
   reason?: string | undefined;
   takesAway?: boolean | undefined;
 }
+
+// A column's name inside a menu item's words: as typed for a column someone added, and in the menu's
+// sentence case for one Fathom names, such as Open link beside Copy link.
+const inMenuWords = ({ field, label }: Pick<Column<GridRecord>, "field" | "label">) =>
+  field !== undefined
+    ? label
+    : `${label.charAt(0).toLocaleLowerCase()}${label.slice(1)}`;
 
 function menuItem<Rec extends GridRecord>(
   label: string,
@@ -296,7 +303,7 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
             MenuItem && (
               <MenuItem
                 key={column.key}
-                name={column.label}
+                name={inMenuWords(column)}
                 value={column.value(record)}
               />
             )
