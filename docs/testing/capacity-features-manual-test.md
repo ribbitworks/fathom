@@ -93,14 +93,14 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `173A` Look at the 'Payments core' group heading.
   - **Expected:**
     - A small teal square comes before 'Payments core'.
-    - After the name, its count of features and activities, such as "3 features, 1 activity".
-    - Then "Lead" and a person's name, a "·", and a number of people, such as "Lead Avery Fictional · 5 people".
+    - After the name, its count of features and activities, "3 features, 3 activities".
+    - Then "Lead Gilda Effertz · 28 people".
   - **Notes:**
 
 - [ ] `1A99` Look at the 'Platform reliability' group heading.
   - **Expected:**
     - No square comes before its name.
-    - After its count, "1 person", with no "Lead".
+    - After its count, "1 activity", it reads "· 1 person", with no "Lead".
   - **Notes:**
 
 ### FA-03: A Month Lists Who Is on the Work, Then Short or Over
@@ -115,19 +115,19 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - Each line has a percentage at its right, such as "50%".
   - **Notes:**
 
-- [ ] `2BFA` Under the 'Search' group, look at a 'Usage Alerts' row in the current month, either the draft's or Live.
+- [ ] `2BFA` Under the 'Search' group, look at the first 'Usage Alerts' row in the current month.
   - **Expected:**
-    - After the people, the span line reads **Over**, with a number of people at its right, such as "+0.5".
+    - After the people, the span line reads **Over**, with a number of people at its right, such as "+13.1".
     - The number has one decimal place, or none when it is whole, such as "+12".
   - **Notes:**
 
 - [ ] `32C7` Point at **Over** in that cell.
-  - **Expected:** After a moment, a tip reads "Team size" and a number, then a number and "allocated", such as "Team size 2.1, 2.6 allocated".
+  - **Expected:** After a moment, a tip reads "Team size" and a number, then a number and "allocated", such as "Team size 1.1, 14.2 allocated".
   - **Notes:**
 
-- [ ] `396A` Scroll through the rows in the months of the current quarter, and find a span line reading **Short**.
+- [ ] `396A` Under the 'Payments core' group, look at the first 'Release testing' row, 'Release testing (Platform: Harbor 2 LTS)', in the current month.
   - **Expected:**
-    - It reads **Short**, with a minus sign and a number of people at its right, such as "−0.4".
+    - Its span line reads **Short**, with a minus sign and a number of people at its right, such as "−1.3".
     - Pointed at, its tip reads "Team size" and a number, then a smaller number and "allocated".
   - **Notes:**
 

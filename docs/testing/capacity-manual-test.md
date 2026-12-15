@@ -21,7 +21,8 @@ Verifies the Capacity page's tabs, switching between them, and its link to the p
   - The rows kept to those over or under from the Views menu, and the rows kept to what someone is allocated to in any month.
   - Work allocated outside someone's employment, and the rows kept to it.
   - Allocating someone from a row's menu, changing a month's allocations in its cell, with past months read only, and changing or ending an allocation from its details.
-  - Approving and rejecting allocation drafts from a row's menu and the Draft menu.
+  - Submitting those changes, then approving and rejecting them from a row's menu and the Draft menu.
+  - A private change over a waiting allocation draft, under each Draft view.
 - Features, which has its own [Capacity's Features](capacity-features-manual-test.md) test.
 
 The seeded allocations are listed in [Development Setup](../design/development-setup.md#fictional-data).
@@ -78,10 +79,10 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-08-the-change
   - **Expected:**
     - Just after the heading, on the same line, the tabs read **People** and **Features**.
     - **People** is chosen in the tabs.
-    - At the right of the heading, on the same line, is a **Planning settings** link, with no outline.
-    - Above the table, in order: a search box, **Allocations**, the Draft menu's button reading **Drafts & Live**, **Metrics**, **Group by** and **Views**.
+    - At the right of the heading, on the same line, are an Export button, a downward arrow, and a **Planning settings** link, with no outline.
+    - Above the table, in order: a search box, **Allocations**, the Draft menu's button reading **Drafts & Live**, **Metrics**, **Group by**, **Views** and the count, such as "Dec 2026: 135 people, 3 planned hires".
     - Under the buttons, the strip of quarters, with **‹** before it, and **›** and **Today** after it.
-    - The current month is the second month beside the **Person** column, after last month, and its heading is underlined in red.
+    - The current month is the second month beside the **Person** column, after last month, and its heading is filled blue and underlined in red.
   - **Notes:**
 
 - [ ] `F7F1` Select **Planning settings** at the right of the heading.
@@ -91,7 +92,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-08-the-change
     - No row has a change button.
   - **Notes:**
 
-- [ ] `6E10` Press the browser's Back button.
+- [ ] `6E10` Select the **Capacity** page in the left-hand menu.
   - **Expected:** The page is headed **Capacity**, with **People** chosen in the tabs.
   - **Notes:**
 
@@ -105,9 +106,9 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-08-the-change
   - **Expected:** Under the 'Payments core' group, cells list features and any activities, each on a line of its own with its percentage at the right, such as "50%".
   - **Notes:**
 
-- [ ] `61EC` Under the 'Mobile apps' group, find the first cell in the current month's column that lists two features and no "Over" or "Under".
+- [ ] `61EC` Under the 'Mobile apps' group, look at the current month's cell in the 'Branson O'Keefe' row.
   - **Expected:**
-    - Each feature's name follows a small square in its feature team's colour.
+    - It lists 'Barcode Scanning' and 'Signature Capture', each after a small coloured square.
     - The two percentages add up to 100%.
     - No line follows the two features.
   - **Notes:**
@@ -125,7 +126,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-08-the-change
   - **Notes:**
 
 - [ ] `5A0E` Hold the pointer over "Over".
-  - **Expected:** After a moment, a tooltip shows "Total" and the month's percentages added up, such as "Total 150%".
+  - **Expected:** After a moment, a tooltip shows "Total" and the month's percentages added up, such as "Total 125%".
   - **Notes:**
 
 ### CAP-09: Planned Hires Have Rows of Their Own
@@ -138,10 +139,10 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-08-the-change
   - **Expected:** The **People** page opens.
   - **Notes:**
 
-- [ ] `4CD5` Search for `Payments tester`, and note the month of the date in the **Start** column of the Live row.
+- [ ] `4CD5` Search for `Payments tester`, and note the month of the date in its **Start** column.
   - **Expected:**
-    - Two rows are listed for 'Payments tester': a Draft row, faintly red, with an empty **Start**, and a Live row under it.
-    - The Live row's **Start** holds a date, followed by a small grey **Expected** box.
+    - One row is listed for 'Payments tester'.
+    - Its **Start** holds a date, followed by a small grey **Expected** box.
   - **Notes:**
 
 - [ ] `7C51` Select the **Capacity** page in the left-hand menu, then the **People** tab.
@@ -160,16 +161,16 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-08-the-change
 
 - [ ] `1F82` Look along the row under 'Payments core' from its first month to the right.
   - **Expected:**
-    - The cells before the month noted in step `4CD5` read "Not employed".
-    - For six months from that month, cells list a feature with "100%".
-    - The cells after those six months list no feature.
+    - The cells before the month noted in step `4CD5` are shaded.
+    - For six months from that month, cells list 'Mobile Approvals' with "100%".
+    - The cells after those six months are empty.
   - **Notes:**
 
 - [ ] `D9A6` Search for `TBD`.
   - **Expected:**
-    - Planned hires with no name and a temporary ID are listed by their position and ID, such as "SDET, TBD-" and a number, in grey.
-    - They are under **No feature team**.
-    - "Engineering Manager, TBD-" and a number is also under **Field tools**, with cells from the month three months after the current one on.
+    - Two planned hires with no name and a temporary ID are listed by their position and ID, "SDET, TBD-5" and "Engineering Manager, TBD-3", in grey italics.
+    - Both are under **No feature team**, and under no other group.
+    - Their cells read "Not allocated" from the current month on.
   - **Notes:**
 
 **Afterwards:** Empty the search box.
@@ -207,12 +208,13 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-08-the-change
 **Preconditions:** **Capacity** open, with the **People** tab chosen, no grouping, nothing in the search box and no filters.
 
 - [ ] `8DC9` Select **Metrics**.
-  - **Expected:** The Metrics panel gives a number of people and a number of planned hires, such as "141 people and 10 planned hires".
+  - **Expected:** The Metrics panel opens beside the table, and gives a number of people and a number of planned hires, such as "141 people and 10 planned hires with drafts".
   - **Notes:**
 
 - [ ] `68AE` Search for `Payments tester`.
   - **Expected:**
     - One row is listed, named 'Payments tester'.
+    - The count reads "0 of" and the number of people, such as "Dec 2026: 0 of 135 people".
     - In the **Organization, person-months** row, the cells before the month its allocations start are empty.
     - For six months from that month, each reads "1 of 1" and "100%".
     - After those six months, each reads "0 of 1" and "0%".
@@ -222,7 +224,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-08-the-change
   - **Expected:** After a moment, a tooltip reads "1 of 1 person-month allocated: 100%".
   - **Notes:**
 
-**Afterwards:** Empty the search box.
+**Afterwards:** Empty the search box, and select **Metrics** to close its panel.
 
 ### CAP-12: Someone Who Left a Team Has a Row for Each Part
 
@@ -250,10 +252,10 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 
 **Account:** Engineering Manager, `engineering.manager@fathom.test`, changed from CAP-14.
 
-**Preconditions:** Signed in with this account. Select the **Capacity** page in the left-hand menu, then the **People** tab, with no grouping, nothing in the search box and no filters.
+**Preconditions:** Signed in with this account. Select the **Capacity** page in the left-hand menu, then the **People** tab, with no grouping, nothing in the search box and no filters, then select **Today**.
 
 - [ ] `C4E1` Look at the count at the end of the buttons above the table, and note it.
-  - **Expected:** It names the current month first, then counts people and planned hires, such as "Nov 2026: 40 people, 3 planned hires".
+  - **Expected:** It names the current month first, then counts people and planned hires, such as "Dec 2026: 135 people, 3 planned hires".
   - **Notes:**
 
 - [ ] `9F25` Select the first quarter in the strip of quarters.
@@ -275,8 +277,8 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 
 - [ ] `B4E7` Open the **Views** menu.
   - **Expected:**
-    - At its foot, after a line, **Over** and **Under** are each followed by a number in brackets, such as "Over (4)".
-    - Neither is ticked.
+    - At its foot, after a line, **Over**, **Under** and **Warnings** are each followed by a number in brackets, such as "Over (9)".
+    - None is ticked.
   - **Notes:**
 
 - [ ] `D19A` Select **Over**.
@@ -308,13 +310,14 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 **Preconditions:** **Capacity** open, with the **People** tab chosen, no grouping, nothing in the search box and no filters.
 
 - [ ] `CDAC` Select **Allocations**, the button after the search box.
-  - **Expected:** A list opens under the button: a box to narrow it, then everything someone is allocated to, each with a tick box, then **Not allocated** and **Not empty**.
+  - **Expected:** A list opens under the button: a box to narrow it, then, under **Allocated to**, everything someone is allocated to, each with a tick box, then **Not allocated** and **Not empty**.
   - **Notes:**
 
 - [ ] `9315` Tick the first item in the list, and note its name.
   - **Expected:**
     - The table lists only rows allocated to it in some month, whichever months are in view.
     - A pill after the buttons reads "Allocated to:" and its name.
+    - The count reads how many are shown, such as "Dec 2026: 1 of 135 people".
     - A row's cells show everything it's allocated to, not only the one ticked.
   - **Notes:**
 
@@ -362,7 +365,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 
 - [ ] `8AE5` Find the 'Usage Alerts' and 'Audit Export' headings.
   - **Expected:**
-    - The 'Usage Alerts' heading ends with "Over" and a number, such as "+11.5", in red.
+    - The 'Usage Alerts' heading ends with "Over" and a number, such as "+11.6", in red.
     - The 'Audit Export' heading, of done work, ends with "Team size 0.8 · Allocated 0.3 people".
     - The 'Audit Export' heading has no "Short" or "Over".
   - **Notes:**
@@ -401,14 +404,14 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 
 **Preconditions:** **Capacity** open, with the **People** tab chosen, no grouping, nothing in the search box and no filters.
 
-- [ ] `C715` Point at a person's row, and select its **⋯**.
-  - **Expected:** The menu, headed with the person's name, offers **New allocation**.
+- [ ] `C715` Search for `Atmananda`, point at the 'Atmananda Ganaka' row, and select its **⋯**.
+  - **Expected:** The menu, headed "Atmananda Ganaka", offers **New allocation**.
   - **Notes:**
 
 - [ ] `D6A5` Select **New allocation**.
   - **Expected:**
     - **New allocation** opens beside the table, with **Cancel** and **Add** at its foot.
-    - **Person** reads the person's name.
+    - **Person** reads "Atmananda Ganaka".
     - The cursor is in **Work**.
     - **Percentage** has **100%** chosen of 10%, 25%, 50%, 75%, 90% and 100%.
     - **From** reads the current month, such as "2026-12", and **To (optional)** is empty.
@@ -417,7 +420,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 - [ ] `DF63` Open **Work**.
   - **Expected:**
     - **Features** heads the features, then **Activities** the activities.
-    - Each feature has its feature team in grey under its name; each activity its release or project, then its feature team.
+    - Each feature has its feature team in grey under its name, where it has one; each activity its release or project, then its feature team.
   - **Notes:**
 
 - [ ] `2BE5` Close the list, then select **Add**.
@@ -426,57 +429,67 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
     - The form stays open.
   - **Notes:**
 
-- [ ] `7FF4` Choose a feature in **Work**, choose **50%**, and select **Add**.
+- [ ] `7FF4` Choose 'Mobile Approvals' in **Work**, choose **50%**, and select **Add**.
   - **Expected:**
     - The form closes.
-    - The person's row shows the feature at 50% from the current month on, each with a hollow violet dot before it.
-    - A light green Live row sits under it.
+    - The 'Atmananda Ganaka' row shows 'Mobile Approvals' at "50%" from the current month on, each after a hollow violet dot.
+    - Under it, each of those months reads **Under**, with "−50%" at its right.
+    - A light green Live row sits under it, reading "Not allocated".
   - **Notes:**
+
+**Afterwards:** Empty the search box.
 
 ### CAP-21: A Month's Allocations Changed in Its Cell
 
 **Account:** Engineering Manager, `engineering.manager@fathom.test`, the same as CAP-20.
 
-**Preconditions:** **Capacity** open, with the **People** tab chosen, no grouping, nothing in the search box and no filters.
+**Preconditions:** **Capacity** open, with the **People** tab chosen, no grouping, nothing in the search box and no filters. 'Alene Legros' is the second row.
 
-- [ ] `D067` Point at a person's cell two months ahead.
+- [ ] `D067` Point at the 'Alene Legros' cell two months after the current one.
   - **Expected:**
     - A pencil shows at the cell's right, and only in that cell.
     - The cell's values move left to make room for it; none is covered.
   - **Notes:**
 
-- [ ] `73ED` Point at the same person's cell in the month before the current one.
+- [ ] `73ED` Point at the lower right of her cell in the month before the current one.
   - **Expected:**
     - The cell is shaded, with no pencil.
     - Its tip reads "Past months can't be changed".
   - **Notes:**
 
-- [ ] `6FAE` Select the pencil of the cell two months ahead.
+- [ ] `6FAE` Select the pencil of the cell two months after the current one.
   - **Expected:**
-    - A panel opens over the cell, titled with the person's name and the month.
-    - It lists the month's work, each with its share in a box at the right, then an empty line. The first line is outlined.
+    - A panel opens over the cell, titled "Alene Legros," and the month, such as "Alene Legros, Feb 2027".
+    - It lists 'Depot rollout' and 'Usage Alerts', each with "50%" in a box at the right, then an empty line.
+    - The box of 'Depot rollout', the first line, is outlined.
   - **Notes:**
 
-- [ ] `2788` Press the Down arrow until the last work listed is outlined, then type the first digit of a share the last line doesn't have, such as `7` for 75%.
-  - **Expected:** The last line is outlined, and its share reads the share typed.
+- [ ] `2788` Press the Down arrow, then type `7`.
+  - **Expected:** The 'Usage Alerts' line is outlined, and its share reads "75%".
   - **Notes:**
 
-- [ ] `58A8` Press the Down arrow, and type the first letters of a feature the person isn't on.
-  - **Expected:** The feature is listed under **Features**, with its feature team under its name.
+- [ ] `58A8` Press the Down arrow, and type `Sig`.
+  - **Expected:** 'Signature Capture' is listed under **Features**, with "Mobile apps" under its name.
   - **Notes:**
 
 - [ ] `31D6` Press Tab, then type `2`.
-  - **Expected:** The feature is added as the last line, at **25%**.
+  - **Expected:** 'Signature Capture' is added as the last line, at "25%".
   - **Notes:**
 
 - [ ] `6ADC` Press Enter.
   - **Expected:**
-    - The panel closes, and focus moves to the same month in the row below.
-    - The person's row shows both changes from that month on, each with a hollow violet dot before it, and a light green Live row under it.
+    - The panel closes, and focus moves to the same month in the 'Alvena Sanford' row, the next person's.
+    - From that month on, the 'Alene Legros' row lists 'Signature Capture' at "25%" and 'Usage Alerts' at "75%", each after a hollow violet dot, in semibold.
+    - That month and the next read **Over**, with "+50%" at the right.
+    - A light green Live row under it keeps 'Usage Alerts' at "50%", after a green dot.
   - **Notes:**
 
-- [ ] `320A` Select the person's cell a month later, press Enter, then press Delete.
-  - **Expected:** The outlined line is struck through, reading **Ends** in place of its share.
+- [ ] `320A` Select **Over** in the 'Alene Legros' cell of the month after, then press Enter.
+  - **Expected:** The panel opens on that month, listing 'Depot rollout', 'Signature Capture' and 'Usage Alerts', with the first line outlined.
+  - **Notes:**
+
+- [ ] `8C61` Press Delete.
+  - **Expected:** 'Depot rollout' is struck through, reading **Ends** in place of its share.
   - **Notes:**
 
 - [ ] `6195` Press Esc.
@@ -489,12 +502,12 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 
 **Preconditions:** **Capacity** open, with the **People** tab chosen, no grouping, nothing in the search box and no filters.
 
-- [ ] `DDE2` Select a feature's name in the current month of a person allocated to one feature at 100%, from before the current month, with no draft.
+- [ ] `DDE2` Search for `Ascension`, and select 'Offline Sync' in the current month's cell of the 'Ascension Renard' row.
   - **Expected:**
-    - The allocation's details open beside the table, titled "Person: Feature" with the person's and the feature's names.
-    - **Details** reads **Person**, **Work** and **Feature team**.
-    - **Months** lists the run with its first month, its last month and its percentage, as in "Mar 2026 to Mar 2027, 100%", or "From" its first month where it has no end.
-    - **Change** and **End** sit under the list.
+    - The allocation's details open beside the table, titled "Ascension Renard: Offline Sync".
+    - **Details** reads **Person** "Ascension Renard", **Work** "Offline Sync" and **Feature team** "Payments core".
+    - **Months** reads "From" the allocation's first month and "100%", such as "From Dec 2025, 100%".
+    - **Change** and **End** sit under it.
   - **Notes:**
 
 - [ ] `4DEC` Reload the page.
@@ -503,72 +516,120 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 
 - [ ] `71D6` Select **Change**.
   - **Expected:**
-    - **Change allocation** opens under the details, with the details' title under its own, and **Cancel** and **Save** at its foot.
+    - **Change allocation** opens under the details, with "Ascension Renard: Offline Sync" under its own title, and **Cancel** and **Save** at its foot.
     - The cursor is in **From**, which reads the current month.
-    - **Percentage** and **To (optional)** read the run's.
+    - **Percentage** reads **100%**, and **To (optional)** is empty.
   - **Notes:**
 
 - [ ] `DE7D` Choose **50%** and select **Save**.
   - **Expected:**
-    - **Change allocation** closes; the details stay open.
-    - The row shows the feature at 50% from the current month, with a hollow violet dot before it, and a light green Live row under it.
-    - **Months** lists the run before the current month at its first percentage, then the current month on at 50%.
-    - A grey line under them starts "Live:", with the run as it was.
+    - **Change allocation** closes; the details stay open, their title after a hollow violet dot.
+    - The row shows 'Offline Sync' at "50%" from the current month on, after a hollow violet dot, and a light green Live row under it.
+    - **Months** lists the run from its first month to last month at "100%", then, after a hollow violet dot, "From" the current month and "50%".
+    - A grey line under them reads "Live:" and the run as it was, such as "Live: From Dec 2025, 100%", after a green dot.
   - **Notes:**
 
-- [ ] `3326` Select **End**, then **End** in the form.
+- [ ] `3326` Select **End**.
+  - **Expected:** **End allocation** opens under the details, with **Last month** reading the current month, and **Cancel** and **End** at its foot.
+  - **Notes:**
+
+- [ ] `5E21` Select **End** in the form.
   - **Expected:**
     - **End allocation** closes.
-    - The row shows the feature up to the current month and none after it.
+    - The row shows 'Offline Sync' up to the current month, and struck through after it.
   - **Notes:**
+
+**Afterwards:** Close the details, and empty the search box.
 
 ### CAP-23: Work Allocated Outside Employment
 
-**Account:** Engineering Director, `engineering.director@fathom.test`.
+**Account:** Engineering Director, `engineering.director@fathom.test`, changed from CAP-22.
 
-**Preconditions:** **Capacity** open, with the **People** tab chosen, no grouping, nothing in the search box and no filters, and the seed data as `pnpm db:reseed` adds it, which allocates someone leaving within the next two months to 'Usage Alerts' past their last month.
+**Preconditions:** Signed in with this account. **Capacity** open, with the **People** tab chosen, no grouping, nothing in the search box and no filters.
 
-- [ ] `05C9` Select a planned hire's row's **⋯** where its months up to one after the current month are shaded, then **New allocation**.
-  - **Expected:** Under **Person**, a grey line reads **Expected** and the month the hire is expected, such as **Expected Apr 2027**.
+- [ ] `05C9` Search for `REQ-2042`, then select the **⋯** of the 'SDET, REQ-2042' row, then **New allocation**.
+  - **Expected:**
+    - Under **Person**, "SDET, REQ-2042", a grey line reads "Expected" and the month the hire is expected, such as "Expected Feb 2027".
+    - **From** reads that month, such as "2027-02".
   - **Notes:**
 
-- [ ] `1F1C` Select **Cancel**.
-  - **Expected:** **New allocation** closes.
+- [ ] `1F1C` Select **Cancel**, and empty the search box.
+  - **Expected:** **New allocation** closes, and every row is listed.
   - **Notes:**
 
 - [ ] `1984` Open the **Views** menu, and choose **Warnings**.
   - **Expected:**
-    - **Warnings** sits with **Over** and **Under**, with the count of rows it keeps.
-    - Only rows with work allocated outside employment show, among them the person on 'Usage Alerts'.
+    - **Warnings** is ticked.
+    - Only 'Chatura Abbott', '선예빈' and '제윤진' are listed.
   - **Notes:**
 
-- [ ] `05F4` Point at 'Usage Alerts' in that person's first shaded month.
+- [ ] `05F4` Point at 'Usage Alerts' in the first shaded month of the '제윤진' row.
   - **Expected:**
     - The line is grey, with a red **Left** box after the name.
-    - The tip names the month, such as **Left: last month Jan 2027**.
+    - The tip ends "Left: last month" and the person's last month, such as "Left: last month Jan 2027".
   - **Notes:**
 
-### CAP-24: Allocation Drafts Approved and Rejected
+**Afterwards:** Open the **Views** menu, and choose **Warnings** again to clear it.
 
-**Account:** Engineering Director, `engineering.director@fathom.test`.
+### CAP-24: Allocation Drafts Submitted, Approved and Rejected
 
-**Preconditions:** **Capacity** open, with the **People** tab chosen, no grouping, nothing in the search box and no filters, and drafts waiting for three people's allocations, one each, made by the Engineering Manager through each allocation's details and **Change**.
+**Account:** Engineering Manager, `engineering.manager@fathom.test`, changed from CAP-23.
 
-- [ ] `76C2` Select the **⋯** of a row with an allocation drafted, then **Approve**, naming its work, and **Approve** in the dialog.
+**Preconditions:** Signed in with this account. CAP-20 to CAP-22 have been run, so this account has private changes to the allocations of 'Atmananda Ganaka', 'Alene Legros' and 'Ascension Renard'.
+
+- [ ] `A6D0` Select the **Private** button in the top bar.
+  - **Expected:** The **Drafts** page opens on **Private**, listing those changes, among them "Alene Legros on Signature Capture" and "Ascension Renard on Offline Sync".
+  - **Notes:**
+
+- [ ] `B19E` Tick the box in the heading of the table.
+  - **Expected:** **Submit**, followed by the number of changes, such as **Submit 6 changes…**, shows at the right of the page's heading.
+  - **Notes:**
+
+- [ ] `D2F0` Select that **Submit** button.
   - **Expected:**
-    - A notification says the draft was approved.
-    - The draft's dot goes from the row.
+    - A notification says "Submitted" followed by a number of changes.
+    - The **Private** button still reads **Private (2)**, for this account's changes over others' waiting drafts, such as "Yara Habel on Usage Alerts".
   - **Notes:**
 
-- [ ] `5717` Select the **⋯** of another row with an allocation drafted, then **Reject**, naming its work, enter a reason, and select **Reject** in the dialog.
+- [ ] `3E85` Sign in as the Engineering Director, `engineering.director@fathom.test`.
+  - **Expected:** Fathom opens on the Overview, with "Acting as Engineering Director".
+  - **Notes:**
+
+- [ ] `6B1D` Select the **Capacity** page in the left-hand menu, then the **People** tab, and search for `Ascension`.
+  - **Expected:** The 'Ascension Renard' row shows 'Offline Sync' at "50%" in the current month after a yellow dot, over a light green Live row.
+  - **Notes:**
+
+- [ ] `0E5B` Select the **⋯** of the 'Ascension Renard' row.
   - **Expected:**
-    - A notification says the draft was rejected.
-    - The draft's dot is red, in a ring.
+    - Under "Waiting for approval", the menu names the draft, such as "Offline Sync 50% in Dec 2026; 0% from Jan 2027, by Engineering Manager".
+    - It offers **Approve Offline Sync's draft…** and **Reject Offline Sync's draft…**.
   - **Notes:**
 
-- [ ] `4312` Open the **Draft** menu.
-  - **Expected:** **Approve** and **Reject** offer the one allocation draft still waiting.
+- [ ] `C3A8` Select **Approve Offline Sync's draft…**.
+  - **Expected:** A dialog titled "Approve 1 draft?" names "Ascension Renard on Offline Sync".
   - **Notes:**
+
+- [ ] `A41C` Select **Approve** in the dialog.
+  - **Expected:**
+    - A notification says "Approved 1 draft."
+    - The draft's dot and the Live row go from the row.
+  - **Notes:**
+
+- [ ] `9AD4` Search for `Alene`, then select the **⋯** of the 'Alene Legros' row, then **Reject draft…**.
+  - **Expected:** A dialog titled "Reject 2 drafts?" names "Alene Legros on Signature Capture" and "Alene Legros on Usage Alerts", with a required **Reason**.
+  - **Notes:**
+
+- [ ] `E07B` Type `Needs the lead's agreement` in **Reason**, and select **Reject**.
+  - **Expected:**
+    - A notification says "Rejected 2 drafts."
+    - The dots of 'Signature Capture' and 'Usage Alerts' are red, in a ring.
+  - **Notes:**
+
+- [ ] `F93B` Empty the search box, and open the Draft menu.
+  - **Expected:** Under **Waiting drafts**, it offers **Approve 2 drafts…** and **Reject 2 drafts…**, for the drafts of 'Atmananda Ganaka' and 'Yara Habel'.
+  - **Notes:**
+
+**Afterwards:** Close the Draft menu.
 
 ### CAP-25: A Private Change Over a Waiting Allocation Draft
 

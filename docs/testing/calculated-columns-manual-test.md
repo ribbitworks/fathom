@@ -88,7 +88,13 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Notes:**
 
 - [ ] `CCAB` In the second person's row, the row under the first row's Live row, type `-2 wk` in the After cell and press Enter.
-  - **Expected:** The Kick-off cell reads "Award − 2 wk", in grey italics.
+  - **Expected:**
+    - The Kick-off cell reads "Award − 2 wk", in grey italics, after a hollow violet dot.
+    - At the column's starting width it is cut short, such as "Award − 2 ...".
+  - **Notes:**
+
+- [ ] `5D8E` Drag the right edge of the **Kick-off** header to widen the column.
+  - **Expected:** The cell reads "Award − 2 wk" whole.
   - **Notes:**
 
 - [ ] `BCC1` Look at the first row's Award to delivery cell.

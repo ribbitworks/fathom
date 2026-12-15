@@ -185,12 +185,12 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `A10F` Search for `Silje`.
   - **Expected:**
-    - The people who report to her, such as 'Blaise Gislason', are listed above the 'Silje Holm-Schrøder' row.
+    - The people who report to her, such as 'Blaise Gislason', are listed with the 'Silje Holm-Schrøder' rows, in order of name.
     - The 'Silje Holm-Schrøder' row's slot is empty.
     - A yellow dot is before her **Skills** value, 'Rust'.
   - **Notes:**
 
-- [ ] `87EE` Select the **⋯** button at the end of the 'Silje Holm-Schrøder' row, then **Discard draft…**.
+- [ ] `87EE` Select the **⋯** button at the end of the first 'Silje Holm-Schrøder' row, the yellow one above her Live row, then **Discard draft…**.
   - **Expected:**
     - A dialog titled "Discard the draft of Silje Holm-Schrøder?" opens.
     - It says "The draft is discarded.", with no "This cannot be undone."

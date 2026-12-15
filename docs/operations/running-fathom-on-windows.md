@@ -16,7 +16,7 @@ These steps follow [Installing Fathom](installing-fathom.md) and spell out only 
   - If it says "Disabled", turn it on in the PC's firmware settings, as Microsoft's [Enable virtualization on Windows](https://support.microsoft.com/windows/c5578302-6e43-4b4b-a449-8ced115f58e1) describes.
   - The setting is often called Intel VT-x, AMD-V or SVM, and its place differs by maker.
 - **Disk space:** at least 20 GB free on drive C:, for Ubuntu, Docker, Fathom's images and its database. Files in Fathom can make the database up to 5 GB larger, or more if you raise `FATHOM_FILE_STORAGE_GB`.
-- **An administrator:** for the three steps that change Windows itself: turning WSL on, the task that starts Fathom with Windows, and encrypting the drive.
+- **An administrator:** for the three steps that change Windows itself: turning WSL on, the task that starts Fathom when you sign in, and encrypting the drive.
 - **A password manager:** for the passwords and secrets these steps make.
 
 ### Which Account Runs Each Step
@@ -47,7 +47,7 @@ Ubuntu, the `.wslconfig` settings file and the certificate trust all belong to t
    wsl --update
    ```
 
-   It installs the newest WSL, or says that it already has. This is the last administrator step until [Starting Fathom With Windows](#starting-fathom-with-windows).
+   It installs the newest WSL, or says that it already has. This is the last administrator step until [Starting Fathom When You Sign In](#starting-fathom-when-you-sign-in).
 
 1. Open **Terminal**, as yourself, and install Ubuntu:
 
@@ -228,25 +228,25 @@ In Ubuntu, follow [Installing Fathom](installing-fathom.md#steps), with these di
 ## Keeping It Running
 
 - **Closing Ubuntu's window:** Fathom keeps running, since `instanceIdleTimeout=-1` keeps Ubuntu running.
-- **Restarting Windows:** stops Ubuntu, and nothing starts it again until something opens it. Once Ubuntu starts, Docker starts Fathom by itself.
+- **Restarting Windows:** stops Ubuntu, and nothing starts it again until something opens it, such as the task below when you sign in. Once Ubuntu starts, Docker starts Fathom by itself.
 
-### Starting Fathom With Windows
+### Starting Fathom When You Sign In
 
-A task in Task Scheduler starts Ubuntu when Windows starts, before you sign in. It runs as your own account, so it needs that account's Windows password: an account that has none, or signs in only with a PIN and has no password set, can't use it. Use the fallback in [Other Faults](#other-faults) instead.
+A task in Task Scheduler starts Ubuntu when you sign in to Windows. Since you use Fathom only while signed in, the task runs as your own account with no stored password.
 
 1. Type `Task Scheduler` in the Start menu. Right-click it and choose **Run as administrator**, then approve.
 1. In the **Action** menu, choose **Create Task**.
 1. On the **General** tab:
    1. In **Name**, type `Start Fathom`.
    1. Under **When running the task, use the following user account**, check that it names your own account. On a standard account it names the administrator: select **Change User or Group**, type your own user name, and select **OK**.
-   1. Select **Run whether user is logged on or not**. Leave **Do not store password** cleared.
-1. On the **Triggers** tab, select **New**. In **Begin the task**, choose **At startup**, and select **OK**.
+   1. Leave **Run only when user is logged on** selected.
+1. On the **Triggers** tab, select **New**. In **Begin the task**, choose **At log on**. Under **Settings**, choose **Specific user**, check that it names your own account, and select **OK**.
 1. On the **Actions** tab, select **New**. In **Action**, choose **Start a program**.
    1. In **Program/script**, type `wsl.exe`.
    1. In **Add arguments**, type `-d Ubuntu --exec /bin/true`.
    1. Select **OK**.
 1. On the **Conditions** tab, clear **Start the task only if the computer is on AC power**, so it runs on a laptop's battery too.
-1. Select **OK**. Windows asks for the password of the account the task runs as: your own, even if an administrator opened Task Scheduler. For a Microsoft account, it's that account's password, not your PIN.
+1. Select **OK**. Windows asks for no password.
 
 Test it before restarting:
 
@@ -255,10 +255,12 @@ Test it before restarting:
 1. Run `wsl -l -v` again. It lists `Ubuntu` as `Running`.
 1. In Task Scheduler, press F5. The task's **Last Run Result** says "The operation completed successfully. (0x0)".
 
-Then restart Windows, and before opening Ubuntu:
+Then restart Windows, sign in, and before opening Ubuntu:
 
 1. Run `wsl -l -v` in **Terminal**. It lists `Ubuntu` as `Running`.
 1. Open `https://localhost` in your browser. The **Sign in** page opens.
+
+Starting Ubuntu before anyone signs in isn't needed for one person. A task that does it must store your password, and runs only if your account holds the **Log on as a batch job** right, which a standard account lacks and only Windows 11 Pro's `secpol.msc` can grant.
 
 ## Keeping It Safe
 
@@ -295,7 +297,7 @@ Ubuntu's virtual disk, which holds Fathom's database and secrets, is a file unde
 - **Store them off the PC:** on another computer, or in cloud storage, as [Storing Backups Off the Host](backing-up-fathom.md#storing-backups-off-the-host) sets out.
 - **Testing restores needs another machine:** with age, the monthly test runs on the key holder's machine, which needs Docker Engine and the private key, as [Testing That Backups Restore](backing-up-fathom.md#testing-that-backups-restore) sets out. Use a second computer, never this PC.
 - **Emailed results need set-up:** the timers in [Scheduling](backing-up-fathom.md#scheduling) send results with a `mail` command, which Ubuntu on WSL can't send until you set one up. Until then, check each morning with `journalctl --unit fathom-backup@run.service`.
-- **When the PC was off:** the timer runs a missed backup when Ubuntu next starts, so it relies on [Starting Fathom With Windows](#starting-fathom-with-windows).
+- **When the PC was off:** the timer runs a missed backup when Ubuntu next starts, so it relies on [Starting Fathom When You Sign In](#starting-fathom-when-you-sign-in).
 
 ## Updating, Moving and Removing
 
@@ -398,6 +400,3 @@ When the browser can't connect at all, or says the connection was refused:
 ### Other Faults
 
 - **Starting Fathom says the address is already in use:** something on Windows uses port 443. Set `FATHOM_HTTPS_PORT` to another port, such as `8443`, and add it to `FATHOM_PUBLIC_URL`. Then start Fathom again.
-- **The task won't save, or never runs as you:** Windows may refuse to run a task as your account before you sign in. Then use the fallback, which starts Fathom when you sign in:
-  1. Open the task, and on **Triggers**, change **At startup** to **At log on**.
-  1. On **General**, select **Run only when user is logged on**.

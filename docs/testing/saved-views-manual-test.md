@@ -388,7 +388,7 @@ Proved by automated tests in `apps/web/src/accounts-page.test.tsx`.
     - The rows are no longer grouped.
   - **Notes:**
 
-- [ ] `6F2A` Select **Next quarter** in the strip above the grid.
+- [ ] `6F2A` Select the next quarter in the strip above the grid, such as **Q1 2027**.
   - **Expected:**
     - The count after **Group by** starts with the next quarter's first month.
     - The Views menu's button reads **Views**, with a dot.
