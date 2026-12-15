@@ -55,6 +55,7 @@ import {
   useDraftView,
 } from "./status-mark.tsx";
 import { type DraftLike, type Was, wasWords } from "./draft-marks.ts";
+import { OptionalLabel } from "./optional-label.tsx";
 import {
   type CellValue,
   type ColumnUnit,
@@ -73,12 +74,17 @@ type DetailColumn = Pick<
   | "emptyLabel"
   | "choiceColour"
   | "choiceFilledIn"
->;
+> & { optional?: boolean };
 
 // A row of text that is no table's column, such as a form's field drawn as a row.
-export const textRow = (key: string, label: string): DetailColumn => ({
+export const textRow = (
+  key: string,
+  label: string,
+  { optional = false }: { optional?: boolean } = {},
+): DetailColumn => ({
   key,
   label,
+  optional,
   kind: "text",
   multiple: false,
   choices: [],
@@ -402,7 +408,11 @@ export function Row({
   const scope = editing?.scope;
   const label =
     showOn === undefined ? (
-      column.label
+      column.optional === true ? (
+        <OptionalLabel label={column.label} />
+      ) : (
+        column.label
+      )
     ) : (
       <Anchor
         component="button"

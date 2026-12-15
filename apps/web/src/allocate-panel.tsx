@@ -112,7 +112,7 @@ const personRow = textRow("person", "Person");
 const workRow = textRow("work", "Work");
 const percentageRow = textRow("percentage", "Percentage");
 const fromRow = textRow("from", "From");
-const toRow = textRow("to", "To (optional)");
+const toRow = textRow("to", "To", { optional: true });
 
 const field = (editor: ReactNode): Editing => ({
   scope: "new-record",
