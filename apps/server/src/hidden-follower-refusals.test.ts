@@ -3,6 +3,7 @@
 // Tests that a refusal to remove a People column names the column following it only to a role that
 // sees that column, and that no other role is sent it, against a migrated PostgreSQL server.
 
+import { named } from "@fathom/shared";
 import type { Field, Permission, Role } from "@fathom/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { errorOf, ok, startTestApp, type TestApp, unique } from "./test-app.ts";
@@ -74,8 +75,8 @@ describe("removing a People column a Confidential calculated column works out fr
       expect(removed.statusCode, removed.body).toBe(409);
       expect(errorOf(removed)).toBe(
         sees
-          ? `${chaseBy.name} works out from ${raised.name}, so change or remove ${chaseBy.name} first.`
-          : `A column you can't see follows ${raised.name}, so ${raised.name} can't be removed.`,
+          ? `${named(chaseBy.name)} uses ${named(raised.name)}, so change or remove ${named(chaseBy.name)} first.`
+          : `A column this role can't see uses ${named(raised.name)}, so ${named(raised.name)} can't be removed.`,
       );
     },
   );

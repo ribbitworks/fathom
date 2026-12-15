@@ -11,6 +11,7 @@ import {
   VisuallyHidden,
 } from "@mantine/core";
 import { type ComponentType, type ReactNode, useId, useMemo } from "react";
+import { NamedWords } from "./named-words.tsx";
 
 // The room between a control and its reason line, so the line reads as the control's.
 export const reasonGap = 2;
@@ -83,7 +84,12 @@ export function useTurnedOff(
 ): { control: TurnedOffControl; line: ReactNode } {
   const id = useId();
   const line = useMemo(
-    () => (reason === undefined ? null : <Line id={id}>{reason}</Line>),
+    () =>
+      reason === undefined ? null : (
+        <Line id={id}>
+          <NamedWords words={reason} />
+        </Line>
+      ),
     [reason, Line, id],
   );
   if (reason === undefined) return { control: { disabled: false }, line };

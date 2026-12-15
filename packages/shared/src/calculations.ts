@@ -14,6 +14,7 @@ import {
   durationText,
   plusDuration,
 } from "./durations.ts";
+import { named } from "./names-in-words.ts";
 import { planColumnNames } from "./plan-column-names.ts";
 import type { Weekday } from "./working-week.ts";
 
@@ -193,13 +194,10 @@ export const columnsFollowedBy = ({
     : [lookupVia, lookupShows];
 };
 
-// How a column that follows another says so: a lookup follows its columns, and a calculated column
-// works out from its inputs.
-export const followsLine = (
-  follower: { name?: unknown; type?: unknown },
-  name: unknown,
-): string =>
-  `${String(follower.name)} ${follower.type === "lookup" ? "follows" : "works out from"} ${String(name)}`;
+// How a column that follows another says so, a lookup or a calculated column alike, with both
+// names marked.
+export const usesLine = (user: unknown, used: unknown): string =>
+  `${named(user)} uses ${named(used)}`;
 
 // The first of the columns given by the table's order, those it doesn't name after it in the order
 // given, so a column's followers are named the same wherever they are.

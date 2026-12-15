@@ -39,6 +39,7 @@ import {
   useState,
 } from "react";
 import { ApiError, describeProblem } from "./api.ts";
+import { NamedWords } from "./named-words.tsx";
 import {
   tablesOffered,
   linkableTables,
@@ -494,10 +495,12 @@ function NewPageSteps({
         )}
         {making.error && !refusedAsTaken(making.error) && (
           <Text fz="sm" c="red" role="alert">
-            {describeProblem(
-              making.error,
-              "Fathom could not make the page. Try again in a moment.",
-            )}
+            <NamedWords
+              words={describeProblem(
+                making.error,
+                "Fathom could not make the page. Try again in a moment.",
+              )}
+            />
           </Text>
         )}
         <Group gap="xs" mt="xs">

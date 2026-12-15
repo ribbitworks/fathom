@@ -3,7 +3,7 @@
 // Tests for the columns an actor doesn't see, and the refusals that name none of them: removing or
 // reclassing a column one follows, a class gap with one as an input, and a loop one would close.
 
-import { defaultClasses, type Permission } from "@fathom/shared";
+import { defaultClasses, type Permission, named } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import type { Actor } from "./access.ts";
 import {
@@ -162,7 +162,7 @@ describe("a refusal naming no column the actor doesn't see", () => {
         });
       }),
     ).toBe(
-      "Chase by works out from Raised, so change or remove Chase by first.",
+      `${named("Chase by")} uses ${named("Raised")}, so change or remove ${named("Chase by")} first.`,
     );
     expect(
       refusal(() => {
@@ -171,7 +171,7 @@ describe("a refusal naming no column the actor doesn't see", () => {
         });
       }),
     ).toBe(
-      "A column you can't see follows Raised, so Raised can't be removed.",
+      `A column this role can't see uses ${named("Raised")}, so ${named("Raised")} can't be removed.`,
     );
   });
 
@@ -207,7 +207,7 @@ describe("a refusal naming no column the actor doesn't see", () => {
         );
       }),
     ).toBe(
-      "A column you can't see follows Raised, so Raised can't take that class.",
+      `A column this role can't see uses ${named("Raised")}, so ${named("Raised")} can't take that class.`,
     );
   });
 
@@ -228,14 +228,14 @@ describe("a refusal naming no column the actor doesn't see", () => {
         );
       }),
     ).toBe(
-      "Remind on works out from a column you can't see, so it needs a stricter class.",
+      `${named("Remind on")} uses a column this role can't see, so ${named("Remind on")} needs a stricter class.`,
     );
     expect(
       refusal(() => {
         refuseClassGap(state, ids.gone, fromAppraisal, defaultClasses);
       }),
     ).toBe(
-      "Appraisal is Confidential, so Remind on needs that class or a stricter one.",
+      `${named("Appraisal")} is Confidential, so ${named("Remind on")} needs that class or a stricter one.`,
     );
   });
 
@@ -256,7 +256,7 @@ describe("a refusal naming no column the actor doesn't see", () => {
         );
       }),
     ).toBe(
-      "Start date is Personal, so Probation end needs that class or a stricter one.",
+      `${named("Start date")} is Personal, so ${named("Probation end")} needs that class or a stricter one.`,
     );
   });
 
@@ -274,7 +274,7 @@ describe("a refusal naming no column the actor doesn't see", () => {
         refuseBringingBackLoop(state, ids.raised, fromChaseBy);
       }),
     ).toBe(
-      "Chase by works out from Raised, so change or discard Chase by first.",
+      `${named("Chase by")} uses ${named("Raised")}, so change or discard ${named("Chase by")} first.`,
     );
     expect(
       refusal(() => {
@@ -286,6 +286,6 @@ describe("a refusal naming no column the actor doesn't see", () => {
           hiddenColumns(state, general),
         );
       }),
-    ).toBe("Raised would work from itself.");
+    ).toBe(`${named("Raised")} would use itself.`);
   });
 });

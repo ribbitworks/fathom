@@ -378,7 +378,7 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
 - **Choice:** One entry in a list, with a name, up to 60 characters and unique within its list, an optional description, its place in the list's order, and whether it is retired.
   - **Meaning:** in a list with meanings, the meaning it is tied to.
   - **Weight:** in the list of feature sizes, how many of the size S it counts as.
-- **Retiring and removing:** choices and lists are retired and restored. Only choices and lists nothing uses are removed. A list cannot be retired or removed while a column draws on it.
+- **Retiring and removing:** choices and lists are retired and restored. Only choices and lists nothing uses are removed. A list cannot be retired or removed while a column uses it.
 - **Lists with meanings:** the last choice offered for a meaning cannot be retired, removed, or given another meaning.
 - **Lowering a list's class:** allowed while columns draw on it, which shows the values already chosen to more people. It is a move to another class, recorded, and moved back rather than undone.
 

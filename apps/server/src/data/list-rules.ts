@@ -28,6 +28,7 @@ import {
   type Meaning,
   meaningName,
   meaningsOf,
+  named,
   weighs,
   eitherOf,
 } from "@fathom/shared";
@@ -177,20 +178,20 @@ export async function columnsDrawingOn(
   return { named, onPrivatePages: Number(onPrivatePages?.total) };
 }
 
-// Refuses a change to a list while a column draws on it, naming those others may see.
+// Refuses a change to a list while a column uses it, naming those others may see.
 export async function refuseIfUsed(
   transaction: Reader,
   id: string,
-  change: string,
+  change: "retired" | "removed" | "discarded",
   editor: string | undefined,
 ): Promise<void> {
-  const { named, onPrivatePages } = await columnsDrawingOn(
+  const { named: users, onPrivatePages } = await columnsDrawingOn(
     transaction,
     id,
     editor,
   );
-  const users = [
-    ...named,
+  const names = [
+    ...users.map(named),
     ...(onPrivatePages === 0
       ? []
       : [
@@ -199,10 +200,10 @@ export async function refuseIfUsed(
             : "columns on private pages",
         ]),
   ];
-  if (users.length === 0) return;
-  const total = named.length + onPrivatePages;
+  if (names.length === 0) return;
+  const total = users.length + onPrivatePages;
   throw new ConflictError(
-    `This list cannot be ${change} while ${total === 1 ? "a column draws" : "columns draw"} on it: ${users.join(", ")}`,
+    `This list cannot be ${change} while ${total === 1 ? "a column uses" : "columns use"} it: ${names.join(", ")}.`,
   );
 }
 

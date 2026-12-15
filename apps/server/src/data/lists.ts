@@ -322,7 +322,7 @@ const listSettings =
 
 // Refuses a list's settings as a change makes them, against the list before it: a visibility the
 // actor doesn't see, or that a column drawing on it can't hold, a name another list has, or
-// retiring it while a column draws on it.
+// retiring it while a column uses it.
 export async function checkListSettings(
   transaction: Transaction,
   actor: Actor,
@@ -342,18 +342,18 @@ export async function checkListSettings(
   }
 }
 
-// Refuses removing a live list while a column draws on it, or its choices have drafts.
+// Refuses removing a live list while a column uses it, or its choices have drafts.
 export async function checkListRemoval(
   transaction: Transaction,
   editor: string,
   state: ListsState,
   id: string,
 ): Promise<void> {
-  await refuseIfUsed(transaction, id, "deleted", editor);
+  await refuseIfUsed(transaction, id, "removed", editor);
   if (choicesHaveDrafts(state, id)) throw new ConflictError(choicesDrafted);
 }
 
-// Refuses discarding a list only drafted to be added while a column draws on it, or drafts choose
+// Refuses discarding a list only drafted to be added while a column uses it, or drafts choose
 // its choices.
 export async function checkListDiscard(
   transaction: Transaction,
@@ -419,7 +419,7 @@ export async function moveListClass(
   });
 }
 
-// Drafts retiring or restoring a list. A list cannot be retired while a column draws on it, nor
+// Drafts retiring or restoring a list. A list cannot be retired while a column uses it, nor
 // before it is live.
 export async function setListRetired(
   database: Database,
@@ -522,7 +522,7 @@ export async function removeEmptyOrders(
 }
 
 // Drafts deleting a list and its choices; deleting a list only drafted to be added discards its
-// draft, and those of its choices. A list cannot be deleted while a column draws on it, or drafted
+// draft, and those of its choices. A list cannot be deleted while a column uses it, or drafted
 // to be deleted while its choices or their order have drafts.
 export async function deleteList(
   database: Database,

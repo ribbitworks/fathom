@@ -3,6 +3,7 @@
 // Tests for lookup columns against a migrated PostgreSQL server: kept, changed and approved, left
 // out for readers who don't see their table, and holding what they follow and its class in place.
 
+import { named } from "@fathom/shared";
 import type { Field, List, ProjectPlan } from "@fathom/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -259,7 +260,7 @@ describe("the columns a lookup follows", () => {
       );
       expect(removed.statusCode).toBe(409);
       expect(errorOf(removed)).toBe(
-        `${field.name} follows ${followed.name}, so change or remove ${field.name} first.`,
+        `${named(field.name)} uses ${named(followed.name)}, so change or remove ${named(field.name)} first.`,
       );
     }
   });
@@ -296,7 +297,9 @@ describe("a lookup's class", () => {
       visibility: "confidential",
     });
     const looser = await lookup(cookie, mentor.id, secret.id);
-    expect(errorOf(looser)).toContain(`${secret.name} is Confidential, so `);
+    expect(errorOf(looser)).toContain(
+      `${named(secret.name)} is Confidential, so `,
+    );
     expect(
       (
         await lookup(cookie, mentor.id, secret.id, {
@@ -343,10 +346,10 @@ describe("a lookup's class", () => {
     const refusedSites = await moved(sites);
     expect(refusedSites.statusCode).toBe(409);
     expect(errorOf(refusedSites)).toBe(
-      `${sited.name} follows ${sites.name}, so give ${sited.name} that class first.`,
+      `${named(sited.name)} uses ${named(sites.name)}, so give ${named(sited.name)} that class first.`,
     );
     expect(errorOf(await moved(positions))).toBe(
-      `${positioned.name} follows ${String(positions?.name)}, so give ${positioned.name} that class first.`,
+      `${named(positioned.name)} uses ${named(positions?.name)}, so give ${named(positioned.name)} that class first.`,
     );
   });
 
@@ -373,13 +376,13 @@ describe("a lookup's class", () => {
 
     // Then each move is refused, naming the lookup
     expect(errorOf(await move(`/api/columns/${note.id}/class`))).toBe(
-      `${name(note.id)} follows ${note.name}, so give ${name(note.id)} that class first.`,
+      `${named(name(note.id))} uses ${named(note.name)}, so give ${named(name(note.id))} that class first.`,
     );
     expect(errorOf(await move("/api/data-classes/startDate"))).toContain(
-      `${name("startDate")} follows `,
+      `${named(name("startDate"))} uses `,
     );
     expect(errorOf(await move("/api/data-classes/managerHistory"))).toContain(
-      `${name("managerFrom")} follows `,
+      `${named(name("managerFrom"))} uses `,
     );
   });
 });

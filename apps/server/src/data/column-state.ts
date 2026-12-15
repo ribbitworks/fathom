@@ -275,7 +275,7 @@ export const badRequest = (message: string) => new BadRequestError(message);
 
 // Refuses a list a column may not draw on: one that is neither live nor drafted to be added, one
 // drafted to be removed unless the removal was rejected, or one that is retired: a live list as it is live, since approving its
-// retirement is refused while a column draws on it. The refusal is made by the caller's own error.
+// retirement is refused while a column uses it. The refusal is made by the caller's own error.
 export async function checkList(
   transaction: Transaction,
   state: ColumnsState,
