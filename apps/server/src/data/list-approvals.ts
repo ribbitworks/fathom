@@ -43,10 +43,10 @@ import {
   readState,
 } from "./list-state.ts";
 import { listMoved, removeEmptyOrders } from "./lists.ts";
+import { usedTogether } from "./draft-use-refusals.ts";
+import { gone } from "./records.ts";
 
 export type ListSelection = Pick<DraftsRequest, "lists" | "choices" | "orders">;
-
-const gone = "One of these drafts no longer exists; refresh to see the latest";
 
 export const asksForLists = (asked: ListSelection) =>
   asked.lists.length + asked.choices.length + asked.orders.length > 0;
@@ -276,7 +276,7 @@ export async function approveListDrafts(
     );
     if (waitingChoices || state.orderDrafts.has(id)) {
       throw new ConflictError(
-        "A list drafted to be removed has choices with drafts; approve or discard them first",
+        "This list is drafted to be removed, and its choices have drafts. Approve or discard them first.",
       );
     }
     const choiceIdsNow = liveOrder(state, id).filter(
@@ -323,9 +323,7 @@ export async function rejectListDrafts(
     users.choices.some((id) => !asked.choices.includes(id)) ||
     users.orders.some((id) => !asked.orders.includes(id))
   ) {
-    throw new ConflictError(
-      "Other drafts depend on these drafts. Reject them together, or wait until those drafts no longer depend on these.",
-    );
+    throw new ConflictError(usedTogether);
   }
   const made: Change[] = [];
   const rejecting = [

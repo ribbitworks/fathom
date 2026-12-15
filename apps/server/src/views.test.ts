@@ -145,7 +145,7 @@ describe("saved views", () => {
     await demote(administrator.id);
     expect((await undo(administrator.cookie, changeSetId)).json()).toEqual({
       error:
-        "Only the person who saved a view, or someone who may share views on its table, can change it",
+        "Only the view's maker, or a role that shares views on its table, can change it.",
     });
     const accounts = await test.signedIn("administrator");
     expect((await save(accounts.cookie, "No", {})).statusCode).toBe(403);

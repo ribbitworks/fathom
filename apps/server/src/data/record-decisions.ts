@@ -68,6 +68,7 @@ import {
   ruleProblem,
 } from "./records.ts";
 import { drafting, kindChanges } from "./record-drafting.ts";
+import { usedByDrafts, usedTogether } from "./draft-use-refusals.ts";
 
 // Discards the editor's draft of a record, so the record is as it is live, or, for one only drafted
 // to be added, gone, with the drafts bound to it and the drafts of the records only drafted to be
@@ -105,9 +106,7 @@ export async function discardRecordDraft(
         ),
     );
     if (usedElsewhere) {
-      throw new ConflictError(
-        "This draft can't be discarded while other drafts depend on it. Discard those drafts, or change them so they no longer use it, then try again.",
-      );
+      throw new ConflictError(usedByDrafts("this draft"));
     }
     // Going back to the live record must keep the rules for the drafts that rely on it, such as a
     // release on the cycles a change of pattern makes.
@@ -324,9 +323,7 @@ export async function rejectRecordDrafts(
   const state = await readState();
   requireRecordDrafts(state, asked);
   if (usingRecords(state, asked).length > 0) {
-    throw new ConflictError(
-      "Other drafts depend on these drafts. Reject them together, or wait until those drafts no longer depend on these.",
-    );
+    throw new ConflictError(usedTogether);
   }
   const made: Change[] = [];
   for (const kind of recordKinds) {

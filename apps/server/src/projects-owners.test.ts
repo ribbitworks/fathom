@@ -38,7 +38,7 @@ describe("owners", () => {
       `/api/people/${live}`,
     );
     expect(errorOf(refused)).toBe(
-      `This person is named by the project ${project.name}; change that first`,
+      `The project ${project.name} uses this person. Change it first.`,
     );
   });
 
@@ -54,7 +54,7 @@ describe("owners", () => {
     );
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      "This person is named by a project; change that first",
+      "A project uses this person. Change it first.",
     );
   });
 
@@ -86,7 +86,7 @@ describe("owners", () => {
       );
       expect(response.statusCode).toBe(409);
       expect(errorOf(response)).toBe(
-        `This person is named by ${named ? `the project ${project.name}` : "a project"}; change that first`,
+        `${named ? `The project ${project.name}` : "A project"} uses this person. Change it first.`,
       );
     },
   );
@@ -118,7 +118,7 @@ describe("owners", () => {
     );
     expect(byMaker.statusCode).toBe(409);
     expect(errorOf(byMaker)).toBe(
-      `This person is named by the project ${project}; change that first`,
+      `The project ${project} uses this person. Change it first.`,
     );
     expect(byOther.statusCode, byOther.body).toBe(200);
     await test.request(owner.cookie, "POST", "/api/unpublished/discard");

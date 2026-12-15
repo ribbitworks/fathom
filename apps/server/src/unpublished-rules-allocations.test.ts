@@ -82,7 +82,7 @@ describe("publishing a private change", () => {
 
     expect(response.statusCode, response.body).toBe(409);
     expect(errorOf(response)).toMatch(
-      /^The change to an allocation .* no longer fits the data/u,
+      /^The change to an allocation .* conflicts with changes made since/u,
     );
     await test.request(allocator.cookie, "POST", "/api/unpublished/discard");
   });

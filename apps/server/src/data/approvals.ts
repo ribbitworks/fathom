@@ -106,7 +106,8 @@ import {
 import { dropRepeatedPlans, keepDatedDetails } from "./dated-values.ts";
 import { keepOverApproved } from "./private-approved.ts";
 
-const noDraft = "One of these people has no draft; refresh to see the latest";
+const noDraft =
+  "A person here no longer has a draft. Refresh to see the latest.";
 
 // Checks the actor may approve or reject the drafts of people asked for, and reads them, with the
 // people as they are live. A draft the actor is not shown, since it changes only what they may not
@@ -384,7 +385,7 @@ async function approvePeopleIn(
       !fitsColumns(columns, listOf, person, requiredOf(author, columns))
     ) {
       throw new ConflictError(
-        `The draft of ${String(person.preferredName)} no longer fits the columns; change it, then approve it`,
+        `The draft of ${String(person.preferredName)} no longer matches its columns. Change the draft, then approve it.`,
       );
     }
   }
@@ -617,7 +618,7 @@ export async function approveDrafts(
       ].some((code) => hasDatabaseCode(error, code))
     ) {
       throw new ConflictError(
-        "A draft no longer fits the data; refresh, change it, then approve it",
+        "A draft here conflicts with changes made since. Refresh, change the draft, then approve it.",
       );
     }
     throw error;

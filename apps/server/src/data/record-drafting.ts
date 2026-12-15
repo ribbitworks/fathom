@@ -79,7 +79,7 @@ export function refusalError(refusal: RecordRefusal): RequestError {
       return new NotFoundError(noRecord);
     case "removed":
       return new ConflictError(
-        "This record's draft removes it; discard the draft to change it",
+        "This is drafted to be removed. Discard that draft to change it.",
       );
   }
 }

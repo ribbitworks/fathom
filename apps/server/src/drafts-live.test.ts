@@ -117,7 +117,7 @@ describe("columns and choices that drafts use", () => {
     );
     expect(deleteColumn.statusCode).toBe(409);
     expect(deleteColumn.json<{ error: string }>().error).toMatch(
-      /^Drafts change /,
+      /^Other drafts change /,
     );
     const deleteChoice = await send(
       editor.cookie,

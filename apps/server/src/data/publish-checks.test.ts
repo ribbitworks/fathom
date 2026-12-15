@@ -84,13 +84,13 @@ describe("checking private changes on publishing", () => {
 
   it("names the record, with the reason a fresh change gets, to a role that reads its kind", async () => {
     expect(await refusalTo(["configuration:view"])).toBe(
-      "The list Fictional Salaries: Fictional Salaries holds people's details this role can't see, so someone who can see them must change it",
+      "The list Fictional Salaries: Fictional Salaries holds people's details this role can't see, so this role can't change it.",
     );
   });
 
   it("names neither the record nor the reason to a role that doesn't read its kind", async () => {
     expect(await refusalTo([])).toBe(
-      "The change to a list no longer fits the data; change or discard it, then submit again",
+      "The change to a list conflicts with changes made since. Change or discard that change, then submit again.",
     );
   });
 
@@ -128,7 +128,7 @@ describe("checking private changes on publishing", () => {
     ).catch((error: unknown) => error);
 
     expect((refused as Error).message).toBe(
-      "The change to a column no longer fits the data; change or discard it, then submit again",
+      "The change to a column conflicts with changes made since. Change or discard that change, then submit again.",
     );
   });
 });

@@ -96,8 +96,7 @@ export const changeSetKinds: Record<ChangeSetKind, KindRules> = {
     shownAs: "discard",
     publishedNext: false,
     endsOpen: false,
-    undoRefused:
-      "Changes withdrawn because their record is gone can't be undone.",
+    undoRefused: "Changes to something since removed can't be undone.",
     resetsMakers: false,
     changesDraft: true,
     undoneBy: "puttingBack",
@@ -108,7 +107,7 @@ export const changeSetKinds: Record<ChangeSetKind, KindRules> = {
     publishedNext: false,
     endsOpen: false,
     undoRefused:
-      "Keeping the other change's value can't be undone; change the draft instead.",
+      "Choosing which value to keep can't be undone. Change the draft instead.",
     resetsMakers: false,
     changesDraft: true,
     undoneBy: "puttingBack",

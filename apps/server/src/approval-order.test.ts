@@ -47,7 +47,7 @@ async function approvingAlone(who: User, person: string) {
 }
 
 const refusal =
-  '403 {"error":"Drafts changed by the approver need another approver"}';
+  '403 {"error":"This account changed these drafts, so another approver must approve them."}';
 
 describe("a private change saved before an approval of its record and published after it", () => {
   it("leaves its maker needing another approver, after an approval of a field they didn't change", async () => {

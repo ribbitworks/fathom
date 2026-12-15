@@ -197,7 +197,7 @@ describe("rejecting drafts of lists", () => {
     expect(waiting.statusCode).toBe(409);
     expect(waiting.json()).toEqual({
       error:
-        "One of these drafts, or one it depends on, was rejected; it can be approved once that draft is resubmitted",
+        "A draft these depend on was rejected. They can be approved once it's resubmitted.",
     });
     await test.request(
       editor.cookie,
@@ -442,7 +442,8 @@ describe("drafts made under several roles", () => {
     );
     expect(refused.statusCode).toBe(403);
     expect(refused.json()).toEqual({
-      error: "Drafts changed by the approver need another approver",
+      error:
+        "This account changed these drafts, so another approver must approve them.",
     });
     expect((await decide("approval", { lists: [list.id] })).statusCode).toBe(
       200,

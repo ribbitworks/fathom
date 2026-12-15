@@ -90,7 +90,7 @@ export function columnEditor(actor: Actor, table: ColumnTable): Actor {
 
 export const duplicateField = "There is already a column with that name";
 export const toBeRemoved =
-  "This column's draft removes it; discard the draft to change it";
+  "This column is drafted to be removed. Discard that draft to change the column.";
 
 export const fieldRecord = (row: FieldRow): Recorded => ({
   tableName: row.tableName,

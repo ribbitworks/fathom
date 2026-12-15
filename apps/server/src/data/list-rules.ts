@@ -59,6 +59,7 @@ import {
   listOfChoice,
   type ListsState,
 } from "./list-state.ts";
+import { usedByDrafts } from "./draft-use-refusals.ts";
 
 export const lower = (value: unknown) => String(value).trim().toLowerCase();
 
@@ -279,7 +280,7 @@ export async function refusePeoplesMeaningWhileHeld(
   }
   if (Number(held?.total) > 0 || drafted) {
     throw new ConflictError(
-      `Planned hires are in this state, so it can't mean ${meaningName(meaning)}. Move them to another state first.`,
+      `Planned hires are in this state, so this state can't mean ${meaningName(meaning)}. Move them to another state first.`,
     );
   }
 }
@@ -445,9 +446,7 @@ export async function refuseIfDraftsChoose(
 ): Promise<void> {
   for (const id of choiceIds) {
     if (await draftsUse(transaction, { choice: id }, editor)) {
-      throw new ConflictError(
-        "This choice can't be discarded while other drafts depend on it. Discard those drafts, or change them so they no longer use it, then try again.",
-      );
+      throw new ConflictError(usedByDrafts("this choice"));
     }
   }
 }

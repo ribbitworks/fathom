@@ -143,7 +143,7 @@ describe("people's states", () => {
     });
     expect(leaving.statusCode).toBe(409);
     expect(errorOf(leaving)).toBe(
-      "Planned hires are in this state, so it can't mean Left. Move them to another state first.",
+      "Planned hires are in this state, so this state can't mean Left. Move them to another state first.",
     );
     await send("POST", "/api/unpublished/discard");
   });

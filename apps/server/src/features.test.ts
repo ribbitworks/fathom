@@ -589,7 +589,7 @@ describe("feature teams", () => {
     const response = await removeTeam(featureTeamId);
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      `This feature team is named by the feature ${feature.name}; change that first`,
+      `The feature ${feature.name} uses this feature team. Change it first.`,
     );
   });
 
@@ -600,7 +600,7 @@ describe("feature teams", () => {
     const response = await removeTeam(featureTeamId, undefined, editor.cookie);
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      "This feature team is named by a feature; change that first",
+      "A feature uses this feature team. Change it first.",
     );
   });
 });

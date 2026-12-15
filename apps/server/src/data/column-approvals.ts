@@ -44,10 +44,9 @@ import {
 } from "./calculated-columns.ts";
 import { withLookupTable } from "./lookup-columns.ts";
 import { checkValuesFit, deleteLiveField, fieldChanges } from "./fields.ts";
+import { gone } from "./records.ts";
 
 export type ColumnSelection = Pick<DraftsRequest, "columns">;
-
-const gone = "One of these drafts no longer exists; refresh to see the latest";
 
 export const asksForColumns = (asked: ColumnSelection) =>
   asked.columns.length > 0;
@@ -117,7 +116,7 @@ export async function approveColumnDrafts(
       refuseRemovingUsed(state, id, live?.name, { hiddenUsers: hidden });
       if (await draftsUse(transaction, { column: id }, undefined)) {
         throw new ConflictError(
-          "Drafts change a column drafted to be removed; approve or discard them first",
+          "Other drafts change this column, which is drafted to be removed. Approve or discard them first.",
         );
       }
       // The values deleted are as sensitive as the column, which the Approver sees, as checked above.

@@ -63,7 +63,7 @@ describe("a team a feature names", () => {
       const undone = await send(maker, "POST", `/api/undo/${changeSetId}`);
       expect(undone.statusCode).toBe(409);
       expect(errorOf(undone)).toBe(
-        `This feature team is named by ${named ? `the feature ${feature}` : "a feature"}; change that first`,
+        `${named ? `The feature ${feature}` : "A feature"} uses this feature team. Change it first.`,
       );
     },
   );

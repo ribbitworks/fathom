@@ -65,10 +65,9 @@ export const demote = async (id: string) => {
   expect(response.statusCode).toBe(200);
 };
 
-export const notSharer =
-  "Only someone who may share views on its table can share a view they saved, or stop sharing it";
+export const notSharer = "This role can't share views on this table.";
 export const notSharedViewMaker =
-  "Only someone who may share views on this table can save a shared view";
+  "This role can't save shared views on this table.";
 export const sharers: readonly string[] = [
   "engineering-director",
   "workforce-administrator",

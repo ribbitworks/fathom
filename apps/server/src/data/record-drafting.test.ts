@@ -74,14 +74,14 @@ describe("a record to change", () => {
 describe("the error a refusal is sent as", () => {
   it("is not found for a missing record", () => {
     expect(refusalError({ reason: "missing" })).toEqual(
-      new NotFoundError("There is no such record; refresh to see the latest"),
+      new NotFoundError("This was removed. Refresh to see the latest."),
     );
   });
 
   it("is a conflict saying to discard the draft that removes it", () => {
     expect(refusalError({ reason: "removed" })).toEqual(
       new ConflictError(
-        "This record's draft removes it; discard the draft to change it",
+        "This is drafted to be removed. Discard that draft to change it.",
       ),
     );
   });
