@@ -271,7 +271,7 @@ describe("a Calculated end date", () => {
     // Then the second is refused, as the end date would work from itself
     expect(published.statusCode, published.body).toBe(409);
     expect(errorOf(published)).toBe(
-      `The column ${finish.name}: ${named(finish.name)} can't use itself.`,
+      `The column ${named(finish.name)}: ${named(finish.name)} can't use itself.`,
     );
   });
 });

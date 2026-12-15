@@ -9,6 +9,7 @@ import {
   type Choice,
   type Field,
   type List,
+  named,
   startingRoles,
 } from "@fathom/shared";
 import { eq } from "drizzle-orm";
@@ -553,25 +554,31 @@ describe("publishing and discarding", () => {
     }, "The new order for a removed list: There is no such list");
 
     const columnName = unique("Fictional Clash Column");
-    await clash(async () => {
-      await saved(bob, "POST", "/api/people/columns", {
-        name: columnName,
-        listId: siteList.id,
-      });
-      await test.connection.insert(fields).values({
-        tableName: "people",
-        name: columnName,
-        listId: siteList.id,
-      });
-    }, `The column ${columnName}: There is already a column with that name`);
+    await clash(
+      async () => {
+        await saved(bob, "POST", "/api/people/columns", {
+          name: columnName,
+          listId: siteList.id,
+        });
+        await test.connection.insert(fields).values({
+          tableName: "people",
+          name: columnName,
+          listId: siteList.id,
+        });
+      },
+      `The column ${named(columnName)}: There is already a column with that name`,
+    );
 
     const loneColumn = unique("Fictional Lone Column");
-    await clash(async () => {
-      await saved(bob, "POST", "/api/people/columns", {
-        name: loneColumn,
-        listId: lone.id,
-      });
-      await test.connection.delete(lists).where(eq(lists.id, lone.id));
-    }, `The column ${loneColumn}: There is no such list`);
+    await clash(
+      async () => {
+        await saved(bob, "POST", "/api/people/columns", {
+          name: loneColumn,
+          listId: lone.id,
+        });
+        await test.connection.delete(lists).where(eq(lists.id, lone.id));
+      },
+      `The column ${named(loneColumn)}: There is no such list`,
+    );
   });
 });

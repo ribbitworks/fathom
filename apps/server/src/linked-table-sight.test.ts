@@ -7,6 +7,7 @@ import { fields } from "@fathom/db";
 import {
   type ChangeHistory,
   type Field,
+  named,
   type Permission,
   type Person,
   type Role,
@@ -194,7 +195,7 @@ describe("reading a column linking to the other table", () => {
           await send(maker.cookie, "GET", "/api/unpublished"),
         )
       ).changes.map(({ subject }) => subject);
-    expect(await subjects()).toEqual([`the column ${name}`]);
+    expect(await subjects()).toEqual([`the column ${named(name)}`]);
     await test.holdOnly(maker.id, ["people:edit", "configuration:view"]);
     expect(await subjects()).toEqual(["a column"]);
   });

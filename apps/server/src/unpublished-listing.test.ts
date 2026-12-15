@@ -9,6 +9,7 @@ import {
   type Choice,
   type Field,
   type List,
+  named,
 } from "@fathom/shared";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -58,7 +59,7 @@ describe("the list of unpublished changes", () => {
     await saved(alice, "DELETE", `/api/lists/${removedList.id}`);
     await saved(alice, "DELETE", `/api/people/columns/${column.id}`);
     expect(await unpublished(alice)).toEqual([
-      { subject: `the column ${column.name}`, action: "deleted" },
+      { subject: `the column ${named(column.name)}`, action: "deleted" },
       { subject: `the list ${removedList.name}`, action: "deleted" },
       {
         subject: `the choice Fictional Removed in ${list.name}`,
