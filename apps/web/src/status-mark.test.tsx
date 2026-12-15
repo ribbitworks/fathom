@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import {
+  ChangedWords,
   classMarkChars,
   classWords,
   DraftedItem,
@@ -442,5 +443,19 @@ describe("a day after an item", () => {
     expect(
       screen.getByText("from Dec 1, 2026").previousSibling?.textContent,
     ).toBe(" ");
+  });
+});
+
+describe("a button's changed dot", () => {
+  it("draws a dot after the words, hidden from screen readers, only while changed", () => {
+    const { container, rerender } = render(
+      <ChangedWords changed>Views</ChangedWords>,
+    );
+    expect(container.textContent).toBe("Views");
+    expect(container.querySelectorAll("[aria-hidden='true']")).toHaveLength(1);
+
+    rerender(<ChangedWords changed={false}>Views</ChangedWords>);
+    expect(container.textContent).toBe("Views");
+    expect(container.querySelectorAll("[aria-hidden='true']")).toHaveLength(0);
   });
 });

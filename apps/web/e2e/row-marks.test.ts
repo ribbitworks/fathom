@@ -173,3 +173,27 @@ test("tints a drafted row and its Live row alike in every cell, the drafted colu
   expect(grounds).toHaveLength(2);
   expect(new Set(grounds.flat())).toEqual(new Set(["rgba(0, 0, 0, 0)"]));
 });
+
+test("lines a drafted feature's colour up with the undrafted ones in a person's months", async ({
+  page,
+}) => {
+  // Given Capacity's People, where Yara Habel's months from Jan 2027 have a draft of her allocation
+  // to Usage Alerts and Dec 2026 has none
+  await page.goto("/capacity");
+  await page.getByRole("textbox", { name: "Search" }).fill("Yara Habel");
+  const row = page.getByRole("row").filter({ hasText: "Usage Alerts" }).first();
+  await expect(row.getByText("Under")).not.toHaveCount(0);
+
+  // Then every month's colour square sits the same way into its cell, drafted or not
+  const offsets: number[] = await page.evaluate(`(() => {
+    const row = [...document.querySelectorAll("tr")].find((each) =>
+      each.textContent.includes("Under"));
+    return [...row.querySelectorAll("td")].flatMap((cell) =>
+      [...cell.querySelectorAll("[class*='swatch']")].map(
+        (square) => square.getBoundingClientRect().left - cell.getBoundingClientRect().left,
+      ),
+    );
+  })()`);
+  expect(offsets.length).toBeGreaterThan(1);
+  expect(new Set(offsets.map(Math.round)).size).toBe(1);
+});

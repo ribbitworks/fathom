@@ -56,6 +56,7 @@ import {
   DraftedPartItem,
   MarkedItem,
   besideLive,
+  partLineClass,
   viewedDraft,
 } from "./status-mark.tsx";
 import { DraftedValue, LiveValue } from "./drafted-value.tsx";
@@ -213,28 +214,37 @@ export function AllocationLines({
                 )}
               </DraftedPartItem>
             );
-          const nameNode =
-            onOpen !== undefined && inLiveRow !== true ? (
-              <button
-                type="button"
-                // Reached from the row's menu by keyboard; a click on the line opens it. It holds
-                // the draft's mark too, so the name and its mark stay on one line.
-                tabIndex={-1}
-                className={[plainButtonClass, styles.opens].join(" ")}
-                aria-label={`Show details of ${name}`}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  const cell = event.currentTarget.closest("td");
-                  onOpen(key, () => {
-                    cell?.focus();
-                  });
-                }}
-              >
-                {named}
-              </button>
-            ) : (
-              named
-            );
+          const opens = onOpen !== undefined && inLiveRow !== true;
+          // The innermost part that cuts the name short keeps the dot's place, since the dot hangs
+          // into it.
+          const cutBy = opens
+            ? "button"
+            : warns === undefined
+              ? "name"
+              : "warned";
+          const nameNode = opens ? (
+            <button
+              type="button"
+              // Reached from the row's menu by keyboard; a click on the line opens it. It holds
+              // the draft's mark too, so the name and its mark stay on one line.
+              tabIndex={-1}
+              className={[plainButtonClass, styles.opens, partLineClass].join(
+                " ",
+              )}
+              aria-label={`Show details of ${name}`}
+              onClick={(event) => {
+                event.stopPropagation();
+                const cell = event.currentTarget.closest("td");
+                onOpen(key, () => {
+                  cell?.focus();
+                });
+              }}
+            >
+              {named}
+            </button>
+          ) : (
+            named
+          );
           return (
             <div
               key={key}
@@ -256,6 +266,7 @@ export function AllocationLines({
                 className={[
                   styles.name,
                   warns === undefined ? "" : styles.warned,
+                  cutBy === "name" ? partLineClass : "",
                   inLiveRow !== true &&
                   besideLive(show) &&
                   viewedDraft(rename, show).draft !== undefined
@@ -272,7 +283,14 @@ export function AllocationLines({
                     words={warns.words}
                     spoken={outsideWhen(warns)}
                   >
-                    <span className={styles.warnedName}>{nameNode}</span>
+                    <span
+                      className={[
+                        styles.warnedName,
+                        cutBy === "warned" ? partLineClass : "",
+                      ].join(" ")}
+                    >
+                      {nameNode}
+                    </span>
                   </MarkedItem>
                 )}
               </span>

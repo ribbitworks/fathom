@@ -30,7 +30,7 @@ import {
 import { notifyFailure, notifySuccess } from "./notices.tsx";
 import { count } from "./numbers.ts";
 import { usePublishQuestion } from "./publish-conflicts-dialog.tsx";
-import { PrivateDot } from "./status-mark.tsx";
+import { MarkRow, PrivateDot } from "./status-mark.tsx";
 import { readsTouched } from "./drafted-reads.ts";
 import { goingKeys, heldAmong } from "./unpublished-links.ts";
 import { unpublishedQuery } from "./unpublished-read.ts";
@@ -338,8 +338,10 @@ export function UnpublishedControl() {
         <Link {...props} to="/drafts" search={{ tab: "unpublished" }} />
       )}
     >
-      <PrivateDot />
-      Private ({count(shown)})
+      <MarkRow>
+        <PrivateDot />
+        Private ({count(shown)})
+      </MarkRow>
     </Button>
   );
 }

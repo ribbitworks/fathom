@@ -98,6 +98,39 @@ function Dot({
 
 // The violet ring alone, before words that already say it is private, such as a button's.
 export const PrivateDot = () => <Dot tone="private" />;
+
+// A part on a line of its own in a list of parts, which keeps its dot's place, as partLine sets out
+// in status-mark.module.css.
+export const partLineClass = marks.partLine;
+
+// A button's words, followed by a dot while what it chooses differs from the table's own, such as a
+// filter set or a saved view changed since it was applied.
+export function ChangedWords({
+  changed,
+  children,
+}: {
+  changed: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <MarkRow>
+      {children}
+      {changed && (
+        <span
+          aria-hidden="true"
+          className={[marks.dotPlace, marks.dotAfter].join(" ")}
+        >
+          <span
+            className={[
+              recordTableClasses.statusDot,
+              recordTableClasses.changedMark,
+            ].join(" ")}
+          />
+        </span>
+      )}
+    </MarkRow>
+  );
+}
 export const WaitingDot = () => <Dot tone="draft" />;
 
 // The violet ring before the name of a page only its maker sees, read aloud where nothing else says
