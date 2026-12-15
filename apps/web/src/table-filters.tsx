@@ -36,6 +36,7 @@ import {
   type View,
 } from "./table-view.ts";
 import { recordTableClasses } from "./page-styles.ts";
+import { ChangedWords } from "./status-mark.tsx";
 import { ClearableInput } from "./clearable-input.tsx";
 import { LengthRange } from "./length-bound.tsx";
 import { noDate, noDuration, notEmptyLabels } from "./filter-words.tsx";
@@ -89,12 +90,7 @@ export function BarFilterButton({
           setOpened((open) => !open);
         }}
       >
-        {button}
-        {marked && (
-          <span aria-hidden="true" className={recordTableClasses.changedMark}>
-            •
-          </span>
-        )}
+        <ChangedWords changed={marked}>{button}</ChangedWords>
       </Button>
     </FilterPopover>
   );

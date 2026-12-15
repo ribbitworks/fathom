@@ -103,7 +103,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **Example:** On People, tick Not empty in the Onboarding column's filter.
 - **Filtering across a table:** A filter that is no one column's, such as a feature in any month of a grid of months, has a button of its own after the search field, named for what it filters by, such as Allocations on Capacity's People.
   - **Opening:** it opens the same filter as a column's, beside the button, and focus goes back to the button when it closes.
-  - **While it filters:** the button is marked with a dot, as the Draft menu is, and its pill names it as a column's does, such as Allocated to: Offline Sync.
+  - **While it filters:** the button is marked with a dot after its words, as the Draft menu and Views are, the size of a draft's dot and centred on the capitals as every mark is, and its pill names it as a column's does, such as Allocated to: Offline Sync. The dot is drawn by `ChangedWords` in `apps/web/src/status-mark.tsx`.
   - **Kept:** the view, the address and saved views keep it as they keep a column's filter.
   - **Drawn by:** a table's `barFilters` in `apps/web/src/record-table.ts`, each a `BarFilter`, drawn by `BarFilterButton` in `apps/web/src/table-filters.tsx` with `FilterPopover`, and filtering the rows with the draft filter through `filtersBesideColumns` in `apps/web/src/table-view.ts`.
   - **Example:** on Capacity's People, select Allocations, then Offline Sync.

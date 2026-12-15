@@ -31,6 +31,24 @@
   margin-right: var(--fathom-mark-gap);
 }
 
+/* A dot after the words it marks, such as a button's. */
+.dotAfter {
+  margin-right: 0;
+  margin-left: var(--fathom-mark-gap);
+}
+
+/* A part on a line of its own in a list of parts, such as a month's features in a cell, which keeps
+   a dot's place before it. A drafted part's dot hangs into it, so every part's colour and name line
+   up whether drafted or not. The place is padding, which a part cut short with an ellipsis still
+   draws its dot in. */
+.partLine {
+  padding-left: calc(var(--fathom-dot-size) + var(--fathom-mark-gap));
+}
+
+.partLine .dotPlace:first-child {
+  margin-left: calc(-1 * (var(--fathom-dot-size) + var(--fathom-mark-gap)));
+}
+
 /* A swatch followed by what it colours, in a row with no gap of its own. */
 .swatchSpaced {
   margin-right: var(--fathom-mark-gap);

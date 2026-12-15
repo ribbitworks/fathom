@@ -29,7 +29,7 @@ import {
 } from "./table-view.ts";
 import type { GroupingChoice } from "./row-groups.ts";
 import { AppMenu, MenuChoices, MenuToggle, Tick } from "./app-menu.tsx";
-import { recordTableClasses } from "./page-styles.ts";
+import { ChangedWords } from "./status-mark.tsx";
 import { describeFilter } from "./filter-words.tsx";
 import { count } from "./numbers.ts";
 import { showLabel } from "./draft-menu.tsx";
@@ -547,12 +547,9 @@ export function ViewsMenu({
           variant="default"
           aria-label={`Views${current ? `: ${current.name}` : ""}${changed ? ", changed" : ""}`}
         >
-          {current?.name ?? "Views"}
-          {changed && (
-            <span aria-hidden className={recordTableClasses.changedMark}>
-              •
-            </span>
-          )}
+          <ChangedWords changed={changed}>
+            {current?.name ?? "Views"}
+          </ChangedWords>
         </Button>
       </AppMenu.Target>
       <AppMenu.Dropdown style={{ overflow: "visible" }}>

@@ -317,7 +317,6 @@ th[data-centred] .headerMarks:empty {
 
 /* Beside a saved view's name, when the table's view has changed since it was applied. */
 .changedMark {
-  margin-left: 6px;
   color: var(--mantine-primary-color-filled);
 }
 
@@ -369,18 +368,22 @@ th[data-centred] .headerMarks:empty {
   background: var(--mantine-primary-color-filled);
 }
 
+/* A shaded cell, which can't be changed, is hatched, so it is told from an open cell by its pattern
+   as well as its grey, in both themes. */
 .recordCell[data-shaded] {
-  background: var(--mantine-color-default-hover);
-}
+  --shade-ground: var(--mantine-color-gray-1);
+  --shade-line: var(--mantine-color-gray-2);
 
-/* On white, Mantine's hover grey can't be told from an open cell, so a shaded cell, which can't be
-   changed, is hatched in light mode; dark mode's grey already stands out. */
-:where([data-mantine-color-scheme="light"]) .recordCell[data-shaded] {
   background: repeating-linear-gradient(
     135deg,
-    var(--mantine-color-gray-1) 0 6px,
-    var(--mantine-color-gray-2) 6px 8px
+    var(--shade-ground) 0 6px,
+    var(--shade-line) 6px 8px
   );
+}
+
+:global([data-mantine-color-scheme="dark"]) .recordCell[data-shaded] {
+  --shade-ground: var(--mantine-color-default-hover);
+  --shade-line: var(--mantine-color-dark-4);
 }
 
 .recordCell:focus {
@@ -517,7 +520,7 @@ tr:is(.draftRow, .recordLiveRow) > td:is(.draftColumn, .liveColumn) {
 /* What only its maker sees: a hollow violet ring. */
 .privateMark .statusDot {
   background: transparent;
-  border: 1.5px solid var(--fathom-private);
+  border: var(--fathom-private-line) solid var(--fathom-private);
 }
 
 /* A person's live row, under their draft row: light green, dimmed, after a green dot, and joined to

@@ -12,7 +12,7 @@ import { useTurnedOff } from "./turned-off.tsx";
 import { Icon } from "./icons.tsx";
 import { type Filter, isActive, type View } from "./table-view.ts";
 import { AppMenu, Tick } from "./app-menu.tsx";
-import { recordTableClasses } from "./page-styles.ts";
+import { ChangedWords } from "./status-mark.tsx";
 import { count } from "./numbers.ts";
 import {
   type ChangeView,
@@ -64,12 +64,7 @@ export function DraftMenu({
           leftSection={<Icon name="filter" />}
           aria-label={`Draft: ${shown}${marked ? ", filtered" : ""}`}
         >
-          {shown}
-          {marked && (
-            <span aria-hidden="true" className={recordTableClasses.changedMark}>
-              •
-            </span>
-          )}
+          <ChangedWords changed={marked}>{shown}</ChangedWords>
         </Button>
       </AppMenu.Target>
       <AppMenu.Dropdown>
