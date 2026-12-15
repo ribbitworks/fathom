@@ -4,15 +4,15 @@ Most changes you make to the plan and its people are drafts at first. A draft is
 
 ## What Happens to a Draft
 
-A draft goes through these stages:
-
 ![How a change is approved](diagrams/how-a-change-is-approved.svg)
+
+A draft goes through these stages:
 
 - **Private:** nobody else sees your change yet. **Private** in the top bar says how many changes you have, such as **Private (3)**. Select it to see them on the **Private** tab of the [Drafts page](drafts-page.md#submit-some-of-your-changes), where you submit or discard them, all at once or some.
   - Changes you made under another role that your current role can't make stay private. Switch roles to submit them.
   - Changes waiting for someone else's draft stay private too. **Submit** counts only the changes it submits, and a line says how many wait, such as "1 waits for Ana Brandt's draft." See [When Someone Else Changes It Too](drafts.md#when-someone-else-changes-it-too).
   - To submit or discard one record's change, use the record's [**⋯** menu](drafts.md#submit-or-discard-one-change).
-- **Submitted:** the draft waits for an approver, someone whose role approves that kind of change. Others can still change it, but can't submit their change to the same value until it's approved, rejected or discarded. Only they see their changes until they submit them.
+- **Waiting:** once submitted, the draft waits for an approver, someone whose role approves that kind of change. Others can still change it, but can't submit their change to the same value until it's approved, rejected or discarded. Only they see their changes until they submit them.
 - **Gone:** if a record is gone before you submit your change to it, such as when its removal is approved, your change is thrown away, and your Change history shows it taken back.
 - **Approved:** the change goes live. Any new list, column or choice it depends on is approved with it. Approving can't be undone.
 - **Rejected:** the draft goes back to whoever made it, as their private change, with the approver's reason. Nobody else sees it any more. They can change it, submit it again, or discard it.
