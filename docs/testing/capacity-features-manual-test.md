@@ -100,7 +100,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `1A99` Look at the 'Platform reliability' group heading.
   - **Expected:**
     - No square comes before its name.
-    - After its count, a number of people, such as "3 people", with no "Lead".
+    - After its count, "1 person", with no "Lead".
   - **Notes:**
 
 ### FA-03: A Month Lists Who Is on the Work, Then Short or Over

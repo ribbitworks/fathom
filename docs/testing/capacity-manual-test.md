@@ -105,7 +105,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-08-the-change
   - **Expected:** Under the 'Payments core' group, cells list features and any activities, each on a line of its own with its percentage at the right, such as "50%".
   - **Notes:**
 
-- [ ] `61EC` Under the 'Payments core' group, find the first cell in the current month's column that lists two features and no "Over" or "Under".
+- [ ] `61EC` Under the 'Mobile apps' group, find the first cell in the current month's column that lists two features and no "Over" or "Under".
   - **Expected:**
     - Each feature's name follows a small square in its feature team's colour.
     - The two percentages add up to 100%.
@@ -362,7 +362,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 
 - [ ] `8AE5` Find the 'Usage Alerts' and 'Audit Export' headings.
   - **Expected:**
-    - The 'Usage Alerts' heading ends with "Over +5", in red.
+    - The 'Usage Alerts' heading ends with "Over" and a number, such as "+11.5", in red.
     - The 'Audit Export' heading, of done work, ends with "Team size 0.8 · Allocated 0.3 people".
     - The 'Audit Export' heading has no "Short" or "Over".
   - **Notes:**

@@ -326,7 +326,7 @@ See [Releases](#releases) for the steps.
   - A Kind column on Features, with New, Improvement and Fix.
   - A Papers column on Projects, a Files column holding a short note, two drawn images and a two-page PDF, its second page holding a scan, on Crane Control, uploaded by the Product Manager.
   - Twelve planned hires, two of them filled.
-  - Eight feature teams: Payments core, Search, Platform reliability, Mobile apps, Field tools, Data pipeline, Identity and Integrations. The planned Engineering Manager leads Field tools from the month three months ahead. A team's members are those its features' and activities' allocations name.
+  - Eight feature teams: Payments core, Search, Platform reliability, Mobile apps, Field tools, Data pipeline, Identity and Integrations. The planned Engineering Manager leads Field tools from the month three months ahead. A team's members are those its features' and activities' allocations name: most people work for one team, a few across two. Most leads hold a share of their team's work; Search's lead leads from outside with none, and Platform reliability is a team of one with no lead.
   - Five customers, most with a description and some with notes, one long enough to fold, one with neither, and two whose notes name a feature, a release and a planned hire by their keys; five projects with milestones and activities, some named General; and proposals in every status.
   - Activities of the Platform schedule's Harbor 1 and Harbor 2 releases, such as Release testing.
   - A For customer column on Activities, a Record column linking to Customers, naming Data migration's, Operator training's and Warranty support's customers, and a Customer description column after it, a lookup showing each one's Description.
