@@ -49,7 +49,7 @@ const featureNotOfStream = "Choose a cycle of the feature's schedule";
 const alphaAfterPlan =
   "The release Fictional Alpha includes cycles after that day. Change the release first.";
 const alphaOffCycles =
-  "The release Fictional Alpha would no longer start and end with cycles of its schedule; change it first";
+  "The release Fictional Alpha would no longer start and end with cycles of its schedule. Change the release first.";
 const clashWithAlpha =
   "The release Fictional Alpha already includes some of those cycles";
 
@@ -231,12 +231,12 @@ describe("the records a change has judged", () => {
     [
       "a release",
       adding(release("Fictional Beta", "2027-02-01")),
-      "The release Fictional Beta would no longer start and end with cycles of its schedule; change it first",
+      "The release Fictional Beta would no longer start and end with cycles of its schedule. Change the release first.",
     ],
     [
       "a feature",
       adding(feature("2027-02-01")),
-      "The feature Fictional Feature would no longer be on cycles of its schedule; change it first",
+      "The feature Fictional Feature would no longer be on cycles of its schedule. Change the feature first.",
     ],
   ])(
     "judge %s touched with a pattern of its stream as left off the cycles, naming it",
@@ -376,7 +376,7 @@ describe("the cycles of releases and features", () => {
       () => plan({ features: [["kept", feature("2027-07-01")]] }),
       patternFrom("2027-04-01", { length: 2 }),
       seesWork,
-      "The feature Fictional Feature would no longer be on cycles of its schedule; change it first",
+      "The feature Fictional Feature would no longer be on cycles of its schedule. Change the feature first.",
     ],
     [
       "refuse a pattern removed that leaves a release off them, naming it",
@@ -390,7 +390,7 @@ describe("the cycles of releases and features", () => {
       withAlpha,
       twoMonthCycles,
       seesConfigurationAlone,
-      "Work planned on these cycles would no longer fit the schedule's cycles",
+      "Work planned on these cycles would no longer fit the schedule's cycles.",
     ],
     [
       "keep their words to one who doesn't see features when the release itself is touched",
@@ -411,7 +411,7 @@ describe("the cycles of releases and features", () => {
       withAlpha,
       adding(release("Fictional Beta", "2027-01-01")),
       seesConfigurationAlone,
-      "Work planned on these cycles would no longer fit the schedule's cycles",
+      "Work planned on these cycles would no longer fit the schedule's cycles.",
     ],
     [
       "let releases take the cycles next to each other's",

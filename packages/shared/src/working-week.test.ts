@@ -182,7 +182,7 @@ describe("workingDaysSchema", () => {
 
   it("refuses a day named twice", () => {
     expect(problem(workingDaysSchema.safeParse([0, 1, 0]))).toEqual([
-      "Working days: name each day once",
+      "Working days: Name each day once.",
     ]);
   });
 

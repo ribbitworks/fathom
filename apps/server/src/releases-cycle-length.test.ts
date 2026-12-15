@@ -453,7 +453,7 @@ describe("changing one cycle's length", () => {
 
     expect(response.statusCode).toBe(409);
     expect(response.json<{ error: string }>().error).toBe(
-      `The cycles of ${stream.name} from Apr 1, 2027: Work planned on these cycles would no longer fit the schedule's cycles`,
+      `The cycles of ${stream.name} from Apr 1, 2027: Work planned on these cycles would no longer fit the schedule's cycles.`,
     );
   });
 

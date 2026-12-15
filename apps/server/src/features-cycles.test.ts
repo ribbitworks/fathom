@@ -295,7 +295,7 @@ describe("when a stream's cycles change", () => {
 
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      "Work planned on these cycles would no longer fit the schedule's cycles",
+      "Work planned on these cycles would no longer fit the schedule's cycles.",
     );
   });
 

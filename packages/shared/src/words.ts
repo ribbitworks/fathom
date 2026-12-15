@@ -12,4 +12,4 @@ export const eitherOf = (names: readonly string[]): string =>
   either.format(names);
 
 // The refusal of a list that names the same thing twice.
-export const eachOnce = (what: string): string => `Choose each ${what} once.`;
+export const eachOnce = (what: string): string => `Name each ${what} once.`;

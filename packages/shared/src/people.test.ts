@@ -676,7 +676,7 @@ describe("personChangeSchema", () => {
           values: { [column]: [choice, choice] },
         }),
       ),
-    ).toEqual(["Choose each choice once."]);
+    ).toEqual(["Name each choice once."]);
   });
 });
 
