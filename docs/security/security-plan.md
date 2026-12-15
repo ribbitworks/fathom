@@ -288,7 +288,7 @@ flowchart LR
 
 ## Vulnerability Scanning
 
-- **The security report:** `pnpm security` scans dependencies (pnpm audit and Trivy), source code (Semgrep), secrets in the repository and its history (Gitleaks), Dockerfiles (Trivy), and the container images (Trivy) whenever anything they're built from has changed. `pnpm check` runs it, along with tests of the Compose settings.
+- **The security report:** `pnpm security` scans dependencies (pnpm audit and Trivy), source code (Semgrep), secrets in the repository and in the checked-out commit's history (Gitleaks, so a secret on another branch fails only that branch's check), Dockerfiles (Trivy), and the container images (Trivy) whenever anything they're built from has changed. `pnpm check` runs it, along with tests of the Compose settings.
 - **Secrets on GitHub:** GitHub's secret scanning, with push protection, refuses a push holding a known kind of secret, beside Gitleaks in the security report.
 - **Code scanning on GitHub:** CodeQL's default setup scans the JavaScript and TypeScript code and the GitHub Actions workflows on pull requests, pushes to `main`, and weekly, as [ADR 0002](../adr/0002-libraries.md) sets out. Its results show on each pull request but don't block a merge. Semgrep stays in the security report.
 - **Every change:** The Check workflow runs the security report on every pull request and every group in the merge queue.

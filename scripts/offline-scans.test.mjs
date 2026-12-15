@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests of the security report offline and of preparing for it, run from a copy of the scripts in
-// a throwaway repository, with stand-ins for docker and the offline helpers.
+// Tests of the security report offline, its scan of git history, and preparing to work offline, run
+// from a copy of the scripts in a throwaway repository, with stand-ins for docker and the offline
+// helpers.
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -34,11 +35,26 @@ const semgrepImage = semgrepRead.stdout;
 assert.match(semgrepImage, /^semgrep\/semgrep:\S+$/, semgrepRead.stderr);
 
 // Logs each call; images named in STUB_MISSING aren't present, a step named in STUB_FAIL fails, and
-// each scanner reports nothing found.
+// each scanner reports nothing found, but for Gitleaks' scan of history. That reads the git folder
+// mounted, every branch unless --log-opts names what to read, as Gitleaks does, and finds a secret
+// in each commit whose message says "leak".
 const stubDocker = `#!/usr/bin/env bash
 printf '%s\\n' "$*" >>"$STUB_LOG"
 fails() { [[ " \${STUB_FAIL:-} " == *" $1 "* ]]; }
+history_findings() {
+  local revisions=--all git_dir="" argument found
+  for argument in "$@"; do
+    case "$argument" in
+      --log-opts=*) revisions="\${argument#--log-opts=}" ;;
+      *:/repo/.git:ro) git_dir="\${argument%:/repo/.git:ro}" ;;
+    esac
+  done
+  found="$(git --git-dir="$git_dir" log --format=%s "$revisions" | grep leak |
+    sed 's/.*/{"Message":"&"}/' | paste -sd , -)"
+  printf '[%s]\\n' "$found"
+}
 case " $* " in
+  *" git /repo "*) history_findings "$@" ;;
   " info " | *" ps "*) ;;
   *" image inspect "*) [[ " \${STUB_MISSING:-} " != *" \${3%%@*} "* ]] ;;
   *" pull "*) ! fails pull ;;
@@ -73,8 +89,28 @@ if (command === "rules") {
 let root;
 let log;
 
+function gitIn(cwd, ...args) {
+  const result = spawnSync("git", args, { cwd, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+}
+
 function git(...args) {
-  spawnSync("git", args, { cwd: root, encoding: "utf8" });
+  gitIn(root, ...args);
+}
+
+function commit(message, cwd = root) {
+  gitIn(
+    cwd,
+    "-c",
+    "user.name=Example",
+    "-c",
+    "user.email=example@example.test",
+    "commit",
+    "--quiet",
+    "--allow-empty",
+    "-m",
+    message,
+  );
 }
 
 beforeEach(() => {
@@ -97,33 +133,25 @@ beforeEach(() => {
   writeFileSync(log, "");
   git("init", "--quiet");
   git("add", ".");
-  git(
-    "-c",
-    "user.name=Example",
-    "-c",
-    "user.email=example@example.test",
-    "commit",
-    "--quiet",
-    "-m",
-    "Example",
-  );
+  commit("Example");
 });
 
 afterEach(() => {
   rmSync(root, { recursive: true, force: true });
 });
 
-function prepared() {
-  const folder = join(root, ".cache", "offline");
+function prepared(checkout = root) {
+  const folder = join(checkout, ".cache", "offline");
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, "semgrep-rules.yaml"), '{"rules":[{}]}');
   writeFileSync(join(folder, "security-fixes-date"), "2026-11-07\n");
 }
 
-// Runs bash with the arguments given in the throwaway repository, with the stand-ins first on its path.
-function bash(args, environment = {}) {
+// Runs bash with the arguments given in the throwaway repository, or a checkout of it, with the
+// stand-ins first on its path.
+function bash(args, environment = {}, cwd = root) {
   const result = spawnSync("bash", args, {
-    cwd: root,
+    cwd,
     encoding: "utf8",
     env: {
       PATH: `${join(root, "bin")}:${process.env.PATH ?? ""}`,
@@ -135,11 +163,11 @@ function bash(args, environment = {}) {
   return { ...result, calls: readFileSync(log, "utf8").split("\n") };
 }
 
-const run = (script, args, environment = {}) =>
-  bash([`scripts/${script}`, ...args], environment);
+const run = (script, args, environment = {}, cwd = root) =>
+  bash([`scripts/${script}`, ...args], environment, cwd);
 
-function onlyReport() {
-  const reports = join(root, "output", "security");
+function onlyReport(checkout = root) {
+  const reports = join(checkout, "output", "security");
   const [name] = readdirSync(reports).filter(
     (entry) => entry !== "fix-dates.json",
   );
@@ -252,6 +280,42 @@ describe("the security report offline", () => {
       !result.calls.some((call) => call.startsWith("run ")),
       result.calls.join("\n"),
     );
+  });
+});
+
+describe("the scan of git history", () => {
+  // Runs the report from the checkout given, returning whether it passed and the commits its scan of
+  // history found secrets in.
+  function scanHistory(checkout = root) {
+    prepared(checkout);
+    const result = run("security-report.sh", ["--offline"], {}, checkout);
+    const findings = JSON.parse(
+      readFileSync(join(onlyReport(checkout), "secrets-history.json"), "utf8"),
+    ).map((finding) => finding.Message);
+    return { status: result.status, findings };
+  }
+
+  it("fails on a secret in the checked-out commit's history", () => {
+    commit("A leak here");
+    commit("Later");
+    assert.deepEqual(scanHistory(), { status: 1, findings: ["A leak here"] });
+  });
+
+  it("leaves out a secret found only on another branch", () => {
+    git("switch", "--quiet", "-c", "other");
+    commit("A leak on another branch");
+    git("switch", "--quiet", "-");
+    assert.deepEqual(scanHistory(), { status: 0, findings: [] });
+  });
+
+  it("scans a worktree's own commit, not the main checkout's", () => {
+    const worktree = join(root, ".tmp", "worktree");
+    git("worktree", "add", "--quiet", "-b", "other", worktree);
+    commit("A leak in the worktree", worktree);
+    assert.deepEqual(scanHistory(worktree), {
+      status: 1,
+      findings: ["A leak in the worktree"],
+    });
   });
 });
 

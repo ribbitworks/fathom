@@ -397,7 +397,7 @@ flowchart TD
     Cache -- Yes --> ImagesChanged{"Online, and did anything the images' scan depends on change since origin/main, or can't that be told?"}
     ImagesChanged -- Yes --> BuildImages["Builds the images, beside the scans"]
     ImagesChanged -- No --> Scans
-    BuildImages --> Scans["Side by side: pnpm audit, online only; Gitleaks on the files and the history; Semgrep; Trivy on the dependencies, reusing an unchanged scan, then the configuration"]
+    BuildImages --> Scans["Side by side: pnpm audit, online only; Gitleaks on the files and the checked-out commit's history; Semgrep; Trivy on the dependencies, reusing an unchanged scan, then the configuration"]
     Scans --> ScanImages["Trivy on the built images, if any"]
     ScanImages --> FixDates["fix-dates.mjs finds when each fix was released"]
     FixDates --> Summary["security-summary.mjs writes summary.md in output/security/"]
