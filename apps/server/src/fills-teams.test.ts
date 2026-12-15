@@ -374,7 +374,7 @@ describe("who may decide a fill carrying feature teams", () => {
 
     expect(response.statusCode).toBe(403);
     expect(errorOf(response)).toBe(
-      "Filling this planned hire moves its feature teams too, so an Approver who sees feature teams and Personal details must decide this.",
+      "Filling this planned hire moves its feature teams too, so an Approver who sees feature teams and Personal details must decide this draft.",
     );
   });
 

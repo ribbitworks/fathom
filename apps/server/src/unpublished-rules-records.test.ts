@@ -104,7 +104,7 @@ describe("publishing a private change to a feature", () => {
 
     expect(response.statusCode, response.body).toBe(409);
     expect(response.json<{ error: string }>().error).toBe(
-      `The feature ${feature.name}: Choose a feature team that has been approved`,
+      `The feature ${feature.name}: Choose a feature team that has been approved.`,
     );
   });
 

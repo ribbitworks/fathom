@@ -112,7 +112,7 @@ describe("a fill given a manager", () => {
     const response = await fill(id, newPerson({ managerId: planned }));
 
     expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toBe("Choose a manager from People");
+    expect(errorOf(response)).toBe("Choose a manager from People.");
   });
 });
 
@@ -133,7 +133,7 @@ describe("a hire under a planned manager", () => {
     const response = await fill(id, newPerson({ managerId: null }));
 
     expect(response.statusCode).toBe(409);
-    expect(errorOf(response)).toBe("Choose a manager from People");
+    expect(errorOf(response)).toBe("Choose a manager from People.");
   });
 
   it("leaves someone already in Fathom given no manager with the one they have", async () => {
@@ -324,7 +324,7 @@ describe("a manager given to a fill", () => {
       newPerson({ managerId: unknown }),
     );
     expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toBe("Choose a manager from People");
+    expect(errorOf(response)).toBe("Choose a manager from People.");
   });
 
   it("is refused when not marked as a manager, even if the line would not move", async () => {
@@ -347,7 +347,7 @@ describe("a manager given to a fill", () => {
     );
 
     expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toBe("Choose a manager from People");
+    expect(errorOf(response)).toBe("Choose a manager from People.");
   });
 
   it("is refused when it is a planned hire being filled", async () => {
@@ -360,7 +360,7 @@ describe("a manager given to a fill", () => {
     );
 
     expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toContain("is being filled");
+    expect(errorOf(response)).toContain("being filled can't be a manager.");
   });
 
   it("is refused when it is the person filling the hire", async () => {

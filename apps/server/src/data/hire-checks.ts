@@ -93,7 +93,7 @@ export async function managerAllowed(
 }
 
 export const partOfFill =
-  "This is part of filling a planned hire; discard the fill to change it";
+  "This is part of filling a planned hire. Discard the fill to change it.";
 
 // Whether a fill drafted moves the hire, as the actor's drafts make it, from the planned manager it
 // reports to live to the person the planned manager's draft fills it with.
@@ -161,8 +161,8 @@ export async function refuseChangingFill(
 }
 
 const hireLoop =
-  "That manager reports to this planned hire, directly or through others";
-const ownManager = "A planned hire can't report to itself";
+  "That manager reports to this planned hire, directly or through others.";
+const ownManager = "A planned hire can't report to itself.";
 
 // Each hire's manager as it is live: a person or a planned hire.
 async function liveManagers(reader: Reader): Promise<Map<string, unknown>> {
@@ -287,7 +287,7 @@ async function refuseHireBeingFilled(
     }))
   ) {
     throw new BadRequestError(
-      "That planned hire is being filled, so it can't be a manager; once the fill is approved, choose the person who fills it",
+      "A planned hire being filled can't be a manager. Once the fill is approved, choose its person.",
     );
   }
 }
@@ -467,7 +467,7 @@ export async function refuseUnmarkingPlanned(
   }
 }
 
-const chooseManager = "Choose a manager from People";
+const chooseManager = "Choose a manager from People.";
 
 // Refuses removing people whom any hire, live or in a published draft, names as its manager
 // or as the person who filled it.
@@ -493,7 +493,7 @@ export async function refuseRemovingHiresPeople(
       (await hireDraftsNaming(reader, "filledBy", chunk, editor))
     ) {
       throw new ConflictError(
-        "A planned hire names this person; change the hire first",
+        "A planned hire names this person. Change the hire first.",
       );
     }
   }

@@ -14,6 +14,8 @@ import {
   inForceOn,
   named,
   notAfterEnd,
+  notBeforeStart,
+  notOnOtherDay,
   removedWhenApplied,
 } from "@fathom/shared";
 import {
@@ -392,10 +394,10 @@ export function lineDayRefusal(
   plansLater: boolean,
 ): string | undefined {
   if (from > today && from !== text(person.startDate) && !plansLater) {
-    return "This role can't plan a change of manager on a later day.";
+    return notOnOtherDay("manager", true);
   }
   const end = text(person.endDate);
-  return end !== null && from > end ? notAfterEnd(end) : undefined;
+  return end !== null && from > end ? notAfterEnd(dayInWords(end)) : undefined;
 }
 
 // Refuses a line that breaks the rules: one starting before the person does, on a day
@@ -430,7 +432,7 @@ export async function checkLine(
       current.fromDate === from &&
       current.managerId === managerId);
   if (!unchanged && start !== null && from < start) {
-    throw new BadRequestError(changesNotBefore("manager", start));
+    throw new BadRequestError(notBeforeStart(dayInWords(start)));
   }
   const after = unchanged ? lines : withLine(lines, managerId, from, today);
   if (start !== null && after.some(({ fromDate }) => fromDate < start)) {
@@ -443,7 +445,9 @@ export async function checkLine(
   if (refused !== undefined) throw new BadRequestError(refused);
   if (current !== undefined) {
     if (managerId !== current.managerId && from < current.fromDate) {
-      throw new BadRequestError(changesNotBefore("manager", current.fromDate));
+      throw new BadRequestError(
+        changesNotBefore("manager", dayInWords(current.fromDate)),
+      );
     }
     const before = lines[lines.indexOf(current) - 1];
     if (
@@ -452,7 +456,7 @@ export async function checkLine(
       from <= before.fromDate
     ) {
       throw new BadRequestError(
-        changesNotBefore("manager", addDays(before.fromDate, 1)),
+        changesNotBefore("manager", dayInWords(addDays(before.fromDate, 1))),
       );
     }
   }

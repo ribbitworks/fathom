@@ -47,16 +47,9 @@ type StatusList = Extract<
 >;
 
 // How a record with no status starts: in the first status offered, of a meaning when one is named.
-const startingStatus: Readonly<
-  Record<StatusList, { meaning?: Meaning; missing: string }>
-> = {
-  "proposal-statuses": {
-    missing: "No proposal status is offered. Add one to the list first.",
-  },
-  "feature-statuses": {
-    meaning: "possible",
-    missing: "No status means Possible. Add one to the list first.",
-  },
+const startingMeaning: Readonly<Record<StatusList, Meaning | undefined>> = {
+  "proposal-statuses": undefined,
+  "feature-statuses": "possible",
 };
 
 // The status a record is given: the one asked for, if it is offered or the record already has it,
@@ -74,8 +67,7 @@ async function statusFor(
   if (typeof had === "string") return had;
   // The list is always one of the two above.
   // eslint-disable-next-line security/detect-object-injection
-  const { meaning, missing } = startingStatus[list];
-  return firstOfferedOrRefused(transaction, list, meaning, missing);
+  return firstOfferedOrRefused(transaction, list, startingMeaning[list]);
 }
 
 // Answers each read once per key, however often it is asked for. A rejected read refuses the whole

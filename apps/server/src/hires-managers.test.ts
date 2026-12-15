@@ -43,7 +43,7 @@ describe("the people hires name", () => {
     const response = await remove(live);
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      "A planned hire names this person; change the hire first",
+      "A planned hire names this person. Change the hire first.",
     );
 
     const drafted = await person();
@@ -217,7 +217,7 @@ describe("a hire's manager", () => {
     const response = await approve({ people: [manager] });
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      "A planned hire names this person; change the hire first",
+      "A planned hire names this person. Change the hire first.",
     );
     await test.connection.delete(drafts).where(eq(drafts.recordId, manager));
   });
@@ -230,7 +230,7 @@ describe("a planned manager", () => {
     ).people.find((row) => row.id === id);
   const temporaryManager = /^Fictional Engineer, TBD-\d+$/;
   const loop =
-    "That manager reports to this planned hire, directly or through others";
+    "That manager reports to this planned hire, directly or through others.";
   const stillReporting = "Reassign direct reports first.";
 
   it("has planned hires report to it, named as its row is, to everyone who sees people", async () => {
@@ -330,7 +330,7 @@ describe("a planned manager", () => {
     const top = await liveHire({ isManager: true });
     const below = await liveHire({ isManager: true, managerId: top });
     expect(errorOf(await change(top, { managerId: top }))).toBe(
-      "A planned hire can't report to itself",
+      "A planned hire can't report to itself.",
     );
     expect(errorOf(await change(top, { managerId: below }))).toBe(loop);
   });
@@ -362,7 +362,7 @@ describe("a planned manager", () => {
 
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toMatch(
-      /: That manager reports to this planned hire, directly or through others$/,
+      /: That manager reports to this planned hire, directly or through others\.$/,
     );
     await send(one, "POST", "/api/unpublished/discard");
   });

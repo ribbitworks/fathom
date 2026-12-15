@@ -425,7 +425,7 @@ describe("removing a planned hire on a team", () => {
 
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      "This planned hire leads a feature team; choose another lead first",
+      "This planned hire leads a feature team. Choose another lead first.",
     );
   });
 
@@ -438,7 +438,7 @@ describe("removing a planned hire on a team", () => {
 
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      "This planned hire leads a feature team; choose another lead first",
+      "This planned hire leads a feature team. Choose another lead first.",
     );
   });
 
@@ -451,7 +451,7 @@ describe("removing a planned hire on a team", () => {
 
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      "This planned hire leads a feature team; choose another lead first",
+      "This planned hire leads a feature team. Choose another lead first.",
     );
   });
 

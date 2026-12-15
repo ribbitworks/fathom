@@ -10,11 +10,13 @@ import {
   builtInFieldNames,
   changesNotBefore,
   changesValuesOn,
+  dayInWords,
   type ClassAccess,
   columnOfComing,
   named,
   notAfterEnd,
   notBeforeStart,
+  notOnOtherDay,
   type PersonChange,
 } from "@fathom/shared";
 import { BadRequestError } from "../errors.ts";
@@ -100,15 +102,15 @@ export function datedDays(
     start,
     end,
     added,
+    columns,
     current = new Map(),
     dated = datedDayFields,
-    columns = [],
   }: {
     start: string | null;
     end: string | null;
     added: boolean;
     // The columns whose values change over time, which a refusal names.
-    columns?: readonly Pick<ColumnInfo, "id" | "name">[];
+    columns: readonly Pick<ColumnInfo, "id" | "name">[];
     // The day each detail in force today took effect from.
     current?: ReadonlyMap<string, string | null>;
     // The fields that change over time, with their day fields.
@@ -141,20 +143,20 @@ export function datedDays(
         columns.find(({ id }) => valueField(id) === field)?.name,
     );
     if (!changesValuesOn(actor, day, today)) {
-      throw new BadRequestError(
-        `This role can't change ${name} on ${day > today ? "a later" : "an earlier"} day.`,
-      );
+      throw new BadRequestError(notOnOtherDay(name, day > today));
     }
     // A change takes the place of the value in force today, never one before it, as a line's does.
     const currentFrom = current.get(field);
     if (typeof currentFrom === "string" && day < currentFrom) {
-      throw new BadRequestError(changesNotBefore(name, currentFrom));
+      throw new BadRequestError(
+        changesNotBefore(name, dayInWords(currentFrom)),
+      );
     }
     if (start !== null && day < start) {
-      throw new BadRequestError(notBeforeStart(start));
+      throw new BadRequestError(notBeforeStart(dayInWords(start)));
     }
     if (end !== null && day > end) {
-      throw new BadRequestError(notAfterEnd(end));
+      throw new BadRequestError(notAfterEnd(dayInWords(end)));
     }
     days[dayField] = day;
     /* eslint-enable security/detect-object-injection */

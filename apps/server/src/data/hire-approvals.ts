@@ -29,7 +29,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { type Actor, seesSensitivity } from "../access.ts";
 import { ConflictError, ForbiddenError, NotFoundError } from "../errors.ts";
 import { columnsWithAdded } from "./added-columns.ts";
-import { fillerGone } from "./hire-draft-checks.ts";
+import { fillerGone, leftCantFill } from "./hire-draft-checks.ts";
 import { readRecordsShown, sightOfDraft } from "./linked-people.ts";
 import { peoplesMeaning } from "./list-rules.ts";
 import { fieldOfValue, readColumns, valueRows } from "./values.ts";
@@ -195,9 +195,7 @@ export async function approveHiresIn(
         throw new ConflictError(fillerGone);
       }
       if (typeof filler.endDate === "string" && filler.endDate < today) {
-        throw new ConflictError(
-          `${filler.name} has left, so can't fill a planned hire`,
-        );
+        throw new ConflictError(leftCantFill(filler.name));
       }
       made.push(
         ...(await carryLeadsOnFill(transaction, actor, id, filler, today)),

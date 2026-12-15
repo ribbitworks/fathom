@@ -281,7 +281,7 @@ describe("changing and deleting people", () => {
         {},
       );
       expect(missing.statusCode).toBe(404);
-      expect(missing.json()).toEqual({ error: "There is no such person" });
+      expect(missing.json()).toEqual({ error: "There is no such person." });
     }
   });
 

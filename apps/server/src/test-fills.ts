@@ -66,7 +66,7 @@ export const withoutPersonal = () =>
   ]);
 
 export const partOfFill =
-  "This is part of filling a planned hire; discard the fill to change it";
+  "This is part of filling a planned hire. Discard the fill to change it.";
 
 type Records = { people?: string[]; plannedHires?: string[] };
 

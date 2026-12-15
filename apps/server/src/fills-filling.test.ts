@@ -299,7 +299,7 @@ describe("filling a planned hire with someone already in Fathom", () => {
     const response = await fill(id, existing(former), actor);
 
     expect(response.statusCode).toBe(404);
-    expect(errorOf(response)).toBe("There is no such person");
+    expect(errorOf(response)).toBe("There is no such person.");
   });
 
   it("answers someone who has not started as no one to an actor who does not see Personal details", async () => {
@@ -310,7 +310,7 @@ describe("filling a planned hire with someone already in Fathom", () => {
     const response = await fill(id, existing(starter), actor);
 
     expect(response.statusCode).toBe(404);
-    expect(errorOf(response)).toBe("There is no such person");
+    expect(errorOf(response)).toBe("There is no such person.");
   });
 
   it("is drafted for someone only another user's unpublished draft is filling a hire with", async () => {
@@ -337,7 +337,7 @@ describe("filling a planned hire with someone already in Fathom", () => {
 
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toMatch(
-      /has a draft; approve or discard it before they fill a planned hire$/u,
+      /has a draft\. Approve or discard it before they fill a planned hire\.$/u,
     );
   });
 
@@ -423,7 +423,7 @@ describe("the hires that can be filled", () => {
     const response = await fill(id, newPerson());
 
     expect(response.statusCode).toBe(409);
-    expect(errorOf(response)).toBe("Choose a manager from People");
+    expect(errorOf(response)).toBe("Choose a manager from People.");
   });
 
   it("refuses one already filled, in a draft or live", async () => {

@@ -606,7 +606,7 @@ describe("someone a role doesn't see on People, linked by a Record column", () =
       }),
     ];
     for (const refusal of refusals) {
-      expect(refusal.body).toContain("Choose a manager from People");
+      expect(refusal.body).toContain("Choose a manager from People.");
       expect(refusal.body).not.toContain(name);
     }
   });

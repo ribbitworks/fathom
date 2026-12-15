@@ -321,7 +321,7 @@ describe("changing drafts", () => {
       "DELETE",
       `/api/people/${removed.id}/draft`,
     );
-    expect(none.json()).toEqual({ error: "This person has no draft" });
+    expect(none.json()).toEqual({ error: "This person has no draft." });
   });
 
   it("refuses an Employee ID someone has, live or in a draft, or that two people asked for share", async () => {

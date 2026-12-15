@@ -714,7 +714,7 @@ describe("proposals", () => {
     }
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      "No proposal status is offered. Add one to the list first.",
+      "Proposal statuses needs a choice. Add one first.",
     );
   });
 

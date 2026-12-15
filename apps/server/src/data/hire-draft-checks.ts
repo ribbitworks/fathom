@@ -161,6 +161,9 @@ export async function checkHireRemoval(
 
 const filledAlready = "This planned hire is already filled.";
 
+export const leftCantFill = (name: string): string =>
+  `${name} has left, so can't fill a planned hire.`;
+
 // Refuses filling a planned hire, as it is live and as the change starts from: one only drafted to
 // be added, already filled, or whose draft changes its manager.
 export function refuseUnfillable(
@@ -196,7 +199,7 @@ export async function refuseFiller(
   refuseHidden(actor, person, today);
   const name = String(person.preferredName);
   if (typeof person.endDate === "string" && person.endDate < today) {
-    throw new ConflictError(`${name} has left, so can't fill a planned hire.`);
+    throw new ConflictError(leftCantFill(name));
   }
   if (
     await hireDraftsNaming(transaction, "filledBy", [person.id], editor, {

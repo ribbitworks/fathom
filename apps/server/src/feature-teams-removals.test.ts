@@ -79,7 +79,7 @@ describe("a team's lead", () => {
       const response = await send(editor, "DELETE", `/api/people/${id}`);
       expect(response.statusCode).toBe(409);
       expect(errorOf(response)).toBe(
-        "This person leads a feature team; choose another lead first",
+        "This person leads a feature team. Choose another lead first.",
       );
     }
   });

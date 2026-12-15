@@ -10,6 +10,7 @@ import {
   lineFirstDay,
   type Person,
 } from "@fathom/shared";
+import { formatDay } from "./day-formats.ts";
 import { withCellChange, withoutColumnValues } from "./added-columns.ts";
 import { hireChange, updateHire } from "./hires.ts";
 import { isHire, personOnly, type RowChange } from "./people-rows.ts";
@@ -113,7 +114,7 @@ export function managerLockedWords(id: string, from: ChangesFrom): string {
   const first = live === undefined ? undefined : lineFirstDay(live);
   return first === undefined
     ? "Changes to manager cannot be made on another date."
-    : changesNotBefore("manager", first);
+    : changesNotBefore("manager", formatDay(first));
 }
 
 // A change made while another day is shown, dated against the person's live line. Only a person

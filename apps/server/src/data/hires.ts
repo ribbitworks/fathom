@@ -24,7 +24,7 @@ import { ConflictError, ForbiddenError, NotFoundError } from "../errors.ts";
 import { peopleAsked } from "./linked-records.ts";
 import { hiddenReader } from "./listed-people.ts";
 import { columnsWithAdded } from "./added-columns.ts";
-import { firstChoiceMeaning } from "./built-in-lists.ts";
+import { firstOfferedOrRefused } from "./built-in-lists.ts";
 import { valueField, recordedValues } from "./values.ts";
 import { type Change, recordChanges, type Transaction } from "./changes.ts";
 import { addDrafts, lockDrafts, reopened, writeDraft } from "./drafts.ts";
@@ -144,7 +144,11 @@ export async function createHires(
         targetDate: request.targetDate,
         stateId:
           request.stateId ??
-          (await firstChoiceMeaning(transaction, "hiring-states", "proposed")),
+          (await firstOfferedOrRefused(
+            transaction,
+            "hiring-states",
+            "proposed",
+          )),
         managerId: request.managerId,
         // Left out unless marked, as a new person's mark is.
         ...(request.isManager ? { isManager: true } : {}),

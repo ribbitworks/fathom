@@ -33,11 +33,11 @@ export const allocationMonthsSchema = z.record(
 
 export type AllocationMonths = z.infer<typeof allocationMonthsSchema>;
 
-// A change to one allocation: a percentage, or none to stop it, from a month, until a month or with
-// no end.
 // A last month before the first, refused under the last month's field.
 export const lastBeforeFirst = "The last month can't be before the first month";
 
+// A change to one allocation: a percentage, or none to stop it, from a month, until a month or with
+// no end.
 export const allocationChangeSchema = z
   .object({
     personId: z.uuid().optional(),

@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for who a person is shown reporting to, where a drafted line goes, the days a line can't
-// start on, and the loops a line would close.
+// start on, the lines refused before any manager is read, and the loops a line would close.
 
+import type { Reader } from "@fathom/db";
 import { describe, expect, it } from "vitest";
 import {
+  checkLine,
   closesLoop,
   draftedLines,
+  type LineRow,
   lineDayRefusal,
   shownReporting,
 } from "./reporting.ts";
@@ -114,7 +117,7 @@ describe("the days a line can't start on", () => {
       {},
       "2026-07-01",
       false,
-      "This role can't plan a change of manager on a later day.",
+      "This role can't change manager on a later day.",
     ],
     [
       "a later day, for a role that may plan",
@@ -146,6 +149,44 @@ describe("the days a line can't start on", () => {
     ],
   ])("refuse %s accordingly", (_, person, from, plansLater, refused) => {
     expect(lineDayRefusal(person, from, today, plansLater)).toBe(refused);
+  });
+});
+
+describe("the lines refused before any manager is read", () => {
+  const today = "2026-06-15";
+  const line = (managerId: string, fromDate: string): LineRow => ({
+    id: `${managerId} ${fromDate}`,
+    personId: "p",
+    managerId,
+    fromDate,
+  });
+  const lines = [line("a", "2026-01-01"), line("b", "2026-03-01")];
+  // Nothing here reads, since each line is refused before its manager is looked up.
+  const reader = {} as Reader;
+
+  it.each([
+    [
+      "a line before the person starts",
+      { startDate: "2026-02-01", managerId: "c", managerFrom: "2026-01-15" },
+      "Changes to this person cannot be made before Feb 1, 2026, their start date.",
+    ],
+    [
+      "a new manager before the line now in force",
+      { managerId: "c", managerFrom: "2026-02-01" },
+      "Changes to manager cannot be made before Mar 1, 2026.",
+    ],
+    [
+      "the line now in force moved to or before the one before it",
+      { managerId: "b", managerFrom: "2026-01-01" },
+      "Changes to manager cannot be made before Jan 2, 2026.",
+    ],
+  ])("refuse %s", async (_, person, refused) => {
+    await expect(
+      checkLine(reader, "p", person, lines, today, {
+        editor: undefined,
+        plansLater: true,
+      }),
+    ).rejects.toThrow(refused);
   });
 });
 

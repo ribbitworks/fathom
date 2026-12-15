@@ -50,7 +50,7 @@ describe("refusing someone People hides", () => {
     (_, person) => {
       expect(() => {
         refuseHidden(withoutDates, person, today);
-      }).toThrow(new NotFoundError("There is no such person"));
+      }).toThrow(new NotFoundError("There is no such person."));
     },
   );
 

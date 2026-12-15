@@ -154,7 +154,7 @@ describe("a change of manager planned for a later day", () => {
     );
     expect(unplanned.statusCode).toBe(400);
     expect(errorOf(unplanned)).toBe(
-      "This role can't plan a change of manager on a later day.",
+      "This role can't change manager on a later day.",
     );
 
     const afterLeaving = await change(id, {

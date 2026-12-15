@@ -6,6 +6,7 @@
 import { accessHistory, datedValues } from "@fathom/db";
 import {
   changesNotBefore,
+  dayInWords,
   named,
   type Person,
   startingRoles,
@@ -448,7 +449,7 @@ describe("a drafted Position from another day, after the reviews", () => {
       positionFrom: "2026-02-02",
     });
     expect(errorOf(beforeCurrent)).toBe(
-      changesNotBefore(named("Position"), earlier),
+      changesNotBefore(named("Position"), dayInWords(earlier)),
     );
     const added = await test.request(cookie, "POST", "/api/people", {
       people: [

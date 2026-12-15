@@ -36,7 +36,7 @@ afterAll(closeFillTests);
 
 const answeredAsNoOne = (response: Awaited<ReturnType<typeof send>>) => {
   expect(response.statusCode, response.body).toBe(404);
-  expect(errorOf(response)).toBe("There is no such person");
+  expect(errorOf(response)).toBe("There is no such person.");
 };
 
 // A new starter, added by filling a hire, published.

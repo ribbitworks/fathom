@@ -121,7 +121,7 @@ export function classifyDraft(
   if (from === to) return;
   if (live) {
     throw new BadRequestError(
-      `${name} is already approved, so its class changes at once, not in a draft`,
+      `${name} is already approved, so its class changes at once, not in a draft.`,
     );
   }
   requireMove(actor, from, to);

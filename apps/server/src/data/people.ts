@@ -505,7 +505,7 @@ export async function discardPersonDraftIn(
     id,
   );
   if (draft === undefined) {
-    throw new NotFoundError("This person has no draft");
+    throw new NotFoundError("This person has no draft.");
   }
   const action = actionTo(person, before);
   const made = [
