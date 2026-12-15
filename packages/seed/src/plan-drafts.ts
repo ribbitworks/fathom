@@ -46,6 +46,7 @@ import {
   seededProposals,
 } from "./projects.ts";
 import { releaseId, seededKeys, streamId } from "./releases.ts";
+import { present } from "./seeded-planning.ts";
 
 const planEditorEmail = `product.manager@${accountDomain}`;
 const otherPlanEditorEmail = `project.manager@${accountDomain}`;
@@ -97,12 +98,6 @@ const openProposal = present(
   seededProposals.find(({ status }) => status === "Open"),
   "open proposal",
 );
-
-// A seeded record the drafts need, which the fixtures always make; stops the seed, naming it, if not.
-export function present<Value>(value: Value | undefined, what: string): Value {
-  if (value === undefined) throw new Error(`The seed data has no ${what}`);
-  return value;
-}
 
 // The seeded features the drafts change, by their status and place: the first planned one with an
 // estimate, and the first possible one in Later, which the Project Manager holds.

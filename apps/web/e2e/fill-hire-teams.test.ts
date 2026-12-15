@@ -28,11 +28,18 @@ test.afterEach(async ({ page }) => {
   expect(await settleChangesSince(page, noted, "discard")).toBe(true);
 });
 
+// A planned hire on People: the name the chart gives it, and what finds it alone in the search box.
+interface FoundHire {
+  name: string;
+  searched: string;
+}
+
 // The seeded open hire, Data engineer, past its target month, that leads Field tools until the
-// planned manager does, with no allocations, by the name the chart gives it.
-const leadingHire = async (page: Page): Promise<string> => {
+// planned manager does, with no allocations, found by its requisition, since others share the
+// words of its name.
+const leadingHire = async (page: Page): Promise<FoundHire> => {
   const { people } = (await send(page, "GET", "/api/people")).body as {
-    people: { id: string; teamsCarried?: unknown[] }[];
+    people: { id: string; employeeId: string; teamsCarried?: unknown[] }[];
   };
   const chart = (await send(page, "GET", "/api/org-chart")).body as {
     people: { id: string; preferredName: string }[];
@@ -46,11 +53,11 @@ const leadingHire = async (page: Page): Promise<string> => {
     ({ id, preferredName }) =>
       leading.has(id) && preferredName.startsWith("Data engineer"),
   );
-  return String(hire?.preferredName);
+  return {
+    name: String(hire?.preferredName),
+    searched: String(people.find(({ id }) => id === hire?.id)?.employeeId),
+  };
 };
-
-// The leading hire's requisition, which only it holds, where its name is words others share.
-const leadingRequisition = "REQ-2053";
 
 // A seeded planned hire with allocations and no draft, made open to hire, by the name the chart
 // gives it.
@@ -88,16 +95,10 @@ const allocatedHire = async (page: Page): Promise<string> => {
   return String(chart.people.find(({ id }) => id === hire?.id)?.preferredName);
 };
 
-const openFill = async (
-  page: Page,
-  hireCalled = leadingHire,
-  searched: string | null = leadingRequisition,
-) => {
+const openFill = async (page: Page, hireFound = leadingHire) => {
   await page.goto("/people");
-  const name = await hireCalled(page);
-  await page
-    .getByRole("textbox", { name: "Search people" })
-    .fill(searched ?? name);
+  const { name, searched } = await hireFound(page);
+  await page.getByRole("textbox", { name: "Search people" }).fill(searched);
   await page.getByRole("button", { name: `Fill ${name}`, exact: true }).click();
   return page.getByRole("region", { name: "Fill this planned hire" });
 };
@@ -208,7 +209,9 @@ test("saves the fill of a planned hire with allocations", async ({ page }) => {
   // Given the fill form of a planned hire with an allocation, opened once the hire is open to hire
   await page.goto("/people");
   const name = await allocatedHire(page);
-  const form = await openFill(page, () => Promise.resolve(name), null);
+  const form = await openFill(page, () =>
+    Promise.resolve({ name, searched: name }),
+  );
 
   // When the hire is filled
   await form.getByRole("textbox", { name: "Name" }).fill("Fictional Joiner");

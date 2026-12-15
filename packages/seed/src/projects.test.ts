@@ -46,6 +46,7 @@ import {
   seedProjects,
   unseedProjects,
 } from "./projects.ts";
+import { present } from "./seeded-planning.ts";
 
 const today = "2026-11-08";
 
@@ -212,6 +213,15 @@ describe("seeding projects", () => {
     expect((await releaseActivities()).sort()).toEqual(
       seededReleaseActivities.map(releaseActivityId).sort(),
     );
+    const notes = present(
+      seededReleaseActivities.find(({ key }) => key === "release-notes"),
+      "release notes",
+    );
+    const [unteamed] = await connection
+      .select({ featureTeamId: activities.featureTeamId })
+      .from(activities)
+      .where(eq(activities.id, releaseActivityId(notes)));
+    expect(unteamed).toEqual({ featureTeamId: null });
 
     await unseedProjects(connection);
     expect(await releaseActivities()).toEqual([]);

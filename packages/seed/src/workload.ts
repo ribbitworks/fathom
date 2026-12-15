@@ -19,6 +19,7 @@ import {
 import { activityId, seededActivities } from "./activities.ts";
 import { seededFeatures } from "./features.ts";
 import { featureId } from "./projects.ts";
+import { present, teamPlaced } from "./seeded-planning.ts";
 
 // What people work on: a seeded feature, by key, or a seeded activity, by its project's key and its
 // own.
@@ -54,17 +55,20 @@ export const currentWork: readonly WorkItem[] = [
   { activity: { project: "crane-control", key: "data-migration" } },
 ];
 
-// The place, among the organization's feature teams, of the team a piece of work belongs to; null
-// for none.
+// The place, among the organization's feature teams, of the team a piece of work belongs to.
 export const teamOf = (item: WorkItem): number | null =>
-  (
-    ("feature" in item
-      ? seededFeatures.find(({ key }) => key === item.feature)
-      : seededActivities.find(
+  "feature" in item
+    ? present(
+        seededFeatures.find(({ key }) => key === item.feature),
+        item.feature,
+      ).team
+    : present(
+        seededActivities.find(
           ({ project, key }) =>
             project === item.activity.project && key === item.activity.key,
-        )) as { team: number | null }
-  ).team;
+        ),
+        item.activity.key,
+      ).team;
 
 // The team whose work only one person does, and which no one leads.
 export const teamOfOne = 2;
@@ -97,24 +101,75 @@ const shares: readonly (readonly number[])[] = [
   [100],
 ];
 
+// A feature team's current work, never none.
+interface TeamWork {
+  team: number | null;
+  work: readonly [WorkItem, ...WorkItem[]];
+}
+
+// The item at a turn through a list that is never empty, coming round again after its last.
+const inTurn = <Item>(items: readonly Item[], turn: number): Item =>
+  items[turn % items.length] as Item;
+
 // Current work by the feature team it belongs to, in the teams' order, for the teams the
 // organization has, then the rest, of a team it lacks or of none, as one more.
-function workByTeam(
-  organization: FictionalOrganization,
-): { team: number | null; work: WorkItem[] }[] {
-  const present = (team: number | null): team is number =>
-    team !== null && organization.featureTeams.at(team) !== undefined;
-  const teams = [...new Set(currentWork.map(teamOf).filter(present))].sort(
+function workByTeam(organization: FictionalOrganization): TeamWork[] {
+  const has = (team: number | null): team is number =>
+    teamPlaced(organization.featureTeams, team) !== undefined;
+  const grouped = (team: number | null, items: readonly WorkItem[]) => {
+    const [first, ...more] = items;
+    return first === undefined
+      ? []
+      : [{ team, work: [first, ...more] } as const];
+  };
+  const teams = [...new Set(currentWork.map(teamOf).filter(has))].sort(
     (one, other) => one - other,
   );
-  const rest = currentWork.filter((item) => !present(teamOf(item)));
   return [
-    ...teams.map((team) => ({
-      team,
-      work: currentWork.filter((item) => teamOf(item) === team),
-    })),
-    ...(rest.length > 0 ? [{ team: null, work: rest }] : []),
+    ...teams.flatMap((team) =>
+      grouped(
+        team,
+        currentWork.filter((item) => teamOf(item) === team),
+      ),
+    ),
+    ...grouped(
+      null,
+      currentWork.filter((item) => !has(teamOf(item))),
+    ),
   ];
+}
+
+// How a person's time is shared this month, and on what. A lead gives their team's first work a
+// share and the next team's the rest. Anyone else works for a team in turn, the team of one's person
+// first, each share on their team's next work, or the next team's first once theirs runs out, so
+// those on a team with less work than shares work across two.
+function sharesOf(
+  person: FictionalPerson,
+  place: number,
+  {
+    shared,
+    alone,
+    leading,
+  }: {
+    shared: readonly TeamWork[];
+    alone: TeamWork | undefined;
+    leading: ReadonlyMap<string | null, number>;
+  },
+): { percentage: number; item: WorkItem }[] {
+  const led = shared.findIndex(({ team }) => team === leading.get(person.id));
+  if (led >= 0) {
+    return [
+      { percentage: leadShare, item: inTurn(shared, led).work[0] },
+      { percentage: 100 - leadShare, item: inTurn(shared, led + 1).work[0] },
+    ];
+  }
+  const home =
+    place === 0 && alone !== undefined ? alone : inTurn(shared, place);
+  const next = inTurn(shared, place + 1);
+  return inTurn(shares, place).map((percentage, turn) => ({
+    percentage,
+    item: home.work.at(turn) ?? next.work[0],
+  }));
 }
 
 // One in this many people allocated is left with none, so some are free.
@@ -230,30 +285,12 @@ export function workloadRows(
   });
   const groups = workByTeam(organization);
   const alone = groups.find(({ team }) => team === teamOfOne);
-  // Everyone but the team of one's person shares the other teams' work, a team at a time.
-  const shared = groups.filter((group) => group !== alone);
-  const leading = new Map(
-    organization.featureTeams.map(({ leadId }, team) => [leadId, team]),
-  );
-  // The team a person works for, and the work of each of their shares: their own team's, in turn,
-  // then the next team's first, so those on a team with less work than shares work across two.
-  const sharesOf = (person: FictionalPerson, place: number, count: number) => {
-    const led = shared.findIndex(({ team }) => team === leading.get(person.id));
-    if (led >= 0) {
-      const next = shared[(led + 1) % shared.length] as (typeof shared)[number];
-      return [
-        { percentage: leadShare, item: shared[led]?.work[0] as WorkItem },
-        { percentage: 100 - leadShare, item: next.work[0] as WorkItem },
-      ];
-    }
-    const at = place % shared.length;
-    const home = place === 0 && alone !== undefined ? alone : shared[at];
-    const next = shared[(at + 1) % shared.length];
-    const split = shares[place % shares.length] as readonly number[];
-    return split.slice(0, count).map((percentage, turn) => ({
-      percentage,
-      item: (home?.work[turn] ?? next?.work[0]) as WorkItem,
-    }));
+  const teams = {
+    alone,
+    shared: groups.filter((group) => group !== alone),
+    leading: new Map(
+      organization.featureTeams.map(({ leadId }, team) => [leadId, team]),
+    ),
   };
   const ofWorking = working.flatMap((person, place) => {
     if (place % freeEvery === freeEvery - 1) return [];
@@ -275,7 +312,7 @@ export function workloadRows(
       place % endingEvery === 2
         ? addToMonth(current, 3 + (place % 7))
         : undefined;
-    const split = sharesOf(person, place, 2);
+    const split = sharesOf(person, place, teams);
     return [
       ...(earlier
         ? [
@@ -304,16 +341,11 @@ export function workloadRows(
       ),
     ];
   });
-  // A manager gives their time to work of a team they don't lead.
-  const notLed = (manager: FictionalPerson) =>
-    [...currentWork]
-      .reverse()
-      .filter((item) => teamOf(item) !== leading.get(manager.id));
   const ofManagers = managers.map((manager, at) =>
     row(
       `${manager.id}:manager`,
       manager,
-      notLed(manager)[at] as WorkItem,
+      currentWork[currentWork.length - 1 - at] as WorkItem,
       months(addToMonth(current, -2), Number(managerShares.at(at)), undefined),
     ),
   );
