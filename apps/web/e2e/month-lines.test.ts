@@ -122,8 +122,13 @@ test("keeps a past month read only, saying why", async ({ page }) => {
 
   // Then it's read only, with its reason as its tip, and Enter opens nothing
   await expect(past).toHaveAttribute("aria-readonly", "true");
-  await expect(past).toHaveAttribute("data-tip", "Past months can't be changed");
+  await expect(past).toHaveAttribute(
+    "data-tip",
+    "Past months can't be changed",
+  );
   await past.click();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("group", { name: /, [A-Z][a-z]{2} \d{4}$/ })).toHaveCount(0);
+  await expect(
+    page.getByRole("group", { name: /, [A-Z][a-z]{2} \d{4}$/ }),
+  ).toHaveCount(0);
 });

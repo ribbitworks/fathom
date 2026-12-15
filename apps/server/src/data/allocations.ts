@@ -25,6 +25,7 @@ import {
   meaningSchema,
   monthInWords,
   monthOf,
+  pastMonthsRefusal,
   type PaletteColour,
   type MonthSpan,
   shownColourOf,
@@ -54,11 +55,7 @@ import {
 } from "./allocation-sight.ts";
 import { planningColour } from "./planning-colours.ts";
 import { readTeamSizeSettings } from "./planning-settings.ts";
-import {
-  drafting,
-  saveRecordDrafts,
-  type Wanted,
-} from "./record-drafting.ts";
+import { drafting, saveRecordDrafts, type Wanted } from "./record-drafting.ts";
 import {
   type Makers,
   noMakers,
@@ -153,8 +150,6 @@ function outsideOf(
 }
 
 const changedTwice = "Change each allocation once";
-
-export const pastMonths = "Past months can't be changed";
 
 // Whose allocation to which work a change is, so two changes to one are found before either has an
 // ID, such as two to an allocation not yet made.
@@ -653,9 +648,9 @@ export async function checkAllocationDraft(
 }
 
 // Changes allocations as drafts, each from a month, until a month or with no end, in one change
-// set, such as the lines of a month's cell, which refuses months already past. A change that leaves an allocation only drafted to be
-// added with no months takes it away, and one that leaves a live allocation with none drafts its
-// removal.
+// set; a month's cell has months already past refused. A change that leaves an allocation only
+// drafted to be added with no months takes it away, and one that leaves a live allocation with none
+// drafts its removal.
 export async function changeAllocations(
   database: Database,
   editor: Actor,
@@ -668,7 +663,7 @@ export async function changeAllocations(
   }
   const today = await readToday(database);
   if (pastRefused && changes.some(({ from }) => from < monthOf(today))) {
-    throw new BadRequestError(pastMonths, "from");
+    throw new BadRequestError(pastMonthsRefusal, "from");
   }
   return drafting(database, editor.user.id, async (transaction, state) => {
     const wanted: Wanted[] = [];

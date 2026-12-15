@@ -453,7 +453,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 
 - [ ] `6FAE` Select the pencil of the cell two months ahead.
   - **Expected:**
-    - A panel opens under the cell, titled with the person's name and the month.
+    - A panel opens over the cell, titled with the person's name and the month.
     - It lists the month's work, each with its share in a box at the right, then an empty line with the cursor in it.
   - **Notes:**
 
@@ -471,7 +471,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 
 - [ ] `6ADC` Press Enter.
   - **Expected:**
-    - The panel closes, and the cell under it has focus.
+    - The panel closes, and focus moves to the same month in the row below.
     - The person's row shows both changes from that month on, each with a hollow violet dot before it, and a light green Live row under it.
   - **Notes:**
 

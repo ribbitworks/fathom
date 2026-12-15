@@ -6,6 +6,7 @@
 import {
   type Allocation,
   type AllocationChange,
+  pastMonthsRefusal,
 } from "@fathom/shared";
 import type { ReactNode } from "react";
 import {
@@ -25,8 +26,6 @@ import {
 } from "./month-lines-editor.tsx";
 import type { MonthRow } from "./team-months.tsx";
 
-export const pastMonths = "Past months can't be changed";
-
 // The lines a month's editor starts with: each the month holds, as drafted, leaving out work a
 // draft takes off.
 export const editableLines = (
@@ -43,7 +42,10 @@ export const editableLines = (
     }));
 
 // Who or what a change is for, as the allocation names it.
-export type ChangeSubject = Omit<AllocationChange, "percentage" | "from" | "to">;
+export type ChangeSubject = Omit<
+  AllocationChange,
+  "percentage" | "from" | "to"
+>;
 
 export interface MonthEdits<Row, Choice extends LineChoice = LineChoice> {
   // The row's name, as the editor's title and its pencil say it.
@@ -153,7 +155,8 @@ export function withMonthEdits<
   return {
     ...column,
     shaded: (row: Row) => past || column.shaded?.(row) === true,
-    readOnlyIn: (row: Row) => (past ? pastMonths : column.readOnlyIn?.(row)),
+    readOnlyIn: (row: Row) =>
+      past ? pastMonthsRefusal : column.readOnlyIn?.(row),
     edits: monthEdits(month, currentMonth, drafts, edits, column.content),
   };
 }
@@ -167,8 +170,7 @@ export function monthTotals(
   for (const allocation of allocations) {
     const holder = holderOf(allocation);
     const share = madePercentage(allocation, month);
-    if (share !== null)
-      totals.set(holder, (totals.get(holder) ?? 0) + share);
+    if (share !== null) totals.set(holder, (totals.get(holder) ?? 0) + share);
   }
   return totals;
 }
