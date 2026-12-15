@@ -585,7 +585,7 @@ describe("a person's details", () => {
     expect(within(row("Reports to")).getByText("Left")).toBeDefined();
   });
 
-  it("names a manager who is a planned hire with no name, and its team, by its position and ID in grey italics", async () => {
+  it("names a manager who is a planned hire with no name, and its team, by its position and ID in italics, grey but for the link", async () => {
     const madeName = "Fictional Engineer, TBD-9";
     answers([
       person("9", "", {
@@ -602,14 +602,15 @@ describe("a person's details", () => {
     ]);
     renderApp("/people?open=E2");
     await panel("Sasha Fictional");
-    for (const label of ["Reports to", "Reporting team"]) {
-      expect(
-        within(row(label)).getByText(madeName).getAttribute("style"),
-      ).toEqual(expect.stringMatching(/dimmed.*italic/));
-    }
+    const link = within(row("Reports to")).getByText(madeName);
+    expect(link.getAttribute("style")).toContain("italic");
+    expect(link.getAttribute("style")).not.toContain("dimmed");
+    expect(
+      within(row("Reporting team")).getByText(madeName).getAttribute("style"),
+    ).toEqual(expect.stringMatching(/dimmed.*italic/));
   });
 
-  it("names a direct report who is a planned hire with no name by its position and ID in grey italics", async () => {
+  it("names a direct report who is a planned hire with no name by its position and ID in italics, in the link colour", async () => {
     const madeName = "Fictional Engineer, TBD-9";
     const hire = { kind: "planned-hire", expected: "2027-03" };
     answers([
@@ -629,7 +630,7 @@ describe("a person's details", () => {
     await panel("Fictional Lead");
     expect(
       within(row("Direct reports")).getByText(madeName).getAttribute("style"),
-    ).toEqual(expect.stringMatching(/dimmed.*italic/));
+    ).toBe("font-style: italic;");
   });
 
   it("marks a live manager who has left on the live line under a drafted move", async () => {

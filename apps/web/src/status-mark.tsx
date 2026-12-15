@@ -589,16 +589,24 @@ export function EmptySide() {
 }
 
 // Text Fathom fills in, such as a planned hire's name made from its position and ID, in grey
-// italics.
+// italics; in a link's colour inside a link, so it still reads as one.
 export function FilledIn({
   className,
+  inLink = false,
   children,
 }: {
   className?: string | undefined;
+  inLink?: boolean;
   children: ReactNode;
 }) {
   return (
-    <Text component="span" inherit c="dimmed" fs="italic" className={className}>
+    <Text
+      component="span"
+      inherit
+      {...(inLink ? {} : { c: "dimmed" })}
+      fs="italic"
+      className={className}
+    >
       {children}
     </Text>
   );

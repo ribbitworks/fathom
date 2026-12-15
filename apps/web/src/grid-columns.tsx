@@ -405,24 +405,17 @@ export function shown(
 // Whether a cell holds one choice whose name Fathom made, such as a planned hire's. A cell holding
 // several draws them as one line of words, so marks none.
 export function holdsMadeName(
-  column: Pick<AnyColumn, "choiceFilledIn" | "multiple" | "choices">,
+  column: Pick<AnyColumn, "choiceFilledIn" | "multiple">,
   value: unknown,
 ): boolean {
-  const { choiceFilledIn } = column;
-  if (
-    choiceFilledIn === undefined ||
-    column.multiple ||
-    !Array.isArray(value)
-  ) {
-    return false;
-  }
-  return column.choices.some(
-    (option) => value.includes(option.id) && choiceFilledIn(option),
+  const [id] = Array.isArray(value) ? (value as string[]) : [];
+  return (
+    !column.multiple && id !== undefined && column.choiceFilledIn?.(id) === true
   );
 }
 
 // What a cell shows: its value in its kind's own cell, or in words, a name Fathom made in grey
-// italics, as made names are everywhere.
+// italics.
 export function cellContent(column: AnyColumn, value: CellValue) {
   const coloured = colouredChoices(column, value);
   if (coloured !== undefined) return <ColouredNames names={coloured} />;
@@ -438,9 +431,10 @@ export function cellContent(column: AnyColumn, value: CellValue) {
 export function liveContent(column: AnyColumn, value: CellValue) {
   const coloured = colouredChoices(column, value);
   if (coloured !== undefined) return <ColouredNames names={coloured} />;
-  return neverEmpty(column) || holdsMadeName(column, value)
-    ? cellContent(column, value)
-    : shown(column, value);
+  if (holdsMadeName(column, value)) {
+    return <FilledIn>{shown(column, value)}</FilledIn>;
+  }
+  return neverEmpty(column) ? cellContent(column, value) : shown(column, value);
 }
 
 // A key is mostly capitals, each about a third wider than the digit a column's width counts in.

@@ -85,7 +85,7 @@ type AnyColumn = Pick<
   // it can.
   choiceTurnedOff?: ((choice: Choice) => string | undefined) | undefined;
   // Whether a choice's name is one Fathom fills in, drawn in grey italics.
-  choiceFilledIn?: ((choice: Choice) => boolean) | undefined;
+  choiceFilledIn?: ((id: string) => boolean) | undefined;
   required: boolean;
   // For text columns: the most characters a value may hold.
   maxLength?: number | undefined;
@@ -464,7 +464,9 @@ const choicesFor = (column: AnyColumn, value: readonly string[]) =>
       ...(value.includes(option.id)
         ? {}
         : { turnedOff: column.choiceTurnedOff?.(option) }),
-      ...(column.choiceFilledIn?.(option) === true ? { filledIn: true } : {}),
+      ...(column.choiceFilledIn?.(option.id) === true
+        ? { filledIn: true }
+        : {}),
       ...(column.choiceColour === undefined
         ? {}
         : { colour: column.choiceColour(option.id) }),

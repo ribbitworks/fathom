@@ -172,7 +172,7 @@ function makeReportingColumns(
   return [
     {
       ...manager,
-      choiceFilledIn: ({ id }) => madeNames.has(id),
+      choiceFilledIn: (id) => madeNames.has(id),
       // A draft changing only the coming manager leaves today's as it is.
       live: (draft, person) =>
         chosen(
@@ -192,7 +192,7 @@ function makeReportingColumns(
       key: "team",
       label: builtInColumnNames.get("team") as string,
       choices: teamChoices(people),
-      choiceFilledIn: ({ id }) => madeTeams.has(id),
+      choiceFilledIn: (id) => madeTeams.has(id),
       emptyLabel: "No team",
       readOnly: true,
       changesWith: ["managerId"],
