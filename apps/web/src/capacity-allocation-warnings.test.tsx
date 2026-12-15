@@ -15,6 +15,7 @@ import {
   openAllocations,
   seesAllocations,
 } from "./test-capacity.tsx";
+import { partLineClass } from "./status-mark.tsx";
 import { noStreams } from "./test-drafts-page.tsx";
 import { choices, plan } from "./test-projects-page.tsx";
 import {
@@ -79,6 +80,16 @@ describe("work allocated outside employment", () => {
         "Not started",
       ),
     ).toBeNull();
+  });
+
+  it("gives its name's dot room to hang back in each part that cuts it short", async () => {
+    openAllocations("", { allocationsAnswer: () => Response.json(early) });
+    await grid();
+    const line = within(recordCell("h-tester", "2027-03") as HTMLElement)
+      .getByText("Not started")
+      .closest("[data-tip]") as HTMLElement;
+    // The name's span, and the name inside it cut short before the warning
+    expect(line.querySelectorAll(`.${String(partLineClass)}`)).toHaveLength(2);
   });
 
   it("says Left after the last month employed", async () => {

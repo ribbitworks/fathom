@@ -4,10 +4,11 @@
    month's total, or Over or Under in its place from the current month on. */
 
 /* Its cell's padding and its own give a line's dot room to hang back, as partLine in
-   status-mark.module.css sets out; the table's cells are padded by its horizontal spacing. */
+   status-mark.module.css sets out, with a ring's room more so a rejected dot's ring clears the
+   column's line; the table's cells are padded by its horizontal spacing. */
 .lines {
   padding-left: calc(
-    var(--fathom-hang-room) -
+    var(--fathom-hang-room) + var(--fathom-ring-room) -
       var(--table-horizontal-spacing, var(--mantine-spacing-sm))
   );
   display: flex;
@@ -89,7 +90,8 @@
    around it. */
 .name .opens {
   display: block;
-  max-width: 100%;
+  /* As wide as its name, with the room its dot hangs into. */
+  max-width: calc(100% + var(--fathom-hang-room));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

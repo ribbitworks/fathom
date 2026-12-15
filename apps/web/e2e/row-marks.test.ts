@@ -177,7 +177,10 @@ test("tints a drafted row and its Live row alike in every cell, the drafted colu
 
 // What a line's measure needs of the page's elements, as the browser gives them.
 interface Drawn {
-  getBoundingClientRect(): { left: number };
+  getBoundingClientRect(): { left: number; right: number };
+  nextElementSibling: Drawn | null;
+  lastElementChild: Drawn | null;
+  textContent: string | null;
   querySelector(selector: string): Drawn | null;
   querySelectorAll(selector: string): Iterable<Drawn>;
 }
@@ -214,4 +217,47 @@ test("lines a drafted feature's colour up with the undrafted ones in a person's 
   expect(lines.some(({ drafted }) => drafted)).toBe(true);
   expect(lines.some(({ drafted }) => !drafted)).toBe(true);
   expect(new Set(lines.map(({ offset }) => Math.round(offset))).size).toBe(1);
+});
+
+test("ends a drafted row's feature names where its live row's end", async ({
+  page,
+}) => {
+  // Given Capacity's People, where Yara Habel's draft row has her live row under it
+  await page.goto("/capacity");
+  await page.getByRole("textbox", { name: "Search" }).fill("Yara Habel");
+  const row = page.getByRole("row").filter({ hasText: "Under" }).first();
+  await expect(row).toBeVisible();
+
+  // Then in a month whose line reads the same in both rows, its name ends at the same place, its
+  // dot taking none of the name's room
+  const months = await row.evaluate((element: Drawn) =>
+    [element, element.nextElementSibling].map((each) =>
+      [...(each?.querySelectorAll("td") ?? [])].map((cell) => {
+        const line = cell.querySelector("[class*='_line_']");
+        const span = line?.querySelector("[class*='_name_']");
+        const name = span?.querySelector("[class*='_opens_']") ?? span;
+        return {
+          words: line?.lastElementChild?.textContent ?? "",
+          end:
+            name === null || name === undefined
+              ? undefined
+              : name.getBoundingClientRect().right -
+                cell.getBoundingClientRect().left,
+        };
+      }),
+    ),
+  );
+  const [drafted = [], live = []] = months;
+  const alike = drafted.flatMap((month, at) => {
+    const beside = live.at(at);
+    return month.end !== undefined &&
+      beside?.end !== undefined &&
+      month.words === beside.words
+      ? [Math.abs(month.end - beside.end)]
+      : [];
+  });
+  expect(alike.length).toBeGreaterThan(0);
+  alike.forEach((apart) => {
+    expect(apart).toBeLessThan(1);
+  });
 });
