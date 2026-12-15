@@ -8,6 +8,7 @@ import {
   addedColumnsRefusal,
   columnTableOf,
   type DraftsRequest,
+  named,
 } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { type Actor, seesSensitivity, storedTier } from "../access.ts";
@@ -116,7 +117,7 @@ export async function approveColumnDrafts(
       refuseRemovingUsed(state, id, live?.name, { hiddenUsers: hidden });
       if (await draftsUse(transaction, { column: id }, undefined)) {
         throw new ConflictError(
-          `Other drafts change ${String(live?.name)}, which is drafted to be removed. Approve or reject them first.`,
+          `Other drafts change ${named(live?.name)}, which is drafted to be removed. Approve or reject them first.`,
         );
       }
       // The values deleted are as sensitive as the column, which the Approver sees, as checked above.

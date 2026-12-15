@@ -4,7 +4,12 @@
 // drafting them, reading columns, orders stored before the reporting columns, and the refusals.
 
 import { columnOrders, drafts, fieldValues, lists } from "@fathom/db";
-import { defaultClasses, fieldRequestSchema, type List } from "@fathom/shared";
+import {
+  defaultClasses,
+  fieldRequestSchema,
+  type List,
+  named,
+} from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -545,7 +550,7 @@ describe("more refusals", () => {
     const approved = await decide("approval", { columns: [field.id] });
     expect(approved.statusCode).toBe(409);
     expect(approved.json<{ error: string }>().error).toBe(
-      `Other drafts change ${field.name}, which is drafted to be removed. Approve or reject them first.`,
+      `Other drafts change ${named(field.name)}, which is drafted to be removed. Approve or reject them first.`,
     );
     const [personId = ""] = drafted.json<{ ids: string[] }>().ids;
     await send("DELETE", `/api/people/${personId}/draft`);
