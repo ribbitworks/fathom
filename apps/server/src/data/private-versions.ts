@@ -11,6 +11,7 @@ import {
   draftingPermissions,
   type DraftsRequest,
   hireCalled,
+  named,
   type Permission,
   type RecordType,
   seesColumnTable,
@@ -365,7 +366,7 @@ export function subjectOf(versions: Versions, row: Row, actor: Actor): string {
   if (row.recordType === "choice-order") {
     return `the new order for ${listName(id)}`;
   }
-  return `the column ${String(versionOf(versions, "field", id)?.name)}`;
+  return `the column ${named(versionOf(versions, "field", id)?.name)}`;
 }
 
 export const orders = new Set(["choice-order"]);

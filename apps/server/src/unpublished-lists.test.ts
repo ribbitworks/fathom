@@ -223,8 +223,8 @@ describe("drafts of People's columns, until published", () => {
     expect(theirColumn).not.toHaveProperty("draft");
     expect(theirs.fields.some(({ id }) => id === hidden.id)).toBe(false);
     expect(await unpublished(alice)).toEqual([
-      { subject: `the column ${hidden.name}`, action: "created" },
-      { subject: `the column ${renamed}`, action: "changed" },
+      { subject: `the column ${named(hidden.name)}`, action: "created" },
+      { subject: `the column ${named(renamed)}`, action: "changed" },
     ]);
     await saved(bob, "PUT", `/api/people/columns/${column.id}`, {
       name: unique("Fictional Bob's"),
@@ -404,7 +404,7 @@ describe("publishing a change to a list or a column, checked again", () => {
       "POST",
       "/api/unpublished/publish",
       undefined,
-      `The column ${column.name}: Other drafts change ${named(column.name)}. Approve or discard them before removing the column.`,
+      `The column ${named(column.name)}: Other drafts change ${named(column.name)}. Approve or discard them before removing the column.`,
     );
     await discard(alice);
     await discard(bob);
