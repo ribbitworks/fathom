@@ -3,9 +3,10 @@
 // Tests for marking names in a sentence and finding them again.
 
 import { describe, expect, it } from "vitest";
-import { named, nameMarks, namesIn, plainWords } from "./names-in-words.ts";
+import { named, namesIn } from "./names-in-words.ts";
 
-const { opens, closes } = nameMarks;
+const [opens, closes] = named("");
+const rightToLeft = String.fromCodePoint(0x20_2e);
 
 describe("names in words", () => {
   it("finds each name marked, with the words around it", () => {
@@ -25,19 +26,20 @@ describe("names in words", () => {
     expect(namesIn("")).toEqual([]);
   });
 
-  it("drops a mark without its pair", () => {
-    expect(namesIn(`Chase by${closes} uses ${opens}Raised`)).toEqual([
-      "Chase by uses Raised",
+  it("drops a mark without its pair, and a name that is empty", () => {
+    expect(
+      namesIn(`Chase by${String(closes)} uses ${String(opens)}Raised`),
+    ).toEqual(["Chase by uses Raised"]);
+    expect(
+      namesIn(`A ${String(opens)}${String(opens)}B${String(closes)} C`),
+    ).toEqual(["A ", { name: "B" }, " C"]);
+    expect(namesIn(`A ${named("")} B`)).toEqual(["A  B"]);
+  });
+
+  it("keeps a name's own marks, or those turning text around, out of it", () => {
+    expect(namesIn(named(`Odd${String(closes)} name${rightToLeft}`))).toEqual([
+      { name: "Odd name" },
     ]);
-  });
-
-  it("keeps a name's own marks from ending it early", () => {
-    expect(namesIn(named(`Odd${closes} name`))).toEqual([{ name: "Odd name" }]);
-  });
-
-  it("reads the words plain", () => {
-    expect(plainWords(`${named("Chase by")} uses ${named(12)}.`)).toBe(
-      "Chase by uses 12.",
-    );
+    expect(namesIn(named(12))).toEqual([{ name: "12" }]);
   });
 });

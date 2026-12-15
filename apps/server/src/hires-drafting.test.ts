@@ -534,14 +534,14 @@ describe("the built-in lists", () => {
     const removed = await send(who, "DELETE", `/api/lists/${positions.id}`);
     expect(removed.statusCode).toBe(409);
     expect(errorOf(removed)).toBe(
-      `This list cannot be removed while a column uses it: ${named("Position")}.`,
+      `This list can't be removed while a column uses it: ${named("Position")}.`,
     );
     const retired = await send(who, "PUT", `/api/lists/${states.id}/retired`, {
       retired: true,
     });
     expect(retired.statusCode).toBe(409);
     expect(errorOf(retired)).toBe(
-      `This list cannot be retired while a column uses it: ${named("State")}.`,
+      `This list can't be retired while a column uses it: ${named("State")}.`,
     );
   });
 

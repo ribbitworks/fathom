@@ -4,6 +4,7 @@
 // sentence's own colour, as a change in words sets its field.
 
 import { namesIn } from "@fathom/shared";
+import { describeProblem } from "./api.ts";
 import { changeWordClasses } from "./page-styles.ts";
 
 // The longest field's name or value kept whole on one line, such as a few days' names, which read
@@ -28,3 +29,12 @@ export function NamedWords({ words }: { words: string }) {
     ),
   );
 }
+
+// A failed request's words, the server's refusal with its names set apart, or the fallback.
+export const Problem = ({
+  error,
+  fallback,
+}: {
+  error: unknown;
+  fallback: string;
+}) => <NamedWords words={describeProblem(error, fallback)} />;

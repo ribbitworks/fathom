@@ -14,8 +14,8 @@ import type { ViewPart } from "./views-menu.tsx";
 import { changeWordClasses } from "./page-styles.ts";
 import { useMutation } from "@tanstack/react-query";
 import { Fragment, useState } from "react";
-import { describeProblem, isConflict } from "./api.ts";
-import { NamedWords } from "./named-words.tsx";
+import { isConflict } from "./api.ts";
+import { Problem } from "./named-words.tsx";
 import { focusRefusedSoon } from "./focus.ts";
 import { CountedInput } from "./counted-input.tsx";
 import { takenNameProblem } from "./lists.ts";
@@ -168,11 +168,9 @@ export function ViewDialog({
         )}
         {saving.error && !isConflict(saving.error) && (
           <Text fz="sm" c="red" role="alert">
-            <NamedWords
-              words={describeProblem(
-                saving.error,
-                "Fathom could not save the view. Try again in a moment.",
-              )}
+            <Problem
+              error={saving.error}
+              fallback="Fathom could not save the view. Try again in a moment."
             />
           </Text>
         )}

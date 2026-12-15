@@ -305,7 +305,7 @@ describe("lists and choices in use", () => {
       const response = await send(cookie, method, url, payload);
       expect(response.statusCode).toBe(409);
       expect(response.json<{ error: string }>().error).toMatch(
-        /^This list cannot be (retired|removed) while columns use it: /,
+        /^This list can't be (retired|removed) while columns use it: /,
       );
     }
     const removed = await send(
@@ -331,7 +331,7 @@ describe("lists and choices in use", () => {
     const { list, field } = await columnWith(cookie, ["A"]);
     const response = await send(cookie, "DELETE", `/api/lists/${list.id}`);
     expect(response.json()).toEqual({
-      error: `This list cannot be removed while a column uses it: ${named(field.name)}.`,
+      error: `This list can't be removed while a column uses it: ${named(field.name)}.`,
     });
   });
 });

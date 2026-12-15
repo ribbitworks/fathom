@@ -10,6 +10,7 @@ import {
   refuseBringingBackLoop,
   refuseClassGap,
   refuseRemovingUsed,
+  refuseUnapprovedInputs,
 } from "./data/calculated-columns.ts";
 import { type ColumnsState, hiddenColumns } from "./data/column-state.ts";
 import type { Draft, Recorded } from "./data/draft-records.ts";
@@ -286,6 +287,27 @@ describe("a refusal naming no column the actor doesn't see", () => {
           hiddenColumns(state, general),
         );
       }),
-    ).toBe(`${named("Raised")} would use itself.`);
+    ).toBe(`${named("Raised")} can't use itself.`);
+  });
+});
+
+describe("approving a column that uses one only drafted", () => {
+  const remindBy = column({
+    name: "Remind by",
+    type: "calculated_date",
+    calculation: after(ids.added),
+  });
+
+  it("is refused, naming both, until that column is approved first or with it", () => {
+    expect(
+      refusal(() => {
+        refuseUnapprovedInputs(state, remindBy, []);
+      }),
+    ).toBe(
+      `${named("Remind by")} uses ${named("Added")}, which isn't approved yet. Approve ${named("Added")} first, or both together.`,
+    );
+    expect(() => {
+      refuseUnapprovedInputs(state, remindBy, [ids.added]);
+    }).not.toThrow();
   });
 });

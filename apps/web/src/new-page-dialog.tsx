@@ -38,8 +38,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { ApiError, describeProblem } from "./api.ts";
-import { NamedWords } from "./named-words.tsx";
+import { ApiError } from "./api.ts";
+import { Problem } from "./named-words.tsx";
 import {
   tablesOffered,
   linkableTables,
@@ -495,11 +495,9 @@ function NewPageSteps({
         )}
         {making.error && !refusedAsTaken(making.error) && (
           <Text fz="sm" c="red" role="alert">
-            <NamedWords
-              words={describeProblem(
-                making.error,
-                "Fathom could not make the page. Try again in a moment.",
-              )}
+            <Problem
+              error={making.error}
+              fallback="Fathom could not make the page. Try again in a moment."
             />
           </Text>
         )}

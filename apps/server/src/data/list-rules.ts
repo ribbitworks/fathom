@@ -203,7 +203,7 @@ export async function refuseIfUsed(
   if (names.length === 0) return;
   const total = users.length + onPrivatePages;
   throw new ConflictError(
-    `This list cannot be ${change} while ${total === 1 ? "a column uses" : "columns use"} it: ${names.join(", ")}.`,
+    `This list can't be ${change} while ${total === 1 ? "a column uses" : "columns use"} it: ${names.join(", ")}.`,
   );
 }
 

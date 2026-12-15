@@ -245,7 +245,7 @@ export function refuseWorkingFromItself(
     new BadRequestError(message),
 ): void {
   if (columnsReachedFrom(state, id, field).has(id)) {
-    throw refusal(`${named(field.name)} would use itself.`);
+    throw refusal(`${named(field.name)} can't use itself.`);
   }
 }
 
@@ -275,7 +275,7 @@ export function refuseBringingBackLoop(
       (field) => field !== undefined && columnsFollowed(field).includes(id),
     );
   if (closing === undefined) {
-    throw new ConflictError(`${named(name)} would use itself.`);
+    throw new ConflictError(`${named(name)} can't use itself.`);
   }
   throw new ConflictError(
     `${usesLine(closing.name, name)}, so change or ${letGo} ${named(closing.name)} first.`,
@@ -321,7 +321,7 @@ export function refuseUnapprovedInputs(
       // The column exists as a draft, as refuseUnusableColumns has checked.
       const name = draftedField(state, id)?.name;
       throw new ConflictError(
-        `${usesLine(field.name, name)}, which isn't approved yet. Approve ${named(name)} first, or with ${named(field.name)}.`,
+        `${usesLine(field.name, name)}, which isn't approved yet. Approve ${named(name)} first, or both together.`,
       );
     }
   }

@@ -4,7 +4,7 @@
 // migrated PostgreSQL server: kept once approved, offered on People alone and only as a day, the
 // column at least as strict as their class, and their class not moved past it.
 
-import { named, plainWords } from "@fathom/shared";
+import { named } from "@fathom/shared";
 import { dataClasses } from "@fathom/db";
 import type { Field } from "@fathom/shared";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
@@ -99,9 +99,9 @@ describe("People's own dates in a calculation", () => {
       visibility: "general",
     });
     expect(general.statusCode).toBe(400);
-    expect(plainWords(errorOf(general))).toMatch(
-      /^Start date is Personal, so .* needs that class or a stricter one\.$/u,
-    );
+    const refusal = errorOf(general);
+    expect(refusal).toContain(`${named("Start date")} is Personal, so `);
+    expect(refusal).toMatch(/needs that class or a stricter one\.$/u);
   });
 
   it("are refused on another table", async () => {
