@@ -674,7 +674,7 @@ describe("a draft of the settings", () => {
   it("is approved from a changed row's menu", async () => {
     const fetch = draftServer(approver);
     await openSettings();
-    await chooseInRowMenu("Approve…");
+    await chooseInRowMenu("Approve draft…");
     const dialog = await screen.findByRole("dialog", {
       name: "Approve 1 draft?",
     });
@@ -695,7 +695,7 @@ describe("a draft of the settings", () => {
     await openSettings();
     const menu = await openRowMenu();
     expect(
-      within(menu).queryByRole("menuitem", { name: "Approve…" }),
+      within(menu).queryByRole("menuitem", { name: "Approve draft…" }),
     ).toBeNull();
     expect(
       within(menu).getByRole("menuitem", { name: "Discard draft…" }),
@@ -719,7 +719,7 @@ describe("a draft of the settings", () => {
   it("leaves the draft waiting when the approval dialog is closed", async () => {
     const fetch = draftServer(approver);
     await openSettings();
-    await chooseInRowMenu("Approve…");
+    await chooseInRowMenu("Approve draft…");
     await screen.findByRole("dialog", { name: "Approve 1 draft?" });
     await userEvent.keyboard("{Escape}");
     await waitFor(() => {

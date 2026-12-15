@@ -119,10 +119,10 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `7164` Select **Views**.
   - **Expected:**
     - The saved view 'Next reorganization' is first.
-    - **Add all to the timeline** follows it.
+    - **Add all** follows it.
   - **Notes:**
 
-- [ ] `2F0F` Select **Add all to the timeline**.
+- [ ] `2F0F` Select **Add all**.
   - **Expected:** A row for each person the search shows, 'Anahi Bins' first, each in a colour of its own.
   - **Notes:**
 

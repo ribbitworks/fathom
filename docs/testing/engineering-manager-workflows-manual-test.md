@@ -287,7 +287,7 @@ Covered by [METRICS-05](metrics-manual-test.md#metrics-05-metrics-show-live-figu
   - **Expected:** The chart shows the feature teams side by side.
   - **Notes:**
 
-- [ ] `3D4E` Type `Payments` in **Find a person or team**.
+- [ ] `3D4E` Type `Payments` in **Search**.
   - **Expected:** 'Payments core' is listed under **Teams**.
   - **Notes:**
 

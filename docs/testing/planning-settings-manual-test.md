@@ -285,11 +285,11 @@ Proved by automated tests in `apps/server/src/planning-settings.test.ts`, "the h
     - A menu headed **Planning settings** opens.
     - Under the heading, a yellow dot and "Waiting for approval".
     - Under that, "Hours a day from 8 to 4, by Engineering Operations Manager".
-    - Then **Approve…** and **Reject…**, with no **Discard draft…**.
+    - Then **Approve draft…** and **Reject draft…**, with no **Discard draft…**.
     - No other row has a row menu.
   - **Notes:**
 
-- [ ] `8FB0` Select **Approve…**.
+- [ ] `8FB0` Select **Approve draft…**.
   - **Expected:**
     - A dialog headed "Approve 1 draft?" opens.
     - It has an **Approve** button.

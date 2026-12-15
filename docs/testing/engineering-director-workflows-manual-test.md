@@ -70,7 +70,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 - [ ] `7B6C` Select the **Fill** button at the right of the row's **Name** cell.
   - **Expected:**
     - The details panel is headed 'Backend engineer 2'.
-    - Under **Fill this planned hire**, **New person** is selected.
+    - Under **Fill planned hire**, **New person** is selected.
     - The fields are **Name**, **ID**, **Position**, **Start** and **Reports to**.
     - **Position** reads 'Software Engineer'.
   - **Notes:**
@@ -216,7 +216,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `97B4` Select **Change class…** in the **⋯** menu at the end of **End date**'s row.
   - **Expected:**
-    - A dialog titled "Change the class of End date" opens.
+    - A dialog titled "Change class of End date" opens.
     - **Personal** is chosen.
   - **Notes:**
 

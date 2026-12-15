@@ -7,6 +7,8 @@ import { Button, Menu, VisuallyHidden } from "@mantine/core";
 import { type Show, showSchema } from "@fathom/shared";
 import { type ReactNode } from "react";
 import { drafts as draftCount } from "./decision-dialog.tsx";
+import { MenuNote, ReasonedItem } from "./draft-details.tsx";
+import { useTurnedOff } from "./turned-off.tsx";
 import { Icon } from "./icons.tsx";
 import { type Filter, isActive, type View } from "./table-view.ts";
 import { AppMenu, Tick } from "./app-menu.tsx";
@@ -144,6 +146,9 @@ export function DecideAllItems({
   );
 }
 
+// Why the filter is turned off: live records alone have no drafts to filter by.
+export const filterReason = "Shown with drafts";
+
 interface DraftFilter {
   column: AnyColumn;
   view: View;
@@ -164,21 +169,26 @@ function DraftFilterItems({
 }: DraftFilter) {
   const current = view.filters[column.key] ?? {};
   const any = current.any ?? [];
+  const { line, control } = useTurnedOff(
+    disabled ? filterReason : undefined,
+    MenuNote,
+  );
+  const describedBy = control["aria-describedby"];
   const toggle = (next: Filter) => {
     onView(withFilter(view, column.key, next));
   };
   return (
     <>
       <Menu.Divider />
-      <Menu.Label>
-        {disabled ? "Filter (needs drafts shown)" : "Filter"}
-      </Menu.Label>
+      <Menu.Label>Filter</Menu.Label>
+      {line}
       {column.choices.map((choice) => {
         const on = any.includes(choice.id);
         return (
-          <Menu.Item
+          <ReasonedItem
             key={choice.id}
-            disabled={disabled || unavailable.includes(choice.id)}
+            describedBy={describedBy}
+            disabled={unavailable.includes(choice.id)}
             leftSection={<Tick chosen={on} />}
             onClick={() => {
               toggle(
@@ -194,11 +204,11 @@ function DraftFilterItems({
           >
             {choice.label}
             {on && <VisuallyHidden>, on</VisuallyHidden>}
-          </Menu.Item>
+          </ReasonedItem>
         );
       })}
-      <Menu.Item
-        disabled={disabled}
+      <ReasonedItem
+        describedBy={describedBy}
         leftSection={<Tick chosen={current.empty === true} />}
         onClick={() => {
           toggle(
@@ -212,7 +222,7 @@ function DraftFilterItems({
       >
         {column.emptyLabel}
         {current.empty === true && <VisuallyHidden>, on</VisuallyHidden>}
-      </Menu.Item>
+      </ReasonedItem>
     </>
   );
 }

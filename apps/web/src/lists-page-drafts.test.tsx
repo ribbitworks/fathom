@@ -96,7 +96,7 @@ describe("drafts on the Lists page", () => {
       }),
     );
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Approve…" }),
+      await screen.findByRole("menuitem", { name: "Approve draft…" }),
     );
     const dialog = await screen.findByRole("dialog", {
       name: "Approve 2 drafts?",
@@ -247,7 +247,9 @@ describe("drafts on the Lists page", () => {
     ).toBeDefined();
     // The list's own draft was rejected, so it is back with its makers, with nothing to decide:
     // only the new order offers Reject.
-    const rejects = within(menu).getAllByRole("menuitem", { name: "Reject…" });
+    const rejects = within(menu).getAllByRole("menuitem", {
+      name: "Reject draft…",
+    });
     expect(rejects).toHaveLength(1);
     await userEvent.click(rejects[0] as HTMLElement);
     expect(
@@ -353,7 +355,7 @@ describe("drafts on the Lists page", () => {
       "GET /api/lists": draftedAnswer,
     });
     const history = renderApp("/lists/l5");
-    await chooseInListMenu("Teams", "Reject…");
+    await chooseInListMenu("Teams", "Reject draft…");
     const rejecting = await screen.findByRole("dialog", {
       name: "Reject 2 drafts?",
     });
@@ -363,7 +365,7 @@ describe("drafts on the Lists page", () => {
     await userEvent.click(
       within(rejecting).getByRole("button", { name: "Cancel" }),
     );
-    await chooseInListMenu("Teams", "Approve…");
+    await chooseInListMenu("Teams", "Approve draft…");
     await userEvent.click(
       within(
         await screen.findByRole("dialog", { name: "Approve 1 draft?" }),
@@ -375,7 +377,7 @@ describe("drafts on the Lists page", () => {
     focusRow("c8");
     await userEvent.keyboard("{ContextMenu}");
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Reject…" }),
+      await screen.findByRole("menuitem", { name: "Reject draft…" }),
     );
     expect(
       await screen.findByRole("dialog", { name: "Reject 1 draft?" }),
@@ -387,7 +389,7 @@ describe("drafts on the Lists page", () => {
     );
     history.push("/lists/l1");
     await screen.findByRole("heading", { name: "Locations", level: 2 });
-    await chooseInListMenu("Locations", "Approve…");
+    await chooseInListMenu("Locations", "Approve draft…");
     expect(
       await screen.findByRole("dialog", { name: "Approve 1 draft?" }),
     ).toBeDefined();
@@ -494,7 +496,7 @@ describe("drafts on the Lists page", () => {
     });
     renderApp("/lists/l5");
     await screen.findByRole("heading", { name: "Teams", level: 2 });
-    await chooseInListMenu("Teams", "Reject…");
+    await chooseInListMenu("Teams", "Reject draft…");
     const rejecting = await screen.findByRole("dialog", {
       name: "Reject 3 drafts?",
     });
@@ -537,7 +539,7 @@ describe("drafts on the Lists page", () => {
     await screen.findByRole("heading", { name: "Teams", level: 2 });
     expect(
       within(await listMenu("Teams")).queryByRole("menuitem", {
-        name: "Reject…",
+        name: "Reject draft…",
       }),
     ).toBeNull();
     await userEvent.keyboard("{Escape}");
@@ -576,7 +578,7 @@ describe("drafts on the Lists page", () => {
       }),
     );
     await waitFor(async () => {
-      await chooseInListMenu("Teams", "Reject…");
+      await chooseInListMenu("Teams", "Reject draft…");
     });
     const rejecting = await screen.findByRole("dialog", {
       name: "Reject 4 drafts?",
@@ -743,7 +745,7 @@ describe("unpublished changes on the Lists page", () => {
     // The menu's headings mark the drafts as the table does.
     expect(menu.querySelectorAll('[class*="privateMark"]')).toHaveLength(2);
     expect(
-      within(menu).queryByRole("menuitem", { name: "Approve…" }),
+      within(menu).queryByRole("menuitem", { name: "Approve draft…" }),
     ).toBeNull();
     expect(
       within(menu).getByRole("menuitem", { name: "Discard new order" }),
@@ -752,7 +754,7 @@ describe("unpublished changes on the Lists page", () => {
     menu = await menuOf("Actions for Northmere");
     expect(within(menu).getByText(mine)).toBeDefined();
     expect(
-      within(menu).queryByRole("menuitem", { name: "Approve…" }),
+      within(menu).queryByRole("menuitem", { name: "Approve draft…" }),
     ).toBeNull();
     await userEvent.keyboard("{Escape}");
     await waitFor(() => {

@@ -245,12 +245,12 @@ describe("the timeline in place of the table", () => {
     });
     await userEvent.click(screen.getByRole("button", { name: /^Views/ }));
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Add all to the timeline" }),
+      await screen.findByRole("menuitem", { name: "Add all" }),
     );
     expect(onTimeline()).toBe("b.0 a.1");
 
     await userEvent.click(screen.getByRole("button", { name: /^Views/ }));
-    expect(await menuItems()).not.toContain("Add all to the timeline");
+    expect(await menuItems()).not.toContain("Add all");
   });
 
   it("says so when the timeline's limit cuts Add all short", async () => {
@@ -261,7 +261,7 @@ describe("the timeline in place of the table", () => {
     });
     await userEvent.click(screen.getByRole("button", { name: /^Views/ }));
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Add all to the timeline" }),
+      await screen.findByRole("menuitem", { name: "Add all" }),
     );
 
     expect(

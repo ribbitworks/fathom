@@ -6,6 +6,7 @@ import {
   type Choice,
   type Customer,
   activityColumnKeys,
+  allocatedRefusal,
   customerColumnKeys,
   milestoneColumnKeys,
   draftRemoves,
@@ -203,7 +204,7 @@ export function removeTurnedOffBy(
 }
 
 const allocatedWords = (one: string): string =>
-  `This ${one} has allocations, so cancel it instead.`;
+  allocatedRefusal(`This ${one}`, one);
 
 // Why a feature or activity can't be removed: its allocations first, as the server checks them
 // first, then the records naming it. Being staffed, an allocation giving it a month, stands for

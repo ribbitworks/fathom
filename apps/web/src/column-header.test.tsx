@@ -251,7 +251,7 @@ describe("hiding columns", () => {
       ["List order", "Reverse list order"],
       ["Filter…", "Metrics"],
       [
-        "Freeze up to this column",
+        "Freeze to here",
         "Unfreeze columns",
         "Wider",
         "Narrower",

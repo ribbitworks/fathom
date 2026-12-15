@@ -54,14 +54,14 @@ From the current month on, **Over**, **Under** or **Not allocated**, in red, end
 
 ### Find a Person or Team
 
-1. On the **Org chart**, type part of a name in **Find a person or team**.
+1. On the **Org chart**, type part of a name in **Search**.
 1. Choose the person or team. The chart centres the card, with a blue ring around it.
 
 See [Org chart](org-chart.md#find-a-person-or-team).
 
 ### See Another Date
 
-1. On the **Org chart**, type a day in **Date**, under **Find a person or team**. You can also select an arrow to move a month, or drag the timeline.
+1. On the **Org chart**, type a day in **Date**, under **Search**. You can also select an arrow to move a month, or drag the timeline.
 1. To come back to today, select **Today**.
 
 See [Org chart](org-chart.md#see-another-date).

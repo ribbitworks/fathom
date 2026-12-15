@@ -560,7 +560,7 @@ describe("removing a file", () => {
       name: `Remove ${survey.name}?`,
     });
     expect(
-      within(question).getByText("It can't be brought back once approved."),
+      within(question).getByText("Once approved, the file can't be restored."),
     ).toBeDefined();
     const cancel = within(question).getByRole("button", { name: "Cancel" });
     expect(document.activeElement).toBe(cancel);
@@ -580,7 +580,7 @@ describe("removing a file", () => {
     );
     const question = await screen.findByRole("dialog");
     expect(
-      within(question).getByText("It can't be brought back."),
+      within(question).getByText("The file can't be restored."),
     ).toBeDefined();
     await userEvent.click(
       within(question).getByRole("button", { name: "Remove" }),

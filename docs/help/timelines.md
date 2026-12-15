@@ -33,7 +33,7 @@ You're done when the row shows on the timeline.
 The rows put on are the ones the table shows, so search or filter first to put on only some. A timeline holds up to 200 rows.
 
 1. Select **Timeline**, beside the page's heading or after its tabs.
-1. While the timeline is empty, select the link under its line, such as **Add all 9 people**. At any time, you can also select **Views**, then **Add all to the timeline**.
+1. While the timeline is empty, select the link under its line, such as **Add all 9 people**. At any time, you can also select **Views**, then **Add all**.
 
 You're done when the rows show on the timeline.
 

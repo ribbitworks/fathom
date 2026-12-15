@@ -105,7 +105,7 @@ export function SettingsPage({
           <Stack>
             <Select
               label="Time zone"
-              description="Decides which day is today for everyone, such as on the Releases timeline and for the date a change takes effect."
+              description="Sets which day is today, such as when a change takes effect."
               data={choices}
               value={chosen}
               searchable

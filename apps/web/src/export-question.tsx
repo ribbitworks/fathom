@@ -21,17 +21,23 @@ const classColour = (dataClass: ClassifiedTier) => questionClasses[dataClass];
 const nameOfClass = (dataClass: ClassifiedTier) => classNames[dataClass];
 
 // The classes held, each followed by its columns, such as This file holds Confidential data (Salary)
-// and Personal data (Home address).
+// and Personal data (Home address), or, holding the same columns, Confidential and Personal data
+// (Reason).
 function HeldData({ held }: { held: ExportQuestionWords["held"] }) {
   return (
     <Text>
       This file holds{" "}
-      {held.map(({ dataClass, columns }, place) => (
-        <Fragment key={dataClass}>
+      {held.map(({ dataClasses, columns }, place) => (
+        <Fragment key={dataClasses.join()}>
           {place > 0 && " and "}
-          <span className={classColour(dataClass)}>
-            {nameOfClass(dataClass)}
-          </span>{" "}
+          {dataClasses.map((dataClass, at) => (
+            <Fragment key={dataClass}>
+              {at > 0 && " and "}
+              <span className={classColour(dataClass)}>
+                {nameOfClass(dataClass)}
+              </span>
+            </Fragment>
+          ))}{" "}
           data (
           <Text component="span" inherit fw={600}>
             {columns.join(", ")}

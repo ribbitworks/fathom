@@ -54,7 +54,7 @@ describe("the Data classes table's rows", () => {
       id: "startDate",
       kind: "detail",
       visibility: defaultClasses.startDate,
-      about: `These need it: ${shownIn("startDate").join(", ")}.`,
+      about: `${shownIn("startDate").join(", ")} need this class.`,
       uses: shownIn("startDate"),
       hasOwnClass: true,
     });
@@ -66,14 +66,14 @@ describe("the Data classes table's rows", () => {
       id: profile.id,
       kind: "column",
       visibility: "personal",
-      about: "People shows it.",
+      about: "People shows this column.",
       uses: undefined,
       hasOwnClass: true,
     });
     expect(rowNamed(rows, "Site")).toMatchObject({
       kind: "column",
       visibility: "general",
-      about: "People shows it. It takes its list's class, Sites.",
+      about: "People shows this column, with the class of the Sites list.",
       hasOwnClass: false,
     });
   });

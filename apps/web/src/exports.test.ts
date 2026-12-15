@@ -280,8 +280,8 @@ describe("the question asked before exporting", () => {
     expect(exportQuestion(classifiedColumns([name, home, salary]))).toEqual({
       title: "Export Confidential and Personal data?",
       held: [
-        { dataClass: "confidential", columns: ["Salary"] },
-        { dataClass: "personal", columns: ["Home address"] },
+        { dataClasses: ["confidential"], columns: ["Salary"] },
+        { dataClasses: ["personal"], columns: ["Home address"] },
       ],
     });
   });
@@ -297,8 +297,8 @@ describe("the question asked before exporting", () => {
     ).toEqual({
       title: "Export Confidential and Personal data?",
       held: [
-        { dataClass: "confidential", columns: ["Reason"] },
-        { dataClass: "personal", columns: ["Reason", "Home address"] },
+        { dataClasses: ["confidential"], columns: ["Reason"] },
+        { dataClasses: ["personal"], columns: ["Reason", "Home address"] },
       ],
     });
   });
@@ -311,7 +311,7 @@ describe("the question asked before exporting", () => {
       dataClass: "personal",
     });
     expect(exportQuestion(classifiedColumns([effort]))?.held).toEqual([
-      { dataClass: "personal", columns: ["Effort (PD)"] },
+      { dataClasses: ["personal"], columns: ["Effort (PD)"] },
     ]);
   });
 

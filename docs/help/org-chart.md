@@ -13,7 +13,7 @@ The **Org chart** draws everyone as cards, one for each person. It draws reporti
 
 ### Find a Person or Team
 
-1. Type part of a name in **Find a person or team**.
+1. Type part of a name in **Search**.
 1. Choose the person or team.
 
 The chart opens out to the card, centres it, and draws a blue ring around it. If you choose a reporting team, the chart finds its manager. To clear the box, select the **×** in it.
@@ -113,7 +113,7 @@ You're done when the change shows in the team's panel. A change of colour applie
 
 The chart can show another day, in the past or the future. Your role needs to see Personal data for past days, and Confidential data for future ones.
 
-1. In the date row under **Find a person or team**, type a day in **Date**. You can also select an arrow to move a month, or drag the timeline.
+1. In the date row under **Search**, type a day in **Date**. You can also select an arrow to move a month, or drag the timeline.
 1. To come back to today, select **Today**.
 
 On any date but today, a change you make starts on the day shown:

@@ -264,7 +264,7 @@ Covered by [HIRE-07](#hire-07-a-feature-lead-sees-placeholders-only).
 - [ ] `0DD1` Select **Fill**.
   - **Expected:**
     - The panel beside the table is headed 'Backend engineer 2'.
-    - Under **Fill this planned hire**, **New person** is selected next to **Existing person**.
+    - Under **Fill planned hire**, **New person** is selected next to **Existing person**.
     - The fields are **Name**, **ID**, **Position**, **Start** and **Reports to**.
     - **Position** reads 'Software Engineer'.
     - **Position** has no change button.
@@ -348,7 +348,7 @@ Covered by [HIRE-07](#hire-07-a-feature-lead-sees-placeholders-only).
   - **Notes:**
 
 - [ ] `53D7` Select the row's **Fill** button.
-  - **Expected:** Under **Fill this planned hire**, **New person** is selected next to **Existing person**.
+  - **Expected:** Under **Fill planned hire**, **New person** is selected next to **Existing person**.
   - **Notes:**
 
 - [ ] `111D` In the panel, select **Existing person**.

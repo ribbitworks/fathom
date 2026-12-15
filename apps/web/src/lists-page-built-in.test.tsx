@@ -133,7 +133,7 @@ describe("built-in lists and lists with meanings", () => {
       screen.getByRole("button", { name: "Change class…" }),
     );
     const dialog = await screen.findByRole("dialog", {
-      name: "Change the class of Skills",
+      name: "Change class of Skills",
     });
     expect(
       within(dialog).getByRole<HTMLInputElement>("radio", {
@@ -203,7 +203,7 @@ describe("built-in lists and lists with meanings", () => {
       await screen.findByRole("button", { name: "Change class…" }),
     );
     const dialog = await screen.findByRole("dialog", {
-      name: "Change the class of Empty List",
+      name: "Change class of Empty List",
     });
     await userEvent.click(
       within(dialog).getByRole("radio", { name: /^General/ }),

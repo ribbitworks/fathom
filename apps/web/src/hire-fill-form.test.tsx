@@ -199,7 +199,7 @@ describe("filling a planned hire with a new person", () => {
     await userEvent.click(
       within(
         screen
-          .getByRole("heading", { name: "Fill this planned hire" })
+          .getByRole("heading", { name: "Fill planned hire" })
           .closest("section") as HTMLElement,
       ).getByRole("button", { name: "Fill" }),
     );
@@ -561,7 +561,7 @@ describe("leaving the form", () => {
 
     await waitFor(() => {
       expect(
-        screen.queryByRole("heading", { name: "Fill this planned hire" }),
+        screen.queryByRole("heading", { name: "Fill planned hire" }),
       ).toBeNull();
     });
   });
@@ -610,7 +610,7 @@ describe("leaving the form", () => {
 
     await waitFor(() => {
       expect(
-        screen.queryByRole("heading", { name: "Fill this planned hire" }),
+        screen.queryByRole("heading", { name: "Fill planned hire" }),
       ).toBeNull();
     });
   });
@@ -629,7 +629,7 @@ describe("going back while filling", () => {
 
     await screen.findByRole("region", { name: "Robin Fictional" });
     expect(
-      screen.queryByRole("heading", { name: "Fill this planned hire" }),
+      screen.queryByRole("heading", { name: "Fill planned hire" }),
     ).toBeNull();
   });
 });

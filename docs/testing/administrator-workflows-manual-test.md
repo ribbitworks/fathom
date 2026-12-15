@@ -119,7 +119,7 @@ Run the test cases in order, in about 40 minutes. Start with Start Fathom, then 
 
 - [ ] `160A` Select **Change password**.
   - **Expected:**
-    - A notification says "The password has been changed, and every other session has been signed out."
+    - A notification says "Password changed. Other sessions are signed out."
     - Fathom opens on the **Overview**.
     - The left-hand menu is shown.
   - **Notes:**
@@ -276,7 +276,7 @@ Run the test cases in order, in about 40 minutes. Start with Start Fathom, then 
 
 - [ ] `CC99` Select **Deactivate…** in the side panel.
   - **Expected:**
-    - A dialog titled "Deactivate Fictional Newcomer" says "Fictional Newcomer will be signed out everywhere, and will not be able to sign in until the account is reactivated."
+    - A dialog titled "Deactivate Fictional Newcomer" says "Fictional Newcomer is signed out everywhere until the account is reactivated."
     - It offers **Cancel** and a red **Deactivate**.
   - **Notes:**
 
@@ -311,7 +311,7 @@ Run the test cases in order, in about 40 minutes. Start with Start Fathom, then 
 - [ ] `9F93` Select **Reset password…** in the side panel.
   - **Expected:**
     - A dialog titled "Reset the password for Fictional Newcomer" opens.
-    - It says "Fictional Newcomer will be signed out of every session. Fathom will generate a new password, which Fictional Newcomer must change at the next sign-in."
+    - It says "Fictional Newcomer is signed out everywhere and gets a new password, to change at the next sign-in."
   - **Notes:**
 
 - [ ] `7A20` Select **Reset password** in the dialog.

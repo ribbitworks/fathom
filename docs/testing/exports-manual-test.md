@@ -159,7 +159,7 @@ Proved by automated tests in `apps/web/src/exports.test.ts`: "holds the live row
 - [ ] `9593` Choose **CSV file** from the Export button's menu.
   - **Expected:**
     - A dialog titled "Export Confidential and Personal data?" opens.
-    - It reads "This file holds Confidential data (What changes, Reason) and Personal data (What changes, Reason)."
+    - It reads "This file holds Confidential and Personal data (What changes, Reason)."
   - **Notes:**
 
 - [ ] `17D3` Select **Export**.

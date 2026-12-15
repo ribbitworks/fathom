@@ -104,7 +104,7 @@ describe("who sees the Application settings page", () => {
     submitFormOf(minimum);
     for (const name of [
       "A digit",
-      "Leave out characters that look alike: I L O i l o 0 1",
+      "No look-alike characters (I L O i l o 0 1)",
     ]) {
       const box = within(passwords).getByRole<HTMLInputElement>("checkbox", {
         name,
@@ -259,7 +259,7 @@ describe("the password settings", () => {
       box("Lowercase letters").checked,
       box("Digits").checked,
       box("Symbols: ! # $ % & * + - = ? @ ^ _ ~").checked,
-      box("Leave out characters that look alike: I L O i l o 0 1").checked,
+      box("No look-alike characters (I L O i l o 0 1)").checked,
     ]).toEqual([
       "12",
       false,
@@ -311,9 +311,7 @@ describe("the password settings", () => {
     await retype("Minimum length", "14");
     await userEvent.click(box("A symbol"));
     await userEvent.click(box("Symbols: ! # $ % & * + - = ? @ ^ _ ~"));
-    await userEvent.click(
-      box("Leave out characters that look alike: I L O i l o 0 1"),
-    );
+    await userEvent.click(box("No look-alike characters (I L O i l o 0 1)"));
     await userEvent.click(save());
     expect(
       await screen.findByText("Saved the password settings."),

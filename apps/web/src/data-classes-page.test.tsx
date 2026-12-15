@@ -80,7 +80,7 @@ async function changeClass(name: string) {
   await userEvent.click(
     within(await menuOf(name)).getByRole("menuitem", { name: "Change class…" }),
   );
-  return screen.findByRole("dialog", { name: `Change the class of ${name}` });
+  return screen.findByRole("dialog", { name: `Change class of ${name}` });
 }
 
 async function openDetails(name: string) {
@@ -121,13 +121,13 @@ describe("the table of data classes", () => {
       "Start date",
       "Built-in detail",
       "Personal",
-      "These need it: People on other dates, Org chart on other dates, People on future dates, Org chart on future dates, People grouped by manager, Allocation drafts and history, People's Start.",
+      "People on other dates, Org chart on other dates, People on future dates, Org chart on future dates, People grouped by manager, Allocation drafts and history, People's Start need this class.",
     ]);
     expect(cellsOf(profile.id)).toEqual([
       "Profile",
       "Column",
       "Personal",
-      "People shows it.",
+      "People shows this column.",
     ]);
     expect(cellsOf(sizes.id)).toEqual([
       "Sizes",
@@ -420,7 +420,7 @@ describe("an item's details", () => {
       name: "Change class…",
     });
     await userEvent.click(button);
-    await screen.findByRole("dialog", { name: "Change the class of Sizes" });
+    await screen.findByRole("dialog", { name: "Change class of Sizes" });
     // When
     await userEvent.keyboard("{Escape}");
     // Then
@@ -513,7 +513,7 @@ describe("an item's details", () => {
     );
     await choose(
       await screen.findByRole("dialog", {
-        name: "Change the class of End date",
+        name: "Change class of End date",
       }),
       /^General/,
     );

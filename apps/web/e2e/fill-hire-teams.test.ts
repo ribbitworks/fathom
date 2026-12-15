@@ -100,7 +100,7 @@ const openFill = async (page: Page, hireFound = leadingHire) => {
   const { name, searched } = await hireFound(page);
   await page.getByRole("textbox", { name: "Search people" }).fill(searched);
   await page.getByRole("button", { name: `Fill ${name}`, exact: true }).click();
-  return page.getByRole("region", { name: "Fill this planned hire" });
+  return page.getByRole("region", { name: "Fill planned hire" });
 };
 
 // A row of the form, by its label.

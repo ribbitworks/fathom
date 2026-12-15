@@ -102,13 +102,13 @@ export function SignIn({
                 label="Email address"
                 type="email"
                 autoComplete="username"
-                error={errors.email && "Enter the email address."}
+                error={errors.email && "Email address needed"}
                 {...form.register("email")}
               />
               <PasswordInput
                 label="Password"
                 autoComplete="current-password"
-                error={errors.password && "Enter the password."}
+                error={errors.password && "Password needed"}
                 {...form.register("password")}
               />
               <Button type="submit" loading={isSubmitting}>

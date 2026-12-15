@@ -67,6 +67,11 @@ const unchanged = (asking: "approve" | "reject") =>
 export const drafts = (total: number) =>
   total === 1 ? "1 draft" : `${count(total)} drafts`;
 
+const rejectWords = (total: number) =>
+  total === 1
+    ? "The draft goes back to its maker with the reason. This can't be undone."
+    : "The drafts go back to their makers with the reason. This can't be undone.";
+
 // Asks before approving or rejecting the drafts selected, with a reason for rejecting them.
 function DecisionDialog({
   asking,
@@ -138,7 +143,7 @@ function DecisionDialog({
         <Text fz="sm">
           {asking === "approve"
             ? "Approving cannot be undone."
-            : "The drafts go back to whoever made them, with the reason given. Rejecting cannot be undone."}
+            : rejectWords(draftTotal(selection))}
         </Text>
         {named.length > 0 && (
           <CountedList

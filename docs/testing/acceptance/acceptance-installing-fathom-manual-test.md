@@ -192,7 +192,7 @@ Run the test cases in order. Check each step whose expected result you see, and 
 
 - [ ] `E7BC` Select **Change password**.
   - **Expected:**
-    - A notification says "The password has been changed, and every other session has been signed out."
+    - A notification says "Password changed. Other sessions are signed out."
     - Fathom opens on the **Overview**, with the left-hand menu.
   - **Notes:**
 

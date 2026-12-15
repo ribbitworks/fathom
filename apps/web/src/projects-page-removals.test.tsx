@@ -132,7 +132,7 @@ describe("removing work with allocations", () => {
       turnedOffItem(
         await rowMenu("Fictional First"),
         "Remove feature",
-        "This feature has allocations, so cancel it instead.",
+        "This feature has allocations, so it can't be removed. Cancel the feature instead.",
       ),
     ).toBeDefined();
   });
@@ -153,7 +153,7 @@ describe("removing work with allocations", () => {
       turnedOffItem(
         await rowMenu("Fictional Migration"),
         "Remove activity",
-        "This activity has allocations, so cancel it instead.",
+        "This activity has allocations, so it can't be removed. Cancel the activity instead.",
       ),
     ).toBeDefined();
   });

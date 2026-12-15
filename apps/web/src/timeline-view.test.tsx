@@ -517,7 +517,7 @@ describe("the release layer's forms", () => {
       )
         .getAllByRole("listitem")
         .map((item) => item.getAttribute("data-tip")),
-    ).toEqual(["Fictional One: 27.1 to 27.2, ships 2027-06-30."]);
+    ).toEqual(["Fictional One: 27.1 to 27.2, ships Jun 30, 2027."]);
   });
 
   it.each([

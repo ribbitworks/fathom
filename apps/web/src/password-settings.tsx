@@ -256,7 +256,7 @@ export function PasswordSettingsPanel({
             }}
           />
           <Checkbox
-            label={`Leave out characters that look alike: ${spaced(lookAlikeCharacters)}`}
+            label={`No look-alike characters (${spaced(lookAlikeCharacters)})`}
             readOnly={!canEdit}
             checked={draft.avoidLookAlikes}
             onChange={(event) => {

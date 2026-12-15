@@ -197,7 +197,7 @@ Proved by automated tests in `apps/web/src/go-page.test.tsx`.
   - **Expected:** The **Org chart** page shows.
   - **Notes:**
 
-- [ ] `38C9` Type the key written down in `D25A`, with its **#**, in the **Find a person or team** field.
+- [ ] `38C9` Type the key written down in `D25A`, with its **#**, in the **Search** field.
   - **Expected:** The field's list offers 'Lorenza Thiel' alone.
   - **Notes:**
 

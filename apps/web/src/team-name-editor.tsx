@@ -79,9 +79,7 @@ export function TeamNameEditor({
         <UnstyledButton
           className={[classes.teamName, "nodrag", "nopan"].join(" ")}
           aria-label={
-            name === null
-              ? `Add a name for the team of ${managerName}`
-              : `Rename ${name}`
+            name === null ? `Name of ${managerName}'s team` : `Rename ${name}`
           }
           onClick={() => {
             setTyped(name ?? "");

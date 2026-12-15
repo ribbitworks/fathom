@@ -289,8 +289,8 @@ export function FilesField({
         title: `Remove ${file.name}?`,
         // A shared table's removal is a draft, which can be discarded until it is approved.
         detail: holder.savesAtOnce
-          ? "It can't be brought back."
-          : "It can't be brought back once approved.",
+          ? "The file can't be restored."
+          : "Once approved, the file can't be restored.",
         action: "Remove",
       },
       go,

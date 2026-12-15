@@ -233,7 +233,7 @@ Proved by automated tests in `apps/web/src/table-view.test.ts`, `apps/web/src/vi
     - A soft shadow shows to the right of the line.
   - **Notes:**
 
-- [ ] `D811` Open the **ID** column menu, and select **Freeze up to this column**.
+- [ ] `D811` Open the **ID** column menu, and select **Freeze to here**.
   - **Expected:** The line moves to the right edge of **ID**.
   - **Notes:**
 
@@ -336,7 +336,7 @@ Proved by automated tests in `apps/web/src/table-view.test.ts`, `apps/web/src/vi
     - **Copy link**
     - The two sorts
     - **Filter…** and **Metrics**
-    - **Freeze up to this column**, **Unfreeze columns**, **Wider**, **Narrower**, **Move left**, **Move right** and **Hide column**
+    - **Freeze to here**, **Unfreeze columns**, **Wider**, **Narrower**, **Move left**, **Move right** and **Hide column**
     - **Edit column…** and **Remove column**
     - **Change class…**, greyed out, with "This column takes its list's class" under it
   - **Notes:**

@@ -255,7 +255,7 @@ describe("a Files column", () => {
       valueOf(["Plan.pdf", "Offer.pdf"]),
     );
     expect(cellKinds.files.pasted(column, "Plan.pdf")).toEqual({
-      problem: "Add files to Attachments in a record's details",
+      problem: "Add files to Attachments in the details panel",
     });
     expect(cellKinds.files.change("f2", valueOf(["Plan.pdf"]))).toEqual({
       files: { f2: [fileNamed("Plan.pdf").id] },

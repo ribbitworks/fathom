@@ -111,7 +111,7 @@ export function ChartControls({
         <Select
           id={findFieldId}
           aria-label="Find a person or team"
-          placeholder="Find a person or team"
+          placeholder="Search"
           leftSection={<Icon name="search" />}
           data={choices}
           filter={(input) => {

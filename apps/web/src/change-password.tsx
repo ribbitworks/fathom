@@ -101,7 +101,7 @@ function PasswordChecklist({
       met: isMet(password),
     })),
     {
-      label: "Not a common or easily guessed password",
+      label: "Not easily guessed",
       met:
         isGuessable !== undefined &&
         password.length > 0 &&
@@ -179,9 +179,7 @@ function PasswordForm({
       }
     },
     onSuccess: async () => {
-      notifySuccess(
-        "The password has been changed, and every other session has been signed out.",
-      );
+      notifySuccess("Password changed. Other sessions are signed out.");
       await onDone();
     },
   });
@@ -203,7 +201,7 @@ function PasswordForm({
             errors.currentPassword &&
             (errors.currentPassword.type === "server"
               ? errors.currentPassword.message
-              : "Enter the current password.")
+              : "Current password needed")
           }
           {...form.register("currentPassword")}
         />

@@ -7,7 +7,6 @@ import { Menu, Table } from "@mantine/core";
 import type { DragEvent } from "react";
 import { AppMenu } from "./app-menu.tsx";
 import {
-  approveTurnedOff,
   MenuDraftLines,
   MenuTitle,
   ReasonedItem,
@@ -32,6 +31,7 @@ import { recordTableClasses } from "./page-styles.ts";
 import { CopyLinkItem, isSaved } from "./record-key.tsx";
 import type { Column, GridRecord } from "./record-table.ts";
 import { ResizeEdge } from "./resize-edge.tsx";
+import { DecideItems, draftItemLabel } from "./row-menus.tsx";
 import { AllTick } from "./row-ticks.tsx";
 import { DraftedItem, LiveLine } from "./status-mark.tsx";
 import {
@@ -343,25 +343,14 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
                   divider={offersDraft(columnOffer)}
                 />
                 {columnOffer.decide && (
-                  <>
-                    <ReasonedItem
-                      reason={approveTurnedOff({
-                        othersApprove: field.draft.needsOtherApprover === true,
-                      })}
-                      onClick={() => {
-                        actions.decide("approve", deciding);
-                      }}
-                    >
-                      Approve…
-                    </ReasonedItem>
-                    <Menu.Item
-                      onClick={() => {
-                        actions.decide("reject", deciding);
-                      }}
-                    >
-                      Reject…
-                    </Menu.Item>
-                  </>
+                  <DecideItems
+                    approve={draftItemLabel("Approve", undefined)}
+                    reject={draftItemLabel("Reject", undefined)}
+                    othersApprove={field.draft.needsOtherApprover === true}
+                    onDecide={(asking) => {
+                      actions.decide(asking, deciding);
+                    }}
+                  />
                 )}
                 {columnOffer.resubmit && (
                   <Menu.Item
@@ -403,7 +392,7 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
                   freeze(index + 1);
                 }}
               >
-                Freeze up to this column
+                Freeze to here
               </Menu.Item>
             )}
             {frozenAsked > 0 && (

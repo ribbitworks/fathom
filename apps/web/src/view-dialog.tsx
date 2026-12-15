@@ -132,7 +132,7 @@ export function ViewDialog({
         />
         {canSaveShared && (
           <Checkbox
-            label="Share with everyone who sees this page"
+            label="Share"
             checked={scope === "shared"}
             onChange={(event) => {
               setScope(event.currentTarget.checked ? "shared" : "personal");

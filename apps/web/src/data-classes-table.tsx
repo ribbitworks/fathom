@@ -91,7 +91,7 @@ function detailRow(field: ClassifiedField, dataClasses: DataClasses): ClassRow {
     kind: "detail",
     // eslint-disable-next-line security/detect-object-injection
     visibility: dataClasses[field],
-    about: `These need it: ${uses.join(", ")}.`,
+    about: `${uses.join(", ")} need this class.`,
     uses,
     item: { kind: "detail", field },
     hasOwnClass: true,
@@ -111,8 +111,8 @@ function columnRows(field: Field, lists: readonly List[]): ClassRow[] {
       visibility,
       about:
         list === undefined
-          ? "People shows it."
-          : `People shows it. It takes its list's class, ${list.name}.`,
+          ? "People shows this column."
+          : `People shows this column, with the class of the ${list.name} list.`,
       uses: undefined,
       item: { kind: "column", field },
       hasOwnClass: field.visibility !== null,

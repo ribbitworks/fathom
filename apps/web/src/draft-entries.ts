@@ -539,7 +539,7 @@ const settingsNodes = (settings: PlanningSettingsShown | undefined) =>
   settings === undefined ? [] : [planningSettingsNode(settings)];
 
 const nothingLeftInTeamDraft: Phrase = [
-  "Nothing is left to change, since the people it named have left",
+  "Nothing is left to change, since everyone this draft named has left",
 ];
 
 // Every draft of a feature team, as entries, naming leads from its names and the org chart.

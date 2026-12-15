@@ -326,7 +326,8 @@ describe("drafts of columns", () => {
       await userEvent.click(header("Role on team"));
       const menu = await screen.findByRole("menu");
       expect(
-        within(menu).queryByRole("menuitem", { name: "Approve…" }) !== null,
+        within(menu).queryByRole("menuitem", { name: "Approve draft…" }) !==
+          null,
       ).toBe(offered);
     },
   );
@@ -397,7 +398,7 @@ describe("drafts of columns", () => {
         ),
       ),
     ).toBeDefined();
-    for (const asking of ["Approve…", "Reject…"]) {
+    for (const asking of ["Approve draft…", "Reject draft…"]) {
       await userEvent.click(header("Role on team"));
       await userEvent.click(
         within(await screen.findByRole("menu")).getByRole("menuitem", {
@@ -493,7 +494,7 @@ describe("drafts of columns", () => {
       }),
     );
     const column = await screen.findByRole("menu");
-    expect(turnedOffItem(column, "Approve…", note)).toBeDefined();
+    expect(turnedOffItem(column, "Approve draft…", note)).toBeDefined();
   });
 
   it("leaves out people and columns drafted to be removed with Drafts applied", async () => {

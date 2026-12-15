@@ -64,9 +64,9 @@ test("asks before discarding a submitted draft, then takes it away at once, with
       name: `Discard the draft of ${renamed}?`,
     });
 
-    // When Discard draft… is chosen, Then it asks, offering Undo, so its line says nothing more
+    // When Discard draft… is chosen, Then it asks, offering Undo, so it has no line under its title
     await chooseDiscard();
-    await expect(question).toContainText("The draft is discarded.");
+    await expect(question).toBeVisible();
     await expect(question).not.toContainText("This cannot be undone.");
 
     // When Cancel is chosen, and then Esc, Then the draft stays and nothing is sent

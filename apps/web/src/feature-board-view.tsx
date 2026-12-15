@@ -46,7 +46,7 @@ import {
 } from "./status-mark.tsx";
 import { wasWords } from "./draft-marks.ts";
 import { byGroupRank, type OtherPlace, type RowGroups } from "./row-groups.ts";
-import { formatDay } from "./day-formats.ts";
+import { formatDayRange } from "./day-formats.ts";
 import { TeamLabels } from "./team-labels.tsx";
 import { quarterWords, TimelineStrip } from "./timeline-strip.tsx";
 
@@ -584,7 +584,7 @@ function ColumnHeader({
       </Text>
       {column.kind === "cycle" && cycle !== undefined && (
         <Text size="xs" c="dimmed">
-          {formatDay(cycle.startsOn)} to {formatDay(cycle.endsOn)}
+          {formatDayRange(cycle.startsOn, cycle.endsOn)}
         </Text>
       )}
     </div>

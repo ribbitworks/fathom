@@ -127,7 +127,7 @@ describe("the org chart", () => {
     ).toBeNull();
     expect(
       within(team).queryByRole("button", {
-        name: "Add a name for the team of Sasha Fictional",
+        name: "Name of Sasha Fictional's team",
       }),
     ).toBeNull();
     expect(within(team).queryByText("No name")).toBeNull();

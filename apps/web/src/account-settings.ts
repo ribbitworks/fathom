@@ -131,8 +131,8 @@ export function useFolds(): {
           folds: { [section]: !now.foldedSections.includes(section) },
         }),
         {
-          refused: "Fathom could not keep the sidebar's folds.",
-          unread: "Fathom could not read the sidebar's folds. Try again.",
+          refused: "Fathom could not save which sidebar sections are open.",
+          unread: "Fathom could not load the sidebar. Try again.",
         },
       );
     },
@@ -160,8 +160,8 @@ export function useMessageOrder(): {
       .newestFirst,
     choose: (newestFirst) => {
       keep(() => ({ newestFirst }), {
-        refused: "Fathom could not keep the messages' order.",
-        unread: "Fathom could not read the messages' order. Try again.",
+        refused: "Fathom could not save the message order.",
+        unread: "Fathom could not load the message order. Try again.",
       });
     },
   };

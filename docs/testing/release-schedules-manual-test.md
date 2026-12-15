@@ -215,7 +215,7 @@ Covered by [REL-32](#rel-32-a-schedules-details-follow-its-row), which reads a s
 
 - [ ] `A34D` In the side panel, select the pencil at the right of the **Name pattern** row.
   - **Expected:**
-    - A dialog titled "Change the length or names of Testing Schedule's cycles" opens.
+    - A dialog titled "Change Testing Schedule's cycles" opens.
     - It has **From the start of**, with the line "Cycles before it keep their names and dates" under its label.
   - **Notes:**
 

@@ -778,7 +778,7 @@ const files: CellKind = {
   }),
   problem: () => undefined,
   pasted: (column) => ({
-    problem: `Add files to ${column.label} in a record's details`,
+    problem: `Add files to ${column.label} in the details panel`,
   }),
   change: (key, value) => ({ files: { [key]: fileIdsIn(value) } }),
   Cell: FilesCell,

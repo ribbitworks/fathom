@@ -253,7 +253,7 @@ describe("unpublished changes to the plan's records", () => {
     expect(await subjects()).toEqual([
       `the schedule ${stream.name} Subject`,
       `the release Fictional Subject in ${stream.name} Subject`,
-      `the cycles of ${stream.name} Subject from 2027-07-01`,
+      `the cycles of ${stream.name} Subject from Jul 1, 2027`,
     ]);
   });
 

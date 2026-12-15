@@ -314,6 +314,26 @@ describe("filtering", () => {
     });
   });
 
+  it("turns the draft filter off under Live only, saying it is shown with drafts", async () => {
+    const { history } = await openAt("/people");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Draft: Drafts & Live" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Live only" }),
+    );
+    const waiting = await screen.findByRole("menuitem", {
+      name: (shown) => shown.startsWith("Waiting"),
+    });
+    expect(waiting.getAttribute("aria-disabled")).toBe("true");
+    expect(
+      document.getElementById(waiting.getAttribute("aria-describedby") ?? "")
+        ?.textContent,
+    ).toBe("Shown with drafts");
+    await userEvent.click(waiting);
+    expect(address(history)).not.toContain("filters");
+  });
+
   it("narrows a long list of choices by typing", async () => {
     await openAt("/people", {
       "GET /api/lists": () => Response.json({ lists: [manySites, roles] }),

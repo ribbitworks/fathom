@@ -569,7 +569,7 @@ describe("the records of release streams", () => {
       },
       {
         ref: { type: "cycle-pattern", id: patternId },
-        subject: "the cycles of Fictional Majors from 2027-01-01",
+        subject: "the cycles of Fictional Majors from Jan 1, 2027",
         draft: undefined,
       },
       {

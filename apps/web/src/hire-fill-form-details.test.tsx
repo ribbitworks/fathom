@@ -42,7 +42,7 @@ describe("a planned hire's details", () => {
     );
 
     expect(
-      await screen.findByRole("heading", { name: "Fill this planned hire" }),
+      await screen.findByRole("heading", { name: "Fill planned hire" }),
     ).toBeDefined();
   });
 

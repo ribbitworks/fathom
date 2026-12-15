@@ -137,8 +137,8 @@ describe("a record added or removed with its parts in the change history", () =>
     ).toEqual([
       {
         sentence:
-          "removed the private page Fictional Reading, with 2 columns and 2 rows",
-        names: ["Pages", "Title"],
+          "removed the private page Fictional Reading, with 2 columns (Pages, Title) and 2 rows",
+        names: undefined,
       },
     ]);
   });
@@ -171,8 +171,9 @@ describe("a record added or removed with its parts in the change history", () =>
       ]),
     ).toEqual([
       {
-        sentence: "added the list Fictional Sites, with 2 choices",
-        names: ["North", "South"],
+        sentence:
+          "added the list Fictional Sites, with 2 choices (North, South)",
+        names: undefined,
       },
     ]);
   });

@@ -58,15 +58,12 @@ describe("exporting the Drafts page", () => {
     // When it is exported as a CSV file
     await exportCsv();
 
-    // Then the question names both classes, each with What changes and Reason
+    // Then the question names both classes together, since both hold What changes and Reason
     const dialog = await screen.findByRole("dialog", {
       name: "Export Confidential and Personal data?",
     });
     expect(dialog.textContent).toContain(
-      "Confidential data (What changes, Reason)",
-    );
-    expect(dialog.textContent).toContain(
-      "Personal data (What changes, Reason)",
+      "This file holds Confidential and Personal data (What changes, Reason).",
     );
     expect(files).toHaveLength(0);
 

@@ -302,7 +302,7 @@ Run the test cases in order, in about 60 minutes, straight after [Feature Colour
 
 - [ ] `28BF` Select **Change class…** in the **⋯** menu at the end of the row of `Sites`.
   - **Expected:**
-    - A dialog titled "Change the class of Sites" opens.
+    - A dialog titled "Change class of Sites" opens.
     - **General** is chosen.
   - **Notes:**
 
@@ -338,14 +338,14 @@ Run the test cases in order, in about 60 minutes, straight after [Feature Colour
   - **Notes:**
 
 - [ ] `F9DB` Open the Views menu, and select **Save view…**.
-  - **Expected:** The dialog shows a checkbox, **Share with everyone who sees this page**, not ticked, below **Name**.
+  - **Expected:** The dialog shows a checkbox, **Share**, not ticked, below **Name**.
   - **Notes:**
 
 - [ ] `ADB7` Type `Fictional teams` in **Name**.
   - **Expected:** **Name** shows what was typed.
   - **Notes:**
 
-- [ ] `B76F` Tick **Share with everyone who sees this page**.
+- [ ] `B76F` Tick **Share**.
   - **Expected:** The checkbox is ticked.
   - **Notes:**
 
@@ -376,7 +376,7 @@ Run the test cases in order, in about 60 minutes, straight after [Feature Colour
 - [ ] `5B37` Select **Fill**.
   - **Expected:**
     - The details panel is headed `Fictional tide engineer`.
-    - Under **Fill this planned hire**, **New person** is selected.
+    - Under **Fill planned hire**, **New person** is selected.
     - The fields are **Name**, **ID**, **Position**, **Start** and **Reports to**.
     - **Position** reads "Software Engineer", and **Reports to** `Ada Quill`.
   - **Notes:**

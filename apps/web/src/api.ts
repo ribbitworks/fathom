@@ -10,6 +10,10 @@ import {
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import { z } from "zod";
 
+// What a failed change says when the server gave no message of its own.
+export const changeFailed =
+  "Fathom could not make this change. Try again in a moment.";
+
 const unauthorized = 401;
 const conflictStatus = 409;
 const firstServerError = 500;
@@ -33,7 +37,7 @@ export class ApiError extends Error {
     field?: string,
     body?: unknown,
   ) {
-    super(message ?? `The server answered with status ${String(status)}`);
+    super(message ?? changeFailed);
     this.status = status;
     this.code = code;
     this.serverMessage = message;

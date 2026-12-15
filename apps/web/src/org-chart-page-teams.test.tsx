@@ -158,7 +158,7 @@ describe("the org chart", () => {
     await screen.findByRole("link", { name: "Sasha Fictional" });
     expect(
       screen.queryByRole("button", {
-        name: "Add a name for the team of Robin Fictional",
+        name: "Name of Robin Fictional's team",
       }),
     ).toBeNull();
     await userEvent.click(
@@ -202,7 +202,7 @@ describe("the org chart", () => {
     expect(within(panel).getByText("Led by Sasha Fictional")).toBeDefined();
     expect(
       within(panel).getByRole("button", {
-        name: "Add a name for the team of Robin Fictional",
+        name: "Name of Robin Fictional's team",
       }).textContent,
     ).toBe("Add a name");
   });
@@ -481,7 +481,7 @@ describe("the org chart", () => {
     const panel = await screen.findByRole("dialog", { name: "Teams" });
     await userEvent.click(
       within(panel).getByRole("button", {
-        name: "Add a name for the team of Robin Fictional",
+        name: "Name of Robin Fictional's team",
       }),
     );
     const field = await screen.findByRole<HTMLInputElement>("textbox", {

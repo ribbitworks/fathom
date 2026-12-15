@@ -72,7 +72,7 @@ To run the test again, start again from Restore the Seed Data.
   - **Notes:**
 
 - [ ] `A150` Point at the strip of 'Harbor 2 LTS'.
-  - **Expected:** Its tip starts with its name, its cycles and the day it ships, such as "Harbor 2 LTS: 26.3 to 26.4, ships 2026-12-31."
+  - **Expected:** Its tip starts with its name, its cycles and the day it ships, such as "Harbor 2 LTS: 26.3 to 26.4, ships Dec 31, 2026."
   - **Notes:**
 
 - [ ] `A8FF` Read the name 'Patches' on the left of the timeline.

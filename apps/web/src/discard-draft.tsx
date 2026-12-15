@@ -16,6 +16,7 @@ import { tableCellOrHeading } from "./grid-row.tsx";
 import {
   type DiscardedDraft,
   discardedWords,
+  askedSubject,
   discardsPrivately,
   draftSubject,
   type AddingDraft,
@@ -147,7 +148,7 @@ export function DiscardDraftProvider({ children }: { children: ReactNode }) {
       <DiscardChangesModal
         opened={question.opened}
         returnFocus={false}
-        what={shown?.subject ?? ""}
+        what={askedSubject(shown?.subject ?? "")}
         pending={false}
         onCancel={() => {
           question.close();
@@ -159,9 +160,7 @@ export function DiscardDraftProvider({ children }: { children: ReactNode }) {
           answered(true);
         }}
       >
-        {shown?.undoable === true
-          ? "The draft is discarded."
-          : "The draft is discarded. This cannot be undone."}
+        {shown?.undoable === true ? undefined : "This cannot be undone."}
       </DiscardChangesModal>
     </DiscardDraftContext.Provider>
   );

@@ -125,14 +125,14 @@ export async function openForm() {
   await userEvent.click(
     await screen.findByRole("button", { name: "Fill Fictional Hire" }),
   );
-  await screen.findByRole("heading", { name: "Fill this planned hire" });
+  await screen.findByRole("heading", { name: "Fill planned hire" });
 }
 
 export const fillNow = () =>
   userEvent.click(
     within(
       screen
-        .getByRole("heading", { name: "Fill this planned hire" })
+        .getByRole("heading", { name: "Fill planned hire" })
         .closest("section") as HTMLElement,
     ).getByRole("button", { name: "Fill" }),
   );

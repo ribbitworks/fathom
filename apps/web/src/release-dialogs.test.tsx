@@ -444,7 +444,7 @@ describe("the dialog changing one cycle's length", () => {
     expect(screen.queryByText("Fictional Later")).not.toBeNull();
     expect(screen.queryByText("Features that move")).toBeNull();
     expect(
-      screen.queryByText("Fictional Later ships 2027-11-30."),
+      screen.queryByText("Fictional Later ships Nov 30, 2027."),
     ).not.toBeNull();
   });
 
