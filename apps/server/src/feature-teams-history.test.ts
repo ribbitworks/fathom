@@ -63,7 +63,7 @@ describe("a team a feature names", () => {
       const undone = await send(maker, "POST", `/api/undo/${changeSetId}`);
       expect(undone.statusCode).toBe(409);
       expect(errorOf(undone)).toBe(
-        `${named ? `The feature ${feature}` : "A feature"} uses this feature team, so this feature team can't be removed until ${named ? `the feature ${feature}` : "a feature"} changes.`,
+        `${named ? `The feature ${feature}` : "A feature"} uses this feature team, so this feature team can't be removed while it does.`,
       );
     },
   );

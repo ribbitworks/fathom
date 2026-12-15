@@ -194,8 +194,8 @@ export const isNamedByRecord = async (
   (await namingRecord(reader, named, ids, editor)) !== undefined;
 
 const removedWords: Record<Exclude<Referred, "choice">, string> = {
-  person: "this person",
-  "feature-team": "this feature team",
+  person: "person",
+  "feature-team": "feature team",
 };
 
 // Refuses removing people or feature teams a record names, live or in a draft as the editor sees
@@ -213,8 +213,12 @@ export async function refuseRemovingNamed(
     // The kind of record removed is one of the two named above.
     // eslint-disable-next-line security/detect-object-injection
     const removed = removedWords[named];
+    const [used, refused] =
+      ids.length > 1
+        ? [`a ${removed} here`, `that ${removed}`]
+        : [`this ${removed}`, `this ${removed}`];
     throw new ConflictError(
-      `${capitalized(subject)} uses ${removed}, so ${removed} can't be removed until ${subject} changes.`,
+      `${capitalized(subject)} uses ${used}, so ${refused} can't be removed while it does.`,
     );
   }
 }

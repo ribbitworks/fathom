@@ -8,7 +8,7 @@ import { usedByDrafts, usedTogether } from "./draft-use-refusals.ts";
 describe("what other drafts use", () => {
   it("can't be discarded, naming what they use and what to do", () => {
     expect(usedByDrafts("this choice")).toBe(
-      "Other drafts use this choice, so this choice can't be discarded until they no longer do.",
+      "Other drafts use this choice, so it can't be discarded until they no longer do.",
     );
   });
 

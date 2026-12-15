@@ -106,7 +106,7 @@ export async function discardRecordDraft(
         ),
     );
     if (usedElsewhere) {
-      throw new ConflictError(usedByDrafts("this draft"));
+      throw new ConflictError(usedByDrafts("what this draft adds"));
     }
     // Going back to the live record must keep the rules for the drafts that rely on it, such as a
     // release on the cycles a change of pattern makes.

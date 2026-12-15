@@ -72,7 +72,7 @@ export function recordToChange(
     : { record: version };
 }
 
-export const linkGone =
+const linkGone =
   "Something this links to was removed. Refresh to see the latest.";
 
 // The error a refusal to change a record is sent as.

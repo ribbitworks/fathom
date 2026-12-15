@@ -8,4 +8,4 @@ export const usedTogether =
 
 // Discarding something other drafts use, named as the refusal names it.
 export const usedByDrafts = (what: string) =>
-  `Other drafts use ${what}, so ${what} can't be discarded until they no longer do.`;
+  `Other drafts use ${what}, so it can't be discarded until they no longer do.`;
