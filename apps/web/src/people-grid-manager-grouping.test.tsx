@@ -3,7 +3,7 @@
 // Tests for grouping and breaking down the People table by manager, feature team and added columns.
 
 import type { Field, List } from "@fathom/shared";
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { countRows } from "./metrics.ts";
@@ -42,35 +42,80 @@ describe("managers and teams", () => {
     ]);
   });
 
+  const madeName = "Fictional Engineer, TBD-3";
+  const withMadeManager = [
+    person("h1", {
+      kind: "planned-hire",
+      preferredName: "",
+      employeeId: "TBD-3",
+      expected: "2027-03",
+    }),
+    person("p2", {
+      manager: { id: "h1", preferredName: madeName },
+      team: madeName,
+    }),
+    person("p3", { manager: null }),
+    person("p4", { manager: lead("p3") }),
+  ];
+  const madeLook = (element: HTMLElement) => {
+    expect(element.getAttribute("style")).toEqual(
+      expect.stringMatching(/dimmed.*italic/),
+    );
+  };
+
   it("heads a planned hire's people with its made name in grey italics, as made names are everywhere", () => {
-    const madeName = "Fictional Engineer, TBD-3";
     render(
       grid({
-        people: [
-          person("h1", {
-            kind: "planned-hire",
-            preferredName: "",
-            employeeId: "TBD-3",
-            expected: "2027-03",
-          }),
-          person("p2", { manager: { id: "h1", preferredName: "" } }),
-          person("p3", { manager: null }),
-          person("p4", { manager: lead("p3") }),
-        ],
+        people: withMadeManager,
         view: { ...emptyView, grouping: "managerId" },
       }),
     );
     const [made, named] = screen
       .getAllByRole("rowheader")
       .filter(({ textContent }) => !textContent.startsWith("No manager"));
-    expect(
-      within(made as HTMLElement)
-        .getByText(madeName)
-        .getAttribute("style"),
-    ).toContain("italic");
+    madeLook(within(made as HTMLElement).getByText(madeName));
     expect(
       within(named as HTMLElement)
         .getByText("Fictional p3")
+        .getAttribute("style") ?? "",
+    ).not.toContain("italic");
+  });
+
+  it("names a planned hire's made name in grey italics in Reports to and its picker", async () => {
+    render(grid({ people: withMadeManager }));
+    const cell = document.getElementById("cell-p2-managerId") as HTMLElement;
+    madeLook(within(cell).getByText(madeName));
+    madeLook(
+      within(document.getElementById("cell-p2-team") as HTMLElement).getByText(
+        madeName,
+      ),
+    );
+    act(() => {
+      cell.focus();
+    });
+    await userEvent.keyboard("{Enter}");
+    madeLook(
+      within(
+        await screen.findByRole("option", { name: new RegExp(`^${madeName}`) }),
+      ).getByText(madeName),
+    );
+  });
+
+  it("names a planned hire's team by its own name, not as made, once it has one", () => {
+    render(
+      grid({
+        people: withMadeManager.map((each) =>
+          each.id === "h1"
+            ? { ...each, teamName: "Fictional Crew" }
+            : each.id === "p2"
+              ? { ...each, team: "Fictional Crew" }
+              : each,
+        ),
+      }),
+    );
+    expect(
+      within(document.getElementById("cell-p2-team") as HTMLElement)
+        .getByText("Fictional Crew")
         .getAttribute("style") ?? "",
     ).not.toContain("italic");
   });

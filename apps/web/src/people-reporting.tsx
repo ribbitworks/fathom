@@ -4,7 +4,12 @@
 // may manage, and Reporting team, which follows from it.
 
 import type { Choice, List, Person } from "@fathom/shared";
-import { builtInColumnNames, leftBy, removedWhenApplied } from "@fathom/shared";
+import {
+  builtInColumnNames,
+  hasMadeName,
+  leftBy,
+  removedWhenApplied,
+} from "@fathom/shared";
 import { noLongerOffered } from "./added-columns.ts";
 import {
   ComingManager,
@@ -139,9 +144,11 @@ function makeReportingColumns(
 ): [Column, Column] {
   // People report only to people; a planned hire reports to a person or another planned hire.
   const hires = new Set(people.filter(isHire).map(({ id }) => id));
-  const madeNames = new Set(
+  const madeNames = new Set(people.filter(hasMadeName).map(({ id }) => id));
+  // A team with no name of its own is named by its manager, so by a made name too.
+  const madeTeams = new Set(
     people
-      .filter((person) => isHire(person) && person.preferredName === "")
+      .filter((person) => hasMadeName(person) && !person.teamName)
       .map(({ id }) => id),
   );
   const manager: Column = {
@@ -157,7 +164,6 @@ function makeReportingColumns(
       (hiresOnly(kind) && offeredChoice.id !== row?.id),
     emptyLabel: "No manager",
     choiceNoun: "manager",
-    choiceFilledIn: ({ id }) => madeNames.has(id),
     retiredLabel: noLongerOffered,
     value: (person) => chosen(person.manager?.id),
     live: (draft) => chosen(draft.live.managerId),
@@ -166,6 +172,7 @@ function makeReportingColumns(
   return [
     {
       ...manager,
+      choiceFilledIn: ({ id }) => madeNames.has(id),
       // A draft changing only the coming manager leaves today's as it is.
       live: (draft, person) =>
         chosen(
@@ -185,6 +192,7 @@ function makeReportingColumns(
       key: "team",
       label: builtInColumnNames.get("team") as string,
       choices: teamChoices(people),
+      choiceFilledIn: ({ id }) => madeTeams.has(id),
       emptyLabel: "No team",
       readOnly: true,
       changesWith: ["managerId"],

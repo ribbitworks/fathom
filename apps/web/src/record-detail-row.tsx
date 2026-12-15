@@ -30,7 +30,12 @@ import {
 import classes from "./record-details.module.css";
 import { recordTableClasses } from "./page-styles.ts";
 import { roundedUpTo } from "@fathom/shared";
-import { isEmpty, neverEmpty, shownInView } from "./grid-columns.tsx";
+import {
+  holdsMadeName,
+  isEmpty,
+  neverEmpty,
+  shownInView,
+} from "./grid-columns.tsx";
 import {
   type Renaming,
   renamedValue,
@@ -67,6 +72,7 @@ type DetailColumn = Pick<
   | "required"
   | "emptyLabel"
   | "choiceColour"
+  | "choiceFilledIn"
 >;
 
 // A row of text that is no table's column, such as a form's field drawn as a row.
@@ -166,7 +172,9 @@ function Value({
   if (words === "") return none;
   return (
     // Inherits the row's weight, so a value a draft changes is semibold, as in its table's cell.
-    <Text inherit>{words}</Text>
+    <Text inherit>
+      {holdsMadeName(column, value) ? <FilledIn>{words}</FilledIn> : words}
+    </Text>
   );
 }
 

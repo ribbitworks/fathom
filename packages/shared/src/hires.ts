@@ -53,14 +53,16 @@ export const positionLabel = (
     .find(({ builtIn }) => builtIn === "positions")
     ?.choices.find(({ id }) => id === positionId)?.label;
 
+// Whether People calls a row by a name Fathom makes: a planned hire with no name of its own.
+export const hasMadeName = (row: Pick<Person, "kind" | "preferredName">) =>
+  row.kind === "planned-hire" && row.preferredName === "";
+
 // What People calls a row: a person by their preferred name, and a planned hire as it is called.
 export function rowCalled(
   row: Pick<Person, "kind" | "preferredName" | "employeeId" | "positionId">,
   lists: readonly List[],
 ): string {
-  if (row.kind !== "planned-hire" || row.preferredName !== "") {
-    return row.preferredName;
-  }
+  if (!hasMadeName(row)) return row.preferredName;
   return hireCalled(null, row.employeeId, positionLabel(lists, row.positionId));
 }
 

@@ -180,6 +180,7 @@ export {
   hireSchema,
   hiresSchema,
   type HiringMeaning,
+  hasMadeName,
   hireCalled,
   hiringMeaningSchema,
   positionLabel,
