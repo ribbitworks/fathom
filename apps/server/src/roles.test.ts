@@ -414,8 +414,7 @@ describe("changing a role someone else has changed", () => {
     });
     expect(stale.statusCode).toBe(409);
     expect(stale.json()).toEqual({
-      error:
-        "Someone else changed this role after it was opened; close it and open it again",
+      error: "Someone else changed this role since it opened. Open it again.",
     });
     expect((await roleNamed(role.name)).permissions).toEqual([
       "plan:view",
@@ -471,7 +470,7 @@ describe("keeping Fathom manageable", () => {
       });
       expect(response.statusCode).toBe(409);
       expect(response.json()).toEqual({
-        error: "Some active account must keep Edit Administration",
+        error: "Some active account must keep Edit Administration.",
       });
       expect((await roleNamed("Administrator")).permissions).toEqual(
         administrator.permissions,

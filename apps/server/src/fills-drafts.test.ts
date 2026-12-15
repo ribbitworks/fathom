@@ -173,7 +173,7 @@ describe("a fill's draft", () => {
     // Then it is refused, and the private change to the hire stays the editor's alone
     expect([response.statusCode, errorOf(response)]).toEqual([
       409,
-      "This discard changes others in its fill you have private changes to; submit or discard those first",
+      "Other drafts in this fill have private changes. Submit or discard those first.",
     ]);
     expect((await hireOf(id))?.targetDate).toBe(targetDate);
     await ok(await send(editor, "POST", "/api/unpublished/discard"));
@@ -285,7 +285,7 @@ describe("a fill's draft", () => {
 
     expect(response.statusCode).toBe(403);
     expect(errorOf(response)).toBe(
-      "This draft is part of filling a planned hire, which this role can't change",
+      "This draft is part of filling a planned hire, which this role can't change.",
     );
   });
 
@@ -311,7 +311,7 @@ describe("a fill's draft", () => {
 
     expect(response.statusCode).toBe(403);
     expect(errorOf(response)).toBe(
-      "This draft is part of filling a planned hire, which this role can't change",
+      "This draft is part of filling a planned hire, which this role can't change.",
     );
   });
 
@@ -330,7 +330,7 @@ describe("a fill's draft", () => {
 
     expect(response.statusCode).toBe(403);
     expect(errorOf(response)).toBe(
-      "This draft is part of filling a planned hire, which this role can't decide",
+      "This draft is part of filling a planned hire, which this role can't decide.",
     );
     expect((await liveHire(id))?.filledBy).toBeNull();
   });
@@ -441,7 +441,7 @@ describe("a fill's draft", () => {
 
     expect(response.statusCode).toBe(403);
     expect(errorOf(response)).toBe(
-      "A fill names who fills the hire, so an Approver who sees start and end dates must decide it",
+      "Filling a planned hire names who fills it, so an Approver who sees start and end dates must decide this.",
     );
     expect((await liveHire(id))?.filledBy).toBeNull();
   });
@@ -592,7 +592,7 @@ describe("a fill and other users' changes", () => {
     for (const response of [approving, rejecting]) {
       expect(response.statusCode).toBe(403);
       expect(errorOf(response)).toBe(
-        "This draft is part of filling a planned hire, which this role can't decide",
+        "This draft is part of filling a planned hire, which this role can't decide.",
       );
     }
   });
@@ -612,7 +612,7 @@ describe("a hire with a rejected draft", () => {
 
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      "This planned hire has a rejected draft; discard it or send it for approval again before filling it",
+      "This planned hire has a rejected draft. Discard it or send it again first.",
     );
     await ok(await send(editor, "DELETE", `/api/planned-hires/${id}/draft`));
     expect((await fill(id, newPerson())).statusCode).toBe(200);

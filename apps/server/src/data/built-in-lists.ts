@@ -8,8 +8,8 @@ import {
   type BuiltInList,
   builtInListUses,
   type HiringMeaning,
+  listNeeds,
   type Meaning,
-  meaningName,
   meaningsOf,
 } from "@fathom/shared";
 import { and, asc, eq } from "drizzle-orm";
@@ -101,15 +101,27 @@ export async function firstOfferedOrRefused(
   return id;
 }
 
+// A built-in list's name, as its owners may have renamed it.
+const listNameOf = async (
+  reader: Reader,
+  key: BuiltInList,
+): Promise<string> => {
+  const [list] = await reader
+    .select({ name: lists.name })
+    .from(lists)
+    .where(eq(lists.builtIn, key));
+  return String(list?.name);
+};
+
 // The first choice offered for a meaning, in the list's order, refusing when none is.
-export const firstChoiceMeaning = (
+export const firstChoiceMeaning = async (
   reader: Reader,
   key: BuiltInList,
   meaning: HiringMeaning,
-): Promise<string> =>
-  firstOfferedOrRefused(
-    reader,
-    key,
-    meaning,
-    `No ${columnName(key)} means ${meaningName(meaning)}. Choose one for the hire.`,
+): Promise<string> => {
+  const id = await firstOffered(reader, key, meaning);
+  if (id !== undefined) return id;
+  throw new ConflictError(
+    `${listNeeds(await listNameOf(reader, key), meaning)} Add one first.`,
   );
+};

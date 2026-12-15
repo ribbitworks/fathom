@@ -5,7 +5,7 @@
 
 import { keepDatedDetails } from "./data/dated-values.ts";
 import { drafts, plannedHires } from "@fathom/db";
-import { type Person } from "@fathom/shared";
+import { named, type Person } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -126,7 +126,7 @@ describe("a hire's manager", () => {
       send(editor, "PATCH", `/api/people/${manager}`, { isManager: false });
     const refused = await unmark();
     expect(refused.statusCode).toBe(409);
-    expect(errorOf(refused)).toBe("Reassign direct reports first");
+    expect(errorOf(refused)).toBe("Reassign direct reports first.");
     await changed(id, { managerId: other });
     expect((await unmark()).statusCode).toBe(409);
     await approved({ plannedHires: [id] });
@@ -146,7 +146,7 @@ describe("a hire's manager", () => {
     const response = await approve({ plannedHires: [id] });
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      "Fictional Unmarked is not a manager yet: check Has reports on their row and have it approved first",
+      `Fictional Unmarked is not a manager yet. Turn on ${named("Has reports")} for Fictional Unmarked, and get that approved first.`,
     );
   });
 
@@ -160,7 +160,7 @@ describe("a hire's manager", () => {
     await draftHire({ managerId: manager });
     const undone = await send(editor, "POST", `/api/undo/${changeSetId}`);
     expect(undone.statusCode).toBe(409);
-    expect(errorOf(undone)).toBe("Reassign direct reports first");
+    expect(errorOf(undone)).toBe("Reassign direct reports first.");
   });
 
   it("is needed by a manager an undo puts back on a hire not yet filled", async () => {
@@ -181,7 +181,7 @@ describe("a hire's manager", () => {
     );
     expect(undone.statusCode).toBe(409);
     expect(errorOf(undone)).toBe(
-      "Fictional First Manager is not a manager yet: check Has reports on their row and have it approved first",
+      `Fictional First Manager is not a manager yet. Turn on ${named("Has reports")} for Fictional First Manager, and get that approved first.`,
     );
   });
 
@@ -231,7 +231,7 @@ describe("a planned manager", () => {
   const temporaryManager = /^Fictional Engineer, TBD-\d+$/;
   const loop =
     "That manager reports to this planned hire, directly or through others";
-  const stillReporting = "Reassign direct reports first";
+  const stillReporting = "Reassign direct reports first.";
 
   it("has planned hires report to it, named as its row is, to everyone who sees people", async () => {
     const manager = await liveHire({ isManager: true });
@@ -279,7 +279,7 @@ describe("a planned manager", () => {
     );
     expect(response.statusCode).toBe(400);
     expect(errorOf(response)).toBe(
-      `${name} is not a manager yet: check Has reports on their row and have it approved first`,
+      `${name} is not a manager yet. Turn on ${named("Has reports")} for ${name}, and get that approved first.`,
     );
     const nameless = await liveHire();
     const id = await liveHire();
@@ -440,7 +440,7 @@ describe("a planned manager", () => {
       `/api/planned-hires/${manager}`,
     );
     expect(response.statusCode).toBe(409);
-    expect(errorOf(response)).toBe("Reassign direct reports first");
+    expect(errorOf(response)).toBe("Reassign direct reports first.");
   });
 
   it("keeps its mark when undoing a change would clear it while a hire reports to it", async () => {

@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import {
   choiceNamed,
   keptOf,
+  listNeeds,
   meaningName,
   meaningSchema,
   meaningsOf,
@@ -121,5 +122,17 @@ describe("finding a choice by name", () => {
     expect(choiceNamed(choices, "Ines Fictional")).toEqual({
       match: "several",
     });
+  });
+});
+
+describe("what a built-in list lacks", () => {
+  it("names the meaning it needs a choice for", () => {
+    expect(listNeeds("Hiring states", "proposed")).toBe(
+      "Hiring states needs a choice that means Proposed.",
+    );
+  });
+
+  it("needs any choice where no meaning is kept", () => {
+    expect(listNeeds("Positions", "any")).toBe("Positions needs a choice.");
   });
 });

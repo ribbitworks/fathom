@@ -327,7 +327,7 @@ describe("the reason for removing a feature from a proposal", () => {
     });
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      "No draft removes this feature from the proposal, so it has no reason to change",
+      "This feature isn't drafted to be removed from the proposal, so it needs no reason.",
     );
   });
 

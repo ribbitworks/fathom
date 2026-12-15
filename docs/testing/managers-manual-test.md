@@ -200,7 +200,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `61BE` Click once in the row's **Has reports** cell.
   - **Expected:**
-    - A notification says "Reassign direct reports first".
+    - A notification says "Reassign direct reports first.".
     - The box stays checked.
     - The row has no dot.
   - **Notes:**

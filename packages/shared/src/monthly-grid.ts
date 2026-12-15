@@ -3,6 +3,7 @@
 // The months a monthly grid shows, as a reader asks for them and as they are listed.
 
 import { z } from "zod";
+import { lastBeforeFirst } from "./allocations.ts";
 import { addToMonth } from "./cycles.ts";
 import { monthNumber, monthSchema } from "./days.ts";
 
@@ -20,14 +21,14 @@ export const monthsBetween = (from: string, to: string): string[] =>
 
 export const monthRangeQuerySchema = z
   .object({ from: monthSchema, to: monthSchema })
-  .refine(({ from, to }) => from <= to, "The first month comes before the last")
+  .refine(({ from, to }) => from <= to, lastBeforeFirst)
   .refine(
     ({ from, to }) => from >= earliestGridMonth && to <= latestGridMonth,
-    `A grid shows months from ${earliestGridMonth} to ${latestGridMonth}`,
+    `A grid shows months from ${earliestGridMonth} to ${latestGridMonth}.`,
   )
   .refine(
     ({ from, to }) => monthNumber(to) - monthNumber(from) < mostGridMonths,
-    `A grid shows at most ${String(mostGridMonths)} months`,
+    `A grid shows at most ${String(mostGridMonths)} months.`,
   );
 
 export type MonthRange = z.infer<typeof monthRangeQuerySchema>;

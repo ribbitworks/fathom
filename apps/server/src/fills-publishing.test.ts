@@ -220,7 +220,7 @@ describe("publishing a fill", () => {
     const response = await publishKeeping(publishing(editor), "mine");
 
     expect(response.statusCode, response.body).toBe(409);
-    expect(errorOf(response)).toContain("This planned hire is already filled");
+    expect(errorOf(response)).toContain("This planned hire is already filled.");
     await ok(await send(editor, "POST", "/api/unpublished/discard"));
   });
 

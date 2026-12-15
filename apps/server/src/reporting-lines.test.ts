@@ -175,7 +175,7 @@ describe("a reporting line", () => {
     });
     expect(response.statusCode, response.body).toBe(400);
     expect(response.json<{ error: string }>().error).toMatch(
-      /is not employed on 2024-02-01/,
+      /is not employed on Feb 1, 2024\./,
     );
   });
 
@@ -239,7 +239,7 @@ describe("a reporting line", () => {
 
     expect(refused.statusCode, refused.body).toBe(409);
     expect(refused.json<{ error: string }>().error).toMatch(
-      /: That manager reports to this person, directly or through others$/,
+      /: That manager reports to this person, directly or through others\.$/,
     );
     await test.request(cookie, "POST", "/api/unpublished/discard");
   });
@@ -494,7 +494,7 @@ describe("a reporting line", () => {
     // Then only the user whose draft names them is refused
     expect(own.statusCode, own.body).toBe(409);
     expect(own.json<{ error: string }>().error).toBe(
-      "People report, have reported, or are drafted to report to this person, so they cannot be removed",
+      "This person can't be removed while anyone reports, has reported, or is drafted to report to them.",
     );
     expect(removed.statusCode, removed.body).toBe(200);
     await test.request(other.cookie, "POST", "/api/unpublished/discard");

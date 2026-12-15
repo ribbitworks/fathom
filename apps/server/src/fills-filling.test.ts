@@ -389,7 +389,7 @@ describe("filling a planned hire with someone already in Fathom", () => {
     const response = await fill(await hire(), existing(starter));
 
     expect(response.statusCode).toBe(409);
-    expect(errorOf(response)).toMatch(/hasn't started it yet/u);
+    expect(errorOf(response)).toMatch(/hasn't started yet\./u);
   });
 
   it("lets someone who has started fill another hire", async () => {
@@ -412,7 +412,7 @@ describe("the hires that can be filled", () => {
 
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      "This planned hire's headcount isn't approved yet; move it to an approved state before filling it",
+      "This planned hire isn't approved yet. Move it to an approved state first.",
     );
   });
 
@@ -433,7 +433,7 @@ describe("the hires that can be filled", () => {
     const response = await fill(id, newPerson());
 
     expect(response.statusCode).toBe(409);
-    expect(errorOf(response)).toBe("This planned hire is already filled");
+    expect(errorOf(response)).toBe("This planned hire is already filled.");
   });
 
   it("refuses one only drafted to be added", async () => {
@@ -448,7 +448,7 @@ describe("the hires that can be filled", () => {
 
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      "This planned hire is only drafted to be added; approve it before filling it",
+      "This planned hire is only drafted to be added. Approve it before filling it.",
     );
   });
 

@@ -289,7 +289,7 @@ describe("who may record an export", () => {
     const response = await exported(reader.cookie, [name, start]);
     expect(response.statusCode).toBe(403);
     expect(response.json()).toEqual({
-      error: "This file holds Personal data, which this role can't see",
+      error: "This file holds Personal data, which this role can't see.",
     });
     expect(await exportsBy(reader.id)).toEqual([]);
   });
@@ -308,7 +308,7 @@ describe("who may record an export", () => {
     // Then the export is refused for its Confidential data
     expect(response.statusCode).toBe(403);
     expect(response.json()).toEqual({
-      error: "This file holds Confidential data, which this role can't see",
+      error: "This file holds Confidential data, which this role can't see.",
     });
     expect(await exportsBy(reader.id)).toEqual([]);
   });

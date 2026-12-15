@@ -4,6 +4,7 @@
 // reports mark someone needs before anyone reports to them, and team names and who sees what of
 // them.
 
+import { named } from "@fathom/shared";
 import { teams } from "@fathom/db";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -30,8 +31,8 @@ afterAll(closeOrgChartTests);
 
 describe("the Has reports mark", () => {
   const notMarked = (name: string) =>
-    `${name} is not a manager yet: check Has reports on their row and have it approved first`;
-  const stillReporting = "Reassign direct reports first";
+    `${name} is not a manager yet. Turn on ${named("Has reports")} for ${name}, and get that approved first.`;
+  const stillReporting = "Reassign direct reports first.";
   const nameOf = async (id: string) =>
     String((await readPerson(id))?.preferredName);
 

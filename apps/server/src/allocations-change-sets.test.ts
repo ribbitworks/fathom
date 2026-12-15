@@ -88,7 +88,7 @@ describe("allocations changed together", () => {
     ]);
     expect([response.statusCode, errorOf(response)]).toEqual([
       400,
-      "Each allocation can change only once in a save",
+      "Each allocation can change only once in a save.",
     ]);
     expect(await allocationOf({ personId }, featureId)).toBeUndefined();
   });

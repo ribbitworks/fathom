@@ -222,13 +222,13 @@ export async function withFills(
           fillSight(actor.dataClasses, { names, carries: false }),
           kinds,
         ).length > 0
-          ? "A fill names who fills the hire, so an Approver who sees start and end dates must decide it"
-          : "This draft is part of filling a planned hire, which this role can't decide",
+          ? "Filling a planned hire names who fills it, so an Approver who sees start and end dates must decide this."
+          : "This draft is part of filling a planned hire, which this role can't decide.",
       );
     }
     if ((await carriesLeads(reader, fill.hireId, today)) && !decidesAll(true)) {
       throw new ForbiddenError(
-        "This fill moves the planned hire's feature teams to its person, so an Approver who sees feature teams and Personal details must decide it",
+        "Filling this planned hire moves its feature teams too, so an Approver who sees feature teams and Personal details must decide this.",
       );
     }
     for (const id of fill.people) people.add(id);
@@ -504,7 +504,7 @@ async function fillOf(
 function requireFillRights(actor: Actor): void {
   if (!editsHires(actor)) {
     throw new ForbiddenError(
-      "This draft is part of filling a planned hire, which this role can't change",
+      "This draft is part of filling a planned hire, which this role can't change.",
     );
   }
 }
@@ -564,7 +564,7 @@ async function refuseOwnChangesAlong(
     .limit(1);
   if (held !== undefined) {
     throw new ConflictError(
-      "This discard changes others in its fill you have private changes to; submit or discard those first",
+      "Other drafts in this fill have private changes. Submit or discard those first.",
     );
   }
 }

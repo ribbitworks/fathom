@@ -9,6 +9,7 @@ import {
   type AllocationMonths,
   allocationPercentages,
   changedSpans,
+  lastBeforeFirst,
   withChange,
 } from "@fathom/shared";
 import { formatMonth } from "./day-formats.ts";
@@ -104,7 +105,6 @@ export function workOptions({
 
 // The words the form's fields are refused with.
 export const workNeeded = "Work needed";
-export const lastBeforeFirst = "Choose a last month from the first month on";
 
 // The form's rows, drawn as every New form's are, each field open beside its label, naming its
 // own problem under it.

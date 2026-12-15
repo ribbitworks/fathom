@@ -7,9 +7,14 @@
 import { fieldOfValue } from "@fathom/db";
 import {
   askedColumnIds,
+  builtInFieldNames,
+  changesNotBefore,
   changesValuesOn,
   type ClassAccess,
   columnOfComing,
+  named,
+  notAfterEnd,
+  notBeforeStart,
   type PersonChange,
 } from "@fathom/shared";
 import { BadRequestError } from "../errors.ts";
@@ -97,10 +102,13 @@ export function datedDays(
     added,
     current = new Map(),
     dated = datedDayFields,
+    columns = [],
   }: {
     start: string | null;
     end: string | null;
     added: boolean;
+    // The columns whose values change over time, which a refusal names.
+    columns?: readonly Pick<ColumnInfo, "id" | "name">[];
     // The day each detail in force today took effect from.
     current?: ReadonlyMap<string, string | null>;
     // The fields that change over time, with their day fields.
@@ -115,7 +123,7 @@ export function datedDays(
     const day = change[dayField];
     if (change[field] === undefined) {
       if (day !== undefined) {
-        throw new BadRequestError("A day comes only with the change it dates");
+        throw new BadRequestError("A day comes only with the change it dates.");
       }
       continue;
     }
@@ -125,32 +133,28 @@ export function datedDays(
     }
     if (added) {
       throw new BadRequestError(
-        "Someone not yet added takes their values from their start",
+        "Changes to someone not yet added take effect on their start date.",
       );
     }
+    const name = named(
+      builtInFieldNames.get(field) ??
+        columns.find(({ id }) => valueField(id) === field)?.name,
+    );
     if (!changesValuesOn(actor, day, today)) {
       throw new BadRequestError(
-        day > today
-          ? "This role can't plan this change on a later day"
-          : "This role can't make this change on an earlier day",
+        `This role can't change ${name} on ${day > today ? "a later" : "an earlier"} day.`,
       );
     }
     // A change takes the place of the value in force today, never one before it, as a line's does.
     const currentFrom = current.get(field);
     if (typeof currentFrom === "string" && day < currentFrom) {
-      throw new BadRequestError(
-        `This value has been in force since ${currentFrom}. Choose a day from then`,
-      );
+      throw new BadRequestError(changesNotBefore(name, currentFrom));
     }
     if (start !== null && day < start) {
-      throw new BadRequestError(
-        `This person starts on ${start}. Choose a day from then`,
-      );
+      throw new BadRequestError(notBeforeStart(start));
     }
     if (end !== null && day > end) {
-      throw new BadRequestError(
-        `This person's end date is ${end}. Choose a day by then`,
-      );
+      throw new BadRequestError(notAfterEnd(end));
     }
     days[dayField] = day;
     /* eslint-enable security/detect-object-injection */

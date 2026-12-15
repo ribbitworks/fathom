@@ -159,8 +159,8 @@ export async function checkState(
   if (meaning !== meaningOn(person, today)) {
     throw new BadRequestError(
       meaning === "left"
-        ? "A Left state is for someone whose end date has passed"
-        : "This person has left, so choose a state meaning Left",
+        ? "A Left state is for someone whose end date has passed."
+        : "This person has left, so choose a state that means Left.",
     );
   }
 }

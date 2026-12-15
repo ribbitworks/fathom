@@ -408,7 +408,7 @@ describe("changing a feature team", () => {
   it("answers a team that does not exist as not found", async () => {
     const response = await change(randomUUID(), { leadId: null });
     expect(response.statusCode).toBe(404);
-    expect(errorOf(response)).toBe("There is no such feature team");
+    expect(errorOf(response)).toBe("There is no such feature team.");
   });
 
   it("is refused for a team its draft removes", async () => {
@@ -642,7 +642,7 @@ describe("a team's colour", () => {
     const response = await colour(id, "teal");
     expect(response.statusCode).toBe(404);
     expect(errorOf(response)).toBe(
-      "Only an approved feature team can have a colour",
+      "Only an approved feature team can have a colour.",
     );
   });
 });

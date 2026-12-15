@@ -250,7 +250,7 @@ function inStreamRecord(
 ): Recorded {
   const record = changeableRecord(state, type, id);
   if (record.streamId !== streamId) {
-    throw new NotFoundError("There is no such record in this schedule");
+    throw new NotFoundError("That isn't on this schedule.");
   }
   return record;
 }

@@ -4,7 +4,12 @@
 // PostgreSQL server: planned for a later day, taken back, dated from an earlier day, and refused.
 
 import { accessHistory, datedValues } from "@fathom/db";
-import { type Person, startingRoles } from "@fathom/shared";
+import {
+  changesNotBefore,
+  named,
+  type Person,
+  startingRoles,
+} from "@fathom/shared";
 import { and, eq, isNotNull } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -315,7 +320,7 @@ describe("a change of Position from another day", () => {
       positionFrom: later,
     });
     expect(errorOf(afterEnd)).toBe(
-      "This person's end date is 2026-08-31. Choose a day by then",
+      "Changes to this person cannot be made after Aug 31, 2026, their end date.",
     );
     const reader = await test.signedIn([
       "people:view",
@@ -332,9 +337,9 @@ describe("a change of Position from another day", () => {
     expect(
       [alone, beforeStart, unplanned].map((one) => one.statusCode),
     ).toEqual([400, 400, 400]);
-    expect(errorOf(alone)).toBe("A day comes only with the change it dates");
+    expect(errorOf(alone)).toBe("A day comes only with the change it dates.");
     expect(errorOf(unplanned)).toBe(
-      "This role can't plan this change on a later day",
+      `This role can't change ${named("Has reports")} on a later day.`,
     );
     const undating = await test.signedIn([
       "people:view",
@@ -347,7 +352,7 @@ describe("a change of Position from another day", () => {
       undating.cookie,
     );
     expect(errorOf(earlierChange)).toBe(
-      "This role can't make this change on an earlier day",
+      `This role can't change ${named("Position")} on an earlier day.`,
     );
   });
 });
@@ -443,7 +448,7 @@ describe("a drafted Position from another day, after the reviews", () => {
       positionFrom: "2026-02-02",
     });
     expect(errorOf(beforeCurrent)).toBe(
-      `This value has been in force since ${earlier}. Choose a day from then`,
+      changesNotBefore(named("Position"), earlier),
     );
     const added = await test.request(cookie, "POST", "/api/people", {
       people: [
@@ -461,7 +466,7 @@ describe("a drafted Position from another day, after the reviews", () => {
       positionFrom: later,
     });
     expect(errorOf(dated)).toBe(
-      "Someone not yet added takes their values from their start",
+      "Changes to someone not yet added take effect on their start date.",
     );
   });
 });

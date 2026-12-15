@@ -315,7 +315,7 @@ describe("values in People's columns", () => {
     const response = await approve({ plannedHires: [id] });
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      "A planned hire's draft no longer fits the columns; change it, then approve it",
+      "A planned hire's draft no longer fits the columns. Change it, then approve it.",
     );
   });
 });

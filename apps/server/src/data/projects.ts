@@ -551,7 +551,7 @@ export async function changeFeatureProjects(
 ): Promise<Saved<PlanRecords>> {
   return changingPlan(database, maker, async (transaction, state) => {
     if (shownVersion(state, "feature", featureId) === undefined) {
-      throw new NotFoundError("There is no such feature");
+      throw new NotFoundError("There is no such feature.");
     }
     const wanted = Object.entries(featureNamerKeys).flatMap(([kind, key]) => {
       const type = kind as keyof typeof featureNamerKeys;
@@ -571,7 +571,7 @@ export async function changeFeatureProjects(
           versionOf(state, type, id) === undefined
         ) {
           throw new ConflictError(
-            `The ${type} ${String(shownVersion(state, type, id)?.name)} is drafted to be removed, so it can't be changed`,
+            `The ${type} ${String(shownVersion(state, type, id)?.name)} is drafted to be removed, so it can't be changed.`,
           );
         }
         const record = changeableRecord(state, type, id);
@@ -610,7 +610,7 @@ export async function changeRemovalReason(
       linkedIds(proposal, "featureIds").includes(featureId)
     ) {
       throw new ConflictError(
-        "No draft removes this feature from the proposal, so it has no reason to change",
+        "This feature isn't drafted to be removed from the proposal, so it needs no reason.",
       );
     }
     return saveRecordDraft(transaction, maker, state, "proposal", proposalId, {
@@ -632,7 +632,7 @@ function projectMilestone(
 ): Recorded {
   const milestone = changeableRecord(state, "milestone", id);
   if (milestone.projectId !== projectId) {
-    throw new NotFoundError("There is no such milestone in this project");
+    throw new NotFoundError("There is no such milestone in this project.");
   }
   return milestone;
 }

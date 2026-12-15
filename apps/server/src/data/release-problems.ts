@@ -94,7 +94,7 @@ export function releaseProblem(
         (other) => pattern.startsOn < other.startsOn,
       );
       if (!earliest && !patternStartFits(others, pattern.startsOn)) {
-        return "Cycles can change only from the start of one of the schedule's cycles";
+        return "Cycles can change only from a day a cycle starts.";
       }
     }
     const found = streamReleases(state, streamId);
@@ -133,7 +133,7 @@ export function releaseProblem(
         );
         if (clash !== undefined) {
           return worded(
-            `The release ${String(clash.release.name)} already includes some of those cycles`,
+            `The release ${String(clash.release.name)} already includes some of those cycles.`,
             unnamedOffCycles,
           );
         }

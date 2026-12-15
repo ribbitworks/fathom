@@ -114,7 +114,7 @@ describe("the days a line can't start on", () => {
       {},
       "2026-07-01",
       false,
-      "This role can't plan a change of manager on a later day",
+      "This role can't plan a change of manager on a later day.",
     ],
     [
       "a later day, for a role that may plan",
@@ -135,7 +135,7 @@ describe("the days a line can't start on", () => {
       { endDate: "2026-08-31" },
       "2026-09-01",
       true,
-      "This person's end date is 2026-08-31. Choose a day by then",
+      "Changes to this person cannot be made after Aug 31, 2026, their end date.",
     ],
     [
       "the day the person leaves",

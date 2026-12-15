@@ -63,7 +63,7 @@ import { refuseRemovingNamed } from "./records.ts";
 import { readToday } from "./settings.ts";
 import { setColourOf } from "./colours.ts";
 
-const noTeam = "There is no such feature team";
+const noTeam = "There is no such feature team.";
 
 // A team's fields as drafts and the change history hold them: its name, lead, and the day a draft's
 // change of lead takes effect, under the new lead, or the old one if none replaces them, when given.
@@ -301,7 +301,7 @@ type DraftedTeamNow = Awaited<ReturnType<typeof draftedTeam>>;
 export function teamToChange({ team }: DraftedTeamNow): Recorded {
   if (team === undefined) {
     throw new ConflictError(
-      "This feature team's draft removes it; discard the draft to change it",
+      "This feature team is drafted to be removed. Discard that draft to change the team.",
     );
   }
   return team;
@@ -462,7 +462,7 @@ export async function discardFeatureTeamDraft(
       today,
     );
     if (draft === undefined) {
-      throw new NotFoundError("This feature team has no draft");
+      throw new NotFoundError("This feature team has no draft.");
     }
     await refuseDiscardingOthers(transaction, actor, recordType, id);
     const left = seesField(actor, "featureTeamDates")
@@ -540,6 +540,6 @@ export async function setFeatureTeamColour(
     { table: featureTeams, key: featureTeams.id },
     id,
     colour,
-    "Only an approved feature team can have a colour",
+    "Only an approved feature team can have a colour.",
   );
 }
