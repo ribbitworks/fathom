@@ -41,7 +41,7 @@ import { focusSoon } from "./focus.ts";
 import { besideOnTimeline } from "./timeline-row-name.tsx";
 import { focusRecordCell } from "./grid-row.tsx";
 import { panelMenuId } from "./panel-menu.tsx";
-import { discardWords, discardRemoves } from "./draft-marks.ts";
+import { discardWords, discardRemoves, inSentence } from "./draft-marks.ts";
 import { removingColour } from "./theme.ts";
 
 // A table's own item in a record's menu, by its words and what it does to the record, given where
@@ -55,12 +55,12 @@ interface OwnItemLook {
   takesAway?: boolean | undefined;
 }
 
-// A column's name inside a menu item's words: as typed for a column someone added, and in the menu's
-// sentence case for one Fathom names, such as Open link beside Copy link.
-const inMenuWords = ({ field, label }: Pick<Column<GridRecord>, "field" | "label">) =>
-  field !== undefined
-    ? label
-    : `${label.charAt(0).toLocaleLowerCase()}${label.slice(1)}`;
+// A column Fathom names reads in the menu's sentence case; one someone added keeps its typed name.
+const inMenuWords = ({
+  field,
+  label,
+}: Pick<Column<GridRecord>, "field" | "label">) =>
+  field === undefined ? inSentence(label) : label;
 
 function menuItem<Rec extends GridRecord>(
   label: string,
