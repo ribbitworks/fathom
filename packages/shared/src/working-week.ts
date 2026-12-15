@@ -5,6 +5,7 @@
 
 import { z } from "zod";
 import { addDays, daysBetween, daysInWeek, parseDay } from "./cycles.ts";
+import { eachOnce } from "./words.ts";
 
 // Days of the week as the settings keep them, Monday first, whatever day a week starts on.
 export const weekdays = {
@@ -59,7 +60,7 @@ export const workingDaysSchema = z
   .array(weekdayIn(workingWeekNames.workingDays))
   .min(1, { error: workingDayNeeded })
   .refine((days) => new Set(days).size === days.length, {
-    error: `${workingWeekNames.workingDays}: name each day once`,
+    error: `${workingWeekNames.workingDays}: ${eachOnce("day")}`,
   });
 
 export const startingWorkingWeek = {

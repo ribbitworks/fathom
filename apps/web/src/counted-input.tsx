@@ -5,6 +5,7 @@
 import type { TextInputProps } from "@mantine/core";
 import type { Ref } from "react";
 import { ClearableInput } from "./clearable-input.tsx";
+import { OptionalLabel } from "./optional-label.tsx";
 import { pageClasses } from "./page-styles.ts";
 
 // How close to a field's limit its count of characters appears.
@@ -66,15 +67,7 @@ export function CountedInput({
   return (
     <ClearableInput
       {...props}
-      label={
-        optional ? (
-          <>
-            {label} <span className={pageClasses.optional}>(optional)</span>
-          </>
-        ) : (
-          label
-        )
-      }
+      label={optional ? <OptionalLabel label={label} /> : label}
       value={value}
       clearLabel={`Clear ${label}`}
       onChange={(event) => {

@@ -90,13 +90,13 @@ describe("draftsRequestSchema", () => {
           ],
         }),
       ),
-    ).toBe("Choose each record once.");
+    ).toBe("Name each draft once.");
   });
 
   it("refuses the same draft twice", () => {
     const id = randomUUID();
     expect(message(draftsRequestSchema.safeParse({ choices: [id, id] }))).toBe(
-      "Choose each choice once.",
+      "Name each choice once.",
     );
   });
 });

@@ -25,7 +25,7 @@ import {
 } from "./lists.ts";
 import { CountedInput } from "./counted-input.tsx";
 import { ClassChoice } from "./move-class-dialog.tsx";
-import { pageClasses } from "./page-styles.ts";
+import { OptionalLabel } from "./optional-label.tsx";
 import { removingColour } from "./theme.ts";
 
 export function ListDialog({
@@ -125,12 +125,7 @@ export function ListDialog({
           onValue={setName}
         />
         <Textarea
-          label={
-            <>
-              Description{" "}
-              <span className={pageClasses.optional}>(optional)</span>
-            </>
-          }
+          label={<OptionalLabel label="Description" />}
           autosize
           minRows={2}
           maxRows={6}

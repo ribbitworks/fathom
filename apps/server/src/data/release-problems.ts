@@ -43,12 +43,12 @@ interface CycleRefusals {
 const cycleRefusals: Readonly<Record<OnCyclesType, CycleRefusals>> = {
   release: {
     offCycles: (name) =>
-      `The release ${name} would no longer start and end with cycles of its schedule; change it first`,
+      `The release ${name} would no longer start and end with cycles of its schedule. Change the release first.`,
     notOfStream: "Choose a first and last cycle of the release's schedule",
   },
   feature: {
     offCycles: (name) =>
-      `The feature ${name} would no longer be on cycles of its schedule; change it first`,
+      `The feature ${name} would no longer be on cycles of its schedule. Change the feature first.`,
     notOfStream: notOfFeatureStream,
   },
 };
@@ -56,7 +56,7 @@ const cycleRefusals: Readonly<Record<OnCyclesType, CycleRefusals>> = {
 // The refusal of a change of cycles, to a role that can't see releases and features, naming none
 // of them.
 const unnamedOffCycles =
-  "Work planned on these cycles would no longer fit the schedule's cycles";
+  "Work planned on these cycles would no longer fit the schedule's cycles.";
 
 // The stream a touched record belongs to, or is.
 const streamOf = ({ type, id, record }: Touched): string => {

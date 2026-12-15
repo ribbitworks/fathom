@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for a text field with an × to empty it: shown only while there is text, keeping focus in the
-// field when pressed, and beside a count of characters.
+// field when pressed, and beside a count of characters, with "(optional)" in an optional field's name.
 
 import { MantineProvider } from "@mantine/core";
 import { render, screen } from "@testing-library/react";
@@ -89,6 +89,27 @@ describe("a counted field", () => {
     // Then it is empty, with focus in it
     expect(input).toHaveProperty("value", "");
     expect(document.activeElement).toBe(input);
+  });
+
+  it("adds (optional) to an optional field's name, but not to its ×", () => {
+    render(
+      <MantineProvider theme={testTheme}>
+        <CountedInput
+          label="Text to show"
+          optional
+          maximum={40}
+          value="Wiki"
+          onValue={vi.fn()}
+        />
+      </MantineProvider>,
+    );
+
+    expect(
+      screen.getByRole("textbox", { name: "Text to show (optional)" }),
+    ).toBeDefined();
+    expect(
+      screen.getByRole("button", { name: "Clear Text to show" }),
+    ).toBeDefined();
   });
 });
 

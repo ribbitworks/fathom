@@ -1,11 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Web links: an http or https address and the text shown for it. Only web addresses are accepted,
-// so following a link can never run anything or open a file. Hosts may be names on the company's
-// own network, such as http://wiki/, or IP addresses, as well as names on the internet. An address
-// typed without its scheme, as people usually write one, such as example.com/news, is kept with
-// https:// before it, but only on a dotted name, so a word typed by mistake is refused rather than
-// taken as a host.
+// Web links: an http or https address and the text shown for it.
 
 import { z } from "zod";
 import { helpLinkOfPath, isHelpLink, isMarkdownFile } from "./help-links.ts";
