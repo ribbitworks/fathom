@@ -13,9 +13,9 @@ last_updated: "2026-12-14"
 
 Verifies that the people who build the plan pick it up once it's approved:
 
-- The Feature Lead keeps her team's feature and team current, as [Working as a Feature Lead](../../help/working-as-a-feature-lead.md) describes: the feature's team, a status, an estimate and the feature it depends on, then her team, whose members come from allocations.
-- The Engineering Manager staffs the work, as [Working as an Engineering Manager](../../help/working-as-an-engineering-manager.md) describes: a team's lead changed, and two features given their team, one of them estimated. The Engineering Manager then checks who is over or under allocated, and allocates someone who isn't to a feature from next month, which puts them on its team once approved.
-- The Engineering Director approves both roles' drafts, as [Working as an Engineering Director](../../help/working-as-an-engineering-director.md#approve-on-the-drafts-page) describes, reads the features they staffed, and compares a feature's effort with what is allocated to it.
+- The Feature Lead signs in for the first time and keeps their team's feature and team current, as [Working as a Feature Lead](../../help/working-as-a-feature-lead.md) describes: the feature's team, a status, an estimate and the feature it depends on, then their team, whose members come from allocations.
+- The Engineering Manager signs in for the first time and staffs the work, as [Working as an Engineering Manager](../../help/working-as-an-engineering-manager.md) describes: a team's lead changed, and two features given their team, one of them estimated. The Engineering Manager then checks who is over or under allocated, and allocates someone who isn't to a feature from next month, which puts them on its team once approved.
+- The Engineering Director approves both roles' drafts, as [Working as an Engineering Director](../../help/working-as-an-engineering-director.md#approve-on-the-drafts-page) describes, reads the features they staffed, sees who is on each feature on Capacity's **Features** tab, and compares a feature's effort with what is allocated to it.
 
 Nobody on a new Fathom is allocated to a feature or an activity, so every month from the current one reads **Not allocated** on Capacity's **People** tab until the Engineering Manager allocates someone, and nobody is on a feature team.
 
@@ -52,6 +52,10 @@ Run the test cases in order, in about 35 minutes, straight after [Feature Teams]
 
 ### STAFF-01: The Feature Lead Signs In for the First Time
 
+Covered by [STAFF-02](#staff-02-the-feature-lead-signs-in-and-keeps-the-teams-feature-current).
+
+### STAFF-02: The Feature Lead Signs In and Keeps the Team's Feature Current
+
 **Account:** Feature Lead, `dara.finch@fathom.test`, changed from FTEAM-05 in [Feature Teams](acceptance-feature-teams-manual-test.md); the first test case. The first step signs out the Engineering Director.
 
 **Preconditions:** [Feature Teams](acceptance-feature-teams-manual-test.md) run just before.
@@ -69,12 +73,6 @@ Run the test cases in order, in about 35 minutes, straight after [Feature Teams]
     - Fathom opens on the **Overview**.
     - The top bar's right end shows `Dara Finch`.
   - **Notes:**
-
-### STAFF-02: The Feature Lead Keeps Her Team's Feature Current
-
-**Account:** Feature Lead, `dara.finch@fathom.test`, the same as STAFF-01.
-
-**Preconditions:** STAFF-01 done.
 
 - [ ] `2C5A` Select the **Features** page in the left-hand menu.
   - **Expected:** `Fictional Gauge Alerts` reads "Planned" in **Status**, with no dot, and its **Feature team** cell shows **No feature team** in red.
@@ -98,7 +96,7 @@ Run the test cases in order, in about 35 minutes, straight after [Feature Teams]
   - **Expected:** The cell reads `Fictional Tide Tables`, with a hollow violet dot before it.
   - **Notes:**
 
-### STAFF-03: The Feature Lead Reads Her Team
+### STAFF-03: The Feature Lead Reads the Team
 
 **Account:** Feature Lead, `dara.finch@fathom.test`, the same as STAFF-02.
 
@@ -116,7 +114,7 @@ Run the test cases in order, in about 35 minutes, straight after [Feature Teams]
   - **Expected:**
     - The team panel is titled `Harbour team`.
     - **Feature lead** reads `Dara Finch`.
-    - **Members** reads "None", and has no change button, since nobody is allocated yet.
+    - **Members** reads "None", and has no change button.
   - **Notes:**
 
 - [ ] `F0B9` Run Submit.
@@ -124,6 +122,14 @@ Run the test cases in order, in about 35 minutes, straight after [Feature Teams]
   - **Notes:**
 
 ### STAFF-04: The Engineering Manager Signs In for the First Time
+
+Covered by [STAFF-06](#staff-06-the-engineering-manager-signs-in-and-changes-a-teams-lead).
+
+### STAFF-05: Someone Is Put on a Feature Team From Next Month
+
+Covered by [STAFF-09](#staff-09-someone-not-allocated-is-allocated-from-a-month).
+
+### STAFF-06: The Engineering Manager Signs In and Changes a Team's Lead
 
 **Account:** Engineering Manager, `ada.quill@fathom.test`, changed from STAFF-03. The first step signs out the Feature Lead.
 
@@ -142,16 +148,6 @@ Run the test cases in order, in about 35 minutes, straight after [Feature Teams]
     - Fathom opens on the **Overview**.
     - The top bar's right end shows `Ada Quill`.
   - **Notes:**
-
-### STAFF-05: Someone Is Put on a Feature Team From Next Month
-
-Removed: an allocation puts someone on a team, as [STAFF-09](#staff-09-someone-not-allocated-is-allocated-from-a-month) does.
-
-### STAFF-06: A Team's Lead Is Changed
-
-**Account:** Engineering Manager, `ada.quill@fathom.test`, the same as STAFF-04.
-
-**Preconditions:** STAFF-04 done.
 
 - [ ] `97AE` Select the **Org chart** page in the left-hand menu.
   - **Expected:** The chart opens.
@@ -223,7 +219,7 @@ Removed: an allocation puts someone on a team, as [STAFF-09](#staff-09-someone-n
     - No cell lists a feature.
   - **Notes:**
 
-- [ ] `8B4A` Type `Cleo` in the search box, and read the current month's cell of her row.
+- [ ] `8B4A` Type `Cleo` in the search box, and read the current month's cell in the row of `Cleo Marsh`.
   - **Expected:** The cell's only line reads "Not allocated", in bold red.
   - **Notes:**
 
@@ -244,7 +240,7 @@ Removed: an allocation puts someone on a team, as [STAFF-09](#staff-09-someone-n
 - [ ] `27E1` Press Enter.
   - **Expected:**
     - The panel closes.
-    - In her row, from next month on, each cell reads `Fictional Tide Tables` after a hollow violet dot, with "100%" at its right.
+    - In the row of `Cleo Marsh`, from next month on, each cell reads `Fictional Tide Tables` after a hollow violet dot, with "100%" at its right.
     - The current month's cell still reads "Not allocated".
     - A light green Live row is under that row.
   - **Notes:**
@@ -298,7 +294,7 @@ Covered by [CHANGE-14](acceptance-changing-the-team-over-time-manual-test.md#cha
     - **Staffed** reads "Yes" for `Fictional Tide Tables` and "No" for `Fictional Gauge Alerts`.
   - **Notes:**
 
-### STAFF-12: Effort Is Compared With What Is Allocated
+### STAFF-12: Effort Is Compared With What Is Allocated, and Who Is on Each Feature
 
 **Account:** Engineering Director, `odile.brandt@fathom.test`, the same as STAFF-11.
 
@@ -312,6 +308,20 @@ Covered by [CHANGE-14](acceptance-changing-the-team-over-time-manual-test.md#cha
   - **Expected:**
     - A heading reads `Fictional Tide Tables`, then "1 person" and "Effort 400 h".
     - **Allocated** and **Remaining** follow, each with its hours.
+  - **Notes:**
+
+- [ ] `CED9` Select the **Features** tab.
+  - **Expected:**
+    - **Features** is chosen in the page's tabs.
+    - The Group by menu's button reads **Group by**.
+  - **Notes:**
+
+- [ ] `A6AA` Select **Feature team** in the Group by menu.
+  - **Expected:**
+    - The button reads **Group by: Feature team**.
+    - The `Tide team` heading reads its count of features, such as "2 features", then "Lead Ada Quill" and a count of people.
+    - In the `Fictional Tide Tables` row, each month from next month lists `Cleo Marsh` at "100%".
+    - The current month's cell lists nobody.
   - **Notes:**
 
 **Afterwards:** Run [Feature Colours](acceptance-feature-colours-manual-test.md) next, on this installation. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).
