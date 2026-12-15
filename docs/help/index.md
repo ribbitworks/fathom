@@ -59,3 +59,15 @@ Help explains how to use each page of Fathom, and the work each role does most. 
 - [Change history](change-history.md): every change saved, who made it, and the values before and after.
 - [Access history](access-history.md): sign-ins, changes to accounts, roles and settings, and who viewed or exported private details.
 - [Mentions](mentions.md): every message that mentions you, and which are new.
+
+## Asking for a Feature
+
+Fathom has no page for asking for a feature. Ask in Fathom's issues on GitHub instead, at `github.com/ribbitworks/fathom/issues`:
+
+1. Search the issues for the feature.
+1. If someone has asked for it, add a thumbs-up reaction to their issue to vote for it.
+1. If nobody has, open a new issue with the **Feature** form.
+
+Only people invited to Fathom's repository on GitHub can open an issue. Anyone signed in to GitHub can vote.
+
+You're done when the issue shows your thumbs-up, or your new issue is listed.
