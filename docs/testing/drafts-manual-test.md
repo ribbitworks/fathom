@@ -16,6 +16,7 @@ Verifies drafts on the People and Lists pages:
 - How drafts of people, columns, lists, choices, and choice orders are shown.
 - What a Workforce Administrator, an Engineering Director and a Project Manager can do with them, there and from the **Drafts** page, including drafts that use drafts of another kind.
 - A private rename of a column over another's waiting rename, in its header and in Edit column.
+- That discarding a draft others changed too gives each of them their part back as a private change.
 - That nobody approves drafts they changed unless their role grants it, as [Roles](../product/roles.md#what-each-role-can-do) sets out, shown here with a feature's draft.
 
 The Drafts page has [Drafts Page](drafts-page-manual-test.md), and who sees private changes before and after they're submitted has [Private Changes](unpublished-changes-manual-test.md).
@@ -29,6 +30,7 @@ As [Manual Test Basics](manual-test-basics.md#test-environment) sets out.
 As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test uses:
 
 - **Workforce Administrator:** `engineering.operations.manager@fathom.test`, shown in Fathom as "Engineering Operations Manager"
+- **Second Workforce Administrator:** `engineering.operations.manager.2@fathom.test`, shown in Fathom as "Second Engineering Operations Manager"
 - **Engineering Director:** `engineering.director@fathom.test`
 - **Project Manager:** `project.manager@fathom.test`
 
@@ -399,6 +401,84 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `478A` Select **Cancel**.
   - **Expected:** The dialog closes.
+  - **Notes:**
+
+**Afterwards:** Run Restore the Seed Data.
+
+### DRAFT-29: Discarding a Draft Gives Another Maker Their Part Back
+
+**Account:** Second Workforce Administrator, `engineering.operations.manager.2@fathom.test`, changed from DRAFT-28. Steps `1F22` and `7DB5` sign in as other accounts.
+
+**Preconditions:** Restore the Seed Data has been run, as DRAFT-28 ends. Signed in with this account. **People** page open.
+
+- [ ] `15FF` Search for `Blaise`.
+  - **Expected:** The 'Blaise Gislason' row is listed, with no dot.
+  - **Notes:**
+
+- [ ] `9260` Double-click the **Name** cell of 'Blaise Gislason', clear it, type `Blaise Gislason Renamed` and press Enter.
+  - **Expected:** A hollow violet dot is before "Blaise Gislason Renamed", with a light green Live row under it.
+  - **Notes:**
+
+- [ ] `57E2` Run Submit.
+  - **Expected:** A yellow dot is before "Blaise Gislason Renamed".
+  - **Notes:**
+
+- [ ] `1F22` Sign out, and sign in as the Workforce Administrator, `engineering.operations.manager@fathom.test`.
+  - **Expected:** "Engineering Operations Manager" is at the top right.
+  - **Notes:**
+
+- [ ] `999F` Select the **People** page in the left-hand menu.
+  - **Expected:** The **People** page opens.
+  - **Notes:**
+
+- [ ] `E913` Search for `Blaise`.
+  - **Expected:** A yellow dot is before "Blaise Gislason Renamed".
+  - **Notes:**
+
+- [ ] `0BF6` Double-click the **ID** cell of "Blaise Gislason Renamed", clear it, type `E10954` and press Enter.
+  - **Expected:** A hollow violet dot is before the ID "E10954".
+  - **Notes:**
+
+- [ ] `172E` Run Submit.
+  - **Expected:** A yellow dot is before the ID "E10954".
+  - **Notes:**
+
+- [ ] `EDF5` Select the **⋯** button at the end of the "Blaise Gislason Renamed" row, then **Discard draft…**.
+  - **Expected:**
+    - A dialog titled "Discard the draft of Blaise Gislason Renamed?" opens.
+    - It says "The draft is discarded."
+  - **Notes:**
+
+- [ ] `7D02` Select **Discard**.
+  - **Expected:**
+    - A notification says "Discarded the draft of Blaise Gislason Renamed.", with **Undo**.
+    - The row reads 'Blaise Gislason', with the ID 'E10054' and no dot.
+  - **Notes:**
+
+- [ ] `FA8C` Select **Undo** in the notification.
+  - **Expected:** A notification says "Its other makers have their parts back, so this can no longer be undone."
+  - **Notes:**
+
+- [ ] `7DB5` Sign out, and sign in as the Second Workforce Administrator, `engineering.operations.manager.2@fathom.test`.
+  - **Expected:** "Second Engineering Operations Manager" is at the top right.
+  - **Notes:**
+
+- [ ] `493D` Select the **People** page in the left-hand menu.
+  - **Expected:** The **People** page opens.
+  - **Notes:**
+
+- [ ] `8E6A` Search for `Blaise`.
+  - **Expected:**
+    - A hollow violet dot is before "Blaise Gislason Renamed", with a light green Live row 'Blaise Gislason' under it.
+    - Both rows have the ID 'E10054'.
+  - **Notes:**
+
+- [ ] `8A34` Select the **⋯** button at the end of the "Blaise Gislason Renamed" row.
+  - **Expected:** The menu has **Discard private change**.
+  - **Notes:**
+
+- [ ] `23D1` Press Esc.
+  - **Expected:** The menu closes.
   - **Notes:**
 
 **Afterwards:** Run Restore the Seed Data.

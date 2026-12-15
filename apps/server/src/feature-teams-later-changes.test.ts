@@ -251,6 +251,25 @@ describe("a Feature Lead discarding a team's draft", () => {
     expect(await shown(team)).toEqual(before);
   });
 
+  it("keeps the later part where another made it, giving nothing back", async () => {
+    // Given the editor's later lead and rename, and the Feature Lead's lead of today
+    const team = await liveTeam();
+    await changed(team, { leadId: await person(), from: later });
+    await changed(team, { name: unique("Fictional Renamed") });
+    const { leadId, leadDay } = await shown(team);
+    await changed(team, { leadId: await person() }, proposer);
+
+    // When the Feature Lead discards the draft
+    await ok(await discard(team, proposer));
+
+    // Then the later lead stays waiting, and nothing goes back to the editor
+    expect(await shown(team)).toMatchObject({ leadId, leadDay });
+    const { changes } = await ok<{ changes: unknown[] }>(
+      await send(editor, "GET", "/api/unpublished"),
+    );
+    expect(changes).toEqual([]);
+  });
+
   it.each([
     ["an unpublished change of lead", true],
     ["an unpublished removal of the team", false],
@@ -283,7 +302,13 @@ describe("a Feature Lead discarding a team's draft", () => {
 
     await ok(await discard(team, proposer));
 
-    expect((await teamSeen(team))?.draft).toBeUndefined();
+    // The rename goes back to the editor who made it, privately
+    expect((await teamSeen(team, proposer))?.draft).toBeUndefined();
+    expect((await teamSeen(team))?.draft).toMatchObject({
+      unpublished: true,
+      changed: ["name"],
+    });
+    await send(editor, "POST", "/api/unpublished/discard");
   });
 
   it("stays rejected where it stands when the Feature Lead doesn't see another's later day in it", async () => {

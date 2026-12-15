@@ -1,11 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Unit tests for whom a rejected draft goes back to: each of its makers, with the fields they last
-// changed, or whoever added or removed it.
+// Unit tests for whom a rejected or discarded draft goes back to: each of its makers, with the
+// fields they last changed, or whoever added or removed it, but for a discard's own maker, and for
+// nobody where the discarder made no part of it.
 
 import { describe, expect, it } from "vitest";
 import { maker, privateChange, published } from "./test-private-changes.ts";
-import { givenBackTo, withGivenBack } from "./rejected-drafts.ts";
+import {
+  givenBackTo,
+  othersPartsOf,
+  withGivenBack,
+} from "./rejected-drafts.ts";
 
 describe("a rejected draft given back", () => {
   it("gives each maker the fields they last changed", () => {
@@ -125,6 +130,104 @@ describe("a rejected draft given back", () => {
     expect(
       givenBackTo(published({ site: "porto" }), maker([], [null])),
     ).toEqual(new Map());
+  });
+});
+
+describe("a discarded draft given back", () => {
+  const twoMakers = maker(
+    [
+      ["site", "ben"],
+      ["name", "ana"],
+    ],
+    ["ana", "ben"],
+  );
+  const everyone = () => true;
+
+  it("gives each other maker the fields they last changed, and drops the discarder's", () => {
+    const draft = published({ site: "porto", name: "Kai" });
+    expect(othersPartsOf("ana")("person", draft, twoMakers, everyone)).toEqual(
+      new Map([["ben", { site: "porto" }]]),
+    );
+  });
+
+  it("drops a field nobody is named for where the discarder changed the draft last", () => {
+    const draft = published({ site: "porto", name: "Kai", level: "L4" });
+    expect(othersPartsOf("ben")("person", draft, twoMakers, everyone)).toEqual(
+      new Map([["ana", { name: "Kai" }]]),
+    );
+  });
+
+  it("gives an addition back to nobody, since its record goes for everyone", () => {
+    const draft = { ...published({ name: "Kai" }), action: "created" as const };
+    expect(othersPartsOf("ana")("person", draft, twoMakers, everyone)).toEqual(
+      new Map(),
+    );
+  });
+
+  it("gives nothing to a maker who may not have it back", () => {
+    const draft = published({ site: "porto", name: "Kai" });
+    expect(
+      othersPartsOf("ana")(
+        "person",
+        draft,
+        twoMakers,
+        (user) => user !== "ben",
+      ),
+    ).toEqual(new Map());
+  });
+
+  it("gives nothing back where the discarder made no part of it", () => {
+    const draft = published({ site: "porto", name: "Kai" });
+    expect(othersPartsOf("cy")("person", draft, twoMakers, everyone)).toEqual(
+      new Map(),
+    );
+  });
+
+  it("gives a removal whole to another maker who removed it, and nothing where the discarder did", () => {
+    const removed = { ...published({}), action: "deleted" as const };
+    const made = maker([], ["ana", "ben"]);
+    expect(othersPartsOf("ana")("person", removed, made, everyone)).toEqual(
+      new Map([["ben", {}]]),
+    );
+    expect(othersPartsOf("ben")("person", removed, made, everyone)).toEqual(
+      new Map(),
+    );
+  });
+
+  it("gives another maker the discarder's value that changes together with one they changed last", () => {
+    const draft = published({ managerId: "m2", managerFrom: "2027-01-04" });
+    const made = maker(
+      [
+        ["managerId", "ana"],
+        ["managerFrom", "ben"],
+      ],
+      ["ana", "ben"],
+    );
+    expect(othersPartsOf("ana")("person", draft, made, everyone)).toEqual(
+      new Map([["ben", { managerId: "m2", managerFrom: "2027-01-04" }]]),
+    );
+  });
+
+  it("gives a field nobody is named for to another maker who changed the draft last", () => {
+    const draft = published({ site: "porto", name: "Kai", level: "L4" });
+    expect(othersPartsOf("ana")("person", draft, twoMakers, everyone)).toEqual(
+      new Map([["ben", { site: "porto", level: "L4" }]]),
+    );
+  });
+
+  it("gives a deactivated maker's field to another maker still active", () => {
+    const draft = published({ site: "porto", name: "Kai", level: "L4" });
+    const made = maker(
+      [
+        ["site", "ben"],
+        ["name", "ana"],
+        ["level", "cy"],
+      ],
+      ["ana", "cy", "ben"],
+    );
+    expect(
+      othersPartsOf("ana")("person", draft, made, (user) => user !== "cy"),
+    ).toEqual(new Map([["ben", { site: "porto", level: "L4" }]]));
   });
 });
 

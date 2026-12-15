@@ -17,7 +17,6 @@ import {
   drafted,
   draftUnseen,
   refuseRejected,
-  type Recorded,
   rejectionChange,
 } from "./draft-records.ts";
 import {
@@ -38,6 +37,7 @@ import {
   listOfChoice,
   type ListsState,
   listTier,
+  liveListRecords,
   liveOrder,
   orderChanges,
   readState,
@@ -331,14 +331,7 @@ export async function rejectListDrafts(
     ["list-item", asked.choices, state.choiceDrafts],
     ["choice-order", asked.orders, state.orderDrafts],
   ] as const;
-  const liveOf: Record<
-    (typeof rejecting)[number][0],
-    (id: string) => Recorded | undefined
-  > = {
-    list: (id) => state.lists.get(id),
-    "list-item": (id) => state.choices.get(id)?.record,
-    "choice-order": (id) => ({ order: liveOrder(state, id) }),
-  };
+  const liveOf = liveListRecords(state);
   for (const [recordType, ids, found] of rejecting) {
     for (const id of ids) {
       const draft = found.get(id) as Draft;

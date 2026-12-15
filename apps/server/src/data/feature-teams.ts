@@ -32,6 +32,7 @@ import {
   tidy,
 } from "./draft-records.ts";
 import { lockDrafts, reopened, writeDraft } from "./drafts.ts";
+import { othersGivenBackIn } from "./discard-give-back.ts";
 import {
   readLiveTeams,
   readMembers,
@@ -478,6 +479,17 @@ export async function discardFeatureTeamDraft(
       today,
       actor.dataClasses,
     );
+    // Where a later part stays waiting, the draft stays its makers', so the rest goes with the
+    // discard rather than back to anyone.
+    if (!keepsDraft) {
+      await othersGivenBackIn(
+        transaction,
+        actor,
+        recordType,
+        [id],
+        () => before,
+      );
+    }
     await writeDraft(transaction, actor.user.id, recordType, id, before, left);
     return saved(
       transaction,

@@ -12,10 +12,16 @@ import {
 import type { Actor } from "../access.ts";
 import { ConflictError } from "../errors.ts";
 import { type ChangeSetId, type Transaction } from "./changes.ts";
+import { findingGiveBack } from "./discard-give-back.ts";
 import { lockDrafts } from "./drafts.ts";
 import { takingBackOwn } from "./own-taken-back.ts";
 import { MisfitError } from "./misfit-error.ts";
 import { discardRecordDraft } from "./record-decisions.ts";
+import {
+  keepPartsGiven,
+  othersPartsOf,
+  partsGoing,
+} from "./rejected-drafts.ts";
 import { publishUnpublished, stillPrivateIn } from "./unpublished.ts";
 
 const keysOf = (
@@ -67,7 +73,8 @@ function inDiscardWords(error: unknown): unknown {
 }
 
 // Makes the discard given, then submits what it changed, all together or none, so a discard whose
-// submitting is refused changes nothing. Returns the change set that made it.
+// submitting is refused changes nothing, and gives each other maker of the draft their part back.
+// Returns the change set that made it.
 export function discardAtOnce(
   database: Database,
   actor: Actor,
@@ -75,14 +82,32 @@ export function discardAtOnce(
 ): Promise<ChangeSetId> {
   return database.transaction(async (transaction) => {
     await lockDrafts(transaction);
-    const changeSetId = await takingBackOwn(transaction, actor.user.id, () =>
-      discard(transaction),
+    const givingBack: ((submitted: Transaction) => Promise<void>)[] = [];
+    const changeSetId = await findingGiveBack(
+      async (reader, discarder, recordType, ids, liveOf) => {
+        const { parts, seesWhole, draftNow } = await partsGoing(
+          reader,
+          discarder,
+          recordType,
+          ids,
+          othersPartsOf(discarder.user.id),
+        );
+        const going = parts.filter(seesWhole);
+        if (going.length === 0) return;
+        // Given once the discard is submitted, so what others get back is theirs from after it.
+        givingBack.push((submitted) =>
+          keepPartsGiven(submitted, recordType, going, draftNow, liveOf, null),
+        );
+      },
+      () =>
+        takingBackOwn(transaction, actor.user.id, () => discard(transaction)),
     );
     try {
       await submittedAtOnce(transaction, actor, changeSetId);
     } catch (error) {
       throw inDiscardWords(error);
     }
+    for (const give of givingBack) await give(transaction);
     return changeSetId;
   });
 }

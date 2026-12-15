@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Rejecting drafts: each goes back to its makers as their own private changes, for the approver's
-// reason, and nobody else sees it any more. Part of the data access layer.
+// Giving drafts back: a rejected draft goes back to its makers as their own private changes, for the
+// approver's reason, and a draft one maker discards gives each other maker their part back, with no
+// reason; nobody else sees what went back. Part of the data access layer.
 
 import { inChunks, privateChanges, userRoles, users } from "@fathom/db";
 import { type DraftKind, type Tier } from "@fathom/shared";
@@ -41,6 +42,22 @@ export const valuesOf = (
   receives?: (userId: string) => boolean,
 ): Map<string, Recorded> =>
   givenBackTo(draft, maker, receives, togetherOf.get(recordType) ?? []);
+
+// Whose each value of a draft discarded by the account given goes back to: each other maker's part
+// of a change, by the rule a rejection gives them back by, so a value of the discarder's that
+// changes together with one another maker changed last goes to them too. The rest goes with the
+// draft, and so does an addition, whose record goes for everyone, and a draft the discarder made no
+// part of, which they discard for its makers.
+export const othersPartsOf =
+  (discarderId: string): PartsOf =>
+  (recordType, draft, maker, receives) =>
+    draft.action === "created" || !maker?.editorIds.includes(discarderId)
+      ? new Map()
+      : new Map(
+          [...valuesOf(recordType, draft, maker, receives)].filter(
+            ([userId]) => userId !== discarderId,
+          ),
+        );
 
 type GivenMaker = Pick<Maker, "fieldEditorIds" | "editorIds" | "firstEditorId">;
 
@@ -193,18 +210,20 @@ function givenBackChanges(
   );
 }
 
-interface Giving {
+export interface Giving {
   id: string;
   userId: string;
   action: Draft["action"];
   fields: Recorded;
 }
 
-// The records whose drafts some maker given part back doesn't see whole, by the history's rules,
-// which then stay rejected where they stand: neither a value nor a reason that may repeat one goes
-// to a maker who can't see it. Each maker is judged as the role they last changed the record as
-// while they still hold it, or else, as with none recorded, such as the seed's, as every role they
-// hold.
+const givingKey = ({ id, userId }: Pick<Giving, "id" | "userId">) =>
+  `${userId} ${id}`;
+
+// Of the parts given, those whose maker doesn't see their record's draft whole, by the history's
+// rules, as "user id": neither a value nor a reason that may repeat one goes to a maker who can't
+// see it. Each maker is judged as the role they last changed the record as while they still hold
+// it, or else, as with none recorded, such as the seed's, as every role they hold.
 async function notSeenWhole(
   transaction: Transaction,
   actor: Actor,
@@ -260,26 +279,38 @@ async function notSeenWhole(
       tables,
       tierNow,
     );
-    for (const id of notSeen) unseen.add(id);
+    for (const id of notSeen) unseen.add(givingKey({ id, userId }));
   }
   return unseen;
 }
 
-// Rejects the published drafts of the records of one kind given for a reason: each goes back to its
-// makers as their own private changes, rejected for it, and the published draft goes. A draft stays
-// published, rejected, where no account that may have it back made it, or where a maker it would go
-// back to doesn't see all of it.
-export async function rejectedIn(
+// Whose part of a draft goes back to whom, given the draft, its makers and who may have it back.
+export type PartsOf = (
+  recordType: DraftKind,
+  draft: Pick<Draft, "action" | "fields">,
+  maker: GivenMaker | undefined,
+  receives: (userId: string) => boolean,
+) => Map<string, Recorded>;
+
+export interface PartsGoing {
+  parts: Giving[];
+  // Whether a part's maker sees its record's draft whole, so may have it back.
+  seesWhole: (part: Giving) => boolean;
+  draftNow: DraftNow;
+}
+
+// The parts of the published drafts of the records of one kind given that go back to their makers,
+// by the rule given, to active accounts only. The published draft's makers only: the actor's own
+// private changes are not part of it.
+export async function partsGoing(
   transaction: Transaction,
   actor: Actor,
   recordType: DraftKind,
   ids: readonly string[],
-  reason: string,
-  liveOf: (id: string) => Recorded | undefined,
-): Promise<void> {
+  partsOf: PartsOf,
+): Promise<PartsGoing> {
   const published = await readDrafts(transaction, recordType, ids);
   const found = ids.filter((id) => published.has(id));
-  // The published draft's makers only: the approver's own private changes are not part of it.
   const makers = await draftMakers(
     transaction,
     recordType,
@@ -300,7 +331,7 @@ export async function rejectedIn(
   const giving: Giving[] = [];
   for (const id of found) {
     const draft = published.get(id) as Draft;
-    for (const [userId, fields] of valuesOf(
+    for (const [userId, fields] of partsOf(
       recordType,
       draft,
       makers.get(id),
@@ -316,9 +347,25 @@ export async function rejectedIn(
     giving,
     draftNow,
   );
-  const going = giving.filter(({ id }) => !unseen.has(id));
+  return {
+    parts: giving,
+    seesWhole: (part) => !unseen.has(givingKey(part)),
+    draftNow,
+  };
+}
+
+// Keeps each part given back as its maker's own private change, for the reason given or none, with
+// one change set for each maker and role, so each is submitted apart, as the role its maker last
+// changed it as, with the access history taking the values back writes once for each.
+export async function keepPartsGiven(
+  transaction: Transaction,
+  recordType: DraftKind,
+  going: readonly Giving[],
+  draftNow: DraftNow,
+  liveOf: (id: string) => Recorded | undefined,
+  reason: string | null,
+): Promise<void> {
   const goingIds = [...new Set(going.map(({ id }) => id))];
-  await deleteDrafts(transaction, recordType, goingIds);
   const before = new Map<string, typeof privateChanges.$inferSelect>();
   for (const chunk of inChunks(goingIds)) {
     for (const row of await transaction
@@ -330,14 +377,15 @@ export async function rejectedIn(
           inArray(privateChanges.recordId, chunk),
         ),
       )) {
-      before.set(`${row.recordId} ${row.userId}`, row);
+      before.set(givingKey({ id: row.recordId, userId: row.userId }), row);
     }
   }
   await keepGivenBack(
     transaction,
     recordType,
-    going.map(({ id, userId, action, fields }) => {
-      const kept = before.get(`${id} ${userId}`);
+    going.map((part) => {
+      const { id, userId, action, fields } = part;
+      const kept = before.get(givingKey(part));
       return {
         userId,
         id,
@@ -349,9 +397,6 @@ export async function rejectedIn(
     }),
     reason,
   );
-  // One change set for each record given back, so each is submitted apart, as the role its maker
-  // last changed it as, with the access history taking the values back writes once for each maker and
-  // role.
   const sets = new Map<
     string,
     { userId: string; roleId: string | null; given: Giving[] }
@@ -381,6 +426,41 @@ export async function rejectedIn(
       })),
     );
   }
+}
+
+// Rejects the published drafts of the records of one kind given for a reason: each goes back to its
+// makers as their own private changes, rejected for it, and the published draft goes. A draft stays
+// published, rejected, where no account that may have it back made it, or where a maker it would go
+// back to doesn't see all of it.
+export async function rejectedIn(
+  transaction: Transaction,
+  actor: Actor,
+  recordType: DraftKind,
+  ids: readonly string[],
+  reason: string,
+  liveOf: (id: string) => Recorded | undefined,
+): Promise<void> {
+  const { parts, seesWhole, draftNow } = await partsGoing(
+    transaction,
+    actor,
+    recordType,
+    ids,
+    valuesOf,
+  );
+  const staying = new Set(
+    parts.filter((part) => !seesWhole(part)).map(({ id }) => id),
+  );
+  const going = parts.filter(({ id }) => !staying.has(id));
+  const goingIds = [...new Set(going.map(({ id }) => id))];
+  await deleteDrafts(transaction, recordType, goingIds);
+  await keepPartsGiven(
+    transaction,
+    recordType,
+    going,
+    draftNow,
+    liveOf,
+    reason,
+  );
   const goneIds = new Set(goingIds);
   await setRejection(
     transaction,

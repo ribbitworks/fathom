@@ -42,6 +42,9 @@ import {
 export const changedSince =
   "This has been changed since, so it can no longer be undone.";
 
+export const givenBackSince =
+  "Its other makers have their parts back, so this can no longer be undone.";
+
 export const onlyMakerUndoes = "Only the person who made a change can undo it.";
 
 // The order kinds of record are put back in, so a record comes back before those that belong to it.

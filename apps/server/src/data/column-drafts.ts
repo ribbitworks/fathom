@@ -54,6 +54,7 @@ import {
   reopened,
   writeDraft,
 } from "./drafts.ts";
+import { othersGivenBackIn } from "./discard-give-back.ts";
 import { draftsUse } from "./drafted-values.ts";
 import { typeOf } from "./column-types.ts";
 import { refuseDiscardingOthers } from "./record-discards.ts";
@@ -688,6 +689,9 @@ export async function discardColumnDraft(
         hiddenColumns(state, maker),
       );
     }
+    await othersGivenBackIn(transaction, maker, "field", [id], (key) =>
+      state.fields.get(key),
+    );
     return discardColumn(transaction, maker, state, id, draft.fields);
   });
 }

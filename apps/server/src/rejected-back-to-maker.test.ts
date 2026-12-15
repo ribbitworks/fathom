@@ -10,7 +10,6 @@ import {
   userRoles,
   users,
 } from "@fathom/db";
-import type { Choice, Field, List } from "@fathom/shared";
 import { and, desc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { unique } from "./test-app.ts";
@@ -41,6 +40,7 @@ import {
   livePeople,
   startUnpublishedTests,
   closeUnpublishedTests,
+  personalColumn,
 } from "./test-unpublished.ts";
 
 beforeAll(startUnpublishedTests);
@@ -192,31 +192,6 @@ describe("a rejected draft", () => {
     });
   });
 });
-
-// A Personal column on people, live, with one choice, made by Alice.
-async function personalColumn(): Promise<{ column: Field; choice: Choice }> {
-  const { list } = await saved<{ list: List }>(alice, "POST", "/api/lists", {
-    name: unique("Fictional Personal List"),
-    visibility: "personal",
-  });
-  const {
-    choices: [choice],
-  } = await saved<{ choices: Choice[] }>(
-    alice,
-    "POST",
-    `/api/lists/${list.id}/choices`,
-    { choices: [{ label: "Fictional Choice" }] },
-  );
-  const { field } = await saved<{ field: Field }>(
-    alice,
-    "POST",
-    "/api/people/columns",
-    { name: unique("Fictional Personal"), listId: list.id },
-  );
-  await publish(alice);
-  await test.approveLists();
-  return { column: field, choice: choice as Choice };
-}
 
 describe("giving a rejected draft back", () => {
   it("records a value another editor set at its own data class, hidden from those who don't see it", async () => {

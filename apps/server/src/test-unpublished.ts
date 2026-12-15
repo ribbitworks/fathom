@@ -211,6 +211,34 @@ export async function liveList(labels: string[]): Promise<{
   return { list, choices };
 }
 
+// A Personal column on people, live, with one choice, made by Alice.
+export async function personalColumn(): Promise<{
+  column: Field;
+  choice: Choice;
+}> {
+  const { list } = await saved<{ list: List }>(alice, "POST", "/api/lists", {
+    name: unique("Fictional Personal List"),
+    visibility: "personal",
+  });
+  const {
+    choices: [choice],
+  } = await saved<{ choices: Choice[] }>(
+    alice,
+    "POST",
+    `/api/lists/${list.id}/choices`,
+    { choices: [{ label: "Fictional Choice" }] },
+  );
+  const { field } = await saved<{ field: Field }>(
+    alice,
+    "POST",
+    "/api/people/columns",
+    { name: unique("Fictional Personal"), listId: list.id },
+  );
+  await publish(alice);
+  await test.approveLists();
+  return { column: field, choice: choice as Choice };
+}
+
 export async function startUnpublishedTests(): Promise<void> {
   test = await startTestApp({ publishEachChange: false });
   alice = await user("workforce-administrator");
