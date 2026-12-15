@@ -81,6 +81,29 @@ test("lines a row's refusal up with the name above it, the row's buttons level w
   await page.keyboard.press("Escape");
 });
 
+test("puts a row's ⋯ at its end level with the ⋯ over its name", async ({
+  page,
+}) => {
+  // Given Features, pointing at a feature's row
+  await page.goto("/features");
+  const row = page.getByRole("row").filter({ hasText: "Barcode Scanning" });
+  await row.hover();
+
+  // Then its two ⋯ share one centre line
+  const actions = row.getByRole("button", {
+    name: "Actions for Barcode Scanning",
+  });
+  const centre = async (button: typeof actions) => {
+    const box = await button.boundingBox();
+    expect(box).not.toBeNull();
+    return (box?.y ?? 0) + (box?.height ?? 0) / 2;
+  };
+  expect(await centre(actions.last())).toBeCloseTo(
+    await centre(actions.first()),
+    0,
+  );
+});
+
 // How far a refusal's words reach past the right of the cell holding them, in pixels.
 const refusalOverrun = (page: Page) =>
   page.evaluate<number>(`(() => {
