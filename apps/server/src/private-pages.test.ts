@@ -481,7 +481,7 @@ describe("a change's answers and refusals", () => {
     );
     expect(response.statusCode).toBe(403);
     expect(errorOf(response)).toBe(
-      "This page's first column is of a class your role can't see, so no row can be added",
+      "This role can't see the first column's class, so no row can be added.",
     );
   });
 });

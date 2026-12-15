@@ -175,7 +175,7 @@ describe("what decides and keeps column drafts safe", () => {
       const response = await decide(asking, body, generalOnly.cookie);
       expect(response.statusCode).toBe(403);
       expect(response.json<{ error: string }>().error).toBe(
-        "One of these drafts is of a list whose details this role can't see, so an Approver who sees them must decide it",
+        "A draft here is of a list whose details this role can't see, so an Approver who sees them must decide it.",
       );
     }
     expect((await decide("approval", asked)).statusCode).toBe(200);

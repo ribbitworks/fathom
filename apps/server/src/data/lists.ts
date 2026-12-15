@@ -101,11 +101,11 @@ export const noList = "There is no such list";
 export const noChoice = "There is no such choice";
 export const duplicateChoice = "This list already has a choice with that name";
 export const choicesDrafted =
-  "This list's choices have drafts; approve or discard them before deleting the list";
+  "This list's choices have drafts. Approve or discard them before removing the list.";
 const listToBeRemoved =
-  "This list's draft removes it; discard the draft to change it";
+  "This list is drafted to be removed. Discard that draft to change the list.";
 const choiceToBeRemoved =
-  "This choice's draft removes it; discard the draft to change it";
+  "This choice is drafted to be removed. Discard that draft to change the choice.";
 
 // The list as the editor now sees it, with its drafts.
 async function listNow(
@@ -202,7 +202,7 @@ function refuseUnseenVisibility(actor: Actor, tier: Tier, message: string) {
 const unseenVisibility = "Give the list a visibility this role can see";
 
 export const unseenDetails = (name: string) =>
-  `${name} holds people's details this role can't see, so someone who can see them must change it`;
+  `${name} holds people's details this role can't see, so this role can't change it.`;
 
 // Refuses a change to a list, its choices or its order to a role that can't see the list's values,
 // live or as drafted.
@@ -719,7 +719,9 @@ export async function moveChoice(
     const others = before.filter((other) => other !== id);
     const at = after === null ? 0 : others.indexOf(after) + 1;
     if (after !== null && at === 0) {
-      throw new BadRequestError("Choose a choice in the same list to follow");
+      throw new BadRequestError(
+        "The choice before it must be in the same list.",
+      );
     }
     const wanted = [...others.slice(0, at), id, ...others.slice(at)];
     const made = asDraft(orderChanges(listId, before, wanted));

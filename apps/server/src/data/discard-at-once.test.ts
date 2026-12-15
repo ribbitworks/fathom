@@ -98,14 +98,14 @@ describe("discarding a published draft at once", () => {
   it("refuses in the discard's own words where what it changed no longer fits", async () => {
     vi.mocked(publishUnpublished).mockRejectedValue(
       new ConflictError(
-        "The change to Fictional One no longer fits the data; change or discard it, then submit again",
+        "The change to Fictional One conflicts with changes made since. Change or discard that change, then submit again.",
       ),
     );
 
     await expect(
       discardAtOnce(database, actor, discarding("set-1")),
     ).rejects.toThrow(
-      "The draft can't be discarded, as the change to Fictional One no longer fits the data",
+      "The draft can't be discarded, as the change to Fictional One conflicts with changes made since.",
     );
   });
 

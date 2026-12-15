@@ -59,7 +59,7 @@ describe("discarding and resubmitting a team's draft", () => {
     await test.connection
       .insert(features)
       .values({ name: feature, featureTeamId: id, statusId });
-    const named = `This feature team is named by the feature ${feature}; change that first`;
+    const named = `The feature ${feature} uses this feature team. Change it first.`;
 
     // When the removal is sent again, it is refused
     const resent = await resubmit(id);
@@ -252,7 +252,7 @@ describe("approving a team's draft", () => {
 
     expect(response.statusCode).toBe(403);
     expect(errorOf(response)).toBe(
-      "One of these drafts holds details this role can't see, so an Approver who sees them must decide it",
+      "A draft here holds details this role can't see, so an Approver who sees them must decide it.",
     );
     expect(await liveRow(id)).toBeUndefined();
   });
@@ -265,7 +265,7 @@ describe("approving a team's draft", () => {
     const response = await approve(adding, approverWithoutPersonal);
     expect(response.statusCode).toBe(403);
     expect(errorOf(response)).toBe(
-      "One of these drafts holds details this role can't see, so an Approver who sees them must decide it",
+      "A draft here holds details this role can't see, so an Approver who sees them must decide it.",
     );
     expect((await reject(adding, approverWithoutPersonal)).statusCode).toBe(
       403,

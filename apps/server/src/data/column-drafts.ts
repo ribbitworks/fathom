@@ -96,6 +96,7 @@ import {
   toFieldOut,
 } from "./column-state.ts";
 import { seesLinksTo } from "./column-types.ts";
+import { usedByDrafts } from "./draft-use-refusals.ts";
 
 const drafting = <Result>(
   database: Transactor,
@@ -592,9 +593,7 @@ export async function refuseIfDraftsFill(
   field: Recorded,
 ): Promise<void> {
   if (await draftsUse(transaction, { column: id }, editor)) {
-    throw new ConflictError(
-      `The ${String(field.name)} column can't be discarded while other drafts depend on it. Discard those drafts, or change them so they no longer use it, then try again.`,
-    );
+    throw new ConflictError(usedByDrafts(String(field.name)));
   }
 }
 
@@ -613,7 +612,7 @@ export async function checkColumnRemoval(
   });
   if (await draftsUse(transaction, { column: id }, actor.user.id)) {
     throw new ConflictError(
-      `Drafts change ${String(field.name)}; approve or discard them before deleting the column`,
+      `Other drafts change ${String(field.name)}. Approve or discard them before removing the column.`,
     );
   }
 }

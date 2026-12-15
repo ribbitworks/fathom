@@ -89,7 +89,7 @@ interface Checking {
 // A refusal with no reason a fresh change gets.
 class NoLongerFits extends ConflictError {
   constructor() {
-    super("No longer fits the data");
+    super("Changed by someone else since. Change or discard this change.");
   }
 }
 
@@ -571,7 +571,7 @@ export async function refuseMisfits(
         );
       }
       throw new ConflictError(
-        `The change to ${subject} no longer fits the data; change or discard it, then submit again`,
+        `The change to ${subject} conflicts with changes made since. Change or discard that change, then submit again.`,
       );
     }
   }

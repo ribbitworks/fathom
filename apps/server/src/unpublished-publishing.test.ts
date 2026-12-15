@@ -242,7 +242,8 @@ describe("publishing and discarding chosen changes", () => {
     });
     expect(refused.statusCode).toBe(403);
     expect(refused.json()).toEqual({
-      error: "Drafts changed by the approver need another approver",
+      error:
+        "This account changed these drafts, so another approver must approve them.",
     });
   });
 
@@ -299,7 +300,7 @@ describe("publishing and discarding chosen changes", () => {
     const [person = ""] = await draftPeople(alice, ["Fictional Own"]);
     const notOwn = {
       error:
-        "One of these changes is no longer private; refresh to see the latest",
+        "A change here was already submitted or discarded. Refresh to see the latest.",
     };
     for (const url of [
       "/api/unpublished/publish",

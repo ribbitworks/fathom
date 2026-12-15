@@ -346,7 +346,7 @@ describe("publishing a list's removal", () => {
       "POST",
       "/api/unpublished/publish",
       undefined,
-      `The list ${list.name}: This list's choices have drafts; approve or discard them before deleting the list`,
+      `The list ${list.name}: This list's choices have drafts. Approve or discard them before removing the list.`,
     );
     await discard(alice);
     await discard(bob);
@@ -404,7 +404,7 @@ describe("publishing a change to a list or a column, checked again", () => {
       "POST",
       "/api/unpublished/publish",
       undefined,
-      `The column ${column.name}: Drafts change ${column.name}; approve or discard them before deleting the column`,
+      `The column ${column.name}: Other drafts change ${column.name}. Approve or discard them before removing the column.`,
     );
     await discard(alice);
     await discard(bob);

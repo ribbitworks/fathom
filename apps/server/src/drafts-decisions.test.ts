@@ -140,7 +140,7 @@ describe("approving and rejecting", () => {
     expect(refused.statusCode).toBe(403);
     expect(refused.json()).toEqual({
       error:
-        "One of these drafts holds details this role can't see, so an Approver who sees them must decide it",
+        "A draft here holds details this role can't see, so an Approver who sees them must decide it.",
     });
     // Neither a former employee's draft of General details nor a future starter's is decided by one
     // who sees only people current today.
@@ -181,7 +181,8 @@ describe("approving and rejecting", () => {
       "configuration:edit",
     ] as const;
     const refusal = {
-      error: "Drafts changed by the approver need another approver",
+      error:
+        "This account changed these drafts, so another approver must approve them.",
     };
 
     async function draftedBy(cookie: string): Promise<string> {
@@ -366,7 +367,7 @@ describe("approving and rejecting", () => {
     expect(rejected.statusCode).toBe(409);
     expect(rejected.json()).toEqual({
       error:
-        "One of these drafts, or one it depends on, was rejected; it can be approved once that draft is resubmitted",
+        "A draft these depend on was rejected. They can be approved once it's resubmitted.",
     });
     await send(
       editor.cookie,
@@ -411,12 +412,12 @@ describe("approving and rejecting", () => {
     expect(clashed.statusCode).toBe(409);
     expect(clashed.json()).toEqual({
       error:
-        "A draft no longer fits the data; refresh, change it, then approve it",
+        "A draft here conflicts with changes made since. Refresh, change the draft, then approve it.",
     });
     const strayed = await approve([stray]);
     expect(strayed.json()).toEqual({
       error:
-        "The draft of Fictional Stray no longer fits the columns; change it, then approve it",
+        "The draft of Fictional Stray no longer matches its columns. Change the draft, then approve it.",
     });
     // No one changed them, so no one may discard them.
     await test.connection

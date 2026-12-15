@@ -244,7 +244,7 @@ describe("changing one cycle's length", () => {
     );
     expect(response.statusCode).toBe(403);
     expect(response.json<{ error: string }>().error).toBe(
-      "Only someone who changes cycles can discard this.",
+      "Only a role that changes cycles can discard this draft.",
     );
   });
 
@@ -362,7 +362,10 @@ describe("changing one cycle's length", () => {
     expect([
       response.statusCode,
       response.json<{ error: string }>().error,
-    ]).toEqual([403, "Only someone who changes cycles can discard this."]);
+    ]).toEqual([
+      403,
+      "Only a role that changes cycles can discard this draft.",
+    ]);
   });
 
   it("refuses moving a release's first cycle after its Ships on day", async () => {

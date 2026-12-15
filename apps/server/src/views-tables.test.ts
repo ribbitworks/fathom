@@ -531,8 +531,7 @@ describe("views of every table", () => {
     expect(
       (await accounts.save(configurer.cookie, "Ours", {}, "shared")).json(),
     ).toEqual({
-      error:
-        "Only someone who may share views on this table can save a shared view",
+      error: "This role can't save shared views on this table.",
     });
     expect(
       (await accounts.save(configurer.cookie, unique("Mine"), {})).statusCode,

@@ -12,7 +12,7 @@ import { editsKind } from "./draft-editors.ts";
 import { changedByActor, ownDiscardRefusal } from "./draft-makers.ts";
 import { type RecordsState, refKey, stateOf } from "./record-state.ts";
 
-const cyclesRefusal = "Only someone who changes cycles can discard this.";
+const cyclesRefusal = "Only a role that changes cycles can discard this draft.";
 
 // The drafts bound to any of those given. Binding goes both ways, so these are the drafts whose own
 // bound drafts hold one of them.

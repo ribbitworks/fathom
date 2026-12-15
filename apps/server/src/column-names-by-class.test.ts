@@ -228,7 +228,7 @@ it("refuses publishing a change to a column since moved past the editor's class 
   // Then it is a change to a column, which no longer fits
   expect(refused.statusCode, refused.body).toBe(409);
   expect(refused.json<{ error: string }>().error).toBe(
-    "The change to a column no longer fits the data; change or discard it, then submit again",
+    "The change to a column conflicts with changes made since. Change or discard that change, then submit again.",
   );
   expect(refused.body).not.toContain(secret);
 });

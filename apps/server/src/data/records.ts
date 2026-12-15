@@ -5,6 +5,7 @@
 
 import { fields, type Reader } from "@fathom/db";
 import {
+  capitalized,
   type ClassAccess,
   draftKeyKinds,
   noteProblem,
@@ -129,10 +130,9 @@ export const kindOf = (type: RecordType): RecordKind =>
 export const isRecordType = (type: string): type is RecordType =>
   recordTypeSchema.safeParse(type).success;
 
-export const noRecord = "There is no such record; refresh to see the latest";
+export const noRecord = "This was removed. Refresh to see the latest.";
 export const noDraft = "There is no such draft";
-export const gone =
-  "One of these drafts no longer exists; refresh to see the latest";
+export const gone = "A draft here was removed. Refresh to see the latest.";
 
 // The table's id column, which every kind's table has.
 export const idOf = (table: PgTable) =>
@@ -193,8 +193,8 @@ export const isNamedByRecord = async (
   (await namingRecord(reader, named, ids, editor)) !== undefined;
 
 const removedWords: Record<Exclude<Referred, "choice">, string> = {
-  person: "This person",
-  "feature-team": "This feature team",
+  person: "this person",
+  "feature-team": "this feature team",
 };
 
 // Refuses removing people or feature teams a record names, live or in a draft as the editor sees
@@ -211,7 +211,7 @@ export async function refuseRemovingNamed(
     throw new ConflictError(
       // The kind of record removed is one of the two named above.
       // eslint-disable-next-line security/detect-object-injection
-      `${removedWords[named]} is named by ${subjectFor(kind, state, id, actor)}; change that first`,
+      `${capitalized(subjectFor(kind, state, id, actor))} uses ${removedWords[named]}. Change it first.`,
     );
   }
 }

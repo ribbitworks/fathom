@@ -276,7 +276,7 @@ describe("drafts holding values in a column linking to the other table", () => {
       { records: [{ type: "feature", id: feature.id }] },
     );
     expect(errorOf(decided)).toBe(
-      "One of these drafts holds details this role can't see, so an Approver who sees them must decide it",
+      "A draft here holds details this role can't see, so an Approver who sees them must decide it.",
     );
   });
 });

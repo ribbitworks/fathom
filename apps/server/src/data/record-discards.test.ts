@@ -23,7 +23,7 @@ import {
 const changesCycles = actorFor(user, "workforce-administrator");
 const changesReleasesOnly = actorFor(user, "feature-lead");
 const othersRefusal = "Only someone who changed this draft can discard it.";
-const cyclesRefusal = "Only someone who changes cycles can discard this.";
+const cyclesRefusal = "Only a role that changes cycles can discard this draft.";
 
 const patternRef = { type: "cycle-pattern", id: patternId } as const;
 const releaseRef = { type: "release", id: "release-1" } as const;

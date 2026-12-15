@@ -56,7 +56,7 @@ export async function submittedAtOnce(
   }
 }
 
-const submitAgain = /; [^;]*, then submit again$/;
+const submitAgain = /\. [^.]*, then submit again\.$/;
 
 // A refusal of submitting what a discard changed, in the words of the discard the user asked for.
 function inDiscardWords(error: unknown): unknown {
@@ -65,7 +65,7 @@ function inDiscardWords(error: unknown): unknown {
   }
   const reason = error.message.replace(submitAgain, "");
   return new ConflictError(
-    `The draft can't be discarded, as ${reason.charAt(0).toLowerCase()}${reason.slice(1)}`,
+    `The draft can't be discarded, as ${reason.charAt(0).toLowerCase()}${reason.slice(1)}.`,
   );
 }
 

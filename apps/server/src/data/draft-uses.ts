@@ -31,6 +31,7 @@ import { withUsedRecords } from "./bound-drafts.ts";
 import { type RecordsState, refKey, stateOf } from "./record-state.ts";
 import { recordKinds } from "./records.ts";
 import { choicesMadeWithColumn } from "./new-lists.ts";
+import { usedTogether } from "./draft-use-refusals.ts";
 
 // The published drafts of columns, by column, as they make each column: removals left out.
 function draftedColumns(state: ColumnsState) {
@@ -175,9 +176,6 @@ export async function refuseTakenAlongBeyondRole(
 
 const without = (ids: readonly string[], left: readonly string[]) =>
   ids.filter((id) => !left.includes(id));
-
-const usedTogether =
-  "Other drafts depend on these drafts. Reject them together, or wait until those drafts no longer depend on these.";
 
 // Refuses rejecting drafts that others not rejected with them use: a list only drafted to be added
 // that a column's draft draws on, and a column or choice only drafted to be added, or a list only

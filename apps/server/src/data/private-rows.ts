@@ -44,7 +44,7 @@ import {
 const noRow = "There is no such row";
 const noColumn = "There is no such column";
 const hiddenFirst =
-  "This page's first column is of a class your role can't see, so no row can be added";
+  "This role can't see the first column's class, so no row can be added.";
 
 // A row as the change history records it: its page, its place, and its values.
 const rowVersion = (

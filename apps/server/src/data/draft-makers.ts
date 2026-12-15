@@ -707,7 +707,7 @@ export async function refuseOwnDrafts(
       );
       if (draftsNeedingAnother(standing, actor.user.id, makerKinds).size > 0) {
         throw new ForbiddenError(
-          "Drafts changed by the approver need another approver",
+          "This account changed these drafts, so another approver must approve them.",
         );
       }
     }

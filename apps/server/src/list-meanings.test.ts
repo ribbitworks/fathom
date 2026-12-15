@@ -152,7 +152,7 @@ describe("a list with meanings", () => {
     const hired = await send("PUT", choiceUrl(id), { label, meaning: "hired" });
     expect(hired.statusCode).toBe(409);
     expect(errorOf(hired)).toBe(
-      "Planned hires are in this state, so it can't mean Hired. Move them to another state first.",
+      "Planned hires are in this state, so this state can't mean Hired. Move them to another state first.",
     );
     const [hireId = ""] = hire.json<{ ids: string[] }>().ids;
     await send("DELETE", `/api/planned-hires/${hireId}`);
@@ -221,7 +221,7 @@ describe("a list with meanings", () => {
     // Then only the editor whose hire is in it is refused
     expect(own.statusCode).toBe(409);
     expect(errorOf(own)).toBe(
-      "Planned hires are in this state, so it can't mean Hired. Move them to another state first.",
+      "Planned hires are in this state, so this state can't mean Hired. Move them to another state first.",
     );
     expect(theirs.statusCode, theirs.body).toBe(200);
     for (const who of [editor, other]) {

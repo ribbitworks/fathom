@@ -55,14 +55,14 @@ export function refuseRejected(found: Iterable<Draft | undefined>): void {
   for (const draft of found) {
     if (draft?.state === "rejected") {
       throw new ConflictError(
-        "One of these drafts, or one it depends on, was rejected; it can be approved once that draft is resubmitted",
+        "A draft these depend on was rejected. They can be approved once it's resubmitted.",
       );
     }
   }
 }
 
 export const draftUnseen = (what: string) =>
-  `One of these drafts ${what} this role can't see, so an Approver who sees them must decide it`;
+  `A draft here ${what} this role can't see, so an Approver who sees them must decide it.`;
 
 export const unseenDraft = draftUnseen("holds details");
 
