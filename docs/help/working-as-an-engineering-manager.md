@@ -4,6 +4,7 @@ As an Engineering Manager, you staff the work: what the features will take, and 
 
 ## What to Know First
 
+- **Starting out:** in a new Fathom, several roles set it up in turn. [Setting up Fathom](setting-up-fathom.md) says who does what, and what waits on whom.
 - **Feature teams:** a feature team is a group that works on features together, whoever its members report to.
 - **Allocations:** an allocation is the share of someone's month planned for one feature or activity, such as 50%. **Capacity** shows them.
 - **Staffed:** a planned or in-progress feature or activity is staffed once someone is allocated to it.

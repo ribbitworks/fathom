@@ -4,6 +4,7 @@ As an Executive, you see the whole plan and everyone in it, with every person's 
 
 ## What to Know First
 
+- **Starting out:** in a new Fathom, several roles set it up in turn. [Setting up Fathom](setting-up-fathom.md) says who does what, and what waits on whom.
 - **Drafts:** changes waiting for approval are drafts, marked with dots. Each table's **Draft** menu chooses whether you see them.
 - **Feature teams:** a feature team is a group that works on features together, whoever its members report to.
 - **Allocations:** an allocation is the share of someone's month planned for one feature or activity, such as 50%.

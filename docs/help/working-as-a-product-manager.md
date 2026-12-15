@@ -6,6 +6,7 @@ Your pages are **Features**, **Activities** and **Projects**, under **Plan** in 
 
 ## What to Know First
 
+- **Starting out:** in a new Fathom, several roles set it up in turn. [Setting up Fathom](setting-up-fathom.md) says who does what, and what waits on whom.
 - **Features:** a feature is a body of work that one feature team delivers. It targets a cycle, a planning period such as a quarter.
 - **Projects and proposals:** a project is work delivered to customers. A proposal is work offered or requested that may become a project. A project's milestones are its dated points, such as a delivery to the customer.
 - **Drafts:** your changes are drafts. Nobody else sees them until you submit them from **Private** in the top bar, and they go live once someone approves them. Your own drafts need another approver, such as a Project Manager or the Engineering Director.

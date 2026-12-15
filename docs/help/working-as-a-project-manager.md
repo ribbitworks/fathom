@@ -4,6 +4,7 @@ As a Project Manager, you see projects through to delivery: their milestones, th
 
 ## What to Know First
 
+- **Starting out:** in a new Fathom, several roles set it up in turn. [Setting up Fathom](setting-up-fathom.md) says who does what, and what waits on whom.
 - **What you see:** you see people with their Personal and Confidential data, and the hiring plan, which holds the planned hires.
 - **What you approve:** you approve other people's drafts of the plan, features and releases, schedules, allocations, people and planned hires, feature teams, lists, the columns on People, Features, Activities, Releases, Schedules and each tab of Projects, and the planning settings. Your own drafts need another approver, such as the Engineering Director.
 - **Milestones:** a project's dated points, such as a delivery to the customer. **Next delivery** is the next milestone marked **Customer delivery**.

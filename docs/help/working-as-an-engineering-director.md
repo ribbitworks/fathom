@@ -6,6 +6,7 @@ As an Engineering Director, you run the plan and people. You change and approve 
 
 ## What to Know First
 
+- **Starting out:** in a new Fathom, several roles set it up in turn. [Setting up Fathom](setting-up-fathom.md) says who does what, and what waits on whom.
 - **Drafts:** most of your changes are drafts. Nobody else sees them until you submit them from **Private** in the top bar. Of the roles Fathom starts with, yours is the only one that can approve its own drafts.
 - **Planned hires:** a planned hire is a job you plan to fill. Its **State** says where the hire stands, such as **Request to hire** or **Approved to hire**.
 - **Classes:** each detail, column and list has a class, which decides who sees it: **General**, **Personal** or **Confidential**.
