@@ -507,7 +507,7 @@ describe("feature teams", () => {
     });
     expect(response.statusCode).toBe(400);
     expect(errorOf(response)).toBe(
-      "Choose a feature team that has been approved",
+      "Choose a feature team that has been approved.",
     );
   });
 
@@ -520,7 +520,7 @@ describe("feature teams", () => {
     });
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      "This feature team is drafted to be removed; choose another",
+      "This feature team is drafted to be removed. Choose another.",
     );
   });
 
@@ -563,7 +563,7 @@ describe("feature teams", () => {
     );
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      "This feature team is drafted to be removed; choose another",
+      "This feature team is drafted to be removed. Choose another.",
     );
     expect((await readPlan()).features.map(({ name }) => name)).not.toContain(
       asked[0],

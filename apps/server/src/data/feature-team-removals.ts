@@ -33,12 +33,12 @@ export async function checkTeamsForFeatures(
     }
   }
   if (ids.some((id) => !live.has(id))) {
-    throw new BadRequestError("Choose a feature team that has been approved");
+    throw new BadRequestError("Choose a feature team that has been approved.");
   }
   const drafts = await readTeamDrafts(reader, ids, editor);
   if (ids.some((id) => removedWhenApplied({ draft: drafts.get(id) }))) {
     throw new ConflictError(
-      "This feature team is drafted to be removed; choose another",
+      "This feature team is drafted to be removed. Choose another.",
     );
   }
 }
@@ -68,10 +68,10 @@ async function draftedTeams(reader: Reader, editor: string | undefined) {
 // Why removing someone leading a team is refused: a person, or a planned hire.
 export const onTeamsRefusals = {
   person: {
-    leads: "This person leads a feature team; choose another lead first",
+    leads: "This person leads a feature team. Choose another lead first.",
   },
   plannedHire: {
-    leads: "This planned hire leads a feature team; choose another lead first",
+    leads: "This planned hire leads a feature team. Choose another lead first.",
   },
 };
 

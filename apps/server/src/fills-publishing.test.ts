@@ -205,7 +205,7 @@ describe("publishing a fill", () => {
 
     // Then it is refused as if there were no such person
     expect(response.statusCode, response.body).toBe(409);
-    expect(errorOf(response)).toContain("There is no such person");
+    expect(errorOf(response)).toContain("There is no such person.");
   });
 
   it("is refused where someone else filled the hire since, though the maker's fill is kept", async () => {

@@ -304,7 +304,7 @@ describe("adding a hire", () => {
       hireRequest({ managerId: randomUUID() }),
     );
     expect(unknown.statusCode).toBe(400);
-    expect(errorOf(unknown)).toBe("Choose a manager from People");
+    expect(errorOf(unknown)).toBe("Choose a manager from People.");
     const leaving = await person();
     await ok(await send(editor, "DELETE", `/api/people/${leaving}`));
     const removed = await send(

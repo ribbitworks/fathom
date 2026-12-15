@@ -104,7 +104,7 @@ describe("a fill waiting for approval", () => {
     for (const response of [added, changed]) {
       expect(response.statusCode).toBe(400);
       expect(errorOf(response)).toBe(
-        "That planned hire is being filled, so it can't be a manager; once the fill is approved, choose the person who fills it",
+        "A planned hire being filled can't be a manager. Once the fill is approved, choose its person.",
       );
     }
   });
@@ -176,7 +176,7 @@ describe("a fill waiting for approval", () => {
 
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toMatch(
-      /has left, so can't fill a planned hire$/u,
+      /has left, so can't fill a planned hire\.$/u,
     );
   });
 });

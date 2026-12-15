@@ -441,7 +441,7 @@ describe("a fill's draft", () => {
 
     expect(response.statusCode).toBe(403);
     expect(errorOf(response)).toBe(
-      "Filling a planned hire names who fills it, so an Approver who sees start and end dates must decide this.",
+      "Filling a planned hire names who fills it, so an Approver who sees start and end dates must decide this draft.",
     );
     expect((await liveHire(id))?.filledBy).toBeNull();
   });

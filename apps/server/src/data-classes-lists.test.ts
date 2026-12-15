@@ -177,7 +177,7 @@ describe("a list's class", () => {
     );
     expect(response.statusCode).toBe(400);
     expect(errorOf(response)).toMatch(
-      /is already approved, so its class changes at once, not in a draft$/,
+      /is already approved, so its class changes at once, not in a draft\.$/,
     );
   });
 
@@ -537,7 +537,7 @@ describe("a column's class", () => {
     const refused = await change("general");
     expect(refused.statusCode).toBe(400);
     expect(errorOf(refused)).toBe(
-      `${name} is already approved, so its class changes at once, not in a draft`,
+      `${name} is already approved, so its class changes at once, not in a draft.`,
     );
   });
 

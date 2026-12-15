@@ -77,7 +77,7 @@ export type PersonRow = typeof people.$inferSelect & {
   isManager: boolean;
 };
 
-export const noPerson = "There is no such person";
+export const noPerson = "There is no such person.";
 
 // A line's manager and day are one change, and so are its coming manager and day today, and the same
 // for Position and Has reports, and State with the end date that moves it, so each group has one

@@ -222,13 +222,13 @@ export async function withFills(
           fillSight(actor.dataClasses, { names, carries: false }),
           kinds,
         ).length > 0
-          ? "Filling a planned hire names who fills it, so an Approver who sees start and end dates must decide this."
+          ? "Filling a planned hire names who fills it, so an Approver who sees start and end dates must decide this draft."
           : "This draft is part of filling a planned hire, which this role can't decide.",
       );
     }
     if ((await carriesLeads(reader, fill.hireId, today)) && !decidesAll(true)) {
       throw new ForbiddenError(
-        "Filling this planned hire moves its feature teams too, so an Approver who sees feature teams and Personal details must decide this.",
+        "Filling this planned hire moves its feature teams too, so an Approver who sees feature teams and Personal details must decide this draft.",
       );
     }
     for (const id of fill.people) people.add(id);
@@ -346,7 +346,7 @@ async function fillingPerson(
   const name = String(live.preferredName);
   if (draft !== undefined) {
     throw new ConflictError(
-      `${name} has a draft; approve or discard it before they fill a planned hire`,
+      `${name} has a draft. Approve or discard it before they fill a planned hire.`,
     );
   }
   await refuseFiller(transaction, actor, { ...live, id: personId }, today, {

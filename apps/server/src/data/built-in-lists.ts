@@ -7,7 +7,6 @@ import { listItems, lists, type Reader } from "@fathom/db";
 import {
   type BuiltInList,
   builtInListUses,
-  type HiringMeaning,
   listNeeds,
   type Meaning,
   meaningsOf,
@@ -88,40 +87,27 @@ export async function firstOffered(
   return choice?.id;
 }
 
-// The first choice offered, of a meaning when one is named, refusing with the message given when
-// none is.
-export async function firstOfferedOrRefused(
-  reader: Reader,
-  key: BuiltInList,
-  meaning: Meaning | undefined,
-  missing: string,
-): Promise<string> {
-  const id = await firstOffered(reader, key, meaning);
-  if (id === undefined) throw new ConflictError(missing);
-  return id;
-}
-
-// A built-in list's name, as its owners may have renamed it.
-const listNameOf = async (
-  reader: Reader,
-  key: BuiltInList,
-): Promise<string> => {
+// The name a built-in list goes by, as an Administrator may have renamed it.
+async function listNameOf(reader: Reader, key: BuiltInList): Promise<string> {
   const [list] = await reader
     .select({ name: lists.name })
     .from(lists)
     .where(eq(lists.builtIn, key));
-  return String(list?.name);
-};
+  // Every built-in list is made with the database, and can't be removed.
+  return (list as { name: string }).name;
+}
 
-// The first choice offered for a meaning, in the list's order, refusing when none is.
-export const firstChoiceMeaning = async (
+// The first choice offered, of a meaning when one is named, refusing in the list's own words when
+// none is: its name is read only then.
+export async function firstOfferedOrRefused(
   reader: Reader,
   key: BuiltInList,
-  meaning: HiringMeaning,
-): Promise<string> => {
+  meaning?: Meaning,
+): Promise<string> {
   const id = await firstOffered(reader, key, meaning);
   if (id !== undefined) return id;
+  const name = await listNameOf(reader, key);
   throw new ConflictError(
-    `${listNeeds(await listNameOf(reader, key), meaning)} Add one first.`,
+    `${listNeeds(name, meaning ?? "any")} Add one first.`,
   );
-};
+}
