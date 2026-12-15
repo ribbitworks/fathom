@@ -58,7 +58,7 @@ describe("changing release streams", () => {
     const response = await changeEnd(stream.id, "2027-09-30");
     expect(response.statusCode).toBe(409);
     expect(response.json<{ error: string }>().error).toBe(
-      "The release Fictional Late includes cycles after that day; change it first",
+      "The release Fictional Late includes cycles after that day. Change the release first.",
     );
   });
 
@@ -86,7 +86,7 @@ describe("changing release streams", () => {
 
     expect(response.statusCode).toBe(409);
     expect(response.json<{ error: string }>().error).toBe(
-      "Work is planned on cycles after that day",
+      "Work is planned on cycles after that day.",
     );
   });
 

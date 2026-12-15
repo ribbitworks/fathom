@@ -121,7 +121,7 @@ Proved by automated tests in `apps/web/src/people-notes.test.tsx`; the other cas
 - [ ] `EA8F` Select the link button in the toolbar.
   - **Expected:**
     - A form opens under the button.
-    - It has **Address** and **Text to show**.
+    - It has **Address** and **Text to show (optional)**.
   - **Notes:**
 
 - [ ] `325E` Type `wiki.example.test/lilian` in **Address**, and press Enter.

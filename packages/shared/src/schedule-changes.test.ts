@@ -34,7 +34,7 @@ describe("ending a schedule", () => {
     lastCycle: "2027-10-01",
   } as const;
   const releaseNamed = (name: string) =>
-    `The release ${name} includes cycles after that day; change it first`;
+    `The release ${name} includes cycles after that day. Change the release first.`;
 
   it("lets a schedule keep going, whatever is planned on it", () => {
     expect(
@@ -64,7 +64,7 @@ describe("ending a schedule", () => {
     expect(
       scheduleEndProblem([quarters], "2027-09-30", [feature], seesFeatures),
     ).toBe(
-      "The feature Fictional Feature targets a cycle after that day; change it first",
+      "The feature Fictional Feature targets a cycle after that day. Change the feature first.",
     );
   });
 
@@ -132,7 +132,7 @@ describe("ending a schedule", () => {
         [feature],
         seesConfiguration,
       ),
-    ).toBe("Work is planned on cycles after that day");
+    ).toBe("Work is planned on cycles after that day.");
   });
 });
 
@@ -220,7 +220,7 @@ describe("a change of cycles over a record drafted to be removed", () => {
         seesFeatures,
       ),
     ).toBe(
-      "These cycles are drafted to be removed; discard that draft to change them.",
+      "These cycles are drafted to be removed. Discard that draft to change them.",
     );
   });
 
@@ -234,12 +234,12 @@ describe("a change of cycles over a record drafted to be removed", () => {
     [
       "names the work to one who sees features",
       seesFeatures,
-      "The release Fictional Rejected is drafted to be removed; discard that draft to move it.",
+      "The release Fictional Rejected is drafted to be removed. Discard that draft to move it.",
     ],
     [
       "names no work to one who sees configuration alone",
       seesConfiguration,
-      "Work planned on these cycles is drafted to be removed; discard that draft first.",
+      "Work planned on these cycles is drafted to be removed. Discard that draft first.",
     ],
   ])(
     "refuses moving work drafted to be removed, and %s",
@@ -267,8 +267,8 @@ describe("a change of cycles over a record drafted to be removed", () => {
 
     // Then the release is named each time, as releases come before features
     expect(named).toEqual([
-      "The release Fictional Rejected is drafted to be removed; discard that draft to move it.",
-      "The release Fictional Rejected is drafted to be removed; discard that draft to move it.",
+      "The release Fictional Rejected is drafted to be removed. Discard that draft to move it.",
+      "The release Fictional Rejected is drafted to be removed. Discard that draft to move it.",
     ]);
   });
 
@@ -280,7 +280,7 @@ describe("a change of cycles over a record drafted to be removed", () => {
       removing: true,
     };
     expect(removingProblem([kept], [kept], [feature], seesFeatures)).toBe(
-      "The feature Fictional Feature is drafted to be removed; discard that draft to move it.",
+      "The feature Fictional Feature is drafted to be removed. Discard that draft to move it.",
     );
   });
 

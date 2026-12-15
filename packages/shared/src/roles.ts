@@ -12,7 +12,7 @@ import {
 } from "./access.ts";
 import { type Account, accountName } from "./accounts.ts";
 import { keyNumberSchema } from "./record-keys.ts";
-import { isPlainText } from "./text.ts";
+import { isPlainText, plainTextNeeded } from "./text.ts";
 
 export const roleLengths = { description: 500 } as const;
 
@@ -32,7 +32,7 @@ export const roleRequestSchema = z.object({
     .string()
     .overwrite((text) => text.replace(/\s+/gu, " ").trim())
     .max(roleLengths.description, "Description is too long")
-    .refine(isPlainText, "Use plain text, without control characters"),
+    .refine(isPlainText, plainTextNeeded),
   permissions: grantedSchema,
 });
 

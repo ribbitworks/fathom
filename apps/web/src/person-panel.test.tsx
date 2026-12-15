@@ -399,18 +399,14 @@ describe("a person's details", () => {
       answers(everyone);
       renderApp("/people?open=E8&show=live");
       expect(
-        await screen.findByText(
-          "Xan Fictional is only drafted to be added, so is not live yet.",
-        ),
+        await screen.findByText("Only drafted to be added, so not live yet."),
       ).toBeDefined();
     });
 
     it("says who is drafted to be removed with Drafts applied", async () => {
       answers(everyone);
       renderApp("/people?open=E7&show=drafts");
-      expect(
-        await screen.findByText("Wendy Fictional is drafted to be removed."),
-      ).toBeDefined();
+      expect(await screen.findByText("Drafted to be removed.")).toBeDefined();
     });
 
     it("takes rejected drafts back with Drafts applied", async () => {

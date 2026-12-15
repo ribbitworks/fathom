@@ -140,7 +140,7 @@ describe.each(composingKeys)("pressed %s a word", (_, how) => {
 
   it.each([
     ["Escape", "Address"],
-    ["Tab", "Text to show"],
+    ["Tab", "Text to show (optional)"],
   ])(
     "%s leaves a web link being edited to the reader's Esc, which cancels it",
     async (key, label) => {

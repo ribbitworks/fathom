@@ -11,6 +11,7 @@ import { type FileRef, fileRefSchema } from "./files.ts";
 import { type Link, linkValueSchema } from "./links.ts";
 import { numberValueSchema } from "./numbers.ts";
 import { textValueSchema } from "./text-values.ts";
+import { eachOnce } from "./words.ts";
 
 // The most choices one column can hold for one person.
 const choicesLimit = 100;
@@ -99,7 +100,7 @@ const idsAskedSchema = (each: string) =>
     z
       .array(z.uuid())
       .max(idsLimit)
-      .refine((ids) => new Set(ids).size === ids.length, `Each ${each} once`)
+      .refine((ids) => new Set(ids).size === ids.length, eachOnce(each))
       .nullable(),
   );
 
@@ -141,7 +142,7 @@ export const requestedValuesSchema = z.record(
   z
     .array(z.uuid())
     .max(choicesLimit)
-    .refine((ids) => new Set(ids).size === ids.length, "Each choice once"),
+    .refine((ids) => new Set(ids).size === ids.length, eachOnce("choice")),
 );
 
 // The maps of values a record keeps by column, one for each type of added column other than a choice,

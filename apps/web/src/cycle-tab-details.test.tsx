@@ -177,7 +177,7 @@ describe("changing a cycle's Duration from its details", () => {
     // Then the dialog says why, naming the release, and nothing is sent
     expect(
       await within(dialog).findByText(
-        "The release Fictional Rejected is drafted to be removed; discard that draft to move it.",
+        "The release Fictional Rejected is drafted to be removed. Discard that draft to move it.",
       ),
     ).toBeDefined();
     expect(changesSent(fetch, "PUT")).toHaveLength(0);

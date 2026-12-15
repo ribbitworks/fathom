@@ -14,15 +14,15 @@ export function builtInNote(key: BuiltInList, mayChange: boolean): string {
     : "";
   switch (key) {
     case "hiring-states":
-      return `${invitation}Proposed: the request to hire is not yet approved.\nOpen: the request to hire is approved.\nHired: everyone in People who hasn't left. A planned hire is hired when someone fills it.\nLeft: everyone in People whose end date has passed.\nKeep at least one choice for each.`;
+      return `${invitation}Proposed: not yet approved.\nOpen: approved.\nHired: filled, or in People and not left.\nLeft: end date passed.\nKeep at least one of each.`;
     case "positions":
       return `${invitation}Every person and planned hire has one of these positions.\nKeep at least one.`;
     case "proposal-statuses":
       return `${invitation}Every proposal has one of these statuses.\nKeep at least one.`;
     case "feature-statuses":
-      return `${invitation}Possible: the feature may come, and needs no feature team yet.\nPlanned: the feature is planned, and needs a feature team.\nIn progress: work has started, and the feature needs a feature team.\nDone: the feature is finished.\nCancelled: the feature won't be built.\nKeep at least one choice for each.`;
+      return `${invitation}Possible: may come; no feature team needed yet.\nPlanned and In progress: need a feature team.\nDone: finished.\nCancelled: won't be built.\nKeep at least one of each.`;
     case "feature-priorities":
-      return `${invitation}How much a feature matters to the organization, apart from its status, highest first.\nKeep at least one.`;
+      return `${invitation}How much a feature matters, highest first.\nKeep at least one.`;
     case "feature-sizes":
       return `${invitation}A feature's rough size, before it is estimated, smallest first.\nKeep at least one.`;
     case "feature-risks":

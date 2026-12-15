@@ -81,8 +81,8 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - The panel opens with **Hiring states** at the top.
     - A grey **Built in** box is after it.
     - Under the choices, in grey, the first line reads "These can be renamed, added to, or retired."
-    - Under it are lines for each meaning, the first reading "Proposed: the request to hire is not yet approved."
-    - The last line reads "Keep at least one choice for each."
+    - Under it are lines for each meaning, the first reading "Proposed: not yet approved."
+    - The last line reads "Keep at least one of each."
   - **Notes:**
 
 ### LIST-02: Each Hiring State Shows Its Meaning

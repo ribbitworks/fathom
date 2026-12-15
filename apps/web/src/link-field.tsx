@@ -222,7 +222,7 @@ export function useLinkForm({
         <CountedInput
           id={textId}
           label="Text to show"
-          description="Leave empty to show the address."
+          optional
           autoComplete="off"
           value={text}
           maximum={linkLengths.text}

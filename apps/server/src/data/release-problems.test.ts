@@ -47,7 +47,7 @@ const releaseNotOfStream =
   "Choose a first and last cycle of the release's schedule";
 const featureNotOfStream = "Choose a cycle of the feature's schedule";
 const alphaAfterPlan =
-  "The release Fictional Alpha includes cycles after that day; change it first";
+  "The release Fictional Alpha includes cycles after that day. Change the release first.";
 const alphaOffCycles =
   "The release Fictional Alpha would no longer start and end with cycles of its schedule; change it first";
 const clashWithAlpha =
@@ -474,7 +474,7 @@ describe("the order of the checks", () => {
         adding(feature("2027-10-01")),
         adding(release("Fictional Off", "2027-02-01")),
       ],
-      "The feature Fictional Feature targets a cycle after that day; change it first",
+      "The feature Fictional Feature targets a cycle after that day. Change the feature first.",
     ],
     [
       "names a release's cycles before a clash",

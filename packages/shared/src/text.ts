@@ -9,6 +9,9 @@ const notPlain = /[\p{Cc}\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/gu;
 
 export const isPlainText = (text: string): boolean => text.search(notPlain) < 0;
 
+// The refusal of text that isn't plain, under its field.
+export const plainTextNeeded = "Plain text needed, without hidden characters";
+
 // The text with every character plain text never holds taken out.
 export const plainTextOf = (text: string): string => text.replace(notPlain, "");
 

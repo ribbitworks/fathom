@@ -156,7 +156,7 @@ describe("the dialog ending a schedule", () => {
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect([
       screen.getByText(
-        "The release Fictional One includes cycles after that day; change it first",
+        "The release Fictional One includes cycles after that day. Change the release first.",
       ),
       bodiesOf(fetch),
     ]).toEqual([expect.anything(), []]);
@@ -182,7 +182,7 @@ describe("the dialog ending a schedule", () => {
     // Then the day is refused, naming the release, and nothing is sent
     expect([
       screen.getByText(
-        "The release Fictional One includes cycles after that day; change it first",
+        "The release Fictional One includes cycles after that day. Change the release first.",
       ),
       bodiesOf(fetch),
     ]).toEqual([expect.anything(), []]);
@@ -204,7 +204,7 @@ describe("the dialog ending a schedule", () => {
     await userEvent.type(box("Schedule ends"), "20270501");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     const reason =
-      "The feature Fictional Feature targets a cycle after that day; change it first";
+      "The feature Fictional Feature targets a cycle after that day. Change the feature first.";
     expect(await screen.findByText(reason)).toBeDefined();
     // The day stays in its field, outlined as refused, with the reason under it.
     expect([
@@ -230,7 +230,7 @@ describe("the dialog ending a schedule", () => {
     await userEvent.type(box("Schedule ends"), "20270501");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect([
-      screen.getByText("Work is planned on cycles after that day"),
+      screen.getByText("Work is planned on cycles after that day."),
       bodiesOf(fetch),
     ]).toEqual([expect.anything(), []]);
   });

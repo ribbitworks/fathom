@@ -363,7 +363,7 @@ describe("files columns", () => {
         }),
       ),
     ).toEqual([
-      "Only a link column links to a table",
+      "Only a Record column links to a table.",
       "Choose a visibility",
       "A files column has no list",
       "A files column can't be required",
@@ -514,7 +514,7 @@ describe("link columns", () => {
           linkedTable: "people",
         }),
       ),
-    ).toEqual(["Only a link column links to a table"]);
+    ).toEqual(["Only a Record column links to a table."]);
   });
 
   it("are asked for by column as records named once each, with null removing them", () => {
@@ -676,7 +676,7 @@ describe("personChangeSchema", () => {
           values: { [column]: [choice, choice] },
         }),
       ),
-    ).toEqual(["Each choice once"]);
+    ).toEqual(["Choose each choice once."]);
   });
 });
 

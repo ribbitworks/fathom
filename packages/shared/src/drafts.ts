@@ -7,6 +7,7 @@
 import { z } from "zod";
 import { linkShape } from "./links.ts";
 import { type Permission } from "./access.ts";
+import { eachOnce } from "./words.ts";
 
 // A draft waits for approval until an Approver approves or rejects it; a rejected draft keeps its
 // reason until it is changed again or discarded.
@@ -175,10 +176,7 @@ const ids = (what: string) =>
   z
     .array(z.uuid())
     .max(draftsAtOnce)
-    .refine(
-      (given) => new Set(given).size === given.length,
-      `Each ${what} once`,
-    )
+    .refine((given) => new Set(given).size === given.length, eachOnce(what))
     .default([]);
 
 // The drafts an Approver approves or rejects at once: of people, planned hires, lists, choices, and

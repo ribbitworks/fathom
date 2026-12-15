@@ -492,7 +492,7 @@ describe("the work on the cycles", () => {
     // Then the change is refused, naming the release
     expect(change).toEqual({
       refusal:
-        "The release Fictional Later is drafted to be removed; discard that draft to move it.",
+        "The release Fictional Later is drafted to be removed. Discard that draft to move it.",
     });
   });
 
@@ -509,7 +509,7 @@ describe("the work on the cycles", () => {
     // Then the change is refused
     expect(change).toEqual({
       refusal:
-        "These cycles are drafted to be removed; discard that draft to change them.",
+        "These cycles are drafted to be removed. Discard that draft to change them.",
     });
   });
 });
