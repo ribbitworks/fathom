@@ -12,9 +12,16 @@ import type {
   Person,
 } from "@fathom/shared";
 import { permissionSchema, planningSettingsId } from "@fathom/shared";
-import { drafts } from "@fathom/db";
+import { drafts, users } from "@fathom/db";
 import { and, eq } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+} from "vitest";
 import {
   approvedPerson,
   errorOf,
@@ -429,21 +436,43 @@ describe("undoing the discard of a draft two people changed", () => {
   );
 });
 
-describe("undoing the discard of someone else's draft", () => {
+// The maker's rename of a person, submitted, and the other's start date, kept private. The other
+// made no part of the submitted draft, so their discard gives nothing back, and can be undone.
+async function renamedWithPrivateDate(url: string): Promise<void> {
+  await ok(
+    await send(maker, "PATCH", url, {
+      preferredName: unique("Fictional Renamed"),
+    }),
+  );
+  await privately(async () =>
+    ok(await send(other, "PATCH", url, { startDate: "2021-02-01" })),
+  );
+  onTestFinished(async () => {
+    await ok(await send(other, "POST", "/api/unpublished/discard"));
+  });
+}
+
+describe("undoing the discard of a draft two people made that gives nothing back", () => {
   it("names each field's maker again, not the undoer for every field", async () => {
-    // Given the maker's rename and the other's start date, as a third user reads who made them
+    // Given a rename by an account since deactivated, which gets nothing back, and the other's
+    // start date, as a third user reads who made them
     const id = await approvedPerson(test, maker.cookie, async (added) => {
       await ok(
         await send(other, "POST", "/api/drafts/approval", { people: [added] }),
       );
     });
     const url = `/api/people/${id}`;
+    const gone = await test.signedIn(permissions);
     await ok(
-      await send(maker, "PATCH", url, {
+      await send(gone, "PATCH", url, {
         preferredName: unique("Fictional Renamed"),
       }),
     );
     await ok(await send(other, "PATCH", url, { startDate: "2021-02-01" }));
+    await test.connection
+      .update(users)
+      .set({ deactivatedAt: new Date() })
+      .where(eq(users.id, gone.id));
     const third = await test.signedIn(permissions);
     const madeBy = async () => {
       const { people } = await ok<{ people: Person[] }>(
@@ -453,6 +482,7 @@ describe("undoing the discard of someone else's draft", () => {
       return { changedBy: draft?.changedBy, editors: draft?.editors };
     };
     const before = await madeBy();
+    expect(before.editors).toHaveLength(2);
 
     // When the other discards it and undoes that
     const { changeSetId } = await ok<{ changeSetId: string }>(
@@ -475,12 +505,7 @@ describe("a live person's draft, changed by two people and discarded by one", ()
       await ok(await approve(other, added));
     });
     const url = `/api/people/${id}`;
-    await ok(
-      await send(maker, "PATCH", url, {
-        preferredName: unique("Fictional Renamed"),
-      }),
-    );
-    await ok(await send(other, "PATCH", url, { startDate: "2021-02-01" }));
+    await renamedWithPrivateDate(url);
     const { changeSetId } = await ok<{ changeSetId: string }>(
       await send(other, "DELETE", `${url}/draft`),
     );

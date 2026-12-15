@@ -307,6 +307,42 @@ describe("changing one cycle's length", () => {
     expect(response.statusCode).toBe(200);
   });
 
+  it("gives nothing back when someone who changed the release it moves discards it", async () => {
+    // Given a Workforce Administrator's change of length, and a Product Manager's rename of the
+    // release it moves, each submitted
+    const stream = await withRelease();
+    const moved = (
+      await changeLength(stream.id, "2027-04-01", { length: 2, later: "move" })
+    ).json<{ stream: ReleaseStream }>().stream.releases[0];
+    const renamed = await test.request(
+      planner.cookie,
+      "PUT",
+      `/api/release-streams/${stream.id}/releases/${String(moved?.id)}`,
+      {
+        name: "Fictional Renamed",
+        firstCycle: moved?.firstCycle,
+        lastCycle: moved?.lastCycle,
+      },
+    );
+    expect(renamed.statusCode, renamed.body).toBe(200);
+
+    // When the Product Manager discards the release's draft
+    const response = await test.request(
+      planner.cookie,
+      "DELETE",
+      `/api/records/release/${String(moved?.id)}/draft`,
+    );
+    expect(response.statusCode, response.body).toBe(200);
+
+    // Then the Workforce Administrator gets none of it back
+    const after = await readStream(stream.id, configurer.cookie);
+    expect(
+      [...(after?.patterns ?? []), ...(after?.releases ?? [])].filter(
+        ({ draft }) => draft !== undefined,
+      ),
+    ).toEqual([]);
+  });
+
   it("marks a change of cycles, and the release it moves, discardable for another role that changes cycles", async () => {
     // Given a change of one cycle's length a Workforce Administrator made, moving a release
     const { stream } = await draftedChange();

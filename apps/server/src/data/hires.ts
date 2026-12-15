@@ -28,6 +28,7 @@ import { firstOfferedOrRefused } from "./built-in-lists.ts";
 import { valueField, recordedValues } from "./values.ts";
 import { type Change, recordChanges, type Transaction } from "./changes.ts";
 import { addDrafts, lockDrafts, reopened, writeDraft } from "./drafts.ts";
+import { othersGivenBackIn } from "./discard-give-back.ts";
 import {
   actionTo,
   asDraft,
@@ -513,6 +514,7 @@ export async function discardHireDraftIn(
     ...clearedRejection(id, rejectionTier(tierOf), before, draft, recordType),
   ];
   requireHireEdits(actor, made);
+  await othersGivenBackIn(transaction, actor, recordType, [id], () => before);
   await writeDraft(transaction, actor.user.id, recordType, id, before, before);
   return made;
 }

@@ -136,7 +136,12 @@ describe("a fill's draft", () => {
     // When the other editor discards the transfer's draft
     await ok(await send(other, "DELETE", `/api/people/${transfer}/draft`));
 
-    // Then the hire's draft is still its maker's: needing another approver, and theirs to discard
+    // Then no part of the transfer goes back to the hire's maker, and the hire's draft is still
+    // theirs: needing another approver, and theirs to discard
+    const { changes } = await ok<{ changes: { key: string }[] }>(
+      await send(editor, "GET", "/api/unpublished"),
+    );
+    expect(changes.map(({ key }) => key)).not.toContain(`person ${transfer}`);
     expect((await hireOf(id))?.draft).toMatchObject({
       discardable: true,
       needsOtherApprover: true,

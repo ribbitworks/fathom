@@ -24,6 +24,7 @@ import {
   requireRejected,
 } from "./draft-records.ts";
 import { deleteDrafts, discardDrafts, reopened } from "./drafts.ts";
+import { othersGivenBackIn } from "./discard-give-back.ts";
 import { rejectedIn } from "./rejected-drafts.ts";
 import {
   addedOnly,
@@ -130,6 +131,13 @@ export async function discardRecordDraft(
       maker,
     );
     if (problem !== undefined) throw new ConflictError(problem);
+    // A draft others are bound to, such as a change of cycles and the releases it moves, holds
+    // parts that only make sense together, so none of them goes back.
+    if (discarded.length === 1) {
+      await othersGivenBackIn(transaction, maker, type, [id], (recordId) =>
+        stateOf(state, type).live.get(recordId),
+      );
+    }
     const made: Change[] = [];
     for (const ref of discarded) {
       const kind = kindOf(ref.type);

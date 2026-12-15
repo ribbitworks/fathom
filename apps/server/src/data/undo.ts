@@ -74,6 +74,7 @@ import { undoHireDrafts } from "./hire-approvals.ts";
 import {
   byKind,
   changedSince,
+  givenBackSince,
   onlyMakerUndoes,
   recordsOf,
   recreate,
@@ -215,7 +216,8 @@ async function lockRecords(
 // Refuses undoing a change set once a record it changed has changed since, other than by the part
 // of the same undo already made, if any, and what submitting that part did. Only changes the user
 // may see count: another user's unpublished changes stay theirs, and a record they hold refuses the
-// undo for that reason instead.
+// undo for that reason instead. A part of a draft given back to another maker counts too, as the
+// draft would otherwise be both waiting again and theirs.
 async function refuseChangedSince(
   transaction: Transaction,
   actor: Actor,
@@ -224,7 +226,7 @@ async function refuseChangedSince(
   partMade: string | null,
 ): Promise<void> {
   const later = await transaction
-    .select({ id: changes.id })
+    .select({ kind: changeSets.kind, madeBy: changeSets.madeBy })
     .from(changes)
     .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
     .where(
@@ -233,7 +235,7 @@ async function refuseChangedSince(
           madeAfter(changeSetId, Math.max(...rows.map(({ id }) => id))),
           publishedOver(changeSetId),
         ),
-        seenSets(actor),
+        or(seenSets(actor), eq(changeSets.kind, "given-back")),
         partMade === null
           ? undefined
           : sql`NOT (${changeSets.madeBy} IS NOT DISTINCT FROM ${actor.user.id} AND ${changeSets.madeAt} >= (SELECT made_at FROM fathom.change_sets WHERE id = ${partMade}))`,
@@ -247,8 +249,16 @@ async function refuseChangedSince(
         ),
       ),
     )
+    // Parts given back last, so any other change since is the reason given.
+    .orderBy(sql`${changeSets.kind} = 'given-back'`)
     .limit(1);
-  if (later.length > 0) throw new ConflictError(changedSince);
+  const [one] = later;
+  if (one === undefined) return;
+  throw new ConflictError(
+    one.kind === "given-back" && one.madeBy !== actor.user.id
+      ? givenBackSince
+      : changedSince,
+  );
 }
 
 async function undoIn(

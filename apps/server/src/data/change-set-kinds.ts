@@ -129,7 +129,7 @@ export const changeSetKinds: Record<ChangeSetKind, KindRules> = {
     publishedNext: true,
     endsOpen: false,
     undoRefused:
-      "A rejected change given back can't be undone; change or discard it instead.",
+      "A change given back can't be undone; change or discard it instead.",
     resetsMakers: false,
     changesDraft: true,
     undoneBy: "puttingBack",

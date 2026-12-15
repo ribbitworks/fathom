@@ -4,11 +4,11 @@
 // access layer.
 
 import { type Database, type Transactor } from "@fathom/db";
-import type { DraftKind } from "@fathom/shared";
 
 import { type Actor } from "../access.ts";
 import { NotFoundError } from "../errors.ts";
 import { allGeneral, type Change, recordChanges } from "./changes.ts";
+import { othersGivenBackIn } from "./discard-give-back.ts";
 import { setRejection } from "./drafts.ts";
 import { refuseDiscardingOthers } from "./record-discards.ts";
 import {
@@ -26,7 +26,9 @@ import {
   choiceExists,
   listExists,
   listOfChoice,
+  type ListDraftType,
   type ListsState,
+  liveListRecords,
 } from "./list-state.ts";
 import {
   discardingChoice,
@@ -81,12 +83,9 @@ export async function discardListDraft(
   return drafting(database, maker.user.id, async (transaction, state) => {
     draftOf(state, kind, listId, choiceId);
     refuseUnseenList(maker, state, listId);
-    await refuseDiscardingOthers(
-      transaction,
-      maker,
-      draftTypeOf(kind),
-      kind === "choice" ? (choiceId as string) : listId,
-    );
+    const recordType = draftTypeOf(kind);
+    const id = recordIdOf(kind, listId, choiceId);
+    await refuseDiscardingOthers(transaction, maker, recordType, id);
     if (kind === "list" && !state.lists.has(listId)) {
       await refuseIfUsed(transaction, listId, "discarded", maker.user.id);
       await refuseIfDraftsChoose(
@@ -96,12 +95,20 @@ export async function discardListDraft(
       );
     }
     if (kind === "choice") {
-      const id = choiceId as string;
       refuseLastKept(state, listId, id, state.choices.get(id)?.record);
       if (!state.choices.has(id)) {
         await refuseIfDraftsChoose(transaction, maker.user.id, [id]);
       }
     }
+    await othersGivenBackIn(
+      transaction,
+      maker,
+      recordType,
+      [id],
+      // The kind is one of a list's three.
+      // eslint-disable-next-line security/detect-object-injection
+      liveListRecords(state)[recordType],
+    );
     let made: Change[];
     if (kind === "list") made = discardingList(state, listId);
     else if (kind === "order") made = discardingOrder(state, listId);
@@ -124,7 +131,7 @@ export async function resubmitListDraft(
     refuseUnseenList(maker, state, listId);
     requireRejected(draft);
     const recordType = draftTypeOf(kind);
-    const id = kind === "choice" ? (choiceId as string) : listId;
+    const id = recordIdOf(kind, listId, choiceId);
     await setRejection(transaction, recordType, [id], {
       state: "waiting",
       reason: null,
@@ -138,9 +145,13 @@ export async function resubmitListDraft(
   });
 }
 
-export const draftTypeOf = (
+const recordIdOf = (
   kind: ListDraftKind,
-): Extract<DraftKind, "list" | "choice-order" | "list-item"> => {
+  listId: string,
+  choiceId?: string,
+): string => (kind === "choice" ? (choiceId as string) : listId);
+
+export const draftTypeOf = (kind: ListDraftKind): ListDraftType => {
   if (kind === "list") return "list";
   return kind === "order" ? "choice-order" : "list-item";
 };

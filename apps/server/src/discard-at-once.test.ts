@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Integration tests for discarding a published draft: it goes for everyone at once, with nothing
-// left for its maker to submit.
+// left for its maker to submit, and another maker's part back as theirs.
 
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { unique } from "./test-app.ts";
+import { builtInChoice, unique } from "./test-app.ts";
 import {
   approver,
   closeFeatureTests,
@@ -93,6 +93,37 @@ describe("discarding a published draft", () => {
 
     // Then neither reads a draft, and the approver has nothing left to submit
     await expectNothingLeft(feature.id);
+  });
+
+  it("gives another maker their part back as their own private change", async () => {
+    // Given a live feature the planner gives a risk and the approver renames, each published
+    const feature = await liveFeature();
+    const riskId = await builtInChoice(test.connection, "feature-risks");
+    const described = await put(feature.id, { name: feature.name, riskId });
+    expect(described.statusCode, described.body).toBe(200);
+    const renamed = await put(
+      feature.id,
+      { name: unique("Fictional Published"), riskId },
+      approver.cookie,
+    );
+    expect(renamed.statusCode, renamed.body).toBe(200);
+
+    // When the approver discards the draft
+    await discardDraft(feature.id);
+
+    // Then the planner has their risk back, privately, with the live name
+    const planners = (await readPlan(planner.cookie)).features.find(
+      (each) => each.id === feature.id,
+    );
+    expect(planners).toMatchObject({
+      name: feature.name,
+      riskId,
+      draft: { unpublished: true },
+    });
+
+    // And the approver reads no draft, with nothing left to submit
+    expect(await draftOf(feature.id, approver.cookie)).toBeUndefined();
+    await expectNothingToSubmit();
   });
 
   it("puts it back where its maker's private change takes it back", async () => {

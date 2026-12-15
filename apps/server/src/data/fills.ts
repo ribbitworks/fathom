@@ -44,6 +44,7 @@ import {
   type Recorded,
   type Viewer,
 } from "./draft-records.ts";
+import { givingNothingBack } from "./discard-give-back.ts";
 import { lockDrafts, readDrafts, readPersonDrafts } from "./drafts.ts";
 import { refuseDiscardingOthers } from "./record-discards.ts";
 import { recordHiringChanges } from "./hire-fields.ts";
@@ -583,6 +584,18 @@ async function discardWithFill(
   if (fill !== undefined) requireFillRights(actor);
   await refuseDiscardingAsked(transaction, actor, asked);
   if (fill === undefined) return discardIn(transaction, actor, asked);
+  // The fill is taken out of each of its records, so no part of them goes back to anyone.
+  return givingNothingBack(() =>
+    discardFillPart(transaction, actor, asked, fill),
+  );
+}
+
+async function discardFillPart(
+  transaction: Transaction,
+  actor: Actor,
+  asked: Asked,
+  fill: Fill,
+): Promise<Change[]> {
   const others = (kind: Asked["kind"], ids: readonly string[]) =>
     ids.filter((id) => !(asked.kind === kind && asked.id === id));
   await refuseOwnChangesAlong(transaction, actor, asked, [

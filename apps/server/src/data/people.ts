@@ -21,6 +21,7 @@ import {
   reopened,
   writePersonDraft,
 } from "./drafts.ts";
+import { othersGivenBackIn } from "./discard-give-back.ts";
 import {
   actionTo,
   asDraft,
@@ -513,6 +514,7 @@ export async function discardPersonDraftIn(
     ...clearedRejection(id, draftTiers(columns, before, draft), before, draft),
   ];
   requireEdits(actor, made);
+  await othersGivenBackIn(transaction, actor, "person", [id], () => before);
   await writePersonDraft(transaction, actor.user.id, id, before, before);
   return made;
 }

@@ -586,7 +586,7 @@ export async function keepGivenBack(
   transaction: Transaction,
   recordType: DraftKind,
   given: readonly GivenBack[],
-  reason: string,
+  reason: string | null,
 ): Promise<void> {
   const keptBy = new Map(
     given.flatMap(({ kept }) =>
@@ -629,7 +629,8 @@ export async function keepGivenBack(
           fields: sql`excluded.fields`,
           writtenAt: sql`excluded.written_at`,
           startedFrom: sql`excluded.started_from`,
-          reason: sql`excluded.reason`,
+          // A part given back with no reason, by a discard, keeps a rejection's reason it joins.
+          reason: sql`COALESCE(excluded.reason, ${privateChanges.reason})`,
         },
       });
   }

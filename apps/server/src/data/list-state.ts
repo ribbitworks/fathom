@@ -198,6 +198,17 @@ export const liveOrder = (state: ListsState, listId: string): string[] =>
     .filter(([, { record }]) => record.listId === listId)
     .map(([id]) => id);
 
+export type ListDraftType = "list" | "list-item" | "choice-order";
+
+// How each kind of a list's drafts is live, by its record's identifier.
+export const liveListRecords = (
+  state: ListsState,
+): Record<ListDraftType, (id: string) => Recorded | undefined> => ({
+  list: (id) => state.lists.get(id),
+  "list-item": (id) => state.choices.get(id)?.record,
+  "choice-order": (id) => ({ order: liveOrder(state, id) }),
+});
+
 // A list's choices drafted to be added, in the order they were drafted.
 export const addedChoices = (state: ListsState, listId: string): string[] =>
   [...state.choiceDrafts]

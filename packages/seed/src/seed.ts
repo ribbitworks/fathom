@@ -463,6 +463,8 @@ export async function seedCommand(
           `Discarded ${String(discardedPlan)} drafts of releases, projects, features, and feature teams`,
         );
       }
+      // Discarding a draft two personas made gives the other their part back, which goes too.
+      await unseedUnpublished(database, organization);
       // Allocations before the people, planned hires, and features they name, features before the
       // release streams and feature teams they name, and projects and proposals before people, whom
       // they name as owners.
