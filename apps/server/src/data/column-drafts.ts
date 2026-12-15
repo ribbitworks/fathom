@@ -15,6 +15,7 @@ import {
   fieldTypeSchema,
   linkedTableSchema,
   type Tier,
+  named,
 } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -593,7 +594,7 @@ export async function refuseIfDraftsFill(
   field: Recorded,
 ): Promise<void> {
   if (await draftsUse(transaction, { column: id }, editor)) {
-    throw new ConflictError(usedByDrafts(String(field.name)));
+    throw new ConflictError(usedByDrafts(named(field.name)));
   }
 }
 
@@ -612,7 +613,7 @@ export async function checkColumnRemoval(
   });
   if (await draftsUse(transaction, { column: id }, actor.user.id)) {
     throw new ConflictError(
-      `Other drafts change ${String(field.name)}. Approve or discard them before removing the column.`,
+      `Other drafts change ${named(field.name)}. Approve or discard them before removing the column.`,
     );
   }
 }
