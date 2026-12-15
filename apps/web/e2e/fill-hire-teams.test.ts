@@ -91,7 +91,7 @@ const allocatedHire = async (page: Page): Promise<string> => {
 const openFill = async (
   page: Page,
   hireCalled = leadingHire,
-  searched = leadingRequisition,
+  searched: string | null = leadingRequisition,
 ) => {
   await page.goto("/people");
   const name = await hireCalled(page);

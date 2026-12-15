@@ -57,12 +57,14 @@ export const currentWork: readonly WorkItem[] = [
 // The place, among the organization's feature teams, of the team a piece of work belongs to; null
 // for none.
 export const teamOf = (item: WorkItem): number | null =>
-  ("feature" in item
-    ? seededFeatures.find(({ key }) => key === item.feature)?.team
-    : seededActivities.find(
-        ({ project, key }) =>
-          project === item.activity.project && key === item.activity.key,
-      )?.team) ?? null;
+  (
+    ("feature" in item
+      ? seededFeatures.find(({ key }) => key === item.feature)
+      : seededActivities.find(
+          ({ project, key }) =>
+            project === item.activity.project && key === item.activity.key,
+        )) as { team: number | null }
+  ).team;
 
 // The team whose work only one person does, and which no one leads.
 export const teamOfOne = 2;
@@ -244,7 +246,7 @@ export function workloadRows(
         { percentage: 100 - leadShare, item: next.work[0] as WorkItem },
       ];
     }
-    const at = shared.length === 0 ? -1 : place % shared.length;
+    const at = place % shared.length;
     const home = place === 0 && alone !== undefined ? alone : shared[at];
     const next = shared[(at + 1) % shared.length];
     const split = shares[place % shares.length] as readonly number[];

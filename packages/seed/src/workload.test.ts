@@ -340,6 +340,24 @@ describe("feature teams on the seed day", () => {
     });
   });
 
+  it("gives the work of teams a smaller organization lacks to its people too", () => {
+    const smaller = fictionalOrganization({ size: 40, referenceDate });
+    const smallerSeeded = seededAllocationRows(smaller);
+    const lacked = currentWork
+      .filter((item) => {
+        const team = teamOf(item);
+        return team !== null && smaller.featureTeams.at(team) === undefined;
+      })
+      .map((item) => workOf(workIds(item)));
+    const worked = new Set(
+      workloadRows(smaller, {
+        seededPeople: new Set(smallerSeeded.map(({ personId }) => personId)),
+      }).map(workOf),
+    );
+    expect(lacked.length).toBeGreaterThan(0);
+    expect(lacked.filter((work) => worked.has(work))).not.toEqual([]);
+  });
+
   it("has a team of one, with no lead", () => {
     const alone = organization.featureTeams.at(teamOfOne);
     expect(alone?.leadId).toBeNull();
