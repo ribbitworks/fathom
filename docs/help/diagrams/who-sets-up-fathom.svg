@@ -1,0 +1,65 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+<!-- Who sets up a new Fathom, in order, as Setting up Fathom in Help shows. -->
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="64 9 552 582" width="552" height="582" role="img" aria-labelledby="who-sets-up-fathom-title" aria-describedby="who-sets-up-fathom-desc" class="help-diagram">
+  <title id="who-sets-up-fathom-title">Who sets up Fathom, in order</title>
+  <desc id="who-sets-up-fathom-desc">First an Administrator makes the accounts, so everyone can sign in. Then the Workforce Administrator sets up the lists, people and schedules. Once the schedules' cycles are approved, a Product Manager adds the projects, releases and features. Once the people are approved, the Workforce Administrator, an Engineering Manager or a Feature Lead adds the feature teams and their leads. Once both are approved, a Feature Lead gives each feature its team. Then an Engineering Manager allocates people to the features.</desc>
+  <style>
+    .help-diagram { font-family: "IBM Plex Sans", system-ui, sans-serif; }
+    .help-diagram .box { fill: #ffffff; stroke: #ced4da; }
+    .help-diagram .name { fill: #212529; font-size: 14px; }
+    .help-diagram .line { fill: none; stroke: #868e96; stroke-width: 1.5px; }
+    .help-diagram .head { fill: #868e96; }
+    .help-diagram .label { fill: #868e96; font-size: 12px; paint-order: stroke; stroke: #ffffff; stroke-width: 8px; stroke-linejoin: round; }
+    @media (prefers-color-scheme: dark) {
+      .help-diagram .box { fill: #0d1117; stroke: #424242; }
+      .help-diagram .name { fill: #c9c9c9; }
+      .help-diagram .label { stroke: #0d1117; }
+    }
+  </style>
+  <defs>
+    <marker id="who-sets-up-fathom-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+
+  <g>
+    <line class="line" x1="340" y1="70" x2="340" y2="140" marker-end="url(#who-sets-up-fathom-arrow)"/>
+    <line class="line" x1="340" y1="200" x2="205" y2="270" marker-end="url(#who-sets-up-fathom-arrow)"/>
+    <line class="line" x1="340" y1="200" x2="475" y2="270" marker-end="url(#who-sets-up-fathom-arrow)"/>
+    <line class="line" x1="205" y1="330" x2="340" y2="400" marker-end="url(#who-sets-up-fathom-arrow)"/>
+    <line class="line" x1="475" y1="330" x2="340" y2="400" marker-end="url(#who-sets-up-fathom-arrow)"/>
+    <line class="line" x1="340" y1="460" x2="340" y2="530" marker-end="url(#who-sets-up-fathom-arrow)"/>
+  </g>
+
+  <g text-anchor="middle" dominant-baseline="central">
+    <text class="label" x="340" y="105">can sign in</text>
+    <text class="label" x="272.5" y="235">cycles approved</text>
+    <text class="label" x="407.5" y="235">people approved</text>
+    <text class="label" x="272.5" y="365">features approved</text>
+    <text class="label" x="407.5" y="365">teams approved</text>
+    <text class="label" x="340" y="495">teams given</text>
+  </g>
+
+  <g text-anchor="middle" dominant-baseline="central">
+    <rect class="box" x="235" y="10" width="210" height="60" rx="6"/>
+    <text class="name" x="340" y="32">Administrator</text>
+    <text class="label" x="340" y="52">Accounts</text>
+    <rect class="box" x="235" y="140" width="210" height="60" rx="6"/>
+    <text class="name" x="340" y="162">Workforce Administrator</text>
+    <text class="label" x="340" y="182">Lists, people, schedules</text>
+    <rect class="box" x="100" y="270" width="210" height="60" rx="6"/>
+    <text class="name" x="205" y="292">Product Manager</text>
+    <text class="label" x="205" y="312">Projects, releases, features</text>
+    <rect class="box" x="370" y="270" width="210" height="60" rx="6"/>
+    <text class="name" x="475" y="292">Workforce Administrator</text>
+    <text class="label" x="475" y="312">Feature teams and leads</text>
+    <rect class="box" x="235" y="400" width="210" height="60" rx="6"/>
+    <text class="name" x="340" y="422">Feature Lead</text>
+    <text class="label" x="340" y="442">Each feature's team</text>
+    <rect class="box" x="235" y="530" width="210" height="60" rx="6"/>
+    <text class="name" x="340" y="552">Engineering Manager</text>
+    <text class="label" x="340" y="572">Allocations</text>
+  </g>
+</svg>

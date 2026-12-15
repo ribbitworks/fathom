@@ -4,6 +4,7 @@ As a Feature Lead, you lead a feature team: a group that works on features toget
 
 ## What to Know First
 
+- **Starting out:** in a new Fathom, several roles set it up in turn. [Setting up Fathom](setting-up-fathom.md) says who does what, and what waits on whom.
 - **Drafts:** your changes are drafts. Nobody else sees them until you submit them from **Private** in the top bar.
 - **Approvers:** a Product Manager, a Project Manager or the Engineering Director approves changes to features. A Project Manager or the Engineering Director approves changes to the team.
 - **Two roles:** if your account holds another role too, you act as one at a time. Choose which from your account menu; it changes what you can do straight away. The change history names the role each change was made as.

@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["docs/help/**"]
 dependencies: ["docs/standards/documentation.md", "docs/design/visual-design.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-14"
 ---
 
 # Help Page Standards
@@ -39,7 +39,7 @@ Besides a page for each page of Fathom, listed in `docs/help/index.md`, Help hol
   - **Jobs and tasks:** each job is a `##` heading, and each finer task under it a `###` heading, with a few steps that link to the Help pages for the details rather than repeat them. What to Know First is the one `##` that isn't a job.
   - **The Overview:** the Overview lists every job and task from these pages that the acting role's permissions allow, by heading, so a heading changes only with the Overview's design. A job or task on several role pages has the same heading on each, and shows once.
   - **Tags:** each heading's area, the permissions it needs and where it's done are tagged in `apps/web/src/overview-jobs.ts`, beside the pages, not read from their text. `overview-jobs.test.ts` checks that every `##` and `###` heading on the role pages has a tag, and that each tag names exactly the role pages holding its heading, so adding, renaming or moving a heading fails it until the tag follows.
-  - They are led by `docs/help/setting-up-fathom.md`, for the Workforce Administrator from an empty database, and `docs/help/how-work-moves-between-roles.md`, from a Product Manager's draft to the Engineering Director's approval and an Engineering Manager's staffing.
+  - They are led by `docs/help/setting-up-fathom.md`, for each role in turn from an empty database, and `docs/help/how-work-moves-between-roles.md`, from a Product Manager's draft to the Engineering Director's approval and an Engineering Manager's staffing.
 
 ## Before and After
 

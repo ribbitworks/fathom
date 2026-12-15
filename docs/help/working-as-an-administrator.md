@@ -6,6 +6,7 @@ Your pages are under **Administration** in the left-hand menu, with **Access his
 
 ## What to Know First
 
+- **Starting out:** in a new Fathom, several roles set it up in turn. [Setting up Fathom](setting-up-fathom.md) says who does what, and what waits on whom.
 - **Accounts and roles:** each account holds one or more roles, and a role decides what its holder sees and does.
 - **No drafts:** your changes to accounts, roles and settings take effect straight away. Nobody approves them, and each one is recorded in the access history.
 

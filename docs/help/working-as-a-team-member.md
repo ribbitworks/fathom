@@ -4,6 +4,7 @@ As a Team Member, you see the plan and people's General details, such as their n
 
 ## What to Know First
 
+- **Starting out:** in a new Fathom, several roles set it up in turn. [Setting up Fathom](setting-up-fathom.md) says who does what, and what waits on whom.
 - **Features and cycles:** a feature is a body of work one feature team delivers. It targets a cycle, a planning period such as a quarter.
 - **Releases:** a release ships the features that target its cycles. The **Releases** page shows them on a timeline.
 - **Dots:** a dot before a value or a row marks a change still waiting for approval.

@@ -1,8 +1,6 @@
 # Setting Up Fathom
 
-This page takes you, as the Workforce Administrator, from a brand-new Fathom to one others can plan with.
-
-Before you start, an Administrator signs in as Fathom Administrator, the account Fathom makes when it's installed. They make your account and one for whoever approves your changes, such as the Engineering Director, and they set Fathom's time zone. See [Working as an Administrator](working-as-an-administrator.md).
+This page takes your organization from a brand-new Fathom to one everyone plans with. Several roles each do their part, in turn, since each part needs the one before it approved. Each section says who does it, and what it lets the next role do.
 
 ## What to Know First
 
@@ -13,10 +11,45 @@ A few ideas come up on every step.
 - **Classes:** each list and column has a class, which decides who sees it. **General** is seen by everyone who can open the page. **Personal** is for people's private and HR details, and **Confidential** is for business data not yet announced; only roles allowed to see them do.
 - **Details:** to open something in a table, such as a list, a person or a schedule, point at its row and select the small box beside its name. Its details open beside the table.
 - **Drafts:** most changes you make are drafts. Nobody else sees them until you submit them from **Private** in the top bar, and they go live once someone approves them. A hollow violet dot marks a change only you see, and a yellow dot one that's waiting for approval.
+- **Approvers:** a Project Manager or the Engineering Director approves most changes, and nobody approves their own. A role only sees, and builds on, what's been approved.
+- **Feature teams:** a feature team is a group that works on features together, whoever its members report to. Someone is on a team while they're allocated to one of its features or activities.
+
+## Who Does What, in Order
+
+![Who sets up Fathom, in order](diagrams/who-sets-up-fathom.svg)
+
+1. An Administrator makes everyone's account. Then everyone can sign in.
+1. The Workforce Administrator sets up the lists, the people and their managers, the schedules and the working time. Then the people show on **People** and the **Org chart**, and the plan has cycles to aim for.
+1. A Product Manager adds the projects, releases and features. Then the plan shows on **Projects**, **Features** and **Releases**.
+1. The Workforce Administrator or an Engineering Manager adds the feature teams and their leads. Then features can be given to the teams.
+1. A Feature Lead or an Engineering Manager gives each feature its team and estimate. Then features show who builds them, and how much work they need.
+1. An Engineering Manager allocates people to the features. Then the teams have members, and **Capacity** shows who works on what.
+
+Each part's changes are approved before the next part needs them.
+
+## Make the Accounts
+
+**Who:** an Administrator, signed in as Fathom Administrator, the account Fathom makes when it's installed.
+
+1. On **Accounts**, select **New account**.
+1. Type the person's **Name** and **Email address**.
+1. Tick each role the account holds, such as **Workforce Administrator** or **Product Manager**.
+1. Select **Create account**.
+1. Select **Copy**, and give the password to its holder.
+1. Do the same for each person who'll use Fathom.
+1. On **Application settings**, set Fathom's **Time zone**.
+
+See [Working as an Administrator](working-as-an-administrator.md#make-an-account) for more.
+
+You're done when everyone can sign in. Until the next parts are done, their pages are empty.
+
+## Set Up the Records
+
+**Who:** the Workforce Administrator. A Project Manager or the Engineering Director approves.
 
 Because columns pick from lists, you set things up in this order: the lists, then the columns that use them, then the people. New positions and hiring states need approving before anyone can be given them.
 
-## Fill In the Lists
+### Fill In the Lists
 
 A new Fathom comes with only the lists it can't work without, such as **Positions** and **Hiring states**.
 
@@ -33,17 +66,23 @@ A new Fathom comes with only the lists it can't work without, such as **Position
 
 See [Lists](lists.md) for more.
 
-## Add Columns to People
+### Add Columns to People
 
-**People** starts with the columns Fathom needs, such as **Position**, **Reports to** and **Reporting team**. Add a column for each list you made. You can also add a column of another type: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Record**, **Web link**, **Note**, **Files**, **Calculated date**, **Calculated duration** or **Lookup**. A calculated column works out each person's value from their other columns, such as the day a probation ends from their **Start**, and a lookup shows a column of a record a **Record** column links to, such as a mentor's **Site**.
+**People** starts with the columns Fathom needs, such as **Position**, **Reports to** and **Reporting team**. Add a column for each list you made.
+
+You can also add a column of another type: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Record**, **Web link**, **Note**, **Files**, **Calculated date**, **Calculated duration** or **Lookup**.
+
+A calculated column works out each person's value from their other columns, such as the day a probation ends from their **Start**. A lookup shows a column of a record a **Record** column links to, such as a mentor's **Site**.
 
 1. Select the **People** page, then **New column**.
 1. Type the column's name, and choose its type. If the column uses one of your lists, choose **Choice from a list**, then the list.
 1. Select **Add column**.
 
-A column that uses a list takes the list's class. A calculated column's class starts at the strictest of the columns it works out from, since it shows their values. Any other new column starts as **General**, and you can choose another class as you add it. See [People](people.md#add-a-column).
+A column that uses a list takes the list's class. A calculated column's class starts at the strictest of the columns it works out from, since it shows their values.
 
-## Get the Lists Approved
+Any other new column starts as **General**, and you can choose another class as you add it. See [People](people.md#add-a-column).
+
+### Get the Lists Approved
 
 A person's **Position** and **State** can only be choices that are approved. So if you added positions or hiring states, get them approved before you add anyone:
 
@@ -52,7 +91,7 @@ A person's **Position** and **State** can only be choices that are approved. So 
 1. Select **Submit** at the right of the page's heading.
 1. Ask your approver to approve the changes on the **Drafts** page.
 
-## Add the People
+### Add the People
 
 The quickest way to add everyone is to paste them in from a spreadsheet.
 
@@ -63,14 +102,15 @@ The quickest way to add everyone is to paste them in from a spreadsheet.
 1. Add your planned hires: the jobs you plan to fill. Give each one a hiring state in **State**, such as **Request to hire**.
 1. Select **Private** in the top bar.
 1. Tick the box in the table's heading, to tick all your changes.
-1. Select **Submit** at the right of the page's heading, and ask your approver to approve the changes on the **Drafts** page.
+1. Select **Submit** at the right of the page's heading.
+1. Ask your approver to approve the changes on the **Drafts** page.
 
 Fathom only lets you choose a manager once their **Has reports** tick is approved. So once it is:
 
 1. Choose the manager of each person and each planned hire in **Reports to**.
 1. Open each manager's details, and type their team's name in **Team name**, under **Reporting**. Everyone who reports to them then shows that team in **Reporting team**.
 
-## Set Up Planning
+### Set Up Planning
 
 Plans in Fathom are built on releases and on who's available to do the work.
 
@@ -78,12 +118,10 @@ Plans in Fathom are built on releases and on who's available to do the work.
 1. In each schedule's details, set up its cycles.
 1. Open **Planning settings**, under **Administration**.
 1. Set the **Working time**, including which days are **Working days**, so Fathom can work out how much work people can deliver.
-1. On the **Org chart**, choose **Feature teams** in the switch beside the heading. A feature team is a group that works on features together, whoever its members report to.
-1. Select the **Feature teams** button above the chart, then **New feature team**, and add each team with its lead. People join a team once they're allocated to its features or activities.
 
-See [Releases](releases.md), [Planning settings](planning-settings.md) and [Org chart](org-chart.md) for more on each.
+See [Releases](releases.md) and [Planning settings](planning-settings.md) for more on each.
 
-## Get the Changes Approved
+### Get the Changes Approved
 
 1. Select **Private** in the top bar.
 1. Tick the box in the table's heading, to tick all your changes.
@@ -92,4 +130,87 @@ See [Releases](releases.md), [Planning settings](planning-settings.md) and [Org 
 
 Some changes skip the draft and take effect straight away: the colour of a team, a feature or an activity, and a change of class.
 
-You're done when **People** shows everyone with their manager and team, and the **Org chart** shows how they report.
+You're done when **People** shows everyone with their manager and team, and the **Org chart** shows how they report. Until a Product Manager plans the work, **Features** and **Projects** stay empty.
+
+## Plan the Work
+
+**Who:** a Product Manager. A Project Manager or the Engineering Director approves.
+
+1. On **Projects**, select the **Customers** tab.
+1. Select **New customer**, fill in the form, and select **Add**. Do the same for each customer.
+1. Select the **Projects** tab, and add each project the same way, with **New project**.
+1. On **Releases**, select the **Releases** tab, then **New release**.
+1. Choose the release's **Schedule**, and its **First cycle** and **Last cycle**.
+1. Select **Make release**. Do the same for each release.
+1. On **Features**, select **New feature**, fill in the form, and select **Add**. Do the same for each feature.
+1. Choose each feature's **Target cycle**, the cycle it's planned to ship in.
+1. Type each feature's **Effort**, if you know it.
+1. On **Projects**, select each project's **Features** cell, press Enter, and choose the features it needs.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
+1. Ask your approver to approve the changes on the **Drafts** page.
+
+See [Working as a Product Manager](working-as-a-product-manager.md) for more on each step.
+
+You're done when the approved features show on **Features**, each with its cycle. They have no team until the next two parts are done.
+
+## Add the Feature Teams
+
+**Who:** the Workforce Administrator, an Engineering Manager or a Feature Lead. A Project Manager or the Engineering Director approves.
+
+A team's lead has to be someone already approved on **People**.
+
+1. On the **Org chart**, choose **Feature teams** in the switch beside the heading.
+1. Open the **Feature teams** button's menu, and select **New feature team**.
+1. Type the team's **Name**.
+1. Choose its **Feature lead**.
+1. Select **Add**.
+1. Do the same for each team.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
+1. Ask your approver to approve the changes on the **Drafts** page.
+
+See [Org chart](org-chart.md#change-a-feature-team) for more.
+
+You're done when the approved teams show under the **Feature teams** button. They have no members until people are allocated to their features.
+
+## Give the Features Their Teams
+
+**Who:** a Feature Lead or an Engineering Manager. A Project Manager or the Engineering Director approves.
+
+A feature can only be given an approved team.
+
+1. On **Features**, choose a team in each feature's **Feature team**.
+1. Type each feature's **Effort**, if it has none yet.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
+1. Ask your approver to approve the changes on the **Drafts** page.
+
+See [Features](features.md#give-a-feature-to-a-team) for more.
+
+You're done when each approved feature shows its team. Until people are allocated, every month on **Capacity**'s **People** reads **Not allocated**.
+
+## Allocate the People
+
+**Who:** an Engineering Manager. A Project Manager or the Engineering Director approves.
+
+Someone can only be allocated to an approved feature or activity. Allocating them puts them on its team for those months.
+
+1. On **Capacity**, in **People**, select a person's **⋯**, then **New allocation**.
+1. Under **Work**, choose a feature.
+1. Under **Percentage**, choose the share of each month it takes.
+1. Type its first month in **From**.
+1. Type its last month in **To (optional)**, or leave it empty for no end.
+1. Select **Add**.
+1. Do the same for each person.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
+1. Ask your approver to approve the changes on the **Drafts** page.
+
+See [Capacity](capacity.md#allocate-someone) for more.
+
+You're done when the approved allocations show on **Capacity**, and each team's **Members** show in its panel on the **Org chart**. From then on, each role's own page in Help says what it does next.
