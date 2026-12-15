@@ -248,7 +248,7 @@ Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-
 - [ ] `78DA` Type `Blaise Gislason` in the search box.
   - **Expected:**
     - The row of 'Blaise Gislason' is listed, and no other person's.
-    - In the current month's cell, one line names 'Offline Sync' with "100%" at the right, and another names "General (Crane Control)" with "25%".
+    - In the current month's cell, one line names 'Offline Sync' with "100%" at the right, and another names 'General' with "25%".
     - The cell's last line reads "Over", red and bold, with how far over a whole month at the right, such as "+25%".
   - **Notes:**
 

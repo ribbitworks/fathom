@@ -443,9 +443,9 @@ Covered by [FT-13](#ft-13-people-grouped-by-feature-teams).
 - [ ] `ABCE` Select the Feature teams button, then 'Field tools'.
   - **Expected:**
     - The team panel opens, titled 'Field tools'.
-    - **Members** lists people by name, and not 'Data engineer'.
-    - Under **Members**, a **Planned hires** row reads 'Data engineer', then "#HIRE-" and a number.
+    - **Feature lead** reads 'Data engineer', then "#HIRE-" and a number.
     - Under them, in small grey text, it reads "Expected" and the name of last month, such as "Expected Oct 2026".
+    - **Members** lists people by name, and not 'Data engineer'.
     - No grey box reads "Planned".
   - **Notes:**
 
