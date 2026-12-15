@@ -5,10 +5,9 @@
 
 import { named } from "@fathom/shared";
 import { MantineProvider } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
-import type { ReactElement } from "react";
-import { render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { Notifications } from "@mantine/notifications";
+import { act, render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 import { ApiError } from "./api.ts";
 import { DialogActions } from "./dialog-actions.tsx";
 import { NamedWords } from "./named-words.tsx";
@@ -71,16 +70,17 @@ describe("a sentence's names", () => {
     expect(alert.querySelector("strong")?.textContent).toBe("Chase by");
   });
 
-  it("are set apart in a failure's notification", () => {
-    const show = vi.spyOn(notifications, "show").mockReturnValue("shown");
-    notifyFailure(`${named("Raised")} can't use itself.`);
-    const [{ message }] = show.mock.calls[0] ?? [{ message: null }];
-    const { container } = render(message as ReactElement);
-    expect(container.textContent).toBe("Raised can't use itself.");
-    expect(container.querySelector("strong")?.textContent).toBe("Raised");
+  it("are set apart in a failure's notification", async () => {
+    render(
+      <MantineProvider theme={testTheme}>
+        <Notifications />
+      </MantineProvider>,
+    );
+    act(() => {
+      notifyFailure(`${named("Raised")} can't use itself.`);
+    });
+    const notice = await screen.findByRole("alert");
+    expect(notice.textContent).toContain("Raised can't use itself.");
+    expect(notice.querySelector("strong")?.textContent).toBe("Raised");
   });
-});
-
-afterEach(() => {
-  vi.restoreAllMocks();
 });

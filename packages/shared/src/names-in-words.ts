@@ -15,7 +15,11 @@ export const named = (name: unknown): string =>
 
 export type NamedPart = string | { name: string };
 
-// A mark without its pair, or a name nothing was given for, is dropped, leaving the words around it.
+const withoutMarks = (words: string) =>
+  words.replaceAll(opens, "").replaceAll(closes, "");
+
+// A mark without its pair, or a name nothing was given for, is dropped, leaving the words around it,
+// which keep every other character they have.
 export function namesIn(words: string): NamedPart[] {
   const parts: NamedPart[] = [];
   const add = (part: NamedPart) => {
@@ -31,10 +35,10 @@ export function namesIn(words: string): NamedPart[] {
     const start = words.indexOf(opens, at);
     const end = start === -1 ? -1 : words.indexOf(closes, start);
     if (end === -1) {
-      add(plainTextOf(words.slice(at)));
+      add(withoutMarks(words.slice(at)));
       break;
     }
-    add(plainTextOf(words.slice(at, start)));
+    add(withoutMarks(words.slice(at, start)));
     add({ name: plainTextOf(words.slice(start + 1, end)) });
     at = end + 1;
   }
