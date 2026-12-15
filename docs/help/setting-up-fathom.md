@@ -11,7 +11,7 @@ A few ideas come up on every step.
 - **Classes:** each list and column has a class, which decides who sees it. **General** is seen by everyone who can open the page. **Personal** is for people's private and HR details, and **Confidential** is for business data not yet announced; only roles allowed to see them do.
 - **Details:** to open something in a table, such as a list, a person or a schedule, point at its row and select the small box beside its name. Its details open beside the table.
 - **Drafts:** most changes you make are drafts. Nobody else sees them until you submit them from **Private** in the top bar, and they go live once someone approves them. A hollow violet dot marks a change only you see, and a yellow dot one that's waiting for approval.
-- **Approvers:** a Project Manager or the Engineering Director approves most changes, and nobody approves their own. A role only sees, and builds on, what's been approved.
+- **Approvers:** a Project Manager or the Engineering Director approves most changes. Only the Engineering Director approves their own. A role only sees, and builds on, what's been approved.
 - **Feature teams:** a feature team is a group that works on features together, whoever its members report to. Someone is on a team while they're allocated to one of its features or activities.
 
 ## Who Does What, in Order
@@ -21,7 +21,7 @@ A few ideas come up on every step.
 1. An Administrator makes everyone's account. Then everyone can sign in.
 1. The Workforce Administrator sets up the lists, the people and their managers, the schedules and the working time. Then the people show on **People** and the **Org chart**, and the plan has cycles to aim for.
 1. A Product Manager adds the projects, releases and features. Then the plan shows on **Projects**, **Features** and **Releases**.
-1. The Workforce Administrator or an Engineering Manager adds the feature teams and their leads. Then features can be given to the teams.
+1. The Workforce Administrator, an Engineering Manager or a Feature Lead adds the feature teams and their leads. Then features can be given to the teams.
 1. A Feature Lead or an Engineering Manager gives each feature its team and estimate. Then features show who builds them, and how much work they need.
 1. An Engineering Manager allocates people to the features. Then the teams have members, and **Capacity** shows who works on what.
 
@@ -29,15 +29,20 @@ Each part's changes are approved before the next part needs them.
 
 ## Make the Accounts
 
-**Who:** an Administrator, signed in as Fathom Administrator, the account Fathom makes when it's installed.
+**Who:** an Administrator, signed in as Fathom Administrator, the account Fathom makes when it's installed. Accounts take effect straight away, with no approval.
+
+Make an account for each person who'll use Fathom. Setting up needs at least a Workforce Administrator, a Product Manager, an Engineering Manager, and an approver: a Project Manager or the Engineering Director.
 
 1. On **Accounts**, select **New account**.
-1. Type the person's **Name** and **Email address**.
-1. Tick each role the account holds, such as **Workforce Administrator** or **Product Manager**.
+1. Type the person's **Name**.
+1. Type their **Email address**.
+1. Tick each role the account holds.
+1. If you ticked more than one, choose the **Default role**.
 1. Select **Create account**.
 1. Select **Copy**, and give the password to its holder.
-1. Do the same for each person who'll use Fathom.
-1. On **Application settings**, set Fathom's **Time zone**.
+1. Select **Done**.
+1. Make the next account the same way.
+1. On **Application settings**, choose Fathom's **Time zone**.
 
 See [Working as an Administrator](working-as-an-administrator.md#make-an-account) for more.
 
@@ -136,16 +141,30 @@ You're done when **People** shows everyone with their manager and team, and the 
 
 **Who:** a Product Manager. A Project Manager or the Engineering Director approves.
 
+Start once the schedules' cycles are approved, since releases and features choose from them.
+
 1. On **Projects**, select the **Customers** tab.
-1. Select **New customer**, fill in the form, and select **Add**. Do the same for each customer.
-1. Select the **Projects** tab, and add each project the same way, with **New project**.
-1. On **Releases**, select the **Releases** tab, then **New release**.
-1. Choose the release's **Schedule**, and its **First cycle** and **Last cycle**.
-1. Select **Make release**. Do the same for each release.
-1. On **Features**, select **New feature**, fill in the form, and select **Add**. Do the same for each feature.
+1. Select **New customer**.
+1. Fill in the form.
+1. Select **Add**.
+1. Add the other customers the same way.
+1. Select the **Projects** tab.
+1. Add each project the same way, with **New project**.
+1. On **Releases**, on the **Releases** tab, select **New release**.
+1. Choose the release's **Schedule**.
+1. Type its name in **Name**.
+1. Choose its **First cycle**.
+1. Choose its **Last cycle**.
+1. Select **Make release**.
+1. Make the other releases the same way.
+1. On **Features**, select **New feature**.
+1. Fill in the form.
+1. Select **Add**.
+1. Add the other features the same way.
 1. Choose each feature's **Target cycle**, the cycle it's planned to ship in.
 1. Type each feature's **Effort**, if you know it.
-1. On **Projects**, select each project's **Features** cell, press Enter, and choose the features it needs.
+1. On **Projects**, select a project's **Features** cell, and press Enter.
+1. Choose the features the project needs.
 1. Select **Private** in the top bar.
 1. Tick the box in the table's heading, to tick all your changes.
 1. Select **Submit** at the right of the page's heading.
@@ -162,11 +181,12 @@ You're done when the approved features show on **Features**, each with its cycle
 A team's lead has to be someone already approved on **People**.
 
 1. On the **Org chart**, choose **Feature teams** in the switch beside the heading.
-1. Open the **Feature teams** button's menu, and select **New feature team**.
+1. Open the **Feature teams** button's menu.
+1. Select **New feature team**.
 1. Type the team's **Name**.
 1. Choose its **Feature lead**.
 1. Select **Add**.
-1. Do the same for each team.
+1. Add the other teams the same way.
 1. Select **Private** in the top bar.
 1. Tick the box in the table's heading, to tick all your changes.
 1. Select **Submit** at the right of the page's heading.
@@ -197,7 +217,7 @@ You're done when each approved feature shows its team. Until people are allocate
 
 **Who:** an Engineering Manager. A Project Manager or the Engineering Director approves.
 
-Someone can only be allocated to an approved feature or activity. Allocating them puts them on its team for those months.
+Someone can only be allocated to an approved feature or activity. Allocating them puts them on its team for those months, once it has one.
 
 1. On **Capacity**, in **People**, select a person's **⋯**, then **New allocation**.
 1. Under **Work**, choose a feature.
@@ -205,7 +225,7 @@ Someone can only be allocated to an approved feature or activity. Allocating the
 1. Type its first month in **From**.
 1. Type its last month in **To (optional)**, or leave it empty for no end.
 1. Select **Add**.
-1. Do the same for each person.
+1. Allocate the other people the same way.
 1. Select **Private** in the top bar.
 1. Tick the box in the table's heading, to tick all your changes.
 1. Select **Submit** at the right of the page's heading.
