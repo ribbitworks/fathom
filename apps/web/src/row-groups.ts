@@ -11,6 +11,8 @@ export interface RowGroup {
   rank: number;
   // The colour of what the group is for, such as a team, drawn as its square before the label.
   colour?: string | null | undefined;
+  // Whether the label is a name Fathom made, such as a planned hire's, so it reads as made names do.
+  filledIn?: boolean;
   // What the heading reads after the group's count, such as a feature's hours.
   facts?: ReactNode;
 }

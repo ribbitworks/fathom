@@ -43,7 +43,7 @@ import { CellValueMarks } from "./grid-cell-value.tsx";
 import { offsetsOf } from "./drawn-range.ts";
 import { blockAttribute } from "./rows-in-view.tsx";
 import { RowTick } from "./row-ticks.tsx";
-import { besideLive, DraftedItem } from "./status-mark.tsx";
+import { besideLive, DraftedItem, FilledIn } from "./status-mark.tsx";
 import { HeldKey } from "./held-context.tsx";
 import { tintsBeside, takesBackAdding } from "./draft-marks.ts";
 import {
@@ -362,7 +362,11 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
               <span className={recordTableClasses.recordGroupLine}>
                 <span>
                   <ColouredName colour={heading.colour}>
-                    {heading.label}
+                    {heading.filledIn ? (
+                      <FilledIn>{heading.label}</FilledIn>
+                    ) : (
+                      heading.label
+                    )}
                   </ColouredName>
                   <Text component="span" fz="sm" c="dimmed" ml="xs">
                     {table.countInGroup === undefined ? (

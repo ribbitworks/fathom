@@ -139,6 +139,11 @@ function makeReportingColumns(
 ): [Column, Column] {
   // People report only to people; a planned hire reports to a person or another planned hire.
   const hires = new Set(people.filter(isHire).map(({ id }) => id));
+  const madeNames = new Set(
+    people
+      .filter((person) => isHire(person) && person.preferredName === "")
+      .map(({ id }) => id),
+  );
   const manager: Column = {
     key: "managerId",
     kind: "choice",
@@ -152,6 +157,7 @@ function makeReportingColumns(
       (hiresOnly(kind) && offeredChoice.id !== row?.id),
     emptyLabel: "No manager",
     choiceNoun: "manager",
+    choiceFilledIn: ({ id }) => madeNames.has(id),
     retiredLabel: noLongerOffered,
     value: (person) => chosen(person.manager?.id),
     live: (draft) => chosen(draft.live.managerId),

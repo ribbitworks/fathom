@@ -3,13 +3,20 @@
 // Tests for grouping and breaking down the People table by manager, feature team and added columns.
 
 import type { Field, List } from "@fathom/shared";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { countRows } from "./metrics.ts";
 import { type Column, columnsFor } from "./people-grid.tsx";
 import { emptyView } from "./table-view.ts";
-import { site, sites, person, people, grid } from "./test-people-grid.tsx";
+import {
+  grid,
+  lead,
+  people,
+  person,
+  site,
+  sites,
+} from "./test-people-grid.tsx";
 import { positions } from "./test-support.tsx";
 
 describe("managers and teams", () => {
@@ -33,6 +40,39 @@ describe("managers and teams", () => {
       "Fictional p91 person",
       "No manager1 person",
     ]);
+  });
+
+  it("heads a planned hire's people with its made name in grey italics, as made names are everywhere", () => {
+    const madeName = "Fictional Engineer, TBD-3";
+    render(
+      grid({
+        people: [
+          person("h1", {
+            kind: "planned-hire",
+            preferredName: "",
+            employeeId: "TBD-3",
+            expected: "2027-03",
+          }),
+          person("p2", { manager: { id: "h1", preferredName: "" } }),
+          person("p3", { manager: null }),
+          person("p4", { manager: lead("p3") }),
+        ],
+        view: { ...emptyView, grouping: "managerId" },
+      }),
+    );
+    const [made, named] = screen
+      .getAllByRole("rowheader")
+      .filter(({ textContent }) => !textContent.startsWith("No manager"));
+    expect(
+      within(made as HTMLElement)
+        .getByText(madeName)
+        .getAttribute("style"),
+    ).toContain("italic");
+    expect(
+      within(named as HTMLElement)
+        .getByText("Fictional p3")
+        .getAttribute("style") ?? "",
+    ).not.toContain("italic");
   });
 
   it("groups each manager's people by site under their heading, leaving out sites none of them is at", () => {

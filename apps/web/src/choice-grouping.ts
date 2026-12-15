@@ -28,6 +28,7 @@ export function byChoice<Rec extends GridRecord, Change>(
     choices: column.choices.map((choice) => ({
       id: choice.id,
       label: headingOf(choice),
+      ...(column.choiceFilledIn?.(choice) === true ? { filledIn: true } : {}),
     })),
     chosenIn: (record) => column.value(record) as string[],
     ...(column.choiceColour === undefined
@@ -50,7 +51,7 @@ export function byChoices<Rec>({
   label: string;
   emptyLabel?: string;
   holds: GroupsHold;
-  choices: readonly { id: string; label: string }[];
+  choices: readonly { id: string; label: string; filledIn?: boolean }[];
   chosenIn: (record: Rec) => readonly string[];
   colourOf?: (id: string) => RowGroup["colour"];
 }): RowGrouping<Rec> {
@@ -72,6 +73,7 @@ export function byChoices<Rec>({
                 key: choice.id,
                 label: choice.label,
                 rank,
+                ...(choice.filledIn === true ? { filledIn: true } : {}),
                 ...(colourOf === undefined
                   ? {}
                   : { colour: colourOf(choice.id) }),
