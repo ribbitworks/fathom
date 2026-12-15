@@ -5,7 +5,8 @@
 import { describe, expect, it } from "vitest";
 import { named, namesIn } from "./names-in-words.ts";
 
-const [opens, closes] = named("");
+const opens = String.fromCodePoint(0x20_68);
+const closes = String.fromCodePoint(0x20_69);
 const rightToLeft = String.fromCodePoint(0x20_2e);
 
 describe("names in words", () => {
@@ -19,7 +20,12 @@ describe("names in words", () => {
     ]);
   });
 
-  it("leaves words with no names as they are", () => {
+  it("marks a name with Unicode's isolates", () => {
+    expect(named("Raised")).toBe(`${opens}Raised${closes}`);
+  });
+
+  it("leaves words with no names as they are, line breaks included", () => {
+    expect(namesIn("One line.\nAnother.")).toEqual(["One line.\nAnother."]);
     expect(namesIn("A draft here was removed.")).toEqual([
       "A draft here was removed.",
     ]);
@@ -27,17 +33,19 @@ describe("names in words", () => {
   });
 
   it("drops a mark without its pair, and a name that is empty", () => {
-    expect(
-      namesIn(`Chase by${String(closes)} uses ${String(opens)}Raised`),
-    ).toEqual(["Chase by uses Raised"]);
-    expect(
-      namesIn(`A ${String(opens)}${String(opens)}B${String(closes)} C`),
-    ).toEqual(["A ", { name: "B" }, " C"]);
+    expect(namesIn(`Chase by${closes} uses ${opens}Raised`)).toEqual([
+      "Chase by uses Raised",
+    ]);
+    expect(namesIn(`A ${opens}${opens}B${closes} C`)).toEqual([
+      "A ",
+      { name: "B" },
+      " C",
+    ]);
     expect(namesIn(`A ${named("")} B`)).toEqual(["A  B"]);
   });
 
   it("keeps a name's own marks, or those turning text around, out of it", () => {
-    expect(namesIn(named(`Odd${String(closes)} name${rightToLeft}`))).toEqual([
+    expect(namesIn(named(`Odd${closes} name${rightToLeft}`))).toEqual([
       { name: "Odd name" },
     ]);
     expect(namesIn(named(12))).toEqual([{ name: "12" }]);

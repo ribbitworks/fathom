@@ -31,10 +31,12 @@ export function NamedWords({ words }: { words: string }) {
 }
 
 // A failed request's words, the server's refusal with its names set apart, or the fallback.
-export const Problem = ({
+export function Problem({
   error,
   fallback,
 }: {
   error: unknown;
   fallback: string;
-}) => <NamedWords words={describeProblem(error, fallback)} />;
+}) {
+  return <NamedWords words={describeProblem(error, fallback)} />;
+}

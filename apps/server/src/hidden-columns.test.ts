@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for the columns an actor doesn't see, and the refusals that name none of them: removing or
-// reclassing a column one follows, a class gap with one as an input, and a loop one would close.
+// reclassing a column one follows, a class gap with one as an input, and a loop one would close; and
+// approving a column that uses one only drafted.
 
 import { defaultClasses, type Permission, named } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
