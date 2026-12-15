@@ -441,6 +441,21 @@ describe("A month's cell on People", () => {
     expect(await screen.findByText("Fictional refusal")).toBeDefined();
   });
 
+  it("names the row and month in a failure the server gives no reason for", async () => {
+    open("", () => new Response(null, { status: 500 }));
+    await grid();
+    focusCell("p-casey", "2027-04");
+    await userEvent.keyboard("2");
+    await editor("Casey Fictional, Apr 2027");
+    await userEvent.keyboard("{Enter}");
+    expect(
+      await screen.findByText(
+        "Fathom could not change the allocations of Casey Fictional in Apr 2027.",
+        { exact: false },
+      ),
+    ).toBeDefined();
+  });
+
   it("isn't offered in a planned hire's months before it's expected", async () => {
     open();
     await grid();
@@ -523,6 +538,23 @@ describe("A month's cell on People", () => {
     expect(within(lines).getByRole("status").textContent).toBe("Checkout 50%");
     await userEvent.keyboard("{Delete}");
     expect(within(lines).getByRole("status").textContent).toBe("Checkout ends");
+  });
+
+  it("starts a share of its own from digits typed after the pause the cell's digits allow", async () => {
+    open();
+    await grid();
+    vi.useFakeTimers({
+      toFake: ["Date", "setTimeout", "clearTimeout"],
+      shouldAdvanceTime: true,
+    });
+    vi.setSystemTime(new Date(`${gridNow}T12:00:00Z`));
+    focusCell("p-casey", "2027-04");
+    await userEvent.keyboard("1");
+    const lines = await editor("Casey Fictional, Apr 2027");
+    expect(linesOf(lines)).toEqual(["Checkout10%"]);
+    await vi.advanceTimersByTimeAsync(5_000);
+    await userEvent.keyboard("00");
+    expect(linesOf(lines)).toEqual(["Checkout10%"]);
   });
 
   it("keeps Enter on the empty line saving when Down finds no choice", async () => {

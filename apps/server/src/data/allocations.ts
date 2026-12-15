@@ -149,7 +149,7 @@ function outsideOf(
   return undefined;
 }
 
-const changedTwice = "Change each allocation once";
+const changedTwice = "Each allocation can change only once in a save";
 
 // Whose allocation to which work a change is, so two changes to one are found before either has an
 // ID, such as two to an allocation not yet made.

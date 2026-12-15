@@ -93,7 +93,7 @@ function MonthEditor<Row, Choice extends LineChoice>({
               percentage: percentage as AllocationChange["percentage"],
               from: month,
             })),
-            `Fathom could not change ${title}.`,
+            `Fathom could not change the allocations of ${edits.name(row)} in ${formatMonth(month)}.`,
           );
         }
         // The value is left as it was, so the grid moves on without saving anything itself.
