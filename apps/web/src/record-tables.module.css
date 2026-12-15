@@ -652,6 +652,14 @@ th.liveColumn {
   text-align: end;
 }
 
+/* Its ⋯ centred on the row's first line, level with the Name cell's. */
+.recordActionsCell > button {
+  vertical-align: top;
+  margin-top: calc(
+    (var(--fathom-cell-editor-height) - var(--fathom-small-button-size)) / 2
+  );
+}
+
 /* The cell after a row's last in a table with no ⋯ column, taking the room to spare, so the row is
    drawn to the table's edge. The line after the last column is this cell's, so none shows beside the
    table's own edge where there is no room to spare. */
