@@ -23,7 +23,7 @@ import {
 import { ColouredNames } from "./colour-swatch.tsx";
 import { choice } from "./lists.ts";
 import { isSaved } from "./record-key.tsx";
-import { ClassName } from "./status-mark.tsx";
+import { ClassName, FilledIn } from "./status-mark.tsx";
 import type {
   AnyColumn,
   CellRecord,
@@ -402,10 +402,33 @@ export function shown(
   return kindOf(column).inWords(column, value);
 }
 
-// What a cell shows: its value in its kind's own cell, or in words.
+// Whether a cell holds one choice whose name Fathom made, such as a planned hire's. A cell holding
+// several draws them as one line of words, so marks none.
+export function holdsMadeName(
+  column: Pick<AnyColumn, "choiceFilledIn" | "multiple" | "choices">,
+  value: unknown,
+): boolean {
+  const { choiceFilledIn } = column;
+  if (
+    choiceFilledIn === undefined ||
+    column.multiple ||
+    !Array.isArray(value)
+  ) {
+    return false;
+  }
+  return column.choices.some(
+    (option) => value.includes(option.id) && choiceFilledIn(option),
+  );
+}
+
+// What a cell shows: its value in its kind's own cell, or in words, a name Fathom made in grey
+// italics, as made names are everywhere.
 export function cellContent(column: AnyColumn, value: CellValue) {
   const coloured = colouredChoices(column, value);
   if (coloured !== undefined) return <ColouredNames names={coloured} />;
+  if (holdsMadeName(column, value)) {
+    return <FilledIn>{shown(column, value)}</FilledIn>;
+  }
   const { Cell } = kindOf(column);
   return Cell === undefined ? shown(column, value) : <Cell value={value} />;
 }
@@ -415,7 +438,9 @@ export function cellContent(column: AnyColumn, value: CellValue) {
 export function liveContent(column: AnyColumn, value: CellValue) {
   const coloured = colouredChoices(column, value);
   if (coloured !== undefined) return <ColouredNames names={coloured} />;
-  return neverEmpty(column) ? cellContent(column, value) : shown(column, value);
+  return neverEmpty(column) || holdsMadeName(column, value)
+    ? cellContent(column, value)
+    : shown(column, value);
 }
 
 // A key is mostly capitals, each about a third wider than the digit a column's width counts in.

@@ -585,6 +585,53 @@ describe("a person's details", () => {
     expect(within(row("Reports to")).getByText("Left")).toBeDefined();
   });
 
+  it("names a manager who is a planned hire with no name, and its team, by its position and ID in grey italics", async () => {
+    const madeName = "Fictional Engineer, TBD-9";
+    answers([
+      person("9", "", {
+        kind: "planned-hire",
+        employeeId: "TBD-9",
+        expected: "2027-03",
+        isManager: true,
+      }),
+      person("2", "Sasha Fictional", {
+        manager: { id: "9", preferredName: madeName },
+        team: madeName,
+      }),
+      uma,
+    ]);
+    renderApp("/people?open=E2");
+    await panel("Sasha Fictional");
+    for (const label of ["Reports to", "Reporting team"]) {
+      expect(
+        within(row(label)).getByText(madeName).getAttribute("style"),
+      ).toEqual(expect.stringMatching(/dimmed.*italic/));
+    }
+  });
+
+  it("names a direct report who is a planned hire with no name by its position and ID in grey italics", async () => {
+    const madeName = "Fictional Engineer, TBD-9";
+    const hire = { kind: "planned-hire", expected: "2027-03" };
+    answers([
+      robin,
+      person("8", "Fictional Lead", {
+        ...hire,
+        employeeId: "TBD-8",
+        isManager: true,
+      }),
+      person("9", "", {
+        ...hire,
+        employeeId: "TBD-9",
+        manager: { id: "8", preferredName: "Fictional Lead" },
+      }),
+    ]);
+    renderApp("/people?open=TBD-8");
+    await panel("Fictional Lead");
+    expect(
+      within(row("Direct reports")).getByText(madeName).getAttribute("style"),
+    ).toEqual(expect.stringMatching(/dimmed.*italic/));
+  });
+
   it("marks a live manager who has left on the live line under a drafted move", async () => {
     answers([
       robin,

@@ -3,7 +3,7 @@
 // One person's or planned hire's details in a side panel, beside People or the org chart.
 
 import { freshFor } from "./api.ts";
-import { leftBy, type Person, type Show } from "@fathom/shared";
+import { hasMadeName, leftBy, type Person, type Show } from "@fathom/shared";
 import { Alert, Button, Group, Loader, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -74,6 +74,7 @@ import { colourOf } from "./record-table.ts";
 import {
   besideLive,
   DraftedPartItem,
+  FilledIn,
   leftWarning,
   MarkedItem,
 } from "./status-mark.tsx";
@@ -384,6 +385,9 @@ export function PersonPanel({
     person.isManager === true ? byKey.get(teamNameColumn.key) : undefined;
   const manager = asShown.find(({ id }) => id === person.manager?.id);
   const nameOf = (one: Person) => rowName(one, lists.data);
+  // Someone named in the panel, a name Fathom made in grey italics, as made names are everywhere.
+  const named = (one: Person) =>
+    hasMadeName(one) ? <FilledIn>{nameOf(one)}</FilledIn> : nameOf(one);
   // Today's reports, and those who have not started yet, by name; those who have left are not. A
   // person's planned reports are on People, beside them; a planned manager's are its only reports.
   const day = shownOn ?? today();
@@ -511,7 +515,7 @@ export function PersonPanel({
             spoken={leftWarning.spoken}
           >
             <RecordLink
-              name={nameOf(manager)}
+              name={named(manager)}
               onShow={() => {
                 onPerson(manager.employeeId);
               }}
@@ -640,7 +644,7 @@ export function PersonPanel({
                             part={partOf(report.id)}
                           >
                             <RecordLink
-                              name={nameOf(report)}
+                              name={named(report)}
                               onShow={() => {
                                 onPerson(report.employeeId);
                               }}
