@@ -75,6 +75,7 @@ interface GroupRun<Rec> {
   last: string;
   label: string;
   colour: string | null;
+  filledIn: boolean;
   facts: ReactNode;
   nested: boolean;
   records: Rec[];
@@ -103,6 +104,7 @@ function runsOf<Rec>(
         last: row.key,
         label: group.label,
         colour: group.colour ?? null,
+        filledIn: group.filledIn === true,
         facts: group.facts,
         nested,
         records: [row.record],

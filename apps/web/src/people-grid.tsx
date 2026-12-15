@@ -385,7 +385,9 @@ function peopleGroupings(columns: readonly Column[]): RowGrouping<Person>[] {
   );
   const managerHeading = ({ id, label }: Choice) => {
     const team = teamOf.get(id);
-    return team === undefined || team === label ? label : `${label}, ${team}`;
+    return team === undefined || team === "" || team === label
+      ? label
+      : `${label}, ${team}`;
   };
   return [
     ...builtInGroupings.flatMap((key) =>
