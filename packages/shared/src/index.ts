@@ -741,6 +741,7 @@ export {
   allocationChangeSchema,
   type AllocationChanges,
   allocationChangesSchema,
+  pastMonthsRefusal,
   allocationPercentages,
   type AllocationDraft,
   allocationDraftSchema,

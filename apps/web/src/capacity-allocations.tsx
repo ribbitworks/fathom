@@ -31,10 +31,7 @@ import {
   useWorkChoices,
   type WorkChoice,
 } from "./allocatable-work.tsx";
-import {
-  editableLines,
-  withMonthEdits,
-} from "./allocation-month-edits.tsx";
+import { editableLines, withMonthEdits } from "./allocation-month-edits.tsx";
 import {
   AllocationDetails,
   allocationRuns,
@@ -432,17 +429,19 @@ export function CapacityAllocations({
             // Each month's cell from the current month on edits its lines in place, by its pencil,
             // Enter or typing; earlier months are read only.
             columnsFor: (...given: Parameters<typeof table.columnsFor>) =>
-              table.columnsFor(...given).map((column) =>
-                months.includes(column.key)
-                  ? withMonthEdits(
-                      column,
-                      column.key,
-                      currentMonth,
-                      view.show !== "live",
-                      monthEditsOf(column.key),
-                    )
-                  : column,
-              ),
+              table
+                .columnsFor(...given)
+                .map((column) =>
+                  months.includes(column.key)
+                    ? withMonthEdits(
+                        column,
+                        column.key,
+                        currentMonth,
+                        view.show !== "live",
+                        monthEditsOf(column.key),
+                      )
+                    : column,
+                ),
             menuItems: (
               row: AllocationRow,
               focusBack: (() => void) | undefined,

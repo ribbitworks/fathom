@@ -234,7 +234,7 @@ Removed: an allocation puts someone on a team, as [STAFF-09](#staff-09-someone-n
 **Preconditions:** STAFF-08 done. **Capacity** page open on the **People** tab, grouped by **Feature team**, with `Cleo` in the search box.
 
 - [ ] `FF8A` Select the cell for next month in the row of `Cleo Marsh`, and press Enter.
-  - **Expected:** A panel opens under the cell, titled `Cleo Marsh` and next month, such as "Cleo Marsh, Dec 2026", with only an empty line, the cursor in it.
+  - **Expected:** A panel opens over the cell, titled `Cleo Marsh` and next month, such as "Cleo Marsh, Dec 2026", with only an empty line, the cursor in it.
   - **Notes:**
 
 - [ ] `241A` Type `Tide Tables`, and press Enter.

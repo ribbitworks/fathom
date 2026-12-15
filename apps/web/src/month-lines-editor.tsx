@@ -81,16 +81,17 @@ export function lineChanges(lines: readonly Edited[]): LineChange[] {
 
 // The editor flips above its cell, or moves along, to stay on screen, and is held to the height
 // left, scrolling inside itself.
-const editorPlacing: NonNullable<ComponentProps<typeof Popover>["middlewares"]> =
-  {
-    flip: true,
-    shift: true,
-    size: {
-      apply: ({ availableHeight, elements }) => {
-        elements.floating.style.maxHeight = `${String(availableHeight)}px`;
-      },
+const editorPlacing: NonNullable<
+  ComponentProps<typeof Popover>["middlewares"]
+> = {
+  flip: true,
+  shift: true,
+  size: {
+    apply: ({ availableHeight, elements }) => {
+      elements.floating.style.maxHeight = `${String(availableHeight)}px`;
     },
-  };
+  },
+};
 
 const keepFocus = (event: MouseEvent) => {
   event.preventDefault();
@@ -180,6 +181,15 @@ export function MonthLinesEditor({
       `${line.name} ${percentage === null ? "ends" : `${String(percentage)}%`}`,
     );
   };
+  // Digits typed to open the editor are carried on only within the pause digits allow.
+  useEffect(() => {
+    const expiry = setTimeout(() => {
+      setOpening("");
+    }, digitsPause);
+    return () => {
+      clearTimeout(expiry);
+    };
+  }, []);
   // Keys typed into the cell before the editor took focus reach it here.
   useTypedBeforeFocus(typed, opening === "" ? search : opening, (text) => {
     if (startsShare(text)) {
@@ -248,7 +258,8 @@ export function MonthLinesEditor({
     } else if (key === "ArrowDown") {
       event.preventDefault();
       if (!onEmpty) moveTo(at + 1);
-      else setChoiceAt(Math.max(0, Math.min(choiceAt + 1, matching.length - 1)));
+      else
+        setChoiceAt(Math.max(0, Math.min(choiceAt + 1, matching.length - 1)));
     } else if (key === "ArrowUp") {
       event.preventDefault();
       if (onEmpty && choiceAt > 0) setChoiceAt(choiceAt - 1);

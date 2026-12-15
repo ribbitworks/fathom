@@ -74,9 +74,7 @@ const open = (
   answer: () => Response = () =>
     Response.json({ changeSetId: crypto.randomUUID() }),
   work: () => Response | Promise<Response> = () =>
-    Response.json(
-      plan({ features: [offlineSync], activities: [hardening] }),
-    ),
+    Response.json(plan({ features: [offlineSync], activities: [hardening] })),
 ) =>
   openAllocations(search, {
     permissions: allocates,
@@ -109,6 +107,15 @@ const focusCell = (row: string, month: string) => {
 };
 
 const editor = (name: string) => screen.findByRole("group", { name });
+
+// No editor opens in a cell: the pencil, shown wherever one can open from any key, is absent.
+async function noEditorIn(row: string, month: string) {
+  await userEvent.hover(recordCell(row, month) as HTMLElement);
+  expect(screen.queryByRole("button", { name: /^Change / })).toBeNull();
+  expect(
+    screen.queryByRole("group", { name: /, [A-Z][a-z]{2} \d{4}$/u }),
+  ).toBeNull();
+}
 
 const linesOf = (group: HTMLElement) =>
   within(within(group).getAllByRole("listbox")[0] as HTMLElement)
@@ -167,9 +174,9 @@ describe("A month's cell on People", () => {
     await grid();
     await userEvent.hover(recordCell("p-casey", "2027-04") as HTMLElement);
     const pencils = screen.getAllByRole("button", { name: /^Change /u });
-    expect(pencils.map((pencil) => pencil.getAttribute("aria-label"))).toEqual(
-      ["Change Casey Fictional, Apr 2027"],
-    );
+    expect(pencils.map((pencil) => pencil.getAttribute("aria-label"))).toEqual([
+      "Change Casey Fictional, Apr 2027",
+    ]);
     await userEvent.dblClick(pencils[0] as HTMLElement);
     const lines = await editor("Casey Fictional, Apr 2027");
     expect(linesOf(lines)).toEqual(["Checkout50%"]);
@@ -185,9 +192,7 @@ describe("A month's cell on People", () => {
     expect(cell.getAttribute("aria-readonly")).toBe("true");
     expect(cell.hasAttribute("data-shaded")).toBe(true);
     await userEvent.keyboard("{Enter}");
-    expect(screen.queryByRole("group", { name: /Feb 2027/u })).toBeNull();
-    await userEvent.hover(cell);
-    expect(screen.queryByRole("button", { name: /^Change /u })).toBeNull();
+    await noEditorIn("p-casey", "2027-02");
   });
 
   it("changes a line's share from a digit typed on the cell, saving it from that month on as Enter moves down", async () => {
@@ -317,7 +322,9 @@ describe("A month's cell on People", () => {
     fireEvent.doubleClick(pencil);
     await userEvent.click(pencil);
     expect(
-      await screen.findAllByRole("group", { name: "Casey Fictional, Apr 2027" }),
+      await screen.findAllByRole("group", {
+        name: "Casey Fictional, Apr 2027",
+      }),
     ).toHaveLength(1);
   });
 
@@ -336,9 +343,23 @@ describe("A month's cell on People", () => {
     open();
     await grid();
     focusCell("p-casey", "2027-04");
-    await userEvent.keyboard("{Delete}");
-    expect(screen.queryByRole("group", { name: /Apr 2027/u })).toBeNull();
+    await userEvent.keyboard("{Delete}{Enter}");
+    // Enter, had Delete opened the editor, would have saved it; it opens the lines as they were.
+    const lines = await editor("Casey Fictional, Apr 2027");
+    expect(linesOf(lines)).toEqual(["Checkout50%"]);
+    expect(screen.getAllByRole("group", { name: /Apr 2027/u })).toHaveLength(1);
     expect(sentChanges()).toEqual([]);
+  });
+
+  it("opens from Space with nothing typed", async () => {
+    open();
+    await grid();
+    focusCell("p-casey", "2027-04");
+    await userEvent.keyboard(" ");
+    const lines = await editor("Casey Fictional, Apr 2027");
+    expect(within(lines).getByRole<HTMLInputElement>("combobox").value).toBe(
+      "",
+    );
   });
 
   it("does nothing with Space on a line", async () => {
@@ -381,7 +402,9 @@ describe("A month's cell on People", () => {
     await userEvent.keyboard("{Enter}");
     const lines = await editor("Casey Fictional, Apr 2027");
     await userEvent.keyboard("{ArrowDown}");
-    await userEvent.click(within(lines).getByRole("option", { name: /Checkout/u }));
+    await userEvent.click(
+      within(lines).getByRole("option", { name: /Checkout/u }),
+    );
     await userEvent.keyboard("9");
     act(() => {
       (document.activeElement as HTMLElement).blur();
@@ -423,7 +446,7 @@ describe("A month's cell on People", () => {
     await grid();
     focusCell("h-tester", "2027-03");
     await userEvent.keyboard("{Enter}");
-    expect(screen.queryByRole("group", { name: /Mar 2027/u })).toBeNull();
+    await noEditorIn("h-tester", "2027-03");
     focusCell("h-tester", "2027-04");
     await userEvent.keyboard("{Enter}");
     await editor("Payments tester, Apr 2027");
@@ -432,21 +455,21 @@ describe("A month's cell on People", () => {
   it("isn't offered under Live only", async () => {
     open("?show=live");
     await grid();
-    expect(
-      focusCell("p-casey", "2027-04").getAttribute("aria-readonly"),
-    ).toBe("true");
+    expect(focusCell("p-casey", "2027-04").getAttribute("aria-readonly")).toBe(
+      "true",
+    );
     await userEvent.keyboard("{Enter}");
-    expect(screen.queryByRole("group", { name: /Apr 2027/u })).toBeNull();
+    await noEditorIn("p-casey", "2027-04");
   });
 
   it("isn't offered to a role that doesn't allocate", async () => {
     openAllocations();
     await grid();
-    expect(
-      focusCell("p-casey", "2027-04").getAttribute("aria-readonly"),
-    ).toBe("true");
+    expect(focusCell("p-casey", "2027-04").getAttribute("aria-readonly")).toBe(
+      "true",
+    );
     await userEvent.keyboard("{Enter}");
-    expect(screen.queryByRole("group", { name: /Apr 2027/u })).toBeNull();
+    await noEditorIn("p-casey", "2027-04");
   });
 
   it("puts focus on the cell across after Tab, back before Shift+Tab, and on its own after Esc", async () => {
@@ -497,13 +520,9 @@ describe("A month's cell on People", () => {
     const lines = await editor("Casey Fictional, Apr 2027");
     expect(linesOf(lines)).toEqual(["Checkout100%"]);
     await userEvent.keyboard("5");
-    expect(within(lines).getByRole("status").textContent).toBe(
-      "Checkout 50%",
-    );
+    expect(within(lines).getByRole("status").textContent).toBe("Checkout 50%");
     await userEvent.keyboard("{Delete}");
-    expect(within(lines).getByRole("status").textContent).toBe(
-      "Checkout ends",
-    );
+    expect(within(lines).getByRole("status").textContent).toBe("Checkout ends");
   });
 
   it("keeps Enter on the empty line saving when Down finds no choice", async () => {
@@ -586,8 +605,13 @@ describe("A month's cell on Features", () => {
     focusCell("f-checkout", "2027-04");
     await userEvent.keyboard("{Enter}");
     const lines = await editor("Checkout, Apr 2027");
-    expect(linesOf(lines)).toEqual(["Casey Fictional50%", "Payments tester100%"]);
-    await userEvent.keyboard("{ArrowDown}{ArrowDown}fictional");
+    expect(linesOf(lines)).toEqual([
+      "Casey Fictional50%",
+      "Payments tester100%",
+    ]);
+    await userEvent.keyboard(
+      "{ArrowDown}{ArrowDown}fictional{ArrowDown}{ArrowUp}",
+    );
     const people = within(lines).getByRole("group", { name: "People" });
     const found = within(people)
       .getAllByRole("option")

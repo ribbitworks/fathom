@@ -327,7 +327,8 @@ export function CapacityFeatures({
       lines: (row: WorkRow) => editableLines(row, month),
       useChoices: () => choicesOf(month),
       subject: (row: WorkRow, key: string) => {
-        // Every line and choice names someone the holders list.
+        // The rows draw lines only for the people and planned hires the holders list, and the
+        // choices are the holders, so every key is one of theirs.
         const holder = holders.find(
           ({ personId }) => personId === key,
         ) as MonthRow;

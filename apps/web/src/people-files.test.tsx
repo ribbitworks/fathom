@@ -230,17 +230,12 @@ describe("a person's Files cell", () => {
     await addFilesIn(await panel());
   });
 
-  it("opens nothing from typing in it", async () => {
-    await focusedCell();
-    await userEvent.keyboard("a");
-    expect(
-      screen.queryByRole("region", { name: "Avery Fictional" }),
-    ).toBeNull();
-  });
-
-  it("opens nothing from Enter for one who may only read it", async () => {
-    await focusedCell({ "GET /api/session": viewer });
-    await userEvent.keyboard("{Enter}");
+  it("opens nothing from Enter or typing for one who may only read it", async () => {
+    const { cell } = await focusedCell({ "GET /api/session": viewer });
+    await userEvent.keyboard("{Enter}a");
+    // The pencil shows wherever the details can open, from any key.
+    await userEvent.hover(cell);
+    expect(within(cell).queryByRole("button", { name: /^Change / })).toBeNull();
     expect(
       screen.queryByRole("region", { name: "Avery Fictional" }),
     ).toBeNull();

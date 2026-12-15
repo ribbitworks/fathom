@@ -62,6 +62,9 @@ export const allocationChangeSchema = z
 
 export type AllocationChange = z.infer<typeof allocationChangeSchema>;
 
+// Why a month before the current one can't change in its cell.
+export const pastMonthsRefusal = "Past months can't be changed";
+
 // The most allocations one change set changes together, more than a month's cell ever holds.
 const mostChangedTogether = 50;
 
