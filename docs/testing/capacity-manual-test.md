@@ -16,7 +16,7 @@ Verifies the Capacity page's tabs, switching between them, and its link to the p
 - People, the table of allocations by month:
   - Its over- and under-allocated months, planned hires, and the capacity totals of each group and of everyone.
   - Grouping by what each is allocated to: each feature's and activity's heading with its hours, its Allocated row, and no load marks on its rows.
-  - The page left out of the menu for a role that sees no tab.
+  - The page left out of the menu for a role that sees no tab, and open to a Feature Lead.
   - The count of people and planned hires, in the month the grid was moved to.
   - The rows kept to those over or under from the Views menu, and the rows kept to what someone is allocated to in any month.
   - Work allocated outside someone's employment, and the rows kept to it.
@@ -37,6 +37,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 - **Engineering Director:** `engineering.director@fathom.test`.
 - **Engineering Manager:** `engineering.manager@fathom.test`.
+- **Feature Lead:** `feature.lead@fathom.test`.
 - **Team Member:** `team.member@fathom.test`.
 
 ## Common Procedures
@@ -659,3 +660,15 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
   - **Notes:**
 
 **Afterwards:** Open the Draft menu and select **Drafts & Live**, then clear the search box.
+
+### CAP-26: A Feature Lead Has Capacity
+
+**Account:** Feature Lead, `feature.lead@fathom.test`, changed from CAP-25.
+
+**Preconditions:** Signed in with this account.
+
+- [ ] `BB31` Select the **Capacity** page in the **People** section of the left-hand menu.
+  - **Expected:**
+    - The page opens with **People** chosen in its tabs, and **Features** beside it.
+    - There is a row for each person and a column for each month.
+  - **Notes:**

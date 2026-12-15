@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/org-chart*", "apps/server/src/data/org-chart.ts", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/org-chart.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-14"
 ---
 
 # Manual Test: Org Chart
@@ -58,7 +58,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The page's heading reads **Org chart**, followed by the teams switch, with **Reporting teams** chosen.
     - The top bar reads "People / Org chart".
-    - Above the chart, on the left: the finder, and the **Draft** button reading **Drafts & Live**.
+    - Above the chart, on the left: the finder, the **Draft** button reading **Drafts & Live**, and **Views**.
     - On the right: **Show levels**, **+**, **−** and **Fit to screen**.
     - The date row is between them and the chart.
   - **Notes:**
@@ -468,7 +468,7 @@ Proved by automated tests in `apps/server/src/org-chart.test.ts`.
     - **Reporting since** reads the first day of last month, such as "Oct 1, 2026".
     - On the chart, the card for 'Candice Swift' is under 'Max Munk'.
     - That card isn't tinted.
-    - It has a hollow violet dot before the name.
+    - It has a hollow violet dot before the name, and a **Moved** box after it.
     - It has no date.
     - A light green copy of her card is under 'Lorenza Thiel'.
     - On that copy, a green dot before her name.
@@ -545,7 +545,7 @@ Covered by [MGR-01](managers-manual-test.md#mgr-01-has-reports-shows-who-is-mark
 - [ ] `4685` Select the name on her card.
   - **Expected:**
     - Her details slide out in a panel on the right.
-    - **End** reads "Nov 6, 2026", with a red box after it reading "3 reports".
+    - **End** reads a day last month, such as "Nov 15, 2026", with a red box after it reading "3 reports".
   - **Notes:**
 
 ### ORG-22: A Person's Timeline Opens Beside Their Details on the Org Chart
@@ -557,7 +557,11 @@ Covered by [MGR-01](managers-manual-test.md#mgr-01-has-reports-shows-who-is-mark
 - [ ] `370E` At the foot of her details, select **Show timeline**.
   - **Expected:**
     - Her timeline opens in its own panel, under her details.
-    - Its latest day is "Nov 6, 2026".
+    - Its first row is today's date, listing three drafted changes, each after a yellow dot:
+      - **Position** 'Test Engineer', changed from 'Engineering Manager'
+      - **Grade** 'P1', changed from 'M1'
+      - **Site** 'Kestrel Bay', changed from 'Ashgrove'
+    - The second row is her end date, such as "Nov 15, 2026", reading "End".
   - **Notes:**
 
 **Afterwards:** Select **Close details**.
