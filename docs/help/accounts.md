@@ -20,8 +20,8 @@ To see an account's details, point at its row and select the details button at t
 1. Select **New account**.
 1. Type the person's **Name**.
 1. Type their **Email address**. No other account can have the same one.
-1. Tick each role the account holds. **Team Member** starts ticked.
-1. If you ticked more than one, choose the **Default role**.
+1. Tick each role the account holds. **Team Member** starts ticked: untick it if the account doesn't need it.
+1. If more than one is ticked, choose the **Default role**.
 1. Select **Create account**. Fathom shows the account's new password.
 1. Select **Copy**, and give the password to its holder.
 1. Select **Done**.

@@ -38,13 +38,14 @@ Make an account for each person who'll use Fathom. Setting up needs at least a W
 1. On **Accounts**, select **New account**.
 1. Type the person's **Name**.
 1. Type their **Email address**.
-1. Tick each role the account holds.
-1. If you ticked more than one, choose the **Default role**.
+1. Tick each role the account holds. **Team Member** starts ticked: untick it if the account doesn't need it.
+1. If more than one is ticked, choose the **Default role**.
 1. Select **Create account**.
 1. Select **Copy**, and give the password to its holder.
 1. Select **Done**.
 1. Make the next account the same way.
 1. On **Application settings**, choose Fathom's **Time zone**.
+1. Select **Save**.
 
 See [Working as an Administrator](working-as-an-administrator.md#make-an-account) for more.
 
