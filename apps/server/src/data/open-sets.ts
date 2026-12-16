@@ -13,9 +13,9 @@ const endingOpen = listedKinds(({ endsOpen }) => endsOpen);
 
 // The change sets holding a user's unpublished changes since they last discarded them all, of which
 // publishing publishes those still held; those before are discarded, so are never published, and so
-// is one that changed a record gone, whose changes to it were withdrawn with it. Fields given up on publishing,
-// and changes withdrawn because their record went, stay in their maker's own history, never
-// published and never counted as changing a draft; withdrawing those closes no other set.
+// is one that changed a record gone, whose changes to it were withdrawn with it. Fields given up on
+// publishing, and changes withdrawn because their record went, stay in their maker's own history,
+// never published and never counted as changing a draft; withdrawing those closes no other set.
 export function openChangeSets(userId: string): SQL {
   return and(
     eq(changeSets.private, true),
