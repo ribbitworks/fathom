@@ -219,9 +219,9 @@ Covered by [DISC-10](#disc-10-an-own-message-is-edited-and-deleted).
 
 - [ ] `2935` Type `@`.
   - **Expected:**
-    - A list of accounts opens by the **@**, each name with its role under it, dimmed.
-    - The list is under the **@**, over the panels, with nothing drawn on top of it.
-    - Where the window has too little room under the **@** for every name, the list scrolls.
+    - A list of accounts opens under the **@**, each name with its role under it, dimmed.
+    - The list is over the panels, with nothing drawn on top of it.
+    - The list scrolls to the rest of the names.
     - The **Editor** and **Markdown** tabs above still show.
     - No name is highlighted.
   - **Notes:**
