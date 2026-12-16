@@ -455,6 +455,12 @@ export const endsDraft = (
   kinds: MakerKinds,
 ): boolean => kinds.resets.has(kind) && !keepsDraft;
 
+// Whether a change ends others before it: all of its record's draft, or the field it took out of one.
+export const endsChanges = (
+  change: { kind: string; keepsDraft: boolean; endsField?: boolean },
+  kinds: MakerKinds,
+): boolean => endsDraft(change, kinds) || change.endsField === true;
+
 // A change to a draft, or a decision on it, with when it was made and when others could first see it
 // (null while private), in microseconds, for ordering as changes count.
 export interface TimedChange {
@@ -516,6 +522,9 @@ export interface DraftChange {
   makerId: string | null;
   // Whether a change in a discard leaves the draft in place, so it changes the draft.
   keepsDraft: boolean;
+  // Whether it took the field out of a draft it leaves in place, so nobody's earlier change to the
+  // field stands, nor is it one itself.
+  endsField?: boolean;
   counts: boolean;
   // For a change taking back one of its maker's private changes, the change it takes back.
   takesBack: number | null;
@@ -542,10 +551,13 @@ export function standingChanges<Change extends DraftChange>(
       continue;
     }
     const key = draftKey(row.recordType, row.recordId);
+    const made = standing.get(key) ?? [];
     if (endsDraft(row, kinds)) {
       if (row.counts) standing.delete(key);
+    } else if (row.endsField === true) {
+      const others = made.filter(({ field }) => field !== row.field);
+      if (row.counts) standing.set(key, others);
     } else if (row.draft) {
-      const made = standing.get(key) ?? [];
       made.push(row);
       standing.set(key, made);
     }
@@ -618,7 +630,12 @@ function overlapping(spans: readonly Span[]): (span: Span) => boolean {
 export function withoutUndoneDecisions<
   Row extends Pick<
     UndoneChange,
-    "recordType" | "recordId" | "kind" | "keepsDraft" | "madeAtMicros"
+    | "recordType"
+    | "recordId"
+    | "kind"
+    | "keepsDraft"
+    | "endsField"
+    | "madeAtMicros"
   > & {
     publishedAtMicros: number | null;
     changeSetId: string;
@@ -641,7 +658,7 @@ export function withoutUndoneDecisions<
       Math.max(undoneBy.get(key) ?? 0, row.publishedAtMicros ?? Infinity),
     );
   }
-  const decisions = rows.filter((row) => endsDraft(row, kinds));
+  const decisions = rows.filter((row) => endsChanges(row, kinds));
   const dropped = new Set(
     decisions.flatMap((decision) => {
       const key = of(decision, decision.changeSetId);
@@ -659,7 +676,7 @@ export function withoutUndoneDecisions<
     }),
   );
   return rows.filter((row) =>
-    endsDraft(row, kinds)
+    endsChanges(row, kinds)
       ? !dropped.has(of(row, row.changeSetId))
       : !puttingBack(row) || !dropped.has(of(row, row.undoes)),
   );
@@ -693,7 +710,7 @@ export function draftsNeedingAnother(
     }) === true;
   return draftsChangedBy(
     inCountedOrder(
-      rows.filter((row) => !endsDraft(row, kinds) || !spanned(row)),
+      rows.filter((row) => !endsChanges(row, kinds) || !spanned(row)),
       kinds,
     ),
     userId,

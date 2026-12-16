@@ -18,6 +18,7 @@ import {
 import {
   draftsChangedBy,
   draftsNeedingAnother,
+  endsChanges,
   endsDraft,
   inCountedOrder,
   standingChanges,
@@ -45,6 +46,8 @@ import { hiddenReader } from "./listed-people.ts";
 import { teamFieldsTold } from "./feature-team-told.ts";
 import { openChangeSets, stillHeld } from "./open-sets.ts";
 import {
+  changesShared,
+  endsField,
   madeInOrder,
   notGivenUp,
   publishedInOrder,
@@ -143,7 +146,7 @@ export function makersOf(
       // A decision starts the draft's history again even when it names no field the reader sees.
       counts:
         row.counts &&
-        (endsDraft(row, makerKinds) ||
+        (endsChanges(row, makerKinds) ||
           (!untold.has(row.id) &&
             seen(row.field, storedTier(row.tier), row.recordId))),
     })),
@@ -488,6 +491,7 @@ export async function draftMakers(
         draft: changes.draft,
         kind: changeSets.kind,
         keepsDraft: changes.keepsDraft,
+        endsField,
         unpublished: changeSets.private,
         // Only a private set can be open, so a published one reads nothing more.
         open: sql<boolean>`CASE WHEN ${changeSets.private} THEN (${openChangeSets(viewer.user.id)} AND ${stillHeld(viewer.user.id)}) ELSE false END`,
@@ -509,6 +513,7 @@ export async function draftMakers(
         and(
           eq(changes.recordType, recordType),
           inArray(changes.recordId, chunk),
+          changesShared,
           or(eq(changes.draft, true), inArray(changeSets.kind, resetting)),
         ),
       )
@@ -666,6 +671,7 @@ export async function refuseOwnDrafts(
           draft: changes.draft,
           kind: changeSets.kind,
           keepsDraft: changes.keepsDraft,
+          endsField,
           makerId: changeSets.madeBy,
           ...timesOf,
           undidMadeAtMicros,
@@ -680,6 +686,7 @@ export async function refuseOwnDrafts(
             eq(changes.recordType, recordType),
             inArray(changes.recordId, chunk),
             // Everyone's changes, so each change given up pairs with what it gives up.
+            changesShared,
             or(eq(changes.draft, true), inArray(changeSets.kind, resetting)),
           ),
         );

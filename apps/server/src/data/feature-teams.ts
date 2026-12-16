@@ -467,14 +467,17 @@ export async function discardFeatureTeamDraft(
       id,
       today,
     );
-    if (draft === undefined) {
+    const isTold = seesField(actor, "featureTeamDates");
+    const left = isTold ? before : await leftByDiscard(transaction, id, before);
+    const keepsDraft = !same(left, before);
+    // A draft the discard would leave as it is is one they aren't told of.
+    if (
+      draft === undefined ||
+      (keepsDraft && same(left, drafted(before, draft)))
+    ) {
       throw new NotFoundError("This feature team has no draft.");
     }
     await refuseDiscardingOthers(transaction, actor, recordType, id);
-    const left = seesField(actor, "featureTeamDates")
-      ? before
-      : await leftByDiscard(transaction, id, before);
-    const keepsDraft = !same(left, before);
     const action = actionTo(team, left);
     const cleared = await clearedTeamRejection(
       transaction,
@@ -484,17 +487,14 @@ export async function discardFeatureTeamDraft(
       today,
       actor.dataClasses,
     );
-    // Where a later part stays waiting, the draft stays its makers', so the rest goes with the
-    // discard rather than back to anyone.
-    if (!keepsDraft) {
-      await othersGivenBackIn(
-        transaction,
-        actor,
-        recordType,
-        [id],
-        () => before,
-      );
-    }
+    await othersGivenBackIn(
+      transaction,
+      actor,
+      recordType,
+      [id],
+      () => before,
+      keepsDraft,
+    );
     await writeDraft(transaction, actor.user.id, recordType, id, before, left);
     return saved(
       transaction,

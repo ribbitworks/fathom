@@ -38,6 +38,7 @@ describe("the changes standing on a draft, by every way change sets arise", () =
     makerId,
     keepsDraft: false,
     counts,
+    endsField: false,
     takes: undefined as number | undefined,
   });
   // A change given up, taking back the scenario's change at the place given.
@@ -54,6 +55,23 @@ describe("the changes standing on a draft, by every way change sets arise", () =
   const added = row("dan", "edit", true);
   const scenarios: [string, ReturnType<typeof row>[], string[]][] = [
     ["a published change", [added, row("uma", "edit", true)], ["dan", "uma"]],
+    [
+      "a discard that took out one field and left the rest",
+      [
+        added,
+        row("uma", "edit", true, "leadId"),
+        { ...row("lee", "discard", true), keepsDraft: true, endsField: true },
+      ],
+      ["uma"],
+    ],
+    [
+      "another's private discard that would take out one field",
+      [
+        added,
+        { ...row("lee", "discard", false), keepsDraft: true, endsField: true },
+      ],
+      ["dan"],
+    ],
     [
       "a private change, own",
       [added, row("uma", "edit", true)],
@@ -481,10 +499,12 @@ describe("the drafts another approver approves, where an undo may have brought c
       published = madeAtMicros,
       undid = null,
       counts = true,
+      endsField = false,
     }: {
       published?: number | null;
       undid?: number | null;
       counts?: boolean;
+      endsField?: boolean;
     } = {},
   ) => ({
     id: madeAtMicros,
@@ -495,7 +515,8 @@ describe("the drafts another approver approves, where an undo may have brought c
     draft: kind !== "approval",
     kind,
     makerId,
-    keepsDraft: false,
+    keepsDraft: endsField,
+    endsField,
     counts,
     madeAtMicros,
     publishedAtMicros: published,
@@ -517,6 +538,20 @@ describe("the drafts another approver approves, where an undo may have brought c
       "a discard undone",
       [dans, set("uma", "discard", 2), set("uma", "edit", 3, { undid: 2 })],
       true,
+    ],
+    [
+      "a discard that took out the field and left the rest, undone",
+      [
+        dans,
+        set("uma", "discard", 2, { endsField: true }),
+        set("uma", "edit", 3, { undid: 2 }),
+      ],
+      true,
+    ],
+    [
+      "a discard that took out the field and left the rest",
+      [dans, set("uma", "discard", 2, { endsField: true })],
+      false,
     ],
     [
       "a discard whose undo someone else hasn't published",

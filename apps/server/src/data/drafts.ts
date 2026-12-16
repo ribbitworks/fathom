@@ -480,6 +480,42 @@ export async function keepUnpublished(
     });
 }
 
+// Takes the fields given out of the editor's private change to a record, leaving its other fields and
+// whatever others have submitted.
+export async function takeOutOwnFields(
+  transaction: Transaction,
+  editor: string,
+  recordType: DraftKind,
+  id: string,
+  fields: readonly string[],
+): Promise<void> {
+  const own = and(
+    eq(privateChanges.recordType, recordType),
+    eq(privateChanges.recordId, id),
+    eq(privateChanges.userId, editor),
+  );
+  const omitted = sql`${sql.param([...fields])}::text[]`;
+  const left = sql`${privateChanges.startedFrom} - ${omitted}`;
+  // One that named no field it started from holds a whole draft, so it stays.
+  await transaction
+    .delete(privateChanges)
+    .where(
+      and(
+        own,
+        ne(privateChanges.startedFrom, sql`'{}'::jsonb`),
+        eq(left, sql`'{}'::jsonb`),
+      ),
+    );
+  await transaction
+    .update(privateChanges)
+    .set({
+      fields: sql`${privateChanges.fields} - ${omitted}`,
+      startedFrom: left,
+      writtenAt: new Date(),
+    })
+    .where(own);
+}
+
 export type Rejection = Pick<Draft, "state" | "reason">;
 
 // Keeps the editor's draft of a record as wanted, as their unpublished draft.

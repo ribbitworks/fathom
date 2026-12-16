@@ -25,7 +25,7 @@ import { type Actor } from "../access.ts";
 import { type Change, type Transaction } from "./changes.ts";
 import { wantsNoDraft } from "./draft-records.ts";
 import { stillToSubmit } from "./open-sets.ts";
-import { latestFirst } from "./history-order.ts";
+import { changesShared, latestFirst } from "./history-order.ts";
 import { lockDrafts } from "./drafts.ts";
 import { carryDated } from "./feature-team-later.ts";
 import { removeEmptyOrders } from "./lists.ts";
@@ -131,7 +131,8 @@ export async function readUnpublished(
     { isolationLevel: "repeatable read", accessMode: "read only" },
   );
 }
-// The records a change set changed the drafts of that the user still has private changes to.
+// The records a change set changed the drafts of that the user still has private changes to, leaving
+// out those a discard took only some of their private changes from, whose others are their own.
 export const stillPrivateIn = (
   reader: Reader,
   userId: string,
@@ -151,11 +152,18 @@ export const stillPrivateIn = (
         eq(privateChanges.userId, userId),
       ),
     )
-    .where(and(eq(changes.changeSetId, changeSetId), eq(changes.draft, true)));
+    .where(
+      and(
+        eq(changes.changeSetId, changeSetId),
+        eq(changes.draft, true),
+        changesShared,
+      ),
+    );
 
 // Those of the changes going that the actor's role may publish and no other account's waiting draft
 // holds, with every change each needs, how many are left for a role that may, and how many wait for
-// another's draft. A change made as the role in use is its own, with whatever moved with it, such as
+// another's draft. The draft of a record being discarded holds nothing, since who may discard it is
+// the discard rule's. A change made as the role in use is its own, with whatever moved with it, such as
 // the releases a cycle's new length moves; one made under another of the user's roles is published
 // only by a role that may make its kind, since a session acts as one role and only that role's
 // permissions apply.
@@ -164,6 +172,7 @@ async function publishableBy(
   actor: Actor,
   versions: Versions,
   going: readonly Row[],
+  discarded: ReadonlySet<string>,
 ): Promise<{ rows: Row[]; left: number; waiting: number }> {
   const open = await openDraftChanges(transaction, actor.user.id);
   const madeAsOther = new Set(
@@ -181,7 +190,12 @@ async function publishableBy(
   const refused = going
     .filter((row) => madeAsOther.has(changeKey(row)) && !mayMake(row))
     .map(changeKey);
-  const held = await heldKeys(transaction, actor, versions, going);
+  const held = await heldKeys(
+    transaction,
+    actor,
+    versions,
+    going.filter((row) => !discarded.has(changeKey(row))),
+  );
   if (refused.length === 0 && held.length === 0) {
     return { rows: [...going], left: 0, waiting: 0 };
   }
@@ -211,6 +225,8 @@ export async function publishUnpublished(
   // The sides kept of each clash, where not those the request chose, such as the user's own for a
   // change submitted at once.
   sides?: SidesKept,
+  // The records whose drafts a discard submitted at once was asked to take away, by change key.
+  discarded: ReadonlySet<string> = new Set(),
 ): Promise<UnpublishedPublished> {
   requireDrafting(actor);
   return database.transaction(async (transaction) => {
@@ -224,7 +240,12 @@ export async function publishUnpublished(
         transaction,
         userId,
         going.rows
-          .filter(({ recordType }) => recordType === "feature-team")
+          // A discard was made over the drafts as they stand, so the lead it leaves isn't its maker's.
+          .filter(
+            (row) =>
+              row.recordType === "feature-team" &&
+              !discarded.has(changeKey(row)),
+          )
           .map(({ recordId }) => recordId),
         await readToday(transaction),
       );
@@ -235,6 +256,7 @@ export async function publishUnpublished(
       actor,
       going.versions,
       going.rows,
+      discarded,
     );
     const counts = { left, ...(waiting > 0 ? { waiting } : {}) };
     if (rows.length === 0) return { total: 0, ...counts };

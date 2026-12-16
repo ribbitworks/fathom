@@ -24,6 +24,7 @@ import {
   partsGoing,
 } from "./rejected-drafts.ts";
 import { publishUnpublished, stillPrivateIn } from "./unpublished.ts";
+import { changeKey } from "./unpublished-uses.ts";
 
 const keysOf = (
   rows: readonly { recordType: string; recordId: string }[],
@@ -40,11 +41,13 @@ const askedOf = (keys: readonly string[]) =>
 // keeping their own side wherever someone else changed a value since. Refused where any is left for
 // another of the user's roles, since the change set would then wait where nobody sees it. A change
 // another account's waiting draft holds, such as taking a fill out of that draft, stays private
-// until that draft is decided, as Submit leaves it.
+// until that draft is decided, as Submit leaves it. The drafts a discard was asked to take away hold
+// nothing.
 export async function submittedAtOnce(
   transaction: Transaction,
   actor: Actor,
   changeSetId: ChangeSetId,
+  discarded: ReadonlySet<string> = new Set(),
 ): Promise<void> {
   if (changeSetId === null) return;
   const keys = keysOf(
@@ -56,6 +59,7 @@ export async function submittedAtOnce(
     actor,
     { drafts: askedOf(keys) },
     "mine",
+    discarded,
   );
   if (left > 0) {
     throw new ConflictError(
@@ -84,8 +88,15 @@ export function discardAtOnce(
   return database.transaction(async (transaction) => {
     await lockDrafts(transaction);
     const givingBack: ((submitted: Transaction) => Promise<void>)[] = [];
+    const discarded = new Set<string>();
     const changeSetId = await findingGiveBack(
-      async (reader, discarder, recordType, ids, liveOf) => {
+      async (reader, discarder, recordType, ids, liveOf, keepsDraft) => {
+        for (const recordId of ids) {
+          discarded.add(changeKey({ recordType, recordId }));
+        }
+        // Where a later part stays waiting, the draft stays its makers', so the rest goes with the
+        // discard rather than back to anyone.
+        if (keepsDraft === true) return;
         const { parts, seesWhole, draftNow } = await partsGoing(
           reader,
           discarder,
@@ -109,7 +120,7 @@ export function discardAtOnce(
         ),
     );
     try {
-      await submittedAtOnce(transaction, actor, changeSetId);
+      await submittedAtOnce(transaction, actor, changeSetId, discarded);
     } catch (error) {
       throw inDiscardWords(error);
     }
