@@ -60,6 +60,7 @@ import {
   peopleNamed,
   withoutLeavers,
 } from "./feature-team-sight.ts";
+import { markedInDiscard } from "./own-taken-back.ts";
 import { refuseRemovingNamed } from "./records.ts";
 import { readToday } from "./settings.ts";
 import { setColourOf } from "./colours.ts";
@@ -115,7 +116,11 @@ export async function saved(
   made: Change[],
   kind?: "discard" | "resubmission",
 ): Promise<string | null> {
-  await recordTeamDayChanges(transaction, actor.user.id, made);
+  await recordTeamDayChanges(
+    transaction,
+    actor.user.id,
+    kind === "discard" ? markedInDiscard(made) : made,
+  );
   return recordChanges(transaction, actor, made, kind);
 }
 

@@ -4,7 +4,7 @@
 // everyone with a value in the draft where either means the whole record.
 
 import { describe, expect, it } from "vitest";
-import { type DraftRow, holdersOf } from "./draft-holds.ts";
+import { type DraftRow, holdersOf, withMakersTold } from "./draft-holds.ts";
 import {
   lisbon,
   maker,
@@ -102,5 +102,21 @@ describe("whose waiting draft holds a private change", () => {
   it("is nobody for a take-back of the draft", () => {
     const mine = change({}, {});
     expect(holdersOf(mine, waiting, made, ben)).toEqual([]);
+  });
+});
+
+describe("a draft as the user is told who made it", () => {
+  const told = maker([["preferredName", "user-cy"]], ["user-cy"]);
+
+  it("leaves out a value whose maker they aren't told of", () => {
+    expect(withMakersTold(waiting, made, told).fields).toEqual({
+      preferredName: "Kai Lind",
+    });
+    expect(withMakersTold(waiting, made, undefined).fields).toEqual({});
+  });
+
+  it("keeps a value no maker is known for", () => {
+    expect(withMakersTold(waiting, told, told)).toEqual(waiting);
+    expect(withMakersTold(waiting, undefined, told)).toEqual(waiting);
   });
 });

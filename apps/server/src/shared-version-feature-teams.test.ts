@@ -9,8 +9,11 @@ import {
   change,
   changed,
   closeFeatureTeamTests,
+  liveRow,
   liveTeam,
+  onTeam,
   person,
+  proposer,
   send,
   startFeatureTeamTests,
   teamSeen,
@@ -64,5 +67,128 @@ describe("a private change to a feature team over a published draft", () => {
       shared: { changed: ["name"], fields: { name: renamed } },
     });
     await ok(await send(other, "POST", "/api/unpublished/discard"));
+  });
+
+  describe("by a reader who isn't told of later changes of lead", () => {
+    const later = "2099-02-01";
+
+    // A live team whose later lead the editor submitted, and the Feature Lead's choice of another lead,
+    // still to make.
+    const ownLeadOverLater = async (renamed?: string) => {
+      const [first, coming, chosen] = [
+        await person(),
+        await person(),
+        await person(),
+      ];
+      const id = await liveTeam({ leadId: first });
+      // On the team already, so the reader knows them by name.
+      await onTeam(id, { personId: coming });
+      await changed(id, { leadId: coming, from: later });
+      if (renamed !== undefined) await changed(id, { name: renamed });
+      const choose = async () => {
+        await ok(
+          await change(id, { leadId: chosen }, proposer, { publish: false }),
+        );
+      };
+      return { id, first, coming, chosen, choose };
+    };
+
+    it("shows their own lead and the submitted rename, and not the later lead", async () => {
+      const renamed = unique("Fictional Renamed Team");
+      const { id, first, coming, chosen, choose } =
+        await ownLeadOverLater(renamed);
+      const submittedBy = (await teamSeen(id))?.draft?.madeBy;
+      await choose();
+
+      const answer = await send(proposer, "GET", "/api/feature-teams");
+      expect(answer.body).not.toContain(later);
+      const seen = await teamSeen(id, proposer);
+      expect(JSON.stringify(seen?.draft)).not.toContain(coming);
+      expect(seen).toMatchObject({
+        leadId: chosen,
+        draft: {
+          live: { leadId: first },
+          shared: {
+            fields: { name: renamed, leadId: first },
+            changedBy: { name: submittedBy },
+          },
+        },
+      });
+      // While whoever sees the days is still shown the later lead.
+      expect((await teamSeen(id))?.draft).toMatchObject({ leadDay: later });
+      await ok(await send(proposer, "POST", "/api/unpublished/discard"));
+    });
+
+    it("shows nothing waiting where the later lead is all that waits", async () => {
+      const { id, coming, chosen, choose } = await ownLeadOverLater();
+      await choose();
+
+      const seen = await teamSeen(id, proposer);
+      expect(JSON.stringify(seen?.draft)).not.toContain(coming);
+      expect(seen).toMatchObject({
+        leadId: chosen,
+        draft: { changed: ["leadId"] },
+      });
+      expect(seen?.draft?.editors).toEqual([seen?.draft?.madeBy]);
+      expect(seen?.draft).not.toHaveProperty("shared");
+      await ok(await send(proposer, "POST", "/api/unpublished/discard"));
+    });
+
+    it.each([
+      ["lead", async () => ({ leadId: await person() })],
+      ["new name", () => ({ name: unique("Fictional Renamed Team") })],
+    ])(
+      "keeps showing them their own %s once a later lead is submitted",
+      async (_, asked) => {
+        const [first, coming] = [await person(), await person()];
+        const id = await liveTeam({ leadId: first });
+        await onTeam(id, { personId: coming });
+        const own = await asked();
+        await ok(await change(id, own, proposer, { publish: false }));
+        const before = await teamSeen(id, proposer);
+
+        await changed(id, { leadId: coming, from: later });
+
+        expect(await teamSeen(id, proposer)).toEqual(before);
+        expect(before).toMatchObject({
+          ...own,
+          draft: { changed: Object.keys(own) },
+        });
+        await ok(await send(proposer, "POST", "/api/unpublished/discard"));
+      },
+    );
+
+    it("shows them taking back the submitted rename, and not the later lead", async () => {
+      const renamed = unique("Fictional Renamed Team");
+      const { id, coming } = await ownLeadOverLater(renamed);
+      const live = await liveRow(id);
+
+      await ok(
+        await change(id, { name: live?.name }, proposer, { publish: false }),
+      );
+
+      const seen = await teamSeen(id, proposer);
+      expect(seen).toMatchObject({
+        name: live?.name,
+        draft: { takesBack: true, shared: { fields: { name: renamed } } },
+      });
+      expect(JSON.stringify(seen?.draft)).not.toContain(coming);
+      await ok(await send(proposer, "POST", "/api/unpublished/discard"));
+    });
+
+    it("names nobody as holding their lead where another account only renamed the team", async () => {
+      // Given one account's submitted rename and another's submitted later lead
+      const { id, choose } = await ownLeadOverLater();
+      const other = await test.signedIn("workforce-administrator");
+      await changed(id, { name: unique("Fictional Renamed Team") }, other);
+
+      await choose();
+
+      const { changes } = await ok<{
+        changes: { heldBy?: { names: string[] } }[];
+      }>(await send(proposer, "GET", "/api/unpublished"));
+      expect(changes.map(({ heldBy }) => heldBy?.names)).toEqual([[]]);
+      await ok(await send(proposer, "POST", "/api/unpublished/discard"));
+    });
   });
 });

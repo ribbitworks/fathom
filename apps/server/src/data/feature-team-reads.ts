@@ -41,11 +41,11 @@ import {
 import {
   draftAsSeen,
   draftedOn,
-  draftShownTo,
   type FillerSight,
   hireDayOn,
   hireLeadDaySeen,
   hireOnTeamSeen,
+  isToldOf,
   membersSeen,
   type LeadRecord,
   type LeadRun,
@@ -56,6 +56,7 @@ import {
   seesTeamField,
   type TeamSight,
   teamSight,
+  toldBeneathOwn,
   withoutLeavers,
 } from "./feature-team-sight.ts";
 import { expectedShown, recordType as hireRecordType } from "./hire-fields.ts";
@@ -521,8 +522,9 @@ export async function readFeatureTeams(
             [
               ...(await readTeamDrafts(transaction, undefined, actor.user.id, {
                 shown: true,
+                beneathOwn: (submitted) => toldBeneathOwn(actor, submitted),
               })),
-            ].filter(([, draft]) => draftShownTo(actor, draft)),
+            ].filter(([, draft]) => isToldOf(actor, draft)),
           )
         : new Map<string, Draft>();
       const liveToday =

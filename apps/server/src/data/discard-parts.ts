@@ -3,7 +3,10 @@
 // Which changes in a discard took back their maker's own private change, and what undoing the
 // discard puts back for everyone and what it puts back as private.
 
-import { holdsWholeDraft } from "./draft-records.ts";
+import type { PeopleDays } from "@fathom/db";
+import type { Tier } from "@fathom/shared";
+import { holdsWholeDraft, same } from "./draft-records.ts";
+import { daysIn, recordType as teamType } from "./feature-team-records.ts";
 
 // A maker's private change to a record as the discard found it: what it does, and the fields it
 // stood over the submitted draft with, by the values they started from.
@@ -21,6 +24,8 @@ export interface DiscardChange {
   action: "created" | "changed" | "deleted";
   field: string;
   oldValue: unknown;
+  newValue: unknown;
+  peopleDays?: PeopleDays | null;
 }
 
 // A record's submitted draft just before the discard: what it does, and the values it holds.
@@ -45,10 +50,36 @@ const discarding: Readonly<
   changed: "changed",
 };
 
+// The days the history keeps beside the submitted value of a team's lead, which are that draft's own
+// rather than those of the change that hid it, so a later lead is told only to those who see days.
+function daysUnder(
+  { field, peopleDays }: DiscardChange,
+  { fields }: SubmittedDraft,
+): Pick<DiscardChange, "peopleDays"> {
+  if (field !== "leadId") return {};
+  const days = { old: daysIn(fields.leadFrom), new: peopleDays?.new ?? {} };
+  return {
+    peopleDays: Object.values(days).every(
+      (given) => Object.keys(given).length === 0,
+    )
+      ? null
+      : { ...peopleDays, ...days },
+  };
+}
+
+// Whether a maker's private change holds a field, over the submitted draft under it, if any.
+const holdsField = (
+  change: OwnChange,
+  under: SubmittedDraft | undefined,
+  field: string,
+): boolean =>
+  holdsWholeDraft(change, under?.action) ||
+  Object.hasOwn(change.startedFrom, field);
+
 // The changes a discard records, given those it made, its maker's private changes and the submitted
 // drafts under them, by record, just before it. A change taking back the maker's own is marked so;
 // where the submitted draft also held the field, another change keeps the value it held, which the
-// maker's own hid, so undoing the discard can put both back.
+// maker's own hid, so undoing the discard can put both back, unless the discard leaves that value.
 export function withOwnMarked<Change extends DiscardChange>(
   made: readonly Change[],
   own: readonly OwnChange[],
@@ -57,30 +88,88 @@ export function withOwnMarked<Change extends DiscardChange>(
   const owned = new Map(
     own.map((change) => {
       const under = submitted.get(discardRecordKey(change));
-      const isOwn = holdsWholeDraft(change, under?.action)
-        ? () => true
-        : (field: string) => Object.hasOwn(change.startedFrom, field);
+      const isOwn = (field: string) => holdsField(change, under, field);
       return [discardRecordKey(change), { isOwn, under }];
     }),
   );
   return made.flatMap((change) => {
     const found = owned.get(discardRecordKey(change));
-    if (found?.isOwn(change.field) !== true) return [change];
-    const { under } = found;
+    if (found === undefined) return [change];
+    const { isOwn, under } = found;
+    if (!isOwn(change.field)) {
+      // Their own change of the day alone hid the day of the lead it left.
+      return under !== undefined && isOwn("leadFrom")
+        ? [{ ...change, ...daysUnder(change, under) }]
+        : [change];
+    }
     return [
       { ...change, takesBackOwn: true as const },
       ...(under !== undefined &&
-      (under.action === "deleted" || Object.hasOwn(under.fields, change.field))
+      (under.action === "deleted" ||
+        (Object.hasOwn(under.fields, change.field) &&
+          !same(under.fields[change.field], change.newValue)))
         ? [
             {
               ...change,
               action: discarding[under.action],
               oldValue:
                 under.action === "deleted" ? null : under.fields[change.field],
+              ...daysUnder(change, under),
             },
           ]
         : []),
     ];
+  });
+}
+
+// The changes to record beside those a discard made, of the days a feature team's submitted draft gives
+// its lead where the maker's own change took the day away: the discard itself changed no day, but
+// without these undoing it would put the lead back from today.
+export function daysHidden<Change extends DiscardChange & { tier: string }>(
+  made: readonly Change[],
+  own: readonly OwnChange[],
+  submitted: ReadonlyMap<string, SubmittedDraft>,
+  tierOf: (field: string) => Tier,
+): (Change & { takesBackOwn: boolean })[] {
+  return own.flatMap((change) => {
+    const key = discardRecordKey(change);
+    const under = submitted.get(key);
+    const ofTeam = made.filter((one) => discardRecordKey(one) === key);
+    const [first] = ofTeam;
+    if (
+      change.recordType !== teamType ||
+      under === undefined ||
+      first === undefined
+    ) {
+      return [];
+    }
+    const held = new Map(Object.entries(under.fields));
+    return ["leadFrom", "hireLeadFrom"]
+      .filter(
+        (field) =>
+          Object.keys(daysIn(held.get(field))).length > 0 &&
+          holdsField(change, under, field) &&
+          !ofTeam.some((one) => one.field === field),
+      )
+      .flatMap((field) => {
+        const days = held.get(field);
+        const row = { ...first, field, tier: tierOf(field), peopleDays: null };
+        return [
+          {
+            ...row,
+            oldValue: null,
+            newValue: days,
+            takesBackOwn: true,
+          },
+          {
+            ...row,
+            action: discarding[under.action],
+            oldValue: days,
+            newValue: null,
+            takesBackOwn: false,
+          },
+        ];
+      });
   });
 }
 

@@ -376,10 +376,9 @@ describe("the team drafts a fill waits on", () => {
   ];
 
   it("are those of teams the hire leads and those making it lead", () => {
-    expect(teamDraftsBlockingFill(drafts, [team], hire)).toEqual([
-      team,
-      otherTeam,
-    ]);
+    expect(
+      teamDraftsBlockingFill(drafts, [team], hire).map(({ teamId }) => teamId),
+    ).toEqual([team, otherTeam]);
   });
 
   it("are none when no draft touches the hire's teams", () => {

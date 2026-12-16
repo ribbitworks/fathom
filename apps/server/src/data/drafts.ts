@@ -121,6 +121,7 @@ export function draftsOfKind(
     published,
     own,
   }: { published: readonly DraftRow[]; own: readonly PrivateRow[] },
+  beneathOwn: NonNullable<DraftsRead["beneathOwn"]> = (published) => published,
 ): Map<string, Draft> {
   const found = new Map(
     published
@@ -131,7 +132,8 @@ export function draftsOfKind(
   for (const row of own
     .filter((each) => each.recordType === recordType)
     .sort(bySequence)) {
-    const shared = found.get(row.recordId);
+    const under = found.get(row.recordId);
+    const shared = under && beneathOwn(under);
     const draft = withOwnFields(shared, row);
     if (draft === undefined) found.delete(row.recordId);
     else found.set(row.recordId, shared ? { ...draft, shared } : draft);
@@ -140,22 +142,35 @@ export function draftsOfKind(
 }
 
 // The viewer's private changes taking back a published draft, over that draft, which rules see as no
-// draft.
+// draft, or taking back all of it that the viewer is told of.
 export function takingBackOfKind(
   recordType: DraftKind,
   rows: { published: readonly DraftRow[]; own: readonly PrivateRow[] },
+  beneathOwn: NonNullable<DraftsRead["beneathOwn"]> = (published) => published,
 ): Map<string, Draft> {
-  const takingBack = rows.own.filter(
-    (row) => row.recordType === recordType && wantsNoDraft(row),
-  );
-  if (takingBack.length === 0) return new Map();
+  const own = rows.own.filter((row) => row.recordType === recordType);
+  if (own.length === 0) return new Map();
   const published = draftsOfKind(recordType, { ...rows, own: [] });
   return new Map(
-    takingBack.flatMap((row): [string, Draft][] => {
-      const shared = published.get(row.recordId);
-      return shared === undefined
-        ? []
-        : [[row.recordId, { ...toUnpublished(row), shared }]];
+    own.flatMap((row): [string, Draft][] => {
+      const whole = published.get(row.recordId);
+      if (whole === undefined) return [];
+      if (wantsNoDraft(row)) {
+        return [[row.recordId, { ...toUnpublished(row), shared: whole }]];
+      }
+      const told = beneathOwn(whole);
+      const takesBackTold =
+        told !== undefined &&
+        told !== whole &&
+        withOwnFields(told, row) === undefined;
+      return takesBackTold
+        ? [
+            [
+              row.recordId,
+              { ...toUnpublished({ ...row, ...noDraft }), shared: told },
+            ],
+          ]
+        : [];
     }),
   );
 }
@@ -165,20 +180,28 @@ export function takingBackOfKind(
 function shownDraftsOfKind(
   recordType: DraftKind,
   rows: { published: readonly DraftRow[]; own: readonly PrivateRow[] },
+  beneathOwn: DraftsRead["beneathOwn"],
 ): Map<string, Draft> {
   return new Map([
-    ...draftsOfKind(recordType, rows),
-    ...takingBackOfKind(recordType, rows),
+    ...draftsOfKind(recordType, rows, beneathOwn),
+    ...takingBackOfKind(recordType, rows, beneathOwn),
   ]);
 }
 
 // How drafts are read: for rules to check, or, with shown, as a read shows them to the viewer.
 export interface DraftsRead {
   shown?: boolean;
+  // With shown, what the viewer is told of the published draft their own change stands over, before
+  // it is laid over it, if anything.
+  beneathOwn?: (published: Draft) => Draft | undefined;
 }
 
-const ofKindRead = ({ shown = false }: DraftsRead) =>
-  shown ? shownDraftsOfKind : draftsOfKind;
+const ofKindRead =
+  ({ shown = false, beneathOwn }: DraftsRead) =>
+  (...[recordType, rows]: Parameters<typeof draftsOfKind>) =>
+    shown
+      ? shownDraftsOfKind(recordType, rows, beneathOwn)
+      : draftsOfKind(recordType, rows);
 
 // The drafts of the records of one kind given, or of every record of that kind.
 export async function readDrafts(

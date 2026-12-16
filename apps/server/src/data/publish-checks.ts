@@ -389,7 +389,7 @@ async function checkHire(checking: Checking, row: Row): Promise<void> {
     filler,
     actor.user.id,
   );
-  await refuseFillingInTeamDrafts(transaction, id, today, actor.user.id);
+  await refuseFillingInTeamDrafts(transaction, id, today, actor.user.id, actor);
   const person = (
     await readLive(transaction, columns, { ids: [filler], asOf: today })
   ).get(filler);

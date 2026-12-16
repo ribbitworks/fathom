@@ -293,13 +293,13 @@ export async function teamsBeforeFills(
   const waitedOn = new Set<string>();
   for (const { hireId } of await readFills(reader)) {
     if (!asked.plannedHires.includes(hireId)) continue;
-    for (const id of await teamDraftsBeforeFill(
+    for (const { teamId } of await teamDraftsBeforeFill(
       reader,
       hireId,
       today,
       undefined,
     )) {
-      waitedOn.add(id);
+      waitedOn.add(teamId);
     }
   }
   return asked.featureTeams.filter((id) => waitedOn.has(id));
@@ -378,7 +378,13 @@ export async function fillHire(
       fill.by === "existing person" ? fill.personId : null,
       actor.user.id,
     );
-    await refuseFillingInTeamDrafts(transaction, hireId, today, actor.user.id);
+    await refuseFillingInTeamDrafts(
+      transaction,
+      hireId,
+      today,
+      actor.user.id,
+      actor,
+    );
     // Someone already in Fathom given no manager keeps the one they have; a new person needs one.
     const keepsOwn = fill.managerId === null && fill.by === "existing person";
     if (

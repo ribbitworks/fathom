@@ -189,7 +189,7 @@ export async function approveHiresIn(
         filling,
         undefined,
       );
-      await refuseFillingInTeamDrafts(transaction, id, today, undefined);
+      await refuseFillingInTeamDrafts(transaction, id, today, undefined, actor);
       const filler = (await readFillers(transaction, [filling])).get(filling);
       if (filler === undefined) {
         throw new ConflictError(fillerGone);
@@ -263,6 +263,7 @@ export async function approveHiresIn(
     removed,
     onTeamsRefusals.plannedHire,
     undefined,
+    actor,
   );
   await removePrivateLinksTo(
     transaction,

@@ -14,6 +14,7 @@ import { ConflictError } from "../errors.ts";
 import { type ChangeSetId, type Transaction } from "./changes.ts";
 import { findingGiveBack } from "./discard-give-back.ts";
 import { lockDrafts } from "./drafts.ts";
+import { featureTeamTier } from "./feature-team-sight.ts";
 import { takingBackOwn } from "./own-taken-back.ts";
 import { MisfitError } from "./misfit-error.ts";
 import { discardRecordDraft } from "./record-decisions.ts";
@@ -100,7 +101,12 @@ export function discardAtOnce(
         );
       },
       () =>
-        takingBackOwn(transaction, actor.user.id, () => discard(transaction)),
+        takingBackOwn(
+          transaction,
+          actor.user.id,
+          () => discard(transaction),
+          featureTeamTier(actor.dataClasses),
+        ),
     );
     try {
       await submittedAtOnce(transaction, actor, changeSetId);

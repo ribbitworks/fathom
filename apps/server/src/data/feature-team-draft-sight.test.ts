@@ -9,8 +9,10 @@ import type { Draft } from "./draft-records.ts";
 import type { Maker } from "./draft-makers.ts";
 import {
   draftAsSeen,
+  isToldOf,
   type TeamVersions,
   teamSight,
+  toldBeneathOwn,
 } from "./feature-team-sight.ts";
 import {
   draftOf,
@@ -19,6 +21,7 @@ import {
   lead,
   leaver,
   member,
+  personalOnlyWithConfidentialDays,
   starter,
   teamMember,
   teamMemberSeeingDays,
@@ -317,5 +320,79 @@ describe("a team's draft as a reader sees it", () => {
     expect(
       seenAs(workforceAdministrator, { name: "Fictional Renamed" }),
     ).not.toHaveProperty("needsOtherApprover");
+  });
+});
+
+describe("a draft dated from another day", () => {
+  const later = { leadId: member, leadFrom: { [member]: "2026-08-01" } };
+
+  it.each([
+    ["a role without Personal data", teamMember, false],
+    ["a role with Personal data", workforceAdministrator, true],
+    [
+      "a role without Personal data, once the days are General",
+      teamMemberSeeingDays,
+      true,
+    ],
+    [
+      "no role without Confidential data, once the days are Confidential",
+      personalOnlyWithConfidentialDays,
+      false,
+    ],
+  ])("is shown to %s as the class of its days allows", (_, access, shown) => {
+    expect(isToldOf(access, draftOf(later))).toBe(shown);
+  });
+
+  it("is shown to every reader when it dates only planned hires", () => {
+    const hired = draftOf({ hireLeadFrom: { [hire]: "2026-08-01" } });
+
+    expect(isToldOf(teamMember, hired)).toBe(true);
+  });
+
+  it("is judged, for a change taking back a dated draft, by the draft it takes back", () => {
+    const takingBack = draftOf(
+      {},
+      { unpublished: true, shared: draftOf(later) },
+    );
+
+    expect(isToldOf(teamMember, takingBack)).toBe(false);
+    expect(isToldOf(teamMemberSeeingDays, takingBack)).toBe(true);
+  });
+
+  it("is told apart from an undated draft, which every reader is shown", () => {
+    expect(isToldOf(teamMember, draftOf({ name: "Fictional Renamed" }))).toBe(
+      true,
+    );
+  });
+
+  describe("beneath a reader's own change", () => {
+    it.each([
+      ["a role that sees its days", workforceAdministrator, draftOf(later)],
+      [
+        "every role where it dates nobody",
+        teamMember,
+        draftOf({ name: "Fictional Renamed" }),
+      ],
+    ])("is told whole to %s", (_, access, submitted) => {
+      expect(toldBeneathOwn(access, submitted)).toBe(submitted);
+    });
+
+    it("keeps only its other changes, without its reason, for another role", () => {
+      const rejected = draftOf(
+        { name: "Fictional Renamed", ...later },
+        { state: "rejected", reason: "Fictional" },
+      );
+
+      expect(toldBeneathOwn(teamMember, rejected)).toEqual(
+        draftOf(
+          { name: "Fictional Renamed" },
+          { state: "rejected", reason: null },
+        ),
+      );
+    });
+
+    it("goes for another role where the later lead is all it changes", () => {
+      expect(toldBeneathOwn(teamMember, draftOf(later))).toBeUndefined();
+    });
   });
 });

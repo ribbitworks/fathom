@@ -14,6 +14,7 @@ import {
 } from "@fathom/db";
 import {
   beforeFilling,
+  type ClassAccess,
   byName,
   bySubject,
   type Carried,
@@ -23,6 +24,7 @@ import {
   inForceOrLater,
   type LeadWritten,
   leadsTodayOrLater,
+  seesField,
 } from "@fathom/shared";
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import type { Actor } from "../access.ts";
@@ -35,10 +37,16 @@ import {
   readLiveTeams,
   teamDraftsOf,
 } from "./feature-team-reads.ts";
-import { leadsAfterEnd, teamDraftsBlockingFill } from "./feature-team-rules.ts";
+import { datesPerson } from "./feature-team-records.ts";
+import {
+  leadsAfterEnd,
+  type TeamDrafted,
+  teamDraftsBlockingFill,
+} from "./feature-team-rules.ts";
 import { teamChanges } from "./feature-teams.ts";
 
 export const inTeamDraftRefusal = `A draft of a feature team this planned hire leads, or one making it a lead, is waiting. ${beforeFilling(1)}`;
+const laterLeadRefusal = "This planned hire can't be filled yet.";
 
 // A team's lead record, naming a person, a planned hire, or no lead.
 interface LeadRecord {
@@ -159,7 +167,7 @@ export async function teamDraftsBeforeFill(
   hireId: string,
   today: string,
   editor: string | undefined,
-): Promise<string[]> {
+): Promise<TeamDrafted[]> {
   return teamDraftsBlockingFill(
     await teamDraftsOf(reader, editor),
     (await teamsLedBy(reader, [hireId], today)).get(hireId) ?? [],
@@ -168,16 +176,20 @@ export async function teamDraftsBeforeFill(
 }
 
 // Refuses filling a planned hire while a team draft it waits on, as the editor, when given, sees
-// them, remains.
+// them, remains, without saying why to someone told of none of those drafts.
 export async function refuseFillingInTeamDrafts(
   reader: Reader,
   hireId: string,
   today: string,
   editor: string | undefined,
+  access: ClassAccess,
 ): Promise<void> {
-  if ((await teamDraftsBeforeFill(reader, hireId, today, editor)).length > 0) {
-    throw new ConflictError(inTeamDraftRefusal);
-  }
+  const found = await teamDraftsBeforeFill(reader, hireId, today, editor);
+  if (found.length === 0) return;
+  const isToldWhy =
+    seesField(access, "featureTeamDates") ||
+    found.some(({ fields }) => !datesPerson(fields));
+  throw new ConflictError(isToldWhy ? inTeamDraftRefusal : laterLeadRefusal);
 }
 
 // Whether filling the hire carries a team to its person: it leads one today or later.

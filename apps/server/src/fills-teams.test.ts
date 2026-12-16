@@ -256,6 +256,35 @@ describe("filling a planned hire that leads feature teams", () => {
     expect(errorOf(response)).toBe(inDraftRefusal);
   });
 
+  it("is refused without saying why to those who don't see the days, while the draft gives a person a later one", async () => {
+    // Given a draft making someone lead a hire's team from a later day, and an editor who doesn't
+    // see the days
+    const hire = await openHire();
+    const id = await ledByHire(hire);
+    await changed(id, { leadId: await person(), from: "2099-02-01" });
+    const withoutDays = await test.signedIn(
+      startingRoles["workforce-administrator"].permissions.filter(
+        (permission) => !permission.startsWith("personal:"),
+      ),
+    );
+
+    // When that editor, and one who sees them, fill the hire
+    const asked = {
+      by: "existing person",
+      personId: await person(),
+    };
+    const refusals = [];
+    for (const who of [withoutDays, editor]) {
+      refusals.push(errorOf(await fill(hire, asked, who)));
+    }
+
+    // Then each is refused, and only the second is told why
+    expect(refusals).toEqual([
+      "This planned hire can't be filled yet.",
+      inDraftRefusal,
+    ]);
+  });
+
   it("is approved together with a later draft of a team the hire leads", async () => {
     // Given a fill, then a draft renaming the hire's team
     const hire = await openHire();

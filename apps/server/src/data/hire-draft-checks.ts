@@ -145,6 +145,7 @@ export async function checkHireRemoval(
     [id],
     onTeamsRefusals.plannedHire,
     actor.user.id,
+    actor,
   );
   if (
     await hiresReportTo(transaction, [id], {
