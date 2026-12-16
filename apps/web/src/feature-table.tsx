@@ -104,6 +104,7 @@ function startColumn(cycles: readonly Choice[]): Column<Feature, PlanChange> {
       return { startStreamId: targetStreamId, startCycle: targetCycle };
     },
     filledIn: targetChoiceOf,
+    standInFrom: { label: planColumnNames.targetCycle },
     pickableOn: (choice, feature, _kind, values) => {
       // A saved feature's target, or a new one's chosen so far.
       const target =

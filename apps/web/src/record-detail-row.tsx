@@ -17,7 +17,6 @@ import {
 import { cellKinds, chosenColour, colouredChoices } from "./cell-kinds.tsx";
 import { ColouredName } from "./colour-swatch.tsx";
 import { Icon } from "./icons.tsx";
-import { Tipped } from "./table-tips.tsx";
 import { LinkCell } from "./link-field.tsx";
 import { FoldedNote } from "./folded-note.tsx";
 import { OpenBesideButton } from "./row-controls.tsx";
@@ -29,7 +28,6 @@ import {
 } from "./record-editing.tsx";
 import classes from "./record-details.module.css";
 import { recordTableClasses } from "./page-styles.ts";
-import { roundedUpTo } from "@fathom/shared";
 import {
   holdsMadeName,
   isEmpty,
@@ -44,6 +42,11 @@ import {
 } from "./grid-drafts.ts";
 import { type Column, type GridDraft, type ShowOn } from "./record-table.ts";
 import {
+  spelledOut,
+  type StandInSource,
+  StandInWords,
+} from "./stand-in-source.tsx";
+import {
   DraftedItem,
   EmptyLive,
   EmptySide,
@@ -56,12 +59,7 @@ import {
 } from "./status-mark.tsx";
 import { type DraftLike, type Was, wasWords } from "./draft-marks.ts";
 import { OptionalLabel } from "./optional-label.tsx";
-import {
-  type CellValue,
-  type ColumnUnit,
-  unitAmountWords,
-  type View,
-} from "./table-view.ts";
+import { type CellValue, type View } from "./table-view.ts";
 
 type DetailColumn = Pick<
   Column<never>,
@@ -187,24 +185,6 @@ function Value({
   );
 }
 
-// A value with a unit in words, the unit spelled out, as a panel has room to, such as 1 person-week,
-// one or several as the amount is shown, rounded up to the column's places, if any.
-function spelledOut(
-  column: DetailColumn & Pick<Column<never>, "places">,
-  unit: ColumnUnit,
-  value: string,
-): string {
-  const shown = cellKinds[column.kind].inWords(
-    { ...column, unit: undefined },
-    value,
-  );
-  const amount =
-    column.places === undefined
-      ? Number(value)
-      : roundedUpTo(Number(value), column.places);
-  return unitAmountWords(shown, amount, unit);
-}
-
 // Where a row's amount is read from: a column's value, or what stands in for an empty one.
 type AmountRead = (column: Column<never>, record: object) => string;
 const valueRead: AmountRead = (column, record) =>
@@ -231,44 +211,6 @@ export function inUnitsWords(
   return shown.unit.key === units.offered[0].key || Number(shownValue) <= 0
     ? kept
     : `${spelledOut(shown.column, shown.unit, shownValue)} (${kept})`;
-}
-
-// What a column's stand-in comes from, with its amount in the unit given, such as Features: 222.5
-// person-days, and a tip naming its parts, in one form wherever it is said, so the table and the
-// details never word it apart.
-export interface StandInSource {
-  words: string;
-  tip: string;
-}
-export function standInSource(
-  column: Column<never>,
-  unit: ColumnUnit,
-  record: object,
-): StandInSource | undefined {
-  const from = column.standInFrom;
-  const value = standInRead(column, record);
-  if (from === undefined || value === "") return undefined;
-  return {
-    words: `${from.label}: ${spelledOut(column, unit, value)}`,
-    tip: from.tip(record as never),
-  };
-}
-
-// A stand-in's source in words, its parts in its tip.
-export const StandInWords = ({ source }: { source: StandInSource }) => (
-  <Tipped tip={source.tip}>{source.words}</Tipped>
-);
-
-// A column's stand-in source in the unit the table shows.
-export function standInInView(
-  column: Column<never>,
-  view: Pick<View, "units" | "places">,
-  record: object,
-): StandInSource | undefined {
-  const { units } = column;
-  if (units === undefined) return undefined;
-  const shown = shownInView(column, units, view);
-  return standInSource(shown.column, shown.unit, record);
 }
 
 // What a row's change button is, named Change and the row's label, for a row's own control, such as a

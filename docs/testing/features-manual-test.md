@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/features.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-15"
 ---
 
 # Manual Test: Features
@@ -492,8 +492,18 @@ Proved by automated tests in `apps/web/src/projects-page-planning-colours.test.t
     - 'Scheduler API' names Platform's next cycle in grey italics, the same as its **Target cycle**.
   - **Notes:**
 
+- [ ] `C47B` Point at the cycle in the **Start cycle** cell of 'Scheduler API'.
+  - **Expected:** A tip reads "Target cycle: ", then the cycle the cell names.
+  - **Notes:**
+
 - [ ] `25E1` Choose **Show details** in the ⋯ menu of 'Scheduler API'.
-  - **Expected:** Under **Planning**, **Start cycle** names Platform's next cycle in grey italics, just above **Target cycle**.
+  - **Expected:** Under **Planning**, just above **Target cycle**, **Start cycle** reads "Target cycle: ", then Platform's next cycle, in grey italics.
+  - **Notes:**
+
+- [ ] `5D2E` In the details, select the pencil beside **Start cycle**, and choose Platform's current cycle.
+  - **Expected:** Under **Start cycle**:
+    - The first line has a hollow violet dot, then Platform's current cycle, in bold.
+    - The second line has a green dot, then "Target cycle: " and Platform's next cycle, in grey italics.
   - **Notes:**
 
 - [ ] `8870` In the table, choose the cycle before the **Start cycle** of 'Offline Sync' in its **Target cycle** cell's list.
@@ -519,3 +529,5 @@ Proved by automated tests in `apps/web/src/projects-page-planning-colours.test.t
     - The cell reads "1.3".
     - A tip names the first month of Platform's cycle before the current one, then the last month of the current cycle, then "6 months at 128 h a month each".
   - **Notes:**
+
+**Afterwards:** Discard the Private Changes.

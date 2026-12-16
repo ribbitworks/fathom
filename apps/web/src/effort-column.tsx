@@ -17,8 +17,8 @@ import {
 import { EffortCell } from "./effort-cell.tsx";
 import { effortColumnUnits, hoursWords, unitLabel } from "./effort.ts";
 import { decimalUpTo } from "./numbers.ts";
-import { type StandInSource, standInSource } from "./record-detail-row.tsx";
 import type { Column, GridRecord } from "./record-table.ts";
+import { StandInCell, standInSource } from "./stand-in-source.tsx";
 import type { ColumnUnit } from "./table-view.ts";
 
 // Estimates are rough, so their amounts show no more than two decimal places, rounded up.
@@ -73,7 +73,7 @@ export function effortColumn<
     };
     const shownAmount = (held: number) =>
       decimalUpTo(roundedUpTo(amountOf(held), places), places);
-    const cellOf = (held: number, source?: StandInSource) => {
+    const cellOf = (held: number) => {
       const amount = roundedUpTo(amountOf(held), places);
       const exact = exactEffort(held, effortUnit, converting);
       return (
@@ -82,7 +82,6 @@ export function effortColumn<
           amount={amount}
           unit={unit}
           hours={hoursWords(held, Math.abs(amount - exact) > roundingLeft)}
-          source={source}
         />
       );
     };
@@ -121,12 +120,13 @@ export function effortColumn<
             },
             standInContent: (record: Rec) => {
               const held = standIn.hoursIn(record);
-              return held === undefined
-                ? null
-                : cellOf(
-                    held,
-                    standInSource({ ...shownColumn, places }, unit, record),
-                  );
+              const source = standInSource({ ...shownColumn, places }, record);
+              return held === undefined || source === undefined ? null : (
+                <StandInCell
+                  shown={`${shownAmount(held)} ${unit.code}`}
+                  source={source}
+                />
+              );
             },
             standInFrom: {
               label: standIn.from,

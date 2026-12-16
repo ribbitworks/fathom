@@ -26,7 +26,8 @@ import {
   type GridRecord,
   type RowTotals,
 } from "./record-table.ts";
-import { DraftedItem, FilledIn, MarkedItem } from "./status-mark.tsx";
+import { FilledInCell } from "./stand-in-source.tsx";
+import { DraftedItem, MarkedItem } from "./status-mark.tsx";
 import {
   EmptyCell,
   markedCellClass,
@@ -222,10 +223,11 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
                           liveContent(liveColumn(column), liveShown)}
                       </ColouredName>
                     ) : (
-                      <FilledIn>
-                        {liveColumn(column).standInContent?.(liveRecord) ??
-                          standIn}
-                      </FilledIn>
+                      <FilledInCell
+                        column={liveColumn(column)}
+                        record={liveRecord}
+                        standIn={standIn}
+                      />
                     )}
                   </MarkedItem>
                   {liveColumn(column).facts?.(liveRecord)}

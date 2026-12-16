@@ -19,13 +19,8 @@ import {
   RecordName,
   RecordSection,
 } from "./record-details.tsx";
-import {
-  inUnitsWords,
-  Row,
-  standInInView,
-  standInRead,
-  StandInWords,
-} from "./record-detail-row.tsx";
+import { inUnitsWords, Row, standInRead } from "./record-detail-row.tsx";
+import { standInInView, StandInWords } from "./stand-in-source.tsx";
 import {
   changeId,
   type Editing,
@@ -273,7 +268,8 @@ function DetailRow<Change>({
       ? undefined
       : partsShown(column.parts(record as never), show);
   // An empty value a column fills in shows in its place, saying where it comes from where it can,
-  // else with its units spelled out where it has them; a typed one shows what it replaces under it.
+  // else with its units spelled out where it has them; a typed amount shows the one it replaces
+  // under it.
   const source = standInInView(column, units, record);
   const standIn = !isEmpty(value) ? undefined : source !== undefined ? (
     <StandInWords source={source} />
@@ -281,7 +277,8 @@ function DetailRow<Change>({
     (inUnitsWords(column, units, record, standInRead) ??
     standInOf(column, record as never))
   );
-  const beneath = isEmpty(value) ? undefined : source;
+  const beneath =
+    isEmpty(value) || column.units === undefined ? undefined : source;
   const changed =
     draft === undefined
       ? undefined

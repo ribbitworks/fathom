@@ -2,7 +2,8 @@
 
 // UI tests of the order of a feature's Start cycle and Target cycle on Features: a target before
 // the start is refused under the row until Esc or another cell puts it back, and Start cycle offers
-// only its target's schedule's cycles up to the target, in the table and in the feature's details.
+// only its target's schedule's cycles up to the target, in the table and in the feature's
+// details, where a start filled in from the target says so.
 
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
@@ -119,13 +120,17 @@ test("sorts Start cycle by the cycle each row shows, filled-in starts included",
   // Then the cycles shown run in order, Platform's before Field Apps', each by date
   const shown = (
     await page.locator('[id^="cell-"][id$="-startCycle"]').allInnerTexts()
-  ).filter((cycle) => cycle.includes(": "));
+  ).flatMap(
+    (text) => /(?:Platform|Field Apps): (?:FA)?\d\d\.\d+/u.exec(text) ?? [],
+  );
   const schedules = ["Platform", "Field Apps"];
   const place = (cycle: string) => {
     const [schedule = "", name = ""] = cycle.split(": ");
     return { schedule: schedules.indexOf(schedule), name };
   };
-  expect(shown.length).toBeGreaterThan(2);
+  expect(new Set(shown.map((cycle) => place(cycle).schedule))).toEqual(
+    new Set([0, 1]),
+  );
   expect(shown).toEqual(
     shown.toSorted((one, other) => {
       const [first, second] = [place(one), place(other)];
@@ -135,4 +140,43 @@ test("sorts Start cycle by the cycle each row shows, filled-in starts included",
       );
     }),
   );
+});
+
+test("says a filled-in Start cycle comes from the Target cycle, in its tip, its details and a draft's Live line", async ({
+  page,
+}) => {
+  // Given Scheduler API, whose start is filled in from the cycle it targets
+  await page.goto("/features");
+  const targeted = await cellOf(
+    page,
+    "Scheduler API",
+    "targetCycle",
+  ).innerText();
+  const source = `Target cycle: ${targeted}`;
+
+  // When the filled-in cycle is pointed at, its tip says so
+  const start = cellOf(page, "Scheduler API", "startCycle");
+  await start.getByText(targeted, { exact: true }).hover();
+  await expect(page.getByRole("tooltip")).toHaveText(source);
+
+  // And so do its details
+  await rowOf(page, "Scheduler API").hover();
+  await page
+    .getByRole("button", { name: "Show details of Scheduler API" })
+    .click();
+  const details = page.getByRole("region", { name: "Scheduler API" });
+  const row = details
+    .getByRole("term")
+    .filter({ hasText: /^Start cycle$/ })
+    .locator("xpath=following-sibling::dd[1]");
+  await expect(row).toHaveText(source);
+
+  // And when a start is chosen, its Live line says what it replaces
+  await details.getByRole("button", { name: "Change Start cycle" }).click();
+  const chosen = page.getByRole("option").filter({ hasText: ": " }).first();
+  const earlier = await chosen.innerText();
+  expect(earlier).not.toBe(targeted);
+  await chosen.click();
+  await expect(row).toContainText(earlier);
+  await expect(row).toContainText(source);
 });
