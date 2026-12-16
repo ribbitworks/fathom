@@ -4,7 +4,13 @@
 // once it is answered, and the notification of a discard that can't be undone.
 
 import { MantineProvider, Menu } from "@mantine/core";
-import { render, renderHook, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -17,6 +23,7 @@ import {
   useAskDiscard,
 } from "./discard-draft.tsx";
 import { notifySuccess } from "./notices.tsx";
+import { SidePanelFrame } from "./side-panel.tsx";
 import { pageHeadingId } from "./page-header.tsx";
 import { testTheme } from "./test-support.tsx";
 
@@ -37,12 +44,15 @@ interface Asked {
   // Whether a submitted draft stands under the private change.
   shared?: boolean;
   undoable?: boolean;
-  // What becomes of the ⋯ once the draft is discarded: kept, drawn anew, or gone with the draft.
-  after?: "kept" | "redrawn" | "gone";
+  // What becomes of the ⋯ once the draft is discarded: kept, drawn anew, or gone with the draft, at
+  // once or only once the discard is saved.
+  after?: "kept" | "redrawn" | "gone" | "goneOnceSaved";
   // Where the menu that asked moves focus itself, told whether the draft was discarded.
   moves?: (discarded: boolean) => void;
   // Whether it is asked from a button of its own rather than an item in the ⋯'s menu.
   fromButton?: boolean;
+  // Whether the ⋯ is in a side panel, which stays open.
+  inPanel?: boolean;
 }
 
 function Asking({
@@ -52,6 +62,7 @@ function Asking({
   after = "kept",
   moves,
   fromButton = false,
+  inPanel = false,
   onDiscard,
 }: Asked & { onDiscard: () => void }) {
   const askDiscard = useAskDiscard();
@@ -67,28 +78,47 @@ function Asking({
     });
     if (moves !== undefined) afterAsked(moves);
   };
+  const more = !gone && (
+    <Menu key={drawn}>
+      <Menu.Target>
+        <button type="button" aria-label="Actions for Fictional Row">
+          ⋯
+        </button>
+      </Menu.Target>
+      <Menu.Dropdown>
+        <Menu.Item onClick={ask}>Discard draft…</Menu.Item>
+      </Menu.Dropdown>
+    </Menu>
+  );
   return (
     <>
       <h1 id={pageHeadingId} tabIndex={-1}>
         Fictional Page
       </h1>
+      <button
+        type="button"
+        onClick={() => {
+          if (after === "goneOnceSaved") setGone(true);
+        }}
+      >
+        Save
+      </button>
       {fromButton ? (
         <button type="button" onClick={ask}>
           Discard draft…
         </button>
       ) : (
-        !gone && (
-          <Menu key={drawn}>
-            <Menu.Target>
-              <button type="button" aria-label="Actions for Fictional Row">
-                ⋯
-              </button>
-            </Menu.Target>
-            <Menu.Dropdown>
-              <Menu.Item onClick={ask}>Discard draft…</Menu.Item>
-            </Menu.Dropdown>
-          </Menu>
-        )
+        !inPanel && more
+      )}
+      {inPanel && (
+        <SidePanelFrame
+          id="panel"
+          titleId="panel-title"
+          title="Fictional Row"
+          narrow={false}
+        >
+          {more}
+        </SidePanelFrame>
       )}
     </>
   );
@@ -182,6 +212,48 @@ describe("asking before a submitted draft is discarded", () => {
       expect(document.activeElement?.id).toBe(pageHeadingId);
     });
   });
+
+  it("puts focus on the title of the panel the ⋯ was in, while the panel is open", async () => {
+    // Given a discard asked from a ⋯ in a panel
+    renderAsking({ after: "gone", inPanel: true });
+    await chooseDiscard();
+    await question();
+
+    // When the draft is discarded, taking the ⋯ away
+    await answer("Discard");
+
+    // Then focus stays in the panel
+    await waitFor(() => {
+      expect(document.activeElement?.id).toBe("panel-title");
+    });
+  });
+
+  it.each([
+    ["asked first", {}],
+    ["discarded privately", { unpublished: true }],
+  ])(
+    "puts focus on the page's heading once the ⋯ goes as the discard is saved, %s",
+    async (_, asked: Asked) => {
+      // Given a discard whose ⋯ stays until it is saved
+      renderAsking({ ...asked, after: "goneOnceSaved" });
+      await chooseDiscard();
+      if (asked.unpublished !== true) {
+        await question();
+        await answer("Discard");
+      }
+      await waitFor(() => {
+        expect(focused()).toBe("Actions for Fictional Row");
+      });
+
+      // When it is saved, with nothing pressed
+      fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+      // Then focus isn't left on the page
+      await waitFor(() => {
+        expect(document.activeElement?.id).toBe(pageHeadingId);
+      });
+    },
+  );
 
   it("puts focus back on the button that asked, outside a menu", async () => {
     renderAsking({ fromButton: true });

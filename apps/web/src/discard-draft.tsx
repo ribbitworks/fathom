@@ -11,7 +11,12 @@ import {
 } from "react";
 import { noUndo, useDialogState } from "./dialog-actions.tsx";
 import { type DraftTarget, discardUndoable } from "./draft-targets.ts";
-import { focusFoundSoon, focusOrigin, nowhere } from "./focus.ts";
+import {
+  focusFoundSoon,
+  focusOnceGone,
+  focusOrigin,
+  nowhere,
+} from "./focus.ts";
 import { tableCellOrHeading } from "./grid-row.tsx";
 import {
   type DiscardedDraft,
@@ -24,6 +29,7 @@ import {
   discardRemoves,
 } from "./draft-marks.ts";
 import { notifySuccess } from "./notices.tsx";
+import { panelTitleOr } from "./side-panel.tsx";
 import { useSteady } from "./steady.ts";
 import { DiscardChangesModal } from "./unpublished.tsx";
 
@@ -112,20 +118,28 @@ interface Asking extends DiscardAsked {
 interface Answering {
   asking: boolean;
   from: () => HTMLElement | undefined;
+  instead: () => HTMLElement | null;
   move?: (discarded: boolean) => void;
 }
 
-const idle: Answering = { asking: false, from: nowhere };
+const idle: Answering = {
+  asking: false,
+  from: nowhere,
+  instead: tableCellOrHeading,
+};
 
 export function DiscardDraftProvider({ children }: { children: ReactNode }) {
   const question = useDialogState<Asking>();
   const asked = useRef<Answering>(idle);
   const asking: AskDiscard = (draft, subject, discard) => {
+    const from = focusOrigin();
+    const instead = panelTitleOr(from(), tableCellOrHeading);
     if (discardsPrivately(draft)) {
+      focusOnceGone(from, instead);
       discard();
       return;
     }
-    asked.current = { asking: true, from: focusOrigin() };
+    asked.current = { asking: true, from, instead };
     question.open({ ...subject, discard });
   };
   const after: AfterDiscardAsked = (move) => {
@@ -133,10 +147,14 @@ export function DiscardDraftProvider({ children }: { children: ReactNode }) {
     else move(true);
   };
   const answered = (discarded: boolean) => {
-    const { from, move } = asked.current;
+    const { from, instead, move } = asked.current;
     asked.current = idle;
-    if (move === undefined) focusFoundSoon(from, tableCellOrHeading);
-    else move(discarded);
+    if (move !== undefined) {
+      move(discarded);
+      return;
+    }
+    focusFoundSoon(from, instead);
+    if (discarded) focusOnceGone(from, instead);
   };
   // The same while the page is shown, so the tables that offer it needn't be drawn again.
   const askDiscard = useSteady(asking);

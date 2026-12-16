@@ -30,7 +30,7 @@ setUpEachTest();
 describe("the org chart", () => {
   // The chart for one who may change people and their teams, with the answers given added.
   function openAsEditor(
-    answers: Record<string, () => Response>,
+    answers: Record<string, () => Response | Promise<Response>>,
     chart: readonly OrgChartPerson[] = people,
   ) {
     const fetch = serverAnswers({
@@ -180,6 +180,36 @@ describe("the org chart", () => {
     expect(JSON.parse(patch?.[1]?.body as string)).toEqual({
       teamName: "Harbour Crew",
     });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        screen.getByRole("button", { name: "Rename Fictional team" }),
+      );
+    });
+  });
+
+  it("leaves focus put elsewhere while a team's new name is saved", async () => {
+    let answer: (response: Response) => void = () => undefined;
+    openAsEditor({
+      "PATCH /api/people/p2": () =>
+        new Promise<Response>((resolve) => {
+          answer = resolve;
+        }),
+    });
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Rename Fictional team" }),
+    );
+    const field = await screen.findByRole("textbox", { name: "Team name" });
+    await userEvent.clear(field);
+    await userEvent.type(field, "Harbour Crew{Enter}");
+    const teams = screen.getByRole("button", { name: "Teams" });
+    teams.focus();
+    answer(
+      Response.json({ changeSetId: "00000000-0000-4000-8000-000000000002" }),
+    );
+    await waitFor(() => {
+      expect(screen.queryByRole("textbox", { name: "Team name" })).toBeNull();
+    });
+    expect(document.activeElement).toBe(teams);
   });
 
   it("lists every manager's team in the Teams panel, where an unnamed one can be named", async () => {
@@ -402,6 +432,11 @@ describe("the org chart", () => {
     expect(fetch.mock.calls.some(([, init]) => init?.method === "PATCH")).toBe(
       false,
     );
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        screen.getByRole("button", { name: "Rename Fictional team" }),
+      );
+    });
   });
 
   it("says so when a team's name cannot be changed", async () => {

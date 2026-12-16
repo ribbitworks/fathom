@@ -7,7 +7,7 @@ import { type Choice, type List, meaningName } from "@fathom/shared";
 import { Menu } from "@mantine/core";
 import { type KeyboardEvent, useId, useState } from "react";
 import { closesOnBlankClick } from "./app-menu.tsx";
-import { actionsId, rowId } from "./choice-ids.ts";
+import { rowId } from "./choice-ids.ts";
 import { lastKept, removedChoice, retirable } from "./choice-rules.ts";
 import {
   configDraftFields,
@@ -20,7 +20,7 @@ import {
   UnpublishedNote,
 } from "./draft-details.tsx";
 import { decidable, type DraftSelection, noDrafts } from "./drafts.ts";
-import { focusSoon } from "./focus.ts";
+import { focusFoundSoon, focusOrigin, focusSoon } from "./focus.ts";
 import {
   type ListDraftActions,
   publishing,
@@ -30,7 +30,8 @@ import { withRetiring } from "./lists.ts";
 import { draftOffer, offersDraft } from "./menu-offer.ts";
 import { shortcutsFor } from "./menu-shortcuts.ts";
 import { MoveItems } from "./move-items.tsx";
-import { discardWords } from "./draft-marks.ts";
+import { useAfterDiscardAsked } from "./discard-draft.tsx";
+import { discardRemoves, discardWords } from "./draft-marks.ts";
 import { actionsFor, MoreButton } from "./row-controls.tsx";
 import { DecideItems } from "./row-menus.tsx";
 import { removingColour } from "./theme.ts";
@@ -64,6 +65,8 @@ export interface ChoiceMenuActions {
   move: (to: number) => void;
   retireOrRestore: () => void;
   remove: () => void;
+  // Selects the choice beside it, as it leaves the list.
+  selectBeside: () => void;
 }
 
 export function ChoiceMenu({
@@ -100,6 +103,7 @@ export function ChoiceMenu({
   actions: ChoiceMenuActions;
   draftActions: ListDraftActions;
 }) {
+  const afterDiscardAsked = useAfterDiscardAsked();
   const choiceDraft = choice.draft;
   // A choice added to a list whose addition was rejected waits for the list to be resubmitted.
   const choiceWaits = waits({ ...noDrafts(), choices: [choice.id] });
@@ -141,7 +145,6 @@ export function ChoiceMenu({
     >
       <Menu.Target>
         <MoreButton
-          id={actionsId(choice)}
           tabIndex={tabStop ? 0 : -1}
           label={actionsFor(choice.label)}
         />
@@ -232,7 +235,13 @@ export function ChoiceMenu({
             {choiceOffer.discard && (
               <Menu.Item
                 onClick={act(() => {
+                  const from = focusOrigin();
                   draftActions.discard(on);
+                  if (!canEdit || !discardRemoves(choiceDraft)) return;
+                  afterDiscardAsked((discarded) => {
+                    if (discarded) actions.selectBeside();
+                    else focusFoundSoon(from);
+                  });
                 })}
               >
                 {discardWords(choiceDraft)}

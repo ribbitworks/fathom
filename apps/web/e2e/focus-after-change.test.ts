@@ -1,0 +1,227 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// UI tests of where focus goes once a discard takes away the control that asked: the choice beside
+// an added one, or the title of a list's or feature team's panel; and after a team is added or
+// renamed on the Org chart. Each test leaves no change behind.
+
+import type { Locator, Page } from "@playwright/test";
+import { draftKey, draftsAskedOf } from "@fathom/shared";
+import { expect, test } from "./test-fixtures.ts";
+import { signedInAs } from "./test-accounts.ts";
+import {
+  ok,
+  send,
+  settleChangesSince,
+  unpublishedKeys,
+} from "./test-requests.ts";
+
+test.use({ storageState: signedInAs("engineeringDirector") });
+
+let noted = new Set<string>();
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/lists");
+  noted = await unpublishedKeys(page);
+});
+
+test.afterEach(async ({ page }) => {
+  expect(await settleChangesSince(page, noted, "discard")).toBe(true);
+});
+
+interface ListRow {
+  id: string;
+  name: string;
+  retired: boolean;
+  builtIn?: string | null;
+  draft?: unknown;
+  orderDraft?: unknown;
+  choices: { id: string; label: string; retired: boolean; draft?: unknown }[];
+}
+
+// A live list of several choices with no draft.
+async function undraftedList(page: Page): Promise<ListRow> {
+  const { lists } = (await send(page, "GET", "/api/lists")).body as {
+    lists: ListRow[];
+  };
+  const list = lists.find(
+    (one) =>
+      one.draft === undefined &&
+      one.orderDraft === undefined &&
+      !one.retired &&
+      (one.builtIn ?? null) === null &&
+      one.choices.length > 1 &&
+      one.choices.every((choice) => !choice.retired && !("draft" in choice)),
+  );
+  if (list === undefined) throw new Error("Every list has a draft");
+  return list;
+}
+
+const submit = (page: Page, key: string) =>
+  ok(
+    send(page, "POST", "/api/unpublished/publish", {
+      drafts: draftsAskedOf([key]),
+    }),
+  );
+
+// Chooses the discard, answering its question where the draft is submitted.
+async function discard(page: Page, control: Locator, submitted: boolean) {
+  await control.click();
+  if (!submitted) return;
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Discard", exact: true })
+    .click();
+}
+
+for (const submitted of [false, true]) {
+  const which = submitted ? "submitted" : "private";
+
+  test(`selects the choice beside an added one, its ${which} draft discarded`, async ({
+    page,
+  }) => {
+    // Given a choice added to a list
+    const list = await undraftedList(page);
+    const name = `Added ${Date.now().toString(36)}`;
+    const added = await send(page, "POST", `/api/lists/${list.id}/choices`, {
+      choices: [{ label: name, description: "" }],
+    });
+    expect(added.ok, JSON.stringify(added.body)).toBe(true);
+    const { choices } = added.body as { choices: { id: string }[] };
+    const id = choices[0]?.id as string;
+    try {
+      if (submitted) await submit(page, draftKey("list-item", id));
+      await page.goto(`/lists/${list.id}`);
+
+      // When its draft is discarded from its ⋯
+      const more = page.getByRole("button", { name: `Actions for ${name}` });
+      await more.click();
+      await discard(
+        page,
+        page.getByRole("menuitem", { name: /^Discard/u }),
+        submitted,
+      );
+
+      // Then it goes, and focus is on the choice that was before it
+      await expect(more).toHaveCount(0);
+      await expect(
+        page.locator(`#choice-${list.choices.at(-1)?.id as string}`),
+      ).toBeFocused();
+    } finally {
+      await send(page, "DELETE", `/api/lists/${list.id}/choices/${id}/draft`);
+    }
+  });
+
+  test(`focuses the list's title once its ${which} new order is discarded`, async ({
+    page,
+  }) => {
+    // Given a list whose choices were reordered
+    const list = await undraftedList(page);
+    await ok(
+      send(
+        page,
+        "PUT",
+        `/api/lists/${list.id}/choices/${list.choices[0]?.id as string}/position`,
+        { after: list.choices[1]?.id },
+      ),
+    );
+    try {
+      if (submitted) await submit(page, draftKey("choice-order", list.id));
+      await page.goto(`/lists/${list.id}`);
+
+      // When the new order is discarded from the list's ⋯
+      const more = page.getByRole("button", { name: `Drafts of ${list.name}` });
+      await more.click();
+      await discard(
+        page,
+        page.getByRole("menuitem", { name: /^Discard new order/u }),
+        submitted,
+      );
+
+      // Then the ⋯ goes, and focus stays in the list's panel
+      await expect(more).toHaveCount(0);
+      await expect(
+        page.getByRole("heading", { name: list.name, exact: true }),
+      ).toBeFocused();
+    } finally {
+      await send(page, "DELETE", `/api/lists/${list.id}/order/draft`);
+    }
+  });
+
+  test(`focuses a feature team's title once its ${which} draft is discarded`, async ({
+    page,
+  }) => {
+    // Given a feature team renamed
+    const { teams } = (await send(page, "GET", "/api/feature-teams")).body as {
+      teams: { id: string; name: string; draft?: unknown }[];
+    };
+    const team = teams.find((one) => one.draft === undefined);
+    if (team === undefined) throw new Error("Every feature team has a draft");
+    const name = `${team.name} ${Date.now().toString(36)}`;
+    await ok(send(page, "PATCH", `/api/feature-teams/${team.id}`, { name }));
+    try {
+      if (submitted) await submit(page, draftKey("feature-team", team.id));
+      await page.goto("/org-chart?teams=feature");
+      await page
+        .getByRole("button", { name: "Feature teams", exact: true })
+        .click();
+      await page.getByRole("menuitem", { name }).click();
+
+      // When its draft is discarded from its details
+      const button = page
+        .getByRole("region", { name })
+        .getByRole("button", { name: /^Discard/u });
+      await discard(page, button, submitted);
+
+      // Then the button goes, and focus stays in the team's details
+      await expect(button).toHaveCount(0);
+      await expect(
+        page.getByRole("heading", { name: team.name, exact: true }),
+      ).toBeFocused();
+    } finally {
+      await send(page, "DELETE", `/api/feature-teams/${team.id}/draft`);
+    }
+  });
+}
+
+test("focuses a feature team's details once it is added", async ({ page }) => {
+  // Given New feature team, opened from the Feature teams menu
+  const name = `Added ${Date.now().toString(36)}`;
+  await page.goto("/org-chart?teams=feature");
+  await page
+    .getByRole("button", { name: "Feature teams", exact: true })
+    .click();
+  await page.getByRole("menuitem", { name: "New feature team" }).click();
+
+  // When it is named and added
+  const form = page.getByRole("region", { name: "New feature team" });
+  await form.getByRole("textbox", { name: "Name" }).fill(name);
+  await form.getByRole("button", { name: "Add", exact: true }).click();
+
+  // Then its details open, focused
+  await expect(page.getByRole("heading", { name, level: 2 })).toBeFocused();
+});
+
+test("keeps focus on a team's name on its card once renamed", async ({
+  page,
+}) => {
+  // Given a manager's team on the Org chart
+  await page.goto("/org-chart");
+  const rename = page.getByRole("button", { name: /^Rename /u }).first();
+  const card = page
+    .locator(".react-flow__node")
+    .filter({ has: rename })
+    .first();
+  const id = (await card.getAttribute("data-id")) as string;
+  const onCard = page.locator(`.react-flow__node[data-id="${id}"]`);
+
+  // When its team is given another name
+  const name = `Renamed ${Date.now().toString(36)}`;
+  await onCard.getByRole("button", { name: /^Rename /u }).click();
+  await page.getByRole("textbox", { name: "Team name" }).fill(name);
+  await page.keyboard.press("Enter");
+
+  // Then focus is on the new name
+  await expect(
+    onCard.getByRole("button", { name: `Rename ${name}` }),
+  ).toBeFocused();
+});
