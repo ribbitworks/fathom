@@ -558,7 +558,7 @@ tr:is(.draftRow, .recordLiveRow) > td:is(.draftColumn, .liveColumn) {
    beside a changed one, is tinted as a live row is. */
 .removedColumn,
 .removedColumn .headerLabel {
-  --cell-strike: line-through;
+  --cell-link-lines: underline line-through;
 
   color: var(--mantine-color-dimmed);
   text-decoration: line-through;
@@ -597,7 +597,7 @@ th.liveColumn {
 }
 
 .recordRemovedRow .recordCell {
-  --cell-strike: line-through;
+  --cell-link-lines: underline line-through;
 
   color: var(--mantine-color-dimmed);
   text-decoration: line-through;

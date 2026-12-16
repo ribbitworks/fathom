@@ -2,7 +2,8 @@
 
 // UI tests of a table's timeline of dates on People: a person put on it from their row's menu, said
 // with Undo, shown on the Timeline, taken off from their bar's menu, put back with the keyboard's
-// undo, every person shown added at once, and today's line crossing their bars.
+// undo, every person shown added at once, today's line crossing their bars, and a date as it is
+// live dimmed.
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
@@ -93,7 +94,7 @@ test("adds every person People shows to the timeline from the Views menu", async
   ).toBeVisible();
 });
 
-test("draws today's line over a person's bar and under their dates' names", async ({
+test("draws today's line over a person's bar, under their dates' names and diamonds", async ({
   page,
 }) => {
   // Given People's timeline with someone whose dates lie on both sides of today
@@ -102,23 +103,85 @@ test("draws today's line over a person's bar and under their dates' names", asyn
   const lane = page.getByRole("list", { name: "Adrien Denis", exact: true });
   await expect(lane.getByText("Next change", { exact: true })).toBeVisible();
 
-  // Then, where today's line meets the bar, the line is in front, and a name moved there is in front
-  // of the line
-  const inFront = await page.evaluate<string[]>(`(() => {
+  // When a name and a diamond are moved onto today's line, then the name onto the row's label and
+  // the axis
+  const inFront = await page.evaluate<Record<string, string>>(`(() => {
+    const part = (name, from = document) => from.querySelector('[class*="' + name + '"]');
     const lane = document.querySelector('ul[aria-label="Adrien Denis"]');
     const line = document.querySelector('[class*="timelineBody"] > [class*="timelineToday"]');
+    const span = part("span", lane);
+    const diamond = part("diamond", lane);
+    const name = [...lane.children].find((one) => one.textContent === "Next change");
+    const label = part("timelineLabel", lane.closest('[class*="timelineRow"]'));
+    const head = part("timelineHead");
+    const named = { line, span, diamond, name, label, head };
     line.style.pointerEvents = "auto";
-    const x = line.getBoundingClientRect().left + 1;
-    const at = (element) => {
-      const { top, height } = element.getBoundingClientRect();
-      const front = document.elementFromPoint(x, top + height / 2);
-      return front === line ? "line" : front.textContent;
+    const front = (x, y) => {
+      const top = document.elementFromPoint(x, y);
+      return Object.keys(named).find((key) => named[key].contains(top));
     };
-    const bar = lane.querySelector('[class*="span"]');
-    const name = [...lane.children].find((part) => part.textContent === "Next change");
-    const over = at(bar);
-    name.style.left = x - lane.getBoundingClientRect().left - 10 + "px";
-    return [over, at(name)];
+    const middle = (element) => {
+      const { left, top, width, height } = element.getBoundingClientRect();
+      return { x: left + width / 2, y: top + height / 2 };
+    };
+    const moveTo = (element, { x, y }) => {
+      const now = middle(element);
+      element.style.translate = (x - now.x) + "px " + (y - now.y) + "px";
+      const found = front(x, y);
+      element.style.translate = "";
+      return found;
+    };
+    const x = middle(line).x;
+    return {
+      bar: front(x, middle(span).y),
+      diamond: moveTo(diamond, { x, y: middle(diamond).y }),
+      name: moveTo(name, { x, y: middle(name).y }),
+      label: moveTo(name, middle(label)),
+      axis: moveTo(name, middle(head)),
+    };
   })()`);
-  expect(inFront).toEqual(["line", "Next change"]);
+
+  // Then the line is in front of the bar alone, and the label and the axis in front of the name
+  expect(inFront).toEqual({
+    bar: "line",
+    diamond: "diamond",
+    name: "name",
+    label: "label",
+    axis: "head",
+  });
+});
+
+test("dims a date as it is live in colour, not by fading its lane", async ({
+  page,
+}) => {
+  // Given Features' timeline with a feature whose drafted Needed by shows beside its live one
+  await page.goto("/features?mode=timeline&search=Mobile Approvals");
+  await page.getByRole("button", { name: "Add 1 feature" }).click();
+  const lane = page.getByRole("list", {
+    name: "Mobile Approvals",
+    exact: true,
+  });
+  const live = page.getByRole("list", {
+    name: "Mobile Approvals as it is live",
+  });
+  await expect(live).toHaveCSS("opacity", "1");
+
+  // Then its live name and diamond are each in a colour of their own
+  const colour = async (list: typeof lane, part: string, property: string) => {
+    const shown = list.locator(`[class*="${part}"]`).first();
+    await expect(shown).toBeVisible();
+    return page.evaluate<string>(
+      `getComputedStyle(document.querySelector('ul[aria-label="${String(
+        await list.getAttribute("aria-label"),
+      )}"] [class*="${part}"]'))["${property}"]`,
+    );
+  };
+  for (const [part, property] of [
+    ["name", "color"],
+    ["diamond", "backgroundColor"],
+  ] as const) {
+    expect(await colour(live, part, property)).not.toBe(
+      await colour(lane, part, property),
+    );
+  }
 });
