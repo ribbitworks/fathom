@@ -444,9 +444,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `EDF5` Select the **⋯** button at the end of the "Blaise Gislason Renamed" row, then **Discard draft…**.
-  - **Expected:**
-    - A dialog titled "Discard the draft of Blaise Gislason Renamed?" opens.
-    - It says "The draft is discarded."
+  - **Expected:** A dialog titled "Discard the draft of Blaise Gislason Renamed?" opens, with no line under its title.
   - **Notes:**
 
 - [ ] `7D02` Select **Discard**.
