@@ -558,11 +558,12 @@ export async function readFeatureTeams(
       const everyone = await readMembers(
         transaction,
         [
-          ...versions.flatMap(({ id, team, before, teamToday }) => [
+          ...versions.flatMap(({ id, team, before, teamToday, draft }) => [
             ...(live.members.get(id) ?? []),
             ...peopleNamed(team),
             ...peopleNamed(before),
             ...peopleNamed(teamToday),
+            ...peopleNamed(draft?.shared?.fields),
           ]),
           ...[...standIns.values()]
             .flat()
@@ -613,6 +614,7 @@ export async function readFeatureTeams(
             ...onTeam,
             ...peopleNamed(team),
             ...peopleNamed(before),
+            ...peopleNamed(draft?.shared?.fields),
           ]);
           const withDraft = draftAsSeen(
             sight,

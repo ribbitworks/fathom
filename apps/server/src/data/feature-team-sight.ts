@@ -266,9 +266,18 @@ export function draftAsSeen(
   const listedAfter = takesBack(draft)
     ? draftedOn(before, teamToday, draft.shared)
     : after;
-  const changesWhoIsSeen = (field: string) =>
+  // Each draft is judged by the team it makes, as a private lead says nothing of the submitted one.
+  const changesWhoIsSeen = (field: string, judged: readonly Draft[]) =>
     field !== "leadId" ||
-    stableJson(seenIn(before)) !== stableJson(seenIn(listedAfter));
+    judged.some(
+      (one) =>
+        stableJson(seenIn(before)) !==
+        stableJson(
+          seenIn(
+            one === draft ? listedAfter : draftedOn(before, teamToday, one),
+          ),
+        ),
+    );
   const shownDays = (held: unknown) =>
     Object.entries(daysIn(held)).filter(([personId]) => shown(personId));
   const leadDay = seesDays ? shownDays(team.leadFrom)[0]?.[1] : undefined;
@@ -277,7 +286,7 @@ export function draftAsSeen(
     touchedIn(before, judged.map(listedDraft)).filter(
       (field) =>
         seen(field) &&
-        changesWhoIsSeen(field) &&
+        changesWhoIsSeen(field, judged) &&
         (field !== "leadFrom" || leadDay !== undefined) &&
         (field !== "hireLeadFrom" || hireLeadDay !== undefined),
     );

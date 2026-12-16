@@ -69,6 +69,30 @@ describe("a private change to a feature team over a published draft", () => {
     await ok(await send(other, "POST", "/api/unpublished/discard"));
   });
 
+  it.each([
+    ["choice of another lead", true, false],
+    ["choice of no lead, with a rename", true, true],
+    ["choice of no lead, with a rename, where nobody leads", false, true],
+  ])("names the submitted lead under a %s", async (_, isLed, renames) => {
+    const id = await liveTeam({ leadId: isLed ? await person() : null });
+    const preferredName = unique("Fictional Submitted Lead");
+    const submitted = await person({ preferredName });
+    await changed(id, { leadId: submitted });
+
+    const mine = renames
+      ? { leadId: null, name: unique("Fictional Renamed Team") }
+      : { leadId: await person() };
+    await ok(await change(id, mine, proposer, { publish: false }));
+
+    const seen = await teamSeen(id, proposer);
+    expect(seen?.draft?.shared).toMatchObject({
+      changed: expect.arrayContaining(["leadId"]) as string[],
+      fields: { leadId: submitted },
+    });
+    expect(seen?.names).toMatchObject({ [submitted]: preferredName });
+    await ok(await send(proposer, "POST", "/api/unpublished/discard"));
+  });
+
   describe("by a reader who isn't told of later changes of lead", () => {
     const later = "2099-02-01";
 
