@@ -60,8 +60,8 @@ To open an account's details, point at its row on **Accounts**, and select the d
 1. On **Accounts**, select **New account**.
 1. Type the person's **Name**.
 1. Type their **Email address**.
-1. Tick each role the account holds.
-1. If you ticked more than one, choose the **Default role**.
+1. Tick each role the account holds. **Team Member** starts ticked: untick it if the account doesn't need it.
+1. If more than one is ticked, choose the **Default role**.
 1. Select **Create account**.
 1. Select **Copy**, and give the password to its holder. They change it when they first sign in.
 1. Select **Done**.
