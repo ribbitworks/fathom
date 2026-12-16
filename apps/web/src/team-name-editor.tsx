@@ -14,9 +14,10 @@ import {
   UnstyledButton,
 } from "@mantine/core";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { describeProblem } from "./api.ts";
 import { ClearableInput } from "./clearable-input.tsx";
+import { focusFoundSoon } from "./focus.ts";
 import { changeMade, notifyFailure, notifySuccess } from "./notices.tsx";
 import classes from "./org-chart.module.css";
 import { orgChartQuery } from "./org-chart.ts";
@@ -37,11 +38,20 @@ export function TeamNameEditor({
   const queryClient = useQueryClient();
   const [opened, setOpened] = useState(false);
   const [typed, setTyped] = useState(name ?? "");
+  const button = useRef<HTMLButtonElement>(null);
+  const form = useRef<HTMLFormElement>(null);
+  // Closes it with focus back on the team's name, unless focus has gone elsewhere meanwhile.
+  const close = () => {
+    const focused = document.activeElement;
+    setOpened(false);
+    if (focused === document.body || form.current?.contains(focused) === true)
+      focusFoundSoon(() => button.current ?? undefined);
+  };
   const team = name ?? `the team of ${managerName}`;
   const change = useMutation({
     mutationFn: (teamName: string) => updatePerson(managerId, { teamName }),
     onSuccess: (_, teamName) => {
-      setOpened(false);
+      close();
       notifySuccess(
         `Draft saved. The team's name ${teamName === "" ? "is removed" : `becomes ${teamName}`} once approved.`,
       );
@@ -61,7 +71,7 @@ export function TeamNameEditor({
   });
   const save = () => {
     const wanted = typed.trim();
-    if (wanted === (name ?? "")) setOpened(false);
+    if (wanted === (name ?? "")) close();
     else {
       changeMade();
       change.mutate(wanted);
@@ -77,6 +87,7 @@ export function TeamNameEditor({
     >
       <Popover.Target>
         <UnstyledButton
+          ref={button}
           className={[classes.teamName, "nodrag", "nopan"].join(" ")}
           aria-label={
             name === null
@@ -95,6 +106,7 @@ export function TeamNameEditor({
       </Popover.Target>
       <Popover.Dropdown>
         <form
+          ref={form}
           onSubmit={(event) => {
             event.preventDefault();
             save();
@@ -116,13 +128,7 @@ export function TeamNameEditor({
               }}
             />
             <Group justify="flex-end" gap="xs">
-              <Button
-                variant="default"
-                size="xs"
-                onClick={() => {
-                  setOpened(false);
-                }}
-              >
+              <Button variant="default" size="xs" onClick={close}>
                 Cancel
               </Button>
               <Button type="submit" size="xs" loading={change.isPending}>

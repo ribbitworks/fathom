@@ -126,6 +126,11 @@ describe("feature teams on the org chart", () => {
       expect(rowText(panel, "Name")).toBe("Fictional Beacon");
     });
     expect(history.location.search).toContain(`featureTeam=${beacon}`);
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        within(panel).getByRole("heading", { name: "Fictional Beacon" }),
+      );
+    });
     expect(changesSent(fetch, "POST")).toEqual([
       ["/api/feature-teams", { name: "Fictional Beacon", leadId: null }],
     ]);

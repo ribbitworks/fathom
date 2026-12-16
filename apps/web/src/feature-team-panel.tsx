@@ -56,7 +56,7 @@ import { today } from "./today.ts";
 import { removingColour } from "./theme.ts";
 
 export const featureTeamPanelId = "feature-team-panel";
-const titleId = "feature-team-panel-title";
+export const featureTeamTitleId = "feature-team-panel-title";
 
 export const noFeatureTeamEdits: FeatureTeamEdits = {
   leads: false,
@@ -554,7 +554,7 @@ function TeamDetails({
   return (
     <SidePanelFrame
       id={featureTeamPanelId}
-      titleId={titleId}
+      titleId={featureTeamTitleId}
       title={shown.name}
       marked={(heading) => (
         <DraftedItem

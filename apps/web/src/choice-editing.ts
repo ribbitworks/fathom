@@ -187,15 +187,19 @@ export function useChoiceEditing({
     focusSoon(rowId(choice));
   };
 
+  const selectBeside = (choice: Choice) => {
+    select(neighbourIn(isRetired(choice) ? retired : offered, choice));
+  };
+
   const retireOrRestore = (choice: Choice) => {
     if (!retirable(choice) || kept(choice)) return;
-    select(neighbourIn(isRetired(choice) ? retired : offered, choice));
+    selectBeside(choice);
     actions.setRetired(choice, !choice.retired);
   };
 
   const remove = (choice: Choice) => {
     if (removed(choice) || kept(choice)) return;
-    select(neighbourIn(isRetired(choice) ? retired : offered, choice));
+    selectBeside(choice);
     actions.remove(choice);
   };
 
@@ -227,6 +231,9 @@ export function useChoiceEditing({
     },
     remove: () => {
       remove(choice);
+    },
+    selectBeside: () => {
+      selectBeside(choice);
     },
   });
 

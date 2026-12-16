@@ -157,6 +157,33 @@ export function focusFoundSoon(
   soon(find, focus, otherwise);
 }
 
+// Once the control found now goes, such as a draft's own menu after its discard is saved, puts focus
+// on it drawn anew, or else on the one found otherwise, unless focus has gone elsewhere by then. Waits
+// as long as the save takes, giving way to a press or a key, as the person has moved on.
+export function focusOnceGone(
+  find: () => HTMLElement | undefined,
+  otherwise: () => HTMLElement | null,
+): void {
+  const control = find();
+  if (control === undefined) return;
+  const listen = { capture: true } as const;
+  const stop = () => {
+    observer.disconnect();
+    document.removeEventListener("pointerdown", stop, listen);
+    document.removeEventListener("keydown", stop, listen);
+  };
+  const observer = new MutationObserver(() => {
+    if (control.isConnected) return;
+    stop();
+    if (document.activeElement === document.body) {
+      focusFoundSoon(find, otherwise);
+    }
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+  document.addEventListener("pointerdown", stop, listen);
+  document.addEventListener("keydown", stop, listen);
+}
+
 // No control, for focus to go back to where nothing had focus.
 export const nowhere = (): undefined => undefined;
 

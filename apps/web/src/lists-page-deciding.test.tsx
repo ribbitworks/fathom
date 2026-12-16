@@ -608,6 +608,40 @@ describe("drafts on the Lists page", () => {
     expect(sent(fetch, "DELETE", "/api/lists/l5/draft")).toBe(true);
   });
 
+  it("selects the choice beside one drafted to be added once its draft is discarded, or goes back to its ⋯ once cancelled", async () => {
+    serverAnswers({
+      "GET /api/session": editor,
+      "GET /api/lists": draftedAnswer,
+      "DELETE /api/lists/l5/choices/c8/draft": savedAs(),
+    });
+    renderApp("/lists/l5");
+    await screen.findByRole("heading", { name: "Teams", level: 2 });
+    const chooseDiscard = async () => {
+      focusRow("c8");
+      await userEvent.keyboard("{ContextMenu}");
+      await userEvent.click(
+        await screen.findByRole("menuitem", { name: "Discard draft…" }),
+      );
+    };
+
+    await chooseDiscard();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Cancel" }),
+    );
+    await waitFor(() => {
+      expect(document.activeElement?.getAttribute("aria-label")).toBe(
+        "Actions for Platform",
+      );
+    });
+
+    // The list's only choice, so the empty row is beside it.
+    await chooseDiscard();
+    await confirmDiscard();
+    await waitFor(() => {
+      expect(document.activeElement?.id).toBe("choice-entry-name");
+    });
+  });
+
   it("discards a choice only drafted to be added when it is removed", async () => {
     serverAnswers({
       "GET /api/session": editor,

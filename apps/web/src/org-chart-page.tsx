@@ -24,6 +24,7 @@ import {
   type FeatureTeamEdits,
   FeatureTeamPanel,
   featureTeamPanelId,
+  featureTeamTitleId,
   noFeatureTeamEdits,
 } from "./feature-team-panel.tsx";
 import { FeatureTeamsList } from "./feature-teams-list.tsx";
@@ -290,6 +291,7 @@ export function OrgChartPage({
   const teamActions = useFeatureTeamActions((id) => {
     setCreating(false);
     moveWithoutAsking({ ...search, person: undefined, featureTeam: id }, false);
+    focusSoon(featureTeamTitleId);
   }, views.opened);
   const openedTeam = teamsQuery.data?.teams.find(
     ({ id }) => id === search.featureTeam,

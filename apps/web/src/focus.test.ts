@@ -9,6 +9,7 @@ import {
   focusOrigin,
   focusFoundSoon,
   focusInViewSoon,
+  focusOnceGone,
   focusRefusedSoon,
   focusSoon,
   holdKeys,
@@ -496,5 +497,88 @@ describe("where focus goes back to once a question closes", () => {
       .mockReturnValue(null);
     expect(focusOrigin()()).toBeUndefined();
     active.mockRestore();
+  });
+});
+
+describe("focusing once a control goes", () => {
+  const drawnButton = (label = "Actions for Fictional Row") => {
+    const button = document.createElement("button");
+    button.ariaLabel = label;
+    document.body.append(button);
+    return button;
+  };
+  // The removal is told of in a microtask, before any timer.
+  const settled = async () => {
+    await Promise.resolve();
+    vi.runAllTimers();
+  };
+
+  // The ⋯ that asked, focused, and where focus goes instead.
+  const waiting = () => {
+    vi.useFakeTimers();
+    const asked = drawnButton();
+    const instead = drawnButton("Instead");
+    asked.focus();
+    focusOnceGone(focusOrigin(), () => instead);
+    return { asked, instead };
+  };
+
+  it("focuses the one found otherwise, however long the control stays", async () => {
+    const { asked, instead } = waiting();
+    await settled();
+    expect(document.activeElement).toBe(asked);
+
+    asked.remove();
+    await settled();
+
+    expect(document.activeElement).toBe(instead);
+  });
+
+  it("focuses the control drawn anew", async () => {
+    const { asked } = waiting();
+
+    asked.remove();
+    const anew = drawnButton();
+    await settled();
+
+    expect(document.activeElement).toBe(anew);
+  });
+
+  it("leaves focus put elsewhere before the control goes", async () => {
+    const { asked } = waiting();
+    const elsewhere = drawnButton("Elsewhere");
+
+    elsewhere.focus();
+    asked.remove();
+    await settled();
+
+    expect(document.activeElement).toBe(elsewhere);
+  });
+
+  it.each(["pointerdown", "keydown"])(
+    "gives way to a %s before the control goes",
+    async (press) => {
+      const { asked } = waiting();
+
+      document.body.dispatchEvent(new Event(press, { bubbles: true }));
+      asked.remove();
+      await settled();
+
+      expect(document.activeElement).toBe(document.body);
+    },
+  );
+
+  it("does nothing where no control was focused", async () => {
+    vi.useFakeTimers();
+    const instead = drawnButton("Instead");
+    focusOnceGone(
+      () => undefined,
+      () => instead,
+    );
+
+    drawnButton().remove();
+    await settled();
+
+    expect(document.activeElement).toBe(document.body);
   });
 });

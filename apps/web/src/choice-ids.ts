@@ -7,5 +7,3 @@ export const editNameId = "choice-edit-name";
 export const entryWeightId = "choice-entry-weight";
 export const editWeightId = "choice-edit-weight";
 export const rowId = (choice: { id: string }) => `choice-${choice.id}`;
-export const actionsId = (choice: { id: string }) =>
-  `choice-actions-${choice.id}`;
