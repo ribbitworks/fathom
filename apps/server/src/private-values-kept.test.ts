@@ -328,6 +328,43 @@ describe("a private value taken back without being submitted", () => {
   );
 });
 
+describe("a private value over a draft rejected meanwhile", () => {
+  const reject = async (id: string) => {
+    const rejected = await decide("rejection", {
+      people: [id],
+      reason: "Fictional reason",
+    });
+    expect(rejected.statusCode, rejected.body).toBe(200);
+  };
+
+  it("stays private once its record is removed", async () => {
+    const [id] = (await livePeople(1)) as [string];
+    await change(alice, id, { startDate: "2018-06-01" });
+    await publish(alice);
+    const name = await rename(alice, id);
+    await saved(alice, "DELETE", `/api/people/${id}`);
+    await reject(id);
+    await publish(alice);
+    expect((await personOf(approver, id))?.draft?.action).toBe("deleted");
+    expect(await shows(approver, name)).toBe(false);
+  });
+
+  it("stays private once set back", async () => {
+    const [id] = (await livePeople(1)) as [string];
+    const day = privateDay();
+    await change(alice, id, { startDate: "2018-06-02" });
+    await publish(alice);
+    await change(alice, id, { startDate: day });
+    await reject(id);
+    await change(alice, id, { startDate: "2018-06-02" });
+    await publish(alice);
+    expect((await personOf(approver, id))?.draft?.changed).toEqual([
+      "startDate",
+    ]);
+    expect(await shows(approver, day)).toBe(false);
+  });
+});
+
 describe("a value submitted after private changes", () => {
   it("shows others what was submitted, over a draft rejected meanwhile", async () => {
     const [id] = (await livePeople(1)) as [string];

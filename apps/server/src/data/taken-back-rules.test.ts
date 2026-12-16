@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   type Effect,
   partsOf,
+  type Submission,
   type SubmittedChange,
   takenBackAmong,
 } from "./taken-back-rules.ts";
@@ -35,6 +36,8 @@ const change = (
   held: true,
   givenUp: false,
   discards: false,
+  takesBackOwn: false,
+  tier: "personal",
   noValue: false,
   ...also,
 });
@@ -46,22 +49,24 @@ const effect = (oldValue: unknown, newValue: unknown): Effect => ({
   peopleDays: null,
 });
 
-const submitted = new Map([
-  ["person kai", {}],
-  ["person mo", {}],
-]);
+type TakenBackLists = ReturnType<typeof judged>;
 
 // What submitting does to each field, none for a field it leaves as everyone sees it.
 type Effects = Record<string, Effect>;
 
-const judged = (
-  made: SubmittedChange[],
-  effects: Effects,
-  going: ReadonlyMap<string, object> = submitted,
-) => {
-  const byField = new Map(Object.entries(effects));
-  const { taken, restated } = takenBackAmong(made, going, (_, field) =>
-    byField.get(field),
+const submitting = (effects: Effects, removes = false): Submission => ({
+  removes,
+  effects: new Map(Object.entries(effects)),
+});
+
+const judged = (made: SubmittedChange[], effects: Effects, removes = false) => {
+  const submission = submitting(effects, removes);
+  const { taken, restated } = takenBackAmong(
+    made,
+    new Map([
+      ["person kai", submission],
+      ["person mo", submission],
+    ]),
   );
   return { taken: [...taken], restated: [...restated] };
 };
@@ -193,18 +198,6 @@ describe("the private changes taken back before submitting", () => {
       [1, 2],
     ],
     [
-      "hold every field's before the record's removal, which stands whole",
-      [
-        change(1, "a", "b"),
-        change(2, null, day, { field: "endDate" }),
-        change(3, "c", null, { field: "name" }),
-        change(4, "b", null, removed),
-        change(5, day, null, { ...removed, field: "endDate" }),
-      ],
-      {},
-      [1, 2, 3],
-    ],
-    [
       "leave out a value a removal took, once the removal is undone",
       [
         change(1, "a", "b"),
@@ -215,14 +208,16 @@ describe("the private changes taken back before submitting", () => {
       [2, 3],
     ],
     [
-      "hold a removal undone before the record was removed again",
-      [
-        change(1, "a", null, removed),
-        change(2, null, "a", { ...readded, undoes: "1" }),
-        change(3, "a", null, removed),
-      ],
-      {},
-      [1, 2],
+      "leave out one made before someone else changed its field",
+      [change(1, null, day)],
+      { startDate: effect("theirs", day) },
+      [],
+    ],
+    [
+      "leave out one whose value was merged with what its maker doesn't see",
+      [change(1, null, "a"), change(2, "a", "b")],
+      { startDate: effect("unseen", "b and unseen") },
+      [],
     ],
     [
       "leave out what records no value of the draft",
@@ -245,10 +240,56 @@ describe("the private changes taken back before submitting", () => {
       change(1, null, day),
       change(2, null, day, { recordId: "mo" }),
     ];
-    const onlyMo = new Map([["person mo", {}]]);
-    expect(
-      judged(made, { startDate: effect(null, day) }, onlyMo).taken,
-    ).toEqual([1]);
+    const onlyMo = new Map([
+      ["person mo", submitting({ startDate: effect(null, day) })],
+    ]);
+    expect([...takenBackAmong(made, onlyMo).taken]).toEqual([1]);
+  });
+
+  it.each<[string, SubmittedChange[], number[]]>([
+    [
+      "every field's before it",
+      [
+        change(1, "a", "b"),
+        change(2, null, day, { field: "endDate" }),
+        change(3, "c", null, { field: "name" }),
+        change(4, "b", null, removed),
+        change(5, day, null, {
+          ...removed,
+          changeSetId: "4",
+          field: "endDate",
+        }),
+      ],
+      [1, 2, 3],
+    ],
+    [
+      "one undone before the record was removed again",
+      [
+        change(1, "a", null, removed),
+        change(2, null, "a", { ...readded, undoes: "1" }),
+        change(3, "a", null, removed),
+      ],
+      [1, 2],
+    ],
+    [
+      "one given back after it",
+      [
+        change(1, "a", "b"),
+        change(2, "b", null, removed),
+        change(3, null, day, { field: "endDate" }),
+      ],
+      [1, 3],
+    ],
+    [
+      "one given up",
+      [change(1, "a", null, { ...removed, givenUp: true })],
+      [1],
+    ],
+  ])("leave a record's removal whole, but hold %s", (_, made, taken) => {
+    expect(judged(made, { startDate: effect("a", null) }, true)).toEqual({
+      taken,
+      restated: [],
+    });
   });
 
   it.each<[string, SubmittedChange[], Effect, number[], number]>([
@@ -274,9 +315,23 @@ describe("the private changes taken back before submitting", () => {
       1,
     ],
     [
-      "the last change, where no change gave the value submitted",
-      [change(1, null, day), change(2, day, "b")],
-      effect(null, "carried"),
+      "a value set back to one given back meanwhile",
+      [change(1, "back", day), change(2, null, "back"), change(3, day, "back")],
+      effect(null, "back"),
+      [1, 2],
+      3,
+    ],
+    [
+      "the value submitted, where a step between is missing",
+      [change(1, null, "a"), change(2, "b", day)],
+      effect(null, day),
+      [1],
+      2,
+    ],
+    [
+      "the last change, where none standing gave the value submitted",
+      [change(1, null, day), change(2, day, null)],
+      effect("theirs", "merged"),
       [1],
       2,
     ],
@@ -289,6 +344,48 @@ describe("the private changes taken back before submitting", () => {
       });
     },
   );
+});
+
+describe("the private changes after a discard of the submitted draft", () => {
+  const discard = (also: Partial<SubmittedChange> = {}) =>
+    change(1, "submitted", null, { discards: true, ...also });
+
+  it.each<[string, SubmittedChange[], Effects, TakenBackLists]>([
+    [
+      "stand where they change what it left",
+      [discard(), change(2, null, day)],
+      { startDate: effect("submitted", day) },
+      { taken: [], restated: [] },
+    ],
+    [
+      "are held where they leave it as it was",
+      [discard(), change(2, null, day), change(3, day, null)],
+      { startDate: effect("submitted", null) },
+      { taken: [2, 3], restated: [] },
+    ],
+    [
+      "start from what it left, where set back over someone else's",
+      [discard(), change(2, "theirs", day), change(3, day, "theirs")],
+      { startDate: effect("submitted", "theirs") },
+      { taken: [2], restated: [[3, effect(null, "theirs")]] },
+    ],
+    [
+      "are judged by the submitted draft's values, not the user's own it took back",
+      [
+        discard(),
+        change(2, day, null, {
+          changeSetId: "1",
+          discards: true,
+          takesBackOwn: true,
+        }),
+        change(3, null, "submitted"),
+      ],
+      {},
+      { taken: [], restated: [] },
+    ],
+  ])("%s", (_, made, effects, expected) => {
+    expect(judged(made, effects)).toEqual(expected);
+  });
 });
 
 describe("a change set's parts, once some changes are taken back", () => {
