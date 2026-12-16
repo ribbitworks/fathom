@@ -16,6 +16,10 @@ export function formatDay(value: string): string {
   return day.format(parseDay(value));
 }
 
+// A day in words, kept on one line where the words around it wrap.
+export const wholeDay = (words: string): string =>
+  words.replaceAll(" ", "\u00a0");
+
 const dayInYear = new Intl.DateTimeFormat(undefined, {
   day: "numeric",
   month: "short",

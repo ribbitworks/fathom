@@ -5,6 +5,7 @@
 // value kept, and focus back on the Drafts page's Submit once the question is left. Each run renames
 // to names of its own, and submits only that person's draft.
 
+import type { Person } from "@fathom/shared";
 import type { Browser, Page } from "@playwright/test";
 import { expect, keepViewsInBrowser, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
@@ -12,6 +13,9 @@ import { contrastOf } from "./test-contrast.ts";
 import { ok, type PersonRow, personOnly, send } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
+
+type ManagedRow = PersonRow &
+  Pick<Person, "isManager" | "manager" | "managerFrom" | "comingManager">;
 
 // The person's draft taken back, by one who changed it, which a discard does for everyone at once,
 // so the next run starts from the person as they are live.
@@ -162,4 +166,107 @@ test("puts focus back on the Drafts page's Submit once the question is left", as
       await expect(publish).toBeFocused();
     }
   });
+});
+
+test("asks once about a manager and the day they start, and keeps both", async ({
+  page,
+  browser,
+}) => {
+  // Given the Workforce Administrator's manager for someone from the day their live one started, and
+  // the Engineering Director's from a later day, approved
+  await page.goto("/people");
+  const read = async () =>
+    (
+      (await send(page, "GET", "/api/people")).body as {
+        people: ManagedRow[];
+      }
+    ).people;
+  const people = await read();
+  const managers = people.filter(
+    (one) => one.isManager && one.draft === undefined,
+  );
+  const person = people.find(
+    (one) =>
+      one.draft === undefined &&
+      !one.isManager &&
+      one.manager !== null &&
+      one.comingManager === undefined &&
+      (one.managerFrom ?? "2026") < "2026",
+  ) as ManagedRow;
+  const [mine, theirs] = managers.filter(
+    ({ id }) => id !== person.manager?.id,
+  ) as [ManagedRow, ManagedRow];
+  const chosen = (
+    manager: ManagedRow,
+    managerFrom: ManagedRow["managerFrom"],
+  ) => ({
+    managerId: manager.id,
+    managerFrom,
+  });
+  const path = `/api/people/${person.id}`;
+  const directorContext = await browser.newContext({
+    storageState: signedInAs("engineeringDirector"),
+  });
+  await keepViewsInBrowser(directorContext);
+  const director = await directorContext.newPage();
+  await director.goto("/people");
+  const approved = async (body: object) => {
+    await ok(send(director, "PATCH", path, body));
+    await ok(
+      send(director, "POST", "/api/unpublished/publish", personOnly(person.id)),
+    );
+    await ok(
+      send(director, "POST", "/api/drafts/approval", { people: [person.id] }),
+    );
+  };
+  try {
+    await ok(send(page, "PATCH", path, chosen(mine, person.managerFrom)));
+    await approved(chosen(theirs, "2026-02-01"));
+
+    // When it is submitted from the person's row menu
+    await page.goto(
+      `/people?search=${encodeURIComponent(person.preferredName)}`,
+    );
+    const grid = page.getByRole("grid", { name: "People" });
+    await grid
+      .getByRole("gridcell")
+      .filter({ hasText: person.preferredName })
+      .first()
+      .hover();
+    await grid
+      .getByRole("button", {
+        name: `Actions for ${person.preferredName}`,
+        exact: true,
+      })
+      .first()
+      .click();
+    await page.getByRole("menuitem", { name: "Submit for approval…" }).click();
+
+    // Then one question has each side's manager with their day, none of it cut
+    const dialog = page.getByRole("dialog", { name: "Submit 1 change?" });
+    const sides = dialog.getByRole("radiogroup");
+    await expect(sides).toHaveCount(1);
+    await expect(sides).toContainText(`${theirs.preferredName} on Feb 1, 2026`);
+    await expect(sides).toContainText(`${mine.preferredName} on `);
+    for (const side of await sides.locator("[title]").all()) {
+      await expect(side).toHaveCSS("white-space", "normal");
+    }
+
+    // When the other side is kept
+    await sides.getByRole("radio").last().focus();
+    await page.keyboard.press("Space");
+    await dialog.getByRole("button", { name: "Submit 1 change" }).click();
+    await expect(dialog).toBeHidden();
+
+    // Then nothing of the Workforce Administrator's is left
+    const after = (await read()).find(({ id }) => id === person.id);
+    expect(after).toMatchObject({
+      manager: { id: theirs.id },
+      managerFrom: "2026-02-01",
+    });
+    expect(after?.draft).toBeUndefined();
+  } finally {
+    await send(page, "POST", "/api/unpublished/discard", personOnly(person.id));
+    await directorContext.close();
+  }
 });

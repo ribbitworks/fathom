@@ -62,7 +62,7 @@ import {
   shownColour,
   streamsShown,
 } from "./releases.ts";
-import { formatDay } from "./day-formats.ts";
+import { formatDay, wholeDay } from "./day-formats.ts";
 import { recordNamedIn } from "./identified.ts";
 import type { Renaming } from "./grid-drafts.ts";
 
@@ -604,7 +604,7 @@ export const streamOfReleaseGroup = (key: string): string =>
 
 // The day a release ships, as its heading reads it, kept whole on one line.
 export const shipsWords = (day: string): string =>
-  `ships ${formatDay(day)}`.replaceAll(" ", "\u00a0");
+  wholeDay(`ships ${formatDay(day)}`);
 
 // The release each cycle a feature can target is in, by the cycle's choice: every stream's
 // releases, streams in their order and releases by date, each named with its stream and the day it

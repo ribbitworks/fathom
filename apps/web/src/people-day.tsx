@@ -6,7 +6,7 @@
 import type { Person } from "@fathom/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo, useState } from "react";
-import { formatDay } from "./day-formats.ts";
+import { formatDay, wholeDay } from "./day-formats.ts";
 import { HiddenCount } from "./hidden-rows-shown.tsx";
 import { peopleQueryOn } from "./people.ts";
 import { changesFromDay, changingOnDay } from "./people-live.ts";
@@ -14,9 +14,6 @@ import type { PeoplePageProps } from "./people-page-props.ts";
 import { isHire, peopleFirst } from "./people-rows.ts";
 import { useTodaysPeople } from "./person-editing.tsx";
 import { today } from "./today.ts";
-
-// A day kept on one line where a long count wraps.
-const wholeDay = (day: string) => day.replaceAll(" ", "\u00a0");
 
 export function usePeopleDay({
   day,
