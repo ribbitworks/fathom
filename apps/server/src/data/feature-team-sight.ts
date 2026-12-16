@@ -28,6 +28,7 @@ import {
   type Recorded,
   takesBack,
   tidy,
+  wantsNoDraft,
 } from "./draft-records.ts";
 import {
   draftStanding,
@@ -44,6 +45,7 @@ import {
   notYetStarted,
   type PlannedHire,
 } from "./feature-team-rules.ts";
+import { datesPerson } from "./feature-team-records.ts";
 import { expectedShown } from "./hire-fields.ts";
 import { text } from "./reporting.ts";
 
@@ -58,15 +60,28 @@ export const featureTeamTier =
 export const seesTeamField = (access: ClassAccess) => (field: string) =>
   seesClass(access.permissions, featureTeamTier(access.dataClasses)(field));
 
-// Whether a team's draft makes a person its lead or no longer, from a day of its own.
-const dated = (team: Recorded): boolean =>
-  Object.keys(daysIn(team.leadFrom)).length > 0;
+// Whether a reader is told of a draft. One dating a person's change from another day is held only for
+// those who see the days changes take effect from, so no one sees a later change drawn as if it were
+// today's. Planned hires' days are General, so dating only them hides nothing.
+export const isToldOf = (access: ClassAccess, draft: Draft): boolean =>
+  seesField(access, "featureTeamDates") ||
+  !datesPerson(listedDraft(draft).fields);
 
-// A draft dating a person's change from another day is held only for those who see the days changes
-// take effect from, so no one sees a later change drawn as if it were today's. Planned hires' days
-// are General, so dating only them hides nothing.
-export const draftShownTo = (access: ClassAccess, draft: Draft): boolean =>
-  seesField(access, "featureTeamDates") || !dated(listedDraft(draft).fields);
+// What a reader is told of the submitted draft their own change stands over. Its reason goes with a
+// later lead, since it may name them.
+export function toldBeneathOwn(
+  access: ClassAccess,
+  submitted: Draft,
+): Draft | undefined {
+  if (isToldOf(access, submitted)) return submitted;
+  const fields = Object.fromEntries(
+    Object.entries(submitted.fields).filter(
+      ([field]) => field !== "leadId" && field !== "leadFrom",
+    ),
+  );
+  const told = { ...submitted, fields, reason: null };
+  return wantsNoDraft(told) ? undefined : told;
+}
 
 // A role that does not see future reorganizations is shown people as they are today on a future
 // day, as the org chart draws them, so their employment is judged today.

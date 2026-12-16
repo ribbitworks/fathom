@@ -400,6 +400,7 @@ async function approvePeopleIn(
     removed,
     onTeamsRefusals.person,
     undefined,
+    actor,
   );
   made.push(...(await removeAllocationsOf(transaction, "personId", removed)));
   await apply(transaction, actor, wanted, { live, today });

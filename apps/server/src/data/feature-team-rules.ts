@@ -131,20 +131,24 @@ export const leadsAfterEnd = (
   endDate !== null &&
   leads.some(({ leadId, fromDate }) => leadId !== null && fromDate > endDate);
 
-// The teams whose drafts a fill of the hire waits on: each draft, published or not, that makes the
+// A team's draft, as far as who it makes lead and from when.
+export interface TeamDrafted {
+  teamId: string;
+  fields: Recorded;
+}
+
+// The team drafts a fill of the hire waits on: each draft, published or not, that makes the
 // hire its lead, or is of a team the hire leads today or later, since approving it would change
 // what the fill carries, or act on a place the person then holds.
 export function teamDraftsBlockingFill(
-  drafts: readonly { teamId: string; fields: Recorded }[],
+  drafts: readonly TeamDrafted[],
   hireTeams: readonly string[],
   hireId: string,
-): string[] {
-  return drafts
-    .filter(
-      ({ teamId, fields }) =>
-        hireTeams.includes(teamId) || fields.leadId === hireId,
-    )
-    .map(({ teamId }) => teamId);
+): TeamDrafted[] {
+  return drafts.filter(
+    ({ teamId, fields }) =>
+      hireTeams.includes(teamId) || fields.leadId === hireId,
+  );
 }
 
 // Whether someone's end date has passed by a day.

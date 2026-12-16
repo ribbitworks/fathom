@@ -84,6 +84,35 @@ describe("a team's lead", () => {
     }
   });
 
+  it.each([
+    ["is waiting", false],
+    ["is approved", true],
+  ])(
+    "can't be removed while a later lead %s, without saying why to those who don't see the days",
+    async (_, isApproved) => {
+      const leading = await person();
+      const team = await liveTeam();
+      await changed(team, { leadId: leading, from: "2099-02-01" });
+      if (isApproved) await approved(team);
+      const withoutDays = await test.signedIn([
+        "people:view",
+        "people:edit",
+        "feature-teams:view",
+      ]);
+
+      const refusals = [];
+      for (const who of [withoutDays, editor]) {
+        const response = await send(who, "DELETE", `/api/people/${leading}`);
+        refusals.push([response.statusCode, errorOf(response)]);
+      }
+
+      expect(refusals).toEqual([
+        [409, "This person can't be removed yet."],
+        [409, "This person leads a feature team. Choose another lead first."],
+      ]);
+    },
+  );
+
   it("can be removed from People while only another user's unpublished draft makes them a lead", async () => {
     const lead = await person();
     const other = await test.signedIn("workforce-administrator");

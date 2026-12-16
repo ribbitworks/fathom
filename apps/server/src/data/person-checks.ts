@@ -199,6 +199,7 @@ export async function checkPersonRemoval(
     [id],
     onTeamsRefusals.person,
     editor,
+    actor,
   );
   const made = personChanges(columns, id, "deleted", person, undefined);
   requireEdits(actor, made);

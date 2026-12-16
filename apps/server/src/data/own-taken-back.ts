@@ -5,10 +5,14 @@
 
 import { AsyncLocalStorage } from "node:async_hooks";
 import { type ChangeRecord, drafts, privateChanges } from "@fathom/db";
-import { draftActionSchema } from "@fathom/shared";
+import { draftActionSchema, type Tier } from "@fathom/shared";
 import { and, eq } from "drizzle-orm";
 import type { Transaction } from "./changes.ts";
-import { discardRecordKey, withOwnMarked } from "./discard-parts.ts";
+import {
+  daysHidden,
+  discardRecordKey,
+  withOwnMarked,
+} from "./discard-parts.ts";
 
 type Marking = <Made extends ChangeRecord>(made: readonly Made[]) => Made[];
 
@@ -17,11 +21,13 @@ type Marking = <Made extends ChangeRecord>(made: readonly Made[]) => Made[];
 const marking = new AsyncLocalStorage<Marking>();
 
 // Makes a discard, with the user's private changes and the submitted drafts under them read first,
-// so the changes it records are marked as withOwnMarked sets out.
+// so the changes it records are marked as withOwnMarked sets out, with the days of a feature team's
+// lead as daysHidden does, in the classes given.
 export async function takingBackOwn<Result>(
   transaction: Transaction,
   userId: string,
   discard: () => Promise<Result>,
+  teamTierOf: (field: string) => Tier,
 ): Promise<Result> {
   const own = await transaction
     .select({
@@ -57,7 +63,13 @@ export async function takingBackOwn<Result>(
           ],
     ),
   );
-  return marking.run((made) => withOwnMarked(made, own, submitted), discard);
+  return marking.run(
+    (made) => [
+      ...withOwnMarked(made, own, submitted),
+      ...daysHidden(made, own, submitted, teamTierOf),
+    ],
+    discard,
+  );
 }
 
 // The changes a discard records, marked where takingBackOwn makes it.

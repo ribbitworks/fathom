@@ -66,13 +66,31 @@ const waitingAmong = (versions: Versions, rows: readonly Row[]): Waiting[] =>
       : [];
   });
 
-// The holders of each held change, by change key, from the makers read with the sight given.
+// A draft without the fields whose maker the user isn't told of, so none is put down to another.
+export const withMakersTold = (
+  draft: Draft,
+  everyone: Maker | undefined,
+  told: Maker | undefined,
+): Draft => ({
+  ...draft,
+  fields: Object.fromEntries(
+    Object.entries(draft.fields).filter(
+      ([field]) =>
+        everyone?.fieldEditorIds.has(field) !== true ||
+        told?.fieldEditorIds.has(field) === true,
+    ),
+  ),
+});
+
+// The holders of each held change, by change key, from the makers read with the sight given, leaving
+// out what everyone's makers, when given, say someone the user isn't told of changed.
 async function holdersRead(
   transaction: Transaction,
   actor: Actor,
   waiting: readonly Waiting[],
   sight: MakerSight,
   toldOf: MakersTold,
+  everyone?: ReadonlyMap<string, Maker>,
 ): Promise<{ held: Map<string, string[]>; makers: Map<string, Maker> }> {
   const makers = await publishedMakers(
     transaction,
@@ -84,7 +102,9 @@ async function holdersRead(
   const held = new Map(
     waiting.flatMap(({ row, draft }): [string, string[]][] => {
       const key = changeKey(row);
-      const found = holdersOf(row, draft, makers.get(key), actor.user.id);
+      const maker = makers.get(key);
+      const known = withMakersTold(draft, everyone?.get(key), maker);
+      const found = holdersOf(row, known, maker, actor.user.id);
       return found.length === 0 ? [] : [[key, found]];
     }),
   );
@@ -129,6 +149,7 @@ export async function readHolds(
       waiting,
       (_field, tier) => seesSensitivity(actor, storedTier(tier)),
       "viewer",
+      makers,
     )
   ).held;
   const ids = [...new Set([...told.values()].flat())];

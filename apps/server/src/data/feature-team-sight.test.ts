@@ -13,7 +13,6 @@ import { describe, expect, it } from "vitest";
 import {
   draftedOn,
   draftHoldsNotStarted,
-  draftShownTo,
   featureTeamTier,
   hireDayOn,
   hireLeadDaySeen,
@@ -97,50 +96,6 @@ describe("a team field's class", () => {
     ],
   ])("is seen with %s", (_, access, field, seen) => {
     expect(seesTeamField(access)(field)).toBe(seen);
-  });
-});
-
-describe("a draft dated from another day", () => {
-  const undated = draftOf({ name: "Fictional Renamed" });
-
-  it.each([
-    ["a role without Personal data", teamMember, false],
-    ["a role with Personal data", workforceAdministrator, true],
-    [
-      "a role without Personal data, once the days are General",
-      teamMemberSeeingDays,
-      true,
-    ],
-    [
-      "no role without Confidential data, once the days are Confidential",
-      personalOnlyWithConfidentialDays,
-      false,
-    ],
-  ])("is shown to %s as the class of its days allows", (_, access, shown) => {
-    expect(
-      draftShownTo(access, draftOf({ leadFrom: { [member]: "2026-08-01" } })),
-    ).toBe(shown);
-  });
-
-  it("is shown to every reader when it dates only planned hires", () => {
-    expect(
-      draftShownTo(
-        teamMember,
-        draftOf({ hireLeadFrom: { [hire]: "2026-08-01" } }),
-      ),
-    ).toBe(true);
-  });
-
-  it("is judged, for a change taking back a dated draft, by the draft it takes back", () => {
-    const dated = draftOf({ leadFrom: { [member]: "2026-08-01" } });
-    const takingBack = draftOf({}, { unpublished: true, shared: dated });
-
-    expect(draftShownTo(teamMember, takingBack)).toBe(false);
-    expect(draftShownTo(teamMemberSeeingDays, takingBack)).toBe(true);
-  });
-
-  it("is told apart from an undated draft, which every reader is shown", () => {
-    expect(draftShownTo(teamMember, undated)).toBe(true);
   });
 });
 

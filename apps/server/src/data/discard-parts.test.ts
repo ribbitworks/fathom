@@ -5,6 +5,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  daysHidden,
   type DiscardChange,
   discardRecordKey,
   shownInHistory,
@@ -24,6 +25,7 @@ const made = (
   action,
   field,
   oldValue,
+  newValue: null,
 });
 const submittedOf = (
   action: DiscardChange["action"],
@@ -60,6 +62,142 @@ describe("the changes a discard records", () => {
       { ...made("preferredName", "Grace"), takesBackOwn: true },
       made("preferredName", "Ada"),
     ]);
+  });
+
+  it("keep no submitted value where the discard leaves it", () => {
+    const own = ownChange("changed", { preferredName: "Ada" });
+    const left = { ...made("preferredName", "Grace"), newValue: "Ada" };
+
+    expect(withOwnMarked([left], own, renamed)).toEqual([
+      { ...left, takesBackOwn: true },
+    ]);
+  });
+
+  describe("to a team's lead", () => {
+    const team = { recordType: "feature-team", recordId: "team-1" };
+    const lead = {
+      ...team,
+      action: "changed" as const,
+      field: "leadId",
+      newValue: "person-ana",
+    };
+    const later = { "person-dee": "2099-02-01" };
+    const own = [
+      { ...team, action: "changed", startedFrom: { leadId: "person-dee" } },
+    ];
+    const under = (fields: Record<string, unknown>) =>
+      new Map([
+        [discardRecordKey(team), { action: "changed" as const, fields }],
+      ]);
+
+    describe("add the day the maker's change took away", () => {
+      const change = {
+        ...lead,
+        tier: "general" as const,
+        oldValue: "person-ben",
+      };
+      const tierOf = (field: string) =>
+        field === "leadFrom" ? ("personal" as const) : ("general" as const);
+      const daysAdded = (
+        rows: (typeof change)[],
+        fields: Record<string, unknown>,
+        startedFrom: Record<string, unknown> = fields,
+      ) =>
+        daysHidden(
+          rows,
+          [{ ...team, action: "changed", startedFrom }],
+          under(fields),
+          tierOf,
+        );
+
+      it.each([
+        ["a person's", "leadFrom", "personal"],
+        ["a planned hire's", "hireLeadFrom", "general"],
+      ])(
+        "for %s, in its class, as theirs and as the submitted draft's",
+        (_, field, tier) => {
+          const row = { ...change, field, tier, peopleDays: null };
+
+          expect(daysAdded([change], { [field]: later })).toEqual([
+            { ...row, oldValue: null, newValue: later, takesBackOwn: true },
+            { ...row, oldValue: later, newValue: null, takesBackOwn: false },
+          ]);
+        },
+      );
+
+      it("only where the draft gives one, theirs took it away, and the discard says nothing of it", () => {
+        const day = { ...change, field: "leadFrom" };
+        const rename = { name: "Fictional Team" };
+
+        expect(daysAdded([change], { leadFrom: null })).toEqual([]);
+        expect(daysAdded([change], { leadFrom: later }, rename)).toEqual([]);
+        expect(daysAdded([change, day], { leadFrom: later })).toEqual([]);
+        expect(daysAdded([], { leadFrom: later })).toEqual([]);
+        expect(daysHidden([change], own, new Map(), tierOf)).toEqual([]);
+      });
+
+      it("beside the submitted lead too, where theirs only moved that lead to today", () => {
+        const moved = { ...lead, oldValue: "person-dee" };
+
+        expect(
+          withOwnMarked(
+            [moved],
+            [{ ...team, action: "changed", startedFrom: { leadFrom: later } }],
+            under({ leadId: "person-dee", leadFrom: later }),
+          ),
+        ).toEqual([{ ...moved, peopleDays: { old: later, new: {} } }]);
+      });
+    });
+
+    it.each([
+      [
+        "the submitted later lead's, where the maker's had none",
+        undefined,
+        { leadId: "person-dee", leadFrom: later },
+        { old: later, new: {} },
+      ],
+      [
+        "the submitted later lead's in place of the maker's",
+        {
+          old: { "person-ben": "2099-03-01" },
+          new: {},
+          leadUntil: "person-ana",
+        },
+        { leadId: "person-dee", leadFrom: later },
+        { old: later, new: {}, leadUntil: "person-ana" },
+      ],
+      [
+        "none, where the submitted lead leads from today",
+        {
+          old: { "person-ben": "2099-03-01" },
+          new: {},
+          leadUntil: "person-ana",
+        },
+        { leadId: "person-dee" },
+        null,
+      ],
+    ])(
+      "keep beside the submitted lead the days of %s",
+      (_, peopleDays, fields, kept) => {
+        const [, submitted] = withOwnMarked(
+          [
+            {
+              ...lead,
+              oldValue: "person-ben",
+              ...(peopleDays === undefined ? {} : { peopleDays }),
+            },
+          ],
+          own,
+          under(fields),
+        );
+
+        expect(submitted).toEqual({
+          ...lead,
+          oldValue: "person-dee",
+          peopleDays: kept,
+        });
+      },
+    );
   });
 
   it("keep a submitted addition's values as taking the addition away", () => {

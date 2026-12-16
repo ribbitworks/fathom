@@ -17,6 +17,7 @@ import {
 } from "vitest";
 import { builtInChoice, errorOf, ok, unique, type User } from "./test-app.ts";
 import {
+  accessRecords,
   approve,
   approved,
   approver,
@@ -129,6 +130,54 @@ describe("the change history of a later change to a team", () => {
     ]);
   });
 
+  it.each([
+    ["someone who sees people's days", true],
+    ["a Feature Lead", false],
+  ])(
+    "tells nothing of a later lead once %s discards the draft over their own lead",
+    async (_, seesDays) => {
+      const [leads, leading, mine] = [
+        await named(),
+        await named(),
+        await named(),
+      ];
+      const name = unique("Fictional Feature Team");
+      const team = await liveTeam({ name, leadId: leads.id });
+      await changed(team, { leadId: leading.id, from: later });
+      const who = seesDays
+        ? await test.signedIn("workforce-administrator")
+        : proposer;
+      await ok(
+        await change(team, { leadId: mine.id }, who, { publish: false }),
+      );
+
+      const { changeSetId } = await ok<{ changeSetId: string }>(
+        await discard(team, who),
+      );
+
+      for (const reader of [planner, proposer]) {
+        expect(JSON.stringify(await historyOf(name, reader))).not.toContain(
+          leading.preferredName,
+        );
+      }
+
+      // And undoing the discard puts back the later lead, still told to nobody else
+      await ok(await send(who, "POST", `/api/undo/${changeSetId}`));
+      for (const reader of [planner, proposer]) {
+        expect(JSON.stringify(await historyOf(name, reader))).not.toContain(
+          leading.preferredName,
+        );
+      }
+      expect(await teamSeen(team)).toMatchObject({
+        leadId: leading.id,
+        draft: { leadDay: later },
+      });
+      // And their own lead is theirs again
+      expect(await teamSeen(team, who)).toMatchObject({ leadId: mine.id });
+      await ok(await send(who, "POST", "/api/unpublished/discard"));
+    },
+  );
+
   it("follows where people's days are kept now, whenever they changed", async () => {
     const leading = await named();
     const name = unique("Fictional Feature Team");
@@ -167,6 +216,105 @@ describe("the change history of a later change to a team", () => {
     expect(JSON.stringify(await historyOf(name, planner))).toContain(
       filler.preferredName,
     );
+  });
+});
+
+describe("undoing a discard made over one's own lead", () => {
+  // Discards the team's draft over another lead chosen privately, and returns how to undo it.
+  const discardedOverOwn = async (team: string, who: User) => {
+    await ok(
+      await change(team, { leadId: await person() }, who, { publish: false }),
+    );
+    const { changeSetId } = await ok<{ changeSetId: string }>(
+      await discard(team, who),
+    );
+    return async () => {
+      await ok(await send(who, "POST", `/api/undo/${changeSetId}`));
+      await ok(await send(who, "POST", "/api/unpublished/discard"));
+    };
+  };
+
+  it("puts back a planned hire submitted to lead later, on its day", async () => {
+    const team = await liveTeam();
+    await changed(team, { leadId: await plannedHire(), from: later });
+    const before = await teamSeen(team);
+    expect(before?.draft).toMatchObject({ hireLeadDay: later });
+
+    const undo = await discardedOverOwn(
+      team,
+      await test.signedIn("workforce-administrator"),
+    );
+    await undo();
+
+    const { leadId, draft } = (await teamSeen(team)) ?? {};
+    expect([leadId, draft?.hireLeadDay]).toEqual([before?.leadId, later]);
+  });
+
+  it("tells nothing of a later lead whom the discarder had moved to today", async () => {
+    const [leads, leading] = [await named(), await named()];
+    const name = unique("Fictional Feature Team");
+    const team = await liveTeam({ name, leadId: leads.id });
+    await changed(team, { leadId: leading.id, from: later });
+    const who = await test.signedIn("workforce-administrator");
+    await ok(
+      await change(team, { leadId: leading.id }, who, { publish: false }),
+    );
+
+    const { changeSetId } = await ok<{ changeSetId: string }>(
+      await discard(team, who),
+    );
+    const discarded = await historyOf(name, proposer);
+    await ok(await send(who, "POST", `/api/undo/${changeSetId}`));
+
+    expect([discarded, await historyOf(name, proposer)]).toEqual([[], []]);
+    expect((await teamSeen(team))?.draft).toMatchObject({ leadDay: later });
+    const mine = (await teamSeen(team, who))?.draft;
+    expect(mine).toMatchObject({ unpublished: true });
+    expect(mine).not.toHaveProperty("leadDay");
+    await ok(await send(who, "POST", "/api/unpublished/discard"));
+  });
+
+  it("keeps the later lead's day through a Feature Lead's own rename, discarded, undone and submitted", async () => {
+    const team = await liveTeam();
+    await changed(team, { leadId: await person(), from: later });
+    const name = unique("Fictional Renamed Team");
+    await ok(await change(team, { name }, proposer, { publish: false }));
+
+    const { changeSetId } = await ok<{ changeSetId: string }>(
+      await discard(team, proposer),
+    );
+    await ok(await send(proposer, "POST", `/api/undo/${changeSetId}`));
+    await ok(await send(proposer, "POST", "/api/unpublished/publish"));
+
+    expect(await teamSeen(team)).toMatchObject({
+      name,
+      draft: { leadDay: later },
+    });
+    expect((await teamSeen(team, proposer))?.draft).toBeUndefined();
+  });
+
+  it("records in the access history whose day the discard took and the undo put back", async () => {
+    const leading = await person();
+    const team = await liveTeam();
+    await changed(team, { leadId: leading, from: later });
+    const who = await test.signedIn("workforce-administrator");
+    const recorded = async () =>
+      (await accessRecords("personal-changed", who.id, leading)).length;
+
+    await ok(
+      await change(team, { leadId: await person() }, who, { publish: false }),
+    );
+    const before = await recorded();
+
+    const { changeSetId } = await ok<{ changeSetId: string }>(
+      await discard(team, who),
+    );
+    const discarded = await recorded();
+    await ok(await send(who, "POST", `/api/undo/${changeSetId}`));
+    const undone = await recorded();
+
+    expect([discarded - before, undone - discarded]).toEqual([1, 2]);
+    await ok(await send(who, "POST", "/api/unpublished/discard"));
   });
 });
 

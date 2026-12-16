@@ -114,6 +114,27 @@ describe("one kind's drafts, from the drafts of several kinds", () => {
     expect(found.get("r-3")?.shared).toBeUndefined();
   });
 
+  it("lays a private change over what the viewer is told of the published draft", () => {
+    const rows = {
+      published: [
+        published("release", "r-1", 1),
+        published("release", "r-2", 2),
+      ],
+      own: [unpublished("release", "r-1", 3)],
+    };
+    const told = { ...draftsOfKind("release", rows).get("r-1")?.shared };
+
+    expect(
+      draftsOfKind("release", rows, (draft) => ({
+        ...draft,
+        reason: "Told",
+      })).get("r-1")?.shared,
+    ).toEqual({ ...told, reason: "Told" });
+    const untold = draftsOfKind("release", rows, () => undefined);
+    expect(untold.get("r-1")).not.toHaveProperty("shared");
+    expect(untold.has("r-2")).toBe(true);
+  });
+
   it("leaves out a record of the kind the viewer wants no draft of", () => {
     const rows = {
       published: [published("release", "r-1", 1)],
@@ -154,6 +175,34 @@ describe("the viewer's taking back of published drafts, as a read shows it", () 
     };
 
     expect(takingBackOfKind("release", rows).size).toBe(0);
+  });
+
+  it("is a private change taking back all the viewer is told of the published draft", () => {
+    // Given a published name and site, and the viewer's change putting the name back as it is live
+    const rows = {
+      published: [published("release", "r-1", 1, { name: "Told", site: "x" })],
+      own: [
+        {
+          ...unpublished("release", "r-1", 2, { fields: { site: "x" } }),
+          startedFrom: { name: "Told" },
+        },
+      ],
+    };
+
+    // When they are told only of the name
+    const found = takingBackOfKind("release", rows, (draft) => ({
+      ...draft,
+      fields: { name: "Told" },
+    }));
+
+    // Then their change takes it back, though it doesn't where they are told of both, or of neither
+    expect(found.get("r-1")).toMatchObject({
+      fields: {},
+      unpublished: true,
+      shared: { fields: { name: "Told" } },
+    });
+    expect(takingBackOfKind("release", rows).size).toBe(0);
+    expect(takingBackOfKind("release", rows, () => undefined).size).toBe(0);
   });
 
   it("leaves out a taking back of another kind", () => {
