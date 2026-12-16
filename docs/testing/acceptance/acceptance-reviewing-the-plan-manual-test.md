@@ -159,7 +159,11 @@ Run the test cases in the order they are in below, in about 50 minutes, straight
 
 **Account:** Engineering Director, `odile.brandt@fathom.test`, the same as REVIEW-12.
 
-**Preconditions:** REVIEW-12 done. **Projects** page open, on the **Projects** tab.
+**Preconditions:** REVIEW-12 done.
+
+- [ ] `9DAC` Select the **Projects** page in the left-hand menu, then the **Projects** tab.
+  - **Expected:** The table lists `Fictional Lamp Room`, `Fictional Tide Gauge` and `Fictional Pier Lights`.
+  - **Notes:**
 
 - [ ] `EBBA` Select **Show on Features** in the ⋯ menu of `Fictional Lamp Room`.
   - **Expected:**
