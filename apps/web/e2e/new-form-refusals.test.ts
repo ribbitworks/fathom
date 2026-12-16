@@ -6,7 +6,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import { changesSent, send } from "./test-requests.ts";
+import { answeredAt, changesSent, personWhere, send } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("productManager") });
 
@@ -146,6 +146,69 @@ test("the page's own New proposal names a taken name under Name, with focus in i
   await expect(name).toBeFocused();
   await expect(page.getByText(reason)).toHaveCount(1);
   await expect(form).toBeVisible();
+});
+
+test.describe("as the Engineering Operations Manager", () => {
+  test.use({ storageState: signedInAs("engineeringOperationsManager") });
+
+  for (const { kind, state, path, required } of [
+    {
+      kind: "person",
+      state: "Hired",
+      path: "/api/people",
+      // The seed drafts renaming Level to Grade, and requiring it.
+      required: [/^Change Position$/u, /^Change (Grade|Level)$/u],
+    },
+    {
+      kind: "planned hire",
+      state: "Request to hire",
+      path: "/api/planned-hires",
+      required: [/^Change Position$/u],
+    },
+  ]) {
+    test(`New ${kind} names an ID taken since the page was read under ID, with focus in it, saving nothing`, async ({
+      page,
+    }) => {
+      // Given a new record filled in, whose ID someone has by the time the server reads it
+      await page.goto("/people");
+      const { employeeId: taken } = await personWhere(page, () => true);
+      const entered = "EMP-FICTIONAL";
+      await page.route(`**${path}`, (route) =>
+        route.continue({
+          postData: route.request().postData()?.replace(entered, taken),
+        }),
+      );
+      await page.getByRole("button", { name: "New person" }).click();
+      await page
+        .getByRole("region", { name: "New person" })
+        .getByRole("button", { name: "Change State" })
+        .click();
+      await page.getByRole("option", { name: state, exact: true }).click();
+      const form = page.getByRole("region", { name: `New ${kind}` });
+      const id = form.getByRole("textbox", { name: "ID", exact: true });
+      await form
+        .getByRole("textbox", { name: "Name", exact: true })
+        .fill("Fictional Arrival");
+      await id.fill(entered);
+      for (const name of required) {
+        await form.getByRole("button", { name }).click();
+        await page.getByRole("listbox").getByRole("option").first().click();
+      }
+
+      // When it is added
+      const answered = answeredAt(page, path);
+      await form.getByRole("button", { name: "Add", exact: true }).click();
+      expect((await answered).status()).toBe(409);
+
+      // Then the form opens again with the server's refusal under ID alone, with focus in it
+      const reason = "Someone already has that ID";
+      await expect(id).toBeFocused();
+      await expect(id).toHaveAccessibleDescription(new RegExp(reason));
+      await expect(id).toHaveAttribute("aria-invalid", "true");
+      await expect(id).toHaveValue(entered);
+      await expect(page.getByText(reason)).toHaveCount(1);
+    });
+  }
 });
 
 test.describe("on a narrow screen", () => {
