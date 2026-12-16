@@ -1,6 +1,6 @@
 # Working as a Product Manager
 
-As a Product Manager, you say which features are wanted, which customers each is for, and when each is needed. You keep the features' descriptions and statuses current, and add columns to Features and Activities. You also approve other people's drafts of the plan, features, activities and releases, and their columns.
+As a Product Manager, you say which features are wanted, which customers each is for, and when each is needed. You keep the features' descriptions and statuses current, and add columns to Features, Activities and Customers. You also approve other people's drafts of the plan, features, activities and releases, and their columns.
 
 Your pages are **Features**, **Activities** and **Projects**, under **Plan** in the left-hand menu, and **Drafts**, under **History**. The customers are on **Projects**, on its **Customers** tab.
 
@@ -60,7 +60,7 @@ You can fill its cells straight away. See [Features](features.md#add-a-column).
 1. Choose its **Type**.
 1. Select **Add column**.
 
-You can fill its cells straight away. See [Activities](activities.md#add-a-column).
+You can fill its cells straight away. See [Activities](activities.md#add-a-column). To add one to **Customers**, start from its tab on **Projects** instead. See [Projects](projects.md#add-a-column).
 
 ## Update Features
 
