@@ -54,6 +54,7 @@
     "admin:create": "bash scripts/create-administrator.sh",
     "files:space": "bash scripts/file-space.sh",
     "test:ui": "bash scripts/test-ui.sh",
+    "presentation": "bash scripts/presentation.sh",
     "presentation:screens": "bash scripts/presentation-screens.sh",
     "test:containers": "node --test --test-timeout=1800000 \"scripts/container-tests/*.test.mjs\"",
     "typecheck": "tsc --build",
@@ -62,6 +63,7 @@
   "devDependencies": {
     "@eslint/compat": "2.1.1",
     "@eslint/js": "10.0.1",
+    "@marp-team/marp-cli": "4.5.1",
     "eslint": "10.15.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "eslint-plugin-security": "4.2.1",

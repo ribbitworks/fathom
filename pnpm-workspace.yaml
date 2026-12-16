@@ -56,3 +56,9 @@ overrides:
   # pdf.js can draw in Node.js through this native canvas, which Fathom never does: it draws PDFs
   # only in the browser.
   "pdfjs-dist>@napi-rs/canvas": "-"
+  # Marp asks for 4.x, whose newest releases lack the provenance attestation earlier ones had, so the
+  # trust policy refuses them. 5.0.0 has it. Marp uses it only to watch slides for changes.
+  "@marp-team/marp-cli>chokidar": 5.0.0
+  # Marp drives a browser through this only to make PDFs and images, which Fathom doesn't: it builds
+  # the slides to HTML. It brings in dependencies with known vulnerabilities, one with no fix.
+  "@marp-team/marp-cli>puppeteer-core": "-"

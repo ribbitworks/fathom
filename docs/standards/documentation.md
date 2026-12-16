@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["**/*"]
 dependencies: ["docs/standards/markdown-style-guidelines.md", "docs/standards/help-pages.md", "docs/standards/testing.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 ---
 
 # Documentation Standards
@@ -75,7 +75,7 @@ Each fact lives in the one document that owns it. The documents marked as summar
 | [Manual tests](../testing/) | Manual tests: lasting step-by-step tests of a feature, by hand in a real browser, as [Testing Standards § Manual Tests](testing.md#manual-tests) sets out, with each role's workflow test as `docs/testing/<role>-workflows-manual-test.md`, the acceptance tests in `docs/testing/acceptance/`, and [Acceptance Tests](../testing/acceptance/README.md) for their run order |
 | [Manual Test Basics](../testing/manual-test-basics.md) | What every manual test shares: its environment, where its accounts come from, the common procedures and terms |
 | [Help pages](../help/) | How to use each page, and each role's most common work, listed in `docs/help/index.md`. A summary for the people who use Fathom, kept consistent with the documents above and updated by every change to the page it covers |
-| [Starting with Fathom](../presentation/starting-with-fathom.md) | Slides for people new to Fathom, drawn by Marp from Help's words and diagrams and linking to Help, with screenshots `pnpm presentation:screens` takes from the seeded app. A summary, kept consistent with Help |
+| [Starting with Fathom](../presentation/starting-with-fathom.md) | Slides for people new to Fathom, drawn by Marp from Help's words and diagrams and linking to Help, with screenshots `pnpm presentation:screens` takes from the seeded app. `pnpm presentation` builds them to one HTML file, `.tmp/presentation/starting-with-fathom.html`, which opens in any browser and can be sent as it is. A summary, kept consistent with Help |
 
 ## Kept Current
 

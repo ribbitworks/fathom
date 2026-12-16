@@ -1,12 +1,13 @@
 ---
 marp: true
 title: Starting with Fathom
+theme: fathom
 paginate: true
 ---
 
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-<!-- Slides for people new to Fathom, drawn by Marp. Each slide uses Help's words and diagrams and links to the Help page it comes from. The screenshots come from 'pnpm presentation:screens'. -->
+<!-- Slides for people new to Fathom, drawn by Marp. Each slide uses Help's words and diagrams and links to the Help page it comes from. The screenshots come from 'pnpm presentation:screens', and 'pnpm presentation' builds the slides. -->
 
 # Starting with Fathom
 
@@ -35,7 +36,9 @@ See [How work moves between roles](../help/how-work-moves-between-roles.md).
 
 ## Who Sets Up Fathom, in Order
 
-![Who sets up Fathom, in order h:540](../help/diagrams/who-sets-up-fathom.svg)
+![bg right:65% 66% Who sets up Fathom, in order](../help/diagrams/who-sets-up-fathom.svg)
+
+Each part is approved before the next needs it. See [Setting up Fathom](../help/setting-up-fathom.md).
 
 ---
 
@@ -47,8 +50,6 @@ See [How work moves between roles](../help/how-work-moves-between-roles.md).
 1. The feature teams and their leads are added.
 1. Each feature is given its team and estimate.
 1. An Engineering Manager allocates people to the features.
-
-Each part's changes are approved before the next part needs them. See [Setting up Fathom](../help/setting-up-fathom.md).
 
 ---
 
@@ -62,7 +63,7 @@ See [How Fathom fits together](../help/how-fathom-fits-together.md).
 
 ## How a Change Is Approved
 
-![How a change is approved](../help/diagrams/how-a-change-is-approved.svg)
+![How a change is approved w:1120](../help/diagrams/how-a-change-is-approved.svg)
 
 See [Drafts](../help/drafts.md).
 
@@ -70,7 +71,7 @@ See [Drafts](../help/drafts.md).
 
 ## Drafts
 
-![Drafts](screens/drafts.png)
+![bg right:70% contain Drafts](screens/drafts.png)
 
 Approvers approve or reject drafts here, and you submit or discard your own. See [Drafts page](../help/drafts-page.md).
 
@@ -78,7 +79,7 @@ Approvers approve or reject drafts here, and you submit or discard your own. See
 
 ## People
 
-![People](screens/people.png)
+![bg right:70% contain People](screens/people.png)
 
 Everyone employed, and the jobs planned to be filled, with each one's position, manager, team and dates. See [People](../help/people.md).
 
@@ -86,7 +87,7 @@ Everyone employed, and the jobs planned to be filled, with each one's position, 
 
 ## Org Chart
 
-![Org chart](screens/org-chart.png)
+![bg right:70% contain Org chart](screens/org-chart.png)
 
 Everyone as cards, by reporting team or by feature team. See [Org chart](../help/org-chart.md).
 
@@ -94,7 +95,7 @@ Everyone as cards, by reporting team or by feature team. See [Org chart](../help
 
 ## Projects
 
-![Projects](screens/projects.png)
+![bg right:70% contain Projects](screens/projects.png)
 
 The work delivered to customers, and what goes with it. See [Projects](../help/projects.md).
 
@@ -102,7 +103,7 @@ The work delivered to customers, and what goes with it. See [Projects](../help/p
 
 ## Features
 
-![Features](screens/features.png)
+![bg right:70% contain Features](screens/features.png)
 
 Every planned feature. A feature is a body of work that one feature team delivers. See [Features](../help/features.md).
 
@@ -110,7 +111,7 @@ Every planned feature. A feature is a body of work that one feature team deliver
 
 ## Releases
 
-![Releases](screens/releases.png)
+![bg right:70% contain Releases](screens/releases.png)
 
 Releases, their cycles and the schedules they belong to, on one timeline. See [Releases](../help/releases.md).
 
@@ -118,7 +119,7 @@ Releases, their cycles and the schedules they belong to, on one timeline. See [R
 
 ## Capacity
 
-![Capacity](screens/capacity.png)
+![bg right:70% contain Capacity](screens/capacity.png)
 
 Who works where, and how much feature work people can deliver. See [Capacity](../help/capacity.md).
 
@@ -126,7 +127,7 @@ Who works where, and how much feature work people can deliver. See [Capacity](..
 
 ## Change History
 
-![Change history](screens/change-history.png)
+![bg right:70% contain Change history](screens/change-history.png)
 
 Every change saved, newest first: who made it, and the old and new values. See [Change history](../help/change-history.md).
 

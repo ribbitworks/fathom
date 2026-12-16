@@ -1,0 +1,37 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* @theme fathom */
+
+/* The slides' look: Marp's default theme in Fathom's colours, with room beside each picture for its
+   words. */
+
+@import "default";
+
+section {
+  --color-accent-fg: #0b6a87;
+
+  padding: 48px 56px;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+}
+
+h1,
+h2 {
+  color: #033b4c;
+}
+
+/* A slide with its picture beside it has a narrow column of words. */
+section[data-marpit-advanced-background="content"] {
+  padding: 40px 28px 40px 40px;
+  font-size: 24px;
+}
+
+/* Its page number goes under the words, clear of the picture. */
+section[data-marpit-advanced-background="pseudo"]::after {
+  right: auto;
+  left: 40px;
+}

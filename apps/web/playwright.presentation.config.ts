@@ -15,7 +15,8 @@ export default defineConfig({
       dependencies: ["accounts"],
       testMatch: /\.screens\.ts$/,
       use: {
-        viewport: { width: 1280, height: 720 },
+        // Small enough for its words to be read beside a slide's own.
+        viewport: { width: 1080, height: 800 },
         colorScheme: "light",
         reducedMotion: "reduce",
       },

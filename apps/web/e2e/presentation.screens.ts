@@ -54,6 +54,17 @@ for (const { name, path, heading, liveOnly } of pages) {
       ).toBeVisible();
     }
     await page.waitForLoadState("networkidle");
+    if (name === "org-chart") {
+      // The whole chart fits too small for its cards to be read on a slide, and finding someone shows
+      // the cards around theirs at full size.
+      await page
+        .getByRole("combobox", { name: "Search people and teams" })
+        .fill("Lorenza Thiel");
+      await page.getByRole("option", { name: /^Lorenza Thiel/u }).click();
+      await expect(page.locator("[data-found]")).toBeInViewport();
+      await page.evaluate("document.activeElement.blur()");
+      await page.waitForTimeout(1000);
+    }
     // The development server's label names this copy and its branch, which no installed Fathom shows.
     await page.evaluate(
       `[...document.querySelectorAll(".mantine-Badge-root")]
