@@ -3,23 +3,30 @@ title: "Manual Test: Acceptance, Planning the Work"
 category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
-dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-setting-up-fathom-manual-test.md", "docs/help/working-as-a-product-manager.md", "docs/help/projects.md", "docs/help/features.md", "docs/help/activities.md", "docs/help/releases.md", "docs/product/roles.md"]
-last_updated: "2026-12-14"
+dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-setting-up-fathom-manual-test.md", "docs/help/working-as-a-product-manager.md", "docs/help/working-as-a-project-manager.md", "docs/help/projects.md", "docs/help/features.md", "docs/help/activities.md", "docs/help/releases.md", "docs/product/roles.md"]
+last_updated: "2026-12-15"
 ---
 
 # Manual Test: Acceptance, Planning the Work
 
 ## Scope
 
-Verifies that a Product Manager signs in for the first time and drafts a first plan, as [Working as a Product Manager](../../help/working-as-a-product-manager.md) describes, on the installation [Setting Up Fathom](acceptance-setting-up-fathom-manual-test.md) set up:
+Verifies that a first plan is drafted, each part by the role whose job it is, on the installation [Setting Up Fathom](acceptance-setting-up-fathom-manual-test.md) set up.
 
-- The customers, projects and features pasted in from files, fixing the one row Fathom refuses.
+The Product Manager signs in for the first time and says what is wanted, as [Working as a Product Manager](../../help/working-as-a-product-manager.md) describes:
+
+- The customers and features pasted in from files, with who one feature is for and when it's needed.
+- A column added to each of Customers and Features.
+
+The Project Manager approves those, then plans the work, as [Working as a Project Manager](../../help/working-as-a-project-manager.md) describes:
+
+- The projects pasted in from a file, fixing the one row Fathom refuses.
 - A proposal, a project's customer and its milestones added by hand.
-- A column added to each of Proposals, Projects, Customers, Milestones, Features, Releases and Schedules, and values typed in them.
-- Each feature planned for a cycle, one estimated, and the features tied to a project and the proposal.
+- A column added to each of Proposals, Projects, Milestones, Releases and Schedules, and values typed in most of them.
+- Each feature planned for a cycle, and the features tied to a project and the proposal.
 - An activity on a project, and a release with a note.
 
-The whole plan is then submitted in one go, for the Project Manager to decide in [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md). One change made after that stays private.
+The Project Manager's plan is then submitted in one go, for the Engineering Director to decide in [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md). One change made after that stays private.
 
 ## Test Environment
 
@@ -31,9 +38,10 @@ What [Setting Up Fathom](acceptance-setting-up-fathom-manual-test.md) left, run 
 
 ## Test Accounts
 
-[Installing Fathom](acceptance-installing-fathom-manual-test.md#test-accounts) made this account:
+[Installing Fathom](acceptance-installing-fathom-manual-test.md#test-accounts) made these accounts:
 
 - **Product Manager:** `priya.lund@fathom.test`, shown in Fathom as `Priya Lund`, whose first sign-in is in this test, with the new password `fictional priya password`
+- **Project Manager:** `tomas.reed@fathom.test`, shown in Fathom as `Tomas Reed`, with the password `fictional tomas password`
 
 ## Common Procedures
 
@@ -50,7 +58,7 @@ For the name and type a step gives, on the page or tab it names:
 
 ## Terms
 
-[Manual Test Basics](../manual-test-basics.md#terms) defines the terms every test uses, such as marks, a row's slot, the Private button, the side panel, the details button, the change button, the ⋯ menu and the Group by menu. This test adds:
+[Manual Test Basics](../manual-test-basics.md#terms) defines the terms every test uses, such as marks, a row's slot, the Private button, the tick box, the side panel, the details button, the change button, the ⋯ menu and the Group by menu. This test adds:
 
 - **Copy the rows of a file:** open the file named in the text editor, select every line but the first, and copy them.
 - **Typed dates:** in a dialog's **Due**, steps type a date as digits with no separators, such as `20300315`.
@@ -60,7 +68,7 @@ For the name and type a step gives, on the page or tab it names:
 
 ## Test Cases
 
-Run the test cases in order, in about 60 minutes, straight after [Setting Up Fathom](acceptance-setting-up-fathom-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md) follows on from the last test case.
+Run the test cases in the order they are in below, in about 60 minutes, straight after [Setting Up Fathom](acceptance-setting-up-fathom-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md) follows on from the last test case.
 
 ### PLAN-01: The Product Manager Signs In and Pastes the Customers
 
@@ -107,13 +115,122 @@ Run the test cases in order, in about 60 minutes, straight after [Setting Up Fat
     - The Private button reads **Private (3)**.
   - **Notes:**
 
-### PLAN-02: The Projects Are Pasted In, and a Refused Row Is Fixed
+### PLAN-13: The Customers and the Features Each Get a Column
 
 **Account:** Product Manager, `priya.lund@fathom.test`, the same as PLAN-01.
 
-**Preconditions:** PLAN-01 done.
+**Preconditions:** PLAN-01 done. **Projects** page open on the **Customers** tab.
 
-- [ ] `BF5C` Select the **Projects** tab.
+- [ ] `2FB7` Run Add a Column, with the name `Fictional berths` and the type **Number**.
+  - **Expected:** The dialog closes, and the column's cells are empty.
+  - **Notes:**
+
+- [ ] `73A3` Select the `Fictional berths` cell of `Fictional Ferry Co-op`, type `12`, and press Enter.
+  - **Expected:** The cell reads "12", with no dot before it.
+  - **Notes:**
+
+- [ ] `A318` Select the **Features** page in the left-hand menu.
+  - **Expected:**
+    - In the table, dimmed, it reads "No features yet", above the empty row.
+    - The count above it reads "0 features".
+  - **Notes:**
+
+- [ ] `BA95` Select **New column**.
+  - **Expected:**
+    - A dialog titled "New column" opens.
+    - **Type** reads "Text".
+  - **Notes:**
+
+- [ ] `AB4F` Type `Depends on` in **Name**.
+  - **Expected:** **Name** shows what was typed.
+  - **Notes:**
+
+- [ ] `2B2B` Choose **Record** in **Type**.
+  - **Expected:**
+    - **Table** follows **Type**, reading **Features**.
+    - **Several records** follows it, unticked.
+  - **Notes:**
+
+- [ ] `404F` Select **Add column**.
+  - **Expected:**
+    - The dialog closes.
+    - A **Depends on** column is at the right end of the table, with a hollow violet dot before its name.
+  - **Notes:**
+
+### PLAN-06: The Features Are Pasted In, and One Says Who It's For and When
+
+**Account:** Product Manager, `priya.lund@fathom.test`, the same as PLAN-13.
+
+**Preconditions:** PLAN-13 done. **Features** page open.
+
+- [ ] `315E` Copy the rows of `features.tsv`.
+  - **Expected:** Three lines are selected in the text editor, from `Fictional Tide Tables` to `Fictional Gauge Alerts`.
+  - **Notes:**
+
+- [ ] `F01F` In Fathom, select the **Name** cell of the empty row.
+  - **Expected:** The cell has a blue outline.
+  - **Notes:**
+
+- [ ] `C373` Paste.
+  - **Expected:**
+    - Three rows are added, each with its description and a hollow violet dot in its slot.
+    - **Status** reads "Planned" for `Fictional Tide Tables` and `Fictional Gauge Alerts`, and "Possible" for `Fictional Lamp Schedule`.
+    - The **Feature team** cell of each "Planned" feature shows **No feature team** in red.
+    - The count reads "3 features".
+  - **Notes:**
+
+- [ ] `3125` Select the **Customers** cell of `Fictional Tide Tables`, press Enter, type `Ferry`, press Enter, and press Enter again.
+  - **Expected:** The cell reads `Fictional Ferry Co-op`, with no dot before it.
+  - **Notes:**
+
+- [ ] `B7D5` Select the **Needed by** cell of `Fictional Tide Tables`, type March of next year, such as `202703`, and press Enter.
+  - **Expected:** The cell reads that month, such as "Mar 2027".
+  - **Notes:**
+
+### PLAN-14: The Product Manager's Drafts Are Submitted, and the Project Manager Approves Them
+
+**Account:** Product Manager, `priya.lund@fathom.test`, the same as PLAN-06. The second step signs in as the Project Manager, `tomas.reed@fathom.test`.
+
+**Preconditions:** PLAN-06 done.
+
+- [ ] `5283` Run Submit.
+  - **Expected:** The Private button, which read **Private (8)**, is gone.
+  - **Notes:**
+
+- [ ] `606B` Sign out from the account menu, and sign in as the Project Manager, `tomas.reed@fathom.test`, with the password `fictional tomas password`.
+  - **Expected:** The top bar's right end shows `Tomas Reed`.
+  - **Notes:**
+
+- [ ] `02E7` Select the **Drafts** page in the left-hand menu.
+  - **Expected:**
+    - **To decide** is chosen beside the page's title.
+    - Eight rows are shown, each with a tick box and **Made by** "Priya Lund as Product Manager":
+      - `Fictional Ferry Co-op`, `Fictional Lighthouse Trust` and `Fictional Pier Market`, each with **Type** "Customer"
+      - `Fictional Tide Tables`, `Fictional Lamp Schedule` and `Fictional Gauge Alerts`, each with **Type** "Feature"
+      - "Fictional berths on Customers" and "Depends on on Features", each with **Type** "Column"
+  - **Notes:**
+
+- [ ] `197B` Tick the tick box before **Record** in the table's header.
+  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 8 drafts…**.
+  - **Notes:**
+
+- [ ] `E4CC` Select **Approve 8 drafts…** at the right of the page's heading.
+  - **Expected:** A dialog titled "Approve 8 drafts?" opens.
+  - **Notes:**
+
+- [ ] `17FF` Select **Approve** in the dialog.
+  - **Expected:**
+    - A notification says "Approved 8 drafts."
+    - The table reads "No drafts".
+  - **Notes:**
+
+### PLAN-02: The Projects Are Pasted In, and a Refused Row Is Fixed
+
+**Account:** Project Manager, `tomas.reed@fathom.test`, the account PLAN-14 ended with.
+
+**Preconditions:** PLAN-14 done.
+
+- [ ] `BF5C` Select the **Projects** page in the left-hand menu, then the **Projects** tab.
   - **Expected:** In the table, dimmed, it reads "No projects yet", above the empty row.
   - **Notes:**
 
@@ -139,12 +256,12 @@ Run the test cases in order, in about 60 minutes, straight after [Setting Up Fat
     - The **Owner** cell of `Fictional Pier Lights` reads `Odile Brandt`.
     - Each of the three rows has a hollow violet dot in its slot.
     - The count reads "3 projects".
-    - The Private button reads **Private (6)**.
+    - The Private button reads **Private (3)**.
   - **Notes:**
 
 ### PLAN-03: A Column and a Proposal Are Added by Hand
 
-**Account:** Product Manager, `priya.lund@fathom.test`, the same as PLAN-02.
+**Account:** Project Manager, `tomas.reed@fathom.test`, the same as PLAN-02.
 
 **Preconditions:** PLAN-02 done.
 
@@ -152,20 +269,8 @@ Run the test cases in order, in about 60 minutes, straight after [Setting Up Fat
   - **Expected:** In the table, dimmed, it reads "No proposals yet", above the empty row.
   - **Notes:**
 
-- [ ] `6D52` Select **New column**.
-  - **Expected:**
-    - A dialog titled "New column" opens.
-    - **Type** reads "Text".
-  - **Notes:**
-
-- [ ] `BCF6` Type `Region` in **Name**.
-  - **Expected:** **Name** shows what was typed.
-  - **Notes:**
-
-- [ ] `734A` Select **Add column**.
-  - **Expected:**
-    - The dialog closes.
-    - A **Region** column is at the right end of the table, with a hollow violet dot before its name.
+- [ ] `56E2` Run Add a Column, with the name `Region` and the type **Text**.
+  - **Expected:** The dialog closes, and the column is empty.
   - **Notes:**
 
 - [ ] `8EC4` Select **New proposal**.
@@ -193,7 +298,7 @@ Run the test cases in order, in about 60 minutes, straight after [Setting Up Fat
 
 ### PLAN-04: A Project Is Given Its Customer and Milestones
 
-**Account:** Product Manager, `priya.lund@fathom.test`, the same as PLAN-03.
+**Account:** Project Manager, `tomas.reed@fathom.test`, the same as PLAN-03.
 
 **Preconditions:** PLAN-03 done.
 
@@ -255,9 +360,9 @@ Run the test cases in order, in about 60 minutes, straight after [Setting Up Fat
 
 **Afterwards:** Select the **×** at the top right of the side panel.
 
-### PLAN-05: Columns Are Added to Projects, Customers and Milestones
+### PLAN-05: Columns Are Added to Projects and Milestones
 
-**Account:** Product Manager, `priya.lund@fathom.test`, the same as PLAN-04.
+**Account:** Project Manager, `tomas.reed@fathom.test`, the same as PLAN-04.
 
 **Preconditions:** PLAN-04 done. **Projects** page open on the **Projects** tab.
 
@@ -269,18 +374,6 @@ Run the test cases in order, in about 60 minutes, straight after [Setting Up Fat
   - **Expected:**
     - The cell reads "40 h", with no dot before it.
     - The row keeps its hollow violet dot in its slot.
-  - **Notes:**
-
-- [ ] `3EC4` Select the **Customers** tab.
-  - **Expected:** The table lists the three customers.
-  - **Notes:**
-
-- [ ] `2FB7` Run Add a Column, with the name `Fictional berths` and the type **Number**.
-  - **Expected:** The dialog closes, and the column's cells are empty.
-  - **Notes:**
-
-- [ ] `73A3` Select the `Fictional berths` cell of `Fictional Ferry Co-op`, type `12`, and press Enter.
-  - **Expected:** The cell reads "12", with no dot before it.
   - **Notes:**
 
 - [ ] `0F90` Select the **Milestones** tab.
@@ -295,89 +388,35 @@ Run the test cases in order, in about 60 minutes, straight after [Setting Up Fat
   - **Expected:** Its box is ticked, with no dot before it.
   - **Notes:**
 
-### PLAN-06: The Features Are Pasted In
+### PLAN-07: Each Feature Is Planned for a Cycle
 
-**Account:** Product Manager, `priya.lund@fathom.test`, the same as PLAN-05.
+**Account:** Project Manager, `tomas.reed@fathom.test`, the same as PLAN-05.
 
 **Preconditions:** PLAN-05 done.
 
-- [ ] `A318` Select the **Features** page in the left-hand menu.
-  - **Expected:**
-    - In the table, dimmed, it reads "No features yet", above the empty row.
-    - The count above it reads "0 features".
+- [ ] `7734` Select the **Features** page in the left-hand menu.
+  - **Expected:** The three features are listed, with no dots.
   - **Notes:**
-
-- [ ] `315E` Copy the rows of `features.tsv`.
-  - **Expected:** Three lines are selected in the text editor, from `Fictional Tide Tables` to `Fictional Gauge Alerts`.
-  - **Notes:**
-
-- [ ] `F01F` In Fathom, select the **Name** cell of the empty row.
-  - **Expected:** The cell has a blue outline.
-  - **Notes:**
-
-- [ ] `C373` Paste.
-  - **Expected:**
-    - Three rows are added, each with its description and a hollow violet dot in its slot.
-    - **Status** reads "Planned" for `Fictional Tide Tables` and `Fictional Gauge Alerts`, and "Possible" for `Fictional Lamp Schedule`.
-    - The **Feature team** cell of each "Planned" feature shows **No feature team** in red.
-    - The count reads "3 features".
-  - **Notes:**
-
-### PLAN-07: Each Feature Is Planned and One Is Estimated
-
-**Account:** Product Manager, `priya.lund@fathom.test`, the same as PLAN-06.
-
-**Preconditions:** PLAN-06 done. **Features** page open.
 
 - [ ] `A748` Select the **Target cycle** cell of `Fictional Tide Tables`, press Enter, and choose next year's first cycle, such as **Fictional Mainline: 27.1**.
   - **Expected:**
-    - The cell reads the cycle chosen.
+    - The cell reads the cycle chosen, with a hollow violet dot before it.
     - **Release** reads "Fictional Mainline: Not released yet".
   - **Notes:**
 
-- [ ] `B7D5` Select the **Needed by** cell of `Fictional Tide Tables`, type March of next year, such as `202703`, and press Enter.
-  - **Expected:** The cell reads that month, such as "Mar 2027".
-  - **Notes:**
-
-- [ ] `D2FA` Select the **Effort** cell of `Fictional Tide Tables`, type `400`, and press Enter.
-  - **Expected:** The cell reads "400 h", with no dot before it.
-  - **Notes:**
-
 - [ ] `74BE` Select the **Target cycle** cell of `Fictional Lamp Schedule`, press Enter, and choose next year's second cycle, such as **Fictional Mainline: 27.2**.
-  - **Expected:** The cell reads the cycle chosen.
+  - **Expected:** The cell reads the cycle chosen, with a hollow violet dot before it.
   - **Notes:**
 
 - [ ] `73F0` Select the **Target cycle** cell of `Fictional Gauge Alerts`, press Enter, and choose next year's first cycle, such as **Fictional Mainline: 27.1**.
-  - **Expected:** The cell reads the cycle chosen.
+  - **Expected:** The cell reads the cycle chosen, with a hollow violet dot before it.
   - **Notes:**
 
-### PLAN-08: The Features Get a Column and Are Tied to a Project and the Proposal
+### PLAN-08: The Features Are Tied to a Project and the Proposal
 
-**Account:** Product Manager, `priya.lund@fathom.test`, the same as PLAN-07.
+**Account:** Project Manager, `tomas.reed@fathom.test`, the same as PLAN-07.
 
-**Preconditions:** PLAN-07 done. **Features** page open.
-
-- [ ] `BA95` Select **New column**.
-  - **Expected:**
-    - A dialog titled "New column" opens.
-    - **Type** reads "Text".
-  - **Notes:**
-
-- [ ] `AB4F` Type `Depends on` in **Name**.
-  - **Expected:** **Name** shows what was typed.
-  - **Notes:**
-
-- [ ] `2B2B` Choose **Record** in **Type**.
-  - **Expected:**
-    - **Table** follows **Type**, reading **Features**.
-    - **Several records** follows it, unticked.
-  - **Notes:**
-
-- [ ] `404F` Select **Add column**.
-  - **Expected:**
-    - The dialog closes.
-    - A **Depends on** column is at the right end of the table, with a hollow violet dot before its name.
-  - **Notes:**
+**Preconditions:** PLAN-07 done.
 
 - [ ] `3C39` Select the **Projects** page in the left-hand menu, then the **Projects** tab.
   - **Expected:** The **Projects** tab lists `Fictional Lamp Room`, `Fictional Tide Gauge` and `Fictional Pier Lights`.
@@ -425,7 +464,7 @@ Run the test cases in order, in about 60 minutes, straight after [Setting Up Fat
 
 ### PLAN-09: An Activity Is Added to a Project
 
-**Account:** Product Manager, `priya.lund@fathom.test`, the same as PLAN-08.
+**Account:** Project Manager, `tomas.reed@fathom.test`, the same as PLAN-08.
 
 **Preconditions:** PLAN-08 done.
 
@@ -453,7 +492,7 @@ Run the test cases in order, in about 60 minutes, straight after [Setting Up Fat
 
 ### PLAN-10: A Release Is Made, With a Note
 
-**Account:** Product Manager, `priya.lund@fathom.test`, the same as PLAN-09.
+**Account:** Project Manager, `tomas.reed@fathom.test`, the same as PLAN-09.
 
 **Preconditions:** PLAN-09 done.
 
@@ -501,9 +540,11 @@ Run the test cases in order, in about 60 minutes, straight after [Setting Up Fat
     - The **Note** row in the release's details reads `Fictional tide tables for every harbour`.
   - **Notes:**
 
+**Afterwards:** Select the **×** at the top right of the side panel.
+
 ### PLAN-11: Columns Are Added to Releases and Schedules
 
-**Account:** Product Manager, `priya.lund@fathom.test`, the same as PLAN-10.
+**Account:** Project Manager, `tomas.reed@fathom.test`, the same as PLAN-10.
 
 **Preconditions:** PLAN-10 done. **Releases** page open on the **Releases** tab.
 
@@ -544,7 +585,7 @@ Run the test cases in order, in about 60 minutes, straight after [Setting Up Fat
 
 ### PLAN-12: The Plan Is Submitted, and a Later Change Isn't
 
-**Account:** Product Manager, `priya.lund@fathom.test`, the same as PLAN-11.
+**Account:** Project Manager, `tomas.reed@fathom.test`, the same as PLAN-11.
 
 **Preconditions:** PLAN-11 done.
 
@@ -559,7 +600,7 @@ Run the test cases in order, in about 60 minutes, straight after [Setting Up Fat
   - **Notes:**
 
 - [ ] `CBCB` Run Submit.
-  - **Expected:** The Private button, which read **Private (22)**, is gone.
+  - **Expected:** The Private button, which read **Private (17)**, is gone.
   - **Notes:**
 
 - [ ] `E108` Select the **Projects** page in the left-hand menu, then the **Projects** tab.
