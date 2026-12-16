@@ -26,7 +26,6 @@ import { typeHolding } from "./column-types.ts";
 import { soleOwners, valueOwnersOf } from "./values.ts";
 import { asSeenBy, ownFieldsSeen, publishedFieldsSeen } from "./drafts.ts";
 
-// The refusal of an ID a person or planned hire already has, shown under the ID it refuses.
 export const duplicateEmployeeId = "Someone already has that ID";
 
 // The IDs asked for that another row of the ID column already has, ignoring letter case: a person's

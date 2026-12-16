@@ -128,7 +128,11 @@ export function NewRecordPanel<Rec extends GridRecord, Change, Request>({
   onCancel: () => void;
   children: ReactNode;
 }) {
-  useFocusOnOpen(firstTypedInto(shown));
+  // React runs effects twice in development, so focusing the first field too would leave the refused
+  // one, clearing its reason.
+  useFocusOnOpen(
+    refusedAtOpen === undefined ? firstTypedInto(shown) : undefined,
+  );
   // Whether the form is still shown, since the server may answer after it was closed or replaced.
   const stillShown = useRef(false);
   useEffect(() => {
