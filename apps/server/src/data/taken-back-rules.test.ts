@@ -11,6 +11,8 @@ import {
 
 const day = "2019-03-01";
 
+const removed = { action: "deleted" } as const;
+
 const change = (
   id: number,
   oldValue: unknown,
@@ -20,6 +22,7 @@ const change = (
   id,
   recordType: "person",
   recordId: "kai",
+  action: "changed",
   field: "startDate",
   oldValue,
   newValue,
@@ -32,6 +35,10 @@ const change = (
 
 const yes = () => true;
 const no = () => false;
+const submitted = new Map([
+  ["person kai", {}],
+  ["person mo", {}],
+]);
 
 describe("the private changes taken back before submitting", () => {
   it.each<[string, SubmittedChange[], number[], boolean]>([
@@ -96,13 +103,47 @@ describe("the private changes taken back before submitting", () => {
       true,
     ],
     [
+      "hold every field's before the record's removal, which stands whole",
+      [
+        change(1, "a", "b"),
+        change(2, null, day, { field: "endDate" }),
+        change(3, "c", null, { field: "name" }),
+        change(4, "b", null, removed),
+        change(5, day, null, { ...removed, field: "endDate" }),
+      ],
+      [1, 2, 3],
+      true,
+    ],
+    [
+      "leave out a value a removal took, once the removal is undone",
+      [
+        change(1, "a", "b"),
+        change(2, "b", null, removed),
+        change(3, null, "b", { action: "created" }),
+      ],
+      [2, 3],
+      true,
+    ],
+    [
+      "hold a removal undone before the record was removed again",
+      [
+        change(1, "a", null, removed),
+        change(2, null, "a", { action: "created" }),
+        change(3, "a", null, removed),
+      ],
+      [1, 2],
+      true,
+    ],
+    [
       "leave out a change saved live, whatever its record",
       [change(1, null, day, { draft: false, held: false })],
       [],
       true,
     ],
   ])("%s", (_, made, taken, changesField) => {
-    expect([...takenBackAmong(made, yes, () => changesField)]).toEqual(taken);
+    expect([...takenBackAmong(made, submitted, () => changesField)]).toEqual(
+      taken,
+    );
   });
 
   it("hold every change to a record not submitted", () => {
@@ -110,18 +151,18 @@ describe("the private changes taken back before submitting", () => {
       change(1, null, day),
       change(2, null, day, { recordId: "mo" }),
     ];
-    const submitted = (record: string) => record === "person mo";
-    expect([...takenBackAmong(made, submitted, yes)]).toEqual([1]);
+    const onlyMo = new Map([["person mo", {}]]);
+    expect([...takenBackAmong(made, onlyMo, yes)]).toEqual([1]);
   });
 
   it("hold a value changed to the one someone else gave meanwhile", () => {
     const made = [change(1, null, day), change(2, day, "theirs")];
-    expect([...takenBackAmong(made, yes, no)]).toEqual([1, 2]);
+    expect([...takenBackAmong(made, submitted, no)]).toEqual([1, 2]);
   });
 
   it("leave out the last, where setting back changes what someone else gave meanwhile", () => {
     const made = [change(1, null, day), change(2, day, null)];
-    expect([...takenBackAmong(made, yes, yes)]).toEqual([1]);
+    expect([...takenBackAmong(made, submitted, yes)]).toEqual([1]);
   });
 });
 

@@ -3,7 +3,7 @@
 // Which of a user's private changes they took back before submitting, so nobody else ever sees them,
 // from facts the history read gives. Pure.
 
-import { sameValue, type StoredChange } from "./changes.ts";
+import { type Change, sameValue, type StoredChange } from "./changes.ts";
 import { changeKey } from "./unpublished-uses.ts";
 
 // A private change in a change set whose records are being submitted.
@@ -11,6 +11,7 @@ export interface SubmittedChange {
   id: number;
   recordType: string;
   recordId: string;
+  action: Change["action"];
   field: string;
   oldValue: unknown;
   newValue: unknown;
@@ -51,35 +52,56 @@ function standingInField(
   return standing.length === 0 ? made.slice(-1) : standing;
 }
 
-// The identifiers of the changes taken back, of those given in the order made, where submitted says
-// whether a record is submitted now, and changesField whether that changes the field for everyone.
-// A value replaced by another before submitting isn't taken back.
-export function takenBackAmong(
+// The changes to one record that stand. Removing it leaves only its removal, as no value it held is
+// submitted.
+function standingInRecord(
   made: readonly SubmittedChange[],
-  submitted: (record: string) => boolean,
-  changesField: (record: string, field: string) => boolean,
+  changesField: (field: string) => boolean,
+): readonly SubmittedChange[] {
+  const removal = made.slice(
+    made.findLastIndex(({ action }) => action !== "deleted") + 1,
+  );
+  if (removal.length > 0) return removal;
+  const byField = new Map<string, SubmittedChange[]>();
+  for (const change of made) {
+    const ofField = byField.get(change.field) ?? [];
+    ofField.push(change);
+    byField.set(change.field, ofField);
+  }
+  return [...byField].flatMap(([field, ofField]) =>
+    standingInField(ofField, () => changesField(field)),
+  );
+}
+
+// The identifiers of the changes taken back, of those given in the order made, where submitted holds
+// what is submitted now, by record, and changesField says whether that changes the field for
+// everyone. A value replaced by another before submitting isn't taken back.
+export function takenBackAmong<Submitted extends object>(
+  made: readonly SubmittedChange[],
+  submitted: ReadonlyMap<string, Submitted>,
+  changesField: (submitted: Submitted, field: string) => boolean,
 ): Set<number> {
   const taken = new Set(made.filter(({ draft }) => draft).map(({ id }) => id));
   const discards: SubmittedChange[] = [];
-  const fields = new Map<string, Map<string, SubmittedChange[]>>();
+  const records = new Map<
+    string,
+    { going: Submitted; ofRecord: SubmittedChange[] }
+  >();
   for (const change of made) {
     const record = changeKey(change);
-    if (!change.draft || !change.held || change.givenUp || !submitted(record)) {
-      continue;
-    }
+    const going = submitted.get(record);
+    if (!change.draft || !change.held || change.givenUp || !going) continue;
     if (change.discards) {
-      fields.delete(record);
+      records.delete(record);
       discards.push(change);
       continue;
     }
-    const ofRecord = fields.get(record) ?? new Map<string, SubmittedChange[]>();
-    ofRecord.set(change.field, [...(ofRecord.get(change.field) ?? []), change]);
-    fields.set(record, ofRecord);
+    const ofRecord: SubmittedChange[] = records.get(record)?.ofRecord ?? [];
+    ofRecord.push(change);
+    records.set(record, { going, ofRecord });
   }
-  const standing = [...fields].flatMap(([record, ofRecord]) =>
-    [...ofRecord].flatMap(([field, ofField]) =>
-      standingInField(ofField, () => changesField(record, field)),
-    ),
+  const standing = [...records.values()].flatMap(({ going, ofRecord }) =>
+    standingInRecord(ofRecord, (field) => changesField(going, field)),
   );
   for (const { id } of [...discards, ...standing]) taken.delete(id);
   return taken;

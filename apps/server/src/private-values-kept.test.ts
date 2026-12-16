@@ -141,6 +141,23 @@ describe("a private value taken back without being submitted", () => {
     expect(await shows(approver, day)).toBe(false);
   });
 
+  it("stays private once its record is removed, as the removal is submitted", async () => {
+    const [id] = (await livePeople(1)) as [string];
+    const was = String((await personOf(approver, id))?.preferredName);
+    const day = privateDay();
+    await change(alice, id, { startDate: day });
+    const name = await rename(alice, id);
+    await saved(alice, "DELETE", `/api/people/${id}`);
+    await publish(alice);
+
+    expect.soft(await shows(approver, day)).toBe(false);
+    expect.soft(await shows(approver, name)).toBe(false);
+    expect((await history(approver))[0]?.records).toEqual([
+      expect.objectContaining({ action: "deleted", name: was }),
+    ]);
+    expect(await shows(alice, name)).toBe(true);
+  });
+
   it("stays private though saved with a value submitted, its maker seeing each step once", async () => {
     const [id] = (await livePeople(1)) as [string];
     const day = privateDay();

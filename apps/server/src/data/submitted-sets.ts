@@ -53,24 +53,18 @@ const readHoldingSets = (transaction: Transaction, userId: string) =>
     .orderBy(...madeInOrder);
 
 // Whether submitting a user's private change, as the versions given make it, changes a field for
-// everyone, worked out once for each record asked about.
-function changedForEveryone(
-  actor: Actor,
-  { versions, rows }: { versions: Versions; rows: readonly Row[] },
-) {
-  const byKey = new Map(rows.map((row) => [changeKey(row), row]));
-  const changed = new Map<string, ReadonlySet<string>>();
-  return (record: string, field: string): boolean => {
-    const row = byKey.get(record);
-    if (row === undefined) return false;
+// everyone, worked out once for each private change asked about.
+function changedForEveryone(actor: Actor, versions: Versions) {
+  const changed = new Map<Row, ReadonlySet<string>>();
+  return (row: Row, field: string): boolean => {
     const fields =
-      changed.get(record) ??
+      changed.get(row) ??
       new Set(
         takingBack(versions, row, actor.dataClasses).map(
           (change) => change.field,
         ),
       );
-    changed.set(record, fields);
+    changed.set(row, fields);
     return fields.has(field);
   };
 }
@@ -97,7 +91,6 @@ export async function partSubmitted(
       .map(({ change }) => change.changeSetId),
   );
   const closing = read.filter(({ change }) => !waiting.has(change.changeSetId));
-  const publishing = new Set(submitted.rows.map(changeKey));
   const taken = takenBackAmong(
     closing.map(({ change, kind, held, givenUp }) => ({
       ...change,
@@ -105,8 +98,8 @@ export async function partSubmitted(
       givenUp,
       discards: rulesOf(kind).resetsMakers && !change.keepsDraft,
     })),
-    (record) => publishing.has(record),
-    changedForEveryone(actor, submitted),
+    new Map(submitted.rows.map((row) => [changeKey(row), row])),
+    changedForEveryone(actor, submitted.versions),
   );
   const sets = new Map<string, { set: PartedSet; saved: StoredChange[] }>();
   for (const { change, kind, roleId, undoes } of closing) {
