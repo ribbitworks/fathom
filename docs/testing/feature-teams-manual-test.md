@@ -103,7 +103,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - The details of 'Lorenza Thiel' open beside the chart.
     - The **Details** section's **Feature teams** row names 'Payments core'.
     - The **Reporting** section's rows read **Team name** and **Direct reports**.
-    - A **Feature teams** section, after **Reporting**, has one row, **Leads**, reading 'Search and discovery'.
+    - A **Feature teams** section, after **Reporting**, has one row, **Leads**, reading 'Search and discovery' after a yellow dot.
   - **Notes:**
 
 - [ ] `D54D` Select 'Search and discovery' in the **Leads** row.

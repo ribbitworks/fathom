@@ -224,6 +224,17 @@ describe("a draft's mark on screen", () => {
     expect(screen.getByText(", rejected")).toBeDefined();
   });
 
+  it("reads aloud the day a part changes", () => {
+    renderIn(
+      "both",
+      <DraftedPartItem draft={waiting} part="added" from="Dec 1, 2026">
+        Fictional Team
+      </DraftedPartItem>,
+    );
+    expect(screen.getByText(", added")).toBeDefined();
+    expect(screen.getByText(", from Dec 1, 2026")).toBeDefined();
+  });
+
   it("strikes through a part a shown draft takes away, but not live only", () => {
     const item = (
       <DraftedPartItem draft={waiting} part="removed">
