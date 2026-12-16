@@ -19,7 +19,7 @@ import {
   peopleHolding,
   personWith,
 } from "./test-people-columns.tsx";
-import { panelFrame } from "./side-panel.tsx";
+import { panelFrame } from "./panel-frame.ts";
 import { openAt, s1, savedAs, u1 } from "./test-people-page.tsx";
 import { background, onNarrowScreen, positions } from "./test-support.tsx";
 

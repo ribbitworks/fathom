@@ -43,7 +43,7 @@ import { PanelMoreMenu } from "./panel-menu.tsx";
 import { useRemovalQuestion } from "./removal-question.tsx";
 import { actionsFor } from "./row-controls.tsx";
 import { usePageSaves } from "./saves-settled.ts";
-import { panelFrame } from "./side-panel.tsx";
+import { panelFrame } from "./panel-frame.ts";
 import { tipAttribute } from "./table-tips.tsx";
 import type { CellValue } from "./table-view.ts";
 import { removingColour } from "./theme.ts";

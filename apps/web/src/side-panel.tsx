@@ -33,6 +33,7 @@ import {
   shareStyle,
   stackShares,
 } from "./height-share-edge.tsx";
+import { frameMark } from "./panel-frame.ts";
 import { ResizeEdge } from "./resize-edge.tsx";
 import classes from "./side-panel.module.css";
 
@@ -589,23 +590,6 @@ const hasOpenDropdown = (target: EventTarget) =>
 // Marks what holds rows with pencils, such as a side panel, so the pointer over it shows the pencil
 // of the row pointed at alone.
 export const pencilsArea = { "data-pencils": "" } as const;
-
-// Marks a side panel's frame, for what inside it follows the panel's size.
-const frameMark = "data-panel-frame";
-export const panelFrame = `[${frameMark}]`;
-
-// Where focus goes when a control in a side panel is gone: the panel's title while the panel is
-// open, or else what is found otherwise, as for a control outside any panel.
-export function panelTitleOr(
-  control: HTMLElement | undefined,
-  otherwise: () => HTMLElement | null,
-): () => HTMLElement | null {
-  const panel = control?.closest(panelFrame);
-  return () =>
-    panel?.isConnected === true
-      ? document.getElementById(panel.getAttribute("aria-labelledby") ?? "")
-      : otherwise();
-}
 
 // A side panel's frame: its title, with any controls for the whole record beside it and a line
 // under it, a close button unless it closes only by its own buttons, what it holds, scrolling, and

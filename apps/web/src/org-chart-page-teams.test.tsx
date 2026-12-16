@@ -212,6 +212,34 @@ describe("the org chart", () => {
     expect(document.activeElement).toBe(teams);
   });
 
+  it("leaves focus alone once the person has closed a name being saved", async () => {
+    let answer: (response: Response) => void = () => undefined;
+    openAsEditor({
+      "PATCH /api/people/p2": () =>
+        new Promise<Response>((resolve) => {
+          answer = resolve;
+        }),
+    });
+    const rename = await screen.findByRole("button", {
+      name: "Rename Fictional team",
+    });
+    await userEvent.click(rename);
+    const field = await screen.findByRole("textbox", { name: "Team name" });
+    await userEvent.clear(field);
+    await userEvent.type(field, "Harbour Crew{Enter}");
+    await userEvent.click(document.body);
+    await waitFor(() => {
+      expect(screen.queryByRole("textbox", { name: "Team name" })).toBeNull();
+    });
+    answer(
+      Response.json({ changeSetId: "00000000-0000-4000-8000-000000000002" }),
+    );
+    await screen.findByText(
+      "Draft saved. The team's name becomes Harbour Crew once approved.",
+    );
+    expect(document.activeElement).not.toBe(rename);
+  });
+
   it("lists every manager's team in the Teams panel, where an unnamed one can be named", async () => {
     serverAnswers({
       "GET /api/session": () =>

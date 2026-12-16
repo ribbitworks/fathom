@@ -3,6 +3,8 @@
 // Moves focus to a control once the page has drawn it, so focus is never left on something that has
 // gone, and scrolls just enough to show it.
 
+import { openPanelOf } from "./panel-frame.ts";
+
 // How many frames to wait for the control, which a change made through the address, such as
 // opening a panel, may draw a little after the change itself.
 const framesToWait = 10;
@@ -199,10 +201,12 @@ export function focusOrigin(): () => HTMLElement | undefined {
       document.querySelector<HTMLElement>(`[aria-controls="${menu.id}"]`)) ??
     active;
   const name = opener.getAttribute("aria-label") ?? "";
+  // The row's ⋯ has the same name as its details panel's, so only the panel's is looked for there.
+  const openPanel = openPanelOf(opener);
   return () =>
     opener.isConnected
       ? opener
-      : (document.querySelector<HTMLElement>(
+      : ((openPanel() ?? document).querySelector<HTMLElement>(
           `[aria-label="${CSS.escape(name)}"]`,
         ) ?? undefined);
 }

@@ -48,7 +48,7 @@ interface Asked {
   // once or only once the discard is saved.
   after?: "kept" | "redrawn" | "gone" | "goneOnceSaved";
   // Where the menu that asked moves focus itself, told whether the draft was discarded.
-  moves?: (discarded: boolean) => void;
+  moves?: (discarded: boolean) => boolean;
   // Whether it is asked from a button of its own rather than an item in the ⋯'s menu.
   fromButton?: boolean;
   // Whether the ⋯ is in a side panel, which stays open.
@@ -266,7 +266,7 @@ describe("asking before a submitted draft is discarded", () => {
   });
 
   it("leaves focus to the menu that asked, telling it whether the draft was discarded", async () => {
-    const moves = vi.fn();
+    const moves = vi.fn(() => true);
     renderAsking({ moves });
     await chooseDiscard();
     await question();
@@ -279,6 +279,24 @@ describe("asking before a submitted draft is discarded", () => {
     expect(moves).toHaveBeenLastCalledWith(true);
   });
 
+  it.each([
+    ["asked first", {}],
+    ["discarded privately", { unpublished: true }],
+  ])(
+    "puts focus back itself where the menu that asked moves none, %s",
+    async (_, asked: Asked) => {
+      renderAsking({ ...asked, moves: () => false });
+      await chooseDiscard();
+      if (asked.unpublished !== true) {
+        await question();
+        await answer("Discard");
+      }
+      await waitFor(() => {
+        expect(focused()).toBe("Actions for Fictional Row");
+      });
+    },
+  );
+
   it("asks before discarding a private change over a submitted draft, which goes too", async () => {
     const onDiscard = renderAsking({ unpublished: true, shared: true });
     await chooseDiscard();
@@ -287,7 +305,7 @@ describe("asking before a submitted draft is discarded", () => {
   });
 
   it("discards a private change at once, without asking", async () => {
-    const moves = vi.fn();
+    const moves = vi.fn(() => true);
     const onDiscard = renderAsking({ unpublished: true, moves });
     await chooseDiscard();
     expect(onDiscard).toHaveBeenCalledOnce();

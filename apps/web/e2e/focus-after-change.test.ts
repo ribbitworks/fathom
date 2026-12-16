@@ -225,3 +225,92 @@ test("keeps focus on a team's name on its card once renamed", async ({
     onCard.getByRole("button", { name: `Rename ${name}` }),
   ).toBeFocused();
 });
+
+test("focuses a feature team's details once it is opened", async ({ page }) => {
+  // Given the Feature teams menu
+  await page.goto("/org-chart?teams=feature");
+  await page
+    .getByRole("button", { name: "Feature teams", exact: true })
+    .click();
+
+  // When a team is chosen
+  await page.getByRole("menuitem", { name: "Identity" }).click();
+
+  // Then its details take focus
+  await expect(
+    page.getByRole("heading", { name: "Identity", exact: true }),
+  ).toBeFocused();
+});
+
+test.describe("as the Product Manager", () => {
+  test.use({ storageState: signedInAs("productManager") });
+
+  for (const submitted of [false, true]) {
+    const which = submitted ? "submitted" : "private";
+
+    test(`keeps focus in a cycle's details once its release's ${which} draft is discarded`, async ({
+      page,
+    }) => {
+      // Given a release renamed, shown on its cycle
+      const { streams } = (await send(page, "GET", "/api/release-streams"))
+        .body as {
+        streams: {
+          id: string;
+          releases: {
+            id: string;
+            name: string;
+            firstCycle: string;
+            lastCycle: string;
+          }[];
+        }[];
+      };
+      const stream = streams.find(({ releases }) =>
+        releases.some(({ name }) => name === "Lantern 2"),
+      );
+      const release = stream?.releases.find(({ name }) => name === "Lantern 2");
+      if (stream === undefined || release === undefined)
+        throw new Error("No release is named Lantern 2");
+      const name = `Lantern ${Date.now().toString(36)}`;
+      await ok(
+        send(
+          page,
+          "PUT",
+          `/api/release-streams/${stream.id}/releases/${release.id}`,
+          {
+            name,
+            firstCycle: release.firstCycle,
+            lastCycle: release.lastCycle,
+          },
+        ),
+      );
+      try {
+        if (submitted) await submit(page, draftKey("release", release.id));
+        await page.goto("/releases?tab=cycles");
+        const row = page.getByRole("row").filter({ hasText: name }).first();
+        await row.hover();
+        await row
+          .getByRole("button", { name: /^Show details of/u })
+          .first()
+          .click();
+        const panel = page.locator("[data-panel-frame]");
+
+        // When the draft is discarded from the ⋯ in the cycle's details
+        const more = panel.getByRole("button", { name: /^Actions for/u });
+        await more.click();
+        await discard(
+          page,
+          page.getByRole("menuitem", { name: /^Discard/u }),
+          submitted,
+        );
+
+        // Then the ⋯ goes, and focus is on the details' title
+        await expect(more).toHaveCount(0);
+        await expect(
+          panel.getByRole("heading", { level: 2 }).first(),
+        ).toBeFocused();
+      } finally {
+        await send(page, "DELETE", `/api/records/release/${release.id}/draft`);
+      }
+    });
+  }
+});
