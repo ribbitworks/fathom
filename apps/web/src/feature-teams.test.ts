@@ -17,6 +17,7 @@ import {
   teamHireWords,
   teamPersonNamer,
   teamPersonOf,
+  teamsLedBy,
 } from "./feature-teams.ts";
 
 const person = (id: string, preferredName: string): OrgChartPerson => ({
@@ -107,6 +108,114 @@ describe("a feature team as it is live", () => {
       "Fictional Harbour",
       "lead",
       ["lead", "m1"],
+    ]);
+  });
+});
+
+describe("the teams someone leads", () => {
+  const ledBy = (one: FeatureTeam, show: "both" | "drafts" | "live") =>
+    teamsLedBy([one], "lead", show, "2026-11-01").map(
+      ({ team: { name }, part, from }) => ({ name, part, from }),
+    );
+  const unmarked = {
+    name: "Fictional Harbour",
+    part: undefined,
+    from: undefined,
+  };
+  const added = { ...unmarked, part: "added" };
+  const removed = { ...unmarked, part: "removed" };
+  const renamed = { ...unmarked, part: "changed" };
+  const draftedIn = (fields: Parameters<typeof draft>[0] = {}) =>
+    team({
+      draft: draft({
+        changed: ["leadId"],
+        live: { leadId: "m1" },
+        leadDay: "2026-11-01",
+        ...fields,
+      }),
+    });
+  const draftedOut = (fields: Parameters<typeof draft>[0] = {}) =>
+    team({
+      leadId: "m1",
+      draft: draft({
+        changed: ["leadId"],
+        live: { leadId: "lead" },
+        leadDay: "2026-11-01",
+        ...fields,
+      }),
+    });
+  const rejected = { state: "rejected" as const };
+
+  it.each([
+    [
+      "one they aren't a member of",
+      team({ members: ["m1"] }),
+      [unmarked],
+      [unmarked],
+      [unmarked],
+    ],
+    ["no team another leads", team({ leadId: "m1" }), [], [], []],
+    ["one a draft makes them lead", draftedIn(), [added], [added], []],
+    [
+      "one a rejected draft makes them lead",
+      draftedIn(rejected),
+      [added],
+      [],
+      [],
+    ],
+    ["one a draft gives another lead", draftedOut(), [removed], [], [removed]],
+    [
+      "one a rejected draft gives another lead",
+      draftedOut(rejected),
+      [removed],
+      [unmarked],
+      [removed],
+    ],
+    [
+      "one a draft adds",
+      team({ draft: draft({ action: "created" }) }),
+      [added],
+      [added],
+      [],
+    ],
+    [
+      "one a draft removes",
+      team({ draft: draft({ action: "deleted" }) }),
+      [removed],
+      [removed],
+      [removed],
+    ],
+    [
+      "one a draft renames, named as each view shows it",
+      team({
+        name: "Fictional Pier",
+        draft: draft({
+          changed: ["name"],
+          live: { name: "Fictional Harbour" },
+        }),
+      }),
+      [{ ...renamed, name: "Fictional Pier" }],
+      [{ ...renamed, name: "Fictional Pier" }],
+      [renamed],
+    ],
+    [
+      "one a draft gives only another colour, unmarked",
+      team({ draft: draft({ changed: ["colour"], live: {} }) }),
+      [unmarked],
+      [unmarked],
+      [unmarked],
+    ],
+  ])("lists %s", (_, one, both, drafts, live) => {
+    expect([
+      ledBy(one, "both"),
+      ledBy(one, "drafts"),
+      ledBy(one, "live"),
+    ]).toEqual([both, drafts, live]);
+  });
+
+  it("says when a drafted change of lead takes effect, on another day than the one shown", () => {
+    expect(ledBy(draftedIn({ leadDay: "2026-12-01" }), "both")).toEqual([
+      { ...added, from: "Dec 1, 2026" },
     ]);
   });
 });

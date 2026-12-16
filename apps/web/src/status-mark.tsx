@@ -367,10 +367,11 @@ export function DraftedItem({
               held,
             ),
           ]
-        : // A part says what the draft does to it before this, and only whether it was rejected here.
-          shown.state === "rejected"
-          ? ["rejected"]
-          : []),
+        : // A part already says what the draft does to it.
+          [
+            ...(shown.state === "rejected" ? ["rejected"] : []),
+            ...(from === undefined ? [] : [`from ${from}`]),
+          ]),
     ...(live && draft !== undefined ? [liveWaitingWords(draft)] : []),
     ...(ownUnpublished === undefined ? [] : [ownUnpublished]),
   ];

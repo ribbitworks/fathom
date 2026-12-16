@@ -32,7 +32,8 @@ import {
   type FillerWords,
 } from "./org-chart.ts";
 import { today } from "./today.ts";
-import { besideLive } from "./status-mark.tsx";
+import { takenBackIn } from "./draft-marks.ts";
+import { besideLive, type DraftedPart } from "./status-mark.tsx";
 
 // The teams on a day, today unless another is given, with drafts for those who see them.
 export const featureTeamsQueryOn = dayQuery(
@@ -206,6 +207,57 @@ export const takesEffect = (
   draft: FeatureTeamDraft,
   shown: string,
 ): string | undefined => dayUnlessShown(draftedDay(draft), shown);
+
+export interface LedTeam {
+  team: FeatureTeam;
+  // What the team's draft does to their lead of it, or that it renames the team, and from when a
+  // change of lead takes effect, where that isn't the day shown.
+  part: DraftedPart | undefined;
+  from: string | undefined;
+}
+
+// The teams someone leads in a Draft view. A lead need not be a member.
+export function teamsLedBy(
+  teams: readonly FeatureTeam[],
+  personId: string,
+  show: Show,
+  shownDay: string,
+): LedTeam[] {
+  return teams.flatMap((team): LedTeam[] => {
+    const { draft } = team;
+    const live = liveTeam(team);
+    const leadsLive = live?.leadId === personId;
+    const leadsDrafted = team.leadId === personId;
+    const takenBack = takenBackIn(draft, show);
+    const shown = show === "live" || takenBack ? live : team;
+    if (
+      shown === undefined ||
+      (shown.leadId !== personId && !(besideLive(show) && leadsLive))
+    ) {
+      return [];
+    }
+    const part =
+      draft === undefined || takenBack
+        ? undefined
+        : !leadsLive
+          ? "added"
+          : !leadsDrafted || draft.action === "deleted"
+            ? "removed"
+            : draft.changed.includes("name")
+              ? "changed"
+              : undefined;
+    return [
+      {
+        team: shown,
+        part,
+        from:
+          draft?.action === "changed" && leadsLive !== leadsDrafted
+            ? takesEffect(draft, shownDay)
+            : undefined,
+      },
+    ];
+  });
+}
 
 // The card id of a person on a team, since someone on two teams has a card under each.
 export const memberCardId = (teamId: string, personId: string) =>

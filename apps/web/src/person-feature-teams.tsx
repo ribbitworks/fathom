@@ -8,9 +8,11 @@ import { Anchor, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ColouredName } from "./colour-swatch.tsx";
-import { featureTeamsQueryOn } from "./feature-teams.ts";
+import { featureTeamsQueryOn, teamsLedBy } from "./feature-teams.ts";
 import classes from "./record-details.module.css";
 import { RecordSection } from "./record-details.tsx";
+import { DraftedPartItem, useDraftView } from "./status-mark.tsx";
+import { today } from "./today.ts";
 
 export function PersonFeatureTeams({
   personId,
@@ -28,14 +30,18 @@ export function PersonFeatureTeams({
   // Unless read, the teams are taken as last read, as for someone being added, who leads none.
   read?: boolean;
 }) {
+  const show = useDraftView();
   const query = useQuery({
     ...featureTeamsQueryOn(shownOn),
     enabled: seesFeatureTeams && read,
     staleTime: freshFor,
   });
   if (!seesFeatureTeams) return null;
-  const led = (query.data?.teams ?? []).filter(
-    ({ leadId, members }) => leadId === personId && members.includes(personId),
+  const led = teamsLedBy(
+    query.data?.teams ?? [],
+    personId,
+    show,
+    shownOn ?? today(),
   );
   const teamLink = (team: FeatureTeam) => (
     <ColouredName colour={team.colour}>
@@ -65,8 +71,12 @@ export function PersonFeatureTeams({
             <Text c="dimmed">None</Text>
           ) : (
             <ul className={classes.reports}>
-              {led.map((team) => (
-                <li key={team.id}>{teamLink(team)}</li>
+              {led.map(({ team, part, from }) => (
+                <li key={team.id}>
+                  <DraftedPartItem draft={team.draft} part={part} from={from}>
+                    {teamLink(team)}
+                  </DraftedPartItem>
+                </li>
               ))}
             </ul>
           )}
