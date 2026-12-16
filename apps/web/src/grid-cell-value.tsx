@@ -14,7 +14,8 @@ import {
   type DraftOf,
   type GridRecord,
 } from "./record-table.ts";
-import { DraftedItem, FilledIn, MarkedItem } from "./status-mark.tsx";
+import { FilledInCell } from "./stand-in-source.tsx";
+import { DraftedItem, MarkedItem } from "./status-mark.tsx";
 import type { CellValue } from "./table-view.ts";
 
 export function CellValueMarks<Rec extends GridRecord, Change>({
@@ -44,7 +45,7 @@ export function CellValueMarks<Rec extends GridRecord, Change>({
   // The value as it is live under the draft that changes it.
   liveValue: (draft: DraftOf<Rec>) => CellValue;
   warning?: { words: string; spoken?: string | undefined } | undefined;
-  standIn?: ReactNode;
+  standIn?: string | undefined;
   // False where the cell shows nothing, such as a column the row's kind has none of.
   shownValue?: boolean;
   // The editor in its place while the cell is edited, with no marks.
@@ -111,9 +112,7 @@ export function CellValueMarks<Rec extends GridRecord, Change>({
                   : cellContent(column, value)}
               </ColouredName>
             ) : (
-              <FilledIn>
-                {(record && column.standInContent?.(record)) ?? standIn}
-              </FilledIn>
+              <FilledInCell column={column} record={record} standIn={standIn} />
             ))}
       </MarkedItem>
     </DraftedItem>

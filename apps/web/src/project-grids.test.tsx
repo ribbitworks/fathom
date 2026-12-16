@@ -16,7 +16,7 @@ import {
 } from "./project-grids.tsx";
 import { planNodes } from "./projects.ts";
 import { usedRecords } from "./record-drafts.ts";
-import { standInInView } from "./record-detail-row.tsx";
+import { standInInView } from "./stand-in-source.tsx";
 import { columnsOf, size, sizes } from "./test-feature-columns.tsx";
 import {
   customer,
@@ -197,7 +197,7 @@ describe("the columns' values", () => {
 
     it("fills an empty one with its features' total, its tip naming each with one", () => {
       expect(effort.standIn?.(named)).toBe("40");
-      expect(effort.standInFrom?.tip(named)).toBe("Fictional Sized 40");
+      expect(effort.standInFrom?.tip?.(named)).toBe("Fictional Sized 40");
     });
 
     it("fills none in where no feature has an effort", () => {

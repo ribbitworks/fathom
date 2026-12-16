@@ -6,7 +6,7 @@
 
 - **Schedules and cycles:** a schedule is a repeating set of cycles of a set length, such as **Platform**'s quarters. Its releases ship the features planned in its cycles. You set them up on [Releases](releases.md).
 - **Target cycle:** the cycle a feature is planned to ship in. **Later** holds the features that don't target a cycle yet.
-- **Start cycle:** the cycle work on a feature starts in. Left empty, it's the **Target cycle**, shown in grey italics.
+- **Start cycle:** the cycle work on a feature starts in. Left empty, it's the **Target cycle**, shown in grey italics. Point at it to see where it comes from; in the details it reads, for example, "Target cycle: Platform: 27.1".
 - **Feature team:** a group that works on features together, whoever its members report to.
 - **Drafts:** every change you make here is a draft. Nobody else sees it until you submit it from **Private** in the top bar. A hollow violet dot marks a change only you see.
 - **Approval:** a draft goes live once someone whose role approves features and releases approves it on the **Drafts** page.

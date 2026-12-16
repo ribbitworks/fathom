@@ -241,6 +241,14 @@ describe("a proposal's Effort", () => {
     expect(effort.textContent.match(/Features:/g)).toHaveLength(1);
   });
 
+  it("reads the features' live total aloud after a drafted typed one as what is live", async () => {
+    await openPage(inDays(), typedOver(null));
+    await screen.findByText("300 PD");
+    expect(effortCell(proposalId).textContent).toContain(
+      ", draft, live Features: 172.5 person-days",
+    );
+  });
+
   it("shows no features' total under a drafted typed one whose live one is typed too", async () => {
     await openPage(inDays(`&open=${proposalId}`), typedOver(1600));
     const effort = await effortRow();

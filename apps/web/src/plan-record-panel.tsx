@@ -59,6 +59,7 @@ import {
 } from "./activity-list.tsx";
 import { ColourMenu, ColourRow } from "./colour-menu.tsx";
 import { ColumnDetails } from "./column-details.tsx";
+import { besideLive } from "./status-mark.tsx";
 import { RecordPanel } from "./record-details.tsx";
 import type { Column, ColumnGroup, RecordTable } from "./record-table.ts";
 import type { NoteOpening } from "./note-editing.tsx";
@@ -252,7 +253,10 @@ export function recordPanel({
               editsCommitments: editsKind("project"),
               editsFeatureTeams,
             }),
-          { recordProblem: featureRecordProblem },
+          {
+            recordProblem: featureRecordProblem,
+            liveColumns: () => featureColumns(choicesAs(choices, true)),
+          },
         ),
       activities: () =>
         shownOf("activity", plan.activities, () =>
@@ -277,7 +281,11 @@ export function recordPanel({
     liveColumns,
   } = found;
   const liveRecord =
-    liveColumns === undefined ? undefined : livePlanRecords([held]).at(0);
+    liveColumns === undefined ||
+    !besideLive(show) ||
+    ownDraft?.action !== "changed"
+      ? undefined
+      : livePlanRecords([held]).at(0);
   const liveShown =
     liveColumns === undefined || liveRecord === undefined
       ? undefined

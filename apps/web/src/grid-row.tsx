@@ -43,6 +43,7 @@ import { CellValueMarks } from "./grid-cell-value.tsx";
 import { offsetsOf } from "./drawn-range.ts";
 import { blockAttribute } from "./rows-in-view.tsx";
 import { RowTick } from "./row-ticks.tsx";
+import { standInSource } from "./stand-in-source.tsx";
 import { besideLive, DraftedItem, FilledIn } from "./status-mark.tsx";
 import { HeldKey } from "./held-context.tsx";
 import { tintsBeside, takesBackAdding } from "./draft-marks.ts";
@@ -473,6 +474,8 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
             const live =
               changes && cellDraft?.action === "changed"
                 ? shown(liveColumn(column), liveOf(cellDraft, column)) ||
+                  (liveRecord &&
+                    standInSource(liveColumn(column), liveRecord)?.words) ||
                   "empty"
                 : undefined;
             return [
