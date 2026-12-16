@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-reviewing-the-plan-manual-test.md", "docs/help/setting-up-fathom.md", "docs/product/roles.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 ---
 
 # Manual Test: Acceptance, Feature Teams
@@ -18,7 +18,7 @@ Verifies that the feature teams are set up as [Setting Up Fathom](../../help/set
 
 ## Test Environment
 
-What [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md) left, run straight after it: Fathom running on its installation, at `https://localhost:10443`, in a browser window at least 1,440 pixels wide, signed in as the Engineering Director, with no draft waiting.
+What [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md) left, run straight after it: Fathom running on its installation, at `https://localhost:10443`, in a browser window at least 1,440 pixels wide, signed in as the Project Manager on the **Drafts** page, with no draft waiting.
 
 ## Test Accounts
 
@@ -45,7 +45,7 @@ Run the test cases in order, in about 15 minutes, straight after [Reviewing the 
 
 ### FTEAM-01: Two Feature Teams Are Recorded From Six Months Ago
 
-**Account:** Workforce Administrator, `ines.harrow@fathom.test`, changed from REVIEW-11 in [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md); the first test case. The first step signs in as this account.
+**Account:** Workforce Administrator, `ines.harrow@fathom.test`, changed from REVIEW-09 in [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md); the first test case. The first step signs in as this account.
 
 **Preconditions:** [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md) run just before.
 
@@ -134,7 +134,7 @@ Run the test cases in order, in about 15 minutes, straight after [Reviewing the 
 
 ### FTEAM-04: The Engineering Director Signs In for the First Time
 
-Covered by [REVIEW-10](acceptance-reviewing-the-plan-manual-test.md#review-10-the-engineering-director-signs-in-and-approves-the-rest) in Reviewing the Plan.
+Covered by [REVIEW-01](acceptance-reviewing-the-plan-manual-test.md#review-01-the-engineering-director-signs-in-and-rejects-the-release-with-a-reason) in Reviewing the Plan.
 
 ### FTEAM-05: The Engineering Director Approves Both Teams
 
