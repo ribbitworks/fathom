@@ -4,7 +4,7 @@
 # only needed to start as root, and with Fathom's first-time setup scripts, licence and notice. Built
 # from the repository root; Dockerfile.dockerignore lists the only files it reads.
 
-FROM postgres:19.0-alpine3.24@sha256:49d9f0e13889c07cc04f112a627f3a8804eaf61a01048f646de94e54eca54a04
+FROM postgres:19.0-alpine3.24@sha256:aa5f1dbf672ed8bedc75f350272ce9614808adb0891aeed17ddcc7178b210cb4
 
 # Changing the date makes the build fetch the latest security fixes instead of reusing a cached layer.
 ARG SECURITY_FIXES_DATE=unset
