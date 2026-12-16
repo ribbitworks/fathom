@@ -1,6 +1,6 @@
 # Fathom: Roles
 
-**Last updated:** 2026-12-14
+**Last updated:** 2026-12-15
 
 What each role can see, change and approve. The [Administration Pages](../design/pages/administration.md#roles) describe the Roles page.
 
@@ -11,10 +11,10 @@ What each role can see, change and approve. The [Administration Pages](../design
 ## Starting Roles
 
 - **Team Member:** Sees the plan and people's General details.
-- **Product Manager:** Edits and approves the plan, features, releases, schedules and estimates, and sees people's General details and configuration.
+- **Product Manager:** Says which features are wanted, for which customers, and when they're needed. Can also edit and approve the rest of the plan, releases and schedules. Sees people's General details and configuration.
 - **Feature Lead:** Sees the plan, people's General details, allocations and the planning settings, edits features and estimates, and edits feature teams and which team each feature has.
-- **Project Manager:** Edits the plan, sees people with their Personal and Confidential data and the hiring plan, and approves drafts of everything the role sees, allocations and feature teams included.
-- **Engineering Manager:** Edits the plan and allocations, sees people with their Personal and Confidential data, the hiring plan and configuration, and edits feature teams and which team each feature has.
+- **Project Manager:** Plans the work and sees it through to delivery: projects, proposals, milestones, target cycles and releases. Sees people with their Personal and Confidential data and the hiring plan, and approves drafts of everything the role sees, allocations and feature teams included.
+- **Engineering Manager:** Estimates features, chooses their feature teams, and allocates people to the work. Keeps feature teams, and can also edit the rest of the plan. Sees people with their Personal and Confidential data, the hiring plan and configuration.
 - **Engineering Director:** Edits and approves everything but administration, sees all Personal and Confidential data, classifies data, and sees accounts, roles, settings and the access history without changing them.
 - **Workforce Administrator:** Held by Engineering Operations Managers. Sees the plan, maintains people, teams, reporting lines, feature teams, the hiring plan and configuration, sees all Personal and Confidential data, and classifies data. It stays apart from the Engineering Director so one person keeps the records and another approves them.
 - **Executive:** Sees everything the Engineering Director does, without changing anything.

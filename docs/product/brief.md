@@ -1,6 +1,6 @@
 # Fathom: Product Brief
 
-**Last updated:** 2026-11-20
+**Last updated:** 2026-12-15
 
 ## What Fathom Is
 
@@ -37,7 +37,7 @@ Engineering Managers own their people, including those working on features anoth
 - **Resource assignment:** Assign people to projects or features by month.
 - **Capacity visibility:** Show over- and under-allocation by person, by manager, and by feature team.
 - **Timeline / Gantt view:** Show work interactively, with drag-and-drop to change dates and assignments.
-- **Roadmap view:** Let Product Managers shape the roadmap of features by cycle and release, and give leadership a clean, read-only view of it.
+- **Roadmap view:** Let Product Managers say which features are wanted and when, and Project Managers target them at cycles and releases, and give leadership a clean, read-only view of it.
 - **Roles:** Control what each user can see, edit, and approve through roles.
 - **Plan approval:** Save changes as drafts, which are approved before they reach the live plan.
 - **Change history:** See who changed what, and when, for the data each user may see.

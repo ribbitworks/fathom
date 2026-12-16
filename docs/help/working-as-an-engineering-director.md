@@ -1,6 +1,6 @@
 # Working as an Engineering Director
 
-As an Engineering Director, you run the plan and people. You change and approve almost anything, you see all Personal and Confidential data, and you decide which class each detail belongs to. You also see accounts, roles, settings and the access history, but you don't change them.
+As an Engineering Director, you approve changes to the plan and people, your own included. You also look after reporting lines and hiring, and decide which class each detail belongs to. You see all Personal and Confidential data, and can change almost anything. You also see accounts, roles, settings and the access history, but you don't change them.
 
 **People** and the **Org chart** are under **People** in the left-hand menu, **Data classes** under **Administration**, and **Drafts** under **History**.
 
@@ -69,6 +69,8 @@ See [People](people.md#give-someone-a-new-manager).
 
 Once that day has passed, they show as having left. See [People](people.md#remove-a-person-or-planned-hire).
 
+## Look at Teams
+
 ### See Another Date
 
 1. Select the **Org chart** page.
@@ -133,4 +135,4 @@ See [Drafts page](drafts-page.md#marks-and-terms).
 
 Each draft goes back to whoever made it, with your reason. See [Drafts page](drafts-page.md#reject-drafts).
 
-You're done when the plan and people show what you approved, and no drafts are waiting.
+You're done when no drafts are waiting, and **People** shows the right managers and planned hires.

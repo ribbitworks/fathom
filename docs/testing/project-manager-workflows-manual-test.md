@@ -13,8 +13,10 @@ last_updated: "2026-12-15"
 
 Verifies the workflows of [Working as a Project Manager](../help/working-as-a-project-manager.md) on the seed data:
 
+- Adding a proposal and winning it, and adding its project with the features it needs, approved by the Engineering Director with the proposal.
+- Adding a column to Proposals.
 - Keeping a project on track: its milestones, its scope history and its features.
-- Moving a feature to another cycle and a milestone to another date, and seeing what a release holds.
+- Choosing a feature's first cycle, moving another feature to a later cycle and a milestone to another date, and seeing what a release holds.
 - Making a release with a note.
 - Seeing who works on what in Capacity's People and Features tabs.
 - Checking, approving and rejecting others' drafts on the Drafts page.
@@ -30,6 +32,7 @@ As [Manual Test Basics](manual-test-basics.md#test-environment) sets out, with:
 As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test uses:
 
 - **Project Manager:** `project.manager@fathom.test`
+- **Engineering Director:** `engineering.director@fathom.test`
 
 ## Common Procedures
 
@@ -43,7 +46,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Da
 
 ## Test Cases
 
-Run the test cases in order, in about 30 minutes. Start with Start Fathom, then Reset the Database. Record each step's result as [Recording Results](manual-test-basics.md#recording-results) sets out.
+Run the test cases in order, in about 35 minutes. Start with Start Fathom, then Reset the Database. Record each step's result as [Recording Results](manual-test-basics.md#recording-results) sets out.
 
 ### PROJECT-01: A Project Is Kept on Track
 
@@ -196,15 +199,91 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-to-its-maker) in Saved Views.
 
-### PROJECT-05: A Proposal Is Added, Given a Feature and Won
-
-Covered by [PRODUCT-01](product-manager-workflows-manual-test.md#product-01-customers-a-proposal-and-a-project-with-milestones-are-added), which adds a proposal and wins it, and [PRODUCT-04](product-manager-workflows-manual-test.md#product-04-features-are-tied-to-a-project-and-taken-off-a-proposal), which chooses features in a **Features** cell, in Product Manager Workflows.
-
-### PROJECT-06: A Feature and a Milestone Move When Dates Change
+### PROJECT-05: A Proposal Is Won, and Its Project Given a Feature
 
 **Account:** Project Manager, `project.manager@fathom.test`, the same as PROJECT-03.
 
 **Preconditions:** None beyond PROJECT-03.
+
+- [ ] `BA28` Select the **Projects** page in the left-hand menu.
+  - **Expected:** The **Projects** page opens.
+  - **Notes:**
+
+- [ ] `3FD7` Select the **Proposals** tab.
+  - **Expected:** The table lists the proposals.
+  - **Notes:**
+
+- [ ] `CAA7` Select **New proposal**.
+  - **Expected:** The side panel opens, headed **New proposal**.
+  - **Notes:**
+
+- [ ] `0F14` Type `Fictional Ferry Proposal` in **Name**, and press Enter.
+  - **Expected:**
+    - The side panel is headed with a hollow violet dot before `Fictional Ferry Proposal`.
+    - **Status** reads "Open".
+  - **Notes:**
+
+- [ ] `B944` Select the change button in the **Status** row, and choose **Won**.
+  - **Expected:** **Status** shows "Won".
+  - **Notes:**
+
+- [ ] `85FB` Select the **Projects** tab, then **New project**.
+  - **Expected:** The side panel opens, headed **New project**.
+  - **Notes:**
+
+- [ ] `DD04` Select the change button in the **Customers** row, pick 'Bluefin Harbour Authority', and press Enter.
+  - **Expected:** **Customers** shows 'Bluefin Harbour Authority'.
+  - **Notes:**
+
+- [ ] `CF2D` Select the change button in the **Proposals** row, pick `Fictional Ferry Proposal`, and press Enter.
+  - **Expected:** **Proposals** shows `Fictional Ferry Proposal`.
+  - **Notes:**
+
+- [ ] `F0BB` Type `Fictional Harbour Lights` in **Name**, and press Enter.
+  - **Expected:**
+    - The side panel is headed with a hollow violet dot before `Fictional Harbour Lights`.
+    - **First milestone**, **Last milestone** and **Next delivery** read "None".
+  - **Notes:**
+
+- [ ] `3A1A` Select **Add milestone**.
+  - **Expected:** A dialog titled "New milestone" opens.
+  - **Notes:**
+
+- [ ] `1C84` Tick **Customer delivery**.
+  - **Expected:** **Customer delivery** is ticked.
+  - **Notes:**
+
+- [ ] `9A53` Type `Pilot` in **Name**.
+  - **Expected:** **Name** shows what was typed.
+  - **Notes:**
+
+- [ ] `1F9A` Type `20300315` in **Due**, and press Enter.
+  - **Expected:**
+    - The dialog closes.
+    - Under **Milestones**, a hollow violet dot before `Pilot`.
+    - Under `Pilot`, the date for `2030-03-15` and ", customer delivery".
+    - **First milestone**, **Last milestone** and **Next delivery** each show the date for `2030-03-15`.
+  - **Notes:**
+
+- [ ] `93D7` Select the **Features** cell of `Fictional Harbour Lights`, press Enter, type `Scheduler`, and press Enter to pick 'Scheduler API'.
+  - **Expected:**
+    - A list of features is open, with a search box.
+    - 'Scheduler API' has a tick.
+  - **Notes:**
+
+- [ ] `1D41` Press Enter.
+  - **Expected:** The list closes, and the **Features** cell names 'Scheduler API'.
+  - **Notes:**
+
+- [ ] `4E89` Run Submit.
+  - **Expected:** The Private button is gone.
+  - **Notes:**
+
+### PROJECT-06: A Feature and a Milestone Move When Dates Change
+
+**Account:** Project Manager, `project.manager@fathom.test`, the same as PROJECT-05.
+
+**Preconditions:** None beyond PROJECT-05.
 
 - [ ] `294B` Select the **Features** page in the left-hand menu.
   - **Expected:** The **Features** page opens.
@@ -212,6 +291,12 @@ Covered by [PRODUCT-01](product-manager-workflows-manual-test.md#product-01-cust
 
 - [ ] `DF81` Select **Clear view** in the Views menu.
   - **Expected:** The table lists every feature.
+  - **Notes:**
+
+- [ ] `13DC` In the row 'Partner Portal', select the **Target cycle** cell, press Enter, and choose the 'Platform' schedule's cycle two quarters after the one today is in, such as **Platform: 27.2**.
+  - **Expected:**
+    - **Target cycle** reads the cycle chosen, with a hollow violet dot before it.
+    - **Release** names 'Harbor 3'.
   - **Notes:**
 
 - [ ] `E166` Search for `Scheduler API`.
@@ -317,6 +402,50 @@ Covered by [PRODUCT-01](product-manager-workflows-manual-test.md#product-01-cust
 
 - [ ] `FF3E` Run Submit.
   - **Expected:** The Private button is gone.
+  - **Notes:**
+
+### PROJECT-08: A Column Is Added to Proposals
+
+**Account:** Project Manager, `project.manager@fathom.test`, the same as PROJECT-07.
+
+**Preconditions:** None beyond PROJECT-07.
+
+- [ ] `959F` Select the **Projects** page in the left-hand menu.
+  - **Expected:** The **Projects** page opens.
+  - **Notes:**
+
+- [ ] `74B9` Select the **Proposals** tab.
+  - **Expected:** The table lists the proposals.
+  - **Notes:**
+
+- [ ] `7C32` Select **New column**.
+  - **Expected:** A dialog titled **New column** opens.
+  - **Notes:**
+
+- [ ] `203B` Type `Fictional Region` in **Name**, and press Enter.
+  - **Expected:** A `Fictional Region` column is at the right end of the table, with a hollow violet dot before its name in the header.
+  - **Notes:**
+
+- [ ] `5F7C` Run Submit.
+  - **Expected:** The Private button is gone.
+  - **Notes:**
+
+### PROJECT-09: The Engineering Director Approves the Project With the Proposal It Depends On
+
+**Account:** Engineering Director, `engineering.director@fathom.test`, changed from PROJECT-08.
+
+**Preconditions:** PROJECT-05 done. Signed in with this account. **Projects** page open from the left-hand menu, **Projects** tab chosen.
+
+- [ ] `A361` Open the **⋯** menu of `Fictional Harbour Lights`, and select **Approve draft…**.
+  - **Expected:**
+    - A dialog titled "Approve 2 drafts?" opens.
+    - Under "Also approves the drafts these depend on:", it lists "the proposal Fictional Ferry Proposal".
+  - **Notes:**
+
+- [ ] `383E` Select **Approve** in the dialog.
+  - **Expected:**
+    - A notification says "Approved 2 drafts."
+    - `Fictional Harbour Lights` has no dot.
   - **Notes:**
 
 **Afterwards:** Run Reset the Database.

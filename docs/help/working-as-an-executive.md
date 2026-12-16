@@ -60,19 +60,21 @@ From the current month on, **Over**, **Under** or **Not allocated**, in red, end
 
 See [Org chart](org-chart.md#find-a-person-or-team).
 
-### See Another Date
-
-1. On the **Org chart**, type a day in **Date**, under **Search**. You can also select an arrow to move a month, or drag the timeline.
-1. To come back to today, select **Today**.
-
-See [Org chart](org-chart.md#see-another-date).
-
 ### Count People
 
 1. On **People**, select **Metrics**. The **Metrics** panel opens beside the table.
 1. Under **Break down by**, choose the column to count by, such as level or site.
 
 A search or a filter changes the counts. See [People](people.md#count-people).
+
+## Look at Teams
+
+### See Another Date
+
+1. On the **Org chart**, type a day in **Date**, under **Search**. You can also select an arrow to move a month, or drag the timeline.
+1. To come back to today, select **Today**.
+
+See [Org chart](org-chart.md#see-another-date).
 
 ## Follow Changes
 

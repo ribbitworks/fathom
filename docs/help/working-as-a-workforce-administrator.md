@@ -92,6 +92,16 @@ Someone is on a team in each month they're allocated to one of its features or a
 
 You're done when the work's cell names the person. See [Capacity](capacity.md#put-someone-on-a-feature-team).
 
+### Change a Team's Lead
+
+1. On the **Org chart**, choose **Feature teams** in the switch.
+1. Select the **Feature teams** button, and choose the team. Its panel opens beside the chart.
+1. Point at **Feature lead**, and select the pencil at its right.
+1. Choose the new lead.
+1. Submit your change from **Private** in the top bar.
+
+**Members** has no pencil: its people are those allocated to the team's work. See [Org chart](org-chart.md#change-a-feature-team).
+
 ### Add, Rename or Remove a Team
 
 On the **Org chart**, choose **Feature teams** in the switch beside the heading. Then:

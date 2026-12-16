@@ -12,6 +12,7 @@ import {
 import { linkOptions, type LinkOptions } from "@tanstack/react-router";
 import { type Item, opens, sections } from "./navigation.ts";
 import type { PlaceName } from "./overview-jobs.ts";
+import { planAddress } from "./projects.ts";
 import { holdsNeed } from "./role-jobs.ts";
 
 // A sidebar page, or a part of it, and the link that opens it.
@@ -61,6 +62,7 @@ const parts = new Map<
       opens: (access) => holdsNeed(access, "feature-teams:view"),
     },
   ],
+  ["Projects|Customers", { link: linkOptions(planAddress("customers")) }],
   [
     "Releases|Schedules",
     {

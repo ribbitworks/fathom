@@ -128,7 +128,7 @@ Covered by [FEAT-01](#feat-01-the-table-reads-well).
 
 ### FEAT-05: An Approver Approves a Feature's Draft
 
-Covered by [PRODUCT-03](product-manager-workflows-manual-test.md#product-03-a-feature-is-planned-for-a-cycle-and-a-month) in Product Manager Workflows.
+Covered by [PRODUCT-03](product-manager-workflows-manual-test.md#product-03-a-feature-is-added-for-a-customer-and-a-month) in Product Manager Workflows.
 
 ### FEAT-06: Feature Drafts Show on the Drafts Page
 
@@ -386,9 +386,9 @@ Proved by automated tests in `apps/web/src/feature-table.test.tsx`.
 
 Proved by automated tests in `apps/web/src/projects-page-effort.test.tsx`, `apps/web/src/metrics-panel.test.tsx` and `apps/web/src/features-metrics.test.tsx`.
 
-### FEAT-31: The Product Manager Adds a Project From a Feature's Projects
+### FEAT-31: A Project Is Added From a Feature's Projects
 
-Covered by [PROJ-20](projects-manual-test.md#proj-20-the-product-manager-adds-a-new-feature-to-a-proposal) in Projects, with adding from a picker proved by automated tests in `apps/web/src/add-from-panel.test.tsx`.
+Covered by [PROJ-20](projects-manual-test.md#proj-20-a-new-feature-is-added-to-a-proposal) in Projects, with adding from a picker proved by automated tests in `apps/web/src/add-from-panel.test.tsx`.
 
 ### FEAT-32: A Column Is Added With a New List
 

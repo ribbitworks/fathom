@@ -1,6 +1,6 @@
 # Fathom: Use Cases
 
-**Last updated:** 2026-12-13
+**Last updated:** 2026-12-15
 
 The core scenarios Fathom must support in v1, derived from the [Product Brief](brief.md). Each use case names the main actor, their goal, and the outcome. Steps and detail are added when each feature is designed.
 
@@ -32,19 +32,21 @@ flowchart TD
 
 ### Shape the Roadmap
 
-- **Actor:** Product Manager
-- **Goal:** Add the features that may come, with rough estimates, prioritize them, and target them at cycles.
+- **Actors:** Product Manager and Project Manager, with a Feature Lead or an Engineering Manager for sizes
+- **Goal:** Add the features that may come, with who each is for and when it's needed, then target them at cycles.
 - **Outcome:** Once approved, the roadmap shows what may come in each cycle, and whether it fits the capacity available.
 
-A feature usually starts with few details: a name, a short description, notes, a rough Needed by, its status, a rough size, and the customers likely to want it. Its feature team, target cycle, and finer estimate come later, in planning.
+A feature usually starts with few details: a name, a short description, notes, a rough Needed by, its status, and the customers likely to want it. A Product Manager adds it. Its target cycle comes later, from a Project Manager, and its feature team, a rough size and a finer estimate from a Feature Lead or an Engineering Manager.
 
 ### Follow a Feature's Path
 
-- **Actors:** Product Manager and Project Manager, with an Approver
+- **Actors:** Product Manager, Project Manager, Feature Lead and Engineering Manager, with an Approver
 - **Goal:** Take a feature from an idea to a release, whichever comes first, the sale or the work.
 - **Outcome:** The feature is planned, staffed and shipped as one record.
 
 A feature comes in two ways, both normal: sold, then built, through a proposal and usually a project; or built, then sold, planned on its own and included in proposals later.
+
+A Project Manager plans its projects, proposals and target cycle. A Feature Lead or an Engineering Manager gives it its feature team and effort, and an Engineering Manager allocates the people.
 
 Every change along the way is a draft, approved by someone whose role approves that area: Approve Plan for proposals and projects, Approve Features and releases for features, and Approve Allocations for staffing.
 
@@ -106,7 +108,7 @@ Details are typed or pasted into People, or changed in a person's details beside
 
 ### Maintain Feature Teams
 
-- **Actors:** Engineering Managers, with an Approver, such as the Engineering Director, approving
+- **Actors:** Engineering Managers, Feature Leads and Workforce Administrators, with an Approver, such as the Engineering Director, approving
 - **Goal:** Keep feature teams, their names and their feature leads current. Allocating people to a team's work puts them on it.
 - **Outcome:** Once approved, each feature has a feature team that owns and delivers it.
 

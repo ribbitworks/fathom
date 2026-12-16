@@ -64,7 +64,7 @@ You're done when the changed value shows a hollow violet dot.
 
 ### Add a Column
 
-You can add your own columns to **Projects**, **Proposals**, **Customers** and **Milestones** if your role edits the plan and sees people, such as the Product Manager's or the Project Manager's. Everyone who sees the plan sees them.
+You can add your own columns to **Projects**, **Proposals**, **Customers** and **Milestones** if your role edits the plan and sees people, such as the Project Manager's. Everyone who sees the plan sees them.
 
 1. Select the tab whose table needs the column.
 1. Select **New column**, at the right of the page's heading.

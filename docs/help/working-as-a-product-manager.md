@@ -1,14 +1,15 @@
 # Working as a Product Manager
 
-As a Product Manager, you shape the plan: the features to build, the projects customers need, and the proposals that may become projects. You also add columns to Features, Activities, Releases, Schedules and each tab of Projects, and approve other people's drafts of the plan, features, activities and releases, and their columns.
+As a Product Manager, you say which features are wanted, which customers each is for, and when each is needed. You keep the features' descriptions and statuses current, and add columns to Features and Activities. You also approve other people's drafts of the plan, features, activities and releases, and their columns.
 
-Your pages are **Features**, **Activities** and **Projects**, under **Plan** in the left-hand menu, and **Drafts**, under **History**.
+Your pages are **Features**, **Activities** and **Projects**, under **Plan** in the left-hand menu, and **Drafts**, under **History**. The customers are on **Projects**, on its **Customers** tab.
 
 ## What to Know First
 
 - **Starting out:** in a new Fathom, several roles set it up in turn. [Setting up Fathom](setting-up-fathom.md) says who does what, and what waits on whom.
-- **Features:** a feature is a body of work that one feature team delivers. It targets a cycle, a planning period such as a quarter.
-- **Projects and proposals:** a project is work delivered to customers. A proposal is work offered or requested that may become a project. A project's milestones are its dated points, such as a delivery to the customer.
+- **Features:** a feature is a body of work that one feature team delivers.
+- **Customers:** a customer is someone who gets a feature, or asks for it. A feature can be for several.
+- **Who plans features:** a Project Manager chooses the cycle each feature is planned to ship in, and the projects that need it. A Feature Lead or an Engineering Manager chooses the feature team.
 - **Drafts:** your changes are drafts. Nobody else sees them until you submit them from **Private** in the top bar, and they go live once someone approves them. Your own drafts need another approver, such as a Project Manager or the Engineering Director.
 
 ## Plan Features
@@ -23,17 +24,25 @@ Once you've made your changes, submit them from **Private** in the top bar.
 
 To add one quickly, type its name in the empty row at the end of the table, and press Enter. See [Features](features.md#add-a-feature).
 
+### Add a Customer
+
+1. On **Projects**, select the **Customers** tab.
+1. Select **New customer**.
+1. Fill in the form, and select **Add**.
+
+See [Projects](projects.md#add-a-project-proposal-customer-or-milestone).
+
+### Choose a Feature's Customers
+
+1. On **Features**, select the feature's **Customers** cell, and press Enter.
+1. Pick each customer the feature is for.
+1. Press Enter again to finish.
+
+See [Features](features.md#add-a-customer-project-or-proposal-from-a-feature) to add a customer from there.
+
 ### Set Needed By
 
-Type the month it's wanted in its **Needed by**, as digits, such as `2027-03`. It's a rough wish; **Target cycle** is the commitment. See [Features](features.md#marks-and-terms).
-
-### Choose the Target Cycle
-
-1. Choose the cycle the feature is planned to ship in, in its **Target cycle**. **Release** then names the release that covers it.
-
-A Feature Lead or an Engineering Manager chooses the team that builds it, in its **Feature team**, since your role doesn't change a feature's team.
-
-See [Features](features.md#plan-when-a-feature-ships).
+On **Features**, type the month the feature is wanted in its **Needed by**, as digits, such as `2027-03`. It's a rough wish; **Target cycle**, which a Project Manager chooses, is the commitment. See [Features](features.md#marks-and-terms).
 
 ### Add a Column to Features
 
@@ -53,67 +62,24 @@ You can fill its cells straight away. See [Features](features.md#add-a-column).
 
 You can fill its cells straight away. See [Activities](activities.md#add-a-column).
 
-## Update Projects and Proposals
+## Update Features
 
 Once you've made your changes, submit them from **Private** in the top bar.
 
-### Add Customers, Proposals and Projects
+### Change a Feature's Status
 
-1. On **Projects**, select the **Customers**, **Proposals** or **Projects** tab.
-1. Select **New customer**, **New proposal** or **New project**.
-1. Fill in the form, and select **Add**.
+1. On **Features**, select the feature's **Status** cell, and press Enter.
+1. Choose the new status.
 
-See [Projects](projects.md#add-a-project-proposal-customer-or-milestone).
+See [Features](features.md#change-a-feature).
 
-### Change a Proposal's Status
+### Describe a Feature
 
-As a proposal is won, lost or withdrawn, choose its new **Status** on the **Proposals** tab. See [Projects](projects.md#marks-and-terms).
+1. On **Features**, open the feature's details.
+1. Select **Description**.
+1. Type what the feature is, and press Enter.
 
-### Add or Change Milestones
-
-1. Open the project's details.
-1. Select **Add milestone**, or **Edit…** in a milestone's **⋯** menu to change one.
-1. Type its **Name** and **Due**.
-1. If the customer receives something then, tick **Customer delivery**.
-1. Select **Add milestone** or **Save**.
-
-See [Projects](projects.md#add-a-milestone-to-a-project).
-
-### Add a Column to Proposals
-
-1. On **Projects**, select the **Proposals** tab.
-1. Select **New column**, at the right of the page's heading.
-1. Type the column's **Name**.
-1. Choose its **Type**.
-1. Select **Add column**.
-
-You can fill its cells straight away. To add one to **Projects**, **Customers** or **Milestones**, start from its tab instead. See [Projects](projects.md#add-a-column).
-
-## Scope Projects and Proposals
-
-### Choose a Project's Features
-
-1. On **Projects**, select the project's **Features** cell, and press Enter.
-1. Pick each feature the project needs.
-1. Press Enter again to finish.
-1. Select **Private** in the top bar.
-1. Tick the box in the table's heading, to tick all your changes.
-1. Select **Submit** at the right of the page's heading.
-
-You choose a proposal's features the same way. See [Projects](projects.md#choose-the-features-a-project-needs).
-
-### Explain a Proposal's Removed Feature
-
-1. Open the proposal's details.
-1. Under **Scope history**, select the removal's row.
-1. Type the reason.
-1. Press Enter.
-
-You can give a reason only while the removal is still a draft. See [Projects](projects.md#give-a-reason-for-removing-a-feature-from-a-proposal).
-
-### Read Scope History
-
-Open a project's or proposal's details. **Scope history**, at the end, lists each feature added or removed, and when, newest first. See [Projects](projects.md#see-how-a-projects-or-proposals-scope-changed).
+See [Features](features.md#change-a-feature).
 
 ## Approve or Reject Drafts
 
@@ -142,4 +108,4 @@ On a table such as **Features**, select **Approve** in its **Draft** menu. It na
 
 Each draft goes back to whoever made it, with your reason. See [Drafts page](drafts-page.md#reject-drafts).
 
-You're done when your features, projects and proposals show what's planned, each change approved.
+You're done when **Features** shows each feature that's wanted, who it's for and when it's needed, each change approved.
