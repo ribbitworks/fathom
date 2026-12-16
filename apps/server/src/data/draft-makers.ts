@@ -73,16 +73,18 @@ export interface Maker {
   editorIds: (string | null)[];
   // Who began the draft, such as whoever drafted adding its record, null for Fathom itself.
   firstEditorId: string | null;
-  // Whether the viewer changed the draft since it was last approved or discarded, and their role
-  // does not let them approve their own, so another approver must approve it.
+  // Whether the viewer submitted a change to the draft since it was last approved or discarded, and
+  // their role does not let them approve their own, so another approver must approve it. Their
+  // private change over it is no part of what an approval approves.
   needsOtherApprover: boolean;
   // Whether the viewer changed the draft since it was last approved or discarded.
   changedByUser: boolean;
   // For a record the viewer changed privately, who last changed each field of the published draft
   // their change stands over, as everyone else sees it.
   sharedFieldEditors?: Map<string, string | null>;
-  // Who last changed that published draft, with the role they acted as and when.
-  published?: Pick<Maker, "madeBy" | "madeAs" | "madeAt">;
+  // Who last changed that published draft, with the role they acted as and when, and everyone who
+  // changed it.
+  published?: Pick<Maker, "madeBy" | "madeAs" | "madeAt" | "editors">;
 }
 
 // For readers who see every field of a draft, such as those of lists and columns, which are
@@ -123,7 +125,7 @@ export function makersOf(
   rows: readonly MakerRow[],
   own: ReadonlySet<string>,
   viewer: { userId: string; approvesOwn: boolean },
-  seen: (field: string, tier: Tier, recordId: string) => boolean,
+  seen: MakerSight,
   // The changes the viewer is told nothing of, such as one linking only people they don't see.
   untold: ReadonlySet<number> = new Set(),
 ): Map<string, Maker> {
@@ -139,7 +141,14 @@ export function makersOf(
   }));
   // The viewer's changes count whatever their tier, since they made them.
   const mine = draftsChangedBy(marked, viewer.userId, makerKinds);
-  const another = draftsNeedingAnother(marked, viewer.userId, makerKinds);
+  // Judged as an approval is refused, by what was submitted alone.
+  const another = draftsNeedingAnother(
+    marked.map((row) => ({ ...row, counts: !row.unpublished })),
+    viewer.userId,
+    makerKinds,
+  );
+  const needsOtherApprover = (recordId: string) =>
+    !viewer.approvesOwn && another.has(recordId);
   const made = standingChanges(
     marked.map((row) => ({
       ...row,
@@ -148,7 +157,12 @@ export function makersOf(
         row.counts &&
         (endsChanges(row, makerKinds) ||
           (!untold.has(row.id) &&
-            seen(row.field, storedTier(row.tier), row.recordId))),
+            seen(
+              row.field,
+              storedTier(row.tier),
+              row.recordId,
+              row.makerId === viewer.userId,
+            ))),
     })),
     makerKinds,
   );
@@ -181,7 +195,7 @@ export function makersOf(
         ],
         firstEditorId:
           maker === undefined ? change.makerId : maker.firstEditorId,
-        needsOtherApprover: !viewer.approvesOwn && another.has(change.recordId),
+        needsOtherApprover: needsOtherApprover(change.recordId),
         changedByUser: mine.has(change.recordId),
       });
     }
@@ -206,7 +220,7 @@ export function makersOf(
         fieldEditorIds: new Map(),
         editorIds: [row.makerId],
         firstEditorId: row.makerId,
-        needsOtherApprover: false,
+        needsOtherApprover: needsOtherApprover(row.recordId),
         changedByUser: true,
       });
     }
@@ -220,8 +234,8 @@ export const ownDiscardRefusal = (
   changedByUser: boolean,
 ): string | undefined => (changedByUser ? undefined : discardRefusal);
 
-// The marks a draft carries for the viewer: whether they may discard it, and, where they changed it
-// and may not approve their own, that another approver must.
+// The marks a draft carries for the viewer: whether they may discard it, and, where they submitted
+// a change to it and may not approve their own, that another approver must.
 export const viewerMarks = (
   maker: Maker | undefined,
   discardable: boolean,
@@ -267,8 +281,8 @@ export const sharedFieldsOf = (
   draft.shared === undefined ? [] : fieldsIn([draft, draft.shared]);
 
 // The published draft a private one stands over, as a read sends it beside the private one: what it
-// does, its state, the record's values as it makes them, who last changed each field in it, and,
-// once rejected, why, where the reader may see it; and whether the private one takes it back.
+// does, its state, the record's values as it makes them, who last changed each field in it, who made
+// it, and, once rejected, why, where the reader may see it; and whether the private one takes it back.
 export function sharedVersion<Values>(
   draft: Draft,
   {
@@ -302,7 +316,7 @@ export function sharedVersion<Values>(
     changed: string[];
     changedBy: Record<string, string | null>;
     reason?: string;
-  };
+  } & Partial<ReturnType<typeof makersNamed>>;
   takesBack?: true;
 } {
   const { shared } = draft;
@@ -315,6 +329,7 @@ export function sharedVersion<Values>(
       fields: valuesOf(fields)({ ...before, ...shared.fields }),
       changed: fields.map(keyOf),
       changedBy: editorsIn(fields)(maker?.sharedFieldEditors),
+      ...(maker?.published && makersNamed(maker.published)),
       ...(shared.state === "rejected" &&
       shared.reason !== null &&
       reasonShown(shared)
@@ -332,6 +347,12 @@ export const madeOf = (
   madeBy: maker?.madeBy ?? null,
   madeAs: maker?.madeAs ?? null,
   madeAt: maker?.madeAt.toISOString() ?? null,
+});
+
+// The same, with everyone who changed it, first to last.
+const makersNamed = (maker: Maker["published"]) => ({
+  ...madeOf(maker),
+  editors: maker?.editors ?? [],
 });
 
 // What every read of a draft sends after what the draft changes, in one order for every kind. A read
@@ -358,8 +379,7 @@ export function draftStanding<
       ? { reason: draft.reason }
       : {}),
     ...(draft.unpublished === true ? { unpublished: true as const } : {}),
-    ...madeOf(maker),
-    editors: maker?.editors ?? [],
+    ...makersNamed(maker),
     ...marks,
   };
 }
@@ -436,11 +456,13 @@ async function changesLinkingUnseen(
   );
 }
 
-// Which of a draft's changes a read of its makers sees, by field, tier and record.
+// Which of a draft's changes a read of its makers sees, by field, tier, record and whether the viewer
+// made it.
 export type MakerSight = (
   field: string,
   tier: Tier,
   recordId: string,
+  byViewer: boolean,
 ) => boolean;
 
 // Whose changes a read of makers counts: those the viewer is told of, as every page shows them, or

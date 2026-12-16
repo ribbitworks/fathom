@@ -10,6 +10,7 @@ import {
   named,
   type Permission,
   type Person,
+  type ProjectPlan,
   type Role,
 } from "@fathom/shared";
 import { eq } from "drizzle-orm";
@@ -279,6 +280,36 @@ describe("drafts holding values in a column linking to the other table", () => {
     expect(errorOf(decided)).toBe(
       "A draft here holds details this role can't see, so an Approver who sees them must decide it.",
     );
+  });
+
+  it("mark a feature's draft holding some as for another approver beneath a reader's own change or removal too", async () => {
+    const feature = await addedFeature();
+    await relinked(feature, [lead(1)], unique("Fictional Feature"));
+    const cookie = await cookieOf([
+      ...featureApprover,
+      "plan:view",
+      "features:edit",
+    ]);
+    for (const [method, body] of [
+      ["PUT", { name: unique("Fictional Mine") }],
+      ["DELETE", undefined],
+    ] as const) {
+      await ok(
+        await test.request(
+          cookie,
+          method,
+          `/api/features/${feature.id}`,
+          body,
+          { publish: false },
+        ),
+      );
+      const { features } = await ok<ProjectPlan>(
+        await send(cookie, "GET", "/api/projects"),
+      );
+      expect(features.find(({ id }) => id === feature.id)?.draft).toMatchObject(
+        { unpublished: true, holdsUnseen: true },
+      );
+    }
   });
 });
 

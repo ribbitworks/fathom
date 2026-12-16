@@ -54,6 +54,10 @@ describe("a private change to a planned hire over a published draft", () => {
       fields: expect.objectContaining({ targetDate: "2027-05-01" }) as unknown,
       changed: ["targetDate"],
       changedBy: { targetDate: expect.any(String) as unknown },
+      madeBy: expect.any(String) as unknown,
+      madeAs: expect.any(String) as unknown,
+      madeAt: expect.any(String) as unknown,
+      editors: [expect.any(String)],
     });
     await send(approver, "POST", "/api/unpublished/discard");
   });

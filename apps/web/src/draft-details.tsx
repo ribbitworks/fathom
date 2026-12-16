@@ -622,8 +622,8 @@ export function ReasonedItem({
   );
 }
 
-// Why Approve is turned off: the draft waits on a rejected one, or this account changed it and its
-// role does not let it approve its own.
+// Why Approve is turned off: the draft waits on a rejected one, or this account submitted a change to it
+// and its role does not let it approve its own.
 export const approveTurnedOff = ({
   waits = false,
   othersApprove = false,

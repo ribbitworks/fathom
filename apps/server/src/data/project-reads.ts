@@ -34,7 +34,7 @@ import { asc } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 import { listChoices } from "./built-in-lists.ts";
 import type { Transaction } from "./changes.ts";
-import { type Draft, type Recorded } from "./draft-records.ts";
+import { type Draft, type Recorded, shownDrafted } from "./draft-records.ts";
 import { staffedWork } from "./allocations.ts";
 import { readTeamDrafts } from "./feature-team-reads.ts";
 import {
@@ -44,7 +44,11 @@ import {
   unseenColumns,
 } from "./column-state.ts";
 import { liveValuesOf } from "./column-types.ts";
-import { readRecordsShown, sightOfDraft } from "./linked-people.ts";
+import {
+  readRecordsShown,
+  sightOfDraft,
+  sightToDecide,
+} from "./linked-people.ts";
 import { planningColour } from "./planning-colours.ts";
 import { readTeamSizeSettings } from "./planning-settings.ts";
 import { readListsWithin } from "./list-reads.ts";
@@ -511,7 +515,11 @@ async function seenState(
       today,
     );
     const { live, drafts } = shown;
-    if (hidden.size === 0 && shown.partlySeen.size === 0) {
+    if (
+      hidden.size === 0 &&
+      shown.partlySeen.size === 0 &&
+      shown.sharedPartlySeen.size === 0
+    ) {
       return { ...kind, live, drafts };
     }
     return {
@@ -521,8 +529,8 @@ async function seenState(
         [...drafts].flatMap(([id, draft]): [string, Draft][] => {
           const sight = sightOfDraft(shown, id, seen);
           if (sight === "none") return [];
+          if (sightToDecide(shown, id, seen) === "part") partlySeen.add(id);
           if (sight === "all") return [[id, draft]];
-          partlySeen.add(id);
           return [[id, { ...draft, fields: kept(draft.fields), reason: null }]];
         }),
       ),
@@ -538,14 +546,21 @@ async function seenState(
   };
 }
 
-// The owners of the projects and proposals, live and as their drafts make them, by record.
+// The owners of the projects and proposals, live, as their drafts make them, and as the published
+// drafts alone do, by record.
 const ownersOf = (state: RecordsState) =>
   (["project", "proposal"] as const).flatMap((type) =>
-    shownIds(state, type).map((id) => ({
-      id,
-      live: text(stateOf(state, type).live.get(id)?.ownerId),
-      shown: text(shownVersion(state, type, id)?.ownerId),
-    })),
+    shownIds(state, type).map((id) => {
+      const live = stateOf(state, type).live.get(id);
+      const draft = stateOf(state, type).drafts.get(id);
+      const published = draft?.unpublished === true ? draft.shared : draft;
+      return {
+        id,
+        live: text(live?.ownerId),
+        shown: text(shownVersion(state, type, id)?.ownerId),
+        published: text(shownDrafted(live, published)?.ownerId),
+      };
+    }),
   );
 
 export async function planOut(
@@ -570,8 +585,8 @@ export async function planOut(
   const hidden = await hiddenPeople(
     transaction,
     viewer,
-    owners.flatMap(({ live, shown }) =>
-      [live, shown].filter((id) => id !== null),
+    owners.flatMap(({ live, shown, published }) =>
+      [live, shown, published].filter((id) => id !== null),
     ),
     "projects",
     today,
@@ -579,12 +594,12 @@ export async function planOut(
   const seenOwner = (id: string | null) =>
     id === null || hidden.has(id) ? null : id;
   // Someone hidden may have been the owner between the two, so a role that hides anyone isn't told who
-  // changed an owner that reads the same to it.
+  // else changed an owner that reads the same to it once their changes are published.
   const ownerUnchanged = new Set(
     owners
       .filter(
-        ({ live, shown }) =>
-          !seesEmployment(viewer) && seenOwner(live) === seenOwner(shown),
+        ({ live, published }) =>
+          !seesEmployment(viewer) && seenOwner(live) === seenOwner(published),
       )
       .map(({ id }) => id),
   );
@@ -592,9 +607,9 @@ export async function planOut(
     transaction,
     state,
     viewer,
-    (field, id) =>
+    (field, id, byViewer) =>
       seenField(unseen, field) &&
-      !(field === "ownerId" && ownerUnchanged.has(id)),
+      (byViewer || field !== "ownerId" || !ownerUnchanged.has(id)),
   );
   const staffed = staffedWork(state);
   const projects = inOrder(state, "project").map((id) =>

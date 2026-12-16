@@ -57,7 +57,7 @@ import {
   seesColumn,
   typeOf,
 } from "./column-types.ts";
-import { readRecordsShown, sightOfDraft } from "./linked-people.ts";
+import { readRecordsShown, sightToDecide } from "./linked-people.ts";
 import { readToday } from "./settings.ts";
 import { readTeamsCarried } from "./feature-team-fills.ts";
 import { readTeamsOfMembers } from "./feature-team-reads.ts";
@@ -585,7 +585,7 @@ async function readPeopleIn(
         maker,
         reasonShown,
       }),
-      ...unseenMark(sightOfDraft(records, id, seesDraftField), approvesPeople),
+      ...unseenMark(sightToDecide(records, id, seesDraftField), approvesPeople),
       ...draftStanding(draft, maker, { reasonShown }),
       changedBy: fieldEditorsOf(
         withLineEditors(maker, nexts.get(id)?.by),
@@ -649,10 +649,11 @@ async function readPeopleIn(
   const beyondSight = withDrafts
     ? await fillsBeyondSight(database, actor, today)
     : new Set<string>();
-  // A published draft of a fill the role lacks the sight to decide holds details it can't see.
+  // A published draft of a fill the role lacks the sight to decide holds details it can't see,
+  // whether or not the viewer's private change stands over it.
   const markedBeyondSight = (row: Person): Person =>
     row.draft !== undefined &&
-    row.draft.unpublished !== true &&
+    (row.draft.unpublished !== true || row.draft.shared !== undefined) &&
     beyondSight.has(draftKey(row.kind ?? "person", row.id))
       ? {
           ...row,

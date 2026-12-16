@@ -111,7 +111,7 @@ export interface Entry {
   unpublished: boolean;
   // Set on the user's own change taking back the published draft under it.
   takesBack?: true;
-  // Changed by this user, whose role does not let them approve their own drafts.
+  // Holds a change this user submitted, whose role does not let them approve their own.
   needsOtherApprover: boolean;
   // Whether the user may discard it, as the server says.
   discardable: boolean;

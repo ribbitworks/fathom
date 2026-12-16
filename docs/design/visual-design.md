@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/standards/ui-conventions.md"]
-last_updated: "2026-12-15"
+last_updated: "2026-12-16"
 ---
 
 # Fathom: Visual Design
@@ -182,7 +182,7 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
     - **The user's own draft:** Approvers cannot decide the user's own private change either, whose menu says only they see it until they submit it.
   - **Actions:** Those who may edit resubmit a rejected draft, and discard one they changed; a new order is discarded with Discard new order…, which asks first once submitted. Approvers approve or reject a waiting draft from its menu, when their role approves drafts of its area.
     - **Rejected drafts:** A rejected draft offers Approvers nothing to decide until it is resubmitted, and a draft that depends on a rejected draft has Approve disabled, with "Waits on a rejected draft" under it.
-    - **The account's own changes:** A draft this account changed, when its role does not let it approve its own, has Approve disabled, with "Needs another approver" under it, the same phrase as on the Drafts page; Reject stays.
+    - **The account's own changes:** A draft holding a change this account submitted, when its role does not let it approve its own, has Approve disabled, with "Needs another approver" under it, the same phrase as on the Drafts page; Reject stays.
   - **Deciding several:** The Draft menu offers Approve N drafts… and Reject N drafts… for the waiting drafts shown.
     - **Label:** Both sit under a Waiting drafts label that, when a search, a filter, a hidden column or Drafts applied hides some, says how many are shown, such as 9 of 11 waiting drafts shown.
     - **Counts:** Both counts take only the drafts the role may decide now, each once, so drafts not yet published or of a kind the role doesn't approve never count as hidden.
@@ -208,7 +208,7 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
       - **Record:** The record's name, with what it belongs to where its name alone may not say, such as Harbourside in Sites, and a project's or proposal's ID first, after the draft's dot and the grey boxes.
       - **Record's grey boxes:** Waits on a rejected draft and Needs another approver, shown only to a role that could otherwise decide it.
         - **Unseen details:** Needs another approver also marks a draft of a list, a list's choice or its order whose class the role can't see, a person's draft holding details the role can't see, and the drafts of a fill holding details the role can't see, as [Domain Model](domain-model.md#planned-hires) sets out for approving one. Each stays off To decide, with neither Approve nor Reject, its details saying why.
-        - **Taken along:** it also marks a draft whose approval takes along one another approver must approve, such as a feature given a new choice made on Lists that the role can't approve, or filled in a column still drafted to be added that this account changed. It stays on To decide, since it can still be rejected.
+        - **Taken along:** it also marks a draft whose approval takes along one another approver must approve, such as a feature given a new choice made on Lists that the role can't approve, or filled in a column still drafted to be added that this account submitted a change to. It stays on To decide, since it can still be rejected.
       - **Change:** Added, Changed, Removed or Reordered, or Discarded for a private change discarding a submitted draft.
       - **State:** Waiting, Rejected or Private, shown from the start so it can be filtered by.
       - **What changes:** In the lighter form of [A change in words](../standards/ui-conventions/pages-and-panels.md#history). A Discarded entry names what the submitted draft changes, which goes with it.

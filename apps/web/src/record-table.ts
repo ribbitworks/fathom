@@ -56,13 +56,13 @@ import type { TableTimeline } from "./table-timeline.ts";
 export interface GridDraft extends DraftLike, Credited {
   action: "created" | "changed" | "deleted";
   changed: string[];
-  // Changed by this account, whose role does not let it approve its own drafts.
+  // Holds a change this account submitted, whose role does not let it approve its own.
   needsOtherApprover?: boolean | undefined;
   // This account may discard it, as the server says.
   discardable?: boolean | undefined;
   // For the account's own private change over a published draft, that draft as everyone else sees
-  // it: what it does, its state and reason, and the fields the change changes as it holds them,
-  // shaped as the live ones, with their keys.
+  // it: what it does, its state and reason, the fields the change changes as it holds them, shaped
+  // as the live ones, with their keys, and who made it.
   shared?:
     | {
         action: "created" | "changed" | "deleted";
@@ -71,6 +71,10 @@ export interface GridDraft extends DraftLike, Credited {
         changed: string[];
         changedBy?: Record<string, string | null> | undefined;
         reason?: string | undefined;
+        madeBy?: Credited["madeBy"] | undefined;
+        madeAs?: Credited["madeAs"];
+        madeAt?: string | null | undefined;
+        editors?: Credited["editors"];
       }
     | undefined;
 }

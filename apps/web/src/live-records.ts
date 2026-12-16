@@ -27,7 +27,8 @@ import {
 } from "./draft-marks.ts";
 import { draftedLists, liveLists } from "./lists.ts";
 import type { CountedDrafts } from "./metrics-panel.tsx";
-import type { CellRecord, GridRecord } from "./record-table.ts";
+import { asPublishedDraft } from "./published-drafts.ts";
+import type { CellRecord, GridDraft, GridRecord } from "./record-table.ts";
 import { besideLive } from "./status-mark.tsx";
 import type { TableColumn } from "./table-view.ts";
 
@@ -353,18 +354,9 @@ export function withPrivateUndone<Rec extends GridRecord>(
     if (back === undefined) return [];
     if (over === undefined) return [back];
     const { shared } = over;
-    // The shared draft, no longer the user's: what it does, its state, reason and who changed each
-    // value; who made it last is still named as the private change's maker.
     const draft = {
-      ...over.draft,
-      action: shared.action,
-      state: shared.state,
+      ...asPublishedDraft<GridDraft>(over.draft, shared),
       changed: shared.changed,
-      changedBy: shared.changedBy,
-      reason: shared.reason,
-      unpublished: undefined,
-      takesBack: undefined,
-      shared: undefined,
     };
     return [{ ...back, draft }];
   });

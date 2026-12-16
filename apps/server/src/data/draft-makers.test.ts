@@ -192,8 +192,26 @@ describe("the published draft beneath a private change, as a read sends it", () 
       maker: {
         ...maker(true),
         sharedFieldEditors: new Map([["description", "Fictional Editor"]]),
+        published: {
+          ...maker(false),
+          madeBy: "Fictional Editor",
+          editors: ["Fictional Lead", "Fictional Editor"],
+        },
       },
     });
+
+  it("names who made the published draft, not the private change's maker", () => {
+    const shared = published("changed", { description: "Fictional waiting" });
+
+    const out = sent(over(shared, "changed", { name: "Fictional Again" }));
+
+    expect(out.shared).toMatchObject({
+      madeBy: "Fictional Editor",
+      madeAs: "Fictional Role",
+      madeAt: "2026-06-01T09:00:00.000Z",
+      editors: ["Fictional Lead", "Fictional Editor"],
+    });
+  });
 
   it("sends nothing, and asks no fields, for a draft over no published one", () => {
     const asked: (readonly Draft[])[] = [];
@@ -394,5 +412,50 @@ describe("the makers of a draft", () => {
     expect(maker?.firstEditorId).toBe("uma");
     expect(maker?.fieldEditorIds.size).toBe(0);
     expect(maker?.changedByUser).toBe(true);
+  });
+
+  describe("needing another approver, for a viewer who doesn't approve their own", () => {
+    const privately = (id: number, kind = "edit", draft = true): MakerRow => ({
+      ...made(id, "uma", kind, "name", draft),
+      unpublished: true,
+      open: true,
+      publishedAtMicros: null,
+    });
+    const needsOther = (rows: MakerRow[], approvesOwn = false) =>
+      makersOf(
+        rows,
+        new Set(["r1"]),
+        { userId: "uma", approvesOwn },
+        () => true,
+      ).get("r1")?.needsOtherApprover;
+    const dans = made(1, "dan", "edit", "name");
+    const umas = made(2, "uma", "edit", "contact");
+
+    it.each([
+      ["a private change over another's draft", [dans, privately(3)], false],
+      ["a private change over nothing", [privately(3)], false],
+      ["a part of the submitted draft", [dans, umas], true],
+      [
+        "a part of it and a private change over it",
+        [dans, umas, privately(3)],
+        true,
+      ],
+      [
+        "a private discard of another's draft",
+        [dans, privately(3, "discard", false)],
+        false,
+      ],
+      [
+        "a part of it and a private discard of it",
+        [dans, umas, privately(3, "discard", false)],
+        true,
+      ],
+    ])("counts only what they submitted: %s", (_, rows, needed) => {
+      expect(needsOther(rows)).toBe(needed);
+    });
+
+    it("is never asked of one who approves their own", () => {
+      expect(needsOther([dans, umas, privately(3)], true)).toBe(false);
+    });
   });
 });

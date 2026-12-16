@@ -58,7 +58,11 @@ import {
   sharedVersion,
 } from "./draft-makers.ts";
 import { readDrafts } from "./drafts.ts";
-import { readRecordsShown, sightOfDraft } from "./linked-people.ts";
+import {
+  readRecordsShown,
+  sightOfDraft,
+  sightToDecide,
+} from "./linked-people.ts";
 import { keyNumberOf, readKeyNumbers } from "./record-keys.ts";
 import { notStarted } from "./people-reads.ts";
 import { shownValuesOf } from "./person-fields.ts";
@@ -432,7 +436,10 @@ export async function readHiresIn(
         maker,
         reasonShown,
       }),
-      ...unseenMark(sight, actor.permissions.includes("hiring-plan:approve")),
+      ...unseenMark(
+        sightToDecide(records, id, seen),
+        actor.permissions.includes("hiring-plan:approve"),
+      ),
       ...draftStanding(draft, maker, { reasonShown }),
       changedBy: fieldEditorsOf(maker, fields, readerKeyOf),
     };

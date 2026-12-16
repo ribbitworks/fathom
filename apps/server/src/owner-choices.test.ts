@@ -214,6 +214,28 @@ describe("an owner not yet started", () => {
     expect(await editorsFor(viewer.cookie)).toHaveLength(1);
   });
 
+  it("tells such a role nothing of who gave them the project, or when, beneath its own choice of owner", async () => {
+    const id = await draftedToJoining();
+    const { name } = await projectNamed(id);
+    const chosen = await test.request(
+      planner.cookie,
+      "PUT",
+      `/api/projects/${id}`,
+      { name, ownerId: await addPerson() },
+      { publish: false },
+    );
+    expect(chosen.statusCode, chosen.body).toBe(200);
+
+    const draft = (await readPlan(planner.cookie)).projects.find(
+      (one) => one.id === id,
+    )?.draft;
+    expect(draft?.editors).toHaveLength(1);
+    expect(draft?.shared).toMatchObject({ changedBy: { ownerId: null } });
+    for (const key of ["madeBy", "madeAs", "madeAt", "editors"]) {
+      expect(draft?.shared).not.toHaveProperty(key);
+    }
+  });
+
   it("can't be approved or rejected by such a role", async () => {
     const id = await draftedToJoining();
     const decider = await test.signedIn(["plan:view", "plan:approve"]);

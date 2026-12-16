@@ -148,7 +148,7 @@ On **Capacity**, choose **People**. Each month shows the features and activities
 
 ## Approve or Reject Drafts
 
-You approve or reject drafts in every area your role approves, such as projects, features, releases, allocations and people. Drafts you changed yourself stay waiting for another approver.
+You approve or reject drafts in every area your role approves, such as projects, features, releases, allocations and people. Drafts you submitted a change to stay waiting for another approver.
 
 ### Approve Chosen Drafts
 

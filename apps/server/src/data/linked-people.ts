@@ -42,9 +42,11 @@ interface Records {
   drafts: Map<string, Draft>;
 }
 
-// The same as a role is shown them, with the drafts that also change what it isn't shown.
+// The same as a role is shown them, with the drafts that also change what it isn't shown, and, apart
+// from them, the published drafts beneath the user's own changes that do.
 export interface ShownRecords extends Records {
   partlySeen: ReadonlySet<string>;
+  sharedPartlySeen: ReadonlySet<string>;
 }
 
 // Whether a change to a value links, or no longer links, only people hidden.
@@ -158,12 +160,16 @@ export function recordsShown(
   { live, drafts }: Records,
   hidden: ReadonlySet<string>,
 ): ShownRecords {
-  if (hidden.size === 0) return { live, drafts, partlySeen: new Set() };
   const partlySeen = new Set<string>();
+  const sharedPartlySeen = new Set<string>();
+  if (hidden.size === 0) return { live, drafts, partlySeen, sharedPartlySeen };
   const shown = new Map<string, Draft>();
   for (const [id, each] of drafts) {
     const { draft, part } = shownDraft(live.get(id), each, hidden);
     if (part) partlySeen.add(id);
+    if (each.shared && shownDraft(live.get(id), each.shared, hidden).part) {
+      sharedPartlySeen.add(id);
+    }
     if (draft !== undefined) shown.set(id, draft);
   }
   return {
@@ -172,6 +178,7 @@ export function recordsShown(
     ),
     drafts: shown,
     partlySeen,
+    sharedPartlySeen,
   };
 }
 
@@ -187,7 +194,10 @@ export async function readRecordsShown(
   if (seesEmployment(viewer)) return recordsShown(records, new Set());
   const linked = [
     ...records.live.values(),
-    ...[...records.drafts.values()].map(({ fields }) => fields),
+    ...[...records.drafts.values()].flatMap(({ fields, shared }) => [
+      fields,
+      shared?.fields ?? {},
+    ]),
   ].flatMap((record) => Object.values(record).flatMap(linkedPeopleOf));
   return recordsShown(
     records,
@@ -198,14 +208,29 @@ export async function readRecordsShown(
 // How much of a record's draft, or of another draft of it given, a role sees, by the fields it sees
 // and the people hidden from it.
 export function sightOfDraft(
-  { live, drafts, partlySeen }: ShownRecords,
+  { live, drafts, partlySeen, sharedPartlySeen }: ShownRecords,
   id: string,
   seen: (field: string) => boolean,
   draft = drafts.get(id),
 ): DraftSight {
   if (draft === undefined) return "none";
   const sight = draftSight(draftFields(live.get(id), draft), seen);
-  return sight === "all" && partlySeen.has(id) ? "part" : sight;
+  const inPart =
+    draft === drafts.get(id)?.shared ? sharedPartlySeen : partlySeen;
+  return sight === "all" && inPart.has(id) ? "part" : sight;
+}
+
+// How much a role sees of what approving a record's draft would decide: the published draft, beneath
+// the user's own change where there is one, such as their removal of the record, which holds none of
+// that draft's fields. One seen not at all beneath it is for another approver, as one seen in part is.
+export function sightToDecide(
+  shown: ShownRecords,
+  id: string,
+  seen: (field: string) => boolean,
+): DraftSight {
+  const shared = shown.drafts.get(id)?.shared;
+  const sight = sightOfDraft(shown, id, seen, shared);
+  return shared !== undefined && sight === "none" ? "part" : sight;
 }
 
 // How much of each person's draft given a role sees, by the details it sees and the people hidden

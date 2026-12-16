@@ -489,6 +489,10 @@ export const sharedBeside = (
           state: draft.state,
           fields,
           changed: draft.changed,
+          changedBy: draft.changedBy,
           reason: draft.reason,
+          madeBy: draft.madeBy,
+          madeAs: draft.madeAs,
+          editors: draft.editors,
         },
       };

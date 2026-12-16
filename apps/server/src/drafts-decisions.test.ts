@@ -237,6 +237,50 @@ describe("approving and rejecting", () => {
       expect((await approve([person.id])).statusCode).toBe(200);
     });
 
+    it("are not those they only changed privately, which stays theirs once the draft is approved", async () => {
+      const own = await test.signedIn([...maker]);
+      const person = await livePerson();
+      const theirs = unique("Fictional Theirs");
+      await saved("PATCH", `/api/people/${person.id}`, {
+        preferredName: theirs,
+      });
+      const alone = (await seen(own.cookie, person.id))?.draft;
+      const mine = unique("Fictional Mine");
+      const changed = await send(
+        own.cookie,
+        "PATCH",
+        `/api/people/${person.id}`,
+        { preferredName: mine },
+        { publish: false },
+      );
+      expect(changed.statusCode, changed.body).toBe(200);
+
+      // Then the draft reads as it did before their private change, and is theirs to approve
+      const over = (await seen(own.cookie, person.id))?.draft;
+      expect(over?.unpublished).toBe(true);
+      expect(over?.needsOtherApprover).toBeUndefined();
+      expect(over?.shared).toMatchObject({
+        madeBy: alone?.madeBy,
+        madeAs: alone?.madeAs,
+        madeAt: alone?.madeAt,
+        editors: alone?.editors,
+      });
+      const approved = await send(
+        own.cookie,
+        "POST",
+        "/api/drafts/approval",
+        { people: [person.id] },
+        { publish: false },
+      );
+      expect(approved.statusCode, approved.body).toBe(200);
+      expect((await live(person.id))?.preferredName).toBe(theirs);
+      const after = await seen(own.cookie, person.id);
+      expect([after?.preferredName, after?.draft?.unpublished]).toEqual([
+        mine,
+        true,
+      ]);
+    });
+
     it("are the approver's only until approved, so a later draft by others is theirs to approve", async () => {
       const own = await test.signedIn([...maker]);
       const id = await draftedBy(own.cookie);

@@ -16,6 +16,7 @@ describe("a private change's draft as the published draft it stands over", () =>
     action: "changed",
     state: "waiting",
     madeBy: "Fictional Maker",
+    editors: ["Fictional Other", "Fictional Maker"],
     unpublished: true,
     takesBack: true,
   };
@@ -29,6 +30,7 @@ describe("a private change's draft as the published draft it stands over", () =>
         madeBy: "Fictional Other",
         madeAs: "Engineering Manager",
         madeAt: "2027-01-04T10:00:00.000Z",
+        editors: ["Fictional Other"],
       }),
     ).toEqual({
       id: "row-1",
@@ -39,6 +41,7 @@ describe("a private change's draft as the published draft it stands over", () =>
       madeBy: "Fictional Other",
       madeAs: "Engineering Manager",
       madeAt: "2027-01-04T10:00:00.000Z",
+      editors: ["Fictional Other"],
       unpublished: undefined,
       takesBack: undefined,
       shared: undefined,

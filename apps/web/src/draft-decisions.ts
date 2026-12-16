@@ -40,15 +40,15 @@ export interface Decision {
   othersLeft?: string[];
   // When every draft chosen depends on a rejected draft, so none can be approved yet.
   waiting?: true;
-  // The drafts the approval would apply that this user changed, named, when their role does not let
-  // them approve their own: another approver must approve them, so nothing is approved.
+  // The drafts the approval would apply holding a change this user submitted, named, when their role
+  // does not let them approve their own: another approver must approve them, so nothing is approved.
   othersApprove?: string[];
   // The drafts the decision covers whose areas this user's role does not approve, named: another
   // approver must decide them, so nothing is decided.
   beyondRole?: string[];
 }
 
-// The drafts in a selection that this user changed and may not approve themselves.
+// The drafts in a selection holding a change this user submitted, which they may not approve themselves.
 function needingOthers(
   selection: DraftSelection,
   lists: readonly List[],

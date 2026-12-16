@@ -387,7 +387,7 @@ export function DraftItems({
   discardable: boolean;
   unpublished: boolean;
   waits?: boolean;
-  // Changed by this account, whose role does not let it approve its own drafts.
+  // Holds a change this account submitted, whose role does not let it approve its own.
   othersApprove?: boolean;
   discard: string;
   onApprove: () => void;

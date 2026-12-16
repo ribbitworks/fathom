@@ -493,7 +493,7 @@ describe("a fill's draft", () => {
       );
     });
 
-    it("leaves unmarked the reader's own unpublished draft of a record in it", async () => {
+    it("is marked under the reader's own unpublished change to a record in it, as without one", async () => {
       // Given a published fill whose hire the reader then changes without publishing
       const id = await hire();
       await filled(id, newPerson());
@@ -508,9 +508,12 @@ describe("a fill's draft", () => {
         ),
       );
 
-      // Then the reader's draft of the hire is not marked
+      // Then the fill beneath their change still needs an approver who sees all of it
       expect((await rowOf(id, who))?.draft?.unpublished).toBe(true);
-      expect(await marks(id, who)).toEqual(unmarked);
+      expect(await marks(id, who)).toEqual({
+        needsOtherApprover: true,
+        holdsUnseen: true,
+      });
     });
   });
 
