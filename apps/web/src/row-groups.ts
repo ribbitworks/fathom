@@ -3,6 +3,7 @@
 // The groups a table's rows are shown under, and each row's place among them.
 
 import type { ReactNode } from "react";
+import type { ValueDraft } from "./drafted-value.tsx";
 
 // The group a row is in: the groups follow in order of rank, and each is headed with its label.
 export interface RowGroup {
@@ -11,6 +12,8 @@ export interface RowGroup {
   rank: number;
   // The colour of what the group is for, such as a team, drawn as its square before the label.
   colour?: string | null | undefined;
+  // The draft of the record the group is for, such as a team's, which marks the label it renames.
+  draft?: ValueDraft;
   // Whether the label is a name Fathom made, such as a planned hire's, so it reads as made names do.
   filledIn?: boolean;
   // What the heading reads after the group's count, such as a feature's hours.

@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/capacity.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 ---
 
 # Fathom: Capacity Page
@@ -129,9 +129,10 @@ People and Features are one month grid, on the shared table, with the same month
   - A work's months outside its span are shaded, with the tip Outside its span, and compare with nothing; its people still show.
   - **Drafted spans and team sizes:** a row drawn as drafts make it takes its span and team size as drafted, and its Live row as approved; under Live, both are as approved.
 - **Feature team headings:** a heading per feature team, by name, after its colour's square, then No feature team. After its count, the team's lead, such as Lead Avery Fictional, and how many people and planned hires are on all its work in the current month, such as 5 people, each counted once, whatever the search or filter shows, as a heading describes its team. They are counted as the totals count, so drafts only under Drafts applied.
+  - **Drafts:** a team's name and lead are as the Draft menu shows them, with rejected drafts taken back under Drafts applied, each marked as [a changed value](../../standards/ui-conventions/drafts-and-values.md#drafts) is: the draft's dot before the name's square or the lead's name, or Live's dot under Live.
 - **Project headings:** a heading per project the work names, by its ID and name, such as P-2001 Crane Control, in order of that, then No project. A feature sits under each project needing it, an activity under its project.
 - **Release headings:** a heading per release, after its colour's square, named and ordered as [Features' By Release](features.md) names them, the day it ships kept whole on one line, such as Platform: Harbor 1 and the day it ships, then No release. A feature sits under the release of the cycle it targets, an activity under its release; features in Later, and activities of a project, sit under No release. Release is offered once the release schedules are read, so the tab doesn't wait for them.
-- **Places by the Draft menu:** a work sits under its projects and release, and projects are named, as the Draft menu shows them: as approved under Live, with rejected drafts taken back under Drafts applied, and as drafted under Drafts & Live. Work only drafted to be added keeps its drafted target cycle and release under each, and under Live sits under the projects that name it as approved.
+- **Places by the Draft menu:** a work sits under its feature team, projects and release, and projects are named, as the Draft menu shows them: as approved under Live, with rejected drafts taken back under Drafts applied, and as drafted under Drafts & Live. Work only drafted to be added keeps its drafted feature team, target cycle and release under each, and under Live sits under the projects that name it as approved.
 - **Totals:** a Total, people row per group and an All work, people row fixed at the foot: each month's shares summed, in people to one decimal, such as 2.9. Drafts count only under Drafts applied.
 
 ## Planned

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Where each feature and activity sits: the projects needing a feature or holding an activity, the
-// cycle a feature targets and an activity's release, as the reader's drafts make them, as live, and
-// with rejected drafts taken back. Part of the data access layer.
+// Where each feature and activity sits: its feature team, its projects, a feature's target cycle and
+// an activity's release, as the reader's drafts make them, as live, and with rejected drafts taken
+// back. Part of the data access layer.
 
 import type {
   AllocatedFeature,
@@ -11,6 +11,7 @@ import type {
   WorkPlace,
 } from "@fathom/shared";
 import { isDeepStrictEqual } from "node:util";
+import type { Recorded } from "./draft-records.ts";
 import {
   type DraftSides,
   linkingTo,
@@ -37,6 +38,11 @@ export function workPlaces(
   state: RecordsState,
   { live, applied }: DraftSides,
   readsPlan: boolean,
+  // A version's feature team and colour, as the reader is told them.
+  teamIn: (
+    work: { type: "feature" | "activity"; id: string },
+    version: Recorded,
+  ) => Pick<WorkPlace, "teamId" | "colour">,
 ) {
   const side = (seen: RecordsState) => ({
     seen,
@@ -66,6 +72,7 @@ export function workPlaces(
           const streamId = text(feature.targetStreamId);
           const startsOn = text(feature.targetCycle);
           return {
+            ...teamIn({ type: "feature", id }, feature),
             ...projectIds(needing.get(id) ?? []),
             target:
               streamId === null || startsOn === null
@@ -81,9 +88,12 @@ export function workPlaces(
           const activity = versionIn(seen, "activity", id);
           const projectId = text(activity.projectId);
           // An activity is of a project or a release.
-          return projectId === null
-            ? { releaseId: String(activity.releaseId) }
-            : projectIds([projectId]);
+          return {
+            ...teamIn({ type: "activity", id }, activity),
+            ...(projectId === null
+              ? { releaseId: String(activity.releaseId) }
+              : projectIds([projectId])),
+          };
         }),
         "places",
       ),

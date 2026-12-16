@@ -9,6 +9,7 @@ import {
   cyclePatterns,
   drafts,
   features,
+  featureTeams,
   projects,
   releaseStreams,
   releases,
@@ -81,6 +82,14 @@ async function allocatedActivity(activityId: string): Promise<void> {
     percentage: 50,
     from: month(0),
   });
+}
+
+async function addTeam(colour: "grape" | "teal"): Promise<string> {
+  const id = randomUUID();
+  await test.connection
+    .insert(featureTeams)
+    .values({ id, name: unique("Fictional Team"), colour });
+  return id;
 }
 
 describe("where allocated work sits", () => {
@@ -222,6 +231,75 @@ describe("where allocated work sits", () => {
     expect(afterRejection.projects?.map(({ id }) => id)).toEqual(
       expect.arrayContaining([drafted.id, removed.id]),
     );
+  });
+
+  it("puts work on its feature team as drafts make it, as live and with rejected drafts taken back, only for a role that sees feature teams", async () => {
+    const featureId = await allocatedFeature();
+    const { activityId } = await addActivity();
+    await allocatedActivity(activityId);
+    const approved = await addTeam("grape");
+    const drafted = await addTeam("teal");
+    await test.connection
+      .update(features)
+      .set({ featureTeamId: approved })
+      .where(eq(features.id, featureId));
+    for (const [recordType, recordId] of [
+      ["feature", featureId],
+      ["activity", activityId],
+    ] as const) {
+      await test.connection.insert(drafts).values({
+        recordType,
+        recordId,
+        action: "changed",
+        fields: { featureTeamId: drafted },
+      });
+    }
+    const onDrafted = { teamId: drafted, colour: "teal" };
+    const onApproved = { teamId: approved, colour: "grape" };
+    const onNone = { teamId: null, colour: null };
+    const placed = async () => {
+      const answer = await read(director);
+      return [
+        answer.features.find(({ id }) => id === featureId),
+        answer.activities.find(({ id }) => id === activityId),
+      ];
+    };
+    expect(await placed()).toMatchObject([
+      { ...onDrafted, places: { live: onApproved, applied: onDrafted } },
+      { ...onDrafted, places: { live: onNone, applied: onDrafted } },
+    ]);
+
+    const rejected = await test.request(
+      director.cookie,
+      "POST",
+      "/api/drafts/rejection",
+      {
+        records: [{ type: "feature", id: featureId }],
+        reason: "Fictional reason",
+      },
+    );
+    expect(rejected.statusCode, rejected.body).toBe(200);
+    expect((await placed())[0]).toMatchObject({
+      ...onDrafted,
+      places: { live: onApproved, applied: onApproved },
+    });
+
+    const noTeams = await test.signedIn([
+      "allocations:view",
+      "features:view",
+      "plan:view",
+    ]);
+    const unseen = await read(noTeams);
+    expect(JSON.stringify(unseen)).not.toContain(approved);
+    expect(JSON.stringify(unseen)).not.toContain(drafted);
+    for (const work of [
+      unseen.features.find(({ id }) => id === featureId),
+      unseen.activities.find(({ id }) => id === activityId),
+    ]) {
+      expect(work).toMatchObject({ colour: null });
+      expect(work).not.toHaveProperty("teamId");
+      expect(work).not.toHaveProperty("places");
+    }
   });
 
   it("names a project as drafts make it, as live and with rejected drafts taken back", async () => {

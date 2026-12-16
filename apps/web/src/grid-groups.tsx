@@ -5,6 +5,7 @@
 
 import { VisuallyHidden } from "@mantine/core";
 import { type ReactNode, useEffect, useState } from "react";
+import type { ValueDraft } from "./drafted-value.tsx";
 import { draftColumn } from "./grid-drafts.ts";
 import type { ModelGrid } from "./grid-model.tsx";
 import { recordTableClasses } from "./page-styles.ts";
@@ -75,6 +76,7 @@ interface GroupRun<Rec> {
   last: string;
   label: string;
   colour: string | null;
+  draft: ValueDraft;
   filledIn: boolean;
   facts: ReactNode;
   nested: boolean;
@@ -104,6 +106,7 @@ function runsOf<Rec>(
         last: row.key,
         label: group.label,
         colour: group.colour ?? null,
+        draft: group.draft,
         filledIn: group.filledIn === true,
         facts: group.facts,
         nested,

@@ -263,9 +263,11 @@ export const allocationHoursSchema = z.number();
 
 export type AllocationHours = z.infer<typeof allocationHoursSchema>;
 
-// Where a feature or activity sits: the projects needing a feature or holding an activity, to a
-// reader who reads projects; the cycle a feature targets, none in Later; and an activity's release.
+// Where a feature or activity sits. Its feature team, and the team's colour where it has none of its
+// own, are sent to those who see feature teams; its projects to those who read projects.
 export const workPlaceSchema = z.object({
+  teamId: z.string().nullable().optional(),
+  colour: paletteColourSchema.nullable(),
   projectIds: z.array(z.string()).optional(),
   target: z
     .object({ streamId: z.string(), startsOn: z.string() })
@@ -289,14 +291,9 @@ export const allocatedFeatureSchema = z.object({
   id: z.string(),
   name: z.string(),
   meaning: meaningSchema.nullable(),
-  // Its feature team's, sent only to those who see feature teams.
-  colour: paletteColourSchema.nullable(),
-  // Its feature team, none for work with none; sent for work the reader reads, to those who see
-  // feature teams.
-  teamId: z.string().nullable().optional(),
   // Set for a feature the reader can't read, named only by its kind.
   unseen: z.literal(true).optional(),
-  // Where the work sits, sent for work the reader reads.
+  // Where the work sits, sent for work the reader reads, its colour none for other work.
   ...workPlaceSchema.shape,
   // Where it sits as it is live, and with rejected drafts taken back, where either is another.
   places: z

@@ -198,6 +198,14 @@ export function liveTeam(team: FeatureTeam): FeatureTeam | undefined {
   };
 }
 
+// A team as a Draft view shows it, keeping its draft, so the Draft view decides how it is marked:
+// live, with a rejected draft taken back, or as drafted; none where it isn't there.
+export const teamIn = (
+  team: FeatureTeam,
+  show: Show,
+): FeatureTeam | undefined =>
+  show === "live" || takenBackIn(team.draft, show) ? liveTeam(team) : team;
+
 // The day a drafted change of lead takes effect: its day, or today for a change given no day.
 export const draftedDay = (draft: FeatureTeamDraft): string =>
   draft.leadDay ?? draft.hireLeadDay ?? today();
@@ -228,8 +236,7 @@ export function teamsLedBy(
     const live = liveTeam(team);
     const leadsLive = live?.leadId === personId;
     const leadsDrafted = team.leadId === personId;
-    const takenBack = takenBackIn(draft, show);
-    const shown = show === "live" || takenBack ? live : team;
+    const shown = teamIn(team, show);
     if (
       shown === undefined ||
       (shown.leadId !== personId && !(besideLive(show) && leadsLive))
@@ -237,7 +244,7 @@ export function teamsLedBy(
       return [];
     }
     const part =
-      draft === undefined || takenBack
+      draft === undefined || takenBackIn(draft, show)
         ? undefined
         : !leadsLive
           ? "added"

@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/capacity-features*", "apps/web/src/work-rows*", "apps/web/src/team-months*", "apps/web/src/month-grid*", "apps/web/src/capacity-page*", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/capacity.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 ---
 
 # Manual Test: Capacity's Features
@@ -14,7 +14,7 @@ last_updated: "2026-12-14"
 Verifies the **Features** tab of the **Capacity** page:
 
 - How its rows of features and activities by month look, and its count.
-- Its feature team headings, with each team's lead and people.
+- Its feature team headings, with each team's lead and people, in each Draft view.
 - Its project and release headings.
 - Each month's people and shares, and how far a work falls short of its team size or goes over it.
 - The months outside a work's span, and the totals of people.
@@ -115,7 +115,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - Each line has a percentage at its right, such as "50%".
   - **Notes:**
 
-- [ ] `2BFA` Under the 'Search' group, look at the first 'Usage Alerts' row in the current month.
+- [ ] `2BFA` Under the 'Search and discovery' group, look at the first 'Usage Alerts' row in the current month.
   - **Expected:**
     - After the people, the span line reads **Over**, with a number of people at its right, such as "+13.1".
     - The number has one decimal place, or none when it is whole, such as "+12".
@@ -269,4 +269,30 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `9E6C` Select **Clear grouping** in the Group by menu.
   - **Expected:** The button reads **Group by**, and the rows are one list.
+  - **Notes:**
+
+### FA-10: Feature Team Headings Follow the Draft Menu
+
+**Account:** Engineering Director, `engineering.director@fathom.test`, the same as FA-09.
+
+**Preconditions:** **Capacity** open, with the **Features** tab chosen, **Feature team** chosen in the Group by menu, **Drafts & Live** chosen in the Draft menu, nothing in the search box and no filters.
+
+- [ ] `A4D1` Look at the 'Mobile apps' and 'Search and discovery' group headings.
+  - **Expected:**
+    - The 'Mobile apps' heading reads "Lead", a yellow dot, then 'Atmananda Ganaka' in semibold.
+    - A yellow dot comes before the square of 'Search and discovery'.
+  - **Notes:**
+
+- [ ] `A7F3` Point at the yellow dot in the 'Mobile apps' heading.
+  - **Expected:** After a moment, a tip reads "Draft: changed from “Sharda Varrier”".
+  - **Notes:**
+
+- [ ] `AB26` Select **Drafts applied** in the Draft menu.
+  - **Expected:** Both headings keep their names and yellow dots, with 'Atmananda Ganaka' no longer semibold.
+  - **Notes:**
+
+- [ ] `AD58` Select **Live only** in the Draft menu.
+  - **Expected:**
+    - The 'Mobile apps' heading reads "Lead", a green dot, then 'Sharda Varrier'.
+    - 'Search and discovery' now reads 'Search', after a green dot.
   - **Notes:**

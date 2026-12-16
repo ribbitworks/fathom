@@ -249,6 +249,7 @@ You're done when the cell shows its value from before the change.
 - **Short** or **Over**, in red, ends a month of the work's span whose people don't match its team size, with how far in people, such as **Short −0.4** or **Over +0.5**. The month's people are its shares added up, so 50% and 25% make 0.8. Point at it to see both, such as "Team size 2.1, 2.0 allocated". Done and cancelled work has none.
 - **Shaded months** are outside the work's span. Point at one to see "Outside its span". Their people still show, but nothing is compared.
 - **A team's heading**, when grouped by **Feature team**, shows the team's colour, its name and how many features and activities it has, such as **3 features, 1 activity**, then its lead and the people on all its work this month, even work a search hides, such as **Lead Avery Fictional · 5 people**.
+- **A dot in a team's heading** marks a draft changing the team's name or its lead. With **Live only** chosen in the **Draft** menu, the heading shows the name and lead as they are now.
 - **No feature team** heads the work with no team.
 - **Total, people**, in bold, ends each group, and **All work, people** stays at the foot of the table: each month's shares added up, in people, such as **2.9**.
 - Team sizes, shading, **Short** and **Over** show only if your role sees the planning settings.

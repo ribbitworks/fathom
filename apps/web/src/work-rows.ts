@@ -32,7 +32,7 @@ import {
   withAllocations,
 } from "./allocation-rows.ts";
 import { hireRows } from "./planned-hire-months.ts";
-import { teamMonthRecords } from "./team-months.tsx";
+import { type HeadedTeam, teamMonthRecords } from "./team-months.tsx";
 
 export interface WorkRow extends LinedRow {
   work: AllocatedWork;
@@ -83,16 +83,19 @@ export function holderNames(
 export function workMonthRecords({
   teamMonths,
   allocations,
+  teams: shownTeams,
   names,
   show,
 }: {
   teamMonths: TeamMonths;
   allocations: Allocations;
+  // The feature teams as the Draft view shows them.
+  teams: readonly HeadedTeam[];
   // Who each allocation is for, by name, as holderNames gives them.
   names: ReadonlyMap<string, string>;
   show: Show;
 }): WorkRow[] {
-  const teams = new Map(teamMonths.teams.map((team) => [team.id, team]));
+  const teams = new Map(shownTeams.map((team) => [team.id, team]));
   const byWork = byKey(allocations.allocations, workIdOf);
   return allocatedWork(allocations)
     .filter(({ unseen }) => unseen !== true)
