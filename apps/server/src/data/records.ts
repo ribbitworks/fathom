@@ -288,7 +288,7 @@ export async function readRecordsState(
 // reading every record again.
 export const readDraftsAgain = (
   reader: Reader,
-  viewer: Viewer,
+  viewer: Viewer | undefined,
   before: RecordsState,
   kinds: readonly RecordKind[],
   read: DraftsRead,

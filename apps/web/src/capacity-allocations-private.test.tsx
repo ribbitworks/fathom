@@ -4,9 +4,15 @@
 // the private row, the waiting draft's row, then Live.
 
 import type { Allocations } from "@fathom/shared";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { allocations, grid, openAllocations } from "./test-capacity.tsx";
+import {
+  allocations,
+  grid,
+  openAllocations,
+  seesAllocations,
+} from "./test-capacity.tsx";
 import { gridNow, recordCell } from "./test-support.tsx";
 
 beforeEach(() => {
@@ -250,6 +256,209 @@ describe("Allocations under a private change over a waiting draft", () => {
       ],
       null,
     ]);
+  });
+
+  // Casey's allocation to Checkout, live as given, with the user's private change taking back a
+  // waiting draft that makes it 70% from March.
+  const takingBack = (
+    live: Allocations["allocations"][number]["months"],
+    action: "created" | "changed" | "deleted",
+    submitted: Record<string, number | null> = { "2027-03": 70 },
+  ): Allocations => {
+    const over = overPublished(live, {
+      action,
+      state: "waiting",
+      // A removal holds the months it takes off.
+      months: action === "deleted" ? live : submitted,
+    });
+    return {
+      ...over,
+      allocations: over.allocations.map(({ draft, ...allocation }) => ({
+        ...allocation,
+        ...(draft === undefined
+          ? {}
+          : {
+              draft: {
+                ...draft,
+                action: draft.shared === undefined ? draft.action : "changed",
+                months: live,
+                takesBack: true,
+              },
+            }),
+      })),
+    };
+  };
+
+  const marksIn = (month: string) => {
+    const cell = recordCell("p-casey", month);
+    return {
+      struck: cell?.querySelector('[class*="struck"]')?.textContent,
+      private: cell?.querySelector('[class*="privateMark"]') != null,
+    };
+  };
+
+  it("strikes through a new allocation the private change clears, with its mark, as any other cleared", async () => {
+    openAllocations("", {
+      allocationsAnswer: () => Response.json(takingBack({}, "created")),
+    });
+    await grid();
+
+    expect(marksIn("2027-03")).toEqual({
+      struck: expect.stringContaining("70%") as string,
+      private: true,
+    });
+    expect(caseyRows().slice(0, 2)).toEqual([
+      [false, ["70%", "70%"]],
+      [true, ["70%", "70%"]],
+    ]);
+    const user = userEvent.setup();
+    await user.click(
+      screen.getAllByRole("button", { name: /Casey Fictional/ })[0] as Element,
+    );
+    expect((await screen.findByRole("menu")).textContent).toContain(
+      "Checkout 0% from Mar 2027",
+    );
+  });
+
+  it("leaves out a new allocation the private change clears with drafts applied", async () => {
+    openAllocations("?show=drafts", {
+      allocationsAnswer: () => Response.json(takingBack({}, "created")),
+    });
+    await grid();
+
+    expect(caseyRows()[0]).toEqual([false, undefined]);
+  });
+
+  it("marks the months the private change sets back to live", async () => {
+    openAllocations("", {
+      allocationsAnswer: () =>
+        Response.json(takingBack({ "2027-03": 50 }, "changed")),
+    });
+    await grid();
+
+    expect(marksIn("2027-03")).toEqual({ struck: undefined, private: true });
+    expect(caseyRows().map(([, percentages]) => percentages)).toEqual([
+      ["50%", "50%"],
+      ["70%", "70%"],
+      ["50%", "50%"],
+    ]);
+  });
+
+  it("marks the months of an allocation the private change puts back over its drafted removal", async () => {
+    openAllocations("", {
+      allocationsAnswer: () =>
+        Response.json(takingBack({ "2027-03": 50 }, "deleted")),
+    });
+    await grid();
+
+    expect(marksIn("2027-03")).toEqual({ struck: undefined, private: true });
+    await userEvent.click(
+      screen.getAllByRole("button", { name: /Casey Fictional/ })[0] as Element,
+    );
+    expect((await screen.findByRole("menu")).textContent).toContain(
+      "Checkout 50% from Mar 2027",
+    );
+  });
+
+  const allocates = [...seesAllocations, "allocations:edit", "plan:view"];
+
+  // The marks in the Months of Checkout's details, opened from Casey's row.
+  const detailsMarks = async () => {
+    const user = userEvent.setup();
+    await user.click(
+      screen.getAllByRole("button", { name: /Casey Fictional/ })[0] as Element,
+    );
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Show details of Checkout" }),
+    );
+    const months = within(
+      await screen.findByRole("region", { name: "Casey Fictional: Checkout" }),
+    ).getByRole("region", { name: "Months" });
+    return {
+      words: months.textContent,
+      private: months.querySelectorAll('[class*="privateMark"]').length,
+    };
+  };
+
+  it("marks the months set back in the allocation's details", async () => {
+    openAllocations("", {
+      permissions: allocates,
+      allocationsAnswer: () =>
+        Response.json(takingBack({ "2027-03": 50 }, "changed")),
+    });
+    await grid();
+
+    expect(await detailsMarks()).toEqual({
+      words: expect.stringContaining("From Mar 2027, 50%") as string,
+      private: 1,
+    });
+  });
+
+  it("marks the run a private change ends again where the submitted draft kept it going", async () => {
+    openAllocations("", {
+      permissions: allocates,
+      allocationsAnswer: () =>
+        Response.json(
+          takingBack({ "2027-03": 70, "2027-05": null }, "changed"),
+        ),
+    });
+    await grid();
+
+    expect(await detailsMarks()).toEqual({
+      words: expect.stringContaining("Mar 2027 to Apr 2027, 70%") as string,
+      private: 1,
+    });
+  });
+
+  it("marks on a line of its own a run taken off with a gap before it", async () => {
+    const live = { "2027-03": 50, "2027-05": null } as const;
+    openAllocations("", {
+      permissions: allocates,
+      allocationsAnswer: () =>
+        Response.json(takingBack(live, "changed", { ...live, "2027-07": 70 })),
+    });
+    await grid();
+
+    expect(await detailsMarks()).toEqual({
+      words: expect.stringMatching(
+        /Mar 2027 to Apr 2027, 50%, Draft: set back/u,
+      ) as string,
+      private: 1,
+    });
+  });
+
+  it("shows a cleared new allocation's months as dots alone in its details", async () => {
+    openAllocations("", {
+      permissions: allocates,
+      allocationsAnswer: () => Response.json(takingBack({}, "created")),
+    });
+    await grid();
+
+    const marks = await detailsMarks();
+    expect(marks.private).toBe(1);
+    expect(marks.words).toContain(", live, empty");
+    expect(marks.words).not.toContain("None");
+  });
+
+  it("says a new allocation has no months once its open details show Live only", async () => {
+    openAllocations("", {
+      permissions: allocates,
+      allocationsAnswer: () => Response.json(takingBack({}, "created")),
+    });
+    await grid();
+    await detailsMarks();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Draft: Drafts & Live" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Live only" }),
+    );
+
+    const panel = await screen.findByRole("region", {
+      name: "Casey Fictional: Checkout",
+    });
+    expect(within(panel).getByText("None")).toBeTruthy();
   });
 
   it("shows the live row alone under Live only", async () => {

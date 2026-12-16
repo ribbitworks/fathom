@@ -62,6 +62,7 @@ import {
   allocationMonthRecords,
   type AllocationRow,
   firstAllocatable,
+  monthsBefore,
   namedIn,
 } from "./allocation-rows.ts";
 import { allocatedToGrouping } from "./allocation-groups.ts";
@@ -597,6 +598,7 @@ export function CapacityAllocations({
                 saving={saving}
                 months={months}
                 live={live}
+                before={monthsBefore(shown)}
                 draft={draft}
                 narrow={narrow}
                 onChange={() => {

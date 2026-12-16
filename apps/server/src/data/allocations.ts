@@ -59,6 +59,7 @@ import { drafting, saveRecordDrafts, type Wanted } from "./record-drafting.ts";
 import {
   type Makers,
   noMakers,
+  readDraftsAgain,
   readRecordsState,
   recordDraftOut,
   recordDraftStanding,
@@ -261,7 +262,12 @@ export async function readAllocations(
   const today = await readToday(database);
   return database.transaction(
     async (transaction) => {
-      const state = await readRecordsState(transaction, actor.user.id);
+      const state = await readRecordsState(
+        transaction,
+        actor.user.id,
+        undefined,
+        { shown: true },
+      );
       // Allocations' drafts name who and when they are drafted for, so go only to a reader who sees
       // that; any other is shown the approved allocations alone.
       const seesDrafts = seesView("allocations", actor);
@@ -679,8 +685,21 @@ export async function changeAllocations(
   }
   return drafting(database, editor.user.id, async (transaction, state) => {
     const wanted: Wanted[] = [];
+    let published: RecordsState | undefined;
     for (const change of changes) {
-      const made = allocationFor(state, change);
+      let made = allocationFor(state, change);
+      if (made === undefined) {
+        // One someone else submitted and the editor cleared is missing from the editor's state. A
+        // second to the same work could not be submitted.
+        published ??= await readDraftsAgain(
+          transaction,
+          undefined,
+          state,
+          [allocationKind],
+          {},
+        );
+        made = allocationFor(published, change);
+      }
       const id = made ?? randomUUID();
       const before = versionOf(state, type, id);
       const months = withChange(monthsOf(before), change);
@@ -692,7 +711,7 @@ export async function changeAllocations(
         months,
       };
       await checkAllocationDraft(transaction, state, record, before, today);
-      if (made === undefined && Object.keys(months).length === 0) {
+      if (before === undefined && Object.keys(months).length === 0) {
         throw new BadRequestError(nothingToStop(workOf(change).kind.type));
       }
       wanted.push({

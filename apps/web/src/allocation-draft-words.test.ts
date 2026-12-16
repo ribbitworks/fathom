@@ -69,7 +69,7 @@ describe("an allocation's draft in words", () => {
         draftedWorkPhrase({
           name: "Checkout",
           colour: "teal",
-          live: { "2027-03": 25, "2027-04": 75 },
+          before: { "2027-03": 25, "2027-04": 75 },
           draft: {
             action: "changed",
             months: { "2027-03": 25, "2027-04": 50, "2027-06": null },
@@ -85,7 +85,7 @@ describe("an allocation's draft in words", () => {
         draftedWorkPhrase({
           name: "Checkout",
           colour: null,
-          live: { "2027-03": 25 },
+          before: { "2027-03": 25 },
           draft: { action: "deleted", months: {} },
         }),
       ),
