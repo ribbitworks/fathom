@@ -78,8 +78,8 @@ export const byWords: OptionsFilter = ({ options, search, limit }) => {
   );
 };
 
-// The room a menu held to the window keeps from its edge, in pixels.
-const menuWindowGap = 8;
+// The room a menu or list held to the window keeps from its edge, in pixels.
+export const menuWindowGap = 8;
 
 // How a menu or a list shown whole is held to the window: one that fits neither below nor above
 // opens on the side with more room, shifts to stay in view, and keeps its gap from the window's edge.

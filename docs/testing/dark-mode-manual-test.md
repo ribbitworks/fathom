@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 ---
 
 # Manual Test: Dark Mode
@@ -406,7 +406,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `55E6` Look at the cards under the card for 'Viktoria Holmberg', which reads **Hide 3 reports**.
   - **Expected:**
-    - The faded light green card of 'Simone Jean', with a dashed edge, is easy to tell apart from the untinted cards.
+    - The light green card of 'Simone Jean', with a dashed edge, is easy to tell apart from the untinted cards.
     - The dashed line to her card is easy to see.
     - Every word on the card for '우아현' is easy to read.
   - **Notes:**

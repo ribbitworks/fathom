@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/org-chart.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 ---
 
 # Fathom: Org Chart Page
@@ -56,7 +56,7 @@ The Org chart draws the organization as cards, by reporting teams or by feature 
 
 The views follow [The three Draft views](../../standards/ui-conventions/drafts-and-values.md#drafts), with marks of the chart's own.
 
-- **A move:** Drawn under the new manager, with a faded, dashed copy left under the current one.
+- **A move:** Drawn under the new manager, with a light green, dashed copy in grey words left under the current one.
 - **A draft from another day:** The card adds a From line, such as From Oct 1, 2026.
 - **Live only:** Read only, without naming or colouring teams.
 - **Drafted names and positions:** Drawn over the live one, dimmed and marked Live. Positions only for readers who see the Positions list.

@@ -94,8 +94,21 @@ test("makes a page with a Record column, Enter on Several records going to the n
   await dialog.getByRole("combobox", { name: "Type" }).nth(1).click();
   await page.getByRole("option", { name: "Record", exact: true }).click();
   await dialog.getByRole("combobox", { name: "Table" }).click();
-  await page.getByRole("option", { name: "Features", exact: true }).click();
   const several = dialog.getByRole("checkbox", { name: "Several records" });
+  const features = page.getByRole("option", { name: "Features", exact: true });
+
+  // Then the open list covers the checkbox under its box whole
+  await expect(features).toBeVisible();
+  const list = page
+    .locator(".mantine-Select-dropdown")
+    .filter({ has: features });
+  const [listTop, boxTop] = await Promise.all(
+    [list, several].map(async (part) => (await part.boundingBox())?.y ?? 0),
+  );
+  expect(boxTop).toBeGreaterThanOrEqual(listTop ?? Infinity);
+
+  // When Features is chosen, with several records
+  await features.click();
   await several.check();
 
   // Then the row's boxes sit level, at any width
