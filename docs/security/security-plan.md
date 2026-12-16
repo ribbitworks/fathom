@@ -1,6 +1,6 @@
 # Fathom: Security Plan
 
-**Last updated:** 2026-12-14
+**Last updated:** 2026-12-15
 
 How Fathom guards against threats as it ships: its code, its container images and its Compose configuration. The machine, network, certificates, secrets and backups around it come from whoever runs it, as [Securing Your Environment](../operations/securing-your-environment.md) sets out. [How Data Is Safeguarded](../privacy/data-protection.md) covers who sees which data, and the [Security Policy](../../SECURITY.md) how to report a vulnerability.
 
@@ -226,7 +226,7 @@ flowchart LR
   - **Accepted:** anyone with direct access to the database can read every page, as with every table; [Securing Your Environment](../operations/securing-your-environment.md) covers that access.
 - **Files:** A file is opened only through the read of the page that shows its record, so it is opened by exactly the readers who see it in its cell, live, in a published draft, or in their own unpublished change.
   - **Otherwise:** anything not shown, such as another user's private row, a file in another record, column or kind of record, or a malformed address, is answered "There is no such file", the same as for a file that doesn't exist. Only a reader who could have opened a file is told it has been deleted.
-  - **Uploading:** a file is taken only for a Files column the uploader sees and may change, at its class; another user's private column is answered "There is no such column", as one that doesn't exist is, without its name. Nobody can open an upload until a save names it.
+  - **Uploading:** a file is taken only for a Files column the uploader sees and may change, at its class; another user's private column is answered "There is no such column.", as one that doesn't exist is, without its name. Nobody can open an upload until a save names it.
   - **Naming a file:** a save may name only a file already in the cell, or one the editor uploaded whole to that column. Every other file is refused in the same words, so a refusal never tells of someone else's file.
   - **Recording:** opening a file from a Personal or Confidential column is recorded in the access history once a day for each reader and person; a planned hire's or a private page's names nobody. A download another site's page starts is answered as an unknown file, so no site can make a reader open one, or add to the history in their name.
   - **Tests:** every starting role, and each refusal, in `apps/server/src/file-transfer-roles.test.ts`; naming files, in `apps/server/src/files-columns.test.ts`.

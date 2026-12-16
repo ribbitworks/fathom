@@ -63,7 +63,7 @@ describe("a required Effort column", () => {
     );
     await test.approveLists();
     const missing = await send(cookie, "POST", "/api/people", newPerson());
-    expect(errorOf(missing)).toBe(`${required.name} must be filled in`);
+    expect(errorOf(missing)).toBe(`${required.name} must be filled in.`);
     const { ids } = await ok<{ ids: string[] }>(
       await send(
         cookie,

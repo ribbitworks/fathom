@@ -283,7 +283,7 @@ describe("drafts holding values in a column linking to the other table", () => {
 });
 
 describe("changing a column linking to the other table", () => {
-  const noColumn = "There is no such column";
+  const noColumn = "There is no such column.";
 
   it("answers each change to it as to no column for an editor who doesn't see the table", async () => {
     const field = onPeople();
@@ -354,7 +354,7 @@ describe("changing a column linking to the other table", () => {
           records: [{ name: unique("Fictional Feature") }],
         });
       expect(errorOf(await adding("product-manager"))).toBe(
-        `${onFeatures().name} must be filled in`,
+        `${onFeatures().name} must be filled in.`,
       );
       expect((await adding(["features:edit"])).statusCode).toBe(201);
     } finally {

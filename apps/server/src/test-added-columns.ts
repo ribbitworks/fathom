@@ -208,7 +208,7 @@ export function describeColumnValues(test: () => TestApp, kind: ColumnKind) {
         `/api/people/${id}`,
         valued({ [field.id]: kind.value }),
       );
-      expect(errorOf(response)).toBe("There is no such column");
+      expect(errorOf(response)).toBe("There is no such column.");
     });
 
     it("come back when a change to them is undone", async () => {
@@ -398,7 +398,7 @@ export function describeRowNamingColumn(test: () => TestApp, kind: ColumnKind) {
       valued({ [title]: null }),
     );
     expect(empty.statusCode).toBe(400);
-    expect(errorOf(empty)).toBe("Title must be filled in");
+    expect(errorOf(empty)).toBe("Title must be filled in.");
   });
 }
 

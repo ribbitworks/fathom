@@ -416,7 +416,7 @@ describe("editing people", () => {
     await userEvent.type(end, "{Enter}");
     expect(await screen.findByRole("alert")).toHaveProperty(
       "textContent",
-      "The end date cannot be before the start date",
+      "The end date cannot be before the start date.",
     );
     fireEvent.change(end, { target: { value: "2027-01-01" } });
     await userEvent.type(end, "{Enter}");

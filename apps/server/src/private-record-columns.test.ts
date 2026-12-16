@@ -188,7 +188,7 @@ describe("a Record column on a private page", () => {
     });
     expect([refused.statusCode, errorOf(refused)]).toEqual([
       400,
-      "There is no such column",
+      "There is no such column.",
     ]);
     const { entries } = await sent<ChangeHistory>(maker, "GET", "/api/changes");
     const seen = entries.map(({ id }) => id);

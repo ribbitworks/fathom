@@ -397,7 +397,7 @@ describe("a required column on Features", () => {
     );
     await test.connection.delete(fields).where(eq(fields.id, id));
     expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toContain("must be filled in");
+    expect(errorOf(response)).toContain("must be filled in.");
   });
 
   it("says how many features have none, once no draft leaves it empty", async () => {

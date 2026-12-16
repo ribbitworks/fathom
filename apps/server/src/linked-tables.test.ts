@@ -319,7 +319,7 @@ describe("a Record column linking to planned hires", () => {
 
       // Then only the first is refused, and approving the second, by someone who sees the column,
       // judges it by its author's sight
-      expect(errorOf(seeing)).toBe(`${column.name} must be filled in`);
+      expect(errorOf(seeing)).toBe(`${column.name} must be filled in.`);
       await sent(everything, "POST", "/api/drafts/approval", {
         people: unseeing.ids,
       });

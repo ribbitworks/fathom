@@ -65,7 +65,7 @@ export function recordProblem(
     endDate < startDate
   ) {
     return {
-      message: "The end date cannot be before the start date",
+      message: "The end date cannot be before the start date.",
       column: changed === "startDate" ? "startDate" : "endDate",
     };
   }

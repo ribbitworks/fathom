@@ -46,7 +46,7 @@ describe("a private page's columns elsewhere", () => {
       { dataClass: "confidential" },
     );
     expect(response.statusCode).toBe(404);
-    expect(errorOf(response)).toBe("There is no such column");
+    expect(errorOf(response)).toBe("There is no such column.");
     const [column] = await test.connection
       .select({ visibility: fields.visibility })
       .from(fields)

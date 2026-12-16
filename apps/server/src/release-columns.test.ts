@@ -304,7 +304,7 @@ describe.each(tables)(
 
       // Then each is refused, naming the column
       for (const refused of [published, added, emptied]) {
-        expect(errorOf(refused)).toContain(`${field.name} must be filled in`);
+        expect(errorOf(refused)).toContain(`${field.name} must be filled in.`);
       }
     });
 

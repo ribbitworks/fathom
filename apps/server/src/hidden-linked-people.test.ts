@@ -470,7 +470,7 @@ describe("someone a role doesn't see on People, linked by a Record column", () =
     );
     await required(false);
     expect(response.statusCode).toBe(400);
-    expect(response.body).toContain("must be filled in");
+    expect(response.body).toContain("must be filled in.");
   });
 
   it("is kept when such a role saves a person's or planned hire's links, and refused as a new link", async () => {
