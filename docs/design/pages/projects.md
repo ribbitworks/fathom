@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/projects.md"]
-last_updated: "2026-12-11"
+last_updated: "2026-12-15"
 ---
 
 # Fathom: Projects Page
@@ -36,7 +36,7 @@ Projects holds the plan's projects, proposals, customers and milestones, each on
 - **Added columns:** each tab's own, after its built-in columns, added with New column at the right of the heading, for those who edit the plan and see people, in the shared column dialog, with New list last in a choice column's List picker. At 100 added columns, drafts included, New column is turned off, with the reason naming the tab's table, such as "The Projects table holds at most 100 added columns.", above the table. It counts only the columns the reader's role sees; the server counts every one, and its refusal shows at the foot of the column dialog.
   - **Like Features' and Activities':** searched, sorted, filtered, broken down by Metrics, exported and drafted as any added column, and filled in each New form.
   - **Effort columns:** shown in the units Effort is, as [Units](../visual-design.md#components) sets out. A tab reads the conversions only once its table, or one its forms add to, has one.
-  - **Team size and end date:** a Calculated team size or end date is offered on Proposals, which has an Effort of its own, and on Projects once its table has an Effort column, and only to readers who view the planning settings, who alone see them, as [Calculated columns](../visual-design.md#components) sets out. Customers and Milestones have no Effort to work from, so never offer them.
+  - **Team size and end date:** a Calculated team size or end date is offered on Proposals, which has an Effort of its own, and on Projects once its table has an Effort column, and only to readers who view the planning settings, who alone see them, as [Calculated columns](../visual-design.md#components) sets out. Customers and Milestones have no Effort to use, so never offer them.
   - **Approval:** by those who approve the plan, with any list made with New list; approving a record with a value in a column only drafted to be added approves the column too.
   - **Links:** a column's link opens its tab with the column's menu open.
 
@@ -55,7 +55,7 @@ Projects holds the plan's projects, proposals, customers and milestones, each on
   - **Show on Activities:** whenever the project has an activity, the row's name, Activities, is a link opening Activities filtered to the project, read as "Activities, show on Activities"; the project's ⋯ menu, on its row and in its details, offers Show on Activities too, whenever the link shows.
   - **Add activity:** under the list for those who edit features, opening New activity stacked under the project's details, on Projects, with the project set, as [Adding from a record's details](../../standards/ui-conventions/entering-and-saving.md#choices) sets out; once added, the details list it, and focus goes back to Add activity.
 - **A proposal:** Name to Effort, then Discussion, under Details, then Columns, the added ones.
-- **A proposal's Effort:** after Features, in its table and its details, shown to all who see the plan. Left empty, its features' total stands in, in grey italics, as [Values Fathom fills in](../../standards/ui-conventions/drafts-and-values.md#values) sets out: sorted, filtered, found, added up by Metrics and worked from by a team size or end date as one typed. Features with no effort aren't counted, and with none, Effort is empty.
+- **A proposal's Effort:** after Features, in its table and its details, shown to all who see the plan. Left empty, its features' total stands in, in grey italics, as [Values Fathom fills in](../../standards/ui-conventions/drafts-and-values.md#values) sets out: sorted, filtered, found, added up by Metrics and used by a team size or end date as one typed. Features with no effort aren't counted, and with none, Effort is empty.
   - **Filled in:** its tip in the table, and its value in the details, say where it comes from, as the line under a typed one does, such as Features: 2,000 hours. The table's tip names each feature's effort on the line after; the details' value names them in its own tip.
   - **Typed:** shown plainly, with the features' total in grey under it in the details, such as Features: 222.5 person-days, its tip naming each feature's effort in the same unit, such as Mobile Approvals 70, Voice Notes 152.5. The field's × clears it back to the total.
   - **Drafted over the total:** where a draft types one over an empty live Effort, the details' Live line shows the features' live total in its place, in the same words and tip, with no line under it.

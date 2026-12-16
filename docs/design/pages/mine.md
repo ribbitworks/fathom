@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/mine-section.tsx", "apps/web/src/new-page-dialog.tsx", "apps/web/src/private-page.tsx", "apps/web/src/private-table.ts", "apps/web/src/private-row-panel.tsx", "apps/web/src/private-row-actions.ts", "apps/web/src/private-columns.ts", "apps/web/src/private-pages.ts"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/design/domain-model.md", "docs/help/private-pages.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-15"
 ---
 
 # Fathom: Mine and Private Pages
@@ -34,10 +34,10 @@ Mine holds a person's own pages, each a table of free rows typed in like a sprea
 
 One dialog, titled New page, in two steps: the name, then the columns.
 
-- **Name:** refused under the field as Name needed, Too long, or Another page has that name, among the maker's own pages, ignoring letter case; the server refuses a name taken since in the same words, and the dialog returns to this step with focus on it.
+- **Name:** refused under the field as Name needed, Name is too long, or Another page has that name, among the maker's own pages, ignoring letter case; the server refuses a name taken since in the same words, and the dialog returns to this step with focus on it.
 - **Columns:** one row each, with Name, Type and, for Choice from a list, List, or, for Record, Table and Several records, typed in as a table is: Tab moves across, and Enter goes to the next row's name. The empty last row is where a new column is typed; typing in it adds another empty row under it. Each row but the first and the empty one has a × at its end.
   - **The first row:** Name, Text, naming each row of the page. Its name and type can change, but it stays first and has no ×. Its types are only those that can name a row: Text, Number and Date.
-  - **Types:** every column type, in the order the column dialog offers them, but Duration, whose unit this dialog has no field for, and the calculated types, which work out from a table's other columns. An Effort column needs no setting, so it is offered, after Date.
+  - **Types:** every column type, in the order the column dialog offers them, but Duration, whose unit this dialog has no field for, and the calculated types, which use a table's other columns. An Effort column needs no setting, so it is offered, after Date.
   - **Lists:** Choice from a list offers the lists on Lists as they are live, with their drafts undone, leaving out a retired list and one only drafted to be added, since a page saves at once and its own lists wait for #215.
   - **Record:** offered to a role that sees any table a Record column may link to, and Table offers each one it sees.
   - **Class:** every column made here is General.
@@ -68,7 +68,7 @@ One dialog, titled New page, in two steps: the name, then the columns.
   - **Export:** what the table shows, with no Draft or Change columns and no drafts in the file's name, as every table without drafts exports. One holding Personal or Confidential data asks first and is recorded as "A private page", with each class and how many columns hold it, since the access history's readers may not see the page.
 - **New column and Edit column…:** the shared column dialog, saving at once with no draft; Cmd+Z or Ctrl+Z undoes it.
   - **At 100 columns:** New column is turned off, with "A page holds at most 100 columns." in the line above the table. It counts the columns the maker's role sees; the server counts every column, and its refusal shows at the dialog's foot.
-  - **Types:** every type. A calculated column works out from the page's own columns, a fixed day, length or team, or today, by the shared rule; the server refuses another page's columns. A team size or end date is offered once the page has an Effort column, to roles that see the planning settings, as on the plan's tables. A column's type never changes.
+  - **Types:** every type. A calculated column uses the page's own columns, a fixed day, length or team, or today, by the shared rule; the server refuses another page's columns. A team size or end date is offered once the page has an Effort column, to roles that see the planning settings, as on the plan's tables. A column's type never changes.
   - **Lists:** those already on Lists, with no New list, since a list is shared.
   - **Required:** not offered, since only the first column is required, and always.
   - **Class:** offered to a role with Classify data, with each class it can't see turned off; anyone else's columns are General. Change class… in a column's menu, for the same roles, can be undone.
