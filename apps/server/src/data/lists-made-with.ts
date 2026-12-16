@@ -13,6 +13,10 @@ import type { ListsState } from "./list-state.ts";
 
 const madeWithField = "madeWith";
 
+// Whether a change records only what its record was made with, which is no value of its draft.
+export const recordsMadeWith = ({ field }: { field: string }): boolean =>
+  field === madeWithField;
+
 // The change, recorded with the list's own, that says New list made it with a column on a table,
 // so only the list itself ever says what it was made with.
 export const madeWithChange = (listId: string, table: ColumnTable): Change => ({

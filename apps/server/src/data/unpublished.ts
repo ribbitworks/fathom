@@ -24,7 +24,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { type Actor } from "../access.ts";
 import { type Change, type Transaction } from "./changes.ts";
 import { wantsNoDraft } from "./draft-records.ts";
-import { openChangeSets, stillHeld } from "./draft-makers.ts";
+import { stillToSubmit } from "./draft-makers.ts";
 import { latestFirst } from "./history-order.ts";
 import { lockDrafts } from "./drafts.ts";
 import { carryDated } from "./feature-team-later.ts";
@@ -80,13 +80,7 @@ export async function readUnpublished(
         })
         .from(changes)
         .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
-        .where(
-          and(
-            openChangeSets(userId),
-            eq(changes.draft, true),
-            stillHeld(userId),
-          ),
-        )
+        .where(stillToSubmit(userId))
         .orderBy(changes.recordType, changes.recordId, ...latestFirst)
         .as("last");
       const latest = await transaction

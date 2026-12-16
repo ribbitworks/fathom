@@ -5,16 +5,19 @@
 // layer.
 
 import { changes, changeSets } from "@fathom/db";
+import { endsDraft } from "@fathom/shared";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { type Actor } from "../access.ts";
-import { rulesOf } from "./change-set-kinds.ts";
+import { makerKinds } from "./change-set-kinds.ts";
 import { type StoredChange, type Transaction } from "./changes.ts";
-import { openChangeSets, stillHeld } from "./draft-makers.ts";
-import { madeInOrder } from "./history-order.ts";
+import { openChangeSets, stillHeld, stillToSubmit } from "./draft-makers.ts";
+import { madeInOrder, wasGivenUp } from "./history-order.ts";
+import { recordsMadeWith } from "./lists-made-with.ts";
 import { copyPart, type PartedSet } from "./private-set-copies.ts";
 import { type Row, type Versions } from "./private-versions.ts";
 import { takingBack } from "./private-withdrawals.ts";
-import { partsOf, takenBackAmong } from "./taken-back-rules.ts";
+import { type Effect, partsOf, takenBackAmong } from "./taken-back-rules.ts";
+import { reversed } from "./undo-records.ts";
 import { changeKey } from "./unpublished-uses.ts";
 
 // The changes in the user's open change sets that hold a private change still to submit, in the order
@@ -27,7 +30,7 @@ const readHoldingSets = (transaction: Transaction, userId: string) =>
       roleId: changeSets.madeAsRoleId,
       undoes: changeSets.undoes,
       held: stillHeld(userId),
-      givenUp: sql<boolean>`EXISTS (SELECT 1 FROM fathom.changes AS back WHERE back.takes_back = ${changes.id})`,
+      givenUp: wasGivenUp,
     })
     .from(changes)
     .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
@@ -40,32 +43,29 @@ const readHoldingSets = (transaction: Transaction, userId: string) =>
             .select({ id: changes.changeSetId })
             .from(changes)
             .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
-            .where(
-              and(
-                openChangeSets(userId),
-                eq(changes.draft, true),
-                stillHeld(userId),
-              ),
-            ),
+            .where(stillToSubmit(userId)),
         ),
       ),
     )
     .orderBy(...madeInOrder);
 
-// Whether submitting a user's private change, as the versions given make it, changes a field for
+// What submitting a user's private change, as the versions given make it, does to a field for
 // everyone, worked out once for each private change asked about.
-function changedForEveryone(actor: Actor, versions: Versions) {
-  const changed = new Map<Row, ReadonlySet<string>>();
-  return (row: Row, field: string): boolean => {
-    const fields =
-      changed.get(row) ??
-      new Set(
-        takingBack(versions, row, actor.dataClasses).map(
-          (change) => change.field,
+function effectsOf(actor: Actor, versions: Versions) {
+  const found = new Map<Row, ReadonlyMap<string, Effect>>();
+  return (row: Row, field: string): Effect | undefined => {
+    const effects =
+      found.get(row) ??
+      new Map(
+        reversed(takingBack(versions, row, actor.dataClasses)).map(
+          ({ field, oldValue, newValue, tier, peopleDays = null }) => [
+            field,
+            { oldValue, newValue, tier, peopleDays },
+          ],
         ),
       );
-    changed.set(row, fields);
-    return fields.has(field);
+    found.set(row, effects);
+    return effects.get(field);
   };
 }
 
@@ -92,14 +92,16 @@ export async function partSubmitted(
   );
   const closing = read.filter(({ change }) => !waiting.has(change.changeSetId));
   const taken = takenBackAmong(
-    closing.map(({ change, kind, held, givenUp }) => ({
+    closing.map(({ change, kind, undoes, held, givenUp }) => ({
       ...change,
+      undoes,
       held,
       givenUp,
-      discards: rulesOf(kind).resetsMakers && !change.keepsDraft,
+      noValue: recordsMadeWith(change),
+      discards: endsDraft({ kind, keepsDraft: change.keepsDraft }, makerKinds),
     })),
     new Map(submitted.rows.map((row) => [changeKey(row), row])),
-    changedForEveryone(actor, submitted.versions),
+    effectsOf(actor, submitted.versions),
   );
   const sets = new Map<string, { set: PartedSet; saved: StoredChange[] }>();
   for (const { change, kind, roleId, undoes } of closing) {
@@ -113,9 +115,9 @@ export async function partSubmitted(
   }
   const published: string[] = [];
   for (const { set, saved } of sets.values()) {
-    const { standing, back } = partsOf(saved, taken);
+    const { standing, back, asMade } = partsOf(saved, taken);
     if (standing.length === 0) continue;
-    if (back.length === 0) {
+    if (asMade) {
       published.push(set.id);
       continue;
     }

@@ -9,11 +9,11 @@ import {
   type ChangeRecord,
   recordChanges,
 } from "@fathom/db";
-import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { type StoredChange, type Transaction } from "./changes.ts";
 import { storedKind } from "./change-set-kinds.ts";
 import { openChangeSets } from "./draft-makers.ts";
-import { madeInOrder } from "./history-order.ts";
+import { madeInOrder, notGivenUp } from "./history-order.ts";
 import { changeKey } from "./unpublished-uses.ts";
 import { type Row } from "./private-versions.ts";
 
@@ -97,8 +97,7 @@ export async function partOpenSets(
         inArray(changes.changeSetId, touching),
         // A change given up on publishing, and the change it takes back, are as if never made, so
         // neither is copied, which would make it count again under a new id.
-        isNull(changes.takesBack),
-        sql`NOT EXISTS (SELECT 1 FROM fathom.changes AS back WHERE back.takes_back = ${changes.id})`,
+        notGivenUp,
       ),
     )
     .orderBy(...madeInOrder);

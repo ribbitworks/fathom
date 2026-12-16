@@ -7,8 +7,9 @@ import { asc, desc, type SQL, sql, type SQLWrapper } from "drizzle-orm";
 
 // By their change set's time, then as saved, for every reader that takes a latest change or
 // compares when changes were made, such as the history's names, undo and the unpublished list. A
-// record gone parts a private change set into copies recorded later, which keep its time, so they
-// stand where it stood rather than where they were saved.
+// record gone, or submitting only some of its changes, parts a private change set into copies
+// recorded later, which keep its time, so they stand where it stood rather than where they were
+// saved.
 export const madeInOrder = [asc(changeSets.madeAt), asc(changes.id)] as const;
 
 export const latestFirst = [desc(changeSets.madeAt), desc(changes.id)] as const;
@@ -47,8 +48,11 @@ export const undidMadeAtMicros = sql<
   Number,
 );
 
+// Whether a change was given up on publishing: a change given up names it.
+export const wasGivenUp = sql<boolean>`EXISTS (SELECT 1 FROM fathom.changes AS back WHERE back.takes_back = ${changes.id})`;
+
 // Whether a change is neither one given up on publishing, which is as if never made, nor the giving up.
-export const notGivenUp = sql`(${changes.takesBack} IS NULL AND NOT EXISTS (SELECT 1 FROM fathom.changes AS back WHERE back.takes_back = ${changes.id}))`;
+export const notGivenUp = sql`(${changes.takesBack} IS NULL AND NOT ${wasGivenUp})`;
 
 // Where a change stands in the order made, to compare with another's, from its change set's time and
 // its own number.

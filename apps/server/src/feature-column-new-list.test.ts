@@ -340,6 +340,47 @@ describe("a new list drafted with a column on Features", () => {
     expect(await listDraftOf(listId)).toBeUndefined();
   });
 
+  it("is discarded with its column though a choice was taken back before submitting", async () => {
+    // Given a column with a new list, submitted once one of its choices was removed
+    const director = await test.signedIn("engineering-director");
+    const added = await addColumn(director.cookie, {}, { publish: false });
+    expect(added.statusCode, added.body).toBe(201);
+    const { field } = added.json<{ field: Field }>();
+    const listId = String(field.listId);
+    const [choice] = (
+      await test.connection
+        .select()
+        .from(privateChanges)
+        .where(eq(privateChanges.recordType, "list-item"))
+    ).filter(({ fields }) => fields.listId === listId);
+    const taken = await test.request(
+      director.cookie,
+      "DELETE",
+      `/api/lists/${listId}/choices/${String(choice?.recordId)}`,
+      undefined,
+      { publish: false },
+    );
+    expect(taken.statusCode, taken.body).toBe(200);
+    const submitted = await test.request(
+      director.cookie,
+      "POST",
+      "/api/unpublished/publish",
+    );
+    expect(submitted.statusCode, submitted.body).toBe(200);
+    expect(await listDraftOf(listId)).toBeDefined();
+
+    // When the column is removed
+    const removed = await test.request(
+      director.cookie,
+      "DELETE",
+      `/api/features/columns/${field.id}`,
+    );
+
+    // Then the list goes with it
+    expect(removed.statusCode, removed.body).toBe(200);
+    expect(await listDraftOf(listId)).toBeUndefined();
+  });
+
   it("stays when someone changed it since, such as by adding a choice", async () => {
     // Given a column with a new list, and a choice added to the list on Lists since
     const { field } = await addedColumn();

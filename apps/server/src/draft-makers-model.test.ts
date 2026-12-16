@@ -53,13 +53,6 @@ interface Held {
   draftOnly?: boolean;
 }
 
-// What a user's next publish publishes besides what they hold: changes left by a discard by choice,
-// and decisions it made, counting from when made.
-interface Pending {
-  recordId: string;
-  decidesAt?: number;
-}
-
 interface RecordModel {
   live: boolean;
   gone: boolean;
@@ -72,40 +65,27 @@ interface Model {
   time: number;
   records: Map<string, RecordModel>;
   held: Map<string, Map<string, Held>>;
-  pending: Map<string, Pending[]>;
 }
 
 const heldBy = (model: Model, userId: string) =>
   model.held.get(userId) ?? new Map<string, Held>();
 
-const pendingOf = (model: Model, userId: string) =>
-  model.pending.get(userId) ?? [];
-
 // Who counts as having changed a record's draft for a reader: those whose published changes stand
-// since the last decision, and the reader while they hold changes to it, after their own decisions
-// still private.
+// since the last decision, and the reader while they hold changes to it.
 function editors(model: Model, recordId: string, reader?: string): string[] {
   const record = model.records.get(recordId) as RecordModel;
-  let standing = record.standing;
-  if (reader !== undefined && heldBy(model, reader).has(recordId)) {
-    for (const { recordId: id, decidesAt } of pendingOf(model, reader)) {
-      if (id === recordId && decidesAt !== undefined) {
-        standing = standing.filter(({ at }) => at > decidesAt);
-      }
-    }
-    const held = heldBy(model, reader).get(recordId) as Held;
-    const own =
-      held.changes > 0 ||
-      (held.removal && record.live) ||
-      pendingOf(model, reader).some(
-        (each) => each.recordId === recordId && each.decidesAt === undefined,
-      );
-    return inTurn([
-      ...standing.map(({ maker }) => maker),
-      ...(own ? [reader] : []),
-    ]);
-  }
-  return inTurn(standing.map(({ maker }) => maker));
+  const own = reader === undefined ? undefined : held(model, reader, recordId);
+  return inTurn([
+    ...record.standing.map(({ maker }) => maker),
+    ...(reader !== undefined && own ? [reader] : []),
+  ]);
+}
+
+// Whether a user holds private changes to a record that count as changing its draft.
+function held(model: Model, userId: string, recordId: string): boolean {
+  const own = heldBy(model, userId).get(recordId);
+  const live = model.records.get(recordId)?.live === true;
+  return own !== undefined && (own.changes > 0 || (own.removal && live));
 }
 
 // Makers in the order each last changed the draft.
@@ -116,13 +96,7 @@ const inTurn = (makers: readonly string[]): string[] =>
 function goes(model: Model, recordId: string) {
   const record = model.records.get(recordId) as RecordModel;
   record.gone = true;
-  for (const [userId, held] of model.held) {
-    held.delete(recordId);
-    model.pending.set(
-      userId,
-      pendingOf(model, userId).filter((each) => each.recordId !== recordId),
-    );
-  }
+  for (const held of model.held.values()) held.delete(recordId);
 }
 
 interface World {
@@ -240,13 +214,6 @@ function steps(
       const clashed = asked.statusCode === 409;
       model.time += 1;
       const at = model.time;
-      for (const { recordId: id, decidesAt } of pendingOf(model, name)) {
-        const each = model.records.get(id) as RecordModel;
-        if (decidesAt === undefined) each.standing.push({ maker: name, at });
-        else
-          each.standing = each.standing.filter((made) => made.at > decidesAt);
-      }
-      model.pending.set(name, []);
       for (const [id, each] of held) {
         if (locked.has(id)) continue;
         const published = model.records.get(id) as RecordModel;
@@ -279,15 +246,7 @@ function steps(
         drafts: { people: [recordId] },
       });
       model.time += 1;
-      const pending = pendingOf(model, name);
-      // With a published draft, taking it back is a change of the maker's, and their earlier ones
-      // count; with none, it's a decision that covers their earlier changes.
-      if (record.draft === "none") {
-        pending.push({ recordId, decidesAt: model.time });
-      } else {
-        pending.push({ recordId });
-      }
-      model.pending.set(name, pending);
+      // Taken back, so never published: it neither counts as a change nor decides the draft.
       held.delete(recordId);
       if (!record.live && record.draft === "none") goes(model, recordId);
       return `${name} discards ${recordId} by choice`;
@@ -300,7 +259,6 @@ function steps(
         if (!each.live && each.draft === "none") goes(model, id);
       }
       held.clear();
-      model.pending.set(name, []);
       return `${name} discards everything`;
     },
     approve: async () => {
@@ -459,7 +417,7 @@ async function newWorld(): Promise<World> {
     [mo, { live: true, gone: false, draft: "none", standing: [] }],
   ]);
   return {
-    model: { time: 1, records, held: new Map(), pending: new Map() },
+    model: { time: 1, records, held: new Map() },
     users,
     names,
     recordIds: [kai, mo],
@@ -503,6 +461,17 @@ async function replay(
   await compare(world, done);
 }
 
+// The steps' own draws, answered so they pick the person and record named, then the side.
+function picking(world: World, person: string, record: string) {
+  let calls = 0;
+  return () => {
+    calls += 1;
+    if (calls === 1) return world.names.indexOf(person);
+    if (calls === 2) return world.recordIds.indexOf(record);
+    return keepingTheirs;
+  };
+}
+
 describe("who counts as having changed a draft, against a model replaying each record", () => {
   it.each(Array.from({ length: sequences }, (_, index) => index + 1))(
     "agrees for every reader after each step of sequence %i",
@@ -511,21 +480,27 @@ describe("who counts as having changed a draft, against a model replaying each r
     },
   );
 
+  it("agrees that a discard by choice changes nothing, once its user submits something else", async () => {
+    const world = await newWorld();
+    const [kai = "", mo = ""] = world.recordIds;
+    const done: string[] = [];
+    for (const [person, chosen, record] of [
+      ["ann", "rename", mo],
+      ["ann", "publish", mo],
+      ["uma", "rename", mo],
+      ["uma", "discardChosen", mo],
+      ["uma", "rename", kai],
+      ["uma", "publish", kai],
+    ] as const) {
+      await replay(world, chosen, picking(world, person, record), done);
+    }
+  });
+
   it("agrees after a give-up following a discard by choice of a record with no draft", async () => {
     // Uma renames Mo, discards that by choice, renames it again; Ann renames Mo and publishes; Dan
     // approves Ann's name; Uma publishes over the clash with it, keeping Ann's name.
     const world = await newWorld();
     const [, mo = ""] = world.recordIds;
-    const pick = (person: string, record: string) => {
-      let calls = 0;
-      // The steps' own draws, answered so they pick the person and record named, then the side.
-      return () => {
-        calls += 1;
-        if (calls === 1) return world.names.indexOf(person);
-        if (calls === 2) return world.recordIds.indexOf(record);
-        return keepingTheirs;
-      };
-    };
     const done: string[] = [];
     for (const [person, chosen] of [
       ["uma", "rename"],
@@ -536,7 +511,7 @@ describe("who counts as having changed a draft, against a model replaying each r
       ["dan", "approve"],
       ["uma", "publish"],
     ] as const) {
-      await replay(world, chosen, pick(person, mo), done);
+      await replay(world, chosen, picking(world, person, mo), done);
     }
     expect(done).toContain("uma publishes over a clash, keeping theirs");
   });

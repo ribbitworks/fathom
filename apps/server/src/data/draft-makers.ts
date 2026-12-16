@@ -90,8 +90,8 @@ const publishedNext = kindsWhere((rules) => rules.publishedNext);
 const endingOpen = listedKinds(({ endsOpen }) => endsOpen);
 const resetting = kindsWhere(({ resetsMakers }) => resetsMakers);
 
-// The change sets holding a user's unpublished changes since they last discarded them all, which
-// publishing publishes; those before are discarded, so are never published, and so is one that
+// The change sets holding a user's unpublished changes since they last discarded them all, of which
+// publishing publishes those still held; those before are discarded, so are never published, and so is one that
 // changed a record gone, whose changes to it were withdrawn with it. Fields given up on publishing,
 // and changes withdrawn because their record went, stay in their maker's own history, never
 // published and never counted as changing a draft; withdrawing those closes no other set.
@@ -111,6 +111,16 @@ export function openChangeSets(userId: string): SQL {
 // change set, which is then never published.
 export const stillHeld = (userId: string): SQL<boolean> =>
   sql<boolean>`EXISTS (SELECT 1 FROM fathom.private_changes AS holding WHERE holding.user_id = ${userId} AND holding.record_type = ${changes.recordType} AND holding.record_id = ${changes.recordId} AND holding.since <= ${changeSets.madeAt})`;
+
+// A user's private changes to drafts still to submit. None was made before the earliest they hold,
+// which leaves out change sets taken back long ago without judging each.
+export const stillToSubmit = (userId: string): SQL =>
+  and(
+    openChangeSets(userId),
+    eq(changes.draft, true),
+    sql`${changeSets.madeAt} >= (SELECT min(holding.since) FROM fathom.private_changes AS holding WHERE holding.user_id = ${userId})`,
+    stillHeld(userId),
+  ) as SQL;
 
 // A change to a draft, or a decision on it, as draftMakers reads it for a viewer.
 export interface MakerRow {

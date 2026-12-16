@@ -11,7 +11,7 @@ import { type Change, type Transaction } from "./changes.ts";
 import { listedKinds } from "./change-set-kinds.ts";
 import { openChangeSets } from "./draft-makers.ts";
 import { givenUpWith } from "./give-up-rules.ts";
-import { timesOf } from "./history-order.ts";
+import { timesOf, wasGivenUp } from "./history-order.ts";
 import { asDraft } from "./draft-records.ts";
 import { type Resolved } from "./private-resolutions.ts";
 import { type Versions } from "./private-versions.ts";
@@ -58,7 +58,7 @@ async function heldChanges(
         >`(extract(epoch from ${privateChanges.since}) * 1000000)::bigint`.mapWith(
           Number,
         ),
-        takenBack: sql<boolean>`EXISTS (SELECT 1 FROM fathom.changes AS taken WHERE taken.takes_back = ${changes.id})`,
+        takenBack: wasGivenUp,
         undone: sql<boolean>`EXISTS (SELECT 1 FROM fathom.change_sets AS undoing WHERE undoing.undoes = ${changeSets.id})`,
         undoesPrivate: sql<boolean>`EXISTS (SELECT 1 FROM fathom.change_sets AS undone WHERE undone.id = ${changeSets.undoes} AND undone.private)`,
       },
