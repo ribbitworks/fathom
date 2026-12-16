@@ -79,6 +79,7 @@ const rowsOf = (
   }: { show?: "both" | "drafts" | "live"; work?: typeof features } = {},
 ) =>
   workMonthRecords({
+    teams: gridMonths.teams,
     teamMonths: gridMonths,
     allocations: { allocations: [...allocated], features: work, activities },
     names,

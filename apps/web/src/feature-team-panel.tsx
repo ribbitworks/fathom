@@ -36,7 +36,7 @@ import {
   type TeamPerson,
   teamPersonOf,
 } from "./feature-teams.ts";
-import { DraftedValue } from "./drafted-value.tsx";
+import { DraftedName } from "./drafted-value.tsx";
 import { draftOffer } from "./menu-offer.ts";
 import { NewRecordPanel, newRecordId } from "./new-record-panel.tsx";
 import { aboutPerson, reportingWords } from "./people-rows.ts";
@@ -53,7 +53,6 @@ import type { CellValue } from "./table-view.ts";
 import { KeyAfter, RecordKey } from "./record-key.tsx";
 import { SidePanelFrame, sidePanelScroll } from "./side-panel.tsx";
 import {
-  DraftedItem,
   FilledIn,
   marksIn,
   useDraftView,
@@ -578,13 +577,7 @@ function TeamDetails({
       titleId={titleId}
       title={shown.name}
       marked={(heading) => (
-        <DraftedItem
-          draft={ownDraft?.action === "changed" ? undefined : ownDraft}
-        >
-          <DraftedValue draft={ownDraft} fields={["name"]} named="Name">
-            {heading}
-          </DraftedValue>
-        </DraftedItem>
+        <DraftedName draft={ownDraft}>{heading}</DraftedName>
       )}
       subtitle={
         <RecordKey record={{ kind: "team", keyNumber: team.keyNumber }} />

@@ -48,12 +48,20 @@ const placedIn = (show: Show) =>
           id: "feature",
           name: "Fictional Feature",
           meaning: null,
-          colour: null,
+          colour: "teal",
+          teamId: "t-drafted",
           projectIds: ["drafted"],
           target: { streamId: "stream", startsOn: "2027-04-01" },
           places: {
-            live: { projectIds: [], target: null },
+            live: {
+              colour: "grape",
+              teamId: "t-live",
+              projectIds: [],
+              target: null,
+            },
             applied: {
+              colour: "teal",
+              teamId: "t-drafted",
               projectIds: ["drafted"],
               target: { streamId: "stream", startsOn: "2027-04-01" },
             },
@@ -76,6 +84,14 @@ it.each([
     startsOn,
   ]);
   expect(placed).not.toHaveProperty("places");
+});
+
+it.each([
+  ["both", "t-drafted", "teal"],
+  ["live", "t-live", "grape"],
+  ["drafts", "t-drafted", "teal"],
+] as const)("puts a feature on its team in %s", (show, teamId, colour) => {
+  expect(placedIn(show)).toMatchObject({ teamId, colour });
 });
 
 it.each([

@@ -283,6 +283,7 @@ const liveNameOf = (work: Pick<AllocatedFeature, "name" | "rename">) =>
 
 const unplaced = <Work extends WorkPlace>(work: Work): Work => {
   const kept = { ...work };
+  delete kept.teamId;
   delete kept.projectIds;
   delete kept.target;
   delete kept.releaseId;

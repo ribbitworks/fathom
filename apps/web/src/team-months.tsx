@@ -30,7 +30,7 @@ import {
   type RowGrouping,
 } from "./record-table.ts";
 import { formatMonth } from "./day-formats.ts";
-import { rankOfNone } from "./row-groups.ts";
+import { rankOfNone, type RowGroup } from "./row-groups.ts";
 import type { TableColumn } from "./table-view.ts";
 import { exportValue, joiner } from "./exports.ts";
 
@@ -39,6 +39,9 @@ const notEmployed = "Not employed";
 
 type MonthTeam = TeamMonths["teams"][number];
 
+// A feature team as a group's heading shows it, with the draft that marks its name, if any.
+export type HeadedTeam = MonthTeam & Pick<RowGroup, "draft">;
+
 // A row of a month grid: its name, and the months shaded, outside its time.
 export interface GridRow extends CellRecord {
   name: string;
@@ -46,7 +49,7 @@ export interface GridRow extends CellRecord {
   // For a planned hire with no name: its position and ID, shown in grey in place of a name.
   madeName?: string;
   // The feature team this row is grouped under, when grouped by feature team.
-  group?: MonthTeam | undefined;
+  group?: HeadedTeam | undefined;
 }
 
 // A person's or planned hire's row, whose shaded months are those outside their employment.
@@ -120,9 +123,9 @@ function groupedByManager<Rec extends Pick<MonthRow, "manager">>(
 }
 
 export function groupedByFeatureTeam<Rec extends Pick<GridRow, "group">>(
-  data: Pick<TeamMonths, "teams">,
+  data: { teams: readonly HeadedTeam[] },
   // What each team's heading says after its name, such as its lead.
-  factsOf?: (team: MonthTeam) => ReactNode,
+  factsOf?: (team: HeadedTeam) => ReactNode,
 ): RowGrouping<Rec> {
   const ranks = new Map(
     [...data.teams].sort(byName).map(({ id }, rank) => [id, rank]),
@@ -130,7 +133,7 @@ export function groupedByFeatureTeam<Rec extends Pick<GridRow, "group">>(
   const colours = new Map(data.teams.map(({ id, colour }) => [id, colour]));
   // Each team's facts, made once for all its rows.
   const facts = new Map<string, ReactNode>();
-  const factsFor = (team: MonthTeam, made: NonNullable<typeof factsOf>) => {
+  const factsFor = (team: HeadedTeam, made: NonNullable<typeof factsOf>) => {
     if (!facts.has(team.id)) facts.set(team.id, made(team));
     return facts.get(team.id);
   };
@@ -147,6 +150,7 @@ export function groupedByFeatureTeam<Rec extends Pick<GridRow, "group">>(
             // Every team in the data is ranked above.
             rank: ranks.get(group.id) as number,
             colour: colours.get(group.id) ?? null,
+            draft: group.draft,
             ...(factsOf === undefined
               ? {}
               : { facts: factsFor(group, factsOf) }),

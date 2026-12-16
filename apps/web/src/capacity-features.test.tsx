@@ -4,7 +4,11 @@
 // Short or Over against its team size, its feature team's heading with its lead, and the people
 // each month sums to.
 
-import type { Allocations } from "@fathom/shared";
+import type {
+  Allocations,
+  FeatureTeam,
+  FeatureTeamDraft,
+} from "@fathom/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -149,6 +153,154 @@ describe("Capacity's Features", () => {
     expect(await shownFor({ any: ["p-casey"] })).toEqual([true, false]);
     document.body.replaceChildren();
     expect(await shownFor({ empty: true })).toEqual([false, true]);
+  });
+
+  // Mobile apps renamed and given another lead by a draft, or with the lead the draft leaves it.
+  const headingIn = async (
+    show: string,
+    {
+      leadId = "p-casey",
+      liveLead = "p-blair",
+      draft = {},
+      ...named
+    }: Partial<Pick<FeatureTeam, "names" | "hires">> & {
+      leadId?: string | null;
+      liveLead?: string | null;
+      draft?: Partial<FeatureTeamDraft>;
+    } = {},
+  ) => {
+    openAllocations(`?mode=features&grouping=feature-team&show=${show}`, {
+      allocationsAnswer: () => Response.json(staffed),
+      more: {
+        "GET /api/feature-teams": () =>
+          Response.json({
+            teams: featureTeams.teams.map((team) => ({
+              ...team,
+              name: "Mobile drafted",
+              leadId,
+              names: {
+                "p-casey": "Casey Fictional",
+                "p-blair": "Blair Fictional",
+              },
+              ...named,
+              draft: {
+                action: "changed",
+                changed: ["name", "leadId"],
+                live: { name: mobile.name, leadId: liveLead },
+                leadDay: "2027-04-01",
+                state: "waiting",
+                madeBy: "Fictional Editor",
+                madeAt: "2027-03-01T15:00:00.000Z",
+                ...draft,
+              },
+            })),
+          }),
+      },
+    });
+    const grid = await screen.findByRole("grid", { name: "Features by month" });
+    const heading = await waitFor(() => {
+      const found = within(grid)
+        .getAllByRole("rowheader")
+        .find(({ textContent }) => textContent.includes("Mobile"));
+      if (found === undefined) throw new Error("No heading yet");
+      return found;
+    });
+    const tips = [...heading.querySelectorAll("[data-tip]")].map((one) =>
+      one.getAttribute("data-tip"),
+    );
+    const text = heading.textContent;
+    const filledIn = heading.querySelector("[style*=italic]")?.textContent;
+    document.body.replaceChildren();
+    return { text, tips, filledIn };
+  };
+  const waiting = "Live. A change is waiting for approval.";
+
+  it("names a feature team and its lead as the Draft menu shows them, marking what a draft changes", async () => {
+    const drafted = [
+      "Draft: changed from “Mobile apps”",
+      "Draft: changed from “Blair Fictional”, from Apr 1, 2027",
+    ];
+    const both = await headingIn("both");
+    expect(both.text).toContain("Mobile drafted");
+    expect(both.text).toContain("Lead Casey Fictional");
+    expect(both.tips).toEqual(drafted);
+
+    const applied = await headingIn("drafts");
+    expect(applied.text).toContain("Lead Casey Fictional");
+    expect(applied.tips).toEqual(drafted);
+
+    const live = await headingIn("live");
+    expect(live.text).toContain("Mobile apps");
+    expect(live.text).toContain("Lead Blair Fictional");
+    expect(live.text).not.toContain("Casey");
+    expect(live.tips).toEqual([waiting, waiting]);
+  });
+
+  it("takes a rejected draft of a feature team back once drafts are applied", async () => {
+    const draft = { state: "rejected" } as const;
+    const applied = await headingIn("drafts", { draft });
+    expect(applied.text).toContain("Mobile apps");
+    expect(applied.text).toContain("Lead Blair Fictional");
+    expect(applied.tips).toEqual([]);
+    expect((await headingIn("both", { draft })).tips).toEqual([
+      "Rejected, changed from “Mobile apps”",
+      "Rejected, changed from “Blair Fictional”, from Apr 1, 2027",
+    ]);
+  });
+
+  it("marks a lead a draft takes away or fills in, with nothing after it where there is none", async () => {
+    const taken = await headingIn("both", { leadId: null });
+    expect(taken.tips).toContain(
+      "Draft, emptied, was “Blair Fictional”, from Apr 1, 2027",
+    );
+    expect(taken.text).not.toContain("Lead Blair");
+    const unfilled = await headingIn("live", { liveLead: null });
+    expect(unfilled.tips).toEqual([waiting, waiting]);
+    expect(unfilled.text).not.toContain("Casey");
+  });
+
+  it("names a lead the grid has no row for, a planned hire's made name in italics", async () => {
+    const hire = { expected: "2027-04", keyNumber: 1 };
+    const { text, tips, filledIn } = await headingIn("both", {
+      leadId: "h-made",
+      liveLead: "h-filled",
+      names: { "h-made": "Developer H-1", "h-filled": "Emery Fictional" },
+      hires: { "h-made": { ...hire, shownId: "H-1" }, "h-filled": hire },
+    });
+    expect(text).toContain("Lead Developer H-1");
+    expect(filledIn).toBe("Developer H-1");
+    expect(tips).toContain(
+      "Draft: changed from “Emery Fictional”, from Apr 1, 2027",
+    );
+  });
+
+  it("heads no team only drafted to be added in Live only", async () => {
+    openAllocations("?mode=features&grouping=feature-team&show=live", {
+      allocationsAnswer: () => Response.json(staffed),
+      more: {
+        "GET /api/feature-teams": () =>
+          Response.json({
+            teams: featureTeams.teams.map((team) => ({
+              ...team,
+              draft: {
+                action: "created",
+                changed: [],
+                live: {},
+                state: "waiting",
+                madeBy: "Fictional Editor",
+                madeAt: "2027-03-01T15:00:00.000Z",
+              },
+            })),
+          }),
+      },
+    });
+    const grid = await screen.findByRole("grid", { name: "Features by month" });
+
+    await waitFor(() => {
+      expect(grid.textContent).toContain("No feature team");
+    });
+    expect(grid.textContent).toContain("Checkout");
+    expect(grid.textContent).not.toContain(mobile.name);
   });
 
   it("names no lead for a team with none, and counts its people and planned hires", async () => {

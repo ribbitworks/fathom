@@ -7,7 +7,10 @@
 import {
   type Allocations,
   byKey,
+  type FeatureTeam,
   monthOf,
+  type OrgChart,
+  type OrgChartPerson,
   type ReleaseStream,
   type Show,
   type TeamMonths,
@@ -26,7 +29,13 @@ import {
 } from "./allocation-months.tsx";
 import { namedIn, sideOf, totalsSide } from "./allocation-rows.ts";
 import type { CellChange } from "./cell-kinds.tsx";
-import { featureTeamsQuery } from "./feature-teams.ts";
+import { changedValue, wasWords } from "./draft-marks.ts";
+import {
+  featureTeamsQuery,
+  takesEffect,
+  teamIn,
+  teamPersonOf,
+} from "./feature-teams.ts";
 import {
   type GridCounting,
   MonthGrid,
@@ -40,16 +49,26 @@ import { recordTableClasses } from "./page-styles.ts";
 import { noRecordActions, type RecordTable } from "./record-table.ts";
 import { releaseStreamsQuery } from "./releases.ts";
 import { useSavedViews } from "./saved-views.tsx";
+import {
+  besideLive,
+  DraftedItem,
+  EmptySide,
+  FilledIn,
+  marksIn,
+  useDraftView,
+} from "./status-mark.tsx";
 import { tipAttribute } from "./table-tips.tsx";
 import {
   gridMonthsAround,
   type GridRows,
   groupedByFeatureTeam,
+  type HeadedTeam,
   monthGridTable,
   type MonthRow,
   teamMonthRecords,
   teamMonthsQuery,
 } from "./team-months.tsx";
+import { today } from "./today.ts";
 import { byProject, byRelease } from "./work-groupings.ts";
 import {
   editableLines,
@@ -114,24 +133,72 @@ function GapLine({
   );
 }
 
-// After a team's name: its lead, and how many people are on its work in the current month.
-function TeamFacts({
-  lead,
+// A team's lead as the Draft view shows it, marked where a draft changes it.
+function TeamLead({
+  team,
   people,
 }: {
-  lead: string | undefined;
+  team: FeatureTeam;
+  people: readonly OrgChartPerson[];
+}) {
+  const { leadId, draft } = team;
+  const personOf = teamPersonOf(team, people);
+  const show = useDraftView();
+  const changed = changedValue(draft, "leadId");
+  const marked = marksIn(changed, show);
+  const lead = leadId === null ? undefined : personOf(leadId);
+  const emptied = marked && lead === undefined;
+  if (lead === undefined && !emptied) return null;
+  const was = draft?.live.leadId;
+  return (
+    <>
+      <span className={recordTableClasses.recordGroupFact}>
+        Lead{" "}
+        <DraftedItem
+          draft={changed}
+          was={wasWords(typeof was === "string" ? personOf(was).name : "")}
+          emptied={emptied}
+          from={
+            draft === undefined || changed === undefined
+              ? undefined
+              : takesEffect(draft, today())
+          }
+        >
+          {lead === undefined ? (
+            <EmptySide />
+          ) : (
+            <Text
+              component="span"
+              inherit
+              {...(marked && besideLive(show) ? { fw: 600 } : {})}
+            >
+              {lead.hire?.shownId === undefined ? (
+                lead.name
+              ) : (
+                <FilledIn>{lead.name}</FilledIn>
+              )}
+            </Text>
+          )}
+        </DraftedItem>
+      </span>
+      {" · "}
+    </>
+  );
+}
+
+// After a team's name: its lead, and how many people are on its work in the current month.
+function TeamFacts({
+  team,
+  chart,
+  people,
+}: {
+  team: FeatureTeam;
+  chart: OrgChart;
   people: number;
 }) {
   return (
     <Text component="span" fz="sm" c="dimmed">
-      {lead !== undefined && (
-        <>
-          <span className={recordTableClasses.recordGroupFact}>
-            Lead {lead}
-          </span>
-          {" · "}
-        </>
-      )}
+      <TeamLead team={team} people={chart.people} />
       <span className={recordTableClasses.recordGroupFact}>
         {count(people)} {people === 1 ? "person" : "people"}
       </span>
@@ -141,6 +208,7 @@ function TeamFacts({
 
 export function workMonthsTable({
   teamMonths,
+  teams,
   holders,
   currentMonth,
   show,
@@ -149,12 +217,14 @@ export function workMonthsTable({
   streams,
 }: {
   teamMonths: TeamMonths;
+  // The feature teams as the Draft view shows them.
+  teams: readonly HeadedTeam[];
   // Whoever the lines name, which the filter offers.
   holders: readonly { id: string; name: string }[];
   currentMonth: string;
   show: Show;
   // What each team's heading says after its name.
-  teamFacts: (team: TeamMonths["teams"][number]) => ReactNode;
+  teamFacts: (team: HeadedTeam) => ReactNode;
   // Each offers its grouping: the projects to a reader who reads them, and the release streams
   // once read, to one who reads features.
   projects?: Allocations["projects"];
@@ -186,7 +256,7 @@ export function workMonthsTable({
       inFile: linesInFile,
       readOnly: () => true,
       groupings: [
-        groupedByFeatureTeam<WorkRow>(teamMonths, teamFacts),
+        groupedByFeatureTeam<WorkRow>({ teams }, teamFacts),
         ...(projects === undefined ? [] : [byProject(projects)]),
         ...(streams === undefined ? [] : [byRelease(streams, show)]),
       ],
@@ -267,7 +337,7 @@ export function CapacityFeatures({
             allocations: namedIn(allocations, show),
             names: holderNames(teamMonths, chart),
             chart,
-            teams,
+            teams: teams.teams.flatMap((team) => teamIn(team, show) ?? []),
           },
     [teamMonths, allocations, chart, teams, show],
   );
@@ -277,15 +347,11 @@ export function CapacityFeatures({
   );
   const table = useMemo(() => {
     if (read === undefined) return undefined;
-    const leads = new Map(
-      read.teams.teams.map(({ id, leadId }) => [
-        id,
-        leadId === null ? undefined : read.names.get(leadId),
-      ]),
-    );
+    const teamsById = new Map(read.teams.map((team) => [team.id, team]));
     const byTeam = byKey(records, ({ group }) => group?.id ?? "");
     return workMonthsTable({
       teamMonths: read.teamMonths,
+      teams: read.teams,
       holders: allocatedHolders(records, read.names),
       currentMonth,
       show,
@@ -293,7 +359,9 @@ export function CapacityFeatures({
       streams,
       teamFacts: (team) => (
         <TeamFacts
-          lead={leads.get(team.id)}
+          // Every heading's team is among them.
+          team={teamsById.get(team.id) as FeatureTeam}
+          chart={read.chart}
           people={
             // A heading is drawn only over a team's rows.
             teamPeopleIn(byTeam.get(team.id) as WorkRow[], currentMonth, show)

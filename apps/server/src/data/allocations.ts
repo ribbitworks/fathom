@@ -72,6 +72,7 @@ import {
   type RecordsState,
   shownIds,
   shownVersion,
+  versionOnSide,
   stateOf,
   subjectFor,
   versionOf,
@@ -314,7 +315,6 @@ export async function readAllocations(
       const readsPlan = readsKind(projectKind, actor);
       const sides = draftSides(state);
       const ownerOf = activityOwnersCalled(state, sides, readsPlan);
-      const places = workPlaces(state, sides, readsPlan);
       // A work's estimate, the hours it needs, its span and its team size over it, from one version
       // of it and the records its span is read from as the side gives them.
       const effortIn = (
@@ -407,21 +407,26 @@ export async function readAllocations(
                 .where(inArray(listItems.id, [...new Set(work.map(statusOf))]))
             ).map(({ id, meaning }) => [id, meaning]),
       );
-      const teamOf = ({ type, id }: Named) =>
-        text(shownVersion(state, type, id)?.featureTeamId);
+      const everySide = [state, sides.live, sides.applied];
       // A feature team, and its colour, is shown only to those who see feature teams.
       const seesTeams = actor.permissions.includes("feature-teams:view");
       const teamIds = seesTeams
-        ? [...new Set(work.flatMap((one) => teamOf(one) ?? []))]
+        ? [
+            ...new Set(
+              work.flatMap(({ type, id }) =>
+                everySide.flatMap(
+                  (seen) =>
+                    text(versionOnSide(state, seen, type, id).featureTeamId) ??
+                    [],
+                ),
+              ),
+            ),
+          ]
         : [];
       // Every feature and activity has a status, a choice of the feature statuses list, read above.
       const planned = (one: Named) => ({
         id: one.id,
         meaning: meaningSchema.nullable().parse(meanings.get(statusOf(one))),
-        colour: shownColourOf(
-          planningColour(state, one.type, one.id),
-          colourOf(colours, teamOf(one)),
-        ),
       });
       const colours = new Map(
         teamIds.length === 0
@@ -433,6 +438,16 @@ export async function readAllocations(
                 .where(inArray(featureTeams.id, teamIds))
             ).map(({ id, colour }) => [id, knownColour(colour)]),
       );
+      const places = workPlaces(state, sides, readsPlan, (one, version) => {
+        const teamId = text(version.featureTeamId);
+        return {
+          ...(seesTeams ? { teamId } : {}),
+          colour: shownColourOf(
+            planningColour(state, one.type, one.id),
+            colourOf(colours, teamId),
+          ),
+        };
+      });
       const hours =
         settings === undefined ? {} : { hours: allocationHours(settings) };
       const read = {
@@ -486,10 +501,8 @@ export async function readAllocations(
               ...planned(one),
               ...namedInList(featureNaming(state, one.id, actor)),
               ...(seen ? renameOf(featureKind, state, one.id) : {}),
-              ...(seen && seesTeams ? { teamId: teamOf(one) ?? null } : {}),
-              colour: seen ? planned(one).colour : null,
               ...(seen ? effortOf("feature", one.id) : {}),
-              ...(seen ? places.feature(one.id) : {}),
+              ...(seen ? places.feature(one.id) : { colour: null }),
             };
           }),
         activities: work
@@ -512,7 +525,6 @@ export async function readAllocations(
             return {
               ...planned(one),
               name: String(activity.name),
-              ...(seesTeams ? { teamId: teamOf(one) ?? null } : {}),
               ...renameOf(activityKind, state, one.id),
               ...ownerOf(one.id),
               ...effortOf("activity", one.id),
@@ -756,8 +768,6 @@ export async function checkAllocationsAsked(
 // The colour of a feature's or an activity's team; none for one with no team, or a team not read.
 const colourOf = (
   colours: ReadonlyMap<string, PaletteColour | null>,
-  teamId: string | null | undefined,
+  teamId: string | null,
 ): PaletteColour | null =>
-  teamId === null || teamId === undefined
-    ? null
-    : (colours.get(teamId) ?? null);
+  teamId === null ? null : (colours.get(teamId) ?? null);

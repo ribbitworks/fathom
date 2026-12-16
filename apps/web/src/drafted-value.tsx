@@ -17,7 +17,7 @@ import {
   MarkedItem,
 } from "./status-mark.tsx";
 
-type ValueDraft =
+export type ValueDraft =
   (DraftLike & { changed: readonly string[]; live: object }) | undefined;
 
 // What a value was before its draft changed it, in words for the draft's tip, from the draft's live
@@ -68,6 +68,24 @@ export function DraftedValue({
       dataClass={dataClass}
     >
       {emptied === true && changed !== undefined ? <EmptySide /> : children}
+    </DraftedItem>
+  );
+}
+
+// A record's name in a heading: marked by the draft that renames it as a changed value is, and by
+// one that adds or removes the record as the record is.
+export function DraftedName({
+  draft,
+  children,
+}: {
+  draft: ValueDraft;
+  children: ReactNode;
+}) {
+  return (
+    <DraftedItem draft={draft?.action === "changed" ? undefined : draft}>
+      <DraftedValue draft={draft} fields={["name"]} named="Name">
+        {children}
+      </DraftedValue>
     </DraftedItem>
   );
 }
