@@ -262,7 +262,10 @@ describe("adding a hire", () => {
         hireRequest({ requisition: taken }),
       );
       expect(response.statusCode).toBe(409);
-      expect(errorOf(response)).toBe("Someone already has that ID");
+      expect(response.json()).toEqual({
+        error: "Someone already has that ID",
+        field: "employeeId",
+      });
     }
     const clash = await send(editor, "POST", "/api/people", {
       people: [

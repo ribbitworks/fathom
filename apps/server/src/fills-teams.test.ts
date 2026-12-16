@@ -334,7 +334,7 @@ describe("filling a planned hire that leads feature teams", () => {
 
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      "The person filling this planned hire is no longer in Fathom; discard the fill",
+      "The person filling this planned hire is no longer in Fathom. Discard the fill.",
     );
   });
 

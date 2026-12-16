@@ -9,7 +9,7 @@ import { ConflictError } from "../errors.ts";
 import { type Change, type Transaction } from "./changes.ts";
 import { checkBuiltInChoice } from "./built-in-lists.ts";
 import { type Recorded, same } from "./draft-records.ts";
-import { takenEmployeeIds } from "./drafted-values.ts";
+import { duplicateEmployeeId, takenEmployeeIds } from "./drafted-values.ts";
 import {
   onTeamsRefusals,
   refuseRemovingOnTeams,
@@ -33,8 +33,6 @@ import {
   refuseUnmarkingManagers,
 } from "./reporting-refusals.ts";
 import { type TableColumns } from "./values.ts";
-
-const duplicateEmployeeId = "Someone already has that ID";
 
 // Refuses changes to tiers the actor may not change.
 export function requireEdits(actor: Actor, made: readonly Change[]): void {

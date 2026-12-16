@@ -78,7 +78,7 @@ export function datedChangeOf(
   );
   const days = Object.entries(change.valuesFrom ?? {});
   if (days.some(([fieldId]) => !dated.has(fieldId))) {
-    throw new BadRequestError("This column doesn't change over time");
+    throw new BadRequestError("This column doesn't change over time.");
   }
   return {
     ...change,

@@ -62,7 +62,7 @@ describe("publishing a private fill", () => {
 
     expect(response.statusCode, response.body).toBe(409);
     expect(errorOf(response)).toContain(
-      "The person filling this planned hire is no longer in Fathom; discard the fill",
+      "The person filling this planned hire is no longer in Fathom. Discard the fill.",
     );
     await ok(await send(other, "POST", "/api/unpublished/discard"));
     expect((await hireOf(id))?.draft).toBeUndefined();

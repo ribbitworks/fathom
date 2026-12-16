@@ -154,7 +154,7 @@ export async function checkState(
     had,
   );
   if (meaning === "proposed" || meaning === "open") {
-    throw new BadRequestError("That state is for planned hires");
+    throw new BadRequestError("That state is for planned hires.");
   }
   if (meaning !== meaningOn(person, today)) {
     throw new BadRequestError(

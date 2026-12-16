@@ -327,6 +327,9 @@ describe("cycle patterns", () => {
       quarters,
     );
     expect(response.statusCode).toBe(404);
+    expect(response.json<{ error: string }>().error).toBe(
+      "Those cycles aren't on this schedule.",
+    );
   });
 });
 

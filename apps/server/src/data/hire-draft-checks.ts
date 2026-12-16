@@ -184,7 +184,7 @@ export function refuseUnfillable(
 }
 
 export const fillerGone =
-  "The person filling this planned hire is no longer in Fathom; discard the fill";
+  "The person filling this planned hire is no longer in Fathom. Discard the fill.";
 
 // Refuses someone already in Fathom filling a planned hire whom the actor doesn't see, who has left,
 // or who fills another, other than the hires given, in a draft as the editor, when given, sees the

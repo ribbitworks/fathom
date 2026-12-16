@@ -264,6 +264,6 @@ describe("a value in a column that changes over time", () => {
       valuesFrom: { [field.id]: later },
     });
     expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toBe("This column doesn't change over time");
+    expect(errorOf(response)).toBe("This column doesn't change over time.");
   });
 });
