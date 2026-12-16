@@ -12,12 +12,17 @@ import {
   type ReactNode,
   useEffect,
   useEffectEvent,
+  useLayoutEffect,
   useRef,
 } from "react";
 import type { Refusal } from "./api.ts";
 import { cellKinds } from "./cell-kinds.tsx";
 import { DetailSections } from "./record-details.tsx";
-import { firstTypedInto, useFocusOnOpen } from "./record-editing.tsx";
+import {
+  firstTypedInto,
+  trapFocusesValue,
+  useFocusOnOpen,
+} from "./record-editing.tsx";
 import { columnsOn, onRow, readOnlyFor } from "./grid-columns.tsx";
 import { newRecordProblems } from "./grid-saving.ts";
 import type { Column, GridRecord, RecordTable } from "./record-table.ts";
@@ -128,11 +133,21 @@ export function NewRecordPanel<Rec extends GridRecord, Change, Request>({
   onCancel: () => void;
   children: ReactNode;
 }) {
-  // React runs effects twice in development, so focusing the first field too would leave the refused
-  // one, clearing its reason.
+  // React runs effects twice in development, so focusing the first field too, or a narrow screen's
+  // focus trap focusing Close, would leave the refused one, clearing its reason.
   useFocusOnOpen(
     refusedAtOpen === undefined ? firstTypedInto(shown) : undefined,
   );
+  const trapRefused = useEffectEvent(() => {
+    for (const column of columns) {
+      if (refusedAtOpen?.some((found) => found.column === column.key)) {
+        trapFocusesValue(column, "new-record");
+      }
+    }
+  });
+  useLayoutEffect(() => {
+    trapRefused();
+  }, [refusedAtOpen]);
   // Whether the form is still shown, since the server may answer after it was closed or replaced.
   const stillShown = useRef(false);
   useEffect(() => {

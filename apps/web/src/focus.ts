@@ -71,6 +71,22 @@ export function wholeInView(element: HTMLElement | null): void {
   element?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 
+// Marks the element a focus trap focuses as it opens, after focus has been put there.
+export const trapsFirst = "data-autofocus";
+
+// Has a focus trap opening around an element, such as a panel covering a narrow screen, focus it
+// first. The trap doesn't scroll to what it focuses, so the element is shown whole as it takes focus.
+export function trapFocusesFirst(element: HTMLElement | null): void {
+  element?.setAttribute(trapsFirst, "");
+  element?.addEventListener(
+    "focus",
+    () => {
+      wholeInView(element);
+    },
+    { once: true },
+  );
+}
+
 // The nearest frame holding an element that scrolls, and has more than it shows, if any.
 function scrollingFrameOf(element: HTMLElement): HTMLElement | undefined {
   let frame = element.parentElement;
