@@ -23,9 +23,9 @@ import {
   type DraftedData,
   draftedOf,
   type DraftReads,
-  type Entry,
   entriesOf,
 } from "./draft-entries.ts";
+import type { Entry } from "./draft-entry.ts";
 import { readsAsShared } from "./drafts-as-shared.ts";
 import { placeKey } from "./draft-places.ts";
 import {

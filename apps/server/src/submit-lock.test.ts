@@ -6,7 +6,7 @@
 // A discard or an undo it would hold part of is refused instead.
 
 import { drafts } from "@fathom/db";
-import type { UnpublishedPublished } from "@fathom/shared";
+import type { ProjectPlan, UnpublishedPublished } from "@fathom/shared";
 import { inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { builtInChoice, testPosition, unique } from "./test-app.ts";
@@ -28,6 +28,7 @@ import {
   test,
   undo,
   type User,
+  user,
 } from "./test-unpublished.ts";
 
 beforeAll(startUnpublishedTests);
@@ -212,6 +213,233 @@ describe("Submit while another's draft waits", () => {
     ]);
 
     await discard(bob);
+  });
+
+  // A live person whose name Alice changed and submitted, and Bob then set back to the live one.
+  async function setBack(): Promise<{ person: string; live: string }> {
+    const [person = ""] = await livePeople(1);
+    const live = String((await personOf(approver, person))?.preferredName);
+    await renamed(alice, person);
+    await publish(alice);
+    await saved(bob, "PATCH", `/api/people/${person}`, { preferredName: live });
+    return { person, live };
+  }
+
+  it("holds a value set back to live as any other, then submits it once the draft is approved", async () => {
+    // Given Alice's waiting rename, which Bob set back to the live name
+    const { person, live } = await setBack();
+
+    // Then his change names Alice's draft, and his Submit leaves both as they are
+    expect(await heldOf(bob)).toEqual([
+      { key: `person ${person}`, names: [alice.name] },
+    ]);
+    expect(await submitted(bob)).toEqual({ total: 0, left: 0, waiting: 1 });
+    expect(await changesOf(bob)).toMatchObject([
+      { discarded: true, setBack: true },
+    ]);
+    expect((await personOf(approver, person))?.draft?.madeBy).toBe(alice.name);
+
+    // When Alice's draft is approved, Bob's change is free, and puts the name back
+    const approved = await decide("approval", { people: [person] });
+    expect(approved.statusCode, approved.body).toBe(200);
+    expect(await submitted(bob)).toEqual({ total: 1, left: 0 });
+    expect((await personOf(approver, person))?.preferredName).toBe(live);
+  });
+
+  it("leaves nothing of a value set back once the draft is discarded", async () => {
+    // Given Alice's waiting rename, which Bob set back to the live name
+    const { person, live } = await setBack();
+
+    // When Alice discards it
+    await saved(alice, "DELETE", `/api/people/${person}/draft`);
+
+    // Then nothing of Bob's is left, and the name is as it was
+    expect(await changesOf(bob)).toEqual([]);
+    expect((await personOf(bob, person))?.preferredName).toBe(live);
+  });
+
+  it("gives a maker their part back though they had set it back, once another discards the draft", async () => {
+    // Given a draft with Alice's rename and Bob's employee ID, which Bob privately set back
+    const person = await waitingRename();
+    const live = String((await personOf(bob, person))?.employeeId);
+    const employeeId = unique("E");
+    await saved(bob, "PATCH", `/api/people/${person}`, { employeeId });
+    await publish(bob);
+    await saved(bob, "PATCH", `/api/people/${person}`, { employeeId: live });
+
+    // When Alice discards the draft
+    await saved(alice, "DELETE", `/api/people/${person}/draft`);
+
+    // Then the part Bob had submitted is his private change again
+    expect(await changesOf(bob)).toMatchObject([
+      { key: `person ${person}`, action: "changed" },
+    ]);
+    expect((await personOf(bob, person))?.employeeId).toBe(employeeId);
+    await discard(bob);
+  });
+
+  it("keeps the rest of a change where one value was set back, once the draft is rejected", async () => {
+    // Given Alice's waiting rename, which Bob set back, changing the employee ID too
+    const { person } = await setBack();
+    const employeeId = unique("E");
+    await saved(bob, "PATCH", `/api/people/${person}`, { employeeId });
+
+    // When an approver rejects Alice's draft
+    await decide("rejection", { people: [person], reason: "Fictional reason" });
+
+    // Then Bob's other change is still his, and submits though Alice submits her rename again
+    await publish(alice);
+    expect(await submitted(bob)).toEqual({ total: 1, left: 0 });
+    expect((await personOf(approver, person))?.draft?.changed).toEqual(
+      expect.arrayContaining(["employeeId", "preferredName"]),
+    );
+  });
+
+  it("puts a manager's day back once a draft changing that day alone is approved", async () => {
+    // Given a person whose manager's day Alice changed and submitted, and Bob set back
+    const [person = "", managerId = ""] = await livePeople(2);
+    const given = async (who: User, managerFrom: string) => {
+      const change = { managerId, managerFrom };
+      await saved(who, "PATCH", `/api/people/${person}`, change);
+    };
+    await saved(alice, "PATCH", `/api/people/${managerId}`, {
+      isManager: true,
+    });
+    await publish(alice);
+    await decide("approval", { people: [managerId] });
+    await given(alice, "2025-01-01");
+    await publish(alice);
+    await decide("approval", { people: [person] });
+    await given(alice, "2025-02-01");
+    await publish(alice);
+    await given(bob, "2025-01-01");
+    expect(await heldOf(bob)).toMatchObject([{ names: [alice.name] }]);
+
+    // When Alice's draft is approved, and Bob submits
+    await decide("approval", { people: [person] });
+    expect(await submitted(bob)).toEqual({ total: 1, left: 0 });
+
+    // Then the day going back waits for approval
+    expect((await personOf(approver, person))?.draft?.changed).toContain(
+      "managerFrom",
+    );
+  });
+
+  it("leaves nothing of a value set back once its maker takes it out of a draft that stays", async () => {
+    // Given Alice's waiting rename, which Bob set back, with the approver's employee ID beside it
+    const { person, live } = await setBack();
+    await saved(approver, "PATCH", `/api/people/${person}`, {
+      employeeId: unique("E"),
+    });
+    await publish(approver);
+
+    // When Alice sets her own rename back and submits
+    await saved(alice, "PATCH", `/api/people/${person}`, {
+      preferredName: live,
+    });
+    await publish(alice);
+
+    // Then nothing of Bob's is left, and the employee ID still waits
+    expect(await changesOf(bob)).toEqual([]);
+    expect((await personOf(bob, person))?.draft?.changed).toEqual([
+      "employeeId",
+    ]);
+  });
+
+  it("leaves nothing of a value set back by someone whose own change was rejected before", async () => {
+    // Given Alice's rejected rename, then Bob's waiting one, which Alice set back
+    const [person = ""] = await livePeople(1);
+    const live = String((await personOf(approver, person))?.preferredName);
+    const reason = "Fictional reason";
+    await renamed(alice, person);
+    await publish(alice);
+    await decide("rejection", { people: [person], reason });
+    await renamed(bob, person);
+    await publish(bob);
+    await saved(alice, "PATCH", `/api/people/${person}`, {
+      preferredName: live,
+    });
+    expect(await heldOf(alice)).toMatchObject([{ names: [bob.name] }]);
+
+    // When Bob's is rejected too
+    await decide("rejection", { people: [person], reason });
+
+    // Then nothing of Alice's is left
+    expect(await changesOf(alice)).toEqual([]);
+    await discard(bob);
+  });
+
+  it("leaves nothing of a value set back once the draft is rejected", async () => {
+    // Given Alice's waiting rename, which Bob set back to the live name
+    const { person, live } = await setBack();
+
+    // When an approver rejects it
+    const rejected = await decide("rejection", {
+      people: [person],
+      reason: "Fictional reason",
+    });
+    expect(rejected.statusCode, rejected.body).toBe(200);
+
+    // Then nothing of Bob's is left, Alice has her change back, and the name is as it was
+    expect(await changesOf(bob)).toEqual([]);
+    expect(await changesOf(alice)).toMatchObject([
+      { key: `person ${person}`, reason: "Fictional reason" },
+    ]);
+    expect((await personOf(approver, person))?.preferredName).toBe(live);
+    await discard(alice);
+  });
+
+  it("lets a maker set their own part back, leaving the rest of the draft waiting", async () => {
+    // Given a waiting draft with Alice's rename and Bob's employee ID
+    const person = await waitingRename();
+    const live = String((await personOf(bob, person))?.employeeId);
+    await saved(bob, "PATCH", `/api/people/${person}`, {
+      employeeId: unique("E"),
+    });
+    await publish(bob);
+
+    // When Bob sets his part back
+    await saved(bob, "PATCH", `/api/people/${person}`, { employeeId: live });
+
+    // Then it goes, and Alice's part stays
+    expect(await submitted(bob)).toEqual({ total: 1, left: 0 });
+    expect((await personOf(approver, person))?.draft?.changed).toEqual([
+      "preferredName",
+    ]);
+  });
+
+  it("takes another's new milestone with the project it belongs to", async () => {
+    // Given a live project, with a new milestone another account submitted
+    const manager = await user("product-manager");
+    const name = unique("Fictional Project");
+    const projectOf = async () =>
+      (await send(approver, "GET", "/api/projects"))
+        .json<ProjectPlan>()
+        .projects.find((project) => project.name === name);
+    await saved(approver, "POST", "/api/projects", { records: [{ name }] });
+    await publish(approver);
+    const id = String((await projectOf())?.id);
+    const added = await decide("approval", {
+      records: [{ type: "project", id }],
+    });
+    expect(added.statusCode, added.body).toBe(200);
+    await saved(manager, "POST", "/api/milestones", {
+      records: [
+        {
+          name: unique("Fictional Milestone"),
+          projectId: id,
+          date: "2990-01-01",
+        },
+      ],
+    });
+    await publish(manager);
+
+    // When the project is removed, its removal and the milestone's discard both go
+    await saved(approver, "DELETE", `/api/projects/${id}`);
+    expect(await submitted(approver)).toEqual({ total: 2, left: 0 });
+    const project = await projectOf();
+    expect(project?.draft?.action).toBe("deleted");
+    expect(project?.milestones).toEqual([]);
   });
 
   it("takes the draft back at once over a change made since, which the discard rule decides", async () => {

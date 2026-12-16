@@ -37,6 +37,13 @@ describe("what a change does", () => {
     );
   });
 
+  it("says a change that sets a draft's values back to live is set back", () => {
+    expect(changeWords(change({ discarded: true, setBack: true }))).toEqual([
+      { strong: "Set back" },
+      " Fictional Person",
+    ]);
+  });
+
   it("says a discard of a draft or of a new order is discarded", () => {
     expect(changeWords(change({ discarded: true }))).toEqual([
       { strong: "Discarded" },

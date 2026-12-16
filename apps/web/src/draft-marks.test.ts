@@ -54,6 +54,21 @@ describe("a draft's words", () => {
     );
   });
 
+  it("says a private change only setting the published draft's values back sets it back", () => {
+    const settingBack = {
+      action: "changed" as const,
+      state: "waiting" as const,
+      unpublished: true,
+      takesBack: true,
+      shared: { action: "changed" },
+    };
+    expect(draftTip(settingBack)).toBe("Draft: set back, private");
+    expect(draftHeading(settingBack)).toBe("Draft: set back");
+    expect(draftWords({ ...settingBack, shared: { action: "created" } })).toBe(
+      "Discards the draft",
+    );
+  });
+
   it("says what a rejected draft did, and why, when it says", () => {
     expect(draftWords({ action: "changed", state: "rejected" })).toBe(
       "Rejected",

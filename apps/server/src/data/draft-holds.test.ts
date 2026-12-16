@@ -4,7 +4,12 @@
 // everyone with a value in the draft where either means the whole record.
 
 import { describe, expect, it } from "vitest";
-import { type DraftRow, holdersOf, withMakersTold } from "./draft-holds.ts";
+import {
+  type DraftRow,
+  goesWithProject,
+  holdersOf,
+  withMakersTold,
+} from "./draft-holds.ts";
 import {
   lisbon,
   maker,
@@ -99,9 +104,56 @@ describe("whose waiting draft holds a private change", () => {
     ]);
   });
 
-  it("is nobody for a take-back of the draft", () => {
-    const mine = change({}, {});
-    expect(holdersOf(mine, waiting, made, ben)).toEqual([]);
+  it("is whoever changed the value it sets back to live, whatever else it leaves", () => {
+    const some = change({ preferredName: "Kai Lind" }, { site: porto });
+    const all = change({}, { site: porto, preferredName: "Kai Lind" });
+    expect(holdersOf(some, waiting, made, ben)).toEqual(["user-ana"]);
+    expect(holdersOf(all, waiting, made, ben).sort()).toEqual([
+      "user-ana",
+      "user-cy",
+    ]);
+  });
+
+  it("is never the user, whose own value they set back", () => {
+    const own = maker([["site", ben]], [ben]);
+    const mine = change({}, { site: porto });
+    expect(holdersOf(mine, published({ site: porto }), own, ben)).toEqual([]);
+  });
+
+  it("is whoever added the record, for taking its addition away", () => {
+    const added = { ...waiting, action: "created" as const };
+    const mine = change({}, { preferredName: "Kai Lind" });
+    expect(holdersOf(mine, added, made, ben)).toEqual(["user-ana"]);
+  });
+});
+
+describe("whether taking a new record away only goes with its project's removal", () => {
+  const mine = { ...change({}, {}), recordType: "milestone" };
+  const added = {
+    ...published({ projectId: "project-1" }),
+    action: "created" as const,
+  };
+  const removed = new Set(["project project-1"]);
+
+  it("does for a new milestone of a project being removed", () => {
+    expect(goesWithProject(mine, added, removed)).toBe(true);
+  });
+
+  it("doesn't while its project stays", () => {
+    expect(goesWithProject(mine, added, new Set())).toBe(false);
+  });
+
+  it("doesn't for a live milestone's values set back", () => {
+    const changed = published({ projectId: "project-1" });
+    expect(goesWithProject(mine, changed, removed)).toBe(false);
+  });
+
+  it("doesn't for an allocation whose person is being removed", () => {
+    const cleared = { ...mine, recordType: "allocation" };
+    const allocation = { ...added, fields: { personId: "person-1" } };
+    expect(
+      goesWithProject(cleared, allocation, new Set(["person person-1"])),
+    ).toBe(false);
   });
 });
 

@@ -41,7 +41,7 @@ const askedOf = (keys: readonly string[]) =>
 // keeping their own side wherever someone else changed a value since. Refused where any is left for
 // another of the user's roles, since the change set would then wait where nobody sees it, and where
 // another account's waiting draft holds any, such as taking a fill out of that draft, since the rest
-// would then take effect without it. The drafts a discard was asked to take away hold nothing.
+// would then take effect without it. The drafts it takes away hold nothing.
 export async function submittedAtOnce(
   transaction: Transaction,
   actor: Actor,
@@ -58,7 +58,7 @@ export async function submittedAtOnce(
     actor,
     { drafts: askedOf(keys) },
     "mine",
-    discarded,
+    { changed: new Set(keys), discarded },
   );
   if (left > 0) {
     throw new ConflictError(

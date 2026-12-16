@@ -352,7 +352,8 @@ async function benAfterMoGoes() {
   return { ben, kai, kaiChange, moChange, leeChange };
 }
 
-const goneUndoRefused = "Changes to something since removed can't be undone.";
+const goneUndoRefused =
+  "Changes to something since removed or decided can't be undone.";
 
 const entryIds = async (who: User) => (await history(who)).map(({ id }) => id);
 

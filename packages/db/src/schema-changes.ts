@@ -42,10 +42,10 @@ export const changeSets = fathomSchema.table(
     // approved, "rejection" for drafts rejected, "discard" for drafts discarded, "resubmission" for
     // rejected drafts sent for approval again unchanged, "withdrawal" for a user's private
     // changes discarded all at once, "gone" for a user's private changes withdrawn because their
-    // record is gone, "given-up" for fields of a user's private changes given up, on
-    // publishing, for the values someone else changed them to, "giving-back" for drafts rejected
-    // and given back to their makers, and "given-back" for what that, or a discard of a draft others
-    // changed too, gave one maker back of one record.
+    // record, or the published draft they only set back, is gone, "given-up" for fields of a user's
+    // private changes given up, on publishing, for the values someone else changed them to,
+    // "giving-back" for drafts rejected and given back to their makers, and "given-back" for what
+    // that, or a discard of a draft others changed too, gave one maker back of one record.
     kind: text("kind").notNull().default("edit"),
     // Null for Fathom itself, such as for data made by setup or seed scripts. Accounts are deactivated,
     // never deleted, so the user who made a change always exists.

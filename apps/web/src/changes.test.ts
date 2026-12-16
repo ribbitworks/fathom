@@ -5,7 +5,13 @@
 
 import type { ChangedRecord } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
-import { describeField, describeRecord, describeValue } from "./changes.ts";
+import {
+  describeField,
+  describeRecord,
+  describeValue,
+  setBackPhrase,
+} from "./changes.ts";
+import { phraseText } from "./phrase.tsx";
 
 const order = (
   oldValue: string[],
@@ -373,6 +379,41 @@ describe("a value filled in or emptied in the change history", () => {
       " emptied, was ",
       { value: "Where" },
     ]);
+  });
+});
+
+describe("a change as setting it back makes it", () => {
+  const back = (change: Parameters<typeof describeField>[0]) =>
+    phraseText(setBackPhrase(describeField(change)));
+
+  it.each([
+    ["Offices", "Sites", "Description from Sites to Offices"],
+    [null, "Sites", "Description emptied, was Sites"],
+    ["Offices", null, "Description filled in: Offices"],
+  ])("from %s to %s is %s", (oldValue, newValue, words) => {
+    expect(back({ field: "description", oldValue, newValue })).toBe(words);
+  });
+
+  it("removes files that were added, and adds those removed", () => {
+    const files = { added: ["plan.pdf"], removed: ["notes.txt"] };
+    const field = { field: "description", oldValue: null, newValue: null };
+    expect(back({ ...field, files })).toBe(
+      "Description removed: plan.pdf; Description added: notes.txt",
+    );
+  });
+
+  it("leaves out who made the change set back", () => {
+    const phrase = [
+      { strong: "Name" },
+      " from ",
+      { value: "Sites" },
+      " to ",
+      { value: "Offices" },
+      " (Ana Brandt)",
+    ];
+    expect(phraseText(setBackPhrase(phrase))).toBe(
+      "Name from Offices to Sites",
+    );
   });
 });
 

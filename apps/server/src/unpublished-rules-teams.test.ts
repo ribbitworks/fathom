@@ -14,7 +14,7 @@ import {
   vi,
 } from "vitest";
 import { sessions } from "@fathom/db";
-import { permissionSchema } from "@fathom/shared";
+import { permissionSchema, unpublishedSchema } from "@fathom/shared";
 import { errorOf, ok, unique } from "./test-app.ts";
 import { readToday } from "./data/settings.ts";
 import {
@@ -82,7 +82,82 @@ describe("publishing a private change to a feature team", () => {
   });
 });
 
+describe("a later lead moved to today over another's waiting draft", () => {
+  it("leads from today once that draft is approved", async () => {
+    // Given a waiting draft of a later lead, whom another editor privately has lead from today
+    const next = await person();
+    const team = await liveTeam({ leadId: await person() });
+    await changed(team, { leadId: next, from: "2099-02-01" });
+    const other = await test.signedIn("workforce-administrator");
+    await ok(await change(team, { leadId: next }, other, { publish: false }));
+
+    const list = await send(other, "GET", "/api/unpublished");
+    expect(unpublishedSchema.parse(list.json()).changes).toMatchObject([
+      { action: "changed" },
+    ]);
+
+    // When the draft is approved, then the private change is submitted and approved
+    await approved(team);
+    const submit = await send(other, "POST", "/api/unpublished/publish");
+    expect(submit.json()).toEqual({ total: 1, left: 0 });
+    await approved(team);
+
+    // Then they lead from today
+    expect(await leads(team)).toContainEqual({
+      leadId: next,
+      leadPlannedHireId: null,
+      fromDate: await readToday(test.connection),
+    });
+  });
+});
+
+describe("a name set back over another's waiting draft", () => {
+  it("leaves a lead that draft is given afterwards in view", async () => {
+    const live = unique("Fictional Live");
+    const team = await liveTeam({ name: live });
+    await changed(team, { name: unique("Fictional Theirs") });
+    const other = await test.signedIn("workforce-administrator");
+    await ok(await change(team, { name: live }, other, { publish: false }));
+    const lead = await person();
+
+    await changed(team, { leadId: lead });
+
+    const seen = await teamSeen(team, other);
+    expect(seen).toMatchObject({ name: live, leadId: lead });
+    expect(seen?.draft?.takesBack).toBeUndefined();
+  });
+});
+
 describe("a private change made over a draft its maker can't see", () => {
+  it("reads as set back whether or not the draft holds a part they can't see", async () => {
+    // Given two drafts of a new name, one with a later lead too, and a Feature Lead who sets each back
+    const listed = async (more: object) => {
+      const live = unique("Fictional Live");
+      const team = await liveTeam({ name: live, leadId: await person() });
+      await changed(team, { name: unique("Fictional Theirs"), ...more });
+      await ok(
+        await change(team, { name: live }, proposer, { publish: false }),
+      );
+      const list = await send(proposer, "GET", "/api/unpublished");
+      await send(proposer, "POST", "/api/unpublished/discard");
+      return unpublishedSchema
+        .parse(list.json())
+        .changes.map(({ action, discarded, setBack, heldBy }) => ({
+          action,
+          discarded,
+          setBack,
+          held: heldBy !== undefined,
+        }));
+    };
+
+    // Then the list tells them the same of both
+    const plain = await listed({});
+    expect(plain).toEqual([{ discarded: true, setBack: true, held: true }]);
+    expect(
+      await listed({ leadId: await person(), from: "2099-02-01" }),
+    ).toEqual(plain);
+  });
+
   it.each([
     ["discarded", async (team: string) => ok(await discard(team))],
     [

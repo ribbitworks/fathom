@@ -20,6 +20,10 @@ export interface DraftLike {
   unpublished?: boolean | undefined;
   // Whether it is the user's private change taking back the published draft it stands over.
   takesBack?: boolean | undefined;
+  // Whether that only sets its values back to the live ones, where the draft under it isn't given.
+  setsBack?: boolean | undefined;
+  // The published draft a private change stands over.
+  shared?: { action?: string | undefined } | undefined;
 }
 
 // A draft as far as telling whether it leaves its record not live.
@@ -73,7 +77,17 @@ export const keptIn =
 
 const takesBack = (draft: DraftLike): boolean => draft.takesBack === true;
 
-const takingBackWords = "Discards the draft";
+// Whether a private change only sets a published draft's values back to the live ones.
+export const setsBack = (
+  draft: Pick<DraftLike, "takesBack" | "setsBack" | "shared">,
+): boolean =>
+  draft.takesBack === true &&
+  (draft.setsBack === true || draft.shared?.action === "changed");
+
+// What a private change taking back the published draft does: sets the values it changes back to
+// live, or takes away the record it adds or the removal it makes.
+const takingBackWords = (draft: DraftLike): string =>
+  setsBack(draft) ? "Draft: set back" : "Discards the draft";
 
 // Whether a draft tints its row, column or card, where the view tints drafts: a private change has
 // its violet ring alone, since a tint would mark the whole row as waiting for approval.
@@ -167,7 +181,7 @@ export const liveWaitingWords = (draft: DraftLike): string =>
 export function draftHeading(draft: DraftLike): string {
   if (draft.state === "rejected") return draftWords(draft);
   // A private change says what it does, as the mark's tip does, a changed value included.
-  if (takesBack(draft)) return takingBackWords;
+  if (takesBack(draft)) return takingBackWords(draft);
   if (draft.unpublished === true) {
     return `Draft: ${changeWord(draft) ?? "changed"}`;
   }
@@ -176,7 +190,7 @@ export function draftHeading(draft: DraftLike): string {
 
 // What a draft is, in words, naming what it does, so a rejected one still says what was rejected.
 export function draftWords(draft: DraftLike): string {
-  if (takesBack(draft)) return takingBackWords;
+  if (takesBack(draft)) return takingBackWords(draft);
   const change = changeWord(draft);
   if (draft.state === "rejected") {
     const rejected =

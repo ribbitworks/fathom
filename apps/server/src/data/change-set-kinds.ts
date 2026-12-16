@@ -96,7 +96,8 @@ export const changeSetKinds: Record<ChangeSetKind, KindRules> = {
     shownAs: "discard",
     publishedNext: false,
     endsOpen: false,
-    undoRefused: "Changes to something since removed can't be undone.",
+    undoRefused:
+      "Changes to something since removed or decided can't be undone.",
     resetsMakers: false,
     changesDraft: true,
     undoneBy: "puttingBack",

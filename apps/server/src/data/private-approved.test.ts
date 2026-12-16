@@ -79,12 +79,46 @@ describe("a private change putting values back as they were live", () => {
     ).toEqual({ site: leeds });
   });
 
-  it.each([
-    ["a removal", "deleted", "site"],
-    ["a day, which follows what it goes with", "changed", "managerFrom"],
-  ])("is as it was for %s", (_, action, field) => {
-    const row = privateChange({}, { [field]: porto }, action);
+  it("is as it was for a removal", () => {
+    const row = privateChange({}, { site: porto }, "deleted");
 
-    expect(oncePutBack(row, [approved(field, leeds)])).toBe(row);
+    expect(oncePutBack(row, [approved("site", leeds)])).toBe(row);
   });
+
+  it("leaves a day to follow the value put back with it", () => {
+    const row = privateChange(
+      {},
+      { managerId: "person-2", managerFrom: "2025-02-01" },
+    );
+
+    expect(
+      oncePutBack(row, [
+        approved("managerId", "person-1"),
+        approved("managerFrom", "2025-01-01"),
+      ]).fields,
+    ).toEqual({ managerId: "person-1" });
+  });
+
+  it("holds a manager's day put back alone", () => {
+    const row = privateChange({}, { managerFrom: "2025-02-01" });
+
+    expect(
+      oncePutBack(row, [approved("managerFrom", "2025-01-01")]).fields,
+    ).toEqual({ managerFrom: "2025-01-01" });
+  });
+
+  it.each(["leadFrom", "hireLeadFrom"])(
+    "keeps a later lead moved to today, whose day was in %s, as chosen",
+    (day) => {
+      const began = { [day]: { "person-2": "2099-02-01" } };
+      const row = privateChange({ leadId: "person-2" }, began);
+
+      expect(
+        oncePutBack(row, [approved("leadId", "person-1"), approved(day, null)]),
+      ).toEqual({
+        ...row,
+        startedFrom: { ...began, leadId: "person-1" },
+      });
+    },
+  );
 });

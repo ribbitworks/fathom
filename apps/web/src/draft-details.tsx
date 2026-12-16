@@ -27,13 +27,18 @@ import {
   type LinkableRecords,
 } from "./added-columns.ts";
 import { cellKinds } from "./cell-kinds.tsx";
-import { describeField, valueText } from "./changes.ts";
+import { describeField, setBackPhrase, valueText } from "./changes.ts";
 import { makerUnknown, nameAs } from "./names.ts";
 import { changeWordClasses } from "./page-styles.ts";
 import { type Phrase, PhraseText, phraseText } from "./phrase.tsx";
 import { DraftDot } from "./status-mark.tsx";
 import { useTurnedOff } from "./turned-off.tsx";
-import { type DraftLike, draftHeading, submitWords } from "./draft-marks.ts";
+import {
+  type DraftLike,
+  draftHeading,
+  setsBack,
+  submitWords,
+} from "./draft-marks.ts";
 import { useHeldReason } from "./held-context.tsx";
 import { type DetailKey } from "./people-rows.ts";
 import { linkablePeople } from "./linkable-records.ts";
@@ -47,11 +52,17 @@ export interface DraftField {
   field: ChangedField;
   // Its own words, for a line that isn't a field's change, such as what a fill's person leads.
   phrase?: Phrase;
+  // Its own words for setting it back, beside its own words.
+  setBack?: Phrase;
 }
 
 // A draft's field in words, its own where it has them, as the Drafts page shows it.
 export const fieldPhrase = ({ field, phrase }: DraftField): Phrase =>
   phrase ?? describeField(field);
+
+// A draft's field in words as a private change sets it back to live.
+export const fieldSetBack = (changed: DraftField): Phrase =>
+  changed.setBack ?? setBackPhrase(fieldPhrase(changed));
 
 // A person's reporting fields as a draft words them, live and drafted: managers by name, found
 // among the people given, so a manager not among them is said to be someone not shown, never none,
@@ -82,8 +93,49 @@ function reportingValues(
   }
 }
 
-// A replaced plan names its own day, since until then today's value holds; whether the value stays is
-// judged by the values, since two the reader can't see share their words.
+// A coming value's words and its day, if it has one.
+type ComingValue = readonly [words: string, from: string | null | undefined];
+
+// Both days, where a coming value has one on each side and they differ.
+const movedDays = (
+  [, from]: ComingValue,
+  [, to]: ComingValue,
+): [from: string, to: string] | undefined =>
+  typeof from === "string" && typeof to === "string" && from !== to
+    ? [from, to]
+    : undefined;
+
+// A replaced plan names its own day, since until then today's value holds.
+function comingPhrase(
+  name: string,
+  from: ComingValue,
+  to: ComingValue,
+  stays: boolean,
+): Phrase {
+  const [before, beforeFrom] = from;
+  const [after, afterFrom] = to;
+  const moved = movedDays(from, to);
+  if (stays && moved !== undefined) {
+    return [
+      { strong: name },
+      " ",
+      { value: after },
+      ` moved from ${moved.map(formatDay).join(" to ")}`,
+    ];
+  }
+  // One side always has a day, since the draft changes when a value comes.
+  const day = (afterFrom ?? beforeFrom) as string;
+  return [
+    { strong: name },
+    " from ",
+    { value: before },
+    `${moved === undefined ? "" : ` on ${formatDay(moved[0])}`} to `,
+    { value: after },
+    ` on ${formatDay(day)}`,
+  ];
+}
+
+// Whether the value stays is judged by the values, since two the reader can't see share their words.
 function comingChange(
   key: string,
   name: string,
@@ -92,42 +144,17 @@ function comingChange(
   liveFrom: string | null | undefined,
   draftedFrom: string | null | undefined,
 ): DraftField {
-  if (
-    stays &&
-    typeof liveFrom === "string" &&
-    typeof draftedFrom === "string" &&
-    liveFrom !== draftedFrom
-  ) {
-    return {
-      key,
-      field: { field: key, oldValue: liveFrom, newValue: draftedFrom },
-      phrase: [
-        { strong: name },
-        " ",
-        { value: after },
-        ` moved from ${formatDay(liveFrom)} to ${formatDay(draftedFrom)}`,
-      ],
-    };
-  }
-  // One side always has a day, since the draft changes when a value comes.
-  const day = (draftedFrom ?? liveFrom) as string;
-  const replacedOn =
-    typeof liveFrom === "string" &&
-    typeof draftedFrom === "string" &&
-    liveFrom !== draftedFrom
-      ? ` on ${formatDay(liveFrom)}`
-      : "";
+  const live = [before, liveFrom] as const;
+  const drafted = [after, draftedFrom] as const;
+  const [oldValue, newValue] = (stays && movedDays(live, drafted)) || [
+    before,
+    after,
+  ];
   return {
     key,
-    field: { field: key, oldValue: before, newValue: after },
-    phrase: [
-      { strong: name },
-      " from ",
-      { value: before },
-      `${replacedOn} to `,
-      { value: after },
-      ` on ${formatDay(day)}`,
-    ],
+    field: { field: key, oldValue, newValue },
+    phrase: comingPhrase(name, live, drafted, stays),
+    setBack: comingPhrase(name, drafted, live, stays),
   };
 }
 
@@ -302,6 +329,7 @@ function takenOnFields(
       key: "filledBy",
       field: { field: "leads", oldValue: null, newValue: names },
       phrase: [who, " leads ", { value: names.join(", ") }],
+      setBack: [who, " no longer leads ", { value: names.join(", ") }],
     },
   ];
 }
@@ -500,6 +528,9 @@ export interface Credited {
   changedBy?: Record<string, string | null> | undefined;
   // Set until the server has the draft, before which it has no maker to name.
   saving?: boolean | undefined;
+  takesBack?: boolean | undefined;
+  setsBack?: boolean | undefined;
+  shared?: { action?: string | undefined } | undefined;
 }
 
 const nameOf = (name: string | null | undefined) => name ?? "Fathom";
@@ -523,7 +554,9 @@ export function draftLines(
   const makers = by(() => makerOf(draft));
   if (draft.action === "created") return [[{ strong: "Added" }, ...makers]];
   if (draft.action === "deleted") return [[{ strong: "Removed" }, ...makers]];
-  if (changed.length === 0) return [[{ strong: "Changed" }, ...makers]];
+  if (changed.length === 0) {
+    return [[{ strong: setsBack(draft) ? "Set back" : "Changed" }, ...makers]];
+  }
   return changed.map(({ key, field, phrase }) => [
     ...(phrase ?? (describers.get(key) ?? describeField)(field)),
     ...by(() => changerOf(draft, key), ","),

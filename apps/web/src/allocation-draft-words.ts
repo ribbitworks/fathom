@@ -63,7 +63,13 @@ export function draftedAllocations(
   allocations: Allocations,
   // The name of whoever an allocation is for, by their person's or planned hire's ID.
   nameOf: (holder: string) => string | undefined,
-): { allocation: DraftedAllocation; name: string; details: Phrase }[] {
+): {
+  allocation: DraftedAllocation;
+  name: string;
+  details: Phrase;
+  // What setting back a change to its months makes of it.
+  setBack: Phrase;
+}[] {
   const works = new Map(
     allocatedWork(allocations).map((work) => [work.id, work]),
   );
@@ -77,6 +83,11 @@ export function draftedAllocations(
         allocation: { ...allocation, draft },
         name: allocationSubject(nameOf(holderOf(allocation)), work.name),
         details: draftedWorkPhrase({ ...work, live: allocation.months, draft }),
+        setBack: draftedWorkPhrase({
+          ...work,
+          live: draft.months,
+          draft: { action: "changed", months: allocation.months },
+        }),
       },
     ];
   });

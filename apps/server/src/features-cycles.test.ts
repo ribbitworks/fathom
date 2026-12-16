@@ -11,7 +11,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { errorOf, missingRecord, unique } from "./test-app.ts";
 import {
   test,
+  approved,
   featureLead,
+  planner,
   configurer,
   post,
   put,
@@ -98,6 +100,34 @@ describe("target cycles", () => {
       draft?.changedBy?.targetCycle,
     );
     expect(draft?.changedBy?.targetStreamId).not.toBeNull();
+  });
+
+  it("keeps a private target whole where a rejected draft chose another schedule", async () => {
+    // Given a live target, another account's waiting one on another schedule, and a private one on
+    // the live schedule
+    const [live, other] = [await liveStream(), await liveStream()];
+    const { id, name } = await liveFeature(target(live));
+    await put(id, { name, ...target(other, cycle.first) });
+    const mine = { name, ...target(live, cycle.fourth) };
+    const url = `/api/features/${id}`;
+    const who = await test.signedIn("product-manager");
+    const kept = await test.request(who.cookie, "PUT", url, mine, {
+      publish: false,
+    });
+    expect(kept.statusCode, kept.body).toBe(200);
+
+    // When that draft is rejected, then submitted again and approved
+    const records = featureRecords(id);
+    await decide("rejection", { records, reason: "Fictional reason" });
+    await test.request(planner.cookie, "POST", "/api/unpublished/publish");
+    await approved(id);
+
+    // Then the private change still makes the target it chose, schedule and cycle
+    await test.request(who.cookie, "POST", "/api/unpublished/publish");
+    expect(await shown(id)).toMatchObject({
+      targetStreamId: live,
+      targetCycle: cycle.fourth,
+    });
   });
 
   it("goes back to Later when its target is cleared", async () => {
