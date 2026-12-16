@@ -2,7 +2,7 @@
 
 // UI tests of a table's timeline of dates on People: a person put on it from their row's menu, said
 // with Undo, shown on the Timeline, taken off from their bar's menu, put back with the keyboard's
-// undo, and every person shown added at once.
+// undo, every person shown added at once, and today's line crossing their bars.
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
@@ -91,4 +91,34 @@ test("adds every person People shows to the timeline from the Views menu", async
   await expect(
     page.getByRole("button", { name: /^Actions for / }).first(),
   ).toBeVisible();
+});
+
+test("draws today's line over a person's bar and under their dates' names", async ({
+  page,
+}) => {
+  // Given People's timeline with someone whose dates lie on both sides of today
+  await page.goto("/people?mode=timeline&search=Adrien Denis");
+  await page.getByRole("button", { name: "Add 1 person" }).click();
+  const lane = page.getByRole("list", { name: "Adrien Denis", exact: true });
+  await expect(lane.getByText("Next change", { exact: true })).toBeVisible();
+
+  // Then, where today's line meets the bar, the line is in front, and a name moved there is in front
+  // of the line
+  const inFront = await page.evaluate<string[]>(`(() => {
+    const lane = document.querySelector('ul[aria-label="Adrien Denis"]');
+    const line = document.querySelector('[class*="timelineBody"] > [class*="timelineToday"]');
+    line.style.pointerEvents = "auto";
+    const x = line.getBoundingClientRect().left + 1;
+    const at = (element) => {
+      const { top, height } = element.getBoundingClientRect();
+      const front = document.elementFromPoint(x, top + height / 2);
+      return front === line ? "line" : front.textContent;
+    };
+    const bar = lane.querySelector('[class*="span"]');
+    const name = [...lane.children].find((part) => part.textContent === "Next change");
+    const over = at(bar);
+    name.style.left = x - lane.getBoundingClientRect().left - 10 + "px";
+    return [over, at(name)];
+  })()`);
+  expect(inFront).toEqual(["line", "Next change"]);
 });

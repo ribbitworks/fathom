@@ -4,17 +4,30 @@
 
 /* A lane of a row's dates: names over it, on up to two lines, then its span and diamonds at its
    foot, in the row's colour. */
-/* Its names and diamonds stack within it, so none draws over the row labels the lane scrolls under.
-   It is raised to today's line, drawn before it, so a name crossing today stays whole. */
+/* Today's line crosses its span, as it does a release's bar, and passes behind its names and
+   diamonds, which are raised over it and stay under the row labels the lane scrolls under. */
 .lane {
   --dates-span: 6px;
-
-  z-index: 1;
-  isolation: isolate;
 }
 
+/* Dimmed as a Live copy is, in colours mixed with the panel's rather than by opacity, which would
+   stack the lane's names and diamonds as one under today's line. */
 .live {
-  opacity: 0.7;
+  --dates-dimmed-share: 70%;
+
+  color: color-mix(
+    in srgb,
+    var(--mantine-color-text) var(--dates-dimmed-share),
+    var(--mantine-color-body)
+  );
+}
+
+.live :is(.span, .diamond) {
+  background: color-mix(
+    in srgb,
+    var(--release-filled) var(--dates-dimmed-share),
+    var(--mantine-color-body)
+  );
 }
 
 .span {

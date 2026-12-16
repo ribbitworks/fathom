@@ -76,10 +76,20 @@ tbody:not(:has(tr:hover, [data-menu-open]))
   td:focus-within:has(> .rowControls > *),
 tr[data-menu-open] td:has(> .rowControls > *),
 td:has(.fillHire) {
+  --room-beside-name: calc(
+    var(--row-controls-room, 0px) + var(--fill-hire-room, 0px)
+  );
+
   padding-right: calc(
     var(--table-horizontal-spacing, var(--mantine-spacing-sm)) +
-      var(--row-controls-room, 0px) + var(--fill-hire-room, 0px)
+      var(--room-beside-name)
   );
+}
+
+/* A refusal is under the line the controls are on, so it keeps the cell's whole width, and its words
+   never wrap again as they show. */
+td > [role="alert"] {
+  margin-right: calc(-1 * var(--room-beside-name, 0px));
 }
 
 /* The Fill button of a planned hire that can be filled, always shown, left of the controls' place,

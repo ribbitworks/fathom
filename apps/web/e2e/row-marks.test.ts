@@ -61,14 +61,28 @@ test("lines a row's refusal up with the name above it, the row's buttons level w
   await expect(row.getByRole("alert")).toHaveText(
     "Type a month for Needed by, such as 2027-03",
   );
+  const actionsOver = row
+    .locator("td")
+    .first()
+    .getByRole("button", { name: "Actions for Barcode Scanning" })
+    .locator("..");
   const { nameStart, refusalStart, lineCentre } = await refusedRow(
     page,
     "Barcode Scanning",
   );
   expect(refusalStart).toBeCloseTo(nameStart, 0);
 
-  // And the buttons over the name stay level with it, not centred in the taller row
+  // And its words keep the width they have with the pointer elsewhere, so they never wrap again
+  const refusalWidth = async () =>
+    (await row.getByRole("alert").boundingBox())?.width;
+  await page.mouse.move(0, 0);
+  await expect(actionsOver).toHaveCSS("opacity", "0");
+  const alone = await refusalWidth();
   await row.hover();
+  await expect(actionsOver).toHaveCSS("opacity", "1");
+  expect(await refusalWidth()).toBe(alone);
+
+  // And the buttons over the name stay level with it, not centred in the taller row
   const controls = await row
     .getByRole("button", { name: "Actions for Barcode Scanning" })
     .first()
@@ -102,6 +116,33 @@ test("puts a row's ⋯ at its end level with the ⋯ over its name", async ({
   expect(await centre(actions.last())).toBeCloseTo(
     await centre(actions.first()),
     0,
+  );
+});
+
+test("strikes a removed row's link through with its other values", async ({
+  page,
+}) => {
+  // Given someone on People whose Next change is a link, then someone a draft removes
+  const nextChange = page.locator('td[id$="-nextChange"]').first();
+  const link = nextChange.getByRole("button");
+  await page.goto("/people?search=Adrien Denis");
+  await expect(link).toHaveCSS("text-decoration-line", "underline");
+  const drawn = await page.evaluate<string>(
+    `document.querySelector('td[id$="-nextChange"] button').outerHTML`,
+  );
+  await page.goto("/people?search=Salvador Quiñones");
+  await expect(nextChange).toHaveCSS("text-decoration-line", "line-through");
+
+  // When the removed row holds that link, as no seeded one does
+  await page.evaluate(
+    `document.querySelector('td[id$="-nextChange"]')
+      .insertAdjacentHTML("beforeend", ${JSON.stringify(drawn)})`,
+  );
+
+  // Then the link is struck through too, still underlined
+  await expect(link).toHaveCSS(
+    "text-decoration-line",
+    "underline line-through",
   );
 });
 
