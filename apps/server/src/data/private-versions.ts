@@ -59,7 +59,7 @@ import { readLiveTeams, readTeamDrafts } from "./feature-team-reads.ts";
 import { seesLinksTo } from "./column-types.ts";
 import { readToday } from "./settings.ts";
 import { type Transaction } from "./changes.ts";
-import { chunksByKind, openChangeSets, stillHeld } from "./draft-makers.ts";
+import { chunksByKind, stillToSubmit } from "./draft-makers.ts";
 import { madeInOrder } from "./history-order.ts";
 import { readFills } from "./fills.ts";
 import {
@@ -406,9 +406,7 @@ export const openDraftChanges = (reader: Reader, userId: string) =>
     })
     .from(changes)
     .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
-    .where(
-      and(openChangeSets(userId), eq(changes.draft, true), stillHeld(userId)),
-    )
+    .where(stillToSubmit(userId))
     .orderBy(...madeInOrder);
 
 export type OpenDraftChange = Awaited<

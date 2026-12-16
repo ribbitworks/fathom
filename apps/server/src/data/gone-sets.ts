@@ -33,10 +33,23 @@ export const closedByGone: SQL = sql`EXISTS (SELECT 1 FROM fathom.change_sets AS
 // changes withdrawn, never published, and one of the rest, published as any. So nobody sees it.
 export const replacedAsGone: SQL = sql`(${changeSets.private} AND ${changeSets.kind} IN (${listedKinds(({ publishedNext }) => publishedNext)}) AND EXISTS (SELECT 1 FROM fathom.change_sets AS gone WHERE ${goneLater} AND ${openUntilGone} AND ${changedTaken} AND ${changedKept}))`;
 
+// The published copy, as `copy`, of the change set's changes submitted, made at its time.
+const submittedCopy = sql`fathom.change_sets AS copy JOIN fathom.changes AS copied ON copied.change_set_id = copy.id JOIN fathom.changes AS own ON own.record_type = copied.record_type AND own.record_id = copied.record_id AND own.field = copied.field AND own.id < copied.id WHERE copy.made_by = ${changeSets.madeBy} AND copy.kind = ${changeSets.kind} AND copy.made_at = ${changeSets.madeAt} AND NOT copy.private AND own.change_set_id = ${changeSets.id}`;
+
 // Whether a private change set, some of whose changes were taken back before its maker submitted the
-// rest, was replaced then by two copies made at its time: the first of those submitted, published,
-// and one of those taken back, never published. So nobody sees it, and nothing copies it again.
-export const replacedAtSubmit: SQL = sql`(${changeSets.private} AND EXISTS (SELECT 1 FROM fathom.change_sets AS copy JOIN fathom.changes AS copied ON copied.change_set_id = copy.id JOIN fathom.changes AS own ON own.record_type = copied.record_type AND own.record_id = copied.record_id AND own.field = copied.field AND own.id < copied.id WHERE copy.made_by = ${changeSets.madeBy} AND copy.kind = ${changeSets.kind} AND copy.made_at = ${changeSets.madeAt} AND NOT copy.private AND own.change_set_id = ${changeSets.id}))`;
+// rest, was replaced then by copies made at its time: the first of those submitted, published, and
+// any other of those taken back, never published. So nobody sees it, and nothing copies it again.
+export const replacedAtSubmit: SQL = sql`(${changeSets.private} AND EXISTS (SELECT 1 FROM ${submittedCopy}))`;
+
+// The published copy that replaced a private change set, null when none did.
+export const publishedCopyId = sql<
+  string | null
+>`CASE WHEN ${changeSets.private} THEN (SELECT copy.id FROM ${submittedCopy} LIMIT 1) END`;
+
+// Whether a change is in the private copy of changes taken back from the change set named, which
+// shares its time, and so isn't a change since.
+export const partedFrom = (changeSetId: string): SQL =>
+  sql`(${changeSets.private} AND EXISTS (SELECT 1 FROM fathom.change_sets AS published WHERE published.id = ${changeSetId} AND NOT published.private AND published.made_by = ${changeSets.madeBy} AND published.kind = ${changeSets.kind} AND published.made_at = ${changeSets.madeAt}))`;
 
 // The change sets the actor may see: all but those holding other users' unpublished changes, and
 // those replaced by their copies.

@@ -3,20 +3,21 @@
 // A new General list drafted with the column that draws on it, and taken back or discarded with it.
 // Part of the data access layer.
 
-import { changes, type Reader } from "@fathom/db";
+import { changes, changeSets, type Reader } from "@fathom/db";
 import {
   type ColumnTable,
   duplicateList,
   type NewList,
   newListNameField,
 } from "@fathom/shared";
-import { and, eq, inArray, or } from "drizzle-orm";
+import { and, eq, inArray, not, or } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import type { Actor } from "../access.ts";
 import { ConflictError } from "../errors.ts";
 import { type Change, type Transaction } from "./changes.ts";
 import { asDraft } from "./draft-records.ts";
 import { addDrafts, writeDraft } from "./drafts.ts";
+import { replacedAsGone, replacedAtSubmit } from "./gone-sets.ts";
 import { columnsDrawingOn, listNameTaken } from "./list-rules.ts";
 import {
   addedChoices,
@@ -71,7 +72,8 @@ export async function draftNewList(
   };
 }
 
-// The change sets that changed any of the records given, drafts included.
+// The change sets that changed any of the records given, drafts included, but those replaced by their
+// copies.
 async function changeSetsOf(
   reader: Reader,
   records: readonly { recordType: string; ids: readonly string[] }[],
@@ -79,16 +81,21 @@ async function changeSetsOf(
   const rows = await reader
     .select({ changeSetId: changes.changeSetId })
     .from(changes)
+    .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
     .where(
-      or(
-        ...records
-          .filter(({ ids }) => ids.length > 0)
-          .map(({ recordType, ids }) =>
-            and(
-              eq(changes.recordType, recordType),
-              inArray(changes.recordId, [...ids]),
+      and(
+        not(replacedAsGone),
+        not(replacedAtSubmit),
+        or(
+          ...records
+            .filter(({ ids }) => ids.length > 0)
+            .map(({ recordType, ids }) =>
+              and(
+                eq(changes.recordType, recordType),
+                inArray(changes.recordId, [...ids]),
+              ),
             ),
-          ),
+        ),
       ),
     );
   return new Set(rows.map(({ changeSetId }) => changeSetId));

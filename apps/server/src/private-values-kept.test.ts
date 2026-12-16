@@ -179,11 +179,65 @@ describe("a private value taken back without being submitted", () => {
     );
     expect(own).toHaveLength(3);
     expect(JSON.stringify(own)).toContain(day);
-    // The change set it was saved in is replaced, so can't be undone.
-    expect((await undo(alice, String(changeSetId))).statusCode).toBe(404);
+    // Undoing the change set it was saved in finds the day set back since.
+    expect((await undo(alice, String(changeSetId))).statusCode).toBe(409);
   });
 
-  // Others still see a value changed to another before it was submitted, until #1305.
+  it("leaves the save that set it back undone as what it submitted", async () => {
+    const [id] = (await livePeople(1)) as [string];
+    const was = (await personOf(approver, id))?.preferredName;
+    await change(alice, id, { startDate: privateDay() });
+    const { changeSetId } = await change(alice, id, {
+      startDate: null,
+      preferredName: unique("Fictional Renamed"),
+    });
+    await publish(alice);
+
+    const undone = await undo(alice, String(changeSetId));
+
+    expect(undone.statusCode, undone.body).toBe(200);
+    await publish(alice);
+    const now = await personOf(approver, id);
+    expect(now?.draft?.changed ?? []).toEqual([]);
+    expect(now?.preferredName).toBe(was);
+  });
+
+  it("stays private once undone, redone and given up for someone else's", async () => {
+    const [id] = (await livePeople(1)) as [string];
+    const day = privateDay();
+    const { changeSetId } = await change(alice, id, { startDate: day });
+    const undone = await undo(alice, String(changeSetId));
+    const redone = await undo(
+      alice,
+      undone.json<{ changeSetId: string }>().changeSetId,
+    );
+    expect(redone.statusCode, redone.body).toBe(200);
+    await change(bob, id, { startDate: "2020-01-15" });
+    await publish(bob);
+    expect((await decide("approval", { people: [id] })).statusCode).toBe(200);
+    await rename(alice, id);
+    await keepingSide(alice, "theirs");
+    expect(await shows(approver, day)).toBe(false);
+  });
+
+  it("stays private once set back over someone else's, which others see cleared", async () => {
+    const [id] = (await livePeople(1)) as [string];
+    const day = privateDay();
+    await change(alice, id, { startDate: day });
+    await change(bob, id, { startDate: "2020-01-15" });
+    await publish(bob);
+    expect((await decide("approval", { people: [id] })).statusCode).toBe(200);
+    await change(alice, id, { startDate: null });
+    await keepingSide(alice, "mine");
+
+    expect(await shows(approver, day)).toBe(false);
+    expect((await history(approver))[0]?.records[0]?.fields).toEqual([
+      { field: "startDate", oldValue: "2020-01-15", newValue: null },
+    ]);
+    expect(await shows(alice, day)).toBe(true);
+  });
+
+  // Others still see a value changed to another before it was submitted.
   it("shows once changed to another value and submitted", async () => {
     const [id] = (await livePeople(1)) as [string];
     const day = privateDay();
@@ -272,6 +326,52 @@ describe("a private value taken back without being submitted", () => {
       expect.soft(await shows(approver, day), "after submit").toBe(false);
     },
   );
+});
+
+describe("a value submitted after private changes", () => {
+  it("shows others what was submitted, over a draft rejected meanwhile", async () => {
+    const [id] = (await livePeople(1)) as [string];
+    const was = (await personOf(approver, id))?.preferredName;
+    await change(alice, id, { startDate: "2018-05-04" });
+    await publish(alice);
+    await change(alice, id, { startDate: "2018-05-05" });
+    const rejected = await decide("rejection", {
+      people: [id],
+      reason: "Fictional reason",
+    });
+    expect(rejected.statusCode, rejected.body).toBe(200);
+    await publish(alice);
+    const dates = (await history(approver))
+      .filter(({ records }) => records.some(({ name }) => name === was))
+      .flatMap(({ records }) => records.flatMap(({ fields }) => fields))
+      .filter(({ field }) => field === "startDate");
+    expect(dates[0]).toEqual({
+      field: "startDate",
+      oldValue: null,
+      newValue: "2018-05-05",
+    });
+  });
+
+  it("shows a person added once, though removed and put back since", async () => {
+    const maker = await user("engineering-director");
+    const name = unique("Fictional Added");
+    const [id] = (await draftPeople(maker, [name])) as [string];
+    await publish(maker);
+    await change(maker, id, { startDate: "2018-05-07" });
+    const { changeSetId } = await saved<{ changeSetId: string }>(
+      maker,
+      "DELETE",
+      `/api/people/${id}`,
+    );
+    expect((await undo(maker, changeSetId)).statusCode).toBe(200);
+    await publish(maker);
+    expect(
+      (await history(approver))
+        .flatMap(({ records }) => records)
+        .filter((record) => record.name === name)
+        .map(({ action }) => action),
+    ).toEqual(["changed", "created"]);
+  });
 });
 
 describe("the maker of a change taken back without being submitted", () => {

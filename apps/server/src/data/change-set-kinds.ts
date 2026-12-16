@@ -12,7 +12,7 @@ interface KindRules {
   editing: boolean;
   // How the change history shows it.
   shownAs: ChangeKind;
-  // Whether, while private, it is published with its maker's next publish.
+  // Whether, while private, its maker's next publish publishes it, but for what they took back.
   publishedNext: boolean;
   // Whether it ends its maker's earlier private change sets, which are then never published.
   endsOpen: boolean;

@@ -22,13 +22,13 @@ import {
   seesClass,
   type Tier,
 } from "@fathom/shared";
-import { and, asc, eq, inArray, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, not, or, sql } from "drizzle-orm";
 import { madeWithColumn } from "./new-lists.ts";
 import { submittedAtOnce } from "./discard-at-once.ts";
 import { undoneParts } from "./discard-parts.ts";
 import { rulesOf } from "./change-set-kinds.ts";
 import { undoMessageChange } from "./message-changes.ts";
-import { seenSets } from "./gone-sets.ts";
+import { partedFrom, publishedCopyId, seenSets } from "./gone-sets.ts";
 import { madeAfter, publishedOver } from "./history-order.ts";
 import { givingUpDiscards } from "./private-give-ups.ts";
 import {
@@ -236,6 +236,7 @@ async function refuseChangedSince(
           publishedOver(changeSetId),
         ),
         or(seenSets(actor), eq(changeSets.kind, "given-back")),
+        not(partedFrom(changeSetId)),
         partMade === null
           ? undefined
           : sql`NOT (${changeSets.madeBy} IS NOT DISTINCT FROM ${actor.user.id} AND ${changeSets.madeAt} >= (SELECT made_at FROM fathom.change_sets WHERE id = ${partMade}))`,
@@ -632,6 +633,22 @@ async function isDiscard(
   return found !== undefined;
 }
 
+// The change set an undo of the one named undoes: the published copy that replaced it, if one did, as
+// the changes taken back from it are already undone.
+async function undoneAs(
+  transaction: Transaction,
+  actor: Actor,
+  changeSetId: string,
+): Promise<string> {
+  const [found] = await transaction
+    .select({ copy: publishedCopyId })
+    .from(changeSets)
+    .where(
+      and(eq(changeSets.id, changeSetId), eq(changeSets.madeBy, actor.user.id)),
+    );
+  return found?.copy ?? changeSetId;
+}
+
 // Undoes a change set the actor made, and returns the change set that undid it.
 export async function undoChangeSet(
   database: Database,
@@ -644,17 +661,18 @@ export async function undoChangeSet(
   }
   try {
     return await database.transaction(async (transaction) => {
-      if (!(await isDiscard(transaction, changeSetId))) {
-        return undoIn(transaction, actor, changeSetId);
+      const undone = await undoneAs(transaction, actor, changeSetId);
+      if (!(await isDiscard(transaction, undone))) {
+        return undoIn(transaction, actor, undone);
       }
       // A discard takes effect at once, so undoing it puts the submitted draft back at once too,
       // and what was the undoer's own back as their private change.
-      const submitted = await undoIn(transaction, actor, changeSetId, {
+      const submitted = await undoIn(transaction, actor, undone, {
         of: "submitted",
         after: null,
       });
       await submittedAtOnce(transaction, actor, submitted);
-      const own = await undoIn(transaction, actor, changeSetId, {
+      const own = await undoIn(transaction, actor, undone, {
         of: "own",
         after: submitted,
       });
