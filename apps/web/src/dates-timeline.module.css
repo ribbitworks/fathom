@@ -3,8 +3,7 @@
 /* A table's timeline of dates: each row's lane, with its span, diamonds and names. */
 
 /* A lane of a row's dates: names over it, on up to two lines, then its span and diamonds at its
-   foot, in the row's colour. */
-/* Today's line crosses its span, as it does a release's bar, and passes behind its names and
+   foot, in the row's colour. Today's line crosses its span, as it does a release's bar, and passes behind its names and
    diamonds, which are raised over it and stay under the row labels the lane scrolls under. */
 .lane {
   --dates-span: 6px;

@@ -119,7 +119,7 @@ test("puts a row's ⋯ at its end level with the ⋯ over its name", async ({
   );
 });
 
-test("strikes a removed row's link through with its other values", async ({
+test("strikes a link through in a removed row and a removed column", async ({
   page,
 }) => {
   // Given someone on People whose Next change is a link, then someone a draft removes
@@ -140,10 +140,19 @@ test("strikes a removed row's link through with its other values", async ({
   );
 
   // Then the link is struck through too, still underlined
-  await expect(link).toHaveCSS(
-    "text-decoration-line",
-    "underline line-through",
+  const struckLines = "underline line-through";
+  await expect(link).toHaveCSS("text-decoration-line", struckLines);
+
+  // And so is one in a column a draft removes, in a row that stays
+  await page.goto("/people?search=Adrien Denis");
+  await expect(link).toHaveCSS("text-decoration-line", "underline");
+  await page.evaluate(
+    `document.querySelector('td[class*="removedColumn"]')
+      .insertAdjacentHTML("beforeend", ${JSON.stringify(drawn)})`,
   );
+  await expect(
+    page.locator('td[class*="removedColumn"]').first().getByRole("button"),
+  ).toHaveCSS("text-decoration-line", struckLines);
 });
 
 // How far a refusal's words reach past the right of the cell holding them, in pixels.

@@ -324,6 +324,28 @@ describe("a feature team's draft in its panel", () => {
     expect(headingRow().textContent).toBe("Fictional Lighthouse");
   });
 
+  it("marks a rejected name in the title, and with Live only, the live one", () => {
+    const renamed = (state: "rejected" | "waiting") =>
+      team({
+        name: "Fictional Drafted",
+        draft: draft({
+          state,
+          changed: ["name"],
+          live: { name: "Fictional Lighthouse" },
+        }),
+      });
+    const { unmount } = openPanel({ shown: renamed("rejected") });
+    expect(
+      screen.getByRole("heading", { name: "Fictional Drafted", level: 2 })
+        .parentElement?.textContent,
+    ).toBe("Fictional Drafted, Rejected, changed from “Fictional Lighthouse”");
+    unmount();
+    openPanel({ shown: renamed("waiting"), show: "live" });
+    expect(headingRow().textContent).toBe(
+      "Fictional Lighthouse, Live. A change is waiting for approval.",
+    );
+  });
+
   it("says when the change of lead takes effect where it is not the day shown", () => {
     openPanel({
       shown: team({
