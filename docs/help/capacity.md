@@ -148,7 +148,8 @@ The file has a row per row of the grid, and a column per month.
 
 - **People:** a month names what the person is allocated to with its share, such as Checkout 50%, and starts with Not employed in a month outside their employment.
 - **Features:** a month names each person allocated with their share, such as Casey Fictional 50%, and starts with Outside its span in a month outside the work's span.
- You're done when the file is saved. See [People](people.md#export-people) for the rest of what a file holds.
+
+You're done when the file is saved. See [People](people.md#export-people) for the rest of what a file holds.
 
 ### Put Someone on a Feature Team
 
@@ -230,7 +231,7 @@ You're done when the cell shows its value from before the change.
 - **Not allocated**, in red, ends a month with nothing allocated. A month at exactly 100% has no last line.
 - **Over**, **Under** and **Not allocated** show from the current month on, and features and activities whose status means Possible don't count. Point at **Over** or **Under** to see the month's total.
 - **An earlier month** has no last line, though the totals still count everyone who could be allocated then, a planned hire from the month it was expected included. A cell with nothing allocated is blank, and counts as **0 of 1**.
-- **Shaded months** come before someone started or after they left. Point at one, or move to it, to see why.
+- **Shaded months** come before someone started or after they left. Point at one, or move to it, to see why, or, for a past month if your role allocates people, "Past months can't be changed".
 - **Left** or **Not started**, in a red box after a line's name, marks work allocated in a shaded month outside someone's employment: **Left** after their last month, **Not started** before their first, or a planned hire's expected month. The line is greyed and doesn't count in the totals. Point at the box to see the month, such as **Left: last month Jan 2027**.
 - **Warnings**, at the foot of the **Views** menu with **Over** and **Under**, keeps only the rows with such a line.
 - **Planned hires** have rows of their own, under their manager, and under each feature team they're on or under **No feature team**. A group's heading counts people and planned hires apart, such as **2 people, 1 planned hire**. One with no name shows its position and ID in grey, such as **SDET, TBD-5**. Months before one is expected are shaded.
@@ -247,7 +248,7 @@ You're done when the cell shows its value from before the change.
 
 - **A line in a cell** names a person or planned hire allocated to the work that month, with their share, such as **Casey Fictional 50%**. A dot before the name marks a draft of the allocation.
 - **Short** or **Over**, in red, ends a month of the work's span whose people don't match its team size, with how far in people, such as **Short −0.4** or **Over +0.5**. The month's people are its shares added up, so 50% and 25% make 0.8. Point at it to see both, such as "Team size 2.1, 2.0 allocated". Done and cancelled work has none.
-- **Shaded months** are outside the work's span. Point at one to see "Outside its span". Their people still show, but nothing is compared.
+- **Shaded months** are outside the work's span. Point at one to see "Outside its span", or, for a past month if your role allocates people, "Past months can't be changed". Their people still show, but nothing is compared.
 - **A team's heading**, when grouped by **Feature team**, shows the team's colour, its name and how many features and activities it has, such as **3 features, 1 activity**, then its lead and the people on all its work this month, even work a search hides, such as **Lead Avery Fictional · 5 people**.
 - **A dot in a team's heading** marks a draft changing the team's name or its lead. With **Live only** chosen in the **Draft** menu, the heading shows the name and lead as they are now.
 - **No feature team** heads the work with no team.

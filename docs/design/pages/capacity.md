@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/capacity.md"]
-last_updated: "2026-12-15"
+last_updated: "2026-12-16"
 ---
 
 # Fathom: Capacity Page
@@ -59,7 +59,7 @@ People and Features are one month grid, on the shared table, with the same month
   - Planned hires sit under their manager by Manager. By Feature team, a person or planned hire sits under each team whose work they're allocated to in the months shown, and under No feature team for the months they're on none.
   - A role that doesn't see People has no planned hires' rows.
 - **Grouping by manager:** needs Confidential data too, since later months' managers are future reorganizations. Without it, Group by doesn't offer Manager.
-- **Shaded months:** a person's outside their employment and a planned hire's before the month it's expected. They are drawn as a cell that [doesn't apply](../../standards/ui-conventions/drafts-and-values.md#values), as a work's months outside its span are. Pointed at or given focus, such a month says why in its tip: Not employed this month, or Can't join before May 2027.
+- **Shaded months:** a person's outside their employment and a planned hire's before the month it's expected. They are drawn as a cell that [doesn't apply](../../standards/ui-conventions/drafts-and-values.md#values), as a work's months outside its span are. Pointed at or given focus, such a month says why in its tip: Not employed this month, or Can't join before May 2027. For a role that allocates, a past month's tip says Past months can't be changed instead.
 
 - **New allocation:** each row's ⋯ offers it to roles with Edit Allocations that see Personal details, from the grid's first drawing, so the grid never waits for the features and activities. It opens the shared New form beside the grid, with Person filled in and read only, Work, Percentage, From and To (optional).
   - **Work:** shows loading until the features and activities are read, and says "Fathom could not load the features and activities." under it when they can't be. Then a searchable list of the features and activities, under a heading each, features first, every one but those only drafted to be added; each with its feature team under its name, an activity's release or project first. Typing finds one by its name or what's under it. Work whose name holds what's typed comes first, under its heading, and that heading first.
@@ -126,7 +126,7 @@ People and Features are one month grid, on the shared table, with the same month
 - **A month's cell:** each person or planned hire allocated to the work that month, by name, with their share at the right, such as Casey Fictional 50%, marked for drafts as People's lines are.
   - **Short or Over:** then, for work not done or cancelled with a team size, in a month of its span, a last line, in red and bold, over a faint rule: Short or Over with how far, in people to one decimal, such as Short −0.4 or Over +0.5, against its Team size, by the rule the Features and Activities tables share. The month's people are its lines' shares summed, such as 50% and 25% making 0.8. Its tip names both, such as Team size 2.1, 2.0 allocated, read aloud after it. Nothing shows when they match.
   - **Only with Configuration View:** the team size and span come with each work's effort, which the server sends only to roles with Configuration View, so without it no month is shaded and no cell compares.
-  - A work's months outside its span are shaded, with the tip Outside its span, and compare with nothing; its people still show.
+  - A work's months outside its span are shaded, with the tip Outside its span, or a past month's as on People, and compare with nothing; its people still show.
   - **Drafted spans and team sizes:** a row drawn as drafts make it takes its span and team size as drafted, and its Live row as approved; under Live, both are as approved.
 - **Feature team headings:** a heading per feature team, by name, after its colour's square, then No feature team. After its count, the team's lead, such as Lead Avery Fictional, and how many people and planned hires are on all its work in the current month, such as 5 people, each counted once, whatever the search or filter shows, as a heading describes its team. They are counted as the totals count, so drafts only under Drafts applied.
   - **Drafts:** a team's name and lead are as the Draft menu shows them, with rejected drafts taken back under Drafts applied, each marked as [a changed value](../../standards/ui-conventions/drafts-and-values.md#drafts) is: the draft's dot before the name's square or the lead's name, or Live's dot under Live.
