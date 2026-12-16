@@ -76,7 +76,7 @@ describe("closing a person's details", () => {
     });
   });
 
-  it("closes beside the org chart onto finding someone, when no one has the ID", async () => {
+  it("closes beside the org chart onto the page's heading, when no one has the ID", async () => {
     answers();
     const history = renderApp("/org-chart?open=E9");
     await screen.findByText("No one has ID E9.");
@@ -86,7 +86,7 @@ describe("closing a person's details", () => {
     expect(history.location.search).not.toContain("open=");
     await waitFor(() => {
       expect(document.activeElement).toBe(
-        screen.getByRole("combobox", { name: "Search people and teams" }),
+        screen.getByRole("heading", { name: "Org chart" }),
       );
     });
   });
