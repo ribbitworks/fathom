@@ -115,6 +115,37 @@ describe("the views a People answer records", () => {
     ]);
   });
 
+  it.each([
+    ["a coming manager", { comingFrom: "2099-01-01" }, [true, false]],
+    ["a coming Position", { comingPositionFrom: "2099-01-01" }, [false, true]],
+    [
+      "a coming Has reports",
+      { comingIsManagerFrom: "2099-01-01" },
+      [false, true],
+    ],
+    [
+      "a coming column value",
+      { comingValuesFrom: { f1: "2099-01-01" } },
+      [false, true],
+    ],
+    [
+      "no coming change",
+      { comingFrom: null, comingPositionFrom: null, comingIsManagerFrom: null },
+      [false, false],
+    ],
+  ])(
+    "record %s held only by the submitted draft beneath a private change",
+    (_held, fields, recorded) => {
+      const person = row("p7", { draft: { live: {}, shared: { fields } } });
+
+      const { reorganizations, plannedValues } = peopleViewsOf(sight(), [
+        person,
+      ]);
+
+      expect([reorganizations, plannedValues]).toEqual(recorded);
+    },
+  );
+
   it("record what a Next change reveals, drafted or live, only for the person sent with it", () => {
     // Given a person whose Next change reveals every view
     const every = new Set<Revealed>([

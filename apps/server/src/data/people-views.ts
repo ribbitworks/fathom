@@ -37,21 +37,26 @@ export interface PeopleSight {
   onDay?: { reorganizations: boolean; plannedValues: boolean } | undefined;
 }
 
-const comingManager = ({ comingFrom, draft }: Person) =>
-  comingFrom !== undefined || typeof draft?.live.comingFrom === "string";
+// Each version of a person a row sends: the row itself, the live values its draft changes, and the
+// submitted draft beneath a private change.
+const versionsSent = (person: Person) => [
+  person,
+  person.draft?.live,
+  person.draft?.shared?.fields,
+];
 
-const comingValues = ({
-  comingPositionFrom,
-  comingIsManagerFrom,
-  comingValuesFrom,
-  draft,
-}: Person) =>
-  comingPositionFrom !== undefined ||
-  comingIsManagerFrom !== undefined ||
-  comingValuesFrom !== undefined ||
-  typeof draft?.live.comingPositionFrom === "string" ||
-  typeof draft?.live.comingIsManagerFrom === "string" ||
-  draft?.live.comingValuesFrom !== undefined;
+const comingManager = (person: Person) =>
+  versionsSent(person).some(
+    (version) => typeof version?.comingFrom === "string",
+  );
+
+const comingValues = (person: Person) =>
+  versionsSent(person).some(
+    (version) =>
+      typeof version?.comingPositionFrom === "string" ||
+      typeof version?.comingIsManagerFrom === "string" ||
+      version?.comingValuesFrom !== undefined,
+  );
 
 // The views an answer sending the rows given records, and who filled each hire where it sends that.
 export function peopleViewsOf(
