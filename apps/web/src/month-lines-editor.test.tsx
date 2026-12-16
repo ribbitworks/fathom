@@ -1,0 +1,111 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// Tests for the editor of a month's lines: the share its digits mean, the changes its lines make,
+// and the keys typed before it takes focus.
+
+import { MantineProvider } from "@mantine/core";
+import { fireEvent, render, within } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import {
+  type LineChange,
+  lineChanges,
+  MonthLinesEditor,
+  shareTyped,
+} from "./month-lines-editor.tsx";
+import { editor, linesOf } from "./test-capacity.tsx";
+import { testTheme } from "./test-support.tsx";
+
+describe("A share typed for a month's line", () => {
+  it.each([
+    ["5", 50],
+    ["2", 25],
+    ["7", 75],
+    ["9", 90],
+    ["1", 10],
+    ["10", 10],
+    ["100", 100],
+  ])("takes %s as %i%", (digits, share) => {
+    expect(shareTyped(digits)).toBe(share);
+  });
+
+  it("takes no share from digits no share starts with", () => {
+    expect(shareTyped("3")).toBeUndefined();
+    expect(shareTyped("0")).toBeUndefined();
+  });
+});
+
+describe("The changes a month's lines make", () => {
+  it("names each share changed, each line ended, and each line added, leaving out one added and ended", () => {
+    const changes: LineChange[] = lineChanges([
+      { key: "kept", name: "Kept", before: 50, percentage: 50 },
+      { key: "changed", name: "Changed", before: 50, percentage: 25 },
+      { key: "ended", name: "Ended", before: 50, percentage: null },
+      { key: "added", name: "Added", before: null, percentage: 100 },
+      { key: "dropped", name: "Dropped", before: null, percentage: null },
+    ]);
+    expect(changes).toEqual([
+      { key: "changed", percentage: 25 },
+      { key: "ended", percentage: null },
+      { key: "added", percentage: 100 },
+    ]);
+  });
+});
+
+describe("Keys typed into a cell before its editor takes focus", () => {
+  const editorOf = (typed: string) => (
+    <MantineProvider theme={testTheme}>
+      <MonthLinesEditor
+        id="month"
+        title="Casey Fictional, Apr 2027"
+        lines={[{ key: "f-checkout", name: "Checkout", percentage: 50 }]}
+        choices={[]}
+        typed={typed}
+        onDone={vi.fn()}
+        onCancel={vi.fn()}
+      />
+    </MantineProvider>
+  );
+
+  it("carries on a share typed as digits", async () => {
+    const { rerender } = render(editorOf("1"));
+    const lines = await editor("Casey Fictional, Apr 2027");
+    rerender(editorOf("10"));
+    expect(linesOf(lines)).toEqual(["Checkout10%"]);
+  });
+
+  it("finishes once, leaves Up on the first line there, and passes over keys composing a word", async () => {
+    const onDone = vi.fn();
+    render(
+      <MantineProvider theme={testTheme}>
+        <MonthLinesEditor
+          id="month"
+          title="Casey Fictional, Apr 2027"
+          lines={[{ key: "f-checkout", name: "Checkout", percentage: 50 }]}
+          choices={[]}
+          typed=""
+          onDone={onDone}
+          onCancel={vi.fn()}
+        />
+      </MantineProvider>,
+    );
+    const lines = await editor("Casey Fictional, Apr 2027");
+    const input = within(lines).getByRole("combobox");
+    await userEvent.keyboard("{ArrowUp}");
+    fireEvent.keyDown(input, { key: "7", isComposing: true });
+    expect(linesOf(lines)).toEqual(["Checkout50%"]);
+    expect(input.getAttribute("aria-activedescendant")).toBe("month-line-0");
+    await userEvent.keyboard("{Enter}");
+    fireEvent.blur(input);
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  it("carries on a search typed as letters", async () => {
+    const { rerender } = render(editorOf("o"));
+    const lines = await editor("Casey Fictional, Apr 2027");
+    rerender(editorOf("of"));
+    expect(within(lines).getByRole<HTMLInputElement>("combobox").value).toBe(
+      "of",
+    );
+  });
+});

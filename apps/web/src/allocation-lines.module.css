@@ -33,12 +33,8 @@
   text-overflow: ellipsis;
 }
 
-/* A line allocated outside someone's employment, dimmed, its warning after its name. The name is
-   cut short before the warning, which always shows. */
-.outside {
-  color: var(--mantine-color-dimmed);
-}
-
+/* A line allocated outside someone's employment, its warning after its name. The name is cut short
+   before the warning, which always shows. */
 .name.warned {
   display: flex;
   align-items: baseline;

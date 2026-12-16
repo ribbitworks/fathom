@@ -239,7 +239,7 @@ export interface Column<
   // Set for a column whose content marks each part a draft adds or removes, such as a month's teams,
   // so its cells get no mark, words for an empty value, or Live mark of their own.
   marksParts?: boolean;
-  // Whether a record's cell is shaded, such as a month outside someone's employment.
+  // Whether a cell doesn't apply to its record, such as a month outside someone's employment.
   shaded?: (record: Rec) => boolean;
   // Whether the column is the period holding today, such as the current month, its heading
   // underlined in today's red, as a strip's current period is.

@@ -469,7 +469,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The group headings, with their colour squares, counts, leads and people, are easy to read.
     - The names and percentages in the cells are easy to read.
-    - The shaded months are easy to tell from the others.
+    - The grey months are easy to tell from the others, and the names in them are easy to read.
   - **Notes:**
 
 - [ ] `9248` Find a cell whose last line reads **Short** or **Over**.

@@ -147,7 +147,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - The months of its span, one quarter, are not.
   - **Notes:**
 
-- [ ] `47E7` Point at a shaded month of the 'Mobile Approvals' row.
+- [ ] `47E7` Point at a shaded month of the 'Mobile Approvals' row, after the current month.
   - **Expected:**
     - After a moment, a tip reads "Outside its span".
     - The cell has no span line, though it may list people.
@@ -201,13 +201,13 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** **Capacity** open, with the **Features** tab chosen, no grouping, nothing in the search box and no filters.
 
-- [ ] `5A2B` Point at a cell in the current month's column that lists people.
+- [ ] `5A2B` Point at a cell in the current month's column that lists people, in a row whose cell in the month before isn't grey.
   - **Expected:** A pencil shows at the cell's right, and only in that cell.
   - **Notes:**
 
 - [ ] `2E96` Point at the same row's cell in the month before.
   - **Expected:**
-    - The cell is shaded, with no pencil.
+    - The cell isn't grey, and has no pencil.
     - Its tip reads "Past months can't be changed".
   - **Notes:**
 

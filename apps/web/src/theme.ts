@@ -290,6 +290,8 @@ export const cssVariables: CSSVariablesResolver = (mantine) => ({
     // line within a cell over a sum, such as a month's total allocation, so rows stand apart.
     "--fathom-row-line": "var(--mantine-color-gray-4)",
     "--fathom-sum-line": "var(--mantine-color-gray-3)",
+    // A cell that doesn't apply to its record, such as a month outside someone's employment.
+    "--fathom-outside": "#e6eaee",
     // A timeline's cycles, every other one in the second shade, in blue-greys beside the size marks',
     // each with a hairline edge, the lightest size mark here and a shade of its own in dark, so a
     // lane reads clearly against the panel.
@@ -330,6 +332,7 @@ export const cssVariables: CSSVariablesResolver = (mantine) => ({
     "--fathom-scrollbar-thumb": "var(--mantine-color-dark-3)",
     "--fathom-row-line": "var(--mantine-color-dark-3)",
     "--fathom-sum-line": "var(--mantine-color-dark-4)",
+    "--fathom-outside": "#28343e",
     "--fathom-cycle": "#34485a",
     "--fathom-cycle-alternate": "#2a3a48",
     "--fathom-cycle-edge": "#4a6178",

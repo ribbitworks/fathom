@@ -8,7 +8,7 @@ import {
   type OrgChart,
   startingPlanningSettings,
 } from "@fathom/shared";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { streamsAnswer } from "./test-releases.ts";
 import {
   fictionalTeamMonths,
@@ -144,3 +144,11 @@ export const grid = () =>
 
 export const address = (history: ReturnType<typeof renderApp>) =>
   decodeURIComponent(history.location.search);
+
+// The editor open over a month's cell, named by its row and month, and the lines it lists.
+export const editor = (name: string) => screen.findByRole("group", { name });
+
+export const linesOf = (group: HTMLElement) =>
+  within(within(group).getAllByRole("listbox")[0] as HTMLElement)
+    .getAllByRole("option")
+    .map((line) => line.textContent);

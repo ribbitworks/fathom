@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/capacity.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 ---
 
 # Manual Test: Capacity
@@ -454,7 +454,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 
 - [ ] `73ED` Point at the lower right of her cell in the month before the current one.
   - **Expected:**
-    - The cell is shaded, with no pencil.
+    - The cell isn't grey, and has no pencil.
     - Its tip reads "Past months can't be changed".
   - **Notes:**
 

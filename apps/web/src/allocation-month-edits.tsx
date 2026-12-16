@@ -134,13 +134,12 @@ export function monthEdits<Row extends LinedRow, Choice extends LineChoice>(
   };
 }
 
-// A month column for those who allocate: shaded and read only before the current month, with its
+// A month column for those who allocate: read only before the current month, with its
 // editor from then on.
 export function withMonthEdits<
   Row extends LinedRow,
   Choice extends LineChoice,
   Col extends {
-    shaded?: ((row: Row) => boolean) | undefined;
     readOnlyIn?: ((row: Row) => string | undefined) | undefined;
     content?: ((row: Row) => ReactNode) | undefined;
   },
@@ -154,7 +153,6 @@ export function withMonthEdits<
   const past = month < currentMonth;
   return {
     ...column,
-    shaded: (row: Row) => past || column.shaded?.(row) === true,
     readOnlyIn: (row: Row) =>
       past ? pastMonthsRefusal : column.readOnlyIn?.(row),
     edits: monthEdits(month, currentMonth, drafts, edits, column.content),
