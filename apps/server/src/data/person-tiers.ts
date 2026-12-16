@@ -13,7 +13,8 @@ import { type Actor, seesSensitivity } from "../access.ts";
 import { type Draft, drafted, type Recorded } from "./draft-records.ts";
 import { seesColumn } from "./column-types.ts";
 import { plansLine } from "./planned-lines.ts";
-import { columnOfField, valueDayField } from "./dated-changes.ts";
+import { columnOfField } from "./dated-changes.ts";
+import { valueDayField } from "./dated-fields.ts";
 import { type ColumnInfo, type TableColumns, valueField } from "./values.ts";
 
 // The tier of each field of a person: dates are in their own classes, and changes to their manager

@@ -30,6 +30,22 @@ describe("a private change with a value in a column removed since", () => {
     });
   });
 
+  it("gives up the value's day with it", () => {
+    const day = "valueFrom:band";
+    const row = privateChange(
+      { site: lisbon, [band]: ["b1"], [day]: "2027-01-01" },
+      { site: leeds, [band]: null, [day]: null },
+    );
+
+    expect(withoutValuesIn(removed, row, seen)?.publishing).toMatchObject({
+      fields: { site: lisbon },
+      startedFrom: { site: leeds },
+    });
+    expect(
+      withoutValuesIn(removed, row, seen)?.publishing?.fields,
+    ).not.toHaveProperty(day);
+  });
+
   it("keeps the rest of a record its maker adds", () => {
     const row = privateChange({ site: lisbon, [band]: ["b1"] }, {}, "created");
 

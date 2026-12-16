@@ -86,7 +86,7 @@ import {
   valueRows,
 } from "./values.ts";
 import { readToday } from "./settings.ts";
-import { detailOfField, valueDayField } from "./dated-changes.ts";
+import { detailOfField, valueDayField } from "./dated-fields.ts";
 import {
   type ColumnValueKept,
   keepDatedValues,

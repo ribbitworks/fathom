@@ -9,10 +9,9 @@ import type { Draft } from "./draft-records.ts";
 import {
   datedDays,
   datedDayFieldsOf,
-  detailOfField,
-  valueDayField,
   withDetailsHeld,
 } from "./dated-changes.ts";
+import { detailOfField, valueDayField } from "./dated-fields.ts";
 import { valueField } from "./values.ts";
 
 describe("the detail a field's change is a change of", () => {

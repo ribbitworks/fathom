@@ -3,19 +3,10 @@
 // What of a private change only set values of a published draft back to live, so has nothing left to
 // do once that draft no longer changes them. Part of the data access layer.
 
-import { changedTogether, togetherWith } from "@fathom/shared";
-import { detailOfField } from "./dated-changes.ts";
 import { type Draft, wantsNoDraft } from "./draft-records.ts";
-import { changedTogether as personTogether } from "./person-fields.ts";
-import { valueOfDay } from "./private-approved.ts";
+import { valueGoingWith } from "./dated-fields.ts";
 import type { Row } from "./private-versions.ts";
-
-// The fields of each kind that mean one thing together, so are spent only together.
-const togetherOf = new Map<string, readonly (readonly string[])[]>([
-  ...Object.entries(changedTogether),
-  ["person", personTogether],
-  ["feature-team", [["leadId", "leadFrom", "hireLeadFrom"]]],
-]);
+import { togetherIn } from "./together.ts";
 
 // The fields a private change only sets back to live where the published draft, as it is now, leaves
 // them live too. Those that mean one thing together, such as a value and its day, are spent together.
@@ -26,8 +17,8 @@ export function spentFields(row: Row, published: Draft | undefined): string[] {
   ) {
     return [];
   }
-  const together = togetherWith(togetherOf.get(row.recordType) ?? []);
-  const meaningOf = (field: string) => together(detailOfField(field))[0];
+  const together = togetherIn(row.recordType);
+  const meaningOf = (field: string) => together(field)[0];
   const changes = (field: string) =>
     Object.hasOwn(row.fields, field) ||
     (published !== undefined && Object.hasOwn(published.fields, field));
@@ -57,10 +48,7 @@ export function onlyTakesBack(row: Row): boolean {
         own.every(
           (field) =>
             !Object.hasOwn(row.fields, field) &&
-            !Object.hasOwn(
-              row.fields,
-              valueOfDay.get(field) ?? detailOfField(field),
-            ),
+            !Object.hasOwn(row.fields, valueGoingWith(field)),
         );
 }
 

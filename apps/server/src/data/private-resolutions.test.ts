@@ -5,8 +5,13 @@
 // publishes once the sides are applied.
 
 import { describe, expect, it } from "vitest";
-import { type Seen } from "./private-conflicts.ts";
-import { resolved } from "./private-resolutions.ts";
+import { clashesIn, type Seen } from "./private-conflicts.ts";
+import {
+  type AsShown,
+  resolved as resolvedAs,
+  type SidesKept,
+} from "./private-resolutions.ts";
+import type { Row } from "./private-versions.ts";
 import {
   kai,
   leeds,
@@ -17,6 +22,19 @@ import {
   published,
   removal,
 } from "./test-private-changes.ts";
+
+// For a role that sees every field of every clash, unless told otherwise.
+const resolved = (
+  rows: readonly Row[],
+  seenOf: (row: Row) => Seen,
+  kept: SidesKept,
+  shown: Omit<AsShown, "clashes" | "following"> & Partial<AsShown>,
+) =>
+  resolvedAs(rows, seenOf, kept, {
+    clashes: clashesIn(rows, seenOf),
+    following: () => [],
+    ...shown,
+  });
 
 describe("the private changes going once the values kept are applied", () => {
   const seen: Seen = { live, published: published({ site: porto }) };
@@ -98,6 +116,53 @@ describe("the private changes going once the values kept are applied", () => {
       teamName: "Fictional",
     });
     expect(going.rows[0]?.givenUp).toEqual(new Set(["site"]));
+  });
+
+  it("publish the whole choice others see where the user keeps it", () => {
+    // Given Ben's manager and day for Kai, where Ana's were approved since
+    const chosen = privateChange(
+      { managerId: "m3", managerFrom: "2027-02-01" },
+      { managerId: "m1", managerFrom: "2025-01-06" },
+    );
+    const approved = {
+      live: { ...live, managerId: "m2", managerFrom: "2026-06-01" },
+      published: undefined,
+    };
+
+    const going = resolved(
+      [chosen],
+      () => approved,
+      [keeping("theirs", "managerId")],
+      asShown,
+    );
+
+    expect(going.rows[0]?.givenUp).toEqual(
+      new Set(["managerId", "managerFrom"]),
+    );
+    expect(going.rows[0]?.publishing).toBeUndefined();
+  });
+
+  it("take what only others changed in a field the role doesn't see, unasked", () => {
+    const chosen = privateChange(
+      { stateId: "leave" },
+      { stateId: "active", endDate: null },
+    );
+    const leaving = {
+      live: { ...live, stateId: "active" },
+      published: published({ endDate: "2027-03-31" }),
+    };
+
+    const going = resolved([chosen], () => leaving, [], {
+      ...asShown,
+      clashes: [],
+      following: () => ["endDate"],
+    });
+
+    expect(going.unresolved).toEqual([]);
+    expect(going.rows[0]?.publishing).toMatchObject({
+      fields: { stateId: "leave", endDate: "2027-03-31" },
+      startedFrom: { stateId: "active" },
+    });
   });
 
   it("ignore a value kept for a field that is no conflict", () => {

@@ -3,11 +3,8 @@
 // People's drafts as they stand on a day other than today. Part of the data access layer.
 
 import type { Transaction } from "./changes.ts";
-import {
-  type DatedDayField,
-  datedFieldsOn,
-  withTodaysDetails,
-} from "./dated-changes.ts";
+import { datedFieldsOn, withTodaysDetails } from "./dated-changes.ts";
+import { type DatedDayField } from "./dated-fields.ts";
 import {
   type Draft,
   eachShown,

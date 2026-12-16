@@ -160,14 +160,30 @@ export const recordDraftSchema = z.object({
 export type RecordDraft = z.infer<typeof recordDraftSchema>;
 
 // Groups of a record's fields that each mean one thing together, so a draft changing any field of a
-// group shows the whole group.
+// group shows the whole group, and whoever changes one of them has chosen them all.
 export const changedTogether = {
+  person: [
+    ["managerId", "managerFrom"],
+    ["positionId", "positionFrom"],
+    ["isManager", "isManagerFrom"],
+    ["endDate", "stateId"],
+  ],
+  "feature-team": [["leadId", "leadFrom", "hireLeadFrom"]],
   feature: [
     ["startStreamId", "startCycle"],
     ["targetStreamId", "targetCycle"],
   ],
   activity: [["projectId", "releaseId"]],
 } as const;
+
+// The value each day goes with, for the days a record or its draft holds beside the value.
+export const valueOfDay: ReadonlyMap<string, string> = new Map([
+  ["managerFrom", "managerId"],
+  ["positionFrom", "positionId"],
+  ["isManagerFrom", "isManager"],
+  ["leadFrom", "leadId"],
+  ["hireLeadFrom", "leadId"],
+]);
 
 // The fields a field means one thing with, itself included, by the groups given.
 export const togetherWith =

@@ -16,7 +16,14 @@ import {
   publishedMakers,
 } from "./draft-makers.ts";
 import { type Draft, wantsNoDraft } from "./draft-records.ts";
-import { checkedByField, seenByOthers } from "./private-conflicts.ts";
+import { seesTeamField } from "./feature-team-sight.ts";
+import { draftTiers } from "./person-tiers.ts";
+import {
+  checkedByField,
+  claimedFields,
+  type Seen,
+  seenByOthers,
+} from "./private-conflicts.ts";
 import { parentsOf, type Row, type Versions } from "./private-versions.ts";
 import { valuesOf } from "./rejected-drafts.ts";
 import { changeKey } from "./unpublished-uses.ts";
@@ -32,15 +39,15 @@ export interface Hold {
 
 // The accounts other than the user whose waiting draft holds the values a private change changes:
 // every one with a value in it where the change, or the draft, means the whole record, such as a
-// removal or an addition, and otherwise those whose values it changes too, back to live included.
+// removal or an addition, and otherwise those whose values it claims too, back to live included.
 export function holdersOf(
   row: DraftRow,
   waiting: Draft,
   maker: Maker | undefined,
   userId: string,
+  changed: ReadonlySet<string> = new Set(Object.keys(row.startedFrom)),
 ): string[] {
   const whole = !checkedByField(row, waiting);
-  const changed = new Set(Object.keys(row.startedFrom));
   return [...valuesOf(row.recordType, waiting, maker)].flatMap(
     ([holder, fields]) =>
       holder !== userId &&
@@ -53,7 +60,23 @@ export function holdersOf(
 interface Waiting {
   row: DraftRow;
   draft: Draft;
+  // The fields of the change that claim the draft's values.
+  claimed: ReadonlySet<string>;
 }
+
+// Whether the user sees a field of a record as its waiting draft has it. Only people and feature teams
+// have fields that go together in classes of their own.
+const seesIn = (
+  actor: Actor,
+  { people: { columns } }: Versions,
+  { recordType }: Row,
+  { live, published }: Seen,
+): ((field: string) => boolean) => {
+  if (recordType === "feature-team") return seesTeamField(actor);
+  if (recordType !== "person") return () => true;
+  const tierOf = draftTiers(columns, live, published);
+  return (field) => seesSensitivity(actor, tierOf(field));
+};
 
 // Whether a private change takes away the addition the draft given makes.
 const takesAddition = (row: Row, published: Draft | undefined): boolean =>
@@ -74,7 +97,11 @@ export const goesWithProject = (
   );
 
 // The rows given whose record has another's waiting draft, with that draft.
-const waitingAmong = (versions: Versions, rows: readonly Row[]): Waiting[] => {
+const waitingAmong = (
+  actor: Actor,
+  versions: Versions,
+  rows: readonly Row[],
+): Waiting[] => {
   const removedProjects = new Set(
     rows
       .filter(
@@ -86,11 +113,22 @@ const waitingAmong = (versions: Versions, rows: readonly Row[]): Waiting[] => {
       .map(changeKey),
   );
   return rows.flatMap((row) => {
-    const { published } = seenByOthers(versions, row);
+    const seen = seenByOthers(versions, row);
+    const { live, published } = seen;
     return isDraftKind(row.recordType) &&
       published?.state === "waiting" &&
       !goesWithProject(row, published, removedProjects)
-      ? [{ row: { ...row, recordType: row.recordType }, draft: published }]
+      ? [
+          {
+            row: { ...row, recordType: row.recordType },
+            draft: published,
+            claimed: claimedFields(
+              row,
+              live,
+              seesIn(actor, versions, row, seen),
+            ),
+          },
+        ]
       : [];
   });
 };
@@ -129,11 +167,11 @@ async function holdersRead(
     toldOf,
   );
   const held = new Map(
-    waiting.flatMap(({ row, draft }): [string, string[]][] => {
+    waiting.flatMap(({ row, draft, claimed }): [string, string[]][] => {
       const key = changeKey(row);
       const maker = makers.get(key);
       const known = withMakersTold(draft, everyone?.get(key), maker);
-      const found = holdersOf(row, known, maker, actor.user.id);
+      const found = holdersOf(row, known, maker, actor.user.id, claimed);
       return found.length === 0 ? [] : [[key, found]];
     }),
   );
@@ -155,7 +193,7 @@ export async function heldKeys(
   versions: Versions,
   rows: readonly Row[],
 ): Promise<string[]> {
-  const waiting = waitingAmong(versions, rows);
+  const waiting = waitingAmong(actor, versions, rows);
   if (waiting.length === 0) return [];
   return [...(await holdersAll(transaction, actor, waiting)).held.keys()];
 }
@@ -168,7 +206,7 @@ export async function readHolds(
   versions: Versions,
   rows: readonly Row[],
 ): Promise<Map<string, Hold>> {
-  const waiting = waitingAmong(versions, rows);
+  const waiting = waitingAmong(actor, versions, rows);
   if (waiting.length === 0) return new Map();
   const { held, makers } = await holdersAll(transaction, actor, waiting);
   const told = (

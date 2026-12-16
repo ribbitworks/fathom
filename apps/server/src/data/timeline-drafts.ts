@@ -14,11 +14,8 @@ import { inArray } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 import { stableJson, type Transaction } from "./changes.ts";
 import type { Draft } from "./draft-records.ts";
-import {
-  datedDayFields,
-  datedDayFieldsOf,
-  valueDayField,
-} from "./dated-changes.ts";
+import { datedDayFieldsOf } from "./dated-changes.ts";
+import { datedDayFields, valueDayField } from "./dated-fields.ts";
 import { heldValueOf } from "./person-fields.ts";
 import {
   byFieldOrder,

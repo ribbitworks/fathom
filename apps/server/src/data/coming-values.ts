@@ -12,7 +12,8 @@ import {
 } from "@fathom/shared";
 import { and, eq, gt, isNotNull } from "drizzle-orm";
 import type { Transaction } from "./changes.ts";
-import { datedDayFieldsIn, valueDayField } from "./dated-changes.ts";
+import { datedDayFieldsIn } from "./dated-changes.ts";
+import { valueDayField } from "./dated-fields.ts";
 import { readPlannedColumnValues } from "./dated-reads.ts";
 import { type Draft, type Recorded, same } from "./draft-records.ts";
 import { shownValuesOf } from "./person-fields.ts";

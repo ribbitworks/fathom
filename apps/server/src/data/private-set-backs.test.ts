@@ -87,7 +87,7 @@ describe("what a private change has left to do once the published draft goes", (
 
   it.each([
     ["person", "managerId", "managerFrom"],
-    ["person", "managerId", "comingFrom"],
+    ["person", "isManager", "isManagerFrom"],
     ["person", "positionId", "positionFrom"],
     ["person", "endDate", "stateId"],
     ["person", "value:column-1", "valueFrom:column-1"],

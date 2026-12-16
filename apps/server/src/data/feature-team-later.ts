@@ -109,7 +109,7 @@ export const takeOutLead = (
   userId: string,
   id: string,
 ): Promise<boolean> =>
-  takeOutOwnFields(transaction, userId, recordType, id, ["leadId", "leadFrom"]);
+  takeOutOwnFields(transaction, userId, recordType, id, ["leadId"]);
 
 interface TeamChange {
   fields: Recorded;

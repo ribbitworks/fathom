@@ -28,6 +28,7 @@ import {
   type Viewer,
   withOwnFields,
 } from "./draft-records.ts";
+import { togetherIn, wholeChoices } from "./together.ts";
 
 // Changes to drafts of every kind wait for one another, as do approvals, rejections, undoing,
 // publishing and discarding unpublished changes, and deleting a choice, so two cannot update the
@@ -410,6 +411,7 @@ const sinceNow = sql`clock_timestamp()`;
 // change kept from before own fields were recorded holds its whole draft, so what its maker saw is
 // taken as the published draft, and every field they changed from it becomes theirs.
 function privateValues(
+  recordType: DraftKind,
   row: Pick<Draft, "action" | "fields">,
   kept: PrivateRow | undefined,
   published: Draft | undefined,
@@ -429,6 +431,7 @@ function privateValues(
       seen,
       published,
       live,
+      togetherIn(recordType),
     ),
   };
 }
@@ -455,7 +458,13 @@ export async function keepUnpublished(
     return;
   }
   const [kept] = await transaction.select().from(privateChanges).where(editors);
-  const values = privateValues(draft ?? noDraft, kept, published, live);
+  const values = privateValues(
+    recordType,
+    draft ?? noDraft,
+    kept,
+    published,
+    live,
+  );
   const setId = await editorSet(transaction, editor);
   await transaction
     .insert(privateChanges)
@@ -477,9 +486,9 @@ export async function keepUnpublished(
     });
 }
 
-// Takes the fields given out of the editor's private change to a record, leaving its other fields and
-// whatever others have submitted, a removal included, and returns whether they have other private
-// changes to it.
+// Takes the fields given, with those each goes with, out of the editor's private change to a record,
+// leaving its other fields and whatever others have submitted, a removal included, and returns
+// whether they have other private changes to it.
 export async function takeOutOwnFields(
   transaction: Transaction,
   editor: string,
@@ -492,7 +501,7 @@ export async function takeOutOwnFields(
     eq(privateChanges.recordId, id),
     eq(privateChanges.userId, editor),
   );
-  const omitted = sql`${sql.param([...fields])}::text[]`;
+  const omitted = sql`${sql.param([...wholeChoices(togetherIn(recordType), fields)])}::text[]`;
   const left = sql`${privateChanges.startedFrom} - ${omitted}`;
   // One that named no field it started from holds a whole draft, so it stays.
   await transaction
@@ -679,6 +688,7 @@ export async function keepGivenBack(
   const rows = [];
   for (const { userId, id, fields, draft, live } of given) {
     const values = privateValues(
+      recordType,
       draft,
       keptBy.get(`${id} ${userId}`),
       undefined,

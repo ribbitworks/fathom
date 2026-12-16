@@ -5,6 +5,7 @@
 // nobody where the discarder made no part of it.
 
 import { describe, expect, it } from "vitest";
+import { togetherIn } from "./together.ts";
 import { maker, privateChange, published } from "./test-private-changes.ts";
 import {
   givenBackTo,
@@ -48,7 +49,7 @@ describe("a rejected draft given back", () => {
           ["ana", "ben"],
         ),
         () => true,
-        [["managerId", "managerFrom"]],
+        togetherIn("person"),
       ),
     ).toEqual(
       new Map([["ben", { managerId: "m2", managerFrom: "2027-01-04" }]]),
@@ -270,6 +271,21 @@ describe("a maker's own change once fields come back", () => {
         kept("changed", { name: "Kim", site: "lima" }, { name: "Kai" }),
       ),
     ).toEqual({ action: "changed", fields: { name: "Kim", site: "porto" } });
+  });
+
+  it("never fills in a value of theirs that is as it is live", () => {
+    const theirs = kept(
+      "changed",
+      { targetCycle: "2027-04-01" },
+      { targetStreamId: "core", targetCycle: "2027-01-01" },
+    );
+
+    expect(
+      withGivenBack("changed", { targetStreamId: "core", name: "Kai" }, theirs),
+    ).toEqual({
+      action: "changed",
+      fields: { name: "Kai", targetCycle: "2027-04-01" },
+    });
   });
 
   it("keeps a change of another action, one to an addition, or one holding its whole draft, as it is", () => {

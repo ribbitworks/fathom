@@ -20,6 +20,7 @@ import {
   subjectOf,
   type Versions,
 } from "./private-versions.ts";
+import { togetherIn, wholeChoices } from "./together.ts";
 import { changeKey } from "./unpublished-uses.ts";
 import { valueFieldsIn } from "./values.ts";
 
@@ -57,7 +58,11 @@ export function withoutValuesIn(
     ),
   );
   if (left.size === 0) return undefined;
-  const rest = givenUp(row, seen, left);
+  const rest = givenUp(
+    row,
+    seen,
+    wholeChoices(togetherIn(row.recordType), left),
+  );
   const changesNothing =
     rest === undefined ||
     sameDraft(
