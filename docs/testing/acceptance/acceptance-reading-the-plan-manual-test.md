@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-changing-the-team-over-time-manual-test.md", "docs/help/working-as-a-team-member.md", "docs/help/working-as-an-executive.md", "docs/help/private-pages.md", "docs/help/saved-views.md", "docs/help/features.md", "docs/help/keys-and-links.md", "docs/product/roles.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-16"
 ---
 
 # Manual Test: Acceptance, Reading the Plan
@@ -238,7 +238,7 @@ Covered by [READ-07](#read-07-the-executive-signs-in-and-reads-the-plan).
 
 - [ ] `9D05` Select the **Overview** page in the left-hand menu.
   - **Expected:**
-    - The jobs are under the headings **Plan**, **People**, **Capacity**, **Administration** and **History**, in that order.
+    - The jobs are under the headings **Plan**, **People**, **Capacity** and **History**, in that order.
     - Each job has a link to its page, and one to **Help**.
   - **Notes:**
 

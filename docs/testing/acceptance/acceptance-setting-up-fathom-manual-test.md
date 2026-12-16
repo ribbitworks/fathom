@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/db/migrations/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-installing-fathom-manual-test.md", "docs/help/setting-up-fathom.md", "docs/product/roles.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-16"
 ---
 
 # Manual Test: Acceptance, Setting Up Fathom
@@ -13,7 +13,7 @@ last_updated: "2026-12-13"
 
 Verifies that a brand-new Fathom is set up as [Setting Up Fathom](../../help/setting-up-fathom.md) describes, on the installation [Installing Fathom](acceptance-installing-fathom-manual-test.md) made, in three rounds the Project Manager approves. Each account signs in for the first time on the way.
 
-1. The Workforce Administrator pastes the positions and a list of sites in from files, and adds a column, a schedule with its cycles and the working time.
+1. The Workforce Administrator pastes the positions and a list of sites in from files, adds a column, sets the working time, and adds a schedule with its cycles.
 2. The Workforce Administrator adds one person by hand and pastes in the rest, fixing the two rows Fathom refuses.
 3. The Workforce Administrator chooses everyone's manager, names the two reporting teams, gives each person a site, and adds a probation column with one working out the day it ends. The Project Manager then reads the people and the org chart.
 
@@ -47,7 +47,7 @@ This test uses [Change a Generated Password](../manual-test-basics.md#change-a-g
 
 ## Test Cases
 
-Run the test cases in order, in about 60 minutes, straight after [Installing Fathom](acceptance-installing-fathom-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Planning the Work](acceptance-planning-the-work-manual-test.md) follows on from the last test case.
+Run the test cases in the order they are in below, in about 60 minutes, straight after [Installing Fathom](acceptance-installing-fathom-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Planning the Work](acceptance-planning-the-work-manual-test.md) follows on from the last test case.
 
 ### SETUP-01: The Workforce Administrator Signs In for the First Time
 
@@ -165,11 +165,35 @@ Covered by [SETUP-02](#setup-02-the-workforce-administrator-signs-in-and-pastes-
     - The table has a **Site** column, with a hollow violet dot before its name.
   - **Notes:**
 
-### SETUP-05: A Schedule Is Set Up With Its Cycles
+### SETUP-06: The Working Time Is Set
 
 **Account:** Workforce Administrator, `ines.harrow@fathom.test`, the same as SETUP-04.
 
 **Preconditions:** SETUP-04 done.
+
+- [ ] `6FE1` Select the **Planning settings** page in the left-hand menu.
+  - **Expected:** Under **Working time**, the rows read, from the top:
+    - **Hours a day**: "8"
+    - **Working days**: "Mon to Fri"
+    - **Week starts on**: "Monday"
+    - **Working days a month**: "20"
+  - **Notes:**
+
+- [ ] `B89A` Select "8" beside **Hours a day**.
+  - **Expected:** A field in place of "8" holds "8", with the focus in it.
+  - **Notes:**
+
+- [ ] `6B27` Replace the value with `7`, and press Enter.
+  - **Expected:**
+    - **Hours a day** reads "7" after a hollow violet dot.
+    - Under it, "8" follows a green dot.
+  - **Notes:**
+
+### SETUP-05: A Schedule Is Set Up With Its Cycles
+
+**Account:** Workforce Administrator, `ines.harrow@fathom.test`, the same as SETUP-06.
+
+**Preconditions:** SETUP-06 done.
 
 - [ ] `6D23` Select the **Releases** page in the left-hand menu.
   - **Expected:**
@@ -217,35 +241,11 @@ Covered by [SETUP-02](#setup-02-the-workforce-administrator-signs-in-and-pastes-
     - The first row under **Cycles** is next year's first cycle, such as "27.1", starting on January 1 and ending on March 31.
   - **Notes:**
 
-### SETUP-06: The Working Time Is Set
+### SETUP-07: The First Round Is Submitted
 
 **Account:** Workforce Administrator, `ines.harrow@fathom.test`, the same as SETUP-05.
 
 **Preconditions:** SETUP-05 done.
-
-- [ ] `6FE1` Select the **Planning settings** page in the left-hand menu.
-  - **Expected:** Under **Working time**, the rows read, from the top:
-    - **Hours a day**: "8"
-    - **Working days**: "Mon to Fri"
-    - **Week starts on**: "Monday"
-    - **Working days a month**: "20"
-  - **Notes:**
-
-- [ ] `B89A` Select "8" beside **Hours a day**.
-  - **Expected:** A field in place of "8" holds "8", with the focus in it.
-  - **Notes:**
-
-- [ ] `6B27` Replace the value with `7`, and press Enter.
-  - **Expected:**
-    - **Hours a day** reads "7" after a hollow violet dot.
-    - Under it, "8" follows a green dot.
-  - **Notes:**
-
-### SETUP-07: The First Round Is Submitted
-
-**Account:** Workforce Administrator, `ines.harrow@fathom.test`, the same as SETUP-06.
-
-**Preconditions:** SETUP-06 done.
 
 - [ ] `7F64` Run Submit.
   - **Expected:** The Private button, which read **Private (11)**, is gone.
