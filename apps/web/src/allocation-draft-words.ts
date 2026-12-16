@@ -22,16 +22,16 @@ import { recordNode } from "./record-drafts.ts";
 export function draftedWorkPhrase({
   name,
   colour,
-  live,
+  before,
   draft,
 }: {
   name: string;
   colour: PaletteColour | null;
-  live: AllocationMonths;
+  before: AllocationMonths;
   draft: Pick<AllocationDraft, "action" | "months">;
 }): Phrase {
   const runs =
-    draft.action === "deleted" ? [] : changedSpans(live, draft.months);
+    draft.action === "deleted" ? [] : changedSpans(before, draft.months);
   return [
     { strong: name, colour },
     ...(runs.length === 0
@@ -82,10 +82,14 @@ export function draftedAllocations(
       {
         allocation: { ...allocation, draft },
         name: allocationSubject(nameOf(holderOf(allocation)), work.name),
-        details: draftedWorkPhrase({ ...work, live: allocation.months, draft }),
+        details: draftedWorkPhrase({
+          ...work,
+          before: allocation.months,
+          draft,
+        }),
         setBack: draftedWorkPhrase({
           ...work,
-          live: draft.months,
+          before: draft.months,
           draft: { action: "changed", months: allocation.months },
         }),
       },

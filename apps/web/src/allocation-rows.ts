@@ -95,9 +95,9 @@ export interface AllocationLine {
   rename?: AllocatedFeature["rename"];
   meaning: Meaning | null;
   colour: PaletteColour | null;
-  // The percentage shown: as drafted, or, for work a draft takes off, as approved.
+  // The percentage shown: as drafted, or, for work a draft takes off, as it was before.
   percentage: number;
-  // The percentage as approved; null for work a draft adds.
+  // The percentage as approved; null for work a draft adds, or a private change takes back.
   live: number | null;
   // The hours a whole month of the row's time gives, after focus.
   monthHours: number;
@@ -116,8 +116,9 @@ export interface DraftedWork {
   key: string;
   name: string;
   colour: PaletteColour | null;
-  // Its months as approved, against which the draft is said.
-  live: AllocationMonths;
+  // Its months against which the draft is said: as approved, or as the draft a private change takes
+  // back has them.
+  before: AllocationMonths;
   draft: AllocationDraft;
 }
 
@@ -382,6 +383,20 @@ export const madePercentage = (allocation: Allocation, month: string) =>
     ? draftedPercentage(allocation, month)
     : percentageIn(allocation.months, month);
 
+// The months an allocation's draft is told against: as they are live, or, for a private change taking
+// a published draft back, as that draft leaves them, since the change is from those.
+export const monthsBefore = ({
+  months,
+  draft,
+}: Pick<Allocation, "months" | "draft">): AllocationMonths => {
+  if (draft?.takesBack !== true || draft.shared === undefined) return months;
+  return draft.shared.action === "deleted" ? {} : draft.shared.fields.months;
+};
+
+const changesMonth = (allocation: Allocation, month: string): boolean =>
+  madePercentage(allocation, month) !==
+  percentageIn(monthsBefore(allocation), month);
+
 // The draft a month's line is marked with: the published draft a private change stands over, in a
 // month the change leaves as that draft has it, else the allocation's own.
 function lineDraft(allocation: Drafted, month: string): AllocationDraft {
@@ -407,11 +422,14 @@ function draftedLines(
     const drafted = draftedPercentage(allocation, month);
     const work = lineOf(allocation);
     if (drafted === null) {
-      return live === null || show === "drafts"
+      const removed = live ?? percentageIn(monthsBefore(allocation), month);
+      return removed === null || show === "drafts"
         ? []
-        : [{ ...work, percentage: live, live, drafted: "removed", draft }];
+        : [{ ...work, percentage: removed, live, drafted: "removed", draft }];
     }
-    if (drafted === live) return [{ ...work, percentage: drafted, live }];
+    if (!changesMonth(allocation, month)) {
+      return [{ ...work, percentage: drafted, live }];
+    }
     return [
       {
         ...work,
@@ -466,11 +484,8 @@ export function withAllocations<Row extends LinedRow>(
   const withoutDraftShown = allocations.filter(
     (allocation) => !withDraftShown.some(({ id }) => id === allocation.id),
   );
-  const changes = (allocation: Allocation, month: string) =>
-    madePercentage(allocation, month) !==
-    percentageIn(allocation.months, month);
   const changed = months.filter((month) =>
-    withDraftShown.some((allocation) => changes(allocation, month)),
+    withDraftShown.some((allocation) => changesMonth(allocation, month)),
   );
   // The row as everyone else sees it, where it holds the user's private change over a published
   // draft, made by this same code.
@@ -494,7 +509,7 @@ export function withAllocations<Row extends LinedRow>(
   )
     return shared;
   const changing = withDraftShown.filter((allocation) =>
-    changed.some((month) => changes(allocation, month)),
+    changed.some((month) => changesMonth(allocation, month)),
   );
   const draftedWork = changing.map((allocation): DraftedWork => {
     const { key, name, colour } = lineOf(allocation);
@@ -502,7 +517,7 @@ export function withAllocations<Row extends LinedRow>(
       key,
       name,
       colour,
-      live: allocation.months,
+      before: monthsBefore(allocation),
       draft: allocation.draft,
     };
   });

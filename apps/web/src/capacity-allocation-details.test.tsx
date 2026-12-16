@@ -537,7 +537,7 @@ describe("An allocation's details", () => {
     open(allocates, { answer: more });
     const panel = within(await fromMenu("Payments tester", "Hardening"));
     expect(panel.getByText("From Apr 2027, 50%")).toBeTruthy();
-    expect(panel.getByText("Live: None")).toBeTruthy();
+    expect(panel.getByText(", empty")).toBeTruthy();
 
     // Change opens from April, the run not yet started
     await userEvent.click(panel.getByRole("button", { name: "Change" }));
@@ -585,7 +585,8 @@ describe("An allocation's details", () => {
   it("lists no months, and offers no Change, for work a draft takes off that's no longer in the plan", async () => {
     open(allocates, { answer: more });
     const panel = within(await fromMenu("Casey Fictional", "Retired Work"));
-    expect(panel.getByText("None")).toBeTruthy();
+    expect(panel.getByText("Live: From Jan 2027, 25%")).toBeTruthy();
+    expect(panel.queryByText("From Jan 2027, 25%")).toBeNull();
     expect(panel.queryByRole("button", { name: "Change" })).toBeNull();
   });
 

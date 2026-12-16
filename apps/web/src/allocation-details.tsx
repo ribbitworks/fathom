@@ -21,7 +21,12 @@ import { NewRecordPanel } from "./new-record-panel.tsx";
 import { RecordPanel, RecordSection } from "./record-details.tsx";
 import { Row, textRow } from "./record-detail-row.tsx";
 import { noOthers } from "./record-table.ts";
-import { DraftedItem, MarkedItem } from "./status-mark.tsx";
+import {
+  DraftedItem,
+  EmptyLive,
+  EmptySide,
+  MarkedItem,
+} from "./status-mark.tsx";
 import { recordTableClasses } from "./page-styles.ts";
 import type { DraftLike } from "./draft-marks.ts";
 import type { Phrase } from "./phrase.tsx";
@@ -56,6 +61,17 @@ export function changeRun(
 const overlap = (one: MonthSpan, other: MonthSpan) =>
   (one.to === undefined || other.from <= one.to) &&
   (other.to === undefined || one.from <= other.to);
+
+// Whether a draft's change to some months touches a run: in months they share, or by stopping the run
+// where it ends.
+const touches = (
+  run: MonthSpan,
+  change: MonthSpan & { percentage: number | null },
+) =>
+  overlap(run, change) ||
+  (change.percentage === null &&
+    run.to !== undefined &&
+    addToMonth(run.to, 1) === change.from);
 
 // A run in words, such as "Nov 2026 to Jan 2027, 50%" or "From Nov 2026, 50%".
 export const runWords = ({ from, to, percentage }: AllocationRun): string =>
@@ -93,6 +109,7 @@ export function AllocationDetails({
   team,
   months,
   live,
+  before,
   draft,
   narrow,
   changes,
@@ -111,6 +128,8 @@ export function AllocationDetails({
   // The months as the Draft view shows them, and as they are live where a draft changes them.
   months: AllocationMonths;
   live: AllocationMonths | undefined;
+  // The months the draft changes, the live ones or those of the draft a private change takes back.
+  before: AllocationMonths;
   draft: DraftLike | undefined;
   narrow: boolean;
   // Whether it can be changed and ended, as work that can be allocated.
@@ -123,8 +142,9 @@ export function AllocationDetails({
 }) {
   const runs = allocationRuns(months);
   const liveRuns = live === undefined ? [] : allocationRuns(live);
-  // The months a draft changes, where it changes the live ones.
-  const changed = live === undefined ? [] : changedSpans(live, months);
+  const changed = draft === undefined ? [] : changedSpans(before, months);
+  const touched = (run: AllocationRun) =>
+    changed.some((span) => touches(run, span));
   return (
     <RecordPanel
       id={id}
@@ -148,41 +168,49 @@ export function AllocationDetails({
         body={
           <Stack gap="xs" align="flex-start">
             <Stack gap={2}>
-              {runs.length === 0 ? (
+              {runs.length === 0 && draft === undefined && (
+                <Text component="span" c="dimmed">
+                  None
+                </Text>
+              )}
+              {runs.map((run) => (
+                <div key={run.from}>
+                  {/* A run the draft changes is marked with its dot, in bold. */}
+                  {touched(run) ? (
+                    <DraftedItem draft={draft}>
+                      <Text
+                        component="span"
+                        className={recordTableClasses.changedValue}
+                      >
+                        {runWords(run)}
+                      </Text>
+                    </DraftedItem>
+                  ) : (
+                    <Text component="span">{runWords(run)}</Text>
+                  )}
+                </div>
+              ))}
+              {/* Months a draft takes off, with no run left to mark, are its dot alone. */}
+              {changed.length > 0 && !runs.some(touched) && (
                 <div>
                   <DraftedItem draft={draft}>
-                    <Text component="span" c="dimmed">
-                      None
-                    </Text>
+                    <EmptySide />
                   </DraftedItem>
                 </div>
-              ) : (
-                runs.map((run) => (
-                  <div key={run.from}>
-                    {/* A run holding months the draft changes is marked with its dot, in bold. */}
-                    {changed.some((span) => overlap(run, span)) ? (
-                      <DraftedItem draft={draft}>
-                        <Text
-                          component="span"
-                          className={recordTableClasses.changedValue}
-                        >
-                          {runWords(run)}
-                        </Text>
-                      </DraftedItem>
-                    ) : (
-                      <Text component="span">{runWords(run)}</Text>
-                    )}
-                  </div>
-                ))
               )}
             </Stack>
             {live !== undefined && (
               <div>
                 <MarkedItem tone="live">
-                  <Text component="span" size="sm" c="dimmed">
-                    Live: {liveRuns.map(runWords).join("; ") || "None"}
-                  </Text>
+                  {liveRuns.length === 0 ? (
+                    <EmptySide />
+                  ) : (
+                    <Text component="span" size="sm" c="dimmed">
+                      Live: {liveRuns.map(runWords).join("; ")}
+                    </Text>
+                  )}
                 </MarkedItem>
+                {liveRuns.length === 0 && <EmptyLive />}
               </div>
             )}
             {changes && runs.length > 0 && (

@@ -71,6 +71,102 @@ describe("allocating", () => {
     await test.request(manager.cookie, "POST", "/api/unpublished/discard");
   });
 
+  it("shows whoever clears a new allocation someone else submitted what their change takes back", async () => {
+    // Given a new allocation one account submitted, and another who cleared it privately
+    const personId = await addPerson();
+    const featureId = await addFeature();
+    const allocation = { personId, featureId, from: month(0) };
+    await changed({ ...allocation, percentage: 50 });
+    await change({ ...allocation, percentage: null }, director, false);
+
+    // Then they see it beside the waiting one, and everyone else sees only that
+    const seen = await allocationOf({ personId }, featureId, director);
+    expect(seen).toMatchObject({
+      months: {},
+      draft: {
+        action: "changed",
+        months: {},
+        unpublished: true,
+        takesBack: true,
+        shared: {
+          action: "created",
+          state: "waiting",
+          fields: { months: { [month(0)]: 50 } },
+        },
+      },
+    });
+    const others = await allocationOf({ personId }, featureId);
+    expect(others?.draft?.action).toBe("created");
+    expect(others?.draft).not.toHaveProperty("shared");
+    await test.request(director.cookie, "POST", "/api/unpublished/discard");
+  });
+
+  it("changes the same allocation where whoever cleared one someone else submitted allocates it again", async () => {
+    // Given a new allocation one account submitted, and another who cleared it privately
+    const personId = await addPerson();
+    const featureId = await addFeature();
+    const allocation = { personId, featureId, from: month(0) };
+    await changed({ ...allocation, percentage: 50 });
+    const waiting = await allocationOf({ personId }, featureId);
+    await change({ ...allocation, percentage: null }, director, false);
+
+    // When they allocate them to the same work again
+    await change({ ...allocation, percentage: 25 }, director, false);
+
+    // Then it's that allocation, changed
+    const seen = await allocationOf({ personId }, featureId, director);
+    expect(seen).toMatchObject({
+      id: waiting?.id,
+      draft: {
+        months: { [month(0)]: 25 },
+        shared: { fields: { months: { [month(0)]: 50 } } },
+      },
+    });
+
+    // And allocated as it was submitted, no change of theirs is left
+    await change({ ...allocation, percentage: 50 }, director, false);
+    const same = await allocationOf({ personId }, featureId, director);
+    expect(same?.id).toBe(waiting?.id);
+    expect(same?.draft).not.toHaveProperty("shared");
+    await test.request(director.cookie, "POST", "/api/unpublished/discard");
+  });
+
+  it("refuses in words to clear a new allocation someone else submitted twice", async () => {
+    const personId = await addPerson();
+    const featureId = await addFeature();
+    const allocation = { personId, featureId, from: month(0) };
+    await changed({ ...allocation, percentage: 50 });
+    await change({ ...allocation, percentage: null }, director, false);
+
+    const again = await change(
+      { ...allocation, percentage: null },
+      director,
+      false,
+    );
+
+    expect([again.statusCode, again.json()]).toEqual([
+      400,
+      { error: "There is no allocation to stop on that feature" },
+    ]);
+    await test.request(director.cookie, "POST", "/api/unpublished/discard");
+  });
+
+  it("shows whoever sets an allocation's months back what their change takes back", async () => {
+    const { personId, featureId } = await liveAllocation();
+    const allocation = { personId, featureId, from: month(0) };
+    await changed({ ...allocation, percentage: 25 });
+    await change({ ...allocation, percentage: 50 }, director, false);
+
+    const seen = await allocationOf({ personId }, featureId, director);
+    expect(seen?.draft).toMatchObject({
+      action: "changed",
+      months: { [month(0)]: 50 },
+      takesBack: true,
+      shared: { action: "changed", fields: { months: { [month(0)]: 25 } } },
+    });
+    await test.request(director.cookie, "POST", "/api/unpublished/discard");
+  });
+
   it("holds clearing a new allocation someone else submitted, though its person is removed too", async () => {
     // Given a new allocation one account submitted, and another who cleared it
     const personId = await addPerson();
