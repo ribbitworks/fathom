@@ -261,3 +261,47 @@ test("ends a drafted row's feature names where its live row's end", async ({
     expect(apart).toBeLessThan(1);
   });
 });
+
+// Where each month's lines start in their cells, and where each total's words do under them.
+const starts = `(() => {
+  const within = (left, cell) => Math.round(left - cell.getBoundingClientRect().left);
+  const lines = [...document.querySelectorAll("tbody [class*='_line_']")]
+    .filter((line) => line.closest("td") !== null)
+    .map((line) => within(line.getBoundingClientRect().left, line.closest("td")));
+  const totals = [...document.querySelectorAll("tr")]
+    .filter((row) => row.textContent.includes(TOTAL))
+    .flatMap((row) => [...row.querySelectorAll("td")])
+    .flatMap((cell) => {
+      const words = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT).nextNode();
+      if (words === null) return [];
+      const range = document.createRange();
+      range.selectNodeContents(words);
+      return [within(range.getBoundingClientRect().left, cell)];
+    });
+  return { lines: [...new Set(lines)], totals: [...new Set(totals)] };
+})()`;
+
+for (const { mode, grouping, total } of [
+  { mode: "people", grouping: "None", total: "Organization, person-months" },
+  { mode: "people", grouping: "Allocated to", total: "Allocated, all work" },
+  { mode: "features", grouping: "None", total: "All work, people" },
+  { mode: "features", grouping: "Feature team", total: "Total, people" },
+]) {
+  test(`starts each month's total where its lines do, on ${mode} grouped by ${grouping}`, async ({
+    page,
+  }) => {
+    // Given a Capacity grid, grouped or not
+    await page.goto(`/capacity?mode=${mode}`);
+    await page.getByRole("button", { name: /^Group by/u }).click();
+    await page.getByRole("menuitem", { name: grouping }).click();
+    await expect(page.getByText(total).first()).toBeVisible();
+
+    // Then its totals and its lines share one start
+    const { lines, totals } = await page.evaluate<{
+      lines: number[];
+      totals: number[];
+    }>(starts.replace("TOTAL", JSON.stringify(total)));
+    expect(lines).toHaveLength(1);
+    expect(totals).toEqual(lines);
+  });
+}

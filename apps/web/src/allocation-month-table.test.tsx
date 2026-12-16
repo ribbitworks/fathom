@@ -6,6 +6,7 @@
 import type { AllocatedFeature, Allocation } from "@fathom/shared";
 import { MantineProvider } from "@mantine/core";
 import { render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import {
   AllocationLines,
@@ -35,6 +36,9 @@ import {
   rowsOf,
   casey,
 } from "./test-allocation-months.ts";
+
+// A month's total as it reads once drawn.
+const drawn = (total: ReactNode) => render(total).container.textContent;
 
 describe("a month's cell", () => {
   const cell = (
@@ -482,7 +486,7 @@ describe("the table grouped by what each is allocated to", () => {
   it("totals each feature's hours each month as Allocated", () => {
     const { totals } = tableBy(true);
 
-    expect([totals?.label, totals?.cell(rows, "2027-03")]).toEqual([
+    expect([totals?.label, drawn(totals?.cell(rows, "2027-03"))]).toEqual([
       "Allocated",
       "40 h",
     ]);
@@ -526,8 +530,8 @@ describe("the table grouped by what each is allocated to", () => {
   it("totals a month before the allocation, or past the grid's, as none", () => {
     const { totals } = tableBy(true);
     expect([
-      totals?.cell(rows, "2027-02"),
-      totals?.cell(rows, "2030-01"),
+      drawn(totals?.cell(rows, "2027-02")),
+      drawn(totals?.cell(rows, "2030-01")),
     ]).toEqual(["0 h", "0 h"]);
   });
 
@@ -611,7 +615,7 @@ describe("the table grouped by what each is allocated to", () => {
 
     expect([
       screen.getByTestId("heading").textContent,
-      table.totals?.cell(onActivity, "2027-03"),
+      drawn(table.totals?.cell(onActivity, "2027-03")),
     ]).toEqual([
       "General (Crane Control) Effort 40 h\u00a0· Allocated 40 h\u00a0· Remaining 8 h",
       "40 h",

@@ -506,6 +506,11 @@ export function capacityOf(
   return summedCapacity([...once.values()]);
 }
 
+// A month's total in one number, starting where the lines it sums do.
+export function MonthTotal({ children }: { children: string }) {
+  return <div className={styles.start}>{children}</div>;
+}
+
 const personMonths = unitWords["person-months"];
 
 // A month's capacity, with the unit in its tip and read aloud, since the heading names it by its
@@ -536,16 +541,19 @@ function workTotals(show: Show): RowTotals<AllocationRow> {
   return {
     label: "Allocated",
     overall: "Allocated, all work",
-    cell: (rows, month) =>
-      `${decimal(
-        rows.reduce(
-          // Rows under what someone is allocated to hold every month.
-          (total, row) =>
-            total +
-            monthHoursOf(row.allocated.get(month) ?? [], totalsSide(show)),
-          0,
-        ),
-      )} h`,
+    cell: (rows, month) => (
+      <MonthTotal>
+        {`${decimal(
+          rows.reduce(
+            // Rows under what someone is allocated to hold every month.
+            (total, row) =>
+              total +
+              monthHoursOf(row.allocated.get(month) ?? [], totalsSide(show)),
+            0,
+          ),
+        )} h`}
+      </MonthTotal>
+    ),
   };
 }
 

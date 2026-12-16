@@ -6,11 +6,15 @@
 /* Its cell's padding and its own give a line's dot room to hang back, as partLine in
    status-mark.module.css sets out, with a ring's room more so a rejected dot's ring clears the
    column's line; the table's cells are padded by its horizontal spacing. */
-.lines {
+.lines,
+.start {
   padding-left: calc(
     var(--fathom-hang-room) + var(--fathom-ring-room) -
       var(--table-horizontal-spacing, var(--mantine-spacing-sm))
   );
+}
+
+.lines {
   display: flex;
   flex-direction: column;
   font-size: var(--mantine-font-size-xs);

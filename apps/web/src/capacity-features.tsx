@@ -22,6 +22,7 @@ import {
   allocationsQuery,
   draftedWorkFields,
   linesInFile,
+  MonthTotal,
 } from "./allocation-months.tsx";
 import { namedIn, sideOf, totalsSide } from "./allocation-rows.ts";
 import type { CellChange } from "./cell-kinds.tsx";
@@ -194,15 +195,18 @@ export function workMonthsTable({
     totals: {
       label: "Total, people",
       overall: "All work, people",
-      cell: (rows, month) =>
-        tenths(
-          rows.reduce(
-            (total, row) =>
-              total +
-              monthPeople(row.allocated.get(month) ?? [], totalsSide(show)),
-            0,
-          ),
-        ),
+      cell: (rows, month) => (
+        <MonthTotal>
+          {tenths(
+            rows.reduce(
+              (total, row) =>
+                total +
+                monthPeople(row.allocated.get(month) ?? [], totalsSide(show)),
+              0,
+            ),
+          )}
+        </MonthTotal>
+      ),
     },
   };
 }
