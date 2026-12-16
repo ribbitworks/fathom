@@ -194,11 +194,13 @@ export const nowhere = (): undefined => undefined;
 // else the control focused. It is found again by its name, as its row may be drawn anew meanwhile.
 export function focusOrigin(): () => HTMLElement | undefined {
   const active = document.activeElement;
-  if (!(active instanceof HTMLElement)) return nowhere;
+  if (!(active instanceof HTMLElement) || active === document.body)
+    return nowhere;
   const menu = active.closest('[role="menu"]');
+  // A menu names its button even while it closes, when the button no longer names the menu.
   const opener =
     (menu &&
-      document.querySelector<HTMLElement>(`[aria-controls="${menu.id}"]`)) ??
+      document.getElementById(String(menu.getAttribute("aria-labelledby")))) ??
     active;
   const name = opener.getAttribute("aria-label") ?? "";
   // The row's ⋯ has the same name as its details panel's, so only the panel's is looked for there.

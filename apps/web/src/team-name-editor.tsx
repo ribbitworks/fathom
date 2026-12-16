@@ -14,10 +14,10 @@ import {
   UnstyledButton,
 } from "@mantine/core";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { describeProblem } from "./api.ts";
 import { ClearableInput } from "./clearable-input.tsx";
-import { focusFoundSoon } from "./focus.ts";
+import { focusSoon } from "./focus.ts";
 import { changeMade, notifyFailure, notifySuccess } from "./notices.tsx";
 import classes from "./org-chart.module.css";
 import { orgChartQuery } from "./org-chart.ts";
@@ -38,7 +38,7 @@ export function TeamNameEditor({
   const queryClient = useQueryClient();
   const [opened, setOpened] = useState(false);
   const [typed, setTyped] = useState(name ?? "");
-  const button = useRef<HTMLButtonElement>(null);
+  const buttonId = useId();
   const form = useRef<HTMLFormElement>(null);
   // Closes it with focus back on the team's name, unless the person has gone elsewhere meanwhile.
   const close = () => {
@@ -46,7 +46,7 @@ export function TeamNameEditor({
     const focused = document.activeElement;
     setOpened(false);
     if (focused === document.body || form.current?.contains(focused) === true)
-      focusFoundSoon(() => button.current ?? undefined);
+      focusSoon(buttonId);
   };
   const team = name ?? `the team of ${managerName}`;
   const change = useMutation({
@@ -80,6 +80,8 @@ export function TeamNameEditor({
   };
   return (
     <Popover
+      // Its button takes this.
+      id={buttonId}
       opened={opened}
       onChange={setOpened}
       position="bottom-start"
@@ -88,7 +90,6 @@ export function TeamNameEditor({
     >
       <Popover.Target>
         <UnstyledButton
-          ref={button}
           className={[classes.teamName, "nodrag", "nopan"].join(" ")}
           aria-label={
             name === null

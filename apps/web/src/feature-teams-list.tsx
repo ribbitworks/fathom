@@ -11,6 +11,9 @@ import { Swatch, teamSwatchSize } from "./colour-swatch.tsx";
 import { liveTeam } from "./feature-teams.ts";
 import { DraftedItem } from "./status-mark.tsx";
 
+// The menu's button.
+export const featureTeamsMenuId = "feature-teams-menu";
+
 export function FeatureTeamsList({
   teams: all,
   show,
@@ -33,7 +36,7 @@ export function FeatureTeamsList({
         })
       : all;
   return (
-    <AppMenu position="bottom-end">
+    <AppMenu id={featureTeamsMenuId} position="bottom-end">
       <AppMenu.Target>
         <Button variant="default">Feature teams</Button>
       </AppMenu.Target>

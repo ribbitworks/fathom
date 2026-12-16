@@ -4,6 +4,7 @@
 
 import type { Refusal } from "./api.ts";
 import { useDetailsFocus } from "./details-focus.ts";
+import { focusOrigin, nowhere } from "./focus.ts";
 import {
   capitalized,
   type Choice,
@@ -18,7 +19,13 @@ import {
   type TeamHire,
 } from "@fathom/shared";
 import { Button, Group, Text } from "@mantine/core";
-import { type ReactNode, useMemo, useState } from "react";
+import {
+  type ReactNode,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { expectedWords, formatMonth } from "./day-formats.ts";
 import {
   featureTeamsQuery,
@@ -361,10 +368,16 @@ export function FeatureTeamPanel({
   show: Show;
   narrow: boolean;
   actions: FeatureTeamActions;
-  onClose: () => void;
+  // Told what a team's details were opened from, for focus to go back to.
+  onClose: (from?: () => HTMLElement | undefined) => void;
 }) {
   return team === undefined ? (
-    <NewFeatureTeamPanel {...rest} />
+    <NewFeatureTeamPanel
+      {...rest}
+      onClose={() => {
+        rest.onClose();
+      }}
+    />
   ) : (
     <TeamDetails team={team} {...rest} />
   );
@@ -474,8 +487,13 @@ function TeamDetails({
   show: Show;
   narrow: boolean;
   actions: FeatureTeamActions;
-  onClose: () => void;
+  onClose: (from: () => HTMLElement | undefined) => void;
 }) {
+  const openedFrom = useRef<() => HTMLElement | undefined>(nowhere);
+  // Before the details take focus.
+  useLayoutEffect(() => {
+    openedFrom.current = focusOrigin();
+  }, []);
   useDetailsFocus(team.id, titleId);
   const { closeStale, editingOf, refuseSaved } = useRecordEditing<
     FeatureTeam,
@@ -569,7 +587,12 @@ function TeamDetails({
         <RecordKey record={{ kind: "team", keyNumber: team.keyNumber }} />
       }
       narrow={narrow}
-      close={{ label: "Close feature team", onClose }}
+      close={{
+        label: "Close feature team",
+        onClose: () => {
+          onClose(openedFrom.current);
+        },
+      }}
     >
       <div className={sidePanelScroll}>
         <DetailSections>

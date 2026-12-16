@@ -5,7 +5,12 @@
 
 import { act, fireEvent, render, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { addedAs, focusOnOpening, useDetailsFocus } from "./details-focus.ts";
+import {
+  addedAs,
+  focusOnOpening,
+  opensUnfocused,
+  useDetailsFocus,
+} from "./details-focus.ts";
 
 function Details({ recordId }: { recordId: string }) {
   useDetailsFocus(recordId, "title");
@@ -48,6 +53,24 @@ describe("focus as a record's details open", () => {
     await waitFor(() => {
       expect(document.activeElement?.id).toBe("title");
     });
+  });
+
+  it("stays where it is for a record opened without taking it, then goes to the next one's name", () => {
+    // Given a record whose details are to open unfocused
+    vi.useFakeTimers();
+    try {
+      opensUnfocused("r1");
+      const { rerender } = render(<Details recordId="r1" />);
+      vi.runAllTimers();
+      expect(document.activeElement).toBe(document.body);
+
+      // When another opens, Then it takes focus
+      rerender(<Details recordId="r2" />);
+      vi.runAllTimers();
+      expect(document.activeElement?.id).toBe("title");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("marks the value asked for as the first a narrow screen's panel focuses", () => {
