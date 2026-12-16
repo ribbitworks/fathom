@@ -180,8 +180,7 @@ export async function giveUp(
 
 // Gives up the user's private discards of the drafts of the records given, or those of one change
 // set, which their discarding them by choice, or undoing that change set, takes back, so such a
-// discard never starts the drafts' history again once its change set is published with their next
-// changes.
+// discard never starts the drafts' history again.
 export async function givingUpDiscards(
   transaction: Transaction,
   actor: Actor,

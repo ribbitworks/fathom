@@ -43,7 +43,7 @@ import {
 import { changesOnlyHidden, linkingTableOf } from "./linked-people.ts";
 import { hiddenReader } from "./listed-people.ts";
 import { teamFieldsTold } from "./feature-team-told.ts";
-import { closedByGone } from "./gone-sets.ts";
+import { closedByGone, replacedAtSubmit } from "./gone-sets.ts";
 import {
   madeInOrder,
   notGivenUp,
@@ -102,8 +102,15 @@ export function openChangeSets(userId: string): SQL {
     inArray(changeSets.kind, publishedNext),
     sql`${changeSets.madeAt} > coalesce((SELECT max(withdrawn.made_at) FROM fathom.change_sets AS withdrawn WHERE withdrawn.made_by = ${userId} AND withdrawn.kind IN (${endingOpen})), '-infinity')`,
     not(closedByGone),
+    not(replacedAtSubmit),
   ) as SQL;
 }
+
+// Whether a user's private change to a record, read in an open change set, is still part of what they
+// would submit: their private change to the record began no later. One they took back stays in its
+// change set, which is then never published.
+export const stillHeld = (userId: string): SQL<boolean> =>
+  sql<boolean>`EXISTS (SELECT 1 FROM fathom.private_changes AS holding WHERE holding.user_id = ${userId} AND holding.record_type = ${changes.recordType} AND holding.record_id = ${changes.recordId} AND holding.since <= ${changeSets.madeAt})`;
 
 // A change to a draft, or a decision on it, as draftMakers reads it for a viewer.
 export interface MakerRow {
@@ -117,7 +124,7 @@ export interface MakerRow {
   kind: string;
   keepsDraft: boolean;
   unpublished: boolean;
-  // Whether it is in one of the viewer's open change sets.
+  // Whether it is in one of the viewer's open change sets, and not taken back.
   open: boolean;
   madeBy: string | null;
   madeAs: string | null;
@@ -507,7 +514,7 @@ export async function draftMakers(
         keepsDraft: changes.keepsDraft,
         unpublished: changeSets.private,
         // Only a private set can be open, so a published one reads nothing more.
-        open: sql<boolean>`CASE WHEN ${changeSets.private} THEN ${openChangeSets(viewer.user.id)} ELSE false END`,
+        open: sql<boolean>`CASE WHEN ${changeSets.private} THEN (${openChangeSets(viewer.user.id)} AND ${stillHeld(viewer.user.id)}) ELSE false END`,
         madeBy: users.name,
         madeAs: roles.name,
         makerId: changeSets.madeBy,

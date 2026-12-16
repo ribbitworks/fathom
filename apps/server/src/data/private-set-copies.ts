@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Parting a user's open change sets that changed both a record gone and another into copies, since
-// the change history can only be added to. Part of the data access layer.
+// Parting a user's open change sets, of which only some changes are ever to be published, into
+// copies, since the change history can only be added to. Part of the data access layer.
 
 import {
   changes,
@@ -31,6 +31,31 @@ const asRecorded = (change: StoredChange): ChangeRecord => ({
   keepsDraft: change.keepsDraft,
   takesBackOwn: change.takesBackOwn,
 });
+
+// A change set to part, as its copies keep it.
+export interface PartedSet {
+  id: string;
+  kind: string;
+  roleId: string | null;
+  undoes: string | null;
+}
+
+// Copies some of a user's change set's changes, private, at its time and role. Returns the copy.
+export const copyPart = (
+  transaction: Transaction,
+  userId: string,
+  set: PartedSet,
+  part: readonly StoredChange[],
+): Promise<string | null> =>
+  recordChanges(
+    transaction,
+    { userId, roleId: set.roleId },
+    part.map(asRecorded),
+    storedKind(set.kind),
+    true,
+    sql`(SELECT made_at FROM fathom.change_sets WHERE id = ${set.id})`,
+    set.undoes ?? undefined,
+  );
 
 // Copies, at its time and role, each of the user's open change sets that changed both a record gone
 // and another: its changes to records gone, which the withdrawal closes, and the rest, published as
@@ -101,18 +126,10 @@ export async function partOpenSets(
     }
     sets.set(row.change.changeSetId, held);
   }
-  for (const [setId, { set, withdrawn, kept }] of sets) {
+  for (const [id, { set, withdrawn, kept }] of sets) {
     if (withdrawn.length === 0 || kept.length === 0) continue;
     for (const part of [withdrawn, kept]) {
-      await recordChanges(
-        transaction,
-        { userId, roleId: set.roleId },
-        part.map(asRecorded),
-        storedKind(set.kind),
-        true,
-        sql`(SELECT made_at FROM fathom.change_sets WHERE id = ${setId})`,
-        set.undoes ?? undefined,
-      );
+      await copyPart(transaction, userId, { ...set, id }, part);
     }
   }
   return ofGone;
