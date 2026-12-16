@@ -28,6 +28,7 @@ import {
   type TeamPerson,
   teamPersonOf,
 } from "./feature-teams.ts";
+import { DraftedValue } from "./drafted-value.tsx";
 import { draftOffer } from "./menu-offer.ts";
 import { NewRecordPanel, newRecordId } from "./new-record-panel.tsx";
 import { aboutPerson, reportingWords } from "./people-rows.ts";
@@ -560,7 +561,9 @@ function TeamDetails({
         <DraftedItem
           draft={ownDraft?.action === "changed" ? undefined : ownDraft}
         >
-          {heading}
+          <DraftedValue draft={ownDraft} fields={["name"]} named="Name">
+            {heading}
+          </DraftedValue>
         </DraftedItem>
       )}
       subtitle={

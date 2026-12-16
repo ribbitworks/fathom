@@ -564,8 +564,7 @@ function Tracks({
         </div>
       </div>
       <div className={timelineClasses.timelineBody}>
-        {/* Before the rows, so a lane raised to its level, as a table's dates are, draws its
-            names over it. */}
+        {/* Before the rows, so what is raised to its level, as a diamond is, draws over it. */}
         <div
           className={timelineClasses.timelineToday}
           style={{

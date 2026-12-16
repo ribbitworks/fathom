@@ -308,6 +308,22 @@ describe("a feature team's draft in its panel", () => {
     expect(screen.queryByRole("button", { name: "Resubmit" })).toBeNull();
   });
 
+  it("marks a drafted name in the title, but not a drafted lead", () => {
+    const { unmount } = openPanel({ shown: drafted });
+    expect(
+      screen.getByRole("heading", { name: "Fictional Drafted", level: 2 })
+        .parentElement?.textContent,
+    ).toBe("Fictional Drafted, Draft: changed from “Fictional Lighthouse”");
+    unmount();
+    openPanel({
+      shown: team({
+        leadId: "m2",
+        draft: draft({ changed: ["leadId"], live: { leadId: "m1" } }),
+      }),
+    });
+    expect(headingRow().textContent).toBe("Fictional Lighthouse");
+  });
+
   it("says when the change of lead takes effect where it is not the day shown", () => {
     openPanel({
       shown: team({

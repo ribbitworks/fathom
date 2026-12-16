@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 ---
 
 # Dates, Timelines and Boards
@@ -53,6 +53,7 @@ Every view with time across it (the Releases timeline, the Plan and the project 
 | Red line | Today, only ever as a thin line, such as a timeline's line, the strip's underline, the underline of a month grid's current month and the underline of the Features Board's current heading. Never red words, a red fill or a red box, which mean a problem, such as Late. |
 
 - **The language:** Each mark in the table means one thing on every timeline. Drafts use the [draft marks](drafts-and-values.md#drafts), and a dashed edge never means a draft.
+  - **Today's line:** It crosses every bar and passes behind every diamond. On a table's timeline of dates, it passes behind the dates' names too.
   - **Drawn by:** `Tracks` in `apps/web/src/timeline-view.tsx` draws today's line in the theme's `--fathom-today`; `RecordTimeline` in `apps/web/src/record-timeline.tsx` draws the same line across a record's timeline of days, newest first, as a person's timeline beside People. `ReleaseBar` and `useReleaseLayer` in `apps/web/src/release-layer.tsx` draw a schedule's end, the drafts of schedules and releases, and the release diamonds, each through `TimelineDiamond` in `apps/web/src/timeline-diamond.tsx`, which any timeline's diamond uses. Names are fitted by the width they are drawn at, measured by `textWidth` in `apps/web/src/text-width.ts`, so names in wide scripts, such as Korean, fit.
   - **Example:** Today's red line on the Releases timeline.
 - **The shared timeline:** One component draws every view with time across it. Zoom, axis and scrolling work the same on every timeline.
