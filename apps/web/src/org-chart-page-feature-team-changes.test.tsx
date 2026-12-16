@@ -91,6 +91,50 @@ describe("feature teams on the org chart", () => {
     ).toBeNull();
   });
 
+  it("leaves focus where the person went while a team added is saved", async () => {
+    // Given a team being added, its save not yet answered
+    let shown = teams;
+    let answer: () => void = () => undefined;
+    await openFeatureTeams({
+      signedInAs: editor,
+      answers: {
+        "GET /api/feature-teams": () => Response.json({ teams: shown }),
+        "POST /api/feature-teams": () =>
+          new Promise<Response>((resolve) => {
+            answer = () => {
+              shown = [
+                ...teams,
+                featureTeam({ id: beacon, name: "Fictional Beacon" }),
+              ];
+              resolve(Response.json({ id: beacon, changeSetId: changeSet }));
+            };
+          }),
+      },
+    });
+    const menu = await screen.findByRole("button", { name: "Feature teams" });
+    await userEvent.click(menu);
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "New feature team" }),
+    );
+    const form = await screen.findByRole("region", {
+      name: "New feature team",
+    });
+    await userEvent.type(
+      within(form).getByRole("textbox", { name: "Name" }),
+      "Fictional Beacon",
+    );
+    await userEvent.click(within(form).getByRole("button", { name: "Add" }));
+
+    // When focus goes elsewhere before it is saved
+    menu.focus();
+    answer();
+
+    // Then its details open, leaving focus there
+    await screen.findByRole("heading", { name: "Fictional Beacon" });
+    await new Promise((waited) => setTimeout(waited, 50));
+    expect(document.activeElement).toBe(menu);
+  });
+
   it("adds a team, opening it, and undoes it with Cmd+Z", async () => {
     let shown = teams;
     const { fetch, history } = await openFeatureTeams({

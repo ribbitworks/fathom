@@ -16,6 +16,7 @@ import {
   selectSoon,
   wholeInItsFrame,
 } from "./focus.ts";
+import { frameMark, panelTitleOr } from "./panel-frame.ts";
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -542,6 +543,30 @@ describe("focusing once a control goes", () => {
     await settled();
 
     expect(document.activeElement).toBe(anew);
+  });
+
+  it("looks for the control drawn anew only in the panel it was in, while that is open", async () => {
+    // Given a panel's ⋯ with the same name as its row's
+    vi.useFakeTimers();
+    drawnButton();
+    const panel = document.createElement("section");
+    panel.setAttribute(frameMark, "");
+    const title = document.createElement("h2");
+    title.tabIndex = -1;
+    const asked = document.createElement("button");
+    asked.ariaLabel = "Actions for Fictional Row";
+    panel.append(title, asked);
+    document.body.append(panel);
+    asked.focus();
+    focusOnceGone(
+      focusOrigin(),
+      panelTitleOr(asked, () => null),
+    );
+
+    // When the panel's goes, Then focus stays in the panel
+    asked.remove();
+    await settled();
+    expect(document.activeElement).toBe(title);
   });
 
   it("leaves focus put elsewhere before the control goes", async () => {

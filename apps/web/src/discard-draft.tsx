@@ -29,7 +29,7 @@ import {
   discardRemoves,
 } from "./draft-marks.ts";
 import { notifySuccess } from "./notices.tsx";
-import { panelTitleOr } from "./side-panel.tsx";
+import { panelTitleOr } from "./panel-frame.ts";
 import { useSteady } from "./steady.ts";
 import { DiscardChangesModal } from "./unpublished.tsx";
 
@@ -49,8 +49,10 @@ export type AskDiscard = (
 ) => void;
 
 // Moves focus once the question about the discard just asked for is answered, rather than while it
-// is open, since it keeps focus until then: told whether the draft was discarded.
-export type AfterDiscardAsked = (move: (discarded: boolean) => void) => void;
+// is open, since it keeps focus until then: told whether the draft was discarded, and answering
+// whether it moved focus, which otherwise goes back where the discard was asked from.
+export type MoveAfterDiscard = (discarded: boolean) => boolean;
+export type AfterDiscardAsked = (move: MoveAfterDiscard) => void;
 
 const outsideProvider = (): never => {
   throw new Error("A discard is asked for outside DiscardDraftProvider");
@@ -119,7 +121,7 @@ interface Answering {
   asking: boolean;
   from: () => HTMLElement | undefined;
   instead: () => HTMLElement | null;
-  move?: (discarded: boolean) => void;
+  move?: MoveAfterDiscard;
 }
 
 const idle: Answering = {
@@ -135,6 +137,7 @@ export function DiscardDraftProvider({ children }: { children: ReactNode }) {
     const from = focusOrigin();
     const instead = panelTitleOr(from(), tableCellOrHeading);
     if (discardsPrivately(draft)) {
+      asked.current = { asking: false, from, instead };
       focusOnceGone(from, instead);
       discard();
       return;
@@ -144,15 +147,14 @@ export function DiscardDraftProvider({ children }: { children: ReactNode }) {
   };
   const after: AfterDiscardAsked = (move) => {
     if (asked.current.asking) asked.current.move = move;
-    else move(true);
+    else if (!move(true)) {
+      focusFoundSoon(asked.current.from, asked.current.instead);
+    }
   };
   const answered = (discarded: boolean) => {
     const { from, instead, move } = asked.current;
     asked.current = idle;
-    if (move !== undefined) {
-      move(discarded);
-      return;
-    }
+    if (move?.(discarded) === true) return;
     focusFoundSoon(from, instead);
     if (discarded) focusOnceGone(from, instead);
   };

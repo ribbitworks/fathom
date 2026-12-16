@@ -366,9 +366,9 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
                       discarded &&
                       (discardRemoves(ownDraft) ||
                         table.discardTakesRow === true);
-                    if (leaves || menuPlace(place).backToTable) {
-                      backToTable(leaves);
-                    } else focusSoon(panelMenuId(record.id));
+                    const moves = leaves || menuPlace(place).backToTable;
+                    if (moves) backToTable(leaves);
+                    return moves;
                   });
                 }}
               >

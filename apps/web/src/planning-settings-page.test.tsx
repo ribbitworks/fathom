@@ -702,7 +702,7 @@ describe("a draft of the settings", () => {
     ).toBeDefined();
   });
 
-  it("is discarded from a changed row's menu", async () => {
+  it("is discarded from a changed row's menu, with focus on the row's pencil", async () => {
     const fetch = draftServer(editor);
     await openSettings();
     await chooseInRowMenu("Discard draft…");
@@ -713,6 +713,11 @@ describe("a draft of the settings", () => {
           ([url, init]) => url === draftPath && init?.method === "DELETE",
         ),
       ).toBe(true);
+    });
+    await waitFor(() => {
+      expect(document.activeElement?.getAttribute("aria-label")).toMatch(
+        /^Change /,
+      );
     });
   });
 

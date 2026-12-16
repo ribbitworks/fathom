@@ -3,6 +3,7 @@
 // A feature team's details beside the org chart, and the form that adds one.
 
 import type { Refusal } from "./api.ts";
+import { useDetailsFocus } from "./details-focus.ts";
 import {
   capitalized,
   type Choice,
@@ -56,7 +57,7 @@ import { today } from "./today.ts";
 import { removingColour } from "./theme.ts";
 
 export const featureTeamPanelId = "feature-team-panel";
-export const featureTeamTitleId = "feature-team-panel-title";
+const titleId = "feature-team-panel-title";
 
 export const noFeatureTeamEdits: FeatureTeamEdits = {
   leads: false,
@@ -475,6 +476,7 @@ function TeamDetails({
   actions: FeatureTeamActions;
   onClose: () => void;
 }) {
+  useDetailsFocus(team.id, titleId);
   const { closeStale, editingOf, refuseSaved } = useRecordEditing<
     FeatureTeam,
     TeamChange
@@ -554,7 +556,7 @@ function TeamDetails({
   return (
     <SidePanelFrame
       id={featureTeamPanelId}
-      titleId={featureTeamTitleId}
+      titleId={titleId}
       title={shown.name}
       marked={(heading) => (
         <DraftedItem

@@ -51,6 +51,15 @@ function takeAsked(recordId: string): string | undefined {
 
 const markedAsked = "data-asked-focus";
 
+// The record whose details open next without taking focus.
+let unfocused: string | undefined;
+
+// Leaves focus where it is as a record's details open, such as once a record added is saved while
+// the person is elsewhere on the page.
+export function opensUnfocused(recordId: string): void {
+  unfocused = recordId;
+}
+
 // Puts focus on the element asked for as a record's details open, or are asked again while open,
 // else on its title as each record opens. A record being added that is then saved is still the
 // same record, so its saving moves nothing.
@@ -71,10 +80,12 @@ export function useDetailsFocus(recordId: string, titleId: string) {
       focusInViewSoon([at, titleId]);
     } else if (
       opened.current !== shown &&
-      !replaces(opened.current, recordId, titleId)
+      !replaces(opened.current, recordId, titleId) &&
+      unfocused !== recordId
     ) {
       focusSoon(titleId);
     }
+    unfocused = undefined;
     opened.current = shown;
   }, [recordId, titleId, wanted]);
 }

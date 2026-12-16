@@ -24,7 +24,6 @@ import {
   type FeatureTeamEdits,
   FeatureTeamPanel,
   featureTeamPanelId,
-  featureTeamTitleId,
   noFeatureTeamEdits,
 } from "./feature-team-panel.tsx";
 import { FeatureTeamsList } from "./feature-teams-list.tsx";
@@ -54,6 +53,7 @@ import {
   teamOf,
   treeOf,
 } from "./org-chart.ts";
+import { opensUnfocused } from "./details-focus.ts";
 import { focusSoon } from "./focus.ts";
 import { ModeSwitch, PageHeader, pageHeadingId } from "./page-header.tsx";
 import { personUpdate } from "./person-change.ts";
@@ -289,9 +289,12 @@ export function OrgChartPage({
   };
   // A team just added shows at once, asking nothing, since the note is left as it is.
   const teamActions = useFeatureTeamActions((id) => {
+    const form = document.getElementById(featureTeamPanelId);
+    const focused = document.activeElement;
+    if (focused !== document.body && form?.contains(focused) !== true)
+      opensUnfocused(id);
     setCreating(false);
     moveWithoutAsking({ ...search, person: undefined, featureTeam: id }, false);
-    focusSoon(featureTeamTitleId);
   }, views.opened);
   const openedTeam = teamsQuery.data?.teams.find(
     ({ id }) => id === search.featureTeam,

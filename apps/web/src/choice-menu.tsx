@@ -20,7 +20,7 @@ import {
   UnpublishedNote,
 } from "./draft-details.tsx";
 import { decidable, type DraftSelection, noDrafts } from "./drafts.ts";
-import { focusFoundSoon, focusOrigin, focusSoon } from "./focus.ts";
+import { focusSoon } from "./focus.ts";
 import {
   type ListDraftActions,
   publishing,
@@ -235,12 +235,11 @@ export function ChoiceMenu({
             {choiceOffer.discard && (
               <Menu.Item
                 onClick={act(() => {
-                  const from = focusOrigin();
                   draftActions.discard(on);
                   if (!canEdit || !discardRemoves(choiceDraft)) return;
                   afterDiscardAsked((discarded) => {
                     if (discarded) actions.selectBeside();
-                    else focusFoundSoon(from);
+                    return discarded;
                   });
                 })}
               >

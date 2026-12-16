@@ -40,8 +40,9 @@ export function TeamNameEditor({
   const [typed, setTyped] = useState(name ?? "");
   const button = useRef<HTMLButtonElement>(null);
   const form = useRef<HTMLFormElement>(null);
-  // Closes it with focus back on the team's name, unless focus has gone elsewhere meanwhile.
+  // Closes it with focus back on the team's name, unless the person has gone elsewhere meanwhile.
   const close = () => {
+    if (!opened) return;
     const focused = document.activeElement;
     setOpened(false);
     if (focused === document.body || form.current?.contains(focused) === true)

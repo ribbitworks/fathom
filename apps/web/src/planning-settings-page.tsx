@@ -3,7 +3,12 @@
 // The Planning settings page, for those who see configuration: the working time effort is converted
 // with, the working week and the defaults forecasts start from.
 
-import { discardAsking, useAskDiscard } from "./discard-draft.tsx";
+import { focusSoon } from "./focus.ts";
+import {
+  discardAsking,
+  useAfterDiscardAsked,
+  useAskDiscard,
+} from "./discard-draft.tsx";
 import {
   type Asking,
   type DecidedKind,
@@ -207,6 +212,7 @@ export function PlanningSettingsPage({
   const [decision, setDecision] = useState<Decision>();
   const [deciding, setDeciding] = useState(false);
   const askDiscard = useAskDiscard();
+  const afterDiscardAsked = useAfterDiscardAsked();
   const { save, undoable, done } = useSaving<PlanningSettingsShown>({
     queryKey: planningSettingsQuery.queryKey,
     removed: "Fathom could not find the planning settings. Reload the page.",
@@ -344,14 +350,27 @@ export function PlanningSettingsPage({
   };
   // A changed row's menu, for the draft of the settings as a whole, so it names every change the
   // draft makes, since approving it from any changed row approves them all.
-  const draftMenu = (drafted: RecordDraft | undefined) =>
+  // Once discarded, focus goes to the pencil of the row it was on.
+  const draftMenu = (
+    drafted: RecordDraft | undefined,
+    column: Pick<DetailColumn, "key">,
+  ) =>
     drafted !== undefined &&
     show !== "live" && (
       <RecordMenu
         title="Planning settings"
         node={node}
         canEditDraft={canEdit}
-        actions={actions}
+        actions={{
+          ...actions,
+          discard: () => {
+            actions.discard(ref);
+            afterDiscardAsked((discarded) => {
+              if (discarded) focusSoon(changeId(column));
+              return discarded;
+            });
+          },
+        }}
         lines={draftLines(
           drafted,
           configDraftFields(...settingsDraftWords(drafted, original)),
@@ -380,7 +399,7 @@ export function PlanningSettingsPage({
     asPercent: boolean,
   ) => {
     const drafted = draftOf(key);
-    const menu = draftMenu(drafted);
+    const menu = draftMenu(drafted, column);
     // The key is one of the typed settings.
     // eslint-disable-next-line security/detect-object-injection
     const value = current[key];
@@ -418,7 +437,7 @@ export function PlanningSettingsPage({
         value={words(current)}
         changed={drafted && changedOf(key, words)}
         editing={rowEditing}
-        action={draftMenu(drafted)}
+        action={draftMenu(drafted, column)}
       />
     );
   };
