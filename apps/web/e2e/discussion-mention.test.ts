@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI test of mentioning someone in a record's discussion: the @ list drawn over the side panels,
-// narrowed as a name is typed, and the mention posted, shown by the account's name.
+// narrowed as a name is typed, and the mention posted, shown by the account's name; and the list
+// kept under the @ in a short window, scrolling to the account the arrow keys move to.
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
@@ -42,5 +43,41 @@ test("lists the readers over the panels on @, and posts the one picked as a ment
   await discussion.getByRole("button", { name: "Post" }).click();
   await expect(discussion.getByRole("listitem").last()).toContainText(
     "@Feature Lead can you look?",
+  );
+});
+
+test("keeps the list under the @ with little room there, scrolling to the account moved to", async ({
+  page,
+}) => {
+  // Given a message being written at the foot of a short window
+  await page.setViewportSize({ width: 1440, height: 800 });
+  const discussion = await openFeatureDiscussion(page, "Mobile Approvals");
+  await discussion.getByRole("button", { name: "Add message" }).click();
+
+  // When @ is typed, and the up arrow moves to the last account
+  await page.keyboard.type("@");
+  const options = page
+    .getByRole("listbox", { name: "Accounts" })
+    .getByRole("option");
+  await expect(options.first()).toBeInViewport({ ratio: 1 });
+  await expect(options.last()).not.toBeInViewport();
+  await page.keyboard.press("ArrowUp");
+
+  // Then the last is scrolled to whole, and the editor's tabs above aren't covered
+  await expect(options.last()).toBeInViewport({ ratio: 1 });
+  await discussion
+    .getByText("Markdown", { exact: true })
+    .click({ trial: true });
+
+  // And with the pointer resting on one account, only the one the keys move to is shaded
+  await options.last().hover();
+  await page.keyboard.press("ArrowUp");
+  await expect(options.last()).toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0)",
+  );
+  await expect(options.nth(-2)).not.toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0)",
   );
 });

@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 ---
 
 # Entering and Saving Data
@@ -24,9 +24,13 @@ Part of [UI Conventions](../ui-conventions.md): fields, choices, entering data f
   - **Drawn by:** `ChoicePicker` and `OptionWords` in `apps/web/src/choice-picker.tsx`, with the choices found by `matchingOptions` in `apps/web/src/matching-options.ts`.
   - **Example:** On the Org chart, choose Feature teams, open Search's details and change its Lead: under each person's name are their position and the name of the team they're on, or whom they report to where it has none, such as Engineering Manager, reports to Mateo Quintero Reynoso under Max Munk.
 - **Highlighting:** In every picker, nothing is highlighted while nothing is typed, including once the search is emptied, until an arrow key moves to an option or the pointer points at one, so Enter finishes and keeps the value. Once something is typed, the first match is highlighted, so Enter or Tab picks it.
+  - **The @ and # lists:** One option is shaded at a time, the one last pointed at or moved to. The arrow keys scroll the list to it.
   - **A refused choice:** Shown again in the box, it is highlighted itself, never another choice whose name holds its words; where it may no longer be picked, nothing is. So Enter and Tab keep it.
   - **Drawn by:** `ChoicePicker` in `apps/web/src/choice-picker.tsx`, and `SuggestionList` in `apps/web/src/suggestion-list.tsx`.
   - **Example:** On People, open a person's Reports to cell, type `Max`, then delete it: nothing is highlighted, and Enter closes the list, keeping whom they report to.
+- **Where the @ and # lists open:** Under what is typed, shortened to the room there and scrolling, so the messages and the editor's controls above stay in view. They open above only where fewer than two options fit below.
+  - **Drawn by:** `suggestionPlace` in `apps/web/src/suggestion-place.ts`, given to both lists.
+  - **Example:** In Offline Sync's discussion, select Add message and type @: the accounts list under the @.
 - **Mentioning:** Typing @ in a message, or a full-width ＠, lists up to 10 accounts that read its discussion, never the writer's own, by name with the role under it, narrowed to those with a word in their name starting with what follows the @. An @ straight after a letter or digit, as in an email address, lists none. Picking one puts the mention in the message, followed by a space, and Enter or Tab pressed before the list comes picks its first account. Esc closes the list and keeps what was typed. Where no account matches, the list says No matches, and where the accounts can't be listed, Accounts couldn't be listed.
   - **Drawn by:** `mentionExtension` in `apps/web/src/mention-picker.tsx`, its list by `suggestionList` in `apps/web/src/suggestion-list.tsx`, added to the writer by `useNoteWriter` in `apps/web/src/note-writer.tsx` when given a discussion.
   - **Example:** In Offline Sync's discussion, type @ in a new message, then `Tea`: Team Member is highlighted, and Enter mentions them.

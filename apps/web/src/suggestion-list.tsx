@@ -11,6 +11,7 @@ import type {
 } from "@tiptap/suggestion";
 import type { ReactNode } from "react";
 import comboboxClasses from "./combobox.module.css";
+import { wholeInView } from "./focus.ts";
 import classes from "./suggestion-list.module.css";
 
 // What a list offers, and how each of its options is drawn and picked.
@@ -78,8 +79,9 @@ function SuggestionList<Item>({
               aria-selected={index === highlighted}
               data-combobox-selected={index === highlighted || undefined}
               className={[comboboxClasses.option, classes.option].join(" ")}
-              onPointerEnter={() => {
-                onPoint(index);
+              // Only as the pointer moves, not as the list opens or scrolls under it.
+              onPointerMove={() => {
+                if (index !== highlighted) onPoint(index);
               }}
               // Keeps the cursor in the words as the option is picked.
               onMouseDown={(event) => {
@@ -191,6 +193,7 @@ export function suggestionList<Item, Picked>(
           const from = highlighted ?? (step > 0 ? -1 : items.length);
           highlighted = (from + step + items.length) % items.length;
           draw();
+          wholeInView(document.getElementById(optionId(id, highlighted)));
           return true;
         }
         if (event.key !== "Enter" && event.key !== "Tab") return false;

@@ -431,7 +431,8 @@ function NewPageSteps({
                     {asked.length > 0 && (
                       <Table.Td>
                         {column.linkedTable !== undefined && (
-                          <Stack gap={6}>
+                          // Clear of the list open under the box, which starts 8px below it.
+                          <Stack gap="xs">
                             <Select
                               {...wholeList}
                               aria-label="Table"

@@ -27,7 +27,6 @@ import { Icon } from "./icons.tsx";
 import {
   chartKeyOf,
   type ChartPerson,
-  findFieldId,
   fitOptions,
   livePosition,
   nothingFound,
@@ -109,7 +108,6 @@ export function ChartControls({
     <Group justify="space-between" gap="sm">
       <Group gap="xs">
         <Select
-          id={findFieldId}
           aria-label="Search people and teams"
           placeholder="Search"
           leftSection={<Icon name="search" />}

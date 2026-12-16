@@ -25,6 +25,7 @@ import {
   type Offering,
   suggestionList,
 } from "./suggestion-list.tsx";
+import { suggestionPlace } from "./suggestion-place.ts";
 
 const records: Offering<RecordToLink, RecordToLink> = {
   name: "Records",
@@ -123,6 +124,7 @@ export const recordKeysExtension = (
               return [];
             }
           },
+          ...suggestionPlace,
           render: suggestionList(records, listing),
           command: ({ editor, range, props }) => {
             insertPicked(editor, range, (marks) => ({

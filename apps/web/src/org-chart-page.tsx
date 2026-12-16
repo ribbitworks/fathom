@@ -46,7 +46,6 @@ import {
   drawsSameChart,
   hiresRemoved,
   leadOf,
-  findFieldId,
   type OrgTree,
   orgChartQuery,
   orgChartQueryOn,
@@ -55,7 +54,7 @@ import {
   treeOf,
 } from "./org-chart.ts";
 import { focusSoon } from "./focus.ts";
-import { ModeSwitch, PageHeader } from "./page-header.tsx";
+import { ModeSwitch, PageHeader, pageHeadingId } from "./page-header.tsx";
 import { personUpdate } from "./person-change.ts";
 import {
   usePersonDiscussion,
@@ -512,12 +511,12 @@ export function OrgChartPage({
                                 ([, shown]) => shown.toLowerCase() === open,
                               )?.[0];
                               go({ ...search, open: undefined }, false);
-                              // A person whose card is not drawn leaves focus on finding them.
+                              // A person whose card is not drawn leaves focus on the heading.
                               focusSoon(
                                 ...(card === undefined
                                   ? []
                                   : [cardLinkId(card)]),
-                                findFieldId,
+                                pageHeadingId,
                               );
                             }}
                           />

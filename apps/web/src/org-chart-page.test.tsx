@@ -285,6 +285,26 @@ describe("the org chart", () => {
     expect(card("Uma Fictional").querySelector("[data-found]")).not.toBeNull();
   });
 
+  it("puts focus on the page's heading once details of someone with no card are closed", async () => {
+    // Given the chart opened at an address naming someone it doesn't draw
+    await openChart(
+      () => chartJson({ people: [person("a", "Avery Fictional", null)] }),
+      false,
+      "/org-chart?open=FX-p4",
+    );
+    await screen.findByRole("button", { name: "Close details" });
+
+    // When their details are closed
+    await userEvent.keyboard("{Escape}");
+
+    // Then focus is on the heading
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        screen.getByRole("heading", { name: "Org chart" }),
+      );
+    });
+  });
+
   it("keeps the person whose details are opened centred as the chart's width changes, until the chart is moved", async () => {
     const { transform, resize } = await openWatchedChart();
     resize(800);

@@ -68,8 +68,6 @@ export const fitOptions = { maxZoom: 1 };
 // The card of a person's Live copy, drawn under their live manager while a draft moves them.
 export const liveCopyId = (id: string) => `${id} live`;
 
-export const findFieldId = "org-chart-find";
-
 export const cardWidth = 240;
 export const cardHeight = 104;
 // A card whose position or team's name is drafted shows the live one, if any, under the drafted

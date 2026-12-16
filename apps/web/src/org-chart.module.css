@@ -29,13 +29,14 @@
   box-shadow: var(--mantine-shadow-xs);
 }
 
-/* A card on a team with a colour is topped with it. The band stands up into the gap above the
-   card rather than inside it, so the text sits where it does on a card with no band. */
-.card:focus-visible {
+.card:focus-visible,
+.link:focus-visible {
   outline: 2px solid var(--mantine-primary-color-filled);
   outline-offset: 2px;
 }
 
+/* A card on a team with a colour is topped with it. The band stands up into the gap above the
+   card rather than inside it, so the text sits where it does on a card with no band. */
 .card[data-coloured] {
   position: relative;
   border-top-left-radius: 0;
@@ -83,14 +84,18 @@
 }
 
 /* The copy of a person drafted to another manager, under the one they report to now: light green,
-   dimmed, and drawn with a dashed edge, as a moved choice's live place is, and faded further, with
-   its band, so it reads as a trace of where the person was rather than a card of its own. */
+   dimmed, and drawn with a dashed edge, as a moved choice's live place is, its band faded, so it
+   reads as a trace of where the person was rather than a card of its own. Its words are dimmed
+   only, so they still read as small text must. */
 .liveCopy {
   border-style: dashed;
   background: var(--mantine-color-green-0);
   box-shadow: none;
   color: var(--mantine-color-dimmed);
-  opacity: 0.7;
+}
+
+.liveCopy[data-coloured]::before {
+  opacity: 0.5;
 }
 
 :global([data-mantine-color-scheme="dark"]) .liveCopy {
@@ -135,6 +140,8 @@
 
 .madeId {
   flex: none;
+  /* Its italic's last letter leans past its width, where the name is cut short. */
+  padding-right: 0.15em;
   white-space: nowrap;
 }
 
