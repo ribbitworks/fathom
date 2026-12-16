@@ -3,7 +3,7 @@
 // Access control tests that the submitted draft beneath a reader's own private change tells them what
 // it tells someone in the same role with no change of their own, and nothing more.
 
-import { fields } from "@fathom/db";
+import { accessHistory, fields } from "@fathom/db";
 import type {
   Hires,
   OrgChart,
@@ -13,6 +13,7 @@ import type {
   ProjectPlan,
   Timeline,
 } from "@fathom/shared";
+import { and, eq, like } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -518,6 +519,63 @@ describe("a reader's own change over a submitted draft they aren't told all of",
     expect(JSON.stringify(draft)).not.toContain(joining);
     await send(own, "POST", "/api/unpublished/discard");
   });
+});
+
+describe("a save over a plan only the submitted draft beneath it holds", () => {
+  it.each([
+    [
+      "manager",
+      () => ({ managerId: manager, managerFrom: later }),
+      () => ({ managerId: alsoManager }),
+      "comingFrom",
+      "reorganizations-viewed",
+    ],
+    [
+      "Position",
+      () => ({ positionId: otherTestPosition, positionFrom: later }),
+      () => ({ positionId: otherTestPosition }),
+      "comingPositionFrom",
+      "planned-values-viewed",
+    ],
+  ])(
+    "records the view of a later %s, and no other",
+    async (_plan, theirs, mine, day, view) => {
+      // Given a plan submitted for a later day, and someone new in a role that sees it
+      const id = await kinds.person.added();
+      await kinds.person.change(alice, id, theirs());
+      await publish(alice);
+      const own = await user([...new Set(roles["no start and end dates"])]);
+
+      // When they make their own change of the same detail, answered with that person's row alone
+      const { rows } = await saved<{ rows: Record<string, Person[]> }>(
+        own,
+        "PATCH",
+        `/api/people/${id}`,
+        mine(),
+      );
+
+      // Then only the submitted draft in the answer holds the plan
+      const answered = Object.values(rows)
+        .flat()
+        .find((one) => one.id === id);
+      expect(answered).not.toHaveProperty(day);
+      expect(answered?.draft?.live).not.toHaveProperty(day, later);
+      expect(answered?.draft?.shared?.fields).toHaveProperty(day, later);
+
+      // And the access history records that they viewed it
+      const recorded = await test.connection
+        .select({ action: accessHistory.action })
+        .from(accessHistory)
+        .where(
+          and(
+            eq(accessHistory.actorId, own.id),
+            like(accessHistory.action, "%-viewed"),
+          ),
+        );
+      expect(recorded).toEqual([{ action: view }]);
+      await send(own, "POST", "/api/unpublished/discard");
+    },
+  );
 });
 
 describe.each(cases)("%s in a %s's submitted draft", (...each) => {
