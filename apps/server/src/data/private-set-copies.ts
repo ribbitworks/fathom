@@ -12,7 +12,7 @@ import {
 import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { type StoredChange, type Transaction } from "./changes.ts";
 import { storedKind } from "./change-set-kinds.ts";
-import { openChangeSets } from "./draft-makers.ts";
+import { openChangeSets } from "./open-sets.ts";
 import { madeInOrder, notGivenUp } from "./history-order.ts";
 import { changeKey } from "./unpublished-uses.ts";
 import { type Row } from "./private-versions.ts";

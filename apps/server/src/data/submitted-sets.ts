@@ -10,13 +10,18 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { type Actor } from "../access.ts";
 import { makerKinds } from "./change-set-kinds.ts";
 import { type StoredChange, type Transaction } from "./changes.ts";
-import { openChangeSets, stillHeld, stillToSubmit } from "./draft-makers.ts";
+import { openChangeSets, stillHeld, stillToSubmit } from "./open-sets.ts";
 import { madeInOrder, wasGivenUp } from "./history-order.ts";
 import { recordsMadeWith } from "./lists-made-with.ts";
+import { rejectedField } from "./draft-records.ts";
 import { copyPart, type PartedSet } from "./private-set-copies.ts";
 import { type Row, type Versions } from "./private-versions.ts";
 import { takingBack } from "./private-withdrawals.ts";
-import { type Effect, partsOf, takenBackAmong } from "./taken-back-rules.ts";
+import {
+  partsOf,
+  type Submission,
+  takenBackAmong,
+} from "./taken-back-rules.ts";
 import { reversed } from "./undo-records.ts";
 import { changeKey } from "./unpublished-uses.ts";
 
@@ -49,23 +54,19 @@ const readHoldingSets = (transaction: Transaction, userId: string) =>
     )
     .orderBy(...madeInOrder);
 
-// What submitting a user's private change, as the versions given make it, does to a field for
-// everyone, worked out once for each private change asked about.
-function effectsOf(actor: Actor, versions: Versions) {
-  const found = new Map<Row, ReadonlyMap<string, Effect>>();
-  return (row: Row, field: string): Effect | undefined => {
-    const effects =
-      found.get(row) ??
-      new Map(
-        reversed(takingBack(versions, row, actor.dataClasses)).map(
-          ({ field, oldValue, newValue, tier, peopleDays = null }) => [
-            field,
-            { oldValue, newValue, tier, peopleDays },
-          ],
-        ),
-      );
-    found.set(row, effects);
-    return effects.get(field);
+// What submitting a user's private change, as the versions given make it, does for everyone.
+function submissionOf(actor: Actor, versions: Versions, row: Row): Submission {
+  const submitting = reversed(takingBack(versions, row, actor.dataClasses));
+  return {
+    removes: submitting.some(({ action }) => action === "deleted"),
+    effects: new Map(
+      submitting.map(
+        ({ field, oldValue, newValue, tier, peopleDays = null }) => [
+          field,
+          { oldValue, newValue, tier, peopleDays },
+        ],
+      ),
+    ),
   };
 }
 
@@ -91,17 +92,24 @@ export async function partSubmitted(
       .map(({ change }) => change.changeSetId),
   );
   const closing = read.filter(({ change }) => !waiting.has(change.changeSetId));
+  const changed = new Set(closing.map(({ change }) => changeKey(change)));
   const taken = takenBackAmong(
     closing.map(({ change, kind, undoes, held, givenUp }) => ({
       ...change,
       undoes,
       held,
       givenUp,
-      noValue: recordsMadeWith(change),
+      noValue: recordsMadeWith(change) || change.field === rejectedField,
       discards: endsDraft({ kind, keepsDraft: change.keepsDraft }, makerKinds),
     })),
-    new Map(submitted.rows.map((row) => [changeKey(row), row])),
-    effectsOf(actor, submitted.versions),
+    new Map(
+      submitted.rows
+        .filter((row) => changed.has(changeKey(row)))
+        .map((row) => [
+          changeKey(row),
+          submissionOf(actor, submitted.versions, row),
+        ]),
+    ),
   );
   const sets = new Map<string, { set: PartedSet; saved: StoredChange[] }>();
   for (const { change, kind, roleId, undoes } of closing) {

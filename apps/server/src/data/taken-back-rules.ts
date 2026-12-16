@@ -3,7 +3,12 @@
 // Which of a user's private changes they took back before submitting, so nobody else ever sees them,
 // from facts the history read gives. Pure.
 
-import { type Change, stableJson, type StoredChange } from "./changes.ts";
+import {
+  type Change,
+  sameValue,
+  stableJson,
+  type StoredChange,
+} from "./changes.ts";
 import { changeKey } from "./unpublished-uses.ts";
 
 // A private change in a change set whose records are being submitted.
@@ -18,6 +23,7 @@ export interface SubmittedChange {
   field: string;
   oldValue: unknown;
   newValue: unknown;
+  tier: string;
   // Whether it is to the record's draft; one saved live with it stands whatever became of the draft.
   draft: boolean;
   // Whether the user's private change to the record holds it, having begun no later than it.
@@ -26,6 +32,8 @@ export interface SubmittedChange {
   givenUp: boolean;
   // Whether it discards the record's submitted draft, and with it every private change before it.
   discards: boolean;
+  // Whether, in a discard, it took back the user's own private change, not the submitted draft.
+  takesBackOwn: boolean;
   // Whether it records something of the record other than a value of its draft, so it stands with it.
   noValue: boolean;
 }
@@ -35,6 +43,12 @@ export type Effect = Pick<
   StoredChange,
   "oldValue" | "newValue" | "tier" | "peopleDays"
 >;
+
+// What submitting a record does: whether it removes it, and what it does to each field it changes.
+export interface Submission {
+  removes: boolean;
+  effects: ReadonlyMap<string, Effect>;
+}
 
 // What stands of a record or field: the changes as made, and those to record again as the effect
 // given, since as made they would show others a value taken back.
@@ -83,6 +97,27 @@ function withoutReturns(made: readonly SubmittedChange[]): SubmittedChange[] {
 const standingAsMade = (made: readonly SubmittedChange[]): SubmittedChange[] =>
   withoutReturns(withoutUndone(made).filter(({ givenUp }) => !givenUp));
 
+// Whether the changes that stand may be shown as made: each starts where the one before ended, the
+// first from no value only the user's private changes gave, and they end at the value submitted. A
+// value submitting merged with what the user doesn't see matches no change, so any end will do.
+function showsAsMade(
+  standing: readonly SubmittedChange[],
+  made: readonly SubmittedChange[],
+  { oldValue, newValue }: Effect,
+): boolean {
+  const gave = (value: unknown, changes: readonly SubmittedChange[]) =>
+    changes.some((change) => sameValue(change.newValue, value));
+  const [first, ...others] = standing;
+  return (
+    first !== undefined &&
+    (sameValue(first.oldValue, oldValue) || !gave(first.oldValue, made)) &&
+    others.every((change, place) =>
+      gave(change.oldValue, standing.slice(place, place + 1)),
+    ) &&
+    (gave(newValue, standing.slice(-1)) || !gave(newValue, made))
+  );
+}
+
 // What stands of the changes to one field, given what submitting does to it. Someone else may have
 // changed the field meanwhile, so a user back where they started may still change it for everyone,
 // and one who took theirs value for value may not. A change given back is recorded after those made
@@ -92,37 +127,62 @@ function standingInField(
   effect: Effect | undefined,
 ): Standing {
   if (effect === undefined) return { asMade: [], restated: [] };
-  const submitted = stableJson(effect.newValue);
-  const submits = ({ newValue }: SubmittedChange) =>
-    stableJson(newValue) === submitted;
   const standing = standingAsMade(made);
-  if (standing.slice(-1).some(submits)) {
+  if (showsAsMade(standing, made, effect))
     return { asMade: standing, restated: [] };
-  }
   // The last that gave the value submitted, or else the last.
-  const last = made.slice(made.findLastIndex(submits)).slice(0, 1);
+  const last = made
+    .slice(
+      made.findLastIndex(({ newValue }) =>
+        sameValue(newValue, effect.newValue),
+      ),
+    )
+    .slice(0, 1);
   return { asMade: [], restated: last.map(({ id }) => [id, effect]) };
 }
 
-// A record's changes since its submitted draft was last discarded, if it was.
-interface RecordChanges<Submitted> {
-  going: Submitted;
-  discarded: boolean;
+// A record's changes since its submitted draft was last discarded, if it was, with that discard's
+// changes to the draft, by field.
+interface RecordChanges {
+  submission: Submission;
+  discarded: Map<string, SubmittedChange>;
   made: SubmittedChange[];
 }
 
-// What stands of the changes to one record. Removing it leaves only its removal, as no value it held
-// is submitted. After a discard of the submitted draft, what stands is what was made since, as
-// submitting it changes the record from the discard on, not from the draft discarded.
-function standingInRecord<Submitted>(
-  { going, discarded, made }: RecordChanges<Submitted>,
-  effectOn: (submitted: Submitted, field: string) => Effect | undefined,
-): Standing[] {
-  const kept = made.filter(({ givenUp }) => !givenUp);
-  const removal = kept.slice(
-    kept.findLastIndex(({ action }) => action !== "deleted") + 1,
-  );
-  if (removal.length > 0) return [{ asMade: removal, restated: [] }];
+// What submitting does to a field from a discard of the submitted draft on, which others see first.
+function effectSince(
+  discard: SubmittedChange | undefined,
+  effect: Effect | undefined,
+): Effect | undefined {
+  if (discard === undefined) return effect;
+  const since = {
+    oldValue: discard.newValue,
+    newValue: effect === undefined ? discard.oldValue : effect.newValue,
+    tier: effect?.tier ?? discard.tier,
+    peopleDays: effect?.peopleDays ?? null,
+  };
+  return sameValue(since.oldValue, since.newValue) ? undefined : since;
+}
+
+// What stands of the changes to one record. Removing it leaves only its last removal, as no value it
+// held is submitted.
+function standingInRecord({
+  submission,
+  discarded,
+  made,
+}: RecordChanges): Standing[] {
+  if (submission.removes) {
+    const removals = made.filter(
+      ({ action, givenUp }) => action === "deleted" && !givenUp,
+    );
+    const last = removals.at(-1)?.changeSetId;
+    return [
+      {
+        asMade: removals.filter(({ changeSetId }) => changeSetId === last),
+        restated: [],
+      },
+    ];
+  }
   const byField = new Map<string, SubmittedChange[]>();
   for (const change of made) {
     const ofField = byField.get(change.field) ?? [];
@@ -130,9 +190,12 @@ function standingInRecord<Submitted>(
     byField.set(change.field, ofField);
   }
   return [...byField].map(([field, ofField]) =>
-    discarded || ofField.every(({ noValue }) => noValue)
+    ofField.every(({ noValue }) => noValue)
       ? { asMade: standingAsMade(ofField), restated: [] }
-      : standingInField(ofField, effectOn(going, field)),
+      : standingInField(
+          ofField,
+          effectSince(discarded.get(field), submission.effects.get(field)),
+        ),
   );
 }
 
@@ -142,36 +205,34 @@ export interface TakenBack {
   restated: ReadonlyMap<number, Effect>;
 }
 
-// What the user took back of the changes given, in the order made, where submitted holds what is
-// submitted now, by record, and effectOn says what that does to a field for everyone, if anything. A
-// value replaced by another before submitting isn't taken back.
-export function takenBackAmong<Submitted extends object>(
+// What the user took back of the changes given, in the order made, where submissions says what
+// submitting each record submitted now does. A value replaced by another before submitting isn't
+// taken back.
+export function takenBackAmong(
   made: readonly SubmittedChange[],
-  submitted: ReadonlyMap<string, Submitted>,
-  effectOn: (submitted: Submitted, field: string) => Effect | undefined,
+  submissions: ReadonlyMap<string, Submission>,
 ): TakenBack {
   const taken = new Set(made.filter(({ draft }) => draft).map(({ id }) => id));
-  const records = new Map<string, RecordChanges<Submitted>>();
+  const records = new Map<string, RecordChanges>();
   for (const change of made) {
     const record = changeKey(change);
-    const going = submitted.get(record);
-    if (!change.draft || !change.held || !going) continue;
-    if (change.discards && !change.givenUp) {
-      taken.delete(change.id);
-      records.set(record, { going, discarded: true, made: [] });
-      continue;
-    }
+    const submission = submissions.get(record);
+    if (!change.draft || !change.held || !submission) continue;
     const ofRecord = records.get(record) ?? {
-      going,
-      discarded: false,
+      submission,
+      discarded: new Map<string, SubmittedChange>(),
       made: [],
     };
-    ofRecord.made.push(change);
     records.set(record, ofRecord);
+    if (change.discards && !change.givenUp) {
+      taken.delete(change.id);
+      ofRecord.made = [];
+      if (!change.takesBackOwn) ofRecord.discarded.set(change.field, change);
+      continue;
+    }
+    ofRecord.made.push(change);
   }
-  const standing = [...records.values()].flatMap((ofRecord) =>
-    standingInRecord(ofRecord, effectOn),
-  );
+  const standing = [...records.values()].flatMap(standingInRecord);
   const restated = new Map(standing.flatMap((each) => each.restated));
   for (const { id } of standing.flatMap(({ asMade }) => asMade)) {
     taken.delete(id);
