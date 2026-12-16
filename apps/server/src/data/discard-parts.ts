@@ -25,6 +25,7 @@ export interface DiscardChange {
   field: string;
   oldValue: unknown;
   newValue: unknown;
+  takesBackOwn?: boolean;
   peopleDays?: PeopleDays | null;
 }
 
@@ -80,11 +81,12 @@ const holdsField = (
 // drafts under them, by record, just before it. A change taking back the maker's own is marked so;
 // where the submitted draft also held the field, another change keeps the value it held, which the
 // maker's own hid, so undoing the discard can put both back, unless the discard leaves that value.
+// A change already marked is as given.
 export function withOwnMarked<Change extends DiscardChange>(
   made: readonly Change[],
   own: readonly OwnChange[],
   submitted: ReadonlyMap<string, SubmittedDraft>,
-): (Change & { takesBackOwn?: true })[] {
+): (Change & { takesBackOwn?: boolean })[] {
   const owned = new Map(
     own.map((change) => {
       const under = submitted.get(discardRecordKey(change));
@@ -94,7 +96,7 @@ export function withOwnMarked<Change extends DiscardChange>(
   );
   return made.flatMap((change) => {
     const found = owned.get(discardRecordKey(change));
-    if (found === undefined) return [change];
+    if (found === undefined || change.takesBackOwn === true) return [change];
     const { isOwn, under } = found;
     if (!isOwn(change.field)) {
       // Their own change of the day alone hid the day of the lead it left.
@@ -175,24 +177,35 @@ export function daysHidden<Change extends DiscardChange & { tier: string }>(
 
 // What undoing a discard puts back: for everyone, at once, the submitted draft it took away, and
 // as the undoer's private change, what was their own. Their own goes over the submitted draft put
-// back, so where that draft adds the record it changes it rather than adding it again.
+// back, so where that draft adds the record it changes it rather than adding it again, and a value
+// they had set back to what the discard left changes from the one put back.
 export function undoneParts<
-  Change extends Pick<DiscardChange, "recordType" | "recordId"> & {
+  Change extends Omit<DiscardChange, "action" | "takesBackOwn"> & {
     action: string;
     takesBackOwn: boolean;
   },
 >(changes: readonly Change[]): { submitted: Change[]; own: Change[] } {
   const submitted = changes.filter((change) => !change.takesBackOwn);
   const putBack = new Set(submitted.map(discardRecordKey));
+  const valuePutBack = (change: Change) =>
+    submitted.find(
+      (one) =>
+        one.field === change.field &&
+        discardRecordKey(one) === discardRecordKey(change),
+    ) ?? change;
   return {
     submitted,
     own: changes
       .filter((change) => change.takesBackOwn)
-      .map((change) =>
-        change.action === "deleted" && putBack.has(discardRecordKey(change))
-          ? { ...change, action: "changed" }
-          : change,
-      ),
+      .map((change) => ({
+        ...change,
+        ...(change.action === "deleted" && putBack.has(discardRecordKey(change))
+          ? { action: "changed" }
+          : {}),
+        ...(same(change.oldValue, change.newValue)
+          ? { newValue: valuePutBack(change).oldValue }
+          : {}),
+      })),
   };
 }
 

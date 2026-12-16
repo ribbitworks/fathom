@@ -27,7 +27,13 @@ import { columnsWithAdded } from "./added-columns.ts";
 import { firstOfferedOrRefused } from "./built-in-lists.ts";
 import { valueField, recordedValues } from "./values.ts";
 import { type Change, recordChanges, type Transaction } from "./changes.ts";
-import { addDrafts, lockDrafts, reopened, writeDraft } from "./drafts.ts";
+import {
+  addDrafts,
+  lockDrafts,
+  reopened,
+  withoutOwnFields,
+  writeDraft,
+} from "./drafts.ts";
 import { othersGivenBackIn } from "./discard-give-back.ts";
 import {
   actionTo,
@@ -391,17 +397,37 @@ export async function draftReportsMoved(
 }
 
 // Puts the fields named of a hire's draft back as they are live, keeping the rest of the draft, as
-// taking a fill back out of it does, and returns the changes made, for the caller to record.
+// taking a fill back out of it does, and returns the changes made, for the caller to record. A fill
+// never submitted is only the user's own, so what others have submitted stays.
 export async function draftHireAsLive(
   transaction: Transaction,
   actor: Actor,
   id: string,
   fields: readonly string[],
+  isSubmitted: boolean,
 ): Promise<Change[]> {
   requireHiringEdit(actor);
   const { before, draft, hire } = await lockDraftedHire(transaction, actor, id);
   // A fill is taken out only of hires it changes, which it never removes.
   const now = hire as Recorded;
+  const tierOf = await readHireTier(transaction);
+  if (!isSubmitted) {
+    const { record, hasOthers } = await withoutOwnFields(
+      transaction,
+      actor.user.id,
+      recordType,
+      id,
+      before as Recorded,
+      fields,
+    );
+    const own = asDraft(hireChanges(id, "changed", now, record, tierOf));
+    requireHireEdits(actor, own);
+    return own.map((change) => ({
+      ...change,
+      keepsDraft: hasOthers,
+      takesBackOwn: true,
+    }));
+  }
   const after = tidy({
     ...now,
     ...Object.fromEntries(
@@ -410,7 +436,6 @@ export async function draftHireAsLive(
       fields.map((field) => [field, before?.[field] ?? null]),
     ),
   });
-  const tierOf = await readHireTier(transaction);
   const made = [
     ...asDraft(hireChanges(id, "changed", now, after, tierOf)),
     ...clearedRejection(id, rejectionTier(tierOf), before, draft, recordType),

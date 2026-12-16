@@ -52,7 +52,15 @@ import {
   leadDayFields,
   nextTeamDraft,
 } from "./feature-team-rules.ts";
-import { askedOfToday, datedPart, peopleDaysOf } from "./feature-team-later.ts";
+import {
+  askedOfToday,
+  datedPart,
+  movesLeadToday,
+  overLaterLead,
+  peopleDaysOf,
+  takeOutLead,
+  writeTeamDraft,
+} from "./feature-team-later.ts";
 import {
   draftHoldsNotStarted,
   featureTeamTier,
@@ -86,15 +94,33 @@ export function teamChanges(
   classes: DataClasses,
   live?: Recorded,
 ): Change[] {
-  return changesBetween(
-    recordType,
-    id,
-    action,
-    before,
-    after,
-    featureTeamFields,
-    featureTeamTier(classes),
-  ).map((change) => ({
+  const tierOf = featureTeamTier(classes);
+  const leads: Change[] =
+    live !== undefined && movesLeadToday(before, after)
+      ? [
+          {
+            recordType,
+            recordId: id,
+            action,
+            field: "leadId",
+            tier: tierOf("leadId"),
+            oldValue: before?.leadId ?? null,
+            newValue: after?.leadId ?? null,
+          },
+        ]
+      : [];
+  return [
+    ...changesBetween(
+      recordType,
+      id,
+      action,
+      before,
+      after,
+      featureTeamFields,
+      tierOf,
+    ),
+    ...leads,
+  ].map((change) => ({
     ...change,
     ...peopleDaysOf(change.field, before, after, live),
   }));
@@ -270,10 +296,17 @@ export async function updateFeatureTeam(
   asOf?: string,
 ): Promise<string | null> {
   return changingTeams(database, actor, asOf, async (transaction, today) => {
-    const now = await draftedTeam(transaction, actor, id, today);
-    const change = seesField(actor, "featureTeamDates")
-      ? asked
-      : askedOfToday(asked, now.before, now.team);
+    const drafts = await draftedTeam(transaction, actor, id, today);
+    const isTold = seesField(actor, "featureTeamDates");
+    const published = isTold
+      ? undefined
+      : drafted(
+          drafts.before,
+          (await readTeamDrafts(transaction, [id])).get(id),
+        );
+    const { team, was } = overLaterLead(asked, drafts, published);
+    const now = { ...drafts, team };
+    const change = isTold ? asked : askedOfToday(asked, now.before, team);
     const everyone = await readNamedIn(
       transaction,
       now,
@@ -295,8 +328,11 @@ export async function updateFeatureTeam(
       actor,
       { id, change, from, today },
       now,
-      { refusals: draftingRefusals, everyone },
+      { refusals: draftingRefusals, everyone, was },
     );
+    if (team !== drafts.team) {
+      await takeOutLead(transaction, actor.user.id, id);
+    }
     return made.length === 0 ? null : saved(transaction, actor, made);
   });
 }
@@ -352,7 +388,13 @@ export async function draftTeamChange(
   {
     refusals: dayRefusals,
     everyone,
-  }: { refusals: DayRefusals; everyone: Everyone },
+    was = now.team,
+  }: {
+    refusals: DayRefusals;
+    everyone: Everyone;
+    // The team as its maker saw it, where the change isn't made on that.
+    was?: Recorded | undefined;
+  },
 ): Promise<Change[]> {
   const { before, draft } = now;
   const team = teamToChange(now);
@@ -368,7 +410,7 @@ export async function draftTeamChange(
   const made = teamChanges(
     id,
     "changed",
-    team,
+    was,
     after,
     actor.dataClasses,
     before,
@@ -382,7 +424,7 @@ export async function draftTeamChange(
     today,
     actor.dataClasses,
   );
-  await writeDraft(transaction, actor.user.id, recordType, id, before, after);
+  await writeTeamDraft(transaction, actor, id, before, after, today);
   return [...asDraft(made), ...cleared];
 }
 
@@ -436,21 +478,29 @@ export async function deleteFeatureTeam(
   });
 }
 
-// What a discard leaves by someone who isn't told of people's days: the live team with the lead the
-// published draft dates. A rejected one goes whole, since what was left would be sent for approval
-// again by someone who can't see it.
+// What a discard leaves, beside the team as the published draft makes it: the live team, with, by
+// someone who isn't told of people's days, the lead that draft dates. One rejected with such a lead
+// stays whole, since they were never shown it.
 async function leftByDiscard(
   transaction: Transaction,
+  actor: Actor,
   id: string,
   live: Recorded | undefined,
-): Promise<Recorded | undefined> {
-  const published = (await readTeamDrafts(transaction, [id])).get(id);
-  const team = drafted(live, published);
-  return live === undefined ||
-    team === undefined ||
-    published?.state === "rejected"
-    ? live
-    : datedPart(live, team);
+): Promise<{ left: Recorded | undefined; published: Recorded | undefined }> {
+  const draft = (await readTeamDrafts(transaction, [id])).get(id);
+  const published = drafted(live, draft);
+  if (
+    live === undefined ||
+    published === undefined ||
+    seesField(actor, "featureTeamDates")
+  ) {
+    return { left: live, published };
+  }
+  const left = datedPart(live, published);
+  return {
+    left: draft?.state === "rejected" && !same(left, live) ? published : left,
+    published,
+  };
 }
 
 // Discards a team's draft, so it is as it is live, or, for one only drafted to be added, gone.
@@ -468,7 +518,12 @@ export async function discardFeatureTeamDraft(
       today,
     );
     const isTold = seesField(actor, "featureTeamDates");
-    const left = isTold ? before : await leftByDiscard(transaction, id, before);
+    const { left, published } = await leftByDiscard(
+      transaction,
+      actor,
+      id,
+      before,
+    );
     const keepsDraft = !same(left, before);
     // A draft the discard would leave as it is is one they aren't told of.
     if (
@@ -479,6 +534,12 @@ export async function discardFeatureTeamDraft(
     }
     await refuseDiscardingOthers(transaction, actor, recordType, id);
     const action = actionTo(team, left);
+    // A published rename they had set back goes too, though their own version shows no change.
+    const hidesRename =
+      published !== undefined &&
+      team !== undefined &&
+      same(team.name, left?.name);
+    const from = hidesRename ? { ...team, name: published.name } : team;
     const cleared = await clearedTeamRejection(
       transaction,
       id,
@@ -487,13 +548,20 @@ export async function discardFeatureTeamDraft(
       today,
       actor.dataClasses,
     );
+    const liveValues = new Map(Object.entries(before ?? {}));
     await othersGivenBackIn(
       transaction,
       actor,
       recordType,
       [id],
       () => before,
-      keepsDraft,
+      isTold
+        ? undefined
+        : {
+            staying: Object.entries(left ?? {}).flatMap(([field, value]) =>
+              same(value, liveValues.get(field)) ? [] : [field],
+            ),
+          },
     );
     await writeDraft(transaction, actor.user.id, recordType, id, before, left);
     return saved(
@@ -501,8 +569,23 @@ export async function discardFeatureTeamDraft(
       actor,
       [
         ...asDraft(
-          teamChanges(id, action, team, left, actor.dataClasses, before),
-        ).map((change) => ({ ...change, keepsDraft })),
+          teamChanges(id, action, from, left, actor.dataClasses, before),
+        ).map((change) => ({
+          ...change,
+          keepsDraft,
+          ...(hidesRename && change.field === "name"
+            ? { oldValue: team.name }
+            : {}),
+          // Only a draft they were never shown keeps a name, so theirs goes back to the live one.
+          ...(keepsDraft && change.field === "name"
+            ? {
+                newValue: liveValues.get("name"),
+                ...(same(left?.name, liveValues.get("name"))
+                  ? {}
+                  : { takesBackOwn: true }),
+              }
+            : {}),
+        })),
         ...cleared,
       ],
       "discard",

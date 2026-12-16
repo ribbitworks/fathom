@@ -4,15 +4,17 @@
 // private changes as the discard finds them. Part of the data access layer.
 
 import { AsyncLocalStorage } from "node:async_hooks";
-import { type ChangeRecord, drafts, privateChanges } from "@fathom/db";
+import { changes, type ChangeRecord, drafts, privateChanges } from "@fathom/db";
 import { draftActionSchema, type Tier } from "@fathom/shared";
-import { and, eq } from "drizzle-orm";
+import { and, eq, or, sql } from "drizzle-orm";
 import type { Transaction } from "./changes.ts";
 import {
   daysHidden,
   discardRecordKey,
   withOwnMarked,
 } from "./discard-parts.ts";
+import { noDraft } from "./draft-records.ts";
+import { changesShared } from "./history-order.ts";
 
 type Marking = <Made extends ChangeRecord>(made: readonly Made[]) => Made[];
 
@@ -70,6 +72,41 @@ export async function takingBackOwn<Result>(
     ],
     discard,
   );
+}
+
+// Whether a discard takes anything from a submitted draft, rather than only its maker's own private
+// changes: a value it held, or all of it where the maker's change already hid every value.
+export async function takesSubmitted(
+  transaction: Transaction,
+  userId: string,
+  changeSetId: string,
+): Promise<boolean> {
+  const taken = await transaction
+    .select({ id: changes.id })
+    .from(changes)
+    .leftJoin(
+      privateChanges,
+      and(
+        eq(privateChanges.recordType, changes.recordType),
+        eq(privateChanges.recordId, changes.recordId),
+        eq(privateChanges.userId, userId),
+      ),
+    )
+    .where(
+      and(
+        eq(changes.changeSetId, changeSetId),
+        changesShared,
+        or(
+          eq(changes.takesBackOwn, false),
+          and(
+            eq(privateChanges.action, noDraft.action),
+            eq(privateChanges.fields, sql`'{}'::jsonb`),
+          ),
+        ),
+      ),
+    )
+    .limit(1);
+  return taken.length > 0;
 }
 
 // The changes a discard records, marked where takingBackOwn makes it.

@@ -4,12 +4,14 @@
 // day comes. Part of the data access layer.
 
 import { type PeopleDays, privateChanges } from "@fathom/db";
-import type { FeatureTeamChange } from "@fathom/shared";
+import { type FeatureTeamChange, seesField } from "@fathom/shared";
 import { and, eq, inArray, ne } from "drizzle-orm";
+import type { Actor } from "../access.ts";
 import type { Transaction } from "./changes.ts";
-import type { Recorded } from "./draft-records.ts";
+import { type Draft, type Recorded, same, tidy } from "./draft-records.ts";
+import { takeOutOwnFields, writeDraft } from "./drafts.ts";
 import { readLiveTeams, readTeamDrafts } from "./feature-team-reads.ts";
-import { recordType } from "./feature-team-records.ts";
+import { datesPerson, recordType } from "./feature-team-records.ts";
 import { daysIn } from "./feature-team-rules.ts";
 import { text } from "./reporting.ts";
 
@@ -31,6 +33,17 @@ export function peopleDaysOf(
       live !== undefined ? { ...days, leadUntil: text(live.leadId) } : days,
   };
 }
+
+// Whether a change brings a later change of lead to today, or back, with the same lead. Who leads
+// today then changes, though neither version's lead does.
+export const movesLeadToday = (
+  before: Recorded | undefined,
+  after: Recorded | undefined,
+): boolean =>
+  before !== undefined &&
+  after !== undefined &&
+  same(before.leadId, after.leadId) &&
+  datesPerson(before) !== datesPerson(after);
 
 // The live team with only the lead its draft gives from a day of their own, which is what a discard
 // by someone who isn't told of it leaves.
@@ -55,6 +68,48 @@ export function askedOfToday(
   const keepsLead = isLeadLater && leadId === text(live?.leadId);
   return leadId === undefined || keepsLead ? rest : { ...rest, leadId };
 }
+
+// A team as it is live, with the draft its viewer sees and the team that draft makes.
+interface SeenTeam {
+  before: Recorded | undefined;
+  draft: Pick<Draft, "fields"> | undefined;
+  team: Recorded | undefined;
+}
+
+// The team someone who isn't told of people's days changes, and as it was to them. Where they ask for
+// today's lead, it has the later one the published draft gives in place of any they had chosen over
+// it, so nothing of theirs is left over a lead they aren't told of.
+export function overLaterLead(
+  { leadId }: FeatureTeamChange,
+  { before, draft, team }: SeenTeam,
+  published: Recorded | undefined,
+): Record<"team" | "was", Recorded | undefined> {
+  if (
+    before === undefined ||
+    team === undefined ||
+    published === undefined ||
+    !datesPerson(published) ||
+    leadId !== text(before.leadId)
+  ) {
+    return { team, was: team };
+  }
+  const lead = { leadId: published.leadId, leadFrom: published.leadFrom };
+  const over = tidy({ ...team, ...lead, hireLeadFrom: undefined });
+  // A later lead who has since left is in no team shown, though still in the one they chose none over.
+  const own = { ...before, ...draft?.fields };
+  const choseNone =
+    same(own.leadId, lead.leadId) && same(own.leadFrom, lead.leadFrom);
+  return { team: over, was: choseNone ? over : team };
+}
+
+// Takes who leads a team, and from when, out of the private change of someone who isn't told of the
+// later lead it holds. Left as their own, it would be shown them as today's.
+export const takeOutLead = (
+  transaction: Transaction,
+  userId: string,
+  id: string,
+): Promise<boolean> =>
+  takeOutOwnFields(transaction, userId, recordType, id, ["leadId", "leadFrom"]);
 
 interface TeamChange {
   fields: Recorded;
@@ -126,5 +181,22 @@ export async function carryDated(
         writtenAt: new Date(),
       })
       .where(and(own, eq(privateChanges.recordId, row.recordId)));
+  }
+}
+
+// Keeps the actor's draft of a team as wanted, as their unpublished draft. For someone who isn't told
+// of a later lead, one they choose is theirs though the published draft gives the same from its day,
+// so it is shown them as any they choose is.
+export async function writeTeamDraft(
+  transaction: Transaction,
+  actor: Actor,
+  id: string,
+  live: Recorded | undefined,
+  wanted: Recorded | undefined,
+  today: string,
+): Promise<void> {
+  await writeDraft(transaction, actor.user.id, recordType, id, live, wanted);
+  if (!seesField(actor, "featureTeamDates")) {
+    await carryDated(transaction, actor.user.id, [id], today);
   }
 }

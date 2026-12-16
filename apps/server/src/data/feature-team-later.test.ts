@@ -8,6 +8,7 @@ import {
   askedOfToday,
   datedPart,
   overDated,
+  overLaterLead,
   peopleDaysOf,
 } from "./feature-team-later.ts";
 
@@ -110,6 +111,46 @@ describe("a private change over the lead a published draft dates", () => {
     const change = { fields: { leadId: "ben" }, startedFrom };
 
     expect(overDated(change, team)).toBe(change);
+  });
+});
+
+describe("the team someone not told of people's days changes", () => {
+  const before = { name: "Team", leadId: "ana" };
+  const published = { ...before, leadId: "dee", leadFrom: later };
+  const mine = { ...before, leadId: "ben" };
+  const draft = { fields: { leadId: "ben" } };
+  const asksToday = { leadId: "ana" };
+
+  it("has the later lead back in place of theirs where they ask for today's", () => {
+    expect(
+      overLaterLead(asksToday, { before, draft, team: mine }, published),
+    ).toEqual({ team: published, was: mine });
+  });
+
+  it("is as it was to them where they had chosen none, though the later lead has left", () => {
+    const seen = {
+      before,
+      draft: { fields: published },
+      team: { ...before, leadId: null },
+    };
+    expect(overLaterLead(asksToday, seen, published)).toEqual({
+      team: published,
+      was: published,
+    });
+  });
+
+  it.each([
+    ["another lead is asked for", { leadId: "cy" }, before, mine, published],
+    ["no lead is asked for", { name: "New" }, before, mine, published],
+    ["no later lead waits", asksToday, before, mine, before],
+    ["no draft is submitted", asksToday, before, mine, undefined],
+    ["it isn't live", asksToday, undefined, mine, published],
+    ["it is drafted to be removed", asksToday, before, undefined, published],
+  ])("is their own where %s", (_, asked, live, team, under) => {
+    expect(overLaterLead(asked, { before: live, draft, team }, under)).toEqual({
+      team,
+      was: team,
+    });
   });
 });
 

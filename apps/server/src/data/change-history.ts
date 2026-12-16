@@ -80,7 +80,7 @@ import {
   unseenIn,
   visibleRows,
 } from "./history-visibility.ts";
-import type { StoredChange } from "./changes.ts";
+import { sameValue, type StoredChange } from "./changes.ts";
 import { discussionReader, type Subject } from "./discussion-access.ts";
 import {
   type MessageRule,
@@ -209,7 +209,8 @@ interface Named {
 }
 
 // Each change given as the actor is told of it, left out where they are told of nothing: to those who
-// don't see feature team dates, nobody joins, leaves or leads a team before their day.
+// don't see feature team dates, nobody joins, leaves or leads a team before their day, and to those
+// who do, bringing a later lead to today changes only the day.
 async function asToldTo(
   database: HistoryReader,
   actor: Actor,
@@ -219,7 +220,14 @@ async function asToldTo(
     seesField(actor, "featureTeamDates") ||
     rows.every(({ peopleDays }) => peopleDays == null)
   ) {
-    return new Map(rows.map((row) => [row, row]));
+    return new Map(
+      rows
+        .filter(
+          ({ peopleDays, oldValue, newValue }) =>
+            peopleDays == null || !sameValue(oldValue, newValue),
+        )
+        .map((row) => [row, row]),
+    );
   }
   const today = await readToday(database);
   return new Map(

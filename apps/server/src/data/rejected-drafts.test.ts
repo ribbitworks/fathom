@@ -183,6 +183,23 @@ describe("a discarded draft given back", () => {
     );
   });
 
+  it("gives every maker their part where told to, though the discarder made no part of it", () => {
+    const draft = published({ site: "porto", name: "Kai" });
+    expect(
+      othersPartsOf("cy", { evenWithNoPart: true })(
+        "person",
+        draft,
+        twoMakers,
+        everyone,
+      ),
+    ).toEqual(
+      new Map([
+        ["ben", { site: "porto" }],
+        ["ana", { name: "Kai" }],
+      ]),
+    );
+  });
+
   it("gives a removal whole to another maker who removed it, and nothing where the discarder did", () => {
     const removed = { ...published({}), action: "deleted" as const };
     const made = maker([], ["ana", "ben"]);

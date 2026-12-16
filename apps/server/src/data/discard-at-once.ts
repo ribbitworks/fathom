@@ -15,7 +15,7 @@ import { type ChangeSetId, type Transaction } from "./changes.ts";
 import { findingGiveBack } from "./discard-give-back.ts";
 import { lockDrafts } from "./drafts.ts";
 import { featureTeamTier } from "./feature-team-sight.ts";
-import { takingBackOwn } from "./own-taken-back.ts";
+import { takesSubmitted, takingBackOwn } from "./own-taken-back.ts";
 import { MisfitError } from "./misfit-error.ts";
 import { discardRecordDraft } from "./record-decisions.ts";
 import {
@@ -39,10 +39,9 @@ const askedOf = (keys: readonly string[]) =>
 
 // Submits at once the user's private changes a change set made, with nothing else of theirs,
 // keeping their own side wherever someone else changed a value since. Refused where any is left for
-// another of the user's roles, since the change set would then wait where nobody sees it. A change
-// another account's waiting draft holds, such as taking a fill out of that draft, stays private
-// until that draft is decided, as Submit leaves it. The drafts a discard was asked to take away hold
-// nothing.
+// another of the user's roles, since the change set would then wait where nobody sees it, and where
+// another account's waiting draft holds any, such as taking a fill out of that draft, since the rest
+// would then take effect without it. The drafts a discard was asked to take away hold nothing.
 export async function submittedAtOnce(
   transaction: Transaction,
   actor: Actor,
@@ -54,7 +53,7 @@ export async function submittedAtOnce(
     await stillPrivateIn(transaction, actor.user.id, changeSetId),
   );
   if (keys.length === 0) return;
-  const { left } = await publishUnpublished(
+  const { left, waiting = 0 } = await publishUnpublished(
     transaction,
     actor,
     { drafts: askedOf(keys) },
@@ -64,6 +63,11 @@ export async function submittedAtOnce(
   if (left > 0) {
     throw new ConflictError(
       "Part of this was made as another role, so it can't take effect at once",
+    );
+  }
+  if (waiting > 0) {
+    throw new ConflictError(
+      "Another draft this would change is waiting. It must be approved, rejected or discarded first.",
     );
   }
 }
@@ -90,19 +94,19 @@ export function discardAtOnce(
     const givingBack: ((submitted: Transaction) => Promise<void>)[] = [];
     const discarded = new Set<string>();
     const changeSetId = await findingGiveBack(
-      async (reader, discarder, recordType, ids, liveOf, keepsDraft) => {
+      async (reader, discarder, recordType, ids, liveOf, untold) => {
         for (const recordId of ids) {
           discarded.add(changeKey({ recordType, recordId }));
         }
-        // Where a later part stays waiting, the draft stays its makers', so the rest goes with the
-        // discard rather than back to anyone.
-        if (keepsDraft === true) return;
         const { parts, seesWhole, draftNow } = await partsGoing(
           reader,
           discarder,
           recordType,
           ids,
-          othersPartsOf(discarder.user.id),
+          othersPartsOf(discarder.user.id, {
+            evenWithNoPart: untold !== undefined,
+          }),
+          untold,
         );
         const going = parts.filter(seesWhole);
         if (going.length === 0) return;
@@ -119,6 +123,13 @@ export function discardAtOnce(
           featureTeamTier(actor.dataClasses),
         ),
     );
+    // A discard of changes nobody else saw stays as private as they were.
+    if (
+      changeSetId === null ||
+      !(await takesSubmitted(transaction, actor.user.id, changeSetId))
+    ) {
+      return changeSetId;
+    }
     try {
       await submittedAtOnce(transaction, actor, changeSetId, discarded);
     } catch (error) {

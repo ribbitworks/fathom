@@ -9,6 +9,13 @@ import type { Actor } from "../access.ts";
 import type { Transaction } from "./changes.ts";
 import type { Recorded } from "./draft-records.ts";
 
+// What a discard by someone who isn't told of all a draft holds does with the rest: the fields it
+// leaves waiting, if any. Every other maker's part goes back whether or not any stay, even where the
+// discarder made no part of the draft, so nothing that follows tells them that some did.
+export interface Untold {
+  staying: readonly string[];
+}
+
 // Finds the other makers' parts of the published drafts of the records of one kind given, to give
 // back once the discard is submitted.
 export type GiveBackFinder = (
@@ -17,7 +24,7 @@ export type GiveBackFinder = (
   recordType: DraftKind,
   ids: readonly string[],
   liveOf: (id: string) => Recorded | undefined,
-  keepsDraft?: boolean,
+  untold?: Untold,
 ) => Promise<void>;
 
 // Set only while a discard at once is made, so this module needs nothing the kinds' discards use.
@@ -42,7 +49,7 @@ export async function othersGivenBackIn(
   recordType: DraftKind,
   ids: readonly string[],
   liveOf: (id: string) => Recorded | undefined,
-  keepsDraft?: boolean,
+  untold?: Untold,
 ): Promise<void> {
   await finding.getStore()?.(
     transaction,
@@ -50,6 +57,6 @@ export async function othersGivenBackIn(
     recordType,
     ids,
     liveOf,
-    keepsDraft,
+    untold,
   );
 }

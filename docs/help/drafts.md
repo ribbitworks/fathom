@@ -21,6 +21,8 @@ A draft goes through these stages:
 - **Discarded:** the draft is removed, and the record stays as it was.
   - Discarding a submitted draft takes it away for everyone at once, as approving or rejecting it does. Fathom asks you first. A new record goes, and a changed one is back as it is live.
   - If others changed the draft too, each gets their part back as their own private change, to submit again or discard. Nothing goes back from a new record, a fill, a change of cycles with what it moves, a draft you made no part of, or to someone who can't see the whole draft.
+  - If your role can't see when leads change, discarding a feature team's draft gives the others their parts back even if you made no part of it.
+  - If someone else filled the hire, and their draft changes more than the fill, you can't discard your part. Ask for their draft to be approved, rejected or discarded first.
   - You can undo discarding a draft of a person, a planned hire, a feature team, a list, a column or the planning settings, from the notice or with Cmd+Z or Ctrl+Z.
   - Undoing it puts the submitted draft back for everyone, and your own change back over it, still private. Once others have their parts back, it can't be undone.
   - Only someone who changed the draft since it was last approved or discarded can discard it. If you disagree with someone else's draft, ask an approver to reject it.

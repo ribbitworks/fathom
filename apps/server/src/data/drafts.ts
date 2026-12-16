@@ -17,6 +17,7 @@ import type { Transaction } from "./changes.ts";
 import {
   type Draft,
   draftBetween,
+  drafted,
   noDraft,
   type Recorded,
   same,
@@ -481,14 +482,15 @@ export async function keepUnpublished(
 }
 
 // Takes the fields given out of the editor's private change to a record, leaving its other fields and
-// whatever others have submitted.
+// whatever others have submitted, a removal included, and returns whether they have other private
+// changes to it.
 export async function takeOutOwnFields(
   transaction: Transaction,
   editor: string,
   recordType: DraftKind,
   id: string,
   fields: readonly string[],
-): Promise<void> {
+): Promise<boolean> {
   const own = and(
     eq(privateChanges.recordType, recordType),
     eq(privateChanges.recordId, id),
@@ -506,14 +508,38 @@ export async function takeOutOwnFields(
         eq(left, sql`'{}'::jsonb`),
       ),
     );
-  await transaction
+  const others = await transaction
     .update(privateChanges)
     .set({
       fields: sql`${privateChanges.fields} - ${omitted}`,
       startedFrom: left,
       writtenAt: new Date(),
     })
-    .where(own);
+    .where(own)
+    .returning({ id: privateChanges.recordId });
+  return others.length > 0;
+}
+
+// Takes the fields given out of the editor's private change to a record, as takeOutOwnFields does.
+// Returns the record as it then is for the editor, over the live record where others have submitted
+// its removal, and whether they have other private changes to it.
+export async function withoutOwnFields(
+  transaction: Transaction,
+  editor: string,
+  recordType: DraftKind,
+  id: string,
+  live: Recorded,
+  fields: readonly string[],
+): Promise<{ record: Recorded; hasOthers: boolean }> {
+  const hasOthers = await takeOutOwnFields(
+    transaction,
+    editor,
+    recordType,
+    id,
+    fields,
+  );
+  const seen = await readDrafts(transaction, recordType, [id], editor);
+  return { record: drafted(live, seen.get(id)) ?? live, hasOthers };
 }
 
 export type Rejection = Pick<Draft, "state" | "reason">;

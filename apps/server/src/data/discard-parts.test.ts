@@ -19,13 +19,14 @@ const made = (
   oldValue: unknown,
   action: DiscardChange["action"] = "changed",
   recordId = person.recordId,
+  newValue: unknown = null,
 ): DiscardChange => ({
   recordType: "person",
   recordId,
   action,
   field,
   oldValue,
-  newValue: null,
+  newValue,
 });
 const submittedOf = (
   action: DiscardChange["action"],
@@ -51,6 +52,14 @@ describe("the changes a discard records", () => {
     ).toEqual([
       made("preferredName", "Ada"),
       { ...made("startDate", "2021-02-01"), takesBackOwn: true },
+    ]);
+  });
+
+  it("keep no submitted value the discard leaves waiting", () => {
+    const own = ownChange("changed", { preferredName: "Ada" });
+    const back = made("preferredName", "Grace", "changed", "person-1", "Ada");
+    expect(withOwnMarked([back], own, renamed)).toEqual([
+      { ...back, takesBackOwn: true },
     ]);
   });
 
@@ -305,7 +314,36 @@ describe("undoing a discard", () => {
     takesBackOwn: boolean,
     action = "deleted",
     recordId = "person-1",
-  ) => ({ recordType: "person", recordId, action, field, takesBackOwn });
+    oldValue: unknown = "Ada",
+  ) => ({
+    recordType: "person",
+    recordId,
+    action,
+    field,
+    oldValue,
+    newValue: "Grace",
+    takesBackOwn,
+  });
+
+  it("puts back a value the maker had set back, from the submitted one put back", () => {
+    const name = row("preferredName", false, "changed");
+    const own = row("preferredName", true, "changed", "person-1", "Grace");
+    const other = row("startDate", false, "changed");
+    expect(undoneParts([own, other, name])).toEqual({
+      submitted: [other, name],
+      own: [{ ...own, newValue: "Ada" }],
+    });
+  });
+
+  it("puts back a value the maker's change kept as it was, with nothing submitted under it", () => {
+    const own = row("leadId", true, "changed", "team-1", "Grace");
+    expect(undoneParts([row("name", false, "changed", "team-1"), own])).toEqual(
+      {
+        submitted: [row("name", false, "changed", "team-1")],
+        own: [{ ...own }],
+      },
+    );
+  });
 
   it("puts the maker's own change back over a submitted addition put back, as a change to it", () => {
     const name = row("preferredName", false);

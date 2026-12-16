@@ -8,7 +8,13 @@ import { inChunks, privateChanges, userRoles, users } from "@fathom/db";
 import { type DraftKind, type Tier } from "@fathom/shared";
 import { and, eq, inArray, isNotNull, or } from "drizzle-orm";
 import { type Actor, actorWith } from "../access.ts";
-import { changesBetween, type Change, type Transaction } from "./changes.ts";
+import {
+  changesBetween,
+  type Change,
+  type StoredChange,
+  type Transaction,
+} from "./changes.ts";
+import type { Untold } from "./discard-give-back.ts";
 import {
   draftMakers,
   everything,
@@ -47,11 +53,12 @@ export const valuesOf = (
 // of a change, by the rule a rejection gives them back by, so a value of the discarder's that
 // changes together with one another maker changed last goes to them too. The rest goes with the
 // draft, and so does an addition, whose record goes for everyone, and a draft the discarder made no
-// part of, which they discard for its makers.
+// part of, which they discard for its makers, unless told that its parts go back all the same.
 export const othersPartsOf =
-  (discarderId: string): PartsOf =>
+  (discarderId: string, { evenWithNoPart = false } = {}): PartsOf =>
   (recordType, draft, maker, receives) =>
-    draft.action === "created" || !maker?.editorIds.includes(discarderId)
+    draft.action === "created" ||
+    !(evenWithNoPart || maker?.editorIds.includes(discarderId))
       ? new Map()
       : new Map(
           [...valuesOf(recordType, draft, maker, receives)].filter(
@@ -229,14 +236,15 @@ async function notSeenWhole(
   actor: Actor,
   recordType: DraftKind,
   giving: readonly Giving[],
-  draftNow: DraftNow,
+  changesOf: (part: Giving) => StoredChange[],
+  roleOf: DraftNow["roleOf"],
 ): Promise<Set<string>> {
   const held = await readHeldRoles(
     transaction,
     giving.map(({ userId }) => userId),
   );
   const rolesOf = ({ id, userId }: Giving) => {
-    const roleId = draftNow.roleOf(id, userId);
+    const roleId = roleOf(id, userId);
     const holds = held.get(userId) ?? [];
     return roleId !== null && holds.includes(roleId) ? [roleId] : holds;
   };
@@ -252,18 +260,22 @@ async function notSeenWhole(
       : new Map();
   const judged = new Map<
     string,
-    { userId: string; roles: string[]; ids: string[] }
+    { userId: string; roles: string[]; parts: Giving[] }
   >();
   for (const one of giving) {
     const roles = rolesOf(one);
     const key = `${one.userId} ${roles.join(" ")}`;
-    const same = judged.get(key) ?? { userId: one.userId, roles, ids: [] };
-    same.ids.push(one.id);
+    const same = judged.get(key) ?? {
+      userId: one.userId,
+      roles,
+      parts: [],
+    };
+    same.parts.push(one);
     judged.set(key, same);
   }
   const unseen = new Set<string>();
   const tierNow = columnTiersNow(transaction);
-  for (const { userId, roles, ids } of judged.values()) {
+  for (const { userId, roles, parts } of judged.values()) {
     const [onlyRole = null, ...others] = roles;
     const maker = actorWith(
       { id: userId, name: "", email: "" },
@@ -275,7 +287,7 @@ async function notSeenWhole(
     const notSeen = await draftsNotSeenWhole(
       transaction,
       maker,
-      new Map(ids.map((id) => [id, draftNow.changesOf(id)])),
+      new Map(parts.map((part) => [part.id, changesOf(part)])),
       tables,
       tierNow,
     );
@@ -301,13 +313,15 @@ export interface PartsGoing {
 
 // The parts of the published drafts of the records of one kind given that go back to their makers,
 // by the rule given, to active accounts only. The published draft's makers only: the actor's own
-// private changes are not part of it.
+// private changes are not part of it. Where the discarder isn't told of all of it, the fields left
+// waiting go to nobody, and each maker is judged by the last change to each field going back to them.
 export async function partsGoing(
   transaction: Transaction,
   actor: Actor,
   recordType: DraftKind,
   ids: readonly string[],
   partsOf: PartsOf,
+  untold?: Untold,
 ): Promise<PartsGoing> {
   const published = await readDrafts(transaction, recordType, ids);
   const found = ids.filter((id) => published.has(id));
@@ -331,9 +345,14 @@ export async function partsGoing(
   const giving: Giving[] = [];
   for (const id of found) {
     const draft = published.get(id) as Draft;
+    const going = Object.fromEntries(
+      Object.entries(draft.fields).filter(
+        ([field]) => untold?.staying.includes(field) !== true,
+      ),
+    );
     for (const [userId, fields] of partsOf(
       recordType,
-      draft,
+      { ...draft, fields: going },
       makers.get(id),
       receives,
     )) {
@@ -345,7 +364,15 @@ export async function partsGoing(
     actor,
     recordType,
     giving,
-    draftNow,
+    ({ id, fields }) => {
+      const made = draftNow.changesOf(id);
+      return untold === undefined
+        ? made
+        : Object.keys(fields).flatMap((field) =>
+            made.filter((change) => change.field === field).slice(-1),
+          );
+    },
+    draftNow.roleOf,
   );
   return {
     parts: giving,

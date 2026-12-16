@@ -609,6 +609,9 @@ async function discardFillPart(
     { kind: "person", ids: others("person", fill.people) },
   ]);
   const made = await discardIn(transaction, actor, asked);
+  const submitted = await readHireDrafts(transaction, [fill.hireId]);
+  const isSubmitted =
+    submitted.get(fill.hireId)?.fields.filledBy === fill.personId;
   for (const id of others("planned-hire", fill.plannedHires)) {
     made.push(
       ...(await draftHireAsLive(
@@ -616,6 +619,7 @@ async function discardFillPart(
         actor,
         id,
         id === fill.hireId ? ["filledBy", "managerId"] : ["managerId"],
+        isSubmitted,
       )),
     );
   }
@@ -628,7 +632,13 @@ async function discardFillPart(
     made.push(
       ...(personDrafts.get(id)?.action === "created"
         ? await discardPersonDraftIn(transaction, actor, id)
-        : await draftPersonAsLive(transaction, actor, id, fill.personFields)),
+        : await draftPersonAsLive(
+            transaction,
+            actor,
+            id,
+            fill.personFields,
+            isSubmitted,
+          )),
     );
   }
   const left = new Set([
