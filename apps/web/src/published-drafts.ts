@@ -17,18 +17,26 @@ interface PublishedOver {
   state: GridDraft["state"];
   reason?: string | undefined;
   changedBy?: Record<string, string | null> | undefined;
-  madeBy?: string | null;
+  madeBy?: string | null | undefined;
   madeAs?: string | null | undefined;
-  madeAt?: string | null;
+  madeAt?: string | null | undefined;
+  editors?: (string | null)[] | undefined;
 }
 
 // A private change's draft as the published draft it stands over, no longer the user's: what that
-// does, its state, reason and who changed each value. Who made it last is still the private
-// change's maker, as on every table's row as everyone else sees it, unless the read names the
-// published draft's own, for drafts naming no one for each value.
+// does, its state, reason, who changed each value and who made it.
 export function asPublishedDraft<Draft extends object>(
   draft: Draft,
-  { action, state, reason, changedBy, madeBy, madeAs, madeAt }: PublishedOver,
+  {
+    action,
+    state,
+    reason,
+    changedBy,
+    madeBy,
+    madeAs,
+    madeAt,
+    editors,
+  }: PublishedOver,
 ) {
   return {
     ...draft,
@@ -36,7 +44,7 @@ export function asPublishedDraft<Draft extends object>(
     state,
     reason,
     changedBy,
-    ...(madeBy === undefined ? {} : { madeBy, madeAs, madeAt }),
+    ...(madeBy === undefined ? {} : { madeBy, madeAs, madeAt, editors }),
     unpublished: undefined,
     takesBack: undefined,
     shared: undefined,

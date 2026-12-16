@@ -57,6 +57,10 @@ describe("a private change to a feature over a published draft", () => {
       fields: expect.objectContaining({ name: published }) as unknown,
       changed: ["name"],
       changedBy: { name: expect.any(String) as unknown },
+      madeBy: expect.any(String) as unknown,
+      madeAs: expect.any(String) as unknown,
+      madeAt: expect.any(String) as unknown,
+      editors: [expect.any(String)],
     });
   });
 

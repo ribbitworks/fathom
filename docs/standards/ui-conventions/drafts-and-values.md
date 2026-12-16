@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-15"
+last_updated: "2026-12-16"
 ---
 
 # Drafts, Values and Access
@@ -106,7 +106,7 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
 - **A value planned for a later day:** A value planned to take effect after the day shown, such as a coming Position, manager or value in a column that changes over time, shows only in the record's details, in grey after today's value, such as Test Engineer from Mar 1, 2027, or None from that day for a value emptied then. A timeline and the Drafts page word its change with the value before and after, as any other change reads. A table's cells show today's value alone, so a glance at a table never shows a plan. A draft changing only the planned value still marks the cell with its dot, its tip naming both. On People, for readers sent Next change, it marks Next change instead, since today's value doesn't change.
   - **Drawn by:** A column's `detailFacts` in `apps/web/src/record-table.ts`, drawn only by `factsInDetails` in `apps/web/src/record-details.tsx`.
   - **Example:** On People, as the Engineering Operations Manager, open Bhargava Pandey's details: Reports to.
-- **Approving several:** Approving several drafts at once, all those waiting from the Draft menu or those ticked on the Drafts page, approves those the user may approve and leaves the rest waiting: drafts the user changed and may not approve, drafts of an area the role doesn't approve, and drafts that use either.
+- **Approving several:** Approving several drafts at once, all those waiting from the Draft menu or those ticked on the Drafts page, approves those the user may approve and leaves the rest waiting: drafts holding a change the user submitted and may not approve, drafts of an area the role doesn't approve, and drafts that use either.
   - **The dialog:** The dialog asking first names the drafts it approves, up to five, then how many others, such as and 2 others, and names those left under This needs another approver and stays waiting, or These need another approver and stay waiting.
   - **The notification:** The notification after it adds how many, such as Approved 4 drafts. 2 need another approver.
   - **Every draft left:** Only when every draft is left does the dialog approve none, titled Another approver needed, naming them.

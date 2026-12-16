@@ -38,9 +38,10 @@ export const draftShape = {
   unpublished: z.boolean().optional(),
   // Set on the user's own change taking back the published draft it stands over, as shared.
   takesBack: z.literal(true).optional(),
-  // True when another approver must approve it: the user changed the draft since it was last
+  // True when another approver must approve it: the user submitted a change to it since it was last
   // approved or discarded and their role does not let them approve their own, or it is part of a
-  // fill needing sight their role lacks.
+  // fill needing sight their role lacks. On the user's private change, said of the draft it stands
+  // over.
   needsOtherApprover: z.boolean().optional(),
   // True when the user may discard the draft: they changed it since it was last approved or
   // discarded, or their role discards it whoever changed it, as one that may change cycles does a
@@ -54,7 +55,8 @@ export const draftShape = {
 // What the user's own private change stands over, as everyone else sees it: the published draft's
 // action and state, its reason once rejected where the reader may see it, and the fields the change
 // changes as that draft holds them, in the shape of the draft's live values, those fields' keys,
-// with who last changed each. None where the change stands over the live record.
+// with who last changed each, and who made that draft, as draftShape names them. None where the
+// change stands over the live record.
 export const sharedDraftOf = <Fields extends z.ZodType>(fields: Fields) =>
   z
     .object({
@@ -62,7 +64,11 @@ export const sharedDraftOf = <Fields extends z.ZodType>(fields: Fields) =>
       state: draftStateSchema,
       fields,
       changed: z.array(z.string()),
-      changedBy: z.record(z.string(), z.string().nullable()).optional(),
+      changedBy: draftShape.changedBy,
+      madeBy: draftShape.madeBy.optional(),
+      madeAs: draftShape.madeAs,
+      madeAt: draftShape.madeAt.optional(),
+      editors: draftShape.editors,
       reason: z.string().optional(),
     })
     .optional();

@@ -83,7 +83,7 @@ See [Features](features.md#change-a-feature).
 
 ## Approve or Reject Drafts
 
-You approve or reject drafts of projects, proposals, customers, milestones, features, activities, releases and schedules, and of the columns on Features, Activities, Releases, Schedules and each tab of Projects, with the lists made with them. Drafts you changed yourself stay waiting for another approver.
+You approve or reject drafts of projects, proposals, customers, milestones, features, activities, releases and schedules, and of the columns on Features, Activities, Releases, Schedules and each tab of Projects, with the lists made with them. Drafts you submitted a change to stay waiting for another approver.
 
 ### Approve Chosen Drafts
 
@@ -97,7 +97,7 @@ See [Drafts page](drafts-page.md#approve-drafts).
 
 ### Approve a Table's Drafts
 
-On a table such as **Features**, select **Approve** in its **Draft** menu. It names the count, such as **Approve 4 drafts…**, and approves every waiting draft the table shows that you may approve. Drafts you changed yourself wait for another approver. See [Drafts](drafts.md#what-the-draft-menu-shows).
+On a table such as **Features**, select **Approve** in its **Draft** menu. It names the count, such as **Approve 4 drafts…**, and approves every waiting draft the table shows that you may approve. Drafts you submitted a change to wait for another approver. See [Drafts](drafts.md#what-the-draft-menu-shows).
 
 ### Reject a Draft
 

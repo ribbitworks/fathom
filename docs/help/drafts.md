@@ -106,7 +106,7 @@ The menu's button has a dot after its name while the filter is on. The filter wo
 
 If your role approves drafts, the menu ends with **Approve** and **Reject** for every waiting draft the table shows, such as **Approve 4 drafts…**. When a search, a filter or a hidden column hides some, the menu says so, such as **4 of 6 waiting drafts shown**.
 
-**Approve** leaves some drafts waiting: those someone else must approve, such as drafts you changed yourself, and those that depend on a rejected draft. The dialog names those for someone else, and counts those it skips.
+**Approve** leaves some drafts waiting: those someone else must approve, such as drafts you submitted a change to, and those that depend on a rejected draft. The dialog names those for someone else, and counts those it skips.
 
 ## Undo
 

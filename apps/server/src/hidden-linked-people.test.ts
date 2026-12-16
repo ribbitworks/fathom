@@ -337,6 +337,29 @@ describe("someone a role doesn't see on People, linked by a Record column", () =
     expect(answers).toEqual([404, 404, 404, 403]);
   });
 
+  it("marks a draft linking them beyond the role's approval beneath the role's own removal", async () => {
+    // Given a draft linking two people, one joining whom no other record links
+    const planner = await user(generalApprover);
+    const unlinked = await dated(unique("Fictional Starter"), {
+      startDate: "2999-01-01",
+    });
+    const { id } = await featureLinking("several", unlinked, current);
+
+    // When a role that doesn't see them removes the feature privately
+    await saved(planner, "DELETE", `/api/features/${id}`);
+
+    // Then it reads as holding more than the role sees, as approving it is refused
+    expect((await featureSeen(planner, id))?.draft).toMatchObject({
+      action: "deleted",
+      holdsUnseen: true,
+    });
+    const body = { records: [{ type: "feature", id }] };
+    expect(
+      (await send(planner, "POST", "/api/drafts/approval", body)).statusCode,
+    ).toBe(403);
+    await send(planner, "POST", "/api/unpublished/discard");
+  });
+
   it("hides who linked them in a draft that changes more", async () => {
     // Given a draft Alice makes of a person, which Bob then links, in another column, to someone joining
     const id = await linking(current);

@@ -160,6 +160,10 @@ describe("drafts of people, until published", () => {
       }) as unknown,
       changed: [siteColumn.id],
       changedBy: { [siteColumn.id]: alice.name },
+      madeBy: alice.name,
+      madeAs: expect.any(String) as unknown,
+      madeAt: expect.any(String) as unknown,
+      editors: [alice.name],
     });
     expect(mine?.live.values[siteColumn.id]).not.toEqual([north.id]);
     for (const other of [alice, approver]) {

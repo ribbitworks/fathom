@@ -12,6 +12,7 @@ import {
   losesHidden,
   recordsShown,
   sightOfDraft,
+  sightToDecide,
 } from "./linked-people.ts";
 import { draft, rejected } from "./test-records-state.ts";
 
@@ -47,6 +48,7 @@ describe("a value linking to people", () => {
       live,
       drafts: new Map(),
       partlySeen: new Set(),
+      sharedPartlySeen: new Set(),
     });
   });
 });
@@ -130,6 +132,47 @@ describe("a draft linking to people hidden", () => {
       action: "deleted",
       reason: null,
     });
+  });
+});
+
+describe("what approving a draft beneath the user's own change decides", () => {
+  const under = (own: Draft, shared: Recorded) =>
+    shownOf(
+      { name: "Old" },
+      { ...own, unpublished: true, shared: draft("changed", shared) },
+    );
+
+  it.each([
+    ["is seen whole where the role sees all of it", { name: "New" }, "all"],
+    [
+      "is seen in part where it links someone hidden",
+      { name: "New", [contact]: people("p-left") },
+      "part",
+    ],
+    [
+      "is seen in part where it holds only a field the role doesn't see",
+      { endDate: "2032-01-01" },
+      "part",
+    ],
+  ])("%s, whatever the user's own does", (_case, shared, sight) => {
+    for (const own of [draft("changed", { name: "Mine" }), draft("deleted")]) {
+      const shown = under(own, shared);
+      const seen = (field: string) => field !== "endDate";
+      expect(sightToDecide(shown, "r", seen)).toBe(sight);
+    }
+  });
+
+  it("is seen whole where only the user's own removal takes away a link to someone hidden", () => {
+    const shown = shownOf(
+      { name: "Old", [contact]: people("p-left") },
+      {
+        ...draft("deleted"),
+        unpublished: true,
+        shared: draft("changed", { name: "New" }),
+      },
+    );
+    expect(sightOfDraft(shown, "r", () => true)).toBe("part");
+    expect(sightToDecide(shown, "r", () => true)).toBe("all");
   });
 });
 

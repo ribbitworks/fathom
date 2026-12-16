@@ -16,6 +16,9 @@ import {
 } from "./record-state.ts";
 import { type Makers, recordKinds } from "./records.ts";
 
+// Which changes to the plan's records the viewer sees, by field, record and whether they made them.
+type PlanMakerSight = (field: string, id: string, byViewer: boolean) => boolean;
+
 // The makers of the drafts of the records of one kind given, named for the fields the viewer sees,
 // and those the viewer may discard by the plan's rule, worked out once for the read.
 export async function kindMakers(
@@ -24,13 +27,13 @@ export async function kindMakers(
   rule: ReturnType<typeof planDiscardRule>,
   type: RecordType,
   ids: readonly string[],
-  seen: (field: string, id: string) => boolean = everything,
+  seen: PlanMakerSight = everything,
 ): Promise<{ makers: Map<string, Maker>; discardable: string[] }> {
   const makers = await draftMakers(
     reader,
     type,
     ids,
-    (field, _tier, id) => seen(field, id),
+    (field, _tier, id, byViewer) => seen(field, id, byViewer),
     viewer,
   );
   return {
@@ -51,7 +54,7 @@ export async function readRecordMakers(
   reader: Reader,
   state: RecordsState,
   viewer: Actor,
-  seen: (field: string, id: string) => boolean = everything,
+  seen: PlanMakerSight = everything,
   kinds: readonly RecordKind[] = recordKinds,
 ): Promise<Makers> {
   const rule = planDiscardRule(state, viewer);

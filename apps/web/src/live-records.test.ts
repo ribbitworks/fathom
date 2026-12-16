@@ -84,6 +84,8 @@ describe("the records as everyone else sees them", () => {
           fields: { values: { f1: ["c2"] }, links: {} },
           changed: ["f1"],
           changedBy: { f1: "Fictional Maker" },
+          madeBy: "Fictional Maker",
+          editors: ["Fictional Maker"],
         },
       },
     });
@@ -93,7 +95,12 @@ describe("the records as everyone else sees them", () => {
 
     // Then it has the draft's value, marked as that draft changes it, not as discarding it
     expect(shared?.values).toEqual({ f1: ["c2"] });
-    expect(shared?.draft).toMatchObject({ changed: ["f1"], state: "waiting" });
+    expect(shared?.draft).toMatchObject({
+      changed: ["f1"],
+      state: "waiting",
+      madeBy: "Fictional Maker",
+      editors: ["Fictional Maker"],
+    });
     expect(shared?.draft?.takesBack).toBeUndefined();
     expect(shared?.draft?.unpublished).toBeUndefined();
   });
