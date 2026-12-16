@@ -31,13 +31,8 @@ import {
 import { columnTiersNow, draftsNotSeenWhole } from "./change-history.ts";
 import { readDraftNow, type DraftNow } from "./draft-now.ts";
 import { readColumnTables } from "./history-visibility.ts";
-import { changedTogether } from "./person-fields.ts";
 import { recordTakingBack } from "./private-withdrawals.ts";
-
-// The fields of each kind that change together, so go back to one maker.
-const togetherOf = new Map<DraftKind, readonly (readonly string[])[]>([
-  ["person", changedTogether],
-]);
+import { type Together, togetherIn } from "./together.ts";
 
 // Whose each value of a draft of the kind given is: each maker with the values they put in it, by
 // the rule a rejection gives them back by.
@@ -47,7 +42,7 @@ export const valuesOf = (
   maker: GivenMaker | undefined,
   receives?: (userId: string) => boolean,
 ): Map<string, Recorded> =>
-  givenBackTo(draft, maker, receives, togetherOf.get(recordType) ?? []);
+  givenBackTo(draft, maker, receives, togetherIn(recordType));
 
 // Whose each value of a draft discarded by the account given goes back to: each other maker's part
 // of a change, by the rule a rejection gives them back by, so a value of the discarder's that
@@ -77,7 +72,7 @@ export function givenBackTo(
   draft: Pick<Draft, "action" | "fields">,
   maker: GivenMaker | undefined,
   receives: (userId: string) => boolean = () => true,
-  together: readonly (readonly string[])[] = [],
+  together: Together = (field) => [field],
 ): Map<string, Recorded> {
   const editors = (maker?.editorIds ?? []).filter(
     (editor): editor is string => editor !== null && receives(editor),
@@ -97,8 +92,10 @@ export function givenBackTo(
       return [field, editor != null && receives(editor) ? editor : last];
     }),
   );
-  for (const group of together) {
-    const held = group.filter((field) => ownerOf.has(field));
+  const chosen = [...ownerOf.keys()].map((field) =>
+    together(field).filter((one) => ownerOf.has(one)),
+  );
+  for (const held of chosen) {
     const latest = held
       .map((field) => ownerOf.get(field) as string)
       .sort(
@@ -131,7 +128,10 @@ export function withGivenBack(
   return {
     action,
     fields: {
-      ...fields,
+      // A value of theirs as it is live is held by no field, so what comes back never fills it in.
+      ...Object.fromEntries(
+        Object.entries(fields).filter(([field]) => !own.includes(field)),
+      ),
       ...Object.fromEntries(
         Object.entries(kept.fields).filter(([field]) => own.includes(field)),
       ),

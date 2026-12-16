@@ -52,6 +52,57 @@ describe("the makers of a draft", () => {
     expect(maker?.fieldEditors).toEqual(new Map([["contact", "Ana"]]));
   });
 
+  it("name whoever last changed any of a choice for all of it, and only for what was changed", () => {
+    // Given Ben's manager from a day, then Ana's from the same day, and Ben's site
+    const rows = [
+      made(1, "Ben", "edit", "managerId"),
+      made(2, "Ben", "edit", "managerFrom"),
+      made(3, "Ben", "edit", "siteId"),
+      made(4, "Ben", "edit", "positionId"),
+      made(5, "Ana", "edit", "managerId"),
+    ];
+
+    // Then the day is Ana's too, and a position's day nobody changed names nobody
+    const viewer = { userId: "Eve", approvesOwn: false };
+    const maker = makersOf(rows, new Set(), viewer, () => true).get("r1");
+    expect(maker?.fieldEditors).toEqual(
+      new Map([
+        ["managerId", "Ana"],
+        ["managerFrom", "Ana"],
+        ["siteId", "Ben"],
+        ["positionId", "Ben"],
+      ]),
+    );
+  });
+
+  it("name each of a person's End and State for whoever changed it", () => {
+    const rows = [
+      made(1, "Ben", "edit", "endDate"),
+      made(2, "Ana", "edit", "stateId"),
+    ];
+
+    const viewer = { userId: "Eve", approvesOwn: false };
+    const maker = makersOf(rows, new Set(), viewer, () => true).get("r1");
+    expect(maker?.fieldEditors).toEqual(
+      new Map([
+        ["endDate", "Ben"],
+        ["stateId", "Ana"],
+      ]),
+    );
+  });
+
+  it("name whoever last changed either part of a feature's target for both", () => {
+    const rows = [
+      made(1, "Ben", "edit", "targetStreamId"),
+      made(2, "Ben", "edit", "targetCycle"),
+      made(3, "Ana", "edit", "targetStreamId"),
+    ].map((row) => ({ ...row, recordType: "feature" }));
+
+    const viewer = { userId: "Eve", approvesOwn: false };
+    const maker = makersOf(rows, new Set(), viewer, () => true).get("r1");
+    expect([...(maker?.fieldEditors.values() ?? [])]).toEqual(["Ana", "Ana"]);
+  });
+
   it("start again after an approval of fields the reader doesn't see", () => {
     // Given Dan's change, then an approval only of a field the reader doesn't see
     const rows = [

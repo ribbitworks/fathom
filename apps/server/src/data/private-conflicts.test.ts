@@ -8,6 +8,9 @@ import { draftKey } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import { type Draft } from "./draft-records.ts";
 import {
+  choiceOf,
+  claimedFields,
+  conflictSeen,
   fieldConflicts,
   givenUp,
   recordClash,
@@ -166,6 +169,156 @@ describe("the fields someone else changed since a private change began", () => {
     const removal = { ...published({}), action: "deleted" } satisfies Draft;
 
     expect(fieldConflicts(row, { live, published: removal })).toEqual([]);
+  });
+});
+
+describe("a choice of several fields someone else changed since", () => {
+  const was = { managerId: "m1", managerFrom: "2025-01-06" };
+  const recorded = { ...live, ...was };
+  const row = privateChange({ managerId: "m3" }, was);
+
+  it("is one conflict, with the day beside the manager", () => {
+    expect(
+      fieldConflicts(row, {
+        live: { ...live, managerId: "m2", managerFrom: "2026-06-01" },
+        published: undefined,
+      }),
+    ).toEqual([
+      {
+        field: "managerId",
+        was: "m1",
+        mine: "m3",
+        theirs: "m2",
+        state: "live",
+        beside: [
+          {
+            field: "managerFrom",
+            was: "2025-01-06",
+            mine: "2026-06-01",
+            theirs: "2026-06-01",
+          },
+        ],
+      },
+    ]);
+  });
+
+  it("is one though each side changed another field of it", () => {
+    const conflicts = fieldConflicts(row, {
+      live: recorded,
+      published: published({ managerFrom: "2026-06-01" }),
+    });
+
+    expect(conflicts).toMatchObject([
+      { field: "managerId", theirs: "m1", beside: [{ field: "managerFrom" }] },
+    ]);
+  });
+
+  it("is the published draft's where it holds any of the choice, changed since or not", () => {
+    // Given a change over a draft's manager and day, whose day was then put back to the live one
+    const over = privateChange(
+      { managerId: "m3", managerFrom: "2026-06-01" },
+      { managerId: "m2", managerFrom: "2026-06-01" },
+    );
+    const state = (change: typeof over) =>
+      fieldConflicts(change, {
+        live: recorded,
+        published: { ...published({ managerId: "m2" }), state: "rejected" },
+      }).map((conflict) => conflict.state);
+
+    expect(state(over)).toEqual(["rejected"]);
+    expect(
+      state({
+        ...over,
+        fields: { managerId: "m2", managerFrom: "2026-07-01" },
+      }),
+    ).toEqual(["rejected"]);
+  });
+
+  it("is none where both sides made the same whole choice", () => {
+    const chosen = { managerId: "m2", managerFrom: "2026-06-01" };
+
+    expect(
+      fieldConflicts(privateChange(chosen, was), {
+        live: recorded,
+        published: published(chosen),
+      }),
+    ).toEqual([]);
+  });
+
+  describe("as a role that doesn't see part of it is asked", () => {
+    const change = privateChange(
+      { stateId: "leave" },
+      { stateId: "active", endDate: null },
+    );
+    const leaving = published({ endDate: "2027-03-31" });
+    const [conflict] = fieldConflicts(change, {
+      live: { ...live, stateId: "active" },
+      published: leaving,
+    });
+    if (conflict === undefined) throw new Error("No conflict to see");
+
+    it("is nothing where only the part it doesn't see changed, which follows the other side", () => {
+      expect(conflictSeen(conflict, new Set(["endDate"]), leaving)).toEqual({
+        asked: undefined,
+        following: ["endDate"],
+        blind: false,
+      });
+    });
+
+    it("leaves out a part it doesn't see that neither side changed", () => {
+      const left = published({ endDate: null });
+      const [clash] = fieldConflicts(change, {
+        live: { ...live, stateId: "retired" },
+        published: left,
+      });
+      if (clash === undefined) throw new Error("No conflict to see");
+
+      const { asked } = conflictSeen(clash, new Set(["endDate"]), left);
+      expect(choiceOf(clash).map(({ field }) => field)).toContain("endDate");
+      expect(asked && choiceOf(asked).map(({ field }) => field)).toEqual([
+        "stateId",
+      ]);
+    });
+
+    it("is all of it for a role that sees it all", () => {
+      expect(conflictSeen(conflict, new Set(), leaving)).toEqual({
+        asked: conflict,
+        following: [],
+        blind: false,
+      });
+    });
+
+    it("is blind where the user changed the part it doesn't see too", () => {
+      const both = { ...conflict, mine: "2027-01-29" };
+
+      expect(conflictSeen(both, new Set([both.field]), leaving).blind).toBe(
+        true,
+      );
+    });
+
+    it("says nothing of a draft that changes only the part it doesn't see", () => {
+      // Given a State live since, with an end date in a draft rejected where it stands
+      const rejected = { ...leaving, state: "rejected" as const };
+      const [clash] = fieldConflicts(change, {
+        live: { ...live, stateId: "retired" },
+        published: rejected,
+      });
+      if (clash === undefined) throw new Error("No conflict to see");
+
+      const { asked } = conflictSeen(clash, new Set(["endDate"]), rejected);
+      expect(clash.state).toBe("rejected");
+      expect(asked).toMatchObject({ field: "stateId", state: "live" });
+      expect(asked).not.toHaveProperty("beside");
+    });
+  });
+
+  it("claims what its maker changed, and what goes with it only where the role sees it", () => {
+    expect(claimedFields(row, recorded, () => true)).toEqual(
+      new Set(["managerId", "managerFrom"]),
+    );
+    expect(claimedFields(row, recorded, () => false)).toEqual(
+      new Set(["managerId"]),
+    );
   });
 });
 

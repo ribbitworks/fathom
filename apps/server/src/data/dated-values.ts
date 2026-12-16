@@ -129,34 +129,38 @@ export async function dropRepeatedPlans(
   }
 }
 
-// The day each of a person's dated details and values in force today took effect from, by detail or
-// value field, null for a first value, which holds from the start.
-export async function currentDays(
+// The day each of the people's dated details and values in force today took effect from, by person,
+// then by detail or value field, null for a first value, which holds from the start.
+export async function currentDaysOf(
   reader: Pick<Transaction, "select">,
-  personId: string,
+  personIds: readonly string[],
   today: string,
-): Promise<Map<string, string | null>> {
-  const rows = await reader
-    .select({
-      builtIn: datedValues.builtIn,
-      fieldId: datedValues.fieldId,
-      fromDate: datedValues.fromDate,
-    })
-    .from(datedValues)
-    .where(
-      and(
-        eq(datedValues.personId, personId),
-        or(isNull(datedValues.fromDate), lte(datedValues.fromDate, today)),
-      ),
-    )
-    .orderBy(fromDay(datedValues.fromDate));
-  // Each row names a built-in detail or a column; the latest kept is the one in force.
-  return new Map(
-    rows.map(({ builtIn, fieldId, fromDate }) => [
-      builtIn ?? valueField(String(fieldId)),
-      fromDate,
-    ]),
-  );
+): Promise<Map<string, Map<string, string | null>>> {
+  const days = new Map<string, Map<string, string | null>>();
+  for (const chunk of inChunks([...personIds])) {
+    const rows = await reader
+      .select({
+        personId: datedValues.personId,
+        builtIn: datedValues.builtIn,
+        fieldId: datedValues.fieldId,
+        fromDate: datedValues.fromDate,
+      })
+      .from(datedValues)
+      .where(
+        and(
+          inArray(datedValues.personId, chunk),
+          or(isNull(datedValues.fromDate), lte(datedValues.fromDate, today)),
+        ),
+      )
+      .orderBy(fromDay(datedValues.fromDate));
+    for (const { personId, builtIn, fieldId, fromDate } of rows) {
+      const own = days.get(personId) ?? new Map<string, string | null>();
+      // Each row names a built-in detail or a column; the latest kept is the one in force.
+      own.set(builtIn ?? valueField(String(fieldId)), fromDate);
+      days.set(personId, own);
+    }
+  }
+  return days;
 }
 
 // Each of the people's dated details in force today, by person.

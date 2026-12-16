@@ -27,25 +27,15 @@ import {
   eachShown,
   withShared,
 } from "./draft-records.ts";
+import {
+  type DatedDayField,
+  datedDayFields,
+  detailOfField,
+  valueDayField,
+} from "./dated-fields.ts";
 import { readDatedValues } from "./dated-reads.ts";
 import { todaysDetails } from "./dated-values.ts";
 import { type ColumnInfo, valueField } from "./values.ts";
-
-// A field that changes over time, and the field its day is kept in.
-export type DatedDayField = readonly [field: string, dayField: string];
-
-// Each built-in detail that changes over time, with the field its day is kept in.
-export const datedDayFields: readonly DatedDayField[] = [
-  ["positionId", "positionFrom"],
-  ["isManager", "isManagerFrom"],
-];
-
-const valueDayPrefix = "valueFrom:";
-
-// The field the day of a value in a column that changes over time is kept in, as positionFrom is
-// Position's.
-export const valueDayField = (fieldId: string): string =>
-  `${valueDayPrefix}${fieldId}`;
 
 // Each detail and column given that changes over time, with the field its day is kept in.
 export const datedDayFieldsOf = (
@@ -56,13 +46,6 @@ export const datedDayFieldsOf = (
     dated ? [[valueField(id), valueDayField(id)]] : [],
   ),
 ];
-
-// Taking back a plan changes only its day, which is still a change of its detail or value.
-export const detailOfField = (field: string): string =>
-  datedDayFields.find(([, dayField]) => dayField === field)?.[0] ??
-  (field.startsWith(valueDayPrefix)
-    ? valueField(field.slice(valueDayPrefix.length))
-    : field);
 
 // The dated fields a record gives a day for, with their day fields.
 export const datedDayFieldsIn = (record: Recorded): DatedDayField[] =>

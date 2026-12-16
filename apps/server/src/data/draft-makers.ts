@@ -38,6 +38,8 @@ import { changesOnlyHidden, linkingTableOf } from "./linked-people.ts";
 import { hiddenReader } from "./listed-people.ts";
 import { teamFieldsTold } from "./feature-team-told.ts";
 import { openChangeSets, stillHeld } from "./open-sets.ts";
+import { valueGoingWith } from "./dated-fields.ts";
+import { togetherIn } from "./together.ts";
 import {
   changesShared,
   endsField,
@@ -110,6 +112,22 @@ export interface MakerRow {
   undoes: string | null;
 }
 
+// The fields a change names its maker for: its own, and any others of the same choice already named,
+// since a part left at the value another maker gave it records no change. A person's State and End go
+// together too, but each has a class of its own, so whoever chose one may not see the other.
+const partsNamed = (
+  { recordType, field }: MakerRow,
+  maker: Maker | undefined,
+): string[] => [
+  field,
+  ...togetherIn(recordType)(field).filter(
+    (part) =>
+      maker?.fieldEditors.has(part) &&
+      (recordType !== "person" ||
+        valueGoingWith(part) === valueGoingWith(field)),
+  ),
+];
+
 // Who changed each record's draft, from the rows of its history read for a viewer, as draftMakers
 // sets out, given the records the viewer's own unpublished drafts change.
 export function makersOf(
@@ -170,10 +188,12 @@ export function makersOf(
           ),
           change.madeBy,
         ],
-        fieldEditors: new Map(maker?.fieldEditors).set(
-          change.field,
-          change.madeBy,
-        ),
+        fieldEditors: new Map([
+          ...(maker?.fieldEditors ?? []),
+          ...partsNamed(change, maker).map(
+            (field) => [field, change.madeBy] as const,
+          ),
+        ]),
         fieldEditorIds: new Map(maker?.fieldEditorIds).set(
           change.field,
           change.makerId,

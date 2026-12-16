@@ -4,6 +4,7 @@
 // rejection's change, refusing to resubmit a draft that wasn't rejected, and a private change's own
 // fields.
 
+import { togetherIn } from "./together.ts";
 import { describe, expect, it } from "vitest";
 import { ConflictError } from "../errors.ts";
 import {
@@ -337,6 +338,55 @@ describe("the values a private change started from", () => {
         { colour: "blue" },
       ),
     ).toEqual({ name: "Fictional Team", colour: "blue" });
+  });
+
+  it.each([
+    ["person", "managerId", "managerFrom"],
+    ["person", "managerFrom", "managerId"],
+    ["person", "positionId", "positionFrom"],
+    ["person", "isManager", "isManagerFrom"],
+    ["person", "stateId", "endDate"],
+    ["person", "value:site", "valueFrom:site"],
+    ["person", "valueFrom:site", "value:site"],
+    ["feature", "startCycle", "startStreamId"],
+    ["feature", "targetStreamId", "targetCycle"],
+    ["activity", "projectId", "releaseId"],
+    ["feature-team", "leadId", "leadFrom"],
+  ])(
+    "records, for a %s, %s with %s, which goes with it, as it is now",
+    (kind, changed, beside) => {
+      const from = (submitted?: Record<string, unknown>) =>
+        startedFrom(
+          {},
+          { fields: { ...submitted, [changed]: "new" } },
+          submitted && { fields: submitted },
+          submitted && { fields: submitted },
+          { [changed]: "old", [beside]: "live" },
+          togetherIn(kind),
+        );
+
+      expect(from()).toMatchObject({ [changed]: "old", [beside]: "live" });
+      expect(from({ [beside]: "submitted" })).toMatchObject({
+        [beside]: "submitted",
+      });
+    },
+  );
+
+  it("records nothing for a choice left wholly as it was", () => {
+    const submitted = {
+      fields: { managerId: "m2", managerFrom: "2027-01-04" },
+    };
+
+    expect(
+      startedFrom(
+        {},
+        submitted,
+        submitted,
+        submitted,
+        {},
+        togetherIn("person"),
+      ),
+    ).toEqual({});
   });
 
   it("keeps a field's first value, and starts a missing one from nothing", () => {

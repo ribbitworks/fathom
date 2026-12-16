@@ -83,13 +83,18 @@ describe("publishing a private change to a feature team", () => {
 });
 
 describe("a later lead moved to today over another's waiting draft", () => {
-  it("leads from today once that draft is approved", async () => {
+  it.each([
+    ["chosen at once", false],
+    ["chosen after someone else", true],
+  ])("leads from today once that draft is approved, %s", async (_, after) => {
     // Given a waiting draft of a later lead, whom another editor privately has lead from today
     const next = await person();
     const team = await liveTeam({ leadId: await person() });
     await changed(team, { leadId: next, from: "2099-02-01" });
     const other = await test.signedIn("workforce-administrator");
-    await ok(await change(team, { leadId: next }, other, { publish: false }));
+    for (const leadId of [...(after ? [await person()] : []), next]) {
+      await ok(await change(team, { leadId }, other, { publish: false }));
+    }
 
     const list = await send(other, "GET", "/api/unpublished");
     expect(unpublishedSchema.parse(list.json()).changes).toMatchObject([

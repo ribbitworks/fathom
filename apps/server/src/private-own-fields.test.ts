@@ -50,7 +50,7 @@ const publishedOf = async (id: string) =>
   )[0]?.fields;
 
 describe("a private change's own fields", () => {
-  it("are those its maker changed, each with the value it started from", async () => {
+  it("are those its maker changed, with what goes with each, from the value it started from", async () => {
     const [person = ""] = await livePeople(1);
     const named = unique("Fictional Named");
     await saved(alice, "PATCH", `/api/people/${person}`, {
@@ -67,7 +67,7 @@ describe("a private change's own fields", () => {
 
     const row = await privateRowOf(bob.id, person);
     expect(Object.keys(row?.startedFrom ?? {}).sort()).toEqual(
-      ["preferredName", siteField()].sort(),
+      ["preferredName", siteField(), `valueFrom:${siteColumn.id}`].sort(),
     );
     expect(row?.startedFrom.preferredName).toBe(named);
     await discard(bob);

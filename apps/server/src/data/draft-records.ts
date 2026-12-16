@@ -9,6 +9,7 @@ import { mostSensitive } from "../access.ts";
 import { ConflictError } from "../errors.ts";
 import { type Change, stableJson } from "./changes.ts";
 import { typeOf } from "./column-types.ts";
+import { type Together, wholeChoices } from "./together.ts";
 import type { ColumnInfo } from "./values.ts";
 
 // A record as the change history records it, such as a person's details and each column's choices,
@@ -191,15 +192,17 @@ export const eachShown = (
 // For each field a user's private change makes its own, the value it started from: as the
 // published draft had it, or the live record where that doesn't change it. Fields kept from before
 // stay theirs, from the value they first started from; a field becomes theirs once the draft wanted
-// differs in it from the one they saw, a field cleared to nothing included.
+// differs in it from the one they saw, a field cleared to nothing included. Those it goes with become
+// theirs with it, though as they were, so nothing decided later changes part of their choice.
 export function startedFrom(
   kept: Recorded,
   wanted: Pick<Draft, "fields">,
   seen: Pick<Draft, "fields"> | undefined,
   published: Pick<Draft, "fields"> | undefined,
   live: Recorded | undefined,
+  together: Together = (field) => [field],
 ): Recorded {
-  const from = { ...kept };
+  const changed = new Set(Object.keys(kept));
   const fields = new Set([
     ...Object.keys(wanted.fields),
     ...Object.keys(seen?.fields ?? {}),
@@ -207,11 +210,15 @@ export function startedFrom(
   // The fields are the drafts' own, read just above.
   /* eslint-disable security/detect-object-injection */
   for (const field of fields) {
-    if (Object.hasOwn(from, field)) continue;
     const both =
       Object.hasOwn(wanted.fields, field) ===
       Object.hasOwn(seen?.fields ?? {}, field);
     if (both && same(wanted.fields[field], seen?.fields[field])) continue;
+    changed.add(field);
+  }
+  const from = { ...kept };
+  for (const field of wholeChoices(together, changed)) {
+    if (Object.hasOwn(from, field)) continue;
     from[field] =
       published !== undefined && Object.hasOwn(published.fields, field)
         ? published.fields[field]

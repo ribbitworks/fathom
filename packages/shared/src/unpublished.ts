@@ -142,6 +142,11 @@ export const privateConflictSchema = z.object({
   field: z.string().optional(),
   mine: changedFieldSchema.optional(),
   theirs: changedFieldSchema.optional(),
+  // The rest of the choice the field is part of, where either side changed it, such as the day a
+  // manager starts. The side kept is kept of it all.
+  beside: z
+    .array(z.object({ mine: changedFieldSchema, theirs: changedFieldSchema }))
+    .optional(),
   // For a clash on the whole record, whose change removes it.
   removedBy: z.enum(["theirs", "mine"]).optional(),
   // Where the other change is: in the published draft, waiting or rejected, or live.

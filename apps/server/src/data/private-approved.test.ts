@@ -3,7 +3,7 @@
 // Unit tests for private changes once an approval makes the published draft under them live.
 
 import { describe, expect, it } from "vitest";
-import { onceAdded, oncePutBack } from "./private-approved.ts";
+import { onceAdded, oncePutBack, overPlanned } from "./private-approved.ts";
 import { leeds, lisbon, porto, privateChange } from "./test-private-changes.ts";
 
 describe("a private change to a record whose addition is approved", () => {
@@ -99,6 +99,34 @@ describe("a private change putting values back as they were live", () => {
     ).toEqual({ managerId: "person-1" });
   });
 
+  it("keeps the day of a manager chosen from the day live until then", () => {
+    const row = privateChange(
+      { managerId: "person-3" },
+      { managerId: "person-1", managerFrom: "2025-01-01" },
+    );
+
+    expect(
+      oncePutBack(row, [
+        approved("managerId", "person-1"),
+        approved("managerFrom", "2025-01-01"),
+      ]).fields,
+    ).toEqual({ managerId: "person-3", managerFrom: "2025-01-01" });
+  });
+
+  it("gives no day to a position chosen from today, which has none", () => {
+    const row = privateChange(
+      { positionId: "lead" },
+      { positionId: "engineer", positionFrom: null },
+    );
+
+    expect(
+      oncePutBack(row, [
+        approved("positionId", "engineer"),
+        approved("positionFrom", null),
+      ]),
+    ).toBe(row);
+  });
+
   it("holds a manager's day put back alone", () => {
     const row = privateChange({}, { managerFrom: "2025-02-01" });
 
@@ -107,18 +135,93 @@ describe("a private change putting values back as they were live", () => {
     ).toEqual({ managerFrom: "2025-01-01" });
   });
 
+  it("puts a manager's day back with the manager it was already for", () => {
+    const row = privateChange(
+      {},
+      { managerId: "person-1", managerFrom: "2025-02-01" },
+    );
+
+    expect(
+      oncePutBack(row, [approved("managerFrom", "2025-01-01")]).fields,
+    ).toEqual({ managerFrom: "2025-01-01" });
+  });
+
   it.each(["leadFrom", "hireLeadFrom"])(
-    "keeps a later lead moved to today, whose day was in %s, as chosen",
+    "gives no day in %s to a later lead moved to today",
     (day) => {
-      const began = { [day]: { "person-2": "2099-02-01" } };
-      const row = privateChange({ leadId: "person-2" }, began);
+      const row = privateChange(
+        { leadId: "person-2" },
+        { leadId: "person-2", [day]: { "person-2": "2099-02-01" } },
+      );
 
       expect(
         oncePutBack(row, [approved("leadId", "person-1"), approved(day, null)]),
-      ).toEqual({
-        ...row,
-        startedFrom: { ...began, leadId: "person-1" },
-      });
+      ).toBe(row);
     },
   );
+});
+
+describe("a private change begun over a draft approved from a day of its own", () => {
+  const plan = { managerId: "person-2", managerFrom: "2099-01-01" };
+  const now = { managerId: "person-1", managerFrom: "2025-01-01" };
+  const approved = Object.entries(plan).map(([field, newValue]) => ({
+    field,
+    newValue,
+  }));
+  const chosen = { managerId: "person-3", managerFrom: "2099-01-01" };
+
+  it("is as if begun over the record as it is live until that day", () => {
+    expect(
+      overPlanned(privateChange(chosen, plan), approved, now).startedFrom,
+    ).toEqual(now);
+  });
+
+  it("starts from nothing for a day the live record doesn't hold", () => {
+    const row = privateChange(
+      { positionId: "lead", positionFrom: "2099-02-01" },
+      { positionId: "manager", positionFrom: "2099-01-01" },
+    );
+
+    expect(
+      overPlanned(
+        row,
+        [
+          { field: "positionId", newValue: "manager" },
+          { field: "positionFrom", newValue: "2099-01-01" },
+        ],
+        { positionId: "engineer" },
+      ).startedFrom,
+    ).toEqual({ positionId: "engineer", positionFrom: null });
+  });
+
+  it.each(["leadFrom", "hireLeadFrom"])(
+    "is as if begun over today's lead, for one whose day is in %s",
+    (day) => {
+      const planned = {
+        leadId: "person-2",
+        [day]: { "person-2": "2099-02-01" },
+      };
+      const row = {
+        ...privateChange({ leadId: "person-2" }, planned),
+        recordType: "feature-team",
+      };
+
+      expect(
+        overPlanned(
+          row,
+          Object.entries(planned).map(([field, newValue]) => ({
+            field,
+            newValue,
+          })),
+          { leadId: "person-1" },
+        ).startedFrom,
+      ).toEqual({ leadId: "person-1", [day]: null });
+    },
+  );
+
+  it("is as it was where it began before that draft", () => {
+    const row = privateChange(chosen, now);
+
+    expect(overPlanned(row, approved, now)).toBe(row);
+  });
 });

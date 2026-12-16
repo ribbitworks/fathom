@@ -8,11 +8,11 @@ import { comingDayField, comingValueField } from "@fathom/shared";
 import type { Transaction } from "./changes.ts";
 import { type Draft, eachShown, type Recorded } from "./draft-records.ts";
 import type { Maker } from "./draft-makers.ts";
-import { detailOfField, valueDayField } from "./dated-changes.ts";
+import { detailOfField, valueDayField } from "./dated-fields.ts";
 import { plannedAsComing, withComingLine } from "./planned-lines.ts";
 import { readLines } from "./reporting.ts";
 import { valueField } from "./values.ts";
-import { changedTogether } from "./person-fields.ts";
+import { shownTogether } from "./person-fields.ts";
 
 // Each field's editor, with the fields changed together, and Next change credited to whoever changed
 // the day that moved it, for the draft and the submitted one beneath it.
@@ -43,7 +43,7 @@ function lineEditors(
     ),
   );
   for (const keys of [
-    ...changedTogether,
+    ...shownTogether,
     ...[...columnIds].map((id) => [
       valueField(id),
       valueDayField(id),

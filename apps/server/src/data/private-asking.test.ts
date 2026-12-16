@@ -82,6 +82,26 @@ describe("a clash left unresolved as the answer gives it", () => {
     expect(asked.by).toBeNull();
   });
 
+  it("asks with the other fields of the choice the history shows, and no others", () => {
+    const day = { field: "valueFrom", oldValue: null, newValue: "2025-03-01" };
+    const asked = askedAbout(
+      unresolved("live"),
+      "Kai",
+      {
+        ...sides,
+        beside: [
+          { mine: day, theirs: day },
+          { mine: "unshown", theirs: day },
+          { mine: day, theirs: "unshown" },
+        ],
+      },
+      null,
+      "shown",
+    );
+
+    expect(asked.beside).toEqual([{ mine: day, theirs: day }]);
+  });
+
   it.each([
     ["mine", { mine: "unseen", theirs: side("Porto") }, true],
     ["theirs", { mine: side("Lisbon"), theirs: "unseen" }, true],

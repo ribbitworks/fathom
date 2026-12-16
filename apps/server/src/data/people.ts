@@ -41,7 +41,7 @@ import { readToday } from "./settings.ts";
 import { refuseDiscardingOthers } from "./record-discards.ts";
 import { changedReporting, defaultFrom, readLines, text } from "./reporting.ts";
 import { datedChangeOf, datedDayFieldsOf, datedDays } from "./dated-changes.ts";
-import { currentDays } from "./dated-values.ts";
+import { currentDaysOf } from "./dated-values.ts";
 import { readPlannedValues, withoutSameValues } from "./coming-values.ts";
 import { withoutSameLines } from "./planned-lines.ts";
 import {} from "./reporting-refusals.ts";
@@ -302,7 +302,8 @@ export async function draftPersonChange(
       start: text(person.startDate),
       end: text(person.endDate),
       added: before === undefined,
-      current: await currentDays(transaction, id, today),
+      current:
+        (await currentDaysOf(transaction, [id], today)).get(id) ?? new Map(),
       dated: datedDayFieldsOf(columns),
       columns,
     },

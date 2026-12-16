@@ -7,13 +7,16 @@ import {
   type BlindField,
   draftKey,
   type PrivateConflict,
+  seesField,
 } from "@fathom/shared";
 import { changes, changeSets } from "@fathom/db";
 import { and, asc, eq, inArray } from "drizzle-orm";
-import { type Actor } from "../access.ts";
+import { type Actor, seesSensitivity } from "../access.ts";
 import { RequestError } from "../errors.ts";
 import { type StoredChange, type Transaction } from "./changes.ts";
 import { shownChanges } from "./change-history.ts";
+import { detailOfField } from "./dated-fields.ts";
+import { currentDaysOf } from "./dated-values.ts";
 import { publishedMakers } from "./draft-makers.ts";
 import type { Recorded } from "./draft-records.ts";
 import { peopleDaysOf } from "./feature-team-later.ts";
@@ -21,6 +24,8 @@ import { readColumnTables, showsChange } from "./history-visibility.ts";
 import {
   askedAbout,
   blindField,
+  type ChoiceSeen,
+  clashesSeen,
   isBlind,
   liveMaker,
   otherMaker,
@@ -28,11 +33,14 @@ import {
   sideSeen,
 } from "./private-asking.ts";
 import {
+  choiceOf,
   clashesIn,
-  clashKey,
+  conflictOver,
   type RecordClash,
   type Seen,
   seenByOthers,
+  type Sides,
+  sidesOf,
   type Unresolved,
   valuesReplaced,
 } from "./private-conflicts.ts";
@@ -43,6 +51,7 @@ import {
   resolved,
   type SidesKept,
 } from "./private-resolutions.ts";
+import { personTier } from "./person-tiers.ts";
 import { giveUp } from "./private-give-ups.ts";
 import { beganAt } from "./private-removals.ts";
 import {
@@ -53,6 +62,7 @@ import {
   type Versions,
 } from "./private-versions.ts";
 import { changeKey } from "./unpublished-uses.ts";
+import type { TableColumns } from "./values.ts";
 
 // The refusal answers each clash the role sees, so the page can show both sides and ask, the changes
 // that would publish, and what they would give up.
@@ -77,14 +87,17 @@ class PrivateConflictsError extends RequestError {
 }
 
 // The change from the value a field started from to another, as the history would record it. It is
-// recorded as General, so it is shown as sensitive as its field is now, which the history checks
-// beside the tier recorded.
+// recorded as General unless given a tier, so it is shown as sensitive as its field is now, which the
+// history checks beside the tier recorded.
 const changeTo = (
   row: Row,
   field: string,
   was: unknown,
   value: unknown,
-  peopleDays: StoredChange["peopleDays"] = null,
+  {
+    tier = "general",
+    peopleDays = null,
+  }: Partial<Pick<StoredChange, "tier" | "peopleDays">> = {},
 ): StoredChange => ({
   id: 0,
   changeSetId: "",
@@ -92,7 +105,7 @@ const changeTo = (
   recordId: row.recordId,
   action: "changed",
   field,
-  tier: "general",
+  tier,
   oldValue: was,
   newValue: value,
   draft: true,
@@ -141,7 +154,7 @@ async function readTokens(
         change.recordId === row.recordId &&
         shows(change) &&
         ("conflict" in each
-          ? change.field === each.conflict.field
+          ? sidesOf(each.conflict).some(({ field }) => field === change.field)
           : each.clash.removedBy === "theirs"
             ? change.action === "deleted"
             : each.clash.fields.includes(change.field)),
@@ -152,7 +165,7 @@ async function readTokens(
 
 // A side of a clash, or a field of a private change, by a key that names it.
 const sideKey = (each: Unresolved, side: string) =>
-  JSON.stringify([clashKey(each), side]);
+  JSON.stringify([each.kind, each.row.recordId, side]);
 const ownKey = (row: Row, field: string) =>
   JSON.stringify([row.recordType, row.recordId, "own", field]);
 
@@ -162,27 +175,46 @@ const ownKey = (row: Row, field: string) =>
 function changesShownFor(
   each: Unresolved,
   { live, published }: Seen,
+  actor: Actor,
+  columns: TableColumns,
 ): [string, StoredChange][] {
   const { row } = each;
   if ("conflict" in each) {
-    const { field, was, mine, theirs } = each.conflict;
+    // A manager or value from a later day is in the class of plans, whichever side plans it.
+    const tierOf =
+      each.kind === "person"
+        ? personTier(
+            columns,
+            [{}, row.startedFrom, row.fields, published?.fields].map(
+              (fields) => ({ ...live, ...fields }),
+            ),
+          )
+        : () => "general";
     // With the days a feature team's sides give people, which decide who may be told of them.
     const ownDays = (fields: Recorded | undefined) => ({ ...live, ...fields });
     const started = ownDays({ ...row.fields, ...row.startedFrom });
-    const daysTo = (fields: Recorded | undefined) =>
-      each.kind === "feature-team"
-        ? peopleDaysOf(field, started, ownDays(fields), live).peopleDays
-        : undefined;
-    return [
-      [
-        sideKey(each, "mine"),
-        changeTo(row, field, was, mine, daysTo(row.fields)),
+    const daysTo = (field: string, fields: Recorded | undefined) =>
+      each.kind === "feature-team" && !seesField(actor, "featureTeamDates")
+        ? peopleDaysOf(field, started, ownDays(fields), live)
+        : {};
+    return choiceOf(each.conflict).flatMap(
+      ({ field, was, mine, theirs }): [string, StoredChange][] => [
+        [
+          sideKey(each, `mine ${field}`),
+          changeTo(row, field, was, mine, {
+            tier: tierOf(field),
+            ...daysTo(field, row.fields),
+          }),
+        ],
+        [
+          sideKey(each, `theirs ${field}`),
+          changeTo(row, field, was, theirs, {
+            tier: tierOf(field),
+            ...daysTo(field, published?.fields),
+          }),
+        ],
       ],
-      [
-        sideKey(each, "theirs"),
-        changeTo(row, field, was, theirs, daysTo(published?.fields)),
-      ],
-    ];
+    );
   }
   const values = new Map(Object.entries(row.fields));
   const started = new Map(Object.entries(row.startedFrom));
@@ -203,18 +235,17 @@ function changesShownFor(
 async function asShownTo(
   transaction: Transaction,
   actor: Actor,
-  clashes: readonly Unresolved[],
+  columns: TableColumns,
+  found: readonly Unresolved[],
   seenOf: (row: Row) => Seen,
 ) {
   const tables = await readColumnTables(
     transaction,
-    clashes
-      .filter(({ kind }) => kind === "field")
-      .map(({ row }) => row.recordId),
+    found.filter(({ kind }) => kind === "field").map(({ row }) => row.recordId),
   );
   const shows = showsChange(actor, tables);
-  const asked = clashes.flatMap((each) =>
-    changesShownFor(each, seenOf(each.row)),
+  const asked = found.flatMap((each) =>
+    changesShownFor(each, seenOf(each.row), actor, columns),
   );
   const shownChange = await shownChanges(
     transaction,
@@ -241,11 +272,22 @@ async function asShownTo(
     )
       ? "unshown"
       : "unseen";
-  const sides = (each: Unresolved) =>
+  const sidesShown = (each: Unresolved, { field }: Sides) => ({
+    mine: sideSeen(shown, sideKey(each, `mine ${field}`)),
+    theirs: sideSeen(shown, sideKey(each, `theirs ${field}`)),
+  });
+  const { clashes, blindTo, following } = clashesSeen(
+    found,
+    (each, side) => isBlind(sidesShown(each, side)),
+    seenOf,
+  );
+  const sides = (each: Unresolved): ChoiceSeen =>
     "conflict" in each
       ? {
-          mine: sideSeen(shown, sideKey(each, "mine")),
-          theirs: sideSeen(shown, sideKey(each, "theirs")),
+          ...sidesShown(each, each.conflict),
+          beside: (each.conflict.beside ?? []).map((side) =>
+            sidesShown(each, side),
+          ),
         }
       : { mine: recordSeen(each), theirs: recordSeen(each) };
   const replaced = (each: Unresolved) => valuesReplaced(each, seenOf(each.row));
@@ -266,9 +308,55 @@ async function asShownTo(
           (field) => !shown.has(ownKey(row, field)),
         ),
       ),
-    blind: (each) => isBlind(sides(each)) || changesHidden(each),
+    blind: (each) =>
+      blindTo.has(each) || isBlind(sides(each)) || changesHidden(each),
+    clashes,
+    following,
   };
   return { shows, sides, asShown };
+}
+
+// The clashes found, with the day each live value of a person's that changes over time took effect,
+// where the user chose a day for it, since the person's record doesn't hold it. One whose sides are
+// then the same asks nothing. A role that doesn't see past values is asked all the same, since not
+// asking would tell it the day.
+async function withLiveDays(
+  transaction: Transaction,
+  actor: Actor,
+  { today, dataClasses }: TableColumns,
+  found: readonly Unresolved[],
+  seenOf: (row: Row) => Seen,
+): Promise<Unresolved[]> {
+  const lacksDay = ({ field, mine, theirs }: Sides) =>
+    detailOfField(field) !== field && mine !== null && theirs === null;
+  const dated = found.filter(
+    (each) =>
+      "conflict" in each &&
+      each.kind === "person" &&
+      each.conflict.state === "live" &&
+      sidesOf(each.conflict).some(lacksDay),
+  );
+  if (dated.length === 0 || !seesSensitivity(actor, dataClasses.pastValues)) {
+    return [...found];
+  }
+  const days = await currentDaysOf(
+    transaction,
+    dated.map(({ row }) => row.recordId),
+    today,
+  );
+  return found.flatMap((each): Unresolved[] => {
+    if (!("conflict" in each) || !dated.includes(each)) return [each];
+    const own = days.get(each.row.recordId);
+    const sides = choiceOf(each.conflict).map((side) =>
+      lacksDay(side)
+        ? { ...side, theirs: own?.get(detailOfField(side.field)) ?? null }
+        : side,
+    );
+    return conflictOver(sides, seenOf(each.row).published).map((conflict) => ({
+      ...each,
+      conflict,
+    }));
+  });
 }
 
 // The private changes going, as they publish once the sides kept are applied, with the versions they
@@ -291,16 +379,24 @@ export async function withValuesKept(
     going,
   );
   const seenOf = (row: Row) => seenByOthers(versions, row);
-  const clashes = clashesIn(rows, seenOf);
-  if (clashes.length === 0) {
+  const found = await withLiveDays(
+    transaction,
+    actor,
+    versions.people.columns,
+    clashesIn(rows, seenOf),
+    seenOf,
+  );
+  if (found.length === 0) {
     return { versions, rows: [...rows], givenUp: [...before] };
   }
   const { shows, sides, asShown } = await asShownTo(
     transaction,
     actor,
-    clashes,
+    versions.people.columns,
+    found,
     seenOf,
   );
+  const { clashes } = asShown;
   const settled = resolved(rows, seenOf, resolutions, asShown);
   const blind = [
     ...before,

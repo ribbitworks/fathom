@@ -6,9 +6,15 @@
 import { privateChanges } from "@fathom/db";
 import { and, eq, inArray } from "drizzle-orm";
 import { type Change, type Transaction } from "./changes.ts";
-import { emptied, wantsNoDraft } from "./draft-records.ts";
+import { columnsWithAdded } from "./added-columns.ts";
+import { valueGoingWith } from "./dated-fields.ts";
+import { emptied, type Recorded, same, wantsNoDraft } from "./draft-records.ts";
 import { chunksByKind } from "./draft-makers.ts";
+import { readLiveTeams } from "./feature-team-reads.ts";
+import { readLive } from "./people-reads.ts";
 import { type Row } from "./private-versions.ts";
+import { readToday } from "./today.ts";
+import { togetherIn } from "./together.ts";
 import { changeKey } from "./unpublished-uses.ts";
 
 // A private change to a record once its addition is approved: its own fields as a change to the
@@ -31,51 +37,31 @@ export function onceAdded(row: Row): Row {
   };
 }
 
-// When a change holds from, by the value it goes with, which it follows rather than being put back
-// itself, unless the day alone was put back.
-export const valueOfDay: ReadonlyMap<string, string> = new Map([
-  ["managerFrom", "managerId"],
-  ["leadFrom", "leadId"],
-  ["hireLeadFrom", "leadId"],
-]);
-
-// A private change that only moved a later lead to today, once that lead's draft is approved: it
-// chose the lead, whose day it left out, so it keeps them as its own, from today.
-function withLeadChosen(
-  row: Row,
-  approved: readonly Pick<Change, "field" | "oldValue">[],
-): Row {
-  const lead = approved.find(({ field }) => field === "leadId");
-  const movedDay = [...valueOfDay].some(
-    ([day, value]) =>
-      value === "leadId" &&
-      Object.hasOwn(row.startedFrom, day) &&
-      !Object.hasOwn(row.fields, day),
-  );
-  return lead === undefined ||
-    !movedDay ||
-    Object.hasOwn(row.startedFrom, "leadId")
-    ? row
-    : { ...row, startedFrom: { ...row.startedFrom, leadId: lead.oldValue } };
-}
-
 // A private change that puts a field of the published draft back to its live value holds no value
 // for it, so it would be lost as the draft's is approved. It takes the value live until then.
 export function oncePutBack(
-  given: Row,
+  row: Row,
   approved: readonly Pick<Change, "field" | "oldValue">[],
 ): Row {
-  if (given.action !== "changed") return given;
-  const row = withLeadChosen(given, approved);
-  const followsValue = (field: string) => {
-    const value = valueOfDay.get(field);
-    return value !== undefined && Object.hasOwn(row.startedFrom, value);
+  if (row.action !== "changed") return row;
+  const isPutBack = ({ field }: Pick<Change, "field">) =>
+    Object.hasOwn(row.startedFrom, field) && !Object.hasOwn(row.fields, field);
+  // A day follows the value put back with it. A value with no day holds from today, so one it goes
+  // with keeps none.
+  const followsValue = ({
+    field,
+    oldValue,
+  }: Pick<Change, "field" | "oldValue">) => {
+    const value = valueGoingWith(field);
+    return (
+      value !== field &&
+      Object.hasOwn(row.startedFrom, value) &&
+      (oldValue === null ||
+        approved.some((change) => change.field === value && isPutBack(change)))
+    );
   };
   const putBack = approved.filter(
-    ({ field }) =>
-      !followsValue(field) &&
-      Object.hasOwn(row.startedFrom, field) &&
-      !Object.hasOwn(row.fields, field),
+    (change) => isPutBack(change) && !followsValue(change),
   );
   if (putBack.length === 0) return row;
   // A field an approval changes twice was live as the first has it.
@@ -85,11 +71,85 @@ export function oncePutBack(
   return { ...row, fields: { ...row.fields, ...Object.fromEntries(values) } };
 }
 
+// Whether a private change began over values the approval dated, as the draft approved had them.
+const beganOver = (
+  row: Row,
+  approved: readonly Pick<Change, "field" | "newValue">[],
+): boolean =>
+  approved.every(
+    ({ field, newValue }) =>
+      Object.hasOwn(row.startedFrom, field) &&
+      same(new Map(Object.entries(row.startedFrom)).get(field), newValue),
+  );
+
+const isDatedDay = ({ field, newValue }: Pick<Change, "field" | "newValue">) =>
+  valueGoingWith(field) !== field && newValue !== null;
+
+// A record's values approved from a day of their own, by the choice each is part of.
+const datedChoices = <Approved extends Pick<Change, "field" | "newValue">>(
+  recordType: string,
+  approved: readonly Approved[],
+): Approved[][] => {
+  const together = togetherIn(recordType);
+  return approved
+    .filter(isDatedDay)
+    .map((day) =>
+      approved.filter(({ field }) => together(day.field).includes(field)),
+    );
+};
+
+// A private change begun over a draft approved from a day of its own, as if begun over the record as
+// it now is live, which holds no plan for a later day. Comparing the two would otherwise ask about a
+// change nobody made.
+export function overPlanned(
+  row: Row,
+  approved: readonly Pick<Change, "field" | "newValue">[],
+  live: Recorded,
+): Row {
+  const values = new Map(Object.entries(live));
+  const begun = datedChoices(row.recordType, approved)
+    .filter((choice) => beganOver(row, choice))
+    .flat()
+    .map(({ field }) => [field, values.get(field) ?? null] as const);
+  return begun.length === 0
+    ? row
+    : {
+        ...row,
+        startedFrom: { ...row.startedFrom, ...Object.fromEntries(begun) },
+      };
+}
+
+// The records of a kind whose approved changes were from days of their own, as they now are live.
+async function readDatedLive(
+  transaction: Transaction,
+  recordType: string,
+  approved: readonly Change[],
+): Promise<ReadonlyMap<string, Recorded>> {
+  if (!approved.some(isDatedDay)) return new Map();
+  const ids = [...new Set(approved.map(({ recordId }) => recordId))];
+  if (recordType === "feature-team") {
+    const today = await readToday(transaction);
+    return (await readLiveTeams(transaction, today, { ids })).teams;
+  }
+  return readLive(transaction, await columnsWithAdded(transaction, undefined), {
+    ids,
+  });
+}
+
 // Rewrites everyone's private changes to the records an approval changed.
 export async function keepOverApproved(
   transaction: Transaction,
   approved: readonly Change[],
 ): Promise<void> {
+  const madeTo = new Map<string, Change[]>();
+  for (const change of approved) {
+    const key = changeKey(change);
+    const made = madeTo.get(key);
+    if (made === undefined) madeTo.set(key, [change]);
+    else made.push(change);
+  }
+  // Each row read is of a record the approval changed.
+  const madeOf = (row: Row) => madeTo.get(changeKey(row)) as Change[];
   for (const [recordType, chunks] of chunksByKind(approved)) {
     for (const chunk of chunks) {
       const rows = await transaction
@@ -101,13 +161,20 @@ export async function keepOverApproved(
             inArray(privateChanges.recordId, chunk),
           ),
         );
+      const liveNow = await readDatedLive(
+        transaction,
+        recordType,
+        rows.flatMap(madeOf),
+      );
       for (const row of rows) {
-        const made = approved.filter(
-          (change) => changeKey(change) === changeKey(row),
-        );
+        const made = madeOf(row);
         const now = made.some(({ action }) => action === "created")
           ? onceAdded(row)
-          : oncePutBack(row, made);
+          : overPlanned(
+              oncePutBack(row, made),
+              made,
+              liveNow.get(row.recordId) ?? {},
+            );
         if (now === row) continue;
         await transaction
           .update(privateChanges)

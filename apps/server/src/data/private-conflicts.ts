@@ -20,6 +20,7 @@ import { liveOrder } from "./list-state.ts";
 import { isRecordType } from "./records.ts";
 import { stateOf } from "./record-state.ts";
 import { type Row, type Versions } from "./private-versions.ts";
+import { togetherIn } from "./together.ts";
 import { changeKey } from "./unpublished-uses.ts";
 
 // A change approved or otherwise made live, as the history recorded it, with who made it.
@@ -47,15 +48,40 @@ export interface Seen {
   removedAt?: Date;
 }
 
-// A field of a private change whose value now is no longer the one it started from.
-export interface FieldConflict {
+// A field of a private change: the value it started from, the change's own, and the one there now.
+export interface Sides {
   field: string;
   was: unknown;
   mine: unknown;
   theirs: unknown;
+}
+
+// A choice of a private change that is no longer as it was when the change began: the first of its
+// fields that either side changed, with the rest, such as a manager and the day they start, since
+// one side is kept of them all.
+export interface FieldConflict extends Sides {
   // Where the value now is: in the published draft, as it stands, or live.
   state: Draft["state"] | "live";
+  beside?: Sides[];
+  // The choice's other fields, which neither side changed. Those the published draft holds say that
+  // the choice there is the draft's.
+  unchanged?: Sides[];
 }
+
+// Every field of the choice a conflict is over.
+export const choiceOf = (conflict: FieldConflict): Sides[] => [
+  ...sidesOf(conflict),
+  ...(conflict.unchanged ?? []),
+];
+
+// Every field a conflict is about.
+export const sidesOf = ({
+  field,
+  was,
+  mine,
+  theirs,
+  beside = [],
+}: FieldConflict): Sides[] => [{ field, was, mine, theirs }, ...beside];
 
 const nothingSeen: Seen = { live: undefined, published: undefined };
 
@@ -154,21 +180,105 @@ export const checkedByField = (row: Row, published: Draft | undefined) =>
   row.action !== "deleted" &&
   (published === undefined || published.action === row.action);
 
-// The fields of a private change, as it stands over the published draft, that someone else changed
-// to another value since it began. A field changed to the user's own value too asks nothing.
+const theyChanged = ({ was, theirs }: Sides) => !alike(theirs, was);
+const iChanged = ({ was, mine }: Sides) => !alike(mine, was);
+const differs = ({ mine, theirs }: Sides) => !alike(theirs, mine);
+
+// The conflict over one choice, given its fields and the published draft, if someone else changed it
+// to another choice than the user's. Where theirs is comes from the fields given alone, so it tells
+// nothing of any left out.
+export function conflictOver(
+  sides: readonly Sides[],
+  published: Draft | undefined,
+): FieldConflict[] {
+  const state =
+    published !== undefined &&
+    sides.some(({ field }) => Object.hasOwn(published.fields, field))
+      ? published.state
+      : "live";
+  const changed = (one: Sides) => theyChanged(one) || iChanged(one);
+  const unchanged = sides.filter((one) => !changed(one));
+  const [first, ...beside] = sides.filter(changed);
+  return first !== undefined && sides.some(theyChanged) && sides.some(differs)
+    ? [
+        {
+          ...first,
+          state,
+          ...(beside.length === 0 ? {} : { beside }),
+          ...(unchanged.length === 0 ? {} : { unchanged }),
+        },
+      ]
+    : [];
+}
+
+// A conflict as a role that doesn't see the fields given is asked about it. One of them both sides
+// changed makes it blind. One only the other side changed follows them, as if never the user's,
+// and tells the user nothing.
+export function conflictSeen(
+  conflict: FieldConflict,
+  unseen: ReadonlySet<string>,
+  published: Draft | undefined,
+): { asked: FieldConflict | undefined; following: string[]; blind: boolean } {
+  const sides = choiceOf(conflict);
+  const hidden = sides.filter(
+    (one) => unseen.has(one.field) && theyChanged(one) && differs(one),
+  );
+  if (hidden.some(iChanged)) {
+    return { asked: conflict, following: [], blind: true };
+  }
+  const [asked] = conflictOver(
+    sides.filter(({ field }) => !unseen.has(field)),
+    published,
+  );
+  return {
+    asked,
+    following: hidden.map(({ field }) => field),
+    blind: false,
+  };
+}
+
+// The choices of a private change, as it stands over the published draft, that someone else changed
+// to another since it began. One changed to the user's own too asks nothing.
 export function fieldConflicts(row: Row, seen: Seen): FieldConflict[] {
   const { live, published } = seen;
   if (!checkedByField(row, published)) return [];
-  return Object.entries(row.startedFrom).flatMap(([field, was]) => {
-    const theirs = valueIn(published?.fields, live, field);
-    const mine = valueIn(row.fields, live, field);
-    if (alike(theirs, was) || alike(theirs, mine)) return [];
-    const inDraft =
-      published !== undefined && Object.hasOwn(published.fields, field);
-    const state = inDraft ? published.state : "live";
-    return [{ field, was, mine, theirs, state }];
-  });
+  const together = togetherIn(row.recordType);
+  const started = new Map(Object.entries(row.startedFrom));
+  const choices = new Map(
+    [...started.keys()].map((field) => {
+      const choice = together(field).filter((one) => started.has(one));
+      return [choice.join(), choice];
+    }),
+  );
+  return [...choices.values()].flatMap((choice) =>
+    conflictOver(
+      choice.map((field) => ({
+        field,
+        was: started.get(field),
+        mine: valueIn(row.fields, live, field),
+        theirs: valueIn(published?.fields, live, field),
+      })),
+      published,
+    ),
+  );
 }
+
+// The fields of a private change that claim the published draft's values: those its maker changed,
+// and of those that only go with them, the ones the role sees, so a value it can't see is never told
+// of by holding the change.
+export const claimedFields = (
+  { fields, startedFrom }: Pick<Row, "fields" | "startedFrom">,
+  live: Recorded | undefined,
+  sees: (field: string) => boolean,
+): Set<string> =>
+  new Set(
+    Object.entries(startedFrom)
+      .filter(
+        ([field, was]) =>
+          sees(field) || !alike(valueIn(fields, live, field), was),
+      )
+      .map(([field]) => field),
+  );
 
 // A private change with the fields given up for the values others see: no longer its own,
 // each takes the published draft's value, or the live one where the draft doesn't change it.
@@ -291,7 +401,7 @@ export const valuesReplaced = (
   { live, published, liveSince }: Seen,
 ): { mine: unknown; theirs: unknown }[] =>
   "conflict" in each
-    ? [each.conflict]
+    ? sidesOf(each.conflict)
     : each.clash.fields.map((field) => {
         const first = liveSince?.changes.find(
           (change) => change.field === field,

@@ -65,7 +65,8 @@ import { readTeamsOfMembers } from "./feature-team-reads.ts";
 import { hireRow, readHiresIn } from "./hire-reads.ts";
 import { keyNumberOf, readKeyNumbers } from "./record-keys.ts";
 import { shownReporting, text } from "./reporting.ts";
-import { datedDayFieldsOf, detailOfField } from "./dated-changes.ts";
+import { datedDayFieldsOf } from "./dated-changes.ts";
+import { detailOfField } from "./dated-fields.ts";
 import {
   comingColumnValuesShown,
   comingValueFields,

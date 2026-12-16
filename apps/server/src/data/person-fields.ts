@@ -9,6 +9,7 @@ import {
   askedColumnIds,
   type ClassAccess,
   type ColumnValue,
+  changedTogether,
   type ColumnValueMap,
   type ColumnValues,
   columnValueMaps,
@@ -79,16 +80,19 @@ export type PersonRow = typeof people.$inferSelect & {
 
 export const noPerson = "There is no such person.";
 
-// A line's manager and day are one change, and so are its coming manager and day today, and the same
-// for Position and Has reports, and State with the end date that moves it, so each group has one
-// maker: a field the stored draft doesn't name, worked out for the day shown, is credited to whoever
-// changed the others, and a rejection gives the group back to one of its makers.
-export const changedTogether: readonly (readonly string[])[] = [
-  ["managerId", "managerFrom", "comingManagerId", "comingFrom"],
-  ["positionId", "positionFrom", "comingPositionId", "comingPositionFrom"],
-  ["isManager", "isManagerFrom", "comingIsManager", "comingIsManagerFrom"],
-  ["endDate", "stateId"],
-];
+// Today's coming value and day of each group of a person's fields that go together, by the group's
+// first field: one change with them, so a field the stored draft doesn't name, worked out for the day
+// shown, is credited to whoever changed the others.
+const comingWith = new Map<string, readonly string[]>([
+  ["managerId", ["comingManagerId", "comingFrom"]],
+  ["positionId", ["comingPositionId", "comingPositionFrom"]],
+  ["isManager", ["comingIsManager", "comingIsManagerFrom"]],
+]);
+export const shownTogether: readonly (readonly string[])[] =
+  changedTogether.person.map((group) => [
+    ...group,
+    ...(comingWith.get(group[0]) ?? []),
+  ]);
 const noColumn = "There is no such column.";
 export const detailFields = [
   "preferredName",
