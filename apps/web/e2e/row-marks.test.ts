@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI tests of how a table's row is drawn around its values: its refusal in line with its name, its
-// buttons level with the name, a drafted row's one tint across every cell, and a month's lines'
-// colours in line, drafted or not.
+// buttons level with the name, a drafted row's one tint across every cell, and a month's lines in
+// line with each other, drafted or not, and with their total.
 
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
