@@ -21,6 +21,7 @@ import {
   type Offering,
   suggestionList,
 } from "./suggestion-list.tsx";
+import { suggestionPlace } from "./suggestion-place.ts";
 
 export type Account = Mentionable["accounts"][number];
 
@@ -72,6 +73,7 @@ export function mentionExtension(
     allow: ({ state, range }) =>
       !addressBefore.test(state.doc.textBetween(range.from - 1, range.from)),
     items,
+    ...suggestionPlace,
     render: suggestionList(accounts, listing),
     command: ({ editor, range, props }) => {
       insertPicked(editor, range, (marks) => ({

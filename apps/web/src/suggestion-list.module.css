@@ -10,8 +10,10 @@
 .list {
   min-width: 200px;
   max-width: 320px;
-  max-height: 280px;
+  max-height: min(280px, var(--suggestion-room, 280px));
   overflow-y: auto;
+  /* The list's own padding, kept beside an option scrolled to. */
+  scroll-padding: 4px;
 }
 
 .option {
@@ -19,4 +21,11 @@
   border-radius: var(--mantine-radius-sm);
   font-size: var(--mantine-font-size-sm);
   cursor: pointer;
+}
+
+/* Pointing at an option highlights it, so one highlighted since from the keyboard is the only one
+   shaded. */
+:where([data-mantine-color-scheme])
+  .option:hover:not([data-combobox-selected]) {
+  background-color: transparent;
 }

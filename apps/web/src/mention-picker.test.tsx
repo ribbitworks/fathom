@@ -8,7 +8,13 @@
 import { mentionMarkdown } from "@fathom/shared";
 import { MantineProvider } from "@mantine/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
@@ -300,6 +306,30 @@ describe("mentioning in a message", () => {
     expect(await written()).toBe(
       `${mentionMarkdown("lead", "Fictional Feature Lead")}${space}`,
     );
+  });
+
+  it("scrolls to the account the arrow keys move to, and highlights it alone, wherever the pointer rests", async () => {
+    server();
+    const scrolledTo: (string | null)[] = [];
+    const scrolled = vi
+      .spyOn(Element.prototype, "scrollIntoView")
+      .mockImplementation(function (this: Element) {
+        scrolledTo.push(this.textContent);
+      });
+    writing();
+    await userEvent.keyboard("@");
+    await screen.findByRole("listbox");
+    const option = screen.getByText("Fictional Feature Lead");
+    await userEvent.hover(option);
+    scrolledTo.length = 0;
+    await userEvent.keyboard("{ArrowDown}");
+    expect(scrolledTo).toEqual(["Fictional Team MemberViewer"]);
+    expect(highlighted()).toEqual(["Fictional Team MemberViewer"]);
+
+    // Scrolling the list under a resting pointer enters an option without moving over it
+    fireEvent.pointerEnter(option);
+    expect(highlighted()).toEqual(["Fictional Team MemberViewer"]);
+    scrolled.mockRestore();
   });
 
   it("lists with a full-width ＠, and after words written without spaces", async () => {

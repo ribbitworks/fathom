@@ -219,8 +219,10 @@
   line-height: 1.3;
 }
 
-/* A box with no item before it, such as a line saying a place is planned. */
+/* A box with no item before it, such as a line saying a place is planned. As wide as its words,
+   even as a line of its own in a column. */
 .alone {
+  align-self: flex-start;
   margin-left: 0;
 }
 
