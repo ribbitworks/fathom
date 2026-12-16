@@ -30,13 +30,13 @@ import {
   tidy,
   wantsNoDraft,
 } from "./draft-records.ts";
+import { type Maker } from "./draft-makers.ts";
 import {
   draftStanding,
   fieldEditorsOf,
-  type Maker,
   sharedFieldsOf,
   sharedVersion,
-} from "./draft-makers.ts";
+} from "./draft-standing.ts";
 import {
   daysIn,
   type Everyone,

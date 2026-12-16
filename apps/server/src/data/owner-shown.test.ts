@@ -2,137 +2,101 @@
 
 // Tests for how a project's owner, live and drafted, reads to a reader who can't see some people.
 
-import type { Project } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
-import { ownerShown } from "./project-reads.ts";
+import type { Draft, Recorded } from "./draft-records.ts";
+import { withOwnersShown } from "./owner-shown.ts";
+import { draft, rejected } from "./test-records-state.ts";
 
 const hidden = new Set(["p-hidden"]);
 
-const project = (
-  ownerId: string | null,
-  draft?: {
-    action?: "changed" | "created" | "deleted";
-    changed: string[];
-    live: object;
-    by?: boolean;
-  },
-) =>
-  ({
-    id: "project",
-    ownerId,
-    ...(draft === undefined
-      ? {}
-      : {
-          draft: {
-            action: draft.action ?? "changed",
-            changed: draft.changed,
-            live: draft.live,
-            ...(draft.by === false
-              ? {}
-              : {
-                  changedBy: Object.fromEntries(
-                    draft.changed.map((field) => [field, "u-maker"]),
-                  ),
-                }),
-          },
-        }),
-  }) as unknown as Project;
+const shownOf = (live: Recorded | undefined, drafted?: Draft) => {
+  const shown = withOwnersShown(
+    {
+      live: new Map(live === undefined ? [] : [["r", live]]),
+      drafts: new Map(drafted === undefined ? [] : [["r", drafted]]),
+    },
+    hidden,
+  );
+  return { live: shown.live.get("r"), draft: shown.drafts.get("r") };
+};
 
 describe("an owner a reader can't see", () => {
   it("reads as none, live", () => {
-    expect(ownerShown(project("p-hidden"), hidden).ownerId).toBeNull();
-    expect(ownerShown(project("p-seen"), hidden).ownerId).toBe("p-seen");
+    expect(shownOf({ ownerId: "p-hidden" }).live).toEqual({ ownerId: null });
+    expect(shownOf({ ownerId: "p-seen" }).live).toEqual({ ownerId: "p-seen" });
   });
 
   it("makes a draft that only gives them the project no draft", () => {
-    const shown = ownerShown(
-      project("p-hidden", { changed: ["ownerId"], live: { ownerId: null } }),
-      hidden,
-    );
-    expect(shown.ownerId).toBeNull();
-    expect(shown.draft).toBeUndefined();
+    const drafted = draft("changed", { ownerId: "p-hidden" });
+    expect(shownOf({ ownerId: null }, drafted).draft).toBeUndefined();
+    expect(shownOf({}, drafted).draft).toBeUndefined();
   });
 
   it("leaves a draft's other changes, without the owner", () => {
-    const shown = ownerShown(
-      project("p-hidden", {
-        changed: ["ownerId", "name"],
-        live: { ownerId: null, name: "Before" },
-      }),
-      hidden,
-    );
-    expect(shown.draft?.changed).toEqual(["name"]);
-    expect(shown.draft?.live).toEqual({ name: "Before" });
-    expect(shown.draft?.changedBy).toEqual({ name: "u-maker" });
+    const drafted = draft("changed", { ownerId: "p-hidden", name: "New" });
+    expect(shownOf({ ownerId: null }, drafted).draft?.fields).toEqual({
+      name: "New",
+    });
   });
 
   it("shows a change from them to someone the reader sees as from none", () => {
-    const shown = ownerShown(
-      project("p-seen", {
-        changed: ["ownerId"],
-        live: { ownerId: "p-hidden" },
-      }),
-      hidden,
+    const shown = shownOf(
+      { ownerId: "p-hidden" },
+      draft("changed", { ownerId: "p-seen" }),
     );
-    expect(shown.ownerId).toBe("p-seen");
-    expect(shown.draft?.live).toEqual({ ownerId: null });
+    expect(shown.live).toEqual({ ownerId: null });
+    expect(shown.draft?.fields).toEqual({ ownerId: "p-seen" });
   });
 
   it.each([
-    ["to them", "p-hidden", "p-seen", undefined],
-    ["from them", "p-seen", "p-hidden", undefined],
-    ["to them, from none", "p-hidden", null, undefined],
+    ["to them", "p-hidden", "p-seen", null],
+    ["from them", "p-seen", "p-hidden", null],
+    ["to them, from none", "p-hidden", null, null],
     ["between people the reader sees", "p-seen", "p-other", "Fictional reason"],
   ])(
     "sends the reason of a rejected draft changing the owner %s only where the reader sees both",
     (_, ownerId, before, reason) => {
-      const record = project(ownerId, {
-        changed: ["ownerId", "name"],
-        live: { ownerId: before, name: "Before" },
-      });
-      const rejected = {
-        ...record,
-        draft: { ...record.draft, reason: "Fictional reason" },
-      } as Project;
-      expect(ownerShown(rejected, hidden).draft?.reason).toBe(reason);
+      const drafted = rejected(draft("changed", { ownerId, name: "New" }));
+      expect(shownOf({ ownerId: before }, drafted).draft?.reason).toBe(reason);
     },
   );
 
-  it("names no owner of a new project drafted with them, nor says one was set", () => {
-    const shown = ownerShown(
-      project("p-hidden", {
-        action: "created",
-        changed: ["name", "ownerId"],
-        live: {},
-      }),
-      hidden,
+  it("is named by no new project drafted with them, nor is one said to be set", () => {
+    const shown = shownOf(
+      undefined,
+      draft("created", { name: "New", ownerId: "p-hidden" }),
     );
-    expect(shown.ownerId).toBeNull();
-    expect(shown.draft?.action).toBe("created");
-    expect(shown.draft?.changed).toEqual(["name"]);
-    expect(shown.draft?.changedBy).toEqual({ name: "u-maker" });
+    expect(shown.draft).toMatchObject({
+      action: "created",
+      fields: { name: "New" },
+    });
+    expect(shown.draft?.fields).not.toHaveProperty("ownerId");
   });
 
-  it("keeps a new project drafted with someone the reader sees, with no live owner", () => {
-    const shown = ownerShown(
-      project("p-seen", { action: "created", changed: ["ownerId"], live: {} }),
-      hidden,
-    );
-    expect(shown.ownerId).toBe("p-seen");
-    expect(shown.draft?.live).toEqual({});
+  it("is not named by the reason removing the project was rejected", () => {
+    const shown = shownOf({ ownerId: "p-hidden" }, rejected(draft("deleted")));
+    expect(shown.draft).toMatchObject({ action: "deleted", reason: null });
   });
 
-  it("sends no id of theirs in a draft removing the project", () => {
-    const shown = ownerShown(
-      project(null, {
-        action: "deleted",
-        changed: ["ownerId"],
-        live: { ownerId: "p-hidden" },
-        by: false,
-      }),
-      hidden,
-    );
-    expect(shown.draft?.action).toBe("deleted");
-    expect(JSON.stringify(shown)).not.toContain("p-hidden");
+  it("is kept from the submitted draft beneath the reader's own change too", () => {
+    // Given a submitted draft giving it them and a name, beneath the reader's own choice of owner
+    const own = (shared: Recorded) =>
+      shownOf(
+        { ownerId: null },
+        {
+          ...draft("changed", { ...shared, ownerId: "p-seen" }),
+          unpublished: true,
+          shared: draft("changed", shared),
+        },
+      ).draft;
+
+    // Then the name alone comes beneath, or nothing where they are all it gives
+    const named = own({ ownerId: "p-hidden", name: "New" });
+    expect(named?.fields).toEqual({ ownerId: "p-seen", name: "New" });
+    expect(named?.shared?.fields).toEqual({ name: "New" });
+    expect(own({ ownerId: "p-hidden" })).not.toHaveProperty("shared");
+    expect(own({ ownerId: "p-other" })?.shared?.fields).toEqual({
+      ownerId: "p-other",
+    });
   });
 });

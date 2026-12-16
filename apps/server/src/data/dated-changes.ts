@@ -21,7 +21,12 @@ import {
 } from "@fathom/shared";
 import { BadRequestError } from "../errors.ts";
 import type { Transaction } from "./changes.ts";
-import type { Draft, Recorded } from "./draft-records.ts";
+import {
+  type Draft,
+  type Recorded,
+  eachShown,
+  withShared,
+} from "./draft-records.ts";
 import { readDatedValues } from "./dated-reads.ts";
 import { todaysDetails } from "./dated-values.ts";
 import { type ColumnInfo, valueField } from "./values.ts";
@@ -234,7 +239,9 @@ export async function withTodaysDetails(
   today: string,
 ): Promise<Map<string, Draft>> {
   const held = [...drafts].flatMap(([id, draft]) =>
-    detailsHeldAsToday(draft).map((field) => [id, field] as const),
+    withShared(draft)
+      .flatMap(detailsHeldAsToday)
+      .map((field) => [id, field] as const),
   );
   const ids = [...new Set(held.map(([id]) => id))];
   const todays = await todaysDetails(reader, ids, today);
@@ -252,11 +259,8 @@ export async function withTodaysDetails(
       todays.set(id, details);
     }
   }
-  return new Map(
-    [...drafts].map(([id, draft]): [string, Draft] => [
-      id,
-      withDetailsHeld(draft, todays.get(id) ?? {}),
-    ]),
+  return eachShown(drafts, (id, draft) =>
+    withDetailsHeld(draft, todays.get(id) ?? {}),
   );
 }
 

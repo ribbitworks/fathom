@@ -36,19 +36,20 @@ import {
   drafted,
   shownDrafted,
   draftFields,
+  eachShown,
   listedDraft,
+  ownPart,
   type Recorded,
+  shownWithBeneath,
   takesBack,
 } from "./draft-records.ts";
+import { draftMakers } from "./draft-makers.ts";
 import {
-  draftMakers,
   draftStanding,
   fieldEditorsOf,
-  sharedFieldsOf,
   sharedVersion,
-} from "./draft-makers.ts";
+} from "./draft-standing.ts";
 import { fillsBeyondSight } from "./fills.ts";
-import { readPersonDrafts } from "./drafts.ts";
 import { columnsWithAdded } from "./added-columns.ts";
 import { readColumnsOut, readColumnsState } from "./column-state.ts";
 import {
@@ -73,7 +74,7 @@ import {
   readPlannedValues,
   withComingValues,
 } from "./coming-values.ts";
-import { daysSeen, withoutUnseenDays } from "./planned-lines.ts";
+import { readPersonDraftsSeen } from "./planned-lines.ts";
 import {
   type ColumnInfo,
   readerKeyOf,
@@ -94,8 +95,11 @@ import {
 import { countedHidden, listedToday } from "./listed-people.ts";
 import { shownStateOf, withStateMoved } from "./shown-states.ts";
 import { currentOn, readLive } from "./people-reads.ts";
-import { nextChangeOf } from "./next-change.ts";
-import { readTimelines, type TimelineRead } from "./person-timeline-reads.ts";
+import {
+  type NextChanges,
+  readNextChanges,
+  withNextChanges,
+} from "./next-changes-read.ts";
 import { draftsOn } from "./people-drafts-on.ts";
 import { withComingLines, withLineEditors } from "./people-drafts-shown.ts";
 
@@ -309,17 +313,15 @@ async function readPeopleIn(
     changesLinesOn(actor, on, today) ||
     changesValuesOn(actor, on, today);
   const read = await readLive(database, allColumns, { asOf: day });
-  const draftsReadAll = withDrafts
-    ? await readPersonDrafts(database, undefined, actor.user.id, {
-        shown: true,
-      })
+  const startOf = (id: string) => text(read.get(id)?.startDate);
+  const draftsAll = withDrafts
+    ? await readPersonDraftsSeen(
+        database,
+        undefined,
+        { ...actor, dataClasses: access.dataClasses },
+        { startOf, today, shown: true },
+      )
     : new Map<string, Draft>();
-  const draftsAll = withoutUnseenDays(
-    draftsReadAll,
-    (id) => text(read.get(id)?.startDate),
-    today,
-    daysSeen(access),
-  );
   const planned = valuesComing
     ? await readPlannedValues(database, today)
     : undefined;
@@ -332,17 +334,12 @@ async function readPeopleIn(
       )
     : read;
   const draftsComing = planned
-    ? new Map(
-        [...draftsAll].map(([id, draft]) => {
-          const person = read.get(id);
-          return [
-            id,
-            person === undefined
-              ? draft
-              : plannedValuesAsComing(draft, person, planned.get(id), today),
-          ];
-        }),
-      )
+    ? eachShown(draftsAll, (id, draft) => {
+        const person = read.get(id);
+        return person === undefined
+          ? draft
+          : plannedValuesAsComing(draft, person, planned.get(id), today);
+      })
     : draftsAll;
   const { live: liveRead, drafts: draftsRead } = comingShown
     ? await withComingLines(database, readComing, draftsComing, today)
@@ -375,56 +372,14 @@ async function readPeopleIn(
   const everyone = new Map(
     ids.map((id) => [id, shownDrafted(live.get(id), draftsNow.get(id))]),
   );
-  const timelines = nextShown
-    ? await readTimelines(
+  const nexts = nextShown
+    ? await readNextChanges(
         database,
         { ...actor, dataClasses: access.dataClasses },
-        [...live.keys()],
-        today,
-        {
-          drafts: draftsReadAll,
-          columns: allColumns,
-          people: [...live].map(([id, person]) => ({
-            id,
-            start: text(person.startDate),
-            end: text(person.endDate),
-          })),
-        },
+        { live, drafts: draftsAll, columns: allColumns, today, day },
       )
-    : new Map<string, TimelineRead>();
-  // Each person's Next change, live and as their draft makes it, where the day shown shows drafts.
-  const nexts = new Map(
-    (nextShown ? ids : []).map((id) => {
-      const next = nextChangeOf(timelines.get(id)?.days ?? [], day, {
-        today,
-        plannedReports: timelines.get(id)?.plannedReports === true,
-      });
-      return [
-        id,
-        withDrafts
-          ? next
-          : {
-              ...next,
-              drafted: next.live,
-              moved: undefined,
-              by: undefined,
-              revealedDrafted: next.revealedLive,
-            },
-      ];
-    }),
-  );
-  const nextMoved = (id: string) =>
-    nexts.get(id)?.drafted !== nexts.get(id)?.live;
-  // A person whose draft moves their Next change, as their timeline marks it, though none of its
-  // other changes applies on the day shown, such as a line from a later day, has a draft of it alone.
-  const rowDrafts = new Map([
-    ...[...draftsAll].flatMap(([id, draft]): [string, Draft][] =>
-      !draftsNow.has(id) && draft.action === "changed" && nextMoved(id)
-        ? [[id, { ...draft, fields: {} }]]
-        : [],
-    ),
-    ...draftsNow,
-  ]);
+    : new Map<string, NextChanges>();
+  const rowDrafts = withNextChanges(draftsAll, draftsNow, nexts);
   const makers = await draftMakers(
     database,
     "person",
@@ -491,9 +446,11 @@ async function readPeopleIn(
         ...comingColumnValuesShown(person, (columnId) =>
           shownFields.has(comingValueField(columnId)),
         ),
-        ...(nextShown ? { nextChange: nexts.get(id)?.drafted ?? null } : {}),
-        ...(nextShown && nexts.get(id)?.moved !== undefined
-          ? { nextChangeDrafted: nexts.get(id)?.moved }
+        ...(nextShown
+          ? { nextChange: nexts.get(id)?.own.drafted ?? null }
+          : {}),
+        ...(nextShown && nexts.get(id)?.own.moved !== undefined
+          ? { nextChangeDrafted: nexts.get(id)?.own.moved }
           : {}),
         ...(seen ? { draft: seen } : {}),
       },
@@ -504,7 +461,7 @@ async function readPeopleIn(
   function seenDraft(
     id: string,
     before: Recorded | undefined,
-    draft: Draft,
+    stored: Draft,
   ): PersonDraft | undefined {
     // In a fixed order, since drafts are stored without one: the details, then the coming values as
     // their columns come, then the columns.
@@ -514,20 +471,19 @@ async function readPeopleIn(
     };
     const heldIn = (judged: Draft) => {
       const drafts = draftFields(before, listedDraft(judged));
-      return [
-        ...(reading === undefined
-          ? drafts
-          : withStateMoved(drafts, before, drafted(before, judged), reading)),
-        ...(nextMoved(id) ? ["nextChange"] : []),
-      ];
+      return reading === undefined
+        ? drafts
+        : withStateMoved(drafts, before, drafted(before, judged), reading);
     };
     const fieldsIn = (judged: readonly Draft[]) =>
       [...new Set(judged.flatMap(heldIn))]
         .filter((field) => shownFields.has(field))
         .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+    const draft = shownWithBeneath(stored, (one) =>
+      fieldsIn([one]).length === 0 ? undefined : one,
+    );
+    if (draft === undefined) return undefined;
     const fields = fieldsIn([draft]);
-    if (fields.length === 0 && sharedFieldsOf(draft, fieldsIn).length === 0)
-      return undefined;
     // The fields' values in a version of the person: as they are live, or as a published draft makes
     // them.
     const valuesOf = (sent: readonly string[]) => (version: Recorded) => {
@@ -540,7 +496,11 @@ async function readPeopleIn(
         if (field === "isManager") {
           liveValues.isManager = version.isManager === true;
         } else if (field === "nextChange") {
-          liveValues.nextChange = nexts.get(id)?.live ?? null;
+          const next =
+            "nextChange" in version
+              ? version.nextChange
+              : nexts.get(id)?.own.live;
+          liveValues.nextChange = text(next);
         } else if (field === "stateId") {
           // Shown only to those who see the hiring states, as the state the row showed.
           liveValues.stateId = shownState(version, version);
@@ -565,10 +525,13 @@ async function readPeopleIn(
     };
     const liveValues =
       before === undefined ? noLiveValues() : valuesOf(fields)(before);
-    const maker = makers.get(id);
+    const maker = withLineEditors(makers.get(id), {
+      own: nexts.get(id)?.own.by,
+      beneath: nexts.get(id)?.beneath?.by,
+    });
     // A rejected draft's reason covers all of it, so is shown only to those who see all it holds.
     const reasonShown = (rejected: Draft) =>
-      heldIn(rejected).every(
+      heldIn(ownPart(rejected)).every(
         (field) =>
           seesSensitivity(actor, tierOf(field)) && !unseenLinks.has(field),
       );
@@ -587,11 +550,7 @@ async function readPeopleIn(
       }),
       ...unseenMark(sightToDecide(records, id, seesDraftField), approvesPeople),
       ...draftStanding(draft, maker, { reasonShown }),
-      changedBy: fieldEditorsOf(
-        withLineEditors(maker, nexts.get(id)?.by),
-        fields,
-        readerKeyOf,
-      ),
+      changedBy: fieldEditorsOf(maker, fields, readerKeyOf),
     };
   }
 

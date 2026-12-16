@@ -32,7 +32,6 @@ import {
   seesSensitivity,
 } from "../access.ts";
 import { type Draft, drafted, type Recorded } from "./draft-records.ts";
-import { readPersonDrafts } from "./drafts.ts";
 import { showsFillsAbovePersonal } from "./feature-team-sight.ts";
 import { expectedShown, hireIdOf } from "./hire-fields.ts";
 import { readHireDrafts, readLiveHires } from "./hire-reads.ts";
@@ -57,7 +56,7 @@ import {
   readTeams,
   text,
 } from "./reporting.ts";
-import { daysSeen, withoutUnseenDays } from "./planned-lines.ts";
+import { readPersonDraftsSeen } from "./planned-lines.ts";
 import { datedFieldsOn, withTodaysDetails } from "./dated-changes.ts";
 import { readPlannedValues } from "./coming-values.ts";
 import { readKeyNumbers } from "./record-keys.ts";
@@ -138,17 +137,14 @@ export async function readOrgChart(
     keys,
   } = await database.transaction(
     async (transaction) => {
-      const draftsRead = !approvedOnly
-        ? await readPersonDrafts(transaction, undefined, actor.user.id)
-        : new Map<string, Draft>();
-      const planned = await readPlannedValues(transaction, today);
       // A Position or Has reports drafted from a day counts from it on the chart, as in People.
-      const seenDrafts = withoutUnseenDays(
-        draftsRead,
-        await startsOf(transaction),
-        today,
-        daysSeen(actor),
-      );
+      const seenDrafts = approvedOnly
+        ? new Map<string, Draft>()
+        : await readPersonDraftsSeen(transaction, undefined, actor, {
+            startOf: await startsOf(transaction),
+            today,
+          });
+      const planned = await readPlannedValues(transaction, today);
       const drafts = new Map(
         [
           ...(day === undefined || day === today

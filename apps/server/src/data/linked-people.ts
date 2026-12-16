@@ -17,6 +17,8 @@ import {
   type Draft,
   drafted,
   draftFields,
+  eachShown,
+  ownPart,
   type Recorded,
 } from "./draft-records.ts";
 import { hiddenPeople } from "./listed-people.ts";
@@ -163,14 +165,14 @@ export function recordsShown(
   const partlySeen = new Set<string>();
   const sharedPartlySeen = new Set<string>();
   if (hidden.size === 0) return { live, drafts, partlySeen, sharedPartlySeen };
-  const shown = new Map<string, Draft>();
-  for (const [id, each] of drafts) {
-    const { draft, part } = shownDraft(live.get(id), each, hidden);
-    if (part) partlySeen.add(id);
-    if (each.shared && shownDraft(live.get(id), each.shared, hidden).part) {
-      sharedPartlySeen.add(id);
-    }
-    if (draft !== undefined) shown.set(id, draft);
+  const shown = eachShown(
+    drafts,
+    (id, draft) => shownDraft(live.get(id), draft, hidden).draft,
+  );
+  for (const [id, draft] of drafts) {
+    const inPart = (one: Draft) => shownDraft(live.get(id), one, hidden).part;
+    if (inPart(ownPart(draft))) partlySeen.add(id);
+    if (draft.shared && inPart(draft.shared)) sharedPartlySeen.add(id);
   }
   return {
     live: new Map(
@@ -222,15 +224,17 @@ export function sightOfDraft(
 
 // How much a role sees of what approving a record's draft would decide: the published draft, beneath
 // the user's own change where there is one, such as their removal of the record, which holds none of
-// that draft's fields. One seen not at all beneath it is for another approver, as one seen in part is.
+// that draft's fields.
 export function sightToDecide(
   shown: ShownRecords,
   id: string,
   seen: (field: string) => boolean,
 ): DraftSight {
-  const shared = shown.drafts.get(id)?.shared;
-  const sight = sightOfDraft(shown, id, seen, shared);
-  return shared !== undefined && sight === "none" ? "part" : sight;
+  const draft = shown.drafts.get(id);
+  const published = draft?.unpublished === true ? draft.shared : draft;
+  return published === undefined
+    ? "none"
+    : sightOfDraft(shown, id, seen, published);
 }
 
 // How much of each person's draft given a role sees, by the details it sees and the people hidden

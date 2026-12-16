@@ -150,9 +150,9 @@ describe("what approving a draft beneath the user's own change decides", () => {
       "part",
     ],
     [
-      "is seen in part where it holds only a field the role doesn't see",
+      "is not seen where it holds only a field the role doesn't see",
       { endDate: "2032-01-01" },
-      "part",
+      "none",
     ],
   ])("%s, whatever the user's own does", (_case, shared, sight) => {
     for (const own of [draft("changed", { name: "Mine" }), draft("deleted")]) {

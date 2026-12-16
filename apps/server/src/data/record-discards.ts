@@ -9,7 +9,8 @@ import type { Actor } from "../access.ts";
 import { ForbiddenError } from "../errors.ts";
 import { addedAbove, boundWith } from "./bound-drafts.ts";
 import { editsKind } from "./draft-editors.ts";
-import { changedByActor, ownDiscardRefusal } from "./draft-makers.ts";
+import { changedByActor } from "./draft-makers.ts";
+import { ownDiscardRefusal } from "./draft-standing.ts";
 import { type RecordsState, refKey, stateOf } from "./record-state.ts";
 
 const cyclesRefusal = "Only a role that changes cycles can discard this draft.";

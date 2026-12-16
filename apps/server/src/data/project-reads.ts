@@ -27,6 +27,7 @@ import {
   removalReasonsIn,
   removedWhenApplied,
   type RecordType,
+  draftSight,
   sameDates,
   seesEmployment,
 } from "@fathom/shared";
@@ -34,7 +35,12 @@ import { asc } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 import { listChoices } from "./built-in-lists.ts";
 import type { Transaction } from "./changes.ts";
-import { type Draft, type Recorded, shownDrafted } from "./draft-records.ts";
+import {
+  draftFields,
+  eachShown,
+  type Recorded,
+  shownDrafted,
+} from "./draft-records.ts";
 import { staffedWork } from "./allocations.ts";
 import { readTeamDrafts } from "./feature-team-reads.ts";
 import {
@@ -44,11 +50,8 @@ import {
   unseenColumns,
 } from "./column-state.ts";
 import { liveValuesOf } from "./column-types.ts";
-import {
-  readRecordsShown,
-  sightOfDraft,
-  sightToDecide,
-} from "./linked-people.ts";
+import { readRecordsShown, sightToDecide } from "./linked-people.ts";
+import { withOwnersShown } from "./owner-shown.ts";
 import { planningColour } from "./planning-colours.ts";
 import { readTeamSizeSettings } from "./planning-settings.ts";
 import { readListsWithin } from "./list-reads.ts";
@@ -433,57 +436,6 @@ export function seenRecords(reader: Actor, records: PlanRecords): PlanRecords {
   };
 }
 
-// A project or proposal with an owner the reader doesn't see named by none, live and drafted, as a
-// feature team's lead is. A draft whose owner then reads the same before and after, such as one
-// adding a record with such an owner, changes no owner to the reader, and a changed record's draft
-// changing nothing else is no draft. A rejection's reason may name them too, so it is left out.
-export function ownerShown<Rec extends Project | Proposal>(
-  record: Rec,
-  hidden: ReadonlySet<string>,
-): Rec {
-  const shown = (owner: unknown) =>
-    typeof owner === "string" && !hidden.has(owner) ? owner : null;
-  const ownerId = shown(record.ownerId);
-  if (record.draft?.changed.includes("ownerId") !== true) {
-    return { ...record, ownerId };
-  }
-  const { reason, ...unexplained } = record.draft;
-  const namesHidden = [record.ownerId, record.draft.live.ownerId].some(
-    (owner) => typeof owner === "string" && hidden.has(owner),
-  );
-  const draft = {
-    ...unexplained,
-    ...(reason === undefined || namesHidden ? {} : { reason }),
-  };
-  const before = shown(draft.live.ownerId);
-  if (before !== ownerId) {
-    const live =
-      "ownerId" in draft.live ? { ...draft.live, ownerId: before } : draft.live;
-    return { ...record, ownerId, draft: { ...draft, live } };
-  }
-  const changed = draft.changed.filter((field) => field !== "ownerId");
-  return {
-    ...record,
-    ownerId,
-    draft:
-      changed.length === 0 && draft.action === "changed"
-        ? undefined
-        : {
-            ...draft,
-            changed,
-            live: without(draft.live, "ownerId"),
-            changedBy: without(draft.changedBy ?? {}, "ownerId"),
-          },
-  };
-}
-
-// An object with one key left out.
-const without = <Value>(
-  object: Readonly<Record<string, Value>>,
-  key: string,
-): Record<string, Value> =>
-  Object.fromEntries(Object.entries(object).filter(([name]) => name !== key));
-
 // Whether a field is a record's own, or a value in a column not among those hidden.
 export const seenField = (hidden: ReadonlySet<string>, field: string) => {
   const column = fieldOfValue(field);
@@ -522,18 +474,18 @@ async function seenState(
     ) {
       return { ...kind, live, drafts };
     }
+    for (const id of drafts.keys()) {
+      if (sightToDecide(shown, id, seen) === "part") partlySeen.add(id);
+    }
     return {
       ...kind,
       live: new Map([...live].map(([id, record]) => [id, kept(record)])),
-      drafts: new Map(
-        [...drafts].flatMap(([id, draft]): [string, Draft][] => {
-          const sight = sightOfDraft(shown, id, seen);
-          if (sight === "none") return [];
-          if (sightToDecide(shown, id, seen) === "part") partlySeen.add(id);
-          if (sight === "all") return [[id, draft]];
-          return [[id, { ...draft, fields: kept(draft.fields), reason: null }]];
-        }),
-      ),
+      drafts: eachShown(drafts, (id, draft) => {
+        const sight = draftSight(draftFields(live.get(id), draft), seen);
+        if (sight === "none") return undefined;
+        if (sight === "all") return draft;
+        return { ...draft, fields: kept(draft.fields), reason: null };
+      }),
     };
   };
   return {
@@ -603,33 +555,38 @@ export async function planOut(
       )
       .map(({ id }) => id),
   );
+  const shown = {
+    ...state,
+    project: withOwnersShown(state.project, hidden),
+    proposal: withOwnersShown(state.proposal, hidden),
+  };
   const makers = await readRecordMakers(
     transaction,
-    state,
+    shown,
     viewer,
     (field, id, byViewer) =>
       seenField(unseen, field) &&
       (byViewer || field !== "ownerId" || !ownerUnchanged.has(id)),
   );
-  const staffed = staffedWork(state);
-  const projects = inOrder(state, "project").map((id) =>
-    projectOut(state, makers, id, today),
+  const staffed = staffedWork(shown);
+  const projects = inOrder(shown, "project").map((id) =>
+    projectOut(shown, makers, id, today),
   );
-  const proposals = inOrder(state, "proposal").map((id) =>
-    proposalOut(state, makers, id),
+  const proposals = inOrder(shown, "proposal").map((id) =>
+    proposalOut(shown, makers, id),
   );
   const columnsOf = columnsOutOf(transaction, viewer, columns);
   return seenRecords(viewer, {
-    customers: inOrder(state, "customer").map((id) =>
-      customerOut(state, makers, id),
+    customers: inOrder(shown, "customer").map((id) =>
+      customerOut(shown, makers, id),
     ),
-    projects: projects.map((project) => ownerShown(project, hidden)),
-    proposals: proposals.map((proposal) => ownerShown(proposal, hidden)),
-    features: inOrder(state, "feature").map((id) =>
-      featureOut(state, makers, staffed, id, markOf),
+    projects,
+    proposals,
+    features: inOrder(shown, "feature").map((id) =>
+      featureOut(shown, makers, staffed, id, markOf),
     ),
-    activities: inOrder(state, "activity").map((id) =>
-      activityOut(state, makers, staffed, id, markOf),
+    activities: inOrder(shown, "activity").map((id) =>
+      activityOut(shown, makers, staffed, id, markOf),
     ),
     customerColumns: await columnsOf("customers"),
     projectColumns: await columnsOf("projects"),

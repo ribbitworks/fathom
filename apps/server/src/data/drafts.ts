@@ -133,7 +133,7 @@ export function draftsOfKind(
     .filter((each) => each.recordType === recordType)
     .sort(bySequence)) {
     const under = found.get(row.recordId);
-    const shared = under && beneathOwn(under);
+    const shared = under && beneathOwn(under, row.recordId);
     const draft = withOwnFields(shared, row);
     if (draft === undefined) found.delete(row.recordId);
     else found.set(row.recordId, shared ? { ...draft, shared } : draft);
@@ -158,7 +158,7 @@ export function takingBackOfKind(
       if (wantsNoDraft(row)) {
         return [[row.recordId, { ...toUnpublished(row), shared: whole }]];
       }
-      const told = beneathOwn(whole);
+      const told = beneathOwn(whole, row.recordId);
       const takesBackTold =
         told !== undefined &&
         told !== whole &&
@@ -191,9 +191,9 @@ function shownDraftsOfKind(
 // How drafts are read: for rules to check, or, with shown, as a read shows them to the viewer.
 export interface DraftsRead {
   shown?: boolean;
-  // With shown, what the viewer is told of the published draft their own change stands over, before
-  // it is laid over it, if anything.
-  beneathOwn?: (published: Draft) => Draft | undefined;
+  // What the viewer is told of the published draft their own change stands over, before it is laid
+  // over it, if anything.
+  beneathOwn?: (published: Draft, id: string) => Draft | undefined;
 }
 
 const ofKindRead =
@@ -201,7 +201,7 @@ const ofKindRead =
   (...[recordType, rows]: Parameters<typeof draftsOfKind>) =>
     shown
       ? shownDraftsOfKind(recordType, rows, beneathOwn)
-      : draftsOfKind(recordType, rows);
+      : draftsOfKind(recordType, rows, beneathOwn);
 
 // The drafts of the records of one kind given, or of every record of that kind.
 export async function readDrafts(

@@ -44,7 +44,7 @@ import type { Transaction } from "./changes.ts";
 import { kindMakers } from "./record-makers.ts";
 import { planDiscardRule } from "./record-discards.ts";
 import type { Recorded } from "./draft-records.ts";
-import { sharedVersion } from "./draft-makers.ts";
+import { sharedVersion } from "./draft-standing.ts";
 import { allocationKind, workOf } from "./allocation-kinds.ts";
 import { type HireFacts, hiresOf } from "./hire-reads.ts";
 import { currentOn, employedMonths, type Employment } from "./people-reads.ts";

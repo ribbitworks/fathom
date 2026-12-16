@@ -122,23 +122,38 @@ describe("the views a People answer records", () => {
       "reorganizations",
       "plannedValues",
     ]);
+    const nothing = new Set<Revealed>();
     const reader = sight({
       nexts: new Map([
-        [ann.id, { revealedDrafted: every, revealedLive: new Set() }],
-        ["p5", { revealedDrafted: new Set(), revealedLive: every }],
+        [ann.id, { own: { revealedDrafted: every, revealedLive: nothing } }],
+        ["p5", { own: { revealedDrafted: nothing, revealedLive: every } }],
+        [
+          "p6",
+          {
+            own: { revealedDrafted: nothing, revealedLive: nothing },
+            beneath: { revealedDrafted: every, revealedLive: nothing },
+          },
+        ],
       ]),
     });
 
-    // When one answer sends them, one a person whose live Next change reveals them, and another
-    // someone else
+    // When one answer sends them, one a person whose live Next change reveals them, one a person
+    // whose submitted one beneath a private change does, and another someone else
     const views = [
       peopleViewsOf(reader, [ann]),
       peopleViewsOf(reader, [row("p5")]),
+      peopleViewsOf(reader, [row("p6")]),
       peopleViewsOf(reader, [row("p4")]),
     ];
 
-    // Then only the first two record what they reveal
+    // Then only the first three record what they reveal
     expect(views).toEqual([
+      {
+        personal: true,
+        hiringPlan: true,
+        reorganizations: true,
+        plannedValues: true,
+      },
       {
         personal: true,
         hiringPlan: true,
