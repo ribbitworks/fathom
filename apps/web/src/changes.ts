@@ -159,7 +159,9 @@ export function fieldName(
   { field, column }: ChangedField,
   kind?: string,
 ): string {
-  if (field === "value") return column ?? "A removed column";
+  const columnName = column ?? "A removed column";
+  if (field === "value") return columnName;
+  if (field === "valueFrom") return `${columnName} since`;
   return (
     kindFieldNames.get(kind ?? "")?.get(field) ??
     builtInFieldNames.get(field) ??
@@ -200,6 +202,9 @@ const dayFields = [
   "managerFrom",
   "positionFrom",
   "isManagerFrom",
+  "valueFrom",
+  "leadFrom",
+  "hireLeadFrom",
   "targetDate",
   "startsOn",
   "endsOn",

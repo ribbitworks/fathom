@@ -3,7 +3,11 @@
 // Unit tests for the question publishing asks about values someone else changed since: what each
 // side is called, who changed them, which sides are sent and kept, and why Publish waits.
 
-import { type PrivateConflict, resolutionKey } from "@fathom/shared";
+import {
+  type ChangedField,
+  type PrivateConflict,
+  resolutionKey,
+} from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import {
   alsoPublished,
@@ -79,6 +83,110 @@ describe("a clash's words", () => {
     expect(clashName(clash)).toBeUndefined();
     expect(clashWas(clash)).toBeUndefined();
     expect(sideValue(clash, "theirs")).toBe("Changed");
+  });
+
+  it("names a column's day where the sides differ by it alone", () => {
+    const from = (newValue: string) => ({
+      field: "valueFrom",
+      column: "Site",
+      oldValue: null,
+      newValue,
+    });
+    const clash = site({
+      mine: from("2025-03-01"),
+      theirs: from("2026-02-01"),
+    });
+
+    expect(clashName(clash)).toBe("Site since");
+    expect(sideValue(clash, "mine")).toBe("Mar\u00a01,\u00a02025");
+  });
+
+  it("gives each side its day, and the day of neither what it was nor its name", () => {
+    const manager = (newValue: string, day: string | null) => [
+      { field: "managerId", oldValue: "Max Munk", newValue },
+      { field: "managerFrom", oldValue: "2025-08-01", newValue: day },
+    ];
+    const [mine, mineFrom] = manager("June Adams", null);
+    const [theirs, theirsFrom] = manager("Joaquin Rice", "2026-02-01");
+    const clash = site({
+      field: "managerId",
+      mine,
+      theirs,
+      beside: [
+        {
+          mine: mineFrom as ChangedField,
+          theirs: theirsFrom as ChangedField,
+        },
+      ],
+    });
+
+    expect(clashName(clash)).toBe("Reports to");
+    expect(clashWas(clash)).toBe("Max Munk");
+    expect(sideValue(clash, "mine")).toBe("June Adams");
+    expect(sideValue(clash, "theirs")).toBe(
+      "Joaquin Rice on Feb\u00a01,\u00a02026",
+    );
+  });
+
+  it("names every value that goes together, with each side's", () => {
+    const cycle = (newValue: string) => ({
+      field: "targetCycle",
+      oldValue: "2027-01-01",
+      newValue,
+    });
+    const schedule = (newValue: string) => ({
+      field: "targetStreamId",
+      oldValue: "Platform",
+      newValue,
+    });
+    const clash = site({
+      recordType: "feature",
+      subject: "Fictional Alpha",
+      field: "targetStreamId",
+      mine: schedule("Platform"),
+      theirs: schedule("Fictional Core"),
+      beside: [{ mine: cycle("2027-04-01"), theirs: cycle("2027-07-01") }],
+    });
+
+    expect(clashName(clash)).toBe("Target schedule and Target cycle");
+    expect(sideValue(clash, "mine")).toBe("Platform, Apr\u00a01,\u00a02027");
+    expect(sideValue(clash, "theirs")).toBe(
+      "Fictional Core, Jul\u00a01,\u00a02027",
+    );
+  });
+
+  it("says what a side leaves empty where the other has a value", () => {
+    const value = (field: string, newValue: string | null) => ({
+      field,
+      oldValue: null,
+      newValue,
+    });
+    const leaving = (newValue: string | null) => ({
+      field: "stateId",
+      mine: value("stateId", "On leave"),
+      theirs: value("stateId", newValue),
+      beside: [
+        {
+          mine: value("endDate", null),
+          theirs: value("endDate", "2027-03-31"),
+        },
+      ],
+    });
+
+    expect(sideValue(site(leaving(null)), "mine")).toBe("On leave, no End");
+    expect(sideValue(site(leaving(null)), "theirs")).toBe(
+      "no State, Mar\u00a031,\u00a02027",
+    );
+    const emptied = {
+      mine: value("endDate", null),
+      theirs: value("endDate", null),
+    };
+    expect(
+      sideValue(site({ ...leaving(null), beside: [emptied] }), "mine"),
+    ).toBe("On leave");
+    expect(
+      sideValue(site({ ...leaving(null), beside: [emptied] }), "theirs"),
+    ).toBe("None");
   });
 
   it("marks a side removing a record as a removal, and any other as a change", () => {

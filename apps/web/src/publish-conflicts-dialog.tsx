@@ -67,7 +67,15 @@ function SideLabel({
       align="stretch"
       className={chosen ? classes.chosen : undefined}
     >
-      <Text fz="sm" span className={classes.sideLine} title={value}>
+      <Text
+        fz="sm"
+        span
+        className={[
+          classes.sideLine,
+          ...(clash.beside === undefined ? [] : [classes.whole]),
+        ].join(" ")}
+        title={value}
+      >
         {side === "mine" ? (
           <DraftedItem draft={{ action, state: "waiting", unpublished: true }}>
             {value}
@@ -83,7 +91,7 @@ function SideLabel({
       <Text
         fz="xs"
         span
-        className={[classes.sideLine, classes.whose].join(" ")}
+        className={[classes.sideLine, classes.whole, classes.whose].join(" ")}
       >
         {whose}
       </Text>

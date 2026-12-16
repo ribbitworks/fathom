@@ -6,13 +6,17 @@
 import {
   type BlindField,
   capitalized,
+  type ChangedField,
+  type ChangeValue,
   draftKey,
   type PrivateConflict,
   type Resolution,
   resolutionKey,
   type Unpublished,
+  valueOfDay,
 } from "@fathom/shared";
 import { fieldName, valueText } from "./changes.ts";
+import { wholeDay } from "./day-formats.ts";
 import { count } from "./numbers.ts";
 import { privateWord } from "./draft-marks.ts";
 
@@ -62,31 +66,90 @@ export const resolutionsOf = (
         ];
   });
 
-// The name of the value a clash is about, such as Site, as the change history names it, or none for
-// a value the history doesn't show or a clash on a whole record.
-export function clashName(clash: PrivateConflict): string | undefined {
-  const change = clash.mine ?? clash.theirs;
-  return clash.field === undefined || change === undefined
-    ? undefined
-    : fieldName(change, clash.recordType);
+// The days a value holds from, which read after it rather than as values of their own.
+const days = new Set([...valueOfDay.keys(), "valueFrom"]);
+
+// A side of each field a clash is about, the first its own: none where its values aren't shown.
+function changesOf(clash: PrivateConflict, side: Side): ChangedField[] {
+  const first = side === "mine" ? clash.mine : clash.theirs;
+  return clash.field === undefined || first === undefined
+    ? []
+    : [
+        first,
+        ...(clash.beside ?? []).map((one) =>
+          side === "mine" ? one.mine : one.theirs,
+        ),
+      ];
 }
+
+// The values a clash is about, without the day they hold from, unless it is about the day alone.
+const valuesIn = (changes: readonly ChangedField[]): ChangedField[] =>
+  changes.filter(({ field }, place) => place === 0 || !days.has(field));
+
+// The other fields of a choice read as a day.
+const dayValues = new Set(["startCycle", "targetCycle", "endDate"]);
+
+// A value in words, a day kept on one line where the words wrap, or none for an empty one.
+function inWords(field: string, value: ChangeValue): string | undefined {
+  const words = valueText(field, value) ?? undefined;
+  return words !== undefined && (days.has(field) || dayValues.has(field))
+    ? wholeDay(words)
+    : words;
+}
+
+// The name of the value a clash is about, such as Site, as the change history names it, with those it
+// goes with, or none for a value the history doesn't show or a clash on a whole record.
+export const clashName = (clash: PrivateConflict): string | undefined =>
+  valuesIn(
+    [changesOf(clash, "mine"), changesOf(clash, "theirs")].find(
+      ({ length }) => length > 0,
+    ) ?? [],
+  )
+    .map((change) => fieldName(change, clash.recordType))
+    .join(" and ") || undefined;
 
 // What the value was before either side changed it, in words, where it is shown and had one.
-export function clashWas(clash: PrivateConflict): string | undefined {
-  const change = clash.mine ?? clash.theirs;
-  if (clash.field === undefined || change === undefined) return undefined;
-  return valueText(change.field, change.oldValue) ?? undefined;
-}
+export const clashWas = (clash: PrivateConflict): string | undefined =>
+  valuesIn(changesOf(clash, "mine"))
+    .flatMap(({ field, oldValue }) => inWords(field, oldValue) ?? [])
+    .join(", ") || undefined;
 
-// What one side of a clash makes the value or the record, in words: the value it gives, None where
-// it empties it, Changed where its values aren't shown, and Removed or Changed for a whole record.
+// What one side of a clash makes the value or the record, in words: the value it gives, with the day
+// it holds from, None where it empties it, Changed where its values aren't shown, and Removed or
+// Changed for a whole record. Of several, one it leaves empty is named where the other side has one,
+// such as On leave, no End, since keeping the side empties it.
 export function sideValue(clash: PrivateConflict, side: Side): string {
   if (clash.field === undefined) {
     return clash.removedBy === side ? "Removed" : "Changed";
   }
-  const change = side === "mine" ? clash.mine : clash.theirs;
-  if (change === undefined) return "Changed";
-  return valueText(change.field, change.newValue) ?? "None";
+  const changes = changesOf(clash, side);
+  if (changes.length === 0) return "Changed";
+  const others = new Map(
+    changesOf(clash, side === "mine" ? "theirs" : "mine").map(
+      ({ field, newValue }) => [field, inWords(field, newValue)],
+    ),
+  );
+  const values = valuesIn(changes).map((change) => ({
+    words: inWords(change.field, change.newValue),
+    change,
+  }));
+  const day = changes
+    .slice(1)
+    .filter(({ field }) => days.has(field))
+    .map(({ field, newValue }) => inWords(field, newValue))
+    .at(0);
+  const value = values.every(({ words }) => words === undefined)
+    ? "None"
+    : values
+        .flatMap(
+          ({ words, change }) =>
+            words ??
+            (others.get(change.field) === undefined
+              ? []
+              : `no ${fieldName(change, clash.recordType)}`),
+        )
+        .join(", ");
+  return day === undefined ? value : `${value} on ${day}`;
 }
 
 // What one side of a clash does to its record, for its mark: removes it, or changes it.

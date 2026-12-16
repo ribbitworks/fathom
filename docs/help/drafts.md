@@ -61,7 +61,7 @@ You're done when the record's hollow violet dot turns into a yellow dot, once su
 
 Others can change a record while you change it.
 
-**While their draft waits:** if someone else's submitted draft changes the same value as your change, **Submit for approval…** is turned off and says whose draft is waiting, such as "Ana Brandt's draft is waiting." Your change stays private, and you can still change it. Changes to other values still go. Point at the hollow violet dot on your value to see the same line. Setting the value back to the live one waits too.
+**While their draft waits:** if someone else's submitted draft changes the same value as your change, **Submit for approval…** is turned off and says whose draft is waiting, such as "Ana Brandt's draft is waiting." Your change stays private, and you can still change it. Changes to other values still go. Values that go together, such as a manager and the day they start, count as one. Point at the hollow violet dot on your value to see the same line. Setting the value back to the live one waits too.
 
 **Once it's approved:** if the value that went live isn't the one your change started from, submitting asks which to keep before it submits anything. The same happens if their draft was rejected where it stands, such as when its maker's account was deactivated. For each value, it says what else changed, such as "Someone else also changed Kai Lindqvist's Site.", then shows two sides: yours on the left, marked **Private**, and theirs on the right, marked **Live**, or with who changed it and **rejected**.
 

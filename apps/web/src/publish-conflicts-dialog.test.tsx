@@ -108,6 +108,43 @@ async function publishing(answers: (() => Response)[]) {
 const published = () => Response.json({ total: 2, left: 0 });
 
 describe("publishing over a value someone else changed since", () => {
+  it("asks once about a value and its day, and sends the one side kept", async () => {
+    // Given a clash over a site and the day it holds from
+    const from = (newValue: string) => ({
+      field: "valueFrom",
+      column: "Site",
+      oldValue: null,
+      newValue,
+    });
+    const beside = [{ mine: from("2025-03-01"), theirs: from("2026-02-01") }];
+    const { fetch, dialog } = await publishing([
+      refused({ conflicts: [{ ...clash, beside }] }),
+      published,
+    ]);
+
+    // When the side from the other day is kept
+    const sides = within(dialog).getByRole("radiogroup", {
+      name: "Site of Kai Lindqvist",
+    });
+    within(sides).getByRole("radio", { name: /Lisbon on Mar\s1,\s2025/u });
+    const user = userEvent.setup();
+    await user.click(
+      within(sides).getByRole("radio", { name: /Porto on Feb\s1,\s2026/u }),
+    );
+    await user.click(
+      within(dialog).getByRole("button", { name: "Submit 2 changes" }),
+    );
+
+    // Then one answer keeps it all
+    await waitFor(() => {
+      expect(
+        bodyOf(fetch, "POST", "/api/unpublished/publish").at(-1),
+      ).toMatchObject({
+        resolutions: [{ field: "value:site", keep: "theirs", token: "t1" }],
+      });
+    });
+  });
+
   it("shows both values, and waits until one is kept", async () => {
     const { dialog } = await publishing([refused({ conflicts: [clash] })]);
     expect(
