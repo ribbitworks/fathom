@@ -118,7 +118,7 @@ describe("people's states", () => {
     );
     const hiring = await add({ stateId: open });
     expect(hiring.statusCode).toBe(400);
-    expect(errorOf(hiring)).toBe("That state is for planned hires");
+    expect(errorOf(hiring)).toBe("That state is for planned hires.");
   });
 
   it("keeps planned hires out of Left, and refuses a state meaning Left while a hire is in it", async () => {

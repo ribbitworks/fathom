@@ -21,7 +21,7 @@ import { peoplesMeaning } from "./list-rules.ts";
 import { choiceLabels } from "./values.ts";
 import { type Transaction } from "./changes.ts";
 import { drafted, type Recorded } from "./draft-records.ts";
-import { takenEmployeeIds } from "./drafted-values.ts";
+import { duplicateEmployeeId, takenEmployeeIds } from "./drafted-values.ts";
 import { asSeenBy, removedByDrafts, seenByEither } from "./drafts.ts";
 import { hiddenReader } from "./listed-people.ts";
 import { notMarked, readManagers, reassignReports } from "./reporting.ts";
@@ -32,8 +32,6 @@ import {
   recordType,
 } from "./hire-fields.ts";
 import { readHireDrafts, readLiveHires } from "./hire-reads.ts";
-
-const duplicateId = "Someone already has that ID";
 
 // Changing planned hires needs the rights to edit people and the hiring plan.
 export const editsHires = (actor: Actor): boolean =>
@@ -366,7 +364,8 @@ export async function checkRequisition(
     (await takenEmployeeIds(transaction, [requisition], [id], editor)).length >
       0
   ) {
-    throw new ConflictError(duplicateId);
+    // The column a requisition is shown in, so the refusal goes under it as a person's does.
+    throw new ConflictError(duplicateEmployeeId, "employeeId");
   }
 }
 

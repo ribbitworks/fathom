@@ -181,6 +181,9 @@ describe("release notes", () => {
     const other = await liveStream();
     const response = await writeNote(other.id, release.id, noted);
     expect(response.statusCode).toBe(404);
+    expect(response.json<{ error: string }>().error).toBe(
+      "That release isn't on this schedule.",
+    );
   });
 
   it("are shown in the change history as their words without formatting", async () => {

@@ -241,16 +241,23 @@ export const setStreamEnd = (
 ): Promise<Saved<ReleaseStream>> =>
   updateStream(database, maker, id, { endsOn });
 
+const offSchedule = {
+  "cycle-pattern": "Those cycles aren't on this schedule.",
+  release: "That release isn't on this schedule.",
+};
+
 // A record of a stream to change, refusing one that is not in the stream.
 function inStreamRecord(
   state: RecordsState,
-  type: RecordType,
+  type: keyof typeof offSchedule,
   streamId: string,
   id: string,
 ): Recorded {
   const record = changeableRecord(state, type, id);
   if (record.streamId !== streamId) {
-    throw new NotFoundError(`That ${type} isn't on this schedule.`);
+    // The type is always one of the stream's own kinds.
+    // eslint-disable-next-line security/detect-object-injection
+    throw new NotFoundError(offSchedule[type]);
   }
   return record;
 }
