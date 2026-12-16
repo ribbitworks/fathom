@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-planning-the-work-manual-test.md", "docs/help/working-as-a-project-manager.md", "docs/help/working-as-an-engineering-director.md", "docs/help/how-work-moves-between-roles.md", "docs/help/drafts-page.md", "docs/help/discussions.md", "docs/help/keys-and-links.md", "docs/help/mentions.md", "docs/product/roles.md"]
-last_updated: "2026-12-15"
+last_updated: "2026-12-16"
 ---
 
 # Manual Test: Acceptance, Reviewing the Plan
@@ -23,7 +23,7 @@ Verifies that the plan [Planning the Work](acceptance-planning-the-work-manual-t
 
 What [Planning the Work](acceptance-planning-the-work-manual-test.md) left, run straight after it:
 
-- Fathom running on its installation, at `https://localhost:10443`, in a browser window at least 1,440 pixels wide, signed in as the Project Manager on the **Projects** page, with 17 drafts waiting and the Private button reading **Private (1)**.
+- Fathom running on its installation, at `https://localhost:10443`, in a browser window at least 1,440 pixels wide, signed in as the Project Manager on the **Projects** page, with 15 drafts waiting and the Private button reading **Private (1)**.
 - The password list, open in a plain text editor.
 
 ## Test Accounts
@@ -71,10 +71,9 @@ Run the test cases in the order they are in below, in about 50 minutes, straight
 - [ ] `13AA` Select the **Drafts** page in the left-hand menu.
   - **Expected:**
     - **To decide** is chosen beside the page's title.
-    - Seventeen rows are shown, each with a tick box and **Made by** "Tomas Reed as Project Manager":
+    - Fifteen rows are shown, each with a tick box and **Made by** "Tomas Reed as Project Manager":
       - "Fictional Spring in Fictional Mainline", with **Type** "Release"
-      - "Fictional Mainline", with **Type** "Schedule"
-      - "Region on Proposals", "Fictional support on Projects", "Fictional sign-off on Milestones", "Fictional notice on Releases" and "Fictional review on Schedules", each with **Type** "Column"
+      - "Region on Proposals", "Fictional support on Projects", "Fictional sign-off on Milestones" and "Fictional notice on Releases", each with **Type** "Column"
       - `Fictional keeper briefing`, with **Type** "Activity"
       - "FLR-1 Fictional Lamp Room", "FTG-1 Fictional Tide Gauge" and "FPL-1 Fictional Pier Lights", each with **Type** "Project"
       - "Lamp trial of FLR-1 Fictional Lamp Room" and "Lamps lit of FLR-1 Fictional Lamp Room", each with **Type** "Milestone"
@@ -112,21 +111,21 @@ Run the test cases in the order they are in below, in about 50 minutes, straight
 
 - [ ] `F7A5` Clear the search box.
   - **Expected:**
-    - Sixteen rows are shown.
+    - Fourteen rows are shown.
     - No row reads "Fictional Spring in Fictional Mainline".
   - **Notes:**
 
 - [ ] `D8A1` Tick the tick box before **Record** in the table's header.
-  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 16 drafts…**.
+  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 14 drafts…**.
   - **Notes:**
 
-- [ ] `E7B9` Select **Approve 16 drafts…** at the right of the page's heading.
-  - **Expected:** A dialog titled "Approve 16 drafts?" opens.
+- [ ] `E7B9` Select **Approve 14 drafts…** at the right of the page's heading.
+  - **Expected:** A dialog titled "Approve 14 drafts?" opens.
   - **Notes:**
 
 - [ ] `F3AE` Select **Approve** in the dialog.
   - **Expected:**
-    - A notification says "Approved 16 drafts."
+    - A notification says "Approved 14 drafts."
     - The table reads "No drafts".
   - **Notes:**
 

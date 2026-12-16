@@ -166,7 +166,7 @@ Covered by [REVIEW-01](acceptance-reviewing-the-plan-manual-test.md#review-01-th
     - The table reads "No drafts".
   - **Notes:**
 
-### FTEAM-06: The Engineering Director Reads the People and Teams
+### FTEAM-06: The Project Manager Reads the People and Teams
 
 Covered by [SETUP-19](acceptance-setting-up-fathom-manual-test.md#setup-19-the-project-manager-reads-the-people-and-reporting-lines) in Setting Up Fathom.
 
