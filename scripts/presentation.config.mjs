@@ -16,7 +16,7 @@ const types = { ".png": "image/png", ".svg": "image/svg+xml" };
 
 const isRelative = (address) => !/^(?:[a-z]+:|#)/iu.test(address);
 
-const pictureHeld = (address) => {
+export const pictureHeld = (address) => {
   const file = new URL(address, slides);
   const type = types[extname(file.pathname)];
   if (type === undefined) throw new Error(`${address} is neither PNG nor SVG`);

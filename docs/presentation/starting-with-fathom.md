@@ -21,13 +21,13 @@ Fathom plans software work over time: what a team will build, who will build it,
 
 - **One place:** projects, features, releases, people, teams and the hiring plan.
 - **Connected:** a change in one shows in the others.
-- **Drafts:** changes are drafts until they're approved.
+- **Drafts:** most changes are drafts until they're approved.
 
 ---
 
 ## Why Fathom
 
-- **Many roles:** Product Managers plan the work, Workforce Administrators keep the people, Engineering Managers staff it, and Project Managers approve it.
+- **Many roles:** Product Managers plan the work, Workforce Administrators keep the people, Engineering Managers staff it, and Project Managers and the Engineering Director approve it.
 - **One shared picture:** each role does its part, and everyone plans from the same approved picture.
 
 See [How work moves between roles](../help/how-work-moves-between-roles.md).
@@ -38,7 +38,7 @@ See [How work moves between roles](../help/how-work-moves-between-roles.md).
 
 ![bg right:65% 66% Who sets up Fathom, in order](../help/diagrams/who-sets-up-fathom.svg)
 
-Each part is approved before the next needs it. See [Setting up Fathom](../help/setting-up-fathom.md).
+Each part's changes are approved before the next part needs them. See [Setting up Fathom](../help/setting-up-fathom.md).
 
 ---
 
@@ -145,4 +145,4 @@ Every change saved, newest first: who made it, and the old and new values. See [
 - [Working as an Executive](../help/working-as-an-executive.md)
 - [Working as an Administrator](../help/working-as-an-administrator.md)
 
-Every page of Fathom is explained in Help, under **Help pages** in the left-hand menu.
+Every page of Fathom is explained in **Help pages**, under **Help** in the left-hand menu.

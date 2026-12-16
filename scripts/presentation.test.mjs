@@ -9,7 +9,11 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
+import { pictureHeld } from "./presentation.config.mjs";
 
+const repository = new URL("../", import.meta.url);
+const script = fileURLToPath(new URL("presentation.sh", import.meta.url));
 const published = "https://github.com/ribbitworks/fathom/blob/main/";
 
 describe("the built presentation", () => {
@@ -19,7 +23,7 @@ describe("the built presentation", () => {
   before(() => {
     folder = mkdtempSync(join(tmpdir(), "fathom-presentation-"));
     const file = join(folder, "slides.html");
-    execFileSync("bash", ["scripts/presentation.sh", file], { stdio: "pipe" });
+    execFileSync("bash", [script, file], { stdio: "pipe" });
     html = readFileSync(file, "utf8");
   });
 
@@ -28,12 +32,24 @@ describe("the built presentation", () => {
   });
 
   it("holds every picture inside it", () => {
-    const pictures = [...html.matchAll(/<img[^>]* src="([^"]*)"/gu)];
-    assert.ok(pictures.length > 0);
+    const onSlides = [...html.matchAll(/<img[^>]* src="([^"]*)"/gu)];
+    // Marp draws a picture beside the words as a background.
+    const besideWords = [
+      ...html.matchAll(/background-image:\s*url\((?:&quot;|["'])?([^)]*)\)/gu),
+    ];
+    assert.ok(onSlides.length > 0);
+    assert.ok(besideWords.length > 0);
     assert.deepEqual(
-      pictures.filter(([, source]) => !source.startsWith("data:image/")),
+      [...onSlides, ...besideWords]
+        .map(([, source]) => source)
+        .filter((source) => !source.startsWith("data:image/")),
       [],
     );
+  });
+
+  it("is drawn in Fathom's theme", () => {
+    assert.match(html, /data-theme="fathom"/u);
+    assert.match(html, /#0b6a87/iu);
   });
 
   it("links only to pages in the repository", () => {
@@ -45,9 +61,19 @@ describe("the built presentation", () => {
       links.filter(
         (address) =>
           !address.startsWith(`${published}docs/help/`) ||
-          !existsSync(address.slice(published.length)),
+          !existsSync(new URL(address.slice(published.length), repository)),
       ),
       [],
     );
+  });
+});
+
+describe("a picture the presentation can't hold", () => {
+  it("stops the build when it is neither PNG nor SVG", () => {
+    assert.throws(() => pictureHeld("theme.css"), /neither PNG nor SVG/u);
+  });
+
+  it("stops the build when its file is missing", () => {
+    assert.throws(() => pictureHeld("screens/missing.png"), /ENOENT/u);
   });
 });

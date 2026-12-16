@@ -4,7 +4,7 @@ category: "Guide"
 audience: "Contributors"
 applies_to: ["package.json", "scripts/**", ".github/**"]
 dependencies: ["docs/design/architecture.md", "docs/standards/testing.md", "docs/design/checks-and-ci.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 ---
 
 # Fathom: Development Setup
@@ -40,7 +40,7 @@ scripts/                  Development, check, and release scripts
 .github/workflows/        The workflows that run the full check and the container tests, time a change's main actions, draft a release for each tag, publish a release's images, and scan images daily on GitHub
 .github/release.yml       How a release's generated notes are grouped
 .github/ISSUE_TEMPLATE/   The forms for filing issues on GitHub, one for each kind
-docs/                     Documentation, with the Help pages in docs/help/, which the front end builds in
+docs/                     Documentation, with the Help pages in docs/help/, which the front end builds in, and the slides for new users in docs/presentation/
 LICENSES/                 Licence texts, as the REUSE specification requires
 ```
 
@@ -243,6 +243,8 @@ The copy gets new names, and so a new, empty database.
 | `pnpm typecheck` | Type checking across the workspace |
 | `pnpm lint`, `pnpm lint:md`, `pnpm lint:shell`, `pnpm lint:licences`, `pnpm lint:renovate`, `pnpm lint:duplicates` | Each linter on its own. `pnpm lint:renovate` validates `renovate.json` with Renovate's own validator, only when it has changed since `origin/main` |
 | `pnpm format` | Format the source files |
+| `pnpm presentation` | Builds the [slides for new users](../presentation/starting-with-fathom.md) to one HTML file, `.tmp/presentation/starting-with-fathom.html`; with a path after it, to that file |
+| `pnpm presentation:screens` | Takes the slides' screenshots again, into `docs/presentation/screens/`, from this copy's development server, which must be running, after reseeding its fictional data |
 
 - **`pnpm lint:duplicates`** runs jscpd as `.jscpd.json` sets it up, over the code in `apps/`, `deploy/`, `packages/` and `scripts/`, but not the fictional data in `packages/fixtures/`. It finds each block of 100 tokens or more repeated between two files, or within one, both in the working copy and where the branch left `origin/main`.
   - **Fails:** where two files repeat more of each other than they did there, naming each copy's two places. A new file counts, committed or not.

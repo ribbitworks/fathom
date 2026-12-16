@@ -7,7 +7,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# Marp would otherwise wait for slides typed into a terminal.
-pnpm exec marp --config-file scripts/presentation.config.mjs \
+# Marp would otherwise wait for slides from standard input.
+pnpm exec marp --no-stdin --config-file scripts/presentation.config.mjs \
   --output "${1:-.tmp/presentation/starting-with-fathom.html}" \
-  docs/presentation/starting-with-fathom.md </dev/null
+  docs/presentation/starting-with-fathom.md
