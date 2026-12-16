@@ -6,7 +6,8 @@
 import { MantineProvider } from "@mantine/core";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import type { Entry } from "./draft-entries.ts";
+import type { Entry } from "./draft-entry.ts";
+import { type DraftLike, draftWords } from "./draft-marks.ts";
 import { targetSelection } from "./draft-targets.ts";
 import { keyColumn } from "./grid-columns.tsx";
 import { emptyView } from "./table-view.ts";
@@ -105,6 +106,27 @@ describe("a draft's row", () => {
     );
     expect(row?.change).toBe("Discarded");
     expect(row?.draft.takesBack).toBe(true);
+  });
+
+  it("says a private change setting a published draft's values back sets it back, with who it waits for", () => {
+    const [row] = draftRows(
+      [entry("p1", { unpublished: true, takesBack: true, setsBack: true })],
+      {
+        ...reading,
+        held: new Map([
+          [
+            "p1",
+            {
+              reason: "Ana Brandt's draft is waiting.",
+              submittedAt: "2026-12-01",
+            },
+          ],
+        ]),
+      },
+    );
+    expect(row?.change).toBe("Set back");
+    expect(row?.reason).toBe("Ana Brandt's draft is waiting.");
+    expect(draftWords(row?.draft as DraftLike)).toBe("Draft: set back");
   });
 
   it("gives a rejected draft its reason, and one with no time recorded no day", () => {

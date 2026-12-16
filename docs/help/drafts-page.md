@@ -13,7 +13,7 @@ The **Drafts** page, under **History** in the left-hand menu, lists the drafts i
 - **Where it opens:** the page opens on the tab you last left it on, or the first time on the first tab your role has.
 - **Rows:** each row is one draft, with these columns:
   - **Record** names what it changes. An allocation is named by its person and work, such as **Casey Fictional on Checkout**.
-  - **Change** says whether the draft adds, changes, removes or reorders it. It says **Discarded** for your own change that sets a submitted draft back to live.
+  - **Change** says whether the draft adds, changes, removes or reorders it. It says **Set back** for your own change that sets a submitted draft's values back to live, and **Discarded** for one that takes away a record a submitted draft adds.
   - **State** reads **Waiting**, **Private**, or **Rejected** for a rejected draft, whether it's back with you or couldn't go back to its maker.
   - **What changes** shows each value, such as a new site. Files added and removed are named as the [Change history](change-history.md#read-an-entry) names them. Filling a planned hire also says which feature teams the person leads once it's approved, naming the person and each team.
   - **Type** and **Area** say what kind of record it is, and where in Fathom it lives.

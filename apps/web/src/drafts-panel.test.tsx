@@ -8,7 +8,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import type { Entry } from "./draft-entries.ts";
+import type { Entry } from "./draft-entry.ts";
 import { targetSelection } from "./draft-targets.ts";
 import type { NamedDraft } from "./draft-reading.ts";
 import {

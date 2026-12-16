@@ -118,4 +118,11 @@ describe("an allocation's draft in words", () => {
       ["a-3", "Checkout", "Checkout taken off"],
     ]);
   });
+
+  it("names the months a change goes back to", () => {
+    const [changed] = draftedAllocations(allocations, () => undefined);
+    expect(changed && phraseText(changed.setBack)).toBe(
+      "Checkout 50% from Mar 2027 to Apr 2027; 50% from May 2027",
+    );
+  });
 });

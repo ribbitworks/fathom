@@ -24,6 +24,8 @@ export const unpublishedSchema = z.object({
       action: draftActionSchema.optional(),
       // True when the change takes back the record's published draft, which publishing removes.
       discarded: z.boolean().optional(),
+      // True when it does so only by setting the draft's values back to the live ones.
+      setBack: z.boolean().optional(),
       // Why an approver rejected the draft this change came back from, until it is submitted again.
       reason: z.string().optional(),
       // Whose waiting draft holds a value this change changes, so it can't be submitted until that

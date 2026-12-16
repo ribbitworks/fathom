@@ -5,7 +5,7 @@
 
 import { defaultClasses, type Permission } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
-import type { Entry } from "./draft-entries.ts";
+import type { Entry } from "./draft-entry.ts";
 import { targetSelection } from "./draft-targets.ts";
 import { draftsSeen, namedDrafts, toDecide } from "./draft-reading.ts";
 import { type DraftSelection, noDrafts } from "./drafts.ts";

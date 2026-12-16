@@ -177,6 +177,42 @@ describe("the viewer's taking back of published drafts, as a read shows it", () 
     expect(takingBackOfKind("release", rows).size).toBe(0);
   });
 
+  it("leaves out a change setting back one value once the draft has another", () => {
+    const back = {
+      ...unpublished("release", "r-1", 2, { fields: {} }),
+      startedFrom: { name: "Fictional r-1" },
+    };
+    const over = (fields?: Record<string, unknown>) => ({
+      published: [published("release", "r-1", 1, fields)],
+      own: [back],
+    });
+    const added = over({ name: "Fictional r-1", site: "x" });
+
+    expect(takingBackOfKind("release", over()).size).toBe(1);
+    expect(takingBackOfKind("release", added).size).toBe(0);
+    expect(draftsOfKind("release", added).get("r-1")?.fields).toEqual({
+      site: "x",
+    });
+  });
+
+  it("holds nothing once the draft drops the other value the change was made beside", () => {
+    const rows = {
+      published: [published("release", "r-1", 1)],
+      own: [
+        {
+          ...unpublished("release", "r-1", 2, { fields: { site: "x" } }),
+          startedFrom: { name: "Fictional r-1" },
+        },
+      ],
+    };
+
+    expect(draftsOfKind("release", rows).has("r-1")).toBe(false);
+    expect(takingBackOfKind("release", rows).get("r-1")).toMatchObject({
+      fields: {},
+      shared: { fields: { name: "Fictional r-1" } },
+    });
+  });
+
   it("is a private change taking back all the viewer is told of the published draft", () => {
     // Given a published name and site, and the viewer's change putting the name back as it is live
     const rows = {

@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Discarding everyone's private changes to records that go away, by an approval, a publish or an
-// undo, each as its maker's own withdrawal. Part of the data access layer.
+// Discarding everyone's private changes to records that go away, or that only set back a published
+// draft that does, by an approval, a rejection, a publish or an undo, each as its maker's own
+// withdrawal. Part of the data access layer.
 
 import {
   type DataClasses,
   type DraftKind,
   draftKey,
+  isDraftKind,
   type RecordType,
 } from "@fathom/shared";
 import {
@@ -21,7 +23,9 @@ import { type Transaction } from "./changes.ts";
 import { fieldExists } from "./column-state.ts";
 import { type Draft } from "./draft-records.ts";
 import { chunksByKind } from "./draft-makers.ts";
+import { takeOutOwnFields } from "./drafts.ts";
 import { choiceExists, listExists } from "./list-state.ts";
+import { seenByOthers } from "./private-conflicts.ts";
 import { isRecordType } from "./records.ts";
 import { type RecordsState, stateOf } from "./record-state.ts";
 import { changeKey } from "./unpublished-uses.ts";
@@ -35,6 +39,7 @@ import {
   type Row,
   type Versions,
 } from "./private-versions.ts";
+import { isSpent, spentFields } from "./private-set-backs.ts";
 import { withdraw } from "./private-withdrawals.ts";
 import { partOpenSets } from "./private-set-copies.ts";
 import { reversed } from "./undo-records.ts";
@@ -261,24 +266,12 @@ export type PrivateBefore = ReadonlyMap<
   { all: Row[]; versions: Versions }
 >;
 
-// The private changes read before, but each maker's to a record they now hold as their own, or to
-// what goes with it, such as a rejected addition given back to its adder: it went for everyone
-// else, but stays theirs.
-export function exceptOwn(
-  before: PrivateBefore,
-  own: ReadonlySet<string>,
-): PrivateBefore {
-  const ownBy = (userId: string, row: Row) =>
-    [row, ...parentsOf(row)].some((each) =>
-      own.has(`${userId} ${each.recordType} ${each.recordId}`),
-    );
-  return new Map(
-    [...before].map(([userId, { all, versions }]) => [
-      userId,
-      { all: all.filter((row) => !ownBy(userId, row)), versions },
-    ]),
+// Whether a maker now holds a private change's record as their own, or what it goes with, such as a
+// rejected addition given back to its adder: it went for everyone else, but stays theirs.
+const heldAsOwn = (own: ReadonlySet<string>, userId: string, row: Row) =>
+  [row, ...parentsOf(row)].some((each) =>
+    own.has(`${userId} ${each.recordType} ${each.recordId}`),
   );
-}
 
 // Reads, before the records given go, the private changes of everyone, but the user excepted, who
 // changes any of them, or any record that may go with them.
@@ -323,21 +316,44 @@ export async function readPrivateBefore(
   return makers;
 }
 
-// Discards each maker's private changes, read before, to records there before and gone now, as
-// their own withdrawal, seen only by them, as the role they last changed one of those records as.
-// A maker is read only for a change to a record going, and withdrawing nothing writes nothing.
+// Discards each maker's private changes, read before, to records there before and gone now, but to
+// those they now hold as their own, and those with nothing left to do since the published draft they
+// set back went. Each is their own withdrawal, seen only by them, as the role they last changed one
+// of those records as. A maker is read only for a change to a record going, and withdrawing nothing
+// writes nothing.
 export async function discardPrivateOfGone(
   transaction: Transaction,
   classes: DataClasses,
   before: PrivateBefore,
+  own: ReadonlySet<string> = new Set(),
 ): Promise<void> {
   const withdrawing = [];
   for (const [userId, { all, versions }] of before) {
     const now = await readVersions(transaction, userId, all);
+    const spent = new Set<string>();
+    for (const row of await ownRows(transaction, userId)) {
+      const { recordType, recordId } = row;
+      const { published } = seenByOthers(now, row);
+      const fields = spentFields(row, published);
+      if (isSpent(row, published, fields)) spent.add(changeKey(row));
+      else if (fields.length > 0 && isDraftKind(recordType)) {
+        await takeOutOwnFields(
+          transaction,
+          userId,
+          recordType,
+          recordId,
+          fields,
+        );
+      }
+    }
     withdrawing.push({
       userId,
       versions,
-      gone: all.filter((row) => wentAway(versions, now, row)),
+      gone: all.filter(
+        (row) =>
+          spent.has(changeKey(row)) ||
+          (wentAway(versions, now, row) && !heldAsOwn(own, userId, row)),
+      ),
     });
   }
   // A maker with nothing gone has nothing to withdraw.

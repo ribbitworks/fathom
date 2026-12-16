@@ -24,6 +24,8 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { type Actor } from "../access.ts";
 import { type Change, type Transaction } from "./changes.ts";
 import { wantsNoDraft } from "./draft-records.ts";
+import { seenByOthers } from "./private-conflicts.ts";
+import { onlyTakesBack, takesValues } from "./private-set-backs.ts";
 import { stillToSubmit } from "./open-sets.ts";
 import { changesShared, latestFirst } from "./history-order.ts";
 import { lockDrafts } from "./drafts.ts";
@@ -49,15 +51,16 @@ import { withValuesKept } from "./private-conflict-answers.ts";
 import { type SidesKept } from "./private-resolutions.ts";
 import { refuseMisfits } from "./publish-checks.ts";
 import { readToday } from "./settings.ts";
-import {
-  discardPrivateOfGone,
-  publishedDraftsOf,
-  readPrivateBefore,
-} from "./private-gone.ts";
+import { discardPrivateOfGone, readPrivateBefore } from "./private-gone.ts";
 import { withoutRemovedColumns } from "./private-removed-columns.ts";
 import { heldKeys, readHolds } from "./draft-holds.ts";
 import { refuseColumnsPastCap } from "./column-checks.ts";
 import { markPublished, partSubmitted } from "./submitted-sets.ts";
+
+// Whether a private change only sets a published draft's values back to the live ones.
+const setsBack = (versions: Versions, row: Row): boolean =>
+  onlyTakesBack(row) &&
+  seenByOthers(versions, row).published?.action === "changed";
 
 // The user's unpublished changes, newest first: by the last change made to each record.
 export async function readUnpublished(
@@ -109,7 +112,8 @@ export async function readUnpublished(
           const hold = holds.get(key);
           return {
             subject: subjectOf(versions, row, actor),
-            ...(wantsNoDraft(row) ? { discarded: true } : {}),
+            ...(onlyTakesBack(row) ? { discarded: true } : {}),
+            ...(setsBack(versions, row) ? { setBack: true } : {}),
             ...(row.reason === null ? {} : { reason: row.reason }),
             ...(hold === undefined
               ? {}
@@ -119,7 +123,7 @@ export async function readUnpublished(
                     submittedAt: hold.submittedAt.toISOString(),
                   },
                 }),
-            ...(orders.has(row.recordType) || wantsNoDraft(row)
+            ...(orders.has(row.recordType) || onlyTakesBack(row)
               ? {}
               : { action: row.action as Change["action"] }),
             key,
@@ -160,10 +164,27 @@ export const stillPrivateIn = (
       ),
     );
 
+// A change submitted at once, such as a discard or its undo, by change key: the records it changed,
+// and those whose drafts a discard was asked to take away.
+export interface AtOnce {
+  changed: ReadonlySet<string>;
+  discarded: ReadonlySet<string>;
+}
+
+// Whether a change submitted at once takes the record's draft away, which no draft holds, since who
+// may discard one is the discard rule's. A change only going with it is held as any other.
+const takesAway = (atOnce: AtOnce | undefined, row: Row): boolean => {
+  const key = changeKey(row);
+  return (
+    atOnce !== undefined &&
+    (atOnce.discarded.has(key) ||
+      (wantsNoDraft(row) && atOnce.changed.has(key)))
+  );
+};
+
 // Those of the changes going that the actor's role may publish and no other account's waiting draft
 // holds, with every change each needs, how many are left for a role that may, and how many wait for
-// another's draft. The draft of a record being discarded holds nothing, since who may discard it is
-// the discard rule's. A change made as the role in use is its own, with whatever moved with it, such as
+// another's draft. A change made as the role in use is its own, with whatever moved with it, such as
 // the releases a cycle's new length moves; one made under another of the user's roles is published
 // only by a role that may make its kind, since a session acts as one role and only that role's
 // permissions apply.
@@ -172,7 +193,7 @@ async function publishableBy(
   actor: Actor,
   versions: Versions,
   going: readonly Row[],
-  discarded: ReadonlySet<string>,
+  atOnce: AtOnce | undefined,
 ): Promise<{ rows: Row[]; left: number; waiting: number }> {
   const open = await openDraftChanges(transaction, actor.user.id);
   const madeAsOther = new Set(
@@ -194,7 +215,7 @@ async function publishableBy(
     transaction,
     actor,
     versions,
-    going.filter((row) => !discarded.has(changeKey(row))),
+    going.filter((row) => !takesAway(atOnce, row)),
   );
   if (refused.length === 0 && held.length === 0) {
     return { rows: [...going], left: 0, waiting: 0 };
@@ -225,8 +246,7 @@ export async function publishUnpublished(
   // The sides kept of each clash, where not those the request chose, such as the user's own for a
   // change submitted at once.
   sides?: SidesKept,
-  // The records whose drafts a discard submitted at once was asked to take away, by change key.
-  discarded: ReadonlySet<string> = new Set(),
+  atOnce?: AtOnce,
 ): Promise<UnpublishedPublished> {
   requireDrafting(actor);
   return database.transaction(async (transaction) => {
@@ -244,7 +264,7 @@ export async function publishUnpublished(
           .filter(
             (row) =>
               row.recordType === "feature-team" &&
-              !discarded.has(changeKey(row)),
+              atOnce?.discarded.has(changeKey(row)) !== true,
           )
           .map(({ recordId }) => recordId),
         await readToday(transaction),
@@ -256,7 +276,7 @@ export async function publishUnpublished(
       actor,
       going.versions,
       going.rows,
-      discarded,
+      atOnce,
     );
     const counts = { left, ...(waiting > 0 ? { waiting } : {}) };
     if (rows.length === 0) return { total: 0, ...counts };
@@ -277,10 +297,8 @@ export async function publishUnpublished(
     await refuseMisfits(transaction, actor, kept.versions, kept.rows);
     const privateBefore = await readPrivateBefore(
       transaction,
-      await publishedDraftsOf(
-        transaction,
-        "created",
-        kept.rows.filter(wantsNoDraft),
+      kept.rows.filter((row) =>
+        takesValues(row, seenByOthers(kept.versions, row).published),
       ),
       userId,
     );
@@ -317,7 +335,7 @@ export async function publishUnpublished(
     await removeRows(transaction, userId, rows);
     await markPublished(transaction, parted);
     await removeEmptyOrders(transaction, undefined);
-    // Publishing the discard of a draft that added a record leaves it gone.
+    // A draft taken away leaves a record it added gone, and others' set-backs of it nothing to do.
     await discardPrivateOfGone(transaction, actor.dataClasses, privateBefore);
     return {
       total: kept.rows.length,

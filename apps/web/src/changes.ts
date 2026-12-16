@@ -316,6 +316,29 @@ export function describeField(change: ChangedField, kind?: string): Phrase {
   return [name, " from ", { value: before }, " to ", { value: after }];
 }
 
+const opposites = new Map([
+  [" filled in: ", " emptied, was "],
+  [" emptied, was ", " filled in: "],
+  [" added: ", " removed: "],
+  [" removed: ", " added: "],
+]);
+
+const isCredit = (part: Phrase[number]): boolean =>
+  typeof part === "string" && part.startsWith(" (");
+
+// A change as setting it back makes it, so "Name from Sites to Locations" is "Name from Locations to
+// Sites", without who made the change set back.
+export function setBackPhrase(phrase: Phrase): Phrase {
+  const said = phrase.filter((part) => !isCredit(part));
+  if (said[1] === " from " && said[3] === " to ") {
+    const [name, from, before, to, after, ...rest] = said;
+    return [name, from, after, to, before, ...rest] as Phrase;
+  }
+  return said.map((part) =>
+    typeof part === "string" ? (opposites.get(part) ?? part) : part,
+  );
+}
+
 // A field's value in a record being added or removed, such as "Members Avery, Blake", or nothing
 // when it has none.
 export function describeValue(

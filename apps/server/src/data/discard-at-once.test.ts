@@ -55,7 +55,10 @@ describe("discarding a published draft at once", () => {
         drafts: expect.objectContaining({ people: [own.recordId] }) as object,
       },
       "mine",
-      new Set(),
+      {
+        changed: new Set([`person ${own.recordId}`]),
+        discarded: new Set(),
+      },
     );
   });
 

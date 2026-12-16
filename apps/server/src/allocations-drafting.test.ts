@@ -52,6 +52,49 @@ describe("allocating", () => {
     });
   });
 
+  it("holds clearing a new allocation someone else submitted, leaving it waiting", async () => {
+    // Given a new allocation one account submitted
+    const personId = await addPerson();
+    const featureId = await addFeature();
+    const allocation = { personId, featureId, from: month(0) };
+    await changed({ ...allocation, percentage: 50 });
+
+    // When another clears it and submits
+    const cleared = await change({ ...allocation, percentage: null }, manager);
+    expect(cleared.statusCode, cleared.body).toBe(200);
+
+    // Then it still waits
+    expect((await allocationOf({ personId }, featureId))?.draft).toMatchObject({
+      action: "created",
+      state: "waiting",
+    });
+    await test.request(manager.cookie, "POST", "/api/unpublished/discard");
+  });
+
+  it("holds clearing a new allocation someone else submitted, though its person is removed too", async () => {
+    // Given a new allocation one account submitted, and another who cleared it
+    const personId = await addPerson();
+    const featureId = await addFeature();
+    const allocation = { personId, featureId, from: month(0) };
+    await changed({ ...allocation, percentage: 50 });
+    await change({ ...allocation, percentage: null }, director, false);
+
+    // When they remove the person as well, and submit both
+    const removed = await test.request(
+      director.cookie,
+      "DELETE",
+      `/api/people/${personId}`,
+    );
+    expect(removed.statusCode, removed.body).toBe(200);
+
+    // Then the allocation still waits
+    expect((await allocationOf({ personId }, featureId))?.draft).toMatchObject({
+      action: "created",
+      state: "waiting",
+    });
+    await test.request(director.cookie, "POST", "/api/unpublished/discard");
+  });
+
   it("saves a range as a draft of its first month and the month it stops, live once approved", async () => {
     const personId = await addPerson();
     const featureId = await addFeature();

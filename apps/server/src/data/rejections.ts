@@ -27,12 +27,7 @@ import { recordHiringChanges } from "./hire-fields.ts";
 import { asksForLists, rejectListDrafts } from "./list-approvals.ts";
 import { draftTiers } from "./person-tiers.ts";
 import { readOnce } from "./planning-records.ts";
-import {
-  discardPrivateOfGone,
-  exceptOwn,
-  publishedDraftsOf,
-  readPrivateBefore,
-} from "./private-gone.ts";
+import { discardPrivateOfGone, readPrivateBefore } from "./private-gone.ts";
 import { checkRecordsAsked } from "./projects.ts";
 import { rejectRecordDrafts } from "./record-decisions.ts";
 import { readRecordsState } from "./records.ts";
@@ -89,17 +84,13 @@ export async function rejectDrafts(
       readPlan,
     );
     await refuseUsedAcross(transaction, asked, readPlan);
-    // Read before rejecting, so a record whose addition goes back to its maker is taken back from
-    // everyone else's private changes to it as they were.
-    const added = await publishedDraftsOf(
-      transaction,
-      "created",
-      draftKeysOf(asked).map((key) => {
-        const { kind, id } = draftKeyParts(key);
-        return { recordType: kind, recordId: id };
-      }),
-    );
-    const privateBefore = await readPrivateBefore(transaction, added);
+    // Read before rejecting, so a record whose addition goes back to its maker, or a value set back
+    // from a draft that goes, is taken back from everyone else's private changes as they were.
+    const rejecting = draftKeysOf(asked).map((key) => {
+      const { kind, id } = draftKeyParts(key);
+      return { recordType: kind, recordId: id };
+    });
+    const privateBefore = await readPrivateBefore(transaction, rejecting);
     const made = await rejectRecordDrafts(
       transaction,
       actor,
@@ -170,7 +161,8 @@ export async function rejectDrafts(
     await discardPrivateOfGone(
       transaction,
       actor.dataClasses,
-      exceptOwn(privateBefore, await readGivenBack(transaction, added)),
+      privateBefore,
+      await readGivenBack(transaction, rejecting),
     );
     return gaveBack ?? rejected;
   });

@@ -193,11 +193,101 @@ describe("the Drafts page's entries", () => {
       order: [],
     } as never);
 
-  it("marks a private change taking back the waiting draft under it, naming what goes", () => {
+  it("marks a private change setting the waiting draft under it back, naming each value as it goes back", () => {
     const [own] = entriesOf(takingBack());
     expect(own?.takesBack).toBe(true);
+    expect(own?.setsBack).toBe(true);
     expect(own?.details.map(phraseText)).toEqual([
-      "Name from Robin Fictional to Robin Waiting",
+      "Name from Robin Waiting to Robin Fictional",
+    ]);
+  });
+
+  // Robin's own change setting back the waiting draft of their coming manager.
+  const settingManagerBack = (live: object, waiting: object) => {
+    const [person] = takingBack().people?.people ?? [];
+    const shared = {
+      action: "changed",
+      state: "waiting",
+      fields: { preferredName: "Robin Fictional", values: {}, ...waiting },
+      changed: ["comingManagerId", "comingFrom"],
+    };
+    return reads({
+      people: [
+        manager,
+        { ...manager, id: "p8", preferredName: "Ana Fictional" },
+        {
+          ...person,
+          ...live,
+          draft: { ...person?.draft, live: { values: {}, ...live }, shared },
+        },
+      ],
+      fields: [],
+      order: [],
+    } as never);
+  };
+
+  it.each([
+    [
+      "a moved day",
+      { id: "p9", preferredName: "Kai Fictional" },
+      [
+        "Reports to Kai Fictional moved from Mar 1, 2027 to Feb 1, 2027",
+        "Reports to Kai Fictional moved from Feb 1, 2027 to Mar 1, 2027",
+      ],
+    ],
+    [
+      "a replaced plan",
+      { id: "p8", preferredName: "Ana Fictional" },
+      [
+        "Reports to from Ana Fictional on Mar 1, 2027 to Kai Fictional on Feb 1, 2027",
+        "Reports to from Kai Fictional on Feb 1, 2027 to Ana Fictional on Mar 1, 2027",
+      ],
+    ],
+  ])("names %s as it goes back, and as its draft has it", (_, to, lines) => {
+    const read = settingManagerBack(
+      {
+        comingManagerId: "p9",
+        comingManager: { id: "p9", preferredName: "Kai Fictional" },
+        comingFrom: "2027-02-01",
+      },
+      { comingManagerId: to.id, comingManager: to, comingFrom: "2027-03-01" },
+    );
+    expect(
+      entriesOf(read).map(({ details }) => details.map(phraseText)),
+    ).toEqual(lines.map((line) => [line]));
+  });
+
+  it("names only its maker, whoever made the draft it sets back", () => {
+    const [person] = takingBack().people?.people ?? [];
+    const editors = ["Fictional Other", "Fictional Editor"];
+    const [own] = entriesOf(
+      reads({
+        people: [{ ...person, draft: { ...person?.draft, editors } }],
+        fields: [],
+        order: [],
+      } as never),
+    );
+    expect(own?.who).toBe("Fictional Editor");
+  });
+
+  it("names what goes as its draft has it where a change takes back an addition", () => {
+    const [person] = takingBack().people?.people ?? [];
+    const shared = {
+      action: "created",
+      state: "waiting",
+      fields: { startDate: "2027-03-01", values: {} },
+      changed: ["startDate"],
+    };
+    const [own] = entriesOf(
+      reads({
+        people: [{ ...person, draft: { ...person?.draft, shared } }],
+        fields: [],
+        order: [],
+      } as never),
+    );
+    expect([own?.takesBack, own?.setsBack]).toEqual([true, undefined]);
+    expect(own?.details.map(phraseText)).toEqual([
+      "Start filled in: Mar 1, 2027",
     ]);
   });
 

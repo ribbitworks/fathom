@@ -16,7 +16,7 @@ import {
 } from "@fathom/shared";
 import { otherApproverWords, waitingWords } from "./draft-details.tsx";
 import { joined, noDrafts } from "./drafts.ts";
-import type { Entry } from "./draft-entries.ts";
+import type { Entry } from "./draft-entry.ts";
 import { placeAddress, placeKey } from "./draft-places.ts";
 import { lightPhrasesChars, PhraseList, phraseText } from "./phrase.tsx";
 import { fieldColumn } from "./grid-columns.tsx";
@@ -86,6 +86,7 @@ const changeNames = {
   deleted: "Removed",
   reordered: "Reordered",
   discarded: "Discarded",
+  setBack: "Set back",
 } as const;
 
 const stateNames = {
@@ -138,6 +139,7 @@ export function draftRows(
         reason: one.reason,
         unpublished: one.unpublished,
         takesBack: one.takesBack === true,
+        setsBack: one.setsBack === true,
         madeBy: one.who,
         needsOtherApprover: one.needsOtherApprover,
         discardable: one.discardable,
@@ -145,11 +147,13 @@ export function draftRows(
       },
       record: one.name,
       change:
-        one.takesBack === true
-          ? changeNames.discarded
-          : one.action === undefined
-            ? changeNames.reordered
-            : changeNames[one.action],
+        one.setsBack === true
+          ? changeNames.setBack
+          : one.takesBack === true
+            ? changeNames.discarded
+            : one.action === undefined
+              ? changeNames.reordered
+              : changeNames[one.action],
       changes: one.details.map(phraseText).join("; "),
       type: typeNames[one.kind],
       area: areaOf(one.decided),

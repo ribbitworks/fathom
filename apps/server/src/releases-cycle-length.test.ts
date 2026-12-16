@@ -91,6 +91,24 @@ describe("changing one cycle's length", () => {
     ]);
   });
 
+  it("holds a length set back to live while another's new one waits", async () => {
+    // Given one account's waiting change of a cycle's length
+    const { id } = await liveStream();
+    const shorter = { length: 2, later: "move" };
+    await changeLength(id, "2027-04-01", shorter);
+    const waiting = spans(await readStream(id));
+
+    // When another sets the length back and submits
+    const { cookie } = await test.signedIn("workforce-administrator");
+    const live = { length: 3, later: "move" };
+    const setBack = await changeLength(id, "2027-04-01", live, cookie);
+    expect(setBack.statusCode, setBack.body).toBe(200);
+
+    // Then the change of length still waits
+    expect(spans(await readStream(id))).toEqual(waiting);
+    await test.request(cookie, "POST", "/api/unpublished/discard");
+  });
+
   it("publishes the releases it moves with the cycles, as the role that changed them, without Edit Features", async () => {
     // Given a release on the cycles a Workforce Administrator moves, unpublished
     const stream = await withRelease();

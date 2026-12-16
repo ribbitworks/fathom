@@ -8,6 +8,7 @@ import {
   configDraftFields,
   draftLines,
   fieldPhrase,
+  fieldSetBack,
   personDraftFields,
 } from "./draft-details.tsx";
 import { formatDay } from "./day-formats.ts";
@@ -34,6 +35,19 @@ describe("a draft's details", () => {
         phraseText,
       ),
     ).toEqual(["Changed by Fathom"]);
+  });
+
+  it("says a private change sets the waiting draft's values back, whose change it is", () => {
+    const back = { ...draft, action: "changed" as const, takesBack: true };
+    expect(
+      [{ setsBack: true }, { shared: { action: "changed" } }, {}].map((more) =>
+        draftLines({ ...back, ...more }, []).map(phraseText),
+      ),
+    ).toEqual([
+      ["Set back by Fictional Editor"],
+      ["Set back by Fictional Editor"],
+      ["Changed by Fictional Editor"],
+    ]);
   });
 
   it("names no one for a draft the server doesn't have yet", () => {
@@ -566,6 +580,10 @@ describe("a draft's details", () => {
     // And the person is named as a value, as the fill's own line names them
     const [, leads] = personDraftFields(hire, filling, [], [], [starter]);
     expect(leads?.phrase?.[0]).toEqual({ value: "Fictional Starter" });
+    // And setting the fill back says they no longer lead it
+    expect(leads && phraseText(fieldSetBack(leads))).toBe(
+      "Fictional Starter no longer leads Fictional Harbour",
+    );
     // And a reader who doesn't see who fills it is told of a person
     expect(lines([])).toEqual([
       "Filled, by Fictional Filler",

@@ -114,8 +114,10 @@ export function changeWords({
   subject,
   action,
   discarded,
+  setBack,
 }: Unpublished["changes"][number]): Phrase {
   const order = subject.startsWith(newOrder);
+  if (setBack === true) return [{ strong: "Set back" }, ` ${subject}`];
   if (discarded === true) {
     return [
       { strong: "Discarded" },

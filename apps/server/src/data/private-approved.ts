@@ -31,19 +31,49 @@ export function onceAdded(row: Row): Row {
   };
 }
 
-// When a change holds from, which follows the value it goes with rather than being put back itself.
-const dayFields = new Set(["managerFrom", "leadFrom"]);
+// When a change holds from, by the value it goes with, which it follows rather than being put back
+// itself, unless the day alone was put back.
+export const valueOfDay: ReadonlyMap<string, string> = new Map([
+  ["managerFrom", "managerId"],
+  ["leadFrom", "leadId"],
+  ["hireLeadFrom", "leadId"],
+]);
+
+// A private change that only moved a later lead to today, once that lead's draft is approved: it
+// chose the lead, whose day it left out, so it keeps them as its own, from today.
+function withLeadChosen(
+  row: Row,
+  approved: readonly Pick<Change, "field" | "oldValue">[],
+): Row {
+  const lead = approved.find(({ field }) => field === "leadId");
+  const movedDay = [...valueOfDay].some(
+    ([day, value]) =>
+      value === "leadId" &&
+      Object.hasOwn(row.startedFrom, day) &&
+      !Object.hasOwn(row.fields, day),
+  );
+  return lead === undefined ||
+    !movedDay ||
+    Object.hasOwn(row.startedFrom, "leadId")
+    ? row
+    : { ...row, startedFrom: { ...row.startedFrom, leadId: lead.oldValue } };
+}
 
 // A private change that puts a field of the published draft back to its live value holds no value
 // for it, so it would be lost as the draft's is approved. It takes the value live until then.
 export function oncePutBack(
-  row: Row,
+  given: Row,
   approved: readonly Pick<Change, "field" | "oldValue">[],
 ): Row {
-  if (row.action !== "changed") return row;
+  if (given.action !== "changed") return given;
+  const row = withLeadChosen(given, approved);
+  const followsValue = (field: string) => {
+    const value = valueOfDay.get(field);
+    return value !== undefined && Object.hasOwn(row.startedFrom, value);
+  };
   const putBack = approved.filter(
     ({ field }) =>
-      !dayFields.has(field) &&
+      !followsValue(field) &&
       Object.hasOwn(row.startedFrom, field) &&
       !Object.hasOwn(row.fields, field),
   );

@@ -26,7 +26,6 @@ import {
   toDraft,
   toUnpublished,
   type Viewer,
-  wantsNoDraft,
   withOwnFields,
 } from "./draft-records.ts";
 
@@ -156,22 +155,19 @@ export function takingBackOfKind(
     own.flatMap((row): [string, Draft][] => {
       const whole = published.get(row.recordId);
       if (whole === undefined) return [];
-      if (wantsNoDraft(row)) {
-        return [[row.recordId, { ...toUnpublished(row), shared: whole }]];
-      }
-      const told = beneathOwn(whole, row.recordId);
-      const takesBackTold =
-        told !== undefined &&
-        told !== whole &&
-        withOwnFields(told, row) === undefined;
-      return takesBackTold
-        ? [
+      // Judged over the draft as it is now, since what is added to it later isn't taken back.
+      const takenBack = [whole, beneathOwn(whole, row.recordId)].find(
+        (draft) =>
+          draft !== undefined && withOwnFields(draft, row) === undefined,
+      );
+      return takenBack === undefined
+        ? []
+        : [
             [
               row.recordId,
-              { ...toUnpublished({ ...row, ...noDraft }), shared: told },
+              { ...toUnpublished({ ...row, ...noDraft }), shared: takenBack },
             ],
-          ]
-        : [];
+          ];
     }),
   );
 }

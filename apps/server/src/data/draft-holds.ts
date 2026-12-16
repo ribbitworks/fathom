@@ -17,7 +17,7 @@ import {
 } from "./draft-makers.ts";
 import { type Draft, wantsNoDraft } from "./draft-records.ts";
 import { checkedByField, seenByOthers } from "./private-conflicts.ts";
-import type { Row, Versions } from "./private-versions.ts";
+import { parentsOf, type Row, type Versions } from "./private-versions.ts";
 import { valuesOf } from "./rejected-drafts.ts";
 import { changeKey } from "./unpublished-uses.ts";
 
@@ -32,15 +32,13 @@ export interface Hold {
 
 // The accounts other than the user whose waiting draft holds the values a private change changes:
 // every one with a value in it where the change, or the draft, means the whole record, such as a
-// removal or an addition, and otherwise those whose values it changes too. A take-back is held by
-// nobody, since who may take a draft back is the discard rule's.
+// removal or an addition, and otherwise those whose values it changes too, back to live included.
 export function holdersOf(
   row: DraftRow,
   waiting: Draft,
   maker: Maker | undefined,
   userId: string,
 ): string[] {
-  if (wantsNoDraft(row)) return [];
   const whole = !checkedByField(row, waiting);
   const changed = new Set(Object.keys(row.startedFrom));
   return [...valuesOf(row.recordType, waiting, maker)].flatMap(
@@ -57,14 +55,45 @@ interface Waiting {
   draft: Draft;
 }
 
+// Whether a private change takes away the addition the draft given makes.
+const takesAddition = (row: Row, published: Draft | undefined): boolean =>
+  published?.action === "created" && wantsNoDraft(row);
+
+// Whether a private change takes away a new milestone only because its project is being removed, by
+// the keys of the projects the user's changes remove. It waits for nobody, since it can't stay
+// without its project; it waits with the project where that removal is held.
+export const goesWithProject = (
+  row: Row,
+  published: Draft,
+  removedProjects: ReadonlySet<string>,
+): boolean =>
+  row.recordType === "milestone" &&
+  takesAddition(row, published) &&
+  parentsOf({ ...row, fields: published.fields }).some((project) =>
+    removedProjects.has(changeKey(project)),
+  );
+
 // The rows given whose record has another's waiting draft, with that draft.
-const waitingAmong = (versions: Versions, rows: readonly Row[]): Waiting[] =>
-  rows.flatMap((row) => {
+const waitingAmong = (versions: Versions, rows: readonly Row[]): Waiting[] => {
+  const removedProjects = new Set(
+    rows
+      .filter(
+        (row) =>
+          row.recordType === "project" &&
+          (row.action === "deleted" ||
+            takesAddition(row, seenByOthers(versions, row).published)),
+      )
+      .map(changeKey),
+  );
+  return rows.flatMap((row) => {
     const { published } = seenByOthers(versions, row);
-    return isDraftKind(row.recordType) && published?.state === "waiting"
+    return isDraftKind(row.recordType) &&
+      published?.state === "waiting" &&
+      !goesWithProject(row, published, removedProjects)
       ? [{ row: { ...row, recordType: row.recordType }, draft: published }]
       : [];
   });
+};
 
 // A draft without the fields whose maker the user isn't told of, so none is put down to another.
 export const withMakersTold = (
