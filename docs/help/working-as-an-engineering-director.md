@@ -11,7 +11,7 @@ As an Engineering Director, you run the plan and people. You change and approve 
 - **Planned hires:** a planned hire is a job you plan to fill. Its **State** says where the hire stands, such as **Request to hire** or **Approved to hire**.
 - **Classes:** each detail, column and list has a class, which decides who sees it: **General**, **Personal** or **Confidential**.
 
-## Plan the Hiring
+## Plan Hiring
 
 A planned hire goes through three rounds, each submitted and approved before the next.
 
@@ -46,9 +46,9 @@ See [People](people.md#change-a-person).
 
 Once the fill is approved, the hire's allocations move to the person, and with them its feature teams. The teams it leads move too: the form lists them under **Leads**. See [People](people.md#fill-a-planned-hire).
 
-## Keep People Current
+## Update People
 
-### Give Someone a New Manager
+### Change Someone's Manager
 
 1. If the new manager hasn't managed before, tick their **Has reports** on **People**.
 1. Submit that, and approve it, in a round of its own.
@@ -60,7 +60,7 @@ Once the fill is approved, the hire's allocations move to the person, and with t
 
 See [People](people.md#give-someone-a-new-manager).
 
-### Record Someone Leaving
+### Record a Departure
 
 1. On **People**, type the day they leave in the person's **End** cell. Don't remove them, so their row stays.
 1. Select **Private** in the top bar.
@@ -79,11 +79,11 @@ Once that day has passed, they show as having left. See [People](people.md#remov
 
 On an earlier day, you can also change someone's manager from that day. See [Org chart](org-chart.md#see-another-date).
 
-## Choose Who Sees Personal and Confidential Data
+## Set Data Classes
 
 A change of class takes effect straight away, with no draft and no **Undo**. It's recorded in the access history.
 
-### See What Each Class Holds
+### See Data Classes
 
 1. Select the **Data classes** page.
 1. Read each row's class, and its **About**, which says where the data shows.
@@ -102,7 +102,7 @@ To go back, change the class again. See [Data classes](data-classes.md#change-a-
 
 You approve or reject drafts in every area your role approves, your own included.
 
-### Approve on the Drafts Page
+### Approve Chosen Drafts
 
 1. Select the **Drafts** page, under **History**, then **To decide**.
 1. Tick each draft you want to approve.
@@ -124,7 +124,7 @@ Other roles need someone else to approve their own drafts. Yours approves its ow
 
 See [Drafts page](drafts-page.md#marks-and-terms).
 
-### Reject a Draft With a Reason
+### Reject a Draft
 
 1. On **To decide**, tick each draft you want to reject.
 1. Select **Reject…** at the right of the page's heading.

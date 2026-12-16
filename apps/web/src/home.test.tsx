@@ -62,37 +62,33 @@ describe("the Overview's jobs", () => {
     renderApp("/");
     const jobs = await screen.findByRole("region", { name: "Jobs" });
     const plan = within(jobs).getByRole("button", {
-      name: "Plan the Features",
+      name: "Plan Features",
     });
     expect(plan.getAttribute("aria-expanded")).toBe("false");
-    expect(
-      screen.queryByRole("list", { name: "Plan the Features" }),
-    ).toBeNull();
+    expect(screen.queryByRole("list", { name: "Plan Features" })).toBeNull();
 
     // When its first job is opened
     await userEvent.click(plan);
     expect(
       document.getElementById(plan.getAttribute("aria-controls") ?? ""),
-    ).toBe(screen.getByRole("list", { name: "Plan the Features" }));
+    ).toBe(screen.getByRole("list", { name: "Plan Features" }));
 
     // Then it shows its tasks, and closes again
     expect(plan.getAttribute("aria-expanded")).toBe("true");
-    const tasks = screen.getByRole("list", { name: "Plan the Features" });
+    const tasks = screen.getByRole("list", { name: "Plan Features" });
     expect(
       within(tasks)
         .getAllByRole("listitem")
         .map((task) => task.firstChild?.textContent),
     ).toEqual([
       "Add a Feature",
-      "Say When a Feature Is Needed",
-      "Choose the Target Cycle and Team",
+      "Set Needed By",
+      "Choose the Target Cycle",
       "Add a Column to Features",
       "Add a Column to Activities",
     ]);
     await userEvent.click(plan);
-    expect(
-      screen.queryByRole("list", { name: "Plan the Features" }),
-    ).toBeNull();
+    expect(screen.queryByRole("list", { name: "Plan Features" })).toBeNull();
   });
 
   it("link to where each is done, and to its Help", async () => {
@@ -119,7 +115,7 @@ describe("the Overview's jobs", () => {
     expect(
       within(jobs).getByRole("link", {
         name: "Features",
-        description: "Plan the Features",
+        description: "Plan Features",
       }),
     ).toBeDefined();
   });
@@ -230,7 +226,7 @@ describe("a job's place", () => {
       within(jobs).getByRole("button", { name: "Find Someone" }),
     ).toBeDefined();
     expect(
-      within(jobs).queryByRole("button", { name: "Plan the Features" }),
+      within(jobs).queryByRole("button", { name: "Plan Features" }),
     ).toBeNull();
     expect(within(jobs).queryByRole("link", { name: "Features" })).toBeNull();
   });

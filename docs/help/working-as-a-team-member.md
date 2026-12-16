@@ -9,16 +9,16 @@ As a Team Member, you see the plan and people's General details, such as their n
 - **Releases:** a release ships the features that target its cycles. The **Releases** page shows them on a timeline.
 - **Dots:** a dot before a value or a row marks a change still waiting for approval.
 
-## See What's Planned
+## See the Plan
 
-### See What Each Cycle or Release Holds
+### See Features by Cycle or Release
 
 1. On **Features**, select **Group by**.
 1. Choose **Cycle** or **Release**. The features show under a heading for each.
 
 See [Features](features.md#group-the-table).
 
-### See When Each Release Ships
+### See Release Dates
 
 1. Open **Releases**. It opens on the **Releases** tab, whose table gives each release's **Ships on** day.
 1. Look at the timeline above the table. A diamond under each release marks the day it ships.

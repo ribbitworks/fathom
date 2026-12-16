@@ -10,9 +10,9 @@ Your pages are under **Administration** in the left-hand menu, with **Access his
 - **Accounts and roles:** each account holds one or more roles, and a role decides what its holder sees and does.
 - **No drafts:** your changes to accounts, roles and settings take effect straight away. Nobody approves them, and each one is recorded in the access history.
 
-## Set Up the Roles
+## Set Up Roles
 
-### See What a Role Gives
+### See a Role's Access
 
 1. Select the **Roles** page.
 1. Select **Edit…** in the role's **⋯** menu.
@@ -21,7 +21,7 @@ Your pages are under **Administration** in the left-hand menu, with **Access his
 
 See [Roles](roles.md#see-what-a-role-gives).
 
-### Change What a Role Gives
+### Change a Role's Access
 
 1. On **Roles**, select **Edit…** in the role's **⋯** menu.
 1. Tick or untick boxes in the grid.
@@ -31,7 +31,7 @@ See [Roles](roles.md#see-what-a-role-gives).
 
 If no account is affected, Fathom saves it straight away. See [Roles](roles.md#change-a-role).
 
-### Make a Role From a Copy
+### Copy a Role
 
 1. On **Roles**, select **Copy…** in the **⋯** menu of the role closest to what you need.
 1. Type the new role's **Name**.
@@ -51,7 +51,7 @@ A starting role is one Fathom comes with, such as the Team Member.
 
 See [Roles](roles.md#go-back-before-saving).
 
-## Look After Accounts
+## Manage Accounts
 
 To open an account's details, point at its row on **Accounts**, and select the details button at the right of its **Name**. The buttons for changing the account are under its details.
 
@@ -96,7 +96,7 @@ You can't reset your own password here; change it from your account menu. See [A
 
 The account can't sign in, and its **Status** says **Deactivated**. To let it sign in again, select **Reactivate…** in its details. See [Accounts](accounts.md#deactivate-an-account).
 
-## Review Who Holds Each Role
+## Review Role Holders
 
 Do this from time to time, so each account holds only the roles its holder still needs.
 
@@ -111,7 +111,7 @@ Do this from time to time, so each account holds only the roles its holder still
 
 See [Accounts](accounts.md#find-an-account).
 
-### Take Away Roles No Longer Needed
+### Remove Unneeded Roles
 
 1. Open the account's details.
 1. Select **Edit…**.
@@ -122,7 +122,7 @@ If its holder no longer needs Fathom at all, deactivate the account instead. A g
 
 Then check the access history's marked entries, as below, for any role change you didn't expect.
 
-## Check the Access History
+## Check Access History
 
 ### Find an Entry
 
@@ -131,14 +131,14 @@ Then check the access history's marked entries, as below, for any role change yo
 
 The search looks through the latest 200 entries. See [Access history](access-history.md#find-an-entry).
 
-### Check the Marked Entries
+### Check Marked Entries
 
 1. On **Access history**, look for entries ending in a grey **Worth checking** box.
 1. Check each one. They mark changes that could give someone access or take it away, such as a new account or a change to someone's roles.
 
 See [Access history](access-history.md#check-the-marked-entries).
 
-## Change the Application Settings
+## Change Application Settings
 
 ### Change the Time Zone
 
@@ -150,7 +150,7 @@ See [Access history](access-history.md#check-the-marked-entries).
 
 See [Application settings](settings.md#change-the-time-zone).
 
-### Set the Rules for Passwords
+### Set Password Rules
 
 1. On **Application settings**, under **Password requirements**, set the **Minimum length**.
 1. Tick what each password **Must have**.

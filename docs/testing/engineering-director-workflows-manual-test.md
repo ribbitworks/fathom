@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-an-engineering-director.md", "docs/product/roles.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 ---
 
 # Manual Test: Engineering Director Workflows
@@ -59,7 +59,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - It reads "Acting as Engineering Director".
   - **Notes:**
 
-- [ ] `005B` Select the **People** link beside **Plan the Hiring**, under **People**.
+- [ ] `005B` Select the **People** link beside **Plan Hiring**, under **People**.
   - **Expected:** The **People** page opens, with nothing in the search box and no filters.
   - **Notes:**
 

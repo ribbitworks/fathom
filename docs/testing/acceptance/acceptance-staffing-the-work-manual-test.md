@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-feature-teams-manual-test.md", "docs/help/working-as-a-feature-lead.md", "docs/help/working-as-an-engineering-manager.md", "docs/help/working-as-an-engineering-director.md", "docs/product/roles.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 ---
 
 # Manual Test: Acceptance, Staffing the Work
@@ -15,7 +15,7 @@ Verifies that the people who build the plan pick it up once it's approved:
 
 - The Feature Lead signs in for the first time and keeps their team's feature and team current, as [Working as a Feature Lead](../../help/working-as-a-feature-lead.md) describes: the feature's team, a status, an estimate and the feature it depends on, then their team, whose members come from allocations.
 - The Engineering Manager signs in for the first time and staffs the work, as [Working as an Engineering Manager](../../help/working-as-an-engineering-manager.md) describes: a team's lead changed, and two features given their team, one of them estimated. The Engineering Manager then checks who is over or under allocated, and allocates someone who isn't to a feature from next month, which puts them on its team once approved.
-- The Engineering Director approves both roles' drafts, as [Working as an Engineering Director](../../help/working-as-an-engineering-director.md#approve-on-the-drafts-page) describes, reads the features they staffed, sees who is on each feature on Capacity's **Features** tab, and compares a feature's effort with what is allocated to it.
+- The Engineering Director approves both roles' drafts, as [Working as an Engineering Director](../../help/working-as-an-engineering-director.md#approve-chosen-drafts) describes, reads the features they staffed, sees who is on each feature on Capacity's **Features** tab, and compares a feature's effort with what is allocated to it.
 
 Nobody on a new Fathom is allocated to a feature or an activity, so every month from the current one reads **Not allocated** on Capacity's **People** tab until the Engineering Manager allocates someone, and nobody is on a feature team.
 

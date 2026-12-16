@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-feature-lead.md", "docs/product/roles.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 ---
 
 # Manual Test: Feature Lead Workflows
@@ -56,7 +56,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Expected:** The **Overview** page opens, reading "Acting as Feature Lead".
   - **Notes:**
 
-- [ ] `E4B7` Select **Staff the Feature Teams**.
+- [ ] `E4B7` Select **Staff Feature Teams**.
   - **Expected:** Its tasks show under it, among them **Change a Team's Lead**.
   - **Notes:**
 

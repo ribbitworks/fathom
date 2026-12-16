@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "docs/help/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 ---
 
 # Manual Test: Help
@@ -58,12 +58,12 @@ Start with Start Fathom. Record each step's result as [Recording Results](manual
     - Its numbered steps count from 1 under each heading.
   - **Notes:**
 
-- [ ] `5764` Select the heading **See What's Planned**.
+- [ ] `5764` Select the heading **See the Plan**.
   - **Expected:** Nothing opens.
   - **Notes:**
 
 - [ ] `2269` Press Tab.
-  - **Expected:** The **Features** link in the line "See Features." under **See What Each Cycle or Release Holds** shows a focus ring.
+  - **Expected:** The **Features** link in the line "See Features." under **See Features by Cycle or Release** shows a focus ring.
   - **Notes:**
 
 - [ ] `6B8B` Press Enter.
@@ -119,22 +119,22 @@ Start with Start Fathom. Record each step's result as [Recording Results](manual
     - A greeting such as "Good morning, Team Member", with "Acting as Team Member" under it, dimmed.
     - Under it, a **Mentions (1)** card lists 'Engineering Manager' on 'Offline Sync', the start of the message dimmed, and when, with **Show on Mentions** under it.
     - Under the card, a bordered section shows, in order:
-      - **Plan**, listing **See What's Planned** and **Look at a Project**
-      - **People**, listing **Find Someone** and **Look at the Teams**
-      - **History**, listing **Follow What Changed**
+      - **Plan**, listing **See the Plan** and **Look at a Project**
+      - **People**, listing **Find Someone** and **Look at Teams**
+      - **History**, listing **Follow Changes**
     - Each job's row shows, on one line, a chevron pointing right, its name, the page where it's done, such as **Features**, and **Help** at the right.
     - **Find Someone**'s page is **Org chart**.
     - No finer tasks show.
   - **Notes:**
 
-- [ ] `0A44` Select **See What's Planned**.
+- [ ] `0A44` Select **See the Plan**.
   - **Expected:**
     - Its chevron points down.
-    - **See What Each Cycle or Release Holds**, **See Features as a Board**, **See When Each Release Ships** and **See Only What's Approved** show under it, in that order, each name lined up under the job's name.
-    - Each shows **Features**, but **See When Each Release Ships**, which shows **Releases**.
+    - **See Features by Cycle or Release**, **See the Board**, **See Release Dates** and **Hide Drafts** show under it, in that order, each name lined up under the job's name.
+    - Each shows **Features**, but **See Release Dates**, which shows **Releases**.
   - **Notes:**
 
-- [ ] `6F4D` Select **See What's Planned** again.
+- [ ] `6F4D` Select **See the Plan** again.
   - **Expected:** Its tasks are hidden, and its chevron points right.
   - **Notes:**
 

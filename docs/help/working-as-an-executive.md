@@ -9,16 +9,16 @@ As an Executive, you see the whole plan and everyone in it, with every person's 
 - **Feature teams:** a feature team is a group that works on features together, whoever its members report to.
 - **Allocations:** an allocation is the share of someone's month planned for one feature or activity, such as 50%.
 
-## See What's Planned
+## See the Plan
 
-### See What Each Cycle or Release Holds
+### See Features by Cycle or Release
 
 1. On **Features**, select **Group by**.
 1. Choose **Cycle** or **Release**. The features show under a heading for each.
 
 See [Features](features.md#group-the-table).
 
-### See When Each Release Ships
+### See Release Dates
 
 1. Open **Releases**. It opens on the **Releases** tab, whose table gives each release's **Ships on** day.
 1. On the timeline above the table, a diamond under each release marks the day it ships.
@@ -26,7 +26,7 @@ See [Features](features.md#group-the-table).
 
 See [Releases](releases.md#use-the-timeline).
 
-### See Only What's Approved
+### Hide Drafts
 
 1. Open the **Draft** menu above the table.
 1. Choose **Live only**. A green dot marks each record or value a waiting draft would change.
@@ -35,7 +35,7 @@ See [Drafts](drafts.md#what-the-draft-menu-shows).
 
 ## See Who Works on What
 
-### See Who Is on Each Feature Team
+### See Each Team's People
 
 1. On **Capacity**, select **Features** beside the heading. Each row is a feature or activity, and each column a month.
 1. Select **Group by**.
@@ -43,7 +43,7 @@ See [Drafts](drafts.md#what-the-draft-menu-shows).
 
 See [Capacity](capacity.md#group-the-rows).
 
-### See What Each Person Works On
+### See Each Person's Work
 
 1. On **Capacity**, select **People** beside the heading.
 1. Type the person's name in the search box.
@@ -67,14 +67,14 @@ See [Org chart](org-chart.md#find-a-person-or-team).
 
 See [Org chart](org-chart.md#see-another-date).
 
-### Count People by a Column
+### Count People
 
 1. On **People**, select **Metrics**. The **Metrics** panel opens beside the table.
 1. Under **Break down by**, choose the column to count by, such as level or site.
 
 A search or a filter changes the counts. See [People](people.md#count-people).
 
-## Follow What Changed
+## Follow Changes
 
 ### Find a Change
 
@@ -83,7 +83,7 @@ A search or a filter changes the counts. See [People](people.md#count-people).
 
 See [Change history](change-history.md#find-a-change).
 
-### Look at Accounts, Roles and Application Settings
+### Look at Administration
 
 These pages are under **Administration**. You see them, but you can't change them.
 
@@ -93,7 +93,7 @@ These pages are under **Administration**. You see them, but you can't change the
 
 See [Roles](roles.md#see-what-a-role-gives).
 
-## Check the Access History
+## Check Access History
 
 ### Find an Entry
 

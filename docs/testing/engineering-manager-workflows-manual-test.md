@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-an-engineering-manager.md", "docs/product/roles.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 ---
 
 # Manual Test: Engineering Manager Workflows
@@ -57,7 +57,7 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
     - It reads "Acting as Engineering Manager".
   - **Notes:**
 
-- [ ] `C1F3` Select the **Capacity › Features** link beside **Staff the Feature Teams**.
+- [ ] `C1F3` Select the **Capacity › Features** link beside **Staff Feature Teams**.
   - **Expected:**
     - The **Capacity** page opens, with **Features** chosen in its tabs.
     - The Group by menu's button reads **Group by**, with nothing in the search box and no filters.

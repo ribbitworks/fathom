@@ -11,7 +11,7 @@ Your pages are **Features**, **Activities** and **Projects**, under **Plan** in 
 - **Projects and proposals:** a project is work delivered to customers. A proposal is work offered or requested that may become a project. A project's milestones are its dated points, such as a delivery to the customer.
 - **Drafts:** your changes are drafts. Nobody else sees them until you submit them from **Private** in the top bar, and they go live once someone approves them. Your own drafts need another approver, such as a Project Manager or the Engineering Director.
 
-## Plan the Features
+## Plan Features
 
 Once you've made your changes, submit them from **Private** in the top bar.
 
@@ -23,11 +23,11 @@ Once you've made your changes, submit them from **Private** in the top bar.
 
 To add one quickly, type its name in the empty row at the end of the table, and press Enter. See [Features](features.md#add-a-feature).
 
-### Say When a Feature Is Needed
+### Set Needed By
 
 Type the month it's wanted in its **Needed by**, as digits, such as `2027-03`. It's a rough wish; **Target cycle** is the commitment. See [Features](features.md#marks-and-terms).
 
-### Choose the Target Cycle and Team
+### Choose the Target Cycle
 
 1. Choose the cycle the feature is planned to ship in, in its **Target cycle**. **Release** then names the release that covers it.
 
@@ -53,7 +53,7 @@ You can fill its cells straight away. See [Features](features.md#add-a-column).
 
 You can fill its cells straight away. See [Activities](activities.md#add-a-column).
 
-## Keep Projects and Proposals Current
+## Update Projects and Proposals
 
 Once you've made your changes, submit them from **Private** in the top bar.
 
@@ -89,9 +89,9 @@ See [Projects](projects.md#add-a-milestone-to-a-project).
 
 You can fill its cells straight away. To add one to **Projects**, **Customers** or **Milestones**, start from its tab instead. See [Projects](projects.md#add-a-column).
 
-## Tie Features to Projects and Proposals
+## Scope Projects and Proposals
 
-### Choose the Features a Project Needs
+### Choose a Project's Features
 
 1. On **Projects**, select the project's **Features** cell, and press Enter.
 1. Pick each feature the project needs.
@@ -102,7 +102,7 @@ You can fill its cells straight away. To add one to **Projects**, **Customers** 
 
 You choose a proposal's features the same way. See [Projects](projects.md#choose-the-features-a-project-needs).
 
-### Say Why a Feature Leaves a Proposal
+### Explain a Proposal's Removed Feature
 
 1. Open the proposal's details.
 1. Under **Scope history**, select the removal's row.
@@ -111,7 +111,7 @@ You choose a proposal's features the same way. See [Projects](projects.md#choose
 
 You can give a reason only while the removal is still a draft. See [Projects](projects.md#give-a-reason-for-removing-a-feature-from-a-proposal).
 
-### Read the Scope History
+### Read Scope History
 
 Open a project's or proposal's details. **Scope history**, at the end, lists each feature added or removed, and when, newest first. See [Projects](projects.md#see-how-a-projects-or-proposals-scope-changed).
 
@@ -119,7 +119,7 @@ Open a project's or proposal's details. **Scope history**, at the end, lists eac
 
 You approve or reject drafts of projects, proposals, customers, milestones, features, activities, releases and schedules, and of the columns on Features, Activities, Releases, Schedules and each tab of Projects, with the lists made with them. Drafts you changed yourself stay waiting for another approver.
 
-### Approve on the Drafts Page
+### Approve Chosen Drafts
 
 1. Select the **Drafts** page, under **History**, then **To decide**.
 1. Tick each draft you want to approve.
@@ -129,11 +129,11 @@ You approve or reject drafts of projects, proposals, customers, milestones, feat
 
 See [Drafts page](drafts-page.md#approve-drafts).
 
-### Approve All a Table Shows
+### Approve a Table's Drafts
 
 On a table such as **Features**, select **Approve** in its **Draft** menu. It names the count, such as **Approve 4 drafts…**, and approves every waiting draft the table shows that you may approve. Drafts you changed yourself wait for another approver. See [Drafts](drafts.md#what-the-draft-menu-shows).
 
-### Reject a Draft With a Reason
+### Reject a Draft
 
 1. On **To decide**, tick each draft you want to reject.
 1. Select **Reject…** at the right of the page's heading.
