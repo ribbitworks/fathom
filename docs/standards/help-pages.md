@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["docs/help/**"]
 dependencies: ["docs/standards/documentation.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 ---
 
 # Help Page Standards
@@ -35,11 +35,13 @@ Besides a page for each page of Fathom, listed in `docs/help/index.md`, Help hol
 - **Pages:** `docs/help/pages.md`, linked from the index under How Fathom fits together, lists every page of Fathom: what it's for, where it is in the sidebar, and which permission shows it, with the starting roles that hold it.
   - It exists because a page a role can't see is left out of its sidebar with nothing said.
   - Every change to a page's place in the sidebar, or to the permission that shows it, updates it.
-- **Role tutorials:** a page for each starting role, such as `docs/help/working-as-a-product-manager.md`, holding the jobs the role does, in the order the role does them.
+- **Role tutorials:** a page for each starting role, such as `docs/help/working-as-a-product-manager.md`, holding the jobs the role does, in the order the role does them. What a role is able to do is wider in places, as [Roles](../product/roles.md) sets out; being able to do something doesn't make it the role's job.
   - **Jobs and tasks:** each job is a `##` heading, and each finer task under it a `###` heading, with a few steps that link to the Help pages for the details rather than repeat them. What to Know First is the one `##` that isn't a job.
-  - **The Overview:** the Overview lists every job and task from these pages that the acting role's permissions allow, by heading, so a heading changes only with the Overview's design. A job or task on several role pages has the same heading on each, and shows once.
+  - **The Overview:** the Overview lists these jobs and tasks by heading, so a heading changes only with the Overview's design. A job or task on several role pages has the same heading on each, a task under the same job on each, and shows once.
+    - **A starting role:** is shown the jobs and tasks its own page holds and its permissions allow, and any that need a permission it didn't start with.
+    - **Any other role:** a role made in Fathom, or a copy, has no page, so it is shown every one its permissions allow.
   - **Tags:** each heading's area, the permissions it needs and where it's done are tagged in `apps/web/src/overview-jobs.ts`, beside the pages, not read from their text. `overview-jobs.test.ts` checks that every `##` and `###` heading on the role pages has a tag, and that each tag names exactly the role pages holding its heading, so adding, renaming or moving a heading fails it until the tag follows.
-  - They are led by `docs/help/setting-up-fathom.md`, for each role in turn from an empty database, and `docs/help/how-work-moves-between-roles.md`, from a Product Manager's draft to the Engineering Director's approval and an Engineering Manager's staffing.
+  - They are led by `docs/help/setting-up-fathom.md`, for each role in turn from an empty database, and `docs/help/how-work-moves-between-roles.md`, from a Product Manager's feature through a Project Manager's plan to an Engineering Manager's staffing, each approved.
 
 ## Before and After
 

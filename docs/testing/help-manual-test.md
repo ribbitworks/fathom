@@ -120,8 +120,7 @@ Start with Start Fathom. Record each step's result as [Recording Results](manual
     - Under it, a **Mentions (1)** card lists 'Engineering Manager' on 'Offline Sync', the start of the message dimmed, and when, with **Show on Mentions** under it.
     - Under the card, a bordered section shows, in order:
       - **Plan**, listing **See the Plan** and **Look at a Project**
-      - **People**, listing **Find Someone** and **Look at Teams**
-      - **History**, listing **Follow Changes**
+      - **People**, listing **Find Someone**
     - Each job's row shows, on one line, a chevron pointing right, its name, the page where it's done, such as **Features**, and **Help** at the right.
     - **Find Someone**'s page is **Org chart**.
     - No finer tasks show.
@@ -130,8 +129,7 @@ Start with Start Fathom. Record each step's result as [Recording Results](manual
 - [ ] `0A44` Select **See the Plan**.
   - **Expected:**
     - Its chevron points down.
-    - **See Features by Cycle or Release**, **See the Board**, **See Release Dates** and **Hide Drafts** show under it, in that order, each name lined up under the job's name.
-    - Each shows **Features**, but **See Release Dates**, which shows **Releases**.
+    - **See Features by Cycle or Release**, with **Features**, and **See Release Dates**, with **Releases**, show under it, in that order, each name lined up under the job's name.
   - **Notes:**
 
 - [ ] `6F4D` Select **See the Plan** again.

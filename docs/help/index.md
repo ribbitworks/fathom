@@ -14,14 +14,14 @@ Help explains how to use each page of Fathom, and the work each role does most. 
 ## Working in Fathom
 
 - [Setting up Fathom](setting-up-fathom.md): a brand-new Fathom, set up by each role in turn, until everyone plans with it.
-- [How work moves between roles](how-work-moves-between-roles.md): a change drafted, approved, and staffed.
+- [How work moves between roles](how-work-moves-between-roles.md): a feature asked for, planned, and staffed, each change approved.
 - [Working as a Team Member](working-as-a-team-member.md): the plan, projects and people, to read.
-- [Working as a Product Manager](working-as-a-product-manager.md): features, projects and proposals, and approving drafts.
-- [Working as a Feature Lead](working-as-a-feature-lead.md): a feature team's features, estimates and lead.
-- [Working as a Project Manager](working-as-a-project-manager.md): projects to delivery, releases, and approving drafts.
-- [Working as an Engineering Manager](working-as-an-engineering-manager.md): feature teams, allocations and estimates.
+- [Working as a Product Manager](working-as-a-product-manager.md): features, who each is for and when it's needed, and approving drafts.
+- [Working as a Feature Lead](working-as-a-feature-lead.md): a feature team's features, their estimates, and feature teams.
+- [Working as a Project Manager](working-as-a-project-manager.md): projects, proposals, target cycles and releases, and approving drafts.
+- [Working as an Engineering Manager](working-as-an-engineering-manager.md): estimates, feature teams and allocations.
 - [Working as an Engineering Director](working-as-an-engineering-director.md): approving, reporting lines, hiring and data classes.
-- [Working as a Workforce Administrator](working-as-a-workforce-administrator.md): people, the hiring plan, lists, feature teams, planning settings and data classes.
+- [Working as a Workforce Administrator](working-as-a-workforce-administrator.md): people, the hiring plan, lists, feature teams, schedules and their cycles, planning settings and data classes.
 - [Working as an Executive](working-as-an-executive.md): the plan, the people and what changed, to read.
 - [Working as an Administrator](working-as-an-administrator.md): accounts, roles, settings and the access history.
 

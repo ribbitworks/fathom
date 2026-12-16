@@ -13,7 +13,7 @@ last_updated: "2026-12-15"
 
 Verifies the workflows of [Working as an Engineering Manager](../help/working-as-an-engineering-manager.md) on the seed data:
 
-- The role the Overview says the Engineering Manager is acting as, and its link to Capacity's Features.
+- The role the Overview says the Engineering Manager is acting as, and its link to Capacity's People.
 - Estimating a feature, seeing what each cycle holds, and giving a feature that isn't staffed a team.
 - Putting someone on a feature team from a month ahead by allocating them, approved by a Project Manager, and changing a team's lead.
 - Finding who is over or under allocated, and allocating someone under in a month's cell.
@@ -57,13 +57,21 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
     - It reads "Acting as Engineering Manager".
   - **Notes:**
 
-- [ ] `C1F3` Select the **Capacity › Features** link beside **Staff Feature Teams**.
+- [ ] `E400` Select **Staff Feature Teams**.
+  - **Expected:** Its tasks show under it, among them **Choose a Feature's Team** and **Put Someone on a Team**.
+  - **Notes:**
+
+- [ ] `C1F3` Select the **Capacity › People** link beside **Put Someone on a Team**.
   - **Expected:**
-    - The **Capacity** page opens, with **Features** chosen in its tabs.
+    - The **Capacity** page opens, with **People** chosen in its tabs.
     - The Group by menu's button reads **Group by**, with nothing in the search box and no filters.
   - **Notes:**
 
-- [ ] `C2B8` Type `Offline Sync` in the search box.
+- [ ] `B2A9` Select the **Features** tab.
+  - **Expected:** The table lists the features.
+  - **Notes:**
+
+- [ ] `C2B8` Search for `Offline Sync`.
   - **Expected:**
     - Only the row of 'Offline Sync' is listed.
     - No cell in its row names 'Candice Swift'.

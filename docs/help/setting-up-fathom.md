@@ -1,6 +1,6 @@
 # Setting Up Fathom
 
-This page takes your organization from a brand-new Fathom to one everyone plans with. Several roles each do their part, in turn, since each part needs the one before it approved. Each section says who does it, and what it lets the next role do.
+This page takes your organization from a brand-new Fathom to one everyone plans with. Several roles each do their part, in turn, since most parts build on earlier ones that have been approved. Each section says who does it, and what it lets the next role do.
 
 ## What to Know First
 
@@ -11,7 +11,8 @@ A few ideas come up on every step.
 - **Classes:** each list and column has a class, which decides who sees it. **General** is seen by everyone who can open the page. **Personal** is for people's private and HR details, and **Confidential** is for business data not yet announced; only roles allowed to see them do.
 - **Details:** to open something in a table, such as a list, a person or a schedule, point at its row and select the small box beside its name. Its details open beside the table.
 - **Drafts:** most changes you make are drafts. Nobody else sees them until you submit them from **Private** in the top bar, and they go live once someone approves them. A hollow violet dot marks a change only you see, and a yellow dot one that's waiting for approval.
-- **Approvers:** a Project Manager or the Engineering Director approves most changes. Only the Engineering Director approves their own. A role only sees, and builds on, what's been approved.
+- **Approvers:** a Project Manager or the Engineering Director approves most changes. Only the Engineering Director approves their own, so a Project Manager's changes go to the Engineering Director, or to another Project Manager.
+- **Building on changes:** a role builds on what's been approved, so some parts wait for others.
 - **Feature teams:** a feature team is a group that works on features together, whoever its members report to. Someone is on a team while they're allocated to one of its features or activities.
 
 ## Who Does What, in Order
@@ -19,8 +20,9 @@ A few ideas come up on every step.
 ![Who sets up Fathom, in order](diagrams/who-sets-up-fathom.svg)
 
 1. An Administrator makes everyone's account. Then everyone can sign in.
-1. The Workforce Administrator sets up the lists, the people and their managers, the schedules and the working time. Then the people show on **People** and the **Org chart**, and the plan has cycles to aim for.
-1. A Product Manager adds the projects, releases and features. Then the plan shows on **Projects**, **Features** and **Releases**.
+1. The Workforce Administrator sets up the choices people pick from, such as positions, then the people and their managers, the working time, and the schedules with their cycles. Then the people show on **People** and the **Org chart**, and the plan has cycles to aim for.
+1. A Product Manager adds the customers and the features wanted, with who each is for and when it's needed. Then **Features** shows what to plan.
+1. A Project Manager adds the projects and releases, chooses the features each project needs, and chooses each feature's target cycle. Then the plan shows on **Projects**, **Features** and **Releases**.
 1. The Workforce Administrator, an Engineering Manager or a Feature Lead adds the feature teams and their leads. Then features can be given to the teams.
 1. A Feature Lead or an Engineering Manager gives each feature its team and estimate. Then features show who builds them, and how much work they need.
 1. An Engineering Manager allocates people to the features. Then the teams have members, and **Capacity** shows who works on what.
@@ -31,7 +33,7 @@ Each part's changes are approved before the next part needs them.
 
 **Who:** an Administrator, signed in as Fathom Administrator, the account Fathom makes when it's installed. Accounts take effect straight away, with no approval.
 
-Make an account for each person who'll use Fathom. Setting up needs at least a Workforce Administrator, a Product Manager, an Engineering Manager, and an approver: a Project Manager or the Engineering Director.
+Make an account for each person who'll use Fathom. Setting up needs at least a Workforce Administrator, a Product Manager, a Project Manager, an Engineering Manager, and the Engineering Director or a second Project Manager, to approve the first one's plan.
 
 1. On **Accounts**, select **New account**.
 1. Type the person's **Name**.
@@ -119,12 +121,12 @@ Fathom only lets you choose a manager once their **Has reports** tick is approve
 
 Plans in Fathom are built on releases and on who's available to do the work.
 
-1. On **Releases**, open the **Schedules** tab, and add a schedule for each product line. A schedule is a repeating set of cycles, such as one product line's quarters, and its releases ship the work planned in them.
-1. In each schedule's details, set up its cycles.
 1. Open **Planning settings**, under **Administration**.
 1. Set the **Working time**, including which days are **Working days**, so Fathom can work out how much work people can deliver.
+1. On **Releases**, open the **Schedules** tab, and add a schedule for each product line. A schedule is a repeating set of cycles, such as one product line's quarters, and its releases ship the work planned in them.
+1. In each schedule's details, set up its cycles.
 
-See [Releases](releases.md) and [Planning settings](planning-settings.md) for more on each.
+See [Planning settings](planning-settings.md) and [Releases](releases.md) for more on each.
 
 ### Get the Changes Approved
 
@@ -135,36 +137,23 @@ See [Releases](releases.md) and [Planning settings](planning-settings.md) for mo
 
 Some changes skip the draft and take effect straight away: the colour of a team, a feature or an activity, and a change of class.
 
-You're done when **People** shows everyone with their manager and team, and the **Org chart** shows how they report. Until a Product Manager plans the work, **Features** and **Projects** stay empty.
+You're done when **People** shows everyone with their manager and team, and the **Org chart** shows how they report. **Features** and **Projects** stay empty until the next two parts are done.
 
-## Plan the Work
+## Add the Customers and Features
 
 **Who:** a Product Manager. A Project Manager or the Engineering Director approves.
-
-Start once the schedules' cycles are approved, since releases and features choose from them.
 
 1. On **Projects**, select the **Customers** tab.
 1. Select **New customer**.
 1. Fill in the form.
 1. Select **Add**.
 1. Add the other customers the same way.
-1. Select the **Projects** tab.
-1. Add each project the same way, with **New project**.
-1. On **Releases**, on the **Releases** tab, select **New release**.
-1. Choose the release's **Schedule**.
-1. Type its name in **Name**.
-1. Choose its **First cycle**.
-1. Choose its **Last cycle**.
-1. Select **Make release**.
-1. Make the other releases the same way.
 1. On **Features**, select **New feature**.
-1. Fill in the form.
+1. Type the feature's **Name**.
+1. Choose who it's for in **Customers**.
+1. Type the month it's wanted in **Needed by**, as digits, such as `2027-03`.
 1. Select **Add**.
 1. Add the other features the same way.
-1. Choose each feature's **Target cycle**, the cycle it's planned to ship in.
-1. Type each feature's **Effort**, if you know it.
-1. On **Projects**, select a project's **Features** cell, and press Enter.
-1. Choose the features the project needs.
 1. Select **Private** in the top bar.
 1. Tick the box in the table's heading, to tick all your changes.
 1. Select **Submit** at the right of the page's heading.
@@ -172,7 +161,38 @@ Start once the schedules' cycles are approved, since releases and features choos
 
 See [Working as a Product Manager](working-as-a-product-manager.md) for more on each step.
 
-You're done when the approved features show on **Features**, each with its cycle. They have no team until the next two parts are done.
+You're done when the approved features show on **Features**, each with its customers and the month it's needed by.
+
+## Plan the Work
+
+**Who:** a Project Manager. The Engineering Director, or another Project Manager, approves.
+
+Start once the features and the schedules' cycles are approved, since projects and releases choose from them.
+
+1. On **Projects**, on the **Projects** tab, select **New project**.
+1. Fill in the form.
+1. Select **Add**.
+1. Add the other projects the same way.
+1. Select a project's **Features** cell, and press Enter.
+1. Pick each feature the project needs.
+1. Press Enter again to finish.
+1. Choose the other projects' features the same way.
+1. On **Releases**, on the **Releases** tab, select **New release**.
+1. Choose the release's **Schedule**.
+1. Type its name in **Name**.
+1. Choose its **First cycle**.
+1. Choose its **Last cycle**.
+1. Select **Make release**.
+1. Make the other releases the same way.
+1. On **Features**, choose each feature's **Target cycle**, the cycle it's planned to ship in.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
+1. Ask your approver to approve the changes on the **Drafts** page.
+
+See [Working as a Project Manager](working-as-a-project-manager.md) for more on each step.
+
+You're done when the approved projects show the features they need, and each feature shows its cycle. The features have no team until the next two parts are done.
 
 ## Add the Feature Teams
 
@@ -196,14 +216,14 @@ See [Org chart](org-chart.md#change-a-feature-team) for more.
 
 You're done when the approved teams show under the **Feature teams** button. They have no members until people are allocated to their features.
 
-## Give the Features Their Teams
+## Give the Features Their Teams and Estimates
 
 **Who:** a Feature Lead or an Engineering Manager. A Project Manager or the Engineering Director approves.
 
 A feature can only be given an approved team.
 
 1. On **Features**, choose a team in each feature's **Feature team**.
-1. Type each feature's **Effort**, if it has none yet.
+1. Type each feature's estimate in **Effort**.
 1. Select **Private** in the top bar.
 1. Tick the box in the table's heading, to tick all your changes.
 1. Select **Submit** at the right of the page's heading.
@@ -211,7 +231,7 @@ A feature can only be given an approved team.
 
 See [Features](features.md#give-a-feature-to-a-team) for more.
 
-You're done when each approved feature shows its team. Until people are allocated, each month on **Capacity**'s **People**, from the current month on, reads **Not allocated**.
+You're done when each approved feature shows its team and its estimate. Until people are allocated, each month on **Capacity**'s **People**, from the current month on, reads **Not allocated**.
 
 ## Allocate the People
 

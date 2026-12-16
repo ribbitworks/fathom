@@ -1,12 +1,16 @@
 # Working as a Project Manager
 
-As a Project Manager, you see projects through to delivery: their milestones, the features they need, the releases that ship them, and the people and teams working on them. You also add columns to Features, Activities, Releases, Schedules and each tab of Projects. Your pages are **Projects**, **Features**, **Activities** and **Releases**, under **Plan** in the left-hand menu, **Capacity**, under **People**, and **Drafts**, under **History**.
+As a Project Manager, you plan the work and see it through to delivery. You add the projects and proposals, choose the features each needs, set the milestones, choose the cycle each feature targets, and make the releases. When dates change, you move the work. You also approve other people's drafts, allocations and feature teams included.
+
+Your pages are **Projects**, **Features** and **Releases**, under **Plan** in the left-hand menu, **Capacity**, under **People**, and **Drafts**, under **History**.
 
 ## What to Know First
 
 - **Starting out:** in a new Fathom, several roles set it up in turn. [Setting up Fathom](setting-up-fathom.md) says who does what, and what waits on whom.
 - **What you see:** you see people with their Personal and Confidential data, and the hiring plan, which holds the planned hires.
-- **What you approve:** you approve other people's drafts of the plan, features and releases, schedules, allocations, people and planned hires, feature teams, lists, the columns on People, Features, Activities, Releases, Schedules and each tab of Projects, and the planning settings. Your own drafts need another approver, such as the Engineering Director.
+- **What you approve:** you approve other people's drafts of the plan, features and releases, schedules, allocations, people and planned hires, feature teams, lists, the columns on People, Features, Activities, Releases, Schedules and each tab of Projects, and the planning settings. Your own drafts need another approver: the Engineering Director, or another Project Manager.
+- **Features:** a feature is a body of work that one feature team delivers. A Product Manager adds it, and says who it's for and when it's needed.
+- **Projects and proposals:** a project is work delivered to customers. A proposal is work offered or requested that may become a project.
 - **Milestones:** a project's dated points, such as a delivery to the customer. **Next delivery** is the next milestone marked **Customer delivery**.
 - **Cycles and releases:** a feature targets a cycle, a planning period such as a quarter. A release ships the features that target its cycles.
 - **Drafts:** your changes are drafts. Nobody else sees them until you submit them from **Private** in the top bar.
@@ -15,10 +19,10 @@ As a Project Manager, you see projects through to delivery: their milestones, th
 
 Once you've made your changes, submit them from **Private** in the top bar.
 
-### Add Customers, Proposals and Projects
+### Add Proposals and Projects
 
-1. On **Projects**, select the **Customers**, **Proposals** or **Projects** tab.
-1. Select **New customer**, **New proposal** or **New project**.
+1. On **Projects**, select the **Proposals** or **Projects** tab.
+1. Select **New proposal** or **New project**.
 1. Fill in the form, and select **Add**.
 
 See [Projects](projects.md#add-a-project-proposal-customer-or-milestone).
@@ -60,6 +64,15 @@ Once you've made your changes, submit them from **Private** in the top bar.
 
 See [Projects](projects.md#choose-the-features-a-project-needs).
 
+### Explain a Proposal's Removed Feature
+
+1. Open the proposal's details.
+1. Under **Scope history**, select the removal's row.
+1. Type the reason.
+1. Press Enter.
+
+You can give a reason only while the removal is still a draft. See [Projects](projects.md#give-a-reason-for-removing-a-feature-from-a-proposal).
+
 ### Read Scope History
 
 Open the project's details. **Scope history**, at the end, lists each feature added or removed, and when, newest first. See [Projects](projects.md#see-how-a-projects-or-proposals-scope-changed).
@@ -70,25 +83,13 @@ Select **Show on Features** in the project's **⋯** menu. **Features** opens, s
 
 ## Plan Features
 
-Once you've made your changes, submit them from **Private** in the top bar.
+### Choose the Target Cycle
 
-### Add a Column to Features
+1. On **Features**, select the feature's **Target cycle** cell, and press Enter.
+1. Choose the cycle the feature is planned to ship in. **Needed by** shows when it's wanted.
+1. Submit your changes from **Private** in the top bar.
 
-1. On **Features**, select **New column**, at the right of the page's heading.
-1. Type the column's **Name**.
-1. Choose its **Type**.
-1. Select **Add column**.
-
-You can fill its cells straight away. See [Features](features.md#add-a-column).
-
-### Add a Column to Activities
-
-1. On **Activities**, select **New column**, at the right of the page's heading.
-1. Type the column's **Name**.
-1. Choose its **Type**.
-1. Select **Add column**.
-
-You can fill its cells straight away. See [Activities](activities.md#add-a-column).
+**Release** then names the release that covers the cycle. See [Features](features.md#plan-when-a-feature-ships).
 
 ## Move Work
 
@@ -143,11 +144,7 @@ On **Capacity**, choose **Features**, then select **Group by** and **Feature tea
 
 ### See Each Person's Work
 
-On **Capacity**, choose **People**. Each month shows the features and activities each person works on, and how much of their month each takes. See [Capacity](capacity.md#in-people).
-
-### Group by Feature Team
-
-On **Capacity**, choose **People**, then select **Group by** and **Feature team**, to see each team's people together. See [Capacity](capacity.md#group-the-rows).
+On **Capacity**, choose **People**. Each month shows the features and activities each person works on, and how much of their month each takes. To see each team's people together, select **Group by** and **Feature team**. See [Capacity](capacity.md#in-people).
 
 ## Approve or Reject Drafts
 
@@ -179,4 +176,4 @@ The details show what the draft changes, and the other drafts that approving or 
 
 Each draft goes back to whoever made it, with your reason. See [Drafts page](drafts-page.md#reject-drafts).
 
-You're done when your projects' milestones and features are current, your releases hold what they ship, and no drafts are waiting for you.
+You're done when your projects' milestones and features are current, each feature to be built has its cycle, your releases hold what they ship, and no drafts are waiting for you.

@@ -290,7 +290,7 @@ describe("signing in", () => {
       role: {
         key: "product-manager",
         name: "Product Manager",
-        description: expect.stringMatching(/^Edits projects/u) as unknown,
+        description: expect.stringMatching(/^Says which features/u) as unknown,
       },
       permissions: [
         "allocations:view",

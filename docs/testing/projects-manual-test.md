@@ -81,13 +81,13 @@ To run the test again, run Restore the Seed Data first.
 
 Moved to [Drafts of Projects, Proposals, Customers and Milestones](project-drafts-manual-test.md#proj-02-the-product-manager-adds-a-customer).
 
-### PROJ-03: The Product Manager Adds a Proposal and Changes Its Status
+### PROJ-03: A Proposal Is Added and Its Status Changed
 
-Moved to [Drafts of Projects, Proposals, Customers and Milestones](project-drafts-manual-test.md#proj-03-the-product-manager-adds-a-proposal-and-changes-its-status).
+Moved to [Drafts of Projects, Proposals, Customers and Milestones](project-drafts-manual-test.md#proj-03-a-proposal-is-added-and-its-status-changed).
 
-### PROJ-04: The Product Manager Adds a Project With Milestones
+### PROJ-04: A Project Is Added With Milestones
 
-Moved to [Drafts of Projects, Proposals, Customers and Milestones](project-drafts-manual-test.md#proj-04-the-product-manager-adds-a-project-with-milestones).
+Moved to [Drafts of Projects, Proposals, Customers and Milestones](project-drafts-manual-test.md#proj-04-a-project-is-added-with-milestones).
 
 ### PROJ-05: The Milestones Tab and a Project's Milestones
 
@@ -97,9 +97,9 @@ Moved to [Drafts of Projects, Proposals, Customers and Milestones](project-draft
 
 Moved to [Drafts of Projects, Proposals, Customers and Milestones](project-drafts-manual-test.md#proj-06-the-project-manager-approves-the-drafts).
 
-### PROJ-07: The Product Manager Changes a Milestone, Then Removes the Project
+### PROJ-07: A Milestone Is Changed, Then the Project Removed
 
-Moved to [Drafts of Projects, Proposals, Customers and Milestones](project-drafts-manual-test.md#proj-07-the-product-manager-changes-a-milestone-then-removes-the-project).
+Moved to [Drafts of Projects, Proposals, Customers and Milestones](project-drafts-manual-test.md#proj-07-a-milestone-is-changed-then-the-project-removed).
 
 ### PROJ-08: The Project Manager Approves the Removal
 
@@ -133,7 +133,7 @@ Moved to [Drafts of Projects, Proposals, Customers and Milestones](project-draft
   - **Expected:** The row is empty again.
   - **Notes:**
 
-### PROJ-10: The Product Manager Changes a Proposal in Its Side Panel
+### PROJ-10: A Proposal Is Changed in Its Side Panel
 
 **Account:** Product Manager, `product.manager@fathom.test`, the account PROJ-09 ended with.
 
@@ -165,7 +165,7 @@ Moved to [Drafts of Projects, Proposals, Customers and Milestones](project-draft
 
 Proved by automated tests in `apps/web/src/projects-page-features.test.tsx` and `apps/web/src/projects-page-feature-namers.test.tsx`; the link from a project's details to a feature is covered by [LINK-02](feature-links-manual-test.md#link-02-a-projects-details-open-on-features) in Feature Links.
 
-### PROJ-12: The Product Manager Adds a Feature a Project Needs
+### PROJ-12: A Feature a Project Needs Is Added
 
 Proved by automated tests in `apps/web/src/projects-page-record-lists.test.tsx`, with a project drafted from a feature's side covered by [LINK-03](feature-links-manual-test.md#link-03-changing-a-features-projects-drafts-the-project) in Feature Links.
 
@@ -291,11 +291,11 @@ Proved by automated tests in `apps/web/src/projects-page-record-lists.test.tsx`,
 
 Covered by [PROJ-01](#proj-01-a-team-member-sees-the-projects-read-only), whose table shows **Activities**, with the details proved by automated tests in `apps/web/src/projects-page-project-activities.test.tsx`.
 
-### PROJ-17: The Product Manager Adds a Project From a New Milestone's Row
+### PROJ-17: A Project Is Added From a New Milestone's Row
 
 Proved by automated tests in `apps/web/src/add-from-panel.test.tsx`; adding a record from a picker is covered by [PROJ-16](#proj-16-the-product-manager-adds-a-customer-from-a-proposals-customers).
 
-### PROJ-20: The Product Manager Adds a New Feature to a Proposal
+### PROJ-20: A New Feature Is Added to a Proposal
 
 **Account:** Product Manager, `product.manager@fathom.test`, the account PROJ-18 ended with.
 
@@ -329,7 +329,7 @@ Proved by automated tests in `apps/web/src/add-from-panel.test.tsx`; adding a re
 
 **Afterwards:** Run Discard the Private Changes.
 
-### PROJ-21: The Product Manager Adds a Column to Proposals and Fills It
+### PROJ-21: A Column Is Added to Proposals and Filled In
 
 **Account:** Product Manager, `product.manager@fathom.test`, the account PROJ-20 ended with.
 
@@ -426,7 +426,7 @@ Proved by automated tests in `apps/web/src/projects-metrics.test.tsx` and `apps/
 
 **Afterwards:** Run Discard the Private Changes.
 
-### PROJ-26: The Product Manager Types and Clears a Proposal's Effort
+### PROJ-26: A Proposal's Effort Is Typed and Cleared
 
 **Account:** Product Manager, `product.manager@fathom.test`, the account PROJ-25 ended with.
 

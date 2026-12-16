@@ -65,34 +65,71 @@ export const overviewJobs: readonly JobTag[] = [
   {
     title: "Plan Features",
     area: "Plan",
-    needs: ["features:edit"],
+    needs: [["features:edit", "plan:edit"]],
     place: on("Features"),
     help: ["product-manager", "project-manager"],
     tasks: [
       {
         title: "Add a Feature",
+        needs: ["features:edit"],
+        place: on("Features"),
+        help: ["product-manager"],
+      },
+      {
+        title: "Add a Customer",
+        needs: ["plan:edit"],
+        place: on("Projects", "Customers"),
+        help: ["product-manager"],
+      },
+      {
+        title: "Choose a Feature's Customers",
+        needs: ["features:edit", "plan:edit"],
         place: on("Features"),
         help: ["product-manager"],
       },
       {
         title: "Set Needed By",
+        needs: ["features:edit"],
         place: on("Features"),
         help: ["product-manager"],
       },
       {
         title: "Choose the Target Cycle",
+        needs: ["features:edit"],
+        place: on("Features"),
+        help: ["project-manager"],
+      },
+      {
+        title: "Add a Column to Features",
+        needs: ["features:edit", "people:view"],
         place: on("Features"),
         help: ["product-manager"],
       },
       {
-        title: "Add a Column to Features",
-        needs: ["people:view"],
+        title: "Add a Column to Activities",
+        needs: ["features:edit", "people:view"],
+        place: on("Activities"),
+        help: ["product-manager"],
+      },
+    ],
+  },
+  {
+    title: "Update Features",
+    area: "Plan",
+    needs: ["features:edit"],
+    place: on("Features"),
+    help: ["feature-lead", "product-manager"],
+    tasks: [
+      { title: "Change a Feature's Status", place: on("Features") },
+      {
+        title: "Describe a Feature",
         place: on("Features"),
+        help: ["product-manager"],
       },
       {
-        title: "Add a Column to Activities",
-        needs: ["people:view"],
-        place: on("Activities"),
+        title: "Write a Note",
+        place: on("Features"),
+        help: ["feature-lead"],
       },
     ],
   },
@@ -101,15 +138,11 @@ export const overviewJobs: readonly JobTag[] = [
     area: "Plan",
     needs: ["plan:edit"],
     place: on("Projects"),
-    help: ["product-manager", "project-manager"],
+    help: ["project-manager"],
     tasks: [
-      { title: "Add Customers, Proposals and Projects", place: on("Projects") },
+      { title: "Add Proposals and Projects", place: on("Projects") },
       { title: "Change a Proposal's Status", place: on("Projects") },
-      {
-        title: "Add or Change Milestones",
-        place: on("Projects"),
-        help: ["project-manager", "product-manager"],
-      },
+      { title: "Add or Change Milestones", place: on("Projects") },
       {
         title: "Add a Column to Proposals",
         needs: ["people:view"],
@@ -122,7 +155,7 @@ export const overviewJobs: readonly JobTag[] = [
     area: "Plan",
     needs: ["plan:edit"],
     place: on("Projects"),
-    help: ["product-manager", "project-manager"],
+    help: ["project-manager"],
     tasks: [
       {
         title: "Choose a Project's Features",
@@ -133,7 +166,6 @@ export const overviewJobs: readonly JobTag[] = [
         title: "Explain a Proposal's Removed Feature",
         needs: ["features:view"],
         place: on("Projects"),
-        help: ["product-manager"],
       },
       {
         title: "Read Scope History",
@@ -144,19 +176,7 @@ export const overviewJobs: readonly JobTag[] = [
         title: "See a Project's Feature Statuses",
         needs: ["features:view"],
         place: on("Projects"),
-        help: ["project-manager"],
       },
-    ],
-  },
-  {
-    title: "Update the Team's Features",
-    area: "Plan",
-    needs: ["features:edit"],
-    place: on("Features"),
-    help: ["feature-lead"],
-    tasks: [
-      { title: "Change a Feature's Status", place: on("Features") },
-      { title: "Write a Note", place: on("Features") },
     ],
   },
   {
@@ -195,14 +215,14 @@ export const overviewJobs: readonly JobTag[] = [
     area: "Plan",
     needs: ["features:edit"],
     place: on("Features"),
-    help: ["engineering-manager"],
+    help: ["engineering-manager", "feature-lead"],
     tasks: [
+      { title: "Give an Estimate", place: on("Features") },
       {
-        title: "Give an Estimate",
+        title: "Find Unstaffed Features",
         place: on("Features"),
-        help: ["engineering-manager", "feature-lead"],
+        help: ["engineering-manager"],
       },
-      { title: "Find Unstaffed Features", place: on("Features") },
     ],
   },
   {
@@ -210,18 +230,9 @@ export const overviewJobs: readonly JobTag[] = [
     area: "Plan",
     needs: ["features:view"],
     place: on("Features"),
-    help: ["team-member", "feature-lead", "executive"],
+    help: ["team-member", "feature-lead", "executive", "engineering-manager"],
     tasks: [
-      {
-        title: "See Features by Cycle or Release",
-        place: on("Features"),
-        help: [
-          "team-member",
-          "feature-lead",
-          "executive",
-          "engineering-manager",
-        ],
-      },
+      { title: "See Features by Cycle or Release", place: on("Features") },
       {
         title: "See the Board",
         place: on("Features"),
@@ -288,18 +299,9 @@ export const overviewJobs: readonly JobTag[] = [
     area: "People",
     needs: ["people:view"],
     place: on("Org chart"),
-    help: ["team-member", "feature-lead", "executive"],
+    help: ["team-member", "feature-lead", "executive", "engineering-manager"],
     tasks: [
-      {
-        title: "Find a Person or Team",
-        place: on("Org chart"),
-        help: [
-          "team-member",
-          "feature-lead",
-          "executive",
-          "engineering-manager",
-        ],
-      },
+      { title: "Find a Person or Team", place: on("Org chart") },
       {
         title: "See Someone's Details",
         place: on("Org chart"),
@@ -317,14 +319,17 @@ export const overviewJobs: readonly JobTag[] = [
     area: "People",
     needs: ["people:view"],
     place: on("Org chart"),
-    help: ["engineering-manager"],
+    help: ["engineering-manager", "executive", "engineering-director"],
     tasks: [
-      { title: "Show One Team", place: on("Org chart") },
+      {
+        title: "Show One Team",
+        place: on("Org chart"),
+        help: ["engineering-manager"],
+      },
       {
         title: "See Another Date",
         needs: [{ view: "orgChartOtherDates" }],
         place: on("Org chart"),
-        help: ["executive", "engineering-manager", "engineering-director"],
       },
     ],
   },
@@ -332,9 +337,15 @@ export const overviewJobs: readonly JobTag[] = [
     title: "Staff Feature Teams",
     area: "Capacity",
     needs: ["feature-teams:edit"],
-    place: on("Capacity", "Features"),
+    place: on("Org chart", "Feature teams"),
     help: ["engineering-manager", "workforce-administrator", "feature-lead"],
     tasks: [
+      {
+        title: "Choose a Feature's Team",
+        needs: ["features:edit"],
+        place: on("Features"),
+        help: ["engineering-manager", "feature-lead"],
+      },
       {
         title: "Put Someone on a Team",
         needs: ["allocations:edit"],
@@ -349,12 +360,10 @@ export const overviewJobs: readonly JobTag[] = [
       {
         title: "Change a Team's Lead",
         place: on("Org chart", "Feature teams"),
-        help: ["engineering-manager", "feature-lead"],
       },
       {
         title: "Add, Rename or Remove a Team",
         place: on("Org chart", "Feature teams"),
-        help: ["workforce-administrator"],
       },
     ],
   },
@@ -401,11 +410,7 @@ export const overviewJobs: readonly JobTag[] = [
     place: on("Capacity", "People"),
     help: ["engineering-manager"],
     tasks: [
-      {
-        title: "Group by Feature Team",
-        place: on("Capacity", "People"),
-        help: ["engineering-manager", "project-manager"],
-      },
+      { title: "Group by Feature Team", place: on("Capacity", "People") },
       {
         title: "Show Over and Under",
         place: on("Capacity", "People"),

@@ -31,9 +31,9 @@ They aren't part of a whole run. Each starts from [Reset the Database](../manual
 | Test | Cases | Time |
 | --- | --- | --- |
 | [Team Member](../team-member-workflows-manual-test.md) | 3 | 15 minutes |
-| [Product Manager](../product-manager-workflows-manual-test.md) | 6 | 35 minutes |
+| [Product Manager](../product-manager-workflows-manual-test.md) | 5 | 25 minutes |
 | [Feature Lead](../feature-lead-workflows-manual-test.md) | 7 | 30 minutes |
-| [Project Manager](../project-manager-workflows-manual-test.md) | 5 | 30 minutes |
+| [Project Manager](../project-manager-workflows-manual-test.md) | 8 | 35 minutes |
 | [Engineering Manager](../engineering-manager-workflows-manual-test.md) | 6 | 35 minutes |
 | [Engineering Director](../engineering-director-workflows-manual-test.md) | 5 | 30 minutes |
 | [Workforce Administrator](../workforce-administrator-workflows-manual-test.md) | 9 | 30 minutes |

@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/projects.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-15"
 ---
 
 # Manual Test: Drafts of Projects, Proposals, Customers and Milestones
@@ -42,13 +42,13 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 ### PROJ-02: The Product Manager Adds a Customer
 
-Covered by [PRODUCT-01](product-manager-workflows-manual-test.md#product-01-customers-a-proposal-and-a-project-with-milestones-are-added) in Product Manager Workflows.
+Covered by [PRODUCT-01](product-manager-workflows-manual-test.md#product-01-a-customer-is-added) in Product Manager Workflows.
 
-### PROJ-03: The Product Manager Adds a Proposal and Changes Its Status
+### PROJ-03: A Proposal Is Added and Its Status Changed
 
-Covered by [PRODUCT-01](product-manager-workflows-manual-test.md#product-01-customers-a-proposal-and-a-project-with-milestones-are-added) in Product Manager Workflows.
+Covered by [PROJECT-05](project-manager-workflows-manual-test.md#project-05-a-proposal-is-won-and-its-project-given-a-feature) in Project Manager Workflows.
 
-### PROJ-04: The Product Manager Adds a Project With Milestones
+### PROJ-04: A Project Is Added With Milestones
 
 **Account:** Product Manager, `product.manager@fathom.test`; the first test case.
 
@@ -172,7 +172,7 @@ Covered by [PRODUCT-01](product-manager-workflows-manual-test.md#product-01-cust
   - **Expected:** `Sign-off` has no dot.
   - **Notes:**
 
-### PROJ-07: The Product Manager Changes a Milestone, Then Removes the Project
+### PROJ-07: A Milestone Is Changed, Then the Project Removed
 
 **Account:** Product Manager, `product.manager@fathom.test`, changed from PROJ-06.
 

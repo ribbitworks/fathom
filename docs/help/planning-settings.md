@@ -81,4 +81,4 @@ You're done when the setting shows its value from before the change.
 
 ## Where Changes Go
 
-Until a change is approved, **Effort** on **Features** and **Activities**, every **Effort** column you add, and the hours on **Allocations** keep using the approved settings. **Show in** names them, such as **Person-days (8 hours)**. Every change is recorded in the change history.
+Until a change is approved, **Effort** on **Features** and **Activities**, every **Effort** column you add, and the hours on **Capacity**'s **People** keep using the approved settings. **Show in** names them, such as **Person-days (8 hours)**. Every change is recorded in the change history.

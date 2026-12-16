@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The jobs the Overview shows a role: those its permissions allow, by area, each task once.
+// The jobs the Overview shows a role, by area, each task once: a starting role's own, and any other
+// role's by what its permissions allow.
 
 import {
   approvableKinds,
@@ -8,7 +9,10 @@ import {
   type ClassAccess,
   type Permission,
   type Role,
+  roleSchema,
   seesView,
+  startingRoles,
+  withImplied,
 } from "@fathom/shared";
 import {
   type HelpPages,
@@ -18,6 +22,7 @@ import {
   overviewAreas,
   overviewJobs,
   type PlaceName,
+  type TaskTag,
 } from "./overview-jobs.ts";
 
 export interface ShownTask<Where> {
@@ -57,30 +62,64 @@ const helpFor = (pages: HelpPages, acting: string | null): Role =>
 const doneAt = (task: PlaceName, job: PlaceName) =>
   task.page === job.page && (job.part === undefined || task.part === job.part);
 
-// Every job the role's permissions allow, grouped by area in the one fixed order, each with the tasks
-// it holds everything for, a task shown only under the first job shown that has it. A job leads to
+type PlacesOf<Where> = (
+  access: ClassAccess,
+) => (place: PlaceName) => Where | undefined;
+
+// Where a role does a task, when its permissions allow the task and open its place.
+const doneWith =
+  <Where>(access: ClassAccess, placesOf: PlacesOf<Where>) =>
+  (job: JobTag, task: TaskTag): Where | undefined =>
+    holdsAll(access, [...job.needs, ...(task.needs ?? [])])
+      ? placesOf(access)(task.place)
+      : undefined;
+
+// Whether a task is work the role is given, not only allowed. A starting role is given what its own
+// Help page holds, and what a permission added to it since allows; a role with no page, everything.
+function givenTo<Where>(
+  access: ClassAccess,
+  acting: string | null,
+  placesOf: PlacesOf<Where>,
+): (job: JobTag, task: TaskTag) => boolean {
+  const starting = roleSchema.safeParse(acting);
+  if (!starting.success) return () => true;
+  const role = starting.data;
+  const atStart = doneWith(
+    {
+      ...access,
+      // The role is always one of the starting roles.
+      // eslint-disable-next-line security/detect-object-injection
+      permissions: withImplied(startingRoles[role].permissions),
+    },
+    placesOf,
+  );
+  return (job, task) =>
+    (task.help ?? job.help).includes(role) || atStart(job, task) === undefined;
+}
+
+// The role's jobs, grouped by area in the one fixed order, each with the tasks it is given and
+// holds everything for, a task shown only under the first job shown that has it. A job leads to
 // its own place when the role opens it and a task shown is done there, otherwise to its first task's.
 export function jobsFor<Where>(
   access: ClassAccess,
   acting: string | null,
-  whereOf: (place: PlaceName) => Where | undefined,
+  placesOf: PlacesOf<Where>,
   jobs: readonly JobTag[] = overviewJobs,
 ): ShownArea<Where>[] {
+  const whereDone = doneWith(access, placesOf);
+  const given = givenTo(access, acting, placesOf);
   const seen = new Set<string>();
   const shown = jobs.flatMap((job) => {
-    if (!holdsAll(access, job.needs)) return [];
     const tasks = job.tasks.flatMap((task) => {
-      const where = whereOf(task.place);
-      return where === undefined ||
-        seen.has(task.title) ||
-        !holdsAll(access, task.needs ?? [])
+      const where = whereDone(job, task);
+      return where === undefined || seen.has(task.title) || !given(job, task)
         ? []
         : [{ task, where }];
     });
     const [first] = tasks;
     if (first === undefined) return [];
     for (const { task } of tasks) seen.add(task.title);
-    const own = whereOf(job.place);
+    const own = placesOf(access)(job.place);
     const where =
       own !== undefined &&
       tasks.some(({ task }) => doneAt(task.place, job.place))

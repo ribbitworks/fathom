@@ -1,6 +1,6 @@
 # Working as a Feature Lead
 
-As a Feature Lead, you lead a feature team: a group that works on features together, whoever its members report to. You keep the team's features and estimates current, choose which features the team builds, and choose who is on the team.
+As a Feature Lead, you lead a feature team: a group that works on features together, whoever its members report to. You keep the team's features current: their status, notes and estimates. You also choose which features the team builds, and keep the feature teams. An Engineering Manager chooses who is on the team, by allocating people to its work.
 
 ## What to Know First
 
@@ -10,33 +10,20 @@ As a Feature Lead, you lead a feature team: a group that works on features toget
 - **Two roles:** if your account holds another role too, you act as one at a time. Choose which from your account menu; it changes what you can do straight away. The change history names the role each change was made as.
 - **Estimates:** an estimate is how much work a feature needs, in a unit such as person-days. It goes in the feature's **Effort**.
 
-## Update the Team's Features
+## Update Features
 
-Your team's features are those whose **Feature team** names your team. To give a feature to your team, choose the team in its **Feature team**. See [Features](features.md#give-a-feature-to-a-team).
+Your team's features are those whose **Feature team** names your team.
 
 ### Change a Feature's Status
 
 1. On **Features**, select the feature's **Status** cell.
 1. Press Enter.
-1. Choose the status the work has reached, and press Enter.
+1. Choose the status the work has reached.
 1. Select **Private** in the top bar.
 1. Tick the box in the table's heading, to tick all your changes.
 1. Select **Submit** at the right of the page's heading.
 
 See [Features](features.md#change-a-feature).
-
-### Give an Estimate
-
-1. Select the feature's **Effort** cell.
-1. Type a number, in the unit the column shows.
-1. Press Enter.
-1. Select **Private** in the top bar.
-1. Tick the box in the table's heading, to tick all your changes.
-1. Select **Submit** at the right of the page's heading.
-
-To show another unit, open the **Effort** column's menu, and choose one under **Show in**. See [Features](features.md#give-an-estimate).
-
-Once the feature has an **Effort** and a **Target cycle**, its **Team size** shows how many people it needs, worked out from the planning settings. See [Features](features.md#marks-and-terms).
 
 ### Write a Note
 
@@ -49,6 +36,21 @@ Once the feature has an **Effort** and a **Target cycle**, its **Team size** sho
 1. Select **Submit** at the right of the page's heading.
 
 See [Features](features.md#write-a-note).
+
+## Estimate Features
+
+### Give an Estimate
+
+1. On **Features**, select the feature's **Effort** cell.
+1. Type a number, in the unit the column shows.
+1. Press Enter.
+1. Select **Private** in the top bar.
+1. Tick the box in the table's heading, to tick all your changes.
+1. Select **Submit** at the right of the page's heading.
+
+To show another unit, open the **Effort** column's menu, and choose one under **Show in**. See [Features](features.md#give-an-estimate).
+
+Once the feature has an **Effort** and a **Target cycle**, its **Team size** shows how many people it needs, worked out from the planning settings. See [Features](features.md#marks-and-terms).
 
 ## See the Plan
 
@@ -69,17 +71,29 @@ See [Features](features.md#see-features-as-a-board).
 
 ## Staff Feature Teams
 
+Once you've made your changes, submit them from **Private** in the top bar.
+
+### Choose a Feature's Team
+
+Choose your team in the feature's **Feature team**, on **Features**. See [Features](features.md#give-a-feature-to-a-team).
+
 ### Change a Team's Lead
 
 1. On the **Org chart**, choose **Feature teams** in the switch.
 1. Select the **Feature teams** button, and choose your team. Its panel opens beside the chart.
 1. Point at **Feature lead**, and select the pencil at its right.
 1. Choose the new lead.
-1. Select **Private** in the top bar.
-1. Tick the box in the table's heading, to tick all your changes.
-1. Select **Submit** at the right of the page's heading.
 
 **Members** lists the people allocated to your team's features and activities, and has no pencil. To change who is on your team, ask an Engineering Manager to allocate people to its work. See [Org chart](org-chart.md#change-a-feature-team).
+
+### Add, Rename or Remove a Team
+
+On the **Org chart**, choose **Feature teams** in the switch beside the heading. Then:
+
+- **To add a team:** open the **Feature teams** button's menu, and select **New feature team**. Type its **Name**, choose its **Feature lead**, and select **Add**.
+- **To rename or remove a team:** select the **Feature teams** button, and choose the team. In its panel, change its **Name**, or select **Remove feature team** at its foot.
+
+See [Org chart](org-chart.md#change-a-feature-team).
 
 ## See Who Works on What
 
@@ -107,4 +121,4 @@ See [Org chart](org-chart.md#find-a-person-or-team).
 
 See [Org chart](org-chart.md#see-someones-details).
 
-You're done when your team's features show their status and estimates, and your team has the lead it should, with each change approved.
+You're done when your team's features show their status and estimates, and your team has the features and the lead it should, with each change approved.

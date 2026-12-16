@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The Overview: the greeting, the account's new mentions while it has some, then the jobs the role
-// acted as may do, by area.
+// The Overview: the greeting, the account's new mentions while it has some, then the jobs of the
+// role acted as, by area.
 
 import type { ClassAccess } from "@fathom/shared";
 import {
@@ -169,7 +169,7 @@ function Area({ area }: { area: ShownArea<PagePart> }) {
   );
 }
 
-// Every job the role's permissions allow, by area, whatever role it is.
+// The role's jobs, by area.
 function Jobs({
   access,
   acting,
@@ -178,7 +178,7 @@ function Jobs({
   acting: string | null;
 }) {
   const areas = useMemo(
-    () => jobsFor(access, acting, overviewPlace(access)),
+    () => jobsFor(access, acting, overviewPlace),
     [access, acting],
   );
   return (

@@ -43,7 +43,7 @@ This page lists every page of Fathom. It says what each is for, where it is, and
   - **Shown with:** **View People**
   - **Starting roles that see it:** Every role but Administrator
 - [Capacity](capacity.md): It shows what each person works on, and who works on each feature and activity, month by month.
-  - **Shown with:** **View Allocations**, **View Feature teams**, **View People** and **View Personal details**, for both its tabs, **People** and **Features**.
+  - **Shown with:** **View Allocations**, **View Feature teams** and **View People**, for both its tabs, **People** and **Features**.
   - **Starting roles that see it:** every starting role but the Administrator. A role without **View Personal details** sees only the people working today, with no months marked **Not started** or **Left**.
 
 ## Mine

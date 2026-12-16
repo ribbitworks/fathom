@@ -2,9 +2,9 @@
 
 <!-- Who sets up a new Fathom, in order, as Setting up Fathom in Help shows. -->
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="119 9 522 624" width="522" height="624" role="img" aria-labelledby="who-sets-up-fathom-title" aria-describedby="who-sets-up-fathom-desc" class="help-diagram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="119 9 522 760" width="522" height="760" role="img" aria-labelledby="who-sets-up-fathom-title" aria-describedby="who-sets-up-fathom-desc" class="help-diagram">
   <title id="who-sets-up-fathom-title">Who sets up Fathom, in order</title>
-  <desc id="who-sets-up-fathom-desc">An Administrator makes the accounts, so everyone can sign in. The Workforce Administrator then sets up the lists, people and schedules. Once the schedules' cycles are approved, a Product Manager adds the projects, releases and features. Once the people are approved, the Workforce Administrator, an Engineering Manager or a Feature Lead adds the feature teams and their leads. Once the features and the teams are approved, a Feature Lead or an Engineering Manager gives each feature its team. Then an Engineering Manager makes the allocations.</desc>
+  <desc id="who-sets-up-fathom-desc">An Administrator makes the accounts, so everyone can sign in. The Workforce Administrator then sets up the choices people pick from, the people, and the schedules with their cycles. Then a Product Manager adds the customers and features. Once the features and the schedules' cycles are approved, a Project Manager adds the projects and releases, and chooses each feature's target cycle. Once the people are approved, the Workforce Administrator, an Engineering Manager or a Feature Lead adds the feature teams and their leads. Once the plan and the teams are approved, a Feature Lead or an Engineering Manager gives each feature its team and estimate. Then an Engineering Manager makes the allocations.</desc>
   <style>
     .help-diagram { font-family: "IBM Plex Sans", system-ui, sans-serif; }
     .help-diagram .box { fill: #ffffff; stroke: #ced4da; }
@@ -27,19 +27,21 @@
   <g>
     <line class="line" x1="380" y1="86" x2="380" y2="146" marker-end="url(#who-sets-up-fathom-arrow)"/>
     <line class="line" x1="380" y1="222" x2="240" y2="282" marker-end="url(#who-sets-up-fathom-arrow)"/>
-    <line class="line" x1="380" y1="222" x2="520" y2="282" marker-end="url(#who-sets-up-fathom-arrow)"/>
-    <line class="line" x1="240" y1="358" x2="380" y2="418" marker-end="url(#who-sets-up-fathom-arrow)"/>
-    <line class="line" x1="520" y1="358" x2="380" y2="418" marker-end="url(#who-sets-up-fathom-arrow)"/>
-    <line class="line" x1="380" y1="494" x2="380" y2="554" marker-end="url(#who-sets-up-fathom-arrow)"/>
+    <line class="line" x1="380" y1="222" x2="520" y2="350" marker-end="url(#who-sets-up-fathom-arrow)"/>
+    <line class="line" x1="240" y1="358" x2="240" y2="418" marker-end="url(#who-sets-up-fathom-arrow)"/>
+    <line class="line" x1="240" y1="494" x2="380" y2="554" marker-end="url(#who-sets-up-fathom-arrow)"/>
+    <line class="line" x1="520" y1="426" x2="380" y2="554" marker-end="url(#who-sets-up-fathom-arrow)"/>
+    <line class="line" x1="380" y1="630" x2="380" y2="690" marker-end="url(#who-sets-up-fathom-arrow)"/>
   </g>
 
   <g text-anchor="middle" dominant-baseline="central">
     <text class="label" x="380" y="116">can sign in</text>
-    <text class="label" x="310" y="252">cycles approved</text>
-    <text class="label" x="450" y="252">people approved</text>
-    <text class="label" x="310" y="388">features approved</text>
-    <text class="label" x="450" y="388">teams approved</text>
-    <text class="label" x="380" y="524">then</text>
+    <text class="label" x="310" y="252">then</text>
+    <text class="label" x="450" y="286">people approved</text>
+    <text class="label" x="240" y="388">features, cycles approved</text>
+    <text class="label" x="310" y="524">plan approved</text>
+    <text class="label" x="450" y="490">teams approved</text>
+    <text class="label" x="380" y="660">then</text>
   </g>
 
   <g text-anchor="middle" dominant-baseline="central">
@@ -47,20 +49,23 @@
     <text class="name" x="380" y="40">Accounts</text>
     <text class="label" x="380" y="58">Administrator</text>
     <rect class="box" x="260" y="146" width="240" height="76" rx="6"/>
-    <text class="name" x="380" y="176">Lists, people, schedules</text>
+    <text class="name" x="380" y="176">Choices, people, schedules</text>
     <text class="label" x="380" y="194">Workforce Administrator</text>
     <rect class="box" x="120" y="282" width="240" height="76" rx="6"/>
-    <text class="name" x="240" y="312">Projects, releases, features</text>
+    <text class="name" x="240" y="312">Customers, features</text>
     <text class="label" x="240" y="330">Product Manager</text>
-    <rect class="box" x="400" y="282" width="240" height="76" rx="6"/>
-    <text class="name" x="520" y="304">Feature teams and leads</text>
-    <text class="label" x="520" y="322">Workforce Administrator,</text>
-    <text class="label" x="520" y="338">Engineering Manager or Feature Lead</text>
-    <rect class="box" x="260" y="418" width="240" height="76" rx="6"/>
-    <text class="name" x="380" y="448">Each feature's team</text>
-    <text class="label" x="380" y="466">Feature Lead or Engineering Manager</text>
+    <rect class="box" x="400" y="350" width="240" height="76" rx="6"/>
+    <text class="name" x="520" y="372">Feature teams and leads</text>
+    <text class="label" x="520" y="390">Workforce Administrator,</text>
+    <text class="label" x="520" y="406">Engineering Manager or Feature Lead</text>
+    <rect class="box" x="120" y="418" width="240" height="76" rx="6"/>
+    <text class="name" x="240" y="448">Projects, releases, target cycles</text>
+    <text class="label" x="240" y="466">Project Manager</text>
     <rect class="box" x="260" y="554" width="240" height="76" rx="6"/>
-    <text class="name" x="380" y="584">Allocations</text>
-    <text class="label" x="380" y="602">Engineering Manager</text>
+    <text class="name" x="380" y="584">Each feature's team and estimate</text>
+    <text class="label" x="380" y="602">Feature Lead or Engineering Manager</text>
+    <rect class="box" x="260" y="690" width="240" height="76" rx="6"/>
+    <text class="name" x="380" y="720">Allocations</text>
+    <text class="label" x="380" y="738">Engineering Manager</text>
   </g>
 </svg>

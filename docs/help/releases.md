@@ -83,7 +83,7 @@ You're done when the release's panel opens, with a dot before its name until its
 
 ### Add a Column
 
-You can add your own columns to **Releases** and **Schedules** if your role changes what they list and sees people, such as the Product Manager's. Everyone who sees releases sees Releases' columns, and everyone who sees schedules sees Schedules'.
+You can add your own columns to **Releases** and **Schedules** if your role changes what they list and sees people, such as the Project Manager's. Everyone who sees releases sees Releases' columns, and everyone who sees schedules sees Schedules'.
 
 1. Select the **Releases** or **Schedules** tab.
 1. Select **New column**, at the right of the page's heading.

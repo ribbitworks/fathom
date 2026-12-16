@@ -82,8 +82,9 @@ describe("the Overview's jobs", () => {
         .map((task) => task.firstChild?.textContent),
     ).toEqual([
       "Add a Feature",
+      "Add a Customer",
+      "Choose a Feature's Customers",
       "Set Needed By",
-      "Choose the Target Cycle",
       "Add a Column to Features",
       "Add a Column to Activities",
     ]);
@@ -205,7 +206,7 @@ describe("a job's place", () => {
   });
 
   it("follows the role's permissions, not its key, once its role is changed", async () => {
-    // Given a Product Manager whose role now sees only people
+    // Given a Product Manager whose role now only edits configuration
     serverAnswers({
       "GET /api/session": () =>
         Response.json({
@@ -215,15 +216,15 @@ describe("a job's place", () => {
             key: "product-manager",
             name: "Product Manager",
           },
-          permissions: ["people:view"],
+          permissions: withImplied(["configuration:edit"]),
         }),
     });
     renderApp("/");
     const jobs = await screen.findByRole("region", { name: "Jobs" });
 
-    // Then it's shown the jobs on people, and none on features
+    // Then it's shown the jobs on lists, and none on features
     expect(
-      within(jobs).getByRole("button", { name: "Find Someone" }),
+      within(jobs).getByRole("button", { name: "Set Up Lists" }),
     ).toBeDefined();
     expect(
       within(jobs).queryByRole("button", { name: "Plan Features" }),
