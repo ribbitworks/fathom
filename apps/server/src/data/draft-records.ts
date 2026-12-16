@@ -129,6 +129,65 @@ export const takesBack = (draft: Draft): draft is Draft & { shared: Draft } =>
 export const listedDraft = (draft: Draft): Draft =>
   takesBack(draft) ? draft.shared : draft;
 
+// A draft, and the published one beneath a private change, for what reads both.
+export const withShared = (draft: Draft): Draft[] =>
+  draft.shared === undefined ? [draft] : [draft, draft.shared];
+
+// The part of a draft its maker changed: for a private change, the fields that differ from the
+// published draft it stands over, whose own fields it otherwise holds.
+export function ownPart(draft: Draft): Draft {
+  const { shared, ...alone } = draft;
+  if (shared?.action !== draft.action) return alone;
+  const theirs = new Map(Object.entries(shared.fields));
+  return {
+    ...alone,
+    fields: Object.fromEntries(
+      Object.entries(draft.fields).filter(
+        ([field, value]) =>
+          !theirs.has(field) || !same(theirs.get(field), value),
+      ),
+    ),
+  };
+}
+
+// A draft as a rule shows it to a reader, undefined where it leaves nothing to show, with the
+// published draft beneath a private change shown by the same rule. Every rule on what a reader is
+// shown of a draft is applied with this, so the draft beneath never tells more than it would alone.
+// A private change left changing nothing over one still shown takes back all the reader sees of it.
+export function shownWithBeneath(
+  draft: Draft,
+  show: (one: Draft) => Draft | undefined,
+): Draft | undefined {
+  const { shared, ...alone } = draft;
+  if (shared === undefined) return show(draft);
+  const beneath = show(shared);
+  const own = show(alone);
+  if (own === undefined && beneath === undefined) return undefined;
+  const mine = ownPart(draft);
+  // A rejection's reason is for what its maker changed, whatever others have submitted since.
+  const reason = wantsNoDraft(mine)
+    ? draft.reason
+    : (show(mine)?.reason ?? null);
+  if (beneath === undefined) {
+    return own === undefined || wantsNoDraft(own)
+      ? undefined
+      : { ...own, reason };
+  }
+  return { ...(own ?? { ...alone, ...noDraft }), reason, shared: beneath };
+}
+
+// The same for each draft of those given.
+export const eachShown = (
+  drafts: ReadonlyMap<string, Draft>,
+  show: (id: string, one: Draft) => Draft | undefined,
+): Map<string, Draft> =>
+  new Map(
+    [...drafts].flatMap(([id, draft]): [string, Draft][] => {
+      const shown = shownWithBeneath(draft, (one) => show(id, one));
+      return shown === undefined ? [] : [[id, shown]];
+    }),
+  );
+
 // For each field a user's private change makes its own, the value it started from: as the
 // published draft had it, or the live record where that doesn't change it. Fields kept from before
 // stay theirs, from the value they first started from; a field becomes theirs once the draft wanted

@@ -8,7 +8,12 @@ import {
   datedFieldsOn,
   withTodaysDetails,
 } from "./dated-changes.ts";
-import type { Draft, Recorded } from "./draft-records.ts";
+import {
+  type Draft,
+  eachShown,
+  type Recorded,
+  withShared,
+} from "./draft-records.ts";
 import { readPlannedValues } from "./coming-values.ts";
 import { draftedLineOn, readLines, text } from "./reporting.ts";
 
@@ -31,45 +36,41 @@ export async function draftsOn(
     ("managerId" in draft.fields || "managerFrom" in draft.fields);
   const lines = await readLines(
     reader,
-    [...drafts].flatMap(([id, draft]) => (changesLine(draft) ? [id] : [])),
+    [...drafts].flatMap(([id, draft]) =>
+      withShared(draft).some(changesLine) ? [id] : [],
+    ),
   );
-  return new Map(
-    [...drafts].flatMap(([id, draft]): [string, Draft][] => {
-      const before = live.get(id);
-      if (before === undefined) return [[id, draft]];
-      const inForce = datedFieldsOn(draft.fields, {
-        day,
-        today,
-        planned: planned.get(id),
-        dated,
-      });
-      if (!changesLine(draft)) {
-        return draft.action !== "changed" || Object.keys(inForce).length > 0
-          ? [[id, { ...draft, fields: inForce }]]
-          : [];
-      }
-      const rest = Object.fromEntries(
-        Object.entries(inForce).filter(
-          ([field]) => field !== "managerId" && field !== "managerFrom",
-        ),
-      );
-      const on = draftedLineOn(lines.get(id) ?? [], draft.fields, {
-        today,
-        day,
-      });
-      const managerId = on?.inForce?.managerId ?? null;
-      const from = on?.inForce?.fromDate ?? on?.drafted.fromDate;
-      // Having no manager on the day is unchanged whatever date the drafted line starts from.
-      const unchanged =
-        from === undefined ||
-        (managerId === text(before.managerId) &&
-          (managerId === null || from === text(before.managerFrom)));
-      const fields = unchanged
-        ? rest
-        : { ...rest, managerId, managerFrom: from };
-      return Object.keys(fields).length === 0
-        ? []
-        : [[id, { ...draft, fields }]];
-    }),
-  );
+  return eachShown(drafts, (id, draft) => {
+    const before = live.get(id);
+    if (before === undefined) return draft;
+    const inForce = datedFieldsOn(draft.fields, {
+      day,
+      today,
+      planned: planned.get(id),
+      dated,
+    });
+    if (!changesLine(draft)) {
+      return draft.action !== "changed" || Object.keys(inForce).length > 0
+        ? { ...draft, fields: inForce }
+        : undefined;
+    }
+    const rest = Object.fromEntries(
+      Object.entries(inForce).filter(
+        ([field]) => field !== "managerId" && field !== "managerFrom",
+      ),
+    );
+    const on = draftedLineOn(lines.get(id) ?? [], draft.fields, {
+      today,
+      day,
+    });
+    const managerId = on?.inForce?.managerId ?? null;
+    const from = on?.inForce?.fromDate ?? on?.drafted.fromDate;
+    // Having no manager on the day is unchanged whatever date the drafted line starts from.
+    const unchanged =
+      from === undefined ||
+      (managerId === text(before.managerId) &&
+        (managerId === null || from === text(before.managerFrom)));
+    const fields = unchanged ? rest : { ...rest, managerId, managerFrom: from };
+    return Object.keys(fields).length === 0 ? undefined : { ...draft, fields };
+  });
 }

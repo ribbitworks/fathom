@@ -19,6 +19,7 @@ import {
   type HireDraft,
   type Hires,
   type Person,
+  type PersonDraft,
   recordsReads,
   seesEmployment,
   unseenMark,
@@ -44,19 +45,20 @@ import {
 import {
   type Draft,
   shownDrafted,
+  shownWithBeneath,
   listedDraft,
+  ownPart,
   touchedIn,
   type Recorded,
   takesBack,
   type Viewer,
 } from "./draft-records.ts";
+import { draftMakers } from "./draft-makers.ts";
 import {
-  draftMakers,
   draftStanding,
   fieldEditorsOf,
-  sharedFieldsOf,
   sharedVersion,
-} from "./draft-makers.ts";
+} from "./draft-standing.ts";
 import { readDrafts } from "./drafts.ts";
 import {
   readRecordsShown,
@@ -259,20 +261,28 @@ export async function readHiresIn(
   const seesPersonal = seesEmployment(actor);
   const named = await peopleNamed(
     transaction,
-    versions.flatMap(({ hire, before }) =>
-      [hire.managerId, hire.filledBy, before?.managerId].filter(
-        (personId): personId is string => typeof personId === "string",
-      ),
+    versions.flatMap(({ hire, before, draft }) =>
+      [
+        hire.managerId,
+        hire.filledBy,
+        before?.managerId,
+        draft?.shared?.fields.managerId,
+      ].filter((personId): personId is string => typeof personId === "string"),
     ),
     today,
   );
   // A planned manager is named as its row is, to everyone who sees its placeholder.
   const managingHires = [
     ...new Set(
-      versions.flatMap(({ hire }) =>
-        typeof hire.managerId === "string" && live.has(hire.managerId)
-          ? [hire.managerId]
-          : [],
+      versions.flatMap(({ hire, before, draft }) =>
+        [
+          hire.managerId,
+          before?.managerId,
+          draft?.shared?.fields.managerId,
+        ].filter(
+          (managerId): managerId is string =>
+            typeof managerId === "string" && live.has(managerId),
+        ),
       ),
     ),
   ];
@@ -294,6 +304,14 @@ export async function readHiresIn(
     }),
   );
   const keys = await readKeyNumbers(transaction, "hire");
+  // Whether the reader is told of a hire's manager: one planned, or a person People shows them.
+  const managerShown = (managerId: string): boolean => {
+    const person = named.get(managerId);
+    return (
+      hireManagers.has(managerId) ||
+      (person !== undefined && (seesPersonal || person.started))
+    );
+  };
   const filled = new Map<string, string>();
   const standingIn = new Set<string>();
   const hires = versions.flatMap(({ id, before, draft, hire }): Hire[] => {
@@ -315,10 +333,7 @@ export async function readHiresIn(
     const managerId = text(hire.managerId);
     const managingHire =
       managerId === null ? undefined : hireManagers.get(managerId);
-    const manager = managerId === null ? undefined : named.get(managerId);
-    const shownPerson =
-      manager !== undefined && (seesPersonal || manager.started);
-    const shown = managingHire !== undefined || shownPerson;
+    const shown = managerId !== null && managerShown(managerId);
     const targetDate = text(hire.targetDate);
     return [
       {
@@ -328,7 +343,9 @@ export async function readHiresIn(
         ...hireIdOf(hire),
         ...(seesPositions ? { positionId: String(hire.positionId) } : {}),
         managerId: shown ? managerId : null,
-        managerName: managingHire ?? (shownPerson ? manager.name : null),
+        managerName: shown
+          ? text(managingHire ?? named.get(managerId)?.name)
+          : null,
         isManager: hire.isManager === true,
         ...expectedShown(
           { fillerStart: filler?.startDate ?? null, targetDate },
@@ -363,9 +380,9 @@ export async function readHiresIn(
   function shownDraft(
     id: string,
     before: Recorded | undefined,
-    draft: Draft | undefined,
+    stored: Draft | undefined,
   ): { draft?: HireDraft } {
-    if (draft === undefined) return {};
+    if (stored === undefined) return {};
     const seen = (field: string) => {
       const fieldId = fieldOfValue(field);
       return fieldId === null ? seesField(field) : shownValue.has(fieldId);
@@ -380,9 +397,10 @@ export async function readHiresIn(
           ),
       ),
     ];
-    const sight = sightOfDraft(records, id, seen);
-    if (sight === "none" && sharedFieldsOf(draft, fieldsIn).length === 0)
-      return {};
+    const draft = shownWithBeneath(stored, (one) =>
+      fieldsIn([one]).length === 0 ? undefined : one,
+    );
+    if (draft === undefined) return {};
     const fields = fieldsIn([draft]);
     // The fields' values in a version of the hire: live, or as a published draft makes it.
     const valuesOf = (sent: readonly string[]) => (version: Recorded) => {
@@ -410,7 +428,9 @@ export async function readHiresIn(
         }
         if (field === "stateId") liveValues.stateId = String(version.stateId);
         if (field === "managerId") {
-          liveValues.managerId = text(version.managerId);
+          const managerId = text(version.managerId);
+          liveValues.managerId =
+            managerId !== null && managerShown(managerId) ? managerId : null;
         }
         if (field === "isManager") {
           liveValues.isManager = version.isManager === true;
@@ -423,7 +443,7 @@ export async function readHiresIn(
     const maker = makers.get(id);
     // A rejected draft's reason covers all of it, so is shown only to those who see all of it.
     const reasonShown = (rejected: Draft) =>
-      sightOfDraft(records, id, seen, rejected) === "all";
+      sightOfDraft(records, id, seen, ownPart(rejected)) === "all";
     const seenDraft: HireDraft = {
       action: draft.action,
       changed: takesBack(draft) ? [] : fields.map(readerKeyOf),
@@ -459,6 +479,49 @@ export async function readHiresIn(
   return { hires, wholePlan, includedPersonal, filled, standingIn };
 }
 
+// A hire's field as the People table names it.
+const asPersonField = (field: string) => {
+  if (field === "name") return "preferredName";
+  if (field === "requisition") return "employeeId";
+  if (field === "targetDate") return "startDate";
+  return field;
+};
+
+// The fields a hire's draft changes, and who last changed each, as the People table names them.
+const namedAsPerson = ({
+  changed,
+  changedBy,
+}: Pick<HireDraft, "changed" | "changedBy">) => ({
+  changed: changed.map(asPersonField),
+  ...(changedBy && {
+    changedBy: Object.fromEntries(
+      Object.entries(changedBy).map(([field, editor]) => [
+        asPersonField(field),
+        editor,
+      ]),
+    ),
+  }),
+});
+
+// A hire's values in a version of it, as the People table names them.
+const asPersonValues = (version: HireDraft["live"]): PersonDraft["live"] => ({
+  ...(version.name === undefined ? {} : { preferredName: version.name ?? "" }),
+  ...(version.requisition === undefined
+    ? {}
+    : { employeeId: version.requisition ?? String(version.temporaryId) }),
+  ...(version.positionId === undefined
+    ? {}
+    : { positionId: version.positionId }),
+  ...(version.targetDate === undefined
+    ? {}
+    : { startDate: version.targetDate }),
+  ...(version.stateId === undefined ? {} : { stateId: version.stateId }),
+  ...(version.managerId === undefined ? {} : { managerId: version.managerId }),
+  ...(version.isManager === undefined ? {} : { isManager: version.isManager }),
+  values: version.values,
+  ...columnValuesIn(version),
+});
+
 // A hire as a row of the People table: its name, if any, as its preferred name, its requisition or
 // temporary ID as its ID, and its target date, for those who see it, as its start date. Its team is
 // its manager's, named as the people given name it.
@@ -468,14 +531,7 @@ export function hireRow(
 ): Person {
   // A hire has a requisition, or else a temporary ID.
   const id = String(hire.requisition ?? hire.temporaryId);
-  const asPersonField = (field: string) => {
-    if (field === "name") return "preferredName";
-    if (field === "requisition") return "employeeId";
-    if (field === "targetDate") return "startDate";
-    return field;
-  };
-  const draft = hire.draft;
-  const live = draft?.live;
+  const { draft } = hire;
   return {
     id: hire.id,
     keyNumber: hire.keyNumber,
@@ -497,35 +553,20 @@ export function hireRow(
     isManager: hire.isManager,
     values: hire.values,
     ...columnValuesIn(hire),
-    ...(draft === undefined || live === undefined
+    ...(draft === undefined
       ? {}
       : {
           draft: {
             ...draft,
-            changed: draft.changed.map(asPersonField),
-            live: {
-              ...(live.name === undefined
-                ? {}
-                : { preferredName: live.name ?? "" }),
-              ...(live.requisition === undefined
-                ? {}
-                : { employeeId: live.requisition ?? String(live.temporaryId) }),
-              ...(live.positionId === undefined
-                ? {}
-                : { positionId: live.positionId }),
-              ...(live.targetDate === undefined
-                ? {}
-                : { startDate: live.targetDate }),
-              ...(live.stateId === undefined ? {} : { stateId: live.stateId }),
-              ...(live.managerId === undefined
-                ? {}
-                : { managerId: live.managerId }),
-              ...(live.isManager === undefined
-                ? {}
-                : { isManager: live.isManager }),
-              values: live.values,
-              ...columnValuesIn(live),
-            },
+            ...namedAsPerson(draft),
+            live: asPersonValues(draft.live),
+            ...(draft.shared && {
+              shared: {
+                ...draft.shared,
+                ...namedAsPerson(draft.shared),
+                fields: asPersonValues(draft.shared.fields),
+              },
+            }),
           },
         }),
     ...(hire.filler === undefined ? {} : { filler: hire.filler }),

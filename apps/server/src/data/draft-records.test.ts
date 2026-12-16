@@ -12,7 +12,9 @@ import {
   rejectedField,
   rejectionChange,
   requireRejected,
+  ownPart,
   shownDrafted,
+  shownWithBeneath,
   startedFrom,
   touchedIn,
   withOwnFields,
@@ -29,6 +31,69 @@ const rejected = (reason: string): Draft => ({
   ...waiting,
   state: "rejected",
   reason,
+});
+
+describe("a private change over a submitted draft, shown by one rule", () => {
+  // Hides any change to a secret, as each rule hides what a reader isn't told of
+  const show = (one: Draft): Draft | undefined => {
+    if (!("secret" in one.fields)) return one;
+    const fields = { ...one.fields };
+    delete fields.secret;
+    return Object.keys(fields).length === 0
+      ? undefined
+      : { ...one, fields, reason: null };
+  };
+  const over = (fields: Draft["fields"], shared: Draft["fields"]): Draft => ({
+    ...rejected("Fictional reason"),
+    fields,
+    unpublished: true,
+    shared: { ...waiting, fields: shared },
+  });
+
+  it.each([
+    [
+      "leaves the hidden part out of both",
+      over({ name: "Mine", secret: 1, note: "a" }, { secret: 1, note: "a" }),
+      { name: "Mine", note: "a" },
+      { note: "a" },
+    ],
+    [
+      "stands alone over one wholly hidden",
+      over({ name: "Mine", secret: 1 }, { secret: 1 }),
+      { name: "Mine" },
+      undefined,
+    ],
+    [
+      "takes back all that is shown of one it leaves nothing else of",
+      over({ secret: 1 }, { secret: 1, note: "a" }),
+      {},
+      { note: "a" },
+    ],
+  ])("%s, keeping its own reason", (_case, draft, fields, beneath) => {
+    const shown = shownWithBeneath(draft, show);
+    expect(shown?.fields).toEqual(fields);
+    expect(shown?.shared?.fields).toEqual(beneath);
+    expect(shown?.reason).toBe("Fictional reason");
+  });
+
+  it.each([
+    ["it only repeats", over({ secret: 1 }, { secret: 1 })],
+    ["it takes back", over({}, { secret: 1 })],
+  ])("is no draft over one wholly hidden that %s", (_case, draft) => {
+    expect(shownWithBeneath(draft, show)).toBeUndefined();
+  });
+
+  it("gives no reason where its own change holds something hidden", () => {
+    const draft = over({ name: "Mine", secret: 2 }, { secret: 1 });
+    expect(shownWithBeneath(draft, show)?.reason).toBeNull();
+  });
+
+  it("is its maker's own part in the fields it differs in, or whole by another action", () => {
+    const changed = over({ name: "Mine", note: "a" }, { note: "a" });
+    expect(ownPart(changed).fields).toEqual({ name: "Mine" });
+    const removal: Draft = { ...changed, action: "deleted", fields: {} };
+    expect(ownPart(removal)).not.toHaveProperty("shared");
+  });
 });
 
 describe("the action between two versions of a record", () => {

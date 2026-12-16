@@ -4,7 +4,7 @@
 
 import type { Person } from "@fathom/shared";
 import { hiringPlanShown } from "./hires-filled.ts";
-import type { Revealed } from "./next-change.ts";
+import type { NextChange, Revealed } from "./next-change.ts";
 
 // Whether an answer sent anyone's Personal details, planned hires' details beyond their
 // placeholders, planned reorganizations, or planned values, such as a coming Position, each
@@ -15,6 +15,8 @@ export interface PeopleViews {
   reorganizations: boolean;
   plannedValues: boolean;
 }
+
+type Reveals = Pick<NextChange, "revealedDrafted" | "revealedLive">;
 
 // What a People read knows of the views its rows carry for the reader.
 export interface PeopleSight {
@@ -28,14 +30,9 @@ export interface PeopleSight {
   // Whether the reader sees the whole hiring plan.
   wholePlan: boolean;
   hires: ReadonlySet<string>;
-  // What each person's Next change reveals, drafted or live.
-  nexts: ReadonlyMap<
-    string,
-    {
-      revealedDrafted: ReadonlySet<Revealed>;
-      revealedLive: ReadonlySet<Revealed>;
-    }
-  >;
+  // What each person's Next change reveals, drafted or live, and as the submitted draft beneath a
+  // private change makes it.
+  nexts: ReadonlyMap<string, { own: Reveals; beneath?: Reveals | undefined }>;
   // On another day, whether the day itself shows planned reorganizations and planned values.
   onDay?: { reorganizations: boolean; plannedValues: boolean } | undefined;
 }
@@ -65,11 +62,14 @@ export function peopleViewsOf(
   const people = sent.filter(({ id }) => !sight.hires.has(id));
   const hires = sent.filter(({ id }) => sight.hires.has(id));
   const nextReveals = (revealed: Revealed) =>
-    people.some(
-      ({ id }) =>
-        sight.nexts.get(id)?.revealedDrafted.has(revealed) === true ||
-        sight.nexts.get(id)?.revealedLive.has(revealed) === true,
-    );
+    people.some(({ id }) => {
+      const { own, beneath } = sight.nexts.get(id) ?? {};
+      return [own, beneath].some(
+        (next) =>
+          next?.revealedDrafted.has(revealed) === true ||
+          next?.revealedLive.has(revealed) === true,
+      );
+    });
   return {
     personal:
       (people.length > 0 && sight.personalInPeople) ||

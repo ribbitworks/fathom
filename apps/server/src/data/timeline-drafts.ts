@@ -14,7 +14,6 @@ import { inArray } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 import { stableJson, type Transaction } from "./changes.ts";
 import type { Draft } from "./draft-records.ts";
-import { readPersonDrafts } from "./drafts.ts";
 import {
   datedDayFields,
   datedDayFieldsOf,
@@ -28,7 +27,7 @@ import {
 } from "./person-timeline.ts";
 import { seesPersonField } from "./person-tiers.ts";
 import { type TableColumns, valueField } from "./values.ts";
-import { daysSeen, lineSeen, withoutUnseenDays } from "./planned-lines.ts";
+import { lineSeen, readPersonDraftsSeen } from "./planned-lines.ts";
 import { draftedLines, lineFields, text } from "./reporting.ts";
 
 // A draft's mark on a change, as the reader sees the draft.
@@ -256,7 +255,10 @@ export async function draftsOf(
 ): Promise<Map<string, TimelineDraft>> {
   const all =
     read.drafts ??
-    (await readPersonDrafts(reader, [...startOf.keys()], actor.user.id));
+    (await readPersonDraftsSeen(reader, [...startOf.keys()], actor, {
+      startOf: (id) => startOf.get(id),
+      today,
+    }));
   const stored = new Map(
     [...all].filter(
       ([id, draft]) => startOf.has(id) && draft.action === "changed",
@@ -265,7 +267,7 @@ export async function draftsOf(
   // Most people have no draft, and their timeline needs none of the reads that shown drafts take.
   return stored.size === 0
     ? new Map()
-    : shownDrafts(reader, actor, stored, { startOf, today, read });
+    : shownDrafts(reader, actor, stored, read);
 }
 
 // The drafts stored that change a timeline field the reader sees, with the manager and position
@@ -273,24 +275,9 @@ export async function draftsOf(
 async function shownDrafts(
   reader: Transaction,
   actor: Actor,
-  stored: ReadonlyMap<string, Draft>,
-  {
-    startOf,
-    today,
-    read,
-  }: {
-    startOf: ReadonlyMap<string, string | null>;
-    today: string;
-    read: DraftReads;
-  },
+  drafts: ReadonlyMap<string, Draft>,
+  { columns }: DraftReads,
 ): Promise<Map<string, TimelineDraft>> {
-  const drafts = withoutUnseenDays(
-    stored,
-    (id) => startOf.get(id),
-    today,
-    daysSeen(actor),
-  );
-  const { columns } = read;
   const columnFields = new Set(datedDayFieldsOf(columns).flat());
   const shown = new Map(
     [...drafts].flatMap(([id, draft]) => {

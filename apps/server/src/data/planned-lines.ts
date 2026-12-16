@@ -3,9 +3,12 @@
 // Changes of manager planned for a later day, which only those who see future reorganizations are
 // told of. Part of the data access layer.
 
+import type { Reader } from "@fathom/db";
 import { type ClassAccess, seesField } from "@fathom/shared";
+import type { Actor } from "../access.ts";
 import { datedDayFieldsIn } from "./dated-changes.ts";
-import type { Draft, Recorded } from "./draft-records.ts";
+import { type Draft, eachShown, type Recorded } from "./draft-records.ts";
+import { readPersonDrafts } from "./drafts.ts";
 import {
   draftedLine,
   draftedLines,
@@ -51,52 +54,83 @@ export const daysSeen = (access: ClassAccess): DaysSeen => ({
   pastValues: seesField(access, "pastValues"),
 });
 
-// People's drafts without the changes dated to a day the reader doesn't see: a person drafted to be
-// added loses them too, and a change left with nothing goes. A draft losing any loses its rejection's
-// reason too, which may name them. Each person's start, as recorded, tells a planned line from a
-// first one, which is neither.
-export function withoutUnseenDays(
+// A person's draft without the changes dated to a day the reader doesn't see: one drafted to be added
+// loses them too, and a change left with nothing is none. A draft losing any loses its rejection's
+// reason too, which may name them. The person's start, as recorded, tells a planned line from a first
+// one, which is neither.
+export function withoutUnseenDay(
+  draft: Draft,
+  recordedStart: string | null | undefined,
+  today: string,
+  sees: DaysSeen,
+): Draft | undefined {
+  if (draft.action === "deleted") return draft;
+  const start = text(
+    "startDate" in draft.fields || draft.action === "created"
+      ? draft.fields.startDate
+      : recordedStart,
+  );
+  const seenOn = (day: string, later: boolean, earlier: boolean) =>
+    day > today ? later : day < today ? earlier : true;
+  const lineFrom = text(draft.fields.managerFrom);
+  const unseen = new Set<string>([
+    ...(lineFrom !== null &&
+    lineFrom !== start &&
+    !seenOn(lineFrom, sees.futureReorganizations, sees.managerHistory)
+      ? lineFields
+      : []),
+    ...datedDayFieldsIn(draft.fields).flatMap(([field, dayField]) => {
+      // The fields are the dated details' own.
+      // eslint-disable-next-line security/detect-object-injection
+      const day = text(draft.fields[dayField]);
+      return day !== null && !seenOn(day, sees.plannedValues, sees.pastValues)
+        ? [field, dayField]
+        : [];
+    }),
+  ]);
+  if (unseen.size === 0) return draft;
+  const fields = Object.fromEntries(
+    Object.entries(draft.fields).filter(([field]) => !unseen.has(field)),
+  );
+  return draft.action === "changed" && Object.keys(fields).length === 0
+    ? undefined
+    : { ...draft, fields, reason: null };
+}
+
+// The same for people's drafts, each with the published one beneath a private change.
+export const withoutUnseenDays = (
   drafts: ReadonlyMap<string, Draft>,
   startOf: (id: string) => string | null | undefined,
   today: string,
   sees: DaysSeen,
-): Map<string, Draft> {
-  return new Map(
-    [...drafts].flatMap(([id, draft]): [string, Draft][] => {
-      if (draft.action === "deleted") return [[id, draft]];
-      const start = text(
-        "startDate" in draft.fields || draft.action === "created"
-          ? draft.fields.startDate
-          : startOf(id),
-      );
-      const seenOn = (day: string, later: boolean, earlier: boolean) =>
-        day > today ? later : day < today ? earlier : true;
-      const lineFrom = text(draft.fields.managerFrom);
-      const unseen = new Set<string>([
-        ...(lineFrom !== null &&
-        lineFrom !== start &&
-        !seenOn(lineFrom, sees.futureReorganizations, sees.managerHistory)
-          ? lineFields
-          : []),
-        ...datedDayFieldsIn(draft.fields).flatMap(([field, dayField]) => {
-          // The fields are the dated details' own.
-          // eslint-disable-next-line security/detect-object-injection
-          const day = text(draft.fields[dayField]);
-          return day !== null &&
-            !seenOn(day, sees.plannedValues, sees.pastValues)
-            ? [field, dayField]
-            : [];
-        }),
-      ]);
-      if (unseen.size === 0) return [[id, draft]];
-      const fields = Object.fromEntries(
-        Object.entries(draft.fields).filter(([field]) => !unseen.has(field)),
-      );
-      return draft.action === "changed" && Object.keys(fields).length === 0
-        ? []
-        : [[id, { ...draft, fields, reason: null }]];
-    }),
+): Map<string, Draft> =>
+  eachShown(drafts, (id, draft) =>
+    withoutUnseenDay(draft, startOf(id), today, sees),
   );
+
+// People's drafts as a reader is told of them, those given or everyone's. What they aren't told of
+// leaves the submitted draft before their own change is laid over it, so their own keeps its day.
+export async function readPersonDraftsSeen(
+  reader: Reader,
+  ids: readonly string[] | undefined,
+  actor: Actor,
+  {
+    startOf,
+    today,
+    shown = false,
+  }: {
+    startOf: (id: string) => string | null | undefined;
+    today: string;
+    shown?: boolean;
+  },
+): Promise<Map<string, Draft>> {
+  const sees = daysSeen(actor);
+  const read = await readPersonDrafts(reader, ids, actor.user.id, {
+    shown,
+    beneathOwn: (submitted, id) =>
+      withoutUnseenDay(submitted, startOf(id), today, sees),
+  });
+  return withoutUnseenDays(read, startOf, today, sees);
 }
 
 interface DayLine {

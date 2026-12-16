@@ -230,10 +230,7 @@ describe("an owner not yet started", () => {
       (one) => one.id === id,
     )?.draft;
     expect(draft?.editors).toHaveLength(1);
-    expect(draft?.shared).toMatchObject({ changedBy: { ownerId: null } });
-    for (const key of ["madeBy", "madeAs", "madeAt", "editors"]) {
-      expect(draft?.shared).not.toHaveProperty(key);
-    }
+    expect(draft).not.toHaveProperty("shared");
   });
 
   it("can't be approved or rejected by such a role", async () => {

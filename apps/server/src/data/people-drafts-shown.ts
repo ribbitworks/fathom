@@ -6,7 +6,7 @@
 import { fieldOfValue } from "@fathom/db";
 import { comingDayField, comingValueField } from "@fathom/shared";
 import type { Transaction } from "./changes.ts";
-import type { Draft, Recorded } from "./draft-records.ts";
+import { type Draft, eachShown, type Recorded } from "./draft-records.ts";
 import type { Maker } from "./draft-makers.ts";
 import { detailOfField, valueDayField } from "./dated-changes.ts";
 import { plannedAsComing, withComingLine } from "./planned-lines.ts";
@@ -15,13 +15,27 @@ import { valueField } from "./values.ts";
 import { changedTogether } from "./person-fields.ts";
 
 // Each field's editor, with the fields changed together, and Next change credited to whoever changed
-// the day that moved it.
+// the day that moved it, for the draft and the submitted one beneath it.
 export function withLineEditors(
   maker: Maker | undefined,
-  nextBy: string | undefined,
+  nextBy: { own: string | undefined; beneath: string | undefined },
 ): Maker | undefined {
   if (maker === undefined) return undefined;
-  const editors = new Map(maker.fieldEditors);
+  const { fieldEditors, sharedFieldEditors } = maker;
+  return {
+    ...maker,
+    fieldEditors: lineEditors(fieldEditors, nextBy.own),
+    ...(sharedFieldEditors && {
+      sharedFieldEditors: lineEditors(sharedFieldEditors, nextBy.beneath),
+    }),
+  };
+}
+
+function lineEditors(
+  fieldEditors: ReadonlyMap<string, string | null>,
+  nextBy: string | undefined,
+): Map<string, string | null> {
+  const editors = new Map(fieldEditors);
   // A column's value and day, and its coming value and day today, are one change too.
   const columnIds = new Set(
     [...editors.keys()].flatMap(
@@ -47,10 +61,9 @@ export function withLineEditors(
     }
   }
   if (nextBy !== undefined) {
-    // The field is one the draft changes, so it has an editor.
-    editors.set("nextChange", editors.get(nextBy) as string | null);
+    editors.set("nextChange", editors.get(nextBy) ?? null);
   }
-  return { ...maker, fieldEditors: editors };
+  return editors;
 }
 
 // People and their drafts as today shows them to a reader who sees future reorganizations: each
@@ -70,16 +83,11 @@ export async function withComingLines(
         withComingLine(person, linesOf(id), today),
       ]),
     ),
-    drafts: new Map(
-      [...drafts].map(([id, draft]): [string, Draft] => {
-        const person = live.get(id);
-        return [
-          id,
-          person === undefined
-            ? draft
-            : plannedAsComing(draft, person, linesOf(id), today),
-        ];
-      }),
-    ),
+    drafts: eachShown(drafts, (id, draft) => {
+      const person = live.get(id);
+      return person === undefined
+        ? draft
+        : plannedAsComing(draft, person, linesOf(id), today);
+    }),
   };
 }

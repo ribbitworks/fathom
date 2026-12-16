@@ -25,14 +25,12 @@ import { type Actor } from "../access.ts";
 import { type Transaction } from "./changes.ts";
 import { type AddedUse, addedColumnsByList } from "./list-uses.ts";
 import { type Draft, drafted, type Recorded } from "./draft-records.ts";
+import { draftMakers, everything, type Maker } from "./draft-makers.ts";
 import {
-  draftMakers,
   draftStanding,
-  everything,
   fieldsDraftOut,
-  type Maker,
   sharedVersion,
-} from "./draft-makers.ts";
+} from "./draft-standing.ts";
 import { keyNumberOf } from "./record-keys.ts";
 import { tablesMadeWith } from "./lists-made-with.ts";
 import { builtInKey, generalOnlyListIds } from "./list-rules.ts";

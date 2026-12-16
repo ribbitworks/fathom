@@ -26,12 +26,8 @@ import {
   takesBack,
   type Viewer,
 } from "./draft-records.ts";
-import {
-  draftStanding,
-  type Maker,
-  sharedVersion,
-  viewerMarks,
-} from "./draft-makers.ts";
+import { type Maker } from "./draft-makers.ts";
+import { draftStanding, sharedVersion, viewerMarks } from "./draft-standing.ts";
 import { type DraftsRead, readKindsDrafts } from "./drafts.ts";
 import { activityKind } from "./activity-kinds.ts";
 import { allocationKind, allocationProblem } from "./allocation-kinds.ts";
