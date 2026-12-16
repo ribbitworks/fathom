@@ -24,8 +24,8 @@ test("fits a planned hire's box to its words, and rings its name as the app does
   const name = card.getByRole("link", { name: named });
 
   // Then its box is as wide as its words, and its ID keeps room for its slanted last digit
-  const widthOf = (element: { getBoundingClientRect(): { width: number } }) =>
-    element.getBoundingClientRect().width;
+  // Widths before the chart's zoom, which would shrink a difference away.
+  const widthOf = (element: { offsetWidth: number }) => element.offsetWidth;
   const box = card.locator("[class*='_alone_']");
   const words = await box.locator("[class*='_kindWords_']").evaluate(widthOf);
   expect((await box.evaluate(widthOf)) - words).toBeLessThan(16);
