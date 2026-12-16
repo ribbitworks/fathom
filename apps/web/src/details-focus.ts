@@ -5,7 +5,12 @@
 // they close.
 
 import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
-import { focusInViewSoon, focusSoon, wholeInView } from "./focus.ts";
+import {
+  focusInViewSoon,
+  focusSoon,
+  trapFocusesFirst,
+  trapsFirst,
+} from "./focus.ts";
 import { focusRecordCell } from "./grid-row.tsx";
 import { valueStore } from "./value-store.ts";
 
@@ -44,9 +49,6 @@ function takeAsked(recordId: string): string | undefined {
   return wanted.id;
 }
 
-// Marks the element asked for as a narrow screen's focus trap's first, which it focuses as it
-// opens, after focus has been put there.
-const trapsFirst = "data-autofocus";
 const markedAsked = "data-asked-focus";
 
 // Puts focus on the element asked for as a record's details open, or are asked again while open,
@@ -64,16 +66,8 @@ export function useDetailsFocus(recordId: string, titleId: string) {
         marked.removeAttribute(markedAsked);
       }
       const element = document.getElementById(at);
-      element?.setAttribute(trapsFirst, "");
+      trapFocusesFirst(element);
       element?.setAttribute(markedAsked, "");
-      // A narrow screen's focus trap focuses it without scrolling, which can leave it out of view.
-      element?.addEventListener(
-        "focus",
-        () => {
-          wholeInView(element);
-        },
-        { once: true },
-      );
       focusInViewSoon([at, titleId]);
     } else if (
       opened.current !== shown &&

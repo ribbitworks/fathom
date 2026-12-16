@@ -13,7 +13,7 @@ import {
 } from "react";
 import { cellKinds } from "./cell-kinds.tsx";
 import type { Finish } from "./choice-picker.tsx";
-import { focusSoon, selectSoon } from "./focus.ts";
+import { focusSoon, selectSoon, trapFocusesFirst } from "./focus.ts";
 import {
   type FileOpening,
   filePreviews,
@@ -58,15 +58,26 @@ export const editorId = (column: Keyed, scope: ValueScope = "record") =>
 const wordsId = (column: Keyed, scope: ValueScope) =>
   idOf(column, "words", scope);
 
-// Puts focus on a value being entered: one typed into is a field always open, and any other value,
-// such as a flag's checkbox or a choice's button, is reached by its change control.
+// What takes focus for a value being entered: one typed into is a field always open, and any other
+// value, such as a flag's checkbox or a choice's button, is reached by its change control.
+const controlId = (
+  column: Keyed & Pick<Column<never>, "kind">,
+  scope: ValueScope,
+) => (typedInto(column) ? editorId(column, scope) : changeId(column, scope));
+
 export const focusValue = (
   column: Keyed & Pick<Column<never>, "kind">,
   scope: ValueScope,
 ) => {
-  focusSoon(
-    typedInto(column) ? editorId(column, scope) : changeId(column, scope),
-  );
+  focusSoon(controlId(column, scope));
+};
+
+// Has a focus trap opening around a form put focus on the value too, not take it from there.
+export const trapFocusesValue = (
+  column: Keyed & Pick<Column<never>, "kind">,
+  scope: ValueScope,
+) => {
+  trapFocusesFirst(document.getElementById(controlId(column, scope)));
 };
 
 // Puts focus on a form's field as the form opens, or opens as another, since the form's title can't

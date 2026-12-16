@@ -151,7 +151,7 @@ test("the page's own New proposal names a taken name under Name, with focus in i
 test.describe("as the Engineering Operations Manager", () => {
   test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
-  for (const { kind, state, path, required } of [
+  for (const { kind, state, path, required, width, height, role } of [
     {
       kind: "person",
       state: "Hired",
@@ -165,10 +165,16 @@ test.describe("as the Engineering Operations Manager", () => {
       path: "/api/planned-hires",
       required: [/^Change Position$/u],
     },
-  ]) {
-    test(`New ${kind} names an ID taken since the page was read under ID, with focus in it, saving nothing`, async ({
+  ].flatMap((form) => [
+    { ...form, width: 1440, height: 900, role: "region" as const },
+    // Short enough that ID starts below what the form shows.
+    { ...form, width: 760, height: 200, role: "dialog" as const },
+  ])) {
+    test(`New ${kind}, ${String(width)} pixels wide, names an ID taken since the page was read under ID, with focus in it, saving nothing`, async ({
       page,
     }) => {
+      await page.setViewportSize({ width, height });
+
       // Given a new record filled in, whose ID someone has by the time the server reads it
       await page.goto("/people");
       const { employeeId: taken } = await personWhere(page, () => true);
@@ -180,11 +186,11 @@ test.describe("as the Engineering Operations Manager", () => {
       );
       await page.getByRole("button", { name: "New person" }).click();
       await page
-        .getByRole("region", { name: "New person" })
+        .getByRole(role, { name: "New person" })
         .getByRole("button", { name: "Change State" })
         .click();
       await page.getByRole("option", { name: state, exact: true }).click();
-      const form = page.getByRole("region", { name: `New ${kind}` });
+      const form = page.getByRole(role, { name: `New ${kind}` });
       const id = form.getByRole("textbox", { name: "ID", exact: true });
       await form
         .getByRole("textbox", { name: "Name", exact: true })
@@ -203,6 +209,7 @@ test.describe("as the Engineering Operations Manager", () => {
       // Then the form opens again with the server's refusal under ID alone, with focus in it
       const reason = "Someone already has that ID";
       await expect(id).toBeFocused();
+      await expect(id).toBeInViewport({ ratio: 1 });
       await expect(id).toHaveAccessibleDescription(new RegExp(reason));
       await expect(id).toHaveAttribute("aria-invalid", "true");
       await expect(id).toHaveValue(entered);
