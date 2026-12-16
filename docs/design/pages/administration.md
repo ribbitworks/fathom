@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 ---
 
 # Fathom: Administration Pages
@@ -81,7 +81,7 @@ The Administration pages hold accounts, roles, settings, lists, the planning set
   - **Name:** Renamed in the row, as a draft, by those who change configuration; a name another list has is refused. The description changes in Edit list…, a button that opens the Edit list dialog.
   - **Choices:** The count, then the names of the choices offered, with the mark of their drafts before them, as [A summary row](../../standards/ui-conventions/drafts-and-values.md#drafts) sets out.
   - **Used by:** Each column that picks from the list, as its page and name, such as People: Site: a built-in list's own columns and any added to a table, by page, then column. Every role that opens Lists sees them all, since columns are configuration; other readers of lists aren't sent them. Only live columns count.
-  - **A row's menu:** Retire or Restore for a list Fathom doesn't build in, then its draft's items, then Remove list, in the order every table's menu offers them. A list only drafted to be added offers Discard draft… in place of Retire and Remove list, as any new record does, and Edit list offers neither. Fathom refuses retiring or restoring a list or choice that isn't added yet.
+  - **A row's menu:** Retire or Restore for a list Fathom doesn't build in, then its draft's items, then Remove list, in the order every table's menu offers them. A list only drafted to be added offers Discard draft…, or Discard private change until it's submitted, in place of Retire and Remove list, as any new record does, and Edit list offers neither. Fathom refuses retiring or restoring a list or choice that isn't added yet.
 - **Built-in lists:** A "Built in" label, a dimmed line from Fathom saying what the list is for, and no **Retire list** or **Remove list**.
 - **Lists with meanings:** In a [list with meanings](../../product/domain.md#people-terms), each choice shows its meaning, chosen from a menu.
   - The only choice with a given meaning, and the last choice offered in Positions, can't be retired or removed.
@@ -113,7 +113,7 @@ The Administration pages hold accounts, roles, settings, lists, the planning set
 - **Table:** The shared table, read only, with saved views, as [Tables](../../standards/ui-conventions/tables.md#tables) sets out: one row for each built-in detail, each column added to People and each list, with Name, Kind (Built-in detail, Column or List), Class and About, and Key hidden at first after Name. Rows run by Kind, then Name. A role that doesn't read people has no Column rows, and one that doesn't read configuration no List rows.
   - **The bar:** Search, Metrics, Group by and Views. Group by offers Kind, whose headings read Built-in details, Columns and Lists.
   - **Class:** As [A class's mark](../../standards/ui-conventions/drafts-and-values.md#access) sets out.
-  - **About:** Cut to one line, whole in its tip and the details. A built-in detail's names the pages, views and columns that need it, such as "Planned hires' target dates, drafts and history need this class."; a column's says People shows it, and the list it takes its class from, if any, such as "People shows this column, with the class of the Sites list."; a list's names every column that uses it, on any table, as the Lists page's Used by does, such as "People: Site", and is blank when nothing uses it.
+  - **About:** Cut to one line, whole in its tip and the details. A built-in detail's names the pages, views and columns that need it, such as "Planned hires' target dates, drafts and history need this class."; a column's says People shows this column, and the list it takes its class from, if any, such as "People shows this column, with the class of the Sites list."; a list's names every column that uses it, on any table, as the Lists page's Used by does, such as "People: Site", and is blank when nothing uses it.
 - **Export:** As [Exporting](../../standards/ui-conventions/tables.md#exporting) sets out. What holds each class is configuration, General whatever the class, so nothing asks first.
 - **An item's menu:** Its row's ⋯ offers Show details, Copy link for a column or list, then **Change class…**, as [Changing a class](../../standards/ui-conventions/drafts-and-values.md#access) sets out. **Change class…** is turned off, with why under it, for a class the role can't see, and absent on columns that take their list's class.
 - **Details:** A [side panel](../../standards/ui-conventions/pages-and-panels.md#details-panels), read only, with a column's or list's key under its name, and Details, the table's columns. About lists what it names one to a line. Under them, **Change class…** as a button, as in the ⋯, turned off, with its reason under it, where the ⋯'s is, and left out where the ⋯ has none; then a column's or list's details end in Show on People or Show on Lists, opening it there, for a role that opens that page. Its ⋯ holds the row's menu less Show details.
