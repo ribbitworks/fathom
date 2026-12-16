@@ -59,7 +59,7 @@ import { readLiveTeams, readTeamDrafts } from "./feature-team-reads.ts";
 import { seesLinksTo } from "./column-types.ts";
 import { readToday } from "./settings.ts";
 import { type Transaction } from "./changes.ts";
-import { chunksByKind, openChangeSets } from "./draft-makers.ts";
+import { chunksByKind, openChangeSets, stillHeld } from "./draft-makers.ts";
 import { madeInOrder } from "./history-order.ts";
 import { readFills } from "./fills.ts";
 import {
@@ -394,8 +394,8 @@ export async function removeRows(
 const notOwn =
   "A change here was already submitted or discarded. Refresh to see the latest.";
 
-// The user's changes to drafts in their open change sets, each with its change set and the role it
-// was made as.
+// The user's changes to drafts they would submit, each with its change set and the role it was made
+// as.
 export const openDraftChanges = (reader: Reader, userId: string) =>
   reader
     .select({
@@ -406,7 +406,9 @@ export const openDraftChanges = (reader: Reader, userId: string) =>
     })
     .from(changes)
     .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
-    .where(and(openChangeSets(userId), eq(changes.draft, true)))
+    .where(
+      and(openChangeSets(userId), eq(changes.draft, true), stillHeld(userId)),
+    )
     .orderBy(...madeInOrder);
 
 export type OpenDraftChange = Awaited<

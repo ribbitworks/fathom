@@ -20,11 +20,11 @@ import {
   type UnpublishedPublish,
   type UnpublishedPublished,
 } from "@fathom/shared";
-import { and, desc, eq, notExists, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { type Actor } from "../access.ts";
 import { type Change, type Transaction } from "./changes.ts";
 import { wantsNoDraft } from "./draft-records.ts";
-import { openChangeSets } from "./draft-makers.ts";
+import { openChangeSets, stillHeld } from "./draft-makers.ts";
 import { latestFirst } from "./history-order.ts";
 import { lockDrafts } from "./drafts.ts";
 import { carryDated } from "./feature-team-later.ts";
@@ -57,6 +57,7 @@ import {
 import { withoutRemovedColumns } from "./private-removed-columns.ts";
 import { heldKeys, readHolds } from "./draft-holds.ts";
 import { refuseColumnsPastCap } from "./column-checks.ts";
+import { markPublished, partSubmitted } from "./submitted-sets.ts";
 
 // The user's unpublished changes, newest first: by the last change made to each record.
 export async function readUnpublished(
@@ -79,7 +80,13 @@ export async function readUnpublished(
         })
         .from(changes)
         .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
-        .where(and(openChangeSets(userId), eq(changes.draft, true)))
+        .where(
+          and(
+            openChangeSets(userId),
+            eq(changes.draft, true),
+            stillHeld(userId),
+          ),
+        )
         .orderBy(changes.recordType, changes.recordId, ...latestFirst)
         .as("last");
       const latest = await transaction
@@ -134,7 +141,7 @@ export async function readUnpublished(
 export const stillPrivateIn = (
   reader: Reader,
   userId: string,
-  changeSetId: string | typeof changeSets.id,
+  changeSetId: string,
 ) =>
   reader
     .select({
@@ -151,11 +158,6 @@ export const stillPrivateIn = (
       ),
     )
     .where(and(eq(changes.changeSetId, changeSetId), eq(changes.draft, true)));
-
-// The user's open change sets with no change to a draft they still have unpublished changes to, so
-// a change set saved with changes to several records is published once all of them are.
-const noneStillUnpublished = (reader: Reader, userId: string) =>
-  notExists(stillPrivateIn(reader, userId, changeSets.id));
 
 // Those of the changes going that the actor's role may publish and no other account's waiting draft
 // holds, with every change each needs, how many are left for a role that may, and how many wait for
@@ -295,14 +297,9 @@ export async function publishUnpublished(
         });
     }
     await refuseColumnsPastCap(transaction, kept.rows);
+    const parted = await partSubmitted(transaction, actor, rows, kept);
     await removeRows(transaction, userId, rows);
-    // In a subselect, clock_timestamp() is read once, so every set published together has one time.
-    await transaction
-      .update(changeSets)
-      .set({ private: false, publishedAt: sql`(SELECT clock_timestamp())` })
-      .where(
-        and(openChangeSets(userId), noneStillUnpublished(transaction, userId)),
-      );
+    await markPublished(transaction, parted);
     await removeEmptyOrders(transaction, undefined);
     // Publishing the discard of a draft that added a record leaves it gone.
     await discardPrivateOfGone(transaction, actor.dataClasses, privateBefore);

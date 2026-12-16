@@ -6,7 +6,7 @@
 import { changes, changeSets, inChunks, type Reader, users } from "@fathom/db";
 import { and, eq, gt, inArray, max } from "drizzle-orm";
 import { wantsNoDraft } from "./draft-records.ts";
-import { openChangeSets } from "./draft-makers.ts";
+import { openChangeSets, stillHeld } from "./draft-makers.ts";
 import { madeInOrder, whenPublished } from "./history-order.ts";
 import { type LiveSince } from "./private-conflicts.ts";
 import { changeKey } from "./unpublished-uses.ts";
@@ -43,6 +43,7 @@ export async function beganAt(
       .where(
         and(
           openChangeSets(userId),
+          stillHeld(userId),
           eq(changes.action, "deleted"),
           inArray(changes.recordId, chunk),
         ),

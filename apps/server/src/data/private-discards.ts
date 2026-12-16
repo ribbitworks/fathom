@@ -27,7 +27,7 @@ import { withdraw } from "./private-withdrawals.ts";
 // changes it discarded. Discarding them all ends every change set they were saved in, so none is
 // ever published. Discarding some is recorded as discarding each record's draft is: a discard where
 // no published draft is left, which no longer credits who changed it, and an edit back to the
-// published draft otherwise, both published with the user's next changes.
+// published draft otherwise. Neither is published, as nothing of it is left to submit.
 export async function discardUnpublished(
   database: Database,
   actor: Actor,

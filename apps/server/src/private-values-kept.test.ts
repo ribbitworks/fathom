@@ -1,24 +1,34 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Integration tests that a private value taken back without being submitted never reaches anyone
-// else through the change history, however it was taken back, against a PostgreSQL server.
+// else through the change history, however it was taken back, and leaves nobody else thinking its
+// maker changed anything, against a PostgreSQL server.
 
+import { draftsAskedOf } from "@fathom/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { unique } from "./test-app.ts";
+import { addingOne, testPosition, unique } from "./test-app.ts";
 import {
   alice,
   approver,
   bob,
+  changesOf,
   closeUnpublishedTests,
   decide,
   discard,
+  draftPeople,
   history,
+  keepingSide,
   livePeople,
   personOf,
   publish,
+  reader,
   saved,
+  send,
   startUnpublishedTests,
   undo,
+  unpublished,
+  user,
+  type User,
 } from "./test-unpublished.ts";
 
 beforeAll(startUnpublishedTests);
@@ -32,14 +42,17 @@ const privateDay = () => {
   return `2019-03-${String(days).padStart(2, "0")}`;
 };
 
-const shows = async (who: typeof alice, value: string) =>
+const shows = async (who: User, value: string) =>
   JSON.stringify(await history(who)).includes(value);
 
-const change = (who: typeof alice, id: string, values: object) =>
+const change = (who: User, id: string, values: object) =>
   saved(who, "PATCH", `/api/people/${id}`, values);
 
-const rename = (who: typeof alice, id: string) =>
-  change(who, id, { preferredName: unique("Fictional Renamed") });
+const rename = async (who: User, id: string) => {
+  const name = unique("Fictional Renamed");
+  await change(who, id, { preferredName: name });
+  return name;
+};
 
 describe("a private value taken back without being submitted", () => {
   it("stays private as the submitted draft under it is discarded, and as that is undone", async () => {
@@ -60,6 +73,9 @@ describe("a private value taken back without being submitted", () => {
       .soft((await personOf(approver, id))?.draft?.editors)
       .toEqual([bob.name]);
     expect.soft(await shows(alice, day), "own").toBe(true);
+
+    await publish(alice);
+    expect.soft(await shows(approver, day), "once submitted").toBe(true);
   });
 
   it("stays private once discarded alone, as another record is submitted", async () => {
@@ -112,14 +128,113 @@ describe("a private value taken back without being submitted", () => {
     expect(await shows(approver, day)).toBe(false);
   });
 
-  it("stays private once changed again, as the same record is submitted", async () => {
+  it("stays private once given up for someone else's, as the rest is submitted", async () => {
+    const [id] = (await livePeople(1)) as [string];
+    const day = privateDay();
+    await change(alice, id, { startDate: day });
+    await change(bob, id, { startDate: "2020-01-15" });
+    await publish(bob);
+    expect((await decide("approval", { people: [id] })).statusCode).toBe(200);
+    const name = await rename(alice, id);
+    await keepingSide(alice, "theirs");
+    expect.soft(await shows(approver, name)).toBe(true);
+    expect(await shows(approver, day)).toBe(false);
+  });
+
+  it("stays private though saved with a value submitted, its maker seeing each step once", async () => {
+    const [id] = (await livePeople(1)) as [string];
+    const day = privateDay();
+    const name = unique("Fictional Renamed");
+    const before = (await history(alice)).length;
+    const { changeSetId } = await change(alice, id, {
+      startDate: day,
+      preferredName: name,
+    });
+    await change(alice, id, { startDate: null });
+    await publish(alice);
+
+    expect.soft(await shows(approver, name)).toBe(true);
+    expect.soft(await shows(approver, day)).toBe(false);
+    // The name submitted, the day given and the day set back.
+    const own = (await history(alice)).slice(
+      0,
+      (await history(alice)).length - before,
+    );
+    expect(own).toHaveLength(3);
+    expect(JSON.stringify(own)).toContain(day);
+    // The change set it was saved in is replaced, so can't be undone.
+    expect((await undo(alice, String(changeSetId))).statusCode).toBe(404);
+  });
+
+  // Others still see a value changed to another before it was submitted, until #1305.
+  it("shows once changed to another value and submitted", async () => {
     const [id] = (await livePeople(1)) as [string];
     const day = privateDay();
     await change(alice, id, { startDate: day });
     await change(alice, id, { startDate: "2020-01-15" });
     await publish(alice);
-    expect(await shows(approver, day)).toBe(false);
+    expect(await shows(approver, day)).toBe(true);
   });
+
+  it("stays out of the access history, which names only the person", async () => {
+    const administrator = await user("administrator");
+    const [id, another] = (await livePeople(2)) as [string, string];
+    const day = privateDay();
+    await change(alice, id, { startDate: day });
+    await discard(alice, { people: [id] });
+    await rename(alice, another);
+    await publish(alice);
+    const response = await send(administrator, "GET", "/api/access-history");
+    expect(response.statusCode).toBe(200);
+    expect(response.body).not.toContain(day);
+  });
+
+  it.each([
+    [
+      "person",
+      "/api/people",
+      (name: string) => ({
+        people: [
+          {
+            preferredName: name,
+            employeeId: unique("E"),
+            positionId: testPosition,
+          },
+        ],
+      }),
+    ],
+    [
+      "planned hire",
+      "/api/planned-hires",
+      (name: string) => ({
+        hires: [{ name, positionId: testPosition }],
+      }),
+    ],
+    ["feature team", "/api/feature-teams", (name: string) => ({ name })],
+    ["list", "/api/lists", (name: string) => ({ name })],
+    [
+      "column",
+      "/api/people/columns",
+      (name: string) => ({ name, type: "text", visibility: "general" }),
+    ],
+    ["customer", "/api/customers", (name: string) => addingOne({ name })],
+  ])(
+    "stays private for a %s added, then discarded, as another record is submitted",
+    async (_, url, body) => {
+      const maker = await user("engineering-director");
+      const [another] = (await livePeople(1)) as [string];
+      const name = unique("Fictional Withheld");
+      await saved(maker, "POST", url, body(name));
+      const keys = (await changesOf(maker)).map(({ key }) => key);
+      expect(await discard(maker, draftsAskedOf(keys))).toBe(1);
+      await rename(maker, another);
+      await publish(maker);
+      expect.soft(await shows(maker, name), "own").toBe(true);
+      for (const other of [approver, reader]) {
+        expect(await shows(other, name)).toBe(false);
+      }
+    },
+  );
 
   it.each(["approval", "rejection"] as const)(
     "stays private through the %s of the draft under it",
@@ -140,4 +255,63 @@ describe("a private value taken back without being submitted", () => {
       expect.soft(await shows(approver, day), "after submit").toBe(false);
     },
   );
+});
+
+describe("the maker of a change taken back without being submitted", () => {
+  it("isn't listed as changing the draft, and may approve it", async () => {
+    const checker = await user([
+      "people:edit",
+      "people:view",
+      "people:approve",
+      "personal:view",
+      "personal:edit",
+    ]);
+    const [id, another] = (await livePeople(2)) as [string, string];
+    await rename(bob, id);
+    await publish(bob);
+    await change(checker, id, { startDate: privateDay() });
+    await change(checker, id, { startDate: null });
+    await rename(checker, another);
+    await publish(checker);
+
+    expect((await personOf(alice, id))?.draft?.editors).toEqual([bob.name]);
+    const approved = await send(checker, "POST", "/api/drafts/approval", {
+      people: [id],
+    });
+    expect(approved.statusCode, approved.body).toBe(200);
+  });
+
+  it("isn't named for a field someone else has changed since", async () => {
+    const [id] = (await livePeople(1)) as [string];
+    await change(alice, id, { startDate: privateDay() });
+    await discard(alice, { people: [id] });
+    await change(bob, id, { startDate: "2020-01-15" });
+    await publish(bob);
+    await rename(alice, id);
+    expect((await personOf(alice, id))?.draft?.changedBy?.startDate).toBe(
+      bob.name,
+    );
+    await discard(alice);
+  });
+
+  it("submits a later change to one record without those once saved with it", async () => {
+    const ben = await user(["people:edit", "people:view"]);
+    const ids = await draftPeople(ben, [
+      unique("Fictional Kai"),
+      unique("Fictional Mo"),
+    ]);
+    const [kai, mo] = ids as [string, string];
+    const added = String((await history(ben))[0]?.id);
+    await publish(ben);
+    expect((await undo(ben, added)).statusCode).toBe(200);
+    await discard(ben, { people: [kai, mo] });
+    await rename(ben, kai);
+    const name = await rename(ben, mo);
+
+    expect(await publish(ben, { people: [kai] })).toBe(1);
+
+    expect((await unpublished(ben)).map(({ subject }) => subject)).toEqual([
+      name,
+    ]);
+  });
 });

@@ -143,7 +143,7 @@ describe("the copy of a split change set", () => {
     );
   });
 
-  it("starts the draft's history again where its original did, once published", async () => {
+  it("never starts the draft's history again, as it is taken back", async () => {
     // Given Ben's discard of Kai and Mo, an approver's published change to Kai after it, Mo gone, and
     // Ben's next publish
     const ben = await user([...editing]);
@@ -170,7 +170,7 @@ describe("the copy of a split change set", () => {
     );
   });
 
-  it("leaves others naming the record by changes made after its original", async () => {
+  it("leaves its maker naming the record by changes made after its original", async () => {
     // Given Ben's discard of Kai and Mo, an approver's published rename of Kai after it, Mo gone, and
     // Ben's next publish
     const ben = await user([...editing]);
@@ -185,8 +185,8 @@ describe("the copy of a split change set", () => {
     await rename(ben, lee);
     await publish(ben);
 
-    // When Alice reads Ben's changes
-    const named = (await madeBy(alice, ben)).flatMap(namesOf);
+    // When Ben reads his changes
+    const named = (await madeBy(ben, ben)).flatMap(namesOf);
 
     // Then Kai is named by the approver's rename
     expect(named).toContain(renamed);
@@ -214,7 +214,7 @@ describe("the copy of a split change set", () => {
 });
 
 describe("a split change set", () => {
-  it("is parted when an approval takes a record away, showing others only the rest", async () => {
+  it("is parted when an approval takes a record away, showing others neither part where both were taken back", async () => {
     // Given Ben's discard of Kai and Mo, and Mo's removal approved
     const ben = await user([...editing]);
     const {
@@ -228,14 +228,14 @@ describe("a split change set", () => {
     await rename(ben, lee);
     await publish(ben);
 
-    // Then others see his discard of Kai, and nothing of Mo
+    // Then others see nothing of either, and Ben sees both
     for (const other of [alice, approver]) {
       const seen = await madeBy(other, ben);
-      expect(
-        seen.filter(({ kind }) => kind === "discard").map(namesOf),
-      ).toEqual([[await nameOf(kai)]]);
-      expect(seen.flatMap(namesOf)).not.toContain(names.get(mo));
+      expect(seen.flatMap(namesOf)).toEqual([await nameOf(lee)]);
     }
+    expect((await madeBy(ben, ben)).flatMap(namesOf)).toEqual(
+      expect.arrayContaining([names.get(kai), names.get(mo)]),
+    );
   });
 
   it("parted twice, shows others only what stays, and its maker each part", async () => {
