@@ -10,7 +10,7 @@ As an Engineering Manager, you staff the work: what the features will take, and 
 - **Staffed:** a planned or in-progress feature or activity is staffed once someone is allocated to it.
 - **Drafts:** your changes are drafts. Nobody else sees them until you submit them from **Private** in the top bar. A Project Manager or the Engineering Director approves your changes to teams and allocations.
 
-## Estimate the Features
+## Estimate Features
 
 ### Give an Estimate
 
@@ -21,11 +21,11 @@ As an Engineering Manager, you staff the work: what the features will take, and 
 
 See [Features](features.md#give-an-estimate).
 
-### See What Each Cycle Holds
+### See Features by Cycle or Release
 
-Select **Group by**, then **Cycle**. Each cycle's features show under its heading, and **Later** holds those that target no cycle yet. See [Features](features.md#group-the-table).
+Select **Group by**, then **Cycle** or **Release**. Each one's features show under its heading, and under **Cycle**, **Later** holds those that target no cycle yet. See [Features](features.md#group-the-table).
 
-### Find Features Not Staffed
+### Find Unstaffed Features
 
 1. Open the **Staffed** column's menu, and select **Filter…**.
 1. Pick **No**. These are the planned or in-progress features nobody is allocated to.
@@ -36,7 +36,7 @@ Select **Group by**, then **Cycle**. Each cycle's features show under its headin
 
 See [Features](features.md#give-a-feature-to-a-team).
 
-## Staff the Feature Teams
+## Staff Feature Teams
 
 Once you've made your changes, submit them from **Private** in the top bar.
 
@@ -58,25 +58,25 @@ To take someone off a team, end their allocations to its work. See [Capacity](ca
 
 **Members** has no pencil: its people are those allocated to the team's work. See [Org chart](org-chart.md#change-a-feature-team).
 
-## Check Who Is Over or Under Allocated
+## Check Allocations
 
 ### Group by Feature Team
 
 On **Capacity**, choose **People**, then select **Group by** and **Feature team**. Each team ends with a total row. See [Capacity](capacity.md#group-the-rows).
 
-### Show Only Who Is Over or Under
+### Show Over and Under
 
 Select **Views**, then **Over** or **Under**, or both. They keep the people who are **Over**, or **Under** or **Not allocated**, in the current month or a later one.
 
 To give someone more work, or change their shares, select their cell in the month it starts and press Enter, then type the work's name in the empty line. To change or end work over a set of months, select its name in the cell, then **Change** or **End**. When you're done, submit your changes from **Private** in the top bar. See [Capacity](capacity.md#change-a-months-allocations).
 
-## Look at the Teams
+## Look at Teams
 
 ### Find a Person or Team
 
 On the **Org chart**, type part of a person's or team's name in **Search**, and choose them. See [Org chart](org-chart.md#find-a-person-or-team).
 
-### Show One Team Alone
+### Show One Team
 
 1. On the manager's card, select **Show only this team**: the small org chart button at the card's top right.
 1. To see everyone again, select **Show everyone**.

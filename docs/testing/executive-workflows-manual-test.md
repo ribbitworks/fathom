@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-an-executive.md", "docs/product/roles.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 ---
 
 # Manual Test: Executive Workflows
@@ -64,11 +64,11 @@ Run the test cases in order, in about 20 minutes. Start with Start Fathom, then 
   - **Expected:** It reads "Acting as Executive".
   - **Notes:**
 
-- [ ] `B76D` Select **See What's Planned**, under **Plan**.
-  - **Expected:** Its tasks show under it, among them **See When Each Release Ships**, with a **Releases** link beside it.
+- [ ] `B76D` Select **See the Plan**, under **Plan**.
+  - **Expected:** Its tasks show under it, among them **See Release Dates**, with a **Releases** link beside it.
   - **Notes:**
 
-- [ ] `B1CD` Select the **Releases** link beside **See When Each Release Ships**.
+- [ ] `B1CD` Select the **Releases** link beside **See Release Dates**.
   - **Expected:**
     - The **Releases** page opens on its **Releases** tab.
     - The table under the timeline has a **Ships on** column, with a day in each row.

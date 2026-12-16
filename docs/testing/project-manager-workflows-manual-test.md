@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-project-manager.md", "docs/product/roles.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 ---
 
 # Manual Test: Project Manager Workflows
@@ -55,7 +55,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Expected:** The **Overview** page opens, reading "Acting as Project Manager".
   - **Notes:**
 
-- [ ] `704A` Select the **Projects** link beside **Keep Projects and Proposals Current**.
+- [ ] `704A` Select the **Projects** link beside **Update Projects and Proposals**.
   - **Expected:**
     - The **Projects** page opens.
     - The **Projects** tab is chosen.

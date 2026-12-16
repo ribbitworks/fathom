@@ -11,7 +11,7 @@ As a Project Manager, you see projects through to delivery: their milestones, th
 - **Cycles and releases:** a feature targets a cycle, a planning period such as a quarter. A release ships the features that target its cycles.
 - **Drafts:** your changes are drafts. Nobody else sees them until you submit them from **Private** in the top bar.
 
-## Keep Projects and Proposals Current
+## Update Projects and Proposals
 
 Once you've made your changes, submit them from **Private** in the top bar.
 
@@ -48,11 +48,11 @@ As a proposal is won, lost or withdrawn, choose its new **Status** on the **Prop
 
 You can fill its cells straight away. To add one to **Projects**, **Customers** or **Milestones**, start from its tab instead. See [Projects](projects.md#add-a-column).
 
-## Tie Features to Projects and Proposals
+## Scope Projects and Proposals
 
 Once you've made your changes, submit them from **Private** in the top bar.
 
-### Choose the Features a Project Needs
+### Choose a Project's Features
 
 1. On **Projects**, select the project's or proposal's **Features** cell, and press Enter.
 1. Pick each feature it needs.
@@ -60,15 +60,15 @@ Once you've made your changes, submit them from **Private** in the top bar.
 
 See [Projects](projects.md#choose-the-features-a-project-needs).
 
-### Read the Scope History
+### Read Scope History
 
 Open the project's details. **Scope history**, at the end, lists each feature added or removed, and when, newest first. See [Projects](projects.md#see-how-a-projects-or-proposals-scope-changed).
 
-### See Where Each Feature Stands
+### See a Project's Feature Statuses
 
 Select **Show on Features** in the project's **⋯** menu. **Features** opens, showing only the features it needs, with their status and target cycle. See [Projects](projects.md#go-from-a-project-to-its-milestones-features-or-activities).
 
-## Plan the Features
+## Plan Features
 
 Once you've made your changes, submit them from **Private** in the top bar.
 
@@ -90,11 +90,11 @@ You can fill its cells straight away. See [Features](features.md#add-a-column).
 
 You can fill its cells straight away. See [Activities](activities.md#add-a-column).
 
-## Move Work When Dates Change
+## Move Work
 
 Once you've made your changes, submit them from **Private** in the top bar.
 
-### Move a Feature to Another Cycle
+### Move a Feature
 
 On **Features**, choose the new cycle in the feature's **Target cycle**. **Release** then names the release that covers it. See [Features](features.md#plan-when-a-feature-ships).
 
@@ -107,7 +107,7 @@ On **Features**, choose the new cycle in the feature's **Target cycle**. **Relea
 
 See [Projects](projects.md#add-a-milestone-to-a-project).
 
-## Ship Features in Releases
+## Plan Releases
 
 Once you've made your changes, submit them from **Private** in the top bar.
 
@@ -122,7 +122,7 @@ Once you've made your changes, submit them from **Private** in the top bar.
 
 See [Releases](releases.md#make-a-release).
 
-### Write What a Release Ships
+### Write a Release's Note
 
 1. Select the **⋯** at the end of the release's row.
 1. Select **Add note…**.
@@ -131,17 +131,17 @@ See [Releases](releases.md#make-a-release).
 
 See [Releases](releases.md#write-a-releases-note).
 
-### See What a Release Holds
+### See a Release's Features
 
 Open the release. Its **Features** row lists the features that target its cycles, and **Show on Features** opens them on **Features**. See [Releases](releases.md#follow-a-record-to-another).
 
 ## See Who Works on What
 
-### See Who Is on Each Feature Team
+### See Each Team's People
 
 On **Capacity**, choose **Features**, then select **Group by** and **Feature team**. Each team's heading names its lead and how many people are on its work this month, and each feature's cells name the people on it, month by month. See [Capacity](capacity.md#in-features).
 
-### See What Each Person Works On
+### See Each Person's Work
 
 On **Capacity**, choose **People**. Each month shows the features and activities each person works on, and how much of their month each takes. See [Capacity](capacity.md#in-people).
 
@@ -153,7 +153,7 @@ On **Capacity**, choose **People**, then select **Group by** and **Feature team*
 
 You approve or reject drafts in every area your role approves, such as projects, features, releases, allocations and people. Drafts you changed yourself stay waiting for another approver.
 
-### Approve on the Drafts Page
+### Approve Chosen Drafts
 
 1. Select the **Drafts** page, under **History**, then **To decide**.
 1. Tick each draft you want to approve.
@@ -163,14 +163,14 @@ You approve or reject drafts in every area your role approves, such as projects,
 
 See [Drafts page](drafts-page.md#approve-drafts).
 
-### Check What a Draft Holds
+### Check a Draft
 
 1. Point at the draft's row.
 1. Select the details button: the small box at the right of its **Record** cell.
 
 The details show what the draft changes, and the other drafts that approving or rejecting it takes along. See [Drafts page](drafts-page.md#see-a-drafts-details).
 
-### Reject a Draft With a Reason
+### Reject a Draft
 
 1. On **To decide**, tick each draft you want to reject.
 1. Select **Reject…** at the right of the page's heading.

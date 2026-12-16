@@ -9,7 +9,7 @@ As a Workforce Administrator, you keep Fathom's records: its people and planned 
 - **Feature teams:** a feature team is a group that works on features together, whoever its members report to.
 - **Lists:** a list holds the choices a column offers, such as each site's name, so everyone's values are spelled the same way.
 
-## Keep People Current
+## Update People
 
 ### Add a New Starter
 
@@ -22,7 +22,7 @@ As a Workforce Administrator, you keep Fathom's records: its people and planned 
 
 To add several at once, paste them in from a spreadsheet. See [People](people.md#add-a-person-or-a-planned-hire).
 
-### Record Someone Leaving
+### Record a Departure
 
 1. On **People**, type the day they leave in the person's **End** cell. Don't remove them, so their row stays.
 1. Select **Private** in the top bar.
@@ -31,7 +31,7 @@ To add several at once, paste them in from a spreadsheet. See [People](people.md
 
 Once that day has passed, they show as having left. See [People](people.md#remove-a-person-or-planned-hire).
 
-### Give Someone a New Manager
+### Change Someone's Manager
 
 1. If the new manager hasn't managed before, tick their **Has reports** on **People**.
 1. Select **Private** in the top bar.
@@ -45,7 +45,7 @@ Once that day has passed, they show as having left. See [People](people.md#remov
 
 See [People](people.md#give-someone-a-new-manager).
 
-## Plan the Hiring
+## Plan Hiring
 
 A planned hire goes through three rounds, each submitted and approved before the next.
 
@@ -80,9 +80,9 @@ See [People](people.md#change-a-person).
 
 Once the fill is approved, the hire's allocations move to the person, and with them its feature teams. The teams it leads move too: the form lists them under **Leads**. See [People](people.md#fill-a-planned-hire).
 
-## Staff the Feature Teams
+## Staff Feature Teams
 
-### Check Who Is on a Team
+### Check a Team's Members
 
 Someone is on a team in each month they're allocated to one of its features or activities, so an Engineering Manager or the Engineering Director moves them by changing their allocations. To check the move:
 
@@ -103,11 +103,11 @@ Then submit your changes from **Private** in the top bar.
 
 See [Org chart](org-chart.md#change-a-feature-team).
 
-## Set Up the Choices People Pick From
+## Set Up Lists
 
 Every change to a list is a draft, which goes live once someone whose role approves configuration approves it. A new list made with **New list** in a column's dialog on any table but **People**, and any change to it before it's approved, is approved by whoever approves that column instead.
 
-### Add Choices to a List
+### Add Choices
 
 1. On **Lists**, point at the list's row, and select the details button: the small box at the right of its **Name** cell. Its choices open beside the table.
 1. In the empty row at the end, type the choice's **Name**, and press Enter.
@@ -117,7 +117,7 @@ Every change to a list is a draft, which goes live once someone whose role appro
 
 To add many at once, paste one choice per line. See [Lists](lists.md#add-choices).
 
-### Rename the Statuses Fathom Starts With
+### Rename Statuses
 
 **Statuses**, **Proposal statuses** and **Hiring states** are built-in lists. You can rename their choices to the words your organization uses. In **Statuses** and **Hiring states**, each choice also has a meaning Fathom acts on, which stays the same when you rename it.
 
@@ -130,7 +130,7 @@ To add many at once, paste one choice per line. See [Lists](lists.md#add-choices
 
 See [Lists](lists.md#change-a-choice).
 
-### Retire a Choice No Longer Used
+### Retire a Choice
 
 1. In the list's panel, open the choice's **⋯** menu.
 1. Select **Retire**.
@@ -140,7 +140,7 @@ See [Lists](lists.md#change-a-choice).
 
 The choice stays on the records that hold it, but columns no longer offer it. See [Lists](lists.md#retire-or-remove-a-choice).
 
-### Make a New List
+### Make a List
 
 1. On **Lists**, select **New list**.
 1. Type the list's **Name**.
@@ -153,7 +153,7 @@ The choice stays on the records that hold it, but columns no longer offer it. Se
 
 To use it on **People**, add a column that picks from it. See [Lists](lists.md#make-a-list).
 
-## Set the Working Time and Cycles
+## Set Working Time and Cycles
 
 ### Set Hours and Working Days
 
@@ -166,7 +166,7 @@ To use it on **People**, add a column that picks from it. See [Lists](lists.md#m
 
 Once it's approved, estimates on **Features** read differently in person-days, weeks and months. To choose which days are working days, select the value of **Working days**, and tick them. See [Planning settings](planning-settings.md#change-a-setting).
 
-### Add a Schedule and Its Cycles
+### Add a Schedule
 
 A schedule is a repeating set of cycles, such as one product line's quarters.
 
@@ -183,11 +183,11 @@ A schedule is a repeating set of cycles, such as one product line's quarters.
 
 See [Releases](releases.md#add-a-schedule).
 
-## Choose Who Sees Personal and Confidential Data
+## Set Data Classes
 
 A change of class takes effect straight away, with no draft and no **Undo**. It's recorded in the access history.
 
-### See What Each Class Holds
+### See Data Classes
 
 1. Select the **Data classes** page, under **Administration**.
 1. Read each row's class, and its **About**, which says where the data shows.

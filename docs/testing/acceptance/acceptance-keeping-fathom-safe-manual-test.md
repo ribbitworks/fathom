@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["deploy/**", "packages/db/migrations/**", "apps/server/src/**", "apps/web/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/operations/backing-up-fathom.md", "docs/testing/acceptance/acceptance-installing-fathom-manual-test.md", "docs/testing/acceptance/acceptance-reading-the-plan-manual-test.md", "docs/help/working-as-an-administrator.md", "docs/help/access-history.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 ---
 
 # Manual Test: Acceptance, Keeping Fathom Safe
@@ -13,7 +13,7 @@ last_updated: "2026-12-14"
 
 Verifies that the Administrator keeps Fathom safe at the end of the run:
 
-- The Administrator finds in the access history each account's first sign-in of the whole run, as [Working as an Administrator](../../help/working-as-an-administrator.md#check-the-access-history) describes.
+- The Administrator finds in the access history each account's first sign-in of the whole run, as [Working as an Administrator](../../help/working-as-an-administrator.md#check-access-history) describes.
 - Fathom's database is backed up with age, tested, restored onto a new installation, and found there with its accounts and access history, by following [Backing Up Fathom](../../operations/backing-up-fathom.md).
 
 It is the last acceptance test. Folders on the machine stand in for the key holder's machine and the storage off the host.

@@ -10,7 +10,7 @@ As a Feature Lead, you lead a feature team: a group that works on features toget
 - **Two roles:** if your account holds another role too, you act as one at a time. Choose which from your account menu; it changes what you can do straight away. The change history names the role each change was made as.
 - **Estimates:** an estimate is how much work a feature needs, in a unit such as person-days. It goes in the feature's **Effort**.
 
-## Keep the Team's Features Current
+## Update the Team's Features
 
 Your team's features are those whose **Feature team** names your team. To give a feature to your team, choose the team in its **Feature team**. See [Features](features.md#give-a-feature-to-a-team).
 
@@ -50,16 +50,16 @@ Once the feature has an **Effort** and a **Target cycle**, its **Team size** sho
 
 See [Features](features.md#write-a-note).
 
-## See What's Planned
+## See the Plan
 
-### See What Each Cycle or Release Holds
+### See Features by Cycle or Release
 
 1. On **Features**, select **Group by**.
 1. Choose **Cycle** or **Release**. The features show under a heading for each.
 
 See [Features](features.md#group-the-table).
 
-### See Features as a Board
+### See the Board
 
 1. Choose **Board** beside the **Features** heading. Each feature has a card in the month it's needed by.
 1. To see a schedule's cycles instead, select **Columns**, and choose the schedule under **A schedule's cycles**.
@@ -67,7 +67,7 @@ See [Features](features.md#group-the-table).
 
 See [Features](features.md#see-features-as-a-board).
 
-## Staff the Feature Teams
+## Staff Feature Teams
 
 ### Change a Team's Lead
 
@@ -83,7 +83,7 @@ See [Features](features.md#see-features-as-a-board).
 
 ## See Who Works on What
 
-### See Who Is on Each Feature Team
+### See Each Team's People
 
 1. Open **Capacity**.
 1. Choose **Features**.

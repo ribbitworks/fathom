@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-workforce-administrator.md", "docs/product/roles.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 ---
 
 # Manual Test: Workforce Administrator Workflows
@@ -55,7 +55,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Expected:** It reads "Acting as Workforce Administrator".
   - **Notes:**
 
-- [ ] `A92A` Select the **People** link beside **Plan the Hiring**, under **People**.
+- [ ] `A92A` Select the **People** link beside **Plan Hiring**, under **People**.
   - **Expected:** The **People** page opens.
   - **Notes:**
 

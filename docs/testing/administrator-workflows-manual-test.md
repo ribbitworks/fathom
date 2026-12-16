@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-an-administrator.md", "docs/product/roles.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 ---
 
 # Manual Test: Administrator Workflows
@@ -67,7 +67,7 @@ Run the test cases in order, in about 40 minutes. Start with Start Fathom, then 
   - **Expected:** It reads "Acting as Administrator".
   - **Notes:**
 
-- [ ] `BF64` Select the **Accounts** link beside **Look After Accounts**, under **Administration**.
+- [ ] `BF64` Select the **Accounts** link beside **Manage Accounts**, under **Administration**.
   - **Expected:** The **Accounts** page opens.
   - **Notes:**
 

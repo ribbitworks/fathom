@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-product-manager.md", "docs/product/roles.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 ---
 
 # Manual Test: Product Manager Workflows
@@ -55,7 +55,7 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
   - **Expected:** The **Overview** page opens, reading "Acting as Product Manager".
   - **Notes:**
 
-- [ ] `0CEA` Select the **Projects** link beside **Keep Projects and Proposals Current**.
+- [ ] `0CEA` Select the **Projects** link beside **Update Projects and Proposals**.
   - **Expected:** The **Projects** page opens.
   - **Notes:**
 

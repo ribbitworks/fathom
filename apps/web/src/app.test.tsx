@@ -66,7 +66,7 @@ describe("home page", () => {
         .map(({ textContent }) => textContent),
     ).toEqual(["Administration", "History"]);
     expect(
-      within(jobs).getByRole("button", { name: "Look After Accounts" }),
+      within(jobs).getByRole("button", { name: "Manage Accounts" }),
     ).toBeDefined();
     expect(history.location.pathname).toBe("/");
   });
