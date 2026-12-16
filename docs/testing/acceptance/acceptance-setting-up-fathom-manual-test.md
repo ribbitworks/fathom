@@ -13,7 +13,7 @@ last_updated: "2026-12-16"
 
 Verifies that a brand-new Fathom is set up as [Setting Up Fathom](../../help/setting-up-fathom.md) describes, on the installation [Installing Fathom](acceptance-installing-fathom-manual-test.md) made, in three rounds the Project Manager approves. Each account signs in for the first time on the way.
 
-1. The Workforce Administrator pastes the positions and a list of sites in from files, adds a column, sets the working time, and adds a schedule with its cycles.
+1. The Workforce Administrator pastes the positions and a list of sites in from files, adds a column, sets the working time, and adds a schedule with its cycles and a column.
 2. The Workforce Administrator adds one person by hand and pastes in the rest, fixing the two rows Fathom refuses.
 3. The Workforce Administrator chooses everyone's manager, names the two reporting teams, gives each person a site, and adds a probation column with one working out the day it ends. The Project Manager then reads the people and the org chart.
 
@@ -189,7 +189,7 @@ Covered by [SETUP-02](#setup-02-the-workforce-administrator-signs-in-and-pastes-
     - Under it, "8" follows a green dot.
   - **Notes:**
 
-### SETUP-05: A Schedule Is Set Up With Its Cycles
+### SETUP-05: A Schedule Is Set Up With Its Cycles and a Column
 
 **Account:** Workforce Administrator, `ines.harrow@fathom.test`, the same as SETUP-06.
 
@@ -241,6 +241,29 @@ Covered by [SETUP-02](#setup-02-the-workforce-administrator-signs-in-and-pastes-
     - The first row under **Cycles** is next year's first cycle, such as "27.1", starting on January 1 and ending on March 31.
   - **Notes:**
 
+- [ ] `3D51` Select **New column**.
+  - **Expected:** A dialog titled "New column" opens.
+  - **Notes:**
+
+- [ ] `6801` Type `Fictional review` in **Name**.
+  - **Expected:** **Name** shows what was typed.
+  - **Notes:**
+
+- [ ] `B266` Choose **Date** in **Type**.
+  - **Expected:** **Type** shows **Date**.
+  - **Notes:**
+
+- [ ] `94B4` Select **Add column**.
+  - **Expected:**
+    - The dialog closes.
+    - The table has a **Fictional review** column, with a hollow violet dot before its name.
+    - In the side panel, under **Columns**, **Fictional review** reads "None".
+  - **Notes:**
+
+- [ ] `D24C` Select the change button in the **Fictional review** row, type `20300301`, and press Enter.
+  - **Expected:** The row reads that day, such as "Mar 1, 2030".
+  - **Notes:**
+
 ### SETUP-07: The First Round Is Submitted
 
 **Account:** Workforce Administrator, `ines.harrow@fathom.test`, the same as SETUP-05.
@@ -248,7 +271,7 @@ Covered by [SETUP-02](#setup-02-the-workforce-administrator-signs-in-and-pastes-
 **Preconditions:** SETUP-05 done.
 
 - [ ] `7F64` Run Submit.
-  - **Expected:** The Private button, which read **Private (11)**, is gone.
+  - **Expected:** The Private button, which read **Private (12)**, is gone.
   - **Notes:**
 
 ### SETUP-08: The Project Manager Signs In for the First Time
@@ -278,10 +301,10 @@ Covered by [SETUP-09](#setup-09-the-project-manager-signs-in-and-approves-the-fi
 - [ ] `DC83` Select the **Drafts** page in the left-hand menu.
   - **Expected:**
     - **To decide** is chosen beside the page's title.
-    - Eleven rows are shown, each with a tick box, whose **Record** reads:
+    - Twelve rows are shown, each with a tick box, whose **Record** reads:
       - `Software Engineer in Positions`, `Test Engineer in Positions`, `Engineering Manager in Positions`, `Engineering Director in Positions`, `Harbourside in Sites` and `Northmere in Sites`, each with **Type** "Choice"
       - `Sites`, with **Type** "List"
-      - `Site`, with **Type** "Column"
+      - `Site` and "Fictional review on Schedules", each with **Type** "Column"
       - `Fictional Mainline`, with **Type** "Schedule"
       - `Fictional Mainline from` and the first day of next year, such as "Fictional Mainline from Jan 1, 2027", with **Type** "Cycles"
       - "Planning settings", with **Type** "Planning settings"
@@ -289,16 +312,16 @@ Covered by [SETUP-09](#setup-09-the-project-manager-signs-in-and-approves-the-fi
   - **Notes:**
 
 - [ ] `91DD` Tick the tick box before **Record** in the table's header.
-  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 11 drafts…**.
+  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 12 drafts…**.
   - **Notes:**
 
-- [ ] `A18F` Select **Approve 11 drafts…** at the right of the page's heading.
-  - **Expected:** A dialog titled "Approve 11 drafts?" opens.
+- [ ] `A18F` Select **Approve 12 drafts…** at the right of the page's heading.
+  - **Expected:** A dialog titled "Approve 12 drafts?" opens.
   - **Notes:**
 
 - [ ] `0EA5` Select **Approve** in the dialog.
   - **Expected:**
-    - A notification says "Approved 11 drafts."
+    - A notification says "Approved 12 drafts."
     - The table reads "No drafts".
   - **Notes:**
 

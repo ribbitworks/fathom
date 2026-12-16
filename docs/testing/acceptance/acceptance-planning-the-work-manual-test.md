@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-setting-up-fathom-manual-test.md", "docs/help/working-as-a-product-manager.md", "docs/help/working-as-a-project-manager.md", "docs/help/projects.md", "docs/help/features.md", "docs/help/activities.md", "docs/help/releases.md", "docs/product/roles.md"]
-last_updated: "2026-12-15"
+last_updated: "2026-12-16"
 ---
 
 # Manual Test: Acceptance, Planning the Work
@@ -22,7 +22,7 @@ The Project Manager approves those, then plans the work, as [Working as a Projec
 
 - The projects pasted in from a file, fixing the one row Fathom refuses.
 - A proposal, a project's customer and its milestones added by hand.
-- A column added to each of Proposals, Projects, Milestones, Releases and Schedules, and values typed in most of them.
+- A column added to each of Proposals, Projects, Milestones and Releases, and values typed in most of them.
 - Each feature planned for a cycle, and the features tied to a project and the proposal.
 - An activity on a project, and a release with a note.
 
@@ -542,7 +542,7 @@ Run the test cases in the order they are in below, in about 60 minutes, straight
 
 **Afterwards:** Select the **×** at the top right of the side panel.
 
-### PLAN-11: Columns Are Added to Releases and Schedules
+### PLAN-11: A Column Is Added to Releases, and the Schedule Shows the Release
 
 **Account:** Project Manager, `tomas.reed@fathom.test`, the same as PLAN-10.
 
@@ -569,20 +569,6 @@ Run the test cases in the order they are in below, in about 60 minutes, straight
     - Under it is a green **Live** row for `Fictional Mainline`.
   - **Notes:**
 
-- [ ] `F4EC` Run Add a Column, with the name `Fictional review` and the type **Date**.
-  - **Expected:** The dialog closes, and the column's cells are empty.
-  - **Notes:**
-
-- [ ] `23FB` Select the details button at the right of the first cell of the row for `Fictional Mainline`.
-  - **Expected:**
-    - The side panel has a section headed **Columns**.
-    - **Fictional review** reads "None".
-  - **Notes:**
-
-- [ ] `D24C` Select the change button in the **Fictional review** row, type `2030-03-01`, and press Enter.
-  - **Expected:** The row reads the date for `2030-03-01`, after a hollow violet dot.
-  - **Notes:**
-
 ### PLAN-12: The Plan Is Submitted, and a Later Change Isn't
 
 **Account:** Project Manager, `tomas.reed@fathom.test`, the same as PLAN-11.
@@ -600,7 +586,7 @@ Run the test cases in the order they are in below, in about 60 minutes, straight
   - **Notes:**
 
 - [ ] `CBCB` Run Submit.
-  - **Expected:** The Private button, which read **Private (17)**, is gone.
+  - **Expected:** The Private button, which read **Private (15)**, is gone.
   - **Notes:**
 
 - [ ] `E108` Select the **Projects** page in the left-hand menu, then the **Projects** tab.
