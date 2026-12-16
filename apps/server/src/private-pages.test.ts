@@ -281,7 +281,7 @@ describe("a page's rows", () => {
       notes: { [note]: "No number" },
     });
     expect(missing.statusCode).toBe(400);
-    expect(errorOf(missing)).toBe("Number must be filled in");
+    expect(errorOf(missing)).toBe("Number must be filled in.");
     const row = (
       await addRow(page, { numbers: { [columnOf(page, "Number")]: 7 } })
     ).page.rows[0];
@@ -291,7 +291,7 @@ describe("a page's rows", () => {
       { numbers: { [columnOf(page, "Number")]: null } },
     );
     expect(cleared.statusCode).toBe(400);
-    expect(errorOf(cleared)).toBe("Number must be filled in");
+    expect(errorOf(cleared)).toBe("Number must be filled in.");
   });
 
   it("refuses a value in a column of another page", async () => {
@@ -301,7 +301,7 @@ describe("a page's rows", () => {
       numbers: { [columnOf(other, "Number")]: 1 },
     });
     expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toBe("There is no such column");
+    expect(errorOf(response)).toBe("There is no such column.");
   });
 
   it("removes a row with its values, and answers a row of another page as not there", async () => {
@@ -315,7 +315,7 @@ describe("a page's rows", () => {
       `${pageUrl(other)}/rows/${String(row?.id)}`,
     );
     expect(elsewhere.statusCode).toBe(404);
-    expect(errorOf(elsewhere)).toBe("There is no such row");
+    expect(errorOf(elsewhere)).toBe("There is no such row.");
     const { page: after } = await ok<SavedPage>(
       await send("DELETE", `${pageUrl(page)}/rows/${String(row?.id)}`),
     );
@@ -627,7 +627,7 @@ describe("a page's columns", () => {
       `${pageUrl(page)}/columns/${columnOf(other, "Note")}`,
     );
     expect(elsewhere.statusCode).toBe(404);
-    expect(errorOf(elsewhere)).toBe("There is no such column");
+    expect(errorOf(elsewhere)).toBe("There is no such column.");
   });
 
   it("changes a choice column's list only while no row holds one, and to one choice only while no row holds several", async () => {

@@ -514,7 +514,7 @@ describe("undoing a column's draft as drafting would", () => {
     // Then there is no such column, and its draft is as it was
     expect(undone.statusCode, undone.body).toBe(404);
     expect(undone.json<{ error: string }>().error).toBe(
-      "There is no such column",
+      "There is no such column.",
     );
     expect(
       (await readPeople(approver.cookie)).fields.find(

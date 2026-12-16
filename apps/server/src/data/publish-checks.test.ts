@@ -155,7 +155,7 @@ describe("checking a change to a record nobody has any more", () => {
         "column",
         removal,
       ),
-    ).rejects.toThrow("There is no such column");
+    ).rejects.toThrow("There is no such column.");
   });
 
   it("refuses a choice in no list", async () => {

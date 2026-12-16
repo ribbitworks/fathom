@@ -275,32 +275,36 @@ describe("adding files", () => {
     expect(onFiles).not.toHaveBeenCalled();
   });
 
-  it("says no file was added when the server refuses one of several", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn((_path: string, init: RequestInit) =>
-        Promise.resolve(
-          (init.body as File).name === "crane.png"
-            ? Response.json(
-                { error: "Too many files added today" },
-                { status: 409 },
-              )
-            : Response.json(uploaded, { status: 201 }),
+  it.each([
+    [
+      "Too many files added today",
+      "Too many files added today. No file was added.",
+    ],
+    ["There is no such column.", "There is no such column. No file was added."],
+  ])(
+    "says no file was added when the server refuses one of several: %s",
+    async (error, said) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn((_path: string, init: RequestInit) =>
+          Promise.resolve(
+            (init.body as File).name === "crane.png"
+              ? Response.json({ error }, { status: 409 })
+              : Response.json(uploaded, { status: 201 }),
+          ),
         ),
-      ),
-    );
-    const { onFiles, onRefused } = renderField();
-    await userEvent.upload(chooser(), [
-      fileNamed("plan.pdf"),
-      fileNamed("crane.png"),
-    ]);
-    await vi.waitFor(() => {
-      expect(onRefused).toHaveBeenCalledWith(
-        "Too many files added today, so no file was added",
       );
-    });
-    expect(onFiles).not.toHaveBeenCalled();
-  });
+      const { onFiles, onRefused } = renderField();
+      await userEvent.upload(chooser(), [
+        fileNamed("plan.pdf"),
+        fileNamed("crane.png"),
+      ]);
+      await vi.waitFor(() => {
+        expect(onRefused).toHaveBeenCalledWith(said);
+      });
+      expect(onFiles).not.toHaveBeenCalled();
+    },
+  );
 
   it("names the file that couldn't be sent when the server gives no reason", async () => {
     vi.stubGlobal(

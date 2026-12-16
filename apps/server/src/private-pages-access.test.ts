@@ -181,7 +181,7 @@ describe("who reaches a page", () => {
       { numbers: { [String(page.firstFieldId)]: 2 } },
     );
     expect(written.statusCode).toBe(400);
-    expect(errorOf(written)).toBe("There is no such column");
+    expect(errorOf(written)).toBe("There is no such column.");
   });
 
   it("reads a ticked box back, and once its class is no longer seen, leaves it out and refuses ticking it", async () => {
@@ -217,6 +217,6 @@ describe("who reaches a page", () => {
       { flags: { [box]: true } },
     );
     expect(written.statusCode).toBe(400);
-    expect(errorOf(written)).toBe("There is no such column");
+    expect(errorOf(written)).toBe("There is no such column.");
   });
 });

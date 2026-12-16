@@ -222,7 +222,7 @@ describe("a link column's records", () => {
     const response = await send(cookie, "PATCH", `/api/people/${id}`, {
       linked: { [field.id]: linked.ids },
     });
-    expect(errorOf(response)).toBe(`${field.name} takes one record`);
+    expect(errorOf(response)).toBe(`${field.name} takes one record.`);
   });
 
   it("are refused when one doesn't exist", async () => {

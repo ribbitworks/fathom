@@ -42,10 +42,10 @@ export async function checkBuiltInChoice(
     choice?.builtIn !== key ||
     (meaningsOf(key).length > 0 && choice.meaning === null)
   ) {
-    throw new BadRequestError(`Choose a ${name} from its list`);
+    throw new BadRequestError(`Choose a ${name} from its list.`);
   }
   if (choice.retired && choiceId !== had) {
-    throw new BadRequestError(`Choose a ${name} that is offered`);
+    throw new BadRequestError(`Choose a ${name} that is offered.`);
   }
   return choice.meaning;
 }

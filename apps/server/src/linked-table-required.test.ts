@@ -67,7 +67,7 @@ describe("required columns and fills with a column linking to the other table", 
           ],
         });
       expect(errorOf(await adding(bothEditor))).toBe(
-        `${onPeople().name} must be filled in`,
+        `${onPeople().name} must be filled in.`,
       );
       const editor = await test.signedIn(["people:edit"]);
       const id = await addedPerson(editor.cookie);

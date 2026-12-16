@@ -232,7 +232,7 @@ describe("adding and changing", () => {
       statusId,
     });
     expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toBe("Choose a status that is offered");
+    expect(errorOf(response)).toBe("Choose a status that is offered.");
   });
 
   it("refuses a status from another list", async () => {
@@ -241,7 +241,7 @@ describe("adding and changing", () => {
       statusId: await builtInChoice(test.connection, "proposal-statuses"),
     });
     expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toBe("Choose a status from its list");
+    expect(errorOf(response)).toBe("Choose a status from its list.");
   });
 
   const offeredNames = (
@@ -313,7 +313,7 @@ describe("adding and changing", () => {
       sizeId: await builtInChoice(test.connection, "feature-risks"),
     });
     expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toBe("Choose a size from its list");
+    expect(errorOf(response)).toBe("Choose a size from its list.");
   });
 
   it("keeps a retired priority a feature already has", async () => {
@@ -332,7 +332,7 @@ describe("adding and changing", () => {
       priorityId,
     });
     expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toBe("Choose a priority that is offered");
+    expect(errorOf(response)).toBe("Choose a priority that is offered.");
   });
 
   it("keeps a size a feature's draft has from being removed", async () => {

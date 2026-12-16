@@ -63,7 +63,7 @@ import { type FieldRow, privateTable, readBuiltInTiers } from "./values.ts";
 
 // The table whose columns these are.
 export const table = "people";
-export const noField = "There is no such column";
+export const noField = "There is no such column.";
 
 // The built-in columns of each table other than People, in the order the tables show them.
 const ownColumnKeys: Readonly<Record<RecordTable, readonly string[]>> = {

@@ -186,14 +186,14 @@ describe("changing a person's details", () => {
     await panel("Robin Fictional");
     await typeInto("End", "2019-01-01{Enter}");
     expect(
-      screen.getByText("The end date cannot be before the start date"),
+      screen.getByText("The end date cannot be before the start date."),
     ).toBeDefined();
     // When the field is left
     await userEvent.click(screen.getByRole("heading", { name: "Details" }));
     // Then it closes, its problem goes, and nothing is saved
     expect(screen.queryByRole("textbox", { name: "End" })).toBeNull();
     expect(
-      screen.queryByText("The end date cannot be before the start date"),
+      screen.queryByText("The end date cannot be before the start date."),
     ).toBeNull();
     expect(bodyOf(fetch, "PATCH", "/api/people/1")).toEqual([]);
   });

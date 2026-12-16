@@ -123,7 +123,7 @@ describe("a required note column", () => {
     for (const empty of [{}, { [required.id]: "" }, { [required.id]: "  " }]) {
       const response = await addPerson(cookie, empty);
       expect(response.json()).toEqual({
-        error: `${required.name} must be filled in`,
+        error: `${required.name} must be filled in.`,
       });
     }
     const id = await addedId(cookie, {
@@ -135,7 +135,7 @@ describe("a required note column", () => {
       notes: { [required.id]: null },
     });
     expect(removed.json()).toEqual({
-      error: `${required.name} must be filled in`,
+      error: `${required.name} must be filled in.`,
     });
     // A draft giving someone a note fills the column for them.
     await send(cookie, "PATCH", `/api/people/${id}`, {
@@ -279,7 +279,7 @@ describe("people's notes", () => {
     const inLink = await addPerson(cookie, {
       [link.json<{ field: Field }>().field.id]: kind,
     });
-    expect(inLink.json()).toEqual({ error: "There is no such column" });
+    expect(inLink.json()).toEqual({ error: "There is no such column." });
     const choices = await send(cookie, "POST", "/api/people", {
       people: [
         {
@@ -290,7 +290,7 @@ describe("people's notes", () => {
         },
       ],
     });
-    expect(choices.json()).toEqual({ error: "There is no such column" });
+    expect(choices.json()).toEqual({ error: "There is no such column." });
   });
 
   it("are changed and removed by drafts, showing the live note beside", async () => {

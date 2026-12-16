@@ -158,7 +158,7 @@ describe("values in People's columns", () => {
     );
     // Then it is refused, as a column People doesn't have
     expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toBe("There is no such column");
+    expect(errorOf(response)).toBe("There is no such column.");
   });
 
   it("shows a hire's values on its row of People, with the live value its draft changes", async () => {

@@ -226,7 +226,7 @@ describe("drafting columns", () => {
       generalPeopleOnly,
       field.id,
     );
-    await expect(refusal).rejects.toThrow("There is no such column");
+    await expect(refusal).rejects.toThrow("There is no such column.");
     await expect(refusal).rejects.toBeInstanceOf(NotFoundError);
   });
 
@@ -305,7 +305,7 @@ describe("drafting columns", () => {
         hidden.id,
         choice(general.id, hidden.name),
       ),
-    ).rejects.toThrow("There is no such column");
+    ).rejects.toThrow("There is no such column.");
     await send("DELETE", `/api/people/columns/${hidden.id}/draft`);
   });
 

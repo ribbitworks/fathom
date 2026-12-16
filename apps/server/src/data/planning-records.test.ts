@@ -38,12 +38,16 @@ describe("reading once", () => {
 
   it("keeps a refusal, refusing each later ask for the same thing without reading again", async () => {
     const read = vi.fn((asked: string) =>
-      Promise.reject(new Error(`Choose a ${asked} that is offered`)),
+      Promise.reject(new Error(`Choose a ${asked} that is offered.`)),
     );
     const once = readOnce(read);
 
-    await expect(once("size")).rejects.toThrow("Choose a size that is offered");
-    await expect(once("size")).rejects.toThrow("Choose a size that is offered");
+    await expect(once("size")).rejects.toThrow(
+      "Choose a size that is offered.",
+    );
+    await expect(once("size")).rejects.toThrow(
+      "Choose a size that is offered.",
+    );
     expect(read).toHaveBeenCalledTimes(1);
   });
 });
@@ -111,7 +115,7 @@ describe("checking a record's values as a change makes them", () => {
 
   it("refuses a new record a choice retired since it was chosen", async () => {
     await expect(checkPlanColumns(reads, record, undefined)).rejects.toThrow(
-      "Choose a Fictional Band that is offered",
+      "Choose a Fictional Band that is offered.",
     );
   });
 

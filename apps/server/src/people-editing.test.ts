@@ -112,7 +112,7 @@ describe("adding people", () => {
     });
     expect(response.statusCode).toBe(400);
     expect(response.json()).toEqual({
-      error: "The end date cannot be before the start date",
+      error: "The end date cannot be before the start date.",
     });
   });
 
@@ -129,18 +129,18 @@ describe("adding people", () => {
     );
     await test.approveLists();
     const attempts: [Record<string, string[]>, string][] = [
-      [{ [randomUUID()]: [] }, "There is no such column"],
+      [{ [randomUUID()]: [] }, "There is no such column."],
       [
         { [field.id]: [String(other.choices[0]?.id)] },
-        `Choose ${field.name} from the column's list`,
+        `Choose ${field.name} from the column's list.`,
       ],
       [
         { [field.id]: [randomUUID()] },
-        `Choose ${field.name} from the column's list`,
+        `Choose ${field.name} from the column's list.`,
       ],
       [
         { [field.id]: [String(retired?.id)] },
-        `Choose a ${field.name} that is offered`,
+        `Choose a ${field.name} that is offered.`,
       ],
     ];
     for (const [values, error] of attempts) {
@@ -173,7 +173,7 @@ describe("adding people", () => {
     });
     expect(response.statusCode).toBe(400);
     expect(response.json()).toEqual({
-      error: `${field.name} takes one choice`,
+      error: `${field.name} takes one choice.`,
     });
   });
 
@@ -268,7 +268,7 @@ describe("changing and deleting people", () => {
     });
     expect(cleared.statusCode).toBe(400);
     expect(cleared.json()).toEqual({
-      error: `${field.name} must be filled in`,
+      error: `${field.name} must be filled in.`,
     });
     await test.connection.execute(
       `UPDATE fathom.fields SET required = false WHERE id = '${field.id}'`,

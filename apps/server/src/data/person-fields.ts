@@ -89,7 +89,7 @@ export const changedTogether: readonly (readonly string[])[] = [
   ["isManager", "isManagerFrom", "comingIsManager", "comingIsManagerFrom"],
   ["endDate", "stateId"],
 ];
-const noColumn = "There is no such column";
+const noColumn = "There is no such column.";
 export const detailFields = [
   "preferredName",
   "employeeId",
@@ -451,14 +451,16 @@ export function checkedValues(
   for (const [fieldId, choiceIds] of Object.entries(requested)) {
     const column = columns.find(({ id }) => id === fieldId);
     if (column?.type !== "choice") {
-      throw new BadRequestError("There is no such column");
+      throw new BadRequestError(noColumn);
     }
     const choices = known.filter(({ id }) => choiceIds.includes(id));
     if (
       choices.length !== choiceIds.length ||
       choices.some(({ listId }) => listId !== column.listId)
     ) {
-      throw new BadRequestError(`Choose ${column.name} from the column's list`);
+      throw new BadRequestError(
+        `Choose ${column.name} from the column's list.`,
+      );
     }
     const had = current?.get(fieldId) ?? [];
     if (
@@ -467,10 +469,10 @@ export function checkedValues(
           !had.includes(id) && (retired || column.listRetired),
       )
     ) {
-      throw new BadRequestError(`Choose a ${column.name} that is offered`);
+      throw new BadRequestError(`Choose a ${column.name} that is offered.`);
     }
     if (!column.multiple && choices.length > 1) {
-      throw new BadRequestError(`${column.name} takes one choice`);
+      throw new BadRequestError(`${column.name} takes one choice.`);
     }
     checked.set(
       fieldId,
@@ -572,7 +574,7 @@ function refuseUnfilled(
 ): void {
   for (const column of requiredOf(editor, columns)) {
     if (typeOf(column).count(record[valueField(column.id)]) === 0) {
-      throw new BadRequestError(`${column.name} must be filled in`);
+      throw new BadRequestError(`${column.name} must be filled in.`);
     }
   }
 }
@@ -618,7 +620,7 @@ const checkedLinked = (
   checkedOfType(columns, requested, "record", (ids, column) => {
     if (ids === null || ids.length === 0) return [];
     if (!column.multiple && ids.length > 1) {
-      throw new BadRequestError(`${column.name} takes one record`);
+      throw new BadRequestError(`${column.name} takes one record.`);
     }
     // Kept in the order they are read back in, so saving them again changes nothing.
     return { [linkedTableSchema.parse(column.linkedTable)]: [...ids].sort() };
@@ -767,7 +769,7 @@ export function checkComplete(
 ): void {
   for (const column of requiredOf(editor, columns)) {
     if (person[valueField(column.id)] === undefined) {
-      throw new BadRequestError(`${column.name} must be filled in`);
+      throw new BadRequestError(`${column.name} must be filled in.`);
     }
   }
   const { startDate, endDate } = person;
@@ -776,6 +778,6 @@ export function checkComplete(
     typeof endDate === "string" &&
     endDate < startDate
   ) {
-    throw new BadRequestError("The end date cannot be before the start date");
+    throw new BadRequestError("The end date cannot be before the start date.");
   }
 }

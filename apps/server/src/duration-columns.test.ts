@@ -60,14 +60,14 @@ describe("a required Duration column", () => {
     );
     await test.approveLists();
     const missing = await send(cookie, "POST", "/api/people", newPerson());
-    expect(errorOf(missing)).toBe(`${required.name} must be filled in`);
+    expect(errorOf(missing)).toBe(`${required.name} must be filled in.`);
     const id = await addedId(cookie, {
       [required.id]: { amount: 5, unit: "wd" },
     });
     const removed = await send(cookie, "PATCH", `/api/people/${id}`, {
       durations: { [required.id]: null },
     });
-    expect(errorOf(removed)).toBe(`${required.name} must be filled in`);
+    expect(errorOf(removed)).toBe(`${required.name} must be filled in.`);
     // Removed, so the people the other tests add need no length in it.
     await ok(await send(cookie, "DELETE", `/api/people/${id}/draft`));
     await ok(

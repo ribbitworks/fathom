@@ -102,15 +102,15 @@ it.each([
     "DELETE",
     column,
     undefined,
-    "There is no such column",
+    "There is no such column.",
   ],
-  ["changing the column", "PUT", column, changed, "There is no such column"],
+  ["changing the column", "PUT", column, changed, "There is no such column."],
   [
     "moving the column's class",
     "PUT",
     () => `/api/columns/${id}/class`,
     () => ({ dataClass: "general" }),
-    "There is no such column",
+    "There is no such column.",
   ],
 ] as const)(
   "refuses %s to a reader who doesn't see the submitted draft's class",

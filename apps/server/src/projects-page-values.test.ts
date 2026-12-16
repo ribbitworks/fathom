@@ -371,7 +371,7 @@ describe.each([
     // Then each is refused, naming the column
     expect(published.statusCode).toBe(409);
     for (const refused of [published, added, emptied]) {
-      expect(errorOf(refused)).toContain(`${field.name} must be filled in`);
+      expect(errorOf(refused)).toContain(`${field.name} must be filled in.`);
     }
   });
 });

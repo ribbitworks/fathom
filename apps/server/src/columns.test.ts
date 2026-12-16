@@ -82,7 +82,7 @@ describe("required columns", () => {
       people: [{ ...person, employeeId: "E-2", values: {} }],
     });
     expect(missing.statusCode).toBe(400);
-    expect(missing.json()).toEqual({ error: "Site must be filled in" });
+    expect(missing.json()).toEqual({ error: "Site must be filled in." });
 
     // A draft that adds someone without a value keeps a column from becoming required.
     expect((await addColumn("Desk", true)).json()).toEqual({

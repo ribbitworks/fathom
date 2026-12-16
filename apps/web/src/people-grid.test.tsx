@@ -395,7 +395,7 @@ describe("a start date after the end date", () => {
     });
     await userEvent.keyboard(`{Enter}{Control>}a{/Control}${day}{Tab}`);
     expect(screen.getByRole("alert").textContent).toBe(
-      "The end date cannot be before the start date",
+      "The end date cannot be before the start date.",
     );
     expect(screen.getByRole("textbox", { name: label }).className).toContain(
       "recordEditorInvalid",

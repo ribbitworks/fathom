@@ -61,12 +61,12 @@ describe("a required date column", () => {
     );
     await test.approveLists();
     const missing = await send(cookie, "POST", "/api/people", newPerson());
-    expect(errorOf(missing)).toBe(`${required.name} must be filled in`);
+    expect(errorOf(missing)).toBe(`${required.name} must be filled in.`);
     const id = await addedId(cookie, { [required.id]: "2026-03-14" });
     const removed = await send(cookie, "PATCH", `/api/people/${id}`, {
       days: { [required.id]: null },
     });
-    expect(errorOf(removed)).toBe(`${required.name} must be filled in`);
+    expect(errorOf(removed)).toBe(`${required.name} must be filled in.`);
     // Removed, so the people the other tests add need no day in it.
     await ok(await send(cookie, "DELETE", `/api/people/${id}/draft`));
     await ok(

@@ -224,7 +224,7 @@ describe("people's links", () => {
         },
       ],
     });
-    expect(response.json()).toEqual({ error: "There is no such column" });
+    expect(response.json()).toEqual({ error: "There is no such column." });
   });
 
   it("refuses a link in a choice column", async () => {
@@ -241,7 +241,7 @@ describe("people's links", () => {
     const response = await addPerson(cookie, {
       [column.json<{ field: Field }>().field.id]: proposal,
     });
-    expect(response.json()).toEqual({ error: "There is no such column" });
+    expect(response.json()).toEqual({ error: "There is no such column." });
   });
 
   it("refuses an address that is too long once kept, as when https:// is added to it", async () => {

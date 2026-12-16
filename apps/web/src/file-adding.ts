@@ -76,7 +76,7 @@ export async function addFiles(
       refusal:
         given.length === 1 || reason === fallback
           ? reason
-          : `${reason}, so no file was added`,
+          : `${reason.replace(/\.$/u, "")}. No file was added.`,
     };
   }
 }

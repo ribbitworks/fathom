@@ -74,7 +74,7 @@ A user's changes are seen only by that user until they publish them:
     - **Feature teams:** Such as a name no other team has, and a new lead who may lead on their day, within their employment.
     - **Allocations:** Such as work that can still be allocated, months within someone's employment, and, for a new allocation, none someone else has given the same person or planned hire to the same work since.
     - **Adding several at once:** The same checks, with the positions, Employee IDs and team names of everyone added asked together, and their managers read once.
-    - **The refusal:** It names the record and gives the reason a fresh change would get, such as "The feature Login: Choose a status that is offered". A role that doesn't read the record's kind is told only that the change no longer fits, since the reason may name records it can't see.
+    - **The refusal:** It names the record and gives the reason a fresh change would get, such as "The feature Login: Choose a status that is offered." A role that doesn't read the record's kind is told only that the change no longer fits, since the reason may name records it can't see.
   - **Other users' rows:** A chosen row that isn't the user's is refused as one that doesn't exist.
 - **Publishing as the role in use:** A row changed in a change set made as another of the user's roles is published only when the role in use may make its kind of change.
   - **Rows made as the role in use:** A row changed in a change set made as the role in use is published whatever its kind, since a change may move records of other kinds with it, such as the releases a cycle's new length moves.

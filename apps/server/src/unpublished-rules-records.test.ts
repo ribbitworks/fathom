@@ -83,7 +83,7 @@ describe("publishing a private change to a feature", () => {
     // Then it is refused with the reason a fresh change gets
     expect(response.statusCode, response.body).toBe(409);
     expect(response.json<{ error: string }>().error).toBe(
-      `The feature ${feature.name}: Choose a status that is offered`,
+      `The feature ${feature.name}: Choose a status that is offered.`,
     );
   });
 
@@ -446,7 +446,7 @@ describe("publishing a private change to a proposal", () => {
     await retire(false);
     expect(response.statusCode, response.body).toBe(409);
     expect(response.json<{ error: string }>().error).toMatch(
-      /^The proposal .*: Choose a .* that is offered$/,
+      /^The proposal .*: Choose a .* that is offered\.$/,
     );
   });
 });

@@ -92,7 +92,7 @@ describe("a required number column", () => {
     const required = await numberColumn(cookie, { required: true });
     const refused = await addPerson(cookie);
     expect(refused.json()).toEqual({
-      error: `${required.name} must be filled in`,
+      error: `${required.name} must be filled in.`,
     });
     const id = await addedId(cookie, { [required.id]: 0 });
     await approve({ people: [id] });

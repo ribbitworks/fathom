@@ -260,7 +260,7 @@ export async function linksAsked(
         : [];
     // Refused as it would be with nobody hidden there, so the answer doesn't tell of them.
     if (clears && column.required) {
-      throw new BadRequestError(`${column.name} must be filled in`);
+      throw new BadRequestError(`${column.name} must be filled in.`);
     }
     const links = linksSaved(
       ids,
