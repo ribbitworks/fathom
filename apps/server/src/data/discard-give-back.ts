@@ -17,6 +17,7 @@ export type GiveBackFinder = (
   recordType: DraftKind,
   ids: readonly string[],
   liveOf: (id: string) => Recorded | undefined,
+  keepsDraft?: boolean,
 ) => Promise<void>;
 
 // Set only while a discard at once is made, so this module needs nothing the kinds' discards use.
@@ -41,6 +42,14 @@ export async function othersGivenBackIn(
   recordType: DraftKind,
   ids: readonly string[],
   liveOf: (id: string) => Recorded | undefined,
+  keepsDraft?: boolean,
 ): Promise<void> {
-  await finding.getStore()?.(transaction, actor, recordType, ids, liveOf);
+  await finding.getStore()?.(
+    transaction,
+    actor,
+    recordType,
+    ids,
+    liveOf,
+    keepsDraft,
+  );
 }

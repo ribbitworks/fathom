@@ -9,7 +9,12 @@ import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { storedTier } from "../access.ts";
 import type { StoredChange, Transaction } from "./changes.ts";
-import { madeInOrder, notGivenUp, placeMade } from "./history-order.ts";
+import {
+  changesShared,
+  madeInOrder,
+  notGivenUp,
+  placeMade,
+} from "./history-order.ts";
 import { draftAsRejected } from "./history-visibility.ts";
 
 export interface DraftNow {
@@ -75,6 +80,7 @@ export async function readDraftNow(
           // Changes nobody else sees yet are no part of the published draft.
           eq(changeSets.private, false),
           notGivenUp,
+          changesShared,
           or(
             isNull(lastLive.id),
             sql`${placeMade(lastLive.madeAt, lastLive.id)} < ${placeMade(changeSets.madeAt, changes.id)}`,
