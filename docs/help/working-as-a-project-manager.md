@@ -50,7 +50,7 @@ As a proposal is won, lost or withdrawn, choose its new **Status** on the **Prop
 1. Choose its **Type**.
 1. Select **Add column**.
 
-You can fill its cells straight away. To add one to **Projects**, **Customers** or **Milestones**, start from its tab instead. See [Projects](projects.md#add-a-column).
+You can fill its cells straight away. To add one to **Projects** or **Milestones**, start from its tab instead. See [Projects](projects.md#add-a-column).
 
 ## Scope Projects and Proposals
 
