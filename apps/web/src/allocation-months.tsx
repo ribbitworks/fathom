@@ -246,7 +246,6 @@ export function AllocationLines({
                 drafted === "removed" && shownLive !== true
                   ? recordTableClasses.struck
                   : "",
-                warns === undefined ? "" : styles.outside,
               ].join(" ")}
               {...{
                 [tipAttribute]:

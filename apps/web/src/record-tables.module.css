@@ -359,22 +359,16 @@ th[data-centred] .headerMarks:empty {
   background: var(--mantine-primary-color-filled);
 }
 
-/* A shaded cell, which can't be changed, is hatched, so it is told from an open cell by its pattern
-   as well as its grey, in both themes. */
+/* A cell that doesn't apply to its record: plain grey, with what it holds dimmed. */
 .recordCell[data-shaded] {
-  --shade-ground: var(--mantine-color-gray-1);
-  --shade-line: var(--mantine-color-gray-2);
+  --cell-tint: var(--fathom-outside);
 
-  background: repeating-linear-gradient(
-    135deg,
-    var(--shade-ground) 0 6px,
-    var(--shade-line) 6px 8px
-  );
+  background: var(--cell-tint);
+  color: var(--mantine-color-dimmed);
 }
 
-:global([data-mantine-color-scheme="dark"]) .recordCell[data-shaded] {
-  --shade-ground: var(--mantine-color-default-hover);
-  --shade-line: var(--mantine-color-dark-4);
+.recordCell[data-shaded] [data-colour] {
+  opacity: 0.55;
 }
 
 .recordCell:focus {

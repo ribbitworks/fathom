@@ -168,7 +168,7 @@ If your role allocates people, such as an Engineering Manager or Director, you c
 1. To add a line, type in the empty line. On **People** it finds features and activities by their name or team; on **Features** it finds people and planned hires, each with their month, such as **50% allocated in Jan 2027**. Press Enter or Tab to add it at 100%, then type its share to change it.
 1. Press Enter to save and move down, or Tab to save and move across. Press Esc to cancel.
 
-Each change holds from that month on, as your draft. Past months are shaded and can't be changed in their cells; to correct one, use the allocation's details. For a change that ends in a later month, use **New allocation** or **Change**.
+Each change holds from that month on, as your draft. Past months can't be changed in their cells. To correct one, use the allocation's details. For a change that ends in a later month, use **New allocation** or **Change**.
 
 You're done when the month and the ones after it show the change, with a dot for your draft.
 
@@ -241,7 +241,7 @@ You're done when the cell shows its value from before the change.
 - **A green dot inside a line**, in the light green Live row under a drafted row, marks a feature or activity the draft takes off or changes. With **Live only** chosen in the **Draft** menu, it marks each one a waiting draft would change.
 - **A dot before a feature's or activity's name** marks a draft renaming it, red for whoever made it once the rename is rejected. With **Drafts applied** chosen in the **Draft** menu, a rejected rename shows the name as it is. With **Live only**, every feature and activity shows its name as it is.
 - **No manager**, when grouped by **Manager**, heads the people who report to nobody today.
-- **People** is read only, except for roles that allocate people. Months before the current one are shaded for them: point at one to see "Past months can't be changed".
+- **People** is read only, except for roles that allocate people. They can't change months before the current one: point at one to see "Past months can't be changed".
 
 ### In Features
 

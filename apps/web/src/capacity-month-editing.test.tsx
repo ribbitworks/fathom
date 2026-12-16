@@ -3,11 +3,9 @@
 // Tests for editing a month's allocations in its cell on Capacity's People and Features, with the
 // server's responses simulated.
 
-import { MantineProvider } from "@mantine/core";
 import {
   act,
   fireEvent,
-  render,
   screen,
   waitFor,
   within,
@@ -15,14 +13,10 @@ import {
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  type LineChange,
-  lineChanges,
-  MonthLinesEditor,
-  shareTyped,
-} from "./month-lines-editor.tsx";
-import {
   allocations,
+  editor,
   grid,
+  linesOf,
   openAllocations,
   seesAllocations,
 } from "./test-capacity.tsx";
@@ -33,7 +27,6 @@ import {
   gridNow,
   monthsUrl,
   recordCell,
-  testTheme,
 } from "./test-support.tsx";
 import { tipAttribute } from "./table-tips.tsx";
 
@@ -106,8 +99,6 @@ const focusCell = (row: string, month: string) => {
   return cell;
 };
 
-const editor = (name: string) => screen.findByRole("group", { name });
-
 // No editor opens in a cell: the pencil, shown wherever one can open from any key, is absent.
 async function noEditorIn(row: string, month: string) {
   await userEvent.hover(recordCell(row, month) as HTMLElement);
@@ -117,11 +108,6 @@ async function noEditorIn(row: string, month: string) {
   ).toBeNull();
 }
 
-const linesOf = (group: HTMLElement) =>
-  within(within(group).getAllByRole("listbox")[0] as HTMLElement)
-    .getAllByRole("option")
-    .map((line) => line.textContent);
-
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(`${gridNow}T12:00:00Z`));
@@ -130,42 +116,6 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
-});
-
-describe("A share typed for a month's line", () => {
-  it.each([
-    ["5", 50],
-    ["2", 25],
-    ["7", 75],
-    ["9", 90],
-    ["1", 10],
-    ["10", 10],
-    ["100", 100],
-  ])("takes %s as %i%", (digits, share) => {
-    expect(shareTyped(digits)).toBe(share);
-  });
-
-  it("takes no share from digits no share starts with", () => {
-    expect(shareTyped("3")).toBeUndefined();
-    expect(shareTyped("0")).toBeUndefined();
-  });
-});
-
-describe("The changes a month's lines make", () => {
-  it("names each share changed, each line ended, and each line added, leaving out one added and ended", () => {
-    const changes: LineChange[] = lineChanges([
-      { key: "kept", name: "Kept", before: 50, percentage: 50 },
-      { key: "changed", name: "Changed", before: 50, percentage: 25 },
-      { key: "ended", name: "Ended", before: 50, percentage: null },
-      { key: "added", name: "Added", before: null, percentage: 100 },
-      { key: "dropped", name: "Dropped", before: null, percentage: null },
-    ]);
-    expect(changes).toEqual([
-      { key: "changed", percentage: 25 },
-      { key: "ended", percentage: null },
-      { key: "added", percentage: 100 },
-    ]);
-  });
 });
 
 describe("A month's cell on People", () => {
@@ -182,7 +132,7 @@ describe("A month's cell on People", () => {
     expect(linesOf(lines)).toEqual(["Checkout50%"]);
   });
 
-  it("keeps a past month read only, shaded, saying why", async () => {
+  it("keeps a past month read only, saying why, shaded only where it doesn't apply", async () => {
     open();
     await grid();
     const cell = focusCell("p-casey", "2027-02");
@@ -190,7 +140,11 @@ describe("A month's cell on People", () => {
       "Past months can't be changed",
     );
     expect(cell.getAttribute("aria-readonly")).toBe("true");
-    expect(cell.hasAttribute("data-shaded")).toBe(true);
+    expect(cell.hasAttribute("data-shaded")).toBe(false);
+    // A planned hire's month before it's expected.
+    expect(recordCell("h-tester", "2027-02")?.hasAttribute("data-shaded")).toBe(
+      true,
+    );
     await userEvent.keyboard("{Enter}");
     await noEditorIn("p-casey", "2027-02");
   });
@@ -738,63 +692,5 @@ describe("A month's cell on Features", () => {
         },
       ]);
     });
-  });
-});
-
-describe("Keys typed into a cell before its editor takes focus", () => {
-  const editorOf = (typed: string) => (
-    <MantineProvider theme={testTheme}>
-      <MonthLinesEditor
-        id="month"
-        title="Casey Fictional, Apr 2027"
-        lines={[{ key: "f-checkout", name: "Checkout", percentage: 50 }]}
-        choices={[]}
-        typed={typed}
-        onDone={vi.fn()}
-        onCancel={vi.fn()}
-      />
-    </MantineProvider>
-  );
-
-  it("carries on a share typed as digits", async () => {
-    const { rerender } = render(editorOf("1"));
-    const lines = await editor("Casey Fictional, Apr 2027");
-    rerender(editorOf("10"));
-    expect(linesOf(lines)).toEqual(["Checkout10%"]);
-  });
-
-  it("finishes once, leaves Up on the first line there, and passes over keys composing a word", async () => {
-    const onDone = vi.fn();
-    render(
-      <MantineProvider theme={testTheme}>
-        <MonthLinesEditor
-          id="month"
-          title="Casey Fictional, Apr 2027"
-          lines={[{ key: "f-checkout", name: "Checkout", percentage: 50 }]}
-          choices={[]}
-          typed=""
-          onDone={onDone}
-          onCancel={vi.fn()}
-        />
-      </MantineProvider>,
-    );
-    const lines = await editor("Casey Fictional, Apr 2027");
-    const input = within(lines).getByRole("combobox");
-    await userEvent.keyboard("{ArrowUp}");
-    fireEvent.keyDown(input, { key: "7", isComposing: true });
-    expect(linesOf(lines)).toEqual(["Checkout50%"]);
-    expect(input.getAttribute("aria-activedescendant")).toBe("month-line-0");
-    await userEvent.keyboard("{Enter}");
-    fireEvent.blur(input);
-    expect(onDone).toHaveBeenCalledTimes(1);
-  });
-
-  it("carries on a search typed as letters", async () => {
-    const { rerender } = render(editorOf("o"));
-    const lines = await editor("Casey Fictional, Apr 2027");
-    rerender(editorOf("of"));
-    expect(within(lines).getByRole<HTMLInputElement>("combobox").value).toBe(
-      "of",
-    );
   });
 });

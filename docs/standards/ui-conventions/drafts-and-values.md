@@ -119,7 +119,15 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
 - **Live values:** Live means approved. Beside its draft, a live value is dimmed, after a green dot, and opens nothing, as [Drafts](#drafts) sets out.
   - **Drawn by:** `LiveLine` in `apps/web/src/status-mark.tsx` and `LiveValue` in `apps/web/src/drafted-value.tsx`.
   - **Example:** The light green Live row under a seeded person's drafted change on People.
-- **Read-only values:** A value that follows from another is read only, shows no pencil, and ignores what is pasted into it. Those who may not change a record see its values with no pencils and no empty row.
+- **Past, read only or outside:** A cell looks different only where it doesn't apply, so grey in a table's cell means one thing, the same in light and dark.
+  - **Past:** Looks as any other does. The one exception is the Releases page's timelines, whose ended cycles are faded, since they're blocks on a timeline, not cells to read.
+  - **Can't be changed:** Looks as any other does, with no pencil.
+  - **Doesn't apply:** Plain grey, with what it holds dimmed, such as a month outside someone's employment, before a planned hire is expected, or outside a feature's or activity's span. A red box in it, such as Left, stays red.
+    - **Its tip:** Says why, such as Outside its span, which is also read aloud. For a role that allocates, a past month's tip says Past months can't be changed instead.
+  - **No patterns:** A cell is never hatched or striped.
+  - **Drawn by:** A column's `shaded` in `apps/web/src/record-table.ts`, and `.recordCell[data-shaded]` in `apps/web/src/record-tables.module.css`, with the theme's `--fathom-outside`.
+  - **Example:** As Engineering Director, on Capacity's Features, the months after a feature's last one are grey; last month, inside its span, isn't.
+- **Read-only values:** A value that follows from another is read only, shows no pencil, and ignores what is pasted into it. Those who may not change a record see its values with no pencils and no empty row. How a read-only cell looks is in [Past, read only or outside](#values).
   - **Tick boxes:** A read-only tick box, such as a role's grants in its details or the password settings to a role that can't change them, keeps the arrow over it and its label, never a hand or a no-entry sign. A box in a read-only group of tick boxes is read only itself too, since the group doesn't make it so.
   - **Drawn by:** A column's `readOnly` in `apps/web/src/record-table.ts`, and `Row` without `editing` in `apps/web/src/record-details.tsx`; a read-only tick box's arrow by the theme, through `Checkbox.extend` in `apps/web/src/theme.ts`, with `apps/web/src/checkbox.module.css`.
   - **Example:** Release on Features, which follows from Target cycle.

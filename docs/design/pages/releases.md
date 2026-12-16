@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/releases.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-15"
 ---
 
 # Fathom: Releases Page
@@ -29,9 +29,9 @@ The Releases page holds releases, their cycles and the schedules they belong to,
 - **Drafted retirements:** A schedule drafted to be retired or restored is drawn as it is live.
 - **Names that don't fit:** Left out rather than cut short; hovering names each mark.
 - **A schedule's end:** Its cycle lane stops there, with a short upright grey line.
-- **Marks on each tab:**
+- **Marks on each tab:** Ended cycles are faded on all three, the one exception to how [the past looks](../../standards/ui-conventions/drafts-and-values.md#values).
   - Releases: each release is a span over its schedule's faint cycles, with its diamond.
-  - Cycles: named blocks, the current one bold and past ones faded.
+  - Cycles: named blocks, the current one bold.
   - Schedules: unnamed blocks, each shaded apart from the one before, and the end named.
 - **Opening a record:** Every mark opens its record, on its own kind's tab.
 - **Zoom, axis and scrolling:** as [The shared timeline](../../standards/ui-conventions/dates-timelines-and-boards.md#timelines) sets out.

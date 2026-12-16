@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/code-review.md", "docs/standards/ui-conventions/drafts-and-values.md", "docs/standards/ui-conventions/dates-timelines-and-boards.md", "docs/standards/ui-conventions/pages-and-panels.md", "docs/standards/ui-conventions/entering-and-saving.md", "docs/standards/ui-conventions/tables.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 ---
 
 # UI Conventions
@@ -140,6 +140,7 @@ Where Fathom doesn't yet follow the conventions, by the section that sets each o
   - The cycle and release lines on the month grids, which name their months their own way.
   - The date row on People and the Org chart, `apps/web/src/date-control.tsx`, becoming the strip.
 - **[Values](ui-conventions/drafts-and-values.md#values):** The Size and Risk marks in a feature's details, a timeline's row labels and group headings, as well as on the Features Board's cards.
+- **[Past, read only or outside](ui-conventions/drafts-and-values.md#values):** The Cycles table in a schedule's details, whose past cycles' rows are dimmed.
 - **[Dates](ui-conventions/dates-timelines-and-boards.md#dates):** People's date cells and Person details, which still have their own fields rather than `DayInput` ([issue #185](https://github.com/ribbitworks/fathom/issues/185)).
 - **[Links to Records](ui-conventions/pages-and-panels.md#links-to-records):** Each record's [record key](../design/domain-model.md#change-and-history-entities) shown beside its name wherever a project or proposal is named with its ID, and links to records in a table's cells.
 - **[Details Panels](ui-conventions/pages-and-panels.md#details-panels):** A person's details beside the Org chart, which have no ⋯ to discard or submit their draft, since the Org chart has no table to give the menu.
