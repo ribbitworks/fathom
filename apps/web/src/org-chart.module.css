@@ -94,8 +94,13 @@
   color: var(--mantine-color-dimmed);
 }
 
+/* Mixed rather than see-through, which would show the dashed edge under it. */
 .liveCopy[data-coloured]::before {
-  opacity: 0.5;
+  background: color-mix(
+    in srgb,
+    var(--team-colour) 50%,
+    var(--mantine-color-body)
+  );
 }
 
 :global([data-mantine-color-scheme="dark"]) .liveCopy {

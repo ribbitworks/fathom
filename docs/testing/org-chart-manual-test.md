@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/org-chart*", "apps/server/src/data/org-chart.ts", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/org-chart.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 ---
 
 # Manual Test: Org Chart
@@ -334,7 +334,7 @@ Proved by automated tests in `apps/server/src/org-chart.test.ts` and `apps/web/s
 - [ ] `C32D` On the card for 'Viktoria Holmberg', select **Show 3 reports**.
   - **Expected:**
     - Three cards appear in a column under her: 'Simone Jean', '우아현' and '西尾 亮'.
-    - The card for 'Simone Jean' is faded and light green.
+    - The card for 'Simone Jean' is light green, with grey words.
     - The card for 'Simone Jean' has a dashed edge.
     - On it, a green dot before her name, in grey.
     - The line to it is dashed and faded.

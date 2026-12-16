@@ -5,17 +5,16 @@
 // room is left below.
 
 import type { SuggestionOptions } from "@tiptap/suggestion";
+import { menuWindowGap } from "./theme.ts";
 
 type Place = Pick<SuggestionOptions, "flip" | "floatingUi">;
 type Middleware = NonNullable<
   NonNullable<Place["floatingUi"]>["middleware"]
 >[number];
 
-// Between the character and the list, as the editor places it, and between the list and the window's
-// edge.
+// Between the character and the list, as the editor places it.
 const gap = 4;
-const edge = 8;
-// Two accounts, each a name with a role under it.
+// About two accounts, each a name with a role under it, the second a little short at the least.
 const leastBelow = 96;
 
 // The side a list goes on, and the height it has there, given its whole height.
@@ -24,8 +23,8 @@ export function listPlace(
   whole: number,
   windowHeight: number,
 ): { placement: "top-start" | "bottom-start"; room: number } {
-  const below = windowHeight - character.bottom - gap - edge;
-  const above = character.top - gap - edge;
+  const below = windowHeight - character.bottom - gap - menuWindowGap;
+  const above = character.top - gap - menuWindowGap;
   return below >= Math.min(whole, leastBelow) || below >= above
     ? { placement: "bottom-start", room: below }
     : { placement: "top-start", room: above };

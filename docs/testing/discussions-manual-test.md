@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/standards/ui-conventions/pages-and-panels.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 ---
 
 # Manual Test: Discussions
@@ -220,7 +220,9 @@ Covered by [DISC-10](#disc-10-an-own-message-is-edited-and-deleted).
 - [ ] `2935` Type `@`.
   - **Expected:**
     - A list of accounts opens by the **@**, each name with its role under it, dimmed.
-    - The whole list shows, over the panels, with nothing drawn on top of it.
+    - The list is under the **@**, over the panels, with nothing drawn on top of it.
+    - Where the window has too little room under the **@** for every name, the list scrolls.
+    - The **Editor** and **Markdown** tabs above still show.
     - No name is highlighted.
   - **Notes:**
 

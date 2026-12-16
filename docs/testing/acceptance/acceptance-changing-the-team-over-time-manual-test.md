@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-feature-colours-manual-test.md", "docs/help/working-as-a-workforce-administrator.md", "docs/help/working-as-an-engineering-director.md", "docs/help/people.md", "docs/product/roles.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 ---
 
 # Manual Test: Acceptance, Changing the Team Over Time
@@ -135,7 +135,7 @@ Run the test cases in order, in about 60 minutes, straight after [Feature Colour
 - [ ] `3A86` Select **Show levels**, then **All levels**.
   - **Expected:**
     - Under `Ada Quill`, a card for `Emil Stone` has a hollow violet dot before his name.
-    - Under `Odile Brandt`, a faded light green card with a dashed edge shows where `Emil Stone` is now.
+    - Under `Odile Brandt`, a light green card with grey words and a dashed edge shows where `Emil Stone` is now.
   - **Notes:**
 
 ### CHANGE-03: Dara Finch Becomes an Engineering Manager
