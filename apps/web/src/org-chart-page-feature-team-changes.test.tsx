@@ -131,8 +131,15 @@ describe("feature teams on the org chart", () => {
 
     // Then its details open, leaving focus there
     await screen.findByRole("heading", { name: "Fictional Beacon" });
-    await new Promise((waited) => setTimeout(waited, 50));
     expect(document.activeElement).toBe(menu);
+
+    // And closing them puts focus back where they opened from
+    await userEvent.click(
+      screen.getByRole("button", { name: "Close feature team" }),
+    );
+    await waitFor(() => {
+      expect(document.activeElement).toBe(menu);
+    });
   });
 
   it("adds a team, opening it, and undoes it with Cmd+Z", async () => {
@@ -280,6 +287,11 @@ describe("feature teams on the org chart", () => {
     expect(
       screen.queryByRole("region", { name: "New feature team" }),
     ).toBeNull();
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        screen.getByRole("button", { name: "Feature teams" }),
+      );
+    });
   });
 
   it("saves renaming and the lead as drafts", async () => {

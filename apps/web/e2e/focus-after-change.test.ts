@@ -226,20 +226,34 @@ test("keeps focus on a team's name on its card once renamed", async ({
   ).toBeFocused();
 });
 
-test("focuses a feature team's details once it is opened", async ({ page }) => {
+test("focuses a feature team's details once opened, and what opened them once closed", async ({
+  page,
+}) => {
   // Given the Feature teams menu
   await page.goto("/org-chart?teams=feature");
-  await page
-    .getByRole("button", { name: "Feature teams", exact: true })
-    .click();
+  const menu = page.getByRole("button", { name: "Feature teams", exact: true });
 
-  // When a team is chosen
-  await page.getByRole("menuitem", { name: "Identity" }).click();
+  // When one team is chosen, then another, Then each one's details take focus
+  for (const name of ["Identity", "Data pipeline"]) {
+    await menu.click();
+    await page.getByRole("menuitem", { name }).click();
+    await expect(
+      page.getByRole("heading", { name, exact: true }),
+    ).toBeFocused();
+  }
 
-  // Then its details take focus
+  // And Esc closes them, with focus back on the menu's button
+  await page.keyboard.press("Escape");
   await expect(
-    page.getByRole("heading", { name: "Identity", exact: true }),
-  ).toBeFocused();
+    page.getByRole("heading", { name: "Data pipeline", exact: true }),
+  ).toHaveCount(0);
+  await expect(menu).toBeFocused();
+
+  // And Esc in the menu leaves focus on its button
+  await menu.click();
+  await expect(page.getByRole("menuitem", { name: "Identity" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
 });
 
 test.describe("as the Product Manager", () => {

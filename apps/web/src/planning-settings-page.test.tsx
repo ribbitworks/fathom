@@ -702,9 +702,16 @@ describe("a draft of the settings", () => {
     ).toBeDefined();
   });
 
-  it("is discarded from a changed row's menu, with focus on the row's pencil", async () => {
+  it("is discarded from a changed row's menu, with focus on the row's pencil, or back on the menu's button once cancelled", async () => {
     const fetch = draftServer(editor);
     await openSettings();
+    await chooseInRowMenu("Discard draft…");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Cancel" }),
+    );
+    await waitFor(() => {
+      expect(document.activeElement?.getAttribute("aria-label")).toBe(rowMenu);
+    });
     await chooseInRowMenu("Discard draft…");
     await confirmDiscard();
     await waitFor(() => {

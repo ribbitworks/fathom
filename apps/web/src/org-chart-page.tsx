@@ -26,7 +26,7 @@ import {
   featureTeamPanelId,
   noFeatureTeamEdits,
 } from "./feature-team-panel.tsx";
-import { FeatureTeamsList } from "./feature-teams-list.tsx";
+import { featureTeamsMenuId, FeatureTeamsList } from "./feature-teams-list.tsx";
 import {
   featureTeamPeople,
   featureTeamsQueryOn,
@@ -54,7 +54,7 @@ import {
   treeOf,
 } from "./org-chart.ts";
 import { opensUnfocused } from "./details-focus.ts";
-import { focusSoon } from "./focus.ts";
+import { focusFoundSoon, focusSoon, nowhere } from "./focus.ts";
 import { ModeSwitch, PageHeader, pageHeadingId } from "./page-header.tsx";
 import { personUpdate } from "./person-change.ts";
 import {
@@ -282,9 +282,10 @@ export function OrgChartPage({
     blocked: views.opened,
     refreshes: [orgChartQuery.queryKey],
   });
-  const openTeam = (id: string | undefined) => {
+  const openTeam = (id: string | undefined, then?: () => void) => {
     go({ ...search, person: undefined, featureTeam: id }, false, () => {
       setCreating(false);
+      then?.();
     });
   };
   // A team just added shows at once, asking nothing, since the note is left as it is.
@@ -534,7 +535,7 @@ export function OrgChartPage({
                 ...(featureView && (creating || openedTeam !== undefined)
                   ? [
                       {
-                        key: `feature-team ${openedTeam?.id ?? "new"}`,
+                        key: "feature-team",
                         id: featureTeamPanelId,
                         name: "feature team",
                         node: (
@@ -554,8 +555,12 @@ export function OrgChartPage({
                             show={show}
                             narrow={narrow}
                             actions={teamActions}
-                            onClose={() => {
-                              openTeam(undefined);
+                            onClose={(from = nowhere) => {
+                              openTeam(undefined, () => {
+                                focusFoundSoon(from, () =>
+                                  document.getElementById(featureTeamsMenuId),
+                                );
+                              });
                             }}
                           />
                         ),
