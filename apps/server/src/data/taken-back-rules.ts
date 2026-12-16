@@ -84,6 +84,8 @@ function withoutReturns(made: readonly SubmittedChange[]): SubmittedChange[] {
     return true;
   };
   for (const change of made) {
+    // A discard also records a value its maker had already set back, which changes nothing.
+    if (sameValue(change.oldValue, change.newValue)) continue;
     if (backTo(stableJson(change.newValue))) continue;
     const from = stableJson(change.oldValue);
     backTo(from);
@@ -238,6 +240,23 @@ export function takenBackAmong(
     taken.delete(id);
   }
   for (const id of restated.keys()) taken.delete(id);
+  // A later lead brought to today is recorded as the same lead, so it goes as the change of its day.
+  const setOf = (change: SubmittedChange) =>
+    `${change.changeSetId} ${changeKey(change)}`;
+  const daysStanding = new Set(
+    made
+      .filter(({ id, field }) => field === "leadFrom" && !taken.has(id))
+      .map(setOf),
+  );
+  for (const change of made) {
+    if (
+      change.field === "leadId" &&
+      sameValue(change.oldValue, change.newValue) &&
+      daysStanding.has(setOf(change))
+    ) {
+      taken.delete(change.id);
+    }
+  }
   return { taken, restated };
 }
 

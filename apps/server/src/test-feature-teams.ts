@@ -5,6 +5,7 @@
 
 import { accessHistory, featureTeamLeads, featureTeams } from "@fathom/db";
 import {
+  type ChangeHistory,
   type FeatureTeam,
   type FeatureTeams,
   startingRoles,
@@ -306,3 +307,20 @@ export async function personLeading(
 }
 
 export const sorted = (...ids: string[]) => [...ids].sort();
+
+// A day leads take over on, long after today.
+export const later = "2099-02-01";
+
+// A fictional person, with the name they are known by.
+export const named = async () => {
+  const preferredName = unique("Fictional Person");
+  return { preferredName, id: await person({ preferredName }) };
+};
+
+// What a reader is told of a team's lead, across its whole history.
+export const historyOf = async (team: string, who: User) =>
+  (await ok<ChangeHistory>(await send(who, "GET", "/api/changes"))).entries
+    .flatMap(({ records }) => records)
+    .filter((record) => record.kind === "feature-team" && record.name === team)
+    .flatMap(({ action, fields }) => (action === "created" ? [] : fields))
+    .filter(({ field }) => field === "leadId");

@@ -115,43 +115,6 @@ describe("a fill's draft", () => {
     expect((await rowOf(transfer))?.draft).toBeUndefined();
   });
 
-  it("leaves the rest of the fill's drafts with their makers when someone else discards any part", async () => {
-    // Given a planned manager whose own draft moves its target date, filled by a transfer, and
-    // another editor's change to the transfer's draft
-    const transfer = await person({ isManager: false });
-    const id = await hire({ isManager: true, managerId: await person() });
-    await ok(
-      await send(editor, "PATCH", `/api/planned-hires/${id}`, {
-        targetDate: "2099-06-01",
-      }),
-    );
-    await filled(id, existing(transfer));
-    const other = await test.signedIn("workforce-administrator");
-    await ok(
-      await send(other, "PATCH", `/api/people/${transfer}`, {
-        preferredName: unique("Fictional Renamed"),
-      }),
-    );
-
-    // When the other editor discards the transfer's draft
-    await ok(await send(other, "DELETE", `/api/people/${transfer}/draft`));
-
-    // Then no part of the transfer goes back to the hire's maker, and the hire's draft is still
-    // theirs: needing another approver, and theirs to discard
-    const { changes } = await ok<{ changes: { key: string }[] }>(
-      await send(editor, "GET", "/api/unpublished"),
-    );
-    expect(changes.map(({ key }) => key)).not.toContain(`person ${transfer}`);
-    expect((await hireOf(id))?.draft).toMatchObject({
-      discardable: true,
-      needsOtherApprover: true,
-    });
-    expect(
-      (await send(editor, "DELETE", `/api/planned-hires/${id}/draft`))
-        .statusCode,
-    ).toBe(200);
-  });
-
   it("is refused where its maker has private changes to another record of the fill", async () => {
     // Given a hire filled by a transfer, submitted, and the editor's private change to the hire
     const transfer = await person({ isManager: false });

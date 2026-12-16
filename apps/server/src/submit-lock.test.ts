@@ -3,10 +3,13 @@
 // Integration tests for Submit locked while another account's draft waits, against a PostgreSQL
 // server of its own: a private change to a value another's waiting draft changes stays private, and
 // names whose draft holds it, until that draft is approved, rejected or its discard is submitted.
+// A discard or an undo it would hold part of is refused instead.
 
+import { drafts } from "@fathom/db";
 import type { UnpublishedPublished } from "@fathom/shared";
+import { inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { unique } from "./test-app.ts";
+import { builtInChoice, testPosition, unique } from "./test-app.ts";
 import {
   alice,
   approver,
@@ -22,6 +25,8 @@ import {
   saved,
   send,
   startUnpublishedTests,
+  test,
+  undo,
   type User,
 } from "./test-unpublished.ts";
 
@@ -233,5 +238,227 @@ describe("Submit while another's draft waits", () => {
     expect(approved.statusCode, approved.body).toBe(200);
 
     await discard(approver);
+  });
+});
+
+describe("discarding part of a fill another's draft holds", () => {
+  const refusal =
+    "Another draft this would change is waiting. It must be approved, rejected or discarded first.";
+
+  // A live planned manager, so a fill changes the person too, turning on Has reports.
+  async function approvedHire(details: object = {}): Promise<string> {
+    const { ids } = await saved<{ ids: string[] }>(
+      alice,
+      "POST",
+      "/api/planned-hires",
+      {
+        hires: [
+          {
+            name: unique("Fictional Opening"),
+            isManager: true,
+            ...details,
+            positionId: testPosition,
+            stateId: await builtInChoice(
+              test.connection,
+              "hiring-states",
+              "open",
+            ),
+          },
+        ],
+      },
+    );
+    const [hire = ""] = ids;
+    await publish(alice);
+    const approved = await decide("approval", { plannedHires: [hire] });
+    expect(approved.statusCode, approved.body).toBe(200);
+    return hire;
+  }
+
+  // A live person Alice filled a live hire with, and submitted, after the change to the hire given,
+  // and Bob then renamed and submitted.
+  async function filledThenRenamed(
+    change?: object,
+  ): Promise<{ person: string; hire: string }> {
+    const hire = await approvedHire();
+    const [person = ""] = await livePeople(1);
+    if (change !== undefined) {
+      await saved(alice, "PATCH", `/api/planned-hires/${hire}`, change);
+    }
+    await saved(alice, "POST", `/api/planned-hires/${hire}/fill`, {
+      by: "existing person",
+      personId: person,
+    });
+    await publish(alice);
+    await renamed(bob, person);
+    await publish(bob);
+    return { person, hire };
+  }
+
+  it("is refused, changing nothing, where the hire's draft changes something else too", async () => {
+    const { person, hire } = await filledThenRenamed({
+      targetDate: "2027-03-15",
+    });
+    const before = await personOf(approver, person);
+
+    const answer = await send(bob, "DELETE", `/api/people/${person}/draft`);
+
+    expect(answer.statusCode, answer.body).toBe(409);
+    expect(answer.json<{ error: string }>().error).toBe(refusal);
+    expect(await personOf(approver, person)).toEqual(before);
+    expect(await changesOf(bob)).toEqual([]);
+    // And the hire's draft, the fill included, is still its maker's to discard
+    await saved(alice, "DELETE", `/api/planned-hires/${hire}/draft`);
+  });
+
+  it.each([
+    ["another's draft of the person waits", true],
+    ["nobody else has a draft", false],
+  ])(
+    "stays private, with the user's other change, where the fill was never submitted and %s",
+    async (_, othersWait) => {
+      // Given Alice's private fill of a hire and private ID for the person who fills it
+      const hire = await approvedHire();
+      const [person = ""] = await livePeople(1);
+      await saved(alice, "POST", `/api/planned-hires/${hire}/fill`, {
+        by: "existing person",
+        personId: person,
+      });
+      if (othersWait) {
+        await renamed(bob, person);
+        await publish(bob);
+      }
+      await renamed(alice, person);
+      const own = (await personOf(alice, person))?.preferredName;
+      const before = await personOf(approver, person);
+
+      // When Alice discards the hire's private change
+      await saved(alice, "DELETE", `/api/planned-hires/${hire}/draft`);
+
+      // Then nobody else sees anything of it, and her rename is still hers alone
+      expect(await personOf(approver, person)).toEqual(before);
+      expect((await personOf(alice, person))?.preferredName).toBe(own);
+      expect(own).not.toBe(before?.preferredName);
+      await discard(alice);
+      await discard(bob);
+    },
+  );
+
+  it("leaves another's submitted change to what a fill never submitted changes too", async () => {
+    // Given Alice's private fill, turning on Has reports, which Bob then turns on and submits
+    const hire = await approvedHire();
+    const [person = ""] = await livePeople(1);
+    await saved(alice, "POST", `/api/planned-hires/${hire}/fill`, {
+      by: "existing person",
+      personId: person,
+    });
+    await saved(bob, "PATCH", `/api/people/${person}`, { isManager: true });
+    await publish(bob);
+    const before = await personOf(approver, person);
+    expect(before?.draft?.changed).toEqual(["isManager"]);
+
+    await saved(alice, "DELETE", `/api/planned-hires/${hire}/draft`);
+
+    expect(await personOf(approver, person)).toEqual(before);
+    expect(await changesOf(alice)).toEqual([]);
+    await discard(bob);
+  });
+
+  it("leaves another's submitted rename the user privately took back before the fill's discard", async () => {
+    // Given Bob's submitted rename, which Alice privately sets back, between her fill and its discard
+    const hire = await approvedHire();
+    const [person = ""] = await livePeople(1);
+    const live = (await personOf(approver, person))?.preferredName;
+    await saved(alice, "POST", `/api/planned-hires/${hire}/fill`, {
+      by: "existing person",
+      personId: person,
+    });
+    await renamed(bob, person);
+    await publish(bob);
+    const before = await personOf(approver, person);
+    await saved(alice, "PATCH", `/api/people/${person}`, {
+      preferredName: live,
+    });
+
+    await saved(alice, "DELETE", `/api/planned-hires/${hire}/draft`);
+
+    expect(await personOf(approver, person)).toEqual(before);
+    await discard(alice);
+    expect(await personOf(approver, person)).toEqual(before);
+    await discard(bob);
+  });
+
+  it.each(["the person who fills it", "a hire under it"])(
+    "leaves another's submitted removal of %s where the fill was never submitted",
+    async (removed) => {
+      // Given Alice's private fill of a planned manager, and Bob's submitted removal
+      const isPerson = removed === "the person who fills it";
+      const hire = await approvedHire();
+      const [person = ""] = await livePeople(1);
+      const reports: string[] = [];
+      if (!isPerson) {
+        reports.push(await approvedHire({ isManager: false, managerId: hire }));
+        // Only someone already marked a manager may have hires put back under them.
+        await saved(alice, "PATCH", `/api/people/${person}`, {
+          isManager: true,
+        });
+        await publish(alice);
+        const marked = await decide("approval", { people: [person] });
+        expect(marked.statusCode, marked.body).toBe(200);
+      }
+      const gone = reports[0] ?? person;
+      await saved(alice, "POST", `/api/planned-hires/${hire}/fill`, {
+        by: "existing person",
+        personId: person,
+      });
+      await saved(
+        bob,
+        "DELETE",
+        isPerson ? `/api/people/${person}` : `/api/planned-hires/${gone}`,
+      );
+      await publish(bob);
+      const removals = () =>
+        test.connection
+          .select()
+          .from(drafts)
+          .where(inArray(drafts.recordId, [person, hire, gone]));
+      const before = await removals();
+      expect(before).toMatchObject([{ recordId: gone, action: "deleted" }]);
+
+      const { changeSetId } = await saved<{ changeSetId: string }>(
+        alice,
+        "DELETE",
+        `/api/planned-hires/${hire}/draft`,
+      );
+
+      expect(await removals()).toEqual(before);
+      expect(await changesOf(alice)).toEqual([]);
+
+      // And undoing it puts her fill back, still private, over the removal
+      const undone = await undo(alice, changeSetId);
+      expect(undone.statusCode, undone.body).toBe(200);
+      expect(await changesOf(alice)).not.toEqual([]);
+      expect(await removals()).toEqual(before);
+      await discard(alice);
+      await discard(bob);
+    },
+  );
+
+  it("takes effect for everyone where the hire's draft is the fill alone", async () => {
+    const { person, hire } = await filledThenRenamed();
+
+    const { changeSetId } = await saved<{ changeSetId: string }>(
+      bob,
+      "DELETE",
+      `/api/people/${person}/draft`,
+    );
+
+    expect((await personOf(approver, person))?.draft).toBeUndefined();
+    const unfilled = await decide("approval", { plannedHires: [hire] });
+    expect(unfilled.statusCode, unfilled.body).not.toBe(200);
+    expect(await changesOf(bob)).toEqual([]);
+    const undone = await undo(bob, changeSetId);
+    expect(undone.statusCode, undone.body).toBe(200);
+    expect((await personOf(approver, person))?.draft).toBeDefined();
+    expect(await changesOf(bob)).toEqual([]);
   });
 });

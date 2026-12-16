@@ -55,8 +55,10 @@ export const wasGivenUp = sql<boolean>`EXISTS (SELECT 1 FROM fathom.changes AS b
 export const notGivenUp = sql`(${changes.takesBack} IS NULL AND NOT ${wasGivenUp})`;
 
 // Whether a change is part of a record's draft as others see it: not one by which a discard that left
-// the draft waiting took back its maker's own private change.
-export const changesShared = sql`NOT (${changes.keepsDraft} AND ${changes.takesBackOwn})`;
+// the draft waiting took back its maker's own private change, nor one that brings a team's later lead
+// to today, whose day changes and not who leads.
+export const changesShared = sql`(NOT (${changes.keepsDraft} AND ${changes.takesBackOwn})
+  AND NOT (${changes.recordType} = 'feature-team' AND ${changes.field} = 'leadId' AND ${changes.oldValue} IS NOT DISTINCT FROM ${changes.newValue}))`;
 
 // Whether a change took its field out of a draft a discard left waiting. Only a feature team's does,
 // leaving a later part its maker isn't told of; a fill taken out of a draft counts as a change to it.

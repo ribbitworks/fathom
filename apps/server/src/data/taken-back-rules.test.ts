@@ -383,8 +383,44 @@ describe("the private changes after a discard of the submitted draft", () => {
       {},
       { taken: [], restated: [] },
     ],
+    [
+      "leave a partial discard standing over a value its maker had set back",
+      [
+        change(1, "submitted", day),
+        change(2, day, day, { takesBackOwn: true }),
+        change(3, "submitted", day, { changeSetId: "2" }),
+      ],
+      { startDate: effect("submitted", day) },
+      { taken: [1, 2], restated: [] },
+    ],
   ])("%s", (_, made, effects, expected) => {
     expect(judged(made, effects)).toEqual(expected);
+  });
+});
+
+describe("a lead brought to today, of a change that also renames the team", () => {
+  const inOne = (id: number, field: string, from: unknown, to: unknown) =>
+    change(id, from, to, { changeSetId: "1", field });
+  const brought = [
+    inOne(1, "name", "Old", "New"),
+    inOne(2, "leadFrom", { dee: day }, null),
+    inOne(3, "leadId", "dee", "dee"),
+  ];
+
+  it("is submitted with its day", () => {
+    const effects = {
+      name: effect("Old", "New"),
+      leadFrom: effect({ dee: day }, null),
+    };
+    expect(judged(brought, effects)).toEqual({ taken: [], restated: [] });
+  });
+
+  it("stays private once its day is taken back, though the name is submitted", () => {
+    const back = change(4, null, { dee: day }, { field: "leadFrom" });
+    const again = change(5, "dee", "dee", { field: "leadId" });
+    expect(
+      judged([...brought, back, again], { name: effect("Old", "New") }),
+    ).toEqual({ taken: [2, 3, 4, 5], restated: [] });
   });
 });
 

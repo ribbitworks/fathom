@@ -274,6 +274,7 @@ async function undoIn(
       kind: changeSets.kind,
       madeBy: changeSets.madeBy,
       madeAt: changeSets.madeAt,
+      private: changeSets.private,
     })
     .from(changeSets)
     .where(and(eq(changeSets.id, changeSetId), seenSets(actor)));
@@ -491,9 +492,11 @@ async function undoIn(
   const hireDrafts = draftRecords.filter(
     ({ recordType }) => recordType === "planned-hire",
   );
-  // Undoing a discard puts the undoer's private change back over the removal its submitted part
-  // put back, so over the record as it is live; anywhere else a removal there is a change since.
-  const overRemoval = part?.of === "own";
+  // Undoing a discard puts the undoer's private change back over a removal others submitted, which a
+  // private discard left and a submitted one's undo has just put back, so over the record as it is
+  // live; anywhere else a removal there is a change since.
+  const overRemoval =
+    part?.of === "own" || (changeSet.kind === "discard" && changeSet.private);
   const teamDrafts = draftRecords.filter(
     ({ recordType }) => recordType === "feature-team",
   );

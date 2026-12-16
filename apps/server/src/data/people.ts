@@ -18,6 +18,7 @@ import {
   addPersonDrafts,
   lockDrafts,
   readPersonDrafts,
+  withoutOwnFields,
   reopened,
   writePersonDraft,
 } from "./drafts.ts";
@@ -371,12 +372,14 @@ export async function draftPersonChange(
 }
 
 // Puts the fields named of a person's draft back as they are live, keeping the rest of the draft, as
-// taking a fill back out of it does, and returns the changes made, for the caller to record.
+// taking a fill back out of it does, and returns the changes made, for the caller to record. A fill
+// never submitted is only the user's own, so what others have submitted stays.
 export async function draftPersonAsLive(
   transaction: Transaction,
   actor: Actor,
   id: string,
   fields: readonly string[],
+  isSubmitted: boolean,
 ): Promise<Change[]> {
   requirePermission(actor, "people:edit");
   const columns = await columnsWithAdded(transaction, actor.user.id, true);
@@ -389,6 +392,23 @@ export async function draftPersonAsLive(
   // A fill is taken out only of someone live it changes, whom it never removes.
   const live = before as Recorded;
   const now = person as Recorded;
+  if (!isSubmitted) {
+    const { record, hasOthers } = await withoutOwnFields(
+      transaction,
+      actor.user.id,
+      "person",
+      id,
+      live,
+      fields,
+    );
+    const own = asDraft(personChanges(columns, id, "changed", now, record));
+    requireEdits(actor, own);
+    return own.map((change) => ({
+      ...change,
+      keepsDraft: hasOthers,
+      takesBackOwn: true,
+    }));
+  }
   const after = withMark(
     tidy({
       ...Object.fromEntries(

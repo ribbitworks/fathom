@@ -7,8 +7,9 @@ import type { Database } from "@fathom/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Actor } from "../access.ts";
 import { ConflictError } from "../errors.ts";
-import { discardAtOnce } from "./discard-at-once.ts";
+import { discardAtOnce, submittedAtOnce } from "./discard-at-once.ts";
 import { MisfitError } from "./misfit-error.ts";
+import { takesSubmitted } from "./own-taken-back.ts";
 import { publishUnpublished, stillPrivateIn } from "./unpublished.ts";
 
 vi.mock("./unpublished.ts", () => ({
@@ -19,6 +20,7 @@ vi.mock("./record-decisions.ts", () => ({ discardRecordDraft: vi.fn() }));
 vi.mock("./drafts.ts", () => ({ lockDrafts: vi.fn() }));
 vi.mock("./own-taken-back.ts", () => ({
   takingBackOwn: (_: unknown, __: unknown, discard: () => unknown) => discard(),
+  takesSubmitted: vi.fn(() => Promise.resolve(true)),
 }));
 
 const actor = { user: { id: "u1" } } as Actor;
@@ -65,6 +67,16 @@ describe("discarding a published draft at once", () => {
     expect(publishUnpublished).not.toHaveBeenCalled();
   });
 
+  it("submits nothing where it took back only the user's own private changes", async () => {
+    vi.mocked(takesSubmitted).mockResolvedValueOnce(false);
+
+    await expect(
+      discardAtOnce(database, actor, discarding("set-1")),
+    ).resolves.toBe("set-1");
+
+    expect(publishUnpublished).not.toHaveBeenCalled();
+  });
+
   it("submits nothing where nothing it changed is still private", async () => {
     vi.mocked(stillPrivateIn).mockReturnValue([] as never);
 
@@ -85,7 +97,7 @@ describe("discarding a published draft at once", () => {
     );
   });
 
-  it("leaves private, as Submit does, a part another account's waiting draft holds", async () => {
+  it("is refused where another account's waiting draft holds part of it", async () => {
     vi.mocked(publishUnpublished).mockResolvedValue({
       total: 0,
       left: 0,
@@ -94,7 +106,33 @@ describe("discarding a published draft at once", () => {
 
     await expect(
       discardAtOnce(database, actor, discarding("set-1")),
-    ).resolves.toBe("set-1");
+    ).rejects.toThrow(
+      "Another draft this would change is waiting. It must be approved, rejected or discarded first.",
+    );
+  });
+
+  it("refuses an undo in the same words, where another's waiting draft holds part of it", async () => {
+    vi.mocked(publishUnpublished).mockResolvedValue({
+      total: 1,
+      left: 0,
+      waiting: 1,
+    });
+
+    await expect(
+      database.transaction((transaction) =>
+        submittedAtOnce(transaction, actor, "set-1"),
+      ),
+    ).rejects.toThrow(
+      "Another draft this would change is waiting. It must be approved, rejected or discarded first.",
+    );
+  });
+
+  it("submits nothing for an undo that put no submitted draft back", async () => {
+    await database.transaction((transaction) =>
+      submittedAtOnce(transaction, actor, null),
+    );
+
+    expect(publishUnpublished).not.toHaveBeenCalled();
   });
 
   it("refuses in the discard's own words where what it changed no longer fits", async () => {

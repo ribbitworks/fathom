@@ -14,13 +14,13 @@ import {
   same,
   tidy,
 } from "./draft-records.ts";
-import { takeOutOwnFields, writeDraft } from "./drafts.ts";
 import {
   readLiveTeams,
   readMembers,
   readTeamDrafts,
 } from "./feature-team-reads.ts";
-import { datesPerson, recordType } from "./feature-team-records.ts";
+import { takeOutLead, writeTeamDraft } from "./feature-team-later.ts";
+import { datesPerson } from "./feature-team-records.ts";
 import { daysIn, leadRefusal, nameIsTaken } from "./feature-team-rules.ts";
 import { peopleNamed, withoutLeavers } from "./feature-team-sight.ts";
 import { refuseRemovingNamed } from "./records.ts";
@@ -129,15 +129,7 @@ export async function undoTeamDrafts(
       }
       names.push([id, name]);
     }
-    await writeDraft(
-      transaction,
-      actor.user.id,
-      recordType,
-      id,
-      live.get(id),
-      wanted,
-    );
-    // Left as the undoer's own, a later lead they aren't told of would be shown them as today's.
+    await writeTeamDraft(transaction, actor, id, live.get(id), wanted, today);
     const under = submitted.get(id)?.fields ?? {};
     if (
       wanted !== undefined &&
@@ -146,10 +138,7 @@ export async function undoTeamDrafts(
       same(wanted.leadId, under.leadId) &&
       same(wanted.leadFrom, under.leadFrom)
     ) {
-      await takeOutOwnFields(transaction, actor.user.id, recordType, id, [
-        "leadId",
-        "leadFrom",
-      ]);
+      await takeOutLead(transaction, actor.user.id, id);
     }
   }
 }
