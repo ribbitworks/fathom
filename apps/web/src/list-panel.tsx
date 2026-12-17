@@ -12,7 +12,7 @@ import {
   weighs,
 } from "@fathom/shared";
 import { Button, Group, Text } from "@mantine/core";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useState } from "react";
 import { useChoiceEditing } from "./choice-editing.ts";
 import { useChoiceEntry } from "./choice-entry.ts";
 import { ChoiceEntryRow } from "./choice-entry-row.tsx";
@@ -22,7 +22,7 @@ import { ChoiceMenu, useChoiceMenus } from "./choice-menu.tsx";
 import { ChoiceCells, ChoiceRow, choiceShape } from "./choice-row.tsx";
 import { meaningKeptBy, removedChoice as removed } from "./choice-rules.ts";
 import { type DraftSelection, noDrafts } from "./drafts.ts";
-import { focusSoon } from "./focus.ts";
+import { useDetailsFocus } from "./details-focus.ts";
 import { builtInNote } from "./list-facts.tsx";
 import { type ListDraftActions, movedChoices } from "./list-drafts.tsx";
 import { ListActions, ListHeading, ListSubtitle } from "./list-panel-head.tsx";
@@ -147,14 +147,11 @@ export function ListPanel({
     rowBelow: shownRetired[0],
   });
   // Where focus starts when the panel opens: the first choice, the empty row, or the list's name.
-  const start = canEdit ? (first ? rowId(first) : entryNameId) : titleId;
-
-  // Opening a list puts focus in its panel, which is drawn anew for each list.
-  useEffect(() => {
-    focusSoon(start);
-    // Only when the panel opens, not after every change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // The panel is drawn anew for each list, so a later change to its choices moves nothing.
+  const [start] = useState(() =>
+    canEdit ? (first ? rowId(first) : entryNameId) : titleId,
+  );
+  useDetailsFocus(list.id, start);
 
   const cellRole = canEdit ? "gridcell" : "cell";
 

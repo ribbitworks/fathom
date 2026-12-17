@@ -4,13 +4,12 @@
 
 import { areaWords } from "@fathom/shared";
 import { Button, Stack, Text } from "@mantine/core";
-import { useEffect } from "react";
 import { unpublishedWords, waitingSentence } from "./draft-details.tsx";
 import type { ReactNode } from "react";
 import type { NamedDraft } from "./draft-reading.ts";
 import { placeKey } from "./draft-places.ts";
 import type { DraftRow } from "./drafts-table.tsx";
-import { focusSoon } from "./focus.ts";
+import { useDetailsFocus } from "./details-focus.ts";
 import { usePanelMenu } from "./panel-menu.tsx";
 import { PhraseList } from "./phrase.tsx";
 import { draftItemLabel } from "./row-menus.tsx";
@@ -111,10 +110,7 @@ export function DraftPanel({
 }) {
   const { entry } = row;
   const key = placeKey(entry.place);
-  // Opening a draft puts focus on its record's name in the panel.
-  useEffect(() => {
-    focusSoon(titleId);
-  }, [row.id]);
+  useDetailsFocus(row.id, titleId);
   const menu = usePanelMenu(row.id, row.record);
   const why = whyNot(row, {
     decides: actions !== undefined,
