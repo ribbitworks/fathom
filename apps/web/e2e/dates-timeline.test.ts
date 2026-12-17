@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// UI tests of a table's timeline, on People and Features: a person put on it from their row's menu, said
-// with Undo, shown on the Timeline, taken off from their bar's menu, put back with the keyboard's
-// undo, every person shown added at once, today's line crossing their bars, a date as it is live
-// dimmed, and a feature's cycles and release named by their tips.
+// UI tests of a table's timeline, on People and Features: rows put on it, taken off and put back,
+// what is drawn over what, its dimmed Live lane, and the tips of a feature's cycles and release.
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
@@ -184,6 +182,22 @@ test("dims a date as it is live in colour, not by fading its lane", async ({
       await colour(lane, part, property),
     );
   }
+});
+
+test("draws Live's dot over a band at the timeline's start", async ({
+  page,
+}) => {
+  // Given a Live lane whose first cycle starts on the timeline's first day
+  await page.clock.setFixedTime(new Date("2027-01-15T12:00:00Z"));
+  await page.goto("/features?mode=timeline&search=Mobile Approvals");
+  await page.getByRole("button", { name: "Add 1 feature" }).click();
+  const dot = page
+    .getByRole("list", { name: "Mobile Approvals as it is live" })
+    .locator('[data-tip="Live"]');
+
+  // Then pointing at the dot reaches it, not the band it sits on
+  await dot.hover();
+  await expect(page.getByRole("tooltip")).toHaveText("Live");
 });
 
 test("names a feature's cycles and release by their tips, from the pointer and the keyboard", async ({

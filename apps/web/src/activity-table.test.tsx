@@ -13,7 +13,7 @@ import {
   activityTable,
 } from "./activity-table.tsx";
 import { planDraftFields } from "./project-grids.tsx";
-import { planAddress } from "./projects.ts";
+import { planAddress, releaseGroups } from "./projects.ts";
 import { activityRequest, movedActivity } from "./plan-record-operations.ts";
 import {
   activity,
@@ -61,13 +61,13 @@ describe("an activity's release on the timeline", () => {
   it("is on the day it ships, and nowhere for none or one the reader isn't shown", () => {
     const column = activityColumns(
       choices({
-        streams: [
+        releaseById: releaseGroups([
           fictionalStream({
             releases: [
               fictionalRelease({ id: release, shipsOn: "2027-03-15" }),
             ],
           }),
-        ],
+        ]).ofRelease,
       }),
     ).find(({ key }) => key === "releaseId");
     const daysOf = (releaseId: string | null) =>

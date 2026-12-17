@@ -486,6 +486,8 @@ export interface TableChoices {
   cycles: Choice[];
   // The release each of those cycles is in, by its choice.
   releaseOfCycle: Map<string, ReleaseGroup>;
+  // Every kept release's group, by its identifier.
+  releaseById: ReadonlyMap<string, ReleaseGroup>;
   // The streams those cycles are in, whose months a team size is worked out over.
   streams: readonly ReleaseStream[];
   // What team sizes are worked out from, for a reader who sees them.
@@ -675,46 +677,51 @@ export const tableChoices = (
   streams: readonly ReleaseStream[],
   effortConversions?: EffortConversions,
   show: Show = "both",
-): TableChoices => ({
-  people: asChoices(picks.owners),
-  statuses: asChoices(picks.statuses),
-  featureStatuses: picks.featureStatuses.map(
-    ({ id, name, retired, meaning }) => ({
-      ...choice(id, name, retired),
-      meaning,
-    }),
-  ),
-  priorities: asChoices(picks.priorities),
-  sizes: asChoices(picks.sizes),
-  risks: asChoices(picks.risks),
-  featureTeams: asChoices(picks.featureTeams),
-  featureTeamColours: new Map(
-    picks.featureTeams.map(({ id, colour }) => [id, colour]),
-  ),
-  cycles: cycleChoices(streamsShown(streams, show)),
-  releaseOfCycle: releaseOfCycle(streamsShown(streams, show)),
-  streams: streamsShown(streams, show),
-  teamSize: picks.teamSize,
-  releases: scheduledReleases(streamsShown(streams, show)).map(
-    ({ stream, release, name }) => choice(release.id, name, stream.retired),
-  ),
-  customers: plan.customers.map((record) => recordNamedIn(record, show)),
-  proposals: plan.proposals.map((record) => recordNamedIn(record, show)),
-  projects: plan.projects.map((record) => recordNamedIn(record, show)),
-  features: plan.features.map((record) => recordNamedIn(record, show)),
-  featureColumns: plan.featureColumns,
-  activityColumns: plan.activityColumns,
-  proposalColumns: plan.proposalColumns,
-  projectColumns: plan.projectColumns,
-  customerColumns: plan.customerColumns,
-  milestoneColumns: plan.milestoneColumns,
-  drafted: {
-    projects: plan.projects,
-    proposals: plan.proposals,
-    features: plan.features,
-  },
-  effortConversions,
-});
+): TableChoices => {
+  const shown = streamsShown(streams, show);
+  const { ofCycle, ofRelease } = releaseGroups(shown);
+  return {
+    people: asChoices(picks.owners),
+    statuses: asChoices(picks.statuses),
+    featureStatuses: picks.featureStatuses.map(
+      ({ id, name, retired, meaning }) => ({
+        ...choice(id, name, retired),
+        meaning,
+      }),
+    ),
+    priorities: asChoices(picks.priorities),
+    sizes: asChoices(picks.sizes),
+    risks: asChoices(picks.risks),
+    featureTeams: asChoices(picks.featureTeams),
+    featureTeamColours: new Map(
+      picks.featureTeams.map(({ id, colour }) => [id, colour]),
+    ),
+    cycles: cycleChoices(shown),
+    releaseOfCycle: ofCycle,
+    releaseById: ofRelease,
+    streams: shown,
+    teamSize: picks.teamSize,
+    releases: scheduledReleases(shown).map(({ stream, release, name }) =>
+      choice(release.id, name, stream.retired),
+    ),
+    customers: plan.customers.map((record) => recordNamedIn(record, show)),
+    proposals: plan.proposals.map((record) => recordNamedIn(record, show)),
+    projects: plan.projects.map((record) => recordNamedIn(record, show)),
+    features: plan.features.map((record) => recordNamedIn(record, show)),
+    featureColumns: plan.featureColumns,
+    activityColumns: plan.activityColumns,
+    proposalColumns: plan.proposalColumns,
+    projectColumns: plan.projectColumns,
+    customerColumns: plan.customerColumns,
+    milestoneColumns: plan.milestoneColumns,
+    drafted: {
+      projects: plan.projects,
+      proposals: plan.proposals,
+      features: plan.features,
+    },
+    effortConversions,
+  };
+};
 
 // What a plan table's team sizes and end dates work from, where the page has the planning settings
 // and the schedules, and the reader sees the settings.

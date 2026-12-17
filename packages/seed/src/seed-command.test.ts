@@ -338,7 +338,7 @@ describe("the seed command", () => {
         "Added fictional allocations",
         ...addresses.map((email) => `Account ready: ${email}`),
         "Added fictional files to a project",
-        "Added a fictional Record column linking activities to customers",
+        "Added fictional Record columns linking activities to customers and features",
         "Added fictional team size columns to proposals",
         "Added discussions written by the personas",
         "Added shared saved views",

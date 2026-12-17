@@ -409,6 +409,13 @@ describe("the table of releases", () => {
       .find(({ key }) => key === "cycles") as NonNullable<
       ReturnType<typeof releases.columnsFor>[number]
     >;
+    // A lookup of it marks each cycle on a timeline
+    expect(cycles.spots?.(row).map(({ first, last }) => [first, last])).toEqual(
+      [
+        ["2027-01-01", "2027-03-31"],
+        ["2027-04-01", "2027-06-30"],
+      ],
+    );
     const draft = row.draft as NonNullable<typeof row.draft>;
     expect([
       cellKinds.choice.inWords(cycles, cycles.value(row)),

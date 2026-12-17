@@ -16,6 +16,7 @@ import {
 import { activitiesColumn } from "./activity-list.tsx";
 import { type AddedColumns, heldValues } from "./added-columns.ts";
 import type { CellSource } from "./cell-kinds.tsx";
+import { cycleSpots } from "./cycle-spots.ts";
 import { differingKeys, type DraftSelection, noDrafts } from "./drafts.ts";
 import { choice } from "./lists.ts";
 import { draftFieldsOf, removeTurnedOffBy } from "./plan-table.tsx";
@@ -322,6 +323,7 @@ export function releaseColumns(
       ...column("cycles", releaseColumnNames.cycles, "choice", {
         choices: cycleChoices(streams).filter(({ id }) => spanned.has(id)),
       }),
+      spots: ({ cycles }) => cycleSpots(cycles, streams),
       multiple: true,
       breaksDown: false,
       choicesInWords: (chosen) =>

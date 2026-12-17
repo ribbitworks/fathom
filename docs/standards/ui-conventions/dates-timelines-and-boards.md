@@ -81,7 +81,7 @@ Every view with time across it (the Releases timeline, the Plan and the project 
   - **Drawn by:** `useReleaseLayer` in `apps/web/src/release-layer.tsx` shows every schedule's releases, each drawn by `ReleaseBar` in the form its `ReleaseLayerForm` names. It opens a mark's record through its optional `onOpen`.
   - **Example:** Platform's releases on the Releases timeline.
 - **A table's timeline:** Every table with a column the reader sees whose values are marks on a timeline, after hidden columns and classes, offers Table | Timeline beside the title, or after the last tab on a page with tabs, through the shared `ModeSwitch` (Features: Table | Board | Timeline). Timelines that show every row by design, such as the Releases timeline, have no switch, and nor does Drafts.
-  - **Columns that are marks:** Date and Month columns, those holding a cycle, such as Start cycle and Target cycle, those holding a release, and lookups of any of these.
+  - **Columns that are marks:** Date and Month columns, those holding cycles, such as Start cycle and Target cycle, the Release of a feature or an activity, and lookups of any of these. A Record column linking to releases isn't; a lookup of their Ships on is.
   - **Which mode:** kept in the address as `mode` and in the last view, as Features' Board is, not in the view, so Clear view leaves the page on Timeline, empty.
   - **Adding a row:** Add to timeline in a row's ⋯ and right-click menu adds it at once, offered only while it isn't on. It follows Show details, Copy link and the table's own items, set apart, before deciding and removing.
   - **Saying so:** a notification says "Added Kwame Mensah-Boateng to the timeline." with Undo, since the table doesn't change.
@@ -99,7 +99,7 @@ Every view with time across it (the Releases timeline, the Plan and the project 
     - **Where they go:** On two lines, a band's starting at its left end. A name that would touch the one before it moves up a line; with no room there either, only its tip names it. No name is cut short.
     - **A shared mark:** Its first two names sit one above the other, the first column's on top. Where only one line has room, the first column's takes it.
     - **Its tip:** Every column it stands for with its value, a line each, such as Needed by, Sep 2027, or Target cycle: Platform: 27.2, Apr 1 to Jun 30, 2027. A comma comes before a day alone, and a colon before a value with a name.
-  - **A Live lane:** Beside live, a row whose marks a draft moves has its marks as they are live, dimmed, in a Live lane below. A release's draft that moves its day gives each of its features one, though they have no draft dot of their own. Another record's draft a lookup shows gives none.
+  - **A Live lane:** Beside live, a row whose marks a draft moves has its marks as they are live, dimmed, in a Live lane below. A release's draft that moves its day gives each of its features and activities one, though they have no draft dot of their own. Another record's draft a lookup shows gives none.
   - **A row's name, colour and menu:**
     - Its name is the view's first column. Its colour is picked in the order rows were added and kept with the row.
     - Its menu offers Show details and Copy link, then Remove from timeline, and selecting its name shows its details. A right-click on the name, Shift+F10 and the menu key open the menu.

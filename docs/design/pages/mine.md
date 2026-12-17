@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/mine-section.tsx", "apps/web/src/new-page-dialog.tsx", "apps/web/src/private-page.tsx", "apps/web/src/private-table.ts", "apps/web/src/private-row-panel.tsx", "apps/web/src/private-row-actions.ts", "apps/web/src/private-columns.ts", "apps/web/src/private-pages.ts"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/design/domain-model.md", "docs/help/private-pages.md"]
-last_updated: "2026-12-15"
+last_updated: "2026-12-16"
 ---
 
 # Fathom: Mine and Private Pages
@@ -49,7 +49,7 @@ One dialog, titled New page, in two steps: the name, then the columns.
 ## The Page
 
 - **Address:** `/mine/<page>`, keeping the table's view, and the row whose details are open, as every table's address does. An address naming no page the reader may read shows There is no page at this address, as a key's link to it reads Nothing found.
-- **Heading:** the private ring, then the page's name, Table | Timeline while the page has a Date or Month column ([A table's timeline](../../standards/ui-conventions/dates-timelines-and-boards.md#timelines)), with the Export icon, New column and the page's ⋯ at the right. The ring's tip is read aloud before the name.
+- **Heading:** the private ring, then the page's name, Table | Timeline while the page has a column marking a timeline, such as a date ([A table's timeline](../../standards/ui-conventions/dates-timelines-and-boards.md#timelines)), with the Export icon, New column and the page's ⋯ at the right. The ring's tip is read aloud before the name.
 - **The page's ⋯:** Actions for and the page's name, holding Rename page…, Copy link and Copy key, a line, Move to top, Move up, Move down and Move to bottom, a line, then Remove page… in red, as [A page's ⋯](../../standards/ui-conventions/pages-and-panels.md#the-page-heading) sets out.
   - **Moves:** each turned off where the page can't go, as [Moving pages](#the-sidebar) sets out.
   - **Rename page…:** a dialog with the page's Name, refused as New page refuses one, and Rename. It saves at once; Cmd+Z or Ctrl+Z undoes it.

@@ -176,7 +176,7 @@ describe("the seeded Record column", () => {
     expect(await seedLinks(connection)).toBe(false);
   });
 
-  it("is removed with its values and its lookup, so the projects can be removed after it", async () => {
+  it("is removed with its values and its lookup, so the features and projects can be removed after it", async () => {
     await seedThePlan();
     await seedLinks(connection);
 
@@ -190,6 +190,7 @@ describe("the seeded Record column", () => {
         .from(fields)
         .where(eq(fields.id, customerDescriptionColumnId)),
     ).toEqual([]);
+    expect(await unseedFeatures(connection, [])).toEqual([]);
     expect(await unseedProjects(connection)).toEqual([]);
   });
 });

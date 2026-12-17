@@ -12,7 +12,11 @@ import {
 import { staffedChoices } from "./planning-columns.tsx";
 import { livePlanRecords } from "./plan-table.tsx";
 import { planDraftFields } from "./project-grids.tsx";
+import type { RowSpot } from "./date-timeline.ts";
 import { cycleChoices, releaseOfCycle } from "./projects.ts";
+import { streamsShown } from "./releases.ts";
+import { timelineRows } from "./table-timeline.ts";
+import { emptyView } from "./table-view.ts";
 import {
   fictionalCycle,
   fictionalRelease,
@@ -583,6 +587,51 @@ describe("a feature's cycles and release on the timeline", () => {
     const later = { targetStreamId: null, targetCycle: null };
     expect(daysOf("targetCycle", later)).toEqual([]);
     expect(daysOf("release", later)).toEqual([]);
+  });
+
+  it("are on a Live lane where only their release's draft moves the day it ships", () => {
+    const drafted = [
+      fictionalStream({
+        releases: [
+          fictionalRelease({
+            lastCycle: "2027-04-01",
+            shipsOn: "2028-06-30",
+            draft: recordDraft({
+              changed: ["shipsOn"],
+              live: { shipsOn: "2027-12-31" },
+            }),
+          }),
+        ],
+      }),
+    ];
+    const columnsOf = (show: "both" | "live") => {
+      const shown = streamsShown(drafted, show);
+      return featureColumns(
+        choices({ streams: shown, releaseOfCycle: releaseOfCycle(shown) }),
+      );
+    };
+    const live = new Map(columnsOf("live").map((one) => [one.key, one]));
+    const [row] = timelineRows({
+      view: { ...emptyView, onTimeline: ["f1.0"] },
+      records: [
+        feature({
+          id: "f1",
+          targetStreamId: fictionalStream().id,
+          targetCycle: "2027-04-01",
+        }),
+      ],
+      columns: columnsOf("both"),
+      nameOf: ({ name }) => name,
+      liveColumn: ({ key }) => live.get(key),
+      liveOf: (record) => record,
+      draftOf: () => undefined,
+    });
+    const shipsOn = (spots: readonly RowSpot[] | undefined) =>
+      spots?.find(({ key }) => key === "release")?.first;
+    expect([shipsOn(row?.spots), shipsOn(row?.live)]).toEqual([
+      "2028-06-30",
+      "2027-12-31",
+    ]);
   });
 
   it("are none for a schedule the reader isn't shown", () => {
