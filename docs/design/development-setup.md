@@ -4,7 +4,7 @@ category: "Guide"
 audience: "Contributors"
 applies_to: ["package.json", "scripts/**", ".github/**"]
 dependencies: ["docs/design/architecture.md", "docs/standards/testing.md", "docs/design/checks-and-ci.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-16"
 ---
 
 # Fathom: Development Setup
@@ -37,7 +37,7 @@ deploy/
   docker/                 Container image definitions and database initialization
 scripts/                  Development, check, and release scripts
 .github/actions/setup/    The setup shared by the workflows' jobs that need the dependencies: pnpm, Node.js and the dependencies
-.github/workflows/        The workflows that run the full check and the container tests, time a change's main actions, draft a release for each tag, publish a release's images, and scan images daily on GitHub
+.github/workflows/        The workflows that run the full check and the container tests, time a change's main actions, draft a release for each tag, publish a release's images, scan images daily, and fill the dependency cache on GitHub
 .github/release.yml       How a release's generated notes are grouped
 .github/ISSUE_TEMPLATE/   The forms for filing issues on GitHub, one for each kind
 docs/                     Documentation, with the Help pages in docs/help/, which the front end builds in
@@ -63,6 +63,8 @@ Fathom is developed on the machines and container runtimes that [Supported Platf
 - **A container runtime,** installed and running. On Windows, Docker Engine inside the distro.
 - **mkcert,** for the local HTTPS certificate.
 - **Homebrew or fnm,** so the bootstrap script can install Node.js.
+- **openssl,** to make the development secrets. macOS has it.
+- **lsof,** optional. Without it, `pnpm dev` and `pnpm dev:stop` can't find or stop servers still running. macOS has it.
 - **For the UI tests on Linux and WSL2:** Chromium's system libraries, from `pnpm --filter @fathom/web exec playwright install-deps chromium`, which uses sudo. Also `libnss3-tools`, before `mkcert -install`, so Chromium trusts the local certificate.
 
 ### First Run
@@ -71,7 +73,8 @@ Fathom is developed on the machines and container runtimes that [Supported Platf
 1. Run `bash scripts/dev-bootstrap.sh`.
    - It installs fnm unless it's already there, then the Node.js version in `.node-version`, the pnpm version in `package.json`, and the dependencies.
    - It's safe to run again at any time.
-   - Add `--configure-shell` to add fnm to your shell profile.
+   - Add `--configure-shell` to add fnm to your shell profile, so each new terminal finds Node.js and pnpm.
+1. Run `eval "$(fnm env --use-on-cd)"`, so this terminal finds the Node.js and pnpm the script installed. If fnm isn't in your shell profile, run it again in each new terminal.
 1. Run `pnpm dev:setup` to create the development secrets and the HTTPS certificate. mkcert may ask for your password the first time.
 1. Run `pnpm dev:reset` to create the database with the [fictional data](#fictional-data) and start Fathom.
 
@@ -211,7 +214,7 @@ The copy gets new names, and so a new, empty database.
 | `pnpm db:migrate` | Apply the migrations, as the migration role |
 | `pnpm db:reset` | Delete the database, create it again and apply the migrations |
 | `pnpm db:seed` | Add the fictional data and the development accounts, unless they're there, and print the accounts' password |
-| `pnpm db:unseed` | Remove the fictional data, keeping what was added by hand, as [Seed Data](#fictional-data) sets out, deactivate the accounts and forget the views they last showed and their settings |
+| `pnpm db:unseed` | Remove the fictional data, keeping what was added by hand, as [Fictional Data](#fictional-data) sets out, deactivate the accounts and forget the views they last showed and their settings |
 | `pnpm db:reseed` | `pnpm db:unseed`, then `pnpm db:seed`, stopping if removing fails |
 | `pnpm db:seed:accounts` | Add only the [development accounts](#development-accounts), to try Fathom as a new organization would |
 | `pnpm files:space` | Print the room files use, by table and by person, in amounts only, as `scripts/file-space.sh` runs it |
@@ -242,7 +245,7 @@ The copy gets new names, and so a new, empty database.
 | `pnpm test:ui` | The UI tests in a real browser, against this copy's development server, which must be running, after reseeding its fictional data, as [ADR 0013](../adr/0013-ui-tests.md) sets out. With files listed after it, only those, as [Checks and CI § Before a Pull Request](checks-and-ci.md#before-a-pull-request) sets out. It waits for a check's turn first, as [Sharing the Machine](checks-and-ci.md#sharing-the-machine) sets out |
 | `pnpm typecheck` | Type checking across the workspace |
 | `pnpm lint`, `pnpm lint:md`, `pnpm lint:shell`, `pnpm lint:licences`, `pnpm lint:renovate`, `pnpm lint:duplicates` | Each linter on its own. `pnpm lint:renovate` validates `renovate.json` with Renovate's own validator, only when it has changed since `origin/main` |
-| `pnpm format` | Format the source files |
+| `pnpm format`, `pnpm format:check` | Format the source files, or only check that they're formatted |
 
 - **`pnpm lint:duplicates`** runs jscpd as `.jscpd.json` sets it up, over the code in `apps/`, `deploy/`, `packages/` and `scripts/`, but not the fictional data in `packages/fixtures/`. It finds each block of 100 tokens or more repeated between two files, or within one, both in the working copy and where the branch left `origin/main`.
   - **Fails:** where two files repeat more of each other than they did there, naming each copy's two places. A new file counts, committed or not.
@@ -327,14 +330,14 @@ See [Releases](#releases) for the steps.
   - A Papers column on Projects, a Files column holding a short note, two drawn images and a two-page PDF, its second page holding a scan, on Crane Control, uploaded by the Product Manager.
   - Twelve planned hires, two of them filled.
   - Eight feature teams: Payments core, Search, Platform reliability, Mobile apps, Field tools, Data pipeline, Identity and Integrations. The planned Engineering Manager leads Field tools from the month three months ahead. A team's members are those its features' and activities' allocations name: most people work for one team, a few across two. Most leads hold a share of their team's work; Search's lead leads from outside with none, and Platform reliability is a team of one with no lead.
-  - Five customers, most with a description and some with notes, one long enough to fold, one with neither, and two whose notes name a feature, a release and a planned hire by their keys; five projects with milestones and activities, some named General; and proposals in every status.
+  - Five customers, most with a description and some with notes, one long enough to fold, one with neither, and two whose notes name a feature, a release and a planned hire by their keys; five projects with activities, some named General, all but one with milestones; and proposals in every status.
   - Activities of the Platform schedule's Harbor 1 and Harbor 2 releases, such as Release testing.
   - A For customer column on Activities, a Record column linking to Customers, naming Data migration's, Operator training's and Warranty support's customers, and a Customer description column after it, a lookup showing each one's Description.
   - Team columns on Proposals, worked out from each proposal's Effort: Kick-off, Delivery and Team size, then Team needed, a Calculated team size from Kick-off to Delivery, and Finish, a Calculated end date from Kick-off for the Team size. Cabin Wi-Fi Refresh has an Effort of 2,400 h typed in place of its features' total, a Kick-off and a Delivery; Harbour Cranes Upgrade its features' total for Effort, a Kick-off and a Team size of 2.
-  - Three schedules, Platform, Patches and Field Apps, each with releases, and features targeting their cycles.
+  - Three schedules, Platform, Patches and Field Apps, each with releases, and features targeting the cycles of Platform and Field Apps.
   - Allocations to features and to projects' activities, with people over-allocated, under-allocated and not allocated, and someone leaving allocated past their last month.
-  - Drafts by each persona, some approved, some rejected and some left unpublished. The Engineering Manager's unpublished changes stand over others' waiting drafts: an allocation the Engineering Director submitted, and the feature team the Engineering Operations Manager submitted.
-  - Discussions by personas on a feature, a project, a customer, a release, a schedule, a person and a planned hire, one message edited, one deleted and five mentioning another persona. The Engineering Director is mentioned three times, once on the person's discussion, which they have read since, so their Mentions page, sidebar count and Overview card show new and read mentions alike.
+  - Drafts by the Product Manager, the Project Manager, the Engineering Manager, the Engineering Director and both Engineering Operations Managers, some approved, some rejected and some left unpublished. The Engineering Manager's unpublished changes stand over others' waiting drafts: an allocation the Engineering Director submitted, and the feature team the Engineering Operations Manager submitted.
+  - Discussions by personas on two features, a project, a customer, a release, a schedule, a person and a planned hire, one message edited, one deleted and five mentioning another persona. The Engineering Director is mentioned three times, once on the person's discussion, which they have read since, so their Mentions page, sidebar count and Overview card show new and read mentions alike.
   - A planned reorganization: two people moving to the manager at the top from the first day of next quarter, one approved and one waiting.
   - Three views the Engineering Director shares: Next reorganization on People, kept on the planned reorganization's first day, Next quarter on Capacity's People, grouped by Manager and kept on next quarter's first month, and By feature team on Capacity's Features, grouped by Feature team.
   - A private page the Engineering Manager keeps, Follow-ups: Item and Raised on three rows, with Chase by, a Calculated date ten working days after Raised, and Open for, a Calculated duration from Raised to today.
@@ -385,7 +388,11 @@ A release is made by hand, wherever the repository is hosted, as [ADR 0011](../a
 1. On the updated default branch, run `pnpm release:tag` to tag the merge.
 1. Push the tag with `git push origin vX.Y.Z`. On GitHub, the Draft release workflow builds and scans the tag's images, then makes a draft release for it, with notes listing the pull requests merged since the last release, dependency updates apart from other changes. A tag with a pre-release part, such as `v0.2.0-rc.1`, is drafted as a pre-release.
 1. Review the draft on GitHub's Releases page, edit its notes if you like, and publish it soon: the daily image scan reads the newest release tag, and fails while its images aren't published. Publishing runs the Publish release images workflow, which publishes the release's images.
-1. If a scan fails, the release isn't drafted or its images aren't published. Fix the cause, then run the Publish release images workflow by hand with the tag, or `pnpm publish:images vX.Y.Z` elsewhere. If the release can't go ahead, delete its draft, if any, and the tag, locally and with `git push origin --delete vX.Y.Z`.
+1. If a workflow fails, merge a fix to the default branch first. Both workflows use that branch's scripts and security exceptions, but build the images from the tag. Then:
+   - **The Draft release workflow failed:** nothing is drafted. Run its failed jobs again, then review and publish the draft.
+   - **The Publish release images workflow failed:** the release shows, but some images may be missing. Run the workflow by hand on the default branch with the tag, or `pnpm publish:images vX.Y.Z` elsewhere.
+   - **The fault is in what the tag holds,** such as a Dockerfile, a dependency or the Draft release workflow itself: running again can't fix it, so make a new release.
+   - **The release can't go ahead:** delete its draft, if any, and the tag, locally and with `git push origin --delete vX.Y.Z`.
 
 `pnpm release` and `pnpm release:tag` both take `--dry-run`. They run only on a clean checkout of the default branch that matches `origin`.
 
