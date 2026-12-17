@@ -42,9 +42,9 @@ const narrowestNameChars = 12;
 export const rowSlotChars = 2 + draftMarkChars;
 
 // A header's label is smaller than a cell's text, so each of its characters is 0.9 of one, and has
-// room beside it for its sort and filter marks.
+// room beside it for its sort and filter marks and its menu's arrow.
 const headerCharScale = 0.9;
-const headerMarksChars = 3;
+const headerMarksChars = 5;
 
 const cellSides =
   "2 * var(--table-horizontal-spacing, var(--mantine-spacing-sm))";

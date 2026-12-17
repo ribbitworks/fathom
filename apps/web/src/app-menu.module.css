@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 
-/* Styles for Fathom's menus: the point a menu opens beside, and the ticks beside a group of
-   choices. */
+/* Styles for Fathom's menus: the point a menu opens beside, the ticks beside a group of
+   choices, and the arrow after what a menu drops from. */
 
 /* Hidden ticks keep their space, so the choices' names line up. */
 .choiceTick {
@@ -19,4 +19,20 @@
   width: 0;
   height: 0;
   pointer-events: none;
+}
+
+/* The sidebar's chevron, turned to point down. */
+.downArrow {
+  display: inline-flex;
+  flex: none;
+  color: var(--mantine-color-dimmed);
+}
+
+.downArrow svg {
+  transform: rotate(90deg);
+}
+
+/* Closer to the button's words, and to its edge, than a symbol beside them is. */
+.buttonArrow {
+  margin-inline: -4px -6px;
 }

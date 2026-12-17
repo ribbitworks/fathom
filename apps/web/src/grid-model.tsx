@@ -126,6 +126,7 @@ export function gridProps<Rec extends GridRecord, Change, Request>({
   hiddenRows,
   pageParts,
   pageFilter,
+  underBar,
   above,
   noneBelow,
   body,
@@ -171,8 +172,8 @@ export function gridProps<Rec extends GridRecord, Change, Request>({
     closeSelected,
   };
   // The props as given, kept whole too, so the rows can tell when the table redraws for its own
-  // state alone.
-  return { ...givenProps, givenProps };
+  // state alone, but for what is under the bar, which no row shows.
+  return { ...givenProps, underBar, givenProps };
 }
 
 const noRenamings: ReadonlyMap<string, Renaming> = new Map();

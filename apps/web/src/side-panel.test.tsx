@@ -456,6 +456,63 @@ describe("a side panel's frame", () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it("closes with Esc after a click on its empty space, where it shows no ring and is no Tab stop", async () => {
+    const onClose = frame({ subtitle: "Where people work" });
+    const panel = screen.getByRole("region", { name: "Sites" });
+
+    await userEvent.click(screen.getByText("Where people work"));
+    const focused = document.activeElement;
+    await userEvent.keyboard("{Escape}");
+
+    expect(focused).toBe(panel);
+    expect(panel.tabIndex).toBe(-1);
+    expect(panel.className).toContain("readFirst");
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("closes only the panel clicked, of two in a stack", async () => {
+    const onCloseSites = vi.fn();
+    const onCloseTeams = vi.fn();
+    render(
+      <MantineProvider theme={testTheme}>
+        {[
+          { name: "Sites", onClose: onCloseSites },
+          { name: "Teams", onClose: onCloseTeams },
+        ].map(({ name, onClose }) => (
+          <SidePanelFrame
+            key={name}
+            id={name}
+            titleId={`${name}-title`}
+            title={name}
+            narrow={false}
+            close={{ label: `Close ${name}`, onClose }}
+          >
+            {`Holds ${name}`}
+          </SidePanelFrame>
+        ))}
+      </MantineProvider>,
+    );
+
+    await userEvent.click(screen.getByText("Holds Teams"));
+    await userEvent.keyboard("{Escape}");
+
+    expect(onCloseTeams).toHaveBeenCalledOnce();
+    expect(onCloseSites).not.toHaveBeenCalled();
+  });
+
+  it("stays open on Esc after a click on its empty space while something is being written", async () => {
+    const onClose = vi.fn();
+    frame({
+      subtitle: "Where people work",
+      close: { label: "Close sites", onClose, byEscape: false },
+    });
+
+    await userEvent.click(screen.getByText("Where people work"));
+    await userEvent.keyboard("{Escape}");
+
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it("stays open on an Esc that closes a dropdown inside it", () => {
     const onClose = vi.fn();
     render(

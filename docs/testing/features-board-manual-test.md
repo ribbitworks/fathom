@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/features.md", "docs/standards/ui-conventions.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-16"
 ---
 
 # Manual Test: Features Board
@@ -381,10 +381,9 @@ Proved by automated tests in `apps/web/src/feature-board-view.test.tsx` and `app
     - It holds no card.
   - **Notes:**
 
-- [ ] `D459` Open **Views**, then choose **Show done and cancelled (6)**.
+- [ ] `D459` Open **Views**, choose **Show done and cancelled (6)**, then press Esc.
   - **Expected:**
     - The first column holds the cards 'Single Sign-On Setup' and 'Bulk Import'.
-    - **Views** marks **Show done and cancelled (6)** as chosen.
   - **Notes:**
 
-**Afterwards:** Open **Views**, choose **Show done and cancelled (6)** again to turn it off, then select **Columns: Platform cycles**, then **All schedules** under **Months**.
+**Afterwards:** Open **Views**, choose **Show done and cancelled (6)** again to turn it off, press Esc, then select **Columns: Platform cycles**, then **All schedules** under **Months**.

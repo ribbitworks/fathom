@@ -375,6 +375,17 @@ export async function chooseView(item: string | RegExp) {
   });
 }
 
+// Ticks an item of the Views menu, which leaves it open, then closes it.
+export async function tickInViews(item: string | RegExp) {
+  await userEvent.click(
+    within(await viewsMenu()).getByRole("menuitem", { name: item }),
+  );
+  await userEvent.click(screen.getByRole("button", { name: /^Views/u }));
+  await waitFor(() => {
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+}
+
 export const address = (history: ReturnType<typeof renderApp>) =>
   decodeURIComponent(history.location.search);
 

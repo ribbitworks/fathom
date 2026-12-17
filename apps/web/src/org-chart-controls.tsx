@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The controls above the org chart: the finder, the Draft menu, the Teams panel and the Views menu,
+// The controls above the org chart: the finder, the Draft menu, the Views menu and the Teams panel,
 // then the levels shown, zooming and fitting the chart to the screen.
 
 import {
@@ -21,7 +21,7 @@ import {
 } from "@fathom/shared";
 import { useReactFlow } from "@xyflow/react";
 import { type ReactNode, useMemo, useState } from "react";
-import { AppMenu } from "./app-menu.tsx";
+import { AppMenu, DropButton } from "./app-menu.tsx";
 import { OptionWords } from "./choice-picker.tsx";
 import { Icon } from "./icons.tsx";
 import {
@@ -196,14 +196,14 @@ export function ChartControls({
           w={280}
         />
         {draft}
-        {teams}
         {views}
+        {teams}
       </Group>
       <Group gap="xs">
         {levels > 1 && (
           <AppMenu position="bottom-end">
             <AppMenu.Target>
-              <Button variant="default">Show levels</Button>
+              <DropButton>Show levels</DropButton>
             </AppMenu.Target>
             <AppMenu.Dropdown>
               {Array.from({ length: levels - 1 }, (_, index) => index + 1).map(

@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// UI tests of the bar above a table: opening a panel beside the table never moves the bar or the
+// table's top, and Esc closes a panel clicked on its empty space.
+
+import { expect, test } from "./test-fixtures.ts";
+import { signedInAs } from "./test-accounts.ts";
+
+test.use({
+  storageState: signedInAs("engineeringOperationsManager"),
+  reducedMotion: "reduce",
+});
+
+for (const width of [1280, 1440]) {
+  for (const { page: path, label } of [
+    { page: "/features", label: "Features" },
+    { page: "/people", label: "People" },
+  ]) {
+    test(`keeps ${label}' bar and table in place as panels open at ${String(width)} pixels`, async ({
+      page,
+    }) => {
+      // Given the table, the window this wide
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      const grid = page.getByRole("grid");
+      const metrics = page.getByRole("button", {
+        name: "Metrics",
+        exact: true,
+      });
+      const row = grid.locator("tbody tr").first();
+      await expect(row).toBeVisible();
+      const places = async () => [
+        (await grid.boundingBox())?.y,
+        await metrics.boundingBox(),
+      ];
+      const before = await places();
+
+      // When Metrics opens, Then neither moves
+      await metrics.click();
+      const panel = page.getByRole("region", { name: "Metrics" });
+      await expect(panel).toBeVisible();
+      expect(await places()).toEqual(before);
+
+      // When a record's details open over it, Then neither moves
+      await row.hover();
+      await row.getByRole("button", { name: /^Show details of / }).click();
+      await expect(
+        page.getByRole("button", { name: "Close details" }),
+      ).toBeVisible();
+      expect(await places()).toEqual(before);
+    });
+  }
+}
+
+test("closes the panel clicked on its empty space with Esc, leaving the other", async ({
+  page,
+}) => {
+  // Given a feature's details over Metrics
+  await page.goto("/features");
+  await page.getByRole("button", { name: "Metrics", exact: true }).click();
+  const row = page.getByRole("grid").locator("tbody tr").first();
+  await row.hover();
+  await row.getByRole("button", { name: /^Show details of / }).click();
+  const close = page.getByRole("button", { name: "Close details" });
+  await expect(close).toBeVisible();
+  const metrics = page.getByRole("region", { name: "Metrics" });
+
+  // When Metrics is clicked near its bottom edge, and Esc pressed
+  const box = await metrics.boundingBox();
+  await metrics.click({
+    position: { x: 8, y: (box?.height ?? 0) - 8 },
+  });
+  await page.keyboard.press("Escape");
+
+  // Then Metrics closes, and the details stay
+  await expect(metrics).toBeHidden();
+  await expect(close).toBeVisible();
+});

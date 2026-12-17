@@ -4,13 +4,17 @@
 // point on the screen, and the groups of choices in them.
 
 import {
+  Button,
+  type ButtonProps,
   Menu,
   type MenuDropdownProps,
+  type MenuItemProps,
   type MenuProps,
   Text,
   VisuallyHidden,
 } from "@mantine/core";
 import {
+  type ComponentPropsWithRef,
   createContext,
   type MouseEvent,
   type ReactNode,
@@ -20,6 +24,8 @@ import {
 } from "react";
 import classes from "./app-menu.module.css";
 import { Icon } from "./icons.tsx";
+import { changeWordClasses } from "./page-styles.ts";
+import { useTurnedOff } from "./turned-off.tsx";
 
 export const closesOnBlankClick =
   (close: () => void) => (event: MouseEvent<HTMLElement>) => {
@@ -89,14 +95,23 @@ const CloseMenu = createContext<() => void>(() => undefined);
 export function AppMenu({
   children,
   defaultOpened = false,
+  onOpenChange,
   ...props
-}: Omit<MenuProps, "opened" | "onChange"> & { children: ReactNode }) {
+}: Omit<MenuProps, "opened" | "onChange"> & {
+  children: ReactNode;
+  // Told each time the menu opens or closes.
+  onOpenChange?: (opened: boolean) => void;
+}) {
   const [opened, setOpened] = useState(defaultOpened);
+  const change = (next: boolean) => {
+    setOpened(next);
+    onOpenChange?.(next);
+  };
   return (
-    <Menu {...props} opened={opened} onChange={setOpened}>
+    <Menu {...props} opened={opened} onChange={change}>
       <CloseMenu.Provider
         value={() => {
-          setOpened(false);
+          change(false);
         }}
       >
         {children}
@@ -212,18 +227,95 @@ export function MenuGroup({
   );
 }
 
-// A choice in a menu that is on or off, ticked while on.
+// A line in a menu, such as why the item above it is turned off, which describes that item when
+// given its identifier, as ReasonedItem gives it.
+export function MenuNote({
+  id,
+  under = false,
+  children,
+}: {
+  id?: string | undefined;
+  // Whether it is the line of the item just above it, so it sits close under that item's words.
+  under?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <Text
+      id={id}
+      fz="xs"
+      px="sm"
+      pb={4}
+      mt={under ? -6 : 0}
+      className={changeWordClasses.draftLine}
+    >
+      {children}
+    </Text>
+  );
+}
+
+const ItemNote = (props: { id: string; children: ReactNode }) => (
+  <MenuNote {...props} under />
+);
+
+type ReasonedItemProps = {
+  reason?: string | undefined;
+  describedBy?: string | undefined;
+  onClick?: () => void;
+  children: ReactNode;
+} & Omit<MenuItemProps, "children">;
+
+// A menu's item, turned off while it has a reason, with the reason in a line under it that describes
+// it, or while a line elsewhere in the menu, with the identifier given, says why. It is marked turned
+// off rather than disabled, since the menu's arrow keys skip disabled items, and a screen reader
+// would never reach it to hear why.
+export function ReasonedItem({
+  reason,
+  describedBy,
+  onClick,
+  className,
+  children,
+  ...item
+}: ReasonedItemProps) {
+  const { line, control } = useTurnedOff(reason, ItemNote);
+  const reasonId = control["aria-describedby"] ?? describedBy;
+  return (
+    <>
+      <Menu.Item
+        {...item}
+        {...(reasonId === undefined
+          ? { onClick, className }
+          : {
+              "aria-disabled": true,
+              "aria-describedby": reasonId,
+              closeMenuOnClick: false,
+              className: [changeWordClasses.turnedOffItem, className]
+                .filter(Boolean)
+                .join(" "),
+            })}
+      >
+        {children}
+      </Menu.Item>
+      {line}
+    </>
+  );
+}
+
+// A choice in a menu that is on or off, ticked while on. It leaves the menu open, so several may be
+// set in one visit; a menu's other choices and actions close it.
 export function MenuToggle({
   label,
   on,
   onToggle,
+  ...item
 }: {
-  label: string;
+  label: ReactNode;
   on: boolean;
   onToggle: (on: boolean) => void;
-}) {
+} & Pick<ReasonedItemProps, "describedBy" | "disabled">) {
   return (
-    <Menu.Item
+    <ReasonedItem
+      {...item}
+      closeMenuOnClick={false}
       leftSection={<Tick chosen={on} />}
       onClick={() => {
         onToggle(!on);
@@ -231,6 +323,35 @@ export function MenuToggle({
     >
       {label}
       {on && <VisuallyHidden>, chosen</VisuallyHidden>}
-    </Menu.Item>
+    </ReasonedItem>
+  );
+}
+
+// The arrow after what a menu or a filter drops from.
+export function DownArrow({
+  size = 14,
+  className,
+}: {
+  size?: number;
+  className?: string | undefined;
+}) {
+  return (
+    <span className={[classes.downArrow, className].filter(Boolean).join(" ")}>
+      <Icon name="chevron" size={size} />
+    </span>
+  );
+}
+
+// A button with words that a menu or a filter drops from, which its arrow says. One that opens a
+// panel, a page or a dialog has none.
+export function DropButton(
+  props: ButtonProps & Omit<ComponentPropsWithRef<"button">, keyof ButtonProps>,
+) {
+  return (
+    <Button
+      variant="default"
+      rightSection={<DownArrow className={classes.buttonArrow} />}
+      {...props}
+    />
   );
 }

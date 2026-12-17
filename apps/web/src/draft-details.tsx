@@ -19,20 +19,20 @@ import {
   type Person,
   type PersonDraft,
 } from "@fathom/shared";
-import { Menu, type MenuItemProps, Text } from "@mantine/core";
+import { Menu, Text } from "@mantine/core";
 import type { ReactNode } from "react";
 import {
   effortInDetail,
   kindOf,
   type LinkableRecords,
 } from "./added-columns.ts";
+import { MenuNote, ReasonedItem } from "./app-menu.tsx";
 import { cellKinds } from "./cell-kinds.tsx";
 import { describeField, setBackPhrase, valueText } from "./changes.ts";
 import { makerUnknown, nameAs } from "./names.ts";
 import { changeWordClasses } from "./page-styles.ts";
 import { type Phrase, PhraseText, phraseText } from "./phrase.tsx";
 import { DraftDot } from "./status-mark.tsx";
-import { useTurnedOff } from "./turned-off.tsx";
 import {
   type DraftLike,
   draftHeading,
@@ -574,32 +574,6 @@ const describers = new Map<string, (field: ChangedField) => Phrase>([
   ["filledBy", describeFill],
 ]);
 
-// A line in a menu, such as why the item above it is turned off, which describes that item when
-// given its identifier, as ReasonedItem gives it.
-export function MenuNote({
-  id,
-  under = false,
-  children,
-}: {
-  id?: string | undefined;
-  // Whether it is the line of the item just above it, so it sits close under that item's words.
-  under?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <Text
-      id={id}
-      fz="xs"
-      px="sm"
-      pb={4}
-      mt={under ? -6 : 0}
-      className={changeWordClasses.draftLine}
-    >
-      {children}
-    </Text>
-  );
-}
-
 // Why a draft can't be decided by this account, or yet, as its menu and its details say it.
 export const otherApproverWords = "Needs another approver";
 export const waitingWords = "Waits on a rejected draft";
@@ -609,51 +583,6 @@ export const waitingSentence = (drafts: number) =>
     : "These drafts can't be decided until the rejected drafts they wait on are resubmitted.";
 export const unpublishedWords =
   "Nobody else sees these changes until they're submitted.";
-
-const ItemNote = (props: { id: string; children: ReactNode }) => (
-  <MenuNote {...props} under />
-);
-
-// A menu's item, turned off while it has a reason, with the reason in a line under it that describes
-// it, or while a line elsewhere in the menu, with the identifier given, says why. It is marked turned
-// off rather than disabled, since the menu's arrow keys skip disabled items, and a screen reader
-// would never reach it to hear why.
-export function ReasonedItem({
-  reason,
-  describedBy,
-  onClick,
-  className,
-  children,
-  ...item
-}: {
-  reason?: string | undefined;
-  describedBy?: string | undefined;
-  onClick?: () => void;
-  children: ReactNode;
-} & Omit<MenuItemProps, "children">) {
-  const { line, control } = useTurnedOff(reason, ItemNote);
-  const reasonId = control["aria-describedby"] ?? describedBy;
-  return (
-    <>
-      <Menu.Item
-        {...item}
-        {...(reasonId === undefined
-          ? { onClick, className }
-          : {
-              "aria-disabled": true,
-              "aria-describedby": reasonId,
-              closeMenuOnClick: false,
-              className: [changeWordClasses.turnedOffItem, className]
-                .filter(Boolean)
-                .join(" "),
-            })}
-      >
-        {children}
-      </Menu.Item>
-      {line}
-    </>
-  );
-}
 
 // Why Approve is turned off: the draft waits on a rejected one, or this account submitted a change to it
 // and its role does not let it approve its own.

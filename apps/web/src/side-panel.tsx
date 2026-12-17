@@ -470,10 +470,14 @@ function useRoom(layout: RefObject<HTMLDivElement | null>) {
 }
 
 export function WithSidePanel({
+  bar,
   panels,
   storageKey,
   children,
 }: {
+  // What runs the page's full width above the content and the panels alike, such as a table's bar,
+  // so opening a panel never moves it.
+  bar?: ReactNode;
   // The panels open, top to bottom, or none while all are closed.
   panels: readonly SidePanel[];
   // Where the panels' width, and their shares of the height, are kept for next time. The width is
@@ -509,7 +513,7 @@ export function WithSidePanel({
   const resize = (wanted: number) => {
     setWidth(panelWidth(wanted, roomOf(layout.current as HTMLDivElement)));
   };
-  return (
+  const beside = (
     <div
       ref={layout}
       className={joined(classes.layout, sliding && classes.layoutSliding)}
@@ -564,6 +568,12 @@ export function WithSidePanel({
           {shown}
         </div>
       )}
+    </div>
+  );
+  return (
+    <div className={classes.underBar}>
+      {bar}
+      {beside}
     </div>
   );
 }
@@ -639,9 +649,12 @@ export function SidePanelFrame({
     <FocusTrap active={narrow}>
       <section
         id={id}
+        // A click on its empty space puts focus on it, so Esc is heard there too.
+        tabIndex={-1}
         className={joined(
           narrow ? classes.frameNarrow : classes.frame,
           shared && classes.frameShared,
+          focusClasses.readFirst,
         )}
         aria-labelledby={titleId}
         {...{ [frameMark]: "" }}

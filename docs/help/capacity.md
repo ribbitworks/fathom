@@ -36,7 +36,7 @@ You're done when the tab you chose is underlined.
 - From the keyboard, press Tab to reach the strip's quarters, and the arrow keys to move between them. Press Enter or Space to choose the quarter you're on.
 - To go back to the current month, select **Today**, at the end of the strip.
 
-The count after **Group by** is for one month: the one you moved to, second in view, whose heading is filled blue.
+The count after **Views** is for one month: the one you moved to, second in view, whose heading is filled blue.
 
 - **On People:** such as **Apr 2027: 137 people, 10 planned hires**. It counts the people working that month and the planned hires expected by then, and changes as you scroll.
 - **On Features:** such as **Apr 2027: 21 features, 10 activities**. It counts every row, whenever its work starts or ends.
@@ -127,7 +127,7 @@ You're done when you know who is on the work and whether it's short.
 To come back to a tab as you've set it up, with its grouping and search, save it as a view. Each of **People** and **Features** has views of its own.
 
 1. Set up the table the way you want it.
-1. Select **Views**, the last button after the search box.
+1. Select **Views**, after **Group by**.
 1. Select **Save view…**.
 1. Type the view's **Name**.
 1. To have it open on the month the count is for, tick **Keep this month**.

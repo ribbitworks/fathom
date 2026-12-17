@@ -3,6 +3,14 @@
 /* Styles for a page's content with a side panel beside it, such as the Metrics panel beside a table
    or a record's panel beside its list. */
 
+/* The bar, then the content and the panels, which fill the height it leaves. */
+.underBar {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
 /* The content, and the panel beside it while it is open, so the content narrows rather than being
    covered. The content keeps its own height, up to the room there is, and scrolls within it. The
    panel's column is as wide as the panel, or none while it is closed. */

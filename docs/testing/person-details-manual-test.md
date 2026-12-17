@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/person-panel*", "apps/web/src/person-change.ts", "apps/web/src/people-grid.tsx", "apps/web/src/org-chart-page.tsx", "apps/web/src/org-chart-cards.tsx", "apps/web/src/org-chart-canvas.tsx", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/people.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-16"
 ---
 
 # Manual Test: Person Details
@@ -296,23 +296,15 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
   - **Notes:**
 
 - [ ] `CCD6` Select **Draft** above the table, then **Live only**.
-  - **Expected:** A tick is before **Live only**.
-  - **Notes:**
-
-- [ ] `A318` Press Esc.
   - **Expected:**
-    - The Draft menu closes.
+    - The Draft menu closes, and its button reads **Live only**.
     - **Has reports** reads "Yes" with no checkbox.
     - **Site** reads 'Corran Quay', with no dot before it.
     - **Position** reads 'Engineering Manager'.
   - **Notes:**
 
 - [ ] `24A6` Select **Draft**, then **Drafts & Live**.
-  - **Expected:** A tick is before **Drafts & Live**.
-  - **Notes:**
-
-- [ ] `CA4C` Press Esc.
-  - **Expected:** The Draft menu closes.
+  - **Expected:** The Draft menu closes, and its button reads **Drafts & Live**.
   - **Notes:**
 
 ### DETAILS-09: Changing a Person's Details Beside the Org Chart

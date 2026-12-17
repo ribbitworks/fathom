@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/capacity.md"]
-last_updated: "2026-12-15"
+last_updated: "2026-12-16"
 ---
 
 # Manual Test: Capacity
@@ -81,7 +81,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-08-the-change
     - Just after the heading, on the same line, the tabs read **People** and **Features**.
     - **People** is chosen in the tabs.
     - At the right of the heading, on the same line, are an Export button, a downward arrow, and a **Planning settings** link, with no outline.
-    - Above the table, in order: a search box, **Allocations**, the Draft menu's button reading **Drafts & Live**, **Metrics**, **Group by**, **Views** and the count, such as "Dec 2026: 135 people, 3 planned hires".
+    - Above the table, in order: a search box, **Allocations**, the Draft menu's button reading **Drafts & Live**, **Group by**, **Views** and the count, such as "Dec 2026: 135 people, 3 planned hires", then, at the right end, **Metrics**.
     - Under the buttons, the strip of quarters, with **‹** before it, and **›** and **Today** after it.
     - The current month is the second month beside the **Person** column, after last month, and its heading is filled blue and underlined in red.
   - **Notes:**
@@ -560,9 +560,8 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
   - **Expected:** **New allocation** closes, and every row is listed.
   - **Notes:**
 
-- [ ] `1984` Open the **Views** menu, and choose **Warnings**.
+- [ ] `1984` Open the **Views** menu, choose **Warnings**, then press Esc.
   - **Expected:**
-    - **Warnings** is ticked.
     - Only 'Chatura Abbott', '선예빈' and '제윤진' are listed.
   - **Notes:**
 
@@ -572,7 +571,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
     - The tip ends "Left: last month" and the person's last month, such as "Left: last month Jan 2027".
   - **Notes:**
 
-**Afterwards:** Open the **Views** menu, and choose **Warnings** again to clear it.
+**Afterwards:** Open the **Views** menu, choose **Warnings** again to clear it, then press Esc.
 
 ### CAP-24: Allocation Drafts Submitted, Approved and Rejected
 

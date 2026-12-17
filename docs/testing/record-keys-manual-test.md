@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/standards/ui-conventions.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-16"
 ---
 
 # Manual Test: Record Keys and Links
@@ -247,7 +247,7 @@ Proved by automated tests in `apps/web/src/go-page.test.tsx`.
     - The table has no **Key** column.
   - **Notes:**
 
-- [ ] `A9C0` Select **Key** under **Hidden**.
+- [ ] `A9C0` Select **Key** under **Hidden**, then press Esc.
   - **Expected:**
     - A **Key** column shows straight after the **Name** column.
     - Each row's **Key** cell shows **#FEATURE-** and a number.

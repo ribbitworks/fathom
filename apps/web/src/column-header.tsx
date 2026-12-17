@@ -6,11 +6,10 @@
 import edgeClasses from "./column-edge.module.css";
 import { Menu, Table } from "@mantine/core";
 import type { DragEvent } from "react";
-import { AppMenu } from "./app-menu.tsx";
+import { AppMenu, DownArrow, ReasonedItem } from "./app-menu.tsx";
 import {
   MenuDraftLines,
   MenuTitle,
-  ReasonedItem,
   UnpublishedNote,
 } from "./draft-details.tsx";
 import {
@@ -323,6 +322,7 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
                 )}
               </span>
               <HeaderMarks column={column} view={view} />
+              <DownArrow size={12} className={recordTableClasses.headerArrow} />
             </button>
           </AppMenu.Target>
           <AppMenu.Dropdown>

@@ -10,10 +10,10 @@ import {
   type ReleaseStream,
   type CardPart,
 } from "@fathom/shared";
-import { Button, Group, Paper, Text } from "@mantine/core";
+import { Group, Paper, Text } from "@mantine/core";
 import { useElementSize } from "@mantine/hooks";
 import { type KeyboardEvent, useState } from "react";
-import { AppMenu, MenuChoices, MenuToggle } from "./app-menu.tsx";
+import { AppMenu, DropButton, MenuChoices, MenuToggle } from "./app-menu.tsx";
 import {
   type BoardColumn,
   boardLayout,
@@ -240,14 +240,14 @@ export function FeatureBoard({
     <>
       <AppMenu position="bottom-start">
         <AppMenu.Target>
-          <Button variant="default">
+          <DropButton>
             {boardMenuWords.columns}:{" "}
             {stream !== undefined
               ? cyclesOf(stream.name)
               : schedule !== undefined
                 ? monthsOf(schedule.name)
                 : boardMenuWords.months}
-          </Button>
+          </DropButton>
         </AppMenu.Target>
         <AppMenu.Dropdown>
           <MenuChoices
@@ -289,9 +289,9 @@ export function FeatureBoard({
           />
         </AppMenu.Dropdown>
       </AppMenu>
-      <AppMenu position="bottom-start" closeOnItemClick={false}>
+      <AppMenu position="bottom-start">
         <AppMenu.Target>
-          <Button variant="default">{boardMenuWords.card}</Button>
+          <DropButton>{boardMenuWords.card}</DropButton>
         </AppMenu.Target>
         <AppMenu.Dropdown>
           {offeredParts.map((part) => (

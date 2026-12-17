@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-16"
 ---
 
 # Manual Test: Private Changes
@@ -215,7 +215,7 @@ Proved by automated tests in `apps/web/e2e/draft-actions.test.ts`, which discard
 
 **Preconditions:** DRAFT-33's Afterwards done. Signed in with this account. **People** page open.
 
-- [ ] `A11B` Select **Views**, then **Show departed**.
+- [ ] `A11B` Select **Views**, then **Show departed**, then press Esc.
   - **Expected:** People who have left are listed in the table too.
   - **Notes:**
 

@@ -110,7 +110,7 @@ test("offers only the columns shown, falling back to none when the column chosen
   // none
   for (const name of ["Status", "Effort"]) {
     await page.getByRole("button", { name: /^Views/u }).click();
-    await page.getByRole("menuitem", { name: `${name} , show` }).click();
+    await page.getByRole("menuitem", { name, exact: true }).click();
     await page.keyboard.press("Escape");
   }
   await expect(breakdown).toHaveValue("Choose a column");

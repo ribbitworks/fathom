@@ -13,7 +13,16 @@ import {
   type Person,
   seesPeopleOverTime,
 } from "@fathom/shared";
-import { Alert, Anchor, Box, Button, Group, Loader, Text } from "@mantine/core";
+import {
+  Alert,
+  Anchor,
+  Box,
+  Button,
+  Group,
+  Loader,
+  Stack,
+  Text,
+} from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ReactFlowProvider } from "@xyflow/react";
@@ -178,6 +187,7 @@ export function OrgChartPage({
     orgChartQueryOn(peopleDay, departedOn ? { departed: "shown" } : {}),
   );
   const narrow = useNarrow();
+  const [controlsPlace, setControlsPlace] = useState<HTMLElement | null>(null);
   // A person's details, and a note of theirs or their discussion, beside the chart.
   const notes = usePersonNotes();
   const discussion = usePersonDiscussion(access);
@@ -449,6 +459,12 @@ export function OrgChartPage({
             </div>
           ) : (
             <WithSidePanel
+              bar={
+                <Stack gap="sm" mb="sm">
+                  <div ref={setControlsPlace} />
+                  {dateRow}
+                </Stack>
+              }
               storageKey="fathom-table-panel-width"
               panels={personTimeline.stacked([
                 ...(search.open !== undefined
@@ -583,7 +599,7 @@ export function OrgChartPage({
                   fixedDay={fixedDay}
                   search={search}
                   onSearch={go}
-                  dateRow={dateRow}
+                  controlsPlace={controlsPlace}
                   views={
                     <ViewsMenu
                       saved={views.saved}

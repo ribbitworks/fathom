@@ -3,15 +3,20 @@
 // A page's Draft menu: whether it shows drafts, live values or both, which drafts, and deciding
 // them all.
 
-import { Button, Menu, VisuallyHidden } from "@mantine/core";
+import { Menu } from "@mantine/core";
 import { type Show, showSchema } from "@fathom/shared";
 import { type ReactNode } from "react";
 import { drafts as draftCount } from "./decision-dialog.tsx";
-import { MenuNote, ReasonedItem } from "./draft-details.tsx";
 import { useTurnedOff } from "./turned-off.tsx";
-import { Icon } from "./icons.tsx";
 import { type Filter, isActive, type View } from "./table-view.ts";
-import { AppMenu, Tick } from "./app-menu.tsx";
+import {
+  AppMenu,
+  DropButton,
+  MenuChoices,
+  MenuGroup,
+  MenuNote,
+  MenuToggle,
+} from "./app-menu.tsx";
 import { ChangedWords } from "./status-mark.tsx";
 import { count } from "./numbers.ts";
 import {
@@ -53,34 +58,23 @@ export function DraftMenu({
     filter !== undefined && isActive(filter.view.filters[filter.column.key]);
   const shown = showLabel(show);
   return (
-    <AppMenu
-      position="bottom-start"
-      hideDetached={false}
-      closeOnItemClick={false}
-    >
+    <AppMenu position="bottom-start" hideDetached={false}>
       <AppMenu.Target>
-        <Button
-          variant="default"
-          leftSection={<Icon name="filter" />}
-          aria-label={`Draft: ${shown}${marked ? ", filtered" : ""}`}
-        >
+        <DropButton aria-label={`Draft: ${shown}${marked ? ", filtered" : ""}`}>
           <ChangedWords changed={marked}>{shown}</ChangedWords>
-        </Button>
+        </DropButton>
       </AppMenu.Target>
       <AppMenu.Dropdown>
-        <Menu.Label>Show</Menu.Label>
-        {showSchema.options.map((each) => (
-          <Menu.Item
-            key={each}
-            leftSection={<Tick chosen={each === show} />}
-            onClick={() => {
-              onShow(each);
-            }}
-          >
-            {showLabel(each)}
-            {each === show && <VisuallyHidden>, on</VisuallyHidden>}
-          </Menu.Item>
-        ))}
+        <MenuChoices
+          label="Show"
+          divided={false}
+          choices={showSchema.options.map((each) => ({
+            value: each,
+            label: showLabel(each),
+          }))}
+          chosen={show}
+          onChoose={onShow}
+        />
         {filter && (
           <DraftFilterItems
             {...filter}
@@ -120,7 +114,6 @@ export function DecideAllItems({
           : `${count(total)} of ${count(everywhere)} waiting drafts shown`}
       </Menu.Label>
       <Menu.Item
-        closeMenuOnClick
         disabled={disabled}
         onClick={() => {
           onDecide("approve");
@@ -129,7 +122,6 @@ export function DecideAllItems({
         Approve {draftCount(total)}…
       </Menu.Item>
       <Menu.Item
-        closeMenuOnClick
         disabled={disabled}
         onClick={() => {
           onDecide("reject");
@@ -175,49 +167,37 @@ function DraftFilterItems({
   return (
     <>
       <Menu.Divider />
-      <Menu.Label>Filter</Menu.Label>
-      {line}
-      {column.choices.map((choice) => {
-        const on = any.includes(choice.id);
-        return (
-          <ReasonedItem
+      <MenuGroup label="Filter">
+        {line}
+        {column.choices.map((choice) => (
+          <MenuToggle
             key={choice.id}
+            label={choice.label}
+            on={any.includes(choice.id)}
             describedBy={describedBy}
             disabled={unavailable.includes(choice.id)}
-            leftSection={<Tick chosen={on} />}
-            onClick={() => {
+            onToggle={(on) => {
               toggle(
                 withPart(
                   current,
                   "any",
                   on
-                    ? any.filter((id) => id !== choice.id)
-                    : [...any, choice.id],
+                    ? [...any, choice.id]
+                    : any.filter((id) => id !== choice.id),
                 ),
               );
             }}
-          >
-            {choice.label}
-            {on && <VisuallyHidden>, on</VisuallyHidden>}
-          </ReasonedItem>
-        );
-      })}
-      <ReasonedItem
-        describedBy={describedBy}
-        leftSection={<Tick chosen={current.empty === true} />}
-        onClick={() => {
-          toggle(
-            withPart(
-              current,
-              "empty",
-              current.empty === true ? undefined : true,
-            ),
-          );
-        }}
-      >
-        {column.emptyLabel}
-        {current.empty === true && <VisuallyHidden>, on</VisuallyHidden>}
-      </ReasonedItem>
+          />
+        ))}
+        <MenuToggle
+          label={column.emptyLabel}
+          on={current.empty === true}
+          describedBy={describedBy}
+          onToggle={(on) => {
+            toggle(withPart(current, "empty", on || undefined));
+          }}
+        />
+      </MenuGroup>
     </>
   );
 }

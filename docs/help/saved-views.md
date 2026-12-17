@@ -26,7 +26,7 @@ Each of your [private pages](private-pages.md) has views of its own too. Only yo
 
 On the **Org chart**, a view keeps how the chart is drawn instead. See [Org chart](org-chart.md#save-a-view-of-the-chart).
 
-You save and apply views from the **Views** menu: the last button after the search box, or, on the **Org chart**, the last of the buttons on the left above the chart.
+You save and apply views from the **Views** menu, among the buttons after the search box, above the table or the **Org chart**.
 
 The **Views** menu shows once there's a view to save or apply, a hidden column to show, or a choice such as **Show departed** on **People**, **Show shipped** on **Releases**, **Show retired** on **Lists** or **Over** on **Capacity**'s **People**. On **Capacity**, and on **People** and the **Org chart** for roles that see other dates, it shows from the start, so a view can keep just its day.
 
@@ -143,7 +143,7 @@ You can hide any column except the one naming each row, such as **Name** on **Pe
 To show it again:
 
 1. Select **Views**.
-1. Under **Hidden**, select the column's name.
+1. Under **Hidden**, select the column's name. The menu stays open, so you can show others too.
 
 Some columns start hidden, such as **Key**. They're under **Hidden** from the start, and you show them the same way.
 

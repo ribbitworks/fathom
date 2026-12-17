@@ -21,7 +21,7 @@ import {
   type ClassRow,
   dataClassesTable,
 } from "./data-classes-table.tsx";
-import { ReasonedItem } from "./draft-details.tsx";
+import { ReasonedItem } from "./app-menu.tsx";
 import { listRefusal, listsQuery } from "./lists.ts";
 import { LiveRecordGrid } from "./live-record-grid.tsx";
 import { focusSoon } from "./focus.ts";

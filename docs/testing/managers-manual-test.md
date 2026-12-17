@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/people.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-16"
 ---
 
 # Manual Test: Managers and Teams on People
@@ -293,7 +293,7 @@ Proved by automated tests in `apps/web/src/people-grid-managers.test.tsx` and `a
 
 **Preconditions:** **People** page open from the left-hand menu, with the search box cleared and no grouping.
 
-- [ ] `3FEF` Select **Views**, then **Show departed**.
+- [ ] `3FEF` Select **Views**, then **Show departed**, then press Esc.
   - **Expected:** The rows of people who have left join the table, each with **Left** in its **State** cell.
   - **Notes:**
 

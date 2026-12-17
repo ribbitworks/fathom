@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-15"
+last_updated: "2026-12-16"
 ---
 
 # Manual Test: Dark Mode
@@ -794,7 +794,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** **Show retired (1)** is easy to read in the menu.
   - **Notes:**
 
-- [ ] `0D38` Select **Show retired (1)**.
+- [ ] `0D38` Select **Show retired (1)**, then press Esc.
   - **Expected:** 'Patches' is listed again, and the **Retired** box after its name is easy to read.
   - **Notes:**
 

@@ -144,8 +144,8 @@ th[data-centred] .recordHeadButton {
   width: 100%;
 }
 
-/* With no marks to show, a centred heading's name is centred alone, not with the gap before them. */
-th[data-centred] .headerMarks:empty {
+/* With no marks to show, a heading keeps no gap for them. */
+.headerMarks:empty {
   display: none;
 }
 
@@ -167,6 +167,34 @@ th[data-centred] .headerMarks:empty {
   display: flex;
   align-items: baseline;
   min-width: 0;
+}
+
+/* The arrow of the menu a heading opens, shown while the heading is pointed at, has focus or has its
+   menu open, and always where nothing can be pointed at. Its room is always kept. */
+.headerArrow {
+  visibility: hidden;
+}
+
+th:hover > * .headerArrow,
+.recordHeadButton:focus-visible .headerArrow,
+.recordHeadButton[aria-expanded="true"] .headerArrow {
+  visibility: visible;
+}
+
+@media (hover: none) {
+  .headerArrow {
+    visibility: visible;
+  }
+}
+
+/* In the room at the heading's side, so a centred name stays centred. */
+th[data-centred] .headerArrow {
+  position: absolute;
+  right: 0;
+}
+
+.recordTable th[data-counted] .headerArrow {
+  color: inherit;
 }
 
 /* Which way a column is sorted, and whether it is filtered, beside its name. */

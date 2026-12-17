@@ -3,7 +3,7 @@
 // Moves focus to a control once the page has drawn it, so focus is never left on something that has
 // gone, and scrolls just enough to show it.
 
-import { openPanelOf } from "./panel-frame.ts";
+import { openPanelOf, panelFrame } from "./panel-frame.ts";
 
 // How many frames to wait for the control, which a change made through the address, such as
 // opening a panel, may draw a little after the change itself.
@@ -45,13 +45,19 @@ function soon(
     } else {
       done();
       // Focus put elsewhere since stays there.
-      const left = [from, document.body].includes(document.activeElement);
+      const left = document.activeElement === from || focusLeft();
       const instead = movedOn || !left ? undefined : otherwise?.();
       if (instead != null) act(instead);
     }
   };
   setTimeout(attempt, 0);
 }
+
+// Whether nothing holds focus: the page has it, or a side panel's own frame, which takes it only so
+// that Esc is heard there, as it does from a click on a button in a browser that gives buttons none.
+export const focusLeft = (): boolean =>
+  document.activeElement === document.body ||
+  document.activeElement?.matches(panelFrame) === true;
 
 const firstOf = (ids: readonly string[]) => () =>
   ids
@@ -177,7 +183,7 @@ export function focusOnceGone(
   const observer = new MutationObserver(() => {
     if (control.isConnected) return;
     stop();
-    if (document.activeElement === document.body) {
+    if (focusLeft()) {
       focusFoundSoon(find, otherwise);
     }
   });

@@ -535,6 +535,20 @@ describe("focusing once a control goes", () => {
     expect(document.activeElement).toBe(instead);
   });
 
+  it("focuses it though a panel's own frame has focus, as after a click on a button that takes none", async () => {
+    const { asked, instead } = waiting();
+    const frame = document.createElement("section");
+    frame.setAttribute(frameMark, "");
+    frame.tabIndex = -1;
+    document.body.append(frame);
+    frame.focus();
+
+    asked.remove();
+    await settled();
+
+    expect(document.activeElement).toBe(instead);
+  });
+
   it("focuses the control drawn anew", async () => {
     const { asked } = waiting();
 

@@ -52,7 +52,7 @@ describe("saved views", () => {
     await openAt("/people");
     expect(await viewsMenuLayout()).toEqual([
       "Hidden",
-      "Key, show",
+      "Key",
       "—",
       "Save view…",
     ]);
@@ -120,7 +120,7 @@ describe("saved views", () => {
       "Theirs",
       "—",
       "Hidden",
-      "Key, show",
+      "Key",
       "—",
       "Clear view",
       "Save as new view…",
@@ -208,7 +208,7 @@ describe("saved views", () => {
       "Theirs",
       "—",
       "Hidden",
-      "Key, show",
+      "Key",
       "—",
       "Save view…",
     ]);
@@ -221,7 +221,7 @@ describe("saved views", () => {
       "Theirs",
       "—",
       "Hidden",
-      "Key, show",
+      "Key",
       "—",
       "Save view…",
     ]);
@@ -246,7 +246,7 @@ describe("saved views", () => {
         "Theirs",
         "—",
         "Hidden",
-        "Key, show",
+        "Key",
         "—",
         "Save view…",
       ]);
@@ -627,7 +627,7 @@ describe("saved views", () => {
       "Harbour",
       "Theirs, chosen",
       "Name descending, remove sort",
-      "Key, show",
+      "Key",
       "Clear view",
       "Save as new view…",
     ]);
@@ -653,7 +653,7 @@ describe("saved views", () => {
     expect(items.map((item) => item.textContent)).toEqual([
       "Harbour",
       "Theirs",
-      "Key, show",
+      "Key",
       "Save view…",
     ]);
     expect(items.filter((item) => item.querySelector("[data-chosen]"))).toEqual(

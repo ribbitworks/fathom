@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/mine-section.tsx", "apps/web/src/sidebar-group.tsx", "apps/web/src/new-page-dialog.tsx", "apps/web/src/private-page.tsx", "apps/web/src/private-table.ts", "apps/web/src/private-row-panel.tsx", "apps/web/src/private-row-actions.ts", "apps/web/src/private-columns.ts"]
 dependencies: ["docs/standards/testing.md", "docs/design/pages/mine.md", "docs/help/private-pages.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-16"
 ---
 
 # Manual Test: Private Pages
@@ -119,7 +119,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - The top bar reads "Mine / Follow-ups".
     - Under **Mine** in the left-hand menu, **Follow-ups** shows after a violet ring, marked as the current page, then **New page**.
     - A table with the columns **Name**, **Due** and **Done**, and an empty row.
-    - Above it, **Search**, **Metrics** and **Views**, and no **Drafts & Live** menu.
+    - Above it, **Search**, **Views** and **Metrics**, and no **Drafts & Live** menu.
   - **Notes:**
 
 - [ ] `3E4D` Point at the violet ring before the heading.
