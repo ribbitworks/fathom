@@ -151,9 +151,9 @@ You're done when the page is gone from **Mine**.
 The bar above the table works as on every table:
 
 - **Search:** type in it to find the rows holding what you typed.
-- **Metrics:** counts the rows, broken down by a column.
 - **Group by:** puts the rows under a heading for each choice of a **Choice from a list** column. It shows once the page has one.
 - **Views:** shows or hides columns, such as **Key**, and saves a view to use again. Only you see the views you save here. See [Saved views](saved-views.md).
+- **Metrics:** counts the rows, broken down by a column.
 
 To export what the table shows:
 

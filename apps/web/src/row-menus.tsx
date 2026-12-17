@@ -11,13 +11,13 @@ import {
   clickedPoint,
   closesOnBlankClick,
   noPoint,
+  ReasonedItem,
 } from "./app-menu.tsx";
 import {
   approveTurnedOff,
   draftLines,
   MenuDraftLines,
   MenuTitle,
-  ReasonedItem,
   SubmitItem,
   UnpublishedNote,
 } from "./draft-details.tsx";

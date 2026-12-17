@@ -161,29 +161,64 @@ describe("hiding columns", () => {
       within(menu)
         .getAllByRole("menuitem")
         .map(({ textContent }) => textContent)
-        .filter((text) => /Show all|show$/.test(text)),
-    ).toEqual(["Show all columns", "Code, show", "Colour, show"]);
+        .slice(0, 3),
+    ).toEqual(["Show all columns", "Code", "Colour"]);
   });
 
-  it("shows one hidden column again, offering Show all columns no more once one is left", async () => {
+  const itemsOf = (menu: HTMLElement) =>
+    within(menu)
+      .getAllByRole("menuitem")
+      .map(({ textContent }) => textContent);
+
+  it("shows a hidden column again once ticked, leaving the menu open with the column still listed", async () => {
     // Given two columns hidden
     renderViewing({ ...emptyView, hidden: ["code", "f1"] });
+    const menu = await viewsMenu();
+    const item = (name: string) => within(menu).getByRole("menuitem", { name });
 
-    // When one is chosen in the Views menu
-    await userEvent.click(
-      within(await viewsMenu()).getByRole("menuitem", { name: "Code, show" }),
-    );
-
-    // Then it is shown again, and the menu names only the other
+    // When one is ticked in the Views menu, Then it shows, and the menu lists both still
+    await userEvent.click(item("Code"));
     expect(headerOf("Code")).not.toBeNull();
     expect(headerOf("Colour")).toBeNull();
+    expect(itemsOf(menu).slice(0, 3)).toEqual([
+      "Show all columns",
+      "Code, chosen",
+      "Colour",
+    ]);
+
+    // When it is unticked, Then it is hidden again
+    await userEvent.click(item("Code, chosen"));
+    expect(headerOf("Code")).toBeNull();
+  });
+
+  it("lists only the columns still hidden the next time it opens", async () => {
+    renderViewing({ ...emptyView, hidden: ["code", "f1"] });
+    await userEvent.click(
+      within(await viewsMenu()).getByRole("menuitem", { name: "Code" }),
+    );
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(screen.queryByRole("menu")).toBeNull();
+    });
+
+    expect(itemsOf(await viewsMenu())[0]).toBe("Colour");
+  });
+
+  it("stays open once its last hidden column is ticked, then goes with nothing left to offer", async () => {
+    // Given one column hidden, all the menu has to offer
+    renderViewing({ ...emptyView, hidden: ["code"] });
     const menu = await viewsMenu();
-    expect(
-      within(menu).queryByRole("menuitem", { name: "Show all columns" }),
-    ).toBeNull();
-    expect(
-      within(menu).getByRole("menuitem", { name: "Colour, show" }),
-    ).toBeDefined();
+    const before = itemsOf(menu);
+
+    // When it is ticked, Then the menu stays as it was
+    await userEvent.click(within(menu).getByRole("menuitem", { name: "Code" }));
+    expect(itemsOf(menu)).toEqual(["Code, chosen", ...before.slice(1)]);
+
+    // When the menu closes, Then its button goes
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(screen.queryByRole("button", { name: /^Views/ })).toBeNull();
+    });
   });
 
   it("shows every hidden column at once", async () => {

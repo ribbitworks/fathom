@@ -17,7 +17,7 @@
   - If your role can change **Plan** or **Configuration**, you add schedules and change their cycles, and someone whose role approves the plan or configuration approves them.
   - Others see the page without these buttons and pencils.
 
-Above each timeline are the search field, the **Draft** menu, the **Metrics** button, and the **Group by** and **Views** menus.
+Above each timeline are the search field, the **Draft**, **Group by** and **Views** menus, and, at the right, the **Metrics** button.
 
 See [Drafts](drafts.md) for more.
 

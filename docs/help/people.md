@@ -389,7 +389,7 @@ You're done when the panel shows how many rows hold each value of the column you
 
 People starts as one list. You can put the rows under headings instead, such as one for each manager.
 
-1. Select **Group by**, after **Metrics**.
+1. Select **Group by**, above the table.
 1. Choose **Reports to**, **Feature teams**, **Position**, **State**, or a column such as **Site**.
 
 Grouped by **Reports to**, each heading names the manager, then their team's name if the team has one. People with no manager come last, under **No manager**. Each heading says how many people and planned hires it holds.

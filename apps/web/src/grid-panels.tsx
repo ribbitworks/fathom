@@ -8,6 +8,7 @@ import {
   removedWhenApplied,
   withoutRemovals,
 } from "@fathom/shared";
+import { Box } from "@mantine/core";
 import { createContext, type ReactNode, useContext } from "react";
 import type { EditorProps } from "./cell-kinds.tsx";
 import type { HeaderGrid } from "./column-header.tsx";
@@ -38,10 +39,12 @@ export const PanelsBesideContext =
 // The table's side panels: the page's given beside it first, then its own. What sits beside them
 // may ask whether any is open, as a board does.
 export function TablePanels({
+  bar,
   own,
   pagePanel,
   children,
 }: {
+  bar: ReactNode;
   own: readonly SidePanel[];
   pagePanel: (panel: SidePanel) => SidePanel;
   children: ReactNode | ((panelOpen: boolean) => ReactNode);
@@ -49,7 +52,11 @@ export function TablePanels({
   const beside = useContext(PanelsBesideContext);
   const panels = [...beside.map(pagePanel), ...own];
   return (
-    <WithSidePanel panels={panels} storageKey="fathom-table-panel-width">
+    <WithSidePanel
+      bar={bar}
+      panels={panels}
+      storageKey="fathom-table-panel-width"
+    >
       {typeof children === "function" ? children(panels.length > 0) : children}
     </WithSidePanel>
   );
@@ -73,6 +80,7 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
     | "hiddenRows"
     | "pageParts"
     | "pageFilter"
+    | "underBar"
     | "above"
     | "fields"
     | "liveColumn"
@@ -124,6 +132,7 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
     hiddenRows,
     pageParts,
     pageFilter,
+    underBar,
     above,
     fields,
     liveColumn,
@@ -361,22 +370,26 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
       }
     />
   );
-  const bar =
-    above === undefined ? (
-      viewBar
-    ) : (
-      <div>
-        {viewBar}
-        <TableScrolling.Provider value={tableScroll}>
-          {above(shownRecords)}
-        </TableScrolling.Provider>
-      </div>
-    );
+  const bar = (
+    // A table keeps as clear of the bar as of a strip above it; the strip itself sits close under it.
+    <Box pb={above === undefined ? "md" : 0}>
+      {viewBar}
+      {underBar}
+    </Box>
+  );
+  const aboveRows = above !== undefined && (
+    <div>
+      <TableScrolling.Provider value={tableScroll}>
+        {above(shownRecords)}
+      </TableScrolling.Provider>
+    </div>
+  );
   return {
     sidePanels,
     pagePanel,
     exportQuestion,
     bar,
+    aboveRows,
   };
 }
 

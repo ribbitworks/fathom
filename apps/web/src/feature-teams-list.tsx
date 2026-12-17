@@ -5,8 +5,8 @@
 // draft is waiting. Shown live only, each team is as it is live, marked Live while a draft waits.
 
 import type { FeatureTeam, Show } from "@fathom/shared";
-import { Button, Group, Menu, Text } from "@mantine/core";
-import { AppMenu } from "./app-menu.tsx";
+import { Group, Menu, Text } from "@mantine/core";
+import { AppMenu, DropButton } from "./app-menu.tsx";
 import { Swatch, teamSwatchSize } from "./colour-swatch.tsx";
 import { liveTeam } from "./feature-teams.ts";
 import { DraftedItem } from "./status-mark.tsx";
@@ -38,7 +38,7 @@ export function FeatureTeamsList({
   return (
     <AppMenu id={featureTeamsMenuId} position="bottom-end">
       <AppMenu.Target>
-        <Button variant="default">Feature teams</Button>
+        <DropButton>Feature teams</DropButton>
       </AppMenu.Target>
       <AppMenu.Dropdown>
         {teams.length === 0 && <Menu.Label>No feature teams yet</Menu.Label>}

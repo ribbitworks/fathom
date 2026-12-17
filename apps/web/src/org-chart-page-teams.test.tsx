@@ -17,6 +17,7 @@ import {
   setUpEachTest,
   person,
   people,
+  peopleAnswers,
   chartJson,
   chartAnswer,
   showLevels,
@@ -32,6 +33,7 @@ describe("the org chart", () => {
   function openAsEditor(
     answers: Record<string, () => Response | Promise<Response>>,
     chart: readonly OrgChartPerson[] = people,
+    path = "/org-chart",
   ) {
     const fetch = serverAnswers({
       "GET /api/session": () =>
@@ -43,9 +45,30 @@ describe("the org chart", () => {
       "GET /api/org-chart": () => chartJson({ people: chart }),
       ...answers,
     });
-    renderApp("/org-chart");
+    renderApp(path);
     return fetch;
   }
+
+  it("has its controls in a bar across the page, in the tables' order, above what its panels narrow", async () => {
+    // Given a person's details open beside the chart
+    openAsEditor(peopleAnswers, people, "/org-chart?open=FX-p4&show=drafts");
+    const close = await screen.findByRole("button", { name: "Close details" });
+
+    // Then the Views menu follows the Draft menu, then Teams, all outside what the panel is beside
+    const beside = close.closest("[data-side-panel]")
+      ?.parentElement as HTMLElement;
+    const names = screen
+      .getAllByRole("button")
+      .filter((button) => !beside.contains(button))
+      .map((button) => button.getAttribute("aria-label") ?? button.textContent);
+    const from = names.findIndex((name) => name.startsWith("Draft: "));
+    expect(names.slice(from, from + 4)).toEqual([
+      "Draft: Drafts applied",
+      "Views, changed",
+      "Teams",
+      "Show levels",
+    ]);
+  });
 
   it("draws each team in its colour, reaching down to teams with none, even when a team is shown alone, whose top has no band", async () => {
     const coloured = [

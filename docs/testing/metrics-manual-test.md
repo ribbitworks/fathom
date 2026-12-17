@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/views.ts", "packages/shared/src/views.ts"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-16"
 ---
 
 # Manual Test: Metrics, Frozen Columns, and Column Widths on the People Table
@@ -33,14 +33,14 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Restore t
 
 1. Select the **Draft** button above the table, next to the search box.
 2. Select **Live only**.
-3. Press Esc to close the menu.
 
 ### Show Departed
 
 The figures this test expects count people who have left too.
 
 1. Select **Views** above the table.
-2. If **Show departed** has no tick, select it; otherwise press Esc.
+2. If **Show departed** has no tick, select it.
+3. Press Esc to close the menu.
 
 ## Terms
 
@@ -224,7 +224,7 @@ Proved by automated tests in `apps/web/src/table-view.test.ts`, `apps/web/src/vi
 **Preconditions:** Browser window at least 1,440 pixels wide. **People** page open from the left-hand menu, with the Metrics panel closed.
 
 - [ ] `62ED` Look at the right edge of the **Name** column.
-  - **Expected:** A thin grey line runs down the right edge of **Name**, header included.
+  - **Expected:** A thin grey line runs down the right edge of **Name**, from under its heading.
   - **Notes:**
 
 - [ ] `F636` Scroll the table sideways to the right.

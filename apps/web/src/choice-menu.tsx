@@ -6,16 +6,14 @@
 import { type Choice, type List, meaningName } from "@fathom/shared";
 import { Menu } from "@mantine/core";
 import { type KeyboardEvent, useId, useState } from "react";
-import { closesOnBlankClick } from "./app-menu.tsx";
+import { closesOnBlankClick, MenuNote, ReasonedItem } from "./app-menu.tsx";
 import { rowId } from "./choice-ids.ts";
 import { lastKept, removedChoice, retirable } from "./choice-rules.ts";
 import {
   configDraftFields,
   draftLines,
   MenuDraftLines,
-  MenuNote,
   MenuTitle,
-  ReasonedItem,
   SubmitItem,
   UnpublishedNote,
 } from "./draft-details.tsx";

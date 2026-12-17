@@ -182,6 +182,7 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
     pagePanel,
     exportQuestion,
     bar,
+    aboveRows,
     startEdit,
     rows,
     rowKey,
@@ -194,10 +195,10 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
     return (
       <DraftView show={known.show}>
         <PanelMenusContext value={panelMenuItems}>
-          <TablePanels own={sidePanels} pagePanel={pagePanel}>
+          <TablePanels bar={bar} own={sidePanels} pagePanel={pagePanel}>
             {(panelOpen) => (
               <>
-                {bar}
+                {aboveRows}
                 {body({
                   records: shownRecords,
                   panelOpen,
@@ -224,8 +225,8 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
   return (
     <DraftView show={known.show}>
       <PanelMenusContext value={panelMenuItems}>
-        <TablePanels own={sidePanels} pagePanel={pagePanel}>
-          {bar}
+        <TablePanels bar={bar} own={sidePanels} pagePanel={pagePanel}>
+          {aboveRows}
           <Paper
             ref={panelRef}
             withBorder

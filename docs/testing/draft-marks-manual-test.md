@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/standards/ui-conventions.md", "docs/design/visual-design.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-16"
 ---
 
 # Manual Test: Draft Marks
@@ -80,7 +80,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - A green dot before the live **Grade**
   - **Notes:**
 
-- [ ] `00CF` Select **Views**, then **Show departed**.
+- [ ] `00CF` Select **Views**, then **Show departed**, then press Esc.
   - **Expected:** People who have left are listed in the table too.
   - **Notes:**
 

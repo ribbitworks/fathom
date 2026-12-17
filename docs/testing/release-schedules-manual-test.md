@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-16"
 ---
 
 # Manual Test: Schedules
@@ -314,7 +314,7 @@ Proved by automated tests in `apps/web/src/releases-page-schedules.test.tsx`.
     - **Schedules** is chosen.
     - At the top right: the Export button, an arrow pointing down onto a line, then **New column**, then **New schedule**.
     - The table's columns are, in order: **Schedule**, **Current cycle**, **Cycle starts**, **Cycle ends**, **Features this cycle**, **Next release**, **Ships on**, **Cycle length** and **Schedule ends**.
-    - The rows are not under any heading, and the button beside **Metrics** reads "Group by", with nothing after it.
+    - The rows are not under any heading, and the button before **Views** reads "Group by", with nothing after it.
   - **Notes:**
 
 - [ ] `A976` Read the row for 'Platform'.

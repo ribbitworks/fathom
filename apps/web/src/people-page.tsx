@@ -414,27 +414,20 @@ export function PeoplePage({
     TableReasonLine,
   );
   // Kept while what it draws is the same, as the table draws its rows again when it isn't.
-  const above = useMemo(
-    () =>
-      laterDays === undefined && !cannotAdd && columnsFull.line === null
-        ? undefined
-        : () => (
-            <>
-              {cannotAdd && (
-                <TableReasonLine id={cannotAddId}>
-                  This role can't add people, since it can't see positions.
-                </TableReasonLine>
-              )}
-              {columnsFull.line}
-              {laterDays !== undefined && (
-                <DateControl
-                  day={day}
-                  laterDays={laterDays}
-                  onDay={choosesDay}
-                />
-              )}
-            </>
-          ),
+  const underBar = useMemo(
+    () => (
+      <>
+        {cannotAdd && (
+          <TableReasonLine id={cannotAddId}>
+            This role can't add people, since it can't see positions.
+          </TableReasonLine>
+        )}
+        {columnsFull.line}
+        {laterDays !== undefined && (
+          <DateControl day={day} laterDays={laterDays} onDay={choosesDay} />
+        )}
+      </>
+    ),
     [day, laterDays, choosesDay, cannotAdd, columnsFull.line],
   );
   let content: ReactNode;
@@ -681,7 +674,7 @@ export function PeoplePage({
             view={view}
             onView={onView}
             timeline={onMode && tableTimeline.timeline}
-            above={above}
+            underBar={underBar}
             saved={views.saved}
           />
         </TableTips>

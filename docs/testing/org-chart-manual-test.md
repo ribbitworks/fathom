@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/org-chart*", "apps/server/src/data/org-chart.ts", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/org-chart.md"]
-last_updated: "2026-12-15"
+last_updated: "2026-12-16"
 ---
 
 # Manual Test: Org Chart
@@ -311,7 +311,7 @@ Proved by automated tests in `apps/server/src/org-chart.test.ts` and `apps/web/s
     - Under that, a green dot before 'Platform team', in grey.
   - **Notes:**
 
-- [ ] `79AC` Select **Teams** above the chart, just right of the **Draft** button.
+- [ ] `79AC` Select **Teams** above the chart, after the **Draft** button.
   - **Expected:**
     - A panel titled **Teams** opens on the right.
     - It lists the named teams first, by name, then the unnamed teams.
@@ -520,10 +520,10 @@ Covered by [MGR-01](managers-manual-test.md#mgr-01-has-reports-shows-who-is-mark
 
 - [ ] `D5C2` Select **Show departed (10)**.
   - **Expected:**
-    - The menu closes, and more cards with a red **Left** box join the chart.
+    - The item is ticked, and more cards with a red **Left** box join the chart.
   - **Notes:**
 
-- [ ] `01D5` Select **Fit to screen**.
+- [ ] `01D5` Press Esc, then select **Fit to screen**.
   - **Expected:**
     - Eleven cards have a red **Left** box after the name.
     - Each is under the manager the person last reported to.

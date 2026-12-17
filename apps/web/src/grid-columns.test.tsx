@@ -143,9 +143,7 @@ describe("the Key column", () => {
     await userEvent.click(screen.getByRole("button", { name: /^Views/u }));
     const menu = await screen.findByRole("menu");
     expect(within(menu).getByText("Hidden")).toBeDefined();
-    await userEvent.click(
-      within(menu).getByRole("menuitem", { name: "Key, show" }),
-    );
+    await userEvent.click(within(menu).getByRole("menuitem", { name: "Key" }));
 
     // Then the view names it shown
     expect(onView).toHaveBeenLastCalledWith(

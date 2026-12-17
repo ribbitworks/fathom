@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The org chart's canvas: the cards and the lines between them laid out, with the chart's controls
-// above, keeping the person found in view.
+// The org chart's canvas: the cards and the lines between them laid out, keeping the person found in
+// view, with the chart's controls drawn in the page's bar above it.
 
 import { type PaletteColour, type Show } from "@fathom/shared";
-import { Paper, Stack, useComputedColorScheme } from "@mantine/core";
+import { Paper, useComputedColorScheme } from "@mantine/core";
 import { type Edge, ReactFlow, useReactFlow } from "@xyflow/react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { TeamsPanel } from "./teams-panel.tsx";
 import { colourVariable } from "./colours.ts";
 import { ChartControls } from "./org-chart-controls.tsx";
@@ -50,11 +51,13 @@ export function Chart({
   onSearch,
   teamsList,
   fixedDay,
-  dateRow,
+  controlsPlace,
   views,
 }: {
-  dateRow: ReactNode;
-  // The Views menu, last of the controls on the left, as on a table.
+  // Where the page's bar holds the chart's controls, drawn there from here, since what they do and
+  // show is the canvas's own; none until the bar is drawn.
+  controlsPlace: HTMLElement | null;
+  // The Views menu, after the Draft menu, as on a table.
   views: ReactNode;
   // Whether the chart shows another day on which nothing can be changed, drawn as approved, with no
   // drafts to choose among.
@@ -415,57 +418,59 @@ export function Chart({
     );
   };
 
-  return (
-    <Stack gap="sm">
-      <ChartControls
-        tree={tree}
-        outside={outside}
-        draft={
-          !fixedDay && (
-            <DraftMenu
-              show={show}
-              onShow={(next) => {
-                onSearch(
-                  { ...search, show: next === "both" ? undefined : next },
-                  false,
-                );
-              }}
-            />
-          )
-        }
-        teams={teamsList ?? (editsTeams && <TeamsPanel tree={everyone} />)}
-        found={found}
-        levels={levels}
-        onFind={(id, team) => {
-          const person = id === null ? undefined : tree.people.get(id);
-          const address =
-            person === undefined ? null : chartAddressOfCard(person);
-          onSearch({ ...search, person: address ?? undefined }, true, () => {
-            if (team && id !== null) {
-              setCollapsed((before) =>
-                before.has(id)
-                  ? new Set([...before].filter((one) => one !== id))
-                  : before,
+  const controls = (
+    <ChartControls
+      tree={tree}
+      outside={outside}
+      draft={
+        !fixedDay && (
+          <DraftMenu
+            show={show}
+            onShow={(next) => {
+              onSearch(
+                { ...search, show: next === "both" ? undefined : next },
+                false,
               );
-            }
-            setFoundByName(
-              person !== undefined && address === null ? person.id : null,
+            }}
+          />
+        )
+      }
+      teams={teamsList ?? (editsTeams && <TeamsPanel tree={everyone} />)}
+      found={found}
+      levels={levels}
+      onFind={(id, team) => {
+        const person = id === null ? undefined : tree.people.get(id);
+        const address =
+          person === undefined ? null : chartAddressOfCard(person);
+        onSearch({ ...search, person: address ?? undefined }, true, () => {
+          if (team && id !== null) {
+            setCollapsed((before) =>
+              before.has(id)
+                ? new Set([...before].filter((one) => one !== id))
+                : before,
             );
-          });
-        }}
-        onFindAgain={() => {
-          // Choosing the person already found, perhaps hidden since, shows and centres them again.
-          setShownFor(null);
-          centred.current = null;
-          setReveals((count) => count + 1);
-        }}
-        onLevels={showLevels}
-        views={views}
-        onMove={() => {
-          centreOnSpace(false);
-        }}
-      />
-      {dateRow}
+          }
+          setFoundByName(
+            person !== undefined && address === null ? person.id : null,
+          );
+        });
+      }}
+      onFindAgain={() => {
+        // Choosing the person already found, perhaps hidden since, shows and centres them again.
+        setShownFor(null);
+        centred.current = null;
+        setReveals((count) => count + 1);
+      }}
+      onLevels={showLevels}
+      views={views}
+      onMove={() => {
+        centreOnSpace(false);
+      }}
+    />
+  );
+  return (
+    <>
+      {controlsPlace !== null && createPortal(controls, controlsPlace)}
       <Paper
         withBorder
         className={classes.chart}
@@ -511,6 +516,6 @@ export function Chart({
           proOptions={{ hideAttribution: true }}
         />
       </Paper>
-    </Stack>
+    </>
   );
 }

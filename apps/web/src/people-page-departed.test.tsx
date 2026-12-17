@@ -9,7 +9,7 @@ import {
   address,
   avery,
   blake,
-  chooseView,
+  tickInViews,
   openAt,
   order,
   role,
@@ -44,7 +44,7 @@ describe("Show departed", () => {
     expect(shownNames()).toEqual(["Avery Fictional", "Blake Fictional"]);
 
     // When Show departed is chosen
-    await chooseView("Show departed (1)");
+    await tickInViews("Show departed (1)");
 
     // Then Casey shows, and the address keeps the choice
     await waitFor(() => {
@@ -64,7 +64,7 @@ describe("Show departed", () => {
       await screen.findByRole("menu", { name: /^Views/u }),
     ).getAllByRole("menuitem");
     expect(items.map(({ textContent }) => textContent)).toEqual([
-      "Key, show",
+      "Key",
       "Clear view",
       "Save view…",
       "Show departed (1)",
@@ -73,7 +73,7 @@ describe("Show departed", () => {
 
   it("offers hiding them again while they show, though nobody has left", async () => {
     const { history } = await openAt("/people?departed=shown");
-    await chooseView("Show departed (0), chosen");
+    await tickInViews("Show departed (0), chosen");
     await waitFor(() => {
       expect(address(history)).not.toContain("departed");
     });

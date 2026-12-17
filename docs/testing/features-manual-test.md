@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/features.md"]
-last_updated: "2026-12-15"
+last_updated: "2026-12-16"
 ---
 
 # Manual Test: Features
@@ -78,7 +78,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
       - **Staffed**
       - **Kind**
     - The count reads "22 features".
-    - The rows show as one list, with no group headings, and the button after **Metrics** reads **Group by**.
+    - The rows show as one list, with no group headings, and the button before **Views** reads **Group by**.
   - **Notes:**
 
 - [ ] `6BDE` Look at the rows, the column headers and the lines between the rows.

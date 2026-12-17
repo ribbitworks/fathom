@@ -246,6 +246,7 @@ describe("what a table can ask of its columns and rows", () => {
       withDrafts?: boolean;
       view?: View;
       above?: () => ReactNode;
+      underBar?: ReactNode;
     } = {},
   ) =>
     render(
@@ -271,6 +272,7 @@ describe("what a table can ask of its columns and rows", () => {
             ? {}
             : { rowActions: more.rowActions })}
           {...(more.above === undefined ? {} : { above: more.above })}
+          underBar={more.underBar}
         />
       </MantineProvider>,
     );
@@ -421,6 +423,69 @@ describe("what a table can ask of its columns and rows", () => {
     renderTable(noted({ cellChars: 7 }), [gadget("a")]);
 
     expect(startingWidths()[1]).toContain("max(7ch,");
+  });
+
+  describe("the bar", () => {
+    it("has its search, menus and count, then Metrics at its end, the menus' buttons alone with an arrow", () => {
+      renderTable(
+        {
+          ...gadgetTable(),
+          groupings: [
+            {
+              key: "code",
+              label: "Code",
+              holds: "names",
+              of: () => [{ key: "", label: "", rank: 0 }],
+            },
+          ],
+        },
+        [gadget("a")],
+        { view: { ...emptyView, search: "a" } },
+      );
+
+      const bar = screen.getByRole("textbox", { name: /^Search/ });
+      const places = [
+        bar,
+        screen.getByRole("button", { name: /^Draft: / }),
+        screen.getByRole("button", { name: "Group by" }),
+        screen.getByRole("button", { name: /^Views/ }),
+        screen.getByRole("status"),
+        screen.getByRole("button", { name: "Clear all" }),
+        screen.getByRole("button", { name: "Metrics" }),
+      ];
+      expect(
+        places.every(
+          (place, at) =>
+            at === 0 ||
+            ((places[at - 1] as HTMLElement).compareDocumentPosition(place) &
+              Node.DOCUMENT_POSITION_FOLLOWING) !==
+              0,
+        ),
+      ).toBe(true);
+      expect(
+        places
+          .filter(({ tagName }) => tagName === "BUTTON")
+          .map((button) => button.querySelector("svg") !== null),
+      ).toEqual([true, true, true, false, false]);
+    });
+
+    it("runs above the table and its panels with what is under it, and what is right above the table beside them", () => {
+      renderTable(gadgetTable(), [gadget("a")], {
+        view: { ...emptyView, breakdown: [] },
+        underBar: <p>The day shown</p>,
+        above: () => <p>The months</p>,
+      });
+
+      const beside = screen
+        .getByRole("region", { name: "Metrics" })
+        .closest("[data-side-panel]")?.parentElement as HTMLElement;
+
+      expect(within(beside).queryByText("The months")).not.toBeNull();
+      expect(within(beside).queryByText("The day shown")).toBeNull();
+      expect(
+        within(beside).queryByRole("textbox", { name: /^Search/ }),
+      ).toBeNull();
+    });
   });
 
   describe("scrolling from above the table", () => {

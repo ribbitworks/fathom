@@ -28,7 +28,7 @@ import {
 } from "./table-view.ts";
 import { withPlaces, withUnit } from "./view-with.ts";
 import type { GroupingChoice, GroupsHold } from "./row-groups.ts";
-import { AppMenu, MenuChoices } from "./app-menu.tsx";
+import { AppMenu, DropButton, MenuChoices } from "./app-menu.tsx";
 import type { ColumnUnits } from "./record-table.ts";
 import { pageClasses, recordTableClasses } from "./page-styles.ts";
 import { FilterWords } from "./filter-words.tsx";
@@ -126,11 +126,11 @@ function GroupingMenu({
   return (
     <AppMenu position="bottom-start" hideDetached={false}>
       <AppMenu.Target>
-        <Button variant="default">
+        <DropButton>
           Group by
           {inUse !== undefined && `: ${inUse.label}`}
           {thenBy !== undefined && `, then ${thenBy.label}`}
-        </Button>
+        </DropButton>
       </AppMenu.Target>
       <AppMenu.Dropdown>
         <MenuChoices
@@ -212,9 +212,10 @@ function GroupOrderChoices({
   );
 }
 
-// The bar above a table: its search, the Draft menu, Metrics, the grouping, its Views menu, a pill for each
-// filter, since filters hide rows, how many rows there are, or how many are shown while some are
-// hidden, and Clear all.
+// The bar above a table: its search, the page's own filters, the Draft menu, the grouping and its
+// Views menu; then a pill for each filter, since filters hide rows, how many rows there are, or how
+// many are shown while some are hidden, and Clear all; and Metrics at its right end, which keeps its
+// place on the first line where the rest wrap.
 export function ViewBar({
   one,
   noun,
@@ -288,38 +289,128 @@ export function ViewBar({
     return filter && isActive(filter) ? [{ column, filter }] : [];
   });
   return (
-    <Group gap="sm" mb="sm" wrap="wrap">
-      <TableSearch
-        label={`Search ${noun}`}
-        value={view.search}
-        onChange={(search, replace) => {
-          onView({ ...view, search }, replace);
-        }}
-        onLeave={onLeave}
-      />
-      {barFilters.map((filter) => (
-        <BarFilterButton
-          key={filter.column.key}
-          {...filter}
+    <Group gap="sm" mb="sm" wrap="nowrap" align="flex-start">
+      <Group gap="sm" flex={1} miw={0}>
+        <TableSearch
+          label={`Search ${noun}`}
+          value={view.search}
+          onChange={(search, replace) => {
+            onView({ ...view, search }, replace);
+          }}
+          onLeave={onLeave}
+        />
+        {barFilters.map((filter) => (
+          <BarFilterButton
+            key={filter.column.key}
+            {...filter}
+            view={view}
+            onView={onView}
+          />
+        ))}
+        {withDrafts && (
+          <DraftMenu
+            show={view.show}
+            onShow={(show) => {
+              onView({ ...view, show });
+            }}
+            filter={{ column: draftFilter, view, onView }}
+          >
+            {draftItems}
+          </DraftMenu>
+        )}
+        {groupings !== undefined && (
+          <GroupingMenu
+            groupings={groupings}
+            nests={nests}
+            view={view}
+            onView={onView}
+          />
+        )}
+        {/* After the others, so it moves none of them when it appears. */}
+        <ViewsMenu
+          saved={saved}
+          columns={everyColumn}
+          filterOnly={filterOnly}
           view={view}
           onView={onView}
-        />
-      ))}
-      {withDrafts && (
-        <DraftMenu
-          show={view.show}
-          onShow={(show) => {
-            onView({ ...view, show });
+          onClear={() => {
+            onView(emptyView, false, true);
           }}
-          filter={{ column: draftFilter, view, onView }}
-        >
-          {draftItems}
-        </DraftMenu>
-      )}
+          laysOutColumns={laysOutColumns}
+          timelineItems={timelineItems}
+          {...(choices === undefined ? {} : { choices })}
+          {...(pageParts === undefined ? {} : { pageParts })}
+          pageFilter={pageFilter}
+          {...(groupings === undefined ? {} : { groupings })}
+        />
+        {pageFilter !== undefined && (
+          <FilterPill
+            removeLabel={`Remove filter: ${pageFilter.words}`}
+            onRemove={() => {
+              onView(pageFilter.off(view));
+            }}
+          >
+            {pageFilter.words}
+          </FilterPill>
+        )}
+        {filters.map(({ column, filter }) => (
+          <FilterPill
+            key={column.key}
+            removeLabel={`Remove filter on ${column.label}`}
+            onRemove={() => {
+              onView(withFilter(view, column.key, undefined));
+            }}
+          >
+            <FilterWords column={column} filter={filter} />
+          </FilterPill>
+        ))}
+        {/* Together, so a long count never leaves Clear all on a line of its own. */}
+        <Group gap="sm" wrap="nowrap" maw="100%">
+          {/* Always there, so screen readers announce the count as it changes. */}
+          <Text
+            component="span"
+            role="status"
+            fz="sm"
+            c="dimmed"
+            className={pageClasses.figures}
+          >
+            {narrowed
+              ? (countedNarrowed ?? (
+                  <>
+                    {count(shown)} of {count(total)}
+                    <HiddenCount hidden={hiddenRows} />
+                  </>
+                ))
+              : (counted ?? (
+                  <>
+                    {count(total)} {total === 1 ? one : noun}
+                    <HiddenCount hidden={hiddenRows} />
+                  </>
+                ))}
+          </Text>
+          {(narrowed || setsApart(view)) && (
+            <Button
+              size="compact-sm"
+              variant="default"
+              className={pageClasses.clearAll}
+              onClick={() => {
+                // The metrics stay, counting every row and adding up what they did.
+                onView({
+                  ...emptyView,
+                  breakdown: view.breakdown,
+                  ...(view.sum === undefined ? {} : { sum: view.sum }),
+                });
+              }}
+            >
+              Clear all
+            </Button>
+          )}
+        </Group>
+      </Group>
       <Button
         id={metricsButtonId}
         variant={view.breakdown === undefined ? "default" : "light"}
-        leftSection={<Icon name="metrics" />}
+        flex="none"
         aria-expanded={view.breakdown !== undefined}
         aria-controls={
           view.breakdown === undefined ? undefined : metricsPanelId
@@ -333,94 +424,6 @@ export function ViewBar({
       >
         Metrics
       </Button>
-      {groupings !== undefined && (
-        <GroupingMenu
-          groupings={groupings}
-          nests={nests}
-          view={view}
-          onView={onView}
-        />
-      )}
-      {/* Last of the buttons, so it moves none of them when it appears. */}
-      <ViewsMenu
-        saved={saved}
-        columns={everyColumn}
-        filterOnly={filterOnly}
-        view={view}
-        onView={onView}
-        onClear={() => {
-          onView(emptyView, false, true);
-        }}
-        laysOutColumns={laysOutColumns}
-        timelineItems={timelineItems}
-        {...(choices === undefined ? {} : { choices })}
-        {...(pageParts === undefined ? {} : { pageParts })}
-        pageFilter={pageFilter}
-        {...(groupings === undefined ? {} : { groupings })}
-      />
-      {pageFilter !== undefined && (
-        <FilterPill
-          removeLabel={`Remove filter: ${pageFilter.words}`}
-          onRemove={() => {
-            onView(pageFilter.off(view));
-          }}
-        >
-          {pageFilter.words}
-        </FilterPill>
-      )}
-      {filters.map(({ column, filter }) => (
-        <FilterPill
-          key={column.key}
-          removeLabel={`Remove filter on ${column.label}`}
-          onRemove={() => {
-            onView(withFilter(view, column.key, undefined));
-          }}
-        >
-          <FilterWords column={column} filter={filter} />
-        </FilterPill>
-      ))}
-      {/* Together, so a long count never leaves Clear all on a line of its own. */}
-      <Group gap="sm" wrap="nowrap" maw="100%">
-        {/* Always there, so screen readers announce the count as it changes. */}
-        <Text
-          component="span"
-          role="status"
-          fz="sm"
-          c="dimmed"
-          className={pageClasses.figures}
-        >
-          {narrowed
-            ? (countedNarrowed ?? (
-                <>
-                  {count(shown)} of {count(total)}
-                  <HiddenCount hidden={hiddenRows} />
-                </>
-              ))
-            : (counted ?? (
-                <>
-                  {count(total)} {total === 1 ? one : noun}
-                  <HiddenCount hidden={hiddenRows} />
-                </>
-              ))}
-        </Text>
-        {(narrowed || setsApart(view)) && (
-          <Button
-            size="compact-sm"
-            variant="default"
-            className={pageClasses.clearAll}
-            onClick={() => {
-              // The metrics stay, counting every row and adding up what they did.
-              onView({
-                ...emptyView,
-                breakdown: view.breakdown,
-                ...(view.sum === undefined ? {} : { sum: view.sum }),
-              });
-            }}
-          >
-            Clear all
-          </Button>
-        )}
-      </Group>
     </Group>
   );
 }

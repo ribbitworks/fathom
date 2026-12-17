@@ -27,6 +27,7 @@ import {
   mayHaveBeenDone,
   sendJsonFor,
 } from "./api.ts";
+import { focusLeft } from "./focus.ts";
 import { notifyFailure, notifySuccess } from "./notices.tsx";
 import { count } from "./numbers.ts";
 import { usePublishQuestion } from "./publish-conflicts-dialog.tsx";
@@ -258,10 +259,7 @@ export function useUnpublishedActions(onDone: () => void, onAsk?: () => void) {
 // The button went as it was selected, so focus had nowhere to stay once it is back, unless a
 // dialog is open.
 function focusLeftBehind(focusBack: (() => void) | undefined): void {
-  if (
-    document.activeElement === document.body &&
-    document.querySelector('[aria-modal="true"]') === null
-  ) {
+  if (focusLeft() && document.querySelector('[aria-modal="true"]') === null) {
     focusBack?.();
   }
 }

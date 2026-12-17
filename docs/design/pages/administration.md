@@ -30,7 +30,7 @@ The Administration pages hold accounts, roles, data classes, lists, the planning
 ## Roles
 
 - **Table:** The shared table, read only: Role, Description and Accounts, how many active accounts hold the role, with Key hidden at first after Role. Names aren't bold. A description is cut to one line, whole in its tip and in the details.
-  - **The bar:** Search, Metrics and Views, with no Group by, since no column is worth grouping by. Metrics counts roles only: Accounts offers no sum, since an account holding several roles would be counted for each.
+  - **The bar:** Search, Views and Metrics, with no Group by, since no column is worth grouping by. Metrics counts roles only: Accounts offers no sum, since an account holding several roles would be counted for each.
 - **Export:** As [Exporting](../../standards/ui-conventions/tables.md#exporting) sets out. Roles hold only General data, so nothing asks first.
 - **A role's menu:** Its row's ⋯ offers Show details and Copy link, then **Edit…** and **Copy…** to those who may edit roles, or **View…** to those who can't. Superuser and Plan Viewer, in the seed data alone, have the same menu as every role. No role is removed.
 - **Details:** A [side panel](../../standards/ui-conventions/pages-and-panels.md#details-panels), read only, with the role's key under its name: Details (the table's columns), Held by (the active accounts holding the role, each opening its details on Accounts) and Grants (the grid, whole, keeping its four columns on a phone), with an **Edit…** button under the grid for those who may edit roles, opening the role's Edit dialog, as an account's details offer theirs. Its ⋯ holds the row's menu less Show details. A role's link opens it.
@@ -54,7 +54,7 @@ The Administration pages hold accounts, roles, data classes, lists, the planning
 
 - **Place:** After Roles, for a role that may Classify data.
 - **Table:** The shared table, read only, with saved views, as [Tables](../../standards/ui-conventions/tables.md#tables) sets out: one row for each built-in detail, each column added to People and each list, with Name, Kind (Built-in detail, Column or List), Class and About, and Key hidden at first after Name. Rows run by Kind, then Name. A role that doesn't read people has no Column rows, and one that doesn't read configuration no List rows.
-  - **The bar:** Search, Metrics, Group by and Views. Group by offers Kind, whose headings read Built-in details, Columns and Lists.
+  - **The bar:** Search, Group by, Views and Metrics. Group by offers Kind, whose headings read Built-in details, Columns and Lists.
   - **Class:** As [A class's mark](../../standards/ui-conventions/drafts-and-values.md#access) sets out.
   - **About:** Cut to one line, whole in its tip and the details. A built-in detail's names the pages, views and columns that need it, such as "Planned hires' target dates, drafts and history need this class."; a column's says People shows this column, and the list it takes its class from, if any, such as "People shows this column, with the class of the Sites list."; a list's names every column that uses it, on any table, as the Lists page's Used by does, such as "People: Site", and is blank when nothing uses it.
 - **Export:** As [Exporting](../../standards/ui-conventions/tables.md#exporting) sets out. What holds each class is configuration, General whatever the class, so nothing asks first.

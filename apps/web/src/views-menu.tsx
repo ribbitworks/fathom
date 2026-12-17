@@ -3,7 +3,7 @@
 // A page's Views menu: its saved views, the parts of the view each holds, and the table's own
 // choices of which records it shows.
 
-import { Button, Menu, Text, VisuallyHidden } from "@mantine/core";
+import { Menu, Text, VisuallyHidden } from "@mantine/core";
 import {
   allOf,
   byName,
@@ -11,7 +11,7 @@ import {
   type UnusableView,
   type ViewScope,
 } from "@fathom/shared";
-import { Fragment, type ReactNode } from "react";
+import { Fragment, type ReactNode, useState } from "react";
 import { type ShownPageFilter } from "./filter-pills.tsx";
 import { Icon } from "./icons.tsx";
 import {
@@ -28,7 +28,13 @@ import {
   viewFrom,
 } from "./table-view.ts";
 import type { GroupingChoice } from "./row-groups.ts";
-import { AppMenu, MenuChoices, MenuToggle, Tick } from "./app-menu.tsx";
+import {
+  AppMenu,
+  DropButton,
+  MenuChoices,
+  MenuToggle,
+  Tick,
+} from "./app-menu.tsx";
 import { ChangedWords } from "./status-mark.tsx";
 import { describeFilter } from "./filter-words.tsx";
 import { count } from "./numbers.ts";
@@ -334,27 +340,7 @@ export const viewScopes: Record<
   },
 };
 
-// The menu of a table's saved views, named after the one the view started from, marked when the
-// view has changed since, or, with none applied, from the table's default view. Choosing a view
-// applies it. The menu names each level of the sort, the frozen columns, the columns moved, and the
-// columns whose widths are set, which the table itself already shows, each item removing what it
-// names, and the hidden columns, each item showing its column again. It clears
-// the view, saves it as a new one, and updates, renames, or deletes the one applied when the user
-// may change it, and shares it or stops sharing it when they may.
-export function ViewsMenu({
-  saved,
-  columns,
-  filterOnly = [],
-  view,
-  onView,
-  onClear,
-  choices = [],
-  pageParts = noPageParts,
-  pageFilter,
-  groupings = [],
-  laysOutColumns = true,
-  timelineItems,
-}: {
+interface ViewsMenuProps {
   saved?: SavedViews | undefined;
   columns: readonly AnyColumn[];
   filterOnly?: readonly AnyColumn[];
@@ -373,27 +359,133 @@ export function ViewsMenu({
   laysOutColumns?: boolean;
   // What it offers for the rows on the table's timeline, while it shows, such as adding them all.
   timelineItems?: ReactNode;
-}) {
+}
+
+// What the view has that the menu offers something for: whether it sets anything, whether saving it
+// keeps anything, and the timeline's own items.
+function offeredFor(
+  view: View,
+  { saved, timelineItems }: Pick<ViewsMenuProps, "saved" | "timelineItems">,
+) {
+  const empty = sameView(view, emptyView);
+  return {
+    empty,
+    // A view worth saving: one that sets something, or any on a page whose views may keep its day.
+    savable: !empty || saved?.keepsTime === true,
+    listed: (saved?.views.length ?? 0) + (saved?.unusable.length ?? 0) > 0,
+    addsToTimeline: timelineItems !== undefined && timelineItems !== false,
+  };
+}
+
+// The view a table's view started from, if any, and whether the table's has changed since.
+function startedFrom(
+  view: View,
+  { saved, columns, filterOnly = [] }: ViewsMenuProps,
+) {
+  // Each saved view as the table can show it, without columns deleted since.
+  const shownAs = (each: SavedView) =>
+    knownView(viewFrom(each.definition), columns, filterOnly);
+  const current = saved?.views.find((each) => each.id === saved.applied);
+  const timeChanged = saved?.timeChanged(current) === true;
+  return {
+    shownAs,
+    current,
+    timeChanged,
+    changed:
+      !sameView(current ? shownAs(current) : emptyView, view) || timeChanged,
+  };
+}
+
+// The menu of a table's saved views, named after the one the view started from, marked when the
+// view has changed since, or, with none applied, from the table's default view.
+export function ViewsMenu(props: ViewsMenuProps) {
+  const { columns, view, choices = [], laysOutColumns = true } = props;
+  const [open, setOpen] = useState(false);
+  // Opened again before it has faded away, the menu lists afresh all the same.
+  const [openings, setOpenings] = useState(0);
+  const { savable, listed, addsToTimeline } = offeredFor(view, props);
+  // A column hidden at first is shown again from here, even before the view sets anything. While
+  // the menu is open it stays, though what it offered has since been ticked.
+  if (
+    !open &&
+    !listed &&
+    !savable &&
+    choices.length === 0 &&
+    !addsToTimeline &&
+    (!laysOutColumns || hiddenColumnsOf(view, columns).length === 0)
+  ) {
+    return null;
+  }
+  const { current, changed } = startedFrom(view, props);
+  return (
+    // Its unusable views' menus open beside it, inside its dropdown, so the dropdown doesn't scroll
+    // or clip them, nor is it held to the window's room, as other menus are; it sits at the page's
+    // top and is short.
+    <AppMenu
+      position="bottom-start"
+      hideDetached={false}
+      middlewares={{ flip: true, shift: true }}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (next) setOpenings((count) => count + 1);
+      }}
+    >
+      <AppMenu.Target>
+        <DropButton
+          aria-label={`Views${current ? `: ${current.name}` : ""}${changed ? ", changed" : ""}`}
+        >
+          <ChangedWords changed={changed}>
+            {current?.name ?? "Views"}
+          </ChangedWords>
+        </DropButton>
+      </AppMenu.Target>
+      <AppMenu.Dropdown style={{ overflow: "visible" }}>
+        <ViewsMenuItems key={openings} {...props} />
+      </AppMenu.Dropdown>
+    </AppMenu>
+  );
+}
+
+// What the menu holds, drawn each time it opens. Choosing a view applies it. The menu names each
+// level of the sort, the frozen columns, the columns moved, and the columns whose widths are set,
+// which the table itself already shows, each item removing what it names, and the hidden columns,
+// each ticked to show it again. It clears the view, saves it as a new one, and updates, renames, or
+// deletes the one applied when the user may change it, and shares it or stops sharing it when they
+// may. What it lists is what the view had as it opened, so a tick, which leaves it open, moves
+// nothing under the pointer.
+function ViewsMenuItems(props: ViewsMenuProps) {
+  const {
+    saved,
+    columns,
+    filterOnly = [],
+    view,
+    onView,
+    onClear,
+    choices = [],
+    pageParts = noPageParts,
+    pageFilter,
+    groupings = [],
+    laysOutColumns = true,
+    timelineItems,
+  } = props;
+  const [opened] = useState(view);
+  const { empty, savable, listed, addsToTimeline } = offeredFor(opened, props);
+  const { shownAs, current, timeChanged, changed } = startedFrom(opened, props);
   const views = saved?.views ?? [];
   const unusable = saved?.unusable ?? [];
   // Each level of the sort, in order, with its column; a column the table does not have is left
   // out.
-  const sorts = view.sort.flatMap(({ key, descending }) =>
+  const sorts = opened.sort.flatMap(({ key, descending }) =>
     columns
       .filter((column) => column.key === key)
       .map((column) => ({ column, descending })),
   );
-  // Each saved view as the table can show it, without columns deleted since.
-  const shownAs = (saved: SavedView) =>
-    knownView(viewFrom(saved.definition), columns, filterOnly);
-  const current = views.find((each) => each.id === saved?.applied);
-  const empty = sameView(view, emptyView);
-  const timeChanged = saved?.timeChanged(current) === true;
-  const changed =
-    (current ? !sameView(shownAs(current), view) : !empty) || timeChanged;
-  const widths = widened(view, columns);
-  const shownIn = unitsShown(view, columns);
-  const hidden = hiddenColumnsOf(view, columns);
+  const widths = widened(opened, columns);
+  const shownIn = unitsShown(opened, columns);
+  const hidden = hiddenColumnsOf(opened, columns);
+  const hiddenNow = new Set(
+    hiddenColumnsOf(view, columns).map(({ key }) => key),
+  );
   // What the view sets beyond the rows it shows, each part set apart, removing what it names. Each
   // only changes the table, so none is offered above rows drawn their own way.
   const sections = [
@@ -422,7 +514,7 @@ export function ViewsMenu({
     },
     {
       key: "frozen",
-      items: view.frozen !== undefined && (
+      items: opened.frozen !== undefined && (
         <Menu.Item
           rightSection={<Icon name="close" size={12} />}
           onClick={() => {
@@ -430,8 +522,8 @@ export function ViewsMenu({
           }}
         >
           {frozenUpTo(
-            view.frozen,
-            shownColumnsOf(view, columns),
+            opened.frozen,
+            shownColumnsOf(opened, columns),
             "Frozen to",
             "Unfrozen",
           )}
@@ -441,7 +533,7 @@ export function ViewsMenu({
     },
     {
       key: "order",
-      items: view.order !== undefined && (
+      items: opened.order !== undefined && (
         <Menu.Item
           rightSection={<Icon name="close" size={12} />}
           onClick={() => {
@@ -475,15 +567,14 @@ export function ViewsMenu({
             </Menu.Item>
           )}
           {hidden.map((column) => (
-            <Menu.Item
+            <MenuToggle
               key={column.key}
-              onClick={() => {
-                onView(withHidden(view, columns, [column.key], false));
+              label={column.label}
+              on={!hiddenNow.has(column.key)}
+              onToggle={(on) => {
+                onView(withHidden(view, columns, [column.key], !on));
               }}
-            >
-              {column.label}
-              <VisuallyHidden>, show</VisuallyHidden>
-            </Menu.Item>
+            />
           ))}
         </>
       ),
@@ -518,156 +609,123 @@ export function ViewsMenu({
     },
   ].filter(({ items }) => laysOutColumns && items !== false);
   // Which rows are on the timeline is part of the view, so what adds them is offered with its parts.
-  const addsToTimeline = timelineItems !== undefined && timelineItems !== false;
   if (addsToTimeline) {
     sections.unshift({ key: "timeline", items: <>{timelineItems}</> });
   }
-  // A view worth saving: one that sets something, or any on a page whose views may keep its day.
-  const savable = !empty || saved?.keepsTime === true;
   const actions = savable || current !== undefined;
   const hasChoices = choices.length > 0;
-  const listed = views.length + unusable.length > 0;
-  // A column hidden at first is shown again from here, even before the view sets anything.
-  if (
-    !listed &&
-    !savable &&
-    !hasChoices &&
-    !addsToTimeline &&
-    (hidden.length === 0 || !laysOutColumns)
-  ) {
-    return null;
-  }
   return (
-    // Its unusable views' menus open beside it, inside its dropdown, so the dropdown doesn't scroll
-    // or clip them, nor is it held to the window's room, as other menus are; it sits at the page's
-    // top and is short.
-    <AppMenu
-      position="bottom-start"
-      hideDetached={false}
-      middlewares={{ flip: true, shift: true }}
-    >
-      <AppMenu.Target>
-        <Button
-          variant="default"
-          aria-label={`Views${current ? `: ${current.name}` : ""}${changed ? ", changed" : ""}`}
-        >
-          <ChangedWords changed={changed}>
-            {current?.name ?? "Views"}
-          </ChangedWords>
-        </Button>
-      </AppMenu.Target>
-      <AppMenu.Dropdown style={{ overflow: "visible" }}>
-        {saved &&
-          Object.entries(viewScopes).map(([scope, { heading }]) => {
-            const grouped = views.filter((each) => each.scope === scope);
-            const dimmed = scope === "personal" ? unusable : [];
-            return (
-              grouped.length + dimmed.length > 0 && (
-                <MenuChoices
-                  key={scope}
-                  label={heading}
-                  divided={false}
-                  after={[...dimmed].sort(byName).map((each) => (
-                    <UnusableItem
-                      key={each.id}
-                      unusable={each}
-                      onRename={() => {
-                        saved.onRename(each);
-                      }}
-                      onDelete={() => {
-                        saved.onDeleteUnusable(each);
-                      }}
-                    />
-                  ))}
-                  choices={grouped.sort(byName).map((each) => ({
-                    value: each.id,
-                    label: each.name,
-                    note: saved.keptOn(each),
-                  }))}
-                  chosen={saved.applied}
-                  onChoose={(id) => {
-                    // The view chosen, always one of the group's: an early return for none
-                    // could never run, and an assertion would hide a mistake.
-                    grouped
-                      .filter((each) => each.id === id)
-                      .forEach((each) => {
-                        saved.onApply(shownAs(each), id);
-                      });
-                  }}
-                />
-              )
+    <>
+      {saved &&
+        Object.entries(viewScopes).map(([scope, { heading }]) => {
+          const grouped = views.filter((each) => each.scope === scope);
+          const dimmed = scope === "personal" ? unusable : [];
+          return (
+            grouped.length + dimmed.length > 0 && (
+              <MenuChoices
+                key={scope}
+                label={heading}
+                divided={false}
+                after={[...dimmed].sort(byName).map((each) => (
+                  <UnusableItem
+                    key={each.id}
+                    unusable={each}
+                    onRename={() => {
+                      saved.onRename(each);
+                    }}
+                    onDelete={() => {
+                      saved.onDeleteUnusable(each);
+                    }}
+                  />
+                ))}
+                choices={grouped.sort(byName).map((each) => ({
+                  value: each.id,
+                  label: each.name,
+                  note: saved.keptOn(each),
+                }))}
+                chosen={saved.applied}
+                onChoose={(id) => {
+                  // The view chosen, always one of the group's: an early return for none
+                  // could never run, and an assertion would hide a mistake.
+                  grouped
+                    .filter((each) => each.id === id)
+                    .forEach((each) => {
+                      saved.onApply(shownAs(each), id);
+                    });
+                }}
+              />
+            )
+          );
+        })}
+      {sections.length > 0 && listed && <Menu.Divider />}
+      {sections.map((section, at) => (
+        <Fragment key={section.key}>
+          {at > 0 && <Menu.Divider />}
+          {section.items}
+        </Fragment>
+      ))}
+      {actions && (listed || sections.length > 0) && <Menu.Divider />}
+      {(!empty || current !== undefined || timeChanged) && (
+        <Menu.Item onClick={onClear}>Clear view</Menu.Item>
+      )}
+      {saved && savable && (
+        <Menu.Item
+          onClick={() => {
+            saved.onSave(
+              view,
+              viewParts(view, columns, filterOnly, {
+                groupings,
+                choices,
+                pageParts,
+                pageFilter,
+              }),
             );
-          })}
-        {sections.length > 0 && listed && <Menu.Divider />}
-        {sections.map((section, at) => (
-          <Fragment key={section.key}>
-            {at > 0 && <Menu.Divider />}
-            {section.items}
-          </Fragment>
-        ))}
-        {actions && (listed || sections.length > 0) && <Menu.Divider />}
-        {(!empty || current !== undefined || timeChanged) && (
-          <Menu.Item onClick={onClear}>Clear view</Menu.Item>
-        )}
-        {saved && savable && (
+          }}
+        >
+          {current === undefined ? "Save view…" : "Save as new view…"}
+        </Menu.Item>
+      )}
+      {saved && current?.canChange && (
+        <>
+          {changed && (
+            <Menu.Item
+              onClick={() => {
+                saved.onUpdate(current, view);
+              }}
+            >
+              Update view
+            </Menu.Item>
+          )}
           <Menu.Item
             onClick={() => {
-              saved.onSave(
-                view,
-                viewParts(view, columns, filterOnly, {
-                  groupings,
-                  choices,
-                  pageParts,
-                  pageFilter,
-                }),
-              );
+              saved.onRename(current);
             }}
           >
-            {current === undefined ? "Save view…" : "Save as new view…"}
+            Rename…
           </Menu.Item>
-        )}
-        {saved && current?.canChange && (
-          <>
-            {changed && (
-              <Menu.Item
-                onClick={() => {
-                  saved.onUpdate(current, view);
-                }}
-              >
-                Update view
-              </Menu.Item>
-            )}
+          {current.canShare && (
             <Menu.Item
               onClick={() => {
-                saved.onRename(current);
+                saved.onScope(current, viewScopes[current.scope].changesTo);
               }}
             >
-              Rename…
+              {viewScopes[current.scope].changeLabel}
             </Menu.Item>
-            {current.canShare && (
-              <Menu.Item
-                onClick={() => {
-                  saved.onScope(current, viewScopes[current.scope].changesTo);
-                }}
-              >
-                {viewScopes[current.scope].changeLabel}
-              </Menu.Item>
-            )}
-            <Menu.Item
-              color={removingColour}
-              onClick={() => {
-                saved.onDelete(current);
-              }}
-            >
-              Delete view
-            </Menu.Item>
-          </>
-        )}
-        {hasChoices && (listed || sections.length > 0 || actions) && (
-          <Menu.Divider />
-        )}
-        <ChoiceItems choices={choices} view={view} onView={onView} />
-      </AppMenu.Dropdown>
-    </AppMenu>
+          )}
+          <Menu.Item
+            color={removingColour}
+            onClick={() => {
+              saved.onDelete(current);
+            }}
+          >
+            Delete view
+          </Menu.Item>
+        </>
+      )}
+      {hasChoices && (listed || sections.length > 0 || actions) && (
+        <Menu.Divider />
+      )}
+      <ChoiceItems choices={choices} view={view} onView={onView} />
+    </>
   );
 }

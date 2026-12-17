@@ -45,7 +45,7 @@ export function ReleasesTabTable<Rec extends GridRecord>({
   everyStream,
   onOpenMark,
   ...grid
-}: Omit<GridProps<Rec>, "above"> & {
+}: Omit<GridProps<Rec>, "above" | "underBar"> & {
   // Whether the tab has no records at all, when an empty timeline would show nothing.
   empty: boolean;
   // Why a heading button is turned off, above the table.
@@ -63,24 +63,24 @@ export function ReleasesTabTable<Rec extends GridRecord>({
     <TableTips>
       <RecordGrid
         {...grid}
-        above={(shown) => (
-          <>
-            {reason}
-            {!empty && (
-              <div className={timelineClasses.releasesTimeline}>
-                <TimelineView
-                  title="Timeline"
-                  zoomKey={releasesTimelineZoomKey}
-                  releaseStreams={timelineOf(shown)}
-                  layerForm={layerForm}
-                  onOpen={onOpenMark}
-                  today={day}
-                  spanWhileEmpty={releaseLayerRange(everyStream)}
-                />
-              </div>
-            )}
-          </>
-        )}
+        underBar={reason}
+        above={
+          empty
+            ? undefined
+            : (shown) => (
+                <div className={timelineClasses.releasesTimeline}>
+                  <TimelineView
+                    title="Timeline"
+                    zoomKey={releasesTimelineZoomKey}
+                    releaseStreams={timelineOf(shown)}
+                    layerForm={layerForm}
+                    onOpen={onOpenMark}
+                    today={day}
+                    spanWhileEmpty={releaseLayerRange(everyStream)}
+                  />
+                </div>
+              )
+        }
       />
     </TableTips>
   );

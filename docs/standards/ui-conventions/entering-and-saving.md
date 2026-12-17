@@ -77,6 +77,12 @@ Part of [UI Conventions](../ui-conventions.md): fields, choices, entering data f
   - **In a picker:** A picker ticks each choice chosen in its list, as a Select does, and shows the value chosen in the text's colour until something is typed.
   - **Drawn by:** `MenuChoices` in `apps/web/src/app-menu.tsx`, and `ChoicePicker` in `apps/web/src/choice-picker.tsx`.
   - **Example:** Hours ticked under Show in, in Effort's column menu.
+- **When a menu closes:** A choice or an action closes the menu. A tick leaves it open, and its items stay where they are until it closes.
+  - **Drawn by:** `MenuChoices` and `MenuToggle` in `apps/web/src/app-menu.tsx`.
+  - **Example:** On People, Live only closes the Draft menu, and Waiting under Filter leaves it open.
+- **A down arrow:** A button with words has a down arrow after them when a menu or a filter drops from it. A button that opens a panel, a page or a dialog has none, and neither does a symbol alone.
+  - **Drawn by:** `DropButton` in `apps/web/src/app-menu.tsx`.
+  - **Example:** On People, Group by has one, and Metrics has none.
 
 ## Entering Data
 
@@ -192,7 +198,7 @@ Part of [UI Conventions](../ui-conventions.md): fields, choices, entering data f
   - **Drawn by:** Each page decides which controls are turned off, and why.
     - **The control:** `useTurnedOff` in `apps/web/src/turned-off.tsx` turns it off and draws its line; its `disabled` replaces the control's own. `WithReason` there sets the control over its line, `ReasonedButton` there is a button with both, and `TableReasonLine` draws the line above a table. A dialog's main button takes its reason through `DialogActions`' `turnedOff` in `apps/web/src/dialog-actions.tsx`, with its line under all the dialog's buttons. A line for screen readers alone, as the Export icon's and the collapsed rail's New page's, whose tips say why, is `HiddenReasonLine` there; New page's line under it in the sidebar is `SidebarReasonLine` in `apps/web/src/mine-section.tsx`.
     - **A table row's Remove:** turned off by its table's `removeTurnedOff` in `apps/web/src/record-table.ts`. For a record others name, `removeTurnedOffBy` in `apps/web/src/plan-table.tsx` words it from what keeps it, as `customerKeptBy`, `proposalKeptBy`, `featureKeptBy`, `projectKeptBy` and `releaseKeptBy` in `packages/shared/src/projects.ts` give it.
-    - **A menu's item:** `ReasonedItem` in `apps/web/src/draft-details.tsx`, which passes `MenuNote` as the hook's second argument, or takes `describedBy` for a line the menu shows elsewhere, such as why a choice is kept, or a `note` for an item left on, such as how many changes wait. It marks the item `aria-disabled` rather than disabled, since the menu's arrow keys skip a disabled item, and a screen reader would never hear why.
+    - **A menu's item:** `ReasonedItem` in `apps/web/src/app-menu.tsx`, which passes `MenuNote` as the hook's second argument, or takes `describedBy` for a line the menu shows elsewhere, such as why a choice is kept, or a `note` for an item left on, such as how many changes wait. It marks the item `aria-disabled` rather than disabled, since the menu's arrow keys skip a disabled item, and a screen reader would never hear why.
     - **A tick box:** passes the reason as its description instead.
     - **A picker's choice:** a column's `choiceTurnedOff` in `apps/web/src/record-table.ts`, drawn by `ChoicePicker` in `apps/web/src/choice-picker.tsx`, greyed with the reason in place of the choice's description. Like a menu's item, it is `aria-disabled` rather than disabled, so the arrow keys reach it and a screen reader hears why; it can't be picked. As on a feature team's Feature lead.
     - **A table's cell:** a column's `readOnlyIn` in `apps/web/src/record-table.ts` gives why one record's cell can't change, shown as the cell's tip on pointing or focus, as on Capacity's past months. How such a cell looks is in [Values](drafts-and-values.md#values), under Past, read only or outside.

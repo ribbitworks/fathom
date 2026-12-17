@@ -81,7 +81,7 @@ describe("filtering", () => {
         one.textContent.replace("✓", ""),
       ),
     ).toEqual([
-      "Drafts & Live, on",
+      "Drafts & Live, chosen",
       "Drafts applied",
       "Live only",
       "Waiting",

@@ -6,7 +6,7 @@
 import { Button, MantineProvider } from "@mantine/core";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { MenuNote } from "./draft-details.tsx";
+import { MenuNote } from "./app-menu.tsx";
 import { useTurnedOff } from "./turned-off.tsx";
 import { testTheme } from "./test-support.tsx";
 

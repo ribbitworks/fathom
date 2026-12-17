@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/people.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-16"
 ---
 
 # Fathom: People Page
@@ -134,7 +134,7 @@ Person details open beside People or the Org chart, as [Details Panels](../../st
 
 ## Group By
 
-- **Place:** After Metrics, with Then by as [Tables](../../standards/ui-conventions/tables.md#tables) sets out.
+- **Place:** After the Draft menu, with Then by as [Tables](../../standards/ui-conventions/tables.md#tables) sets out.
 - **Choices:** None, Reports to, Feature teams, Position, State, and every list column, those holding several choices included. Reporting team isn't offered, since it follows from Reports to.
 - **Feature teams:** Someone on two teams shows under each, a planned hire on a team included; those on none show under No feature team.
 - **Heading counts:** Each heading counts each kind it holds, as the count above the table does, such as 2 people, 1 planned hire, or 1 planned hire.

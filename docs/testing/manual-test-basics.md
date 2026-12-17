@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["docs/testing/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-16"
 ---
 
 # Manual Test Basics
@@ -210,8 +210,8 @@ This deletes the installation's containers, its database, its secrets and its fo
 - **Page's heading and title:** the line at the top of a page holding its title, such as **Drafts**, then any tabs, then any switch, such as **Table** and **Timeline**, and the page's buttons at its right. On the **Drafts** page, buttons for the ticked rows show there only while rows are ticked.
 - **Tick box:** the small box before a row's slot on a table whose rows can be chosen together, such as on the **Drafts** page. The tick box in the table's header, before the first column's name, ticks every row shown that can be ticked. A greyed-out tick box can't be ticked.
 - **Search for:** clear anything already in the search box above a table, then type the text, so only the matching rows show. A step that types in the search box clears it first too, since a page can open with its last search still there.
-- **Views menu:** the menu that opens from the last of the buttons after the search box above a table. The button reads **Views**, or the name of the view applied.
-- **Draft menu:** the menu that opens from the **Draft** button above a table, beside the search box, or, on the **Org chart** page, just right of the finder. The button, with a funnel icon, names the choice shown, such as **Drafts & Live**, and has a dot after it while a draft filter is in use.
+- **Views menu:** the menu that opens from a button above a table, after **Group by** where there is one. The button reads **Views**, or the name of the view applied.
+- **Draft menu:** the menu that opens from the **Draft** button above a table, or, on the **Org chart** page, just right of the finder. The button names the choice shown, such as **Drafts & Live**, and has a dot after it while a draft filter is in use.
 - **Group by menu:** the menu that opens from the button above a table whose label starts **Group by**, such as **Group by**, **Group by: Cycle** or **Group by: Reports to, then Site**.
   - Choices: they may be under a **Group by** label and a **Then by** label.
   - While the rows are grouped: the two orders the headings can run in, such as **Earliest first** and **Latest first**, follow the groupings, under a line, and the menu ends with **Clear grouping**.

@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-16"
 ---
 
 # Tables, Addresses and Search
@@ -17,6 +17,15 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **Drawn by:** `scrollBars` in `apps/web/src/table-pages.module.css`. Its size and colour come from the theme's `--fathom-scrollbar-size` and `--fathom-scrollbar-thumb` in `apps/web/src/theme.ts`.
   - **Words only screen readers hear:** The theme pins every `VisuallyHidden` to the top left of the item holding it, a table's cell or a details panel's value, so a value cut short or far down a long panel never stretches a frame or the page, and a screen reader's cursor stays at the item. Drawn by `VisuallyHidden.extend` in `apps/web/src/theme.ts`, with `apps/web/src/visually-hidden.module.css`, and held where they belong by the `position: relative` of `recordCell` in `apps/web/src/record-tables.module.css` and of `value` in `apps/web/src/record-details.module.css`.
   - **Example:** On Features, narrow the window until the table scrolls sideways.
+- **The bar:** The bar above a table runs the page's full width, under the title. Every panel opens below it, beside the table, so opening one never moves the bar or the table's top. A timeline's scale and a month grid's strip line up with the table, so they stay beside the panel.
+  - **Its order:** Search, the page's filter, the Draft menu, Group by, Views, the page's own button, then Metrics at the right end. A page leaves out what it doesn't have. Filters in use, the count and Clear all come after the buttons on the left.
+  - **Date row:** A page's date row runs the full width too, under the bar.
+  - **Narrow window:** The buttons on the left wrap, and Metrics stays at the right of the first line.
+  - **Drawn by:** `ViewBar` in `apps/web/src/table-controls.tsx`, placed by `useGridPanels` in `apps/web/src/grid-panels.tsx` as `WithSidePanel`'s `bar` in `apps/web/src/side-panel.tsx`. What a page adds under it is a table's `underBar` in `apps/web/src/record-table.ts`. The Org chart draws its own controls in the same place.
+  - **Example:** On People, select Metrics: the panel opens below the date row.
+- **A heading's down arrow:** A column heading shows a down arrow while it is pointed at, has focus or has its menu open, and always on a screen that can't be pointed at. Its room is always kept, so nothing moves as it shows.
+  - **Drawn by:** `DownArrow` in `apps/web/src/app-menu.tsx`, with `headerArrow` in `apps/web/src/record-tables.module.css` and its room in `headerMarksChars` in `apps/web/src/table-widths.ts`.
+  - **Example:** On Features, point at the Status heading.
 - **Drawn:** Every table draws only the rows in view, with a few either side, so a table of hundreds of rows opens quickly; the keyboard still reaches every row, and printing draws them all. The browser's own find doesn't reach rows not drawn, so Cmd+F or Ctrl+F goes to the table's [search](#search), which finds them.
   - **Drawn by:** `RowsInView` in `apps/web/src/rows-in-view.tsx`, with `apps/web/src/drawn-range.ts`.
   - **Example:** On People, scroll down the table.
@@ -69,7 +78,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **Drawn by:** `columnHeaders` in `apps/web/src/column-header.tsx`.
   - **Example:** On Features, select Move left in the Priority column's menu.
 - **Hiding columns:** Anyone who sees a table can hide any column, required ones included, except the column naming each record. A new table is drawn by the shared table, so its columns hide too.
-  - **The menus:** Hide column is in the column's menu, with Freeze to here, the width items, and Move left and Move right. The table's Views menu shows the column again; a board's leaves out what only changes the table, as [Menus above a board](dates-timelines-and-boards.md#boards) sets out.
+  - **The menus:** Hide column is in the column's menu, with Freeze to here, the width items, and Move left and Move right. The table's Views menu shows the column again, and lists it, ticked, until the menu closes; a board's leaves out what only changes the table, as [Menus above a board](dates-timelines-and-boards.md#boards) sets out.
   - **What stays:** A hidden column keeps its filter, its place in the sort and its place in the order. Its filter's pill stays, so nothing narrows the rows unseen.
   - **Frozen columns:** Hiding a frozen column leaves one fewer frozen.
   - **What leaves it out:** An export, and so the question before exporting Personal or Confidential data, and Metrics, whose breakdown or Measure on it drops, as one on a column the role can't see does. The empty row skips it, but still names a required one it needs, such as Site needed. A new record's form shows every column.
@@ -101,7 +110,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **Checkbox columns:** A checkbox column is never empty, so it offers none.
   - **Drawn by:** `FilterForm` in `apps/web/src/table-filters.tsx` and `describeFilter` in `apps/web/src/filter-words.tsx`, with the match in `apps/web/src/table-rows.ts` and the filter's `notEmpty` in `packages/shared/src/views.ts`.
   - **Example:** On People, tick Not empty in the Onboarding column's filter.
-- **Filtering across a table:** A filter that is no one column's, such as a feature in any month of a grid of months, has a button of its own after the search field, named for what it filters by, such as Allocations on Capacity's People.
+- **Filtering across a table:** A filter that is no one column's, such as a feature in any month of a grid of months, has a button of its own after the search field, with a [down arrow](entering-and-saving.md#choices), named for what it filters by, such as Allocations on Capacity's People.
   - **Opening:** it opens the same filter as a column's, beside the button, and focus goes back to the button when it closes.
   - **While it filters:** the button is marked with a dot after its words, as the Draft menu and Views are, the size of a draft's dot and centred on the capitals as every mark is, and its pill names it as a column's does, such as Allocated to: Offline Sync.
   - **Kept:** the view, the address and saved views keep it as they keep a column's filter.
@@ -234,7 +243,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **Rows a role can't see:** Under its choices, after a line, the Export menu reads 5 hidden rows aren't exported., or 1 hidden row isn't exported., dimmed, which each choice gives as its description for screen readers.
   - **Nothing to export:** While the table shows no rows, the Export icon is greyed out, its tip reading There's nothing to export, tied to it for screen readers.
   - **Saving:** The browser's Save dialog opens with the name filled in where the browser offers one, as Chromium browsers do; Safari and Firefox follow their download settings. Cancelling saves and records nothing.
-  - **Drawn by:** `PageExportMenu` and `useOfferedExport` in `apps/web/src/page-export.tsx`, its note with `MenuNote` in `apps/web/src/draft-details.tsx`, offered for a table by `useTableExport` in `apps/web/src/table-export.tsx` from the table's `exported` in `apps/web/src/record-table.ts` (`generalExport` there for a table whose data is all General, `fixedClassExport` for Accounts' and Drafts' fixed classes, and `asOn` for the day shown), `ExportQuestion` in `apps/web/src/export-question.tsx`, and the file from `apps/web/src/exports.ts`, a cell's words from a column's `inFile` in `apps/web/src/table-view.ts` where they differ from what it shows, as the month grids' `monthGridTable` in `apps/web/src/team-months.tsx` gives them; the server records the month grids' details with `recordMonthGridExport` in `apps/server/src/data/exports.ts`, and fixed classes with `recordFixedExport` there, from `fixedClassesOf` in `packages/shared/src/exports.ts`.
+  - **Drawn by:** `PageExportMenu` and `useOfferedExport` in `apps/web/src/page-export.tsx`, its note with `MenuNote` in `apps/web/src/app-menu.tsx`, offered for a table by `useTableExport` in `apps/web/src/table-export.tsx` from the table's `exported` in `apps/web/src/record-table.ts` (`generalExport` there for a table whose data is all General, `fixedClassExport` for Accounts' and Drafts' fixed classes, and `asOn` for the day shown), `ExportQuestion` in `apps/web/src/export-question.tsx`, and the file from `apps/web/src/exports.ts`, a cell's words from a column's `inFile` in `apps/web/src/table-view.ts` where they differ from what it shows, as the month grids' `monthGridTable` in `apps/web/src/team-months.tsx` gives them; the server records the month grids' details with `recordMonthGridExport` in `apps/server/src/data/exports.ts`, and fixed classes with `recordFixedExport` there, from `fixedClassesOf` in `packages/shared/src/exports.ts`.
   - **Example:** On People, as the Engineering Director, choose the Export icon, then CSV file.
 
 ## Search

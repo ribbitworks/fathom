@@ -33,7 +33,6 @@ import {
   type ReactElement,
   type ReactNode,
   useCallback,
-  useMemo,
   useState,
 } from "react";
 import { z } from "zod";
@@ -173,10 +172,6 @@ export function ProjectsPage({
       ? addedColumnsRefusal(tab, planned.columns(query.data).fields.length)
       : undefined,
     TableReasonLine,
-  );
-  const fullAbove = useMemo(
-    () => (columnsFull.line === null ? undefined : () => columnsFull.line),
-    [columnsFull.line],
   );
   const mode = givenMode ?? "table";
   const onBoard = tab === "features" && mode === "board";
@@ -559,7 +554,7 @@ export function ProjectsPage({
           key={key}
           {...shared}
           {...parts}
-          above={fullAbove}
+          underBar={columnsFull.line}
           columnsOf={columnsOf}
           plan={plan}
           changes={changes}

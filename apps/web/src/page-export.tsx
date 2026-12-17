@@ -14,8 +14,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { AppMenu } from "./app-menu.tsx";
-import { MenuNote } from "./draft-details.tsx";
+import { AppMenu, MenuNote } from "./app-menu.tsx";
 import { type ExportFormat, exportFormats, formatLabel } from "./exports.ts";
 import { hiddenRowWords } from "./hidden-rows.ts";
 import { Icon } from "./icons.tsx";

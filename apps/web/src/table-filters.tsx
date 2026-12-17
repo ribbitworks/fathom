@@ -4,7 +4,6 @@
 // it, with the form that sets either by words, numbers, dates or choices.
 
 import {
-  Button,
   Checkbox,
   CloseButton,
   Popover,
@@ -28,6 +27,7 @@ import {
   useState,
 } from "react";
 import { DayInput } from "./day-input.tsx";
+import { DropButton } from "./app-menu.tsx";
 import { Icon } from "./icons.tsx";
 import {
   type ColumnChoice,
@@ -79,10 +79,8 @@ export function BarFilterButton({
         target.current?.focus();
       }}
     >
-      <Button
+      <DropButton
         ref={target}
-        variant="default"
-        leftSection={<Icon name="filter" />}
         aria-label={`${button}${marked ? ", filtered" : ""}`}
         aria-haspopup="dialog"
         aria-expanded={opened}
@@ -91,7 +89,7 @@ export function BarFilterButton({
         }}
       >
         <ChangedWords changed={marked}>{button}</ChangedWords>
-      </Button>
+      </DropButton>
     </FilterPopover>
   );
 }

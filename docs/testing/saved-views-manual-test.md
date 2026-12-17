@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-16"
 ---
 
 # Manual Test: Saved Views
@@ -277,11 +277,11 @@ Proved by automated tests in `apps/web/src/people-page-saved-views.test.tsx`.
 
 - [ ] `F9D2` Press the Down arrow key until **Site** is highlighted, then press Enter.
   - **Expected:**
-    - The menu closes.
+    - The menu stays open, with **Site** ticked.
     - **Site** is back in the place it had before.
   - **Notes:**
 
-**Afterwards:** Open the Views menu, select `Fictional passed round`, then open the Views menu again and select **Delete view**. Do the same for `Fictional team view`, under **Shared views**, then open the Views menu and select **Clear view**.
+**Afterwards:** Press Esc. Open the Views menu, select `Fictional passed round`, then open the Views menu again and select **Delete view**. Do the same for `Fictional team view`, under **Shared views**, then open the Views menu and select **Clear view**.
 
 ### VIEW-13: A View on Features Is Shared by Its Table and Board
 
@@ -304,7 +304,7 @@ Proved by automated tests in `apps/web/src/capacity-page.test.tsx`.
 - [ ] `7B93` On the card for 'Lorenza Thiel', select the small org chart button at its top right.
   - **Expected:**
     - To the right of the heading, the page reads "Only the team of Lorenza Thiel is shown."
-    - Last of the buttons on the left above the chart, the Views menu's button reads **Views**, with a dot.
+    - Above the chart, the Views menu's button reads **Views**, with a dot.
   - **Notes:**
 
 - [ ] `798E` Select **Show levels**, then **All levels**.

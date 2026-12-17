@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-16"
 ---
 
 # Manual Test: Drafts of People, Lists and Columns
@@ -123,7 +123,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - **Performance rating**
   - **Notes:**
 
-- [ ] `054F` Look at the filter section of the Draft menu, which stays open.
+- [ ] `054F` Open the Draft menu.
   - **Expected:**
     - The filter section is headed **Filter**, with "Shown with drafts" under it.
     - Its choices are greyed out.
