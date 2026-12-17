@@ -1,6 +1,6 @@
 # Fathom: Securing Your Environment
 
-**Last updated:** 2026-12-14
+**Last updated:** 2026-12-16
 
 What Fathom can't secure for itself, and recommendations for securing it. The [Security Plan](../security/security-plan.md) covers what it does; everything below is up to whoever runs it. Settings named here are in `deploy/compose.env.example`, and [Installing Fathom](installing-fathom.md) sets out the installation itself.
 
@@ -18,11 +18,44 @@ What Fathom can't secure for itself, and recommendations for securing it. The [S
 
 ## Certificates and Secrets
 
-- **Use a trusted certificate:** Set `FATHOM_TLS_CERT` and `FATHOM_TLS_KEY` to a certificate whose name matches `FATHOM_PUBLIC_URL`, and renew it before it expires.
+- **Use a trusted certificate:** Set `FATHOM_TLS_CERT` and `FATHOM_TLS_KEY` to a certificate whose name matches `FATHOM_PUBLIC_URL`, and renew it before it expires, as [Renewing the Certificate](#renewing-the-certificate) sets out.
 - **Generate the secrets:** Fill `FATHOM_SECRETS_DIR` with random passwords for the database's three accounts and a session secret of at least 32 random characters, one file each. Never reuse the development secrets.
 - **Protect the folder:** The files must be readable by all (mode 644), so keep them in a folder only the account that runs Fathom can open, with the certificate's private key.
 - **Keep master copies elsewhere:** Store each secret in a password manager or secret store.
 - **Change them when needed:** After a suspected leak, when someone who knew them leaves, or as a routine, as [Changing Passwords and Secrets](#changing-passwords-and-secrets) sets out.
+
+## Renewing the Certificate
+
+Fathom reads its certificate only when it starts, so a renewed one needs a restart. Run every step in `/srv/fathom`; on Windows, in Ubuntu.
+
+1. Get the renewed certificate for the same name, with any intermediate certificates, and its private key. To see when the current one expires:
+
+   ```sh
+   openssl x509 -noout -enddate -in secrets/fathom_tls_cert.pem
+   ```
+
+1. Keep a copy of the old certificate and key in the secrets folder, then copy the new ones over them, as `secrets/fathom_tls_cert.pem` and `secrets/fathom_tls_key.pem`.
+1. Make both readable by the containers:
+
+   ```sh
+   chmod 644 secrets/*
+   ```
+
+1. Restart the application. Fathom stops for a few seconds, and everyone stays signed in. `docker compose up` isn't enough, since it doesn't notice a changed file:
+
+   ```sh
+   docker compose restart app
+   ```
+
+1. Check that Fathom now gives the new expiry date. Put its name in both places, such as `localhost` on Windows, and its port in place of `443` if it differs:
+
+   ```sh
+   openssl s_client -connect fathom.example.com:443 -servername fathom.example.com </dev/null 2>/dev/null | openssl x509 -noout -enddate
+   ```
+
+1. Delete the copies of the old certificate and key.
+
+If Fathom doesn't come back, put the old certificate and key back and restart the application again. `docker compose logs app` shows why: "The HTTPS certificate or private key is not valid" means a file is damaged or the two don't belong together.
 
 ## Changing Passwords and Secrets
 
