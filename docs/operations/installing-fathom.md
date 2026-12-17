@@ -1,8 +1,8 @@
 # Fathom: Installing Fathom
 
-**Last updated:** 2026-12-13
+**Last updated:** 2026-12-16
 
-How to install Fathom on a host, through to the first Administrator's sign-in, from a release's published images. The host builds nothing: it runs the images the release scanned and published. [Supported Platforms](supported-platforms.md) says which hosts Fathom runs on, and [Securing Your Environment](securing-your-environment.md) what whoever runs it must secure.
+How to install Fathom on a host, through to the first Administrator's sign-in, from a release's published images, and how to choose and change its address. The host builds nothing: it runs the images the release scanned and published. [Supported Platforms](supported-platforms.md) says which hosts Fathom runs on, and [Securing Your Environment](securing-your-environment.md) what whoever runs it must secure.
 
 To run Fathom for yourself on your own Windows PC, follow [Running Fathom for Yourself on Windows](running-fathom-on-windows.md), which links back here for each step.
 
@@ -10,9 +10,22 @@ To run Fathom for yourself on your own Windows PC, follow [Running Fathom for Yo
 
 - A host [Supported Platforms](supported-platforms.md#server-platforms) lists, with Docker Engine and Docker Compose, `curl` and `openssl`, that can reach `ghcr.io` and `raw.githubusercontent.com` over HTTPS.
 - An account on the host to run Fathom, one that can run Docker. Run every step below as that account.
-- An HTTPS certificate, with any intermediate certificates, and its private key, whose name matches the address users will type, as [Securing Your Environment](securing-your-environment.md#certificates-and-secrets) sets out.
+- An address for Fathom, as [Choosing Fathom's Address](#choosing-fathoms-address) sets out, whose name already points at the host in DNS.
+- An HTTPS certificate for that name, with any intermediate certificates, and its private key, as [Securing Your Environment](securing-your-environment.md#certificates-and-secrets) sets out.
 - The email address of the person who will first sign in as Administrator.
 - The release to install, such as `v0.1.0`, from [Fathom's releases](https://github.com/ribbitworks/fathom/releases).
+
+## Choosing Fathom's Address
+
+Users type one address to reach Fathom, such as `https://fathom.example.com`, and `FATHOM_PUBLIC_URL` holds it.
+
+- **HTTPS only:** the address begins with `https://`. Fathom doesn't start with any other.
+- **A name of its own:** Fathom can't share a name by taking a path, such as `https://example.com/fathom`.
+- **Nothing on plain HTTP beside it:** Fathom tells browsers to use only HTTPS for its name and every name under it, so anything there on plain HTTP would stop opening.
+- **One name throughout:** DNS, the certificate and `FATHOM_PUBLIC_URL` all give the same name. Fathom refuses sign-ins from any other address.
+- **The port:** 443 needs no mention in the address. Any other goes in both `FATHOM_HTTPS_PORT` and `FATHOM_PUBLIC_URL`, such as `8443` and `https://fathom.example.com:8443`.
+
+To choose another address later, see [Changing Fathom's Address](#changing-fathoms-address).
 
 ## Steps
 
@@ -57,7 +70,7 @@ These steps install Fathom in `/srv/fathom`. To use another folder, put its path
 
 1. Set each setting in `.env`, as its comments describe:
    - `FATHOM_BIND_ADDRESS` and `FATHOM_HTTPS_PORT`: the address and port users reach.
-   - `FATHOM_PUBLIC_URL`: the address users type, matching the certificate.
+   - `FATHOM_PUBLIC_URL`: the address users type, as [Choosing Fathom's Address](#choosing-fathoms-address) sets out.
    - `FATHOM_SECRETS_DIR`, `FATHOM_TLS_CERT` and `FATHOM_TLS_KEY`: the folder and files above.
    - `FATHOM_REGISTRY` and `FATHOM_IMAGE_TAG`: where the release's images are published, `ghcr.io/ribbitworks`, and the release downloaded above, without its `v`, such as `0.1.0`.
    - `FATHOM_FILE_STORAGE_GB`: the room, in gigabytes, that every file in a Files column shares, 5 unless set. Each backup grows with it.
@@ -106,3 +119,31 @@ These steps install Fathom in `/srv/fathom`. To use another folder, put its path
   A private page's files count as one line, "Private pages", and are left out of each person's total. Raise the setting in `.env` and start Fathom again to give files more room.
 - **Changing passwords and secrets:** change a database password or the session secret as [Securing Your Environment](securing-your-environment.md#changing-passwords-and-secrets) sets out. Never replace a database password's file alone: the database keeps the old password, so Fathom or its backups would fail.
 - **After installing:** secure the host, the network, backups and accounts as [Securing Your Environment](securing-your-environment.md) sets out, starting with giving the Administrator role to a named person. Set up [encrypted backups](backing-up-fathom.md) before real data goes in.
+
+## Changing Fathom's Address
+
+A Fathom already running can move to another name, another port, or both. Its data stays as it is.
+
+### What Changes for Users
+
+- **Signing in:** everyone signs in again at the new address, with the same password.
+- **Bookmarks and copied links:** these still give the old address. With the new one in its place, the rest of the link works as before. Links to records in notes need no change, since a note keeps the record's key.
+- **The old address:** nothing sends users on to the new one, so tell them before the change.
+  - **An old name:** browsers warn that the certificate doesn't match. Fathom has told those that opened it there in the past year to allow no way past the warning.
+  - **An old port:** nothing answers there.
+
+### Moving to the New Address
+
+Run every step in `/srv/fathom`. To change only the port, skip the steps for the name and its certificate: 1, 2 and 6.
+
+1. Point the new name at the host in DNS, and get a certificate for it.
+1. Copy the certificate and its key over the old ones and make them readable, as [Renewing the Certificate](securing-your-environment.md#renewing-the-certificate) sets out, stopping before its restart.
+1. In `.env`, set `FATHOM_PUBLIC_URL` to the new address, and `FATHOM_HTTPS_PORT` if the port changes. Let a new port through the firewall.
+1. Start Fathom again, which reads `.env` and the certificate. `docker compose restart` doesn't read `.env`, so it isn't enough:
+
+   ```sh
+   docker compose up --detach --no-build --wait
+   ```
+
+1. Open the new address, check that the browser shows no warning about the certificate, and sign in.
+1. Remove the old name from DNS once no one needs it.

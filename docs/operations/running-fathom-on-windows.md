@@ -1,6 +1,6 @@
 # Fathom: Running Fathom for Yourself on Windows
 
-**Last updated:** 2026-12-14
+**Last updated:** 2026-12-16
 
 How to run Fathom on your own Windows 11 PC, used only by you from your own Windows account: to try it, to plan alone, or until you have a server. Fathom runs in Ubuntu, a Linux system that Windows runs for you with WSL (the Windows Subsystem for Linux), and you use it from a browser on Windows.
 
@@ -309,8 +309,7 @@ Ubuntu's virtual disk, which holds Fathom's database and secrets, is a file unde
 To renew the certificate before it expires, in Ubuntu, in `/srv/fathom`:
 
 1. Make it again with the `mkcert` command in [When Installing Reaches the Certificate](#when-installing-reaches-the-certificate).
-1. Run `chmod 644 secrets/*`.
-1. Stop Fathom with `docker compose down`, then start it with `docker compose up --detach --no-build --wait`.
+1. Make the files readable, restart Fathom and check the new date, as [Renewing the Certificate](securing-your-environment.md#renewing-the-certificate) sets out.
 
 ### Moving to a Server
 
@@ -399,4 +398,4 @@ When the browser can't connect at all, or says the connection was refused:
 
 ### Other Faults
 
-- **Starting Fathom says the address is already in use:** something on Windows uses port 443. Set `FATHOM_HTTPS_PORT` to another port, such as `8443`, and add it to `FATHOM_PUBLIC_URL`. Then start Fathom again.
+- **Starting Fathom says the address is already in use:** something on Windows uses port 443. Use another port, as [Choosing Fathom's Address](installing-fathom.md#choosing-fathoms-address) sets out, then start Fathom again.

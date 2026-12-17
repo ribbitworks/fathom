@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["**/*"]
 dependencies: ["docs/standards/markdown-style-guidelines.md", "docs/standards/help-pages.md", "docs/standards/testing.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-16"
 ---
 
 # Documentation Standards
@@ -62,7 +62,7 @@ Each fact lives in the one document that owns it. The documents marked as summar
 | Document | Owns |
 | --- | --- |
 | [Security Plan](../security/security-plan.md) | Threats and their mitigations, vulnerability scanning, and source code assurance |
-| [Installing Fathom](../operations/installing-fathom.md) | How to install Fathom on a host, through to the first Administrator's sign-in |
+| [Installing Fathom](../operations/installing-fathom.md) | How to install Fathom on a host, through to the first Administrator's sign-in, and how to choose and change its address |
 | [Running Fathom for Yourself on Windows](../operations/running-fathom-on-windows.md) | How one person runs Fathom on their own Windows 11 PC, from WSL to the first sign-in |
 | [Backing Up Fathom](../operations/backing-up-fathom.md) | How to make encrypted backups of Fathom, test them and restore them |
 | [Securing Your Environment](../operations/securing-your-environment.md) | What whoever runs Fathom must secure, since Fathom can't |
