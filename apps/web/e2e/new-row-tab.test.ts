@@ -31,9 +31,13 @@ test("types a new feature across its row, past its Note, and adds it with Enter"
   await page.keyboard.press("Tab");
 
   // Then the row's next cell is open for typing, and Enter adds the feature
-  await expect(page.locator("#cell-new-0-customerIds-editor")).toBeFocused();
+  const customers = page.locator("#cell-new-0-customerIds");
+  const editor = page.locator("#cell-new-0-customerIds-editor");
+  await expect(editor).toBeFocused();
   await page.keyboard.press("Escape");
+  await expect(customers).toBeFocused();
   await page.keyboard.press("Enter");
+  await expect(editor).toBeFocused();
   await page.keyboard.press("Enter");
   await expectAddedRow(table, /^Fictional Tabbed/u);
   expect(await settleChangesSince(page, noted, "discard")).toBe(true);
