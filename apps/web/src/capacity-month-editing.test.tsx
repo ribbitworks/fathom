@@ -15,10 +15,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   allocations,
   editor,
+  focusCell,
   grid,
   linesOf,
+  noEditorIn,
   openAllocations,
   seesAllocations,
+  sentChanges,
 } from "./test-capacity.tsx";
 import { noStreams } from "./test-drafts-page.tsx";
 import { activity, choices, feature, plan } from "./test-projects-page.tsx";
@@ -80,33 +83,6 @@ const open = (
       [saved]: answer,
     },
   });
-
-// The bodies sent to save a month's changes.
-const sentChanges = () =>
-  vi
-    .mocked(fetch)
-    .mock.calls.filter(
-      ([url, init]) =>
-        url === "/api/allocations/change-sets" && init?.method === "POST",
-    )
-    .map(([, init]) => JSON.parse(init?.body as string) as unknown);
-
-const focusCell = (row: string, month: string) => {
-  const cell = recordCell(row, month) as HTMLElement;
-  act(() => {
-    cell.focus();
-  });
-  return cell;
-};
-
-// No editor opens in a cell: the pencil, shown wherever one can open from any key, is absent.
-async function noEditorIn(row: string, month: string) {
-  await userEvent.hover(recordCell(row, month) as HTMLElement);
-  expect(screen.queryByRole("button", { name: /^Change / })).toBeNull();
-  expect(
-    screen.queryByRole("group", { name: /, [A-Z][a-z]{2} \d{4}$/u }),
-  ).toBeNull();
-}
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });

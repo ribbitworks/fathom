@@ -52,6 +52,8 @@ export interface MonthEdits<Row, Choice extends LineChoice = LineChoice> {
   name: (row: Row) => string;
   // Whether the row's month may change, besides the month being past and the row drawn as drafted.
   allows: (row: Row) => boolean;
+  // Why the row's month can only have its lines ended, where the server refuses any other change.
+  endsOnly?: (row: Row) => string | undefined;
   lines: (row: Row) => MonthLine[];
   // What the empty line finds, read as the editor opens, so the grid isn't drawn again for it.
   useChoices: (row: Row) => readonly Choice[];
@@ -86,6 +88,7 @@ function MonthEditor<Row, Choice extends LineChoice>({
       lines={edits.lines(row)}
       choices={choices}
       typed={props.typed}
+      endsOnly={edits.endsOnly?.(row)}
       under={under}
       onCancel={props.onCancel}
       onDone={(changes: LineChange[], how) => {

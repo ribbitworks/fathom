@@ -58,13 +58,18 @@ import {
   allocatableIn,
   namedWork,
   employmentAhead,
-  warned,
   allocationMonthRecords,
   type AllocationRow,
   firstAllocatable,
   monthsBefore,
   namedIn,
 } from "./allocation-rows.ts";
+import {
+  loadChoices,
+  overChoice,
+  underChoice,
+  warningsChoice,
+} from "./load-choices.ts";
 import { allocatedToGrouping } from "./allocation-groups.ts";
 import {
   MonthGrid,
@@ -76,31 +81,13 @@ import { useSavedViews } from "./saved-views.tsx";
 import { orgChartQuery } from "./org-chart.ts";
 import { monthManagers } from "./planned-hire-months.ts";
 import { activeGrouping, emptyView } from "./table-view.ts";
-import { keptByChoices, namedChoice } from "./view-choices.ts";
-import { gridMonthsAround, teamMonthsQuery } from "./team-months.tsx";
+import { keptByChoices } from "./view-choices.ts";
+import {
+  gridMonthsAround,
+  peopleRows,
+  teamMonthsQuery,
+} from "./team-months.tsx";
 import { PanelMenusContext } from "./panel-menu.tsx";
-
-const overChoice = namedChoice("over");
-const underChoice = namedChoice("under");
-const warningsChoice = namedChoice("warnings");
-
-// Over and Under, each keeping the rows whose cells show it from the current month on, and
-// Warnings, keeping those with work allocated outside employment.
-const loadChoices = (
-  marks: ReadonlyMap<AllocationRow, ReadonlySet<LoadMark>>,
-) => [
-  ...(
-    [
-      [overChoice, "Over", "over"],
-      [underChoice, "Under", "under"],
-    ] as const
-  ).map(([choice, label, mark]) => ({
-    choice,
-    label,
-    matches: (row: AllocationRow) => marks.get(row)?.has(mark) === true,
-  })),
-  { choice: warningsChoice, label: "Warnings", matches: warned },
-];
 
 const noKinds: readonly DecidedKind[] = [];
 
@@ -393,7 +380,10 @@ export function CapacityAllocations({
   // A month's lines edited in its cell, from the current month on.
   const monthEditsOf = (month: string) => ({
     name: (row: AllocationRow) => allocatedOf(row).name,
-    allows: (row: AllocationRow) => allocatableIn(row, month),
+    // Work still there outside someone's employment can be taken off.
+    allows: (row: AllocationRow) =>
+      allocatableIn(row, month) || editableLines(row, month).length > 0,
+    endsOnly: (row: AllocationRow) => peopleRows.outside(row, month)?.tip,
     lines: (row: AllocationRow) => editableLines(row, month),
     useChoices: useWorkChoices,
     subject: (

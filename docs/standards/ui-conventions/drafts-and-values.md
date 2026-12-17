@@ -129,7 +129,7 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
   - **Can't be changed:** Looks as any other does, with no pencil.
   - **Doesn't apply:** Plain grey, with what it holds dimmed, such as a month outside someone's employment, before a planned hire is expected, or outside a feature's or activity's span. A red box in it, such as Left, stays red.
     - **Its tip:** Says why, such as Ended: last month Dec 2026, which is also read aloud. For a role that allocates, a past month's tip says Past months can't be changed instead.
-    - **Changing it:** A month outside a feature's or activity's span can be changed as any other month can, since people may still be on the work after it ships, and stays grey with its tip. A month outside someone's employment can't.
+    - **Changing it:** A month outside a feature's or activity's span can be changed as any other month can, since people may still be on the work after it ships, and stays grey with its tip. In a month outside someone's employment, work still there can only be taken off, and the editor's empty line says why in grey; an empty one can't be changed.
   - **No patterns:** A cell is never hatched or striped.
   - **Drawn by:** A column's `shaded` and `tip` in `apps/web/src/record-table.ts`, and `.recordCell[data-shaded]` in `apps/web/src/record-tables.module.css`, with the theme's `--fathom-outside`.
   - **Example:** As Engineering Director, on Capacity's Features, the months after a feature's last one are grey; last month, inside its span, isn't.
