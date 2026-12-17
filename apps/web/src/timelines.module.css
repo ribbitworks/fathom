@@ -434,10 +434,25 @@
   display: flex;
   flex: 1;
   min-width: 0;
-  overflow-x: auto;
+  overflow-x: hidden;
   scroll-snap-type: x mandatory;
   border: 1px solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-sm);
+}
+
+/* Only a rail whose names don't fit scrolls, so part of a pixel too many draws no scroll bar. The bar
+   hangs under the row's middle line, which stays the periods', and the row makes room for it. */
+.strip[data-scrolls] {
+  margin-bottom: calc(-1 * var(--fathom-scrollbar-size));
+  overflow-x: auto;
+}
+
+.stripRow {
+  margin-bottom: var(--mantine-spacing-xs);
+}
+
+.stripRow:has(> .strip[data-scrolls]) {
+  margin-bottom: calc(var(--mantine-spacing-xs) + var(--fathom-scrollbar-size));
 }
 
 /* The room after the last period that lets the rail end on a whole name. */

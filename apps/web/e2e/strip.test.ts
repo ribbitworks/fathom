@@ -11,6 +11,8 @@ import { signedInAs } from "./test-accounts.ts";
 test.use({
   storageState: signedInAs("engineeringDirector"),
   viewport: { width: 760, height: 800 },
+  // The browser hides its scroll bars in tests unless told otherwise.
+  launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] },
 });
 
 // Where a rail's periods are, by the browser's own layout, read as numbers: the UI tests compile
@@ -46,6 +48,29 @@ const layout = (page: Page) =>
       focused: periods.indexOf(document.activeElement),
       last: periods.length - 1,
       focusedShown: periods.filter((period) => period === document.activeElement).every(shown),
+    };
+  })()`);
+
+// How much taller the strip is than its quarters and borders, and how far each control beside it is
+// from the quarters' middle line.
+interface Level {
+  barHeight: number;
+  offMiddle: number[];
+}
+
+const level = (page: Page) =>
+  page.evaluate<Level>(`(() => {
+    const strip = document.querySelector('[role="toolbar"][aria-label="Quarters"]');
+    const middle = (element) => {
+      const { top, height } = element.getBoundingClientRect();
+      return top + height / 2;
+    };
+    const quarters = middle(strip.querySelector("button"));
+    return {
+      barHeight: strip.offsetHeight - strip.clientHeight - strip.clientTop * 2,
+      offMiddle: [...strip.parentElement.children]
+        .filter((control) => control !== strip)
+        .map((control) => Math.abs(middle(control) - quarters)),
     };
   })()`);
 
@@ -116,4 +141,45 @@ test("the keys move along a narrow strip, keeping the quarter focused in view", 
   const atHome = await layout(page);
   expect([atEnd.focused, atEnd.focusedShown]).toEqual([atEnd.last, true]);
   expect([atHome.focused, atHome.focusedShown]).toEqual([0, true]);
+});
+
+test("a strip whose names run over by part of a pixel has no scroll bar", async ({
+  page,
+}) => {
+  // Given a strip with its bar, every quarter as narrow as its name
+  await narrowSchedules(page);
+  expect((await level(page)).barHeight).toBeGreaterThan(0);
+
+  // When it widens to half a pixel short of its names
+  await page.setViewportSize({ width: 1600, height: 800 });
+  await page.evaluate(`(() => {
+    const strip = document.querySelector('[role="toolbar"][aria-label="Quarters"]');
+    const names = [...strip.querySelectorAll("button")].map((period) => {
+      period.style.flexGrow = "0";
+      return period.getBoundingClientRect().width;
+    });
+    const borders = strip.clientLeft * 2;
+    strip.style.flex = "none";
+    strip.style.width =
+      names.reduce((sum, width) => sum + width, 0) + borders - 0.5 + "px";
+  })()`);
+
+  // Then no bar shows
+  await expect.poll(async () => (await level(page)).barHeight).toBe(0);
+});
+
+test("a strip's arrows and Today are level with its quarters, with its scroll bar or without", async ({
+  page,
+}) => {
+  // Given a strip with its bar, then one wide enough to have none
+  await narrowSchedules(page);
+  const narrow = await level(page);
+  await page.setViewportSize({ width: 1600, height: 800 });
+  await expect.poll(async () => (await level(page)).barHeight).toBe(0);
+  const wide = await level(page);
+
+  // Then each control is on the quarters' middle line in both
+  expect(narrow.barHeight).toBeGreaterThan(0);
+  for (const off of [...narrow.offMiddle, ...wide.offMiddle])
+    expect(off).toBeLessThan(0.6);
 });

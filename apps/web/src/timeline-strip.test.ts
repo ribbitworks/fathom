@@ -16,14 +16,21 @@ const laidOut = (element: HTMLElement, sizes: Record<string, number>) => {
   }
 };
 
+// How wide an element is in parts of a pixel, and where it starts.
+const measures = (element: HTMLElement, left: number, width: number) => {
+  element.getBoundingClientRect = () => new DOMRect(left, 0, width, 0);
+};
+
 // A rail as wide as given, at the page's left edge, of periods each 60 pixels wide, those named
 // tinted.
 function rail(width: number, tinted: readonly number[]) {
   const strip = document.createElement("div");
-  laidOut(strip, { clientWidth: width });
+  laidOut(strip, { clientWidth: Math.round(width) });
+  measures(strip, 0, width);
   for (let at = 0; at < 10; at += 1) {
     const period = document.createElement("button");
     laidOut(period, { offsetLeft: at * 60, offsetWidth: 60 });
+    measures(period, at * 60, 60);
     if (tinted.includes(at)) period.dataset.inView = "true";
     strip.append(period);
   }
@@ -64,11 +71,14 @@ describe("room after the last period", () => {
   const roomOf = (strip: HTMLElement) =>
     strip.style.getPropertyValue("--strip-end");
 
+  const scrolls = (strip: HTMLElement) => strip.hasAttribute("data-scrolls");
+
   it("is just enough that the rail scrolled to its end starts with a whole name", () => {
     // Ten periods of 60 pixels in 250 run 350 over; the next start, 360, is 10 further.
     const strip = rail(250, []);
     roomAtEnd(strip);
     expect(roomOf(strip)).toBe("10px");
+    expect(scrolls(strip)).toBe(true);
   });
 
   it("is none where the rail ends on a whole name, or doesn't scroll", () => {
@@ -79,10 +89,19 @@ describe("room after the last period", () => {
     expect([roomOf(ending), roomOf(fitting)]).toEqual(["0px", "0px"]);
   });
 
-  it("is none where the periods run only a pixel over, as rounding to whole pixels leaves them", () => {
-    const strip = rail(599, []);
+  it("is none, with no scrolling, where the periods run only part of a pixel over", () => {
+    const strip = rail(599.5, []);
     roomAtEnd(strip);
     expect(roomOf(strip)).toBe("0px");
+    expect(scrolls(strip)).toBe(false);
+  });
+
+  it("is none, with no scrolling, where only rounding to whole pixels runs the periods over", () => {
+    const strip = rail(600, []);
+    laidOut(strip, { clientWidth: 598 });
+    roomAtEnd(strip);
+    expect(roomOf(strip)).toBe("0px");
+    expect(scrolls(strip)).toBe(false);
   });
 
   it("is none for a rail narrower than its last period, which no room can bring whole", () => {
