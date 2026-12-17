@@ -123,7 +123,7 @@ test("asks once before unsaved writing is left, and a late second click answers 
 }) => {
   // Given a note being written from a feature's details
   await openDetailsOf(page, "Report Builder");
-  await page.getByRole("button", { name: "Open Notes" }).click();
+  await page.getByRole("button", { name: "Open Notes" }).press("Enter");
   const writing = page.getByRole("textbox", { name: "Note" });
   await writing.fill("Fictional words");
 

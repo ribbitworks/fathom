@@ -12,6 +12,6 @@ export async function openFeatureDiscussion(
 ): Promise<Locator> {
   await page.goto("/features");
   await openDetailsOf(page, feature);
-  await page.getByRole("button", { name: "Open Discussion" }).click();
+  await page.getByRole("button", { name: "Open Discussion" }).press("Enter");
   return page.getByRole("region", { name: "Discussion" });
 }
