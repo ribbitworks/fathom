@@ -336,7 +336,7 @@ async function timePage(page, timed) {
       ? rows.nth(rowIndex)
       : rows.filter({
           has: page.getByRole("button", {
-            name: `Show details of ${timed.row}`,
+            name: `Actions for ${timed.row}`,
             exact: true,
           }),
         });
