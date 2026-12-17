@@ -6,6 +6,7 @@
 import {
   type Asking,
   type DecidedKind,
+  featureReleaseColumnKey,
   type PlanColumns,
   type Release,
   type ReleaseStream,
@@ -71,7 +72,6 @@ import {
   type PlannedFeatures,
   type ShowIn,
 } from "./release-tabs.ts";
-import { releaseColumnKey } from "./feature-table.tsx";
 import { cycleChoiceId, releaseGroupKey } from "./projects.ts";
 import type { SidePanel } from "./side-panel.tsx";
 import { DiscussionRow } from "./discussion-row.tsx";
@@ -175,7 +175,7 @@ function ReleaseDetails({
               cyclesOf: ({ cycles }) => cycles,
               at: ({ stream, release }) => ({
                 filter: {
-                  key: releaseColumnKey,
+                  key: featureReleaseColumnKey,
                   value: releaseGroupKey(stream.id, release.id),
                 },
                 board: { stream: stream.id, from: release.firstCycle },

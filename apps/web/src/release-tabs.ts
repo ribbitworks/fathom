@@ -6,6 +6,7 @@
 
 import {
   type Feature,
+  featureReleaseColumnKey,
   type RecordRef,
   type ReleaseStream,
   type Show,
@@ -18,7 +19,6 @@ import { type AddedColumns, addedColumnsOf } from "./added-columns.ts";
 import { byChoice, holdsChoices } from "./choice-grouping.ts";
 import type { LayerRecord } from "./release-layer.tsx";
 import { columnOf } from "./feature-board.ts";
-import { releaseColumnKey } from "./feature-table.tsx";
 import { livePlanRecords, recordsColumn } from "./plan-table.tsx";
 import { choice } from "./lists.ts";
 import { fieldColumn } from "./grid-columns.tsx";
@@ -104,7 +104,10 @@ export function plannedFeatures(features: readonly Feature[]): PlannedFeatures {
 export type FeaturesAt =
   | { feature: string }
   | {
-      filter: { key: typeof releaseColumnKey | "targetCycle"; value: string };
+      filter: {
+        key: typeof featureReleaseColumnKey | "targetCycle";
+        value: string;
+      };
       board?: { stream: string; from: string } | undefined;
     };
 

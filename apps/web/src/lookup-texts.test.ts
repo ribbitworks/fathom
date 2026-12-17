@@ -223,6 +223,76 @@ describe("the words a lookup shows", () => {
     expect(daysOf("features", "name", "f1")).toBeUndefined();
   });
 
+  describe("a feature's release", () => {
+    const feature = (more: Parameters<typeof fictionalFeature>[0]) =>
+      fictionalFeature({ targetStreamId: "s1", ...more });
+    const withFeatures: LookupReads = {
+      ...read,
+      plan: plan({
+        features: [
+          feature({ id: "f1", targetCycle: "2027-01-01" }),
+          feature({ id: "f2", targetCycle: "2027-04-01" }),
+          feature({ id: "f3", targetStreamId: null, targetCycle: null }),
+        ],
+      }),
+    };
+
+    it("is worded as Features shows it: the release, the schedule when in none, and empty in Later", () => {
+      const wordsIn = ["f1", "f2", "f3"].map((id) =>
+        words("features", "release", id, withFeatures),
+      );
+      expect(wordsIn).toEqual([
+        "Fictional Majors: Fictional Harbour",
+        "Fictional Majors: Not released yet",
+        "",
+      ]);
+    });
+
+    it("falls on the day the release ships, and nowhere when in none", () => {
+      const spots = lookupTextsFrom(
+        withFeatures,
+        "both",
+        day,
+      )("features", "release")?.spots;
+      expect(
+        ["f1", "f2", "f3"].map((id) => spots?.(id).map(({ first }) => first)),
+      ).toEqual([["2027-03-15"], [], []]);
+    });
+
+    it("is marked by the draft renaming the release, as Features marks it", () => {
+      const renamed: LookupReads = {
+        ...withFeatures,
+        streams: [
+          fictionalStream({
+            id: "s1",
+            name: "Fictional Majors",
+            releases: [
+              fictionalRelease({
+                id: "r1",
+                name: "Fictional Quay",
+                shipsOn: "2027-03-15",
+                draft: recordDraft({
+                  changed: ["name"],
+                  live: { name: "Fictional Harbour", values: {} },
+                }),
+              }),
+            ],
+          }),
+        ],
+      };
+      const texts = (show: Show) =>
+        lookupTextsFrom(renamed, show, day)("features", "release");
+      expect(texts("both")?.("f1")).toBe("Fictional Majors: Fictional Quay");
+      expect(texts("both")?.draftOf?.("f1")?.draft).toMatchObject({
+        action: "changed",
+        state: "waiting",
+      });
+      expect(texts("both")?.draftOf?.("f2")).toBeUndefined();
+      expect(texts("live")?.("f1")).toBe("Fictional Majors: Fictional Harbour");
+      expect(texts("live")?.draftOf?.("f1")).toBeUndefined();
+    });
+  });
+
   it("words a feature team by its name and its lead's", () => {
     expect(words("feature_teams", "name", "t1")).toBe("Fictional Harbour Team");
     expect(words("feature_teams", "leadId", "t1")).toBe("Fictional Lead");

@@ -10,6 +10,7 @@ import {
   type Feature,
   featureCycleMonths,
   featureKeptBy,
+  featureReleaseColumnKey,
   notOfFeatureStream,
   planColumnNames,
   type Project,
@@ -163,8 +164,6 @@ export function featureRecordProblem(
   return message === undefined ? undefined : { message, column };
 }
 
-export const releaseColumnKey = "release";
-
 // The release a feature's target cycle is in, or that cycle's stream when it is in none, worked out
 // rather than entered, and empty in Later.
 function releaseColumn({
@@ -188,13 +187,18 @@ function releaseColumn({
         return group === undefined ? [] : [group.key];
       });
   return {
-    ...field<Feature>(releaseColumnKey, shownColumnNames.release, "choice", {
-      readOnly: true,
-      emptyLabel: "Later",
-      choices: [...groups.values()]
-        .sort((a, b) => a.rank - b.rank)
-        .map(({ key, name }) => choice(key, name, false)),
-    }),
+    ...field<Feature>(
+      featureReleaseColumnKey,
+      shownColumnNames.release,
+      "choice",
+      {
+        readOnly: true,
+        emptyLabel: "Later",
+        choices: [...groups.values()]
+          .sort((a, b) => a.rank - b.rank)
+          .map(({ key, name }) => choice(key, name, false)),
+      },
+    ),
     choiceColour: (key) => groups.get(key)?.colour ?? null,
     value: releaseIn(releaseOfCycle),
     spots: (feature) =>
@@ -226,7 +230,7 @@ export const featureColumnGroups: readonly ColumnGroup[] = [
       "estimateHours",
       "sizeId",
       "riskId",
-      releaseColumnKey,
+      featureReleaseColumnKey,
       "startCycle",
       "targetCycle",
       "featureTeamId",
@@ -353,7 +357,7 @@ const groupedByChoice = (column: Column<Feature, PlanChange>) =>
   holdsChoices(column) &&
   column.key !== "targetCycle" &&
   column.key !== "startCycle" &&
-  column.key !== releaseColumnKey;
+  column.key !== featureReleaseColumnKey;
 
 // Features' table, or, for the board, whose columns are cycles, its rows grouped by anything else.
 export function featureTable(

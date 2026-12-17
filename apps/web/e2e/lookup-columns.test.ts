@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI tests of a lookup column: adding one on Activities through New column, following the seeded For
-// customer column, and its cells showing each linked customer's words.
+// customer and For feature columns, and its cells showing each linked record's words.
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
@@ -61,4 +61,55 @@ test("adds a lookup through For customer, showing each activity's customer's nam
     .getByRole("row", { name: /^Data migration / })
     .locator(`[id^="cell-"][id$="-${field.id}"]`);
   await expect(cell).toHaveText("Bluefin Harbour Authority");
+});
+
+test("adds a lookup of a feature's release, reading as the feature's own", async ({
+  page,
+}) => {
+  // Given the release Features shows for the feature Data migration is for
+  await page.goto("/features");
+  await page
+    .getByRole("textbox", { name: "Search features" })
+    .fill("Offline Sync");
+  const release = await page
+    .getByRole("grid", { name: "Features" })
+    .getByRole("row", { name: /^Offline Sync / })
+    .locator('[id^="cell-"][id$="-release"]')
+    .first()
+    .textContent();
+  expect(release).toBeTruthy();
+
+  // When a lookup following For feature shows Release on Activities
+  await page.goto("/activities");
+  await page.getByRole("button", { name: "New column" }).click();
+  const dialog = page.getByRole("dialog", { name: "New column" });
+  await dialog
+    .getByRole("textbox", { name: "Name", exact: true })
+    .fill(`Fictional Release ${String(Date.now())}`);
+  await dialog.getByLabel("Type").click();
+  await page.getByRole("option", { name: "Lookup", exact: true }).click();
+  await dialog.getByRole("combobox", { name: "Record column" }).click();
+  await page.getByRole("option", { name: "For feature", exact: true }).click();
+  await dialog.getByRole("combobox", { name: "Shows" }).click();
+  await page.getByRole("option", { name: "Release", exact: true }).click();
+  const saved = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      response.url().endsWith("/api/activities/columns"),
+  );
+  await dialog.getByRole("button", { name: "Add column" }).click();
+  const response = await saved;
+  expect(response.status()).toBe(201);
+  const { field } = (await response.json()) as { field: { id: string } };
+
+  // Then Data migration's cell names that release
+  await page
+    .getByRole("textbox", { name: "Search activities" })
+    .fill("Data migration");
+  await expect(
+    page
+      .getByRole("grid", { name: "Activities" })
+      .getByRole("row", { name: /^Data migration / })
+      .locator(`[id^="cell-"][id$="-${field.id}"]`),
+  ).toHaveText(release ?? "");
 });

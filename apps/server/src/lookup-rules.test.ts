@@ -39,6 +39,7 @@ const ids = {
   name: "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f65",
   featureSponsor: "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f66",
   headcount: "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f67",
+  feature: "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f6a",
 };
 
 const column = (fields: Recorded): Recorded => ({
@@ -57,6 +58,10 @@ const state: ColumnsState = {
     [
       ids.team,
       column({ name: "Team", type: "record", linkedTable: "feature_teams" }),
+    ],
+    [
+      ids.feature,
+      column({ name: "Feature", type: "record", linkedTable: "features" }),
     ],
     [ids.note, column({ name: "Desk", type: "text" })],
     [
@@ -131,6 +136,7 @@ describe("refuseUnusableLookup", () => {
     ["a built-in column of the linked table", ids.mentor, "startDate"],
     ["an added column of the linked table", ids.mentor, ids.note],
     ["a feature team's lead", ids.team, "leadId"],
+    ["a feature's release", ids.feature, "release"],
   ])("takes %s", (_which, via, shows) => {
     expect(refusalOf(via, shows)).toBeUndefined();
   });
@@ -147,6 +153,7 @@ describe("refuseUnusableLookup", () => {
       ids.mentor,
       "nextChange",
     ],
+    ["a feature's Team size", ids.feature, "teamSize"],
     ["another lookup", ids.mentor, ids.name],
     ["a Record column", ids.mentor, ids.mentor],
     ["a column of another table", ids.mentor, ids.featureNote],

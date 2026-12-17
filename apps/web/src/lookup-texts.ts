@@ -97,23 +97,24 @@ type ColumnWords = (shows: string) => LookupWords;
 const noWords: LookupWords = () => "";
 
 // A column as much as is needed to find the draft that changes its value.
-interface DraftedColumn {
+interface DraftedColumn<Rec> {
   key: string;
   changesWith?: readonly string[] | undefined;
-  keepsLive?: ((record: GridRecord) => boolean) | undefined;
+  keepsLive?: ((record: Rec) => boolean) | undefined;
+  changedElsewhere?: ((record: Rec) => LinkedDraft | undefined) | undefined;
 }
 
 // The draft that changes a record's value in a column, its own or another record's, and who made
 // it.
-const draftIn = (
-  record: GridRecord,
-  column: DraftedColumn,
+const draftIn = <Rec extends GridRecord>(
+  record: Rec,
+  column: DraftedColumn<Rec>,
 ): LinkedDraft | undefined => {
   const marks = markedFor(column, record);
   const marking = markingDraftOf(record, marks);
   const draft = cellDraft(marking, marks);
   return draft === undefined
-    ? undefined
+    ? column.changedElsewhere?.(record)
     : { draft, by: changedBy(marking, marks) };
 };
 
@@ -121,12 +122,12 @@ const drafted = (record: GridRecord) =>
   record.draft !== undefined || (record.cellDrafts?.size ?? 0) > 0;
 
 // Each record's words, its value and where it falls on a timeline where those are given, and the draft
-// of each that changes the column where drafts are given and any record has one, words and drafts
-// found once, since a cell asks again on every draw.
+// of each that changes the column where drafts are given and any record has one or the column can be
+// changed elsewhere, words and drafts found once, since a cell asks again on every draw.
 function wordsOf<Rec extends GridRecord>(
   byId: ReadonlyMap<string, Rec>,
   columns: ReadonlyMap<string, (record: Rec) => string>,
-  draftedColumns?: ReadonlyMap<string, DraftedColumn>,
+  draftedColumns?: ReadonlyMap<string, DraftedColumn<Rec>>,
   values?: ReadonlyMap<string, (record: Rec) => unknown>,
   spots?: ReadonlyMap<string, (record: Rec) => readonly ColumnSpot[]>,
 ): ColumnWords {
@@ -163,7 +164,12 @@ function wordsOf<Rec extends GridRecord>(
       });
     }
     const column = draftedColumns?.get(shows);
-    if (column === undefined || !anyDrafted) return words;
+    if (
+      column === undefined ||
+      (!anyDrafted && column.changedElsewhere === undefined)
+    ) {
+      return words;
+    }
     const found = new Map<string, LinkedDraft | undefined>();
     return Object.assign(words, {
       draftOf: (id: string) => {
@@ -197,6 +203,7 @@ type WordedColumn<Rec> = Parameters<typeof shown>[0] &
     "key" | "kind" | "value" | "standIn" | "filledIn" | "spots"
   > & {
     changesWith?: readonly string[] | undefined;
+    changedElsewhere?: ((record: Rec) => LinkedDraft | undefined) | undefined;
   };
 
 // A lookup never shows a Record column, so the linked tables' own Record columns name nothing.

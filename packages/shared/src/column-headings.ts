@@ -40,6 +40,9 @@ export const shownColumnNames = {
   nextDelivery: "Next delivery",
 } as const;
 
+export const featureReleaseColumnKey =
+  "release" satisfies keyof typeof shownColumnNames;
+
 export const releaseColumnNames: Record<
   (typeof releaseColumnKeys)[number],
   string
