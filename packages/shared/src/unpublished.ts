@@ -26,7 +26,9 @@ export const unpublishedSchema = z.object({
       discarded: z.boolean().optional(),
       // True when it does so only by setting the draft's values back to the live ones.
       setBack: z.boolean().optional(),
-      // Why an approver rejected the draft this change came back from, until it is submitted again.
+      // True when the change came back from a draft an approver rejected, until it is submitted again,
+      // and why, where the user may see it.
+      rejected: z.boolean().optional(),
       reason: z.string().optional(),
       // Whose waiting draft holds a value this change changes, so it can't be submitted until that
       // draft is approved, rejected or its discard is submitted, with when it was submitted; no
@@ -50,7 +52,7 @@ export function submittingAllButRejected(changes: Unpublished["changes"]): {
   drafts?: DraftsAsked;
 } {
   const chosen = changes
-    .filter(({ reason }) => reason === undefined)
+    .filter(({ rejected }) => rejected !== true)
     .map(({ key }) => key);
   return chosen.length === changes.length
     ? {}

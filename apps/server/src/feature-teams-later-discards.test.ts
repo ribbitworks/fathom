@@ -3,7 +3,7 @@
 // Integration tests that discarding a feature team's draft, and undoing that, leaves a later change of
 // lead waiting with its maker and tells nothing of it to roles that don't see people's days.
 
-import { type ChangeHistory, draftKey } from "@fathom/shared";
+import { type ChangeHistory, draftKey, type Unpublished } from "@fathom/shared";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import type { Actor } from "./access.ts";
 import { refuseOwnDrafts } from "./data/draft-makers.ts";
@@ -25,7 +25,8 @@ import {
   plannedHire,
   planner,
   proposer,
-  reject,
+  rejectedWhereItStands,
+  remove,
   send,
   startFeatureTeamTests,
   teamSeen,
@@ -342,6 +343,28 @@ describe("a Feature Lead discarding a team's draft", () => {
     expect(now?.changed).toContain("name");
   });
 
+  it.each([
+    ["with a later lead waiting", true],
+    ["with none", false],
+  ])("gives another's removal back to them, %s", async (_, leadsLater) => {
+    const team = await liveTeam();
+    if (leadsLater) {
+      await changed(team, { leadId: await person(), from: later });
+    }
+    await changed(team, { name: unique("Fictional Renamed") }, proposer);
+    await ok(await remove(team, editorWithoutDays));
+
+    await ok(await discard(team, proposer));
+
+    const { changes } = await ok<Unpublished>(
+      await send(editorWithoutDays, "GET", "/api/unpublished"),
+    );
+    expect(changes).toMatchObject([
+      { key: `feature-team ${team}`, action: "deleted" },
+    ]);
+    await ok(await send(editorWithoutDays, "POST", "/api/unpublished/discard"));
+  });
+
   it("counts for nothing in who made what stays", async () => {
     // Given the editor's later lead and rename, and the Feature Lead's private lead
     const team = await liveTeam();
@@ -414,7 +437,7 @@ describe("a Feature Lead discarding a team's draft", () => {
     await changed(team, { leadId: await person(), from: later });
     const renamer = await test.signedIn("feature-lead");
     await changed(team, { name: unique("Fictional Renamed") }, renamer);
-    await ok(await reject(team));
+    await rejectedWhereItStands(team);
     const before = (await teamSeen(team, approver))?.draft;
     expect(before?.state).toBe("rejected");
 
@@ -646,20 +669,5 @@ describe("a Feature Lead discarding a team's draft", () => {
       changed: ["name"],
     });
     await send(editor, "POST", "/api/unpublished/discard");
-  });
-
-  it("stays rejected where it stands when the Feature Lead doesn't see another's later day in it", async () => {
-    const team = await liveTeam();
-    await changed(team, { leadId: await person(), from: later });
-    await changed(team, { name: unique("Fictional Renamed") }, proposer);
-    await ok(await reject(team));
-    // The Feature Lead, who doesn't see the later day, gets nothing back and isn't sent the draft
-    expect((await teamSeen(team, proposer))?.draft).toBeUndefined();
-    expect((await send(proposer, "GET", "/api/unpublished")).json()).toEqual({
-      changes: [],
-    });
-    expect((await teamSeen(team))?.draft).toMatchObject({
-      state: "rejected",
-    });
   });
 });

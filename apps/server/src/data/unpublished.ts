@@ -23,7 +23,7 @@ import {
 import { and, desc, eq, sql } from "drizzle-orm";
 import { type Actor } from "../access.ts";
 import { type Change, type Transaction } from "./changes.ts";
-import { wantsNoDraft } from "./draft-records.ts";
+import { reasonTold, wantsNoDraft } from "./draft-records.ts";
 import { seenByOthers } from "./private-conflicts.ts";
 import { onlyTakesBack, takesValues } from "./private-set-backs.ts";
 import { stillToSubmit } from "./open-sets.ts";
@@ -110,11 +110,13 @@ export async function readUnpublished(
       return {
         changes: linked.map(({ change: row, key, uses }) => {
           const hold = holds.get(key);
+          const reason = reasonTold(row.reason);
           return {
             subject: subjectOf(versions, row, actor),
             ...(onlyTakesBack(row) ? { discarded: true } : {}),
             ...(setsBack(versions, row) ? { setBack: true } : {}),
-            ...(row.reason === null ? {} : { reason: row.reason }),
+            ...(row.reason === null ? {} : { rejected: true }),
+            ...(reason === null ? {} : { reason }),
             ...(hold === undefined
               ? {}
               : {

@@ -15,8 +15,8 @@ A draft goes through these stages:
 - **Waiting:** once submitted, the draft waits for an approver, someone whose role approves that kind of change. Others can still change it, but can't submit their change to the same value until it's approved, rejected or discarded. Only they see their changes until they submit them.
 - **Gone:** if a record is gone before you submit your change to it, such as when its removal is approved, your change is thrown away, and your Change history shows it taken back.
 - **Approved:** the change goes live. Any new list, column or choice it depends on is approved with it. Approving can't be undone.
-- **Rejected:** the draft goes back to whoever made it, as their private change, with the approver's reason. Nobody else sees it any more. They can change it, submit it again, or discard it.
-  - When several people changed the draft, each gets back the values they changed, with the one reason. A new record goes back whole to whoever added it, and a removal to whoever removed it.
+- **Rejected:** the draft goes back to whoever made it, as their private change, with any reason shown beside it. Nobody else sees it any more. They can change it, submit it again, or discard it.
+  - When several people changed the draft, each gets back the values they changed. A new record goes back whole to whoever added it, and a removal to whoever removed it.
   - Rejecting a new list, column or choice also rejects the drafts that depend on it.
 - **Discarded:** the draft is removed, and the record stays as it was.
   - Discarding a submitted draft takes it away for everyone at once, as approving or rejecting it does. Fathom asks you first. A new record goes, and a changed one is back as it is live.
@@ -85,7 +85,7 @@ You're done when the notification says your changes were submitted.
 - **A yellow dot** marks a change waiting for approval. It comes before what changed: at the start of the row, for a record that's added, removed or moved, or before each value that changed. Point at the dot to see what the change is, and what the value was.
 - **A name struck through**, after its dot, is removed once the draft is approved.
 - **In a list of records**, such as a project's customers, each record is marked on its own: one the draft adds has a dot before it, one it takes away has a dot and is struck through, and the rest have no mark.
-- **A red dot in a ring** means your change was rejected. Only you see it. Point at it to see what was rejected and why. The reason is in the menu of its row too.
+- **A red dot in a ring** means your change was rejected. Only you see it. Point at it to see what was rejected, with any reason shown beside it. The menu of its row shows them too.
 - **Moved**, **Reordered**, **Retired** or **Restored**, in a yellow box after the name of a draft waiting for approval, says what a dot can't.
 - **A grey or red box** after a name is a fact about it, not a draft. It can be **Built in**, **Planned, expected** and a month or **Planned, no target date**, or a warning such as **Left**.
 - **Red words** where a value would be, such as **No feature team** or **Not staffed**, are a warning too. They're not a draft either.

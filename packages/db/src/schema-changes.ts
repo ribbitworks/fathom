@@ -213,7 +213,7 @@ export const privateChanges = fathomSchema.table(
       .notNull()
       .default({}),
     // Why an approver rejected the draft these changes came back from, until they are submitted or
-    // discarded; null for changes never rejected.
+    // discarded; null for changes never rejected, and empty where their maker may not see why.
     reason: text("reason"),
     // When the user began the changes a give-up may take back: when they first changed the record
     // since they last published, discarded or reverted their changes to it.

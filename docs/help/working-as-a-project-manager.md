@@ -174,6 +174,6 @@ The details show what the draft changes, and the other drafts that approving or 
 1. Type the **Reason**.
 1. Select **Reject**.
 
-Each draft goes back to whoever made it, with your reason. See [Drafts page](drafts-page.md#reject-drafts).
+Each draft goes back to whoever made it. See [Drafts page](drafts-page.md#reject-drafts).
 
 You're done when your projects' milestones and features are current, each feature to be built has its cycle, your releases hold what they ship, and no drafts are waiting for you.

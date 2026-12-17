@@ -77,9 +77,9 @@ You're done when the drafts leave **To decide**. They're live straight away.
 1. Type the **Reason**.
 1. Select **Reject**.
 
-Drafts that use the ones you rejected are rejected with them. Each one goes back to whoever made it, with your reason.
+Drafts that use the ones you rejected are rejected with them. Each one goes back to whoever made it.
 
-You're done when the drafts leave **To decide**. Each is back under its maker's **Private**, with your reason. A draft that couldn't go back, such as one whose maker's account was deactivated, stays under **All drafts**, with a red dot in a ring and your reason.
+You're done when the drafts leave **To decide**. Each is back under its maker's **Private**. A draft that couldn't go back, such as one whose maker's account was deactivated, stays under **All drafts**, with a red dot in a ring and your reason.
 
 ### Discard Your Draft
 
