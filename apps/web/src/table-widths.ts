@@ -116,10 +116,10 @@ function longestIn<Rec extends GridRecord>(
       classMarkChars(column.recordClass?.(record)) +
       (column.trailingChars?.(record) ?? 0) +
       warningChars(column, record);
-    const draft = markingDraftOf(record, column);
-    const later =
-      marked +
-      (cellDraft(draft, markedFor(column, record)) ? draftMarkChars : 0);
+    const draft =
+      cellDraft(markingDraftOf(record, column), markedFor(column, record)) ??
+      column.changedElsewhere?.(record);
+    const later = marked + (draft === undefined ? 0 : draftMarkChars);
     longest.first = Math.max(
       longest.first,
       kind.measured ? marked + draftBoxChars(record.draft) : words,
