@@ -647,8 +647,8 @@ export interface RecordGridProps<Rec extends GridRecord, Change, Request> {
   pageParts?: PageParts | undefined;
   // A filter of the page's own, kept among its choices, while it is in use.
   pageFilter?: PageFilter<Rec> | undefined;
-  // What the page shows under the bar across its full width, above any side panel, such as the day
-  // shown or why a heading's button is turned off.
+  // What the page shows under the bar across its full width, above any side panel, never
+  // moved by one.
   underBar?: ReactNode;
   // What the page shows right above the table, beside any side panel, as tall as it needs, such as
   // a timeline or a strip lined up with the table's columns, given the records the table shows.

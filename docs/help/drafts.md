@@ -102,7 +102,7 @@ Each table of records, such as People or Features, has a **Draft** menu, which c
 - **Drafts applied** shows everything as it will be once the waiting drafts are approved. You see the drafts' dots, but no tints, bold or Live rows.
 - **Live only** shows everything as it is now. A green dot marks each record or value a waiting draft would change. Point at it to see what kind of change is waiting.
 
-On the tables of records, such as People, Features, Projects and Releases, the menu also filters the rows, under **Filter**. Choose **Waiting**, **Rejected** or **No draft** to show only the records with that kind of draft, or none. **Rejected** shows your own rejected changes.
+On the tables of records, such as People, Features, Projects and Releases, the menu also filters the rows, under **Filter**. Choose **Waiting**, **Rejected** or **No draft** to show only the records with that kind of draft, or none. **Rejected** shows your own rejected changes. The menu stays open as you choose filters. Press Esc to close it.
 
 The menu's button has a dot after its name while the filter is on. The filter works only with drafts shown, so under **Live only** it's greyed out with "Shown with drafts" under it, and **Rejected** is greyed out under **Drafts applied**.
 

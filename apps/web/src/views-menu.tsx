@@ -11,8 +11,10 @@ import {
   type UnusableView,
   type ViewScope,
 } from "@fathom/shared";
-import { Fragment, type ReactNode, useState } from "react";
+import { Fragment, type ReactNode, useRef, useState } from "react";
 import { type ShownPageFilter } from "./filter-pills.tsx";
+import { focusOnceGone } from "./focus.ts";
+import { tableCellOrHeading } from "./grid-row.tsx";
 import { Icon } from "./icons.tsx";
 import {
   activeGrouping,
@@ -380,7 +382,11 @@ function offeredFor(
 // The view a table's view started from, if any, and whether the table's has changed since.
 function startedFrom(
   view: View,
-  { saved, columns, filterOnly = [] }: ViewsMenuProps,
+  {
+    saved,
+    columns,
+    filterOnly = [],
+  }: Pick<ViewsMenuProps, "saved" | "columns" | "filterOnly">,
 ) {
   // Each saved view as the table can show it, without columns deleted since.
   const shownAs = (each: SavedView) =>
@@ -401,6 +407,7 @@ function startedFrom(
 export function ViewsMenu(props: ViewsMenuProps) {
   const { columns, view, choices = [], laysOutColumns = true } = props;
   const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
   // Opened again before it has faded away, the menu lists afresh all the same.
   const [openings, setOpenings] = useState(0);
   const { savable, listed, addsToTimeline } = offeredFor(view, props);
@@ -428,10 +435,14 @@ export function ViewsMenu(props: ViewsMenuProps) {
       onOpenChange={(next) => {
         setOpen(next);
         if (next) setOpenings((count) => count + 1);
+        // With nothing left to offer, its button goes as it closes.
+        else
+          focusOnceGone(() => button.current ?? undefined, tableCellOrHeading);
       }}
     >
       <AppMenu.Target>
         <DropButton
+          ref={button}
           aria-label={`Views${current ? `: ${current.name}` : ""}${changed ? ", changed" : ""}`}
         >
           <ChangedWords changed={changed}>

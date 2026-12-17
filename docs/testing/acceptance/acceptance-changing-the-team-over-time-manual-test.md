@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-feature-colours-manual-test.md", "docs/help/working-as-a-workforce-administrator.md", "docs/help/working-as-an-engineering-director.md", "docs/help/people.md", "docs/product/roles.md"]
-last_updated: "2026-12-15"
+last_updated: "2026-12-16"
 ---
 
 # Manual Test: Acceptance, Changing the Team Over Time
@@ -460,7 +460,7 @@ Run the test cases in order, in about 60 minutes, straight after [Feature Colour
   - **Expected:** Its last item, after a line, is **Show departed (1)**.
   - **Notes:**
 
-- [ ] `1DC3` Select **Show departed (1)**.
+- [ ] `1DC3` Select **Show departed (1)**, then press Esc.
   - **Expected:**
     - `Freya Holt`'s row is back, with **State** reading "Left".
     - Her **End** reads yesterday, with a hollow violet dot before it.
@@ -475,7 +475,7 @@ Run the test cases in order, in about 60 minutes, straight after [Feature Colour
     - The Private button is gone.
   - **Notes:**
 
-- [ ] `8F8F` Open the Views menu, and select **Show departed (0)**.
+- [ ] `8F8F` Open the Views menu, and select **Show departed (0)**, then press Esc.
   - **Expected:** `Freya Holt`'s row stays.
   - **Notes:**
 

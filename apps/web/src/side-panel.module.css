@@ -21,7 +21,6 @@
   grid-template-columns: minmax(0, 1fr) var(--side-panel-column, 0px);
   grid-template-rows: auto minmax(0, 1fr);
   align-items: start;
-  row-gap: var(--mantine-spacing-md);
   position: relative;
 }
 
@@ -34,6 +33,12 @@
   grid-column: 1;
   min-width: 0;
   max-height: 100%;
+}
+
+/* Content in two parts, such as a timeline above a table, keeps them apart; content in one takes the
+   whole height. */
+.layout > :first-child:has(+ :not(.panelPlace)) {
+  margin-bottom: var(--mantine-spacing-md);
 }
 
 /* Where the panel goes, beside the content, with its edge for resizing in the gap before it. */

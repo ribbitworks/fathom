@@ -30,6 +30,8 @@ You save and apply views from the **Views** menu, among the buttons after the se
 
 The **Views** menu shows once there's a view to save or apply, a hidden column to show, or a choice such as **Show departed** on **People**, **Show shipped** on **Releases**, **Show retired** on **Lists** or **Over** on **Capacity**'s **People**. On **Capacity**, and on **People** and the **Org chart** for roles that see other dates, it shows from the start, so a view can keep just its day.
 
+Ticking a choice, such as **Show departed**, leaves the menu open. Press Esc to close it.
+
 ## What to Know First
 
 - **Personal views:** a view you save is yours alone, unless you share it. Your own views are under **My views**.
