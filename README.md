@@ -30,4 +30,4 @@ The `eval` line lets this terminal find the Node.js and pnpm the script installe
 
 ## Licence
 
-Copyright 2026 Jared La Rue. Licensed under the [Apache License, Version 2.0](LICENSE). The [Code of Conduct](CODE_OF_CONDUCT.md) is the Contributor Covenant, under [CC BY 4.0](LICENSES/CC-BY-4.0.txt).
+Copyright 2026 Jared La Rue. Licensed under the [Apache License, Version 2.0](LICENSE). The [Code of Conduct](CODE_OF_CONDUCT.md) is the Contributor Covenant, under [CC BY 4.0](LICENSES/CC-BY-4.0.txt). The icons are from Lucide, under the ISC and MIT licences, as [NOTICE](NOTICE) sets out.

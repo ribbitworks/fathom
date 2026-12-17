@@ -141,10 +141,13 @@ export const theme = createTheme({
   defaultRadius: "md",
   cursorType: "pointer",
   components: {
-    // The share of its button Mantine's own × takes, whatever the button's size.
+    // As big as Mantine's own ×: a share of its button, or the size a notification sets.
     CloseButton: CloseButton.extend({
       defaultProps: {
-        icon: createElement(Icon, { name: "close", size: "70%" }),
+        icon: createElement(Icon, {
+          name: "close",
+          size: "var(--cb-icon-size, 70%)",
+        }),
       },
     }),
     // Select styles its options under its own name, so it takes the same class.

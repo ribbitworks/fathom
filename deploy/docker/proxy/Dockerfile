@@ -14,6 +14,7 @@ RUN echo "Applying security fixes available on ${SECURITY_FIXES_DATE}" \
   && apk upgrade --no-cache
 COPY deploy/docker/proxy/haproxy.cfg /usr/local/etc/haproxy/haproxy.cfg
 COPY LICENSE NOTICE /usr/share/doc/fathom/
+COPY LICENSES/ISC.txt LICENSES/MIT.txt /usr/share/doc/fathom/LICENSES/
 USER haproxy
 EXPOSE 8443
 # Checks the proxy accepts connections.

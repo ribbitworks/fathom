@@ -437,7 +437,7 @@ A candidate is a release to try before the full one. It has no changelog or pull
 
 ### What Each Image Says
 
-- Every image holds Fathom's `LICENSE` and `NOTICE` in `/usr/share/doc/fathom/`.
+- Every image holds Fathom's `LICENSE` and `NOTICE`, and the licences of the icons it names, in `/usr/share/doc/fathom/`.
 - It's labelled with its source, licence, version and full commit, under the Open Container Initiative's `org.opencontainers.image` names.
 - The source is `FATHOM_SOURCE_URL`, or else the `origin` remote's web address without any credentials.
 - It's dated by the tagged commit's time, not the build's.
