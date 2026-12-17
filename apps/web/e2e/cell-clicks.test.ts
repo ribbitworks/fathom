@@ -51,6 +51,7 @@ test("shows a feature's details from one click on its name, with focus still the
   await expect(detailsOf(page, "Report Builder")).toBeVisible();
   await expect(name).toBeFocused();
   await expect(name).toHaveAttribute("aria-expanded", "true");
+  await expect(name).toHaveCSS("box-shadow", /0px 0px 0px 2px inset$/u);
   await page.keyboard.press("Escape");
   await expect(closeDetails(page)).toHaveCount(0);
   await expect(name).toBeFocused();

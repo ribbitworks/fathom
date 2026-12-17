@@ -53,7 +53,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **Selecting words:** Dragging across a cell's words to copy them opens nothing.
   - **Unsaved typing beside the table:** The first click asks, as [Leaving Unsaved Work](entering-and-saving.md#leaving-unsaved-work) sets out, and the second never answers.
   - **A note opened from its cell:** Showing another record's details asks about a changed note first and closes an unchanged one. The same record's details open under its note.
-  - **Focus:** It stays in the cell when one click opens details or a note, so the arrow keys move on from there.
+  - **Focus:** It stays in the cell, outlined, when one click opens details or a note, so the arrow keys move on from there.
   - **Details already open:** A click on the same name leaves them open. Esc and × close them.
   - **Keyboard:** Cmd+Enter or Ctrl+Enter in the Name cell opens the details. Moving to a cell with the arrows opens nothing, and Enter and F2 edit.
   - **Touch:** A tap does at once what one click does. Two edit, except in a name, which is changed in its details.

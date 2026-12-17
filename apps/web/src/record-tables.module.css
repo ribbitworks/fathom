@@ -688,8 +688,9 @@ th.liveColumn {
     var(--mantine-color-body);
 }
 
-/* A frozen cell covers its row, so a selected row's first cell draws the row's bar again. */
-.recordTable [aria-current="true"] td.frozen:first-child {
+/* A frozen cell covers its row, so a selected row's first cell draws the row's bar again, unless
+   it has focus, whose outline shows where the arrow keys start. */
+.recordTable [aria-current="true"] td.frozen:first-child:not(:focus) {
   box-shadow: inset var(--fathom-selected-bar-width) 0 0
     var(--selected-bar-colour);
 }
