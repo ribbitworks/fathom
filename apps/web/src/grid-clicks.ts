@@ -19,7 +19,7 @@ import { showOnOpening } from "./details-focus.ts";
 import { isEmpty, kindOf } from "./grid-columns.tsx";
 import { isPending } from "./grid-drafts.ts";
 import type { EditingGrid } from "./grid-editing.tsx";
-import type { Cell, Place } from "./grid-places.ts";
+import { type Cell, cellAround, type Place } from "./grid-places.ts";
 import { modifiers } from "./last-input.ts";
 import type { GridRecord } from "./record-table.ts";
 import { modalOverPage } from "./saving.ts";
@@ -265,7 +265,7 @@ export function useCellClicks<Rec extends GridRecord, Change, Request>(
         if (
           place !== undefined &&
           event.currentTarget.contains(landed) &&
-          landed.closest('td[id^="cell-"]') === null
+          cellAround(landed) === null
         ) {
           editAt(place);
         }

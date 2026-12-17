@@ -16,6 +16,13 @@ beforeEach(() => {
   stop = followPresses();
 });
 
+// The rows of the cells named stand lower from now on, as with a live row come in above them.
+const moveDown = (...cells: Element[]) => {
+  for (const each of cells) {
+    vi.spyOn(each, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 40));
+  }
+};
+
 afterEach(() => {
   stop();
   vi.restoreAllMocks();
@@ -38,10 +45,18 @@ const pass = (milliseconds = secondClickWait) => {
 // click where they were let go.
 function press(
   element: Element,
-  { detail = 1, landed = element, x = 0, clicks = true } = {},
+  {
+    detail = 1,
+    landed = element,
+    x = 0,
+    clicks = true,
+    moves = false,
+    held = {},
+  } = {},
 ) {
   fireEvent.mouseDown(element, { detail });
-  fireEvent.mouseUp(landed, { detail, clientX: x });
+  if (moves) moveDown(element.closest("td") ?? element);
+  fireEvent.mouseUp(landed, { detail, clientX: x, ...held });
   if (!clicks) return;
   fireEvent.click(landed, { detail });
   if (detail === 2) fireEvent.doubleClick(landed, { detail });
@@ -73,7 +88,7 @@ describe("a press let go on another row", () => {
     (_, clicks) => {
       const { showDetails } = open();
 
-      press(cell(), { landed: cell("name", "g2"), clicks });
+      press(cell(), { landed: cell("name", "g2"), clicks, moves: true });
       pass(0);
       pass();
 
@@ -86,12 +101,120 @@ describe("a press let go on another row", () => {
     const part = document.createElement("span");
     cell().append(part);
 
-    press(part, { landed: cell("name", "g2"), clicks: false });
+    press(part, {
+      landed: cell("name", "g2"),
+      clicks: false,
+      moves: true,
+    });
     part.remove();
     pass(0);
     pass();
 
     expect(showDetails).toHaveBeenCalledExactlyOnceWith(shown("g1"));
+  });
+
+  it("clicks with the keys held", () => {
+    open();
+    const clicked = vi.fn();
+    document.addEventListener("click", clicked, { once: true });
+
+    press(cell(), {
+      landed: cell("name", "g2"),
+      clicks: false,
+      moves: true,
+      held: { shiftKey: true, metaKey: true },
+    });
+    pass(0);
+
+    expect(clicked).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ shiftKey: true, metaKey: true }),
+    );
+  });
+
+  it("clicks nothing once the row has gone", () => {
+    const { only, showDetails } = open();
+    fireEvent.mouseDown(cell(), { detail: 1 });
+    only("g2");
+
+    fireEvent.mouseUp(cell("name", "g2"), { detail: 1 });
+    fireEvent.click(cell("name", "g2"), { detail: 1 });
+    pass(0);
+    pass();
+
+    expect(showDetails).not.toHaveBeenCalled();
+  });
+});
+
+describe("a press the browser clicks by itself", () => {
+  const clicksAfter = (act: () => void) => {
+    const clicked = vi.fn();
+    document.addEventListener("click", clicked);
+    act();
+    pass(0);
+    document.removeEventListener("click", clicked);
+    return clicked;
+  };
+
+  it("is left alone where it is let go on another part of a cell that hasn't moved", () => {
+    open();
+    const part = document.createElement("button");
+    cell().append(part);
+
+    const clicked = clicksAfter(() => {
+      press(part, { landed: cell(), clicks: false });
+    });
+
+    expect(clicked).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [
+      "the right button",
+      () => {
+        fireEvent.mouseDown(cell(), { detail: 1, button: 2 });
+        moveDown(cell());
+        fireEvent.mouseUp(document.body, { detail: 1, button: 2 });
+      },
+    ],
+    [
+      "Ctrl, opening a menu",
+      () => {
+        fireEvent.mouseDown(cell(), { detail: 1, ctrlKey: true });
+        fireEvent.contextMenu(cell(), { ctrlKey: true });
+        moveDown(cell());
+        fireEvent.mouseUp(document.body, { detail: 1, ctrlKey: true });
+      },
+    ],
+  ])("clicks nothing from %s", (_, act) => {
+    open();
+
+    expect(clicksAfter(act)).not.toHaveBeenCalled();
+  });
+
+  it("follows no press once stopped", () => {
+    open();
+    stop();
+
+    const clicked = clicksAfter(() => {
+      press(cell(), {
+        landed: cell("name", "g2"),
+        clicks: false,
+        moves: true,
+      });
+    });
+
+    expect(clicked).not.toHaveBeenCalled();
+  });
+
+  it("shows the details of a name clicked from the keyboard after two clicks elsewhere", () => {
+    const { showDetails } = open();
+    press(cell("code"));
+    press(cell("code"), { detail: 2 });
+
+    fireEvent.click(cell("name", "g2"), { detail: 0 });
+    pass();
+
+    expect(showDetails).toHaveBeenCalledExactlyOnceWith(shown("g2"));
   });
 });
 
@@ -180,13 +303,15 @@ describe("a second click on another row", () => {
 
 describe("a press moved across a name", () => {
   it.each([
-    ["shows nothing once it has selected words", false, 0],
-    ["shows the details with none selected", true, 1],
-  ])("%s", (_, isCollapsed, times) => {
+    ["shows nothing once it has selected words", false, "g1", 0],
+    ["shows the details with none selected", true, "g1", 1],
+    ["shows the details with words elsewhere selected", false, "g2", 1],
+  ])("%s", (_, isCollapsed, from, times) => {
     const { showDetails } = open();
     vi.spyOn(document, "getSelection").mockReturnValue({
       isCollapsed,
-    } as Selection);
+      anchorNode: cell("name", from),
+    } as unknown as Selection);
 
     press(cell(), { x: 40 });
     pass();
@@ -198,7 +323,8 @@ describe("a press moved across a name", () => {
     const { showDetails } = open();
     vi.spyOn(document, "getSelection").mockReturnValue({
       isCollapsed: false,
-    } as Selection);
+      anchorNode: cell(),
+    } as unknown as Selection);
 
     press(cell(), { x: 40 });
     pass();

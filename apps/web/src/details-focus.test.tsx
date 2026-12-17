@@ -7,6 +7,7 @@ import { act, fireEvent, render, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
   addedAs,
+  askedAgain,
   focusOnOpening,
   opensUnfocused,
   showOnOpening,
@@ -47,6 +48,21 @@ describe("focus as a record's details open", () => {
     rerender(<Details recordId="r2" />);
     await waitFor(() => {
       expect(document.activeElement?.id).toBe("title");
+    });
+  });
+
+  it.each([
+    ["the value asked for before a question was answered", "files", "files"],
+    ["the name with nothing asked for before it", undefined, "title"],
+  ])("goes to %s", async (_, id, focused) => {
+    const { rerender } = render(<Details recordId="r1" />);
+    if (id !== undefined) focusOnOpening("r2", id);
+    const askAgain = askedAgain();
+    fireEvent.pointerDown(document.body);
+    askAgain();
+    rerender(<Details recordId="r2" />);
+    await waitFor(() => {
+      expect(document.activeElement?.id).toBe(focused);
     });
   });
 

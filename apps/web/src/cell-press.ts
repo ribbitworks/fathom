@@ -4,17 +4,17 @@
 // as leaving a cell being edited saves it and adds its live row, and a click can change the page, so
 // both clicks of two are the first one's, wherever the browser says they landed.
 
-import type { Place } from "./grid-places.ts";
+import { cellIdOf, type Place } from "./grid-places.ts";
 
 // How far the pointer may move in a press that is still a click, in pixels.
-const steady = 4;
+const slack = 4;
 
 interface Pressed {
   target: Element;
   x: number;
   y: number;
-  // The table's cell pressed, if it was one.
-  cell?: { element: Element; place: Place };
+  // The table's cell pressed, if it was one, and where it then stood.
+  cell?: { element: Element; place: Place; left: number; top: number };
   // Whether the pointer then moved across words to select them.
   selects: boolean;
 }
@@ -28,7 +28,16 @@ const swallow = (event: Event) => {
   event.stopPropagation();
 };
 
+// A press that opens a menu, as a right or Ctrl click does, is no click.
+const forget = () => {
+  pressed = undefined;
+};
+
 function onPress(event: MouseEvent) {
+  if (event.button !== 0) {
+    forget();
+    return;
+  }
   if (event.detail > 1) return;
   pressed = {
     target: event.target as Element,
@@ -38,26 +47,48 @@ function onPress(event: MouseEvent) {
   };
 }
 
+// Whether a cell has moved or been drawn again since it was pressed.
+function hasMoved({ element, left, top }: NonNullable<Pressed["cell"]>) {
+  const now = element.getBoundingClientRect();
+  return !element.isConnected || now.left !== left || now.top !== top;
+}
+
 // The browser clicks what the press and the release share, or nothing, so where the rows have moved
 // between them the pressed cell is clicked instead.
 function onRelease(event: MouseEvent) {
   const press = pressed;
-  if (event.detail > 1 || press?.cell === undefined) return;
-  if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > steady) {
-    press.selects = document.getSelection()?.isCollapsed === false;
+  if (event.button !== 0 || event.detail > 1 || press?.cell === undefined) {
+    return;
+  }
+  const { element, place } = press.cell;
+  if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > slack) {
+    const words = document.getSelection();
+    press.selects =
+      words?.isCollapsed === false && element.contains(words.anchorNode);
     // Only for the click this release ends in.
     setTimeout(() => {
       press.selects = false;
     });
     return;
   }
-  if (event.target === press.target) return;
-  const { element } = press.cell;
+  if (event.target === press.target || !hasMoved(press.cell)) return;
+  const { clientX, clientY, ctrlKey, metaKey, shiftKey, altKey } = event;
   document.addEventListener("click", swallow, capture);
   setTimeout(() => {
     document.removeEventListener("click", swallow, capture);
-    (element.contains(press.target) ? press.target : element).dispatchEvent(
-      new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
+    const cell = document.getElementById(cellIdOf(place));
+    (cell?.contains(press.target) ? press.target : cell)?.dispatchEvent(
+      new MouseEvent("click", {
+        bubbles: true,
+        cancelable: true,
+        detail: 1,
+        clientX,
+        clientY,
+        ctrlKey,
+        metaKey,
+        shiftKey,
+        altKey,
+      }),
     );
   });
 }
@@ -67,18 +98,25 @@ function onRelease(event: MouseEvent) {
 export function followPresses(): () => void {
   document.addEventListener("mousedown", onPress, capture);
   document.addEventListener("mouseup", onRelease, capture);
+  document.addEventListener("contextmenu", forget, capture);
   return () => {
     document.removeEventListener("mousedown", onPress, capture);
     document.removeEventListener("mouseup", onRelease, capture);
-    pressed = undefined;
+    document.removeEventListener("contextmenu", forget, capture);
+    forget();
   };
 }
 
-// Told of a press on a cell. A second one gives no cell but the first one's focus.
+// A second press lands focus on a cell that moved under the pointer, so only the first one's may take
+// it.
 export function cellPressed(event: MouseEvent, element: Element, place: Place) {
   if (pressed === undefined) return;
-  if (event.detail < 2) pressed.cell = { element, place };
-  else if (pressed.cell?.element !== element) event.preventDefault();
+  if (event.detail < 2) {
+    const { left, top } = element.getBoundingClientRect();
+    pressed.cell = { element, place, left, top };
+  } else if (pressed.cell?.element !== element) {
+    event.preventDefault();
+  }
 }
 
 export const pressSelects = () => pressed?.selects === true;
