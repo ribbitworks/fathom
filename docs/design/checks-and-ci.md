@@ -130,6 +130,7 @@ The Speed workflow times a few main actions on a pull request's production build
   - **Typing # and a letter:** in a message, until the list of records to link shows. The letter is timed alone, once the records # reads are in, as a person's next keystroke finds them.
   - **Features:** opening and closing a note's panel.
   - **Releases:** renaming a release from its details until its row shows the new name. Its row is found by its release, Harbor 3, since a release's live and draft lines share a row.
+  - **A name's wait:** a name's 250 ms wait is meant, so opening details is timed from its end.
   - **Panels:** opening and closing them is timed so a panel that draws the page again fails.
 - **How:** one runner builds and serves both versions, each with its own seeded database, and takes turns timing them. Each action's times are compared by their medians.
 - **Fails:** when an action is slower than the base by more than 5% or 50 ms, whichever is larger, or goes over its budget by more than 5% or 10 ms. The budgets are 100 ms an action and 600 ms for a first paint.

@@ -5,6 +5,7 @@
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
+import { openDetailsOf } from "./test-details.ts";
 import {
   addedColumn,
   discardedAfterEach,
@@ -75,10 +76,7 @@ test("adds a text column, then shows a person's long text cut short in its cell 
       return frame.scrollWidth - Math.ceil(grid.getBoundingClientRect().width);
     })()`),
   ).toBeLessThanOrEqual(0);
-  await cell.hover();
-  await page
-    .getByRole("button", { name: "Show details of Samuel Richter" })
-    .click();
+  await openDetailsOf(page, "Samuel Richter");
   const details = page.getByRole("region", { name: "Samuel Richter" });
   await expect(details.getByText(directions, { exact: true })).toBeVisible();
   // And the page itself never scrolls, however long the details

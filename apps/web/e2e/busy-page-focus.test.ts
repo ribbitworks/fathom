@@ -6,6 +6,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
+import { nameCell } from "./test-details.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
@@ -23,12 +24,11 @@ async function openDetails(page: Page, busy: boolean) {
   await page
     .getByRole("textbox", { name: "Search people" })
     .fill("Samuel Richter");
-  const details = page.getByRole("button", {
-    name: "Show details of Samuel Richter",
-  });
-  await expect(details).toBeAttached();
+  const name = nameCell(page, "Samuel Richter");
+  await expect(name).toBeAttached();
   if (busy) await page.evaluate("window.busy = true");
-  await details.click();
+  // The shortcut, since a click leaves focus on the name.
+  await name.press("ControlOrMeta+Enter");
 }
 
 // Lets a busy page catch up with what it was kept from.

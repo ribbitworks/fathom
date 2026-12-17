@@ -6,6 +6,7 @@
 import type { Locator } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
+import { openRowDetails } from "./test-details.ts";
 
 test.use({
   storageState: signedInAs("engineeringOperationsManager"),
@@ -46,8 +47,7 @@ for (const width of [1280, 1440]) {
 
       // When a record's details open over it, where its rows have them, Then neither moves
       if (!details) return;
-      await row.hover();
-      await row.getByRole("button", { name: /^Show details of / }).click();
+      await openRowDetails(row);
       await expect(
         page.getByRole("button", { name: "Close details" }),
       ).toBeVisible();
@@ -63,8 +63,7 @@ test("closes the panel clicked on its empty space with Esc, leaving the other", 
   await page.goto("/features");
   await page.getByRole("button", { name: "Metrics", exact: true }).click();
   const row = page.getByRole("grid").locator("tbody tr").first();
-  await row.hover();
-  await row.getByRole("button", { name: /^Show details of / }).click();
+  await openRowDetails(row);
   const close = page.getByRole("button", { name: "Close details" });
   await expect(close).toBeVisible();
   const metrics = page.getByRole("region", { name: "Metrics" });

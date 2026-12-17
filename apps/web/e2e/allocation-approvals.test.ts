@@ -9,6 +9,7 @@ import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { changedShare } from "./test-allocations.ts";
 import { settleChangesSince, unpublishedKeys } from "./test-requests.ts";
+import { openDetailsOf } from "./test-details.ts";
 
 test.use({ storageState: signedInAs("engineeringDirector") });
 
@@ -95,7 +96,7 @@ test("lists a published allocation draft on the Drafts page, linked to its detai
 
   // When it's found on the Drafts page, and its details' Show on Capacity is followed
   await page.goto("/drafts");
-  await page.getByRole("button", { name: `Show details of ${named}` }).click();
+  await openDetailsOf(page, named);
   await page.getByRole("link", { name: "Show on Capacity" }).click();
 
   // Then Capacity's Allocations opens with the allocation's details

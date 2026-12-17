@@ -8,6 +8,7 @@ import type { Locator, Page } from "@playwright/test";
 import { signedInAs } from "./test-accounts.ts";
 import { expect, test } from "./test-fixtures.ts";
 import { openNewPage, removedAfterEach } from "./test-private-pages.ts";
+import { nameCell } from "./test-details.ts";
 
 test.use({ storageState: signedInAs("featureLead") });
 
@@ -311,10 +312,7 @@ test("refuses an emptied name in a row's details, with focus there, and Remove r
     await page.keyboard.press("Enter");
     expect((await saved).ok()).toBe(true);
   }
-  await grid.getByText("First fictional row").hover();
-  await page
-    .getByRole("button", { name: "Show details of First fictional row" })
-    .click();
+  await nameCell(page, "First fictional row").press("ControlOrMeta+Enter");
   const panel = page.getByRole("region", { name: "First fictional row" });
   await expect(
     panel.getByRole("heading", { name: "First fictional row" }),

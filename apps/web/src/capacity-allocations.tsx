@@ -41,6 +41,7 @@ import {
   endButtonId,
 } from "./allocation-details.tsx";
 import { viewedDraft } from "./status-mark.tsx";
+import { showOnOpening } from "./details-focus.ts";
 import { focusSoon } from "./focus.ts";
 import { useAllocating, useAllocatingMonth } from "./allocation-saving.ts";
 import {
@@ -238,6 +239,7 @@ export function CapacityAllocations({
     row: AllocationRow,
     workId: string,
     focusBack: (() => void) | undefined,
+    keepsFocus = false,
   ) => {
     // Every line and menu item names an allocation the grid was drawn from.
     const { id } = allocations?.allocations.find(
@@ -249,6 +251,7 @@ export function CapacityAllocations({
       setEntered(false);
       setAdding(undefined);
       setShowing({ id, focusBack, opening: 0 });
+      if (keepsFocus) showOnOpening(id);
       onOpen(id);
     });
   };

@@ -14,6 +14,7 @@ import {
   settleChangesSince,
   unpublishedKeys,
 } from "./test-requests.ts";
+import { openRowDetails } from "./test-details.ts";
 
 test.use({ storageState: signedInAs("engineeringDirector") });
 
@@ -301,11 +302,7 @@ test.describe("as the Product Manager", () => {
         if (submitted) await submit(page, draftKey("release", release.id));
         await page.goto("/releases?tab=cycles");
         const row = page.getByRole("row").filter({ hasText: name }).first();
-        await row.hover();
-        await row
-          .getByRole("button", { name: /^Show details of/u })
-          .first()
-          .click();
+        await openRowDetails(row);
         const panel = page.locator("[data-panel-frame]");
 
         // When the draft is discarded from the ⋯ in the cycle's details

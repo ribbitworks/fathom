@@ -29,6 +29,8 @@ import {
   type ReactNode,
   useCallback,
   useEffect,
+  useLayoutEffect,
+  useRef,
   useState,
 } from "react";
 import { Icon, type IconName } from "./icons.tsx";
@@ -453,12 +455,19 @@ export function useNoteWriter({
   }, [editor, original, clean]);
   const changed = view === "editor" ? edited : clean(markdown) !== original;
   const empty = view === "editor" ? blank : clean(markdown) === "";
+  const focusesEditor = useRef(false);
   const write = () => {
     if (view !== "note") return;
     switchTo("editor");
     editor.commands.setTextSelection(editor.state.doc.content.size);
-    focusSoon(id);
+    focusesEditor.current = true;
   };
+  // Once the editor is drawn, since it can't take focus while hidden.
+  useLayoutEffect(() => {
+    if (view !== "editor" || !focusesEditor.current) return;
+    focusesEditor.current = false;
+    focusSoon(id);
+  }, [view, id]);
   const clear = () => {
     editor.commands.clearContent();
     setMarkdown("");

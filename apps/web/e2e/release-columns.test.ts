@@ -6,6 +6,7 @@
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { send } from "./test-requests.ts";
+import { openDetailsOf } from "./test-details.ts";
 
 test.use({ storageState: signedInAs("productManager") });
 
@@ -41,8 +42,7 @@ test("adds a column to Releases, and takes a value in it in a release's details"
   await expect(grid.getByRole("columnheader", { name })).toBeVisible();
 
   // And a release is given a value in it, in its details
-  await page.getByRole("gridcell", { name: "Lantern 3" }).first().hover();
-  await page.getByRole("button", { name: "Show details of Lantern 3" }).click();
+  await openDetailsOf(page, "Lantern 3");
   const panel = page.getByRole("region", { name: "Lantern 3" });
   await panel.getByRole("button", { name: `Change ${name}` }).click();
   const saved = page.waitForResponse("**/releases/*/values");
@@ -147,11 +147,7 @@ test("adds a column to Schedules, and takes a value in it in a schedule's detail
   await expect(grid.getByRole("columnheader", { name })).toBeVisible();
 
   // And a schedule is given a value in it, in its details
-  await page.getByRole("gridcell", { name: "Field Apps" }).first().hover();
-  await page
-    .getByRole("button", { name: "Show details of Field Apps" })
-    .first()
-    .click();
+  await openDetailsOf(page, "Field Apps");
   const panel = page.getByRole("region", { name: "Field Apps" });
   await panel.getByRole("button", { name: `Change ${name}` }).click();
   const saved = page.waitForResponse("**/release-streams/*/values");

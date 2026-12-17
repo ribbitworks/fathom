@@ -5,6 +5,7 @@
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
+import { openRowDetails } from "./test-details.ts";
 import {
   addedColumn,
   discardedAfterEach,
@@ -59,10 +60,7 @@ test("adds a Duration column in working days, refuses part of a unit, keeps a ba
   await expect(cell).toHaveText(/^2 wk\b/u);
 
   // And in the person's details its amount is beside its own unit, and takes another chosen there
-  await cell
-    .locator("xpath=ancestor::tr")
-    .getByRole("button", { name: /^Show details of / })
-    .click();
+  await openRowDetails(cell.locator("xpath=ancestor::tr"));
   await page.getByRole("button", { name: `Change ${name}` }).click();
   const amount = page.getByRole("textbox", { name, exact: true });
   await expect(amount).toHaveValue("10");

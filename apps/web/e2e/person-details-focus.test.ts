@@ -4,6 +4,7 @@
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
+import { openRowDetails } from "./test-details.ts";
 
 test.use({
   storageState: signedInAs("engineeringOperationsManager"),
@@ -15,19 +16,14 @@ const closeButton = "Close details";
 test("puts focus back on a person's name as their details close", async ({
   page,
 }) => {
-  // Given a person's details, opened from their row's details button
+  // Given a person's details, opened from their name
   await page.goto("/people");
   const row = page
     .getByRole("grid", { name: "People" })
     .getByRole("row")
     .nth(1);
-  await row.hover();
-  const show = row.getByRole("button", { name: /^Show details of / });
-  const name = String(await show.getAttribute("aria-label")).replace(
-    "Show details of ",
-    "",
-  );
-  await show.click();
+  const name = String(await row.locator("[data-names-details]").textContent());
+  await openRowDetails(row);
   const close = page.getByRole("button", { name: closeButton });
   await expect(close).toBeVisible();
 

@@ -5,6 +5,7 @@
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { changesSent } from "./test-requests.ts";
+import { openDetailsOf } from "./test-details.ts";
 
 test.use({ storageState: signedInAs("engineeringDirector") });
 
@@ -63,9 +64,7 @@ test("puts focus in Names when a schedule's cycles are changed without them, sav
   // Given the Engineering Director with Field Apps' cycles dialog open
   await page.goto("/releases");
   await page.getByRole("tab", { name: "Schedules" }).click();
-  await page
-    .getByRole("button", { name: "Show details of Field Apps" })
-    .click();
+  await openDetailsOf(page, "Field Apps");
   const changes = changesSent(page);
   await page.getByRole("button", { name: "Change Name pattern" }).click();
   const dialog = page.getByRole("dialog");

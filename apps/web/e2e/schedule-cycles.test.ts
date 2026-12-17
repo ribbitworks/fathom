@@ -5,6 +5,7 @@
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { settleChangesSince, unpublishedKeys } from "./test-requests.ts";
+import { openDetailsOf } from "./test-details.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
@@ -14,7 +15,7 @@ test("renames a schedule's cycles from one where their length changes", async ({
   // Given Platform, whose quarters become half years
   const noted = await unpublishedKeys(page);
   await page.goto("/releases?tab=schedules");
-  await page.getByRole("button", { name: "Show details of Platform" }).click();
+  await openDetailsOf(page, "Platform");
   const panel = page.getByRole("region", { name: "Platform" });
   const half = panel.getByRole("row", { name: /6 months/u }).first();
 

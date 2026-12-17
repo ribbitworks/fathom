@@ -21,10 +21,12 @@ import { useSteady } from "./steady.ts";
 export const secondClickWait = 250;
 
 // What a part of a cell opens, such as a feature named in a month, by the click on it, which the cell
-// then times as it does a click on a name.
-const opensPart = new WeakMap<Event, () => void>();
+// then times as it does a click on a name. It is told whether focus stays in the cell, as a tap's
+// doesn't.
+type OpensPart = (keepsFocus: boolean) => void;
+const opensPart = new WeakMap<Event, OpensPart>();
 
-export const opensFromCell = (event: ReactMouseEvent, open: () => void) => {
+export const opensFromCell = (event: ReactMouseEvent, open: OpensPart) => {
   opensPart.set(event.nativeEvent, open);
 };
 
@@ -130,7 +132,14 @@ export function useCellClicks<Rec extends GridRecord, Change, Request>(
     const { record } = row;
     if (record === undefined) return undefined;
     const part = opensPart.get(event.nativeEvent);
-    if (part !== undefined) return { once: part, waits: true };
+    if (part !== undefined) {
+      return {
+        once: () => {
+          part(!turns.byTouch());
+        },
+        waits: true,
+      };
+    }
     if (namesDetails(cell)) {
       return {
         once: () => {
