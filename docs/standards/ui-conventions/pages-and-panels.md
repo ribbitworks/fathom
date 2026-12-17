@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: 2026-12-17
+last_updated: "2026-12-17"
 ---
 
 # Pages and Panels
@@ -176,7 +176,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the pa
   - **Drawn by:** `FoldedNote` in `apps/web/src/folded-note.tsx`, on Mantine's `Spoiler`, its fade's height from the theme's `--fathom-note-fade` in `apps/web/src/theme.ts`; the button by `Row` in `apps/web/src/record-detail-row.tsx`.
   - **Example:** Jarrod Mante's Onboarding note on People.
 - **A record's discussion:** The last row under a record's Details is Discussion, for roles that read the record's discussion. Its value is how many messages it holds, deleted ones left out, such as 8 messages, semibold in the link colour while any are new, read aloud as 8 messages, 2 new; None when it holds none. A person's and a planned hire's carry the Personal class's mark before Discussion, as the panel's title does.
-  - **Opening:** Clicking anywhere on the row, or its button for opening beside, opens the discussion in its own panel stacked under the details, titled Discussion, with Maximize, as a note's panel is. Focus goes to its title, and closing it puts focus back on the row's button. Showing another record closes it.
+  - **Opening:** Clicking anywhere on the row, or its Open button from the keyboard, opens the discussion in its own panel stacked under the details, titled Discussion, with Maximize, as a note's panel is. Focus goes to its title, and closing it puts focus back on the row's button. Showing another record closes it.
   - **The messages:** Oldest first, opening scrolled to the newest, each with its author, semibold, its time dimmed and "edited" after a changed one, and its words as a note reads; a deleted message reads Message deleted, dimmed and in italics, in its place. Show earlier messages at the top reads the hundred before.
   - **Newest first:** The account menu's Messages, after Appearance, offers Oldest first, chosen until the account changes it, and Newest first, kept with the account for every discussion. Newest first, the panel opens at the top, Add message and its editor come first in the list, scrolling with the messages, rather than in the panel's foot, the editor's height as Among the messages sets out, and Show earlier messages follows the messages.
   - **Among the messages:** An editor written among the messages, editing a message or newest first, starts at two lines and grows to eight, then scrolls, so its buttons stay in view in a panel stacked under the details.

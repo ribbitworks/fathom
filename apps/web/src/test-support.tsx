@@ -263,8 +263,7 @@ export const detailRow = (
 export const detailValue = (
   label: string,
   container: HTMLElement = document.body,
-): string =>
-  wordsIn(detailRow(label, container).querySelector("dd") as HTMLElement);
+): string => detailRow(label, container).querySelector("dd")?.textContent ?? "";
 
 export const wholeText =
   (expected: string | RegExp) =>
@@ -555,15 +554,6 @@ export const findRowActions = async (name: string) =>
     await screen.findAllByRole("button", { name: `Actions for ${name}` }),
     name,
   );
-
-// What a details row says, less the word on the button that opens it from the keyboard.
-export function wordsIn(value: HTMLElement): string {
-  const read = value.cloneNode(true) as HTMLElement;
-  for (const button of read.querySelectorAll('button[aria-label^="Open "]')) {
-    button.remove();
-  }
-  return read.textContent;
-}
 
 // Opens a drop-down list, named by its label, within what holds it, and gives its options' words.
 export async function optionsIn(holder: HTMLElement, label: string) {

@@ -14,6 +14,7 @@ import {
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { DiscardDraftProvider } from "./discard-draft.tsx";
+import { noDrafts } from "./drafts.ts";
 import { RecordGrid } from "./record-grid.tsx";
 import type { RecordActions, RecordTable } from "./record-table.ts";
 import { type View, emptyView } from "./table-view.ts";
@@ -300,5 +301,57 @@ describe("a read-only table's own drafts", () => {
     expect(
       screen.queryAllByRole("button", { name: "Actions for Gadget g1" }),
     ).toEqual([]);
+  });
+});
+
+describe("the menu of a table only read", () => {
+  const menuItems = async () => {
+    await userEvent.click(rowActions("Gadget g1"));
+    return within(await screen.findByRole("menu"))
+      .getAllByRole("menuitem")
+      .map((item) => item.textContent);
+  };
+  // A draft of something else, which leaves the table's own nothing to decide.
+  const drafted = gadget("g1", {
+    draft: {
+      ...waiting,
+      state: "waiting",
+      action: "changed",
+      changed: ["code"],
+      live: { code: "OLD", values: {}, links: {} },
+    },
+  });
+  const nothingToDecide = { ...gadgetTable(), drafts: () => noDrafts() };
+
+  it("is not there where nothing can be decided and the table offers nothing else", () => {
+    renderGadgets({
+      gadgets: [drafted],
+      table: nothingToDecide,
+      canEdit: false,
+    });
+
+    expect(
+      screen.queryAllByRole("button", { name: "Actions for Gadget g1" }),
+    ).toEqual([]);
+  });
+
+  it("offers neither Approve nor Reject where nothing can be decided", async () => {
+    renderGadgets({
+      gadgets: [drafted],
+      table: { ...nothingToDecide, showDetails: noop },
+      canEdit: false,
+    });
+
+    expect(await menuItems()).toEqual([detailsItem]);
+  });
+
+  it("opens from the row's end where Copy link is all it offers", async () => {
+    renderGadgets({
+      gadgets: [gadget("g1")],
+      table: { ...gadgetTable(), addressOf: () => "/gadgets/g1" },
+      canEdit: false,
+    });
+
+    expect(await menuItems()).toEqual(["Copy link"]);
   });
 });

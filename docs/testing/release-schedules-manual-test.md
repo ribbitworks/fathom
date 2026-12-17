@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: 2026-12-17
+last_updated: "2026-12-17"
 ---
 
 # Manual Test: Schedules
@@ -160,7 +160,7 @@ Covered by [REL-39](releases-manual-test.md#rel-39-a-release-is-added-to-a-sched
 
 **Preconditions:** Run after REL-03. Signed in with this account. **Releases** page open from the left-hand menu, then the **Schedules** tab.
 
-- [ ] `1115` Select the **⋯** at the right of the first cell of the row for `Testing Schedule`, then **Approve draft…**.
+- [ ] `1115` Select the **⋯** at the end of the row for `Testing Schedule`, then **Approve draft…**.
   - **Expected:** A dialog titled "Approve 1 draft?" opens.
   - **Notes:**
 
@@ -174,7 +174,7 @@ Covered by [REL-39](releases-manual-test.md#rel-39-a-release-is-added-to-a-sched
   - **Expected:** The cycles of `Testing Schedule` have a yellow dot.
   - **Notes:**
 
-- [ ] `D308` Select the **⋯** at the right of the first cell of a cycle of `Testing Schedule`, then **Approve draft…**.
+- [ ] `D308` Select the **⋯** at the end of the row for a cycle of `Testing Schedule`, then **Approve draft…**.
   - **Expected:** A dialog asks whether to approve.
   - **Notes:**
 
@@ -252,14 +252,14 @@ Proved by automated tests in `apps/web/src/releases-page-schedule-details.test.t
 
 **Preconditions:** Run after REL-08. `Testing Schedule` open in the side panel.
 
-- [ ] `9ABF` Select the **⋯** at the right of the first cell of the row for `Testing Schedule`, then **Retire**.
+- [ ] `9ABF` Select the **⋯** at the end of the row for `Testing Schedule`, then **Retire**.
   - **Expected:**
     - A notification says "Drafted retiring Testing Schedule."
     - The side panel's heading shows a hollow violet dot, `Testing Schedule`, then the yellow **Retired** box.
     - In the table, `Testing Schedule` is still the first row, with a hollow violet dot in its slot and the yellow **Retired** box after its name.
   - **Notes:**
 
-- [ ] `F297` Select the **⋯** at the right of the first cell of the row for `Testing Schedule`, then **Discard private change**.
+- [ ] `F297` Select the **⋯** at the end of the row for `Testing Schedule`, then **Discard private change**.
   - **Expected:**
     - `Testing Schedule` has no dot and no **Retired** box.
   - **Notes:**
@@ -270,7 +270,7 @@ Proved by automated tests in `apps/web/src/releases-page-schedule-details.test.t
 
 **Preconditions:** Run after REL-10. Signed in with this account. **Releases** page open from the left-hand menu, then the **Schedules** tab, with 'Patches' selected in the table.
 
-- [ ] `13A5` Select the **⋯** at the right of the first cell of the row for 'Patches', then **Approve draft…**.
+- [ ] `13A5` Select the **⋯** at the end of the row for 'Patches', then **Approve draft…**.
   - **Expected:** A dialog titled "Approve 1 draft?" opens.
   - **Notes:**
 

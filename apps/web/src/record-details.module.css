@@ -103,10 +103,17 @@
   top: 0;
   right: 0;
   opacity: 0;
+  pointer-events: none;
 }
 
 .open:focus-visible {
   opacity: 1;
+  pointer-events: auto;
+}
+
+/* Drawn here, so the word isn't found in the page or read as part of the value. */
+.openWord::after {
+  content: "Open";
 }
 
 /* People's cell editors reach past their cell's text to meet its edges; here they reach the

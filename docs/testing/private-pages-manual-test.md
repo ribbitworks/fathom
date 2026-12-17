@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/mine-section.tsx", "apps/web/src/sidebar-group.tsx", "apps/web/src/new-page-dialog.tsx", "apps/web/src/private-page.tsx", "apps/web/src/private-table.ts", "apps/web/src/private-row-panel.tsx", "apps/web/src/private-row-actions.ts", "apps/web/src/private-columns.ts"]
 dependencies: ["docs/standards/testing.md", "docs/design/pages/mine.md", "docs/help/private-pages.md"]
-last_updated: 2026-12-17
+last_updated: "2026-12-17"
 ---
 
 # Manual Test: Private Pages

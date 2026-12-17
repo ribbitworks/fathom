@@ -47,6 +47,12 @@ function onPress(event: MouseEvent) {
   };
 }
 
+// Whether words are selected from within an element, as by dragging across them.
+export function selectsWordsIn(element: Element): boolean {
+  const words = document.getSelection();
+  return words?.isCollapsed === false && element.contains(words.anchorNode);
+}
+
 // Whether a cell has moved or been drawn again since it was pressed.
 function hasMoved({ element, left, top }: NonNullable<Pressed["cell"]>) {
   const now = element.getBoundingClientRect();
@@ -62,9 +68,7 @@ function onRelease(event: MouseEvent) {
   }
   const { element, place } = press.cell;
   if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > slack) {
-    const words = document.getSelection();
-    press.selects =
-      words?.isCollapsed === false && element.contains(words.anchorNode);
+    press.selects = selectsWordsIn(element);
     // Only for the click this release ends in.
     setTimeout(() => {
       press.selects = false;

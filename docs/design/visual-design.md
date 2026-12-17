@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/standards/ui-conventions.md"]
-last_updated: 2026-12-17
+last_updated: "2026-12-17"
 ---
 
 # Fathom: Visual Design

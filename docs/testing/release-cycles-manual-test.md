@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: 2026-12-17
+last_updated: "2026-12-17"
 ---
 
 # Manual Test: Cycles
@@ -55,7 +55,7 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
 
 **Preconditions:** Restore the Seed Data run, then signed in with this account. **Releases** page open from the left-hand menu, on the **Releases** tab.
 
-- [ ] `39A5` Select the **⋯** at the right of the first cell of the row for 'Harbor 2 LTS', then **Approve draft…**.
+- [ ] `39A5` Select the **⋯** at the end of the row for 'Harbor 2 LTS', then **Approve draft…**.
   - **Expected:** A dialog titled "Approve 1 draft?" opens.
   - **Notes:**
 
@@ -65,7 +65,7 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
     - 'Harbor 2 LTS' has no dot in the table.
   - **Notes:**
 
-- [ ] `68AF` Select the **⋯** at the right of the first cell of the row for 'Harbor 3', then **Approve draft…**.
+- [ ] `68AF` Select the **⋯** at the end of the row for 'Harbor 3', then **Approve draft…**.
   - **Expected:** A dialog titled "Approve 1 draft?" opens.
   - **Notes:**
 
@@ -73,7 +73,7 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
   - **Expected:** A notification says "Approved 1 draft."
   - **Notes:**
 
-- [ ] `4782` Select the **⋯** at the right of the first cell of the row for 'Harbor 4', then **Approve draft…**.
+- [ ] `4782` Select the **⋯** at the end of the row for 'Harbor 4', then **Approve draft…**.
   - **Expected:** A dialog titled "Approve 1 draft?" opens.
   - **Notes:**
 
@@ -136,7 +136,7 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
 
 **Preconditions:** Run after REL-23. Signed in with this account. **Releases** page open from the left-hand menu, then the **Cycles** tab, grouped by **Schedule** from **Group by** above the table.
 
-- [ ] `1913` Select the **⋯** at the right of the first cell of the row under 'Platform' for the cycle REL-23 changed, such as '27.1', then **Approve draft…**.
+- [ ] `1913` Select the **⋯** at the end of the row under 'Platform' for the cycle REL-23 changed, such as '27.1', then **Approve draft…**.
   - **Expected:**
     - A dialog titled "Approve 8 drafts?" opens.
     - It says "Also approves the drafts these depend on:", then lists seven drafts:
@@ -158,7 +158,7 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
 
 **Preconditions:** Run after REL-24. Signed in with this account. **Releases** page open from the left-hand menu, then the **Schedules** tab.
 
-- [ ] `B25E` Select the **⋯** at the right of the first cell of the row for 'Patches', then **Discard draft…**.
+- [ ] `B25E` Select the **⋯** at the end of the row for 'Patches', then **Discard draft…**.
   - **Expected:**
     - A dialog titled "Discard the draft of Patches?" opens.
     - It says "This can't be undone."

@@ -102,7 +102,7 @@ export const rowTexts = () =>
     .map(({ textContent }) => textContent);
 export const detailsOf = (name: string) => findNameCell(name);
 
-// Chooses an item from the menu of a release's row, from the ⋯ beside its name.
+// Chooses an item from the menu of a release's row, from the ⋯ at its end.
 export async function chooseRowAction(name: string, item: string) {
   const [more] = within(
     screen.getByRole("grid", { name: "Releases" }),

@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: 2026-12-17
+last_updated: "2026-12-17"
 ---
 
 # Entering and Saving Data
@@ -210,7 +210,7 @@ Part of [UI Conventions](../ui-conventions.md): fields, choices, entering data f
   - **On the Features Board:** A card's ⋯ shows only while the card is pointed at or has focus. It isn't a Tab stop, since Shift+F10 on the card opens the same menu.
   - **The Org chart's cards:** The Org chart's cards have none: their menu opens from a right-click, Shift+F10 or the menu key.
   - **Drawn by:** `MoreButton`, named through `actionsFor`, in `apps/web/src/row-controls.tsx`, and a card's through `CardMenu` in `apps/web/src/card-menu.tsx`.
-  - **Example:** On Lists, the ⋯ beside each list.
+  - **Example:** On Lists, the ⋯ at the end of each list's row.
 
 ## Submitting
 

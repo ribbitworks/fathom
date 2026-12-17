@@ -461,24 +461,18 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
     };
   };
   const ownDraftOf = (record: Rec) => menuDraftOf(record).draft;
-  // Whether the user's role approves the drafts a record's menu decides.
-  const approvesInMenu = (record: Rec) => {
-    const { selection } = menuDraftOf(record);
-    // A private draft selects nothing to decide, which no role is needed for.
-    return (
-      approves.length > 0 &&
-      selection !== undefined &&
-      mayDecide(approves, selection, decidedBy)
-    );
-  };
+  // Whether the user's role approves drafts selected. A private draft selects nothing to decide, which
+  // no role is needed for, so one that approves nothing is turned away first.
+  const approvesDrafts = (
+    selection: DraftSelection | undefined,
+  ): selection is DraftSelection =>
+    approves.length > 0 &&
+    selection !== undefined &&
+    mayDecide(approves, selection, decidedBy);
   // What a record's menu offers the user's role to approve or reject, if anything.
   const decidedInMenu = (record: Rec): DraftSelection | undefined => {
     const { selection, decidable: now } = menuDraftOf(record);
-    return now &&
-      selection !== undefined &&
-      mayDecide(approves, selection, decidedBy)
-      ? selection
-      : undefined;
+    return now && approvesDrafts(selection) ? selection : undefined;
   };
   // Beside a column whose draft changes what its cells show, the column as it is live, to compare,
   // as a record's live row is shown under their draft. A draft that changes only the column's
@@ -549,13 +543,16 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
       draft.action === "deleted" ? recordTableClasses.removedColumn : "",
     ].join(" ");
   };
-  // The actions column, for those who may edit records or approve drafts.
+  const copiesLinks =
+    table.keyOf !== undefined || table.addressOf !== undefined;
+  // The actions column, where a row can have a menu.
   const withActions =
     (canEdit && rowActions) ||
     canEditDrafts ||
     approves.length > 0 ||
     table.menuItems !== undefined ||
     table.showDetails !== undefined ||
+    copiesLinks ||
     offersTimeline;
   // Whether the user may change a record, as they may the table's others, unless it is one they
   // may only view.
@@ -566,7 +563,8 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
   const hasMenu = (record: Rec) =>
     !isPending(record) &&
     ((rowActions && mayChange(record)) ||
-      (record.draft !== undefined && approvesInMenu(record)) ||
+      (record.draft !== undefined &&
+        approvesDrafts(menuDraftOf(record).selection)) ||
       decidesOwnDraft(record) ||
       ownItemsOf(record).length > 0);
   // On a table whose records are changed elsewhere, whether the user may discard or resubmit a
@@ -599,7 +597,7 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
             {table.showsAs ?? "Show details"}
           </Menu.Item>
         ),
-      (table.keyOf !== undefined || table.addressOf !== undefined) && (
+      copiesLinks && (
         <CopyLinkItem
           key="copy-link"
           record={table.keyOf?.(record)}
