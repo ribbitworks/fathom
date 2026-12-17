@@ -163,7 +163,9 @@ export function AllocationLines({
   outside?: OutsideWords | undefined;
   // Opens a line's allocation's details, for those who allocate, given how to put focus back on the
   // cell; a Live row's lines open nothing.
-  onOpen?: ((workId: string, focusBack: () => void) => void) | undefined;
+  onOpen?:
+    | ((workId: string, focusBack: () => void, keepsFocus: boolean) => void)
+    | undefined;
   lines: readonly AllocationLine[];
   month: string;
   currentMonth: string;
@@ -224,8 +226,8 @@ export function AllocationLines({
           const nameNode = opens ? (
             <button
               type="button"
-              // Reached from the row's menu by keyboard; a click on it opens it, by its cell. It holds
-              // the draft's mark too, so the name and its mark stay on one line.
+              // Reached from the row's menu by keyboard; a click on it opens it, by its cell. It
+              // holds the draft's mark too, so the name and its mark stay on one line.
               tabIndex={-1}
               className={[plainButtonClass, styles.opens, partLineClass].join(
                 " ",
@@ -233,10 +235,16 @@ export function AllocationLines({
               aria-label={`Show details of ${name}`}
               onClick={(event) => {
                 const cell = event.currentTarget.closest("td");
-                opensFromCell(event, () => {
-                  onOpen(key, () => {
-                    cell?.focus();
-                  });
+                // The arrows move from the cell.
+                cell?.focus();
+                opensFromCell(event, (keepsFocus) => {
+                  onOpen(
+                    key,
+                    () => {
+                      cell?.focus();
+                    },
+                    keepsFocus,
+                  );
                 });
               }}
             >
@@ -405,7 +413,12 @@ export function allocationMonthsTable({
 }: {
   // Opens an allocation's details from a click on its line, for those who allocate.
   onLine?:
-    | ((row: AllocationRow, workId: string, focusBack: () => void) => void)
+    | ((
+        row: AllocationRow,
+        workId: string,
+        focusBack: () => void,
+        keepsFocus: boolean,
+      ) => void)
     | undefined;
   teamMonths: TeamMonths;
   works: readonly AllocatedWork[];
@@ -445,8 +458,8 @@ export function allocationMonthsTable({
           <AllocationLines
             onOpen={
               onLine &&
-              ((workId, focusBack) => {
-                onLine(row, workId, focusBack);
+              ((workId, focusBack, keepsFocus) => {
+                onLine(row, workId, focusBack, keepsFocus);
               })
             }
             lines={row.allocated.get(month) ?? []}

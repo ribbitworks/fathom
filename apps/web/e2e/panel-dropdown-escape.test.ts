@@ -6,6 +6,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
+import { openRowDetails } from "./test-details.ts";
 
 // With less motion a closing panel goes at once, rather than sliding away.
 test.use({ storageState: signedInAs("featureLead"), reducedMotion: "reduce" });
@@ -14,8 +15,7 @@ test.use({ storageState: signedInAs("featureLead"), reducedMotion: "reduce" });
 async function firstFeatureDetails(page: Page): Promise<Locator> {
   await page.goto("/features");
   const firstRow = page.locator("[role=grid] tbody tr").first();
-  await firstRow.hover();
-  await firstRow.getByRole("button", { name: /^Show details of / }).click();
+  await openRowDetails(firstRow);
   const panel = page.getByRole("region", { name: /./ }).filter({
     has: page.getByRole("button", { name: "Close details" }),
   });

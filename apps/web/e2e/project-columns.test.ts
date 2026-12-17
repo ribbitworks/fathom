@@ -12,6 +12,7 @@ import {
   settleChangesSince,
   unpublishedKeys,
 } from "./test-requests.ts";
+import { openDetailsOf } from "./test-details.ts";
 
 test.use({ storageState: signedInAs("productManager") });
 
@@ -52,10 +53,7 @@ async function newMilestoneWithCost(page: Page) {
   const name = `Fictional Cost ${String(Date.now())}`;
   await addNumberColumn(page, name);
   await openTab(page, "Projects");
-  await page.getByRole("row", { name: /^Crane Control/u }).hover();
-  await page
-    .getByRole("button", { name: "Show details of Crane Control" })
-    .click();
+  await openDetailsOf(page, "Crane Control");
   await page.getByRole("button", { name: "Add milestone" }).click();
   return { name, dialog: page.getByRole("dialog", { name: "New milestone" }) };
 }

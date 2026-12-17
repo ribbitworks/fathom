@@ -5,6 +5,7 @@
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
+import { openDetailsOf } from "./test-details.ts";
 
 test.use({ storageState: signedInAs("productManager") });
 
@@ -23,10 +24,7 @@ test("types an Effort over the features' total, then clears it back to the total
   );
 
   // And in its details
-  await row.hover();
-  await page
-    .getByRole("button", { name: "Show details of Ore Sorting Study" })
-    .click();
+  await openDetailsOf(page, "Ore Sorting Study");
   const panel = page.getByRole("region", { name: "Ore Sorting Study" });
   const effort = panel
     .getByRole("term")

@@ -9,6 +9,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { changesSent } from "./test-requests.ts";
+import { openDetailsOf } from "./test-details.ts";
 
 test.use({ storageState: signedInAs("productManager") });
 
@@ -93,10 +94,7 @@ test("offers a Start cycle only from the Target cycle's schedule, up to the Targ
   await page.keyboard.press("Escape");
 
   // And its details offer the same
-  await rowOf(page, "Report Builder").hover();
-  await page
-    .getByRole("button", { name: "Show details of Report Builder" })
-    .click();
+  await openDetailsOf(page, "Report Builder");
   const details = page.getByRole("region", { name: "Report Builder" });
   await details.getByRole("button", { name: "Change Start cycle" }).click();
   await expect(page.getByRole("listbox")).toBeVisible();
@@ -160,10 +158,7 @@ test("says a filled-in Start cycle comes from the Target cycle, in its tip, its 
   await expect(page.getByRole("tooltip")).toHaveText(source);
 
   // And so do its details
-  await rowOf(page, "Scheduler API").hover();
-  await page
-    .getByRole("button", { name: "Show details of Scheduler API" })
-    .click();
+  await openDetailsOf(page, "Scheduler API");
   const details = page.getByRole("region", { name: "Scheduler API" });
   const row = details
     .getByRole("term")

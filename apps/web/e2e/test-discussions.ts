@@ -3,6 +3,7 @@
 // Opening a feature's discussion beside its details, for the UI tests of discussions.
 
 import type { Locator, Page } from "@playwright/test";
+import { openDetailsOf } from "./test-details.ts";
 
 // The discussion of a feature on Features, opened beside its details.
 export async function openFeatureDiscussion(
@@ -10,10 +11,7 @@ export async function openFeatureDiscussion(
   feature: string,
 ): Promise<Locator> {
   await page.goto("/features");
-  await page.getByRole("row", { name: feature }).first().hover();
-  await page
-    .getByRole("button", { name: `Show details of ${feature}` })
-    .click();
+  await openDetailsOf(page, feature);
   await page.getByRole("button", { name: "Open Discussion" }).click();
   return page.getByRole("region", { name: "Discussion" });
 }

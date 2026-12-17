@@ -5,19 +5,14 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
+import { openDetailsOf } from "./test-details.ts";
 
 test.use({ storageState: signedInAs("featureLead"), reducedMotion: "reduce" });
 
 // A feature's details, beside Features, with the pencils of Priority and Status.
 async function auditExport(page: Page) {
   await page.goto("/features");
-  await page
-    .getByRole("row", { name: /Audit Export/ })
-    .first()
-    .hover();
-  await page
-    .getByRole("button", { name: "Show details of Audit Export" })
-    .click();
+  await openDetailsOf(page, "Audit Export");
   const panel = page.getByRole("region", { name: "Audit Export" });
   return {
     panel,

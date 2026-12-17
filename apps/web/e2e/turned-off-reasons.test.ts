@@ -6,6 +6,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
+import { openDetailsOf } from "./test-details.ts";
 import { changesSent } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("fathomAdministrator") });
@@ -13,9 +14,7 @@ test.use({ storageState: signedInAs("fathomAdministrator") });
 const why = "No other account can manage accounts.";
 
 async function openAccount(page: Page, name: string) {
-  await page
-    .getByRole("button", { name: `Show details of ${name}`, exact: true })
-    .click();
+  await openDetailsOf(page, name);
   return page.getByRole("region", { name, exact: true });
 }
 

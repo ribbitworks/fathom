@@ -20,6 +20,7 @@ import {
 } from "./test-columns.ts";
 import { openNewPage, removedAfterEach } from "./test-private-pages.ts";
 import { projectDetails } from "./test-projects.ts";
+import { clickTwice, openDetailsOf } from "./test-details.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
@@ -73,11 +74,8 @@ async function samuelsFiles(page: Page): Promise<{
   label: string;
   panel: Locator;
 }> {
-  const { label, cell } = await samuelsCell(page);
-  await cell.hover();
-  await page
-    .getByRole("button", { name: "Show details of Samuel Richter" })
-    .click();
+  const { label } = await samuelsCell(page);
+  await openDetailsOf(page, "Samuel Richter");
   return { label, panel: page.getByRole("region", { name: "Samuel Richter" }) };
 }
 
@@ -118,6 +116,32 @@ test("keeps two files added in a person's details after a reload, and downloads 
   const download = await downloading;
   expect(download.suggestedFilename()).toBe(survey.name);
   expect(await readFile(await download.path())).toEqual(survey.buffer);
+});
+
+test("shows a person's files from one click on their Files cell, and goes to Add files from two", async ({
+  page,
+}) => {
+  // Given a person with a file, their details closed
+  const { label, cell } = await samuelsCell(page);
+  await openDetailsOf(page, "Samuel Richter");
+  const panel = page.getByRole("region", { name: "Samuel Richter" });
+  await panel.getByLabel(`Add files to ${label}`).setInputFiles([survey]);
+  await expect(cell).toContainText(survey.name);
+  await panel.getByRole("button", { name: "Close details" }).click();
+  await expect(panel).toHaveCount(0);
+
+  // When the cell is clicked, Then their details show the file, with focus still on the cell
+  await cell.click();
+  await expect(
+    panel.getByRole("button", { name: survey.name, exact: true }),
+  ).toBeInViewport();
+  await expect(cell).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+
+  // When it's clicked twice, Then focus is on Add files
+  await clickTwice(page, cell, 100);
+  await expect(panel.getByRole("button", { name: "Add files" })).toBeFocused();
 });
 
 test("adds none of the files chosen when one is too large, saying why", async ({
@@ -200,10 +224,7 @@ test("brings back a removed row on a private page with its file, through Cmd+Z",
   await page.keyboard.type("North site");
   await page.keyboard.press("Enter");
   expect((await added).ok()).toBe(true);
-  await grid.getByText("North site").hover();
-  await page
-    .getByRole("button", { name: "Show details of North site" })
-    .click();
+  await openDetailsOf(page, "North site");
   const panel = page.getByRole("region", { name: "North site" });
   await panel.getByLabel("Add files to Papers").setInputFiles([survey]);
   await expect(

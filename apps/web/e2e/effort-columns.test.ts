@@ -14,6 +14,7 @@ import {
 } from "./test-columns.ts";
 import { openNewPage, removedAfterEach } from "./test-private-pages.ts";
 import { send } from "./test-requests.ts";
+import { openDetailsOf } from "./test-details.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
@@ -80,10 +81,7 @@ test("shows an amount in a person's details in the unit People shows, and saves 
   await showIn(page, name, personDays);
 
   // When their details are opened, the amount is in person-days, with its hours
-  await cell.hover();
-  await page
-    .getByRole("button", { name: "Show details of Samuel Richter" })
-    .click();
+  await openDetailsOf(page, "Samuel Richter");
   const details = page.getByRole("region", { name: "Samuel Richter" });
   await expect(
     details.getByText("2.5 person-days (20 hours)", { exact: true }),

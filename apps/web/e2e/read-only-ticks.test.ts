@@ -6,6 +6,7 @@
 import type { Locator } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
+import { openRowDetails } from "./test-details.ts";
 
 // Every tick box and label in the part of the page given keeps the arrow when pointed at.
 async function expectArrowOver(part: Locator) {
@@ -26,10 +27,7 @@ test.describe("as the Administrator", () => {
     const row = page.locator("[role=grid] tbody tr").filter({
       hasText: "Engineering Director",
     });
-    await row.hover();
-    await row
-      .getByRole("button", { name: "Show details of Engineering Director" })
-      .click();
+    await openRowDetails(row);
     const grants = page.getByRole("region", { name: "Engineering Director" });
     const tick = grants.getByRole("checkbox").first();
     await expect(tick).toBeVisible();

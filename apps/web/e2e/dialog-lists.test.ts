@@ -4,6 +4,7 @@
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
+import { openDetailsOf } from "./test-details.ts";
 
 test.use({ storageState: signedInAs("productManager") });
 
@@ -13,7 +14,7 @@ test("opens a release's cycles with no list open, so Last cycle opens its own", 
   // Given Harbor 3's details
   await page.goto("/releases");
   await page.getByRole("tab", { name: "Releases" }).click();
-  await page.getByRole("button", { name: "Show details of Harbor 3" }).click();
+  await openDetailsOf(page, "Harbor 3");
 
   // When its cycles are opened for changing
   await page.getByRole("button", { name: "Change Cycles" }).click();

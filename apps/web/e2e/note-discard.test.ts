@@ -20,7 +20,7 @@ test.describe("a feature's note", () => {
       .fill("Report Builder");
     const changes = changesSent(page);
     const cell = page.locator('[id^="cell-"][id$="-note"]').first();
-    await cell.click();
+    await cell.dblclick();
     const panel = page.getByRole("region", { name: "Notes" });
     const editor = panel.getByRole("textbox", { name: "Note" });
     await editor.fill("Fictional words");

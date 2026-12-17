@@ -5,6 +5,7 @@
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
+import { openRowDetails } from "./test-details.ts";
 
 test.use({ storageState: signedInAs("engineeringDirector") });
 
@@ -101,8 +102,7 @@ test("marks the day shown on a person's timeline with one bar", async ({
     .getByRole("textbox", { name: "Search people" })
     .fill("Samuel Richter");
   const row = page.locator("[role=grid] tbody tr").first();
-  await row.hover();
-  await row.getByRole("button", { name: /^Show details of / }).click();
+  await openRowDetails(row);
   await page.getByRole("button", { name: "Show timeline" }).click();
   const timeline = page
     .getByRole("region", { name: "Timeline" })

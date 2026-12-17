@@ -7,6 +7,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
+import { nameCell } from "./test-details.ts";
 import { draftKey } from "@fathom/shared";
 import {
   send,
@@ -46,18 +47,6 @@ test.afterEach(async ({ page }) => {
 
 function grid(page: Page) {
   return page.getByRole("grid", { name: "People" });
-}
-
-// A person's Name cell, which its row's controls name.
-function nameCell(page: Page, name: string) {
-  return grid(page)
-    .getByRole("gridcell")
-    .filter({
-      has: page.getByRole("button", {
-        name: `Show details of ${name}`,
-        exact: true,
-      }),
-    });
 }
 
 async function openRowMenu(page: Page, name: string) {

@@ -25,6 +25,8 @@ const rounds = 10;
 const account = "superuser@fathom.test";
 const rowIndex = 3;
 const firstPaint = "first paint";
+// How long a click on a name waits for a second one, in milliseconds, as grid-clicks.ts sets it.
+const nameWait = 250;
 
 const pages = [
   {
@@ -71,8 +73,21 @@ const shownByPath = Object.fromEntries(
 // Times from the press or key that starts an action until what it shows is in the page and laid out,
 // all in the page, so the time taken to drive it isn't counted. It doesn't wait for a frame, which
 // would round every time to 16 ms.
-function installTimer(shownAt) {
+function installTimer({ shownAt, nameWait }) {
   let startedAt;
+  // A name's wait is meant, so what its click opens is timed from the wait's end.
+  const { setTimeout } = window;
+  window.setTimeout = (act, after, ...given) =>
+    setTimeout(
+      after === nameWait && typeof act === "function"
+        ? () => {
+            if (startedAt !== undefined) startedAt = performance.now();
+            act(...given);
+          }
+        : act,
+      after,
+      ...given,
+    );
   for (const event of ["pointerdown", "keydown"])
     document.addEventListener(
       event,
@@ -341,7 +356,12 @@ async function timePage(page, timed) {
   await page.locator("[role=menu]").waitFor({ state: "detached" });
 
   await row.hover();
-  const details = row.getByRole("button", { name: /^Show details of / });
+  // A base from before a name opened its details has a button for it, as a month's features are.
+  const name = row.locator("[data-names-details]");
+  const details =
+    (await name.count()) > 0
+      ? name
+      : row.getByRole("button", { name: /^Show details of / });
   times["opening details"] = await timeUntil(
     page,
     "[aria-label='Close details']",
@@ -362,7 +382,7 @@ async function timePage(page, timed) {
     Object.assign(
       times,
       await timePanel(page, "a note", "Close note", () =>
-        row.locator("[role=gridcell][id$='-note']").click(),
+        row.locator("[role=gridcell][id$='-note']").press("Enter"),
       ),
     );
 
@@ -385,7 +405,10 @@ async function open(browser, baseURL, passwordFile) {
   });
   const password = readFileSync(passwordFile, "utf8").trim();
   await signIn(context.request, baseURL, account, password);
-  await context.addInitScript(installTimer, shownByPath);
+  await context.addInitScript(installTimer, {
+    shownAt: shownByPath,
+    nameWait,
+  });
   return context.newPage();
 }
 
