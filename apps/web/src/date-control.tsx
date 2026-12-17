@@ -15,6 +15,7 @@ import { composingWord } from "./composing.ts";
 import { DayInput } from "./day-input.tsx";
 import { focusSoon } from "./focus.ts";
 import { formatMonth } from "./day-formats.ts";
+import { Icon } from "./icons.tsx";
 import { today } from "./today.ts";
 import { TodayButton } from "./timeline-strip.tsx";
 import classes from "./date-control.module.css";
@@ -159,7 +160,7 @@ export function DateControl({
               stepTo(fromNow - 1);
             }}
           >
-            ‹
+            <Icon name="chevronLeft" />
           </ActionIcon>
           <Slider
             ref={sliderRef}
@@ -193,7 +194,7 @@ export function DateControl({
               stepTo(fromNow + 1);
             }}
           >
-            ›
+            <Icon name="chevron" />
           </ActionIcon>
           <TodayButton
             onClick={() => {

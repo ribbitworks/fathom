@@ -69,11 +69,7 @@ describe("a table of another kind of record", () => {
       within(menu)
         .getAllByRole("menuitem")
         .map((item) => item.textContent),
-    ).toEqual([
-      "Name ↑ascending, remove sort",
-      "Unfrozen, reset",
-      "Clear view",
-    ]);
+    ).toEqual(["Name ascending, remove sort", "Unfrozen, reset", "Clear view"]);
     await userEvent.click(
       within(menu).getByRole("menuitem", { name: "Unfrozen, reset" }),
     );

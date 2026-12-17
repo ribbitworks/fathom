@@ -42,3 +42,14 @@ SPDX-License-Identifier = "Apache-2.0"
 path = "CODE_OF_CONDUCT.md"
 SPDX-FileCopyrightText = "Contributor Covenant contributors"
 SPDX-License-Identifier = "CC-BY-4.0"
+
+# Fathom's own code, with drawings copied from Lucide, some of which Lucide derived from Feather.
+[[annotations]]
+path = "apps/web/src/icons.tsx"
+precedence = "aggregate"
+SPDX-FileCopyrightText = [
+  "2026 Jared La Rue",
+  "2026 Lucide Icons and Contributors",
+  "2013-present Cole Bemis",
+]
+SPDX-License-Identifier = "ISC AND MIT"

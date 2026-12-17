@@ -1,2 +1,8 @@
 Fathom
 Copyright 2026 Jared La Rue
+
+The icons in apps/web/src/icons.tsx are copied from Lucide 1.93.0 (https://lucide.dev).
+Copyright (c) 2026 Lucide Icons and Contributors, under the ISC License in LICENSES/ISC.txt.
+Those Lucide derived from Feather are Copyright (c) 2013-present Cole Bemis, under the MIT License
+in LICENSES/MIT.txt: at, rail, close, maximize, restore, link, aboutHelp, more, plus, minus,
+chevronLeft, chevron, export, check, pending, search, ascending, descending, freeze and lock.

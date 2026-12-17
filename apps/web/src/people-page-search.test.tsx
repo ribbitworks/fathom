@@ -251,8 +251,8 @@ describe("searching and sorting", () => {
     await choose("Site", "Freeze to here");
     expect(await viewsMenuLayout()).toEqual([
       "Sort",
-      "Site ↓descending, remove sort",
-      "Name ↓descending, remove sort",
+      "Site descending, remove sort",
+      "Name descending, remove sort",
       "—",
       "Frozen to Site, reset",
       "—",
