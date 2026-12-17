@@ -424,8 +424,9 @@ Run the test cases in order, in about 60 minutes, straight after [Feature Colour
 - [ ] `2F3A` Select **Today** in the date row.
   - **Expected:**
     - The **Date** box shows today.
-    - The **Reports to** cell of `Emil Stone` reads `Ada Quill` alone, with a hollow violet dot before it.
-    - A Live row under it reads `Ada Quill`, with nothing after it.
+    - The **Reports to** cell of `Emil Stone` reads `Ada Quill`, with no dot.
+    - The **Next change** cell in the same row reads the day three months from now, with a hollow violet dot before it.
+    - In the Live row under it, **Next change** is empty after a green dot.
   - **Notes:**
 
 - [ ] `5900` Run Submit.
@@ -480,7 +481,7 @@ Run the test cases in order, in about 60 minutes, straight after [Feature Colour
   - **Notes:**
 
 - [ ] `8F8F` Open the Views menu, and select **Show departed (0)**.
-  - **Expected:** The item is ticked, and the menu stays open.
+  - **Expected:** The item, which was ticked, is gone, and the menu stays open.
   - **Notes:**
 
 - [ ] `DB7F` Press Esc.

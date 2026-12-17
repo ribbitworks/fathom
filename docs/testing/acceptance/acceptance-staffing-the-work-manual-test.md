@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-feature-teams-manual-test.md", "docs/help/working-as-a-feature-lead.md", "docs/help/working-as-an-engineering-manager.md", "docs/help/working-as-an-engineering-director.md", "docs/product/roles.md"]
-last_updated: "2026-12-15"
+last_updated: "2026-12-17"
 ---
 
 # Manual Test: Acceptance, Staffing the Work
@@ -205,9 +205,9 @@ Covered by [STAFF-09](#staff-09-someone-not-allocated-is-allocated-from-a-month)
 
 **Account:** Engineering Manager, `ada.quill@fathom.test`, the same as STAFF-07.
 
-**Preconditions:** STAFF-07 done. **Features** page open.
+**Preconditions:** STAFF-07 done. **Drafts** page open.
 
-- [ ] `B8D2` On the **Features** page, read the **Staffed** column.
+- [ ] `B8D2` Select the **Features** page in the left-hand menu, then read the **Staffed** column.
   - **Expected:** **Staffed** reads "No" for `Fictional Tide Tables` and `Fictional Gauge Alerts`, and is empty for `Fictional Lamp Schedule`.
   - **Notes:**
 
