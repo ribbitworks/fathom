@@ -197,13 +197,13 @@ export function useCellClicks<Rec extends GridRecord, Change, Request>(
     ) {
       return;
     }
-    const tapsName = turns.byTouch() && shown.waits;
+    const tapped = turns.byTouch();
     turns.clicked({
       once: shown.once,
-      after:
-        shown.waits && !turns.byTouch() && editable(cell) ? secondClickWait : 0,
+      after: shown.waits && !tapped && editable(cell) ? secondClickWait : 0,
       twice: () => {
-        if (!tapsName) editAt(rowKey(row), column.key);
+        // A name is changed in its details from a touch screen.
+        if (!tapped || !shown.waits) editAt(rowKey(row), column.key);
       },
     });
   };

@@ -583,24 +583,15 @@ describe("a row's details button", () => {
   // Gadgets g1 and g2 in a table that shows their details, with g1's open beside it.
   function renderWithOpen(closeSelected?: (id: string) => void) {
     const showDetails = vi.fn();
-    render(
-      <MantineProvider theme={testTheme}>
-        <RecordGrid
-          records={[gadget("g1"), gadget("g2")]}
-          table={{ ...gadgetTable(), showDetails }}
-          fields={[]}
-          order={[]}
-          lists={[]}
-          canEdit={false}
-          canEditColumns={false}
-          view={emptyView}
-          onView={noop}
-          actions={actions()}
-          selected="g1"
-          closeSelected={closeSelected}
-        />
-      </MantineProvider>,
-    );
+    renderGadgets({
+      gadgets: [gadget("g1"), gadget("g2")],
+      table: { ...gadgetTable(), showDetails },
+      fields: [],
+      lists: [],
+      canEdit: false,
+      selected: "g1",
+      closeSelected,
+    });
     return showDetails;
   }
   const detailsButton = (id: string) =>

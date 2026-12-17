@@ -201,7 +201,6 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
     | "given"
     | "withDrafts"
     | "onView"
-    | "body"
     | "timeline"
   >,
 ) {
@@ -219,7 +218,6 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
     given,
     withDrafts,
     onView,
-    body,
     timeline,
   } = grid;
   // An address may ask for drafts of a table that has none.
@@ -588,9 +586,7 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
         !isPending(record) && (
           <Menu.Item
             key="details"
-            rightSection={
-              body === undefined ? <kbd>{shortcuts.details}</kbd> : undefined
-            }
+            rightSection={<kbd>{shortcuts.details}</kbd>}
             onClick={() => {
               table.showDetails?.(record);
             }}

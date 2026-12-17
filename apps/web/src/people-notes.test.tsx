@@ -229,6 +229,55 @@ describe("a Note column", () => {
     ).toBeDefined();
   });
 
+  it("turns the note one click opened to its editor on a second, ready to type at its end", async () => {
+    await openPeople();
+    const note = cell("p1");
+
+    await userEvent.dblClick(note);
+
+    const writer = await within(await panel()).findByRole("textbox", {
+      name: "Note",
+    });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(writer);
+    });
+  });
+
+  it("leaves a note in Markdown as it is when its cell is clicked twice", async () => {
+    await openPeople();
+    await userEvent.click(cell("p1"));
+    await userEvent.click(within(await panel()).getByText("Markdown"));
+
+    await userEvent.dblClick(cell("p1"));
+
+    expect(
+      within(await panel()).getByRole("textbox", { name: "Markdown" }),
+    ).toBeDefined();
+  });
+
+  it("opens an empty note to write on a second click, and leaves it open on Esc in another cell", async () => {
+    await openPeople();
+
+    await userEvent.dblClick(cell("p2"));
+    await within(await panel()).findByRole("textbox", { name: "Note" });
+    fireEvent.keyDown(cell("p1"), { key: "Escape" });
+
+    expect(await panel()).toBeDefined();
+  });
+
+  it("keeps focus in a note's cell as one click opens it, and closes it with Esc there", async () => {
+    await openPeople();
+    const note = cell("p1");
+
+    await userEvent.click(note);
+    await panel();
+    expect(document.activeElement).toBe(note);
+    await userEvent.keyboard("{Escape}");
+
+    expect(screen.queryByRole("region", { name: "Background" })).toBeNull();
+    expect(document.activeElement).toBe(note);
+  });
+
   it("shows above the Metrics panel while both are open, and lets the table be used while the note is only read", async () => {
     await openPeople();
     await userEvent.click(screen.getByRole("button", { name: "Metrics" }));

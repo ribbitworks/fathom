@@ -221,6 +221,17 @@ describe("a person's Files cell", () => {
     await addFilesIn(await panel());
   });
 
+  it("shows the person's files from one click, with focus still on the cell", async () => {
+    const { cell } = await focusedCell();
+
+    await userEvent.click(cell);
+
+    expect(
+      await within(await panel()).findByRole("button", { name: survey.name }),
+    ).toBeDefined();
+    expect(document.activeElement).toBe(cell);
+  });
+
   it("opens the person's details at Add files from its pencil", async () => {
     const { cell } = await focusedCell();
     await userEvent.hover(cell);

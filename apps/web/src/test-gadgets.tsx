@@ -138,22 +138,7 @@ export const actions = (
   more: Partial<RecordActions<Gadget, GadgetChange, GadgetChange>> = {},
 ): RecordActions<Gadget, GadgetChange, GadgetChange> => noopActions(more);
 
-export function renderGadgets({
-  gadgets,
-  table = gadgetTable(),
-  given = actions(),
-  view = emptyView,
-  onView = noop,
-  approves = [],
-  canEditColumns = false,
-  fields = [colour],
-  order = [],
-  ticks,
-  lists = [colours],
-  withDrafts = true,
-  canEdit = true,
-  hiddenRows,
-}: {
+interface GadgetGrid {
   gadgets: Gadget[];
   fields?: Field[];
   lists?: List[];
@@ -168,8 +153,30 @@ export function renderGadgets({
   withDrafts?: boolean;
   canEdit?: boolean;
   hiddenRows?: number;
-}): RenderResult {
-  return render(
+  selected?: string | undefined;
+  closeSelected?: ((id: string) => void) | undefined;
+}
+
+// The shared table drawn with gadgets.
+export function gadgetGrid({
+  gadgets,
+  table = gadgetTable(),
+  given = actions(),
+  view = emptyView,
+  onView = noop,
+  approves = [],
+  canEditColumns = false,
+  fields = [colour],
+  order = [],
+  ticks,
+  lists = [colours],
+  withDrafts = true,
+  canEdit = true,
+  hiddenRows,
+  selected,
+  closeSelected,
+}: GadgetGrid) {
+  return (
     <MantineProvider theme={testTheme}>
       <RecordGrid
         records={gadgets}
@@ -186,10 +193,15 @@ export function renderGadgets({
         ticks={ticks}
         withDrafts={withDrafts}
         hiddenRows={hiddenRows}
+        selected={selected}
+        closeSelected={closeSelected}
       />
-    </MantineProvider>,
+    </MantineProvider>
   );
 }
+
+export const renderGadgets = (given: GadgetGrid): RenderResult =>
+  render(gadgetGrid(given));
 
 export const nameThen = (...next: Column<Gadget, GadgetChange>[]) => ({
   ...gadgetTable(),
