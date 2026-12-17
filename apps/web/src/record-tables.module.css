@@ -24,6 +24,14 @@
   );
 }
 
+/* Rounded here, since Safari draws the frozen cells a pixel high in a rounded scrolling box; on screen
+   only, since clipping cuts a printed table to one page. */
+@media screen {
+  .tableScrollPanel {
+    overflow: clip;
+  }
+}
+
 /* The last row's outer cells are rounded as the panel's corners are, so a focused cell's ring there
    follows the corner rather than being cut off by it. Before an empty column, the last column's cell
    is at the corner only where that column has no room: another takes it, or the table scrolls. */
@@ -49,8 +57,6 @@
   overflow: auto;
   scroll-padding-top: var(--fathom-table-head-height);
   scroll-padding-inline-end: var(--fathom-scroll-fade-width);
-  /* Rounded like its panel, so the header row does not cover the panel's corners. */
-  border-radius: inherit;
 }
 
 /* A table of records, such as People, edited like a spreadsheet: dense, each cell on one line, with the selected cell
