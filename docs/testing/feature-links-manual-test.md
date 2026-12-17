@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/features.md"]
-last_updated: "2026-12-13"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Feature Links
@@ -110,7 +110,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - 'Bulk Import' has no dot before its name.
   - **Notes:**
 
-- [ ] `7B3E` Point at 'Bulk Import' and select the details button at the right of its **Name** cell.
+- [ ] `7B3E` Select the name of 'Bulk Import'.
   - **Expected:** In the side panel, the **Projects** row names 'Internal Tools', with a hollow violet dot before it.
   - **Notes:**
 

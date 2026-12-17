@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/standards/ui-conventions/pages-and-panels.md"]
-last_updated: "2026-12-15"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Discussions
@@ -40,7 +40,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Restore t
 
 ## Terms
 
-[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as the side panel, the Discussion row, the Discussion panel, the open button and the class mark. This test adds:
+[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as the side panel, the Discussion row, the Discussion panel and the class mark. This test adds:
 
 - **Maximize button:** the icon button just before the **×** at the top right of the Discussion panel, which makes the panel take the whole height. While it does, the same button restores the panel's height.
 

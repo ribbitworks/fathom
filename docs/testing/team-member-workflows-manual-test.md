@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-team-member.md", "docs/product/roles.md"]
-last_updated: "2026-12-14"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Team Member Workflows
@@ -32,7 +32,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Reset the
 
 ## Terms
 
-[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as the left-hand menu, the Overview and its jobs, marks, the Group by menu, the details button, the side panel, the finder, the teams switch and the card.
+[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as the left-hand menu, the Overview and its jobs, marks, the Group by menu, the side panel, the finder, the teams switch and the card.
 
 ## Test Cases
 
@@ -169,7 +169,7 @@ Run the test cases in order, in about 15 minutes. Start with Start Fathom, then 
   - **Expected:** The **Projects** tab is chosen.
   - **Notes:**
 
-- [ ] `A78B` Select the details button at the right of the **Name** cell of 'Crane Control'.
+- [ ] `A78B` Select the name of 'Crane Control'.
   - **Expected:**
     - The side panel is headed 'Crane Control'.
     - Under **Milestones** are 'Kickoff', 'Factory test' and 'First crane live', each with its date.

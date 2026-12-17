@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-an-administrator.md", "docs/product/roles.md"]
-last_updated: "2026-12-15"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Administrator Workflows
@@ -155,7 +155,7 @@ Run the test cases in order, in about 40 minutes. Start with Start Fathom, then 
   - **Expected:** The **Accounts** page opens, with a `Fictional Newcomer` row.
   - **Notes:**
 
-- [ ] `910A` Select the details button at the right of the **Name** cell of `Fictional Newcomer`.
+- [ ] `910A` Select the name of `Fictional Newcomer`.
   - **Expected:**
     - A side panel opens, headed "Fictional Newcomer".
     - Under its details are **Edit…**, **Reset password…** and **Deactivate…**.
@@ -270,7 +270,7 @@ Run the test cases in order, in about 40 minutes. Start with Start Fathom, then 
 
 **Preconditions:** ADMIN-02 done. **Accounts** page open.
 
-- [ ] `3F66` Select the details button at the right of the **Name** cell of `Fictional Newcomer`.
+- [ ] `3F66` Select the name of `Fictional Newcomer`.
   - **Expected:** A side panel opens, headed "Fictional Newcomer".
   - **Notes:**
 
@@ -381,7 +381,7 @@ Covered by [ADMIN-09](#admin-09-a-role-no-longer-needed-is-taken-away).
     - In the bar above the table, after the **Views** button, a box reads **Roles: Engineering Manager**.
   - **Notes:**
 
-- [ ] `DD92` Select the details button at the right of the **Name** cell of 'Feature Lead'.
+- [ ] `DD92` Select the name of 'Feature Lead'.
   - **Expected:** A side panel opens, headed "Feature Lead", with **Roles** showing **Feature Lead** and **Engineering Manager**.
   - **Notes:**
 

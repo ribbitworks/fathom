@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-13"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Text Columns
@@ -63,7 +63,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - The table doesn't scroll further right than its last column.
   - **Notes:**
 
-- [ ] `0C93` Select the details button over the first row's **Name** cell.
+- [ ] `0C93` Select the first row's **Name** cell.
   - **Expected:**
     - The details open beside the table.
     - Under **Columns**, **Directions** shows the whole text typed in `B47D`, ending with `past the kitchen`, none of it cut short.
@@ -89,7 +89,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:** VoiceOver moves to the cell before it in the row, and the table stays where it was.
   - **Notes:**
 
-- [ ] `6E09` Select the details button over the last row's **Name** cell, then, under **Columns**, move VoiceOver to **Directions**' value with Ctrl+Option+Right arrow.
+- [ ] `6E09` Select the last row's **Name** cell, then, under **Columns**, move VoiceOver to **Directions**' value with Ctrl+Option+Right arrow.
   - **Expected:**
     - VoiceOver reads `Lift to the roof`, then that it is a draft.
     - The details stay scrolled to **Directions**; they don't jump to their top.

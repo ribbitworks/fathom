@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/standards/ui-conventions.md"]
-last_updated: "2026-12-17"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Record Keys and Links
@@ -14,7 +14,7 @@ last_updated: "2026-12-17"
 Verifies records' keys and links, as the [Domain Model](../design/domain-model.md#change-and-history-entities) and [UI Conventions § Links to Records](../standards/ui-conventions/pages-and-panels.md#links-to-records) set out:
 
 - Each record's key under its details' title, and a table's **Key** column.
-- Copying its link and key from there and from row and column menus, with one table row's buttons shown at a time.
+- Copying its link and key from there and from row and column menus.
 - The key and menu on the Features Board's cards, and finding a person on the Org chart by key.
 - Following a link to the record, Back after it, and signing in first.
 - Keys in a note shown as their records, and following them.
@@ -41,7 +41,6 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Restore t
 [Manual Test Basics](manual-test-basics.md#terms) defines the terms this test uses.
 
 - **Key:** the dimmed word, hyphen and number after a **#** under a details panel's title, such as **#FEATURE-12**.
-- **Row's buttons:** the details button and the **⋯** that show at the right of a table row's **Name** cell.
 
 ## Test Cases
 
@@ -53,7 +52,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** Signed in with this account. **Features** page open from the left-hand menu.
 
-- [ ] `B71E` Select the details button over 'Offline Sync''s **Name** cell, and write down the key under the title.
+- [ ] `B71E` Select the name of 'Offline Sync', and write down the key under the title.
   - **Expected:**
     - The details open beside the table, titled **Offline Sync**.
     - Under the title, in grey, **#FEATURE-** and a number.
@@ -146,19 +145,7 @@ Proved by automated tests in `apps/web/src/go-page.test.tsx`.
   - **Notes:**
 
 - [ ] `023B` Select 'Offline Sync''s **Name** cell.
-  - **Expected:**
-    - The row's buttons show over 'Offline Sync''s **Name** cell.
-    - Its details open beside the table.
-  - **Notes:**
-
-- [ ] `4A46` Point at 'Report Builder''s **Status** cell.
-  - **Expected:**
-    - The row's buttons show over 'Report Builder''s **Name** cell.
-    - No buttons show over 'Offline Sync''s **Name** cell.
-  - **Notes:**
-
-- [ ] `5D7B` Point at the **Features** heading above the table.
-  - **Expected:** The row's buttons show over 'Offline Sync''s **Name** cell again, and over no other row.
+  - **Expected:** Its details open beside the table.
   - **Notes:**
 
 - [ ] `B39E` Select **Board** beside the **Features** heading.
@@ -191,7 +178,7 @@ Proved by automated tests in `apps/web/src/go-page.test.tsx`.
   - **Expected:** The row of 'Lorenza Thiel' shows.
   - **Notes:**
 
-- [ ] `D25A` Select the details button over 'Lorenza Thiel''s **Name** cell, and write down the key under the title.
+- [ ] `D25A` Select the name of 'Lorenza Thiel', and write down the key under the title.
   - **Expected:** Her details open, with **#PERSON-** and a number under the title.
   - **Notes:**
 
@@ -270,7 +257,7 @@ Proved by automated tests in `apps/web/src/go-page.test.tsx`; KEY-02 follows a l
 
 **Preconditions:** **Projects** page open from the left-hand menu, on the **Customers** tab.
 
-- [ ] `85EE` Select the details button over 'Bluefin Harbour Authority''s **Name** cell.
+- [ ] `85EE` Select the name of 'Bluefin Harbour Authority'.
   - **Expected:**
     - The details open beside the table, titled **Bluefin Harbour Authority**.
     - The second line of its **Notes** reads "Offline sync for the yard is", a key, **Offline Sync**, ", planned for", a key, then **Harbor 3**.
@@ -291,7 +278,7 @@ Proved by automated tests in `apps/web/src/go-page.test.tsx`; KEY-02 follows a l
     - 'Bluefin Harbour Authority''s details are open beside the table.
   - **Notes:**
 
-- [ ] `0240` Select the details button over 'Cedar Valley Clinics''s **Name** cell.
+- [ ] `0240` Select the name of 'Cedar Valley Clinics'.
   - **Expected:**
     - The details open beside the table, titled **Cedar Valley Clinics**.
     - The last line of its **Notes** reads "Their rollout waits on", a key in grey starting **#HIRE-**, then **Backend engineer 1** as an underlined link.
@@ -307,7 +294,7 @@ Proved by automated tests in `apps/web/src/go-page.test.tsx`; KEY-02 follows a l
   - **Expected:** The **Customers** tab is chosen.
   - **Notes:**
 
-- [ ] `FD72` Select the details button over 'Cedar Valley Clinics''s **Name** cell.
+- [ ] `FD72` Select the name of 'Cedar Valley Clinics'.
   - **Expected:**
     - The details open beside the table, titled **Cedar Valley Clinics**.
     - The second line of its **Notes** reads "Their rollout waits on a planned hire."
@@ -320,7 +307,7 @@ Proved by automated tests in `apps/web/src/go-page.test.tsx`; KEY-02 follows a l
 
 **Preconditions:** Signed in with this account. **Features** page open from the left-hand menu.
 
-- [ ] `5595` Select the details button over 'Offline Sync''s **Name** cell.
+- [ ] `5595` Select the name of 'Offline Sync'.
   - **Expected:** The details open beside the table, titled **Offline Sync**.
   - **Notes:**
 

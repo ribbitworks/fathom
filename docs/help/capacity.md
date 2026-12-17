@@ -178,7 +178,7 @@ You're done when the month and the ones after it show the change, with a dot for
 People can still be allocated to a feature or activity after its last month. Those months are shaded. If your role allocates people, take them off on **Features**:
 
 1. Find the work's row, and select its first shaded month with people in it, from the current month on.
-1. Press Enter or select the cell's pencil. The people still on the work are listed.
+1. Press Enter, or double-click the cell. The people still on the work are listed.
 1. Press Delete on each person to take off. Use the Down arrow to reach the next one.
 1. Press Enter to save.
 
@@ -192,7 +192,7 @@ Someone can still have work after they leave, marked **Left**, or before they st
 
 1. Select **Views**, then **Warnings**, to see only the rows with such work.
 1. Select the first shaded month with a marked line, from the current month on.
-1. Press Enter or select the cell's pencil. The work still there is listed.
+1. Press Enter, or double-click the cell. The work still there is listed.
 1. Press Delete on each line to take off. Use the Down arrow to reach the next one.
 1. Press Enter to save.
 

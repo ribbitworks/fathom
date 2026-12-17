@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/roles*.ts*", "apps/web/src/accounts-page.tsx", "apps/web/src/settings-page.tsx", "apps/server/src/data/settings.ts", "apps/server/src/data/role-administration.ts", "apps/server/src/routes/roles.ts", "packages/shared/src/access.ts", "packages/shared/src/roles.ts"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/administration.md"]
-last_updated: "2026-12-13"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Editing Roles
@@ -262,7 +262,7 @@ Proved by automated tests in `apps/web/src/roles-page.test.tsx`.
   - **Expected:** The **Accounts** page opens, with the "Team Member" row reading **Team Member** in **Roles**.
   - **Notes:**
 
-- [ ] `6EA5` Select the details button at the right of the **Name** cell of "Team Member".
+- [ ] `6EA5` Select the name of "Team Member".
   - **Expected:** A side panel headed **Team Member** opens beside the table, with **Edit…** under its **Details** section.
   - **Notes:**
 
@@ -354,7 +354,7 @@ Covered by [ADMIN-07](administrator-workflows-manual-test.md#admin-07-the-time-z
 
 **Preconditions:** Signed in with this account. **Roles** page open from the left-hand menu.
 
-- [ ] `3A71` Select the details button at the right of the **Role** cell of **Engineering Director**.
+- [ ] `3A71` Select the name of **Engineering Director**.
   - **Expected:**
     - A side panel headed **Engineering Director** opens beside the table, with its key under the name.
     - **Details** reads **Role**, **Description**, in full, and **Accounts**.

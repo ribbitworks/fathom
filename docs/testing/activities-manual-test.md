@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/pages/activities.md", "docs/design/pages/capacity.md"]
-last_updated: "2026-12-16"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Activities
@@ -78,7 +78,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - 'Data migration' shows 'P-2001 Crane Control' under **Project**, with **P-2001** dimmed, and **Release** empty.
   - **Notes:**
 
-- [ ] `F46D` Point at the 'Data migration' row and select the details button at the right of its **Name** cell.
+- [ ] `F46D` Select the name of 'Data migration'.
   - **Expected:**
     - The details open beside the table, titled 'Data migration', with **#ACTIVITY-** and a number under the title.
     - Under **Details**: **Name**, **Status**, **Description**, **Notes**, **Release** empty, **Project** reading 'P-2001 Crane Control', with **P-2001** dimmed, and **Discussion**.
@@ -169,7 +169,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - There is no **New activity** or **New column** at the heading's right.
   - **Notes:**
 
-- [ ] `1A50` Point at the 'Data migration' row and select the details button at the right of its **Name** cell.
+- [ ] `1A50` Select the name of 'Data migration'.
   - **Expected:**
     - The details show the activity's values.
     - No row has a change button.
@@ -181,7 +181,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** Signed in with this account. **Activities** page open from the left-hand menu, with **Drafts & Live** chosen in the Draft menu, and not grouped: if it is, choose **Clear grouping** in the Group by menu.
 
-- [ ] `04AE` Point at the 'Data migration' row and select the details button at the right of its **Name** cell.
+- [ ] `04AE` Select the name of 'Data migration'.
   - **Expected:** **Project** reads 'P-2001 Crane Control' as a link, with **P-2001** dimmed.
   - **Notes:**
 
@@ -193,7 +193,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The **Activities** page shows again.
   - **Notes:**
 
-- [ ] `C3A8` Point at the 'Release notes' row and select the details button at the right of its **Name** cell.
+- [ ] `C3A8` Select the name of 'Release notes'.
   - **Expected:**
     - **Release** reads 'Platform: Harbor 1' as a link.
     - **Project** reads **None**.

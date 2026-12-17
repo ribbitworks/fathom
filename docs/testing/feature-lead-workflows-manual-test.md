@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-feature-lead.md", "docs/product/roles.md"]
-last_updated: "2026-12-17"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Feature Lead Workflows
@@ -40,7 +40,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Da
 
 ## Terms
 
-[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as the account menu and role menu, marks, Draft rows and Live rows, the Private button, the finder, the teams switch, the team panel and the details button.
+[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as the account menu and role menu, marks, Draft rows and Live rows, the Private button, the finder, the teams switch and the team panel.
 
 ## Test Cases
 
@@ -290,7 +290,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 **Account:** Feature Lead, `feature.lead@fathom.test`, the same as LEAD-05.
 
-**Preconditions:** Acting as **Feature Lead**. Select the **Releases** page in the left-hand menu, then the **Schedules** tab, then the details button at the right of the first cell of the row for 'Platform'.
+**Preconditions:** Acting as **Feature Lead**. Select the **Releases** page in the left-hand menu, then the **Schedules** tab, then the name of 'Platform'.
 
 - [ ] `95E5` Open the account menu.
   - **Expected:**
@@ -349,7 +349,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Expected:** The table lists `Fictional Side Schedule`, with a yellow dot in its slot.
   - **Notes:**
 
-- [ ] `39E5` Select the **⋯** button at the right of the first cell of the row for `Fictional Side Schedule`, then **Discard draft…**.
+- [ ] `39E5` Select the **⋯** button at the end of the row for `Fictional Side Schedule`, then **Discard draft…**.
   - **Expected:**
     - A dialog titled "Discard adding Fictional Side Schedule?" opens.
     - It says "This can't be undone."

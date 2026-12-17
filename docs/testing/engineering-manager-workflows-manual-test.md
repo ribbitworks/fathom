@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-an-engineering-manager.md", "docs/product/roles.md"]
-last_updated: "2026-12-15"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Engineering Manager Workflows
@@ -349,7 +349,7 @@ Covered by [METRICS-05](metrics-manual-test.md#metrics-05-metrics-show-live-figu
   - **Expected:** Only the row of 'Lorenza Thiel' is listed.
   - **Notes:**
 
-- [ ] `1CFE` Point at her cell in the current month's column, and select the pencil at its right.
+- [ ] `1CFE` Double-click her cell in the current month's column.
   - **Expected:**
     - A panel opens over the cell, titled 'Lorenza Thiel' and the current month, such as "Lorenza Thiel, Dec 2026".
     - It lists 'Mobile Approvals' with its share, then an empty line. The first line is shaded grey.

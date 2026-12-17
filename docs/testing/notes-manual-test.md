@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/shared/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-17"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Note Columns on People
@@ -41,7 +41,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the 
 
 ## Terms
 
-[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as the column menu, the side panel and the open button. This test adds:
+[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as the column menu and the side panel. This test adds:
 
 - **Onboarding cell:** the cell in a person's row under the **Onboarding** column of the People table; scroll right to reach it.
 - **Panel:** the side panel that opens beside the table from an **Onboarding** cell, headed with the column and the person.
@@ -328,11 +328,11 @@ Proved by automated tests in `apps/web/src/people-page-filters.test.tsx`.
   - **Expected:** A row for 'Harbor 3' shows, whose **Schedule** reads 'Platform'.
   - **Notes:**
 
-- [ ] `7324` Select the details button of the row for 'Harbor 3'.
+- [ ] `7324` Select the name of 'Harbor 3'.
   - **Expected:** The side panel opens, headed 'Harbor 3', and its **Note** row starts with the heading **What Harbor 3 is for**.
   - **Notes:**
 
-- [ ] `C9C4` Select the open button at the right of the **Note** row.
+- [ ] `C9C4` Select the **Note** row.
   - **Expected:**
     - A panel titled "Note for Harbor 3" opens under the release's details.
     - It shows the whole note, starting with the heading **What Harbor 3 is for**.
@@ -420,7 +420,7 @@ Proved by automated tests in `apps/web/src/people-page-filters.test.tsx`.
   - **Expected:** The side panel opens, headed 'Max Munk'.
   - **Notes:**
 
-- [ ] `4837` Select the open button at the right of the **Onboarding** row in the details.
+- [ ] `4837` Select the **Onboarding** row in the details.
   - **Expected:**
     - A panel titled "Onboarding for Max Munk" opens under the details.
     - **Note** is chosen at its top.

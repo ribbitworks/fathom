@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-13"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Link Columns
@@ -72,7 +72,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 **Preconditions:** As RECORD-01, with 'Samuel Richter' linked.
 
-- [ ] `197D` Open 'Samuel Richter''s details from the row's details button.
+- [ ] `197D` Select the name of 'Samuel Richter'.
   - **Expected:** Under **Columns**, **Mentor** reads "Lorenza Thiel", as a link.
   - **Notes:**
 - [ ] `1330` Select **Lorenza Thiel** there.
@@ -97,7 +97,7 @@ Proved by automated tests in `apps/web/src/people-linked-records.test.tsx`, `app
 
 **Preconditions:** Signed in with this account. **Activities** page open from the left-hand menu, after Search for `Data migration`.
 
-- [ ] `A91C` Open 'Data migration''s details from the row's details button.
+- [ ] `A91C` Select the name of 'Data migration'.
   - **Expected:** Under **For customer**, "Bluefin Harbour Authority" shows as a link.
   - **Notes:**
 - [ ] `C3F0` Select **Bluefin Harbour Authority** there.
@@ -118,7 +118,7 @@ Proved by automated tests in `apps/web/src/people-linked-records.test.tsx`, `app
 - [ ] `D8E1` Choose 'Crane Control' in 'Offline Sync''s For project cell.
   - **Expected:** The cell reads "P-2001 Crane Control".
   - **Notes:**
-- [ ] `0C9F` Open 'Offline Sync''s details from the row's details button.
+- [ ] `0C9F` Select the name of 'Offline Sync'.
   - **Expected:** Under **For project**, a link reads "P-2001 Crane Control", with "P-2001" dimmed.
   - **Notes:**
 - [ ] `B64A` Select **Crane Control** there.

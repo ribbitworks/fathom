@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/design/visual-design.md", "docs/design/pages/projects.md"]
-last_updated: "2026-12-13"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Scope History
@@ -97,7 +97,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:** The side panel opens, headed 'Offline Sync'.
   - **Notes:**
 
-- [ ] `12F6` Select the open button beside **Notes**.
+- [ ] `12F6` Select the **Notes** row.
   - **Expected:**
     - A panel titled **Notes for Offline Sync** opens beside the side panel.
     - It shows the note, starting "Field crews asked for this first."

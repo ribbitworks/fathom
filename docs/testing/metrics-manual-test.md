@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/views.ts", "packages/shared/src/views.ts"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-16"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Metrics, Frozen Columns, and Column Widths on the People Table
@@ -184,7 +184,7 @@ Proved by automated tests in `apps/web/src/metrics-panel.test.tsx`.
     - The panel's width does not change.
   - **Notes:**
 
-- [ ] `E05B` Point at the first row of the table, and select its details button.
+- [ ] `E05B` Select the name in the first row of the table.
   - **Expected:**
     - The person's details open at the top of the panel.
     - The Metrics panel is under them.
@@ -290,14 +290,6 @@ Proved by automated tests in `apps/web/src/table-view.test.ts`, `apps/web/src/vi
     - **Name** stops at about five characters wide.
     - Names that no longer fit end in "…".
     - Every row stays one line tall.
-  - **Notes:**
-
-- [ ] `4DF2` Point at a person's row.
-  - **Expected:**
-    - The details button and a **⋯** show at the right end of their **Name** cell.
-    - The name stops short of them.
-    - The name ends in "…".
-    - The row stays one line tall.
   - **Notes:**
 
 - [ ] `70BC` Drag the column edge of **Name** to the right as far as it goes.

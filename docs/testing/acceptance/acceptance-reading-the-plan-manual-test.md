@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-changing-the-team-over-time-manual-test.md", "docs/help/working-as-a-team-member.md", "docs/help/working-as-an-executive.md", "docs/help/private-pages.md", "docs/help/saved-views.md", "docs/help/features.md", "docs/help/keys-and-links.md", "docs/product/roles.md"]
-last_updated: "2026-12-16"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Acceptance, Reading the Plan
@@ -40,7 +40,7 @@ This test uses [Change a Generated Password](../manual-test-basics.md#change-a-g
 
 ## Terms
 
-[Manual Test Basics](../manual-test-basics.md#terms) defines the terms every test uses, such as the finder, cards, the teams switch, jobs, the details button, the side panel, the change button, the ⋯ menu, the Draft menu, the Group by menu and the Views menu. This test adds:
+[Manual Test Basics](../manual-test-basics.md#terms) defines the terms every test uses, such as the finder, cards, the teams switch, jobs, the side panel, the change button, the ⋯ menu, the Draft menu, the Group by menu and the Views menu. This test adds:
 
 - **Mine:** the section of the left-hand menu after **People** holding the account's own private pages, then **New page**, shown only to accounts that may make a private page.
 - **Next month:** the month after the current one.
@@ -127,7 +127,7 @@ Covered by [READ-02](#read-02-the-team-member-signs-in-and-finds-someone-on-the-
     - Under a heading for its second cycle, such as **Fictional Mainline: 27.2**: `Fictional Lamp Schedule`.
   - **Notes:**
 
-- [ ] `0A8F` Select the details button at the right of the **Name** cell of `Fictional Gauge Alerts`.
+- [ ] `0A8F` Select the name of `Fictional Gauge Alerts`.
   - **Expected:**
     - The side panel is headed `Fictional Gauge Alerts`, with no change buttons.
     - **Depends on** reads `Fictional Tide Tables`, as a link.
@@ -327,7 +327,7 @@ Covered by SAFE-01 in [Keeping Fathom Safe](acceptance-keeping-fathom-safe-manua
 
 **Preconditions:** READ-10 done, with `Fictional follow-ups` open.
 
-- [ ] `65B3` Select the details button at the right of the **Name** cell of `Ask about the lamps`.
+- [ ] `65B3` Select the name of `Ask about the lamps`.
   - **Expected:**
     - Beside the table, a side panel is headed `Ask about the lamps`, with a key starting "#ROW-" under it.
     - Under **Details**, in order: **Name**, reading `Ask about the lamps`, and **Who**, reading `Cleo Marsh`.
@@ -440,7 +440,7 @@ Covered by SAFE-01 in [Keeping Fathom Safe](acceptance-keeping-fathom-safe-manua
 
 **Preconditions:** READ-15 done.
 
-- [ ] `C96B` Select the details button at the right of the **Name** cell of `Fictional Tide Tables`.
+- [ ] `C96B` Select the name of `Fictional Tide Tables`.
   - **Expected:** The side panel is headed `Fictional Tide Tables`, with a key starting "#FEATURE-" under it.
   - **Notes:**
 

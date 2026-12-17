@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-17"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Drafts Page
@@ -38,7 +38,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the 
 
 ## Terms
 
-[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as the page's heading, tick boxes and the details button. This test adds:
+[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as the page's heading and tick boxes. This test adds:
 
 - **Tabs:** **To decide**, **Private** and **All drafts**, just after the **Drafts** title, on the same line, each followed by a dimmed count. An account sees only the tabs its role has, and the page opens on the first of them, or on the tab it last showed.
 
@@ -149,7 +149,7 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
   - **Expected:** One row is shown, whose **Record** reads 'Silje Holm-Schrøder'.
   - **Notes:**
 
-- [ ] `71D2` Point at that row, and select the details button that shows at the right of its **Record** cell.
+- [ ] `71D2` Select that row's **Record** cell.
   - **Expected:** A details panel opens beside the table:
     - Its title is a yellow dot, then 'Silje Holm-Schrøder'.
     - Under the title is a key starting `#PERSON-`, small and grey.
@@ -191,7 +191,7 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
     - The other eight each start with a red dot in a ring, then a hollow violet dot, and their **State** reads "Rejected".
   - **Notes:**
 
-- [ ] `6CC0` Select the details button of the row of 'Equipment'.
+- [ ] `6CC0` Select the name of 'Equipment'.
   - **Expected:**
     - The details panel's title reads 'Equipment', after a hollow violet dot.
     - Under **Linked to**, **Change** reads 'Laptop in Equipment', as a link, after a small grey key starting `#LIST-`.

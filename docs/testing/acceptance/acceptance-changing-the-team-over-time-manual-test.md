@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-feature-colours-manual-test.md", "docs/help/working-as-a-workforce-administrator.md", "docs/help/working-as-an-engineering-director.md", "docs/help/people.md", "docs/product/roles.md"]
-last_updated: "2026-12-16"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Acceptance, Changing the Team Over Time
@@ -39,7 +39,7 @@ This test uses [Submit](../manual-test-basics.md#submit). [Start Again](../manua
 
 ## Terms
 
-[Manual Test Basics](../manual-test-basics.md#terms) defines the terms every test uses, such as marks, a row's slot, the Private button, the tick box, the details button, the side panel, the change button, cards, the teams switch, the Group by menu and the Views menu. This test adds:
+[Manual Test Basics](../manual-test-basics.md#terms) defines the terms every test uses, such as marks, a row's slot, the Private button, the tick box, the side panel, the change button, cards, the teams switch, the Group by menu and the Views menu. This test adds:
 
 - **Typed dates:** unlike the Basics' dates, this test's steps type dates as digits with no separators, such as `20270301`.
 - **Months from today:** the steps name months by where they fall from the current month. The examples after "such as" are for a run in December 2026.
@@ -246,7 +246,7 @@ Run the test cases in order, in about 60 minutes, straight after [Feature Colour
   - **Expected:** `Dara Finch` reads "Engineering Manager" in **Position**, and her **Has reports** box is checked, with no dot.
   - **Notes:**
 
-- [ ] `C5D0` Select the details button at the right of the **Name** cell of `Dara Finch`.
+- [ ] `C5D0` Select the name of `Dara Finch`.
   - **Expected:**
     - The side panel's **Position** reads "Engineering Manager", and **Has reports** reads "Yes".
     - The side panel ends in a section headed **Timeline**, which lists today's date.
@@ -278,7 +278,7 @@ Run the test cases in order, in about 60 minutes, straight after [Feature Colour
     - `Dara Finch` reads "Engineering Manager" in **Position**, and her **Has reports** box is checked.
   - **Notes:**
 
-- [ ] `62DA` Select the details button at the right of the **Name** cell of `Cleo Marsh`.
+- [ ] `62DA` Select the name of `Cleo Marsh`.
   - **Expected:** The side panel ends in a section headed **Timeline**.
   - **Notes:**
 
@@ -547,7 +547,7 @@ Run the test cases in order, in about 60 minutes, straight after [Feature Colour
 
 **Preconditions:** CHANGE-12 done. **People** page open on today.
 
-- [ ] `8CCF` Select the details button at the right of the **Name** cell of `Emil Stone`.
+- [ ] `8CCF` Select the name of `Emil Stone`.
   - **Expected:**
     - The side panel's **Reports to** reads `Ada Quill`, then, in grey, `Dara Finch` from the day three months from now.
     - The side panel ends in a section headed **Timeline**.

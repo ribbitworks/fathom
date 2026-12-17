@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/accounts-page.tsx", "apps/web/src/accounts-table.tsx", "apps/web/src/accounts-panel.tsx", "apps/web/src/accounts.ts", "apps/web/src/turned-off.tsx", "apps/web/src/change-password.tsx", "apps/web/src/guessable.ts", "apps/web/src/password-settings.tsx", "apps/web/src/history*.ts*", "apps/web/src/layout.tsx", "apps/web/src/session.ts", "apps/web/src/names.ts", "apps/server/src/create-account.ts", "apps/server/src/create-administrator.ts", "apps/server/src/data/accounts.ts", "apps/server/src/data/settings.ts", "apps/server/src/routes/accounts.ts", "apps/server/src/routes/auth.ts", "packages/shared/src/passwords.ts", "packages/shared/src/guessable-passwords.ts", "packages/seed/src/accounts.ts"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/administration.md"]
-last_updated: "2026-12-14"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Accounts
@@ -48,7 +48,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Reset the
 
 [Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as the account menu, the Role menu and the side panel. This test adds:
 
-- **Account's side panel:** the side panel that opens from the details button of an account's row, headed with the account's name, with its key under the name. Its **Details** section lists **Name**, **Email address**, **Roles**, **Status** and **Created**. Under it are the buttons **Edit…**, **Reset password…** and **Deactivate…**, or **Reactivate…** in its place for a deactivated account.
+- **Account's side panel:** the side panel that opens from an account's name in the table, headed with the account's name, with its key under the name. Its **Details** section lists **Name**, **Email address**, **Roles**, **Status** and **Created**. Under it are the buttons **Edit…**, **Reset password…** and **Deactivate…**, or **Reactivate…** in its place for a deactivated account.
 - **Role list:** the **Roles** tick boxes in the **New account** and **Edit** dialogs, one square box for each role, with its description under its name.
 - **Default role:** the round buttons under the role list, one for each role ticked, shown only while more than one is ticked.
 - **Column edge:** the right edge of a column's name in the table's header. A short blue line shows on it when the pointer is over it.
@@ -188,7 +188,7 @@ Proved by automated tests in `apps/server/src/accounts-administering.test.ts` an
 
 **Preconditions:** ACCT-04 run. The first browser signed in with this account, with the **Accounts** page open.
 
-- [ ] `D3DE` Select the details button at the right of the **Name** cell of `Test Newcomer`.
+- [ ] `D3DE` Select the name of `Test Newcomer`.
   - **Expected:**
     - The account's side panel opens, headed "Test Newcomer"
     - Under the name, its key reads "#ACCOUNT-" and a number
@@ -244,7 +244,7 @@ Proved by automated tests in `apps/server/src/accounts-administering.test.ts` an
   - **Expected:** A notification says "Deactivated the account for Superuser."
   - **Notes:**
 
-- [ ] `916F` Select the details button at the right of the **Name** cell of "Fathom Administrator".
+- [ ] `916F` Select the name of "Fathom Administrator".
   - **Expected:**
     - The account's side panel opens, headed "Fathom Administrator", followed by a grey "This account" box
     - Under the **Details** section, the buttons are **Edit…** and **Deactivate…**, with no **Reset password…**

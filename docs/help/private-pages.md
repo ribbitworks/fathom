@@ -61,7 +61,7 @@ You're done when the details show the row's values.
 
 ### Remove a Row
 
-1. Point at the row, and select the **⋯** at the right of its first cell, or right-click the row.
+1. Select the **⋯** at the end of the row, or right-click the row.
 1. Select **Remove row**. It's also in the **⋯** at the top of the row's details.
 
 The row is removed at once. A notification says so, with **Undo** to bring it back.

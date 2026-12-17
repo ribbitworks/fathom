@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-workforce-administrator.md", "docs/product/roles.md"]
-last_updated: "2026-12-15"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Workforce Administrator Workflows
@@ -124,7 +124,7 @@ Covered by [DIRECTOR-06](engineering-director-workflows-manual-test.md#director-
   - **Expected:** The page is headed **Lists**.
   - **Notes:**
 
-- [ ] `04AC` Select the details button of **Statuses**.
+- [ ] `04AC` Select the name of **Statuses**.
   - **Expected:** The panel opens with **Statuses** at the top.
   - **Notes:**
 
@@ -253,7 +253,7 @@ Covered by [DIRECTOR-06](engineering-director-workflows-manual-test.md#director-
   - **Expected:** The page is headed **Lists**.
   - **Notes:**
 
-- [ ] `B47F` Select the details button of **Hiring states**.
+- [ ] `B47F` Select the name of **Hiring states**.
   - **Expected:** The panel opens with **Hiring states** at the top.
   - **Notes:**
 

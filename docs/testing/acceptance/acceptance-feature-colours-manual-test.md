@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-staffing-the-work-manual-test.md", "docs/help/features.md", "docs/help/activities.md", "docs/help/org-chart.md"]
-last_updated: "2026-12-14"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Acceptance, Feature Colours
@@ -34,7 +34,7 @@ This test uses [Start Again](../manual-test-basics.md#start-again), which remove
 
 ## Terms
 
-[Manual Test Basics](../manual-test-basics.md#terms) defines the terms every test uses, such as the details button, the side panel, the change button, the teams switch, the Feature teams button and the team panel. This test adds:
+[Manual Test Basics](../manual-test-basics.md#terms) defines the terms every test uses, such as the side panel, the change button, the teams switch, the Feature teams button and the team panel. This test adds:
 
 - **Square:** the small square of colour before a record's name, in its table row and in its side panel's title.
 - **The ten colours:** Indigo, Violet, Grape, Pink, Red, Orange, Yellow, Lime, Green and Teal, in that order, each after its square.
@@ -90,7 +90,7 @@ Run the test cases in order, in about 20 minutes, straight after [Staffing the W
     - The three names start in line.
   - **Notes:**
 
-- [ ] `3F3E` Select the details button at the right of the **Name** cell of `Fictional Lamp Schedule`.
+- [ ] `3F3E` Select the name of `Fictional Lamp Schedule`.
   - **Expected:**
     - The side panel's title has a teal square before `Fictional Lamp Schedule`.
     - **Feature team** reads `Tide team`.
@@ -120,7 +120,7 @@ Run the test cases in order, in about 20 minutes, straight after [Staffing the W
   - **Expected:** `Fictional keeper briefing` has no square.
   - **Notes:**
 
-- [ ] `F4D5` Select the details button at the right of the **Name** cell of `Fictional keeper briefing`.
+- [ ] `F4D5` Select the name of `Fictional keeper briefing`.
   - **Expected:**
     - **Feature team** reads "No feature team".
     - **Colour** reads "None".

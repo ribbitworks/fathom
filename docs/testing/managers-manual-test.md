@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/people.md"]
-last_updated: "2026-12-16"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Managers and Teams on People
@@ -62,7 +62,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The **Has reports** cell shows a checked box.
   - **Notes:**
 
-- [ ] `273C` Select the details button in the row of 'Max Munk'.
+- [ ] `273C` Select the name of 'Max Munk'.
   - **Expected:**
     - The details panel is headed 'Max Munk'.
     - In the **Reporting** section, **Team name** reads 'Mobile team', after a small orange square.

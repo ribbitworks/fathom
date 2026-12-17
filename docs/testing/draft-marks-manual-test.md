@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/standards/ui-conventions.md", "docs/design/visual-design.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-16"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Draft Marks
@@ -109,7 +109,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** **People** page open, with **Show departed** chosen in the **Views** menu, as MARK-01 left it, and `Simone Jean` searched for.
 
-- [ ] `26DE` Select the details button in the row of 'Simone Jean'.
+- [ ] `26DE` Select the name of 'Simone Jean'.
   - **Expected:** In the side panel's **Reports to** row:
     - A yellow dot before 'Silje Holm-Schrøder', in semibold
     - Under it, a green dot before 'Viktoria Holmberg', not semibold, then a red **Left** box
@@ -119,7 +119,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The row of 'Viktoria Holmberg' shows, with those of the people who report to her.
   - **Notes:**
 
-- [ ] `DFF0` Select the details button in the row of 'Viktoria Holmberg'.
+- [ ] `DFF0` Select the name of 'Viktoria Holmberg'.
   - **Expected:** In the side panel:
     - Under her name, her position, then a red **Left** box
     - Under **Direct reports**, a yellow dot before 'Simone Jean'
@@ -177,7 +177,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - A green dot before the Live row's choices
   - **Notes:**
 
-- [ ] `4A64` Select the details button of 'Sites'.
+- [ ] `4A64` Select the name of 'Sites'.
   - **Expected:**
     - The row of 'Sites' has a thin blue bar at its left edge
     - No 'Harbourside' in the panel

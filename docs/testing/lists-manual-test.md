@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/db/migrations/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/administration.md"]
-last_updated: "2026-12-14"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: The Lists Table, Built-in Lists and Lists with Meanings
@@ -41,7 +41,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Da
 
 [Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as the Private button and the ⋯ menu. This test adds:
 
-- **Panel:** the side panel that opens beside the table of lists from a list's details button, showing the list's choices.
+- **Panel:** the side panel that opens beside the table of lists from a list's name, showing the list's choices.
 - **Empty row:** the last row of the panel's choices, starting with a **+**, where new choices are typed.
 - **Meaning menu:** the drop-down at the end of a choice's row while it is being edited, and at the end of the empty row.
 - **Weight box:** the box at the end of a **Feature sizes** choice's row while it is being edited, and at the end of the empty row.
@@ -66,7 +66,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - No other list has a **Built in** box.
   - **Notes:**
 
-- [ ] `2C8A` Select the details button of **Positions**.
+- [ ] `2C8A` Select the name of **Positions**.
   - **Expected:**
     - The panel opens with **Positions** at the top.
     - A grey **Built in** box is after it.
@@ -76,7 +76,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
       - "Keep at least one."
   - **Notes:**
 
-- [ ] `4E5E` Select the details button of **Hiring states**.
+- [ ] `4E5E` Select the name of **Hiring states**.
   - **Expected:**
     - The panel opens with **Hiring states** at the top.
     - A grey **Built in** box is after it.
@@ -229,7 +229,7 @@ Proved by automated tests in `apps/web/src/lists-page.test.tsx` ("shows all list
 
 **Preconditions:** LIST-07 done, so the database is as Reset the Database leaves it. Signed in with this account. **Lists** page open from the left-hand menu.
 
-- [ ] `4A00` Select the details button of **Feature sizes**.
+- [ ] `4A00` Select the name of **Feature sizes**.
   - **Expected:** The choices' rows end, in order:
     - **XS** with `0.5`
     - **S** with `1`
@@ -315,7 +315,7 @@ Proved by automated tests in `apps/web/src/lists-page.test.tsx` ("shows all list
 
 **Preconditions:** Signed in with this account. **Lists** page open from the left-hand menu, with nothing in the search box.
 
-- [ ] `F0BE` Type `Sites` in the search box, then select the details button of 'Sites'.
+- [ ] `F0BE` Type `Sites` in the search box, then select the name of 'Sites'.
   - **Expected:**
     - The panel lists 'Northmere Labs' with "The research site." after a yellow dot.
     - Under it, a light green row reads 'Northmere'.

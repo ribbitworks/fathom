@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-setting-up-fathom-manual-test.md", "docs/help/working-as-a-product-manager.md", "docs/help/working-as-a-project-manager.md", "docs/help/projects.md", "docs/help/features.md", "docs/help/activities.md", "docs/help/releases.md", "docs/product/roles.md"]
-last_updated: "2026-12-16"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Acceptance, Planning the Work
@@ -58,7 +58,7 @@ For the name and type a step gives, on the page or tab it names:
 
 ## Terms
 
-[Manual Test Basics](../manual-test-basics.md#terms) defines the terms every test uses, such as marks, a row's slot, the Private button, the tick box, the side panel, the details button, the change button, the ⋯ menu and the Group by menu. This test adds:
+[Manual Test Basics](../manual-test-basics.md#terms) defines the terms every test uses, such as marks, a row's slot, the Private button, the tick box, the side panel, the change button, the ⋯ menu and the Group by menu. This test adds:
 
 - **Copy the rows of a file:** open the file named in the text editor, select every line but the first, and copy them.
 - **Typed dates:** in a dialog's **Due**, steps type a date as digits with no separators, such as `20300315`.
@@ -306,7 +306,7 @@ Run the test cases in the order they are in below, in about 60 minutes, straight
   - **Expected:** The three projects are listed.
   - **Notes:**
 
-- [ ] `399B` Select the details button at the right of the **Name** cell of `Fictional Lamp Room`.
+- [ ] `399B` Select the name of `Fictional Lamp Room`.
   - **Expected:**
     - The side panel is headed with a hollow violet dot before `Fictional Lamp Room`.
     - Under **Milestones**, "None", then the **Add milestone** and **Show milestones** buttons.
@@ -438,7 +438,7 @@ Run the test cases in the order they are in below, in about 60 minutes, straight
   - **Expected:** The **Features** cell names `Fictional Tide Tables` and `Fictional Lamp Schedule`.
   - **Notes:**
 
-- [ ] `D383` Select the details button at the right of the **Name** cell of `Fictional Lamp Room`.
+- [ ] `D383` Select the name of `Fictional Lamp Room`.
   - **Expected:** Under **Scope history**, `Fictional Tide Tables` and `Fictional Lamp Schedule` are listed, each with a hollow violet dot before it, and "Added" and today's date in grey.
   - **Notes:**
 
@@ -526,7 +526,7 @@ Run the test cases in the order they are in below, in about 60 minutes, straight
     - The side panel is headed with a hollow violet dot before `Fictional Spring`.
   - **Notes:**
 
-- [ ] `F21E` Select the **⋯** button at the right of the first cell of the row for `Fictional Spring`, then **Add note…**.
+- [ ] `F21E` Select the **⋯** button at the end of the row for `Fictional Spring`, then **Add note…**.
   - **Expected:** A panel titled "Note for Fictional Spring" opens under the release's details.
   - **Notes:**
 
@@ -552,7 +552,7 @@ Run the test cases in the order they are in below, in about 60 minutes, straight
   - **Expected:** The dialog closes, and the column's cells are empty.
   - **Notes:**
 
-- [ ] `E975` Select the details button at the right of the first cell of the row for `Fictional Spring`.
+- [ ] `E975` Select the name of `Fictional Spring`.
   - **Expected:**
     - The side panel ends in a section headed **Columns**.
     - **Fictional notice** reads "None".

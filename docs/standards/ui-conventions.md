@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/code-review.md", "docs/standards/ui-conventions/drafts-and-values.md", "docs/standards/ui-conventions/dates-timelines-and-boards.md", "docs/standards/ui-conventions/pages-and-panels.md", "docs/standards/ui-conventions/entering-and-saving.md", "docs/standards/ui-conventions/tables.md"]
-last_updated: "2026-12-15"
+last_updated: 2026-12-17
 ---
 
 # UI Conventions
@@ -52,8 +52,8 @@ The rest follow from them:
   - **Red:** A button that deletes or deactivates is red, filled or outlined. Retiring is neither, since a retired record can be restored, so Retire stays grey.
   - **Tinted:** A toggle, such as Show retired, is tinted while on, and a button inside an alert, such as Try again, is tinted in the alert's colour.
   - **No outline:** Only icon buttons, such as ⋯ and ×, and links within a sentence, such as Show all in the change history, have no outline.
-- **Controls when needed:** Controls that are not always needed, such as grip handles for dragging, a table row's buttons over its Name cell and a details panel's pencils, appear on hover or keyboard focus.
-  - **A table row's controls:** Its buttons, its "⋯" menu button and its right-click menu work as [A row's controls](ui-conventions/tables.md#tables) sets out.
+- **Controls when needed:** Controls that are not always needed, such as grip handles for dragging and a details panel's pencils, appear on hover or keyboard focus.
+  - **A table row's controls:** Its "⋯" menu button and its right-click menu work as [A row's controls](ui-conventions/tables.md#tables) sets out.
 - **No wasted space:** Layout serves the content; nothing takes width or height it does not earn.
 - **Colour means something:** Neutrals carry the page. Sea blue marks actions and the current place.
   - **Other colours:** Appear only for meaning, such as green for active, yellow for drafts waiting for approval, and red for problems.
