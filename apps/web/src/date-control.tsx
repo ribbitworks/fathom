@@ -9,7 +9,7 @@ import {
   monthNumber,
   monthOf,
 } from "@fathom/shared";
-import { ActionIcon, Group, Slider } from "@mantine/core";
+import { ActionIcon, Box, Group, Input, Slider } from "@mantine/core";
 import { useEffect, useRef, useState } from "react";
 import { composingWord } from "./composing.ts";
 import { DayInput } from "./day-input.tsx";
@@ -54,8 +54,6 @@ function useLabelEvery(months: number) {
   }, [months]);
   return { ref, every };
 }
-
-const handleOffset = 6;
 
 // The day the page shows for the month this far from the current one: the first of that month, or
 // today in the current month.
@@ -123,87 +121,87 @@ export function DateControl({
     },
   );
   return (
-    <Group gap="sm" align="flex-start" mb="xs" className={classes.row}>
-      <div className={classes.dateBox}>
-        <DayInput
-          key={boxCount}
-          id={dateBoxId}
-          label="Date"
-          size="xs"
-          required={false}
-          value={shown}
-          onChange={(typed) => {
-            setIncomplete(typed === undefined);
-            if (typed !== undefined) choose(typed);
-          }}
-          onBlur={() => {
-            if (incomplete) restartBox();
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Escape" && !composingWord(event)) {
-              restartBox();
-              focusSoon(dateBoxId);
+    <Box mb="xs">
+      {/* Above the row, so the box is level with the controls beside it. */}
+      <Input.Label htmlFor={dateBoxId} size="xs">
+        Date
+      </Input.Label>
+      <Group gap="sm" align="flex-start">
+        <div className={classes.dateBox}>
+          <DayInput
+            key={boxCount}
+            id={dateBoxId}
+            size="xs"
+            required={false}
+            value={shown}
+            onChange={(typed) => {
+              setIncomplete(typed === undefined);
+              if (typed !== undefined) choose(typed);
+            }}
+            onBlur={() => {
+              if (incomplete) restartBox();
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && !composingWord(event)) {
+                restartBox();
+                focusSoon(dateBoxId);
+              }
+            }}
+          />
+        </div>
+        <Group gap="sm" wrap="nowrap" mb="sm" className={classes.months}>
+          <ActionIcon
+            variant="default"
+            size="input-xs"
+            aria-label="Previous month"
+            disabled={fromNow <= -monthsEachWay}
+            onClick={() => {
+              stepTo(fromNow - 1);
+            }}
+          >
+            ‹
+          </ActionIcon>
+          <Slider
+            ref={sliderRef}
+            thumbLabel="Month shown"
+            thumbValueText={(months) =>
+              formatMonth(monthOf(dayOfMonthFromNow(months)))
             }
-          }}
-        />
-      </div>
-      <Group
-        gap="sm"
-        align="flex-start"
-        wrap="nowrap"
-        className={classes.months}
-      >
-        <ActionIcon
-          variant="default"
-          aria-label="Previous month"
-          disabled={fromNow <= -monthsEachWay}
-          onClick={() => {
-            stepTo(fromNow - 1);
-          }}
-        >
-          ‹
-        </ActionIcon>
-        <Slider
-          ref={sliderRef}
-          thumbLabel="Month shown"
-          thumbValueText={(months) =>
-            formatMonth(monthOf(dayOfMonthFromNow(months)))
-          }
-          classNames={{ markLabel: classes.markLabel }}
-          flex={1}
-          mt={handleOffset}
-          mb="lg"
-          mx="lg"
-          min={-monthsEachWay}
-          max={latest}
-          step={1}
-          marks={marks}
-          value={handleAt}
-          label={(months) => formatMonth(monthOf(dayOfMonthFromNow(months)))}
-          onChange={(to) => {
-            setDragged({ to, from: offset, released: false });
-          }}
-          onChangeEnd={(to) => {
-            setDragged({ to, from: offset, released: true });
-            stepTo(to);
-          }}
-        />
-        <ActionIcon
-          variant="default"
-          aria-label="Next month"
-          disabled={fromNow >= latest}
-          onClick={() => {
-            stepTo(fromNow + 1);
-          }}
-        >
-          ›
-        </ActionIcon>
-        <TodayButton
-          onClick={() => {
-            choose(today());
-          }}
-        />
+            classNames={{ markLabel: classes.markLabel }}
+            flex={1}
+            mx="lg"
+            min={-monthsEachWay}
+            max={latest}
+            step={1}
+            marks={marks}
+            value={handleAt}
+            label={(months) => formatMonth(monthOf(dayOfMonthFromNow(months)))}
+            onChange={(to) => {
+              setDragged({ to, from: offset, released: false });
+            }}
+            onChangeEnd={(to) => {
+              setDragged({ to, from: offset, released: true });
+              stepTo(to);
+            }}
+          />
+          <ActionIcon
+            variant="default"
+            size="input-xs"
+            aria-label="Next month"
+            disabled={fromNow >= latest}
+            onClick={() => {
+              stepTo(fromNow + 1);
+            }}
+          >
+            ›
+          </ActionIcon>
+          <TodayButton
+            onClick={() => {
+              choose(today());
+            }}
+          />
+        </Group>
       </Group>
-    </Group>
+    </Box>
   );
 }

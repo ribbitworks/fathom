@@ -2,27 +2,14 @@
 
 /* Styles for the date control's month slider. */
 
-/* Its width decides whether the months sit beside the Date box or wrap under it. */
-.row {
-  container: date-row / inline-size;
-}
-
 .dateBox {
   flex: 0 0 9.5rem;
 }
 
 /* The arrows, the months and Today, under the Date box where beside it the months' names would
-   overlap. Beside it, they line up with the box under its label. */
+   overlap. */
 .months {
   flex: 1 1 16rem;
-  margin-top: 1.5rem;
-}
-
-/* Narrower than the Date box, the row's gap and the months' least width, they are under the box. */
-@container date-row (width < 26.25rem) {
-  .months {
-    margin-top: 0;
-  }
 }
 
 .markLabel {
