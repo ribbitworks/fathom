@@ -115,9 +115,10 @@ Run the test cases in order, in about 15 minutes. Start with Start Fathom, then 
 
 - [ ] `83BF` Look at the left-hand menu.
   - **Expected:**
-    - The **Plan** section shows **Overview**, **Projects**, **Features**, **Activities** and **Releases**.
+    - The **Plan** section shows **Overview**, **Mentions**, **Projects**, **Features**, **Activities** and **Releases**.
+    - **Mentions** is in bold, with **1** after it.
     - The **People** section shows **People**, **Org chart** and **Capacity**.
-    - The **History** section shows **Drafts**, **Change history** and **Mentions**, in bold with **1** after it.
+    - The **History** section shows **Drafts** and **Change history**.
     - The menu shows the **Help** section.
   - **Notes:**
 

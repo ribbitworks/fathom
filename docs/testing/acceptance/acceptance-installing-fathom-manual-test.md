@@ -231,8 +231,8 @@ Run the test cases in order. Check each step whose expected result you see, and 
 - [ ] `8DEE` Look at the left-hand menu.
   - **Expected:**
     - The **Administration** section shows **Accounts**, **Roles** and **Application settings**.
-    - The **History** section shows **Access history** and **Mentions**.
-    - The **Plan** section shows **Overview** alone.
+    - The **History** section shows **Access history** alone.
+    - The **Plan** section shows **Overview** and **Mentions**.
     - The menu shows no **People** section.
   - **Notes:**
 

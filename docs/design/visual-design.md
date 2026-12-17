@@ -23,7 +23,7 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
 - **[Features](pages/features.md):** the features table and the Features Board.
 - **[Activities](pages/activities.md):** the activities table, built as Features' is.
 - **[Releases](pages/releases.md):** releases, cycles, and schedules, on a timeline over a table.
-- **[Administration](pages/administration.md):** Accounts, Roles, Settings, Lists, Planning settings, and Data classes.
+- **[Administration](pages/administration.md):** Accounts, Roles, Data classes, Lists, Planning settings, and Application settings.
 - **[History pages](pages/history.md):** Change history, Access history and Mentions.
 - **[Sign-in and problem pages](pages/sign-in.md):** signing in, the first password change, and the problem pages.
 

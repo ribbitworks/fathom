@@ -72,7 +72,7 @@ Covered by [READ-02](#read-02-the-team-member-signs-in-and-finds-someone-on-the-
 
 - [ ] `A740` Look at the left-hand menu.
   - **Expected:**
-    - The **Plan** section shows **Overview**, **Projects**, **Features**, **Activities** and **Releases**.
+    - The **Plan** section shows **Overview**, **Mentions**, **Projects**, **Features**, **Activities** and **Releases**.
     - The **People** section shows **People** and **Org chart**, with no **Capacity**.
     - There is no **Mine** section.
   - **Notes:**
