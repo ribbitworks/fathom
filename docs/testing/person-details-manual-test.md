@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/person-panel*", "apps/web/src/person-change.ts", "apps/web/src/people-grid.tsx", "apps/web/src/org-chart-page.tsx", "apps/web/src/org-chart-cards.tsx", "apps/web/src/org-chart-canvas.tsx", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/people.md"]
-last_updated: "2026-12-16"
+last_updated: "2026-12-17"
 ---
 
 # Manual Test: Person Details
@@ -167,8 +167,14 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
 
 **Preconditions:** **People** page open from the left-hand menu, searched for `E10026`.
 
-- [ ] `C56B` Select the **Name** cell of the row of 'Lorenza Thiel'.
-  - **Expected:** Her **Name** cell is selected.
+- [ ] `C56B` Select the cell at the right of the **Name** cell in the row of 'Lorenza Thiel'.
+  - **Expected:** The cell is selected.
+  - **Notes:**
+
+- [ ] `7E3C` Press the left arrow.
+  - **Expected:**
+    - Her **Name** cell is selected.
+    - No details open.
   - **Notes:**
 
 - [ ] `14E0` Press Shift+F10.

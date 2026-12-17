@@ -44,8 +44,7 @@ You're done when the new rows show in the table, each with a hollow violet dot u
 
 ### Change a Person
 
-1. Select the cell you want to change.
-1. Start typing, or press Enter.
+1. Double-click the cell you want to change, or select it and start typing.
 1. Press Enter to keep the change, or Esc to leave the value as it was.
 
 You can also make changes in a person's details, which open beside the table:

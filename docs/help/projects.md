@@ -56,7 +56,7 @@ You're done when the record's details are open beside the table.
 
 ### Change a Record
 
-1. Select a cell and start typing, or select a value in the details.
+1. Double-click a cell, or select it and start typing. You can also select a value in the details.
 1. Press Enter to keep the change, or Esc to leave the value as it was.
 
 You're done when the changed value shows a hollow violet dot.
@@ -156,7 +156,7 @@ You're done when the milestone shows in the project's details.
 
 To change a milestone there, select **Edit…** in its **⋯** menu. To remove it, select **Remove milestone** in the same menu.
 
-A milestone's files are in its details, as any record's are; see [People](people.md#add-files). They're in **New milestone** too, saved with **Add milestone** in a project's dialog or **Add** on the **Milestones** tab, and in **Edit…**, saved with **Save**, where selecting a file's name, an image's or a PDF's included, downloads it. On the **Milestones** tab, double-clicking a milestone's cell in a **Files** column, or pressing Enter on it, opens its details at its files, and a screenshot pasted into the cell is saved at once.
+A milestone's files are in its details, as any record's are; see [People](people.md#add-files). They're in **New milestone** too, saved with **Add milestone** in a project's dialog or **Add** on the **Milestones** tab, and in **Edit…**, saved with **Save**, where selecting a file's name, an image's or a PDF's included, downloads it. On the **Milestones** tab, selecting a milestone's cell in a **Files** column opens its details at its files. To add files, double-click the cell, or press Enter on it; a screenshot pasted into the cell is saved at once.
 
 You can also type a new milestone in the empty row at the end of the **Milestones** tab. If its project isn't there yet, type the project's name in the row's **Project** list and select **New project** with the name. Add the project in the form that opens, and the row's **Project** then names it.
 

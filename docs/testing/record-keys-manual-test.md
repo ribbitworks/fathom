@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/standards/ui-conventions.md"]
-last_updated: "2026-12-16"
+last_updated: "2026-12-17"
 ---
 
 # Manual Test: Record Keys and Links
@@ -146,7 +146,9 @@ Proved by automated tests in `apps/web/src/go-page.test.tsx`.
   - **Notes:**
 
 - [ ] `023B` Select 'Offline Sync''s **Name** cell.
-  - **Expected:** The row's buttons show over 'Offline Sync''s **Name** cell.
+  - **Expected:**
+    - The row's buttons show over 'Offline Sync''s **Name** cell.
+    - Its details open beside the table.
   - **Notes:**
 
 - [ ] `4A46` Point at 'Report Builder''s **Status** cell.

@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/shared/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-13"
+last_updated: "2026-12-17"
 ---
 
 # Manual Test: Note Columns on People
@@ -61,7 +61,7 @@ Proved by automated tests in `apps/web/src/people-notes.test.tsx`; the other cas
 
 **Preconditions:** Signed in with this account. **People** page open from the left-hand menu, with `Max Munk` searched for.
 
-- [ ] `33CD` Select the **Onboarding** cell of 'Max Munk'.
+- [ ] `33CD` Double-click the **Onboarding** cell of 'Max Munk'.
   - **Expected:**
     - The panel slides in smoothly from the right over the table, with no jump.
     - The table then has room beside it.
@@ -155,7 +155,7 @@ Proved by automated tests in `apps/web/src/people-notes.test.tsx`; the other cas
   - **Expected:** The passage is highlighted in the other app.
   - **Notes:**
 
-- [ ] `B3CA` Select the **Onboarding** cell of 'Lilian Lang'.
+- [ ] `B3CA` Double-click the **Onboarding** cell of 'Lilian Lang'.
   - **Expected:**
     - The panel opens, headed **Onboarding**.
     - **Editor** is chosen.
@@ -352,7 +352,7 @@ Proved by automated tests in `apps/web/src/people-page-filters.test.tsx`.
 
 **Preconditions:** Signed in with this account. **People** page open from the left-hand menu, with `Lilian Lang` searched for.
 
-- [ ] `4E5F` Select the **Onboarding** cell of 'Lilian Lang'.
+- [ ] `4E5F` Double-click the **Onboarding** cell of 'Lilian Lang'.
   - **Expected:**
     - The panel opens.
     - **Editor** is chosen.

@@ -9,7 +9,7 @@ A few ideas come up on every step.
 - **Tables:** the **People** page is a table, much like a spreadsheet. Each row is a person, and each column is one thing about them, such as their position or their manager.
 - **Lists:** many columns don't take free text. You pick the value from a list instead, such as a position from the list of positions, so everyone's values are spelled the same way.
 - **Classes:** each list and column has a class, which decides who sees it. **General** is seen by everyone who can open the page. **Personal** is for people's private and HR details, and **Confidential** is for business data not yet announced; only roles allowed to see them do.
-- **Details:** to open something in a table, such as a list, a person or a schedule, select its name. Its details open beside the table.
+- **Details:** to open something in a table, such as a list, a person or a schedule, select its name. Its details open beside the table. From the keyboard, press Cmd+Enter on a Mac, or Ctrl+Enter elsewhere, on the name.
 - **Drafts:** most changes you make are drafts. Nobody else sees them until you submit them from **Private** in the top bar, and they go live once someone approves them. A hollow violet dot marks a change only you see, and a yellow dot one that's waiting for approval.
 - **Approvers:** a Project Manager or the Engineering Director approves most changes. Only the Engineering Director approves their own, so a Project Manager's changes go to the Engineering Director, or to another Project Manager.
 - **Building on changes:** a role builds on what's been approved, so some parts wait for others.

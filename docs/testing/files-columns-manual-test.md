@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "apps/server/src/routes/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-17"
 ---
 
 # Manual Test: Files Columns
@@ -124,7 +124,13 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `93C9` Select Samuel Richter's Papers cell in the table.
   - **Expected:**
     - The cell is selected.
-    - A pencil shows at the cell's right.
+    - His details open beside the table, at the files.
+  - **Notes:**
+
+- [ ] `A94D` Press Esc.
+  - **Expected:**
+    - The details close.
+    - The cell is still selected, with a pencil at its right.
   - **Notes:**
 
 - [ ] `22B9` Press Cmd+V on a Mac, or Ctrl+V on Windows.
