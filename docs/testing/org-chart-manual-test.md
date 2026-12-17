@@ -523,7 +523,11 @@ Covered by [MGR-01](managers-manual-test.md#mgr-01-has-reports-shows-who-is-mark
     - The item is ticked, and more cards with a red **Left** box join the chart.
   - **Notes:**
 
-- [ ] `01D5` Press Esc, then select **Fit to screen**.
+- [ ] `30CB` Press Esc.
+  - **Expected:** The menu closes.
+  - **Notes:**
+
+- [ ] `01D5` Select **Fit to screen**.
   - **Expected:**
     - Eleven cards have a red **Left** box after the name.
     - Each is under the manager the person last reported to.

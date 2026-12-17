@@ -293,7 +293,11 @@ Proved by automated tests in `apps/web/src/people-grid-managers.test.tsx` and `a
 
 **Preconditions:** **People** page open from the left-hand menu, with the search box cleared and no grouping.
 
-- [ ] `3FEF` Select **Views**, then **Show departed**, then press Esc.
+- [ ] `3FEF` Select **Views**, then **Show departed**.
+  - **Expected:** The item is ticked, and the menu stays open.
+  - **Notes:**
+
+- [ ] `E7DF` Press Esc.
   - **Expected:** The rows of people who have left join the table, each with **Left** in its **State** cell.
   - **Notes:**
 

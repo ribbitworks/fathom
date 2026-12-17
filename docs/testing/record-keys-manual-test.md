@@ -247,7 +247,11 @@ Proved by automated tests in `apps/web/src/go-page.test.tsx`.
     - The table has no **Key** column.
   - **Notes:**
 
-- [ ] `A9C0` Select **Key** under **Hidden**, then press Esc.
+- [ ] `A9C0` Select **Key** under **Hidden**.
+  - **Expected:** The item is ticked, and the menu stays open.
+  - **Notes:**
+
+- [ ] `1E43` Press Esc.
   - **Expected:**
     - A **Key** column shows straight after the **Name** column.
     - Each row's **Key** cell shows **#FEATURE-** and a number.

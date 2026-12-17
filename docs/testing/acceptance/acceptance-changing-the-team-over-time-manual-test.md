@@ -460,7 +460,11 @@ Run the test cases in order, in about 60 minutes, straight after [Feature Colour
   - **Expected:** Its last item, after a line, is **Show departed (1)**.
   - **Notes:**
 
-- [ ] `1DC3` Select **Show departed (1)**, then press Esc.
+- [ ] `1DC3` Select **Show departed (1)**.
+  - **Expected:** The item is ticked, and the menu stays open.
+  - **Notes:**
+
+- [ ] `6BAF` Press Esc.
   - **Expected:**
     - `Freya Holt`'s row is back, with **State** reading "Left".
     - Her **End** reads yesterday, with a hollow violet dot before it.
@@ -475,7 +479,11 @@ Run the test cases in order, in about 60 minutes, straight after [Feature Colour
     - The Private button is gone.
   - **Notes:**
 
-- [ ] `8F8F` Open the Views menu, and select **Show departed (0)**, then press Esc.
+- [ ] `8F8F` Open the Views menu, and select **Show departed (0)**.
+  - **Expected:** The item is ticked, and the menu stays open.
+  - **Notes:**
+
+- [ ] `DB7F` Press Esc.
   - **Expected:** `Freya Holt`'s row stays.
   - **Notes:**
 

@@ -215,7 +215,11 @@ Proved by automated tests in `apps/web/e2e/draft-actions.test.ts`, which discard
 
 **Preconditions:** DRAFT-33's Afterwards done. Signed in with this account. **People** page open.
 
-- [ ] `A11B` Select **Views**, then **Show departed**, then press Esc.
+- [ ] `A11B` Select **Views**, then **Show departed**.
+  - **Expected:** The item is ticked, and the menu stays open.
+  - **Notes:**
+
+- [ ] `057C` Press Esc.
   - **Expected:** People who have left are listed in the table too.
   - **Notes:**
 

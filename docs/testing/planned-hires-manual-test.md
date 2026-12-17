@@ -161,7 +161,11 @@ Covered by [HIRE-13](#hire-13-a-planned-hire-is-filled-with-a-new-person) and [H
   - **Expected:** A line reads "No matching people".
   - **Notes:**
 
-- [ ] `2DE4` Select **Show departed** in the Views menu, then press Esc.
+- [ ] `2DE4` Select **Show departed** in the Views menu.
+  - **Expected:** The item is ticked, and the menu stays open.
+  - **Notes:**
+
+- [ ] `F0ED` Press Esc.
   - **Expected:** Her row shows, and her **State** reads **Left**.
   - **Notes:**
 

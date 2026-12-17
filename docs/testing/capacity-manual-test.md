@@ -560,7 +560,11 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
   - **Expected:** **New allocation** closes, and every row is listed.
   - **Notes:**
 
-- [ ] `1984` Open the **Views** menu, choose **Warnings**, then press Esc.
+- [ ] `1984` Open the **Views** menu, choose **Warnings**.
+  - **Expected:** The item is ticked, and the menu stays open.
+  - **Notes:**
+
+- [ ] `4E61` Press Esc.
   - **Expected:**
     - Only 'Chatura Abbott', '선예빈' and '제윤진' are listed.
   - **Notes:**

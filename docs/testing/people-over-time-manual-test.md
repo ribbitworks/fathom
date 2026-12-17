@@ -112,7 +112,11 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** No row shows.
   - **Notes:**
 
-- [ ] `6382` Select **Views**, then **Show departed**, then press Esc.
+- [ ] `6382` Select **Views**, then **Show departed**.
+  - **Expected:** The item is ticked, and the menu stays open.
+  - **Notes:**
+
+- [ ] `489C` Press Esc.
   - **Expected:** One row shows, 'Viktoria Holmberg', whose **State** reads **Left**.
   - **Notes:**
 

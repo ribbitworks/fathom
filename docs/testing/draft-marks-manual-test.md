@@ -80,7 +80,11 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - A green dot before the live **Grade**
   - **Notes:**
 
-- [ ] `00CF` Select **Views**, then **Show departed**, then press Esc.
+- [ ] `00CF` Select **Views**, then **Show departed**.
+  - **Expected:** The item is ticked, and the menu stays open.
+  - **Notes:**
+
+- [ ] `A0D9` Press Esc.
   - **Expected:** People who have left are listed in the table too.
   - **Notes:**
 
