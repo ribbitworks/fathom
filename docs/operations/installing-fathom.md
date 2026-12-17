@@ -109,7 +109,7 @@ These steps install Fathom in `/srv/fathom`. To use another folder, put its path
 - **Stopping:** `docker compose down` stops Fathom and keeps its data in the `fathom_postgres-data` volume. `docker compose up --detach --no-build --wait` starts it again.
 - **Logs:** `docker compose logs app` shows the application's log, which records each request. Docker keeps a few files of each container's log and deletes the oldest; `FATHOM_LOG_LEVEL`, `FATHOM_LOG_MAX_SIZE` and `FATHOM_LOG_MAX_FILES` in `.env` set how much, as their comments describe.
   - **Changing them:** run `docker compose up --detach --no-build --wait` again, which recreates the containers changed and deletes their logs.
-- **Updating:** download the new release's `compose.yaml` as above, and its settings to a new file, such as `compose.env.example`, to compare with `.env` for any new setting. Set `FATHOM_IMAGE_TAG` in `.env` to the same release, then pull and start as above; migrations run before the application starts.
+- **Updating:** back up Fathom, then move it to the new release, as [Updating](#updating) sets out.
 - **Room for files:** once files take more than 80% of `FATHOM_FILE_STORAGE_GB`, the log warns once a day, unless `FATHOM_LOG_LEVEL` is `error`, giving only the room used and left. To see what uses it, by table and by person, in amounts only, run:
 
   ```sh
@@ -119,6 +119,54 @@ These steps install Fathom in `/srv/fathom`. To use another folder, put its path
   A private page's files count as one line, "Private pages", and are left out of each person's total. Raise the setting in `.env` and start Fathom again to give files more room.
 - **Changing passwords and secrets:** change a database password or the session secret as [Securing Your Environment](securing-your-environment.md#changing-passwords-and-secrets) sets out. Never replace a database password's file alone: the database keeps the old password, so Fathom or its backups would fail.
 - **After installing:** secure the host, the network, backups and accounts as [Securing Your Environment](securing-your-environment.md) sets out, starting with giving the Administrator role to a named person. Set up [encrypted backups](backing-up-fathom.md) before real data goes in.
+
+### Updating
+
+Choose a quiet time, since [going back](#going-back-to-an-earlier-release) loses anything entered after the backup. If no backups are set up yet, set them up first, as [Backing Up Fathom](backing-up-fathom.md) describes.
+
+1. Make a backup:
+
+   ```sh
+   /srv/fathom/backup.sh run
+   ```
+
+   Go on only if it prints "Backed up Fathom", with no error, and the storage lists a backup from today. With pgBackRest, note the time it finished, with its time zone, as going back needs it.
+
+1. Go into Fathom's folder, and download the new release's Compose file, and its settings to a file of their own, naming the release:
+
+   ```sh
+   cd /srv/fathom
+   release=v1.0.0
+   curl --fail --location --output compose.yaml "https://raw.githubusercontent.com/ribbitworks/fathom/$release/deploy/compose.yaml"
+   curl --fail --location --output compose.env.example "https://raw.githubusercontent.com/ribbitworks/fathom/$release/deploy/compose.env.example"
+   ```
+
+1. List the settings that only the new release has, and add each to `.env` as its comment in `compose.env.example` describes:
+
+   ```sh
+   comm -13 <(grep -o '^[A-Z_]*=' .env | sort) <(grep -o '^[A-Z_]*=' compose.env.example | sort)
+   ```
+
+1. In `.env`, set `FATHOM_IMAGE_TAG` to the new release without its `v`, such as `1.0.0`.
+1. Pull the new images, then start Fathom, which updates the database first:
+
+   ```sh
+   docker compose pull
+   docker compose up --detach --no-build --wait
+   ```
+
+1. Check that the new release runs: `docker compose ps` lists `proxy`, `app` and `postgres` as up and healthy, each image ending in the new release, and Fathom opens and signs in. If it doesn't start, `docker compose logs migrate app` shows why; if that can't be fixed, [go back](#going-back-to-an-earlier-release).
+1. Update the backup script and its image setting, on the key holder's machine too, as [Getting the Script](backing-up-fathom.md#getting-the-script) sets out.
+
+### Going Back to an Earlier Release
+
+Once a release has changed the database, an earlier one may refuse to start on it. Going back therefore means restoring the backup made before the update, on the earlier release.
+
+1. Download the earlier release's `compose.yaml` again, set `FATHOM_IMAGE_TAG` in `.env` to match, and pull its images, as in [Updating](#updating). Don't start it yet.
+1. Follow [Over an Installation That Still Runs](backing-up-fathom.md#over-an-installation-that-still-runs) until the current database is deleted. Choose the backup made before the update or, with pgBackRest, the time noted then.
+1. Put back the earlier release's backup script and its image setting, on the key holder's machine too.
+1. Follow the rest of Over an Installation That Still Runs, which restores the backup and starts Fathom.
+1. Check that the earlier release runs, as in [Updating](#updating).
 
 ## Changing Fathom's Address
 

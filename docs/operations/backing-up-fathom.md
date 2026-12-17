@@ -422,9 +422,12 @@ A restore brings back Fathom's data, not its backups' settings or schedule. On t
 To bring back an earlier state on the same host:
 
 1. Run `backup.sh run`, then `backup.sh test` where you run the monthly test. Go on only if the test passes.
+
+   With restic, if the backup to bring back was made today, run only the test: `backup.sh run` keeps only each day's newest backup, so it would delete that one.
+
 1. Find the backup to bring back: `rclone lsf offsite:fathom-backups/daily`, `restic snapshots`, or a moment for pgBackRest.
 1. Delete the current database with `docker compose down --volumes`, keeping the folder and its secrets.
-1. Restore as above, naming that backup or moment. With pgBackRest, skip copying the repository back: it's still there.
+1. Restore as above, naming that backup or moment, and skipping what is still there: the installation and, with pgBackRest, its setup and the repository.
 1. Where the monthly test runs, delete `restore-test.counts`, since the histories are now shorter.
 
 ## Verification

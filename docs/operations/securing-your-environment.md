@@ -1,6 +1,6 @@
 # Fathom: Securing Your Environment
 
-**Last updated:** 2026-12-16
+**Last updated:** 2026-12-17
 
 What Fathom can't secure for itself, and recommendations for securing it. The [Security Plan](../security/security-plan.md) covers what it does; everything below is up to whoever runs it. Settings named here are in `deploy/compose.env.example`, and [Installing Fathom](installing-fathom.md) sets out the installation itself.
 
@@ -160,7 +160,7 @@ To run Fathom for yourself on your own PC, follow [Running Fathom for Yourself o
 
 ## Updates
 
-- **Run the latest release:** Each release's images are scanned before they're published, and a server runs only those, never images built on it, unless you choose [pgBackRest](backing-up-fathom.md#setting-up-pgbackrest) for backups. Update to each new release as it comes out, as [Installing Fathom § Stopping and Updating](installing-fathom.md#stopping-and-updating) sets out.
+- **Run the latest release:** Each release's images are scanned before they're published, and a server runs only those, never images built on it, unless you choose [pgBackRest](backing-up-fathom.md#setting-up-pgbackrest) for backups. Update to each new release as it comes out, as [Installing Fathom § Updating](installing-fathom.md#updating) sets out.
 
 ## What Leaves Fathom
 
