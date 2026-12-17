@@ -382,6 +382,27 @@ describe("hiding columns", () => {
     });
   });
 
+  it("focuses the table once the Views menu closes with nothing left to offer", async () => {
+    // Given only Code hidden, ticked again from the Views menu, which stays open
+    renderViewing({ ...emptyView, hidden: ["code"] });
+    await userEvent.click(screen.getByRole("button", { name: /^Views/ }));
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Code" }),
+    );
+    expect(
+      screen.getByRole("menuitem", { name: "Code, chosen" }),
+    ).toBeDefined();
+
+    // When it closes, taking its button away
+    await userEvent.keyboard("{Escape}");
+
+    // Then focus is in the table, not lost to the page
+    await waitFor(() => {
+      expect(document.activeElement?.getAttribute("role")).toBe("gridcell");
+    });
+    expect(screen.queryByRole("button", { name: /^Views/ })).toBeNull();
+  });
+
   it("still names a hidden column a new row needs", async () => {
     // Given Code required, and hidden
     renderGadgets({

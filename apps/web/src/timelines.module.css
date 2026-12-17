@@ -17,6 +17,29 @@
   min-height: 12rem;
 }
 
+/* The zooms stay on the title's line, so nothing under it moves as a panel beside it opens. Where
+   they don't fit, they scroll sideways, the scroll bar hanging in the gap under the line. Its room is
+   always there, whatever height the browser gives its bar: a small control's line and padding, then
+   the bar. */
+.timelineSteps {
+  flex: none;
+}
+
+.timelineZooms {
+  flex: 0 1 auto;
+  min-width: 0;
+  height: calc(
+    var(--mantine-font-size-xs) * var(--mantine-line-height) + 0.75rem +
+      var(--fathom-scrollbar-size)
+  );
+  margin-bottom: calc(-1 * var(--fathom-scrollbar-size));
+  overflow: auto hidden;
+}
+
+.timelineZooms > * {
+  width: max-content;
+}
+
 .timelinePanel {
   display: flex;
   min-height: 0;

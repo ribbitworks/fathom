@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/people.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-16"
 ---
 
 # Manual Test: Planned Hires on People
@@ -161,7 +161,7 @@ Covered by [HIRE-13](#hire-13-a-planned-hire-is-filled-with-a-new-person) and [H
   - **Expected:** A line reads "No matching people".
   - **Notes:**
 
-- [ ] `2DE4` Select **Show departed** in the Views menu.
+- [ ] `2DE4` Select **Show departed** in the Views menu, then press Esc.
   - **Expected:** Her row shows, and her **State** reads **Left**.
   - **Notes:**
 

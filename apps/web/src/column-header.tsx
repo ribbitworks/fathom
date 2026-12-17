@@ -27,7 +27,7 @@ import type { EditingGrid } from "./grid-editing.tsx";
 import { Icon } from "./icons.tsx";
 import { draftOffer, offersDraft } from "./menu-offer.ts";
 import { shortcutsFor } from "./menu-shortcuts.ts";
-import { recordTableClasses } from "./page-styles.ts";
+import { recordTableClasses, tableHeadingClasses } from "./page-styles.ts";
 import { CopyLinkItem, isSaved } from "./record-key.tsx";
 import type { Column, GridRecord } from "./record-table.ts";
 import { ResizeEdge } from "./resize-edge.tsx";
@@ -322,7 +322,10 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
                 )}
               </span>
               <HeaderMarks column={column} view={view} />
-              <DownArrow size={12} className={recordTableClasses.headerArrow} />
+              <DownArrow
+                size={12}
+                className={tableHeadingClasses.headerArrow}
+              />
             </button>
           </AppMenu.Target>
           <AppMenu.Dropdown>

@@ -30,7 +30,7 @@ import { withPlaces, withUnit } from "./view-with.ts";
 import type { GroupingChoice, GroupsHold } from "./row-groups.ts";
 import { AppMenu, DropButton, MenuChoices } from "./app-menu.tsx";
 import type { ColumnUnits } from "./record-table.ts";
-import { pageClasses, recordTableClasses } from "./page-styles.ts";
+import { pageClasses, tableHeadingClasses } from "./page-styles.ts";
 import { FilterWords } from "./filter-words.tsx";
 import { classWords } from "./class-marks.tsx";
 import { count } from "./numbers.ts";
@@ -440,7 +440,7 @@ export function HeaderMarks({
 }) {
   const sort = view.sort.find((level) => level.key === column.key);
   return (
-    <span className={recordTableClasses.headerMarks} aria-hidden="true">
+    <span className={tableHeadingClasses.headerMarks} aria-hidden="true">
       {sort && (
         <>
           <Icon name={sort.descending ? "descending" : "ascending"} size={12} />

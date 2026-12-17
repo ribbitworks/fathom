@@ -63,7 +63,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `D5B7` Select **Board** in the Table and Board switch.
   - **Expected:**
-    - The bar above the board holds the search box, **Draft**, **Metrics**, **Group by** and **Views**.
+    - The bar above the board holds the search box, **Draft**, **Group by**, **Views** and **Metrics**.
     - Under it, one row starts with the buttons **Columns: Months** and **Card**, then the strip.
     - The board's columns are months, from left to right, the first headed the month before this one and the second headed this month, such as "Nov 2026" and "Dec 2026", and the last "No date".
     - A red line runs along the bottom of this month's heading.

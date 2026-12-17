@@ -1,0 +1,56 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* What a table's column heading shows beside its name: its menu's arrow, and the marks of its sort and
+   filter. */
+
+/* The arrow of the menu a heading opens, shown while the heading is pointed at, has focus or has its
+   menu open, and always where nothing can be pointed at. Its room is always kept. */
+.headerArrow {
+  visibility: hidden;
+}
+
+th:hover > * .headerArrow,
+button:focus-visible .headerArrow,
+button[aria-expanded="true"] .headerArrow {
+  visibility: visible;
+}
+
+@media (hover: none) {
+  .headerArrow {
+    visibility: visible;
+  }
+}
+
+/* In the room at the heading's side, so a centred name stays centred. */
+th[data-centred] .headerArrow {
+  position: absolute;
+  right: 0;
+}
+
+th[data-counted] .headerArrow {
+  color: inherit;
+}
+
+/* Which way a column is sorted, and whether it is filtered, beside its name. */
+.headerMarks {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  color: var(--mantine-color-sea-filled);
+}
+
+/* The filled shade is too dark to see on the dark panel. */
+:global([data-mantine-color-scheme="dark"]) .headerMarks {
+  color: var(--mantine-color-sea-4);
+}
+
+.headerMarks sup {
+  font-size: 10px;
+  line-height: 1;
+}
+
+/* With no marks to show, a heading keeps no gap for them. */
+.headerMarks:empty {
+  display: none;
+}

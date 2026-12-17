@@ -72,7 +72,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `9506` Select **Timeline**.
   - **Expected:**
-    - The table and the date row are gone, and the search, **Metrics**, **Group by** and **Views** stay.
+    - The table and the date row are gone, and the search, **Group by**, **Views** and **Metrics** stay.
     - The timeline has one row, 'Anahi Bins', after a square of its colour.
     - **All** is chosen at the top right of the timeline.
     - Its lane runs from a diamond named **Start** to one named **Reporting since**, in the row's colour.

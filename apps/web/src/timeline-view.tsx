@@ -307,12 +307,12 @@ export function TimelineView({
       aria-labelledby={titleId}
       className={timelineClasses.timelineSection}
     >
-      <Group justify="space-between" mb="xs">
+      <Group justify="space-between" wrap="nowrap" mb="xs">
         <Text component="h2" id={titleId} fz="md" fw={600} my={0}>
           {title}
         </Text>
-        <Group gap="xs">
-          <ActionIcon.Group>
+        <Group gap="xs" wrap="nowrap" miw={0}>
+          <ActionIcon.Group className={timelineClasses.timelineSteps}>
             <ActionIcon
               variant="default"
               aria-label="Zoom out"
@@ -335,15 +335,22 @@ export function TimelineView({
             </ActionIcon>
           </ActionIcon.Group>
           {/* None is chosen, "", after zooming in or out; choosing one gives an offered zoom. */}
-          <SegmentedControl<Preset | "">
-            size="xs"
-            aria-label="Zoom"
-            value={presetOf(zoom)?.value ?? ""}
-            onChange={(value) => {
-              setZoom(value as Preset);
-            }}
-            data={presets.map(({ value, label }) => ({ value, label }))}
-          />
+          <div
+            className={[
+              timelineClasses.timelineZooms,
+              tablePageClasses.scrollBars,
+            ].join(" ")}
+          >
+            <SegmentedControl<Preset | "">
+              size="xs"
+              aria-label="Zoom"
+              value={presetOf(zoom)?.value ?? ""}
+              onChange={(value) => {
+                setZoom(value as Preset);
+              }}
+              data={presets.map(({ value, label }) => ({ value, label }))}
+            />
+          </div>
         </Group>
       </Group>
       {placed && (
