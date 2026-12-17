@@ -287,7 +287,7 @@ Run the test cases in the order they are in below, in about 50 minutes, straight
     - **Message:** starting "@Tomas Reed can this ship before".
   - **Notes:**
 
-- [ ] `6B65` Point at the row and select its **Show message** button.
+- [ ] `6B65` Open the row's **⋯** menu and select **Show message**.
   - **Expected:**
     - The **Features** page opens, with the side panel of `Fictional Tide Tables`.
     - The Discussion panel is open under it, with the message of `Odile Brandt` in view.

@@ -259,7 +259,7 @@ Covered by [DISC-10](#disc-10-an-own-message-is-edited-and-deleted).
     - **Message:** "@Feature Lead".
   - **Notes:**
 
-- [ ] `5F0B` Point at the first row and select its **Show message** button.
+- [ ] `5F0B` Open the first row's **⋯** menu and select **Show message**.
   - **Expected:**
     - The **Features** page opens, with the side panel of 'Offline Sync'.
     - The Discussion panel is open under it.

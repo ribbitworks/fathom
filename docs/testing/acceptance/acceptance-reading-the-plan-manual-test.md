@@ -73,7 +73,7 @@ Covered by [READ-02](#read-02-the-team-member-signs-in-and-finds-someone-on-the-
 - [ ] `A740` Look at the left-hand menu.
   - **Expected:**
     - The **Plan** section shows **Overview**, **Mentions**, **Projects**, **Features**, **Activities** and **Releases**.
-    - The **People** section shows **People** and **Org chart**, with no **Capacity**.
+    - The **People** section shows **People**, **Org chart** and **Capacity**.
     - There is no **Mine** section.
   - **Notes:**
 
@@ -110,10 +110,11 @@ Covered by [READ-02](#read-02-the-team-member-signs-in-and-finds-someone-on-the-
 - [ ] `7B97` Select **Add all 3 features**.
   - **Expected:**
     - Each of the three features has a row.
-    - Only `Fictional Tide Tables` has a diamond, named **Needed by**, at the end of March next year.
+    - Each has a diamond named **Release** at the end of June next year.
+    - Only `Fictional Tide Tables` has a diamond named **Needed by**, at the end of March next year.
   - **Notes:**
 
-- [ ] `85BE` Point at the diamond.
+- [ ] `85BE` Point at the **Needed by** diamond.
   - **Expected:** A tip reads "Needed by" and March next year, such as "Needed by, Mar 2027".
   - **Notes:**
 
@@ -369,6 +370,10 @@ Covered by SAFE-01 in [Keeping Fathom Safe](acceptance-keeping-fathom-safe-manua
   - **Expected:**
     - The table's second column is headed **Key**.
     - It reads a key starting "#ROW-" for `Ask about the lamps`.
+  - **Notes:**
+
+- [ ] `EA36` Press Esc.
+  - **Expected:** The Views menu closes.
   - **Notes:**
 
 - [ ] `0CFC` Open the Views menu, then select **Save view…**.
