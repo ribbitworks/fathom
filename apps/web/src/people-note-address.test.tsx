@@ -285,9 +285,20 @@ describe("the cell of the note an address names", () => {
 describe("a note opened from a table's cell, kept in the address", () => {
   const cell = (row: string) =>
     document.getElementById(`cell-${row}-f1`) as HTMLElement;
-  const cellNote = () => screen.findByRole("region", { name: "Background" });
+  // The panels of Avery's note now, by whether a cell of the table opened them: both read the same.
+  const notesOpen = (fromCell: boolean) =>
+    screen
+      .queryAllByRole("region", { name: "Background for Avery Fictional" })
+      .filter(({ id }) => id.startsWith("cell-") === fromCell);
+  const noteOpen = (fromCell: boolean) =>
+    waitFor(() => {
+      const [opened] = notesOpen(fromCell);
+      if (opened === undefined) throw new Error("The note isn't open");
+      return opened;
+    });
+  const cellNote = () => noteOpen(true);
   const noCellNote = () => {
-    expect(screen.queryByRole("region", { name: "Background" })).toBeNull();
+    expect(notesOpen(true)).toEqual([]);
   };
   const tableNoteIn = (history: { location: { search: string } }) =>
     searchOf(history).get("tableNote");
@@ -356,8 +367,7 @@ describe("a note opened from a table's cell, kept in the address", () => {
 
   it("is kept apart from a note open in a person's details", async () => {
     const history = await openAt("/people?open=E1&note=f1.p1");
-    const inDetails = () =>
-      screen.findByRole("region", { name: "Background for Avery Fictional" });
+    const inDetails = () => noteOpen(false);
     await inDetails();
     fireEvent.click(cell("p1"));
     await cellNote();

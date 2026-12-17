@@ -172,7 +172,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `AA36` Double-click the **Notes** cell of the row, above the Live row.
   - **Expected:**
-    - A side panel titled **Notes** opens beside the table.
+    - A side panel titled **Notes for Data Retention Controls** opens beside the table.
     - **Clear**, **Cancel** and **Save** are at its bottom.
   - **Notes:**
 

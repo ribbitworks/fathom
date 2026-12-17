@@ -41,6 +41,7 @@ import {
 import { recordTableClasses, tablePageClasses } from "./page-styles.ts";
 import rowControls from "./row-controls.module.css";
 import type { GridRecord, RecordGridProps } from "./record-table.ts";
+import { useNoteLeaving } from "./note-leaving.ts";
 import { rowMenus } from "./row-menus.tsx";
 import {
   useSteady,
@@ -103,7 +104,10 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
 ) {
   // Each part takes what the parts before it give. Those named use… call hooks, so all run before
   // the board's early return; gridRows, after it, calls none.
-  const withProps = gridProps(props);
+  const given = gridProps(props);
+  const state = useGridState<Rec, Change>();
+  const { leavingQuestion, ...leaving } = useNoteLeaving(given.table, state);
+  const withProps = { ...given, ...leaving };
   const model = { ...withProps, ...useGridModel(withProps) };
   const timeline = useGridTimeline({
     ...model,
@@ -121,7 +125,6 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
     addAll: timeline.addAll,
   };
   const withRows = { ...withModel, ...useShownRows(withModel) };
-  const state = useGridState<Rec, Change>();
   const withState = { ...withRows, ...state, ...useRowReuse(state) };
   const withSelection = { ...withState, ...gridSelection(withState) };
   useActiveRowOnClose(withSelection);
@@ -214,6 +217,7 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
           </TablePanels>
         </PanelMenusContext>
         {exportQuestion}
+        {leavingQuestion}
       </DraftView>
     );
   }
@@ -401,6 +405,7 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
         </TablePanels>
       </PanelMenusContext>
       {exportQuestion}
+      {leavingQuestion}
     </DraftView>
   );
 }

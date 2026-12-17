@@ -14,6 +14,7 @@ import {
 } from "./file-preview.tsx";
 import { focusSoon } from "./focus.ts";
 import {
+  labelledFor,
   noteLeftBehind,
   OpenNoteContext,
   openFileValue,
@@ -234,7 +235,7 @@ export function useNoteEditing(detailsTitleId: string) {
         <Editor
           id={id}
           // Named for the record too, in case the address moves on while it is changed.
-          column={{ ...column, label: `${column.label} for ${name}` }}
+          column={labelledFor(column, name)}
           value={value}
           typed=""
           invalid={refused !== undefined}

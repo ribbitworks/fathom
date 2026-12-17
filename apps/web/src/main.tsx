@@ -18,12 +18,14 @@ import { createRoot } from "react-dom/client";
 import { shouldRetry } from "./api.ts";
 import { App } from "./app.tsx";
 import { devLabel, devTitle } from "./dev-label.tsx";
+import { followPresses } from "./cell-press.ts";
 import { followLastInput } from "./last-input.ts";
 
 const root = document.getElementById("root");
 if (root === null) throw new Error("The page has no root element");
 document.title = devTitle(document.title, devLabel);
 followLastInput();
+followPresses();
 
 createRoot(root).render(
   <StrictMode>
