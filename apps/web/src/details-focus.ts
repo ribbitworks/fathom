@@ -40,6 +40,15 @@ export const showOnOpening = (recordId: string, labelId?: string): void => {
   ask({ recordId, id: labelId, keepsFocus: true });
 };
 
+// What is asked for now, to ask for again once a question that stands in the way is answered, since
+// answering it is a press too.
+export const askedAgain = (): (() => void) => {
+  const request = asked.get();
+  return () => {
+    if (request !== undefined) ask(request);
+  };
+};
+
 function ask(request: Asked): void {
   asked.set(request);
   const movedOn = () => {

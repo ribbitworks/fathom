@@ -160,16 +160,29 @@ test.describe("with a note open from its cell", () => {
   const question = (page: Page) =>
     page.getByRole("dialog", { name: "Discard changes to the note?" });
 
+  const detailsTitle = (page: Page) =>
+    details(page, edited).getByRole("heading", { name: edited, exact: true });
+
   test.beforeEach(async ({ page }) => {
     await clickTwice(page, rowOf(page, written).locator('[id$="-note"]'));
     await expect(writing(page)).toBeFocused();
   });
 
-  const ways: readonly [string, (page: Page) => Promise<void>][] = [
-    ["a click on its name", (page) => nameCell(page, edited).click()],
+  // Each way to ask, and what has focus once the details show.
+  const ways: readonly [
+    string,
+    (page: Page) => Promise<void>,
+    (page: Page) => Locator,
+  ][] = [
+    [
+      "a click on its name",
+      (page) => nameCell(page, edited).click(),
+      (page) => nameCell(page, edited),
+    ],
     [
       "Cmd or Ctrl+Enter on its name",
       (page) => nameCell(page, edited).press("ControlOrMeta+Enter"),
+      detailsTitle,
     ],
     [
       "its row's menu",
@@ -177,9 +190,10 @@ test.describe("with a note open from its cell", () => {
         await nameCell(page, edited).click({ button: "right" });
         await page.getByRole("menuitem", { name: "Show details" }).click();
       },
+      detailsTitle,
     ],
   ];
-  for (const [way, show] of ways) {
+  for (const [way, show, focused] of ways) {
     test(`asks about one being written before another record's details show, from ${way}`, async ({
       page,
     }) => {
@@ -198,6 +212,7 @@ test.describe("with a note open from its cell", () => {
       await question(page).getByRole("button", { name: "Discard" }).click();
       await expect(details(page, edited)).toBeVisible();
       await expect(note(page)).toHaveCount(0);
+      await expect(focused(page)).toBeFocused();
     });
   }
 

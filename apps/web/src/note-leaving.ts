@@ -4,6 +4,7 @@
 // changed is asked about first, and any other closes, so no note stands under another record's name.
 
 import { useMemo } from "react";
+import { askedAgain } from "./details-focus.ts";
 import { noteQuestion, useDiscardQuestion } from "./discard-question.tsx";
 import type { useGridState } from "./grid-selection.ts";
 import type { GridRecord, RecordTable } from "./record-table.ts";
@@ -24,9 +25,11 @@ export function useNoteLeaving<Rec extends GridRecord, Change, Request>(
       go();
       return;
     }
+    const askAgain = askedAgain();
     question.ask(noteChanged.get() ? noteQuestion : undefined, () => {
       setProblem(undefined);
       closeEditing();
+      askAgain();
       go();
     });
   });

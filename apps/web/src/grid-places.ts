@@ -65,6 +65,10 @@ export interface Place {
 
 export const cellIdOf = (place: Place) => `cell-${place.row}-${place.column}`;
 
+// The cell an element is in, or is.
+export const cellAround = (element: Element) =>
+  element.closest('td[id^="cell-"]');
+
 // The cell selected, kept apart from the table's state, so selecting another redraws only the cell
 // left and the cell reached, not every cell: each cell listens for whether it is the one.
 export type PlaceStore = ValueStore<Place>;
