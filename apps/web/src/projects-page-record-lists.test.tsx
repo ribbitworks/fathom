@@ -4,6 +4,7 @@
 // changes it: each record the draft adds or takes away marked on its own, in the table, its Live row
 // and the record's details, in each Draft view, and the rest unmarked.
 
+import type { RecordDraft } from "@fathom/shared";
 import { screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { featureDraft, recordCell, recordDraft } from "./test-support.tsx";
@@ -53,6 +54,9 @@ const changedCustomers = (state: "waiting" | "rejected" = "waiting") =>
 
 const struck = (name: HTMLElement) =>
   name.closest('[class*="struck"]') !== null;
+// Whether a record's name, in what is given, is set in semibold as a change is.
+const semiboldIn = (place: HTMLElement) => (name: string) =>
+  within(place).getByText(name).closest('[class*="changedValue"]') !== null;
 const customersCell = () => recordCell(projectId, "customerIds") as HTMLElement;
 
 describe("a project's customers as its draft changes them, in the table", () => {
@@ -73,6 +77,18 @@ describe("a project's customers as its draft changes them, in the table", () => 
     expect(cell.textContent).not.toContain(", draft");
   });
 
+  it("sets only those two in semibold, and none with drafts applied", async () => {
+    await openPage("/projects", changedCustomers());
+    expect(
+      ["Fictional Beta", "Fictional Gamma", "Fictional Customer"].map(
+        semiboldIn(customersCell()),
+      ),
+    ).toEqual([true, true, false]);
+    document.body.replaceChildren();
+    await openPage("/projects?show=drafts", changedCustomers());
+    expect(semiboldIn(customersCell())("Fictional Beta")).toBe(false);
+  });
+
   it("lists them as they are live in the Live row, giving the one taken away Live's dot", async () => {
     await openPage("/projects", changedCustomers());
     const liveRow = screen
@@ -82,6 +98,9 @@ describe("a project's customers as its draft changes them, in the table", () => 
       "Fictional Customer, Fictional Gamma, live",
     );
     expect(liveRow.querySelectorAll('[data-tip="Live"]')).toHaveLength(1);
+    expect(
+      ["Fictional Customer", "Fictional Gamma"].map(semiboldIn(liveRow)),
+    ).toEqual([false, false]);
   });
 
   it("shows them as they are live under Live only, with Live's dot for the waiting removal", async () => {
@@ -94,6 +113,54 @@ describe("a project's customers as its draft changes them, in the table", () => 
   it("leaves out a rejected addition with drafts applied", async () => {
     await openPage("/projects?show=drafts", changedCustomers("rejected"));
     expect(customersCell().textContent).not.toContain("Fictional Beta");
+  });
+});
+
+describe("a project's customers on the waiting draft's row, under a private change", () => {
+  it("marks the one added and the one taken away in semibold, not the cell as a whole", async () => {
+    // Given a private change to the name over a waiting draft of the customers
+    await openPage(
+      "/projects",
+      plan({
+        customers,
+        projects: [
+          project({
+            name: "Fictional Private",
+            customerIds: [customerId, betaId],
+            draft: recordDraft({
+              action: "changed",
+              changed: ["name", "customerIds"],
+              live: {
+                name: "Fictional Project",
+                customerIds: [customerId, gammaId],
+              },
+              unpublished: true,
+              shared: {
+                action: "changed",
+                state: "waiting",
+                fields: {
+                  ...recordDraft().live,
+                  customerIds: [customerId, betaId],
+                } as object as RecordDraft["live"],
+                changed: ["customerIds"],
+              },
+            }),
+          }),
+        ],
+      }),
+    );
+    const own = customersCell() as HTMLTableCellElement;
+    const waiting = (
+      own.closest("tr")?.nextElementSibling as HTMLTableRowElement
+    ).cells[own.cellIndex] as HTMLElement;
+
+    expect(waiting.closest("tr")?.className).toContain("sharedRow");
+    expect(waiting.className).not.toContain("draftCell");
+    expect(
+      ["Fictional Beta", "Fictional Gamma", "Fictional Customer"].map(
+        semiboldIn(waiting),
+      ),
+    ).toEqual([true, true, false]);
   });
 });
 

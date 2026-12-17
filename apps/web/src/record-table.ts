@@ -239,6 +239,9 @@ export interface Column<
   // Set for a column whose content marks each part a draft adds or removes, such as a month's teams,
   // so its cells get no mark, words for an empty value, or Live mark of their own.
   marksParts?: boolean;
+  // Set for such a column whose content also sets each part a draft changes in semibold, so a cell a
+  // draft changes is tinted without being semibold as a whole.
+  semiboldParts?: boolean;
   // Whether a cell doesn't apply to its record, such as a month outside someone's employment.
   shaded?: (record: Rec) => boolean;
   // A cell's tip, whether or not it can be changed, such as why it's shaded; undefined for none. A

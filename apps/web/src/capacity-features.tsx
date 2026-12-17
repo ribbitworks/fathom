@@ -26,6 +26,7 @@ import {
   draftedWorkFields,
   linesInFile,
   MonthTotal,
+  outsideTipWords,
 } from "./allocation-months.tsx";
 import { namedIn, sideOf, totalsSide } from "./allocation-rows.ts";
 import type { CellChange } from "./cell-kinds.tsx";
@@ -85,20 +86,23 @@ import {
   holderNames,
   monthGap,
   monthPeople,
+  outsideWork,
   teamPeopleIn,
   type WorkRow,
   workMonthRecords,
 } from "./work-rows.ts";
-
-const outsideSpan = "Outside its span";
 
 const workRows: GridRows<WorkRow> = {
   heading: "Work",
   one: "feature or activity",
   noun: "features and activities",
   countedAs: ({ id }) => id,
-  outside: outsideSpan,
-  outsideTip: () => outsideSpan,
+  outside: (row, month) => {
+    const outside = outsideWork(row, month);
+    if (outside === undefined) return undefined;
+    const tip = outsideTipWords(outside);
+    return { inFile: outside.words, spoken: tip, tip };
+  },
 };
 
 // Features, then activities, every row in every month.

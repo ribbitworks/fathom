@@ -147,7 +147,7 @@ Proved by automated tests in `apps/web/src/exports.test.ts`: "holds the live row
     - The file is named `fathom_features-by-month_engineering-manager_drafts-and-live_` and today's date.
     - After **Draft**, **Change** and **Work**, a column per month of the grid.
     - A month's cell names each person allocated with their share, such as `Casey Fictional 50%`, several separated by `;`.
-    - A month outside a work's span starts with `Outside its span`.
+    - A month before a work's first month starts with `Not started`, and one after its last with `Ended`.
   - **Notes:**
 
 ### EXP-06: Drafts' What Changes and Reason Count as Every Class Seen

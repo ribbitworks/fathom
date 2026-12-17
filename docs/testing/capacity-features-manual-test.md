@@ -125,6 +125,12 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** After a moment, a tip reads "Team size" and a number, then a number and "allocated", such as "Team size 1.1, 14.2 allocated".
   - **Notes:**
 
+- [ ] `4A1E` Find the first 'Usage Alerts' row, and look at its cell in the month after the current one.
+  - **Expected:**
+    - 'Yara Habel' and the share are in semibold, after a yellow dot.
+    - Nobody else in the cell is in semibold.
+  - **Notes:**
+
 - [ ] `396A` Under the 'Payments core' group, look at the first 'Release testing' row, 'Release testing (Platform: Harbor 2 LTS)', in the current month.
   - **Expected:**
     - Its span line reads **Short**, with a minus sign and a number of people at its right, such as "−1.3".
@@ -149,7 +155,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `47E7` Point at a shaded month of the 'Mobile Approvals' row, after the current month.
   - **Expected:**
-    - After a moment, a tip reads "Outside its span".
+    - After a moment, a tip reads "Not started: first month" and the first month of its span, before it, or "Ended: last month" and the last one, after it, such as "Ended: last month Mar 2027".
     - The cell has no span line, though it may list people.
   - **Notes:**
 

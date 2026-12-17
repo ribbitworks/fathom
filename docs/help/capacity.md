@@ -13,7 +13,7 @@ If your role sees the planning settings, a **Planning settings** link at the rig
 - **Allocations:** an allocation is the share of someone's month planned for one feature, or one activity of a project or release, such as 50%. An activity is work that isn't a feature, such as data migration.
 - **Planned hires:** a planned hire is a job you plan to fill. It has a row like a person's, so the work planned for it shows too.
 - **Person-months:** a person-month is one person's work for a month. The planning settings decide how many hours and days that is.
-- **Team size:** how many people a feature's or activity's effort needs over its span, as **Features** and **Activities** show it. It shows only if your role sees the planning settings.
+- **Team size:** how many people a feature's or activity's effort needs from its first month to its last, as **Features** and **Activities** show it. It shows only if your role sees the planning settings.
 - **Who sees the page:** both tabs need the same permissions. If your role lacks them, you don't have the page. See [Pages](pages.md) for the permissions. If your role doesn't see people's start and end dates, you see only the people working today, and a planned hire someone has filled stays as the hire until they start.
 - **Drafts:** a change to someone's allocations is a draft. Nobody else sees it until you submit it from **Private** in the top bar, and it takes effect once it's approved.
 
@@ -39,7 +39,7 @@ You're done when the tab you chose is underlined.
 The count after **Group by** is for one month: the one you moved to, second in view, whose heading is filled blue.
 
 - **On People:** such as **Apr 2027: 137 people, 10 planned hires**. It counts the people working that month and the planned hires expected by then, and changes as you scroll.
-- **On Features:** such as **Apr 2027: 21 features, 10 activities**. It counts every row, whatever its span.
+- **On Features:** such as **Apr 2027: 21 features, 10 activities**. It counts every row, whenever its work starts or ends.
 
 While a filter, a search or a month's own filter narrows the rows, the count says how many are shown, such as **Apr 2027: 6 of 137 people**, leaving out planned hires when none are shown. The rows stay the same as you scroll, so someone who has left by the month counted stays listed but isn't counted. Someone listed under two groups is counted once.
 
@@ -63,13 +63,13 @@ On **Features**, grouped by **Project**, a feature sits under each project needi
 Grouped by **Allocated to**, each feature or activity is a heading, an activity's naming its project or release, and someone has a row under each one they're allocated to, showing it alone; those allocated to nothing come last, under **Not allocated**. The heading reads its hours:
 
 - **Effort:** its estimate.
-- **Allocated:** the hours its allocations give it, after focus, over the work's span: a feature's runs from its **Start cycle**, or its **Target cycle** without one, to the end of its **Target cycle**; an activity's from its **Start** to its **Needed by**, else its project's last milestone or its release's last cycle. An activity with no **Start** counts each allocation from its own first month. For work with no end, a feature with no **Target cycle** included, each allocation counts through this month. Point at its hours to see the span.
+- **Allocated:** the hours its allocations give it, after focus, over the work's months: a feature's run from its **Start cycle**, or its **Target cycle** without one, to the end of its **Target cycle**; an activity's from its **Start** to its **Needed by**, else its project's last milestone or its release's last cycle. An activity with no **Start** counts each allocation from its own first month. For work with no end, a feature with no **Target cycle** included, each allocation counts through this month. Point at its hours to see the months.
 - **Remaining:** Effort with the buffer the planning settings add, less Allocated. Past what it needs, it reads in red with a minus sign, such as **−6 h**. It reads **None** for done or cancelled work. While the planning settings add a buffer, pointing at **Remaining** names it, such as "Includes a 10% buffer".
 
-Work with a **Team size** over its span, as on **Features** and **Activities**, then reads:
+Work with a **Team size**, as on **Features** and **Activities**, then reads:
 
-- **Team size:** the people its effort needs over the span.
-- **Allocated** in people: the hours allocated over the span as people, such as **Allocated 2.5 people**. Point at it to see the sum, such as "1,920 h ÷ (6 months × 128 h)".
+- **Team size:** the people its effort needs over the work's months.
+- **Allocated** in people: the hours allocated over the work's months as people, such as **Allocated 2.5 people**. Point at it to see the sum, such as "1,920 h ÷ (6 months × 128 h)".
 - **Short** or **Over**, in red, with how far the people allocated fall short of the team size or go over it, such as **Short −0.4**. Nothing shows when they match, or for done or cancelled work.
 
 Work with no estimate reads **Allocated** alone.
@@ -147,7 +147,7 @@ You're done when the **Views** button shows the view's name.
 The file has a row per row of the grid, and a column per month.
 
 - **People:** a month names what the person is allocated to with its share, such as Checkout 50%, and starts with Not employed in a month outside their employment.
-- **Features:** a month names each person allocated with their share, such as Casey Fictional 50%, and starts with Outside its span in a month outside the work's span.
+- **Features:** a month names each person allocated with their share, such as Casey Fictional 50%, and starts with Not started in a month before the work's first, or Ended in one after its last.
 
 You're done when the file is saved. See [People](people.md#export-people) for the rest of what a file holds.
 
@@ -260,8 +260,8 @@ You're done when the cell shows its value from before the change.
 ### In Features
 
 - **A line in a cell** names a person or planned hire allocated to the work that month, with their share, such as **Casey Fictional 50%**. A dot before the name marks a draft of the allocation.
-- **Short** or **Over**, in red, ends a month of the work's span whose people don't match its team size, with how far in people, such as **Short −0.4** or **Over +0.5**. The month's people are its shares added up, so 50% and 25% make 0.8. Point at it to see both, such as "Team size 2.1, 2.0 allocated". Done and cancelled work has none.
-- **Shaded months** are outside the work's span. Point at one to see "Outside its span", or, for a past month if your role allocates people, "Past months can't be changed". Their people still show, but nothing is compared. If your role allocates people, you can still change who is on the work, from the current month on. See [Take People Off Work That Has Shipped](capacity.md#take-people-off-work-that-has-shipped).
+- **Short** or **Over**, in red, is a month's last line when its people don't match the work's team size. It says how far, in people, such as **Short −0.4** or **Over +0.5**. It shows only from the work's first month to its last. The month's people are its shares added up, so 50% and 25% make 0.8. Point at it to see both, such as "Team size 2.1, 2.0 allocated". Done and cancelled work has none.
+- **Shaded months** come before the work's first month or after its last. Point at one to see which, such as "Ended: last month Dec 2026", or, for a past month if your role allocates people, "Past months can't be changed". Their people still show, but nothing is compared. If your role allocates people, you can still change who is on the work, from the current month on. See [Take People Off Work That Has Shipped](capacity.md#take-people-off-work-that-has-shipped).
 - **A team's heading**, when grouped by **Feature team**, shows the team's colour, its name and how many features and activities it has, such as **3 features, 1 activity**, then its lead and the people on all its work this month, even work a search hides, such as **Lead Avery Fictional · 5 people**.
 - **A dot in a team's heading** marks a draft changing the team's name or its lead. With **Live only** chosen in the **Draft** menu, the heading shows the name and lead as they are now.
 - **No feature team** heads the work with no team.

@@ -49,6 +49,11 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
   - **Example:** Salvador Quiñones Méndez on People.
 - **A part a draft adds or removes:** A part of a record, such as a manager's direct report or a team in a month's cell, has the draft's dot before it, and is struck through when the draft takes it away.
   - **A list of records:** A record listing others, such as a project's customers, marks only those its draft adds or takes away, each with its own dot, in its cell and its details alike. The rest have no mark, but for one a draft renames, which has that draft's dot, and its details have no Live line for the list.
+  - **Semibold:** In a table's cell, beside live, only the parts a draft adds, takes away or changes are semibold, each with what is said of it, such as its share. The rest read as they do in any other cell. A month's cell keeps a changed cell's tint. A changed list of records has none, in the record's row or the published draft's, since each record is marked on its own.
+    - **Not semibold:** A Live row's parts, as no live value is.
+    - **The whole cell:** A new record's cells are semibold whole, as every value in them is new, and so is [a summary row](#drafts)'s, whose one dot marks all its parts together.
+    - **Drawn by:** `changedPartClass` in `apps/web/src/status-mark.tsx`, with `semiboldParts` on the column in `apps/web/src/record-table.ts`.
+    - **Example:** On Capacity's Features, Yara Habel's line in Usage Alerts from Jan 2027.
   - **Read aloud:** Screen readers read added, removed or changed after it, since the dot and line are only seen.
   - **One to a line:** In a cell listing parts one to a line, such as a month's features on Capacity, the line's first dot, the part's own or a rename's, hangs back before it, so every part's colour and name line up, drafted or not, in every cell of the column. A second dot, such as a rejected change's hollow violet dot, follows it in the line.
     - **Drawn by:** `partLineClass` in `apps/web/src/status-mark.tsx`, set on each part that cuts a line short, with the room `--fathom-hang-room` in `apps/web/src/theme.ts`.
@@ -123,7 +128,7 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
   - **Past:** Looks as any other does. The one exception is the Releases page's timelines, whose ended cycles are faded, since they're blocks on a timeline, not cells to read.
   - **Can't be changed:** Looks as any other does, with no pencil.
   - **Doesn't apply:** Plain grey, with what it holds dimmed, such as a month outside someone's employment, before a planned hire is expected, or outside a feature's or activity's span. A red box in it, such as Left, stays red.
-    - **Its tip:** Says why, such as Outside its span, which is also read aloud. For a role that allocates, a past month's tip says Past months can't be changed instead.
+    - **Its tip:** Says why, such as Ended: last month Dec 2026, which is also read aloud. For a role that allocates, a past month's tip says Past months can't be changed instead.
     - **Changing it:** A month outside a feature's or activity's span can be changed as any other month can, since people may still be on the work after it ships, and stays grey with its tip. A month outside someone's employment can't.
   - **No patterns:** A cell is never hatched or striped.
   - **Drawn by:** A column's `shaded` and `tip` in `apps/web/src/record-table.ts`, and `.recordCell[data-shaded]` in `apps/web/src/record-tables.module.css`, with the theme's `--fathom-outside`.

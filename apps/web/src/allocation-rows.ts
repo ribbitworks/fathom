@@ -184,10 +184,11 @@ export function allocatableIn(row: AllocationRow, month: string): boolean {
   return holdsMonth(row, month) && !row.outside.has(month);
 }
 
-// A month outside someone's employment, as its lines warn of it: Left, after the last month employed
-// before it, or Not started, before the first after it, or a planned hire's expected month.
+// A month outside a row's time, as it's said: Left, after the last month someone is employed, or
+// Ended, after a work's last month; or Not started, before the first, or a planned hire's expected
+// month.
 export interface OutsideWords {
-  words: "Left" | "Not started";
+  words: "Left" | "Ended" | "Not started";
   month: string;
 }
 

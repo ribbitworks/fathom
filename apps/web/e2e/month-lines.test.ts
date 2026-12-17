@@ -112,17 +112,16 @@ test("adds a person to a feature's month, finding them by name with their month'
 test("takes people off a feature in a month outside its span, from the keyboard", async ({
   page,
 }) => {
-  // Given a shaded month with people in it, from the current one on, with its tip
+  // Given a shaded month with people in it, after the feature's last, with its tip
+  const ended = /^Ended: last month [A-Z][a-z]{2} \d{4}$/;
   const grid = await openTab(page, "features");
   const cell = grid
     .locator("td[data-opens][data-shaded]")
-    .filter({ hasText: "%" })
+    .filter({ hasText: /%.*Ended/ })
     .first();
   await cell.click();
-  await expect(cell).toHaveAttribute("data-tip", "Outside its span");
-  await expect(
-    page.getByRole("tooltip", { name: "Outside its span" }),
-  ).toBeVisible();
+  await expect(cell).toHaveAttribute("data-tip", ended);
+  await expect(page.getByRole("tooltip", { name: ended })).toBeVisible();
 
   // When each person is taken off with Delete, and the arrow goes on to the next
   await page.keyboard.press("Enter");

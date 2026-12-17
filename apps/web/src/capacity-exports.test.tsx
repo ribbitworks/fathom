@@ -160,6 +160,45 @@ describe("Exporting Capacity's Features", () => {
       details: ["startDate", "endDate"],
     });
   });
+
+  it("starts a month outside the work's own months with Not started or Ended", async () => {
+    // Given Checkout, over March 2027 alone, with Casey on it in April too
+    const files = savedFiles();
+    openAllocations("", {
+      tab: "features",
+      allocationsAnswer: () =>
+        Response.json({
+          ...allocations,
+          allocations: allocations.allocations
+            .filter(({ id }) => id === "a-1")
+            .map((one) => ({ ...one, months: { "2027-03": 50 } })),
+          features: allocations.features.map((feature) => ({
+            ...feature,
+            effort: {
+              live: {
+                estimate: 100,
+                needed: 120,
+                firstMonth: "2027-03",
+                lastMonth: "2027-03",
+                ends: null,
+                team: null,
+              },
+            },
+          })),
+        }),
+      more: { "POST /api/exports": recorded },
+    });
+    await screen.findByRole("grid", { name: "Features by month" });
+
+    // When the grid is exported
+    const { lines } = await exported(files);
+
+    // Then its months say so before and after March
+    expect(lines.find((line) => line.includes(",Checkout,"))).toMatch(
+      /Not started,Casey Fictional 50%,Ended; Casey Fictional 50%/u,
+    );
+  });
+
   it("names the hiring plan too, where a reader sent the plan exports a planned hire's allocation", async () => {
     // Given a reader sent the hiring plan, with Payments tester, a planned hire, on Checkout
     const files = savedFiles();

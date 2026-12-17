@@ -5,6 +5,8 @@
 // planned hires.
 
 import type { TeamMonths } from "@fathom/shared";
+import { MantineProvider } from "@mantine/core";
+import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   groupedByFeatureTeam,
@@ -190,8 +192,8 @@ describe("a month in an exported file", () => {
   });
 });
 
-describe("a month's tip", () => {
-  it("says why a month outside someone's employment is shaded, and nothing in any other", () => {
+describe("a month outside someone's employment", () => {
+  it("says so in its tip and to a screen reader, and no other month says anything", () => {
     // Given someone employed in March and gone by April
     const table = teamsTable(
       { months: ["2027-03", "2027-04"], teams: [], people: [] },
@@ -209,13 +211,21 @@ describe("a month's tip", () => {
       teamsIn: new Map(),
     };
 
-    // Then only April has a tip
+    // Then only April says anything
     expect(
       table
         .columnsFor([], [], [], [])
         .slice(1)
-        .map((column) => column.tip?.(person)),
-    ).toEqual([undefined, "Not employed this month"]);
+        .map((column) => [
+          column.tip?.(person),
+          render(
+            <MantineProvider>{column.mark?.(person)}</MantineProvider>,
+          ).container.querySelector("span")?.textContent,
+        ]),
+    ).toEqual([
+      [undefined, undefined],
+      ["Not employed this month", "Not employed"],
+    ]);
   });
 });
 

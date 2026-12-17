@@ -22,7 +22,7 @@ import {
 } from "./grid-columns.tsx";
 import {
   cellDraftOf,
-  draftChanges,
+  changesCell,
   isPending,
   liveRowDraft,
   markedFor,
@@ -456,11 +456,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                 ? undefined
                 : column.status?.(record);
             const standIn = unlessWarned(standInAt(row, column), warning);
-            // A list of records marks each record a change adds or takes away, so its cell is not
-            // marked as changed as a whole; a new record's cells all are.
-            const changes =
-              draftChanges(cellDraft, column) &&
-              !(column.parts !== undefined && cellDraft?.action === "changed");
+            const changes = changesCell(cellDraft, column);
             const mark =
               row.record && !editingHere && column.mark?.(row.record);
             // Why this record's cell can't be changed, as its tip, where the column says.
@@ -525,7 +521,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                   cellDraft !== undefined &&
                   besideLive(view.show) &&
                   marksRows
-                    ? markedCellClass(cellDraft, draft)
+                    ? markedCellClass(column, cellDraft, draft)
                     : "",
                   // In a tinted row, as a value another draft changes; else only semibold.
                   !changes && besideLive(view.show) && marksRows
