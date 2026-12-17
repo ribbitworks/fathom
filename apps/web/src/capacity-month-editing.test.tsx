@@ -413,7 +413,9 @@ describe("A month's cell on People", () => {
   it("isn't offered in a planned hire's months before it's expected", async () => {
     open();
     await grid();
-    focusCell("h-tester", "2027-03");
+    const cell = focusCell("h-tester", "2027-03");
+    expect(cell.getAttribute(tipAttribute)).toBe("Can't join before Apr 2027");
+    expect(cell.getAttribute("aria-readonly")).toBe("true");
     await userEvent.keyboard("{Enter}");
     await noEditorIn("h-tester", "2027-03");
     focusCell("h-tester", "2027-04");
@@ -692,5 +694,107 @@ describe("A month's cell on Features", () => {
         },
       ]);
     });
+  });
+});
+
+describe("A month outside a work's span on Features", () => {
+  // Checkout, over once March ends, with Casey still on it from then on, and nobody in February.
+  const shipped = {
+    ...allocations,
+    allocations: allocations.allocations
+      .filter(({ id }) => id === "a-1")
+      .map((one) => ({ ...one, months: { "2027-03": 50 } })),
+    features: allocations.features.map((one) => ({
+      ...one,
+      effort: {
+        live: {
+          estimate: 100,
+          needed: 120,
+          firstMonth: "2027-03",
+          lastMonth: "2027-03",
+          ends: null,
+          team: null,
+        },
+      },
+    })),
+  };
+  const openShipped = async ({
+    data = shipped,
+    permissions = [...allocates, "configuration:view"],
+  }: {
+    data?: typeof allocations;
+    permissions?: readonly string[];
+  } = {}) => {
+    openAllocations("?mode=features", {
+      permissions,
+      allocationsAnswer: () => Response.json(data),
+      more: {
+        [saved]: () => Response.json({ changeSetId: crypto.randomUUID() }),
+      },
+    });
+    await screen.findByRole("grid", { name: "Features by month" });
+  };
+
+  it("takes someone off from that month, still shaded and saying why", async () => {
+    await openShipped();
+    const cell = focusCell("f-checkout", "2027-04");
+    expect(cell.hasAttribute("data-shaded")).toBe(true);
+    expect(cell.getAttribute(tipAttribute)).toBe("Outside its span");
+    expect(cell.textContent).toContain("Outside its span");
+    expect(cell.hasAttribute("aria-readonly")).toBe(false);
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Change Checkout, Apr 2027" }),
+    );
+    expect(linesOf(await editor("Checkout, Apr 2027"))).toEqual([
+      "Casey Fictional50%",
+    ]);
+    await userEvent.keyboard("{Delete}{Enter}");
+    await waitFor(() => {
+      expect(sentChanges()).toEqual([
+        {
+          changes: [
+            {
+              personId: "p-casey",
+              featureId: "f-checkout",
+              percentage: null,
+              from: "2027-04",
+            },
+          ],
+        },
+      ]);
+    });
+  });
+
+  it("opens with nobody in it", async () => {
+    await openShipped({ data: { ...shipped, allocations: [] } });
+    focusCell("f-checkout", "2027-04");
+    await userEvent.keyboard("{F2}");
+    const lines = await editor("Checkout, Apr 2027");
+    expect(
+      within(
+        within(lines).getAllByRole("listbox")[0] as HTMLElement,
+      ).queryAllByRole("option"),
+    ).toEqual([]);
+  });
+
+  it("stays read only before the current month, its tip saying so", async () => {
+    await openShipped();
+    const cell = focusCell("f-checkout", "2027-02");
+    expect(cell.hasAttribute("data-shaded")).toBe(true);
+    expect(cell.getAttribute(tipAttribute)).toBe(
+      "Past months can't be changed",
+    );
+    expect(cell.getAttribute("aria-readonly")).toBe("true");
+    await noEditorIn("f-checkout", "2027-02");
+  });
+
+  it("stays read only to a role that doesn't allocate, its tip saying why it's shaded", async () => {
+    await openShipped({
+      permissions: [...seesAllocations, "configuration:view"],
+    });
+    const cell = focusCell("f-checkout", "2027-04");
+    expect(cell.getAttribute(tipAttribute)).toBe("Outside its span");
+    expect(cell.getAttribute("aria-readonly")).toBe("true");
+    await noEditorIn("f-checkout", "2027-04");
   });
 });

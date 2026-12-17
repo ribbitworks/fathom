@@ -124,8 +124,9 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
   - **Can't be changed:** Looks as any other does, with no pencil.
   - **Doesn't apply:** Plain grey, with what it holds dimmed, such as a month outside someone's employment, before a planned hire is expected, or outside a feature's or activity's span. A red box in it, such as Left, stays red.
     - **Its tip:** Says why, such as Outside its span, which is also read aloud. For a role that allocates, a past month's tip says Past months can't be changed instead.
+    - **Changing it:** A month outside a feature's or activity's span can be changed as any other month can, since people may still be on the work after it ships, and stays grey with its tip. A month outside someone's employment can't.
   - **No patterns:** A cell is never hatched or striped.
-  - **Drawn by:** A column's `shaded` in `apps/web/src/record-table.ts`, and `.recordCell[data-shaded]` in `apps/web/src/record-tables.module.css`, with the theme's `--fathom-outside`.
+  - **Drawn by:** A column's `shaded` and `tip` in `apps/web/src/record-table.ts`, and `.recordCell[data-shaded]` in `apps/web/src/record-tables.module.css`, with the theme's `--fathom-outside`.
   - **Example:** As Engineering Director, on Capacity's Features, the months after a feature's last one are grey; last month, inside its span, isn't.
 - **Read-only values:** A value that follows from another is read only, shows no pencil, and ignores what is pasted into it. Those who may not change a record see its values with no pencils and no empty row. How a read-only cell looks is in [Past, read only or outside](#values).
   - **Tick boxes:** A read-only tick box, such as a role's grants in its details or the password settings to a role that can't change them, keeps the arrow over it and its label, never a hand or a no-entry sign. A box in a read-only group of tick boxes is read only itself too, since the group doesn't make it so.

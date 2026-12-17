@@ -190,6 +190,35 @@ describe("a month in an exported file", () => {
   });
 });
 
+describe("a month's tip", () => {
+  it("says why a month outside someone's employment is shaded, and nothing in any other", () => {
+    // Given someone employed in March and gone by April
+    const table = teamsTable(
+      { months: ["2027-03", "2027-04"], teams: [], people: [] },
+      today,
+      [],
+    );
+    const person: PersonMonths = {
+      id: "p-casey",
+      personId: "p-casey",
+      name: "Casey Fictional",
+      manager: null,
+      values: {},
+      links: {},
+      outside: new Set(["2027-04"]),
+      teamsIn: new Map(),
+    };
+
+    // Then only April has a tip
+    expect(
+      table
+        .columnsFor([], [], [], [])
+        .slice(1)
+        .map((column) => column.tip?.(person)),
+    ).toEqual([undefined, "Not employed this month"]);
+  });
+});
+
 describe("the draft of a person's row", () => {
   const waiting = { state: "waiting" as const };
 

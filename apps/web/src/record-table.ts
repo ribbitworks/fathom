@@ -241,6 +241,9 @@ export interface Column<
   marksParts?: boolean;
   // Whether a cell doesn't apply to its record, such as a month outside someone's employment.
   shaded?: (record: Rec) => boolean;
+  // A cell's tip, whether or not it can be changed, such as why it's shaded; undefined for none. A
+  // cell that can't be changed says why in its place, where readOnlyIn does.
+  tip?: (record: Rec) => string | undefined;
   // Whether the column is the period holding today, such as the current month, its heading
   // underlined in today's red, as a strip's current period is.
   current?: boolean;
@@ -305,8 +308,8 @@ export interface Column<
   // For a table with several kinds of record: whether a kind's rows show the column's value without
   // letting it be changed, such as a state that follows from being that kind.
   readOnlyOn?: (kind: string) => boolean;
-  // Why one record's cell can't be changed though its others can, such as a planned hire's months
-  // before it's expected, shown as the cell's tip; undefined when it can.
+  // Why one record's cell can't be changed though its others can, such as a month already past,
+  // shown as the cell's tip; undefined when it can.
   readOnlyIn?: (record: Rec) => string | undefined;
   // For a cell that opens a form beside the table in place of an editor, such as a Files cell
   // opening its record's details, from Enter, F2 or the pencil the grid draws over it: what the
