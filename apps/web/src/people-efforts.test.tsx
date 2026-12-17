@@ -16,6 +16,7 @@ import {
   positions,
   renderApp,
   serverAnswers,
+  openDetailsOf,
 } from "./test-support.tsx";
 import {
   columnEditor,
@@ -196,11 +197,7 @@ describe("an Effort column", () => {
         const table = screen.getByRole("grid", { name: "People" });
 
         // When a person's details are opened
-        await userEvent.click(
-          screen.getByRole("button", {
-            name: "Show details of Avery Fictional",
-          }),
-        );
+        await openDetailsOf("Avery Fictional");
         const details = await screen.findByRole("region", {
           name: "Avery Fictional",
         });
@@ -233,11 +230,7 @@ describe("an Effort column", () => {
       "offers no menu of units beside an amount being changed",
       async () => {
         await open({ "GET /api/effort-conversions": refused(403) });
-        await userEvent.click(
-          screen.getByRole("button", {
-            name: "Show details of Avery Fictional",
-          }),
-        );
+        await openDetailsOf("Avery Fictional");
         await userEvent.click(
           await screen.findByRole("button", { name: "Change Rework" }),
         );

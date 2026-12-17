@@ -3,8 +3,8 @@
 // Tests that opening a customer's details draws again only the row it marks, with a column added to
 // Customers.
 
-import { screen, waitFor } from "@testing-library/react";
-import { userEvent } from "@testing-library/user-event";
+import { waitFor } from "@testing-library/react";
+import { openDetailsOf } from "./test-support.tsx";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { columnsOf, size } from "./test-feature-columns.tsx";
 import { customer, openPage, plan } from "./test-projects-page.tsx";
@@ -33,9 +33,7 @@ describe("opening a customer's details", () => {
       }),
     );
     const drawn = await recordsRedrawn(async () => {
-      await userEvent.click(
-        screen.getByRole("button", { name: "Show details of Fictional Other" }),
-      );
+      await openDetailsOf("Fictional Other");
       await waitFor(() => {
         expect(document.getElementById("project-record-panel")).not.toBeNull();
       });

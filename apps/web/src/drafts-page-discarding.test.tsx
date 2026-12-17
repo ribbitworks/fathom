@@ -12,7 +12,12 @@ import {
   fictionalStream,
   streamsAnswer,
 } from "./test-releases.ts";
-import { confirmDiscard, recordDraft } from "./test-support.tsx";
+import {
+  confirmDiscard,
+  recordDraft,
+  openDetailsOf,
+  nameCell,
+} from "./test-support.tsx";
 import { draftPanelId } from "./drafts-panel.tsx";
 import {
   draft,
@@ -69,9 +74,6 @@ function discardingServer(
   };
 }
 
-const detailsButton = (record: string) =>
-  screen.queryByRole("button", { name: `Show details of ${record}` });
-
 // The items of a draft's row menu, by its record's name.
 async function rowMenuItems(record: string) {
   // A row has two, one beside its name and one at its end, which open the same menu.
@@ -105,7 +107,7 @@ describe("a published draft on the Drafts page", () => {
       await screen.findByText("Discarded the draft of Avery Fictional."),
     ).toBeDefined();
     expect(sentTo(fetch, "DELETE")).toEqual(["/api/people/p1/draft"]);
-    expect(detailsButton("Avery Fictional")).toBeNull();
+    expect(nameCell("Avery Fictional")).toBeUndefined();
   });
 
   it("is discarded from its row's menu under the maker's own private change, asking first", async () => {
@@ -161,7 +163,7 @@ describe("a published draft on the Drafts page", () => {
       "/drafts?tab=all",
     );
     await discardFromRow("Avery Fictional");
-    expect(detailsButton("Avery Fictional")).toBeNull();
+    expect(nameCell("Avery Fictional")).toBeUndefined();
     answer(saved());
     expect(
       await screen.findByText("Discarded the draft of Avery Fictional."),
@@ -182,7 +184,7 @@ describe("a published draft on the Drafts page", () => {
     await screen.findByText("Discarded the draft of Avery Fictional.");
     await userEvent.click(screen.getByRole("button", { name: "Undo" }));
     await waitFor(() => {
-      expect(detailsButton("Avery Fictional")).not.toBeNull();
+      expect(nameCell("Avery Fictional")).toBeDefined();
     });
     expect(sentTo(fetch, "POST")).toContain(`/api/undo/${s1}`);
   });
@@ -193,7 +195,7 @@ describe("a published draft on the Drafts page", () => {
     await screen.findByText("Discarded the draft of Avery Fictional.");
     await userEvent.keyboard("{Meta>}z{/Meta}");
     await waitFor(() => {
-      expect(detailsButton("Avery Fictional")).not.toBeNull();
+      expect(nameCell("Avery Fictional")).toBeDefined();
     });
     expect(sentTo(fetch, "POST")).toContain(`/api/undo/${s1}`);
   });
@@ -211,7 +213,7 @@ describe("a published draft on the Drafts page", () => {
     await discardFromRow("Avery Fictional");
     expect(await screen.findByText(notAllowedMessage)).toBeDefined();
     await waitFor(() => {
-      expect(detailsButton("Avery Fictional")).not.toBeNull();
+      expect(nameCell("Avery Fictional")).toBeDefined();
     });
   });
 
@@ -227,11 +229,7 @@ describe("a published draft on the Drafts page", () => {
 
   it("is discarded from its details' menu too, focus going back to the table", async () => {
     const { fetch } = await openDrafts(discardingServer(), "/drafts?tab=all");
-    await userEvent.click(
-      await screen.findByRole("button", {
-        name: "Show details of Avery Fictional",
-      }),
-    );
+    await openDetailsOf("Avery Fictional");
     await screen.findByRole("region", { name: "Details" });
     const panel = document.getElementById(draftPanelId) as HTMLElement;
     await userEvent.click(

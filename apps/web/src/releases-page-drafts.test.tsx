@@ -70,9 +70,9 @@ describe("the Draft menu", () => {
   ];
   const names = () =>
     within(screen.getByRole("grid", { name: "Schedules" }))
-      .getAllByRole("button", { name: /^Show details of / })
+      .getAllByRole("button", { name: /^Actions for / })
       .map((button) =>
-        button.getAttribute("aria-label")?.replace("Show details of ", ""),
+        button.getAttribute("aria-label")?.replace("Actions for ", ""),
       );
   const choose = async (name: string) => {
     await userEvent.click(

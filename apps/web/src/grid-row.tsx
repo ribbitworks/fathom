@@ -36,7 +36,6 @@ import type { Row } from "./grid-places.ts";
 import type { PanelGrid } from "./grid-panels.tsx";
 import { listClasses, recordTableClasses } from "./page-styles.ts";
 import { type Column, type DraftOf, type GridRecord } from "./record-table.ts";
-import { opensAttributes } from "./cell-opener.tsx";
 import { gridLiveRows } from "./grid-live-rows.tsx";
 import { CellValueMarks } from "./grid-cell-value.tsx";
 import { offsetsOf } from "./drawn-range.ts";
@@ -172,7 +171,6 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     | "rowMenuItems"
     | "rowMenu"
     | "rowMoreButton"
-    | "nameCellControls"
     | "onRowContextMenu"
     | "onCellPress"
     | "onCellClick"
@@ -216,7 +214,6 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     headings,
     runEnds,
     problem,
-    menuFor,
     rows,
     rowKey,
     cellId,
@@ -238,7 +235,6 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     rowMenuItems,
     rowMenu,
     rowMoreButton,
-    nameCellControls,
     onRowContextMenu,
     onCellPress,
     onCellClick,
@@ -412,9 +408,6 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
               : rowClass
           }
           aria-current={isSelected || undefined}
-          // A menu opened by a right-click hangs from no control in the row, so the row
-          // says it has one open, keeping its controls shown and others' hidden.
-          data-menu-open={menuFor?.key === key || undefined}
           aria-label={row.newRow ? table.newRowLabel(rowKind(row)) : undefined}
           onContextMenu={(event) => {
             onRowContextMenu(event, row);
@@ -498,15 +491,6 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                     })}
                 role="gridcell"
                 aria-colindex={columnIndex + 1}
-                // A cell that opens a form, or an editor of its own, names itself to the grid's one
-                // pencil, drawn in it while it's pointed at or has focus.
-                {...(row.record === undefined || editingHere
-                  ? {}
-                  : column.opens?.offered(row.record) === true
-                    ? opensAttributes(cell, column.opens.label(row.record))
-                    : column.edits?.offered(row.record) === true
-                      ? opensAttributes(cell, column.edits.label(row.record))
-                      : {})}
                 activeAt={activeAt}
                 columnBorders={columnBorders}
                 isSelectedAt={(place) => {
@@ -673,9 +657,6 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                     </DraftedItem>
                   </NamedWithOthers>
                 </FirstValue>
-                {column.key === table.nameColumn &&
-                  !editingHere &&
-                  nameCellControls(row)}
                 {column.key !== table.nameColumn && mark}
                 {changes && !editingHere && marksRows && (
                   <VisuallyHidden>
@@ -722,7 +703,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
               ].join(" ")}
             >
               {hasRowMenu(row) &&
-                rowMenu(rowKey(row), "end", rowMoreButton(row), () =>
+                rowMenu(rowKey(row), rowMoreButton(row), () =>
                   rowMenuItems(row),
                 )}
             </Table.Td>

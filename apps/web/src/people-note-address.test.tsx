@@ -26,6 +26,7 @@ import {
   positions,
   renderApp,
   serverAnswers,
+  openDetailsOf,
 } from "./test-support.tsx";
 
 type Answers = Parameters<typeof serverAnswers>[0];
@@ -253,9 +254,7 @@ describe("a note opened from the details, kept in the address", () => {
   it("closes the note, and takes it out, when another person is shown", async () => {
     const history = await openAt("/people?open=E1&note=f1.p1");
     await detailsNote("Avery Fictional");
-    fireEvent.click(
-      screen.getByRole("button", { name: "Show details of Blake Fictional" }),
-    );
+    await openDetailsOf("Blake Fictional");
     await screen.findByRole("heading", { name: "Blake Fictional" });
     await waitFor(() => {
       expect(noteIn(history)).toBeNull();

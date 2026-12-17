@@ -171,3 +171,42 @@ test.describe("on a touch screen", () => {
     await expect(editor(page)).toHaveCount(0);
   });
 });
+
+test("draws no button over a name pointed at with focus, only the ⋯ at the row's end", async ({
+  page,
+}) => {
+  const name = nameCell(page, "Report Builder");
+  await name.focus();
+  await name.hover();
+
+  const buttons = page
+    .getByRole("row")
+    .filter({ has: name })
+    .getByRole("button");
+  await expect(buttons).toHaveCount(1);
+  await expect(buttons).toHaveAccessibleName("Actions for Report Builder");
+  await expect(buttons).toHaveCSS("opacity", "1");
+});
+
+test("opens a note from its row in the details, and from its button once the keyboard reaches it", async ({
+  page,
+}) => {
+  // Given a feature's details, where the note's button is unseen
+  await openDetailsOf(page, "Report Builder");
+  const details = detailsOf(page, "Report Builder");
+  const button = details.getByRole("button", { name: "Open Notes" });
+  await expect(button).toHaveCSS("opacity", "0");
+
+  // When the row is clicked, Then the note opens
+  await details.getByText("Notes", { exact: true }).click();
+  await expect(note(page)).toBeVisible();
+
+  // When it's closed from the keyboard, Then its button shows, with focus, and Enter opens it again
+  await page.getByRole("button", { name: "Close note" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(note(page)).toHaveCount(0);
+  await expect(button).toBeFocused();
+  await expect(button).toHaveCSS("opacity", "1");
+  await page.keyboard.press("Enter");
+  await expect(note(page)).toBeVisible();
+});

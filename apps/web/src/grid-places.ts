@@ -46,11 +46,9 @@ export type Row<Rec> =
       others?: never;
     };
 
-// Where a row's menu is open from: the ⋯ at the row's end, which the keyboard opens it from too,
-// the ⋯ over its Name cell, or the pointer, where the row was right-clicked.
-export type MenuPlace = MoreButtonPlace | ScreenPoint;
-
-export type MoreButtonPlace = "end" | "name";
+// Where a row's menu is open from: the ⋯ at the row's end, which the keyboard opens it from too, or
+// the pointer, where the row was right-clicked.
+export type MenuPlace = "end" | ScreenPoint;
 
 export interface OpenMenu {
   key: string;

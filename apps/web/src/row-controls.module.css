@@ -1,25 +1,23 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 
-/* The controls over a record's Name cell: showing its details and opening its menu, shown while the
-   row is pointed at or the Name cell itself has focus, so only one row shows them while another is
-   pointed at, and filling a planned hire. They sit over the cell rather than beside its text, so a
-   narrow column cuts the name short instead of moving a button under it, and the text makes room
-   for them while they show. A frozen cell is placed already. */
+/* The Fill button of a planned hire that can be filled, always shown at the right of its Name cell.
+   It sits over the cell rather than beside its text, so a narrow column cuts the name short instead
+   of moving the button under it, and the name makes room for it. A frozen cell is placed already. */
 
-.rowControls,
 .fillHire {
   position: absolute;
   /* Centred without a transform, which Mantine replaces while a button is pressed, moving it from
      under the pointer. */
   top: 0;
+  right: 4px;
   bottom: 0;
   margin-block: auto;
 }
 
-/* In a row grown to hold a refusal under its first line, they stay level with that line, the height
+/* In a row grown to hold a refusal under its first line, it stays level with that line, the height
    of a cell's editor inside its padding. Moved by translate, which a pressed button's transform
    leaves alone. */
-td:has(> [role="alert"]) :is(.rowControls, .fillHire) {
+td:has(> [role="alert"]) .fillHire {
   top: calc(
     var(--record-cell-padding-block, 0px) + var(--fathom-cell-editor-height) / 2
   );
@@ -27,58 +25,8 @@ td:has(> [role="alert"]) :is(.rowControls, .fillHire) {
   translate: 0 -50%;
 }
 
-.rowControls {
-  right: 4px;
-  display: flex;
-  gap: 2px;
-  height: var(--fathom-small-button-size);
-  opacity: 0;
-}
-
-/* The buttons' own size, which the cell does not inherit from them, each with its gap, and a little
-   room beside them: in a cell holding them, and in a table of records, for the most a row shows,
-   its count set by the table, which its name column leaves beside its names. A cell without them
-   has no room of its own, so a Fill button in it sits at the cell's end. */
-td:has(> .rowControls),
-.controlsRoom {
-  --controls-room: calc(
-    var(--row-controls-count) * (var(--fathom-small-button-size) + 2px) + 4px
-  );
-}
-
-td:has(> .rowControls) {
-  --row-controls-room: var(--controls-room);
-}
-
-.controlsRoom {
-  --name-controls-room: var(--controls-room);
-}
-
-td:has(> .rowControls > :nth-child(1)) {
-  --row-controls-count: 1;
-}
-
-td:has(> .rowControls > :nth-child(2)) {
-  --row-controls-count: 2;
-}
-
-/* One row shows its controls at a time: the row whose menu is open, else the row pointed at, else
-   the row whose Name cell has focus. */
-tbody:not(:has([data-menu-open])) tr:hover .rowControls,
-tbody:not(:has(tr:hover, [data-menu-open])) td:focus-within > .rowControls,
-tr[data-menu-open] .rowControls,
-.rowControls:has(:focus-visible) {
-  opacity: 1;
-}
-
-tbody:not(:has([data-menu-open])) tr:hover td:has(> .rowControls > *),
-tbody:not(:has(tr:hover, [data-menu-open]))
-  td:focus-within:has(> .rowControls > *),
-tr[data-menu-open] td:has(> .rowControls > *),
 td:has(.fillHire) {
-  --room-beside-name: calc(
-    var(--row-controls-room, 0px) + var(--fill-hire-room, 0px)
-  );
+  --room-beside-name: var(--fathom-fill-hire-room);
 
   padding-right: calc(
     var(--table-horizontal-spacing, var(--mantine-spacing-sm)) +
@@ -86,35 +34,7 @@ td:has(.fillHire) {
   );
 }
 
-/* A refusal is under the line the controls are on, so it keeps the cell's whole width, and its words
-   never wrap again as they show. */
+/* A refusal is under the line the button is on, so it keeps the cell's whole width. */
 td > [role="alert"] {
   margin-right: calc(-1 * var(--room-beside-name, 0px));
-}
-
-/* The Fill button of a planned hire that can be filled, always shown, left of the controls' place,
-   wherever in the cell it is drawn. The name makes room for both. */
-
-.fillHire {
-  right: calc(4px + var(--row-controls-room, 0px));
-}
-
-td:has(.fillHire) {
-  --fill-hire-room: var(--fathom-fill-hire-room);
-}
-
-/* The pencil over a cell that opens a form, at its right, in the one cell pointed at, or with focus
-   while none is. The cell makes room for it, as the Name cell does for its controls, so it never
-   covers the value. It sits beside the cell's first line, however many lines the cell holds. */
-.cellOpen {
-  position: absolute;
-  top: 2px;
-  right: 4px;
-}
-
-tbody td:has(.cellOpen) {
-  padding-right: calc(
-    var(--table-horizontal-spacing, var(--mantine-spacing-sm)) +
-      var(--fathom-small-button-size) + 4px
-  );
 }

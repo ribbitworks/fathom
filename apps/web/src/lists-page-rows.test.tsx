@@ -637,29 +637,27 @@ describe("a list's name", () => {
   });
 });
 
-describe("a list's details button", () => {
-  it("closes the list's open details, with focus back on its row", async () => {
-    // Given Skills' details, opened from its row's details button
-    serverAnswers({
-      "GET /api/session": editor,
+describe("a list's open details", () => {
+  it("close with Esc on the list's name, with focus still there", async () => {
+    // Given Skills' details open, with focus on its name
+    const { history } = await openLists({
       "GET /api/lists": () => Response.json({ lists: [skills] }),
     });
-    const history = renderApp("/lists");
-    await listsGrid();
     await openList("Skills");
     await waitFor(() => {
       expect(history.location.pathname).toBe("/lists/l2");
     });
+    act(() => {
+      recordCell("l2", "name")?.focus();
+    });
 
-    // When the same button is selected again
-    await openList("Skills");
+    // When Esc is pressed
+    await userEvent.keyboard("{Escape}");
 
-    // Then the details close, and focus is on the list's row
+    // Then the details close, and focus is on the list's name
     await waitFor(() => {
       expect(history.location.pathname).toBe("/lists");
     });
-    await waitFor(() => {
-      expect(document.activeElement).toBe(recordCell("l2", "name"));
-    });
+    expect(document.activeElement).toBe(recordCell("l2", "name"));
   });
 });

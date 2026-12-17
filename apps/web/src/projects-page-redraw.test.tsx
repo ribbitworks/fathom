@@ -3,6 +3,7 @@
 // Tests that opening a record's details on the Projects page, or a panel beside them on Features,
 // draws again only the rows it marks or unmarks, with the server's responses simulated.
 
+import { openDetailsOf } from "./test-support.tsx";
 import { screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -41,9 +42,7 @@ describe("opening a project's details", () => {
       }),
     );
     const drawn = await recordsRedrawn(async () => {
-      await userEvent.click(
-        screen.getByRole("button", { name: "Show details of Fictional Other" }),
-      );
+      await openDetailsOf("Fictional Other");
       await waitFor(() => {
         expect(document.getElementById("project-record-panel")).not.toBeNull();
       });

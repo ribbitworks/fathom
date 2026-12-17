@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// A row's menu in the shared table, from its ⋯ buttons or a right-click, the controls over its Name
-// cell, and the same menu's items for the ⋯ in the record's details panel.
+// A row's menu in the shared table, from its ⋯ or a right-click, and the same menu's items for the ⋯
+// in the record's details panel.
 
 import { type Asking, draftKeysOf } from "@fathom/shared";
 import { Menu } from "@mantine/core";
@@ -25,7 +25,7 @@ import { type DraftSelection, draftTotal } from "./drafts.ts";
 import { kindOf } from "./grid-columns.tsx";
 import { isPending, ownChanges } from "./grid-drafts.ts";
 import type { SavingGrid } from "./grid-saving.ts";
-import type { MoreButtonPlace, NewRow, Row } from "./grid-places.ts";
+import type { NewRow, Row } from "./grid-places.ts";
 import type { AfterDiscardAsked } from "./discard-draft.tsx";
 import type { PublishDraft } from "./publish-draft.tsx";
 import {
@@ -36,7 +36,7 @@ import {
   recordMenuOffer,
 } from "./menu-offer.ts";
 import type { Column, DraftOf, GridRecord } from "./record-table.ts";
-import { MoreButton, RowControls, actionsFor } from "./row-controls.tsx";
+import { MoreButton, actionsFor } from "./row-controls.tsx";
 import { focusSoon } from "./focus.ts";
 import { besideOnTimeline } from "./timeline-row-name.tsx";
 import { focusRecordCell } from "./grid-row.tsx";
@@ -169,8 +169,6 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     | "moveTo"
     | "clearable"
     | "clearNewRow"
-    | "selected"
-    | "closeSelected"
     | "withDrafts"
     | "allColumns"
     | "liveById"
@@ -207,8 +205,6 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     moveTo,
     clearable,
     clearNewRow,
-    selected,
-    closeSelected,
     withDrafts,
     allColumns,
     liveById,
@@ -468,19 +464,14 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
   const rowMenuItems = (row: Row<Rec>) =>
     row.newRow ? newRowMenuItems(row.newRow) : recordMenuItems(row.record);
 
-  // The menu of the row keyed, opened from its ⋯ at the place given.
-  const rowMenu = (
-    key: string,
-    place: MoreButtonPlace,
-    target: ReactNode,
-    items: () => ReactNode,
-  ) => (
+  // The menu of the row keyed, opened from its ⋯.
+  const rowMenu = (key: string, target: ReactNode, items: () => ReactNode) => (
     <Menu
       opened={
-        menuFor !== undefined && menuFor.key === key && menuFor.place === place
+        menuFor !== undefined && menuFor.key === key && menuFor.place === "end"
       }
       onChange={(opened) => {
-        setMenuFor(opened ? { key, place } : undefined);
+        setMenuFor(opened ? { key, place: "end" } : undefined);
       }}
       position="bottom-end"
       withinPortal
@@ -497,7 +488,7 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     </Menu>
   );
 
-  // A row's ⋯, at its end or over its Name cell, both opening its menu.
+  // A row's ⋯, at its end.
   const rowMoreButton = (row: Row<Rec>) => (
     <MoreButton
       label={actionsFor(
@@ -510,34 +501,6 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
       tabIndex={-1}
     />
   );
-
-  // The controls over a row's Name cell: its details' button, which closes the details when they
-  // are open, and its menu's ⋯, where it has them.
-  const nameCellControls = (row: Row<Rec>) => {
-    const { record } = row;
-    const { showDetails } = table;
-    const open = record?.id === selected;
-    const details =
-      record && showDetails !== undefined && !isPending(record)
-        ? {
-            name: table.nameOf(record),
-            showsAs: table.showsAs,
-            open,
-            onShow: () => {
-              if (open && closeSelected !== undefined) closeSelected(record.id);
-              else showDetails(record);
-            },
-          }
-        : undefined;
-    const menu =
-      hasRowMenu(row) &&
-      rowMenu(rowKey(row), "name", rowMoreButton(row), () => rowMenuItems(row));
-    return (
-      (details !== undefined || menu !== false) && (
-        <RowControls details={details} menu={menu} />
-      )
-    );
-  };
 
   // The menu of the row last right-clicked, beside the pointer, drawn before any right-click.
   const pointerMenu = () => {
@@ -586,7 +549,6 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     panelMenuItems,
     rowMenu,
     rowMoreButton,
-    nameCellControls,
     pointerMenu,
     onRowContextMenu,
   };

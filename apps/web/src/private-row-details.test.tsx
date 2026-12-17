@@ -24,6 +24,7 @@ import {
   recordCell,
   renderApp,
   serverAnswers,
+  openDetailsOf,
 } from "./test-support.tsx";
 
 beforeEach(() => {
@@ -73,9 +74,7 @@ const saved = (page: ReturnType<typeof pageOf>) => () =>
 const details = (name: string) => screen.findByRole("region", { name });
 
 const show = async (name: string) => {
-  await userEvent.click(
-    await screen.findByRole("button", { name: `Show details of ${name}` }),
-  );
+  await openDetailsOf(name);
 };
 
 describe("a private row's details", () => {

@@ -94,7 +94,7 @@ describe("how wide a column starts", () => {
         liveBeside: () => undefined,
         setWidthOf: () => undefined,
       });
-      const { table } = tableWidths(placed, { actions: true, controls: 2 });
+      const { table } = tableWidths(placed, true);
       return {
         cells: placed[0]?.width.cells,
         drawn: (table as Record<string, string>)["--column-width-0"],
@@ -430,14 +430,6 @@ describe("where the columns are placed", () => {
       { id: `${colour.id}-live`, key: colour.id, first: false, name: false },
     ]);
   });
-
-  it("leaves room for the row's controls in the name column's width, not the first column's", () => {
-    const widths = tableWidths(placedIn(), { actions: true, controls: 2 })
-      .table as Record<string, string>;
-    expect(widths["--column-width-0"]).toBe("90px");
-    expect(widths["--column-width-1"]).toContain("var(--name-controls-room)");
-    expect(widths["--column-width-2"]).not.toContain("room");
-  });
 });
 
 describe("sharing the room to spare", () => {
@@ -454,9 +446,7 @@ describe("sharing the room to spare", () => {
     ...more,
   });
   const widthsOf = (columns: PlacedColumn[], actions = true) =>
-    tableWidths(columns, { actions, controls: 2 }).columns.map(
-      ({ style }) => style.width,
-    );
+    tableWidths(columns, actions).columns.map(({ style }) => style.width);
 
   it("gives it to the column whose values are cut the most, never the name column", () => {
     expect(
@@ -496,12 +486,10 @@ describe("sharing the room to spare", () => {
     expect(
       widthsOf([placed("name", { name: true, first: true })], false),
     ).toEqual(["var(--column-width-0)", "auto"]);
-    expect(
-      tableWidths([placed("count")], {
-        actions: false,
-        controls: 0,
-      }).columns.at(-1),
-    ).toMatchObject({ id: "filler", key: undefined });
+    expect(tableWidths([placed("count")], false).columns.at(-1)).toMatchObject({
+      id: "filler",
+      key: undefined,
+    });
   });
 
   it("gives it to the ⋯ column once the column cut the most is set narrower, though one before it is cut", () => {
@@ -541,7 +529,7 @@ describe("sharing the room to spare", () => {
   it("keeps the width a person set, even for a column whose values are cut", () => {
     const widths = tableWidths(
       [placed("name", { name: true }), placed("notes", { cutBy: 20, set: 90 })],
-      { actions: true, controls: 2 },
+      true,
     );
     expect(widths.columns.map(({ style }) => style.width)).toEqual([
       "var(--column-width-0)",
@@ -553,16 +541,14 @@ describe("sharing the room to spare", () => {
 
   it("keeps the table at least as wide as its columns start", () => {
     expect(
-      tableWidths([placed("name", { name: true }), placed("count")], {
-        actions: true,
-        controls: 2,
-      }).table.minWidth,
+      tableWidths([placed("name", { name: true }), placed("count")], true).table
+        .minWidth,
     ).toBe(
       "max(100%, calc(var(--column-width-0) + var(--column-width-1) + var(--column-width-2)))",
     );
   });
 
-  it("leaves room for the widest mark beside a first column whose characters leave its marks out, which holds the row's controls too", () => {
+  it("leaves room for the widest mark beside a first column whose characters leave its marks out", () => {
     const firstOf = (countsMarks: boolean) =>
       String(
         tableWidths(
@@ -573,26 +559,11 @@ describe("sharing the room to spare", () => {
               width: { cells: 12, header: 4, countsMarks, cutBy: 0 },
             }),
           ],
-          { actions: true, controls: 2 },
+          true,
         ).table["--column-width-0" as keyof CSSProperties],
       );
-    expect(firstOf(true)).toContain("var(--name-controls-room)");
     expect(firstOf(true)).not.toContain("var(--record-mark-room)");
     expect(firstOf(false)).toContain("var(--record-mark-room)");
-    expect(firstOf(false)).not.toContain("var(--name-controls-room)");
-  });
-
-  it("leaves room in the name column for as many controls as a row draws, and none on a table drawing none", () => {
-    const tableOf = (controls: number) =>
-      tableWidths([placed("name", { name: true })], {
-        actions: controls > 0,
-        controls,
-      }).table as Record<string, string>;
-    expect(tableOf(1)).toMatchObject({ "--row-controls-count": "1" });
-    expect(tableOf(1)["--column-width-0"]).toContain(
-      "var(--name-controls-room)",
-    );
-    expect(tableOf(0)["--column-width-0"]).not.toContain("controls");
   });
 });
 
@@ -624,7 +595,7 @@ describe("when the widths are worked out", () => {
         ),
         () => undefined,
         { view: undefined, kept: [] },
-        { actions: true, controls: 2 },
+        true,
       );
     expect(keyOf(["Red", "Blue"])).toBe(keyOf(["Teal", "Red"]));
     expect(keyOf(["Red", "Blue"])).not.toBe(keyOf(["Red", "Purple"]));

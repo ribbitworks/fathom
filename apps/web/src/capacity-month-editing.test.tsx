@@ -3,13 +3,7 @@
 // Tests for editing a month's allocations in its cell on Capacity's People and Features, with the
 // server's responses simulated.
 
-import {
-  act,
-  fireEvent,
-  screen,
-  waitFor,
-  within,
-} from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -95,15 +89,10 @@ afterEach(() => {
 });
 
 describe("A month's cell on People", () => {
-  it("draws one pencil, in the cell pointed at, which opens the month's lines", async () => {
+  it("opens the month's lines once from two clicks", async () => {
     open();
     await grid();
-    await userEvent.hover(recordCell("p-casey", "2027-04") as HTMLElement);
-    const pencils = screen.getAllByRole("button", { name: /^Change /u });
-    expect(pencils.map((pencil) => pencil.getAttribute("aria-label"))).toEqual([
-      "Change Casey Fictional, Apr 2027",
-    ]);
-    await userEvent.dblClick(pencils[0] as HTMLElement);
+    await userEvent.dblClick(recordCell("p-casey", "2027-04") as HTMLElement);
     const lines = await editor("Casey Fictional, Apr 2027");
     expect(linesOf(lines)).toEqual(["Checkout50%"]);
   });
@@ -240,33 +229,6 @@ describe("A month's cell on People", () => {
     await userEvent.keyboard("o");
     const lines = await editor("Avery Fictional, Apr 2027");
     expect(within(lines).getByText("No matches")).toBeDefined();
-  });
-
-  it("draws the pencil in the cell with focus, a double click on it opening the editor once", async () => {
-    open();
-    await grid();
-    focusCell("p-casey", "2027-04");
-    const pencil = await screen.findByRole("button", {
-      name: "Change Casey Fictional, Apr 2027",
-    });
-    fireEvent.doubleClick(pencil);
-    await userEvent.click(pencil);
-    expect(
-      await screen.findAllByRole("group", {
-        name: "Casey Fictional, Apr 2027",
-      }),
-    ).toHaveLength(1);
-  });
-
-  it("takes the pencil away once the pointer leaves the grid", async () => {
-    open();
-    await grid();
-    await userEvent.hover(recordCell("p-casey", "2027-04") as HTMLElement);
-    expect(
-      screen.getByRole("button", { name: "Change Casey Fictional, Apr 2027" }),
-    ).toBeDefined();
-    await userEvent.unhover(await grid());
-    expect(screen.queryByRole("button", { name: /^Change / })).toBeNull();
   });
 
   it("opens nothing from Delete on the cell", async () => {
@@ -718,9 +680,7 @@ describe("A month outside a work's span on Features", () => {
     expect(cell.getAttribute(tipAttribute)).toBe("Ended: last month Mar 2027");
     expect(cell.textContent).toContain("Ended: last month Mar 2027");
     expect(cell.hasAttribute("aria-readonly")).toBe(false);
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Change Checkout, Apr 2027" }),
-    );
+    await userEvent.dblClick(cell);
     expect(linesOf(await editor("Checkout, Apr 2027"))).toEqual([
       "Casey Fictional50%",
     ]);

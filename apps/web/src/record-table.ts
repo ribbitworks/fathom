@@ -315,10 +315,9 @@ export interface Column<
   // shown as the cell's tip; undefined when it can.
   readOnlyIn?: (record: Rec) => string | undefined;
   // For a cell that opens a form beside the table in place of an editor, such as a Files cell
-  // opening its record's details, from Enter, F2 or the pencil the grid draws over it: what the
-  // pencil is called, whether a record's cell offers it, and opening it.
+  // opening its record's details, from Enter, F2 or two clicks: whether a record's cell offers it,
+  // and opening it.
   opens?: {
-    label: (record: Rec) => string;
     offered: (record: Rec) => boolean;
     open: (record: Rec) => void;
   };
@@ -326,11 +325,9 @@ export interface Column<
   // a Files cell showing its record's details at its files.
   shows?: (record: Rec) => void;
   // For a cell with an editor of its own in place of its kind's, such as a month's lines on
-  // Capacity: what the pencil the grid draws over it is called, whether a record's cell opens it,
-  // from Enter, F2, typing or the pencil, even where the cell is otherwise read only, and the
-  // editor, given the record.
+  // Capacity: whether a record's cell opens it, from Enter, F2, typing or two clicks, even where the
+  // cell is otherwise read only, and the editor, given the record.
   edits?: {
-    label: (record: Rec) => string;
     offered: (record: Rec) => boolean;
     editor: (record: Rec, props: EditorProps) => ReactNode;
   };
@@ -666,7 +663,7 @@ export interface RecordGridProps<Rec extends GridRecord, Change, Request> {
   // Ticks for choosing rows to act on together, with the bar above the table that acts on them.
   ticks?: RowTicks<Rec> | undefined;
   // The record whose details are open beside the table, whose row is marked as selected, and how
-  // the page closes them, as the panel's own close does, which its row's details button does too.
+  // the page closes them, as the panel's own close does, from Esc on the table.
   selected?: string | undefined;
   closeSelected?: ((id: string) => void) | undefined;
 }

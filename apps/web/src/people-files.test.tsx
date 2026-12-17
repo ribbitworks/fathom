@@ -232,30 +232,22 @@ describe("a person's Files cell", () => {
     expect(document.activeElement).toBe(cell);
   });
 
-  it("opens the person's details at Add files from its pencil", async () => {
+  it("opens the person's details at Add files from two clicks", async () => {
     const { cell } = await focusedCell();
-    await userEvent.hover(cell);
-    await userEvent.click(
-      within(cell).getByRole("button", { name: "Change Documents" }),
-    );
+    await userEvent.dblClick(cell);
     await addFilesIn(await panel());
   });
 
   it("opens nothing from Enter or typing for one who may only read it", async () => {
-    const { cell } = await focusedCell({ "GET /api/session": viewer });
+    await focusedCell({ "GET /api/session": viewer });
     await userEvent.keyboard("{Enter}a");
-    // The pencil shows wherever the details can open, from any key.
-    await userEvent.hover(cell);
-    expect(within(cell).queryByRole("button", { name: /^Change / })).toBeNull();
     expect(
       screen.queryByRole("region", { name: "Avery Fictional" }),
     ).toBeNull();
   });
 
-  it("offers one who may only read it no pencil, and leaves a paste alone", async () => {
+  it("leaves a paste alone for one who may only read it", async () => {
     const { fetch, cell } = await focusedCell({ "GET /api/session": viewer });
-    await userEvent.hover(cell);
-    expect(within(cell).queryByRole("button", { name: /^Change / })).toBeNull();
     expect(fireEvent.paste(cell, pasting([screenshot()]))).toBe(true);
     expect(uploads(fetch)).toEqual([]);
   });

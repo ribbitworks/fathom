@@ -198,8 +198,8 @@ export function columnWidth(
   };
 }
 
-// A column as the table places it. The first holds the row's slot, and the name column the row's
-// controls; a live copy stands beside its column.
+// A column as the table places it. The first holds the row's slot; a live copy stands beside its
+// column.
 export interface PlacedColumn {
   // Its own, where its live copy shares its key.
   id: string;
@@ -252,15 +252,8 @@ export function placedColumns<Rec extends GridRecord, Change>(
   });
 }
 
-// What a table draws beside its columns: the row's ⋯ column, and as many controls as a row's name
-// cell shows at most.
-export interface RowActions {
-  actions: boolean;
-  controls: number;
-}
-
-// Everything a table's widths read from its columns, their live copies, the widths set and its
-// row's actions, so a table works them out again only when one of them changes. A kind whose
+// Everything a table's widths read from its columns, their live copies, the widths set and whether
+// its rows end in a ⋯, so a table works them out again only when one of them changes. A kind whose
 // width its values don't set gives it alone, such as a list column's longest choice.
 export function widthsKey<Rec extends GridRecord, Change>(
   columns: readonly Column<Rec, Change>[],
@@ -269,7 +262,7 @@ export function widthsKey<Rec extends GridRecord, Change>(
     view: Readonly<Record<string, number>> | undefined;
     kept: readonly KeptWidth[];
   },
-  rowActions: RowActions,
+  actions: boolean,
 ): string {
   const read = (column: AnyColumn) => {
     const kind = kindOf(column);
@@ -285,7 +278,7 @@ export function widthsKey<Rec extends GridRecord, Change>(
     ];
   };
   return JSON.stringify([
-    rowActions,
+    actions,
     setWidths,
     columns.map((column) => {
       const live = liveBeside(column);
@@ -295,24 +288,18 @@ export function widthsKey<Rec extends GridRecord, Change>(
 }
 
 // The room beside a column's characters: the first's for a row's tick, its slot, and for its marks
-// where its characters leave them out, a room wide enough for the row's controls too; else the name
-// column's for the row's controls over it.
-function roomBeside(
-  { width, first, name }: PlacedColumn,
-  controls: number,
-): string[] {
-  const markRoom = first && !width.countsMarks;
+// where its characters leave them out.
+function roomBeside({ width, first }: PlacedColumn): string[] {
   return [
     ...(first ? ["var(--row-tick-room, 0px)"] : []),
     ...(first && width.countsMarks ? [`${String(rowSlotChars)}ch`] : []),
-    ...(markRoom ? ["var(--record-mark-room)"] : []),
-    ...(name && !markRoom && controls > 0 ? ["var(--name-controls-room)"] : []),
+    ...(first && !width.countsMarks ? ["var(--record-mark-room)"] : []),
   ];
 }
 
 // The width a column starts at in CSS: to fit its cells' characters and its header's, or, when set,
 // in pixels.
-function startingWidth(column: PlacedColumn, controls: number): string {
+function startingWidth(column: PlacedColumn): string {
   const { width, set, name } = column;
   if (set !== undefined) return `${String(set)}px`;
   const cells = `${String(width.cells)}ch`;
@@ -323,7 +310,7 @@ function startingWidth(column: PlacedColumn, controls: number): string {
   return `calc(${[
     `max(${held}, ${String(width.header)} * ${String(headerCharScale)}ch + ${String(headerMarksChars)}ch)`,
     cellSides,
-    ...roomBeside(column, controls),
+    ...roomBeside(column),
   ].join(" + ")})`;
 }
 
@@ -349,7 +336,7 @@ function spareTaker(columns: readonly PlacedColumn[]): number {
 // variables and each column's own width.
 export function tableWidths(
   columns: readonly PlacedColumn[],
-  { actions, controls }: RowActions,
+  actions: boolean,
 ): {
   table: CSSProperties;
   columns: { id: string; key: string | undefined; style: CSSProperties }[];
@@ -359,7 +346,7 @@ export function tableWidths(
     ...columns.map((column) => ({
       id: column.id,
       key: column.key,
-      width: startingWidth(column, controls),
+      width: startingWidth(column),
     })),
     actions
       ? { id: "actions", key: undefined, width: actionsWidth }
@@ -367,14 +354,13 @@ export function tableWidths(
   ];
   return {
     table: {
-      "--row-controls-count": String(controls),
       ...Object.fromEntries(
         sized.map(({ width }, index) => [columnWidthVariable(index), width]),
       ),
       minWidth: `max(100%, calc(${sized
         .map((_column, index) => `var(${columnWidthVariable(index)})`)
         .join(" + ")}))`,
-    } as CSSProperties,
+    },
     columns: sized.map(({ id, key }, index) => ({
       id,
       key,

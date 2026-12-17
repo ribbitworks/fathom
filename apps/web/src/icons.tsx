@@ -193,12 +193,6 @@ const paths = {
       <path d="m15 5 4 4" />
     </>
   ),
-  sidePanel: (
-    <>
-      <rect width="18" height="18" x="3" y="3" rx="2" />
-      <path d="M15 3v18" />
-    </>
-  ),
   link: (
     <>
       <path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" />

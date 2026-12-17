@@ -9,7 +9,11 @@ import { screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, vi } from "vitest";
 import { holdingRoles } from "./test-accounts-page.tsx";
-import { findRowActions, fictionalUser } from "./test-support.tsx";
+import {
+  findRowActions,
+  fictionalUser,
+  openDetailsOf,
+} from "./test-support.tsx";
 
 export function setUpEachTest() {
   afterEach(() => {
@@ -119,9 +123,7 @@ export async function openFromMenu(role: string, item: string, title: string) {
 }
 
 export async function openDetails(role: string) {
-  await userEvent.click(
-    await screen.findByRole("button", { name: `Show details of ${role}` }),
-  );
+  await openDetailsOf(role);
   return screen.findByRole("region", { name: role });
 }
 

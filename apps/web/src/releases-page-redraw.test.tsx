@@ -4,7 +4,6 @@
 // it marks or unmarks, with the server's responses simulated.
 
 import { screen, waitFor } from "@testing-library/react";
-import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { recordsRedrawn } from "./test-redrawn-rows.ts";
 import {
@@ -15,7 +14,12 @@ import {
   streamsAnswer,
 } from "./test-releases.ts";
 import { currentRows } from "./test-open-row.tsx";
-import { renderApp, serverAnswers, signedIn } from "./test-support.tsx";
+import {
+  renderApp,
+  serverAnswers,
+  signedIn,
+  openDetailsOf,
+} from "./test-support.tsx";
 
 vi.mock("./grid-row.tsx", async (actual) =>
   (await import("./test-redrawn-rows.ts")).countingRows(await actual()),
@@ -55,12 +59,7 @@ const shown = [
 describe("opening a record's details on the Releases page", () => {
   it.each([
     ["Releases", "/releases", "Fictional One", release.id],
-    [
-      "Cycles",
-      "/releases?tab=cycles",
-      "Fictional Majors: 27.2",
-      `${streamId} 2027-04-01`,
-    ],
+    ["Cycles", "/releases?tab=cycles", "27.2", `${streamId} 2027-04-01`],
     ["Schedules", "/releases?tab=schedules", "Fictional Majors", streamId],
   ])("draws only the row it marks on %s", async (table, path, name, id) => {
     serverAnswers({
@@ -70,9 +69,7 @@ describe("opening a record's details on the Releases page", () => {
     renderApp(path);
     await screen.findByRole("grid", { name: table });
     const drawn = await recordsRedrawn(async () => {
-      await userEvent.click(
-        screen.getByRole("button", { name: `Show details of ${name}` }),
-      );
+      await openDetailsOf(name);
       await waitFor(() => {
         expect(currentRows()).toHaveLength(1);
       });

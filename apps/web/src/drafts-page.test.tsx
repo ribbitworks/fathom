@@ -20,6 +20,7 @@ import {
   renderApp,
   serverAnswers,
   testTheme,
+  openDetailsOf,
 } from "./test-support.tsx";
 import {
   noStreams,
@@ -310,11 +311,7 @@ describe("the Drafts page", () => {
     });
 
     // When its details are opened
-    await userEvent.click(
-      await screen.findByRole("button", {
-        name: "Show details of Kai Fictional",
-      }),
-    );
+    await openDetailsOf("Kai Fictional");
 
     // Then they name the choice approved with it, and the address keeps them open
     expect(
@@ -343,11 +340,7 @@ describe("the Drafts page", () => {
 
   it("rejects a draft from its details", async () => {
     await openDrafts();
-    await userEvent.click(
-      await screen.findByRole("button", {
-        name: "Show details of Blake Fictional",
-      }),
-    );
+    await openDetailsOf("Blake Fictional");
     const panel = document.getElementById(draftPanelId) as HTMLElement;
     await userEvent.click(
       within(panel).getByRole("button", { name: "Reject draft…" }),
@@ -359,11 +352,7 @@ describe("the Drafts page", () => {
 
   it("closes a draft's details back to its row", async () => {
     const { app } = await openDrafts();
-    await userEvent.click(
-      await screen.findByRole("button", {
-        name: "Show details of Blake Fictional",
-      }),
-    );
+    await openDetailsOf("Blake Fictional");
     await userEvent.click(
       await screen.findByRole("button", { name: "Close details" }),
     );
@@ -400,11 +389,7 @@ describe("the Drafts page", () => {
       "true",
     );
     // And one's own change's details say nobody else sees it yet, naming nothing approved with it
-    await userEvent.click(
-      await screen.findByRole("button", {
-        name: "Show details of Blake Fictional",
-      }),
-    );
+    await openDetailsOf("Blake Fictional");
     expect(
       await screen.findByText(
         "Nobody else sees these changes until they're submitted.",
@@ -446,11 +431,7 @@ describe("the Drafts page", () => {
       },
       "/drafts?tab=all",
     );
-    await userEvent.click(
-      await screen.findByRole("button", {
-        name: "Show details of Platform in Sites",
-      }),
-    );
+    await openDetailsOf("Platform in Sites");
     expect(
       within(
         await screen.findByRole("region", { name: "Waiting on it" }),
@@ -480,9 +461,7 @@ describe("the Drafts page", () => {
       },
       "/drafts?tab=all",
     );
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Show details of Sites" }),
-    );
+    await openDetailsOf("Sites");
     await screen.findByRole("region", { name: "Details" });
     expect(screen.queryByRole("link", { name: /^Show on/u })).toBeNull();
   });
@@ -504,9 +483,7 @@ describe("the Drafts page", () => {
         name: "Select the draft of Avery Fictional",
       }),
     );
-    await userEvent.click(
-      screen.getByRole("button", { name: "Show details of Casey Fictional" }),
-    );
+    await openDetailsOf("Casey Fictional");
     expect(app.location.search).toContain("open=");
 
     // When Private, then To decide, is chosen

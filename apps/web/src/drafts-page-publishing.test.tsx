@@ -6,7 +6,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { bodyOf, wholeText } from "./test-support.tsx";
+import { bodyOf, wholeText, openDetailsOf } from "./test-support.tsx";
 import {
   sites,
   draft,
@@ -546,9 +546,7 @@ describe("publishing and discarding one's own changes on the Drafts page", () =>
   it("links a change's details to the changes linked to it, each opening its own details", async () => {
     // Given the list's details open on Private
     await openOwn();
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Show details of Equipment" }),
-    );
+    await openDetailsOf("Equipment");
     const linked = await screen.findByRole("region", { name: "Linked to" });
 
     // When the linked choice is followed
@@ -571,11 +569,7 @@ describe("publishing and discarding one's own changes on the Drafts page", () =>
 
   it("gives an unlinked change's details no Linked to", async () => {
     await openOwn();
-    await userEvent.click(
-      await screen.findByRole("button", {
-        name: "Show details of Blake Fictional",
-      }),
-    );
+    await openDetailsOf("Blake Fictional");
     await screen.findByRole("region", { name: "Details" });
     expect(screen.queryByRole("region", { name: "Linked to" })).toBeNull();
   });
@@ -605,9 +599,7 @@ describe("publishing and discarding one's own changes on the Drafts page", () =>
           ],
         }),
     });
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Show details of Equipment" }),
-    );
+    await openDetailsOf("Equipment");
     await screen.findByRole("region", { name: "Details" });
     expect(screen.queryByRole("region", { name: "Linked to" })).toBeNull();
   });

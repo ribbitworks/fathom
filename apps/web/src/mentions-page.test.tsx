@@ -16,6 +16,7 @@ import {
   renderApp,
   serverAnswers,
   signedIn,
+  findNameCell,
 } from "./test-support.tsx";
 
 afterEach(() => {
@@ -103,18 +104,14 @@ describe("the Mentions page", () => {
     expect(history.location.search).toContain("sort");
   });
 
-  it("opens a mention's record from its button, with the discussion open at the message", async () => {
+  it("opens a mention's record from one click on it, with the discussion open at the message", async () => {
     // Given a mention on a feature
     const { history } = openPage({
       "GET /api/mentions": listed([newest, oldest]),
     });
 
-    // When its button is chosen
-    await userEvent.click(
-      await screen.findByRole("button", {
-        name: "Show message of Fictional Lead on Fictional Sync",
-      }),
-    );
+    // When it's clicked
+    await userEvent.click(await findNameCell("Fictional Sync"));
 
     // Then the feature's page opens straight away, its discussion open at the message
     await waitFor(() => {
@@ -136,12 +133,8 @@ describe("the Mentions page", () => {
     // Given a mention on a person's discussion
     const { history } = openPage({ "GET /api/mentions": listed([oldest]) });
 
-    // When its button is chosen
-    await userEvent.click(
-      await screen.findByRole("button", {
-        name: `Show message of ${oldest.authorName} on Avery Fictional`,
-      }),
-    );
+    // When it's clicked
+    await userEvent.click(await findNameCell("Avery Fictional"));
 
     // Then People opens at once at the person, its discussion open at the message
     await waitFor(() => {

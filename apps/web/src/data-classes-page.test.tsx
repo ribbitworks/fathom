@@ -26,6 +26,7 @@ import {
   recordCell,
   renderApp,
   serverAnswers,
+  openDetailsOf,
 } from "./test-support.tsx";
 import { detailsItem } from "./test-menus.tsx";
 
@@ -85,9 +86,7 @@ async function changeClass(name: string) {
 }
 
 async function openDetails(name: string) {
-  await userEvent.click(
-    await screen.findByRole("button", { name: `Show details of ${name}` }),
-  );
+  await openDetailsOf(name);
   return screen.findByRole("region", { name });
 }
 

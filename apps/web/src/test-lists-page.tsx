@@ -12,6 +12,7 @@ import {
   recordCell,
   renderApp,
   serverAnswers,
+  openDetailsOf,
 } from "./test-support.tsx";
 
 // Sight of people and of every class, which changing a list of each class needs.
@@ -306,21 +307,17 @@ export const sent = (
 
 export const listsGrid = () => screen.findByRole("grid", { name: "Lists" });
 
-const detailsOf = "Show details of ";
+const actionsOf = "Actions for ";
 
-// The names of the lists the table shows, in its order, by the buttons that open them.
+// The names of the lists the table shows, in its order, by their rows' menus.
 export const shownLists = () =>
-  screen
-    .queryAllByRole("button", { name: (name) => name.startsWith(detailsOf) })
+  within(screen.getByRole("grid", { name: "Lists" }))
+    .queryAllByRole("button", { name: (name) => name.startsWith(actionsOf) })
     .map((button) =>
-      (button.getAttribute("aria-label") ?? "").slice(detailsOf.length),
+      (button.getAttribute("aria-label") ?? "").slice(actionsOf.length),
     );
 
-export const openList = async (name: string) => {
-  await userEvent.click(
-    await screen.findByRole("button", { name: `${detailsOf}${name}` }),
-  );
-};
+export const openList = openDetailsOf;
 
 // What a list's cell in a column of the table reads.
 export const cellText = (id: string, column: string) =>

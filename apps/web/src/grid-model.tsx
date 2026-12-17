@@ -286,7 +286,7 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
     filtersBesideColumns(draftColumn, table.barFilters),
     allColumns.filter(breaksDown),
   );
-  // The name column, holding each row's controls, is never hidden.
+  // The name column, which opens each row's details, is never hidden.
   const known = alwaysShowing(knownAsked, table.nameColumn);
   // A hidden column still filters and sorts the rows.
   const columns = shownColumnsOf(known, allColumns);
@@ -464,7 +464,12 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
   // Whether the user's role approves the drafts a record's menu decides.
   const approvesInMenu = (record: Rec) => {
     const { selection } = menuDraftOf(record);
-    return selection !== undefined && mayDecide(approves, selection, decidedBy);
+    // A private draft selects nothing to decide, which no role is needed for.
+    return (
+      approves.length > 0 &&
+      selection !== undefined &&
+      mayDecide(approves, selection, decidedBy)
+    );
   };
   // What a record's menu offers the user's role to approve or reject, if anything.
   const decidedInMenu = (record: Rec): DraftSelection | undefined => {

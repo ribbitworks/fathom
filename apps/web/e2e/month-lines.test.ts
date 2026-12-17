@@ -7,6 +7,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
+import { clickTwice } from "./test-details.ts";
 import { settleChangesSince, unpublishedKeys } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringDirector") });
@@ -32,6 +33,9 @@ async function openTab(
   return grid;
 }
 
+// A month's cell that can be changed.
+const editable = '[role="gridcell"]:not([aria-readonly="true"])';
+
 const saving = (page: Page) =>
   page.waitForResponse(
     (response) =>
@@ -42,19 +46,13 @@ const saving = (page: Page) =>
 test("changes a share and adds work in a person's month, saving both together", async ({
   page,
 }) => {
-  // Given the pencil of a person's month, pointed at, which names the month
+  // Given a person's month, opened with two clicks
   const grid = await openTab(page, "people");
   const row = grid.getByRole("row").nth(2);
-  await row.locator("td[data-opens]").nth(2).hover();
-  const pencil = grid.getByRole("button", { name: /^Change / });
-  await expect(pencil).toHaveCount(1);
-  const name = String(await pencil.getAttribute("aria-label")).slice(
-    "Change ".length,
-  );
+  await clickTwice(page, row.locator(editable).nth(2));
+  const editor = page.getByRole("group", { name: /, [A-Z][a-z]{2} \d{4}$/ });
 
-  // When it's selected, a new share is typed on the first line, and work is found in the empty line
-  await pencil.click();
-  const editor = page.getByRole("group", { name });
+  // When a new share is typed on the first line, and work is found in the empty line
   const empty = editor.getByRole("combobox");
   await expect(empty).toBeFocused();
   const lines = editor.getByRole("listbox").first().getByRole("option");
@@ -90,7 +88,7 @@ test("adds a person to a feature's month, finding them by name with their month'
 }) => {
   // Given a feature's month, opened with Enter
   const grid = await openTab(page, "features");
-  const cell = grid.locator("td[data-opens]").nth(2);
+  const cell = grid.locator(editable).nth(2);
   await cell.click();
   await page.keyboard.press("Enter");
   const editor = page.getByRole("group", { name: /, [A-Z][a-z]{2} \d{4}$/ });
@@ -120,7 +118,7 @@ test("takes people off a feature in a month outside its span, from the keyboard"
   const ended = /^Ended: last month [A-Z][a-z]{2} \d{4}$/;
   const grid = await openTab(page, "features");
   const cell = grid
-    .locator("td[data-opens][data-shaded]")
+    .locator(`${editable}[data-shaded]`)
     .filter({ hasText: /%.*Ended/ })
     .first();
   await cell.click();
@@ -159,7 +157,7 @@ test("takes work off someone in a month after they leave, where nothing else can
   // Given a shaded month with work marked Left, under Warnings
   const grid = await openTab(page, "people", "&warnings=shown");
   const cell = grid
-    .locator("td[data-opens][data-shaded]")
+    .locator(`${editable}[data-shaded]`)
     .filter({ hasText: /Left/ })
     .first();
   await cell.click();

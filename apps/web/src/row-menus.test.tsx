@@ -28,47 +28,10 @@ import {
 } from "./test-gadgets.tsx";
 import { detailsItem } from "./test-menus.tsx";
 
-describe("the row's controls", () => {
+describe("a row's menu", () => {
   const withDetails = (showDetails: (one: Gadget) => void) => ({
     ...gadgetTable(),
     showDetails,
-  });
-
-  it("shows a record's details from the button over its Name cell", async () => {
-    const showDetails = vi.fn();
-    renderGadgets({ gadgets: [gadget("a")], table: withDetails(showDetails) });
-
-    await userEvent.click(
-      within(document.getElementById("cell-a-name") as HTMLElement).getByRole(
-        "button",
-        { name: "Show details of Gadget a" },
-      ),
-    );
-
-    expect(showDetails).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "a" }),
-    );
-  });
-
-  it("closes an open menu when the details button is pressed", async () => {
-    const showDetails = vi.fn();
-    renderGadgets({ gadgets: [gadget("a")], table: withDetails(showDetails) });
-    await userEvent.click(rowActions("Gadget a"));
-    await screen.findByRole("menu");
-
-    await userEvent.click(
-      within(document.getElementById("cell-a-name") as HTMLElement).getByRole(
-        "button",
-        { name: "Show details of Gadget a" },
-      ),
-    );
-
-    expect(showDetails).toHaveBeenCalled();
-    await waitFor(() => {
-      expect(rowActions("Gadget a").getAttribute("aria-expanded")).toBe(
-        "false",
-      );
-    });
   });
 
   it("offers Show details first in the row's menu", async () => {
@@ -90,23 +53,6 @@ describe("the row's controls", () => {
     );
   });
 
-  it("opens the row's menu from the ⋯ over its Name cell", async () => {
-    renderGadgets({ gadgets: [gadget("a")] });
-
-    await userEvent.click(
-      within(document.getElementById("cell-a-name") as HTMLElement).getByRole(
-        "button",
-        { name: "Actions for Gadget a" },
-      ),
-    );
-
-    expect(
-      within(await screen.findByRole("menu")).getByRole("menuitem", {
-        name: "Remove gadget",
-      }),
-    ).toBeDefined();
-  });
-
   it("opens the row's menu where any of its cells is right-clicked", async () => {
     renderGadgets({ gadgets: [gadget("a")] });
 
@@ -121,21 +67,6 @@ describe("the row's controls", () => {
         name: "Remove gadget",
       }),
     ).toBeDefined();
-  });
-
-  it("marks only the row whose right-click menu is open, which keeps its controls shown", async () => {
-    renderGadgets({ gadgets: [gadget("a"), gadget("b")] });
-
-    fireEvent.contextMenu(
-      document.getElementById("cell-b-code") as HTMLElement,
-      { clientX: 40, clientY: 60 },
-    );
-    await screen.findByRole("menu");
-
-    const marked = [...document.querySelectorAll("tr[data-menu-open]")];
-    expect(marked).toEqual([
-      document.getElementById("cell-b-code")?.closest("tr"),
-    ]);
   });
 
   it("opens a new row's menu where it is right-clicked, once it holds something", async () => {

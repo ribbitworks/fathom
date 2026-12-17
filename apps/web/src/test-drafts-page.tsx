@@ -10,6 +10,7 @@ import {
   noPlanColumns,
   renderApp,
   serverAnswers,
+  openDetailsOf,
 } from "./test-support.tsx";
 import { streamsAnswer } from "./test-releases.ts";
 import { changeCount } from "./unpublished-words.ts";
@@ -191,9 +192,7 @@ export async function submitAllOnDrafts(people: object[], answers: Answers) {
 
 // Opens a draft's details from its row, giving where its link to the record's own page leads.
 export async function showOn(record: string, page: string) {
-  await userEvent.click(
-    await screen.findByRole("button", { name: `Show details of ${record}` }),
-  );
+  await openDetailsOf(record);
   return (
     await screen.findByRole("link", { name: `Show on ${page}` })
   ).getAttribute("href");

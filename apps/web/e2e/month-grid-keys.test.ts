@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI tests of Capacity's month grids, which draw only the rows in view: the keyboard reaching rows
-// not yet drawn, the corners and a row's ends, coming back after scrolling away, the pencil
-// following focus, and the row and column numbers screen readers hear.
+// not yet drawn, the corners and a row's ends, coming back after scrolling away, and the row and
+// column numbers screen readers hear.
 
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
@@ -172,37 +172,6 @@ test("comes back to the cell last selected after the grid is scrolled away from 
     grid(page).locator('tr[aria-rowindex="2"] td').first(),
   ).toBeFocused();
   await expect.poll(async () => (await focused(page)).inView).toBe(true);
-});
-
-test("draws the pencil in the month cell with focus, following it", async ({
-  page,
-}) => {
-  // Given focus on a month the reader may allocate from, above another, with the pointer away from
-  // the grid
-  await page.goto("/capacity?mode=people");
-  await expect(grid(page).locator("td[data-opens]").first()).toBeVisible();
-  const [row, column] = await page.evaluate<[number, number]>(`(() => {
-    const opens = new Set([...document.querySelectorAll("td[data-opens]")].map((cell) =>
-      cell.getAttribute("data-opens")));
-    const [row, column] = [...opens].map((place) => place.split(" ").map(Number))
-      .find(([row, column]) => opens.has(String(row + 1) + " " + String(column)));
-    return [row, column];
-  })()`);
-  const cellAt = (at: number) =>
-    grid(page).locator(`td[data-opens="${String(at)} ${String(column)}"]`);
-  await cellAt(row).click();
-  await page.mouse.move(0, 0);
-  const pencil = grid(page).getByRole("button", {
-    name: /^New allocation for .* from /,
-  });
-  // Then the grid's one pencil is in it
-  await expect(pencil).toHaveCount(1);
-  await expect(cellAt(row).getByRole("button")).toHaveCount(1);
-  // And moving down a row moves the pencil with focus
-  await page.keyboard.press("ArrowDown");
-  await expect(cellAt(row + 1)).toBeFocused();
-  await expect(pencil).toHaveCount(1);
-  await expect(cellAt(row + 1).getByRole("button")).toHaveCount(1);
 });
 
 // The row indices of the rows drawn, header to foot, with null where a spacer stands for rows not

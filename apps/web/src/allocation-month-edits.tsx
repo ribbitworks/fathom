@@ -48,7 +48,7 @@ export type ChangeSubject = Omit<
 >;
 
 export interface MonthEdits<Row, Choice extends LineChoice = LineChoice> {
-  // The row's name, as the editor's title and its pencil say it.
+  // The row's name, as the editor's title says it.
   name: (row: Row) => string;
   // Whether the row's month may change, besides the month being past and the row drawn as drafted.
   allows: (row: Row) => boolean;
@@ -121,7 +121,6 @@ export function monthEdits<Row extends LinedRow, Choice extends LineChoice>(
 ) {
   const title = (row: Row) => `${edits.name(row)}, ${formatMonth(month)}`;
   return {
-    label: (row: Row) => `Change ${title(row)}`,
     offered: (row: Row) =>
       drafts &&
       month >= currentMonth &&

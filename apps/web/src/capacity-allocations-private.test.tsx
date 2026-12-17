@@ -13,7 +13,7 @@ import {
   openAllocations,
   seesAllocations,
 } from "./test-capacity.tsx";
-import { gridNow, recordCell } from "./test-support.tsx";
+import { gridNow, recordCell, rowActions } from "./test-support.tsx";
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -107,6 +107,8 @@ const caseyRows = () => {
 };
 
 describe("Allocations under a private change over a waiting draft", () => {
+  const allocates = [...seesAllocations, "allocations:edit", "plan:view"];
+
   it("shows the private row, then the waiting draft's row as it makes the months, then Live", async () => {
     openAllocations("", {
       allocationsAnswer: () => Response.json(overWaiting),
@@ -299,6 +301,7 @@ describe("Allocations under a private change over a waiting draft", () => {
 
   it("strikes through a new allocation the private change clears, with its mark, as any other cleared", async () => {
     openAllocations("", {
+      permissions: allocates,
       allocationsAnswer: () => Response.json(takingBack({}, "created")),
     });
     await grid();
@@ -312,9 +315,7 @@ describe("Allocations under a private change over a waiting draft", () => {
       [true, ["70%", "70%"]],
     ]);
     const user = userEvent.setup();
-    await user.click(
-      screen.getAllByRole("button", { name: /Casey Fictional/ })[0] as Element,
-    );
+    await user.click(rowActions("Casey Fictional"));
     expect((await screen.findByRole("menu")).textContent).toContain(
       "Checkout 0% from Mar 2027",
     );
@@ -346,28 +347,23 @@ describe("Allocations under a private change over a waiting draft", () => {
 
   it("marks the months of an allocation the private change puts back over its drafted removal", async () => {
     openAllocations("", {
+      permissions: allocates,
       allocationsAnswer: () =>
         Response.json(takingBack({ "2027-03": 50 }, "deleted")),
     });
     await grid();
 
     expect(marksIn("2027-03")).toEqual({ struck: undefined, private: true });
-    await userEvent.click(
-      screen.getAllByRole("button", { name: /Casey Fictional/ })[0] as Element,
-    );
+    await userEvent.click(rowActions("Casey Fictional"));
     expect((await screen.findByRole("menu")).textContent).toContain(
       "Checkout 50% from Mar 2027",
     );
   });
 
-  const allocates = [...seesAllocations, "allocations:edit", "plan:view"];
-
   // The marks in the Months of Checkout's details, opened from Casey's row.
   const detailsMarks = async () => {
     const user = userEvent.setup();
-    await user.click(
-      screen.getAllByRole("button", { name: /Casey Fictional/ })[0] as Element,
-    );
+    await user.click(rowActions("Casey Fictional"));
     await user.click(
       await screen.findByRole("menuitem", { name: "Show details of Checkout" }),
     );

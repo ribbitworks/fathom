@@ -211,24 +211,6 @@ describe("frozen columns", () => {
     expect(edge()).toBe("237px");
   });
 
-  it("leaves room beside names for the controls a row shows: the details button and the ⋯, or the ⋯ alone", () => {
-    const controls = (showDetails: boolean) => {
-      const { unmount } = renderGadgets({
-        gadgets: [gadget("g1")],
-        table: {
-          ...gadgetTable(),
-          ...(showDetails ? { showDetails: noop } : {}),
-        },
-      });
-      const count = screen
-        .getByRole("grid")
-        .style.getPropertyValue("--row-controls-count");
-      unmount();
-      return count;
-    };
-    expect([controls(true), controls(false)]).toEqual(["2", "1"]);
-  });
-
   it("draws every row, its live and total rows included, to the table's edge on a table with no ⋯ column, by a cell not read aloud", () => {
     const drafted = gadget("g1", {
       draft: {

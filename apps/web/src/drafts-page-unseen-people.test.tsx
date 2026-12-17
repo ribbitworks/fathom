@@ -121,7 +121,7 @@ describe.each(["person", "feature"] as const)(
       expect(row).not.toBeNull();
       // When its details are opened
       await userEvent.click(
-        within(row as HTMLElement).getByRole("button", { name: /details/u }),
+        row?.querySelector("[data-names-details]") as HTMLElement,
       );
       // Then they say why, and offer no decision
       const details = await screen.findByText(

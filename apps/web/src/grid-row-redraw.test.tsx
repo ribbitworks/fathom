@@ -25,7 +25,7 @@ import {
   gadgetColumns,
   gadgetTable,
 } from "./test-gadgets.tsx";
-import { noop, testTheme } from "./test-support.tsx";
+import { noop, testTheme, nameCell } from "./test-support.tsx";
 
 const rowCount = 20;
 const gadgets = Array.from({ length: rowCount }, (_, index) =>
@@ -180,9 +180,8 @@ describe("drawing the shared table again", () => {
     // When the page gives another way to close them, such as one that asks first, and they're closed
     rerender(shown(now));
     expect(drawnIds()).toEqual([]);
-    await userEvent.click(
-      screen.getByRole("button", { name: "Show details of Gadget g1" }),
-    );
+    nameCell("Gadget g1")?.focus();
+    await userEvent.keyboard("{Escape}");
 
     // Then that's the way they close
     expect(now).toHaveBeenCalledWith("g1");

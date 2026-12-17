@@ -4,13 +4,17 @@
 // for details, a menu or an edit drawing only its own row again, with the server's responses simulated.
 
 import { screen } from "@testing-library/react";
-import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { editor, peopleAnswer } from "./people-note-fixtures.ts";
 import { cell, openPeople } from "./test-people-page.tsx";
 import { rowMenu } from "./test-projects-page.tsx";
 import { recordsRedrawn, typeThenCancel } from "./test-redrawn-rows.ts";
-import { positions, renderApp, serverAnswers } from "./test-support.tsx";
+import {
+  positions,
+  renderApp,
+  serverAnswers,
+  openDetailsOf,
+} from "./test-support.tsx";
 import { markedUntilClosed } from "./test-open-row.tsx";
 
 vi.mock("./grid-row.tsx", async (actual) =>
@@ -38,9 +42,7 @@ describe("a person's row", () => {
 
 describe("People's rows", () => {
   const openDetails = async () => {
-    await userEvent.click(
-      screen.getByRole("button", { name: "Show details of Avery Fictional" }),
-    );
+    await openDetailsOf("Avery Fictional");
     await screen.findByRole("region", { name: "Avery Fictional" });
   };
 
