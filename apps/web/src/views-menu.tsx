@@ -259,7 +259,10 @@ function UnusableItem({
   return (
     <Menu.Sub>
       <Menu.Sub.Target>
-        <Menu.Sub.Item leftSection={<Tick chosen={false} />}>
+        <Menu.Sub.Item
+          leftSection={<Tick chosen={false} />}
+          rightSection={<Icon name="chevron" />}
+        >
           <Text component="span" display="block" c="dimmed" fz="sm">
             {unusable.name}
           </Text>
@@ -407,7 +410,8 @@ export function ViewsMenu({
                 onView(unsorted(view, column.key));
               }}
             >
-              {column.label} <span aria-hidden>{descending ? "↓" : "↑"}</span>
+              {column.label}{" "}
+              <Icon name={descending ? "descending" : "ascending"} size={12} />
               <VisuallyHidden>
                 {descending ? "descending" : "ascending"}, remove sort
               </VisuallyHidden>

@@ -305,7 +305,7 @@ One component does each job, in `apps/web/src/`. A new screen uses or extends th
 - **A page's ⋯:** `PageMenu` in `page-menu.tsx`, on the side panels' `PanelMoreMenu`, given to `PageHeader`'s `action`, with Copy link and Copy key from `CopyItems` in `record-key.tsx`, which the key under a title offers too.
 - **A column's filter:** `FilterPopover` in `table-filters.tsx`.
 - **A filter across a table, from the bar above it:** a table's `barFilters`, each drawn by `BarFilterButton` in `table-filters.tsx` with `FilterPopover`, and filtering the rows beside the draft filter through `filtersBesideColumns` in `table-view.ts`.
-- **Icons and colour swatches:** `Icon` in `icons.tsx` and `Swatch` in `colour-swatch.tsx`.
+- **Icons and colour swatches:** `Icon` in `icons.tsx`, drawn from Lucide as [ADR 0004](../adr/0004-ui-components.md#decision) chose, and `Swatch` in `colour-swatch.tsx`.
 
 ## Planned
 

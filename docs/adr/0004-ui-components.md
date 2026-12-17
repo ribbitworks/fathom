@@ -12,6 +12,7 @@
   - 2026-11-11, since the timeline views moved to the first stage, with Fathom's own timeline, as ADR 0009 sets out
   - 2026-11-12, since ADR 0009 is superseded, keeping its choice of libraries
   - 2026-11-19, to mark Mantine's date and chart packages, Recharts and TanStack Table as not adopted yet
+  - 2026-12-16, to add the icons
 
 ## Context
 
@@ -32,6 +33,7 @@ Each candidate below was built into a test page. None loads anything from other 
 | UI components | [Mantine](https://mantine.dev), with its date and notification packages. Its date package is not adopted yet | [shadcn/ui](https://ui.shadcn.com) with Tailwind, [React Aria Components](https://react-aria.adobe.com) | The most complete set, including date pickers and notifications, with its own styles, so the least to build. Active, with few open issues |
 | Styling | Mantine's theme, and [CSS Modules](https://github.com/css-modules/css-modules) for Fathom's own styles | [Tailwind](https://tailwindcss.com) | Mantine is styled with CSS files and variables, which CSS Modules extend without a second styling system |
 | Typeface | [IBM Plex Sans](https://github.com/IBM/plex), bundled through its [Fontsource](https://fontsource.org) package | The system's own fonts | A clear, professional face under the SIL Open Font License, which allows bundling, so nothing loads from the internet |
+| Icons | [Lucide](https://lucide.dev) 1.93.0, its drawings copied into `icons.tsx` | [Tabler Icons](https://tabler.io/icons), Fathom's own drawings, the `lucide-react` package | One complete set with even lines, so the icons match, under the ISC licence, with those that came from Feather under MIT. Tabler Icons is as good, and slightly rounder. Fathom's own drawings were uneven beside each other. The package is 37 MB and updated often, for a few dozen drawings |
 | Forms | Mantine's inputs, with [React Hook Form](https://react-hook-form.com) as decided in ADR 0002 | [Mantine's form library](https://mantine.dev/form/use-form/) | Mantine supplies the inputs, such as text, select, and date fields. React Hook Form was already chosen and is more widely used |
 | Tables | [TanStack Table](https://tanstack.com/table) as decided in ADR 0002, with Mantine's table. TanStack Table is not adopted yet. Tables edited like a spreadsheet, such as People, are Fathom's own, built on Mantine's table and its Combobox for picking choices | A spreadsheet grid library, such as react-datasheet-grid, Glide Data Grid, or RevoGrid | Unchanged for plain tables. No chosen library offers spreadsheet editing, and [AG Grid](https://www.ag-grid.com)'s free edition leaves out pasting. Building on Mantine keeps the visual design and accessibility, at the cost of maintaining the editing code |
 | Charts | [Recharts](https://recharts.github.io), through [Mantine's chart package](https://mantine.dev/charts/getting-started/). Not adopted yet: Fathom has no charts | [ECharts](https://echarts.apache.org), [Chart.js](https://www.chartjs.org), [Nivo](https://nivo.rocks) | SVG charts that screen readers and keyboard users can reach, styled to match Mantine. ECharts is larger and styled separately from Mantine, Chart.js draws only on a canvas, and Nivo's releases have slowed |
@@ -53,5 +55,6 @@ Two choices need more reasons than their rows hold:
 - **One maintainer writes most of Mantine,** 87% of its commits in the past year. It is MIT-licensed and widely used, so Fathom could keep a copy if it stopped being maintained, but that would be work.
 - **vis-timeline is not used:** Fathom draws its own timeline, as [ADR 0009](0009-roadmap-and-timeline-views.md) chose, so it has none of vis-timeline's HTML labels, its reliance on moment, or a wrapper around a component that isn't React.
 - **Fathom's own styles** use CSS Modules and Mantine's theme variables, so the look stays consistent and can be changed in one place.
+- **Icons are updated by hand:** a new icon is copied from Lucide's release into `icons.tsx`, and `NOTICE` names each one that came from Feather, by its name in Fathom. Lucide's licence lists those by their first names, such as `sidebar` for what is now `panel-left`.
 - **@hello-pangea/dnd's last release was in February 2025.** It is complete for ordering rows, and keyboard users reorder with Alt and the arrow keys or row menus, not its own keyboard dragging. If it stops working with React, `@dnd-kit/react` is the replacement once it reaches version 1.0.
 - **Bundle size** grows by a few hundred kilobytes, which suits an internal tool on an organization's own network.

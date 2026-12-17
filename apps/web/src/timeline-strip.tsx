@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { Icon } from "./icons.tsx";
 import { tablePageClasses, timelineClasses } from "./page-styles.ts";
 import { stepKeys } from "./timeline.ts";
 
@@ -193,7 +194,7 @@ export function TimelineStrip({
         aria-label={words.previous}
         {...arrowOf(onPrevious)}
       >
-        ‹
+        <Icon name="chevronLeft" />
       </ActionIcon>
       <div
         ref={strip}
@@ -240,7 +241,7 @@ export function TimelineStrip({
         aria-label={words.next}
         {...arrowOf(onNext)}
       >
-        ›
+        <Icon name="chevron" />
       </ActionIcon>
       <TodayButton onClick={onToday} />
     </Group>

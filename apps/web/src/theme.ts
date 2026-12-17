@@ -5,6 +5,7 @@
 import { matchesWords, searchWords } from "@fathom/shared";
 import {
   Checkbox,
+  CloseButton,
   Combobox,
   type ComboboxItem,
   type ComboboxParsedItem,
@@ -17,6 +18,7 @@ import {
   type MenuProps,
   Modal,
   type OptionsFilter,
+  PasswordInput,
   Popover,
   SegmentedControl,
   Select,
@@ -24,8 +26,10 @@ import {
   Table,
   VisuallyHidden,
 } from "@mantine/core";
+import { createElement } from "react";
 import checkboxClasses from "./checkbox.module.css";
 import comboboxClasses from "./combobox.module.css";
+import { Icon } from "./icons.tsx";
 import inputClasses from "./input.module.css";
 import overlayClasses from "./overlay.module.css";
 import tableClasses from "./table.module.css";
@@ -120,6 +124,12 @@ export const wholeList: Pick<
   },
 };
 
+function PasswordEye({ reveal }: { reveal: boolean }) {
+  return createElement(Icon, {
+    name: reveal ? "hidePassword" : "showPassword",
+  });
+}
+
 export const theme = createTheme({
   fontFamily:
     '"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
@@ -131,6 +141,12 @@ export const theme = createTheme({
   defaultRadius: "md",
   cursorType: "pointer",
   components: {
+    // The share of its button Mantine's own × takes, whatever the button's size.
+    CloseButton: CloseButton.extend({
+      defaultProps: {
+        icon: createElement(Icon, { name: "close", size: "70%" }),
+      },
+    }),
     // Select styles its options under its own name, so it takes the same class.
     Combobox: Combobox.extend({
       classNames: { option: comboboxClasses.option },
@@ -156,6 +172,9 @@ export const theme = createTheme({
         input: checkboxClasses.input,
         label: checkboxClasses.label,
       },
+    }),
+    PasswordInput: PasswordInput.extend({
+      defaultProps: { visibilityToggleIcon: PasswordEye },
     }),
     Popover: Popover.extend({
       classNames: { dropdown: overlayClasses.dropdown },

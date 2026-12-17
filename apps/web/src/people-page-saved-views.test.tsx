@@ -626,7 +626,7 @@ describe("saved views", () => {
     expect(offered.map((item) => item.textContent)).toEqual([
       "Harbour",
       "Theirs, chosen",
-      "Name ↓descending, remove sort",
+      "Name descending, remove sort",
       "Key, show",
       "Clear view",
       "Save as new view…",

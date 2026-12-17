@@ -146,7 +146,7 @@
 
 .grip {
   position: absolute;
-  top: 9px;
+  top: 13px;
   left: 6px;
   color: var(--mantine-color-dimmed);
 }
