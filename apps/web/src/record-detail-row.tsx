@@ -24,7 +24,7 @@ import {
 } from "react";
 import { cellKinds, chosenColour, colouredChoices } from "./cell-kinds.tsx";
 import { ColouredName } from "./colour-swatch.tsx";
-import { selectsWordsIn } from "./cell-press.ts";
+import { pressSelects } from "./cell-press.ts";
 import { Icon } from "./icons.tsx";
 import { LinkCell } from "./link-field.tsx";
 import { FoldedNote } from "./folded-note.tsx";
@@ -245,7 +245,7 @@ export const opensOnClick = (start: (() => void) | undefined) =>
         if (
           event.currentTarget.contains(target) &&
           target.closest("a, button") === null &&
-          !selectsWordsIn(event.currentTarget)
+          !pressSelects()
         ) {
           start();
         }

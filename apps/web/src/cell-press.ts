@@ -47,12 +47,6 @@ function onPress(event: MouseEvent) {
   };
 }
 
-// Whether words are selected from within an element, as by dragging across them.
-export function selectsWordsIn(element: Element): boolean {
-  const words = document.getSelection();
-  return words?.isCollapsed === false && element.contains(words.anchorNode);
-}
-
 // Whether a cell has moved or been drawn again since it was pressed.
 function hasMoved({ element, left, top }: NonNullable<Pressed["cell"]>) {
   const now = element.getBoundingClientRect();
@@ -63,19 +57,21 @@ function hasMoved({ element, left, top }: NonNullable<Pressed["cell"]>) {
 // between them the pressed cell is clicked instead.
 function onRelease(event: MouseEvent) {
   const press = pressed;
-  if (event.button !== 0 || event.detail > 1 || press?.cell === undefined) {
-    return;
-  }
-  const { element, place } = press.cell;
+  if (event.button !== 0 || event.detail > 1 || press === undefined) return;
   if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > slack) {
-    press.selects = selectsWordsIn(element);
+    const words = document.getSelection();
+    press.selects =
+      words?.isCollapsed === false &&
+      (press.cell?.element ?? press.target).contains(words.anchorNode);
     // Only for the click this release ends in.
     setTimeout(() => {
       press.selects = false;
     });
     return;
   }
-  if (event.target === press.target || !hasMoved(press.cell)) return;
+  if (press.cell === undefined || event.target === press.target) return;
+  if (!hasMoved(press.cell)) return;
+  const { place } = press.cell;
   const { clientX, clientY, ctrlKey, metaKey, shiftKey, altKey } = event;
   document.addEventListener("click", swallow, capture);
   setTimeout(() => {
@@ -123,6 +119,7 @@ export function cellPressed(event: MouseEvent, element: Element, place: Place) {
   }
 }
 
+// Whether the click that follows only ends a drag across words, to select them.
 export const pressSelects = () => pressed?.selects === true;
 
 export const cellFirstPressed = () => pressed?.cell?.place;
