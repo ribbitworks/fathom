@@ -61,7 +61,7 @@ Every view with time across it (the Releases timeline, the Plan and the project 
   - **What it draws:** The axis, which stays in view while the rows scroll; the zoom, kept in the browser for each view; today's line; the scrolling; the strip; and schedules' cycles and releases, as a layer a view may show, first.
   - **What each view gives it:** Each view gives it its rows and their days, and the timeline covers the whole months holding them, the layer's cycles and today, so today's line and Today always show.
   - **Row labels:** Each row's label, including a name that opens its record, is drawn at the size of the table's text, set once in the shared timeline's styles.
-  - **Zoom:** All, Year, 6 months, Quarter, Month, Week and Days show the whole timeline, three years, two years, a year, six months, six weeks or two weeks across the view, never narrower than the view. The zoom starts at Year and is kept for next time.
+  - **Zoom:** All, Year, 6 months, Quarter, Month, Week and Days show the whole timeline, three years, two years, a year, six months, six weeks or two weeks across the view, never narrower than the view. The zoom starts at Year and is kept for next time. The zooms stay on the title's line, and scroll sideways where they don't fit.
     - **− and +:** − and + show half as much again, or a third less, from two weeks to the whole timeline.
   - **Axis:** Two rows of dates, each period named above the next smaller one: years over half years, half years over quarters, quarters over months, months over weeks (each named by its Monday), or months over days. A name too long for its period is shortened, such as to Jan or Q1, or left out.
   - **Scrolling:** The timeline opens with today a sixth of the way across, as far as the timeline goes, and Today goes back there. Changing the zoom or the window's width keeps today there. Once the reader has scrolled, it keeps the day in the middle of the view instead.
@@ -115,9 +115,10 @@ Every view with time across it (the Releases timeline, the Plan and the project 
     - The page's switch is `useTimelineSwitch` and `TableModeSwitch` in `apps/web/src/timeline-switch.tsx`, its mode in the address `modeProps` in `apps/web/src/table-view.ts`.
   - **Example:** On Features, Timeline beside the heading, then Add all.
 - **The strip:** One strip sits above every timeline, the Features Board and the month grids. It shows the whole range as quarters, or as cycles on the board when it shows a schedule's, each as wide as its share. ‹ comes before the strip; › and Today come after it.
+  - **When narrow:** The Board's Columns button comes first, and its words are cut short where the row is too narrow. Every other control stays whole.
   - Periods in view are tinted, the chosen one is filled with the accent colour, and the current one is underlined in today's red.
   - **A rail when narrow:** A period is never narrower than its name. When the names don't all fit, the strip scrolls sideways, with the [shared scroll bar](tables.md#tables).
-    - **The bar:** shows only then, under the periods, with ‹, › and Today level with the periods whether it shows or not.
+    - **The bar:** shows only then, in the gap under the periods, so its coming moves nothing, with ‹, › and Today level with the periods whether it shows or not.
     - **Tinted periods in view:** as near centred as a whole name at its start allows when all of them fit, or else starting from the first.
     - **At rest:** it always starts with a whole name, with just enough room after the last period for its end to as well.
     - **Focus:** moving along it scrolls it to the period focused.

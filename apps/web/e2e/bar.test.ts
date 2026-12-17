@@ -13,9 +13,11 @@ test.use({
 });
 
 for (const width of [1280, 1440]) {
-  for (const { page: path, label } of [
+  for (const { page: path, label, details = true } of [
     { page: "/features", label: "Features" },
     { page: "/people", label: "People" },
+    { page: "/releases", label: "Releases" },
+    { page: "/capacity", label: "Capacity", details: false },
   ]) {
     test(`keeps the bar and the table in place on ${label} as panels open at ${String(width)} pixels`, async ({
       page,
@@ -42,7 +44,8 @@ for (const width of [1280, 1440]) {
       await expect(panel).toBeVisible();
       expect(await places()).toEqual(before);
 
-      // When a record's details open over it, Then neither moves
+      // When a record's details open over it, where its rows have them, Then neither moves
+      if (!details) return;
       await row.hover();
       await row.getByRole("button", { name: /^Show details of / }).click();
       await expect(
@@ -97,6 +100,26 @@ test("gives a long table the whole height under the bar, level with a panel's fo
   const panelFoot = await foot(panel);
   expect(panelFoot).toBeLessThan(700);
   expect(await foot(frame)).toBeCloseTo(panelFoot, 0);
+});
+
+test("keeps the Board's controls whole beside a panel", async ({ page }) => {
+  // Given the Board in a window just wide enough for a panel beside it
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/features?mode=board");
+  const controls = ["Card", "Today"].map((name) =>
+    page.getByRole("button", { name, exact: true }),
+  );
+  const widths = () =>
+    Promise.all(
+      controls.map(async (control) => (await control.boundingBox())?.width),
+    );
+  await expect(page.getByRole("button", { name: "Today" })).toBeVisible();
+  const before = await widths();
+
+  // When Metrics opens, Then each keeps its width
+  await page.getByRole("button", { name: "Metrics", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Metrics" })).toBeVisible();
+  expect(await widths()).toEqual(before);
 });
 
 test("shows a heading's arrow while it is pointed at or focused, moving nothing", async ({
