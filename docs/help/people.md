@@ -50,11 +50,10 @@ You're done when the new rows show in the table, each with a hollow violet dot u
 
 You can also make changes in a person's details, which open beside the table:
 
-1. Point at the person's row.
-1. Select the details button: the small box at the right of the **Name** cell.
+1. Select the person's name.
 1. Select the value you want to change.
 
-Instead of the details button, you can also right-click the row and select **Show details**. To close the details, select the same button again.
+Instead of selecting the name, you can also right-click the row and select **Show details**. To close the details, press Esc, or select **×**.
 
 The last row under **Details** is **Discussion**, the messages about the person or planned hire. See [Discussions](discussions.md).
 
@@ -228,7 +227,7 @@ A **Files** column holds up to 10 files for each person, such as a signed offer 
 
 If any file chosen is refused, such as one over 10 MB, none is added, and the row says why.
 
-The cell names the person's files. Point at it to see each name on a line of its own. A file is added or removed only in the details, or in **New person**. To open the details at the files, select the cell and press Enter or F2, or select the pencil at the cell's right.
+The cell names the person's files. Point at it to see each name on a line of its own. A file is added or removed only in the details, or in **New person**. To open the details at the files, select the cell. To add files to an empty cell, double-click it, or select it and press Enter.
 
 To add a screenshot, copy it, then select the person's cell in the column, or **Add files** in their details, and paste it with Cmd+V on a Mac or Ctrl+V elsewhere. A screenshot is added as a file named by when it was pasted, by your computer's clock, such as `Screenshot 2026-12-03 at 14.05.32.png`; an image copied from a file keeps its name. Each is checked as a file you choose is. If it's refused, the row says why.
 
@@ -353,8 +352,7 @@ On an approved column, a change of class takes effect straight away, with no dra
 
 A **Note** column holds a short note for each person, with formatting such as bold and lists.
 
-1. Select the person's cell in the **Note** column. The note opens in a panel beside the table.
-1. If it already says something, select **Editor**.
+1. Double-click the person's cell in the **Note** column. The note opens in a panel beside the table, ready to write in.
 1. Write the note.
 1. Select **Save**.
 

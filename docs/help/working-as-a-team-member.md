@@ -30,8 +30,7 @@ See [Releases](releases.md#use-the-timeline).
 
 ### See a Project's Details
 
-1. On **Projects**, point at the project's row.
-1. Select the details button: the small box at the right of its **Name** cell. The details open beside the table.
+1. On **Projects**, select the project's name. The details open beside the table.
 
 See [Projects](projects.md#see-a-records-details).
 

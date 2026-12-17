@@ -42,8 +42,7 @@ You're done when the draft's row shows.
 
 ### See a Draft's Details
 
-1. Point at the draft's row.
-1. Select the details button: the small box at the right of its **Record** cell.
+1. Select the draft's cell in the **Record** column.
 
 The details open beside the table. Under the record's name is its key, if it has one. Select it to copy a link to the record, or the key itself.
 

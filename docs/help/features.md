@@ -34,11 +34,10 @@ You're done when the feature shows in the table with a hollow violet dot.
 
 You can also make changes in a feature's details, which open beside the table:
 
-1. Point at the feature's row.
-1. Select the details button: the small box at the right of its **Name** cell.
+1. Select the feature's name.
 1. Select the value you want to change.
 
-Instead of the details button, you can also right-click the row and select **Show details**.
+Instead of selecting the name, you can also right-click the row and select **Show details**.
 
 The details group the values under **Details**, **Customers and commitments**, **Planning** and **Columns**, in the order the table starts with. **Discussion**, the last row under **Details**, opens the feature's [discussion](discussions.md).
 
@@ -100,8 +99,7 @@ You're done when **Effort** shows your estimate, with a hollow violet dot.
 
 **Notes** holds a note for each feature, with formatting such as bold and lists.
 
-1. Select the feature's cell in the **Notes** column. The note opens in a panel beside the table, or under the feature's details if they're open.
-1. If it already says something, select **Editor**.
+1. Double-click the feature's cell in the **Notes** column. The note opens in a panel beside the table, or under the feature's details if they're open, ready to write in.
 1. Write the note.
 1. Select **Save**.
 

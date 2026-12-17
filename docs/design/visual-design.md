@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/standards/ui-conventions.md"]
-last_updated: "2026-12-16"
+last_updated: "2026-12-17"
 ---
 
 # Fathom: Visual Design
@@ -134,8 +134,8 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
   - **Not allowed:** Quotes, highlighting, images, code blocks, tables, and any HTML but the colour tag, `<span data-colour="…">`.
   - **Links:** A web address under the [web link](#components) rules, or a Help page by its file name and, optionally, a heading, such as `lists.md#add-choices`. A link whose text only repeats its address shows its host. Links read in Fathom's link colour, underlined, as a web link in a table's cell does, visited or not.
   - **Checks:** Typing and pasting clean to what notes allow; the server refuses anything else rather than removing it, so what is kept is exactly what was checked; and a sanitiser shows only the same. Each step uses an open-source library, never a parser of Fathom's own.
-  - **Panel:** A click, Enter, or F2 opens the note in a side panel, titled with the column's name, stacked above Metrics if it is open.
-  - **Modes:** For those who may change it, Note, Editor, and Markdown switch views. It opens on Note, or the Editor for an empty note. The Editor's toolbar stays in sight as a long note scrolls.
+  - **Panel:** A click, Enter, or F2 opens the note in a side panel, titled with the column's name, stacked above Metrics if it is open. An empty note takes two clicks, as [One click and two](../standards/ui-conventions/tables.md#tables) sets out.
+  - **Modes:** For those who may change it, Note, Editor, and Markdown switch views. It opens on Note, or the Editor for an empty note or after two clicks. The Editor's toolbar stays in sight as a long note scrolls.
   - **Saving:** Once anything changes, Clear, Cancel, and Save show at the foot, and the table waits until one is chosen, as [Leaving Unsaved Work](../standards/ui-conventions/entering-and-saving.md#leaving-unsaved-work) sets out. Esc doesn't close it while it's being changed, so nothing written is lost by mistake.
   - **Reading:** While a note is only read, the table stays usable, and opening another note replaces it.
   - **A release's note:** The last row of its details, opening in a panel of its own beside them.
@@ -224,7 +224,7 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
       - **On To decide:** Each draft the role may decide now can be ticked, as [Ticking rows](../standards/ui-conventions/tables.md#tables) sets out. A row's menu on To decide offers Approve draft… and Reject draft… too.
       - **To decide's buttons:** At the heading's right, while rows are ticked, are Reject… and Approve n drafts…, counting only the ticked drafts this account may approve, with a dimmed line before them saying how many need another approver. Approve is greyed out only while every ticked draft does.
       - **On Private:** Each change can be ticked, with the changes it must go with ticked alongside. At the heading's right, while rows are ticked, are Discard n changes…, which asks first, and Submit n changes…, which asks only when someone else changed a value since. Submit counts only the changes that go, with a dimmed line above the table saying how many wait for another account's draft, and is greyed out, the line saying whose draft is waiting, while every ticked change does.
-    - **Details:** A draft's details open beside the table from the details button over its Record cell, or Show details in its menu, as [A draft's details](../standards/ui-conventions/pages-and-panels.md#details-panels) sets out, with its record's key under its title.
+    - **Details:** A draft's details open beside the table from a click on its Record cell, the details button over it, or Show details in its menu, as [A draft's details](../standards/ui-conventions/pages-and-panels.md#details-panels) sets out, with its record's key under its title.
       - **Its menu:** The ⋯ at the top of the details holds the row's menu, less Show details.
       - **Show on:** Under the title and key are Show on and the record's page, such as Show on Releases, opening a release's draft on Releases' Releases tab, and a schedule's or cycle pattern's on its Schedules tab, with its details open.
 - **Undo, not confirmation:** As [Saving and Undo](../standards/ui-conventions/entering-and-saving.md#saving-and-undo) sets out.

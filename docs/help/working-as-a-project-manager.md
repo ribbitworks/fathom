@@ -162,8 +162,7 @@ See [Drafts page](drafts-page.md#approve-drafts).
 
 ### Check a Draft
 
-1. Point at the draft's row.
-1. Select the details button: the small box at the right of its **Record** cell.
+1. Select the draft's cell in the **Record** column.
 
 The details show what the draft changes, and the other drafts that approving or rejecting it takes along. See [Drafts page](drafts-page.md#see-a-drafts-details).
 

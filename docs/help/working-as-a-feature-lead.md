@@ -27,8 +27,7 @@ See [Features](features.md#change-a-feature).
 
 ### Write a Note
 
-1. Select the feature's cell in the **Notes** column. The note opens in a panel beside the table.
-1. If it already says something, select **Editor**.
+1. Double-click the feature's cell in the **Notes** column. The note opens in a panel beside the table, ready to write in.
 1. Write the note.
 1. Select **Save**.
 1. Select **Private** in the top bar.

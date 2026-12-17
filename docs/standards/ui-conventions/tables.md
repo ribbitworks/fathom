@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-16"
+last_updated: "2026-12-17"
 ---
 
 # Tables, Addresses and Search
@@ -43,15 +43,29 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **A row for its parts too:** A row that stands for its parts' drafts as well as its own submits, discards or resubmits the record's own draft.
   - **Drawn by:** `RecordGrid`'s `canEditDrafts`, one answer for the table or one for each row, such as a cycle's row carrying its release's draft on Releases' Cycles tab, with a table's `ownDraft`, in `apps/web/src/record-table.ts`, and the actions' `publishes` naming the draft publishing it sends.
   - **Example:** On Releases' Schedules tab, a schedule drafted to be retired.
+- **One click and two:** One click on a cell selects it, and where the cell has something to show beside the table, opens that too. Two change it.
+  - **A name:** One click selects the cell at once and opens the record's details 250 ms later; a second click in that time edits the name instead, and the details never open. A name that can't be changed opens them at once, and one with no details, or in a new row, is only selected.
+  - **A note:** One click opens it to read, and two turn the same panel to the Editor. An empty note is only selected by one, and opens in the Editor with two. One the reader can't change opens to read either way.
+  - **Files:** One click opens the record's details at the files, and two put focus on Add files. An empty cell is only selected by one.
+  - **Any other cell:** One click selects, and two edit where it can be changed. A tick box is ticked by one.
+  - **A late second click:** One after the 250 ms, but soon enough for the computer to count it a double click, still edits, and the details stay open.
+  - **Unsaved typing beside the table:** The first click asks, as [Leaving Unsaved Work](entering-and-saving.md#leaving-unsaved-work) sets out, and the second never answers.
+  - **Focus:** It stays in the cell when one click opens details or a note, so the arrow keys move on from there.
+  - **Details already open:** A click on the same name leaves them open. Esc and × close them.
+  - **Keyboard:** Cmd+Enter or Ctrl+Enter in the Name cell opens the details. Moving to a cell with the arrows opens nothing, and Enter and F2 edit.
+  - **Touch:** A tap does at once what one click does. Two edit, except in a name, which is changed in its details.
+  - **Drawn by:** `useCellClicks` in `apps/web/src/grid-clicks.ts`.
+  - **Example:** On Features, click a name once, then another twice.
 - **A row's controls:** While a row is pointed at, or its Name cell has focus, two buttons show at the right of the Name cell.
-  - **The details button:** On a table whose records have details, a box with its right side marked, since the details open beside the table. Selecting it while the row's details are open closes them; a screen reader hears it as expanded while they are.
+  - **The name:** On a table whose records have details, a click on the name opens them, as [One click and two](#tables) sets out.
+  - **The details button:** On the same tables, a box with its right side marked, since the details open beside the table. Selecting it while the row's details are open closes them; a screen reader hears it as expanded while they are.
   - **The ⋯ button:** A ⋯ opens the row's menu, so it's in reach without scrolling to the row's end.
   - **One row at a time:** One row shows them at a time: the row whose menu is open, from its ⋯ or a right-click; else the row pointed at; else the row whose Name cell has focus.
   - **The ⋯ at the row's end:** Always shown.
   - **Right-click and keyboard:** A right-click anywhere on the row opens the same menu beside the pointer, except in a cell being typed in, which keeps the browser's own. Shift+F10 and the menu key open it from the keyboard.
   - **The menu:** A record's menu holds, in this order:
     - **Links:** Open and the column's name, such as Open Spec, for each Web link column holding a link. A column Fathom names keeps the menu's sentence case, such as Open link; a name someone typed stays as typed.
-    - **The record:** Show details, where it has details, and Copy link, where it has a key.
+    - **The record:** Show details, where it has details, with its shortcut beside it, and Copy link, where it has a key.
     - **The table's own:** items such as Add note….
     - **Deciding:** Approve draft… and Reject draft…, to a role that decides its draft now.
     - **Submit for approval…:** For the user's own private change. It submits it with the changes it must go with, as [Submitting](entering-and-saving.md#submitting) sets out.
