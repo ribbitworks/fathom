@@ -1,6 +1,6 @@
 # Fathom: Running Fathom for Yourself on Windows
 
-**Last updated:** 2026-12-16
+**Last updated:** 2026-12-17
 
 How to run Fathom on your own Windows 11 PC, used only by you from your own Windows account: to try it, to plan alone, or until you have a server. Fathom runs in Ubuntu, a Linux system that Windows runs for you with WSL (the Windows Subsystem for Linux), and you use it from a browser on Windows.
 
@@ -303,7 +303,7 @@ Ubuntu's virtual disk, which holds Fathom's database and secrets, is a file unde
 
 ### Updating
 
-- **Fathom:** update it in Ubuntu, as [Installing Fathom § Stopping and Updating](installing-fathom.md#stopping-and-updating) sets out.
+- **Fathom:** update it in Ubuntu, as [Installing Fathom § Updating](installing-fathom.md#updating) sets out.
 - **The certificate:** it expires after a little over two years. The root stays trusted, so Windows needs nothing.
 
 To renew the certificate before it expires, in Ubuntu, in `/srv/fathom`:
