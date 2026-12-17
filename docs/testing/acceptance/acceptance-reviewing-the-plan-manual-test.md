@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-planning-the-work-manual-test.md", "docs/help/working-as-a-project-manager.md", "docs/help/working-as-an-engineering-director.md", "docs/help/how-work-moves-between-roles.md", "docs/help/drafts-page.md", "docs/help/discussions.md", "docs/help/keys-and-links.md", "docs/help/mentions.md", "docs/product/roles.md"]
-last_updated: "2026-12-16"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Acceptance, Reviewing the Plan
@@ -39,7 +39,7 @@ This test uses [Change a Generated Password](../manual-test-basics.md#change-a-g
 
 ## Terms
 
-[Manual Test Basics](../manual-test-basics.md#terms) defines the terms every test uses, such as marks, a row's slot, the Private button, the tick box, the side panel, the details button, the change button, the ⋯ menu and the Group by menu. This test adds:
+[Manual Test Basics](../manual-test-basics.md#terms) defines the terms every test uses, such as marks, a row's slot, the Private button, the tick box, the side panel, the change button, the ⋯ menu and the Group by menu. This test adds:
 
 - **Typed dates:** unlike the Basics' dates, this test's steps type dates as digits with no separators, such as `20300901`.
 - **Next year:** the year after the current one. Its first cycles are named by its last two digits and their number, such as "27.2" for the second in 2027; the examples after "such as" are for a run in 2026.
@@ -181,11 +181,11 @@ Run the test cases in the order they are in below, in about 50 minutes, straight
 
 **Preconditions:** REVIEW-04 done. **Features** page open, listing the three features.
 
-- [ ] `B941` Select the details button at the right of the **Name** cell of `Fictional Lamp Schedule`, and write down the key under its name.
+- [ ] `B941` Select the name of `Fictional Lamp Schedule`, and write down the key under its name.
   - **Expected:** The side panel is headed `Fictional Lamp Schedule`, with a key starting "#FEATURE-" under it.
   - **Notes:**
 
-- [ ] `CD2B` Select the details button at the right of the **Name** cell of `Fictional Tide Tables`.
+- [ ] `CD2B` Select the name of `Fictional Tide Tables`.
   - **Expected:** The side panel is headed `Fictional Tide Tables`.
   - **Notes:**
 
@@ -245,7 +245,7 @@ Run the test cases in the order they are in below, in about 50 minutes, straight
   - **Expected:** The menu closes.
   - **Notes:**
 
-- [ ] `E864` Select the details button at the right of the first cell of the row for `Fictional Spring`.
+- [ ] `E864` Select the name of `Fictional Spring`.
   - **Expected:** The release's details open on the right, headed `Fictional Spring`, with a **Cycles** row.
   - **Notes:**
 
@@ -309,7 +309,7 @@ Run the test cases in the order they are in below, in about 50 minutes, straight
   - **Expected:** The three projects are listed.
   - **Notes:**
 
-- [ ] `D3C8` Select the details button at the right of the **Name** cell of `Fictional Lamp Room`.
+- [ ] `D3C8` Select the name of `Fictional Lamp Room`.
   - **Expected:**
     - The side panel is headed `Fictional Lamp Room`.
     - **Customers** shows `Fictional Ferry Co-op`.

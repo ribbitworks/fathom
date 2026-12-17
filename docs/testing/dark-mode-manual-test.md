@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-16"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Dark Mode
@@ -241,7 +241,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** Only the row of 'Simone Jean' and its Live row show.
   - **Notes:**
 
-- [ ] `13FF` Select the details button in the row of 'Simone Jean', not its Live row.
+- [ ] `13FF` Select the name of 'Simone Jean', not its Live row.
   - **Expected:**
     - In the **Reports to** row, the yellow dot before 'Silje Holm-Schrøder' and the green dot before 'Viktoria Holmberg' are easy to see.
     - The red **Left** box is easy to read.
@@ -608,7 +608,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The **New feature** panel opens beside the table.
   - **Notes:**
 
-- [ ] `56C3` Select the open button in the **Notes** row.
+- [ ] `56C3` Select the **Notes** row.
   - **Expected:**
     - A second panel opens, titled "Notes for New feature".
     - Both panels are easy to read.
@@ -725,13 +725,13 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** That quarter's box is filled blue, and its white name is easy to read.
   - **Notes:**
 
-- [ ] `D109` Select the details button at the right of the first cell of the row for 'Harbor 2 LTS'.
+- [ ] `D109` Select the name of 'Harbor 2 LTS'.
   - **Expected:**
     - The panel of 'Harbor 2 LTS' opens.
     - The key under its name, its **Details** rows, the colour's square and the yellow dots are easy to read.
   - **Notes:**
 
-- [ ] `EC95` Select the open button at the right of the **Note** row.
+- [ ] `EC95` Select the **Note** row.
   - **Expected:**
     - A second panel opens beside the release's details.
     - The note's headings, bullets, checklist, red text and link are easy to read.
@@ -754,7 +754,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** Each cycle's name is easy to read in its block, the current cycle's in bold.
   - **Notes:**
 
-- [ ] `BC7E` Select the details button at the right of the first cell of the row whose **Schedule** reads 'Platform' and whose **Current** reads "Current".
+- [ ] `BC7E` Select the first cell of the row whose **Schedule** reads 'Platform' and whose **Current** reads "Current".
   - **Expected:** The cycle's panel opens, and its **Details** rows are easy to read.
   - **Notes:**
 
@@ -764,7 +764,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - On the timeline, each schedule's cycle blocks are clear against the dark page.
   - **Notes:**
 
-- [ ] `36A8` Select the details button at the right of the first cell of the row for 'Platform'.
+- [ ] `36A8` Select the name of 'Platform'.
   - **Expected:**
     - The panel of 'Platform' opens.
     - The **Details** rows and the **Cycles** table are easy to read.
@@ -774,13 +774,13 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The earlier cycles, in grey, are easy to read.
   - **Notes:**
 
-- [ ] `CD9F` Select the details button at the right of the first cell of the row for 'Patches'.
+- [ ] `CD9F` Select the name of 'Patches'.
   - **Expected:**
     - The panel of 'Patches' opens.
     - The yellow **Retired** box in its heading is easy to read.
   - **Notes:**
 
-- [ ] `3F7A` Select the **⋯** button at the right of the first cell of the row for 'Patches', then **Approve draft…**.
+- [ ] `3F7A` Select the **⋯** button at the end of the row for 'Patches', then **Approve draft…**.
   - **Expected:** A dialog titled "Approve 1 draft?" opens, and is easy to read.
   - **Notes:**
 
@@ -802,7 +802,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** 'Patches' is listed again, and the **Retired** box after its name is easy to read.
   - **Notes:**
 
-- [ ] `043E` Select the **⋯** button at the right of the first cell of the row for 'Patches', then **Restore**.
+- [ ] `043E` Select the **⋯** button at the end of the row for 'Patches', then **Restore**.
   - **Expected:** A notification says "Drafted restoring Patches."
   - **Notes:**
 
@@ -830,7 +830,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The dialog closes.
   - **Notes:**
 
-- [ ] `071B` Select the **⋯** button at the right of the first cell of the row for 'Patches', then **Discard private change**.
+- [ ] `071B` Select the **⋯** button at the end of the row for 'Patches', then **Discard private change**.
   - **Expected:** The menu closes, with no notification.
   - **Notes:**
 
@@ -862,7 +862,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The yellow dot before her name is easy to see.
   - **Notes:**
 
-- [ ] `F7EB` Select the details button at the right of her **Record** cell.
+- [ ] `F7EB` Select her **Record** cell.
   - **Expected:**
     - The side panel opens, headed by the yellow dot and her name, each easy to see.
     - Every label and value under **Details** is easy to read.
@@ -898,7 +898,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The row of 'Sites' and its Live row show.
   - **Notes:**
 
-- [ ] `B984` Select the details button of 'Sites'.
+- [ ] `B984` Select the name of 'Sites'.
   - **Expected:**
     - The red dot's ring in the slot of 'Harbourside' is easy to see.
     - The yellow dots and the light green Live row under 'Northmere Labs' are easy to see.
@@ -979,7 +979,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - The grey "This account" box after "Superuser" is easy to read.
   - **Notes:**
 
-- [ ] `BC33` Select the details button at the right of the **Name** cell of "Superuser".
+- [ ] `BC33` Select the name of "Superuser".
   - **Expected:**
     - The side panel opens, headed "Superuser".
     - The grey "This account" box after the heading is easy to read.
@@ -995,7 +995,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** Every word is easy to read.
   - **Notes:**
 
-- [ ] `9C3E` Select the details button at the right of the **Role** cell of **Team Member**.
+- [ ] `9C3E` Select the name of **Team Member**.
   - **Expected:**
     - The side panel's **Details**, **Held by** and **Grants** are easy to read.
     - The grid's ticks, greyed ticks and empty boxes are easy to tell apart.
@@ -1023,7 +1023,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - Each class's symbol is easy to see, and centred on its word.
   - **Notes:**
 
-- [ ] `D5B2` Select the details button at the right of the **Name** cell of **Hiring plan**.
+- [ ] `D5B2` Select the name of **Hiring plan**.
   - **Expected:** The side panel's **Details** are easy to read.
   - **Notes:**
 
@@ -1126,7 +1126,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The hollow violet dot before her new **Site** is easy to see.
   - **Notes:**
 
-- [ ] `D6E1` Select the **Lists** page in the left-hand menu, then the details button of 'Sites'.
+- [ ] `D6E1` Select the **Lists** page in the left-hand menu, then the name of 'Sites'.
   - **Expected:** A panel opens with 'Sites' at the top.
   - **Notes:**
 
@@ -1158,7 +1158,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The dialog closes.
   - **Notes:**
 
-- [ ] `E0D1` On **People**, select the details button of 'Carmine Labadie'.
+- [ ] `E0D1` On **People**, select the name of 'Carmine Labadie'.
   - **Expected:** The details are dark, and their **Timeline** section at the end is easy to read.
   - **Notes:**
 
@@ -1261,7 +1261,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The table lists 'Fictional row'.
   - **Notes:**
 
-- [ ] `A7D3` Select the details button of 'Fictional row'.
+- [ ] `A7D3` Select the name of 'Fictional row'.
   - **Expected:** The details are dark, their words easy to read.
   - **Notes:**
 

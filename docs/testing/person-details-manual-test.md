@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/person-panel*", "apps/web/src/person-change.ts", "apps/web/src/people-grid.tsx", "apps/web/src/org-chart-page.tsx", "apps/web/src/org-chart-cards.tsx", "apps/web/src/org-chart-canvas.tsx", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/people.md"]
-last_updated: "2026-12-17"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Person Details
@@ -40,7 +40,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Restore t
 
 ## Terms
 
-[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as marks, the Draft menu, the details button and the side panel, which the steps call the details panel. This test adds:
+[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as marks, the Draft menu and the side panel, which the steps call the details panel. This test adds:
 
 - **Sections:** the details panel lists a person's values under headings such as **Reporting**, **Details** and **Columns**, each a list of labels on the left and values on the right.
 - **New person:** the button at the top right of the **People** page, which opens the details panel to add a person or planned hire.
@@ -135,18 +135,7 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
   - **Expected:** Only the row for 'Lorenza Thiel' shows.
   - **Notes:**
 
-- [ ] `69F4` Point at her row, without selecting anything.
-  - **Expected:**
-    - The details button, then **⋯**, appear at the right of her **Name** cell.
-    - Her name stays clear of the two buttons, not under them.
-    - A **⋯** button is also at the end of her row.
-  - **Notes:**
-
-- [ ] `E607` Put the pointer on the details button, and press the mouse button without letting go.
-  - **Expected:** The details button stays under the pointer.
-  - **Notes:**
-
-- [ ] `39EF` Let go of the mouse button.
+- [ ] `39EF` Select her name.
   - **Expected:**
     - The details panel slides out on the right, headed 'Lorenza Thiel'.
     - The link **Show on org chart** is under her position.
@@ -202,7 +191,7 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
 
 **Account:** Feature Lead, `feature.lead@fathom.test`, the same as DETAILS-06.
 
-**Preconditions:** **People** page open, searched for `E10026`, with the details of 'Lorenza Thiel' opened again from her row's details button.
+**Preconditions:** **People** page open, searched for `E10026`, with the details of 'Lorenza Thiel' opened again from her name.
 
 - [ ] `75FE` Read the panel.
   - **Expected:**
@@ -240,7 +229,7 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, changed from DETAILS-07.
 
-**Preconditions:** Signed in with this account. **People** page open from the left-hand menu, searched for `E10026`, with the details of 'Lorenza Thiel' opened from her row's details button.
+**Preconditions:** Signed in with this account. **People** page open from the left-hand menu, searched for `E10026`, with the details of 'Lorenza Thiel' opened from her name.
 
 - [ ] `AC8F` Read the panel, with the pointer away from it.
   - **Expected:**
@@ -331,7 +320,7 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
     - Her card shows `Harbour team` too.
   - **Notes:**
 
-- [ ] `2BA5` Select the open button beside **Onboarding**, under **Columns**.
+- [ ] `2BA5` Select the **Onboarding** row, under **Columns**.
   - **Expected:**
     - A second panel opens under her details, headed "Onboarding for Lorenza Thiel".
     - The second panel has **Clear**, **Cancel** and **Save** buttons.
@@ -371,7 +360,7 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
     - "SDET, TBD-" and another number, with that planned Engineering Manager in **Reports to**
   - **Notes:**
 
-- [ ] `F91F` Select the details button in the row for the planned Engineering Manager.
+- [ ] `F91F` Select the name of the planned Engineering Manager.
   - **Expected:**
     - The details panel opens, headed "Engineering Manager, TBD-" and the number written down at `51CD`.
     - Under the heading, 'Engineering Manager', then a grey box reading **Planned, no target date**.

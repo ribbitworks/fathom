@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/projects.md"]
-last_updated: "2026-12-13"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Projects, Proposals, Customers and Milestones
@@ -190,7 +190,7 @@ Proved by automated tests in `apps/web/src/projects-page-record-lists.test.tsx`,
 
 **Account:** Product Manager, `product.manager@fathom.test`, the account PROJ-13 ended with.
 
-**Preconditions:** Signed in with this account. **Projects** page open, **Proposals** tab chosen, with the side panel of 'Fleet Tracking Bid' open from the details button at the right of its **Name** cell.
+**Preconditions:** Signed in with this account. **Projects** page open, **Proposals** tab chosen, with the side panel of 'Fleet Tracking Bid' open from its name.
 
 - [ ] `B3E1` Select the change button in the **Customers** row.
   - **Expected:**
@@ -301,7 +301,7 @@ Proved by automated tests in `apps/web/src/add-from-panel.test.tsx`; adding a re
 
 **Preconditions:** **Projects** page open, **Proposals** tab chosen.
 
-- [ ] `6C1E` Point at 'Harbour Cranes Upgrade' and select the details button at the right of its **Name** cell.
+- [ ] `6C1E` Select the name of 'Harbour Cranes Upgrade'.
   - **Expected:**
     - The side panel opens, headed 'Harbour Cranes Upgrade'.
     - Under the features listed in its **Features** row are two outlined buttons, **Choose features** then **New feature**, at the left.
@@ -392,7 +392,7 @@ Proved by automated tests in `apps/web/src/projects-metrics.test.tsx` and `apps/
 
 **Preconditions:** Restore the Seed Data run, then signed in with this account. **Projects** page open, **Projects** tab chosen.
 
-- [ ] `B8D1` Point at 'Crane Control' and select the details button at the right of its **Name** cell.
+- [ ] `B8D1` Select the name of 'Crane Control'.
   - **Expected:**
     - The side panel opens, headed 'Crane Control'.
     - Its sections are headed **Details**, **Columns**, **Milestones** and **Scope history**, in that order.
@@ -406,7 +406,7 @@ Proved by automated tests in `apps/web/src/projects-metrics.test.tsx` and `apps/
 
 **Preconditions:** Signed in with this account. **Projects** page open, **Milestones** tab chosen.
 
-- [ ] `CEF7` Point at 'Factory test' and select the details button at the right of its **Name** cell.
+- [ ] `CEF7` Select the name of 'Factory test'.
   - **Expected:**
     - The side panel opens, headed 'Factory test', with its key under the name.
     - Under **Details** are **Name**, **Project**, **Due**, **Customer delivery** and **Discussion**.
@@ -432,7 +432,7 @@ Proved by automated tests in `apps/web/src/projects-metrics.test.tsx` and `apps/
 
 **Preconditions:** Signed in with this account. **Projects** page open, **Proposals** tab chosen.
 
-- [ ] `484C` Point at 'Ore Sorting Study' and select the details button at the right of its **Name** cell.
+- [ ] `484C` Select the name of 'Ore Sorting Study'.
   - **Expected:**
     - The side panel opens, headed 'Ore Sorting Study'.
     - **Effort** follows **Features** under **Details**.

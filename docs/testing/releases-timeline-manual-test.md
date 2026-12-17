@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-14"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Release Timelines and Links
@@ -160,7 +160,7 @@ Covered by [REL-17](releases-manual-test.md#rel-17-a-release-ships-on-a-day-of-i
     - No releases are drawn.
   - **Notes:**
 
-- [ ] `2E93` Select the details button at the right of the first cell of the row for 'Field Apps'.
+- [ ] `2E93` Select the name of 'Field Apps'.
   - **Expected:** The side panel opens, headed 'Field Apps'.
   - **Notes:**
 
@@ -214,7 +214,7 @@ Covered by [REL-17](releases-manual-test.md#rel-17-a-release-ships-on-a-day-of-i
     - Its tip names the same four features, one to a line.
   - **Notes:**
 
-- [ ] `4D31` Select the details button at the right of the first cell of the row for 'Lantern 2'.
+- [ ] `4D31` Select the name of 'Lantern 2'.
   - **Expected:**
     - The **Features** row lists 'Barcode Scanning', 'Offline Forms', 'Parts Lookup', 'Signature Capture' and 'Site Diary', one to a line, then **Show all (7)**.
     - **Show on Features** and **Show on the Board** follow.
@@ -228,7 +228,7 @@ Covered by [REL-17](releases-manual-test.md#rel-17-a-release-ships-on-a-day-of-i
   - **Expected:** The **Releases** tab shows, with no side panel open.
   - **Notes:**
 
-- [ ] `07D9` Select the details button at the right of the first cell of the row for 'Harbor 2 LTS'.
+- [ ] `07D9` Select the name of 'Harbor 2 LTS'.
   - **Expected:** The **Features** row lists 'Bulk Import', 'Offline Sync', 'Single Sign-On Setup' and 'Usage Alerts', one to a line.
   - **Notes:**
 
@@ -244,7 +244,7 @@ Covered by [REL-17](releases-manual-test.md#rel-17-a-release-ships-on-a-day-of-i
 
 **Preconditions:** Signed in with this account. **Releases** page open from the left-hand menu, on the **Releases** tab, with no side panel open.
 
-- [ ] `FAB7` Select the details button at the right of the first cell of the row for 'Harbor 2 LTS'.
+- [ ] `FAB7` Select the name of 'Harbor 2 LTS'.
   - **Expected:**
     - The **Cycles** row lists the release's two cycles, one to a line, each in the link colour.
     - The **Schedule** row reads 'Platform', in the link colour.

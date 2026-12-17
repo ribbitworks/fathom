@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-17"
+last_updated: 2026-12-17
 ---
 
 # Tables, Addresses and Search
@@ -59,12 +59,9 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **Touch:** A tap does at once what one click does. Two edit, except in a name, which is changed in its details.
   - **Drawn by:** `useCellClicks` in `apps/web/src/grid-clicks.ts`, with the cell first pressed kept by `followPresses` in `apps/web/src/cell-press.ts` and a note left through `useNoteLeaving` in `apps/web/src/note-leaving.ts`.
   - **Example:** On Features, click a name once, then another twice.
-- **A row's controls:** While a row is pointed at, or its Name cell has focus, two buttons show at the right of the Name cell.
-  - **The name:** On a table whose records have details, a click on the name opens them, as [One click and two](#tables) sets out.
-  - **The details button:** On the same tables, a box with its right side marked, since the details open beside the table. Selecting it while the row's details are open closes them; a screen reader hears it as expanded while they are.
-  - **The ⋯ button:** A ⋯ opens the row's menu, so it's in reach without scrolling to the row's end.
-  - **One row at a time:** One row shows them at a time: the row whose menu is open, from its ⋯ or a right-click; else the row pointed at; else the row whose Name cell has focus.
-  - **The ⋯ at the row's end:** Always shown.
+- **A row's controls:** A row's ⋯, at its end, opens its menu, as a right-click on the row does.
+  - **Always shown:** The ⋯ shows on every row that has a menu, pointed at or not.
+  - **No symbols in a table's cells:** No details button, no pencil, and no ⋯ beside the name. One click and two open and edit, as [One click and two](#tables) sets out.
   - **Right-click and keyboard:** A right-click anywhere on the row opens the same menu beside the pointer, except in a cell being typed in, which keeps the browser's own. Shift+F10 and the menu key open it from the keyboard.
   - **The menu:** A record's menu holds, in this order:
     - **Links:** Open and the column's name, such as Open Spec, for each Web link column holding a link. A column Fathom names keeps the menu's sentence case, such as Open link; a name someone typed stays as typed.
@@ -78,11 +75,11 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **Focus after an item:** Once Submit for approval…, either Discard or Remove acts, or the question Submit for approval… asks closes, focus goes back to the row's cell. It goes back there too when a dialog opened by one of the table's own items closes, such as Edit… on Roles or Change class… on Data classes.
   - **In its details:** The same menu, less Show details, opens from the ⋯ at the top of the record's details panel, as [A panel's menu](pages-and-panels.md#details-panels) sets out.
   - **No row header:** There is no row header at the left: the slot before the first value keeps the draft's dot.
-  - **Drawn by:** `RowControls` and `MoreButton` in `apps/web/src/row-controls.tsx`, placed by `nameCellControls` in `apps/web/src/row-menus.tsx` in the column its table names as `nameColumn`, the menu's items by `recordActionItems` there, from the rule `recordMenuOffer` in `apps/web/src/menu-offer.ts`, with the draft's `discardable` mark. The record's details come from the table's `showDetails`, and its own items from its `menuItems`, given where focus goes after them as `focusBack` (the row's cell, or the panel's ⋯) and where the menu is, which a dialog's `useDialogState` in `apps/web/src/dialog-actions.tsx` takes when it opens. `MenuAtPoint` in `apps/web/src/app-menu.tsx` draws the menu beside the pointer, and a card's `CardMenu` uses it too.
-  - **Example:** On People, point at any row, or right-click its Start cell.
+  - **Drawn by:** `MoreButton` in `apps/web/src/row-controls.tsx`, placed by `rowMenu` in `apps/web/src/row-menus.tsx`, the menu's items by `recordActionItems` there, from the rule `recordMenuOffer` in `apps/web/src/menu-offer.ts`, with the draft's `discardable` mark. The record's details come from the table's `showDetails`, and its own items from its `menuItems`, given where focus goes after them as `focusBack` (the row's cell, or the panel's ⋯) and where the menu is, which a dialog's `useDialogState` in `apps/web/src/dialog-actions.tsx` takes when it opens. `MenuAtPoint` in `apps/web/src/app-menu.tsx` draws the menu beside the pointer, and a card's `CardMenu` uses it too.
+  - **Example:** On People, select the ⋯ at the end of any row, or right-click its Start cell.
 - **Column widths:** Each column starts as wide as what it holds, among every record the table holds when it opens, or when the column is added, whatever its search or filters show, up to about 30 characters. It never follows typing.
   - **Measured:** Values and their marks, such as a draft's dot and a colour's square, are measured as drawn. A header, and a list column's longest choice, whether in use or not, are counted by their characters.
-  - **The name column:** The column naming each record, such as Role on Roles, starts as wide as its longest name, from 12 to 24 characters, or up to 34 with that name's own marks, such as a lock, a Built in box or a planned hire's Fill button. On a phone, both stop at 24. Beside them it has the row's slot, and room for the controls its rows show: the details button and the ⋯, or the ⋯ alone. A name column set in characters, such as a month grid's Person, keeps them.
+  - **The name column:** The column naming each record, such as Role on Roles, starts as wide as its longest name, from 12 to 24 characters, or up to 34 with that name's own marks, such as a lock, a Built in box or a planned hire's Fill button. On a phone, both stop at 24. Beside them it has the row's slot. A name column set in characters, such as a month grid's Person, keeps them.
   - **Room to spare:** Goes to the one column cut the most, after every column whose width a person set. A column is cut only where a value, as drawn, is wider than the column or its header starts, judged by what its cells show, such as all of a list column's choices. With none cut, it goes to the ⋯ column, or, in a table without one, to an empty column after the last, which each row's lines and colours run through to the table's edge. Never to the name column, or to a column whose width a person set.
   - **Set widths:** A width a person sets wins and is kept in the view. A dragged edge stays under the pointer, and stays where it was let go: a column before it that took the room to spare keeps the width it had.
     - **The kept width:** Belongs to that drag, not to the view, so it is never saved or shared, and doesn't make the view look changed. Reset width on the dragged column releases it, and so does hiding that column, moving it before the one kept, going Back to before the drag, or opening the table again.

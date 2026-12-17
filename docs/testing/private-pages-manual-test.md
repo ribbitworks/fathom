@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/mine-section.tsx", "apps/web/src/sidebar-group.tsx", "apps/web/src/new-page-dialog.tsx", "apps/web/src/private-page.tsx", "apps/web/src/private-table.ts", "apps/web/src/private-row-panel.tsx", "apps/web/src/private-row-actions.ts", "apps/web/src/private-columns.ts"]
 dependencies: ["docs/standards/testing.md", "docs/design/pages/mine.md", "docs/help/private-pages.md"]
-last_updated: "2026-12-16"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Private Pages
@@ -172,7 +172,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** The **Follow-ups** page open, as PRIV-03 ends.
 
-- [ ] `7784` Point at the row of 'Ask about bulk edits', and select the **⋯** over its **Name** cell, then **Remove row**.
+- [ ] `7784` Select the **⋯** at the end of the row of 'Ask about bulk edits', then **Remove row**.
   - **Expected:**
     - The row is gone from the table.
     - A notification reads "Removed Ask about bulk edits.", with **Undo**.
@@ -218,7 +218,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** The **Follow-ups** page open in the main window, as PRIV-06 leaves it.
 
-- [ ] `A40A` In the main window, select the **⋯** over the **Name** cell of 'Check offline conflicts', then **Copy link**.
+- [ ] `A40A` In the main window, select the **⋯** at the end of the row of 'Check offline conflicts', then **Copy link**.
   - **Expected:** A notification reads "Link copied."
   - **Notes:**
 

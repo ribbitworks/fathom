@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-14"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Lookup Columns
@@ -84,7 +84,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `3A97` Point at the hollow violet dot in the Draft row's Customer name cell.
   - **Expected:** A tip reads "Draft: filled in, private, by Product Manager".
   - **Notes:**
-- [ ] `7411` Open 'Data migration''s details from the Draft row's details button.
+- [ ] `7411` Select the name of 'Data migration' in its Draft row.
   - **Expected:** Under **Columns**, in order:
     - **For customer** reads "Cedar Valley Clinics" after a hollow violet dot, with "Bluefin Harbour Authority" under it after a green dot.
     - **Customer description** reads "Group of six rural clinics sharing one booking system." after a hollow violet dot, with "Port operator running two container terminals and a ferry quay." under it after a green dot.

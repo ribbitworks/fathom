@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/people-page.tsx", "apps/web/src/people-actions.ts", "apps/web/src/people-grid.tsx", "apps/web/src/person-panel.tsx", "apps/web/src/date-control.tsx", "apps/server/src/data/people.ts", "apps/server/src/data/people-reads.ts", "apps/server/src/data/people-table-reads.ts", "apps/server/src/data/person-fields.ts", "packages/seed/src/**", "packages/fixtures/src/**", "apps/web/src/person-timeline.tsx", "apps/web/src/record-timeline.tsx", "apps/server/src/data/person-timeline.ts", "apps/web/src/coming-manager.tsx", "apps/web/src/draft-details.tsx", "apps/server/src/data/planned-lines.ts", "apps/server/src/data/timeline-drafts.ts", "apps/web/src/coming-values.tsx", "apps/web/src/column-dialog.tsx"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/org-chart-manual-test.md"]
-last_updated: "2026-12-16"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: People Over Time
@@ -120,7 +120,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** One row shows, 'Viktoria Holmberg', whose **State** reads **Left**.
   - **Notes:**
 
-- [ ] `DB5B` Select the details button in her row.
+- [ ] `DB5B` Select her name.
   - **Expected:**
     - Her details open beside the table.
     - A red **Left** box follows her position under her name.
@@ -160,7 +160,7 @@ Covered by [PEOPLE-TIME-10](#people-time-10-a-role-that-sees-no-other-dates-sees
   - **Expected:** One row shows, 'Carmine Labadie'.
   - **Notes:**
 
-- [ ] `D9D4` Select the details button of 'Carmine Labadie'.
+- [ ] `D9D4` Select the name of 'Carmine Labadie'.
   - **Expected:** The details open beside the table.
   - **Notes:**
 
@@ -211,7 +211,7 @@ Covered by [PEOPLE-TIME-10](#people-time-10-a-role-that-sees-no-other-dates-sees
     - **Next change**, after **End**, reads the date chosen, after a hollow violet dot.
   - **Notes:**
 
-- [ ] `FDED` Select the details button of 'Candice Swift'.
+- [ ] `FDED` Select the name of 'Candice Swift'.
   - **Expected:**
     - In the details, **Reports to** reads 'Lorenza Thiel', with no dot.
     - Then, in grey, 'Max Munk from' the date chosen.
@@ -248,7 +248,7 @@ Covered by [PEOPLE-TIME-10](#people-time-10-a-role-that-sees-no-other-dates-sees
     - **Next change** reads the date chosen, with no dot.
   - **Notes:**
 
-- [ ] `130E` Select the details button of 'Candice Swift'.
+- [ ] `130E` Select the name of 'Candice Swift'.
   - **Expected:**
     - In the details, **Reports to** reads 'Lorenza Thiel', then in grey 'Max Munk from' the date chosen, with no dot.
     - **Next change**, after **End**, reads the date chosen, as the **Timeline** section's next day does.
@@ -291,7 +291,7 @@ Covered by [PEOPLE-TIME-10](#people-time-10-a-role-that-sees-no-other-dates-sees
   - **Expected:** One row shows, 'Candice Swift'.
   - **Notes:**
 
-- [ ] `462B` Select the details button of 'Candice Swift'.
+- [ ] `462B` Select the name of 'Candice Swift'.
   - **Expected:** In the details, **Reports to** reads 'Lorenza Thiel', with no grey text after it.
   - **Notes:**
 
@@ -307,7 +307,7 @@ Covered by [PEOPLE-TIME-10](#people-time-10-a-role-that-sees-no-other-dates-sees
   - **Expected:** The row of 'Van Wiza' shows.
   - **Notes:**
 
-- [ ] `4A5F` Select the details button of 'Van Wiza'.
+- [ ] `4A5F` Select the name of 'Van Wiza'.
   - **Expected:** The details of 'Van Wiza' open beside the table.
   - **Notes:**
 
@@ -321,7 +321,7 @@ Covered by [PEOPLE-TIME-10](#people-time-10-a-role-that-sees-no-other-dates-sees
   - **Expected:** The row of 'Silje Holm-Schrøder' shows.
   - **Notes:**
 
-- [ ] `7499` Select the details button of 'Silje Holm-Schrøder'.
+- [ ] `7499` Select the name of 'Silje Holm-Schrøder'.
   - **Expected:** The details of 'Silje Holm-Schrøder' open beside the table.
   - **Notes:**
 
@@ -350,7 +350,7 @@ Proved by automated tests in `apps/web/e2e/dated-columns.test.ts`.
   - **Expected:** One row shows, 'Lilian Lang', whose **Site** reads 'Kestrel Bay'.
   - **Notes:**
 
-- [ ] `B0D3` Select the details button of 'Lilian Lang'.
+- [ ] `B0D3` Select the name of 'Lilian Lang'.
   - **Expected:** In the details, **Site**:
     - Reads 'Kestrel Bay'.
     - Then, in grey, 'Ashgrove from' a day three months from today.

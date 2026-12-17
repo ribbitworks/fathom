@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/db/migrations/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-installing-fathom-manual-test.md", "docs/help/setting-up-fathom.md", "docs/product/roles.md"]
-last_updated: "2026-12-16"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Acceptance, Setting Up Fathom
@@ -73,7 +73,7 @@ Covered by [SETUP-02](#setup-02-the-workforce-administrator-signs-in-and-pastes-
   - **Expected:** **Positions** and **Hiring states** are among the lists, each with a grey **Built in** box.
   - **Notes:**
 
-- [ ] `D201` Select the details button of **Positions**.
+- [ ] `D201` Select the name of **Positions**.
   - **Expected:**
     - The panel opens with **Positions** at the top.
     - Its choices are **Employee** and **Manager**.
@@ -499,7 +499,7 @@ Covered by [SETUP-09](#setup-09-the-project-manager-signs-in-and-approves-the-fi
 
 **Preconditions:** SETUP-13 done. **People** page open.
 
-- [ ] `F688` Select the details button in the row of `Odile Brandt`.
+- [ ] `F688` Select the name of `Odile Brandt`.
   - **Expected:**
     - The details panel is headed `Odile Brandt`.
     - In its **Reporting** section, **Team name** reads "None".
@@ -509,7 +509,7 @@ Covered by [SETUP-09](#setup-09-the-project-manager-signs-in-and-approves-the-fi
   - **Expected:** **Team name** reads `Keepers`, with a hollow violet dot before it.
   - **Notes:**
 
-- [ ] `7E5D` Select the details button in the row of `Ada Quill`.
+- [ ] `7E5D` Select the name of `Ada Quill`.
   - **Expected:**
     - The details panel is headed `Ada Quill`.
     - In its **Reporting** section, **Team name** reads "None".

@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-16"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Schedules
@@ -35,7 +35,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Start From a
 
 - **Tabs:** the tabs **Releases**, **Cycles** and **Schedules** just after the **Releases** heading, on the same line. The page opens on **Releases**, or on the tab it last showed.
 - **Schedules table:** the table on the **Schedules** tab, under the timeline, with a row for each schedule. Its columns are **Schedule**, **Current cycle**, **Cycle starts**, **Cycle ends**, **Features this cycle**, **Next release**, **Ships on**, **Cycle length** and **Schedule ends**. While any schedule is retired, **Show retired** and how many are retired is in the **Views** menu.
-- **Selecting a schedule in the table:** selecting the details button at the right of the first cell of the schedule's row, which opens the schedule in the side panel.
+- **Selecting a schedule in the table:** selecting the schedule's name, which opens the schedule in the side panel.
 - **A schedule's details:** the side panel for the selected schedule, with the sections **Details** and **Cycles**. **Details** has a row for each of the table's columns, then **Name pattern** and **Discussion**. **Cycles** is a table with the columns **Cycle**, **Starts**, **Ends** and **Duration**.
 - **Pencil:** the change button at the right of a row of **Details**. In **Cycles**, the pencil in a cycle's **Duration** cell opens a menu of **This cycle only…** and **This and later cycles…**.
 - **A schedule's ⋯ menu:** the ⋯ menu of a schedule's row. The **⋯** at the top of the schedule's side panel opens the same menu.

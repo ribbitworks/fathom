@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-16"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Drafts of People, Lists and Columns
@@ -158,7 +158,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** **Lists** page open from the left-hand menu.
 
-- [ ] `2F53` Select the details button of 'Skills'.
+- [ ] `2F53` Select the name of 'Skills'.
   - **Expected:**
     - A panel opens.
     - 'Rust' has a yellow dot in its slot.
@@ -253,7 +253,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** Signed in with this account. **Lists** page open from the left-hand menu.
 
-- [ ] `4C9E` Select the details button of 'Positions'.
+- [ ] `4C9E` Select the name of 'Positions'.
   - **Expected:**
     - A panel opens with 'Positions' at the top.
     - A red dot in a ring and a hollow violet dot are before the description under it.
@@ -290,7 +290,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The table of lists shows.
   - **Notes:**
 
-- [ ] `EE37` Select the details button of 'Sites'.
+- [ ] `EE37` Select the name of 'Sites'.
   - **Expected:** A panel opens with 'Sites' at the top.
   - **Notes:**
 

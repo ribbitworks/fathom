@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/capacity-features*", "apps/web/src/work-rows*", "apps/web/src/team-months*", "apps/web/src/month-grid*", "apps/web/src/capacity-page*", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/capacity.md"]
-last_updated: "2026-12-15"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Capacity's Features
@@ -207,13 +207,9 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** **Capacity** open, with the **Features** tab chosen, no grouping, nothing in the search box and no filters.
 
-- [ ] `5A2B` Point at a cell in the current month's column that lists people, in a row whose cell in the month before isn't grey.
-  - **Expected:** A pencil shows at the cell's right, and only in that cell.
-  - **Notes:**
-
-- [ ] `2E96` Point at the same row's cell in the month before.
+- [ ] `2E96` In a row whose cell in the current month lists people, and whose cell in the month before isn't grey, point at the cell in the month before.
   - **Expected:**
-    - The cell isn't grey, and has no pencil.
+    - The cell isn't grey.
     - Its tip reads "Past months can't be changed".
   - **Notes:**
 

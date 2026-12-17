@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/standards/ui-conventions.md"]
-last_updated: "2026-12-17"
+last_updated: 2026-12-17
 ---
 
 # Fathom: Visual Design
@@ -224,7 +224,7 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
       - **On To decide:** Each draft the role may decide now can be ticked, as [Ticking rows](../standards/ui-conventions/tables.md#tables) sets out. A row's menu on To decide offers Approve draft… and Reject draft… too.
       - **To decide's buttons:** At the heading's right, while rows are ticked, are Reject… and Approve n drafts…, counting only the ticked drafts this account may approve, with a dimmed line before them saying how many need another approver. Approve is greyed out only while every ticked draft does.
       - **On Private:** Each change can be ticked, with the changes it must go with ticked alongside. At the heading's right, while rows are ticked, are Discard n changes…, which asks first, and Submit n changes…, which asks only when someone else changed a value since. Submit counts only the changes that go, with a dimmed line above the table saying how many wait for another account's draft, and is greyed out, the line saying whose draft is waiting, while every ticked change does.
-    - **Details:** A draft's details open beside the table from a click on its Record cell, the details button over it, or Show details in its menu, as [A draft's details](../standards/ui-conventions/pages-and-panels.md#details-panels) sets out, with its record's key under its title.
+    - **Details:** A draft's details open beside the table from a click on its Record cell or Show details in its menu, as [A draft's details](../standards/ui-conventions/pages-and-panels.md#details-panels) sets out, with its record's key under its title.
       - **Its menu:** The ⋯ at the top of the details holds the row's menu, less Show details.
       - **Show on:** Under the title and key are Show on and the record's page, such as Show on Releases, opening a release's draft on Releases' Releases tab, and a schedule's or cycle pattern's on its Schedules tab, with its details open.
 - **Undo, not confirmation:** As [Saving and Undo](../standards/ui-conventions/entering-and-saving.md#saving-and-undo) sets out.
@@ -283,7 +283,6 @@ One component does each job, in `apps/web/src/`. A new screen uses or extends th
 - **A table's timeline:** `DatesTimeline` in `dates-timeline.tsx`, on the shared timeline: a row for each record put on it, with a named mark for each value that has a place in time, a Live lane where a draft moves them, and each row's menu. Every table page with such a column the reader sees offers it through Table | Timeline beside the title, or after the tabs, as [A table's timeline](../standards/ui-conventions/dates-timelines-and-boards.md#timelines) sets out.
 - **A timeline row's name:** `TimelineRowName` in `timeline-row-name.tsx`, with its draft's marks, cut short with its whole name in its tip, as the schedules' and a table's timeline rows show it.
 - **Something that could not be loaded:** `LoadProblem` in `load-problem.tsx`.
-- **The buttons over a Name cell:** `RowControls` in `row-controls.tsx`, placed by `nameCellControls` in `row-menus.tsx` in the column its table names.
 - **Notes:** `NotePanel` and `NoteCell` in `note-editor.tsx`, `NoteView` in `note-view.tsx`, and `useNoteWriter` in `note-writer.tsx`, which a note and a message each set up (toolbar, views, height and keys), with `useNoteEditing` in `note-editing.tsx` opening one from a record's details and keeping it in the address, through `note-address.ts`, and `useTableNoteAddress` in `grid-note-address.ts` keeping one opened from a table's cell.
 - **A record's discussion:** `DiscussionRow` in `discussion-row.tsx`, the last row of a record's Details, `useDiscussionOpening` in `discussion-opening.tsx`, which a page holds to stack the discussion under the details, and `DiscussionPanel` in `discussion-panel.tsx`.
 - **Links:** `LinkEditor`, `LinkCell`, and `LinkMenuItem` in `link-field.tsx`.

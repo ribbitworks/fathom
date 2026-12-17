@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-14"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Cycles
@@ -93,7 +93,7 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
   - **Expected:** The rows are under the headings 'Platform', 'Patches' and 'Field Apps'.
   - **Notes:**
 
-- [ ] `B1AB` Select the details button at the right of the first cell of the row under 'Platform' for next quarter's cycle, such as '27.1'.
+- [ ] `B1AB` Select the first cell of the row under 'Platform' for next quarter's cycle, such as '27.1'.
   - **Expected:** The side panel opens, headed "Platform:" and the cycle's name, such as "Platform: 27.1".
   - **Notes:**
 
@@ -178,7 +178,7 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
   - **Expected:** The rows are under the headings 'Platform', 'Patches' and 'Field Apps'.
   - **Notes:**
 
-- [ ] `A5F5` Select the details button at the right of the first cell of the row under 'Patches' after the one whose **Current** reads "Current".
+- [ ] `A5F5` Select the first cell of the row under 'Patches' after the one whose **Current** reads "Current".
   - **Expected:**
     - The side panel opens, headed "Patches:" and the cycle's name.
     - **Duration** reads "4 weeks".

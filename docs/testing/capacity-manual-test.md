@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/capacity.md"]
-last_updated: "2026-12-16"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Capacity
@@ -446,19 +446,13 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 
 **Preconditions:** **Capacity** open, with the **People** tab chosen, no grouping, nothing in the search box and no filters. 'Alene Legros' is the second row.
 
-- [ ] `D067` Point at the 'Alene Legros' cell two months after the current one.
+- [ ] `73ED` Point at the lower right of the 'Alene Legros' cell in the month before the current one.
   - **Expected:**
-    - A pencil shows at the cell's right, and only in that cell.
-    - The cell's values move left to make room for it; none is covered.
-  - **Notes:**
-
-- [ ] `73ED` Point at the lower right of her cell in the month before the current one.
-  - **Expected:**
-    - The cell isn't grey, and has no pencil.
+    - The cell isn't grey.
     - Its tip reads "Past months can't be changed".
   - **Notes:**
 
-- [ ] `6FAE` Select the pencil of the cell two months after the current one.
+- [ ] `6FAE` Double-click the 'Alene Legros' cell two months after the current one.
   - **Expected:**
     - A panel opens over the cell, titled "Alene Legros," and the month, such as "Alene Legros, Feb 2027".
     - It lists 'Depot rollout' and 'Usage Alerts', each with "50%" in a box at the right, then an empty line reading "Add work", dimmed.

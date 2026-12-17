@@ -128,7 +128,7 @@ A release can have one note, with formatting such as bold and lists, for anythin
 
 To name a record, type its key, such as #FEATURE-123, or paste a link to it. It shows as the key and the record's name; see [Keys and links](keys-and-links.md#name-a-record-in-a-note).
 
-To read or change a note, open the release, then select the button at the right of its **Note** row. The note stays open when you reload the page, and a link to the page opens it for anyone who can see it.
+To read or change a note, open the release, then select its **Note** row. The note stays open when you reload the page, and a link to the page opens it for anyone who can see it.
 
 To give the note the whole height, select **Maximize**, the button with four corners at its top right. Select **Restore**, in the same place, to bring the details back.
 

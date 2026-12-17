@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/shared/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/administration.md"]
-last_updated: "2026-12-14"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Data Classes
@@ -293,7 +293,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 **Preconditions:** CLASS-04 done, so the database is as Reset the Database leaves it. Signed in with this account. **Data classes** page open from the left-hand menu.
 
-- [ ] `F05B` Select the details button at the right of the **Name** cell of **Start date**.
+- [ ] `F05B` Select the name of **Start date**.
   - **Expected:**
     - A side panel titled **Start date** opens beside the table, with no key under its title
     - **About** lists each page and view that needs it, one to a line, starting "People on other dates"

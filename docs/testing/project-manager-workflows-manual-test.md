@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-project-manager.md", "docs/product/roles.md"]
-last_updated: "2026-12-15"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Project Manager Workflows
@@ -40,7 +40,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Da
 
 ## Terms
 
-[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as marks, the Private button, the Group by menu, the details button, the side panel, tabs and seeded dates. This test adds:
+[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as marks, the Private button, the Group by menu, the side panel, tabs and seeded dates. This test adds:
 
 - **Typed dates:** unlike the Basics' dates, this test's steps type dates as digits with no separators, such as `20300415`.
 
@@ -64,7 +64,7 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
     - The **Projects** tab is chosen.
   - **Notes:**
 
-- [ ] `AA7F` Select the details button at the right of the **Name** cell of 'Depot Operations'.
+- [ ] `AA7F` Select the name of 'Depot Operations'.
   - **Expected:**
     - The side panel is headed 'Depot Operations'.
     - Under **Milestones** are 'Depot pilot', dated before today, and 'All depots live', dated after it.
@@ -142,7 +142,7 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
     - **Made by** reads "Engineering Operations Manager".
   - **Notes:**
 
-- [ ] `FD04` Point at that row, and select the details button that shows at the right of its **Record** cell.
+- [ ] `FD04` Select that row's **Record** cell.
   - **Expected:** A details panel opens beside the table:
     - Its title is a yellow dot, then 'Search and discovery'.
     - **State** reads "Waiting".
@@ -317,7 +317,7 @@ Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-
   - **Expected:** The table lists the releases, 'Harbor 3' among them.
   - **Notes:**
 
-- [ ] `5482` Select the details button at the right of the first cell of the row for 'Harbor 3'.
+- [ ] `5482` Select the name of 'Harbor 3'.
   - **Expected:**
     - The side panel is headed 'Harbor 3'.
     - Its **Features** row lists 'Scheduler API' among its features, one to a line.
@@ -328,7 +328,7 @@ Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-
   - **Expected:** The table lists the projects.
   - **Notes:**
 
-- [ ] `BC4D` Select the details button at the right of the **Name** cell of 'Depot Operations'.
+- [ ] `BC4D` Select the name of 'Depot Operations'.
   - **Expected:** Under **Milestones**, 'All depots live' is listed after 'Depot pilot'.
   - **Notes:**
 
@@ -383,7 +383,7 @@ Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-
     - The side panel is headed with a hollow violet dot before `Fictional Harbor 4`.
   - **Notes:**
 
-- [ ] `67E5` Select the **⋯** button at the right of the first cell of the row for `Fictional Harbor 4`, then **Add note…**.
+- [ ] `67E5` Select the **⋯** button at the end of the row for `Fictional Harbor 4`, then **Add note…**.
   - **Expected:**
     - A panel titled "Note for Fictional Harbor 4" opens beside the release's details.
     - **Editor** is chosen.

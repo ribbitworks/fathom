@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/db/migrations/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-14"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Effort Columns
@@ -82,7 +82,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:** A tip reads "16 hours".
   - **Notes:**
 
-- [ ] `7D24` Select the details button at the right of the first row's **Name** cell.
+- [ ] `7D24` Select the first row's **Name** cell.
   - **Expected:**
     - The person's details open beside the table.
     - Under **Columns**, **Handover** reads "2.5 person-days (20 hours)", with a hollow violet dot before it.

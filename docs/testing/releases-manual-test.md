@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-14"
+last_updated: 2026-12-17
 ---
 
 # Manual Test: Releases
@@ -94,7 +94,7 @@ To run the test again, start again from Restore the Seed Data.
 
 **Preconditions:** **Releases** page selected again in the left-hand menu, so the **Releases** tab shows with no filter, in one list, and shipped releases hidden.
 
-- [ ] `EC21` Select the details button at the right of the first cell of the row for 'Harbor 2 LTS'.
+- [ ] `EC21` Select the name of 'Harbor 2 LTS'.
   - **Expected:**
     - The side panel opens, headed 'Harbor 2 LTS'.
     - Under **Details**, the rows are, in order: **Release**, **Schedule**, **Ships on**, **Cycles**, **Features**, **Activities**, **Status**, **Colour**, **Note** and **Discussion**.
@@ -145,7 +145,7 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
 
 **Preconditions:** Run after REL-39. **Releases** page open, **Releases** tab chosen, with no side panel open.
 
-- [ ] `7B18` Select the details button at the right of the first cell of the row for 'Harbor 2 LTS'.
+- [ ] `7B18` Select the name of 'Harbor 2 LTS'.
   - **Expected:**
     - The side panel lists 'Release testing' under **Activities**, after **Features**.
     - **Activities**, the row's name, is a link, and **Add activity** is under the list.
@@ -184,7 +184,7 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
 
 **Preconditions:** Run after REL-50. **Releases** page selected again in the left-hand menu.
 
-- [ ] `285E` Select the details button at the right of the first cell of the row for 'Lantern 3'.
+- [ ] `285E` Select the name of 'Lantern 3'.
   - **Expected:**
     - The side panel opens, headed 'Lantern 3'.
     - Under the name, its key reads "#RELEASE-" and a number.
@@ -258,7 +258,7 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
 
 **Preconditions:** Run after REL-14. **Releases** page open, with no side panel open.
 
-- [ ] `1179` Select the details button at the right of the first cell of the row for `Lantern Three`.
+- [ ] `1179` Select the name of `Lantern Three`.
   - **Expected:** The side panel opens, headed by a yellow dot and `Lantern Three`.
   - **Notes:**
 
@@ -343,7 +343,7 @@ Covered by [PROJECT-07](project-manager-workflows-manual-test.md#project-07-a-re
 
 **Preconditions:** Run after REL-22. **Releases** page selected again in the left-hand menu, on the **Releases** tab.
 
-- [ ] `135A` Select the details button at the right of the first cell of the row for 'Harbor 3'.
+- [ ] `135A` Select the name of 'Harbor 3'.
   - **Expected:** The side panel opens, headed 'Harbor 3'.
   - **Notes:**
 
