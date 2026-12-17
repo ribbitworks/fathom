@@ -102,7 +102,9 @@ test("gives a long table the whole height under the bar, level with a panel's fo
   expect(await foot(frame)).toBeCloseTo(panelFoot, 0);
 });
 
-test("keeps the Board's controls whole beside a panel", async ({ page }) => {
+test("cuts short only the Board's Columns button beside a panel", async ({
+  page,
+}) => {
   // Given the Board in a window just wide enough for a panel beside it
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/features?mode=board");
@@ -116,10 +118,20 @@ test("keeps the Board's controls whole beside a panel", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Today" })).toBeVisible();
   const before = await widths();
 
-  // When Metrics opens, Then each keeps its width
+  const columns = page.getByRole("button", { name: "Columns: Months" });
+  const columnsBefore = await columns.boundingBox();
+
+  // When Metrics opens, Then Columns narrows, and the others keep their width
   await page.getByRole("button", { name: "Metrics", exact: true }).click();
   await expect(page.getByRole("region", { name: "Metrics" })).toBeVisible();
+  expect((await columns.boundingBox())?.width).toBeLessThan(
+    columnsBefore?.width ?? 0,
+  );
   expect(await widths()).toEqual(before);
+
+  // When Columns is pointed at, Then a tip gives its words whole
+  await columns.hover();
+  await expect(page.getByRole("tooltip")).toHaveText("Columns: Months");
 });
 
 test("shows a heading's arrow while it is pointed at or focused, moving nothing", async ({
