@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI tests of Capacity's months that don't apply: plain grey in light and dark, frozen or not, with
-// their words dimmed but readable.
+// their words dimmed but readable, and only the line a draft changes in semibold.
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
@@ -58,3 +58,24 @@ for (const { colorScheme, grey, frozen } of greys) {
     ).toHaveCSS("background-image", frozen);
   });
 }
+
+test("sets only the line a draft changes in a month in semibold", async ({
+  page,
+}) => {
+  // Given a month of a feature whose people include one a waiting draft changes
+  await page.goto("/capacity?mode=features&search=Usage%20Alerts");
+  const cell = page
+    .getByRole("gridcell")
+    .filter({ hasText: /Yara Habel, changed/u })
+    .first();
+  const share = (line: string | RegExp) =>
+    cell
+      .locator("[data-tip]")
+      .filter({ hasText: line })
+      .getByText(/^\d+%$/u)
+      .first();
+
+  // Then that line's share is semibold, and another's isn't
+  await expect(share("Yara Habel")).toHaveCSS("font-weight", "600");
+  await expect(share("Elias Nilsson")).toHaveCSS("font-weight", "400");
+});

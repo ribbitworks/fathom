@@ -172,9 +172,15 @@ export interface GridRows<Rec extends GridRow> {
   noun: string;
   // What one row counts as, such as the person whose rows they are.
   countedAs: (record: Rec) => string;
-  // A shaded month's words, to a screen reader and in a file, and its tip.
-  outside: string;
-  outsideTip: (record: Rec) => string;
+  // What a month outside a row's time says, which shades it; none for a month in it.
+  outside: (record: Rec, month: string) => OutsideMonth | undefined;
+}
+
+// What a shaded month says: first in its file's cell, to a screen reader, and in its tip.
+export interface OutsideMonth {
+  inFile: string;
+  spoken: string;
+  tip: string;
 }
 
 // A person's or planned hire's rows, shaded outside their employment.
@@ -183,13 +189,19 @@ export const peopleRows: GridRows<MonthRow> = {
   one: "person",
   noun: "people",
   countedAs: ({ personId }) => personId,
-  outside: notEmployed,
-  // Nobody is on a team outside their employment, nor a planned hire before the month it's
-  // expected.
-  outsideTip: (record) =>
-    record.expected === undefined
-      ? `${notEmployed} this month`
-      : `Can't join before ${formatMonth(record.expected)}`,
+  outside: (record, month) =>
+    record.outside.has(month)
+      ? {
+          inFile: notEmployed,
+          spoken: notEmployed,
+          // Nobody is on a team outside their employment, nor a planned hire before the month it's
+          // expected.
+          tip:
+            record.expected === undefined
+              ? `${notEmployed} this month`
+              : `Can't join before ${formatMonth(record.expected)}`,
+        }
+      : undefined,
 };
 
 // The key of the filter by the choices in any month, in the address and in views.
@@ -259,13 +271,14 @@ export function monthGridTable<
     const value = (record: Rec) => [
       ...new Set((cell.value(record) as string[]).map(choiceOf)),
     ];
+    const outside = (record: Rec) => rows.outside(record, month);
     return {
       ...cell,
       value,
       // A file says a month is outside the row's time, as the cell's shading does.
       inFile: (record) =>
         [
-          ...(record.outside.has(month) ? [rows.outside] : []),
+          outside(record)?.inFile ?? "",
           inFile?.(record, month) ?? exportValue({ ...cell, value }, record),
         ]
           .filter((part) => part !== "")
@@ -275,13 +288,15 @@ export function monthGridTable<
       ],
       content: (record) => content(record, month),
       marksParts: true,
-      shaded: (record) => record.outside.has(month),
-      tip: (record) =>
-        record.outside.has(month) ? rows.outsideTip(record) : undefined,
-      mark: (record) =>
-        record.outside.has(month) ? (
-          <VisuallyHidden>{rows.outside}</VisuallyHidden>
-        ) : undefined,
+      semiboldParts: true,
+      shaded: (record) => outside(record) !== undefined,
+      tip: (record) => outside(record)?.tip,
+      mark: (record) => {
+        const spoken = outside(record)?.spoken;
+        return (
+          spoken !== undefined && <VisuallyHidden>{spoken}</VisuallyHidden>
+        );
+      },
       cellChars: monthCellChars,
       headingCentred: true,
       current: month === currentMonth,

@@ -21,6 +21,7 @@ import {
   monthGap,
   monthPeople,
   teamPeopleIn,
+  outsideWork,
   type WorkRow,
   workMonthRecords,
 } from "./work-rows.ts";
@@ -167,6 +168,41 @@ describe("the rows", () => {
 
     expect([...rowOf(rows, "f-checkout").outside]).toEqual(["2027-02"]);
     expect(rowOf(rows, "f-billing").outside.size).toBe(0);
+  });
+
+  it("says a month outside the span is before its first or after its last, on each side", () => {
+    // Given Checkout from Mar to Apr 2027, and drafted to run from Feb to Mar instead
+    const { live } = effort(1) as { live: WorkEffort };
+    const drafted = {
+      ...live,
+      firstMonth: "2027-02",
+      lastMonth: "2027-03",
+    };
+    const spanned = features.map((feature) =>
+      feature.id === "f-checkout"
+        ? { ...feature, effort: { live, drafted } }
+        : feature,
+    );
+    const row = rowOf(
+      rowsOf([allocation({ draft: draft() })], { work: spanned }),
+      "f-checkout",
+    );
+
+    expect([
+      outsideWork(row, "2027-01"),
+      outsideWork(row, "2027-05"),
+      outsideWork(row.live as WorkRow, "2027-02"),
+      outsideWork(row.live as WorkRow, "2027-05"),
+      outsideWork(row, "2027-02"),
+      outsideWork(rowOf(rowsOf([]), "f-billing"), "2027-01"),
+    ]).toEqual([
+      { words: "Not started", month: "2027-02" },
+      { words: "Ended", month: "2027-03" },
+      { words: "Not started", month: "2027-03" },
+      { words: "Ended", month: "2027-04" },
+      undefined,
+      undefined,
+    ]);
   });
 
   it("shades no month for work sent with no span", () => {

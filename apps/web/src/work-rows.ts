@@ -8,7 +8,6 @@ import {
   type Allocations,
   byKey,
   isForecast,
-  monthsBetween,
   type OrgChart,
   type Show,
   type TeamGap,
@@ -26,6 +25,7 @@ import {
   type LinedRow,
   type LineNaming,
   noLines,
+  type OutsideWords,
   percentageOn,
   type Side,
   totalsSide,
@@ -36,6 +36,9 @@ import { type HeadedTeam, teamMonthRecords } from "./team-months.tsx";
 
 export interface WorkRow extends LinedRow {
   work: AllocatedWork;
+  // Its first and last months on the row's side, outside which its months are shaded; none for work
+  // with no span the reader is sent.
+  span?: { first: string; last: string } | undefined;
 }
 
 // A work's effort on a row's side: as drafts make it on a drafted row, unless only Live shows, and
@@ -49,19 +52,37 @@ const effortOn = (
     ? effort.drafted
     : effort.live;
 
-// The months outside a work's span on a row's side, which the row shades; none for work with no
-// span the reader is sent.
-function outsideSpan(
+// A work's span on a row's side, and the months outside it, which the row shades.
+function spanned(
   work: AllocatedWork,
   months: readonly string[],
   show: Show,
   side: Side,
-): ReadonlySet<string> {
-  if (work.effort === undefined) return new Set();
-  const { firstMonth, lastMonth } = effortOn(work.effort, show, side);
-  if (firstMonth === null || lastMonth === null) return new Set();
-  const span = new Set(monthsBetween(firstMonth, lastMonth));
-  return new Set(months.filter((month) => !span.has(month)));
+): Pick<WorkRow, "span" | "outside"> {
+  const none = { span: undefined, outside: new Set<string>() };
+  if (work.effort === undefined) return none;
+  const { firstMonth: first, lastMonth: last } = effortOn(
+    work.effort,
+    show,
+    side,
+  );
+  if (first === null || last === null) return none;
+  return {
+    span: { first, last },
+    outside: new Set(months.filter((month) => month < first || month > last)),
+  };
+}
+
+// What a month outside a work's span says: Ended after its last month, or Not started before its
+// first; none for a month in its span, or for work with none.
+export function outsideWork(
+  { span }: WorkRow,
+  month: string,
+): OutsideWords | undefined {
+  if (span === undefined) return undefined;
+  const { first, last } = span;
+  if (month < first) return { words: "Not started", month: first };
+  return month > last ? { words: "Ended", month: last } : undefined;
 }
 
 // Who each allocation is for, by name, as the People tab names them: a person, or a planned hire by
@@ -122,7 +143,7 @@ export function workMonthRecords({
           name: work.tip,
           values: {},
           links: {},
-          outside: outsideSpan(work, teamMonths.months, show, "drafted"),
+          ...spanned(work, teamMonths.months, show, "drafted"),
           allocated: noLines,
           work,
           ...(group === undefined ? {} : { group }),
@@ -141,7 +162,7 @@ export function workMonthRecords({
             ...row,
             live: {
               ...row.live,
-              outside: outsideSpan(work, teamMonths.months, show, "live"),
+              ...spanned(work, teamMonths.months, show, "live"),
             },
           };
     });

@@ -52,6 +52,7 @@ import { andOthers } from "./numbers.ts";
 import { tipAttribute } from "./table-tips.tsx";
 import {
   type DraftedPart,
+  changedPartClass,
   DraftedPartItem,
   partShownIn,
   useDraftView,
@@ -533,9 +534,11 @@ export function NamersCell({
   const entries = partsShown(parts, viewed).map((part) => ({
     record: part.record,
     name: (
-      <NamerName part={part} live={viewed === "live"}>
-        <RecordName record={part.record} />
-      </NamerName>
+      <span className={changedPartClass(part.part, viewed)}>
+        <NamerName part={part} live={viewed === "live"}>
+          <RecordName record={part.record} />
+        </NamerName>
+      </span>
     ),
   }));
   return entries.length === 0 ? null : <RecordNames entries={entries} />;

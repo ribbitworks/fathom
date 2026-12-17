@@ -739,8 +739,8 @@ describe("A month outside a work's span on Features", () => {
     await openShipped();
     const cell = focusCell("f-checkout", "2027-04");
     expect(cell.hasAttribute("data-shaded")).toBe(true);
-    expect(cell.getAttribute(tipAttribute)).toBe("Outside its span");
-    expect(cell.textContent).toContain("Outside its span");
+    expect(cell.getAttribute(tipAttribute)).toBe("Ended: last month Mar 2027");
+    expect(cell.textContent).toContain("Ended: last month Mar 2027");
     expect(cell.hasAttribute("aria-readonly")).toBe(false);
     await userEvent.click(
       await screen.findByRole("button", { name: "Change Checkout, Apr 2027" }),
@@ -793,7 +793,7 @@ describe("A month outside a work's span on Features", () => {
       permissions: [...seesAllocations, "configuration:view"],
     });
     const cell = focusCell("f-checkout", "2027-04");
-    expect(cell.getAttribute(tipAttribute)).toBe("Outside its span");
+    expect(cell.getAttribute(tipAttribute)).toBe("Ended: last month Mar 2027");
     expect(cell.getAttribute("aria-readonly")).toBe("true");
     await noEditorIn("f-checkout", "2027-04");
   });

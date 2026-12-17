@@ -53,6 +53,7 @@ import { allocatedHours, countedOver, WorkFacts } from "./allocated-work.tsx";
 import { ColouredName } from "./colour-swatch.tsx";
 import { formatMonth } from "./day-formats.ts";
 import {
+  changedPartClass,
   DraftedPartItem,
   MarkedItem,
   besideLive,
@@ -134,10 +135,14 @@ export function marksFrom(
   );
 }
 
-// A month outside employment's words, such as "last month Jan 2027", for a line's tip and read
+// When a month outside a row's time is, such as "last month Jan 2027", for a line's tip and read
 // aloud after its warning.
 const outsideWhen = ({ words, month }: OutsideWords) =>
-  `${words === "Left" ? "last" : "first"} month ${formatMonth(month)}`;
+  `${words === "Not started" ? "first" : "last"} month ${formatMonth(month)}`;
+
+// A month outside a row's time in full, such as "Left: last month Jan 2027".
+export const outsideTipWords = (outside: OutsideWords) =>
+  `${outside.words}: ${outsideWhen(outside)}`;
 
 export function AllocationLines({
   lines,
@@ -246,12 +251,13 @@ export function AllocationLines({
                 drafted === "removed" && shownLive !== true
                   ? recordTableClasses.struck
                   : "",
+                inLiveRow === true ? "" : changedPartClass(drafted, show),
               ].join(" ")}
               {...{
                 [tipAttribute]:
                   warns === undefined
                     ? tip
-                    : `${tip}. ${warns.words}: ${outsideWhen(warns)}`,
+                    : `${tip}. ${outsideTipWords(warns)}`,
               }}
             >
               <span

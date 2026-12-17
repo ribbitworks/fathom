@@ -461,6 +461,11 @@ tr:is(.draftRow, .recordLiveRow) > td:is(.draftColumn, .liveColumn) {
   font-weight: 600;
 }
 
+/* Its content sets only the parts a draft changes in semibold. */
+.semiboldParts {
+  font-weight: inherit;
+}
+
 /* A list or choice a draft removes is struck through, as a removed person is. */
 .removedRow [role="cell"],
 .removedRow [role="gridcell"] {

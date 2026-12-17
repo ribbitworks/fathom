@@ -116,6 +116,23 @@ export function draftChanges(
   return draft.action === "created" || changedIn(draft, column);
 }
 
+// Whether a change to a record marks each record a column lists that it adds or takes away, in place
+// of the cell as a whole; a new record's cells are all marked.
+export const listsRecords = (
+  draft: GridDraft | undefined,
+  column: { parts?: unknown },
+): boolean => column.parts !== undefined && draft?.action === "changed";
+
+// Whether a draft marks a cell as changed as a whole.
+export const changesCell = (
+  draft: GridDraft | undefined,
+  column: {
+    key: string;
+    changesWith?: readonly string[] | undefined;
+    parts?: unknown;
+  },
+): boolean => draftChanges(draft, column) && !listsRecords(draft, column);
+
 // The draft a value in a column is marked with, when the record's draft changes it.
 export const cellDraft = (
   draft: GridDraft | undefined,

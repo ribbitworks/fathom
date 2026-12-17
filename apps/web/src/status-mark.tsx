@@ -472,6 +472,11 @@ export function DraftedPartItem({
   );
 }
 
+// A part a draft changes in a table's cell is semibold beside live, as a changed value is, so it
+// stands out from the parts beside it, which no draft changes.
+export const changedPartClass = (part: DraftedPart | undefined, show: Show) =>
+  part !== undefined && besideLive(show) ? recordTableClasses.changedValue : "";
+
 // A small box after an item, saying what a dot cannot, such as Moved, or a fact about it, such as
 // Left, centred on the item's text as every mark is.
 function KindBox({

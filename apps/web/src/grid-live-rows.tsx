@@ -11,9 +11,11 @@ import {
   marksColumn,
   type Renaming,
   cellDraftOf,
+  changesCell,
   draftChanges,
   markedFor,
   renamedWas,
+  listsRecords,
   sharedChanges,
   wholeCellDraft,
 } from "./grid-drafts.ts";
@@ -281,11 +283,12 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
           const cellDraft = cellDraftOf(cellDrafts, column) ?? draft;
           const changes =
             cellDraft !== draft
-              ? draftChanges(cellDraft, column)
+              ? changesCell(cellDraft, column)
               : liveRecord === undefined
                 ? draftChanges(draft, column)
-                : sharedChanges(column, shared, liveRecord) ||
-                  (sharedNamesChanges && draftChanges(draft, column));
+                : !listsRecords(draft, column) &&
+                  (sharedChanges(column, shared, liveRecord) ||
+                    (sharedNamesChanges && draftChanges(draft, column)));
           const marking = changes ? cellDraft : undefined;
           const value = column.value(shared);
           const renamed = renamedIn(column, marking);
@@ -298,7 +301,7 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
                 recordTableClasses.recordCell,
                 marking === undefined
                   ? renamedCellClass(renamed, draft)
-                  : markedCellClass(marking),
+                  : markedCellClass(column, marking),
                 frozenAt.className,
               ].join(" ")}
               style={frozenAt.style}
