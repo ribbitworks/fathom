@@ -33,6 +33,7 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
   grid: Pick<
     MenuGrid<Rec, Change, Request>,
     | "table"
+    | "leavingNote"
     | "selected"
     | "closeSelected"
     | "ticks"
@@ -72,6 +73,7 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
 ) {
   const {
     table,
+    leavingNote,
     selected,
     closeSelected,
     ticks,
@@ -174,7 +176,11 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
     // double click, never from typing, which the keys' handling keeps from here.
     if (column.opens !== undefined) {
       if (row.record !== undefined && column.opens.offered(row.record)) {
-        column.opens.open(row.record);
+        const { opens } = column;
+        const { record } = row;
+        leavingNote(record.id, () => {
+          opens.open(record);
+        });
       }
       return;
     }

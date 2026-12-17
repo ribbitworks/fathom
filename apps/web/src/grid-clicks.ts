@@ -9,11 +9,17 @@ import {
   useEffect,
   useState,
 } from "react";
+import {
+  cellFirstPressed,
+  cellPressed,
+  placeClicked,
+  pressSelects,
+} from "./cell-press.ts";
 import { showOnOpening } from "./details-focus.ts";
 import { isEmpty, kindOf } from "./grid-columns.tsx";
 import { isPending } from "./grid-drafts.ts";
 import type { EditingGrid } from "./grid-editing.tsx";
-import type { Cell } from "./grid-places.ts";
+import type { Cell, Place } from "./grid-places.ts";
 import { modifiers } from "./last-input.ts";
 import type { GridRecord } from "./record-table.ts";
 import { modalOverPage } from "./saving.ts";
@@ -54,6 +60,12 @@ export function clicksInTurn() {
     if (event instanceof KeyboardEvent && modifiers.has(event.key)) return;
     forget();
   };
+  // Once the table has gone, a second click still does nothing where it lands.
+  const leave = () => {
+    if (first === undefined) return;
+    clearTimeout(first.timer);
+    first.twice = () => undefined;
+  };
   const forget = () => {
     clearTimeout(first?.timer);
     first = undefined;
@@ -71,7 +83,7 @@ export function clicksInTurn() {
     if (!asking()) twice?.();
   };
   return {
-    forget,
+    leave,
     pressed: ({ pointerType }: PointerEvent) => {
       touch = pointerType === "touch";
     },
@@ -100,20 +112,20 @@ export function useCellClicks<Rec extends GridRecord, Change, Request>(
   grid: Pick<
     EditingGrid<Rec, Change, Request>,
     | "table"
+    | "leavingNote"
     | "selected"
-    | "rows"
-    | "columns"
-    | "rowKey"
+    | "placeOf"
+    | "cellAt"
     | "at"
     | "shownAt"
     | "startEdit"
     | "editable"
   >,
 ) {
-  const { table, selected, rows, columns, rowKey, at, shownAt } = grid;
-  const { startEdit, editable } = grid;
+  const { table, selected, placeOf, cellAt, at, shownAt } = grid;
+  const { startEdit, editable, leavingNote } = grid;
   const [turns] = useState(clicksInTurn);
-  useEffect(() => turns.forget, [turns]);
+  useEffect(() => turns.leave, [turns]);
 
   // Whether a cell is the name of a record with details to show.
   const namesDetails = (cell: Cell) => {
@@ -136,7 +148,9 @@ export function useCellClicks<Rec extends GridRecord, Change, Request>(
     if (part !== undefined) {
       return {
         once: () => {
-          part(!turns.byTouch());
+          leavingNote(record.id, () => {
+            part(!turns.byTouch());
+          });
         },
         waits: true,
       };
@@ -156,7 +170,9 @@ export function useCellClicks<Rec extends GridRecord, Change, Request>(
     if (shows !== undefined) {
       return {
         once: () => {
-          shows(record);
+          leavingNote(record.id, () => {
+            shows(record);
+          });
         },
         waits: false,
       };
@@ -171,18 +187,36 @@ export function useCellClicks<Rec extends GridRecord, Change, Request>(
       : undefined;
   };
 
+  // The cell at a place now, if it is still shown.
+  const shownAtPlace = (place: Place): Cell | undefined => {
+    const cell = cellAt(place);
+    return cell.row === -1 || cell.column === -1 ? undefined : cell;
+  };
   // By the cell's keys, as what the first click opened may have drawn the rows again.
-  const editAt = useSteady((key: string, columnKey: string) => {
-    const row = rows.findIndex((each) => rowKey(each) === key);
-    const column = columns.findIndex((each) => each.key === columnKey);
-    if (row !== -1 && column !== -1) {
-      startEdit({ row, column }, undefined, "two");
-    }
+  const editAt = useSteady((place: Place) => {
+    const cell = shownAtPlace(place);
+    if (cell !== undefined) startEdit(cell, undefined, "two");
   });
 
-  const onCellClick = (event: ReactMouseEvent, cell: Cell) => {
-    const { row, column } = at(cell);
-    if (kindOf(column).toggled !== undefined) {
+  const onCellPress = (event: ReactMouseEvent, cell: Cell) => {
+    const { currentTarget, nativeEvent } = event;
+    // What a cell draws elsewhere, such as its menu, is pressed through it.
+    if (currentTarget.contains(event.target as Node)) {
+      cellPressed(nativeEvent, currentTarget, placeOf(cell));
+    }
+  };
+
+  // The cell clicked, which for a second click is the first one's, wherever it landed.
+  const clickedAt = (event: ReactMouseEvent, landed: Cell) => {
+    const place = placeClicked(event, placeOf(landed));
+    return place === undefined ? undefined : shownAtPlace(place);
+  };
+
+  const onCellClick = (event: ReactMouseEvent, landed: Cell) => {
+    if (pressSelects()) return;
+    const cell = clickedAt(event, landed);
+    if (cell === undefined) return;
+    if (kindOf(at(cell).column).toggled !== undefined) {
       startEdit(cell);
       return;
     }
@@ -204,22 +238,39 @@ export function useCellClicks<Rec extends GridRecord, Change, Request>(
       after: shown.waits && !tapped && editable(cell) ? secondClickWait : 0,
       twice: () => {
         // A name is changed in its details from a touch screen.
-        if (!tapped || !shown.waits) editAt(rowKey(row), column.key);
+        if (!tapped || !shown.waits) editAt(placeOf(cell));
       },
     });
   };
 
-  const onCellDoubleClick = (cell: Cell) => {
+  const onCellDoubleClick = (event: ReactMouseEvent, landed: Cell) => {
+    const cell = clickedAt(event, landed);
+    if (cell === undefined) return;
     if (kindOf(at(cell).column).toggled !== undefined) return;
     if (turns.byTouch() && namesDetails(cell)) return;
     startEdit(cell);
   };
 
   return {
+    onCellPress,
     onCellClick,
     onCellDoubleClick,
     namesDetails,
-    clickHandlers: { onPointerDown: turns.pressed },
+    clickHandlers: {
+      onPointerDown: turns.pressed,
+      // A second click between the cells, as on a live row just added, is still the first one's.
+      onDoubleClick: (event: ReactMouseEvent) => {
+        const landed = event.target as Element;
+        const place = cellFirstPressed();
+        if (
+          place !== undefined &&
+          event.currentTarget.contains(landed) &&
+          landed.closest('td[id^="cell-"]') === null
+        ) {
+          editAt(place);
+        }
+      },
+    },
   };
 }
 

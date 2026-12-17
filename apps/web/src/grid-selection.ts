@@ -19,8 +19,10 @@ import {
   type ShownProblem,
 } from "./grid-places.ts";
 import type { useRowReuse } from "./grid-row-reuse.ts";
+import type { useNoteLeaving } from "./note-leaving.ts";
 import type { Column, GridRecord } from "./record-table.ts";
 import type { CellValue } from "./table-view.ts";
+import { valueStore } from "./value-store.ts";
 
 export function useGridState<Rec extends GridRecord, Change>() {
   const [newRows, setNewRows] = useState<NewRow[]>([{ key: 0, values: {} }]);
@@ -45,6 +47,14 @@ export function useGridState<Rec extends GridRecord, Change>() {
   }>();
   // Whether something is being changed in the side panel, rather than only read there.
   const [panelWriting, setPanelWriting] = useState(false);
+  // Whether what is written there differs from what it opened with, read only as it is left.
+  const [noteChanged] = useState(() => valueStore<boolean>(Object.is, false));
+  const closeEditing = () => {
+    setPanelOpen(undefined);
+    setPanelWriting(false);
+    noteChanged.set(false);
+    setEditingAt(undefined);
+  };
   // What is typed in the cell being edited so far, from what the editor first shows, such as a first
   // key typed, read when it is saved.
   const typed = useRef("");
@@ -76,6 +86,8 @@ export function useGridState<Rec extends GridRecord, Change>() {
     setPanelOpen,
     panelWriting,
     setPanelWriting,
+    noteChanged,
+    closeEditing,
     typed,
     openedWith,
     setOpenedWith,
@@ -141,6 +153,7 @@ export type StateGrid<Rec extends GridRecord, Change, Request> = ShownGrid<
   Request
 > &
   ReturnType<typeof useGridState<Rec, Change>> &
+  Pick<ReturnType<typeof useNoteLeaving<Rec, Change, Request>>, "leavingNote"> &
   ReturnType<typeof useRowReuse>;
 
 export function gridSelection<Rec extends GridRecord, Change, Request>(
@@ -155,9 +168,8 @@ export function gridSelection<Rec extends GridRecord, Change, Request>(
     | "editingAt"
     | "setEditingAt"
     | "panelOpen"
-    | "setPanelOpen"
     | "panelWriting"
-    | "setPanelWriting"
+    | "closeEditing"
   >,
 ) {
   const {
@@ -170,9 +182,8 @@ export function gridSelection<Rec extends GridRecord, Change, Request>(
     editingAt,
     setEditingAt,
     panelOpen,
-    setPanelOpen,
     panelWriting,
-    setPanelWriting,
+    closeEditing,
   } = grid;
   const rows: Row<Rec>[] = [
     ...shownRows,
@@ -229,11 +240,8 @@ export function gridSelection<Rec extends GridRecord, Change, Request>(
     activeAt.set(placeOf(cell));
   };
   const setEditing = (cell: Cell | undefined) => {
-    if (cell === undefined) {
-      setPanelOpen(undefined);
-      setPanelWriting(false);
-    }
-    setEditingAt(cell === undefined ? undefined : placeOf(cell));
+    if (cell === undefined) closeEditing();
+    else setEditingAt(placeOf(cell));
   };
   // Focuses a cell of a new row by its key, since the row may not be drawn yet.
   const focusNew = (newKey: number) => {
@@ -256,6 +264,8 @@ export function gridSelection<Rec extends GridRecord, Change, Request>(
     keys,
     cellId,
     at,
+    placeOf,
+    cellAt,
     activeOf,
     activeNow,
     editing,

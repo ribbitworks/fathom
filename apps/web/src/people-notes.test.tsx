@@ -38,7 +38,7 @@ afterEach(() => {
 
 const openPeople = peopleOpener(peopleAnswer, editor);
 
-const panel = () => screen.findByRole("region", { name: "Background" });
+const panel = () => screen.findByRole("region", { name: /^Background for / });
 
 describe("a Note column", () => {
   it("asks before Add discards a new person's note being changed", async () => {
@@ -146,7 +146,9 @@ describe("a Note column", () => {
       within(opened).getByRole("button", { name: "Cancel" }),
     );
     await waitFor(() => {
-      expect(screen.queryByRole("region", { name: "Background" })).toBeNull();
+      expect(
+        screen.queryByRole("region", { name: /^Background for / }),
+      ).toBeNull();
     });
     expect(bodyOf(fetch, "PATCH", "/api/people/p2")).toEqual([]);
   });
@@ -161,7 +163,9 @@ describe("a Note column", () => {
     await userEvent.keyboard("{Delete}{ArrowDown}");
     await userEvent.paste("Pasted\tcells\nhere");
     expect(bodyOf(fetch, "PATCH", "/api/people/p1")).toEqual([]);
-    expect(screen.getByRole("region", { name: "Background" })).toBe(opened);
+    expect(screen.getByRole("region", { name: /^Background for / })).toBe(
+      opened,
+    );
   });
 
   it("shows the note, read only, to those who may not change it", async () => {
@@ -211,7 +215,9 @@ describe("a Note column", () => {
       cell("p2").focus();
     });
     await userEvent.keyboard("x");
-    expect(screen.getByRole("region", { name: "Background" })).toBe(opened);
+    expect(screen.getByRole("region", { name: /^Background for / })).toBe(
+      opened,
+    );
     expect(opened.textContent).toContain("Joined from the platform team");
   });
 
@@ -274,7 +280,9 @@ describe("a Note column", () => {
     expect(document.activeElement).toBe(note);
     await userEvent.keyboard("{Escape}");
 
-    expect(screen.queryByRole("region", { name: "Background" })).toBeNull();
+    expect(
+      screen.queryByRole("region", { name: /^Background for / }),
+    ).toBeNull();
     expect(document.activeElement).toBe(note);
   });
 
@@ -330,7 +338,9 @@ describe("a Note column", () => {
         { notes: { f1: `${averyNote} still` } },
       ]);
     });
-    expect(screen.queryByRole("region", { name: "Background" })).toBeNull();
+    expect(
+      screen.queryByRole("region", { name: /^Background for / }),
+    ).toBeNull();
   });
 
   it("closes a note only shown once its row is searched away", async () => {
@@ -342,7 +352,9 @@ describe("a Note column", () => {
       "Blake",
     );
     await waitFor(() => {
-      expect(screen.queryByRole("region", { name: "Background" })).toBeNull();
+      expect(
+        screen.queryByRole("region", { name: /^Background for / }),
+      ).toBeNull();
     });
   });
 
@@ -385,7 +397,9 @@ describe("a Note column", () => {
     );
     await userEvent.click(within(opened).getByRole("button", { name: "Save" }));
     expect((await within(opened).findByRole("alert")).textContent).not.toBe("");
-    expect(screen.getByRole("region", { name: "Background" })).toBe(opened);
+    expect(screen.getByRole("region", { name: /^Background for / })).toBe(
+      opened,
+    );
   });
 
   it("opens read only with F2", async () => {
@@ -403,7 +417,9 @@ describe("a Note column", () => {
       cell("p1").focus();
     });
     await userEvent.keyboard("x");
-    expect(screen.queryByRole("region", { name: "Background" })).toBeNull();
+    expect(
+      screen.queryByRole("region", { name: /^Background for / }),
+    ).toBeNull();
     expect(cell("p1").textContent).toBe("Joined from the platform team");
   });
 

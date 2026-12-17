@@ -198,3 +198,9 @@ export function useKeptAddress(context: Context<OpenNoteAddress | undefined>) {
   }, [leftBehind, onNote]);
   return { address, leave };
 }
+
+// A note's column, its label naming whose note it is too, as the title of the note's panel.
+export const labelledFor = <NoteColumn extends { label: string }>(
+  column: NoteColumn,
+  name: string,
+): NoteColumn => ({ ...column, label: `${column.label} for ${name}` });

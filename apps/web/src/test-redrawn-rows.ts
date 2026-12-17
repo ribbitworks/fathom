@@ -29,6 +29,7 @@ const stateInputs = {
   editingAt: true,
   panelOpen: true,
   panelWriting: true,
+  noteChanged: true,
   typed: true,
   openedWith: true,
   problem: true,

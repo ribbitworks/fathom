@@ -18,6 +18,7 @@ import { addedByDraft, draftTotal, mayDecide, noDrafts } from "./drafts.ts";
 import { draftColumn, waitingDrafts } from "./grid-drafts.ts";
 import { TableScrolling } from "./grid-layout.ts";
 import { countedRecords } from "./live-records.ts";
+import { labelledFor } from "./note-address.ts";
 import { MetricsPanel } from "./metrics-panel.tsx";
 import { ChoiceRenamings } from "./record-detail-row.tsx";
 import { chosenSum, sumAtFirst } from "./table-view.ts";
@@ -67,6 +68,7 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
     HeaderGrid<Rec, Change, Request>,
     | "everyone"
     | "table"
+    | "rowKind"
     | "draftedFields"
     | "saving"
     | "actions"
@@ -102,6 +104,7 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
     | "viewed"
     | "shownRecords"
     | "setPanelWriting"
+    | "noteChanged"
     | "problem"
     | "setProblem"
     | "rowKey"
@@ -119,6 +122,7 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
   const {
     everyone,
     table,
+    rowKind,
     draftedFields,
     saving,
     actions,
@@ -154,6 +158,7 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
     viewed,
     shownRecords,
     setPanelWriting,
+    noteChanged,
     problem,
     setProblem,
     rowKey,
@@ -262,7 +267,12 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
           <Editor
             key={id}
             id={id}
-            column={column}
+            column={labelledFor(
+              column,
+              row.record
+                ? table.nameOf(row.record)
+                : table.newRowLabel(rowKind(row)),
+            )}
             value={valueAt(row, column)}
             typed=""
             invalid={refused !== undefined}
@@ -270,6 +280,7 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
             readOnly={readOnly}
             writes={writes}
             onWriting={setPanelWriting}
+            onChanged={noteChanged.set}
             onDone={(edited) => {
               // A refused value keeps the panel open, with what was written and why.
               if (saveTo(row, column, edited)) close();

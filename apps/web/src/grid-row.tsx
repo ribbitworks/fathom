@@ -174,6 +174,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     | "rowMoreButton"
     | "nameCellControls"
     | "onRowContextMenu"
+    | "onCellPress"
     | "onCellClick"
     | "onCellDoubleClick"
     | "namesDetails"
@@ -239,6 +240,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     rowMoreButton,
     nameCellControls,
     onRowContextMenu,
+    onCellPress,
     onCellClick,
     onCellDoubleClick,
     namesDetails,
@@ -574,11 +576,14 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                   }
                 }}
                 {...detailsCell(namedHere, isSelected)}
+                onMouseDownCapture={(event) => {
+                  onCellPress(event, cell);
+                }}
                 onClick={(event) => {
                   if (!editingHere) onCellClick(event, cell);
                 }}
-                onDoubleClick={() => {
-                  onCellDoubleClick(cell);
+                onDoubleClick={(event) => {
+                  onCellDoubleClick(event, cell);
                 }}
               >
                 <FirstValue

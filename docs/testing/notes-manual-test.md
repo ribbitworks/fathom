@@ -44,7 +44,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the 
 [Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as the column menu, the side panel and the open button. This test adds:
 
 - **Onboarding cell:** the cell in a person's row under the **Onboarding** column of the People table; scroll right to reach it.
-- **Panel:** the side panel that opens beside the table from an **Onboarding** cell, headed **Onboarding**.
+- **Panel:** the side panel that opens beside the table from an **Onboarding** cell, headed with the column and the person.
 - **Toolbar:** the row of buttons above the text in the panel's editor, for headings 1 to 3, bold, italic, strikethrough, code, colour, bullet list, numbered list, checkbox list, link, and removing a link.
 
 ## Test Cases
@@ -65,7 +65,7 @@ Proved by automated tests in `apps/web/src/people-notes.test.tsx`; the other cas
   - **Expected:**
     - The panel slides in smoothly from the right over the table, with no jump.
     - The table then has room beside it.
-    - It is headed **Onboarding**.
+    - It is headed **Onboarding for Max Munk**.
     - **Note**, **Editor** and **Markdown** are at the top.
     - **Editor** is chosen.
     - The toolbar is under them, then the note's empty text.
@@ -157,7 +157,7 @@ Proved by automated tests in `apps/web/src/people-notes.test.tsx`; the other cas
 
 - [ ] `B3CA` Double-click the **Onboarding** cell of 'Lilian Lang'.
   - **Expected:**
-    - The panel opens, headed **Onboarding**.
+    - The panel opens, headed **Onboarding for Lilian Lang**.
     - **Editor** is chosen.
     - The note is empty.
   - **Notes:**

@@ -49,12 +49,15 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **Files:** One click opens the record's details at the files, and two put focus on Add files. An empty cell is only selected by one.
   - **Any other cell:** One click selects, and two edit where it can be changed. A tick box is ticked by one.
   - **A late second click:** One after the 250 ms, but soon enough for the computer to count it a double click, still edits, and the details stay open.
+  - **Rows that move:** Both clicks belong to the cell the first was pressed on, even where a row comes in between them or the page changes. No other record opens or is edited, and where the first cell has gone, the second click does nothing.
+  - **Selecting words:** Dragging across a cell's words to copy them opens nothing.
   - **Unsaved typing beside the table:** The first click asks, as [Leaving Unsaved Work](entering-and-saving.md#leaving-unsaved-work) sets out, and the second never answers.
+  - **A note opened from its cell:** Showing another record's details asks about a changed note first and closes an unchanged one. The same record's details open under its note.
   - **Focus:** It stays in the cell when one click opens details or a note, so the arrow keys move on from there.
   - **Details already open:** A click on the same name leaves them open. Esc and × close them.
   - **Keyboard:** Cmd+Enter or Ctrl+Enter in the Name cell opens the details. Moving to a cell with the arrows opens nothing, and Enter and F2 edit.
   - **Touch:** A tap does at once what one click does. Two edit, except in a name, which is changed in its details.
-  - **Drawn by:** `useCellClicks` in `apps/web/src/grid-clicks.ts`.
+  - **Drawn by:** `useCellClicks` in `apps/web/src/grid-clicks.ts`, with the cell first pressed kept by `followPresses` in `apps/web/src/cell-press.ts` and a note left through `useNoteLeaving` in `apps/web/src/note-leaving.ts`.
   - **Example:** On Features, click a name once, then another twice.
 - **A row's controls:** While a row is pointed at, or its Name cell has focus, two buttons show at the right of the Name cell.
   - **The name:** On a table whose records have details, a click on the name opens them, as [One click and two](#tables) sets out.
