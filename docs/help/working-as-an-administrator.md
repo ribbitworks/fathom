@@ -53,7 +53,7 @@ See [Roles](roles.md#go-back-before-saving).
 
 ## Manage Accounts
 
-To open an account's details, point at its row on **Accounts**, and select the details button at the right of its **Name**. The buttons for changing the account are under its details.
+To open an account's details, select its name on **Accounts**. The buttons for changing the account are under its details.
 
 ### Make an Account
 

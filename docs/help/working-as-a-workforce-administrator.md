@@ -119,7 +119,7 @@ Every change to a list is a draft, which goes live once someone whose role appro
 
 ### Add Choices
 
-1. On **Lists**, point at the list's row, and select the details button: the small box at the right of its **Name** cell. Its choices open beside the table.
+1. On **Lists**, select the list's name. Its choices open beside the table.
 1. In the empty row at the end, type the choice's **Name**, and press Enter.
 1. Select **Private** in the top bar.
 1. Tick the box in the table's heading, to tick all your changes.

@@ -40,10 +40,9 @@ Each tab starts as one list. To put the rows under headings:
 
 1. Select the tab that lists it: **Releases**, **Cycles** or **Schedules**.
 1. Type part of its name in the search field at the top of the page.
-1. Point at its row.
-1. Select the details button: the small box at the right of its name.
+1. Select its name.
 
-Cmd+F on a Mac, or Ctrl+F elsewhere, takes you to the search field. Instead of the details button, you can also right-click the row and select **Show details**, or select the record on the timeline. To clear the search, press Esc in the search field.
+Cmd+F on a Mac, or Ctrl+F elsewhere, takes you to the search field. Instead of selecting its name, you can also right-click the row and select **Show details**, or select the record on the timeline. To clear the search, press Esc in the search field.
 
 You're done when the record's panel is open, headed with its name.
 

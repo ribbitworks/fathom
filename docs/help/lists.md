@@ -28,8 +28,7 @@ You're done when the list shows in the table, with a hollow violet dot until you
 
 ### Add Choices
 
-1. Point at the list's row.
-1. Select the details button: the small box at the right of its **Name** cell. Its choices open in a panel beside the table.
+1. Select the list's name. Its choices open in a panel beside the table.
 1. In the empty row at the end, which starts with **+**, type the choice's **Name**.
 1. Type a **Description**, if it helps.
 1. Press Enter.

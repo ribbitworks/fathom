@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-feature-lead.md", "docs/product/roles.md"]
-last_updated: "2026-12-15"
+last_updated: "2026-12-17"
 ---
 
 # Manual Test: Feature Lead Workflows
@@ -170,7 +170,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Expected:** The cell reads 'Platform reliability', with a hollow violet dot before it.
   - **Notes:**
 
-- [ ] `AA36` Select the **Notes** cell of the row, above the Live row.
+- [ ] `AA36` Double-click the **Notes** cell of the row, above the Live row.
   - **Expected:**
     - A side panel titled **Notes** opens beside the table.
     - **Clear**, **Cancel** and **Save** are at its bottom.
