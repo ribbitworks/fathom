@@ -135,6 +135,18 @@ export function wholeInItsFrame(element: HTMLElement | null): void {
   else if (bounds.top < top) frame.scrollTop -= Math.ceil(top - bounds.top);
 }
 
+// Focuses a control once drawn, then shows all of what goes with it, such as a form's buttons, in
+// their frame, since the browser's own scroll to what it focuses may leave them out of view.
+export function focusWithInViewSoon(
+  ids: readonly string[],
+  shownId: string,
+): void {
+  soon(firstOf(ids), (element) => {
+    focus(element);
+    wholeInItsFrame(document.getElementById(shownId));
+  });
+}
+
 // Focuses the first control found once drawn, as focusSoon does, and shows all of it. Given what
 // holds it, such as an editor with the heading over it, it shows that first in its frame instead,
 // as the control alone would leave the heading hidden, and shows the control's own end,

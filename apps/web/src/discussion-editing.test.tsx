@@ -117,6 +117,22 @@ describe("the reader's own message", () => {
     expect(bodyOf(fetch, "PATCH", minePath)).toEqual([]);
   });
 
+  it("puts focus back in its Markdown once the server refuses it there", async () => {
+    answers({ [`PATCH ${minePath}`]: refused("Fictional refusal") });
+    await openSashas();
+    await editMine();
+    await userEvent.click(screen.getByText("Markdown"));
+    const markdown = screen.getByRole("textbox", { name: "Markdown" });
+    await userEvent.type(markdown, " more");
+
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await screen.findByText("Fictional refusal");
+    await waitFor(() => {
+      expect(document.activeElement).toBe(markdown);
+    });
+  });
+
   it("refuses an empty edit, keeping the editor open", async () => {
     const fetch = answers();
     await openSashas();

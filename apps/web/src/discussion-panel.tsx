@@ -28,6 +28,7 @@ import {
   useDiscardQuestion,
 } from "./discard-question.tsx";
 import {
+  focusForm,
   MessageForm,
   MessageItem,
   messageElementId,
@@ -291,7 +292,7 @@ export function DiscussionPanel({
         disabled={!discussion.isSuccess}
         onClick={() => {
           setWriting(true);
-          focusSoon(writerId);
+          focusForm(writerId);
         }}
       >
         Add message

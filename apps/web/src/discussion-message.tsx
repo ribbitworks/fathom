@@ -9,12 +9,23 @@ import { type ReactNode, useEffect, useRef } from "react";
 import { formatMoment } from "./day-formats.ts";
 import type { Subject } from "./discussions.ts";
 import classes from "./discussion-panel.module.css";
-import { focusSoon, wholeInItsFrame } from "./focus.ts";
+import { focusWithInViewSoon, wholeInItsFrame } from "./focus.ts";
 import { NoteView } from "./note-view.tsx";
-import { type WritingSetup, useNoteWriter } from "./note-writer.tsx";
+import {
+  type WritingSetup,
+  useNoteWriter,
+  writerBoxes,
+} from "./note-writer.tsx";
 import { PanelMoreMenu } from "./panel-menu.tsx";
 import { actionsFor } from "./row-controls.tsx";
 import { removingColour } from "./theme.ts";
+
+const buttonsId = (formId: string) => `${formId}-buttons`;
+
+// Puts focus in a form opened or refused, with its buttons in view.
+export const focusForm = (formId: string) => {
+  focusWithInViewSoon(writerBoxes(formId), buttonsId(formId));
+};
 
 // A message being written: the editor, its refusal under it, and Cancel and the button that sends
 // it. An empty message is refused here; the server's refusal stays until it is sent again.
@@ -50,9 +61,9 @@ export function MessageForm({
     const found = messageProblem(body);
     onProblem(found);
     if (found === undefined) onSend(body);
-    else focusSoon(focusId);
+    else focusForm(id);
   };
-  const { writer, focusId, current, changed, empty } = useNoteWriter({
+  const { writer, current, changed, empty } = useNoteWriter({
     id,
     note,
     setup,
@@ -71,11 +82,12 @@ export function MessageForm({
   useEffect(() => {
     onChanged(changed);
   }, [changed, onChanged]);
-  // A refusal shown over the buttons pushes them down, so they're brought back into view.
-  const buttons = useRef<HTMLDivElement>(null);
+  // A refusal shown over the buttons pushes them down, so they're brought back into view, as one
+  // that moves no focus, such as a message that couldn't be posted, needs too.
   useEffect(() => {
-    if (problem !== undefined) wholeInItsFrame(buttons.current);
-  }, [problem]);
+    if (problem !== undefined)
+      wholeInItsFrame(document.getElementById(buttonsId(id)));
+  }, [problem, id]);
   // A form closed by its panel, rather than by its buttons, leaves nothing being written.
   useEffect(
     () => () => {
@@ -91,7 +103,7 @@ export function MessageForm({
           {problem}
         </Text>
       )}
-      <Group ref={buttons} justify="flex-end" gap="xs">
+      <Group id={buttonsId(id)} justify="flex-end" gap="xs">
         <Button variant="default" disabled={sending} onClick={onCancel}>
           Cancel
         </Button>
