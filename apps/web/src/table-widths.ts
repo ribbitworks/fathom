@@ -46,6 +46,10 @@ export const rowSlotChars = 2 + draftMarkChars;
 const headerCharScale = 0.9;
 const headerMarksChars = 5;
 
+// Browsers drop part of a pixel from a column's width, and Safari draws text after a hyphen slightly
+// wider than it is measured, so a value that just fits would be cut short.
+const drawnWiderRoom = "1px";
+
 const cellSides =
   "2 * var(--table-horizontal-spacing, var(--mantine-spacing-sm))";
 
@@ -309,6 +313,7 @@ function startingWidth(column: PlacedColumn): string {
       : cells;
   return `calc(${[
     `max(${held}, ${String(width.header)} * ${String(headerCharScale)}ch + ${String(headerMarksChars)}ch)`,
+    drawnWiderRoom,
     cellSides,
     ...roomBeside(column),
   ].join(" + ")})`;
