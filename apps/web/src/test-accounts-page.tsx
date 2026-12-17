@@ -6,7 +6,7 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { expect } from "vitest";
-import { fictionalUser } from "./test-support.tsx";
+import { fictionalUser, openDetailsOf } from "./test-support.tsx";
 
 // Every role, as the server lists them by name: starting roles and one made later.
 function role(
@@ -127,11 +127,9 @@ export const former = {
 export const accountList = () =>
   Response.json({ accounts: [own, planner, former] });
 
-// Opens an account's details beside the table, from its details button.
+// Opens an account's details beside the table, from its name.
 export async function openPanelFor(name: string): Promise<HTMLElement> {
-  await userEvent.click(
-    await screen.findByRole("button", { name: `Show details of ${name}` }),
-  );
+  await openDetailsOf(name);
   // One's own account is headed with This account after the name.
   return screen.findByRole("region", {
     name: (heading) => heading === name || heading === `${name} This account`,

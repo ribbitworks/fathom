@@ -8,7 +8,13 @@ import { screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { added, noPeople } from "./test-lists-page.tsx";
-import { fictionalUser, renderApp, serverAnswers } from "./test-support.tsx";
+import {
+  fictionalUser,
+  renderApp,
+  serverAnswers,
+  findNameCell,
+  openDetailsOf,
+} from "./test-support.tsx";
 import { markedUntilClosed } from "./test-open-row.tsx";
 import { streamsAnswer } from "./test-releases.ts";
 
@@ -40,11 +46,7 @@ describe("a draft's row", () => {
   it("is marked while the draft's details are open, until they close", async () => {
     openDrafts();
     // When the choice's draft's details are opened
-    await userEvent.click(
-      await screen.findByRole("button", {
-        name: /^Show details of .*Platform/u,
-      }),
-    );
+    await openDetailsOf("Platform");
     // Then its row alone is marked, until the details close
     await markedUntilClosed("Platform");
   });
@@ -52,13 +54,10 @@ describe("a draft's row", () => {
   it("keeps focus as a click on its record opens the draft's details", async () => {
     // Given the choice's draft
     openDrafts();
-    const button = await screen.findByRole("button", {
-      name: /^Show details of .*Platform/u,
-    });
-    const record = button.closest<HTMLElement>("[data-names-details]");
+    const record = await findNameCell("Platform");
 
     // When its record is clicked
-    await userEvent.click(record as HTMLElement);
+    await userEvent.click(record);
 
     // Then its details open, and focus is still there
     await screen.findByRole("button", { name: "Close details" });

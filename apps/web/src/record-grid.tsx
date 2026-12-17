@@ -5,7 +5,6 @@
 import { actionsColumnName } from "@fathom/shared";
 import { Paper, Table, VisuallyHidden } from "@mantine/core";
 import { memo, useSyncExternalStore } from "react";
-import { CellOpener, useCellOpening } from "./cell-opener.tsx";
 import { useCellClicks } from "./grid-clicks.ts";
 import { columnHeaders } from "./column-header.tsx";
 import {
@@ -39,7 +38,6 @@ import {
   useGridState,
 } from "./grid-selection.ts";
 import { recordTableClasses, tablePageClasses } from "./page-styles.ts";
-import rowControls from "./row-controls.module.css";
 import type { GridRecord, RecordGridProps } from "./record-table.ts";
 import { useNoteLeaving } from "./note-leaving.ts";
 import { rowMenus } from "./row-menus.tsx";
@@ -147,10 +145,6 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
   const withClicks = { ...withEditing, ...useCellClicks(withEditing) };
   const withHeaders = { ...withClicks, ...columnHeaders(withClicks) };
   const grid = { ...withHeaders, ...useGridPanels(withHeaders) };
-  const opening = useCellOpening();
-  const opensCells = grid.columns.some(
-    (column) => column.opens !== undefined || column.edits !== undefined,
-  );
   const {
     table,
     columnBorders,
@@ -188,7 +182,6 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
     exportQuestion,
     bar,
     aboveRows,
-    startEdit,
     rows,
     rowKey,
     activeAt,
@@ -269,13 +262,11 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
               <Table
                 role="grid"
                 {...grid.clickHandlers}
-                {...(opensCells ? opening.handlers : {})}
                 aria-label={table.label}
                 aria-rowcount={ariaRowCount}
                 aria-colcount={columns.length + Number(withActions)}
                 className={[
                   recordTableClasses.recordTable,
-                  rowControls.controlsRoom,
                   ticks === undefined ? "" : recordTableClasses.tickingTable,
                   withActions ? "" : recordTableClasses.endsEmpty,
                   sizes.columns.at(-1)?.style.width === "auto"
@@ -374,14 +365,6 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
                     onShown={grid.rowReuse.onShown}
                   />
                 </Table.Tbody>
-                {opensCells && (
-                  <CellOpener
-                    opening={opening}
-                    onOpen={(cell) => {
-                      startEdit(cell);
-                    }}
-                  />
-                )}
                 {table.totals !== undefined && (
                   <Table.Tfoot className={recordTableClasses.recordTotalFoot}>
                     {totalRow(

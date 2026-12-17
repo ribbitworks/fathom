@@ -14,6 +14,7 @@ import {
   renderApp,
   serverAnswers,
   confirmDiscard,
+  openDetailsOf,
 } from "./test-support.tsx";
 import {
   customerId,
@@ -435,11 +436,7 @@ describe("the page around its tables", () => {
 
   it("shows a record's details from the button in its Name cell", async () => {
     const { history } = await openPage("/projects?tab=customers", plan());
-    await userEvent.click(
-      await screen.findByRole("button", {
-        name: "Show details of Fictional Customer",
-      }),
-    );
+    await openDetailsOf("Fictional Customer");
     await waitFor(() => {
       expect(history.location.search).toContain(customerId);
     });

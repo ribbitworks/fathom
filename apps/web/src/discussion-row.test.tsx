@@ -6,7 +6,7 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { bodyOf, renderApp } from "./test-support.tsx";
+import { bodyOf, renderApp, wordsIn } from "./test-support.tsx";
 import {
   counted,
   discussionAnswers,
@@ -29,7 +29,7 @@ import { customerId, openPage, plan } from "./test-projects-page.tsx";
 
 setUpEachTest();
 
-const rowValue = () => (openButton().closest("dd") as HTMLElement).textContent;
+const rowValue = () => wordsIn(openButton().closest("dd") as HTMLElement);
 
 const discardQuestion = () =>
   screen.findByRole("dialog", { name: "Discard the message?" });

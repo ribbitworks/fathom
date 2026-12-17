@@ -1,85 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The controls over a record's Name cell, its details button and its menu's ⋯, so neither needs the
-// table scrolled to its end, and the ⋯ every other menu shares.
+// The ⋯ every menu shares, the keys that open one, and the button over a planned hire's Name cell.
 
 import { ActionIcon, Button } from "@mantine/core";
-import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
+import type { KeyboardEvent, MouseEvent } from "react";
 import { Icon } from "./icons.tsx";
 import classes from "./row-controls.module.css";
-
-// A button over a cell, which the cell would otherwise take a click on as choosing or editing it.
-// Only the click is kept from it: the press reaches the page, so an open menu closes, as on any
-// click outside it.
-const overCell = (onSelect: () => void) => ({
-  onClick: (event: MouseEvent) => {
-    event.stopPropagation();
-    onSelect();
-  },
-});
-
-// The button that opens something in a panel beside, drawn as the panel it opens: a record's details,
-// or a note.
-export function OpenBesideButton({
-  label,
-  onOpen,
-  expanded,
-  ...button
-}: {
-  label: string;
-  onOpen: () => void;
-  // Whether what it opens is open, for a button that closes it again.
-  expanded?: boolean;
-  id?: string;
-  className?: string | undefined;
-  tabIndex?: number;
-}) {
-  return (
-    <ActionIcon
-      variant="subtle"
-      color="gray"
-      size="sm"
-      aria-label={label}
-      {...(expanded === undefined ? {} : { "aria-expanded": expanded })}
-      {...button}
-      {...overCell(onOpen)}
-    >
-      <Icon name="sidePanel" />
-    </ActionIcon>
-  );
-}
-
-export function RowControls({
-  details,
-  menu,
-}: {
-  // The record named, whether its details are open, and showing or closing them, for a record that
-  // has them.
-  details?:
-    | {
-        name: string;
-        showsAs?: string | undefined;
-        open: boolean;
-        onShow: () => void;
-      }
-    | undefined;
-  // The row's menu, opened from its ⋯.
-  menu?: ReactNode;
-}) {
-  return (
-    <span className={classes.rowControls}>
-      {details !== undefined && (
-        <OpenBesideButton
-          tabIndex={-1}
-          label={`${details.showsAs ?? "Show details"} of ${details.name}`}
-          expanded={details.open}
-          onOpen={details.onShow}
-        />
-      )}
-      {menu}
-    </span>
-  );
-}
 
 // The keys that open a row's or card's menu from the keyboard.
 export const opensMenu = (event: KeyboardEvent): boolean =>
@@ -115,34 +41,6 @@ export function MoreButton({
   );
 }
 
-// The pencil over a cell that opens a form beside the table, such as New allocation from a month,
-// shown while the cell is pointed at, or has focus while no other is pointed at.
-export function CellOpenButton({
-  label,
-  onOpen,
-}: {
-  label: string;
-  onOpen: () => void;
-}) {
-  return (
-    <ActionIcon
-      variant="subtle"
-      color="gray"
-      size="sm"
-      tabIndex={-1}
-      aria-label={label}
-      className={classes.cellOpen}
-      {...overCell(onOpen)}
-      // Nor does a double click reach the cell, which would open it a second time.
-      onDoubleClick={(event) => {
-        event.stopPropagation();
-      }}
-    >
-      <Icon name="edit" />
-    </ActionIcon>
-  );
-}
-
 export function FillHireButton({
   name,
   onFill,
@@ -157,7 +55,12 @@ export function FillHireButton({
       tabIndex={-1}
       className={classes.fillHire}
       aria-label={`Fill ${name}`}
-      {...overCell(onFill)}
+      // The cell would otherwise take the click as choosing it. Only the click is kept from it: the
+      // press reaches the page, so an open menu closes, as on any click outside it.
+      onClick={(event) => {
+        event.stopPropagation();
+        onFill();
+      }}
     >
       Fill
     </Button>

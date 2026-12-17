@@ -13,7 +13,12 @@ import {
   streamId,
   streamsAnswer,
 } from "./test-releases.ts";
-import { renderApp, serverAnswers, signedIn } from "./test-support.tsx";
+import {
+  renderApp,
+  serverAnswers,
+  signedIn,
+  findNameCell,
+} from "./test-support.tsx";
 
 export function setUpEachTest() {
   beforeEach(() => {
@@ -95,8 +100,7 @@ export const rowTexts = () =>
     .getAllByRole("row")
     .slice(1)
     .map(({ textContent }) => textContent);
-export const detailsOf = (name: string) =>
-  screen.findByRole("button", { name: `Show details of ${name}` });
+export const detailsOf = (name: string) => findNameCell(name);
 
 // Chooses an item from the menu of a release's row, from the ⋯ beside its name.
 export async function chooseRowAction(name: string, item: string) {

@@ -14,6 +14,7 @@ import {
   recordCell,
   renderApp,
   serverAnswers,
+  openDetailsOf,
 } from "./test-support.tsx";
 import { shipsWords } from "./projects.ts";
 import { operationsOf } from "./plan-record-operations.ts";
@@ -212,12 +213,7 @@ describe("the Features page", () => {
 
   it("opens a feature's details beside the table from its Name cell", async () => {
     const { history } = await open();
-    await userEvent.click(
-      await screen.findByRole("button", {
-        name: "Show details of Fictional First",
-        hidden: true,
-      }),
-    );
+    await openDetailsOf("Fictional First");
     await waitFor(() => {
       expect(history.location.search).toContain(`open=${first.id}`);
     });

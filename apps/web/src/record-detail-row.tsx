@@ -5,7 +5,15 @@
 // it instead.
 
 import type { Tier, Link as WebLink } from "@fathom/shared";
-import { ActionIcon, Anchor, Group, Menu, Stack, Text } from "@mantine/core";
+import {
+  ActionIcon,
+  Anchor,
+  Button,
+  Group,
+  Menu,
+  Stack,
+  Text,
+} from "@mantine/core";
 import {
   createContext,
   type MouseEvent,
@@ -19,7 +27,6 @@ import { ColouredName } from "./colour-swatch.tsx";
 import { Icon } from "./icons.tsx";
 import { LinkCell } from "./link-field.tsx";
 import { FoldedNote } from "./folded-note.tsx";
-import { OpenBesideButton } from "./row-controls.tsx";
 import {
   changeId,
   type Editing,
@@ -465,12 +472,16 @@ export function Row({
                 {start !== undefined &&
                   (cellKinds[column.kind].inPanel === true ? (
                     // A value opened in its own panel, such as a note, is read there first.
-                    <OpenBesideButton
+                    <Button
                       id={changeId(column, scope)}
-                      className={classes.change}
-                      label={`Open ${column.label}`}
-                      onOpen={start}
-                    />
+                      variant="default"
+                      size="compact-xs"
+                      className={classes.open}
+                      aria-label={`Open ${column.label}`}
+                      onClick={start}
+                    >
+                      Open
+                    </Button>
                   ) : (
                     <ActionIcon
                       id={changeId(column, scope)}

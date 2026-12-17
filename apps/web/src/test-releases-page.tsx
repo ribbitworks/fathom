@@ -19,6 +19,8 @@ import {
   serverAnswers,
   signedIn,
   changesSent,
+  findNameCell,
+  nameCell,
 } from "./test-support.tsx";
 
 export function setUpEachTest() {
@@ -104,15 +106,10 @@ export const rowTexts = () =>
     .map(({ textContent }) => textContent);
 // A stream's cell in a column, by its row's name.
 export const cellOf = (name: string, column: number) =>
-  within(
-    screen
-      .getByRole("button", { name: `Show details of ${name}` })
-      .closest("tr") as HTMLElement,
-  )
+  within(nameCell(name)?.closest("tr") as HTMLElement)
     .getAllByRole("gridcell")
     .at(column) as HTMLElement;
-export const detailsOf = (name: string) =>
-  screen.findByRole("button", { name: `Show details of ${name}` });
+export const detailsOf = (name: string) => findNameCell(name);
 
 // Chooses an item from a column's menu, from its heading.
 export async function chooseInColumn(label: string, item: string) {

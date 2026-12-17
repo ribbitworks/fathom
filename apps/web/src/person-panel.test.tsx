@@ -7,7 +7,12 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { positions, renderApp, serverAnswers } from "./test-support.tsx";
+import {
+  positions,
+  renderApp,
+  serverAnswers,
+  openDetailsOf,
+} from "./test-support.tsx";
 import {
   setUpEachTest,
   viewer,
@@ -256,11 +261,7 @@ describe("a person's details", () => {
   it("opens from the button in a person's Name cell on People", async () => {
     answers();
     const history = renderApp("/people");
-    await userEvent.click(
-      await screen.findByRole("button", {
-        name: "Show details of Sasha Fictional",
-      }),
-    );
+    await openDetailsOf("Sasha Fictional");
     expect(history.location.pathname).toBe("/people");
     expect(history.location.search).toContain("open=E2");
     expect(await panel("Sasha Fictional")).toBeDefined();
@@ -681,11 +682,7 @@ describe("a person's details", () => {
       { ...person("h1", "Fictional Hire"), kind: "planned-hire" },
     ]);
     renderApp("/people");
-    await userEvent.click(
-      await screen.findByRole("button", {
-        name: "Show details of Fictional Hire",
-      }),
-    );
+    await openDetailsOf("Fictional Hire");
     expect(await panel("Fictional Hire")).toBeDefined();
   });
 });

@@ -174,10 +174,9 @@ export const focusCell = (row: string, month: string) => {
   return cell;
 };
 
-// No editor opens in a cell: the pencil, shown wherever one can open from any key, is absent.
+// No editor opens in a cell from two clicks.
 export async function noEditorIn(row: string, month: string) {
-  await userEvent.hover(recordCell(row, month) as HTMLElement);
-  expect(screen.queryByRole("button", { name: /^Change / })).toBeNull();
+  await userEvent.dblClick(recordCell(row, month) as HTMLElement);
   expect(
     screen.queryByRole("group", { name: /, [A-Z][a-z]{2} \d{4}$/u }),
   ).toBeNull();

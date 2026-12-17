@@ -12,7 +12,12 @@ import {
 } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { background, bodyOf, renderApp } from "./test-support.tsx";
+import {
+  background,
+  bodyOf,
+  renderApp,
+  openDetailsOf,
+} from "./test-support.tsx";
 import {
   setUpEachTest,
   viewer,
@@ -124,9 +129,7 @@ describe("changing a person's details", () => {
       await userEvent.click(open("Background"));
       await panel(sashasNote);
       // When Robin's details are asked for from the table
-      await userEvent.click(
-        screen.getByRole("button", { name: "Show details of Robin Fictional" }),
-      );
+      await openDetailsOf("Robin Fictional");
       // Then Robin's details show, and Sasha's note has closed
       expect(await panel("Robin Fictional")).toBeDefined();
       expect(screen.queryByRole("region", { name: sashasNote })).toBeNull();
@@ -144,11 +147,8 @@ describe("changing a person's details", () => {
         screen.getByRole("textbox", { name: "Markdown" }),
         " more",
       );
-      const showRobin = screen.getByRole("button", {
-        name: "Show details of Robin Fictional",
-      });
       // When Robin's details are asked for, and writing is kept
-      await userEvent.click(showRobin);
+      await openDetailsOf("Robin Fictional");
       const asked = await screen.findByRole("dialog", {
         name: "Discard changes to the note?",
       });
@@ -168,7 +168,7 @@ describe("changing a person's details", () => {
       ).toBeDefined();
       expect(screen.getByRole("region", { name: sashasNote })).toBeDefined();
       // When Robin's are asked for again, and the note discarded
-      await userEvent.click(showRobin);
+      await openDetailsOf("Robin Fictional");
       await userEvent.click(
         within(
           await screen.findByRole("dialog", {

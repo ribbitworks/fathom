@@ -7,7 +7,7 @@ import { startingEffortConversions } from "@fathom/shared";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { detailRow, renderApp } from "./test-support.tsx";
+import { detailRow, renderApp, openDetailsOf } from "./test-support.tsx";
 import {
   setUpEachTest,
   person,
@@ -566,12 +566,7 @@ describe("leaving the form", () => {
     });
   });
 
-  const showRobin = async () =>
-    userEvent.click(
-      await screen.findByRole("button", {
-        name: "Show details of Robin Fictional",
-      }),
-    );
+  const showRobin = () => openDetailsOf("Robin Fictional");
 
   it("asks first before showing someone else when something has been entered", async () => {
     answers([robin, hire()]);

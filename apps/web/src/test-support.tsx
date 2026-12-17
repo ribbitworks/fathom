@@ -26,7 +26,7 @@ import { mergeThemeOverrides } from "@mantine/core";
 import type { DraftLike } from "./draft-marks.ts";
 import { QueryClient } from "@tanstack/react-query";
 import { createMemoryHistory } from "@tanstack/react-router";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { expect, vi } from "vitest";
 import { App } from "./app.tsx";
@@ -197,6 +197,29 @@ export const recordCell = (id: string, columnKey: string) =>
   document.querySelector<HTMLElement>(recordCellSelector(id, columnKey)) ??
   undefined;
 
+// The cell of a record's name, in a table whose records have details: the one saying the least besides
+// the name, so a longer name holding it isn't taken for it.
+export const nameCell = (name: string): HTMLElement | undefined =>
+  [...document.querySelectorAll<HTMLElement>("[data-names-details]")]
+    .filter(({ textContent }) => textContent.includes(name))
+    .sort((a, b) => a.textContent.length - b.textContent.length)[0];
+
+export const findNameCell = (name: string): Promise<HTMLElement> =>
+  waitFor(() => {
+    const found = nameCell(name);
+    if (found === undefined) throw new Error(`No name cell says ${name}`);
+    return found;
+  });
+
+// Opens a record's details from its name, once it's drawn, with focus on their title.
+export async function openDetailsOf(name: string) {
+  const cell = await findNameCell(name);
+  act(() => {
+    cell.focus();
+  });
+  await userEvent.keyboard("{Control>}{Enter}{/Control}");
+}
+
 // The two ways a key pressed while composing a word arrives: marked as composing, or, as Safari
 // sends the Enter that accepts the word, marked only by the old key code 229.
 export const composingKeys = [
@@ -241,7 +264,7 @@ export const detailValue = (
   label: string,
   container: HTMLElement = document.body,
 ): string =>
-  (detailRow(label, container).querySelector("dd") as HTMLElement).textContent;
+  wordsIn(detailRow(label, container).querySelector("dd") as HTMLElement);
 
 export const wholeText =
   (expected: string | RegExp) =>
@@ -514,9 +537,9 @@ export const fictionalTeamMonths: TeamMonths = {
   ],
 };
 
-// The ⋯ at the end of a record's row, apart from the one over its Name cell, which has its name.
+// The ⋯ at the end of a record's row, apart from the one in its details panel.
 const atRowsEnd = (buttons: HTMLElement[], name: string) => {
-  const found = buttons.find((button) => button.closest("td[id]") === null);
+  const found = buttons.find((button) => button.closest("tr") !== null);
   if (found === undefined) throw new Error(`No ⋯ at the end of ${name}'s row`);
   return found;
 };
@@ -532,6 +555,15 @@ export const findRowActions = async (name: string) =>
     await screen.findAllByRole("button", { name: `Actions for ${name}` }),
     name,
   );
+
+// What a details row says, less the word on the button that opens it from the keyboard.
+export function wordsIn(value: HTMLElement): string {
+  const read = value.cloneNode(true) as HTMLElement;
+  for (const button of read.querySelectorAll('button[aria-label^="Open "]')) {
+    button.remove();
+  }
+  return read.textContent;
+}
 
 // Opens a drop-down list, named by its label, within what holds it, and gives its options' words.
 export async function optionsIn(holder: HTMLElement, label: string) {

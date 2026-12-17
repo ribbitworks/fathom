@@ -13,11 +13,10 @@ test.use({ storageState: signedInAs("engineeringDirector") });
 interface RefusedRow {
   nameStart: number;
   refusalStart: number;
-  lineCentre: number;
 }
 
 // Where the name and the refusal in the refused row's first cell start across the page, rather than
-// where their boxes do, which may be set in, and the centre of the cell's first line.
+// where their boxes do, which may be set in.
 const refusedRow = (page: Page, name: string) =>
   page.evaluate<RefusedRow>(`(() => {
     const refusal = document.querySelector('[role="alert"]');
@@ -33,18 +32,13 @@ const refusedRow = (page: Page, name: string) =>
       }
       throw new Error("No words " + words);
     };
-    const style = getComputedStyle(cell);
     return {
       nameStart: wordsStart(${JSON.stringify(name)}),
       refusalStart: wordsStart(refusal.textContent),
-      lineCentre: cell.getBoundingClientRect().top + parseFloat(style.paddingTop) +
-        parseFloat(style.lineHeight) / 2,
     };
   })()`);
 
-test("lines a row's refusal up with the name above it, the row's buttons level with the name", async ({
-  page,
-}) => {
+test("lines a row's refusal up with the name above it", async ({ page }) => {
   // Given Features, with a Needed by that can't be a month typed into a feature's row
   await page.goto("/features");
   const row = page.getByRole("row").filter({ hasText: "Barcode Scanning" });
@@ -61,60 +55,31 @@ test("lines a row's refusal up with the name above it, the row's buttons level w
   await expect(row.getByRole("alert")).toHaveText(
     "Type a month for Needed by, such as 2027-03",
   );
-  const actionsOver = row
-    .locator("td")
-    .first()
-    .getByRole("button", { name: "Actions for Barcode Scanning" })
-    .locator("..");
-  const { nameStart, refusalStart, lineCentre } = await refusedRow(
+  const { nameStart, refusalStart } = await refusedRow(
     page,
     "Barcode Scanning",
   );
   expect(refusalStart).toBeCloseTo(nameStart, 0);
 
-  // And its words keep the width they have with the pointer elsewhere, so they never wrap again
-  const refusalWidth = async () =>
-    (await row.getByRole("alert").boundingBox())?.width;
-  await page.mouse.move(0, 0);
-  await expect(actionsOver).toHaveCSS("opacity", "0");
-  const alone = await refusalWidth();
-  await row.hover();
-  await expect(actionsOver).toHaveCSS("opacity", "1");
-  expect(await refusalWidth()).toBe(alone);
-
-  // And the buttons over the name stay level with it, not centred in the taller row
-  const controls = await row
-    .getByRole("button", { name: "Actions for Barcode Scanning" })
-    .first()
-    .boundingBox();
-  expect(controls).not.toBeNull();
-  expect((controls?.y ?? 0) + (controls?.height ?? 0) / 2).toBeCloseTo(
-    lineCentre,
-    0,
-  );
-
   await page.keyboard.press("Escape");
 });
 
-test("puts a row's ⋯ at its end level with the ⋯ over its name", async ({
-  page,
-}) => {
-  // Given Features, pointing at a feature's row
+test("puts a row's ⋯ at its end level with its name", async ({ page }) => {
+  // Given a feature's row on Features
   await page.goto("/features");
   const row = page.getByRole("row").filter({ hasText: "Barcode Scanning" });
-  await row.hover();
 
-  // Then its two ⋯ share one centre line
+  // Then its ⋯ and its name share one centre line
   const actions = row.getByRole("button", {
     name: "Actions for Barcode Scanning",
   });
-  const centre = async (button: typeof actions) => {
-    const box = await button.boundingBox();
+  const centre = async (part: typeof actions) => {
+    const box = await part.boundingBox();
     expect(box).not.toBeNull();
     return (box?.y ?? 0) + (box?.height ?? 0) / 2;
   };
-  expect(await centre(actions.last())).toBeCloseTo(
-    await centre(actions.first()),
+  expect(await centre(actions)).toBeCloseTo(
+    await centre(row.getByText("Barcode Scanning", { exact: true })),
     0,
   );
 });

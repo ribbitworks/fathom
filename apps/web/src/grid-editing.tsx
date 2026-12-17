@@ -172,8 +172,8 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
       return;
     }
     const { row, column } = at(cell);
-    // A cell that opens a form beside the table opens it, from Enter, F2, its pencil or a
-    // double click, never from typing, which the keys' handling keeps from here.
+    // A cell that opens a form beside the table opens it, from Enter, F2 or two
+    // clicks, never from typing, which the keys' handling keeps from here.
     if (column.opens !== undefined) {
       if (row.record !== undefined && column.opens.offered(row.record)) {
         const { opens } = column;

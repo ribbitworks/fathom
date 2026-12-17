@@ -18,6 +18,7 @@ import {
   savedFiles,
   serverAnswers,
   signedIn,
+  nameCell,
 } from "./test-support.tsx";
 import { exportedCsv } from "./test-exports.tsx";
 import {
@@ -68,11 +69,7 @@ describe("the Releases tab", () => {
     // Given a release to come and one shipped
     const { history } = await openPage(inStream(release, shipped), bySchedule);
     await detailsOf("Fictional One");
-    expect(
-      screen.queryByRole("button", {
-        name: "Show details of Fictional Shipped",
-      }),
-    ).toBeNull();
+    expect(nameCell("Fictional Shipped")).toBeUndefined();
 
     // When Show shipped is chosen
     await userEvent.click(

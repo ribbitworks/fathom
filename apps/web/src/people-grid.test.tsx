@@ -403,16 +403,14 @@ describe("a start date after the end date", () => {
   });
 });
 
-describe("the buttons over a Name cell", () => {
+describe("the button over a Name cell", () => {
   // The simulated browser neither lays out the page nor applies :active, so the stylesheet is read.
-  it("are not placed with a transform, which Mantine replaces while a button is pressed", () => {
+  it("isn't placed with a transform, which Mantine replaces while a button is pressed", () => {
     const stylesheet = readFileSync(
       join(import.meta.dirname, "row-controls.module.css"),
       "utf8",
     );
-    const rule = /\.rowControls,\s*\.fillHire\s*\{([^}]*)\}/.exec(
-      stylesheet,
-    )?.[1];
+    const rule = /\.fillHire\s*\{([^}]*)\}/.exec(stylesheet)?.[1];
     expect(rule).toContain("position: absolute");
     expect(stylesheet).not.toMatch(/\btransform\s*:/);
   });

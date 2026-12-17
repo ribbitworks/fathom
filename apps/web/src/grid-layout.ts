@@ -85,11 +85,6 @@ export function useGridLayout<Rec extends GridRecord, Change, Request>(
     table,
   } = grid;
   const { nameColumn } = table;
-  // A row's name cell shows its details button, where the table has details, and its ⋯.
-  const rowActions = {
-    actions: withActions,
-    controls: Number(table.showDetails !== undefined) + Number(withActions),
-  };
   // No width follows what is typed, so editing never moves the table: each column is measured once,
   // as the table opens or as the column is added, such as once a plan has loaded. Hidden columns are
   // measured too, so one shown again fits what it holds.
@@ -206,7 +201,7 @@ export function useGridLayout<Rec extends GridRecord, Change, Request>(
     columns,
     liveBeside,
     { view: view.widths, kept: widths.kept },
-    rowActions,
+    withActions,
   );
   const sizes = useMemo(
     () =>
@@ -219,7 +214,7 @@ export function useGridLayout<Rec extends GridRecord, Change, Request>(
             widths.setWidthOf(key) ??
             widths.kept.find((one) => one.id === id)?.width,
         }),
-        rowActions,
+        withActions,
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the key holds all the widths read from the columns, the view and the row's actions, which are made again on each drawing
     [startingKey, longestText, nameColumn],

@@ -23,6 +23,7 @@ import {
   featuresAddress,
   openedIn,
   changesSent,
+  openDetailsOf,
 } from "./test-support.tsx";
 import {
   setUpEachTest,
@@ -104,13 +105,9 @@ describe("a cycle's details", () => {
     });
   });
 
-  it("open from a row's details button, keeping the tab", async () => {
+  it("open from a row's name, keeping the tab", async () => {
     const { history } = await openPage([fictionalStream()]);
-    await userEvent.click(
-      screen.getByRole("button", {
-        name: "Show details of Fictional Majors: 27.3",
-      }),
-    );
+    await openDetailsOf("27.3");
     await screen.findByRole("heading", { level: 2, name: cycleHeading });
     expect([
       searchOf(history).get("tab"),

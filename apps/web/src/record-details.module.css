@@ -96,6 +96,19 @@
   }
 }
 
+/* What opens a note from the keyboard, over its value and unseen until it has focus there, since a
+   click anywhere on the row opens it too. */
+.open {
+  position: absolute;
+  top: 0;
+  right: 0;
+  opacity: 0;
+}
+
+.open:focus-visible {
+  opacity: 1;
+}
+
 /* People's cell editors reach past their cell's text to meet its edges; here they reach the
    value's edges instead, rather than past them. */
 .cellEditor {

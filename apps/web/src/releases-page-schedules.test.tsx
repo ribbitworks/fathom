@@ -27,6 +27,7 @@ import {
   signedIn,
   featuresAddress,
   openedIn,
+  nameCell,
 } from "./test-support.tsx";
 import { exportedCsv } from "./test-exports.tsx";
 import {
@@ -388,9 +389,7 @@ describe("the Schedules table", () => {
     });
     const history = renderApp("/releases?tab=schedules");
     await detailsOf("Fictional New");
-    expect(
-      screen.queryByRole("button", { name: "Show details of Fictional Old" }),
-    ).toBeNull();
+    expect(nameCell("Fictional Old")).toBeUndefined();
     await userEvent.click(screen.getByRole("button", { name: "Views" }));
     await userEvent.click(
       await screen.findByRole("menuitem", { name: "Show retired (1)" }),
@@ -598,9 +597,7 @@ describe("the Schedules table", () => {
     renderApp("/releases?tab=schedules");
     await detailsOf("Fictional Removing");
     const rowOf = (name: string) =>
-      screen
-        .getByRole("button", { name: `Show details of ${name}` })
-        .closest("tr") as HTMLElement;
+      nameCell(name)?.closest("tr") as HTMLElement;
     expect([
       rowOf("Fictional Coloured").className,
       rowOf("Fictional Coloured").nextElementSibling?.getAttribute(
@@ -652,11 +649,7 @@ describe("the Schedules table", () => {
       "patch",
     );
     await waitFor(() => {
-      expect(
-        screen.queryByRole("button", {
-          name: "Show details of Fictional Majors",
-        }),
-      ).toBeNull();
+      expect(nameCell("Fictional Majors")).toBeUndefined();
     });
     expect(screen.getByRole("status").textContent).toBe("1 of 2");
   });
@@ -750,7 +743,7 @@ describe("the Schedules table", () => {
     expect(await detailsOf("Fictional Majors")).toBeDefined();
   });
 
-  it("opens a schedule from the details button in its Schedule cell", async () => {
+  it("opens a schedule from a click on its name", async () => {
     serverAnswers({
       "GET /api/session": signedIn,
       "GET /api/release-streams": streamsAnswer([fictionalStream()]),

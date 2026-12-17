@@ -61,9 +61,7 @@ describe("the Releases page", () => {
     });
     renderApp("/releases?tab=schedules");
     expect(
-      await screen.findByRole("button", {
-        name: "Show details of Fictional Majors",
-      }),
+      await screen.findByRole("gridcell", { name: "Fictional Majors" }),
     ).toBeDefined();
     expect(screen.getByText("3 months")).toBeDefined();
   });

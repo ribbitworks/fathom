@@ -579,63 +579,6 @@ describe("a row whose values have drafts of other records", () => {
   });
 });
 
-describe("a row's details button", () => {
-  // Gadgets g1 and g2 in a table that shows their details, with g1's open beside it.
-  function renderWithOpen(closeSelected?: (id: string) => void) {
-    const showDetails = vi.fn();
-    renderGadgets({
-      gadgets: [gadget("g1"), gadget("g2")],
-      table: { ...gadgetTable(), showDetails },
-      fields: [],
-      lists: [],
-      canEdit: false,
-      selected: "g1",
-      closeSelected,
-    });
-    return showDetails;
-  }
-  const detailsButton = (id: string) =>
-    screen.getByRole("button", { name: `Show details of Gadget ${id}` });
-
-  it("closes the open row's details, its button read as expanded", async () => {
-    // Given g1's details open
-    const closeSelected = vi.fn();
-    const showDetails = renderWithOpen(closeSelected);
-    expect(detailsButton("g1").getAttribute("aria-expanded")).toBe("true");
-
-    // When g1's details button is selected
-    await userEvent.click(detailsButton("g1"));
-
-    // Then g1's details close
-    expect(closeSelected).toHaveBeenCalledExactlyOnceWith("g1");
-    expect(showDetails).not.toHaveBeenCalled();
-  });
-
-  it("opens another row's details, its button read as not expanded", async () => {
-    // Given g1's details open
-    const closeSelected = vi.fn();
-    const showDetails = renderWithOpen(closeSelected);
-    expect(detailsButton("g2").getAttribute("aria-expanded")).toBe("false");
-
-    // When g2's details button is selected
-    await userEvent.click(detailsButton("g2"));
-
-    // Then g2's details open
-    expect(showDetails).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ id: "g2" }),
-    );
-    expect(closeSelected).not.toHaveBeenCalled();
-  });
-
-  it("shows the open row's details again where the page can't close them from the table", async () => {
-    const showDetails = renderWithOpen();
-    await userEvent.click(detailsButton("g1"));
-    expect(showDetails).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ id: "g1" }),
-    );
-  });
-});
-
 describe("moving between cells", () => {
   it("brings the whole cell moved onto into view, as one half past the table's edge would stay cut off", async () => {
     const scrolled = vi.spyOn(Element.prototype, "scrollIntoView");

@@ -63,7 +63,7 @@ describe("drafts of a list of a class the role can't see", () => {
     expect(row).not.toBeNull();
     // When one's details are opened
     await userEvent.click(
-      within(row as HTMLElement).getByRole("button", { name: /details/u }),
+      row?.querySelector("[data-names-details]") as HTMLElement,
     );
     // Then they say why, and offer no decision
     const details = await screen.findByText(

@@ -32,7 +32,6 @@ export function filesOpening<Rec extends GridRecord, Change>(
             show(record, column);
           },
           opens: {
-            label: () => `Change ${column.label}`,
             offered: (record) => changesFiles(record, column),
             open: (record) => {
               focusOnOpening(record.id, changeId(column));

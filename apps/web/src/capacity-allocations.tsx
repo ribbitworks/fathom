@@ -350,7 +350,7 @@ export function CapacityAllocations({
         ? table
         : {
             ...table,
-            // Each month's cell from the current month on edits its lines in place, by its pencil,
+            // Each month's cell from the current month on edits its lines in place, by two clicks,
             // Enter or typing; earlier months are read only.
             columnsFor: (...given: Parameters<typeof table.columnsFor>) =>
               table

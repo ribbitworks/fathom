@@ -138,7 +138,7 @@ export function AlsoUnder({ others }: { others: readonly OtherPlace[] }) {
 }
 
 // A Name cell's content with its +1 and any mark of its column after it, such as a fact's box, the
-// name cut short first, so they stay in view while the row's controls take room from the cell.
+// name cut short first, so they stay in view in a narrow cell.
 export function NamedWithOthers({
   others,
   after,
