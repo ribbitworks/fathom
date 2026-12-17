@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["deploy/**", "apps/server/src/**", "apps/web/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/operations/installing-fathom.md", "docs/operations/securing-your-environment.md", "docs/help/working-as-an-administrator.md", "docs/product/roles.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-17"
 ---
 
 # Manual Test: Acceptance, Installing Fathom
@@ -65,7 +65,7 @@ Follow [Installing Fathom § Steps](../../operations/installing-fathom.md#steps)
 | --- | --- |
 | `/srv/fathom` | `~/fathom-install` |
 | `sudo`, when making the folders | Nothing: leave it out |
-| `release=v0.1.0` | `release=` and the release under test |
+| `release=v1.0.0` | `release=` and the release under test |
 | Copying the certificate and its key | `mkcert -cert-file secrets/fathom_tls_cert.pem -key-file secrets/fathom_tls_key.pem localhost` |
 
 In `.env`, set these seven settings, with the release under test, without its `v`, in place of `<release>`:

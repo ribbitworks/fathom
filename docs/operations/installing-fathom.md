@@ -1,6 +1,6 @@
 # Fathom: Installing Fathom
 
-**Last updated:** 2026-12-16
+**Last updated:** 2026-12-17
 
 How to install Fathom on a host, through to the first Administrator's sign-in, from a release's published images, and how to choose and change its address. The host builds nothing: it runs the images the release scanned and published. [Supported Platforms](supported-platforms.md) says which hosts Fathom runs on, and [Securing Your Environment](securing-your-environment.md) what whoever runs it must secure.
 
@@ -13,7 +13,7 @@ To run Fathom for yourself on your own Windows PC, follow [Running Fathom for Yo
 - An address for Fathom, as [Choosing Fathom's Address](#choosing-fathoms-address) sets out, whose name already points at the host in DNS.
 - An HTTPS certificate for that name, with any intermediate certificates, and its private key, as [Securing Your Environment](securing-your-environment.md#certificates-and-secrets) sets out.
 - The email address of the person who will first sign in as Administrator.
-- The release to install, such as `v0.1.0`, from [Fathom's releases](https://github.com/ribbitworks/fathom/releases).
+- The release to install, such as `v1.0.0`, from [Fathom's releases](https://github.com/ribbitworks/fathom/releases).
 
 ## Choosing Fathom's Address
 
@@ -48,7 +48,7 @@ These steps install Fathom in `/srv/fathom`. To use another folder, put its path
 1. Download the release's Compose file, and its settings as `.env`, naming the release:
 
    ```sh
-   release=v0.1.0
+   release=v1.0.0
    curl --fail --location --output compose.yaml "https://raw.githubusercontent.com/ribbitworks/fathom/$release/deploy/compose.yaml"
    curl --fail --location --output .env "https://raw.githubusercontent.com/ribbitworks/fathom/$release/deploy/compose.env.example"
    ```
@@ -72,7 +72,7 @@ These steps install Fathom in `/srv/fathom`. To use another folder, put its path
    - `FATHOM_BIND_ADDRESS` and `FATHOM_HTTPS_PORT`: the address and port users reach.
    - `FATHOM_PUBLIC_URL`: the address users type, as [Choosing Fathom's Address](#choosing-fathoms-address) sets out.
    - `FATHOM_SECRETS_DIR`, `FATHOM_TLS_CERT` and `FATHOM_TLS_KEY`: the folder and files above.
-   - `FATHOM_REGISTRY` and `FATHOM_IMAGE_TAG`: where the release's images are published, `ghcr.io/ribbitworks`, and the release downloaded above, without its `v`, such as `0.1.0`.
+   - `FATHOM_REGISTRY` and `FATHOM_IMAGE_TAG`: where the release's images are published, `ghcr.io/ribbitworks`, and the release downloaded above, without its `v`, such as `1.0.0`.
    - `FATHOM_FILE_STORAGE_GB`: the room, in gigabytes, that every file in a Files column shares, 5 unless set. Each backup grows with it.
 1. Pull the release's images:
 

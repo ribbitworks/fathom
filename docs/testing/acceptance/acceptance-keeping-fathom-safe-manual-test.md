@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["deploy/**", "packages/db/migrations/**", "apps/server/src/**", "apps/web/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/operations/backing-up-fathom.md", "docs/testing/acceptance/acceptance-installing-fathom-manual-test.md", "docs/testing/acceptance/acceptance-reading-the-plan-manual-test.md", "docs/help/working-as-an-administrator.md", "docs/help/access-history.md"]
-last_updated: "2026-12-15"
+last_updated: "2026-12-17"
 ---
 
 # Manual Test: Acceptance, Keeping Fathom Safe
@@ -46,7 +46,7 @@ Use these in place of the document's, in every step that follows it:
 | --- | --- |
 | The host, and its `/srv/fathom` | This machine, and `~/fathom-install` |
 | The key holder's machine, and its `/srv/fathom` | This machine, and `~/fathom-key-holder` |
-| `release=v0.1.0` | `release=` and the release under test |
+| `release=v1.0.0` | `release=` and the release under test |
 | `sudo`, when making a folder | Nothing: leave it out |
 | `rclone config`, and the storage `offsite:fathom-backups` | No `rclone config`, and the folder `$HOME/fathom-storage` |
 
@@ -68,6 +68,8 @@ FATHOM_BACKUP_METHOD=age
 FATHOM_BACKUP_REMOTE=$HOME/fathom-storage
 FATHOM_BACKUP_PRIVATE_KEY=$HOME/fathom-key-holder/fathom-backup-key.txt
 ```
+
+With no `rclone config`, SAFE-02 to SAFE-04 also print lines saying "Config file", a path, then "not found - using defaults". They are expected.
 
 ### Remove the Backups
 

@@ -1,6 +1,6 @@
 # Fathom: Backing Up Fathom
 
-**Last updated:** 2026-12-13
+**Last updated:** 2026-12-17
 
 How to make automated, encrypted backups of Fathom's database, keep them off the host, restore them, and prove each month that they restore. It continues from [Installing Fathom](installing-fathom.md), and [Securing Your Environment](securing-your-environment.md#backups) says what a backup must be.
 
@@ -33,7 +33,7 @@ How to make automated, encrypted backups of Fathom's database, keep them off the
 
 - Fathom installed as [Installing Fathom](installing-fathom.md) describes, in `/srv/fathom`. If it's in another folder, put its path in place of `/srv/fathom` in these commands and in `backup.env`.
 - [rclone](https://rclone.org/install/) 1.63 or later, as earlier ones can keep half a file on another server, on the host, for age, gpg and pgBackRest, and on the key holder's machine for age and gpg.
-- For age, [age](https://github.com/FiloSottile/age#installation) on both machines. For gpg, GnuPG 2.2 or later on both.
+- For age, [age](https://github.com/FiloSottile/age#installation) on both machines, the host's no older than the key holder's, as an older one may not work with the key. For gpg, GnuPG 2.2 or later on both.
 - For restic, [restic](https://restic.readthedocs.io/en/stable/020_installation.html) 0.17 or later, as earlier ones can keep a failed backup.
 - Storage off the host: another server, or S3-style storage.
 
@@ -45,14 +45,14 @@ On the host, as the account that runs Fathom:
 
    ```sh
    cd /srv/fathom
-   release=v0.1.0
+   release=v1.0.0
    curl --fail --location --output backup.sh "https://raw.githubusercontent.com/ribbitworks/fathom/$release/deploy/backup.sh"
    curl --fail --location --output backup.env "https://raw.githubusercontent.com/ribbitworks/fathom/$release/deploy/backup.env.example"
    chmod 700 backup.sh
    chmod 600 backup.env
    ```
 
-1. Set `FATHOM_POSTGRES_IMAGE` in `backup.env` to the same release, without its `v`.
+1. In `backup.env`, change only the end of `FATHOM_POSTGRES_IMAGE`, after the last colon, to the same release without its `v`, such as `FATHOM_POSTGRES_IMAGE=ghcr.io/ribbitworks/fathom-postgres:1.0.0`.
 
 When you update Fathom, download only `backup.sh` again, with the first `curl` command and the new release, and set `FATHOM_POSTGRES_IMAGE` to match. Do both on the key holder's machine too.
 
@@ -70,13 +70,19 @@ Protect what is stored there from the host too, so that someone who takes over t
 
 ## Setting Up age
 
-1. On the key holder's machine, make the key pair. The private key stays in this file, and the public key is printed:
+1. On the key holder's machine, make the key pair. The private key stays in this file:
 
    ```sh
    (umask 077 && age-keygen -o fathom-backup-key.txt)
    ```
 
-1. On the host, save the public key, which starts `age1`, in `/srv/fathom/backup-public-key.txt`.
+1. There, save the public key, which starts `age1`, as a file. It can be about 2,000 characters long, so never copy it by hand:
+
+   ```sh
+   age-keygen -y -o backup-public-key.txt fathom-backup-key.txt
+   ```
+
+1. Copy only that file to `/srv/fathom/backup-public-key.txt` on the host.
 1. In `backup.env`, set `FATHOM_BACKUP_METHOD=age`.
 1. [Make the first backup](#making-the-first-backup).
 
@@ -369,6 +375,8 @@ Restore onto a new installation of the same release the backup came from, or a l
    docker compose up --detach --no-build --wait
    ```
 
+1. On a new host, [set backups up again](#setting-backups-up-again), as it makes none until then.
+
 Accounts, roles and passwords are as they were at the backup, so there is no first Administrator to create. Check the accounts: deactivate again anyone who has left since.
 
 ### From pgBackRest
@@ -395,6 +403,19 @@ This brings back the whole database server, its accounts' passwords among them, 
    To go back to a given moment instead, one before the newest change, add `--type=time --target="2026-12-02 14:30:00-08" --target-action=promote` after `restore`.
 
 1. Start Fathom with `docker compose up --detach --no-build --wait`.
+1. On a new host, [set backups up again](#setting-backups-up-again), as it makes none until then.
+
+### Setting Backups Up Again
+
+A restore brings back Fathom's data, not its backups' settings or schedule. On the new host:
+
+1. Install the option's tools, as [Prerequisites](#prerequisites) lists.
+1. Follow [Getting the Script](#getting-the-script), skipping the download of any file already there, such as a `backup.env` put back from the key holder's copy.
+1. Except with restic, follow [Storing Backups Off the Host](#storing-backups-off-the-host), with the same storage as before.
+1. Set the option's settings in `backup.env` again, as its Setting Up section above says. With age or gpg, make no new key pair: copy the same public key from the key holder's machine, so the key they hold opens every backup, old and new.
+1. Run `/srv/fathom/backup.sh run`. It worked if it prints "Backed up Fathom", with no error, and the storage lists a backup from today.
+1. [Schedule the backups](#scheduling) again.
+1. Where the monthly test runs, run `/srv/fathom/backup.sh test`. If an earlier backup was restored, delete `restore-test.counts` there first, since the histories are now shorter. Backups work again once it ends with "The restore test passed", giving today's date in UTC.
 
 ### Over an Installation That Still Runs
 
