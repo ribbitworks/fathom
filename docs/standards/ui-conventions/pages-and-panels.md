@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-16"
+last_updated: "2026-12-17"
 ---
 
 # Pages and Panels
@@ -218,7 +218,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the pa
   - **A New form:** The one exception: a New form stacked under a record's details is as tall as what it holds, since it is filled in and closed.
   - **Drawn by:** `PanelStack` in `apps/web/src/side-panel.tsx`, its shares kept by `useStackHeights` there, with the least and the step in `stackShares` in `apps/web/src/height-share-edge.tsx`, and the edge by `HeightShareEdge` in `apps/web/src/height-share-edge.tsx`, from `ResizeEdge` in `apps/web/src/resize-edge.tsx`; a New form's height by its panel's `fits`, set by `apps/web/src/add-from-panel.tsx`.
   - **Example:** On People, open Jarrod Mante's details, then Show timeline, and drag the edge between them.
-- **Resizing a writer:** While a discussion's message is written in the panel's foot, an edge between the messages and the editor shares the panel's height, dragged or moved by the arrow keys as a stack's edge is, each press 5% of the height. The messages start with 40%. Each keeps at least a fifth, and the editor at least its controls and three lines, so in a short panel the messages give way first and the edge stops where the editor does. The share is kept in the browser, as a stack's are.
+- **Resizing a writer:** While a discussion's message is written in the panel's foot, an edge between the messages and the editor shares the panel's height, dragged or moved by the arrow keys as a stack's edge is, each press 5% of the height. The messages start with 40%. Each keeps at least a fifth, and the editor at least its controls and three lines, so in a short panel the messages give way first and the edge stops where the editor does. Where even the editor doesn't fit, the panel scrolls, and Cancel and Post, or Save when editing, stay in view as a message is started or refused. The share is kept in the browser, as a stack's are.
   - **Drawn by:** `PartsShareEdge` in `apps/web/src/height-share-edge.tsx`, placed above a panel's foot by `SidePanelFrame`'s `footEdge` in `apps/web/src/side-panel.tsx`, the share kept by `useKeptShare`.
   - **Example:** On Features, open Offline Sync's details, then Discussion, select Add message, and drag the edge above the editor.
 - **Maximizing:** A panel stacked under another, such as a note or an image's preview under a record's details, or Metrics, has a Maximize button before its close button, showing four corners pointing out. It gives the panel the side column's whole height, folding away the panels above it, which keep what they hold.

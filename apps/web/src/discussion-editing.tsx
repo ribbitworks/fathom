@@ -17,6 +17,7 @@ import {
   type useDiscardQuestion,
 } from "./discard-question.tsx";
 import {
+  focusForm,
   MessageForm,
   messageElementId,
   messageMenuId,
@@ -131,7 +132,7 @@ function MessageEditor({
           },
           onRefused: (reason) => {
             setProblem(reason);
-            focusSoon(editorId);
+            focusForm(editorId);
             return true;
           },
         });

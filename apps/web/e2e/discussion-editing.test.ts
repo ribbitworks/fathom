@@ -60,7 +60,8 @@ test("edits a message in place, refusing it empty, keeping words on Esc, and sav
   await page.keyboard.type("!");
   await expect(editor).toHaveText(`${words}!`);
 
-  // When its words are cleared and it's saved
+  // When its words are cleared and it's saved, in a window made short
+  await page.setViewportSize({ width: 1280, height: 600 });
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.press("Delete");
   await posted.getByRole("button", { name: "Save" }).click();

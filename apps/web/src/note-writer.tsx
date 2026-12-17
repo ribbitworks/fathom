@@ -357,6 +357,11 @@ export interface WritingKeys {
   onEmptyEscape?: (() => void) | undefined;
 }
 
+const markdownId = (id: string) => `${id}-markdown`;
+
+// The boxes a writer may show, of which the Markdown is drawn only while it shows.
+export const writerBoxes = (id: string) => [markdownId(id), id];
+
 // Writes a note or a message, given as Markdown, in the views its setup offers, and gives back what
 // is written, cleaned to what notes allow, with the views to show.
 export function useNoteWriter({
@@ -550,7 +555,7 @@ export function useNoteWriter({
       </div>
       {view === "markdown" && (
         <Textarea
-          id={`${id}-markdown`}
+          id={markdownId(id)}
           aria-label="Markdown"
           {...size.markdown}
           error={refused}
@@ -564,8 +569,6 @@ export function useNoteWriter({
   );
   return {
     writer,
-    // Where focus goes to write: the Markdown when it shows, otherwise the editor.
-    focusId: view === "markdown" ? `${id}-markdown` : id,
     current,
     clear,
     changed,

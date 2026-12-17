@@ -426,9 +426,17 @@
   flex: var(--share) 1 0;
 }
 
+/* The messages run to the foot's line, each with its own padding, and the foot's padding is less than
+   other feet's, so the editor and its buttons fit whole under a record's details in a window 800
+   pixels tall. */
+.bodyShared {
+  padding-bottom: 0;
+}
+
 .footShared {
   display: flex;
   flex-direction: column;
+  padding-block: 10px;
 }
 
 /* The edge above such a foot, over its line, shown on hover or focus as a stack's edge is: wide

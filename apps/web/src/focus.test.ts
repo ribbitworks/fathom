@@ -12,6 +12,7 @@ import {
   focusOnceGone,
   focusRefusedSoon,
   focusSoon,
+  focusWithInViewSoon,
   holdKeys,
   selectSoon,
   wholeInItsFrame,
@@ -247,6 +248,36 @@ describe("focusing a control in a list, with what holds it at the list's top", (
     expect(list.scrollTop).toBe(550);
     expect(page.scrollTop).toBe(0);
     expect(editor.scrollTop).toBe(480);
+  });
+
+  it("shows the buttons that go with an editor, though the browser scrolls them away as it's focused", () => {
+    vi.useFakeTimers();
+    const { page, list, editor } = drawn();
+    const buttons = document.createElement("div");
+    buttons.id = "buttons";
+    laidOut(buttons, { height: 40, holds: 40, top: 520 });
+    list.append(buttons);
+    editor.addEventListener("focus", () => {
+      list.scrollTop = 250;
+    });
+
+    focusWithInViewSoon(["markdown", "editor"], "buttons");
+    vi.runAllTimers();
+
+    expect(document.activeElement).toBe(editor);
+    expect(list.scrollTop).toBe(310);
+    expect(page.scrollTop).toBe(0);
+  });
+
+  it("focuses an editor whose buttons have gone, scrolling nothing", () => {
+    vi.useFakeTimers();
+    const { list, editor } = drawn();
+
+    focusWithInViewSoon(["editor"], "buttons");
+    vi.runAllTimers();
+
+    expect(document.activeElement).toBe(editor);
+    expect(list.scrollTop).toBe(300);
   });
 
   it("ends a message taller than the list at the list's foot, so its editor's end shows", () => {

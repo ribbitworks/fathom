@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI tests of writing a message in a record's discussion: an empty one refused, Esc keeping words
-// typed, Ctrl+Enter posting, and a message kept through Back until discarded.
+// typed, Ctrl+Enter posting, a message kept through Back until discarded, and its buttons in view in a
+// short window.
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
@@ -79,3 +80,31 @@ test("keeps a message being written through Back, and closes the discussion once
     page.getByRole("button", { name: "Open Discussion" }),
   ).toBeVisible();
 });
+
+for (const newestFirst of [false, true]) {
+  for (const height of [800, 600]) {
+    test(`shows Post and Cancel whole as a message is started in a window ${String(height)} pixels tall, ${newestFirst ? "newest" : "oldest"} first`, async ({
+      page,
+    }) => {
+      // Given an account's order for its messages, answered here so the account keeps its own
+      await page.route("**/api/account-settings", async (route) => {
+        const response = await route.fetch();
+        const settings = (await response.json()) as object;
+        await route.fulfill({ response, json: { ...settings, newestFirst } });
+      });
+      await page.setViewportSize({ width: 1280, height });
+      const discussion = await openFeatureDiscussion(page, "Mobile Approvals");
+
+      await discussion.getByRole("button", { name: "Add message" }).click();
+
+      await expect(
+        discussion.getByRole("textbox", { name: "Message" }),
+      ).toBeFocused();
+      for (const name of ["Post", "Cancel"]) {
+        await expect(discussion.getByRole("button", { name })).toBeInViewport({
+          ratio: 1,
+        });
+      }
+    });
+  }
+}
