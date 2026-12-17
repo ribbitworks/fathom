@@ -33,8 +33,7 @@ You can also start from a project's details on **Projects**, or a release's on *
 
 ### Change an Activity
 
-1. Select the cell you want to change.
-1. Start typing, or press Enter.
+1. Double-click the cell you want to change, or select it and start typing.
 1. Press Enter to keep the change, or Esc to leave the value as it was.
 
 You can also make changes in an activity's details, which open beside the table:

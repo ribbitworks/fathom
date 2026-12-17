@@ -55,7 +55,7 @@ You're done when the row shows in the table with the values you typed.
 
 You can also right-click the row and select **Show details**. To close the details, press Esc, or select **×**.
 
-A **Files** column's files are added and removed only in the details. Double-click a row's cell in the column, or select it and press Enter, to open the details at the files, or paste a screenshot into the cell to add it. Removing a file saves at once, and it can't be brought back, so it has no **Undo**. Selecting an image's name in the details opens it in a panel under them. See [People](people.md#add-files) for the files a column takes, and for opening and downloading them.
+A **Files** column's files are added and removed only in the details. Select a row's cell in the column to open the details at the files. To add one, double-click the cell, or select it and press Enter, or paste a screenshot into it. Removing a file saves at once, and it can't be brought back, so it has no **Undo**. Selecting an image's name in the details opens it in a panel under them. See [People](people.md#add-files) for the files a column takes, and for opening and downloading them.
 
 You're done when the details show the row's values.
 

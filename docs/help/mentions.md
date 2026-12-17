@@ -22,7 +22,7 @@ You're done when you find the mention you want.
 
 ### Read a Mention in Its Discussion
 
-Point at its row and select the button at the right of its **Where**, or **Show message** in its menu. The record's page opens with its details, and its discussion open under them at the message that mentions you.
+Select its **Where**, or **Show message** in its row's menu. The record's page opens with its details, and its discussion open under them at the message that mentions you.
 
 You're done when you see the message in its discussion.
 
