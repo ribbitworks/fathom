@@ -6,7 +6,12 @@
 const pointingAttribute = "data-pointing";
 
 // Keys pressed alone, such as for a shortcut or zooming with the wheel, aren't moving focus.
-const modifiers = new Set(["Alt", "Control", "Meta", "Shift"]);
+export const modifiers: ReadonlySet<string> = new Set([
+  "Alt",
+  "Control",
+  "Meta",
+  "Shift",
+]);
 
 export function followLastInput(page: Document = document) {
   const root = page.documentElement;

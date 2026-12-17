@@ -14,15 +14,15 @@ import { isEmpty, kindOf } from "./grid-columns.tsx";
 import { isPending } from "./grid-drafts.ts";
 import type { EditingGrid } from "./grid-editing.tsx";
 import type { Cell } from "./grid-places.ts";
+import { modifiers } from "./last-input.ts";
 import type { GridRecord } from "./record-table.ts";
+import { modalOverPage } from "./saving.ts";
+import { secondClickWait } from "./second-click.ts";
 import { useSteady } from "./steady.ts";
 
-// How long a click on a name waits for a second one before it opens the details, in milliseconds.
-export const secondClickWait = 250;
-
 // What a part of a cell opens, such as a feature named in a month, by the click on it, which the cell
-// then times as it does a click on a name. It is told whether focus stays in the cell, as a tap's
-// doesn't.
+// then times as it does a click on a name. Kept by the click, since a column draws the part and knows
+// nothing of the grid's clicks. It is told whether focus stays in the cell, as a tap's doesn't.
 type OpensPart = (keepsFocus: boolean) => void;
 const opensPart = new WeakMap<Event, OpensPart>();
 
@@ -30,11 +30,7 @@ export const opensFromCell = (event: ReactMouseEvent, open: OpensPart) => {
   opensPart.set(event.nativeEvent, open);
 };
 
-// Whether a question is open over the page, as a narrow screen's side panel is not.
-const asking = () =>
-  document.querySelector(
-    '[role="dialog"][aria-modal="true"]:not([data-side-panel])',
-  ) !== null;
+const asking = () => document.querySelector(modalOverPage) !== null;
 
 const listen = { capture: true } as const;
 const movesOn = ["keydown", "contextmenu"] as const;
@@ -53,12 +49,17 @@ export function clicksInTurn() {
   let first:
     { timer: ReturnType<typeof setTimeout>; twice: () => void } | undefined;
   let touch = false;
+  const moved = (event: Event) => {
+    // A key such as Shift, pressed alone, does nothing yet.
+    if (event instanceof KeyboardEvent && modifiers.has(event.key)) return;
+    forget();
+  };
   const forget = () => {
     clearTimeout(first?.timer);
     first = undefined;
     document.removeEventListener("click", next, listen);
     for (const kind of movesOn) {
-      document.removeEventListener(kind, forget, listen);
+      document.removeEventListener(kind, moved, listen);
     }
   };
   const next = (event: MouseEvent) => {
@@ -86,7 +87,7 @@ export function clicksInTurn() {
       };
       document.addEventListener("click", next, listen);
       for (const kind of movesOn) {
-        document.addEventListener(kind, forget, listen);
+        document.addEventListener(kind, moved, listen);
       }
     },
   };
@@ -118,8 +119,8 @@ export function useCellClicks<Rec extends GridRecord, Change, Request>(
   const namesDetails = (cell: Cell) => {
     const { row, column } = at(cell);
     return (
-      table.showDetails !== undefined &&
       column.key === table.nameColumn &&
+      table.showDetails !== undefined &&
       kindOf(column).toggled === undefined &&
       row.record !== undefined &&
       !isPending(row.record)

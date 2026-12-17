@@ -9,6 +9,7 @@
 import { appendFileSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { signIn } from "../apps/web/e2e/sign-in.ts";
+import { secondClickWait } from "../apps/web/src/second-click.ts";
 import {
   budgets,
   failures,
@@ -25,8 +26,6 @@ const rounds = 10;
 const account = "superuser@fathom.test";
 const rowIndex = 3;
 const firstPaint = "first paint";
-// How long a click on a name waits for a second one, in milliseconds, as grid-clicks.ts sets it.
-const nameWait = 250;
 
 const pages = [
   {
@@ -407,7 +406,7 @@ async function open(browser, baseURL, passwordFile) {
   await signIn(context.request, baseURL, account, password);
   await context.addInitScript(installTimer, {
     shownAt: shownByPath,
-    nameWait,
+    nameWait: secondClickWait,
   });
   return context.newPage();
 }

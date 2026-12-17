@@ -16,7 +16,7 @@ test.use({
   reducedMotion: "reduce",
 });
 
-// Past a name's wait for a second click, and within the browser's time for a double click.
+// Past a name's wait for a second click, so what it would open has had its time to.
 const late = 350;
 
 // The box a cell is edited in, which stands in for its value.
@@ -61,7 +61,7 @@ test("edits a name from two clicks, never showing its details", async ({
 }) => {
   const name = nameCell(page, "Report Builder");
 
-  await clickTwice(page, name, 100);
+  await clickTwice(page, name);
 
   await expect(editor(page)).toBeFocused();
   await page.waitForTimeout(late);
@@ -73,7 +73,9 @@ test("edits a name from a second click after its details opened, which stay", as
 }) => {
   const name = nameCell(page, "Report Builder");
 
-  await clickTwice(page, name, late);
+  await clickTwice(page, name, () =>
+    expect(detailsOf(page, "Report Builder")).toBeVisible(),
+  );
 
   await expect(editor(page)).toBeFocused();
   await expect(detailsOf(page, "Report Builder")).toBeVisible();
@@ -98,7 +100,7 @@ test("opens a note to read from one click, and to write at its end from two, tho
   await expect(note(page)).toHaveCount(0);
 
   // When it's clicked twice, Then what is typed goes after its last words
-  await clickTwice(page, cell, 100);
+  await clickTwice(page, cell);
   await expect(writing).toBeFocused();
   await page.keyboard.type(" Fictional end");
   await expect(writing).toHaveText(/ Fictional end$/u);
@@ -125,12 +127,14 @@ test("asks once before unsaved writing is left, and a late second click answers 
   await writing.fill("Fictional words");
 
   // When another feature's name is clicked twice, the second once the question is open
-  await clickTwice(page, nameCell(page, "Scheduler API"), late);
-
-  // Then the question waits for an answer, and what was written is kept
   const question = page.getByRole("dialog", {
     name: "Discard changes to the note?",
   });
+  await clickTwice(page, nameCell(page, "Scheduler API"), () =>
+    expect(question).toBeVisible(),
+  );
+
+  // Then the question waits for an answer, and what was written is kept
   await question.getByRole("button", { name: "Keep writing" }).click();
   await expect(writing).toHaveText("Fictional words");
 

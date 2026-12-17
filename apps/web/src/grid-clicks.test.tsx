@@ -5,7 +5,7 @@
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { secondClickWait } from "./grid-clicks.ts";
+import { secondClickWait } from "./second-click.ts";
 import {
   actions,
   gadget,
@@ -133,7 +133,7 @@ describe("a click on a name", () => {
   });
 
   it.each([
-    ["key", new KeyboardEvent("keydown", { bubbles: true, key: "Shift" })],
+    ["key", new KeyboardEvent("keydown", { bubbles: true, key: "ArrowDown" })],
     ["right-click", new MouseEvent("contextmenu", { bubbles: true })],
   ])("shows nothing when a %s comes first", (_, event) => {
     const showDetails = withDetails();
@@ -143,6 +143,16 @@ describe("a click on a name", () => {
     pass(secondClickWait);
 
     expect(showDetails).not.toHaveBeenCalled();
+  });
+
+  it("shows the details though Shift is pressed meanwhile", () => {
+    const showDetails = withDetails();
+
+    click(cell());
+    fireEvent.keyDown(cell(), { key: "Shift" });
+    pass(secondClickWait);
+
+    expect(showDetails).toHaveBeenCalledOnce();
   });
 
   it("edits nothing on a second once its row has gone", () => {
