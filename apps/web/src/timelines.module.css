@@ -17,10 +17,9 @@
   min-height: 12rem;
 }
 
-/* The zooms stay on the title's line, so nothing under it moves as a panel beside it opens. Where
-   they don't fit, they scroll sideways, the scroll bar hanging in the gap under the line. Its room is
-   always there, whatever height the browser gives its bar: a small control's line and padding, then
-   the bar. */
+/* Scrolled rather than wrapped, so nothing under the zooms moves as a panel beside them opens. The
+   height is a small control's and the scroll bar's, stated since browsers differ in the room they
+   give the bar. */
 .timelineSteps {
   flex: none;
 }
@@ -465,9 +464,8 @@
 
 /* Only a rail whose names don't fit scrolls, so part of a pixel too many draws no scroll bar. Its
    height is stated, since Safari doesn't make the row taller for a bar that appears on a resize. The
-   bar hangs in the gap under the row, so its coming moves nothing, and the strip's outline goes round
-   the periods alone, clear of it: the lines over and under are the periods' own, and those at its
-   ends are drawn no taller than them. */
+   bar hangs in the gap under the row, so its coming moves nothing, and the outline is drawn by the
+   periods and the background, since a border would go round the bar too. */
 .strip[data-scrolls] {
   --strip-line: var(--mantine-color-default-border);
 
@@ -495,8 +493,7 @@
   --strip-height: calc(1.875rem * var(--mantine-scale));
 }
 
-/* A view's own buttons are taller, so the rest of the row starts lower, on their middle line. Where
-   the row is too narrow, the first one's words are cut short, and every other control stays whole. */
+/* A view's own buttons are taller, so the rest of the row starts lower, on their middle line. */
 .stripLead {
   flex: 0 1 auto;
   min-width: 0;

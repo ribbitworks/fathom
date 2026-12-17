@@ -115,7 +115,7 @@ Every view with time across it (the Releases timeline, the Plan and the project 
     - The page's switch is `useTimelineSwitch` and `TableModeSwitch` in `apps/web/src/timeline-switch.tsx`, its mode in the address `modeProps` in `apps/web/src/table-view.ts`.
   - **Example:** On Features, Timeline beside the heading, then Add all.
 - **The strip:** One strip sits above every timeline, the Features Board and the month grids. It shows the whole range as quarters, or as cycles on the board when it shows a schedule's, each as wide as its share. ‹ comes before the strip; › and Today come after it.
-  - **When narrow:** The Board's Columns button comes first, and its words are cut short where the row is too narrow. Every other control stays whole.
+  - **When narrow:** The strip gives up its width first, then the words on the Board's Columns button are cut short, with the whole of them in a tip. Every other button stays whole.
   - Periods in view are tinted, the chosen one is filled with the accent colour, and the current one is underlined in today's red.
   - **A rail when narrow:** A period is never narrower than its name. When the names don't all fit, the strip scrolls sideways, with the [shared scroll bar](tables.md#tables).
     - **The bar:** shows only then, in the gap under the periods, so its coming moves nothing, with ‹, › and Today level with the periods whether it shows or not.

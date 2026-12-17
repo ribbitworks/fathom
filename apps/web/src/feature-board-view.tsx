@@ -10,7 +10,7 @@ import {
   type ReleaseStream,
   type CardPart,
 } from "@fathom/shared";
-import { Group, Paper, Text } from "@mantine/core";
+import { Group, Paper, Text, Tooltip } from "@mantine/core";
 import { useElementSize } from "@mantine/hooks";
 import { type KeyboardEvent, useState } from "react";
 import { AppMenu, DropButton, MenuChoices, MenuToggle } from "./app-menu.tsx";
@@ -26,6 +26,7 @@ import {
   wholeColumnWidth,
 } from "./feature-board.ts";
 import { ColouredName } from "./colour-swatch.tsx";
+import { useCutTip } from "./cut-tip.ts";
 import { cardId, FeatureCard, LiveCard } from "./feature-card.tsx";
 import classes from "./feature-board-view.module.css";
 import { tablePageClasses } from "./page-styles.ts";
@@ -223,6 +224,7 @@ export function FeatureBoard({
     onPlace({ ...place, from: startsOn });
   };
   const { previous, next } = strip;
+  const { words: cutWords, shown: tipShown, target: tipTarget } = useCutTip();
   const offered = offeredStreams(shownStreams, retired, stream ?? schedule).map(
     ({ id, name }) => {
       const own = streams.find((one) => one.id === id);
@@ -236,20 +238,24 @@ export function FeatureBoard({
       };
     },
   );
+  const columnsWords = `${boardMenuWords.columns}: ${
+    stream !== undefined
+      ? cyclesOf(stream.name)
+      : schedule !== undefined
+        ? monthsOf(schedule.name)
+        : boardMenuWords.months
+  }`;
   const menus = (
     <>
       <AppMenu position="bottom-start">
         <AppMenu.Target>
-          <DropButton>
-            <Text span inherit truncate>
-              {boardMenuWords.columns}:{" "}
-              {stream !== undefined
-                ? cyclesOf(stream.name)
-                : schedule !== undefined
-                  ? monthsOf(schedule.name)
-                  : boardMenuWords.months}
-            </Text>
-          </DropButton>
+          <Tooltip label={columnsWords} opened={tipShown}>
+            <DropButton {...tipTarget}>
+              <Text span inherit truncate ref={cutWords}>
+                {columnsWords}
+              </Text>
+            </DropButton>
+          </Tooltip>
         </AppMenu.Target>
         <AppMenu.Dropdown>
           <MenuChoices
