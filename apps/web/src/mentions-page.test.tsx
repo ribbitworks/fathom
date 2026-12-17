@@ -171,7 +171,7 @@ describe("the Mentions page", () => {
       within(await screen.findByRole("menu"))
         .getAllByRole("menuitem")
         .map(({ textContent }) => textContent),
-    ).toEqual(["Show message"]);
+    ).toEqual(["Show messageCtrl+Enter"]);
   });
 
   it("offers no Export, since it would export messages' words", async () => {

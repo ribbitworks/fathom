@@ -25,7 +25,7 @@ import {
   serverAnswers,
   confirmDiscard,
 } from "./test-support.tsx";
-import { turnedOffItem } from "./test-menus.tsx";
+import { turnedOffItem, detailsItem } from "./test-menus.tsx";
 import {
   setUpEachTest,
   changeSetId,
@@ -478,7 +478,7 @@ describe("a cycle's drafts", () => {
     });
     expect(await rowMenuTexts("Fictional Majors: 27.4")).toEqual([
       "Fictional Majors: 27.4",
-      "Show details",
+      detailsItem,
     ]);
   });
 

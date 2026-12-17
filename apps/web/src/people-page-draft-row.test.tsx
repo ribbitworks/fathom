@@ -25,6 +25,7 @@ import {
   openPeople,
   draftOf,
 } from "./test-people-page.tsx";
+import { detailsItem } from "./test-menus.tsx";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -115,7 +116,7 @@ describe("a person's draft from their details and their row", () => {
     // When Submit for approval… is chosen in their row's menu
     await userEvent.click(rowActions("Avery Fictional"));
     expect(itemsIn(await screen.findByRole("menu"))).toEqual([
-      "Show details",
+      detailsItem,
       "Copy link",
       "Add to timeline",
       "Submit for approval…",

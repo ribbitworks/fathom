@@ -193,7 +193,7 @@ export const rowMenu = async (name: string) => {
   return screen.findByRole("menu");
 };
 
-export const chooseFrom = async (menu: HTMLElement, name: string) => {
+export const chooseFrom = async (menu: HTMLElement, name: string | RegExp) => {
   await userEvent.click(within(menu).getByRole("menuitem", { name }));
 };
 

@@ -13,9 +13,11 @@ import type { Typing } from "@fathom/shared";
 import { type EditorProps, startingText } from "./cell-kinds.tsx";
 import type { Finish } from "./choice-picker.tsx";
 import { composingWord } from "./composing.ts";
+import { focusOnOpening } from "./details-focus.ts";
 import { caretToEnd } from "./editor-focus.ts";
 import { focusSoon, wholeInView } from "./focus.ts";
 import { focusRecordCell } from "./grid-row.tsx";
+import { isPending } from "./grid-drafts.ts";
 import { emptyValue, kindOf, readOnlyInCell } from "./grid-columns.tsx";
 import type { Cell, Row } from "./grid-places.ts";
 import { cellEditorClasses, pageClasses } from "./page-styles.ts";
@@ -30,6 +32,9 @@ const savingKeys = new Set(["Enter", "Tab"]);
 export function gridEditing<Rec extends GridRecord, Change, Request>(
   grid: Pick<
     MenuGrid<Rec, Change, Request>,
+    | "table"
+    | "selected"
+    | "closeSelected"
     | "ticks"
     | "columns"
     | "locked"
@@ -48,6 +53,7 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
     | "rowKey"
     | "cellId"
     | "at"
+    | "inPanel"
     | "writingInPanel"
     | "setActive"
     | "setEditing"
@@ -65,6 +71,9 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
   >,
 ) {
   const {
+    table,
+    selected,
+    closeSelected,
     ticks,
     columns,
     locked,
@@ -83,6 +92,7 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
     rowKey,
     cellId,
     at,
+    inPanel: panelOpened,
     writingInPanel,
     setActive,
     setEditing,
@@ -108,6 +118,15 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
       (row.record !== undefined &&
         column.readOnlyIn?.(row.record) !== undefined)
     );
+  };
+
+  // Whether two clicks, Enter or typing change a cell's value, or open what changes it.
+  const editable = (cell: Cell) => {
+    const { row, column } = at(cell);
+    const own = column.opens ?? column.edits;
+    return own === undefined
+      ? !readOnlyAt(cell)
+      : row.record !== undefined && own.offered(row.record);
   };
 
   const opensEditor = (cell: Cell) => {
@@ -137,9 +156,19 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
 
   // Starts editing a cell, or, for a kind edited in one step, such as a checkbox, saves the value
   // editing gives, unless what started it was typing.
-  const startEdit = (cell: Cell, typedFirst?: string) => {
+  const startEdit = (
+    cell: Cell,
+    typedFirst?: string,
+    // The click that started it: one shows a value kept in the side panel and leaves focus in the
+    // cell, and two make it ready to write.
+    clicks?: "one" | "two",
+  ) => {
+    const writes = clicks === "two";
     // A cell already being edited keeps what is typed, such as when its editor is double-clicked.
-    if (editing?.row === cell.row && editing.column === cell.column) return;
+    if (editing?.row === cell.row && editing.column === cell.column) {
+      if (writes) setPanelOpen((open) => open && { ...open, writes });
+      return;
+    }
     const { row, column } = at(cell);
     // A cell that opens a form beside the table opens it, from Enter, F2, its pencil or a
     // double click, never from typing, which the keys' handling keeps from here.
@@ -167,7 +196,7 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
     setEditing(cell);
     setPanelOpen(
       opensPanel === true
-        ? { row, column, readOnly: readOnlyAt(cell) }
+        ? { row, column, readOnly: readOnlyAt(cell), writes }
         : undefined,
     );
     setMenuFor(undefined);
@@ -183,7 +212,9 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
     typed.current = starting;
     // The editor takes focus without scrolling, so its cell is brought wholly into view here.
     wholeInView(document.getElementById(cellId(cell.row, cell.column)));
-    focusSoon(`${cellId(cell.row, cell.column)}-editor`);
+    if (clicks !== "one") {
+      focusSoon(`${cellId(cell.row, cell.column)}-editor`);
+    }
   };
 
   const stopEdit = (then: Cell) => {
@@ -332,6 +363,28 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
     if (opensMenu(event)) {
       event.preventDefault();
       if (hasRowMenu(row)) setMenuFor({ key: rowKey(row), place: "end" });
+      return;
+    }
+    // A record's details open from its name, with focus on their title.
+    if (
+      event.key === "Enter" &&
+      (event.metaKey || event.ctrlKey) &&
+      !event.altKey &&
+      column.key === table.nameColumn &&
+      table.showDetails !== undefined &&
+      row.record !== undefined &&
+      !isPending(row.record)
+    ) {
+      event.preventDefault();
+      focusOnOpening(row.record.id);
+      table.showDetails(row.record);
+      return;
+    }
+    // A click leaves focus in the cell as it opens a note or details, so Esc here closes them too.
+    if (event.key === "Escape" && plain) {
+      if (panelOpened !== undefined) {
+        if (!writingInPanel) stopEdit(cell);
+      } else if (selected !== undefined) closeSelected?.(selected);
       return;
     }
     if (!plain) return;
@@ -556,6 +609,7 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
   };
   return {
     startEdit,
+    editable,
     onCellKey,
     problemIn,
     editor,

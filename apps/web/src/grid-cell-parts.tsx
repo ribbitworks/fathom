@@ -53,6 +53,16 @@ export function SelectableCell({
   );
 }
 
+// How a name a click opens the details from says so, and whether they are open.
+export const detailsCell = (names: boolean, open: boolean) =>
+  names
+    ? {
+        "data-names-details": "",
+        "aria-expanded": open,
+        "aria-keyshortcuts": "Meta+Enter Control+Enter",
+      }
+    : {};
+
 // What the mark of a new row being filled in says, until its record is added: that it is new, and
 // what is wrong with it so far, or otherwise the required columns still empty.
 export function newRowWords(

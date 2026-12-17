@@ -448,6 +448,18 @@ tr:is(.draftRow, .recordLiveRow) > td:is(.draftColumn, .liveColumn) {
   font-weight: inherit;
 }
 
+/* A name a click opens the record's details from, wherever in its cell the click is. */
+@media (hover: hover) {
+  td[data-names-details] {
+    cursor: pointer;
+  }
+
+  td[data-names-details]:hover .openingName {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
 /* A list or choice a draft removes is struck through, as a removed person is. */
 .removedRow [role="cell"],
 .removedRow [role="gridcell"] {

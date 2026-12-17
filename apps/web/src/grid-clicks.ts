@@ -1,0 +1,221 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// What one click and two do in the shared table's cells: one selects and shows what is there, such as
+// a record's details from its name, and two edit it.
+
+import {
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent,
+  useEffect,
+  useState,
+} from "react";
+import { showOnOpening } from "./details-focus.ts";
+import { isEmpty, kindOf } from "./grid-columns.tsx";
+import { isPending } from "./grid-drafts.ts";
+import type { EditingGrid } from "./grid-editing.tsx";
+import type { Cell } from "./grid-places.ts";
+import type { GridRecord } from "./record-table.ts";
+import { useSteady } from "./steady.ts";
+
+// How long a click on a name waits for a second one before it opens the details, in milliseconds.
+export const secondClickWait = 250;
+
+// What a part of a cell opens, such as a feature named in a month, by the click on it, which the cell
+// then times as it does a click on a name.
+const opensPart = new WeakMap<Event, () => void>();
+
+export const opensFromCell = (event: ReactMouseEvent, open: () => void) => {
+  opensPart.set(event.nativeEvent, open);
+};
+
+// Whether a question is open over the page, as a narrow screen's side panel is not.
+const asking = () =>
+  document.querySelector(
+    '[role="dialog"][aria-modal="true"]:not([data-side-panel])',
+  ) !== null;
+
+const listen = { capture: true } as const;
+const movesOn = ["keydown", "contextmenu"] as const;
+
+interface Clicked {
+  // What the first click does, and how long after it, if anything.
+  once?: (() => void) | undefined;
+  after: number;
+  twice: () => void;
+}
+
+// The click a second may follow. The second is told by the browser's own count of clicks in one place,
+// within the system's time for a double click, and is caught before anything under it hears it, since
+// what the first opened may have slid over the cell.
+export function clicksInTurn() {
+  let first:
+    { timer: ReturnType<typeof setTimeout>; twice: () => void } | undefined;
+  let touch = false;
+  const forget = () => {
+    clearTimeout(first?.timer);
+    first = undefined;
+    document.removeEventListener("click", next, listen);
+    for (const kind of movesOn) {
+      document.removeEventListener(kind, forget, listen);
+    }
+  };
+  const next = (event: MouseEvent) => {
+    const twice = first?.twice;
+    forget();
+    if (event.detail < 2) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (!asking()) twice?.();
+  };
+  return {
+    forget,
+    pressed: ({ pointerType }: PointerEvent) => {
+      touch = pointerType === "touch";
+    },
+    byTouch: () => touch,
+    clicked: ({ once, after, twice }: Clicked) => {
+      forget();
+      if (after === 0) once?.();
+      first = {
+        timer: setTimeout(() => {
+          if (after > 0) once?.();
+        }, after),
+        twice,
+      };
+      document.addEventListener("click", next, listen);
+      for (const kind of movesOn) {
+        document.addEventListener(kind, forget, listen);
+      }
+    },
+  };
+}
+
+// The clicks on the table's cells. A click on a name, or on a part that opens, such as a feature in a
+// month, waits for a second one where the cell can be edited, unless it is a tap, which edits no
+// name; a note and files show at once.
+export function useCellClicks<Rec extends GridRecord, Change, Request>(
+  grid: Pick<
+    EditingGrid<Rec, Change, Request>,
+    | "table"
+    | "selected"
+    | "rows"
+    | "columns"
+    | "rowKey"
+    | "at"
+    | "shownAt"
+    | "startEdit"
+    | "editable"
+  >,
+) {
+  const { table, selected, rows, columns, rowKey, at, shownAt } = grid;
+  const { startEdit, editable } = grid;
+  const [turns] = useState(clicksInTurn);
+  useEffect(() => turns.forget, [turns]);
+
+  // Whether a cell is the name of a record with details to show.
+  const namesDetails = (cell: Cell) => {
+    const { row, column } = at(cell);
+    return (
+      table.showDetails !== undefined &&
+      column.key === table.nameColumn &&
+      kindOf(column).toggled === undefined &&
+      row.record !== undefined &&
+      !isPending(row.record)
+    );
+  };
+
+  // What one click shows, and whether it waits for a second.
+  const showing = (cell: Cell, event: ReactMouseEvent) => {
+    const { row, column } = at(cell);
+    const { record } = row;
+    if (record === undefined) return undefined;
+    const part = opensPart.get(event.nativeEvent);
+    if (part !== undefined) return { once: part, waits: true };
+    if (namesDetails(cell)) {
+      return {
+        once: () => {
+          if (record.id === selected) return;
+          if (!turns.byTouch()) showOnOpening(record.id);
+          table.showDetails?.(record);
+        },
+        waits: true,
+      };
+    }
+    if (isEmpty(shownAt(row, column))) return undefined;
+    const { shows } = column;
+    if (shows !== undefined) {
+      return {
+        once: () => {
+          shows(record);
+        },
+        waits: false,
+      };
+    }
+    return kindOf(column).inPanel === true
+      ? {
+          once: () => {
+            startEdit(cell, undefined, "one");
+          },
+          waits: false,
+        }
+      : undefined;
+  };
+
+  // By the cell's keys, as what the first click opened may have drawn the rows again.
+  const editAt = useSteady((key: string, columnKey: string) => {
+    const row = rows.findIndex((each) => rowKey(each) === key);
+    const column = columns.findIndex((each) => each.key === columnKey);
+    if (row !== -1 && column !== -1) {
+      startEdit({ row, column }, undefined, "two");
+    }
+  });
+
+  const onCellClick = (event: ReactMouseEvent, cell: Cell) => {
+    const { row, column } = at(cell);
+    if (kindOf(column).toggled !== undefined) {
+      startEdit(cell);
+      return;
+    }
+    const target = event.target as Element;
+    const shown = showing(cell, event);
+    // A control in the cell, such as a row's tick box or a link, keeps its own click, as does a menu
+    // drawn elsewhere.
+    if (
+      shown === undefined ||
+      !event.currentTarget.contains(target) ||
+      (!opensPart.has(event.nativeEvent) &&
+        target.closest("a, button, input, label") !== null)
+    ) {
+      return;
+    }
+    const tapsName = turns.byTouch() && shown.waits;
+    turns.clicked({
+      once: shown.once,
+      after:
+        shown.waits && !turns.byTouch() && editable(cell) ? secondClickWait : 0,
+      twice: () => {
+        if (!tapsName) editAt(rowKey(row), column.key);
+      },
+    });
+  };
+
+  const onCellDoubleClick = (cell: Cell) => {
+    if (kindOf(at(cell).column).toggled !== undefined) return;
+    if (turns.byTouch() && namesDetails(cell)) return;
+    startEdit(cell);
+  };
+
+  return {
+    onCellClick,
+    onCellDoubleClick,
+    namesDetails,
+    clickHandlers: { onPointerDown: turns.pressed },
+  };
+}
+
+export type ClickingGrid<Rec extends GridRecord, Change, Request> = EditingGrid<
+  Rec,
+  Change,
+  Request
+> &
+  ReturnType<typeof useCellClicks<Rec, Change, Request>>;

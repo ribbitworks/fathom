@@ -103,7 +103,7 @@ describe("built-in lists and lists with meanings", () => {
     );
     const menu = await rowMenu("Hiring states");
     expect(
-      within(menu).getByRole("menuitem", { name: "Show details" }),
+      within(menu).getByRole("menuitem", { name: /^Show details/ }),
     ).toBeTruthy();
     expect(
       within(menu).queryByRole("menuitem", { name: startsWith("Retire") }),

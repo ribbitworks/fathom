@@ -20,3 +20,6 @@ export function turnedOffItem(
   expect(item.hasAttribute("data-disabled")).toBe(false);
   return item;
 }
+
+// A row's Show details as its menu reads, with the shortcut beside it.
+export const detailsItem = "Show detailsCtrl+Enter";

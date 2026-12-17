@@ -25,6 +25,7 @@ import {
   draftOf,
   header,
 } from "./test-people-page.tsx";
+import { detailsItem } from "./test-menus.tsx";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -178,7 +179,7 @@ describe("drafts", () => {
         ({ textContent }) => textContent,
       ),
     ).toEqual([
-      "Show details",
+      detailsItem,
       "Copy link",
       "Add to timeline",
       "Resubmit",
@@ -245,7 +246,7 @@ describe("drafts", () => {
     expect(await screen.findByText("Reason: Fictional reason")).toBeDefined();
     expect(
       screen.queryAllByRole("menuitem").map(({ textContent }) => textContent),
-    ).toEqual(["Show details", "Copy link", "Add to timeline"]);
+    ).toEqual([detailsItem, "Copy link", "Add to timeline"]);
     await userEvent.keyboard("{Escape}");
     await waitFor(() => {
       expect(screen.queryByRole("menu")).toBeNull();
@@ -256,7 +257,7 @@ describe("drafts", () => {
         ({ textContent }) => textContent,
       ),
     ).toEqual([
-      "Show details",
+      detailsItem,
       "Copy link",
       "Add to timeline",
       "Approve draft…",
@@ -481,12 +482,7 @@ describe("drafts", () => {
       (await screen.findAllByRole("menuitem")).map(
         ({ textContent }) => textContent,
       ),
-    ).toEqual([
-      "Show details",
-      "Copy link",
-      "Add to timeline",
-      "Discard draft…",
-    ]);
+    ).toEqual([detailsItem, "Copy link", "Add to timeline", "Discard draft…"]);
     await userEvent.click(
       screen.getByRole("menuitem", { name: "Discard draft…" }),
     );

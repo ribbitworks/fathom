@@ -23,6 +23,7 @@ import {
   renderApp,
   serverAnswers,
 } from "./test-support.tsx";
+import { detailsItem } from "./test-menus.tsx";
 
 const itemNames = (menu: HTMLElement) =>
   within(menu)
@@ -47,7 +48,7 @@ describe("an account's row menu", () => {
   it("offers Edit…, Reset password… and Deactivate… after its details and link", async () => {
     managing();
     expect(itemNames(await rowMenu("Fictional Planner"))).toEqual([
-      "Show details",
+      detailsItem,
       "Copy link",
       "Edit…",
       "Reset password…",
@@ -59,7 +60,7 @@ describe("an account's row menu", () => {
   it("offers no Reset password… on one's own account, which needs the current one", async () => {
     managing();
     expect(itemNames(await rowMenu(own.name))).toEqual([
-      "Show details",
+      detailsItem,
       "Copy link",
       "Edit…",
       "Deactivate…",
@@ -85,7 +86,7 @@ describe("an account's row menu", () => {
     });
     renderApp("/accounts");
     expect(itemNames(await rowMenu("Fictional Planner"))).toEqual([
-      "Show details",
+      detailsItem,
       "Copy link",
       "Add to timeline",
     ]);

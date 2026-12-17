@@ -40,6 +40,8 @@ export function useGridState<Rec extends GridRecord, Change>() {
     row: Row<Rec>;
     column: Column<Rec, Change>;
     readOnly: boolean;
+    // Whether it opens ready to write, rather than to read first.
+    writes: boolean;
   }>();
   // Whether something is being changed in the side panel, rather than only read there.
   const [panelWriting, setPanelWriting] = useState(false);

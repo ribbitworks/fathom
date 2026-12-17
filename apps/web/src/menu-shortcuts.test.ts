@@ -8,6 +8,7 @@ import { shortcutsFor } from "./menu-shortcuts.ts";
 describe("shortcuts shown in menus", () => {
   it("name the keys as Macs do on a Mac", () => {
     expect(shortcutsFor("Mozilla/5.0 (Macintosh; Intel Mac OS X)")).toEqual({
+      details: "⌘↵",
       edit: "↵",
       up: "⌥↑",
       down: "⌥↓",
@@ -22,6 +23,7 @@ describe("shortcuts shown in menus", () => {
 
   it("name the keys in words elsewhere", () => {
     expect(shortcutsFor("Mozilla/5.0 (Windows NT 10.0)")).toEqual({
+      details: "Ctrl+Enter",
       edit: "Enter",
       up: "Alt+↑",
       down: "Alt+↓",

@@ -20,6 +20,7 @@ import {
   gadget,
   gadgetTable,
 } from "./test-gadgets.tsx";
+import { detailsItem } from "./test-menus.tsx";
 
 const changed = {
   ...waiting,
@@ -118,7 +119,7 @@ describe("a details panel's menu", () => {
 
     // Then the panel's are the row's, Show details left out
     expect([inRow, inPanel]).toEqual([
-      ["Show details", "Copy link", "Discard draft…", "Remove gadget"],
+      [detailsItem, "Copy link", "Discard draft…", "Remove gadget"],
       ["Copy link", "Discard draft…", "Remove gadget"],
     ]);
   });

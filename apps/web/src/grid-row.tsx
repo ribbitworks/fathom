@@ -14,7 +14,6 @@ import {
   centred,
   columnsOn,
   isEmpty,
-  kindOf,
   offered,
   onRow,
   readOnlyInCell,
@@ -49,6 +48,7 @@ import { besideLive, DraftedItem, FilledIn } from "./status-mark.tsx";
 import { HeldKey } from "./held-context.tsx";
 import { tintsBeside, takesBackAdding } from "./draft-marks.ts";
 import {
+  detailsCell,
   EmptyCell,
   FirstValue,
   markedCellClass,
@@ -174,7 +174,9 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     | "rowMoreButton"
     | "nameCellControls"
     | "onRowContextMenu"
-    | "startEdit"
+    | "onCellClick"
+    | "onCellDoubleClick"
+    | "namesDetails"
     | "onCellKey"
     | "problemIn"
     | "editor"
@@ -237,7 +239,9 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     rowMoreButton,
     nameCellControls,
     onRowContextMenu,
-    startEdit,
+    onCellClick,
+    onCellDoubleClick,
+    namesDetails,
     onCellKey,
     problemIn,
     editor,
@@ -468,6 +472,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
               row.record && !editingHere && column.facts?.(row.record);
             const namedMark =
               column.key === table.nameColumn ? mark : undefined;
+            const namedHere = !editingHere && namesDetails(cell);
             const frozenAt = frozenCell(columnIndex);
             const value = shownAt(row, column);
             const live =
@@ -568,16 +573,12 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                     setActive(cell);
                   }
                 }}
-                onClick={() => {
-                  const kind = kindOf(column);
-                  if (kind.toggled !== undefined || kind.inPanel === true) {
-                    startEdit(cell);
-                  }
+                {...detailsCell(namedHere, isSelected)}
+                onClick={(event) => {
+                  if (!editingHere) onCellClick(event, cell);
                 }}
                 onDoubleClick={() => {
-                  if (kindOf(column).toggled === undefined) {
-                    startEdit(cell);
-                  }
+                  onCellDoubleClick(cell);
                 }}
               >
                 <FirstValue
@@ -643,6 +644,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                         liveValue={(shownDraft) => liveOf(shownDraft, column)}
                         warning={warning}
                         standIn={standIn}
+                        names={namedHere}
                         // The empty row's cells stay blank, so an unticked box isn't taken for a
                         // record's No.
                         shownValue={

@@ -31,6 +31,7 @@ import {
   summaryLines,
   teamMemberRole,
 } from "./test-roles-page.tsx";
+import { detailsItem } from "./test-menus.tsx";
 
 setUpEachTest();
 
@@ -130,7 +131,7 @@ describe("a role's menu, for those who may edit roles", () => {
     });
     renderApp("/roles");
     expect(itemNames(await roleMenu("Fictional Auditors"))).toEqual([
-      "Show details",
+      detailsItem,
       "Copy link",
       "Edit…",
       "Copy…",
@@ -229,7 +230,7 @@ describe("a role's menu, for those who may only see roles", () => {
     });
     renderApp("/roles");
     expect(itemNames(await roleMenu("Team Member"))).toEqual([
-      "Show details",
+      detailsItem,
       "Copy link",
       "View…",
     ]);

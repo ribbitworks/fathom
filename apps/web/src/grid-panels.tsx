@@ -237,7 +237,7 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
 
   const cellPanel = ((): SidePanel[] => {
     if (inPanel === undefined) return [];
-    const { column, readOnly } = inPanel;
+    const { column, readOnly, writes } = inPanel;
     // A kind edited in the side panel has an editor.
     const Editor = kindOf(column).Editor as (props: EditorProps) => ReactNode;
     // The record as it is now while its row is shown, or as it was when the panel opened.
@@ -268,6 +268,7 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
             invalid={refused !== undefined}
             problem={refused}
             readOnly={readOnly}
+            writes={writes}
             onWriting={setPanelWriting}
             onDone={(edited) => {
               // A refused value keeps the panel open, with what was written and why.

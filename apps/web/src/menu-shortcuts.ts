@@ -6,6 +6,7 @@
 export function shortcutsFor(userAgent: string) {
   const mac = /Mac|iPhone|iPad/.test(userAgent);
   return {
+    details: mac ? "⌘↵" : "Ctrl+Enter",
     edit: mac ? "↵" : "Enter",
     up: mac ? "⌥↑" : "Alt+↑",
     down: mac ? "⌥↓" : "Alt+↓",
