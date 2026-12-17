@@ -166,6 +166,22 @@ describe("a row's lane", () => {
     );
   });
 
+  it("lifts a name that would touch the one before", () => {
+    showDates([
+      {
+        ...avery,
+        spots: [
+          day("a", "Signed", "2027-03-01"),
+          day("b", "Started", "2027-03-03"),
+        ],
+      },
+    ]);
+    const top = (name: string) =>
+      within(lane("Avery Fictional")).getByText(name).style.top;
+    expect(top("Started")).toContain("calc(0 ");
+    expect(top("Signed")).toContain("calc(1 ");
+  });
+
   it("stacks two names on one day, and leaves a third to the diamond's tip", () => {
     showDates([
       {

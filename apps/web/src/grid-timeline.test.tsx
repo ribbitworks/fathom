@@ -10,15 +10,16 @@ import { Notifications, notifications } from "@mantine/notifications";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { useState } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { RecordGrid } from "./record-grid.tsx";
 import type { RecordTable } from "./record-table.ts";
 import { type View, emptyView } from "./table-view.ts";
-import { rowActions, testTheme } from "./test-support.tsx";
+import { recordDraft, rowActions, testTheme } from "./test-support.tsx";
 import {
   type Gadget,
   type GadgetChange,
   actions,
+  colour,
   gadget,
   gadgetTable,
   nameThen,
@@ -121,6 +122,40 @@ const menuItems = async () =>
   within(await screen.findByRole("menu"))
     .getAllByRole("menuitem")
     .map((item) => item.textContent);
+
+describe("a column a draft adds", () => {
+  it("shows its days with no Live lane, since a row's other marks stay where they are", () => {
+    render(
+      <MantineProvider theme={testTheme}>
+        <RecordGrid
+          records={[gadget("a", { days: { due: "2027-05-01" } })]}
+          table={gadgetTable()}
+          fields={[
+            {
+              ...colour,
+              id: "due",
+              name: "Due",
+              type: "date",
+              listId: null,
+              draft: recordDraft({ action: "created" }),
+            },
+          ]}
+          order={[]}
+          lists={[]}
+          canEdit
+          canEditColumns={false}
+          view={{ ...emptyView, onTimeline: ["a.0"] }}
+          onView={vi.fn()}
+          actions={actions()}
+          timeline={{ shows: true, onOffered: vi.fn() }}
+        />
+      </MantineProvider>,
+    );
+    const lane = screen.getByRole("list", { name: "Gadget a" });
+    expect(within(lane).getByText("Due, May 1, 2027")).toBeDefined();
+    expect(screen.queryByRole("list", { name: /as it is live$/u })).toBeNull();
+  });
+});
 
 describe("whether a table offers its timeline", () => {
   it("does while it shows a Date column, so its page offers the switch", () => {
