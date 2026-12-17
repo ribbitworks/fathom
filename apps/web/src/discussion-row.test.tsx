@@ -11,7 +11,8 @@ import {
   within,
 } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { followPresses } from "./cell-press.ts";
 import { bodyOf, renderApp } from "./test-support.tsx";
 import {
   counted,
@@ -35,7 +36,22 @@ import { customerId, openPage, plan } from "./test-projects-page.tsx";
 
 setUpEachTest();
 
+let stop: () => void;
+beforeEach(() => {
+  stop = followPresses();
+});
+afterEach(() => {
+  stop();
+});
+
 const rowValue = () => openButton().closest("dd")?.textContent;
+
+// A press let go so many pixels across, and the click it ends in.
+const press = (element: HTMLElement, across: number) => {
+  fireEvent.mouseDown(element, { detail: 1 });
+  fireEvent.mouseUp(element, { detail: 1, clientX: across });
+  fireEvent.click(element, { detail: 1 });
+};
 
 const discardQuestion = () =>
   screen.findByRole("dialog", { name: "Discard the message?" });
@@ -98,11 +114,11 @@ describe("the Discussion row", () => {
     await within(value).findByText("2 messages", { exact: false });
 
     document.getSelection()?.selectAllChildren(value);
-    fireEvent.click(value);
+    press(value, 40);
     expect(screen.queryByRole("region", { name: "Discussion" })).toBeNull();
 
-    document.getSelection()?.removeAllRanges();
-    fireEvent.click(value);
+    // The words stay selected as they are clicked, the pointer keeping still.
+    press(value, 0);
     expect(
       await screen.findByRole("region", { name: "Discussion" }),
     ).toBeDefined();
