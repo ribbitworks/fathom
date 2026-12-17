@@ -440,19 +440,26 @@
   border-radius: var(--mantine-radius-sm);
 }
 
-/* Only a rail whose names don't fit scrolls, so part of a pixel too many draws no scroll bar. The bar
-   hangs under the row's middle line, which stays the periods', and the row makes room for it. */
+/* Only a rail whose names don't fit scrolls, so part of a pixel too many draws no scroll bar. Its
+   height is stated, since Safari doesn't make the row taller for a bar that appears on a resize. */
 .strip[data-scrolls] {
-  margin-bottom: calc(-1 * var(--fathom-scrollbar-size));
+  height: calc(var(--strip-height) + var(--fathom-scrollbar-size));
   overflow-x: auto;
 }
 
+/* The row lines up by its top, every control as tall as the periods, so the bar under them moves
+   none. */
 .stripRow {
-  margin-bottom: var(--mantine-spacing-xs);
+  --strip-height: calc(1.875rem * var(--mantine-scale));
 }
 
-.stripRow:has(> .strip[data-scrolls]) {
-  margin-bottom: calc(var(--mantine-spacing-xs) + var(--fathom-scrollbar-size));
+/* A view's own buttons are taller, so the rest of the row starts lower, on their middle line. */
+.stripLead {
+  flex: none;
+}
+
+.stripLead ~ * {
+  margin-top: calc((2.25rem * var(--mantine-scale) - var(--strip-height)) / 2);
 }
 
 /* The room after the last period that lets the rail end on a whole name. */
@@ -466,7 +473,7 @@
   flex: var(--strip-weight) 1 0;
   scroll-snap-align: start;
   min-width: max-content;
-  height: 28px;
+  height: calc(var(--strip-height) - 2px);
   padding: 0 var(--mantine-spacing-xs);
   overflow: hidden;
   color: var(--mantine-color-dimmed);

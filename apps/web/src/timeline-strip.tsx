@@ -175,8 +175,18 @@ export function TimelineStrip({
       .focus();
   };
   return (
-    <Group gap="xs" wrap="nowrap" className={timelineClasses.stripRow}>
-      {before}
+    <Group
+      gap="xs"
+      align="flex-start"
+      wrap="nowrap"
+      mb="xs"
+      className={timelineClasses.stripRow}
+    >
+      {before !== undefined && (
+        <Group gap="xs" wrap="nowrap" className={timelineClasses.stripLead}>
+          {before}
+        </Group>
+      )}
       <ActionIcon
         variant="default"
         size="input-xs"
