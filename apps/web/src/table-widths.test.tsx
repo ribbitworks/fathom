@@ -539,6 +539,12 @@ describe("sharing the room to spare", () => {
     expect(widths.table).toMatchObject({ "--column-width-1": "90px" });
   });
 
+  it("starts a column a pixel wider than its longest value", () => {
+    expect(tableWidths([placed("count")], true).table).toMatchObject({
+      "--column-width-0": expect.stringContaining(" + 1px + ") as string,
+    });
+  });
+
   it("keeps the table at least as wide as its columns start", () => {
     expect(
       tableWidths([placed("name", { name: true }), placed("count")], true).table
