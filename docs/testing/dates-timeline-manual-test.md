@@ -177,8 +177,10 @@ Proved by automated tests in `apps/web/src/timeline-pages.test.tsx` and `apps/we
 
 - [ ] `6227` Select **Timeline**.
   - **Expected:**
-    - 'Offline Sync' has a row, with one diamond named **Needed by**.
-    - The diamond sits on the last day of the **Needed by** month read in step `1100`.
+    - 'Offline Sync' has a row, with one unbroken line.
+    - Behind the line, a faint grey band named **Start cycle** and one named **Target cycle** follow each other, with a small gap between them.
+    - A diamond named **Release** sits on the day the release ships.
+    - A diamond named **Needed by** sits on the last day of the **Needed by** month read in step `1100`.
     - The timeline reaches today, with today's red line, though the **Needed by** month is later.
     - **Today** shows after the strip.
   - **Notes:**

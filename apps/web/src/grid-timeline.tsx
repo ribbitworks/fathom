@@ -261,9 +261,8 @@ export function useGridTimeline<Rec extends GridRecord, Change, Request>({
             columns,
             table,
             nameOf: (record) => rowName(columns, record, table.nameOf),
-            // A column a draft adds moves none of the marks beside it.
             liveColumn: (column) =>
-              addedByDraft(column.field) ? column : liveColumn(column),
+              addedByDraft(column.field) ? undefined : liveColumn(column),
             liveOf: shown.liveOf,
             draftOf: shown.draftOf,
           })}

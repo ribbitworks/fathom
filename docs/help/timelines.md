@@ -1,6 +1,8 @@
 # A table's timeline
 
-A table with dates, cycles or releases can show the rows you choose on a timeline. A cycle is a stretch of work, such as a quarter, and a release ships on a day. Every table where you can see a **Date** or **Month** column, or one holding a cycle or a release, has a timeline:
+A table with dates, cycles or releases can show the rows you choose on a timeline. A cycle is a stretch of work, such as a quarter, and a release ships on a day.
+
+A table has a timeline while you can see a **Date** or **Month** column, **Start cycle**, **Target cycle**, **Release**, or a **Lookup** column showing one of them:
 
 - **From the start:** **People**, **Features**, **Activities**, the **Projects** and **Milestones** tabs of **Projects**, and **Accounts**.
 - **Once such a column is added:** the **Proposals** and **Customers** tabs of **Projects**, and your private pages.
@@ -20,7 +22,7 @@ The **Releases** timeline is its own, and always shows every schedule. **Drafts*
 - **Shared marks:** columns with the same day or the same cycle share one mark, with their names one above the other.
 - **Hidden columns:** hiding a column takes its marks off the timeline.
 - **A row's name and colour:** a row is named by the table's first column, and Fathom gives each row a colour of its own.
-- **Read only:** nothing is changed on the timeline. Drafts are marked as on other timelines, with a dot before the name and a **Live** lane where a draft moves the marks. When a release's draft moves the day it ships, each of its features has a **Live** lane too.
+- **Read only:** nothing is changed on the timeline. Drafts are marked as on other timelines, with a dot before the name and a **Live** lane where a draft moves the marks. When a release's draft moves the day it ships, each of its features and activities has a **Live** lane too.
 - **Part of the view:** which rows are on the timeline is kept in the view, as hidden columns are. See [Saved views](saved-views.md).
 
 ## Main Tasks

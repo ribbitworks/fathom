@@ -14,12 +14,11 @@ import {
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type DatesRow, DatesTimeline } from "./dates-timeline.tsx";
-import type { RowSpot } from "./date-timeline.ts";
-import { formatDay } from "./day-formats.ts";
 import { EmptyLine } from "./empty-table.tsx";
 import { focusRecordCell } from "./grid-row.tsx";
 import { DraftView } from "./status-mark.tsx";
 import { testTheme, waitingDraft } from "./test-support.tsx";
+import { cycle, day } from "./test-timeline-spots.ts";
 
 const zoomKey = "fathom-test-dates-timeline-zoom";
 
@@ -33,22 +32,6 @@ afterEach(() => {
   vi.restoreAllMocks();
   localStorage.removeItem(zoomKey);
 });
-
-const day = (key: string, name: string, on: string): RowSpot => ({
-  key,
-  name,
-  first: on,
-  last: on,
-  words: formatDay(on),
-});
-
-const cycle = (
-  key: string,
-  name: string,
-  words: string,
-  first: string,
-  last: string,
-): RowSpot => ({ key, name, first, last, words, band: words, named: true });
 
 const avery: DatesRow = {
   id: "p1",
@@ -231,7 +214,7 @@ describe("a row's lane", () => {
     const dot = within(lane("Avery Fictional as it is live"))
       .getByText(/live$/u)
       .closest("li") as HTMLElement;
-    expect(Number.parseFloat(dot.style.left)).toBeGreaterThan(0);
+    expect(dot.style.left).toBe("18px");
   });
 
   it("leaves the Live lane out with drafts applied, and its days out of the months shown", () => {

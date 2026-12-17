@@ -40,7 +40,6 @@ import {
 } from "./planning-columns.tsx";
 import { releaseSpots } from "./cycle-spots.ts";
 import {
-  releaseGroups,
   scheduledReleases,
   type TableChoices,
   teamSourcesOf,
@@ -118,21 +117,18 @@ const activitySpan =
 
 const releaseColumn = ({
   releases,
-  streams,
-}: Pick<TableChoices, "releases" | "streams">): Column<
+  releaseById,
+}: Pick<TableChoices, "releases" | "releaseById">): Column<
   Activity,
   PlanChange
-> => {
-  const { ofRelease } = releaseGroups(streams);
-  return {
-    ...field<Activity>("releaseId", planColumnNames.releaseId, "choice", {
-      choices: releases,
-      emptyLabel: noOwner,
-    }),
-    spots: ({ releaseId }) =>
-      releaseId === null ? [] : releaseSpots(ofRelease.get(releaseId)),
-  };
-};
+> => ({
+  ...field<Activity>("releaseId", planColumnNames.releaseId, "choice", {
+    choices: releases,
+    emptyLabel: noOwner,
+  }),
+  spots: ({ releaseId }) =>
+    releaseId === null ? [] : releaseSpots(releaseById.get(releaseId)),
+});
 
 export function activityColumns(
   choices: TableChoices,

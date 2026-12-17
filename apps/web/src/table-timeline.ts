@@ -160,20 +160,20 @@ const rowSpots = <Rec>(
 // its release's. A column showing values other records hold counts only the row's own.
 const movedFrom = <Rec, Col extends TableColumn<Rec>>(
   columns: readonly Col[],
-  liveColumn: (column: Col) => Col,
+  liveColumn: (column: Col) => Col | undefined,
   record: Rec,
   live: Rec,
 ): boolean =>
-  columns.some(
-    (column) =>
+  columns.some((column) => {
+    const asLive = liveColumn(column);
+    return (
+      asLive !== undefined &&
       !sameSpots(
         spotsOf(column, record),
-        spotsOf(
-          column.linkedLiveSpots === undefined ? liveColumn(column) : column,
-          live,
-        ),
-      ),
-  );
+        spotsOf(column.linkedLiveSpots === undefined ? asLive : column, live),
+      )
+    );
+  });
 
 // Each row on the timeline the view shows, in the order added, with its marks, its draft, and its
 // marks as they are live where a draft moves them.
@@ -192,8 +192,9 @@ export function timelineRows<Rec extends Keyed, Col extends TableColumn<Rec>>({
   columns: readonly Col[];
   table?: RowRefs<Rec>;
   nameOf: (record: Rec) => string;
-  // A column as it is live, with its choices and the records it names as they are live.
-  liveColumn: (column: Col) => Col;
+  // A column as it is live, with its choices and the records it names as they are live; none for one
+  // a draft adds.
+  liveColumn: (column: Col) => Col | undefined;
   liveOf: (record: Rec) => Rec | undefined;
   draftOf: (record: Rec) => DraftLike | undefined;
 }): DatesRow[] {
@@ -210,7 +211,7 @@ export function timelineRows<Rec extends Keyed, Col extends TableColumn<Rec>>({
       spots: rowSpots(columns, record, spotsOf),
       live: moved
         ? rowSpots(
-            columns.map(liveColumn),
+            columns.flatMap((column) => liveColumn(column) ?? []),
             live,
             (column, liveRecord) =>
               column.linkedLiveSpots?.(liveRecord) ??

@@ -84,7 +84,7 @@ You're done when the row is gone from the table.
 1. If **Class** shows, choose the column's class. It shows only if your role can set classes. See [Data classes](data-classes.md).
 1. Select **Add column**.
 
-A page with a **Date** column can also be shown on a timeline, with **Table** and **Timeline** after its name. See [Timelines](timelines.md).
+A page with a **Date** or **Month** column, or a **Lookup** column showing a date, a cycle or the day a release ships, can also be shown on a timeline, with **Table** and **Timeline** after its name. See [Timelines](timelines.md).
 
 A calculated column works out each row's value, so you can't type in it. You can't remove a column while a calculated column works out from it, and a calculated column's class can't be less strict than the columns it works out from.
 

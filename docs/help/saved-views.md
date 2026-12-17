@@ -6,7 +6,7 @@ A view is how you've set up a table. You can save a view under a name, and apply
 - **Group by**, with its **Then by** and the order of its headings
 - Choice in the **Draft** menu
 - Columns' order, hidden columns, widths, frozen columns, and units and decimal places
-- Rows on its [timeline](timelines.md), for a table with dates
+- Rows on its [timeline](timelines.md), for a table with dates, cycles or releases
 
 On some pages, a view keeps more:
 

@@ -221,6 +221,19 @@ describe("the rows drawn", () => {
     expect(shown("2026-12-01")).toEqual(["2026-12-01", "2027-12-31"]);
   });
 
+  it("leave a column a draft adds out of the marks as they are live", () => {
+    const added = releaseColumn("2028-06-30");
+    const live = (liveStart: string) =>
+      drawn({
+        view: view({ onTimeline: ["p1.0"] }),
+        columns: [...columns, added],
+        liveColumn: (column) => (column === added ? undefined : column),
+        liveOf: (record) => ({ ...record, start: liveStart }),
+      })[0]?.live?.map(({ first }) => first);
+    expect(live(ann.start)).toBeUndefined();
+    expect(live("2026-12-01")).toEqual(["2026-12-01"]);
+  });
+
   it("draw nothing for a view with no rows on it", () => {
     expect(
       drawn({

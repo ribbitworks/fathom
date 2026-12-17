@@ -20,24 +20,9 @@ import {
   rowMarks,
   type RowSpot,
 } from "./date-timeline.ts";
+import { cycle, day } from "./test-timeline-spots.ts";
 import { textWidth } from "./text-width.ts";
 import { labelPadding, labelWidth } from "./timeline.ts";
-
-const day = (key: string, name: string, on: string): RowSpot => ({
-  key,
-  name,
-  first: on,
-  last: on,
-  words: on,
-});
-
-const cycle = (
-  key: string,
-  name: string,
-  band: string,
-  first: string,
-  last: string,
-): RowSpot => ({ key, name, first, last, words: band, band, named: true });
 
 const spring = ["27.2", "2027-04-01", "2027-06-30"] as const;
 const summer = ["27.3", "2027-07-01", "2027-09-30"] as const;
@@ -78,7 +63,7 @@ describe("a row's marks", () => {
         last: "2027-02-28",
         band: false,
         names: [{ key: "neededBy", name: "Needed by" }],
-        tips: ["Needed by, 2027-02-28"],
+        tips: ["Needed by, Feb 28, 2027"],
       },
     ]);
   });
@@ -96,7 +81,7 @@ describe("a row's marks", () => {
     ]);
     expect(marks.map(({ tips }) => tips)).toEqual([
       ["Target cycle: 27.2", "Start cycle: 27.2"],
-      ["Release, 2027-06-30", "Needed by, 2027-06-30"],
+      ["Release, Jun 30, 2027", "Needed by, Jun 30, 2027"],
     ]);
   });
 
