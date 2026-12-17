@@ -216,14 +216,15 @@ async function lockRecords(
 // Refuses undoing a change set once a record it changed has changed since, other than by the part
 // of the same undo already made, if any, and what submitting that part did. Only changes the user
 // may see count: another user's unpublished changes stay theirs, and a record they hold refuses the
-// undo for that reason instead. A part of a draft given back to another maker counts too, as the
-// draft would otherwise be both waiting again and theirs.
+// undo for that reason instead. Where the undo puts a discarded draft back for everyone, a part of it
+// given back to another maker counts too, as the draft would otherwise be both waiting again and theirs.
 async function refuseChangedSince(
   transaction: Transaction,
   actor: Actor,
   changeSetId: string,
   rows: readonly StoredChange[],
   partMade: string | null,
+  putsDraftBack: boolean,
 ): Promise<void> {
   const later = await transaction
     .select({ kind: changeSets.kind, madeBy: changeSets.madeBy })
@@ -235,7 +236,10 @@ async function refuseChangedSince(
           madeAfter(changeSetId, Math.max(...rows.map(({ id }) => id))),
           publishedOver(changeSetId),
         ),
-        or(seenSets(actor), eq(changeSets.kind, "given-back")),
+        or(
+          seenSets(actor),
+          putsDraftBack ? eq(changeSets.kind, "given-back") : undefined,
+        ),
         not(partedFrom(changeSetId)),
         partMade === null
           ? undefined
@@ -445,6 +449,7 @@ async function undoIn(
     changeSetId,
     all,
     part?.after ?? null,
+    rulesOf(changeSet.kind).resetsMakers && !changeSet.private,
   );
   // Undoing a private removal takes its discards back the way discarding it by choice does.
   if (rulesOf(changeSet.kind).resetsMakers) {

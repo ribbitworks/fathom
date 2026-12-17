@@ -133,6 +133,6 @@ See [Drafts page](drafts-page.md#marks-and-terms).
 1. Type the **Reason**.
 1. Select **Reject**.
 
-Each draft goes back to whoever made it, with your reason. See [Drafts page](drafts-page.md#reject-drafts).
+Each draft goes back to whoever made it. See [Drafts page](drafts-page.md#reject-drafts).
 
 You're done when no drafts are waiting, and **People** shows the right managers and planned hires.

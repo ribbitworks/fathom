@@ -106,6 +106,6 @@ On a table such as **Features**, select **Approve** in its **Draft** menu. It na
 1. Type the **Reason**.
 1. Select **Reject**.
 
-Each draft goes back to whoever made it, with your reason. See [Drafts page](drafts-page.md#reject-drafts).
+Each draft goes back to whoever made it. See [Drafts page](drafts-page.md#reject-drafts).
 
 You're done when **Features** shows each feature that's wanted, who it's for and when it's needed, each change approved.

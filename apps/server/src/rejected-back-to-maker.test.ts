@@ -12,7 +12,7 @@ import {
 } from "@fathom/db";
 import { and, desc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { unique } from "./test-app.ts";
+import { rejectedInPlace, unique } from "./test-app.ts";
 import {
   alice,
   approver,
@@ -50,7 +50,7 @@ afterAll(closeUnpublishedTests);
 const reason = "Fictional reason to wait";
 
 const reject = async (body: object) => {
-  const response = await decide("rejection", { ...body, reason });
+  const response = await decide("rejection", { reason, ...body });
   expect(response.statusCode, response.body).toBe(200);
 };
 
@@ -269,32 +269,57 @@ describe("giving a rejected draft back", () => {
       preferredName: unique("Fictional Renamed"),
     });
     await publish(limited);
-    return { person, limited };
+    return { person, limited, column, choice };
   };
 
-  it("keeps a draft rejected where it stands when a maker given part back doesn't see it whole", async () => {
+  it("gives each maker their own part back, with the reason only for one who sees the draft whole", async () => {
     // Given a rename by someone who sees no Personal details, with a Personal value Bob set
-    const { person, limited } = await renameOverPersonalValue();
+    const { person, limited, column, choice } = await renameOverPersonalValue();
 
     // When it is rejected
-    await reject({ people: [person] });
+    const why = unique("Fictional reason");
+    await reject({ people: [person], reason: why });
 
-    // Then neither maker has it back, and it stands rejected for those who see it
-    expect((await personOf(limited, person))?.draft).toMatchObject({
+    // Then each has their own part, and only Bob, who sees all of it, the reason
+    const theirs = (await personOf(limited, person))?.draft;
+    expect(theirs).toMatchObject({
+      unpublished: true,
       state: "rejected",
+      changed: ["preferredName"],
     });
-    expect((await personOf(limited, person))?.draft).not.toHaveProperty(
-      "unpublished",
-    );
-    expect(await changesOf(bob)).toEqual([]);
-    expect(await changesOf(limited)).toEqual([]);
+    expect(theirs).not.toHaveProperty("reason");
+    expect((await personOf(bob, person))?.draft).toMatchObject({
+      unpublished: true,
+      state: "rejected",
+      reason: why,
+    });
+    expect(await personOf(reader, person)).not.toHaveProperty("draft");
+    for (const path of ["/api/people", "/api/unpublished", "/api/changes"]) {
+      const { body } = await send(limited, "GET", path);
+      for (const hidden of [column.name, choice.id, why]) {
+        expect(body.includes(hidden), `${path} ${hidden}`).toBe(false);
+      }
+    }
+    const [change] = await changesOf(limited);
+    expect(change).toMatchObject({ rejected: true });
+    expect(change).not.toHaveProperty("reason");
+
+    // And changing it again tells them no more
+    await saved(limited, "PATCH", `/api/people/${person}`, {
+      preferredName: unique("Fictional Again"),
+    });
+    const again = (await personOf(limited, person))?.draft;
+    expect(again).toMatchObject({ unpublished: true, state: "rejected" });
+    expect(again).not.toHaveProperty("reason");
+    await discard(limited, { people: [person] });
+    await discard(bob, { people: [person] });
   });
 
-  it("hides its reason from a maker of a private change over it who doesn't see it whole", async () => {
+  it("hides the reason of a draft rejected where it stands from a maker of a private change over it who doesn't see it whole", async () => {
     // Given a rename by someone who sees no Personal details, with a Personal value Bob set,
     // rejected where it stands
     const { person, limited } = await renameOverPersonalValue();
-    await reject({ people: [person] });
+    await rejectedInPlace(test, { type: "person", id: person }, reason);
 
     // When that maker changes it privately
     await saved(limited, "PATCH", `/api/people/${person}`, {
@@ -374,9 +399,17 @@ describe("giving a rejected draft back", () => {
     // When it is rejected
     await reject({ people: [person] });
 
-    // Then the Personal value doesn't go back to the maker who no longer sees it
-    expect(await changesOf(demoted)).toEqual([]);
-    expect(await changesOf(bob)).toEqual([]);
+    // Then the maker who no longer sees it has only their rename back, without the reason
+    const theirs = await personOf(demoted, person);
+    expect(theirs?.draft).toMatchObject({
+      unpublished: true,
+      state: "rejected",
+    });
+    expect(theirs?.draft).not.toHaveProperty("reason");
+    expect(theirs?.values).not.toHaveProperty(column.id);
+    expect((await personOf(bob, person))?.draft).toMatchObject({ reason });
+    await discard(demoted, { people: [person] });
+    await discard(bob, { people: [person] });
   });
 
   it("keeps an adder's own later private change to their addition, given back whole", async () => {

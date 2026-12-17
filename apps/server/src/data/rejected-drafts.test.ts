@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { togetherIn } from "./together.ts";
 import { maker, privateChange, published } from "./test-private-changes.ts";
 import {
+  changesOfPart,
   givenBackTo,
   othersPartsOf,
   withGivenBack,
@@ -246,6 +247,38 @@ describe("a discarded draft given back", () => {
     expect(
       othersPartsOf("ana")("person", draft, made, (user) => user !== "cy"),
     ).toEqual(new Map([["ben", { site: "porto", level: "L4" }]]));
+  });
+});
+
+describe("the changes a maker's sight of their part is judged by", () => {
+  const made = [
+    { field: "name", oldValue: "Kai", newValue: "Kim" },
+    { field: "site", oldValue: null, newValue: "porto" },
+    { field: "name", oldValue: "Kim", newValue: "Kit" },
+  ];
+  const live = { name: "Kai" };
+
+  it("are the last to each field going back, from its live value, and none to the rest", () => {
+    expect(changesOfPart(published({ name: "Kit" }), made, live)).toEqual([
+      { field: "name", oldValue: "Kai", newValue: "Kit" },
+    ]);
+  });
+
+  it("start from nothing where the record isn't live or has no such value", () => {
+    for (const none of [undefined, {}]) {
+      expect(changesOfPart(published({ name: "Kit" }), made, none)).toEqual([
+        { field: "name", oldValue: null, newValue: "Kit" },
+      ]);
+    }
+  });
+
+  it("are all of them where a field going back has none recorded", () => {
+    const part = published({ name: "Kit", level: "L4" });
+    expect(changesOfPart(part, made, live)).toEqual(made);
+  });
+
+  it("are none for a removal, which holds no field", () => {
+    expect(changesOfPart(published({}), made, live)).toEqual([]);
   });
 });
 

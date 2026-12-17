@@ -99,6 +99,14 @@ export function toDraft(row: DraftRow): Draft {
   };
 }
 
+// What a private change keeps as its reason where its maker may not see the rejection's: it stays
+// rejected, with nothing to show. A rejection always gives a reason, so none is ever this.
+export const reasonWithheld = "";
+
+// Why a private change was rejected, as its maker may be told, or null for none.
+export const reasonTold = (reason: string | null): string | null =>
+  reason === reasonWithheld ? null : reason;
+
 // An unpublished draft waits for approval once published, whatever the draft it replaces; one given
 // back to its maker by a rejection stays rejected, for its reason, until then.
 export function toUnpublished(row: UnpublishedRow): Draft {
@@ -106,7 +114,7 @@ export function toUnpublished(row: UnpublishedRow): Draft {
     action: row.action as Change["action"],
     fields: row.fields,
     state: row.reason === null ? "waiting" : "rejected",
-    reason: row.reason,
+    reason: reasonTold(row.reason),
     sequence: row.sequence,
     unpublished: true,
   };

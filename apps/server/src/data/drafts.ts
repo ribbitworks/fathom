@@ -667,16 +667,16 @@ export interface GivenBack {
   draft: Pick<Draft, "action" | "fields">;
   kept: PrivateRow | undefined;
   live: Recorded | undefined;
+  reason: string | null;
 }
 
-// Keeps what a rejection gives each maker back as their private change, rejected for the reason,
+// Keeps what a rejection gives each maker back as their private change, rejected for its reason,
 // written for many records at once once their published drafts are gone. What came back was the
 // maker's own, so each field given back starts from its live value, not from the draft that is gone.
 export async function keepGivenBack(
   transaction: Transaction,
   recordType: DraftKind,
   given: readonly GivenBack[],
-  reason: string | null,
 ): Promise<void> {
   const keptBy = new Map(
     given.flatMap(({ kept }) =>
@@ -686,7 +686,7 @@ export async function keepGivenBack(
     ),
   );
   const rows = [];
-  for (const { userId, id, fields, draft, live } of given) {
+  for (const { userId, id, fields, draft, live, reason } of given) {
     const values = privateValues(
       recordType,
       draft,

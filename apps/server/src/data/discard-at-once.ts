@@ -98,21 +98,31 @@ export function discardAtOnce(
         for (const recordId of ids) {
           discarded.add(changeKey({ recordType, recordId }));
         }
-        const { parts, seesWhole, draftNow } = await partsGoing(
+        const { parts, seenBy, draftNow } = await partsGoing(
           reader,
           discarder,
           recordType,
           ids,
+          liveOf,
           othersPartsOf(discarder.user.id, {
             evenWithNoPart: untold !== undefined,
           }),
           untold,
         );
-        const going = parts.filter(seesWhole);
+        const going = parts.filter(
+          await seenBy(parts, untold === undefined ? "draft" : "part"),
+        );
         if (going.length === 0) return;
         // Given once the discard is submitted, so what others get back is theirs from after it.
         givingBack.push((submitted) =>
-          keepPartsGiven(submitted, recordType, going, draftNow, liveOf, null),
+          keepPartsGiven(
+            submitted,
+            recordType,
+            going,
+            draftNow,
+            liveOf,
+            () => null,
+          ),
         );
       },
       () =>

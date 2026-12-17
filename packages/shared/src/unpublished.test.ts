@@ -7,11 +7,11 @@ import { describe, expect, it } from "vitest";
 import { resolutionKey, submittingAllButRejected } from "./unpublished.ts";
 
 describe("submitting someone's changes but the rejected ones", () => {
-  const change = (key: string, reason?: string) => ({
+  const change = (key: string, rejected = false) => ({
     subject: key,
     key,
     linked: [],
-    ...(reason === undefined ? {} : { reason }),
+    ...(rejected ? { rejected } : {}),
   });
 
   it("asks for every change when none is rejected", () => {
@@ -20,14 +20,11 @@ describe("submitting someone's changes but the rejected ones", () => {
 
   it("asks for only those not rejected, and for none when all are", () => {
     expect(
-      submittingAllButRejected([
-        change("person p"),
-        change("person q", "Fictional reason"),
-      ]),
+      submittingAllButRejected([change("person p"), change("person q", true)]),
     ).toEqual({ drafts: { people: ["p"] } });
-    expect(
-      submittingAllButRejected([change("person q", "Fictional reason")]),
-    ).toEqual({ drafts: {} });
+    expect(submittingAllButRejected([change("person q", true)])).toEqual({
+      drafts: {},
+    });
   });
 });
 
