@@ -181,6 +181,27 @@ describe("what a column's cells hold", () => {
     expect(longest.get("name")?.later).toBe("Twelve chars".length);
   });
 
+  it("counts the dot of another record's draft, for the row whose value it changes alone", () => {
+    const columns = gadgetColumns([], [], []).map((column) =>
+      column.key === "code"
+        ? {
+            ...column,
+            changedElsewhere: ({ id }: { id: string }) =>
+              id === "b"
+                ? { draft: waiting, by: undefined, live: "Cod" }
+                : undefined,
+          }
+        : column,
+    );
+    const laterOf = (...ids: string[]) =>
+      longestTexts(
+        columns,
+        ids.map((id) => gadget(id, { name: "Twelve chars", code: "Code" })),
+      ).get("code")?.later;
+    expect(laterOf("a")).toBe("Code".length);
+    expect(laterOf("a", "b")).toBe("Code".length + draftMarkChars);
+  });
+
   it("counts a value's warning box, for the row that has one alone", () => {
     const code: Column<Gadget, GadgetChange> = {
       ...(gadgetColumns([], [], []).find(({ key }) => key === "code") as Column<
