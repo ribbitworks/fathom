@@ -173,6 +173,7 @@ export function TimelineStrip({
       {before}
       <ActionIcon
         variant="default"
+        size="input-xs"
         aria-label={words.previous}
         {...arrowOf(onPrevious)}
       >
@@ -219,6 +220,7 @@ export function TimelineStrip({
       </div>
       <ActionIcon
         variant="default"
+        size="input-xs"
         aria-label={words.next}
         {...arrowOf(onNext)}
       >
@@ -231,15 +233,14 @@ export function TimelineStrip({
 
 // Goes back to today: always on, as going there is never refused, and alike wherever a page moves
 // through days.
-export function TodayButton({
-  onClick,
-  mt = 0,
-}: {
-  onClick: () => void;
-  mt?: number;
-}) {
+export function TodayButton({ onClick }: { onClick: () => void }) {
   return (
-    <Button variant="default" size="compact-sm" mt={mt} onClick={onClick}>
+    <Button
+      variant="default"
+      size="compact-sm"
+      h="var(--button-height-xs)"
+      onClick={onClick}
+    >
       Today
     </Button>
   );
