@@ -28,7 +28,7 @@ This test, like every acceptance test, doesn't use the clone's development Fatho
 
 - A desktop web browser, and one terminal.
 - The clone set up as [Development Setup § First Run](../../design/development-setup.md#first-run) describes, so a container runtime with Docker Compose, `openssl` and mkcert are installed, and mkcert's certificate authority is trusted.
-- The release under test checked out, such as `git checkout v0.1.0`, for the later tests' files, with its images published, as [Development Setup § Releases](../../design/development-setup.md#releases) sets out.
+- The release under test checked out, such as `git checkout v1.0.0`, for the later tests' files, with its images published, as [Development Setup § Releases](../../design/development-setup.md#releases) sets out.
 - No `~/fathom-install` folder.
 - No earlier installation on the machine: `docker compose ls --all` lists no project named `fathom`, and `docker volume ls` lists no volume named `fathom_postgres-data`. If one is there, run [Start Again](../manual-test-basics.md#start-again) first.
 - Port 10443 free on the machine, `curl` installed, and `ghcr.io` and `raw.githubusercontent.com` within reach.
