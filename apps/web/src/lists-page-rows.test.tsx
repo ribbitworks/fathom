@@ -625,6 +625,18 @@ describe("the Lists page's saved views", () => {
   });
 });
 
+describe("a list's name", () => {
+  it("keeps focus as a click on it opens the list's details", async () => {
+    await openLists();
+    const name = recordCell(skills.id, "name") as HTMLElement;
+
+    await userEvent.click(name);
+
+    await screen.findByRole("button", { name: "Close" });
+    expect(document.activeElement).toBe(name);
+  });
+});
+
 describe("a list's details button", () => {
   it("closes the list's open details, with focus back on its row", async () => {
     // Given Skills' details, opened from its row's details button
