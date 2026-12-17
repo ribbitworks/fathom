@@ -52,7 +52,7 @@ The Administration pages hold accounts, roles, data classes, lists, the planning
 
 ## Data Classes
 
-- **Place:** After Planning settings, for a role that may Classify data.
+- **Place:** After Roles, for a role that may Classify data.
 - **Table:** The shared table, read only, with saved views, as [Tables](../../standards/ui-conventions/tables.md#tables) sets out: one row for each built-in detail, each column added to People and each list, with Name, Kind (Built-in detail, Column or List), Class and About, and Key hidden at first after Name. Rows run by Kind, then Name. A role that doesn't read people has no Column rows, and one that doesn't read configuration no List rows.
   - **The bar:** Search, Metrics, Group by and Views. Group by offers Kind, whose headings read Built-in details, Columns and Lists.
   - **Class:** As [A class's mark](../../standards/ui-conventions/drafts-and-values.md#access) sets out.

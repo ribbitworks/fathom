@@ -395,7 +395,7 @@ export function MonthLinesEditor({
               moveTo(emptyAt);
             }}
             onClick={() => {
-              if (!onEmpty) moveTo(emptyAt);
+              moveTo(emptyAt);
             }}
             onKeyDown={onKeyDown}
             onBlur={() => {

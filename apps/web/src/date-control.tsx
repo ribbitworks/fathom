@@ -149,7 +149,7 @@ export function DateControl({
             }}
           />
         </div>
-        <Group gap="sm" wrap="nowrap" mb="sm" className={classes.months}>
+        <Group gap="sm" wrap="nowrap" className={classes.months}>
           <ActionIcon
             variant="default"
             size="input-xs"

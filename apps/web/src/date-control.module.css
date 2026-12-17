@@ -10,6 +10,8 @@
    overlap. */
 .months {
   flex: 1 1 16rem;
+  /* Room for the months' names, which hang under their line. */
+  margin-bottom: var(--mantine-spacing-sm);
 }
 
 .markLabel {

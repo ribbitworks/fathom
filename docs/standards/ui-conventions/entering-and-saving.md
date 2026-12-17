@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-15"
+last_updated: "2026-12-16"
 ---
 
 # Entering and Saving Data
@@ -95,7 +95,7 @@ Part of [UI Conventions](../ui-conventions.md): fields, choices, entering data f
   - **Moving:** Arrow keys, Home, End and Tab move between cells, and Ctrl+Home and Ctrl+End go to the first and last. The cell moved to, or opened for typing, is scrolled just far enough to show it whole, clear of the header, the frozen columns and the fade at the table's edge: `focusInViewSoon` and `wholeInView` in `apps/web/src/focus.ts`.
   - **Editing:** Enter, F2 or typing edits a cell. Enter saves and moves down, Tab saves and moves across, Esc cancels, and Delete clears.
   - **A cell that opens a form:** where a cell's value is added in a form beside the table rather than typed, such as a Files cell, a pencil shows at the cell's right while it is pointed at or has focus, named for what it opens, and Enter or F2 opens the form; typing does nothing. Focus goes back to the cell once the form closes. Drawn by `CellOpenButton` in `apps/web/src/row-controls.tsx`, from a column's `opens`. A Files cell opens its record's details at its files, and takes a pasted screenshot, as [Files](pages-and-panels.md#links-to-records) sets out.
-  - **A cell with an editor of its own:** where a cell holds several lines, each with its own value, such as a month's allocations on Capacity, Enter, F2, typing or the same pencil opens an editor over the cell, even where the cell is otherwise read only, and the column says where it does. The editor lists the lines, each changed from the keyboard, then an empty line that finds what to add; Enter saves and moves down, Tab across, and Esc cancels, as in any cell, and every change saves together. Drawn from a column's `edits`, such as `MonthLinesEditor` in `apps/web/src/month-lines-editor.tsx`.
+  - **A cell with an editor of its own:** where a cell holds several lines, each with its own value, such as a month's allocations on Capacity, Enter, F2, typing or the same pencil opens an editor over the cell, even where the cell is otherwise read only, and the column says where it does. The editor lists the lines, each changed from the keyboard, then an empty line that finds what to add, with a dimmed label in it, such as Add work, until something is typed; only the line the keyboard is on is marked; Enter saves and moves down, Tab across, and Esc cancels, as in any cell, and every change saves together. Drawn from a column's `edits`, such as `MonthLinesEditor` in `apps/web/src/month-lines-editor.tsx`.
   - **A link cell:** editing opens a small form beside the cell, with the address, checked once it is left, and the text to show, which may be left empty to show the address. Tab goes from the address to the text, and from the text saves and moves on, as Shift+Tab from the address saves and moves back; clicking away saves what will do. Drawn by `LinkEditor` in `apps/web/src/link-field.tsx`.
   - **Drawn by:** `gridEditing` in `apps/web/src/grid-editing.tsx`, with pasting in `apps/web/src/grid-saving.ts`.
   - **Example:** People, Features, and each table on Projects.
