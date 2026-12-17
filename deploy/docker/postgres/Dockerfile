@@ -14,6 +14,7 @@ RUN echo "Applying security fixes available on ${SECURITY_FIXES_DATE}" \
 
 COPY deploy/docker/postgres/init/ /docker-entrypoint-initdb.d/
 COPY LICENSE NOTICE /usr/share/doc/fathom/
+COPY LICENSES/ISC.txt LICENSES/MIT.txt /usr/share/doc/fathom/LICENSES/
 
 USER postgres
 

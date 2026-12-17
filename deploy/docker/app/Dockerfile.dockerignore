@@ -6,6 +6,8 @@
 *
 !LICENSE
 !NOTICE
+!LICENSES/ISC.txt
+!LICENSES/MIT.txt
 !package.json
 !pnpm-lock.yaml
 !pnpm-workspace.yaml

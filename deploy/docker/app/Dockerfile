@@ -62,6 +62,7 @@ COPY --from=server /app/packages packages
 COPY --from=server /app/apps/server apps/server
 COPY --from=web /app/apps/web/dist web
 COPY LICENSE NOTICE /usr/share/doc/fathom/
+COPY LICENSES/ISC.txt LICENSES/MIT.txt /usr/share/doc/fathom/LICENSES/
 ENV NODE_ENV=production
 USER nonroot
 EXPOSE 8443

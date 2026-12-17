@@ -31,7 +31,7 @@ import {
   useEffect,
   useState,
 } from "react";
-import { Icon } from "./icons.tsx";
+import { Icon, type IconName } from "./icons.tsx";
 import { useLinkForm } from "./link-field.tsx";
 import { Swatch } from "./colour-swatch.tsx";
 import { colourWords } from "./colours.ts";
@@ -259,6 +259,27 @@ export const messageInPlace = (
   ...messageWriting(discussion, queryClient),
   size: "short",
 });
+
+// Mantine's controls take their icon as a component, which must stay the same one between draws.
+function toolbarIcon(name: IconName) {
+  return function ToolbarIcon() {
+    return <Icon name={name} />;
+  };
+}
+
+const toolbarIcons = {
+  heading1: toolbarIcon("heading1"),
+  heading2: toolbarIcon("heading2"),
+  heading3: toolbarIcon("heading3"),
+  bold: toolbarIcon("bold"),
+  italic: toolbarIcon("italic"),
+  strikethrough: toolbarIcon("strikethrough"),
+  code: toolbarIcon("code"),
+  bulletList: toolbarIcon("bulletList"),
+  numberedList: toolbarIcon("numberedList"),
+  checkboxList: toolbarIcon("checkboxList"),
+  unlink: toolbarIcon("unlink"),
+};
 
 // How each size draws the editor and the Markdown: a note's Markdown shows as many lines at first
 // as its editor, and a short writer's two at first and eight at most, as its editor does.
@@ -494,32 +515,34 @@ export function useNoteWriter({
           <RichTextEditor.Toolbar sticky stickyOffset={0}>
             {setup.headingsAndColour && (
               <RichTextEditor.ControlsGroup>
-                <RichTextEditor.H1 />
-                <RichTextEditor.H2 />
-                <RichTextEditor.H3 />
+                <RichTextEditor.H1 icon={toolbarIcons.heading1} />
+                <RichTextEditor.H2 icon={toolbarIcons.heading2} />
+                <RichTextEditor.H3 icon={toolbarIcons.heading3} />
               </RichTextEditor.ControlsGroup>
             )}
             <RichTextEditor.ControlsGroup>
-              <RichTextEditor.Bold />
-              <RichTextEditor.Italic />
-              <RichTextEditor.Strikethrough />
-              <RichTextEditor.Code />
+              <RichTextEditor.Bold icon={toolbarIcons.bold} />
+              <RichTextEditor.Italic icon={toolbarIcons.italic} />
+              <RichTextEditor.Strikethrough icon={toolbarIcons.strikethrough} />
+              <RichTextEditor.Code icon={toolbarIcons.code} />
               {setup.headingsAndColour && <ColourControl editor={editor} />}
             </RichTextEditor.ControlsGroup>
             <RichTextEditor.ControlsGroup>
-              <RichTextEditor.BulletList />
+              <RichTextEditor.BulletList icon={toolbarIcons.bulletList} />
               <RichTextEditor.OrderedList
+                icon={toolbarIcons.numberedList}
                 aria-label="Numbered list"
                 title="Numbered list"
               />
               <RichTextEditor.TaskList
+                icon={toolbarIcons.checkboxList}
                 aria-label="Checkbox list"
                 title="Checkbox list"
               />
             </RichTextEditor.ControlsGroup>
             <RichTextEditor.ControlsGroup>
               <LinkControl id={id} editor={editor} />
-              <RichTextEditor.Unlink />
+              <RichTextEditor.Unlink icon={toolbarIcons.unlink} />
             </RichTextEditor.ControlsGroup>
           </RichTextEditor.Toolbar>
           <RichTextEditor.Content />
