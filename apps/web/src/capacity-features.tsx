@@ -413,6 +413,7 @@ export function CapacityFeatures({
         };
       },
       save: allocateMonth,
+      adds: "Add person",
     });
     return {
       ...table,

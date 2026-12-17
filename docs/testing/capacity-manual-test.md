@@ -461,12 +461,14 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 - [ ] `6FAE` Select the pencil of the cell two months after the current one.
   - **Expected:**
     - A panel opens over the cell, titled "Alene Legros," and the month, such as "Alene Legros, Feb 2027".
-    - It lists 'Depot rollout' and 'Usage Alerts', each with "50%" in a box at the right, then an empty line.
-    - The box of 'Depot rollout', the first line, is outlined.
+    - It lists 'Depot rollout' and 'Usage Alerts', each with "50%" in a box at the right, then an empty line reading "Add work", dimmed.
+    - 'Depot rollout', the first line, is shaded grey, and its box is outlined in blue. No other line is.
   - **Notes:**
 
 - [ ] `2788` Press the Down arrow, then type `7`.
-  - **Expected:** The 'Usage Alerts' line is outlined, and its share reads "75%".
+  - **Expected:**
+    - The 'Usage Alerts' line is shaded grey, and 'Depot rollout' no longer is.
+    - Its share reads "75%".
   - **Notes:**
 
 - [ ] `58A8` Press the Down arrow, and type `Sig`.
@@ -486,7 +488,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
   - **Notes:**
 
 - [ ] `320A` Select **Over** in the 'Alene Legros' cell of the month after, then press Enter.
-  - **Expected:** The panel opens on that month, listing 'Depot rollout', 'Signature Capture' and 'Usage Alerts', with the first line outlined.
+  - **Expected:** The panel opens on that month, listing 'Depot rollout', 'Signature Capture' and 'Usage Alerts', with the first line shaded grey.
   - **Notes:**
 
 - [ ] `8C61` Press Delete.

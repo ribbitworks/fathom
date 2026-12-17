@@ -214,7 +214,8 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `5B94` Select the current month's cell, and press Enter.
   - **Expected:**
     - A panel opens over the cell, titled with the work's name and the month.
-    - It lists the month's people, each with their share in a box at the right, then an empty line. The first line is outlined.
+    - It lists the month's people, each with their share in a box at the right, then an empty line reading "Add person", dimmed.
+    - The first line is shaded grey, and no other line is.
   - **Notes:**
 
 - [ ] `0182` Type the first letters of the name of someone the panel doesn't list.

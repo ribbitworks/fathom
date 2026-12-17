@@ -46,11 +46,6 @@
   height: var(--line-height);
 }
 
-.line[data-at] {
-  background-color: var(--mantine-color-default-hover);
-  outline: 1px solid var(--mantine-primary-color-filled);
-}
-
 .line[data-ended] .name {
   color: var(--mantine-color-dimmed);
   text-decoration: line-through;
@@ -64,7 +59,10 @@
   white-space: nowrap;
 }
 
+/* The accent border is on the one box typing goes to: the share of the line the keyboard is on, or
+   the empty line. */
 .share {
+  background: var(--mantine-color-body);
   border: 1px solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-sm);
   min-width: 3.25rem;
@@ -72,7 +70,7 @@
   text-align: right;
 }
 
-.line[data-at] .share {
+.line[data-combobox-selected] .share {
   border-color: var(--mantine-color-anchor);
   color: var(--mantine-color-anchor);
   font-weight: 600;
@@ -80,14 +78,24 @@
 
 .empty {
   background: var(--mantine-color-body);
-  border: 1px solid var(--mantine-primary-color-filled);
+  border: 1px solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-sm);
+  caret-color: transparent;
   color: inherit;
   font: inherit;
   margin-top: 4px;
   outline: none;
   padding: 2px 6px;
   width: 100%;
+}
+
+.empty[data-at] {
+  border-color: var(--mantine-color-anchor);
+  caret-color: auto;
+}
+
+.empty::placeholder {
+  color: var(--mantine-color-dimmed);
 }
 
 /* As every drop-down list's group labels. */

@@ -78,7 +78,7 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
   - **Notes:**
 
 - [ ] `5E92` Select the **People** tab, search for `Candice`, select her cell two months after the current month, and press Enter.
-  - **Expected:** A panel opens over the cell, titled 'Candice Swift' and that month, ending with an empty line. The first line is outlined.
+  - **Expected:** A panel opens over the cell, titled 'Candice Swift' and that month, ending with an empty line. The first line is shaded grey.
   - **Notes:**
 
 - [ ] `03CF` Type `Offline`, press Tab, then type `2`.
@@ -352,11 +352,11 @@ Covered by [METRICS-05](metrics-manual-test.md#metrics-05-metrics-show-live-figu
 - [ ] `1CFE` Point at her cell in the current month's column, and select the pencil at its right.
   - **Expected:**
     - A panel opens over the cell, titled 'Lorenza Thiel' and the current month, such as "Lorenza Thiel, Dec 2026".
-    - It lists 'Mobile Approvals' with its share, then an empty line. The first line is outlined.
+    - It lists 'Mobile Approvals' with its share, then an empty line. The first line is shaded grey.
   - **Notes:**
 
 - [ ] `B10C` Type `Offline`, and press Tab.
-  - **Expected:** 'Offline Sync' is added as the panel's last line, at **100%**, outlined.
+  - **Expected:** 'Offline Sync' is added as the panel's last line, at **100%**, shaded grey.
   - **Notes:**
 
 - [ ] `8434` Type `5`.
