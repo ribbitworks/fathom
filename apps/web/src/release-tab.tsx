@@ -24,7 +24,8 @@ import {
   listingActivities,
   releaseTakesNoActivity,
 } from "./activity-list.tsx";
-import { type CellChange, noteOf } from "./cell-kinds.tsx";
+import type { CellChange } from "./cell-kinds.tsx";
+import { noteOf } from "./note-kind.tsx";
 import type { DraftSelection } from "./drafts.ts";
 import type { NoteContext, NoteOpening } from "./note-editing.tsx";
 import {

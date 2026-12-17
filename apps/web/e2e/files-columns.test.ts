@@ -140,7 +140,7 @@ test("shows a person's files from one click on their Files cell, and goes to Add
   await expect(panel).toHaveCount(0);
 
   // When it's clicked twice, Then focus is on Add files
-  await clickTwice(page, cell, 100);
+  await clickTwice(page, cell);
   await expect(panel.getByRole("button", { name: "Add files" })).toBeFocused();
 });
 

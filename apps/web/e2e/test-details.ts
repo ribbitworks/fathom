@@ -20,16 +20,27 @@ export const openDetailsOf = (page: Page, name: string): Promise<void> =>
 export const openRowDetails = (row: Locator): Promise<void> =>
   row.locator(names).first().click();
 
-// Two clicks in one place, the second a while after the first, wherever the page has moved since.
-export async function clickTwice(page: Page, cell: Locator, apart: number) {
+// Two clicks in one place, wherever the page has moved since, the second at once or after what is
+// given, such as the details the first opens.
+export async function clickTwice(
+  page: Page,
+  cell: Locator,
+  between?: () => Promise<void>,
+) {
   await cell.scrollIntoViewIfNeeded();
   const box = await cell.boundingBox();
   if (box === null) throw new Error("The cell isn't drawn");
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  for (const clickCount of [1, 2]) {
-    await page.mouse.down({ clickCount });
-    await page.mouse.up({ clickCount });
-    // A person's own pause, which nothing on the page marks.
-    if (clickCount === 1) await page.waitForTimeout(apart);
+  const press = (clickCount: number) =>
+    Promise.all([
+      page.mouse.down({ clickCount }),
+      page.mouse.up({ clickCount }),
+    ]);
+  if (between === undefined) {
+    await Promise.all([press(1), press(2)]);
+    return;
   }
+  await press(1);
+  await between();
+  await press(2);
 }

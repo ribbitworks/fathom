@@ -1,14 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Capacity's Allocations: people and planned hires as rows and months as columns, each cell holding
-// the features someone is allocated to that month, as approved, and as drafted for those who see
-// drafts, with each group's capacity and the whole organization's. Those who allocate add an
-// allocation in the panel beside the grid, from a month's cell or a row's menu.
+// the features someone is allocated to that month, with panels beside the grid for those who allocate.
 
 import {
   type Allocation,
   type DecidedKind,
-  type LoadMark,
   monthOf,
   monthsBetween,
 } from "@fathom/shared";
@@ -41,6 +38,7 @@ import {
   endButtonId,
 } from "./allocation-details.tsx";
 import { viewedDraft } from "./status-mark.tsx";
+import { useAllocationRecords } from "./allocation-records.ts";
 import { showOnOpening } from "./details-focus.ts";
 import { focusSoon } from "./focus.ts";
 import { useAllocating, useAllocatingMonth } from "./allocation-saving.ts";
@@ -53,13 +51,11 @@ import { type SidePanel, useNarrow } from "./side-panel.tsx";
 import {
   allocationMonthsTable,
   allocationsQuery,
-  marksFrom,
 } from "./allocation-months.tsx";
 import {
   allocatableIn,
   namedWork,
   employmentAhead,
-  allocationMonthRecords,
   type AllocationRow,
   firstAllocatable,
   monthsBefore,
@@ -288,80 +284,13 @@ export function CapacityAllocations({
     ],
   );
   const grouping = activeGrouping(view, table?.groupings)?.key;
-  // Everyone's whole rows, kept as the grouping changes between none and by work, since grouping by
-  // work takes each row's marks from them.
-  const wholeNeeded = grouping === undefined || byWork;
-  const wholeRecords = useMemo(
-    () =>
-      sources === undefined || !wholeNeeded
-        ? undefined
-        : allocationMonthRecords({
-            ...sources,
-            grouping: undefined,
-            show: view.show,
-          }),
-    [sources, view.show, wholeNeeded],
-  );
-  const records = useMemo(
-    () =>
-      // Only a table drawn from the sources offers a grouping.
-      grouping === undefined || sources === undefined
-        ? (wholeRecords ?? [])
-        : allocationMonthRecords({ ...sources, grouping, show: view.show }),
-    [sources, grouping, view.show, wholeRecords],
-  );
-  // Each whole row's marks, worked out once for both choices, and kept as the grouping changes
-  // between none and by work.
-  const wholeMarks = useMemo(
-    () =>
-      sources === undefined || wholeRecords === undefined
-        ? undefined
-        : new Map(
-            wholeRecords.map((row) => [
-              row,
-              marksFrom(
-                row,
-                sources.teamMonths.months,
-                currentMonth,
-                view.show,
-              ),
-            ]),
-          ),
-    [sources, wholeRecords, currentMonth, view.show],
-  );
-  // Each row's marks, kept while the view changes otherwise. A row for one feature holds part of
-  // someone's month, so it takes the marks of their whole row.
-  const marks = useMemo(() => {
-    if (sources === undefined || grouping === undefined)
-      return wholeMarks ?? new Map<AllocationRow, ReadonlySet<LoadMark>>();
-    if (byWork && wholeRecords !== undefined && wholeMarks !== undefined) {
-      const ofPerson = new Map(
-        wholeRecords.map((row) => [row.personId, wholeMarks.get(row)]),
-      );
-      return new Map(
-        records.map((row) => [
-          row,
-          // Everyone with a row has a whole row too.
-          ofPerson.get(row.personId) as ReadonlySet<LoadMark>,
-        ]),
-      );
-    }
-    return new Map(
-      records.map((row) => [
-        row,
-        marksFrom(row, sources.teamMonths.months, currentMonth, view.show),
-      ]),
-    );
-  }, [
+  const { records, marks } = useAllocationRecords({
     sources,
-    records,
     grouping,
     byWork,
-    wholeRecords,
-    wholeMarks,
     currentMonth,
-    view.show,
-  ]);
+    show,
+  });
   const overOn = overChoice.on(view);
   const underOn = underChoice.on(view);
   const warningsOn = warningsChoice.on(view);

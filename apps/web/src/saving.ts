@@ -108,9 +108,9 @@ function inTypedText(target: EventTarget | null): boolean {
 // Whether the key press is in a dialog over the page, such as one opened from the sidebar, which the
 // page's changes are behind. A side panel covering a narrow screen is the page's own, so its changes
 // are undone as on a wide one.
+export const modalOverPage = '[aria-modal="true"]:not([data-side-panel])';
 const inModal = (target: EventTarget | null): boolean =>
-  target instanceof Element &&
-  target.closest('[aria-modal="true"]:not([data-side-panel])') !== null;
+  target instanceof Element && target.closest(modalOverPage) !== null;
 
 // Whether a key press asks to undo the latest change, rather than the typing in a field. A field
 // that handles the keys itself, such as the note editor, has already undone its typing, so may be
