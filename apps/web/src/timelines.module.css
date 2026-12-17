@@ -27,9 +27,11 @@
 .timelineZooms {
   flex: 0 1 auto;
   min-width: 0;
+  --zooms-line: calc(var(--mantine-font-size-xs) * var(--mantine-line-height));
+  --zooms-padding: 0.375rem;
+
   height: calc(
-    var(--mantine-font-size-xs) * var(--mantine-line-height) + 0.75rem +
-      var(--fathom-scrollbar-size)
+    var(--zooms-line) + 2 * var(--zooms-padding) + var(--fathom-scrollbar-size)
   );
   margin-bottom: calc(-1 * var(--fathom-scrollbar-size));
   overflow: auto hidden;
@@ -470,7 +472,10 @@
   --strip-line: var(--mantine-color-default-border);
 
   height: calc(var(--strip-height) + var(--fathom-scrollbar-size));
-  margin-bottom: calc(-1 * var(--fathom-scrollbar-size));
+  /* No further than the gap, which a small browser font makes shorter than the bar. */
+  margin-bottom: calc(
+    -1 * min(var(--fathom-scrollbar-size), var(--mantine-spacing-xs))
+  );
   overflow-x: auto;
   border-block: 0;
   border-inline-color: transparent;

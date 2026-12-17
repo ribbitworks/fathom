@@ -411,18 +411,15 @@ export function ViewsMenu(props: ViewsMenuProps) {
   // Opened again before it has faded away, the menu lists afresh all the same.
   const [openings, setOpenings] = useState(0);
   const { savable, listed, addsToTimeline } = offeredFor(view, props);
-  // A column hidden at first is shown again from here, even before the view sets anything. While
-  // the menu is open it stays, though what it offered has since been ticked.
-  if (
-    !open &&
+  // A column hidden at first is shown again from here, even before the view sets anything.
+  const offersNothing =
     !listed &&
     !savable &&
     choices.length === 0 &&
     !addsToTimeline &&
-    (!laysOutColumns || hiddenColumnsOf(view, columns).length === 0)
-  ) {
-    return null;
-  }
+    (!laysOutColumns || hiddenColumnsOf(view, columns).length === 0);
+  // While the menu is open it stays, though what it offered has since been ticked.
+  if (!open && offersNothing) return null;
   const { current, changed } = startedFrom(view, props);
   return (
     // Its unusable views' menus open beside it, inside its dropdown, so the dropdown doesn't scroll
@@ -434,10 +431,12 @@ export function ViewsMenu(props: ViewsMenuProps) {
       middlewares={{ flip: true, shift: true }}
       onOpenChange={(next) => {
         setOpen(next);
-        if (next) setOpenings((count) => count + 1);
-        // With nothing left to offer, its button goes as it closes.
-        else
+        if (next) {
+          setOpenings((count) => count + 1);
+        } else if (offersNothing) {
+          // Its button goes as it closes.
           focusOnceGone(() => button.current ?? undefined, tableCellOrHeading);
+        }
       }}
     >
       <AppMenu.Target>

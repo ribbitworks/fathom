@@ -794,7 +794,11 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** **Show retired (1)** is easy to read in the menu.
   - **Notes:**
 
-- [ ] `0D38` Select **Show retired (1)**, then press Esc.
+- [ ] `0D38` Select **Show retired (1)**.
+  - **Expected:** The item is ticked, and the menu stays open.
+  - **Notes:**
+
+- [ ] `B26F` Press Esc.
   - **Expected:** 'Patches' is listed again, and the **Retired** box after its name is easy to read.
   - **Notes:**
 

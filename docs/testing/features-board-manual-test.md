@@ -381,7 +381,11 @@ Proved by automated tests in `apps/web/src/feature-board-view.test.tsx` and `app
     - It holds no card.
   - **Notes:**
 
-- [ ] `D459` Open **Views**, choose **Show done and cancelled (6)**, then press Esc.
+- [ ] `D459` Open **Views**, choose **Show done and cancelled (6)**.
+  - **Expected:** The item is ticked, and the menu stays open.
+  - **Notes:**
+
+- [ ] `568E` Press Esc.
   - **Expected:**
     - The first column holds the cards 'Single Sign-On Setup' and 'Bulk Import'.
   - **Notes:**

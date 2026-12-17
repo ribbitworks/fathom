@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// UI tests of the bar above a table: opening a panel beside the table never moves the bar or the
-// table's top, and Esc closes a panel clicked on its empty space.
+// UI tests of the bar above a table and the panels under it: what stays in place, how tall the table
+// is, which controls narrow, which panel Esc closes, and when a heading's arrow shows.
 
 import type { Locator } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
@@ -96,6 +96,7 @@ test("gives a long table the whole height under the bar, level with a panel's fo
     const box = await locator.boundingBox();
     return (box?.y ?? 0) + (box?.height ?? 0);
   };
+  // The grid is as tall as its rows, so what scrolls it is measured.
   const frame = page.getByRole("grid").locator("xpath=../..");
   const panelFoot = await foot(panel);
   expect(panelFoot).toBeLessThan(700);
@@ -140,7 +141,7 @@ test("shows a heading's arrow while it is pointed at or focused, moving nothing"
   // Given the pointer away from the headings
   await page.goto("/features");
   const heading = page.getByRole("button", { name: /^Status column/ });
-  const arrow = heading.locator("svg").last();
+  const arrow = heading.locator("svg");
   await expect(arrow).toBeHidden();
   const column = page.getByRole("columnheader", { name: /^Status/ });
   const before = await column.boundingBox();
