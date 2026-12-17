@@ -420,7 +420,7 @@ export interface RecordTable<Rec extends GridRecord, Change, Request> {
   // record can, where the table doesn't say.
   removable?: (record: Rec) => boolean;
   nameOf: (record: Rec) => string;
-  // The key of the column naming each record, whose cell holds the row's controls.
+  // The key of the column naming each record, which is never hidden.
   nameColumn: string;
   // Shows a record's details beside the table, from its Name cell and its menu, for a table whose
   // records have them.

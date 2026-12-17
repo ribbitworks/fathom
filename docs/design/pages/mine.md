@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/mine-section.tsx", "apps/web/src/new-page-dialog.tsx", "apps/web/src/private-page.tsx", "apps/web/src/private-table.ts", "apps/web/src/private-row-panel.tsx", "apps/web/src/private-row-actions.ts", "apps/web/src/private-columns.ts", "apps/web/src/private-pages.ts"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/design/domain-model.md", "docs/help/private-pages.md"]
-last_updated: 2026-12-17
+last_updated: "2026-12-17"
 ---
 
 # Fathom: Mine and Private Pages

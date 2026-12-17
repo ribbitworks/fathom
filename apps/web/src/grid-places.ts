@@ -48,11 +48,11 @@ export type Row<Rec> =
 
 // Where a row's menu is open from: the ⋯ at the row's end, which the keyboard opens it from too, or
 // the pointer, where the row was right-clicked.
-export type MenuPlace = "end" | ScreenPoint;
+export type MenuOpening = "end" | ScreenPoint;
 
 export interface OpenMenu {
   key: string;
-  place: MenuPlace;
+  place: MenuOpening;
 }
 
 // A cell by the keys of its row and column.

@@ -3,10 +3,16 @@
 // Tests for a record's Discussion row and opening its discussion beside the details: how many
 // messages it reads, who sees it, focus, and what showing another record does to it.
 
-import { act, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { bodyOf, renderApp, wordsIn } from "./test-support.tsx";
+import { bodyOf, renderApp } from "./test-support.tsx";
 import {
   counted,
   discussionAnswers,
@@ -29,7 +35,7 @@ import { customerId, openPage, plan } from "./test-projects-page.tsx";
 
 setUpEachTest();
 
-const rowValue = () => wordsIn(openButton().closest("dd") as HTMLElement);
+const rowValue = () => openButton().closest("dd")?.textContent;
 
 const discardQuestion = () =>
   screen.findByRole("dialog", { name: "Discard the message?" });
@@ -83,6 +89,23 @@ describe("the Discussion row", () => {
     await waitFor(() => {
       expect(bodyOf(fetch, "PUT", `${sashasDiscussion}/read`)).toHaveLength(1);
     });
+  });
+
+  it("opens from a click on the row, but not from one that selected its words", async () => {
+    discussionAnswers();
+    await showSasha();
+    const value = openButton().closest("dd") as HTMLElement;
+    await within(value).findByText("2 messages", { exact: false });
+
+    document.getSelection()?.selectAllChildren(value);
+    fireEvent.click(value);
+    expect(screen.queryByRole("region", { name: "Discussion" })).toBeNull();
+
+    document.getSelection()?.removeAllRanges();
+    fireEvent.click(value);
+    expect(
+      await screen.findByRole("region", { name: "Discussion" }),
+    ).toBeDefined();
   });
 
   it("reads None for a record with no messages", async () => {

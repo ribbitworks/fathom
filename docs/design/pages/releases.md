@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/releases.md"]
-last_updated: "2026-12-15"
+last_updated: "2026-12-17"
 ---
 
 # Fathom: Releases Page
@@ -61,7 +61,7 @@ The Releases page holds releases, their cycles and the schedules they belong to,
 - **Columns:** Each added column's value has a pencil, and is changed in its place, as on [Projects](projects.md#record-details).
 - **No pencils:** On a release in a retired schedule, or drafted to be removed.
 - **Note:** Each release has one built-in note, and schedules have none. Those who see releases read it, and those who change releases write it.
-  - **Opening:** The note opens in a panel beside the details, from the Note row's open button, or from **Add note…** in the row's menu while empty.
+  - **Opening:** The note opens in a panel beside the details, from a click anywhere on the Note row, or from **Add note…** in the row's menu while empty.
   - **Kept open:** An open note is kept in the address as [Kept in the address](../../standards/ui-conventions/tables.md#the-address) sets out.
 - **Discussion:** A release's and a schedule's details end their Details with the Discussion row, as [A record's discussion](../../standards/ui-conventions/pages-and-panels.md#details-panels) sets out.
 

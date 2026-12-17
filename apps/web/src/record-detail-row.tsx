@@ -24,6 +24,7 @@ import {
 } from "react";
 import { cellKinds, chosenColour, colouredChoices } from "./cell-kinds.tsx";
 import { ColouredName } from "./colour-swatch.tsx";
+import { selectsWordsIn } from "./cell-press.ts";
 import { Icon } from "./icons.tsx";
 import { LinkCell } from "./link-field.tsx";
 import { FoldedNote } from "./folded-note.tsx";
@@ -234,7 +235,8 @@ export const changeButton = (label: string) =>
 
 // A row's click handler that opens its editor from a click anywhere on it, but not on a link or a
 // control in it, as the button beside it does; a click in its own menu, drawn elsewhere, still
-// reaches it, and is left. None for a row with no editor to open.
+// reaches it, and is left, as is one ending a drag across its words. None for a row with no editor to
+// open.
 export const opensOnClick = (start: (() => void) | undefined) =>
   start === undefined
     ? undefined
@@ -242,7 +244,8 @@ export const opensOnClick = (start: (() => void) | undefined) =>
         const target = event.target as HTMLElement;
         if (
           event.currentTarget.contains(target) &&
-          target.closest("a, button") === null
+          target.closest("a, button") === null &&
+          !selectsWordsIn(event.currentTarget)
         ) {
           start();
         }
@@ -480,7 +483,7 @@ export function Row({
                       aria-label={`Open ${column.label}`}
                       onClick={start}
                     >
-                      Open
+                      <span className={classes.openWord} />
                     </Button>
                   ) : (
                     <ActionIcon

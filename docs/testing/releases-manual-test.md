@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: 2026-12-17
+last_updated: "2026-12-17"
 ---
 
 # Manual Test: Releases
@@ -217,7 +217,7 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
 
 **Preconditions:** Run after REL-12. Signed in with this account. **Releases** page open from the left-hand menu.
 
-- [ ] `E857` Select the **⋯** at the right of the first cell of the row for `Lantern Three`, then **Reject draft…**.
+- [ ] `E857` Select the **⋯** at the end of the row for `Lantern Three`, then **Reject draft…**.
   - **Expected:**
     - A dialog titled "Reject 1 draft?" opens.
     - It has a **Reason** box.
@@ -239,7 +239,7 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
 
 **Preconditions:** Run after REL-13. Signed in with this account. **Releases** page open from the left-hand menu.
 
-- [ ] `331A` Select the **⋯** at the right of the first cell of the row for `Lantern Three`.
+- [ ] `331A` Select the **⋯** at the end of the row for `Lantern Three`.
   - **Expected:**
     - Its draft section is headed by a red dot in a ring, a hollow violet dot and "Rejected".
     - Under the heading, it reads "Reason: Keep the old name".
@@ -284,7 +284,7 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
   - **Expected:** In the row for 'Field Apps', a dashed line runs from the right end of the strip of `Lantern Three` to its diamond, on the day typed.
   - **Notes:**
 
-- [ ] `5D17` Select the **⋯** at the right of the first cell of the row for `Lantern Three`, then **Discard draft…**.
+- [ ] `5D17` Select the **⋯** at the end of the row for `Lantern Three`, then **Discard draft…**.
   - **Expected:**
     - A dialog titled "Discard the draft of Lantern Three?" opens.
     - It says "This can't be undone."

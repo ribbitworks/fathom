@@ -79,7 +79,7 @@ export const panel = () =>
 export const openIn = (history: { location: { search: string } }) =>
   new URLSearchParams(history.location.search).get("open") ?? undefined;
 
-// Opens the menu of the schedule's row in the table, from the ⋯ beside its Schedule cell.
+// Opens the menu of the schedule's row in the table, from the ⋯ at its end.
 export async function openRowMenu() {
   const [more] = within(
     screen.getByRole("grid", { name: "Schedules" }),

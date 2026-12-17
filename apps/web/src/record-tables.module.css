@@ -739,8 +739,7 @@ th.liveColumn {
 }
 
 /* A Name cell's name, then its +1 for the other headings it's under and its column's mark, such as
-   a fact's box: the name is cut short first, so they stay in view while the row's controls take
-   room. */
+   a fact's box: the name is cut short first, so they stay in view. */
 .namedWithOthers {
   display: inline-flex;
   align-items: baseline;
