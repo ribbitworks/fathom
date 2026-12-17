@@ -15,17 +15,18 @@ Fathom plans software work over time: what a team will build, who will build it,
 
 ## Quick Start
 
-With a container runtime and mkcert installed, as [Development Setup § Prerequisites](docs/design/development-setup.md#prerequisites) sets out:
+With the prerequisites in [Development Setup](docs/design/development-setup.md#prerequisites) installed, such as a container runtime and mkcert:
 
 ```bash
 git clone https://github.com/ribbitworks/fathom.git
 cd fathom
 bash scripts/dev-bootstrap.sh
+eval "$(fnm env --use-on-cd)"
 pnpm dev:setup
 pnpm dev:reset
 ```
 
-`pnpm dev:reset` starts Fathom with fictional data, prints the development accounts' password, and opens Fathom in your browser. [Development Setup](docs/design/development-setup.md) covers Windows, the other commands, and running the tests.
+The `eval` line lets this terminal find the Node.js and pnpm the script installed. `pnpm dev:reset` starts Fathom with fictional data, prints the development accounts' password, and opens Fathom in your browser. [Development Setup](docs/design/development-setup.md) covers Windows, the other commands, and running the tests.
 
 ## Licence
 
