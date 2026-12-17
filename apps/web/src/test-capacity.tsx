@@ -8,13 +8,16 @@ import {
   type OrgChart,
   startingPlanningSettings,
 } from "@fathom/shared";
-import { screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
+import { expect, vi } from "vitest";
 import { streamsAnswer } from "./test-releases.ts";
 import {
   fictionalTeamMonths,
   fictionalUser,
   mobile,
   monthsUrl,
+  recordCell,
   renderApp,
   serverAnswers,
 } from "./test-support.tsx";
@@ -152,3 +155,30 @@ export const linesOf = (group: HTMLElement) =>
   within(within(group).getAllByRole("listbox")[0] as HTMLElement)
     .getAllByRole("option")
     .map((line) => line.textContent);
+
+// The bodies sent to save a month's changes.
+export const sentChanges = () =>
+  vi
+    .mocked(fetch)
+    .mock.calls.filter(
+      ([url, init]) =>
+        url === "/api/allocations/change-sets" && init?.method === "POST",
+    )
+    .map(([, init]) => JSON.parse(init?.body as string) as unknown);
+
+export const focusCell = (row: string, month: string) => {
+  const cell = recordCell(row, month) as HTMLElement;
+  act(() => {
+    cell.focus();
+  });
+  return cell;
+};
+
+// No editor opens in a cell: the pencil, shown wherever one can open from any key, is absent.
+export async function noEditorIn(row: string, month: string) {
+  await userEvent.hover(recordCell(row, month) as HTMLElement);
+  expect(screen.queryByRole("button", { name: /^Change / })).toBeNull();
+  expect(
+    screen.queryByRole("group", { name: /, [A-Z][a-z]{2} \d{4}$/u }),
+  ).toBeNull();
+}

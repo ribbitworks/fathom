@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// UI tests of a month's lines edited in their cell on Capacity: on People, a share typed on a line
-// and work added from the empty line, saved together; on Features, a person added; people
-// taken off in a month outside a feature's span; and a past month left read only.
+// UI tests of a month's lines edited in their cell on Capacity: shares, work and people changed;
+// people taken off outside a feature's span, and work after someone leaves; and past months left
+// read only.
 
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
@@ -18,8 +18,12 @@ test.afterEach(async ({ page }) => {
   expect(await settleChangesSince(page, noted, "discard")).toBe(true);
 });
 
-async function openTab(page: Page, mode: "people" | "features") {
-  await page.goto(`/capacity?mode=${mode}`);
+async function openTab(
+  page: Page,
+  mode: "people" | "features",
+  view: "" | "&warnings=shown" = "",
+) {
+  await page.goto(`/capacity?mode=${mode}${view}`);
   noted = await unpublishedKeys(page);
   const grid = page.getByRole("grid", {
     name: mode === "people" ? "Allocations by month" : "Features by month",
@@ -146,6 +150,42 @@ test("takes people off a feature in a month outside its span, from the keyboard"
   expect(sent.changes.map(({ percentage }) => percentage)).toEqual(
     Array.from({ length: people }, () => null),
   );
+  await expect(editor).toHaveCount(0);
+});
+
+test("takes work off someone in a month after they leave, where nothing else can change", async ({
+  page,
+}) => {
+  // Given a shaded month with work marked Left, under Warnings
+  const grid = await openTab(page, "people", "&warnings=shown");
+  const cell = grid
+    .locator("td[data-opens][data-shaded]")
+    .filter({ hasText: /Left/ })
+    .first();
+  await cell.click();
+  await page.keyboard.press("Enter");
+  const editor = page.getByRole("group", { name: /, [A-Z][a-z]{2} \d{4}$/ });
+  const empty = editor.getByPlaceholder("Not employed this month");
+  await expect(empty).toBeFocused();
+  const line = editor.getByRole("option").first();
+  const before = await line.textContent();
+
+  // When a share and a name are typed, then nothing changes and nothing is found
+  await page.keyboard.type("1offline");
+  await expect(line).toHaveText(String(before));
+  await expect(empty).toHaveValue("");
+  await expect(editor.getByRole("listbox", { name: "Choices" })).toBeEmpty();
+
+  // And Delete, then Enter, takes the line off
+  await page.keyboard.press("Delete");
+  await expect(line).toContainText("Ends");
+  const saved = saving(page);
+  await page.keyboard.press("Enter");
+  const response = await saved;
+  expect(response.ok()).toBe(true);
+  expect(response.request().postDataJSON()).toMatchObject({
+    changes: [{ percentage: null }],
+  });
   await expect(editor).toHaveCount(0);
 });
 

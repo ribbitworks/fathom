@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // One month's allocation lines edited in place, over their cell: a share typed on a line, a line
-// ended with Delete, and a line added from the empty line's choices.
+// ended with Delete, and a line added from the empty line's choices; or lines only ended, in a month
+// that takes no others.
 
 import { allocationPercentages, byKey } from "@fathom/shared";
 import { Popover, VisuallyHidden } from "@mantine/core";
@@ -103,7 +104,8 @@ export function MonthLinesEditor({
   adds,
   lines,
   choices,
-  typed,
+  typed: opened,
+  endsOnly,
   under,
   onDone,
   onCancel,
@@ -119,11 +121,15 @@ export function MonthLinesEditor({
   // What was typed to open the editor: digits are the first line's share, else the empty line's
   // search.
   typed: string;
+  // Why the lines can only be ended, said in the empty line's place; undefined where they can also
+  // be added and their shares changed.
+  endsOnly?: string | undefined;
   // What the cell shows, kept under the editor so its row keeps its height.
   under?: ReactNode;
   onDone: (changes: LineChange[], finish: Finish) => void;
   onCancel: () => void;
 }) {
+  const typed = endsOnly === undefined ? opened : "";
   const startsShare = (text: string) =>
     lines.length > 0 && /^\d+$/u.test(text) && shareTyped(text) !== undefined;
   // Digits typed to open the editor, which digits typed next carry on.
@@ -148,6 +154,7 @@ export function MonthLinesEditor({
   const digits = useRef({ typed: "", at: 0 });
   const done = useRef(false);
   const emptyAt = edited.length;
+  const lastAt = endsOnly === undefined ? emptyAt : emptyAt - 1;
   const onEmpty = at === emptyAt;
   const named = new Set(edited.map(({ key }) => key));
   const groups =
@@ -260,7 +267,7 @@ export function MonthLinesEditor({
       onCancel();
     } else if (key === "ArrowDown") {
       event.preventDefault();
-      if (!onEmpty) moveTo(at + 1);
+      if (!onEmpty) moveTo(Math.min(at + 1, lastAt));
       else
         setChoiceAt(Math.max(0, Math.min(choiceAt + 1, matching.length - 1)));
     } else if (key === "ArrowUp") {
@@ -277,7 +284,8 @@ export function MonthLinesEditor({
       end(at);
     } else if (!onEmpty && /^\d$/u.test(key)) {
       event.preventDefault();
-      typeDigit(key, event.timeStamp);
+      if (endsOnly === undefined) typeDigit(key, event.timeStamp);
+      else setSaid(endsOnly);
     } else if (!onEmpty && key === " ") {
       event.preventDefault();
     }
@@ -379,9 +387,10 @@ export function MonthLinesEditor({
             id={id}
             className={styles.empty}
             data-at={onEmpty || undefined}
-            placeholder={adds}
             role="combobox"
-            aria-label={`Add to ${title}`}
+            aria-label={`${endsOnly === undefined ? "Add to" : "Change"} ${title}`}
+            readOnly={endsOnly !== undefined}
+            placeholder={endsOnly ?? adds}
             aria-expanded={matching.length > 0}
             aria-controls={`${linesId} ${listId}`}
             aria-activedescendant={activeId}
@@ -395,7 +404,7 @@ export function MonthLinesEditor({
               moveTo(emptyAt);
             }}
             onClick={() => {
-              moveTo(emptyAt);
+              if (endsOnly === undefined) moveTo(emptyAt);
             }}
             onKeyDown={onKeyDown}
             onBlur={() => {

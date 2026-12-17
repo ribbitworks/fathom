@@ -186,6 +186,20 @@ Each person is off the work from that month on, as your draft.
 
 You're done when each person you took off is struck through, with a dot for your draft.
 
+### Take Work Off Someone Outside Their Employment
+
+Someone can still have work after they leave, marked **Left**, or before they start, marked **Not started**. If your role allocates people, take it off on **People**:
+
+1. Select **Views**, then **Warnings**, to see only the rows with such work.
+1. Select the first shaded month with a marked line, from the current month on.
+1. Press Enter or select the cell's pencil. The work still there is listed.
+1. Press Delete on each line to take off. Use the Down arrow to reach the next one.
+1. Press Enter to save.
+
+The work is off from that month on, as your draft. If you take work off before someone starts, add it again in their first month if they're still to do it. You can't add work or change a share in these months, and a shaded month with no work doesn't open.
+
+You're done when each line you took off is struck through, with a dot for your draft.
+
 ### Allocate Someone
 
 If your role allocates people:
@@ -244,7 +258,7 @@ You're done when the cell shows its value from before the change.
 - **Not allocated**, in red, ends a month with nothing allocated. A month at exactly 100% has no last line.
 - **Over**, **Under** and **Not allocated** show from the current month on, and features and activities whose status means Possible don't count. Point at **Over** or **Under** to see the month's total.
 - **An earlier month** has no last line, though the totals still count everyone who could be allocated then, a planned hire from the month it was expected included. A cell with nothing allocated is blank, and counts as **0 of 1**.
-- **Shaded months** come before someone started or after they left. Point at one, or move to it, to see why, or, for a past month if your role allocates people, "Past months can't be changed".
+- **Shaded months** come before someone started or after they left. Point at one, or move to it, to see why, or, for a past month if your role allocates people, "Past months can't be changed". If your role allocates people, you can take off work still in one. See [Take Work Off Someone Outside Their Employment](capacity.md#take-work-off-someone-outside-their-employment).
 - **Left** or **Not started**, in a red box after a line's name, marks work allocated in a shaded month outside someone's employment: **Left** after their last month, **Not started** before their first, or a planned hire's expected month. The line is greyed and doesn't count in the totals. Point at the box to see the month, such as **Left: last month Jan 2027**.
 - **Warnings**, at the foot of the **Views** menu with **Over** and **Under**, keeps only the rows with such a line.
 - **Planned hires** have rows of their own, under their manager, and under each feature team they're on or under **No feature team**. A group's heading counts people and planned hires apart, such as **2 people, 1 planned hire**. One with no name shows its position and ID in grey, such as **SDET, TBD-5**. Months before one is expected are shaded.
