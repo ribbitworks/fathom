@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for Mentions in the sidebar: its count of new mentions on every page, read aloud, in the
-// rail too, and on History's heading while the section is folded, with the server's responses
+// rail too, and on Plan's heading while the section is folded, with the server's responses
 // simulated.
 
 import { defaultAccountSettings, type SidebarSection } from "@fathom/shared";
@@ -34,25 +34,25 @@ function answers(fresh: number, foldedSections: SidebarSection[] = []) {
   };
 }
 
-const history = async () =>
-  within(await findSidebar()).findByRole("group", { name: /^History/u });
+const plan = async () =>
+  within(await findSidebar()).findByRole("group", { name: /^Plan/u });
 
 describe("Mentions in the sidebar", () => {
-  it("comes last under History for every role, with its count of new mentions read aloud", async () => {
+  it("comes right after Overview for every role, with its count of new mentions read aloud", async () => {
     // Given a Team Member with two new mentions
     answers(2);
 
     // When any page opens
     renderApp("/help");
 
-    // Then Mentions is History's last page, saying how many are new
-    const mentions = await within(await history()).findByRole("link", {
+    // Then Mentions is Plan's second page, saying how many are new
+    const mentions = await within(await plan()).findByRole("link", {
       name: "Mentions, 2 new",
     });
     expect(
-      within(await history())
+      within(await plan())
         .getAllByRole("link")
-        .at(-1),
+        .at(1),
     ).toBe(mentions);
   });
 
@@ -65,7 +65,7 @@ describe("Mentions in the sidebar", () => {
 
     // Then Mentions is plain
     expect(
-      await within(await history()).findByRole("link", { name: "Mentions" }),
+      await within(await plan()).findByRole("link", { name: "Mentions" }),
     ).toBeDefined();
   });
 
@@ -85,16 +85,16 @@ describe("Mentions in the sidebar", () => {
     ).toBeDefined();
   });
 
-  it("puts the count on History's heading while it is folded, and only then", async () => {
-    // Given History folded, with one new mention
-    answers(1, ["history"]);
+  it("puts the count on Plan's heading while it is folded, and only then", async () => {
+    // Given Plan folded, with one new mention
+    answers(1, ["plan"]);
 
     // When a page opens
     renderApp("/help");
 
     // Then the heading says one is new
     const heading = await within(await findSidebar()).findByRole("button", {
-      name: "History, 1 new",
+      name: "Plan, 1 new",
     });
     expect(heading.getAttribute("aria-expanded")).toBe("false");
     expect(
@@ -102,52 +102,52 @@ describe("Mentions in the sidebar", () => {
     ).toBeNull();
   });
 
-  it("leaves an open History's heading plain", async () => {
-    // Given History open, with one new mention
+  it("leaves an open Plan's heading plain", async () => {
+    // Given Plan open, with one new mention
     answers(1);
 
     // When a page opens
     renderApp("/help");
-    await within(await history()).findByRole("link", {
+    await within(await plan()).findByRole("link", {
       name: "Mentions, 1 new",
     });
 
     // Then the heading names the section alone
     expect(
-      within(await findSidebar()).getByRole("button", { name: "History" }),
+      within(await findSidebar()).getByRole("button", { name: "Plan" }),
     ).toBeDefined();
   });
 
   it("counts on a folded heading only what its hidden pages hold, so the count shows once", async () => {
-    // Given History folded while Mentions, with one new mention, is open
-    answers(1, ["history"]);
+    // Given Plan folded while Mentions, with one new mention, is open
+    answers(1, ["plan"]);
 
     // When the page opens
     renderApp("/mentions");
 
     // Then Mentions shows under the heading with its count, and the heading has none
     expect(
-      await within(await history()).findByRole("link", {
+      await within(await plan()).findByRole("link", {
         name: "Mentions, 1 new",
       }),
     ).toBeDefined();
     expect(
-      within(await findSidebar()).getByRole("button", { name: "History" }),
+      within(await findSidebar()).getByRole("button", { name: "Plan" }),
     ).toBeDefined();
   });
 
   it("puts the count on a folded heading's line in the rail", async () => {
-    // Given the rail, with History folded and two new mentions
+    // Given the rail, with Plan folded and two new mentions
     localStorage.setItem("fathom-sidebar-collapsed", "true");
-    answers(2, ["history"]);
+    answers(2, ["plan"]);
 
     // When a page opens
     renderApp("/help");
 
-    // Then History's group says two are new
+    // Then Plan's group says two are new
     expect(
       await within(await findSidebar()).findByRole("group", {
-        name: "History, 2 new",
+        name: "Plan, 2 new",
       }),
     ).toBeDefined();
   });
@@ -156,7 +156,7 @@ describe("Mentions in the sidebar", () => {
     // Given one new mention, then another posted
     const postAnother = answers(1);
     renderApp("/help");
-    await within(await history()).findByRole("link", {
+    await within(await plan()).findByRole("link", {
       name: "Mentions, 1 new",
     });
     postAnother(2);
@@ -168,7 +168,7 @@ describe("Mentions in the sidebar", () => {
 
     // Then the count follows
     expect(
-      await within(await history()).findByRole("link", {
+      await within(await plan()).findByRole("link", {
         name: "Mentions, 2 new",
       }),
     ).toBeDefined();
@@ -190,14 +190,14 @@ describe("Mentions in the sidebar", () => {
     const counts = () =>
       fetch.mock.calls.filter(([url]) => url === "/api/mentions/count").length;
     renderApp("/help");
-    await within(await history()).findByRole("link", {
+    await within(await plan()).findByRole("link", {
       name: "Mentions, 1 new",
     });
     const before = counts();
 
     // When that page opens, and its read is answered
     await userEvent.click(
-      within(await history()).getByRole("link", { name: "Mentions, 1 new" }),
+      within(await plan()).getByRole("link", { name: "Mentions, 1 new" }),
     );
     await waitFor(() => {
       expect(fetch.mock.calls.some(([url]) => url === "/api/mentions")).toBe(

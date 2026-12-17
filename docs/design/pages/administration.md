@@ -4,14 +4,14 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md"]
-last_updated: "2026-12-15"
+last_updated: "2026-12-16"
 ---
 
 # Fathom: Administration Pages
 
-The Administration pages hold accounts, roles, settings, lists, the planning settings and data classes. They sit in the sidebar's Administration section in that order, each shown only to a role allowed to open it.
+The Administration pages hold accounts, roles, data classes, lists, the planning settings and the application settings. They sit in the sidebar's Administration section in that order, each shown only to a role allowed to open it.
 
-[Accounts help](../../help/accounts.md), [Roles help](../../help/roles.md), [Application settings help](../../help/settings.md), [Lists help](../../help/lists.md), [Planning settings help](../../help/planning-settings.md) and [Data classes help](../../help/data-classes.md) describe them for the people who use them. [Visual Design](../visual-design.md) covers what every page shares.
+[Accounts help](../../help/accounts.md), [Roles help](../../help/roles.md), [Data classes help](../../help/data-classes.md), [Lists help](../../help/lists.md), [Planning settings help](../../help/planning-settings.md) and [Application settings help](../../help/settings.md) describe them for the people who use them. [Visual Design](../visual-design.md) covers what every page shares.
 
 ## Accounts
 
@@ -50,28 +50,21 @@ The Administration pages hold accounts, roles, settings, lists, the planning set
 - **Saving:** A change to a role held by accounts first lists what each account gains and loses; Cancel there returns to the grid. Starting roles also get **Restore template**.
 - **Description:** Never emptied when what the role grants changes.
 
-## Application Settings
+## Data Classes
 
-- **Panels:** One panel per setting, each with its own **Save**, turned off until something differs. Those who can't change settings get read-only fields and no **Save**.
-- **Changes:** Take effect at once, with no draft, and are recorded in the access history.
-- **Time zone:** The time there now shows under the choice, before it is saved.
-  - One zone, America/Vancouver until changed, so today is the same for everyone and for the server's checks: today's line on timelines, a change's date when none is given, who still works here, and the access history's once-a-day entries.
-  - Dates and times shown still follow each person's own settings.
-- **Passwords:** Password requirements and Generated passwords, each under a small heading. Fathom sets no policy of its own; a change is marked worth checking.
-  - While the generated recipe would break the requirements, a red box says why and **Save** stays off: a recipe with no kind of character, shorter than the minimum, or without a kind the requirements need.
-
-### Password Requirements
-
-- **Minimum length:** 8 to 128 characters, 12 until changed.
-- **Kinds:** An uppercase letter, a lowercase letter, a digit and a symbol, each off until changed. A symbol is any character but a letter, a digit or a space.
-- **A tighter rule:** Applies from each person's next change, so nobody must change a password that met the old rules.
-
-### Generated Passwords
-
-- **Length:** 12 to 128 characters, 20 until changed.
-- **Kinds:** Uppercase letters, lowercase letters and digits until changed; symbols come from `! # $ % & * + - = ? @ ^ _ ~`.
-- **Look-alikes:** I, L, O, i, l, o, 0 and 1 are left out until changed.
-- **Each kind used:** At least one character of it, at a random place.
+- **Place:** After Planning settings, for a role that may Classify data.
+- **Table:** The shared table, read only, with saved views, as [Tables](../../standards/ui-conventions/tables.md#tables) sets out: one row for each built-in detail, each column added to People and each list, with Name, Kind (Built-in detail, Column or List), Class and About, and Key hidden at first after Name. Rows run by Kind, then Name. A role that doesn't read people has no Column rows, and one that doesn't read configuration no List rows.
+  - **The bar:** Search, Metrics, Group by and Views. Group by offers Kind, whose headings read Built-in details, Columns and Lists.
+  - **Class:** As [A class's mark](../../standards/ui-conventions/drafts-and-values.md#access) sets out.
+  - **About:** Cut to one line, whole in its tip and the details. A built-in detail's names the pages, views and columns that need it, such as "Planned hires' target dates, drafts and history need this class."; a column's says People shows this column, and the list it takes its class from, if any, such as "People shows this column, with the class of the Sites list."; a list's names every column that uses it, on any table, as the Lists page's Used by does, such as "People: Site", and is blank when nothing uses it.
+- **Export:** As [Exporting](../../standards/ui-conventions/tables.md#exporting) sets out. What holds each class is configuration, General whatever the class, so nothing asks first.
+- **An item's menu:** Its row's ⋯ offers Show details, Copy link for a column or list, then **Change class…**, as [Changing a class](../../standards/ui-conventions/drafts-and-values.md#access) sets out. **Change class…** is turned off, with why under it, for a class the role can't see, and absent on columns that take their list's class.
+- **Details:** A [side panel](../../standards/ui-conventions/pages-and-panels.md#details-panels), read only, with a column's or list's key under its name, and Details, the table's columns. About lists what it names one to a line. Under them, **Change class…** as a button, as in the ⋯, turned off, with its reason under it, where the ⋯'s is, and left out where the ⋯ has none; then a column's or list's details end in Show on People or Show on Lists, opening it there, for a role that opens that page. Its ⋯ holds the row's menu less Show details.
+- **Class dialog:** Names the classes, with no description under them.
+- **In the access history:** A move reads such as "Engineering Director changed Start date's class: from Personal to General".
+- **Class names elsewhere:** Lines Fathom writes put the class's symbol before Personal and Confidential; typed words show as typed.
+- **The export question:** Titled such as Export Confidential and Personal data?, then This file holds, and each class, its name semibold in its own colour, with its columns in semibold, such as Confidential data (Salary), then Export and Cancel.
+  - Once confirmed and a place to save is chosen, the access history records the table and those columns, then the file is written. Cancelling writes nothing.
 
 ## Lists
 
@@ -107,18 +100,25 @@ The Administration pages hold accounts, roles, settings, lists, the planning set
 - **Forecasts:** Focus and buffer set the hours on Capacity's People grouped by Allocated to; demand forecasting will use them too.
 - **From Capacity:** Capacity's link at the right of its heading opens the page, and its old Settings tab's address redirects here, as [Capacity](capacity.md#tabs-and-access) sets out.
 
-## Data Classes
+## Application Settings
 
-- **Place:** After Planning settings, for a role that may Classify data.
-- **Table:** The shared table, read only, with saved views, as [Tables](../../standards/ui-conventions/tables.md#tables) sets out: one row for each built-in detail, each column added to People and each list, with Name, Kind (Built-in detail, Column or List), Class and About, and Key hidden at first after Name. Rows run by Kind, then Name. A role that doesn't read people has no Column rows, and one that doesn't read configuration no List rows.
-  - **The bar:** Search, Metrics, Group by and Views. Group by offers Kind, whose headings read Built-in details, Columns and Lists.
-  - **Class:** As [A class's mark](../../standards/ui-conventions/drafts-and-values.md#access) sets out.
-  - **About:** Cut to one line, whole in its tip and the details. A built-in detail's names the pages, views and columns that need it, such as "Planned hires' target dates, drafts and history need this class."; a column's says People shows this column, and the list it takes its class from, if any, such as "People shows this column, with the class of the Sites list."; a list's names every column that uses it, on any table, as the Lists page's Used by does, such as "People: Site", and is blank when nothing uses it.
-- **Export:** As [Exporting](../../standards/ui-conventions/tables.md#exporting) sets out. What holds each class is configuration, General whatever the class, so nothing asks first.
-- **An item's menu:** Its row's ⋯ offers Show details, Copy link for a column or list, then **Change class…**, as [Changing a class](../../standards/ui-conventions/drafts-and-values.md#access) sets out. **Change class…** is turned off, with why under it, for a class the role can't see, and absent on columns that take their list's class.
-- **Details:** A [side panel](../../standards/ui-conventions/pages-and-panels.md#details-panels), read only, with a column's or list's key under its name, and Details, the table's columns. About lists what it names one to a line. Under them, **Change class…** as a button, as in the ⋯, turned off, with its reason under it, where the ⋯'s is, and left out where the ⋯ has none; then a column's or list's details end in Show on People or Show on Lists, opening it there, for a role that opens that page. Its ⋯ holds the row's menu less Show details.
-- **Class dialog:** Names the classes, with no description under them.
-- **In the access history:** A move reads such as "Engineering Director changed Start date's class: from Personal to General".
-- **Class names elsewhere:** Lines Fathom writes put the class's symbol before Personal and Confidential; typed words show as typed.
-- **The export question:** Titled such as Export Confidential and Personal data?, then This file holds, and each class, its name semibold in its own colour, with its columns in semibold, such as Confidential data (Salary), then Export and Cancel.
-  - Once confirmed and a place to save is chosen, the access history records the table and those columns, then the file is written. Cancelling writes nothing.
+- **Panels:** One panel per setting, each with its own **Save**, turned off until something differs. Those who can't change settings get read-only fields and no **Save**.
+- **Changes:** Take effect at once, with no draft, and are recorded in the access history.
+- **Time zone:** The time there now shows under the choice, before it is saved.
+  - One zone, America/Vancouver until changed, so today is the same for everyone and for the server's checks: today's line on timelines, a change's date when none is given, who still works here, and the access history's once-a-day entries.
+  - Dates and times shown still follow each person's own settings.
+- **Passwords:** Password requirements and Generated passwords, each under a small heading. Fathom sets no policy of its own; a change is marked worth checking.
+  - While the generated recipe would break the requirements, a red box says why and **Save** stays off: a recipe with no kind of character, shorter than the minimum, or without a kind the requirements need.
+
+### Password Requirements
+
+- **Minimum length:** 8 to 128 characters, 12 until changed.
+- **Kinds:** An uppercase letter, a lowercase letter, a digit and a symbol, each off until changed. A symbol is any character but a letter, a digit or a space.
+- **A tighter rule:** Applies from each person's next change, so nobody must change a password that met the old rules.
+
+### Generated Passwords
+
+- **Length:** 12 to 128 characters, 20 until changed.
+- **Kinds:** Uppercase letters, lowercase letters and digits until changed; symbols come from `! # $ % & * + - = ? @ ^ _ ~`.
+- **Look-alikes:** I, L, O, i, l, o, 0 and 1 are left out until changed.
+- **Each kind used:** At least one character of it, at a random place.

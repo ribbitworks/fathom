@@ -9,7 +9,7 @@ last_updated: "2026-12-06"
 
 # Fathom: History Pages
 
-Change history and Access history list what was done in Fathom, newest first. They sit after Drafts in the sidebar's History section, and Mentions, which lists the messages that mention the account, comes last.
+Change history and Access history list what was done in Fathom, newest first. They sit after Drafts in the sidebar's History section. Mentions, which lists the messages that mention the account, sits in its Plan section, right after Overview.
 
 [Change history help](../../help/change-history.md), [Access history help](../../help/access-history.md) and [Mentions help](../../help/mentions.md) describe them for the people who use them, and [Visual Design](../visual-design.md) covers what every page shares.
 

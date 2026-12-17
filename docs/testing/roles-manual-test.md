@@ -57,7 +57,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 **Preconditions:** Signed in with this account.
 
 - [ ] `777D` Look at the left-hand menu.
-  - **Expected:** The **Administration** section shows only **Lists**, **Planning settings** and **Data classes**, with no **Roles** page.
+  - **Expected:** The **Administration** section shows only **Data classes**, **Lists** and **Planning settings**, with no **Roles** page.
   - **Notes:**
 
 - [ ] `CCFB` Sign out, and sign in as the Administrator, `fathom.administrator@fathom.test`.
@@ -118,7 +118,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:**
     - Its headings are **Sees**, **Doesn't see**, **Can** and **Cannot**, in that order, each with a line for each page or permission
     - **Sees** starts **Projects**, **Features**, **Activities**, **Releases**, **People**
-    - **Doesn't see** reads **Accounts**, **Roles**, **Application settings**, **Data classes** and **Access history**
+    - **Doesn't see** reads **Accounts**, **Roles**, **Data classes**, **Application settings** and **Access history**
     - **Can** includes "Approves or rejects drafts of features, activities, and releases, and of their columns, with the lists made with them." and "Sees feature teams: who is on each, and who leads it."
     - **Cannot** includes "Cannot change allocations." and "Cannot reclassify data."
     - **Cannot** also includes "Cannot change Confidential data.", with the class mark before **Confidential**

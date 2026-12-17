@@ -58,9 +58,9 @@ Run the test cases in order, in about 40 minutes. Start with Start Fathom, then 
 - [ ] `6BF5` Look at the left-hand menu.
   - **Expected:**
     - The **Administration** section shows **Accounts**, **Roles** and **Application settings**.
-    - The **History** section shows **Access history** and **Mentions**.
+    - The **History** section shows **Access history** alone.
     - The menu shows the **Help** section.
-    - The **Plan** section shows **Overview** alone, and the menu shows no page of people.
+    - The **Plan** section shows **Overview** and **Mentions**, and the menu shows no page of people.
   - **Notes:**
 
 - [ ] `229E` Look at the **Overview** page.

@@ -1,12 +1,12 @@
 # Mentions
 
-**Mentions** lists every message that mentions you, newest first, read ones too. You find it last under **History** in the left-hand menu, whatever your role.
+**Mentions** lists every message that mentions you, newest first, read ones too. You find it under **Plan** in the left-hand menu, after **Overview**, whatever your role.
 
 ## What to Know First
 
 - **A mention** is an @ and an account's name in a message on a record's discussion. Someone mentions you to ask you something or to draw your attention.
 - **A new mention** is one in a message posted since you last read that discussion. It stops being new once you read the discussion.
-- **The count:** while you have new mentions, **Mentions** in the left-hand menu is in bold, with how many after it, on every page. While **History** is folded with **Mentions** hidden under it, the count shows after **History**. The count updates as you open each page.
+- **The count:** while you have new mentions, **Mentions** in the left-hand menu is in bold, with how many after it, on every page. While **Plan** is folded with **Mentions** hidden under it, the count shows after **Plan**. The count updates as you open each page.
 - **Your role decides what you see:** a mention shows only while the role you're acting as reads its discussion. See [Discussions](discussions.md#what-to-know-first) for who reads one.
 
 ## Main Tasks

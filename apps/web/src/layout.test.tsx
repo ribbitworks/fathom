@@ -184,7 +184,7 @@ describe("the sidebar", () => {
 });
 
 describe("the sidebar's sections", () => {
-  it("puts Lists then Planning settings under Administration, after Application settings", async () => {
+  it("lists the Administration pages a role opens from Accounts to Application settings", async () => {
     serverAnswers({
       "GET /api/session": () =>
         Response.json({
@@ -208,9 +208,9 @@ describe("the sidebar's sections", () => {
     ).toEqual([
       "Accounts",
       "Roles",
-      "Application settings",
       "Lists",
       "Planning settings",
+      "Application settings",
     ]);
   });
 });

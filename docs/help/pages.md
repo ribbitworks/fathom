@@ -21,6 +21,9 @@ This page lists every page of Fathom. It says what each is for, where it is, and
 - [Overview](overview.md): Fathom opens on it, with your role's jobs.
   - **Shown with:** no permission needed
   - **Starting roles that see it:** Every role
+- [Mentions](mentions.md): It lists every message that mentions you. While some are new, it's in bold with how many.
+  - **Shown with:** no permission needed
+  - **Starting roles that see it:** Every role
 - [Projects](projects.md): It holds projects, proposals, customers and milestones.
   - **Shown with:** **View Plan**
   - **Starting roles that see it:** Every role but Administrator
@@ -61,18 +64,18 @@ This page lists every page of Fathom. It says what each is for, where it is, and
 - [Roles](roles.md): It shows what each role lets its holders see and do.
   - **Shown with:** **View Administration**
   - **Starting roles that see it:** Engineering Director, Executive, Administrator
-- [Application settings](settings.md): It holds the time zone and the rules for passwords.
-  - **Shown with:** **View Administration**
-  - **Starting roles that see it:** Engineering Director, Executive, Administrator
+- [Data classes](data-classes.md): It shows the class of each detail, column and list.
+  - **Shown with:** **Classify data**
+  - **Starting roles that see it:** Engineering Director, Workforce Administrator
 - [Lists](lists.md): It holds the lists of choices that columns offer.
   - **Shown with:** **View Configuration**
   - **Starting roles that see it:** Product Manager, Feature Lead, Project Manager, Engineering Manager, Engineering Director, Workforce Administrator, Executive
 - [Planning settings](planning-settings.md): It holds the working time and week, and the figures capacity and forecasts are worked out with.
   - **Shown with:** **View Configuration**
   - **Starting roles that see it:** Product Manager, Feature Lead, Project Manager, Engineering Manager, Engineering Director, Workforce Administrator, Executive
-- [Data classes](data-classes.md): It shows the class of each detail, column and list.
-  - **Shown with:** **Classify data**
-  - **Starting roles that see it:** Engineering Director, Workforce Administrator
+- [Application settings](settings.md): It holds the time zone and the rules for passwords.
+  - **Shown with:** **View Administration**
+  - **Starting roles that see it:** Engineering Director, Executive, Administrator
 
 ## History
 
@@ -85,9 +88,6 @@ This page lists every page of Fathom. It says what each is for, where it is, and
 - [Access history](access-history.md): It lists sign-ins, changes to accounts, roles and settings, and who viewed or exported private details.
   - **Shown with:** **View Administration**
   - **Starting roles that see it:** Engineering Director, Executive, Administrator
-- [Mentions](mentions.md): It lists every message that mentions you. While some are new, it's in bold with how many.
-  - **Shown with:** no permission needed
-  - **Starting roles that see it:** Every role
 
 ## Help
 

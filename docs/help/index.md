@@ -28,6 +28,7 @@ Help explains how to use each page of Fathom, and the work each role does most. 
 ## Plan
 
 - [Overview](overview.md): the page Fathom opens on.
+- [Mentions](mentions.md): every message that mentions you, and which are new.
 - [Projects](projects.md): projects, proposals, customers and milestones.
 - [Features](features.md): every feature planned, as a table or a board.
 - [Activities](activities.md): the work releases and projects need that isn't a feature.
@@ -47,10 +48,10 @@ Help explains how to use each page of Fathom, and the work each role does most. 
 
 - [Accounts](accounts.md): who can sign in, and the roles each holds.
 - [Roles](roles.md): what each role lets its holders see and do, and changing it.
-- [Application settings](settings.md): the time zone and the rules for passwords.
+- [Data classes](data-classes.md): the class of each detail, column and list, and changing it.
 - [Lists](lists.md): the lists of choices that columns offer.
 - [Planning settings](planning-settings.md): the working time and week, and the figures capacity and forecasts are worked out with.
-- [Data classes](data-classes.md): the class of each detail, column and list, and changing it.
+- [Application settings](settings.md): the time zone and the rules for passwords.
 
 ## History
 
@@ -58,7 +59,6 @@ Help explains how to use each page of Fathom, and the work each role does most. 
 - [Drafts page](drafts-page.md): the drafts, approving or rejecting them, and submitting or discarding some of your own changes.
 - [Change history](change-history.md): every change saved, who made it, and the values before and after.
 - [Access history](access-history.md): sign-ins, changes to accounts, roles and settings, and who viewed or exported private details.
-- [Mentions](mentions.md): every message that mentions you, and which are new.
 
 ## Asking for a Feature
 
