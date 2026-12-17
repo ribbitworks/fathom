@@ -87,18 +87,24 @@ export function showTinted(rail: HTMLElement): void {
     );
 }
 
-// Gives a rail room after its last period, just enough that scrolled to its end it starts with a
-// whole name, as it does wherever else it comes to rest.
+// Lets a rail scroll only when its names don't fit, with room after its last period, just enough
+// that scrolled to its end it starts with a whole name, as it does wherever else it comes to rest.
 export function roomAtEnd(rail: HTMLElement): void {
   // Measured without the room given before, which would count into it.
   rail.style.setProperty("--strip-end", "0px");
   const periods = periodsOf(rail);
+  const [first] = periods;
   const last = periods.at(-1);
-  if (last === undefined) return;
+  if (first === undefined || last === undefined) return;
   const over = last.offsetLeft + last.offsetWidth - rail.clientWidth;
   const start = periods.find(({ offsetLeft }) => offsetLeft >= over);
-  // Offsets are whole pixels, so periods that just fill the rail may seem to run a pixel over.
-  const room = over <= 1 ? 0 : (start?.offsetLeft ?? over) - over;
+  // Offsets are whole pixels, so on a zoomed page periods that just fill the rail may seem to run
+  // two over. Whether they fit is measured in parts of a pixel instead.
+  const scrolls =
+    last.getBoundingClientRect().right - first.getBoundingClientRect().left >
+    rail.getBoundingClientRect().width - rail.clientLeft * 2 + edgeTolerance;
+  const room = scrolls ? (start?.offsetLeft ?? over) - over : 0;
+  rail.toggleAttribute("data-scrolls", scrolls);
   rail.style.setProperty("--strip-end", `${String(room)}px`);
 }
 
@@ -169,7 +175,7 @@ export function TimelineStrip({
       .focus();
   };
   return (
-    <Group gap="xs" wrap="nowrap" mb="xs">
+    <Group gap="xs" wrap="nowrap" className={timelineClasses.stripRow}>
       {before}
       <ActionIcon
         variant="default"
