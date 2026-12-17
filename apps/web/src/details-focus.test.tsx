@@ -9,8 +9,12 @@ import {
   addedAs,
   focusOnOpening,
   opensUnfocused,
+  showOnOpening,
   useDetailsFocus,
 } from "./details-focus.ts";
+import * as focus from "./focus.ts";
+
+vi.mock("./focus.ts", { spy: true });
 
 function Details({ recordId }: { recordId: string }) {
   useDetailsFocus(recordId, "title");
@@ -34,6 +38,41 @@ describe("focus as a record's details open", () => {
     await waitFor(() => {
       expect(document.activeElement?.id).toBe("files");
     });
+  });
+
+  it("goes to the name when that is asked for", async () => {
+    const { rerender } = render(<Details recordId="r1" />);
+    document.getElementById("files")?.focus();
+    focusOnOpening("r2");
+    rerender(<Details recordId="r2" />);
+    await waitFor(() => {
+      expect(document.activeElement?.id).toBe("title");
+    });
+  });
+
+  it("stays where it is for one opened by a click, bringing the files' row into view", () => {
+    vi.useFakeTimers();
+    try {
+      const { rerender } = render(<Details recordId="r1" />);
+      vi.runAllTimers();
+      const files = document.getElementById("files") as HTMLElement;
+      const inView = vi.spyOn(focus, "labelledRowInViewSoon");
+      files.focus();
+
+      showOnOpening("r2");
+      rerender(<Details recordId="r2" />);
+      vi.runAllTimers();
+      expect(document.activeElement).toBe(files);
+      expect(inView).not.toHaveBeenCalled();
+
+      showOnOpening("r3", "files");
+      rerender(<Details recordId="r3" />);
+      vi.runAllTimers();
+      expect(document.activeElement).toBe(files);
+      expect(inView).toHaveBeenCalledExactlyOnceWith("files");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("goes to the name once a press has passed an opening that never came", async () => {
