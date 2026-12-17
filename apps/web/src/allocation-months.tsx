@@ -51,6 +51,7 @@ import { rankOfNone } from "./row-groups.ts";
 import { draftedWorkPhrase } from "./allocation-draft-words.ts";
 import { allocatedHours, countedOver, WorkFacts } from "./allocated-work.tsx";
 import { ColouredName } from "./colour-swatch.tsx";
+import { opensFromCell } from "./grid-clicks.ts";
 import { formatMonth } from "./day-formats.ts";
 import {
   changedPartClass,
@@ -223,7 +224,7 @@ export function AllocationLines({
           const nameNode = opens ? (
             <button
               type="button"
-              // Reached from the row's menu by keyboard; a click on the line opens it. It holds
+              // Reached from the row's menu by keyboard; a click on it opens it, by its cell. It holds
               // the draft's mark too, so the name and its mark stay on one line.
               tabIndex={-1}
               className={[plainButtonClass, styles.opens, partLineClass].join(
@@ -231,10 +232,11 @@ export function AllocationLines({
               )}
               aria-label={`Show details of ${name}`}
               onClick={(event) => {
-                event.stopPropagation();
                 const cell = event.currentTarget.closest("td");
-                onOpen(key, () => {
-                  cell?.focus();
+                opensFromCell(event, () => {
+                  onOpen(key, () => {
+                    cell?.focus();
+                  });
                 });
               }}
             >

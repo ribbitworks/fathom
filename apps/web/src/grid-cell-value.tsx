@@ -16,6 +16,7 @@ import {
 } from "./record-table.ts";
 import { FilledInCell } from "./stand-in-source.tsx";
 import { DraftedItem, MarkedItem } from "./status-mark.tsx";
+import { recordTableClasses } from "./page-styles.ts";
 import type { CellValue } from "./table-view.ts";
 
 export function CellValueMarks<Rec extends GridRecord, Change>({
@@ -31,6 +32,7 @@ export function CellValueMarks<Rec extends GridRecord, Change>({
   warning,
   standIn,
   shownValue = true,
+  names = false,
   editing,
 }: {
   column: Column<Rec, Change>;
@@ -48,10 +50,16 @@ export function CellValueMarks<Rec extends GridRecord, Change>({
   standIn?: string | undefined;
   // False where the cell shows nothing, such as a column the row's kind has none of.
   shownValue?: boolean;
+  // Whether it names a record whose details a click on its cell opens.
+  names?: boolean;
   // The editor in its place while the cell is edited, with no marks.
   editing?: ReactNode;
 }) {
   const edited = editing !== undefined;
+  const content =
+    record && column.content
+      ? column.content(record)
+      : cellContent(column, value);
   return (
     <DraftedItem
       dataClass={
@@ -107,9 +115,13 @@ export function CellValueMarks<Rec extends GridRecord, Change>({
                 }
                 keepsPlace={column.keepsColourPlace === true}
               >
-                {record && column.content
-                  ? column.content(record)
-                  : cellContent(column, value)}
+                {names ? (
+                  <span className={recordTableClasses.openingName}>
+                    {content}
+                  </span>
+                ) : (
+                  content
+                )}
               </ColouredName>
             ) : (
               <FilledInCell column={column} record={record} standIn={standIn} />

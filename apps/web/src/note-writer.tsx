@@ -36,6 +36,7 @@ import { useLinkForm } from "./link-field.tsx";
 import { Swatch } from "./colour-swatch.tsx";
 import { colourWords } from "./colours.ts";
 import { composingWord } from "./composing.ts";
+import { focusSoon } from "./focus.ts";
 import { type Account, mentionExtension } from "./mention-picker.tsx";
 import { mentionableQuery, type Subject } from "./discussions.ts";
 import { NoteView } from "./note-view.tsx";
@@ -452,6 +453,12 @@ export function useNoteWriter({
   }, [editor, original, clean]);
   const changed = view === "editor" ? edited : clean(markdown) !== original;
   const empty = view === "editor" ? blank : clean(markdown) === "";
+  const write = () => {
+    if (view !== "note") return;
+    switchTo("editor");
+    editor.commands.setTextSelection(editor.state.doc.content.size);
+    focusSoon(id);
+  };
   const clear = () => {
     editor.commands.clearContent();
     setMarkdown("");
@@ -571,6 +578,8 @@ export function useNoteWriter({
     writer,
     current,
     clear,
+    // Turns a note being read to the editor, ready to type after its last words.
+    write,
     changed,
     empty,
     reading: view === "note" && clean(markdown) === original,

@@ -322,6 +322,9 @@ export interface Column<
     offered: (record: Rec) => boolean;
     open: (record: Rec) => void;
   };
+  // For a cell one click on shows what it holds beside the table, leaving focus in the cell, such as
+  // a Files cell showing its record's details at its files.
+  shows?: (record: Rec) => void;
   // For a cell with an editor of its own in place of its kind's, such as a month's lines on
   // Capacity: what the pencil the grid draws over it is called, whether a record's cell opens it,
   // from Enter, F2, typing or the pencil, even where the cell is otherwise read only, and the

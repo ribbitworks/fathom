@@ -275,7 +275,7 @@ describe("a person's details", () => {
     });
     await userEvent.keyboard("{Shift>}{F10}{/Shift}");
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Show details" }),
+      await screen.findByRole("menuitem", { name: /^Show details/ }),
     );
     expect(history.location.search).toContain("open=E2");
   });

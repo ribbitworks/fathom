@@ -27,6 +27,7 @@ import {
   renderApp,
   serverAnswers,
 } from "./test-support.tsx";
+import { detailsItem } from "./test-menus.tsx";
 
 type Answers = Parameters<typeof serverAnswers>[0];
 
@@ -244,7 +245,7 @@ describe("an item's menu", () => {
     openPage();
     await table();
     expect(itemNames(await menuOf("Sites"))).toEqual([
-      "Show details",
+      detailsItem,
       "Copy link",
       "Change class…",
     ]);
@@ -254,7 +255,7 @@ describe("an item's menu", () => {
     openPage();
     await table();
     expect(itemNames(await menuOf("End date"))).toEqual([
-      "Show details",
+      detailsItem,
       "Change class…",
     ]);
   });

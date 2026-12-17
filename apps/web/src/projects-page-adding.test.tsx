@@ -391,7 +391,7 @@ describe("pasting rows into a table", () => {
     await waitFor(() => {
       expect(recordCell(String(ids[1]), "name")).toBeDefined();
     });
-    await chooseFrom(await rowMenu("Fictional Birch"), "Show details");
+    await chooseFrom(await rowMenu("Fictional Birch"), /^Show details/);
     await waitFor(() => {
       expect(history.location.search).toContain(rows[1]?.id);
     });

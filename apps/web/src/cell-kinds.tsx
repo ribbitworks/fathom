@@ -130,6 +130,9 @@ export interface EditorProps {
   problem?: string | undefined;
   // Whether the cell may only be read, for a kind whose editor also shows its value whole.
   readOnly: boolean;
+  // For an editor in the side panel: whether it is asked for ready to write, rather than to read
+  // first, which may come while it is open.
+  writes?: boolean;
   // For an editor in the side panel: whether a value is being changed there, so the table waits for
   // it, rather than only read.
   onWriting?: (writing: boolean) => void;
@@ -677,6 +680,7 @@ const note: CellKind = {
     value,
     problem,
     readOnly,
+    writes,
     onWriting,
     onChanged,
     onDone,
@@ -688,6 +692,7 @@ const note: CellKind = {
       note={noteOf(value)}
       refused={problem}
       canEdit={!readOnly}
+      writes={writes}
       onWriting={onWriting}
       onChanged={onChanged}
       onSave={(saved) => {

@@ -223,7 +223,7 @@ describe("a Note column", () => {
     await userEvent.click(
       within(opened).getByRole("button", { name: "Close note" }),
     );
-    fireEvent.click(cell("p2"));
+    fireEvent.doubleClick(cell("p2"));
     expect(
       await within(await panel()).findByRole("textbox", { name: "Note" }),
     ).toBeDefined();
@@ -250,7 +250,7 @@ describe("a Note column", () => {
         name: "Resize heights of Background and metrics",
       }),
     ).toBeDefined();
-    fireEvent.click(cell("p2"));
+    fireEvent.doubleClick(cell("p2"));
     expect(
       await within(await panel()).findByRole("textbox", { name: "Note" }),
     ).toBeDefined();

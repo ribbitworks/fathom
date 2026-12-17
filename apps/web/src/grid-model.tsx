@@ -4,6 +4,7 @@
 // user's role may do with each record.
 
 import { filesOpening } from "./files-opening.ts";
+import { shortcutsFor } from "./menu-shortcuts.ts";
 import {
   type DecidedKind,
   type Field,
@@ -78,6 +79,8 @@ import { withoutFilters } from "./view-with.ts";
 // A table given none of these keeps the same empty list from one drawing to the next, so its rows
 // can tell it is unchanged.
 const noApprovals: readonly DecidedKind[] = [];
+
+const shortcuts = shortcutsFor(navigator.userAgent);
 
 const withoutDraftFilter = (view: View): View =>
   withoutFilters(view, (key) => key !== draftFilterKey);
@@ -198,6 +201,7 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
     | "given"
     | "withDrafts"
     | "onView"
+    | "body"
     | "timeline"
   >,
 ) {
@@ -215,6 +219,7 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
     given,
     withDrafts,
     onView,
+    body,
     timeline,
   } = grid;
   // An address may ask for drafts of a table that has none.
@@ -583,6 +588,9 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
         !isPending(record) && (
           <Menu.Item
             key="details"
+            rightSection={
+              body === undefined ? <kbd>{shortcuts.details}</kbd> : undefined
+            }
             onClick={() => {
               table.showDetails?.(record);
             }}

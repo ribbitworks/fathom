@@ -8,6 +8,7 @@ import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import {
   focusInViewSoon,
   focusSoon,
+  labelledRowInViewSoon,
   trapFocusesFirst,
   trapsFirst,
 } from "./focus.ts";
@@ -16,8 +17,10 @@ import { valueStore } from "./value-store.ts";
 
 interface Asked {
   recordId: string;
-  // The element focus goes to, once drawn.
-  id: string;
+  // The element focus goes to, once drawn, or else the details' title; or the label of the row to
+  // bring into view, where focus stays where it is.
+  id?: string | undefined;
+  keepsFocus: boolean;
 }
 
 const asked = valueStore<Asked | undefined>((kept, next) => kept === next);
@@ -27,8 +30,17 @@ const pressed = ["pointerdown", "keydown"] as const;
 // Asks for focus on an element of a record's details as they next open, or now, while they are
 // open. A press before they open is the person moving on, as when leaving a form is refused, so the
 // request goes, and never moves focus on a later opening.
-export function focusOnOpening(recordId: string, id: string): void {
-  const request = { recordId, id };
+export const focusOnOpening = (recordId: string, id?: string): void => {
+  ask({ recordId, id, keepsFocus: false });
+};
+
+// Leaves focus where it is as a record's details next open, or while they are open, bringing the row
+// a label names, if any, into view.
+export const showOnOpening = (recordId: string, labelId?: string): void => {
+  ask({ recordId, id: labelId, keepsFocus: true });
+};
+
+function ask(request: Asked): void {
   asked.set(request);
   const movedOn = () => {
     for (const kind of pressed) {
@@ -41,12 +53,12 @@ export function focusOnOpening(recordId: string, id: string): void {
   }
 }
 
-// The element asked for in a record's details, if any, which is then no longer asked for.
-function takeAsked(recordId: string): string | undefined {
+// What is asked for of a record's details, if anything, which is then no longer asked for.
+function takeAsked(recordId: string): Asked | undefined {
   const wanted = asked.get();
   if (wanted?.recordId !== recordId) return undefined;
   asked.set(undefined);
-  return wanted.id;
+  return wanted;
 }
 
 const markedAsked = "data-asked-focus";
@@ -67,9 +79,12 @@ export function useDetailsFocus(recordId: string, titleId: string) {
   const wanted = useSyncExternalStore(asked.subscribe, asked.get);
   const opened = useRef<string>(undefined);
   useLayoutEffect(() => {
-    const at = takeAsked(recordId);
+    const request = takeAsked(recordId);
     const shown = `${recordId} ${titleId}`;
-    if (at !== undefined) {
+    if (request?.keepsFocus === true) {
+      if (request.id !== undefined) labelledRowInViewSoon(request.id);
+    } else if (request !== undefined) {
+      const at = request.id ?? titleId;
       for (const marked of document.querySelectorAll(`[${markedAsked}]`)) {
         marked.removeAttribute(trapsFirst);
         marked.removeAttribute(markedAsked);

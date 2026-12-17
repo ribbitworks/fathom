@@ -6,6 +6,7 @@ import { actionsColumnName } from "@fathom/shared";
 import { Paper, Table, VisuallyHidden } from "@mantine/core";
 import { memo, useSyncExternalStore } from "react";
 import { CellOpener, useCellOpening } from "./cell-opener.tsx";
+import { useCellClicks } from "./grid-clicks.ts";
 import { columnHeaders } from "./column-header.tsx";
 import {
   frozenVariables,
@@ -140,7 +141,8 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
   };
   const withEditing = { ...withMenus, ...gridEditing(withMenus) };
   useTableNoteAddress(withEditing);
-  const withHeaders = { ...withEditing, ...columnHeaders(withEditing) };
+  const withClicks = { ...withEditing, ...useCellClicks(withEditing) };
+  const withHeaders = { ...withClicks, ...columnHeaders(withClicks) };
   const grid = { ...withHeaders, ...useGridPanels(withHeaders) };
   const opening = useCellOpening();
   const opensCells = grid.columns.some(
@@ -262,6 +264,7 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
             >
               <Table
                 role="grid"
+                {...grid.clickHandlers}
                 {...(opensCells ? opening.handlers : {})}
                 aria-label={table.label}
                 aria-rowcount={ariaRowCount}

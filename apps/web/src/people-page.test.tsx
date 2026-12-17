@@ -40,6 +40,7 @@ import {
   pick,
   shownNames,
 } from "./test-people-page.tsx";
+import { detailsItem } from "./test-menus.tsx";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -123,10 +124,10 @@ describe("who sees the People page", () => {
     await userEvent.dblClick(cell("p1", "preferredName"));
     expect(within(screen.getByRole("grid")).queryByRole("textbox")).toBeNull();
     await userEvent.keyboard("{Shift>}{F10}{/Shift}");
-    await screen.findByRole("menuitem", { name: "Show details" });
+    await screen.findByRole("menuitem", { name: /^Show details/ });
     expect(
       screen.getAllByRole("menuitem").map(({ textContent }) => textContent),
-    ).toEqual(["Show details", "Copy link"]);
+    ).toEqual([detailsItem, "Copy link"]);
   });
 
   it("offers a new column beside a new person to a role that edits people, without configuration", async () => {

@@ -5,7 +5,7 @@
 
 import { notePlainText, noteProblem } from "@fathom/shared";
 import { Button, Group, Stack, Text } from "@mantine/core";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { noteQuestion, useDiscardQuestion } from "./discard-question.tsx";
 import { NoteView } from "./note-view.tsx";
 import { noteWriting, useNoteWriter } from "./note-writer.tsx";
@@ -20,6 +20,7 @@ function NoteEditorPanel({
   note,
   refused,
   narrow,
+  writes,
   onWriting,
   onChanged,
   onSave,
@@ -30,17 +31,22 @@ function NoteEditorPanel({
   note: string;
   refused: string | undefined;
   narrow: boolean;
+  writes: boolean;
   onWriting: ((writing: boolean) => void) | undefined;
   onChanged: ((changed: boolean) => void) | undefined;
   onSave: (note: string) => void;
   onCancel: () => void;
 }) {
   const [problem, setProblem] = useState<string>();
-  const { writer, current, clear, changed, reading } = useNoteWriter({
+  const { writer, current, clear, changed, reading, write } = useNoteWriter({
     id,
     note,
     setup: noteWriting,
   });
+  const startWriting = useEffectEvent(write);
+  useEffect(() => {
+    if (writes) startWriting();
+  }, [writes]);
   // Reading the note as it was, Esc closes the panel, and the table may be used meanwhile; otherwise
   // the table waits for Save, Cancel or the close button.
   useEffect(() => {
@@ -124,6 +130,7 @@ export function NotePanel({
   note,
   refused,
   canEdit,
+  writes = false,
   onWriting,
   onChanged,
   onSave,
@@ -136,6 +143,8 @@ export function NotePanel({
   // Why the note last saved was refused, if it was.
   refused?: string | undefined;
   canEdit: boolean;
+  // Whether the editor is asked for, for a note that opens as it reads.
+  writes?: boolean | undefined;
   // Whether the note is being changed, rather than only read.
   onWriting?: ((writing: boolean) => void) | undefined;
   // Whether the note now differs from the one it opened with.
@@ -152,6 +161,7 @@ export function NotePanel({
         note={note}
         refused={refused}
         narrow={narrow}
+        writes={writes}
         onWriting={onWriting}
         onChanged={onChanged}
         onSave={onSave}

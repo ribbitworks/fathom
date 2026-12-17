@@ -26,6 +26,7 @@ import {
   gadgetTable,
   renderGadgets,
 } from "./test-gadgets.tsx";
+import { detailsItem } from "./test-menus.tsx";
 
 describe("the row's controls", () => {
   const withDetails = (showDetails: (one: Gadget) => void) => ({
@@ -79,7 +80,7 @@ describe("the row's controls", () => {
       "menuitem",
     );
     expect(items.map((item) => item.textContent)).toEqual([
-      "Show details",
+      detailsItem,
       "Remove gadget",
     ]);
     await userEvent.click(items[0] as HTMLElement);
@@ -288,7 +289,7 @@ describe("a read-only table's own drafts", () => {
 
   const menuOf = async (name: string) => {
     await userEvent.click(rowActions(name));
-    await screen.findByRole("menuitem", { name: "Show details" });
+    await screen.findByRole("menuitem", { name: /^Show details/ });
     return screen.getByRole("menu");
   };
 
@@ -324,7 +325,7 @@ describe("a read-only table's own drafts", () => {
       within(menu)
         .getAllByRole("menuitem")
         .map((item) => item.textContent),
-    ).toEqual(["Show details", "Resubmit"]);
+    ).toEqual([detailsItem, "Resubmit"]);
   });
 
   it("offers neither under Live only", async () => {
@@ -339,7 +340,7 @@ describe("a read-only table's own drafts", () => {
       within(menu)
         .getAllByRole("menuitem")
         .map((item) => item.textContent),
-    ).toEqual(["Show details"]);
+    ).toEqual([detailsItem]);
   });
 
   it("offers nothing for drafts of the record's parts alone, with no divider left after Show details", async () => {
@@ -356,7 +357,7 @@ describe("a read-only table's own drafts", () => {
         .getAllByRole("menuitem")
         .map((item) => item.textContent),
       within(menu).queryAllByRole("separator"),
-    ]).toEqual([["Show details"], []]);
+    ]).toEqual([[detailsItem], []]);
   });
 
   it("has no menu for a row whose only drafts are its parts' where the table offers nothing else", () => {

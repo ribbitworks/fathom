@@ -23,7 +23,7 @@ import { frozenAfterMove } from "./frozen-columns.ts";
 import { removalBlockedBy } from "./column-followers.ts";
 import { breaksDown, centred } from "./grid-columns.tsx";
 import { fieldDraftLines } from "./grid-drafts.ts";
-import type { EditingGrid } from "./grid-editing.tsx";
+import type { ClickingGrid } from "./grid-clicks.ts";
 import { Icon } from "./icons.tsx";
 import { draftOffer, offersDraft } from "./menu-offer.ts";
 import { shortcutsFor } from "./menu-shortcuts.ts";
@@ -81,7 +81,7 @@ export function droppedAfter(
 
 export function columnHeaders<Rec extends GridRecord, Change, Request>(
   grid: Pick<
-    EditingGrid<Rec, Change, Request>,
+    ClickingGrid<Rec, Change, Request>,
     | "everyone"
     | "table"
     | "draftedFields"
@@ -570,7 +570,7 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
   };
 }
 
-export type HeaderGrid<Rec extends GridRecord, Change, Request> = EditingGrid<
+export type HeaderGrid<Rec extends GridRecord, Change, Request> = ClickingGrid<
   Rec,
   Change,
   Request

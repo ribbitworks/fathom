@@ -25,6 +25,7 @@ import {
   nameThen,
   nextColumn,
 } from "./test-gadgets.tsx";
+import { detailsItem } from "./test-menus.tsx";
 
 afterEach(() => {
   act(() => {
@@ -204,7 +205,7 @@ describe("adding a row from its menu", () => {
       [
         ...menu.querySelectorAll('[role="menuitem"], .mantine-Menu-divider'),
       ].map((item) => item.textContent),
-    ).toEqual(["", "Show details", "", "Add to timeline", "", "Remove gadget"]);
+    ).toEqual(["", detailsItem, "", "Add to timeline", "", "Remove gadget"]);
   });
 
   it("takes the row off again with Undo, keeping any row added since", async () => {
@@ -320,7 +321,7 @@ describe("the timeline in place of the table", () => {
       screen.getByRole("button", { name: "Actions for Gadget a" }),
     );
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Show details" }),
+      await screen.findByRole("menuitem", { name: /^Show details/ }),
     );
     expect(shown).toEqual(["a"]);
   });

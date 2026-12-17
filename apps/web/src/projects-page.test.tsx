@@ -350,12 +350,12 @@ describe("the side panel", () => {
 
   it("shows a proposal's and a customer's details from their rows", async () => {
     const { history } = await openPage("/projects?tab=proposals", plan());
-    await chooseFrom(await rowMenu("Fictional Proposal"), "Show details");
+    await chooseFrom(await rowMenu("Fictional Proposal"), /^Show details/);
     await waitFor(() => {
       expect(history.location.search).toContain(proposalId);
     });
     await userEvent.click(screen.getByRole("tab", { name: "Customers" }));
-    await chooseFrom(await rowMenu("Fictional Customer"), "Show details");
+    await chooseFrom(await rowMenu("Fictional Customer"), /^Show details/);
     await waitFor(() => {
       expect(history.location.search).toContain(customerId);
     });
@@ -379,7 +379,7 @@ describe("the side panel", () => {
       "/projects?tab=milestones",
       plan({ projects: [project({ milestones: [milestone()] })] }),
     );
-    await chooseFrom(await rowMenu("Fictional Kickoff"), "Show details");
+    await chooseFrom(await rowMenu("Fictional Kickoff"), /^Show details/);
     expect(
       await screen.findByRole("region", { name: "Fictional Kickoff" }),
     ).toBeTruthy();
@@ -570,7 +570,7 @@ describe("the page around its tables", () => {
 
   it("moves focus to a record's details when opened, and back to its row when closed", async () => {
     await openPage("/projects", plan());
-    await chooseFrom(await rowMenu("Fictional Project"), "Show details");
+    await chooseFrom(await rowMenu("Fictional Project"), /^Show details/);
     await waitFor(() => {
       expect(document.activeElement?.id).toBe("project-record-panel-title");
     });

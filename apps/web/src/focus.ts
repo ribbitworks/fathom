@@ -147,6 +147,13 @@ export function focusWithInViewSoon(
   });
 }
 
+// Shows all of the row a label names, in the frame holding it, once drawn, leaving focus where it is.
+export function labelledRowInViewSoon(labelId: string): void {
+  soon(firstOf([labelId]), (label) => {
+    wholeInItsFrame(label.parentElement);
+  });
+}
+
 // Focuses the first control found once drawn, as focusSoon does, and shows all of it. Given what
 // holds it, such as an editor with the heading over it, it shows that first in its frame instead,
 // as the control alone would leave the heading hidden, and shows the control's own end,
