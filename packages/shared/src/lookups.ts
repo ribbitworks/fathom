@@ -5,7 +5,12 @@
 
 import type { Tier } from "./access.ts";
 import { builtInColumnNames } from "./changes.ts";
-import { builtInColumnsOf, spanColumnsOf } from "./column-headings.ts";
+import {
+  builtInColumnsOf,
+  featureReleaseColumnKey,
+  shownColumnNames,
+  spanColumnsOf,
+} from "./column-headings.ts";
 import type { ColumnTable } from "./column-tables.ts";
 import {
   type BuiltInTiers,
@@ -44,12 +49,26 @@ const peopleShowable: ReadonlyMap<string, string> = new Map(
   ),
 );
 
+// Features' built-in columns a lookup may show: those kept on a feature, and its release, worked out
+// from its target cycle, where Features shows it.
+const featuresShowable: ReadonlyMap<string, string> = new Map(
+  [...builtInColumnsOf.features].flatMap(([key, heading]) =>
+    key === "startCycle"
+      ? [
+          [featureReleaseColumnKey, shownColumnNames.release],
+          [key, heading],
+        ]
+      : [[key, heading]],
+  ),
+);
+
 // The built-in columns a lookup may show of each linked table, by key, with their headings.
 export const lookupShowable: Readonly<
   Record<LinkedTable, ReadonlyMap<string, string>>
 > = {
   ...builtInColumnsOf,
   people: peopleShowable,
+  features: featuresShowable,
   feature_teams: new Map(Object.entries(featureTeamColumnNames)),
   planned_hires: peopleShowable,
 };

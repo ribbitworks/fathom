@@ -1,10 +1,11 @@
 # Help
 
-Help explains how to use each page of Fathom, and the work each role does most. If you're new, start with **How Fathom fits together**, then the page for your role under Working in Fathom. If you can't find a page, Pages lists them all.
+Help explains how to use each page of Fathom, and the work each role does most. If you're new, start with **How Fathom fits together**, then **Drafts**, then the page for your role under Working in Fathom. If you can't find a page, Pages lists them all.
 
 ## Finding Your Way
 
 - [How Fathom fits together](how-fathom-fits-together.md): what Fathom keeps track of, and how each record connects to the others.
+- [Drafts](drafts.md): how a change you make waits for approval before it goes live, what the marks mean, and undoing a change.
 - [Pages](pages.md): every page of Fathom, where it is in the left-hand menu, and the permission that shows it.
 - [Keys and links](keys-and-links.md): each record's key, copying a link to it, and finding it by its key.
 - [A table's timeline](timelines.md): the rows you choose from a table with dates, cycles or releases, each with its marks.
@@ -55,7 +56,6 @@ Help explains how to use each page of Fathom, and the work each role does most. 
 
 ## History
 
-- [Drafts](drafts.md): what the marks on a draft mean, what happens to it, and undoing a change.
 - [Drafts page](drafts-page.md): the drafts, approving or rejecting them, and submitting or discarding some of your own changes.
 - [Change history](change-history.md): every change saved, who made it, and the values before and after.
 - [Access history](access-history.md): sign-ins, changes to accounts, roles and settings, and who viewed or exported private details.

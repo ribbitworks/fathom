@@ -5,6 +5,7 @@
 import {
   type Asking,
   type DecidedKind,
+  featureReleaseColumnKey,
   type Milestone,
   type Project,
   type RecordRef,
@@ -15,7 +16,6 @@ import {
 import { Menu, Stack, Text } from "@mantine/core";
 import details from "./record-details.module.css";
 import type { LinkedPageOf } from "./column-details.tsx";
-import { releaseColumnKey } from "./feature-table.tsx";
 import { withDraftsUndone, withOwnDrafts } from "./live-records.ts";
 import { livePlanRecords } from "./plan-table.tsx";
 import {
@@ -82,7 +82,7 @@ const linkedPages = new Map<string, (follow: Follow, id: string) => void>([
     },
   ],
   [
-    releaseColumnKey,
+    featureReleaseColumnKey,
     (follow, id) => {
       follow.showStream(streamOfReleaseGroup(id));
     },

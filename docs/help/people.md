@@ -323,7 +323,7 @@ Its class starts at the strictest of the columns it works out from, a person's *
 
 ### Show a Linked Record's Column
 
-A lookup shows a column of the record a **Record** column links to, such as each person's mentor's **Site** through a **Mentor** column. It changes when the link does, or when the linked record's value does, so you can't type in it.
+A lookup shows a column of the record a **Record** column links to, such as each person's mentor's **Site** through a **Mentor** column, or a feature's **Release** through a **Feature** column. It changes when the link does, or when the linked record's value does, so you can't type in it.
 
 1. Choose the **Record column** it follows, one of the table's own.
 1. Choose what it **Shows**: one of the columns of the table that **Record** column links to, built in or added, but not a **Record** column or another lookup.

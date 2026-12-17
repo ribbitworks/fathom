@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Fictional Record columns on Activities, linking to the customer and the feature some activities are
-// for, each with a lookup showing that customer's description and that feature's target cycle, and
+// for, with lookups showing that customer's description, and that feature's target cycle and release, and
 // removing them. A development-only package, never in the runtime image.
 
 import {
@@ -18,6 +18,7 @@ import {
   valueField,
 } from "@fathom/db";
 import { fictionalId } from "@fathom/fixtures";
+import { featureReleaseColumnKey } from "@fathom/shared";
 import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { activityId } from "./activities.ts";
 import { customerId, featureId } from "./projects.ts";
@@ -29,6 +30,9 @@ export const customerDescriptionColumnId = fictionalId(
 );
 export const forFeatureColumnId = fictionalId("field:activity-for-feature");
 export const featureCycleColumnId = fictionalId("field:activity-feature-cycle");
+export const featureReleaseColumnId = fictionalId(
+  "field:activity-feature-release",
+);
 
 const shared = {
   tableName: "activities",
@@ -37,7 +41,7 @@ const shared = {
   required: false,
 };
 
-// Each Record column, then the lookup following it.
+// Each Record column, then the lookups following it.
 const seededColumns = [
   {
     id: forCustomerColumnId,
@@ -77,6 +81,17 @@ const seededColumns = [
       linkedTable: "features",
       lookupVia: forFeatureColumnId,
       lookupShows: "targetCycle",
+    },
+  },
+  {
+    id: featureReleaseColumnId,
+    settings: {
+      ...shared,
+      name: "Feature's release",
+      type: "lookup",
+      linkedTable: "features",
+      lookupVia: forFeatureColumnId,
+      lookupShows: featureReleaseColumnKey,
     },
   },
 ];

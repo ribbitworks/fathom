@@ -2,7 +2,7 @@
 
 // Tests for Features' table: its columns, the groups its rows go in, and its drafts in words.
 
-import type { Feature } from "@fathom/shared";
+import { type Feature, lookupShowable } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import {
   featureColumnGroups,
@@ -152,6 +152,14 @@ describe("the Features table", () => {
       "featureTeamId",
       "staffed",
     ]);
+  });
+
+  it("offers lookups its columns in its own order, but Team size and Staffed", () => {
+    expect([...lookupShowable.features.keys()]).toEqual(
+      featureColumnGroups
+        .flatMap(({ keys }) => keys)
+        .filter((key) => key !== "teamSize" && key !== "staffed"),
+    );
   });
 
   it("offers a priority, size and risk from their lists, none of them required", () => {

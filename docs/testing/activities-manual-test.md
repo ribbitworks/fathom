@@ -75,6 +75,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
       - **Customer description**
       - **For feature**
       - **Feature's cycle**
+      - **Feature's release**
     - 'Data migration' shows 'P-2001 Crane Control' under **Project**, with **P-2001** dimmed, and **Release** empty.
   - **Notes:**
 
@@ -83,7 +84,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - The details open beside the table, titled 'Data migration', with **#ACTIVITY-** and a number under the title.
     - Under **Details**: **Name**, **Status**, **Description**, **Notes**, **Release** empty, **Project** reading 'P-2001 Crane Control', with **P-2001** dimmed, and **Discussion**.
     - Under **Planning**: **Priority**, **Start**, **Needed by**, **Effort**, **Size**, **Risk**, **Feature team**, **Colour**, **Team size** and **Staffed**.
-    - Under **Columns**: **For customer** reading 'Bluefin Harbour Authority', as a link, then **Customer description** reading "Port operator running two container terminals and a ferry quay.", **For feature** reading 'Offline Sync', as a link, and **Feature's cycle** naming its target cycle.
+    - Under **Columns**: **For customer** reading 'Bluefin Harbour Authority', as a link, then **Customer description** reading "Port operator running two container terminals and a ferry quay.", **For feature** reading 'Offline Sync', as a link, **Feature's cycle** naming its target cycle, and **Feature's release** reading "Platform: Harbor 2 LTS" after a yellow dot.
   - **Notes:**
 
 ### ACT-02: An Activity Is Added to a Project

@@ -376,6 +376,7 @@ export {
   actionsColumnName,
   privateHeadingProblem,
   keyColumnName,
+  featureReleaseColumnKey,
   releaseColumnNames,
   scheduleColumnNames,
   shownColumnNames,

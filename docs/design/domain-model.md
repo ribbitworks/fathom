@@ -4,7 +4,7 @@ category: "Domain"
 audience: "Contributors"
 applies_to: ["packages/shared/src/**", "packages/db/**", "apps/server/src/**"]
 dependencies: ["docs/product/domain.md", "docs/product/roles.md"]
-last_updated: "2026-12-15"
+last_updated: "2026-12-17"
 ---
 
 # Fathom: Domain Model
@@ -320,7 +320,7 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
     - **Team size:** a Calculated end date's team, a Number or Calculated team size field of the same table, or a fixed number above 0.
     - **No loops:** a change that would make a field work from itself, such as an end date whose team size runs to that end date, is refused.
   - **Lookup:** holds no values; shows one column of the records a Record field of the same table links to. One hop only, as `lookupShowable` in `packages/shared/src/lookups.ts` and `refuseUnusableLookup` in `apps/server/src/data/lookup-columns.ts` set:
-    - **What it shows:** a built-in column of the linked table, or an added one that isn't a Record field or a lookup. A built-in column that names records, such as a feature team's lead, is offered, since everyone who sees its table sees its heading, and it names only the records the reader is shown. People's Feature teams and Next change are not offered, since more than their class decides who sees them.
+    - **What it shows:** a built-in column of the linked table, or an added one that isn't a Record field or a lookup. A built-in column that names records, such as a feature team's lead, is offered, since everyone who sees its table sees its heading, and it names only the records the reader is shown. Of the columns Features, Activities and Projects work out from other records, such as Team size and Staffed, only a feature's Release is offered. People's Feature teams and Next change are not offered, since more than their class decides who sees them.
     - **Who sees it:** it keeps its Record field's linked table, so it is seen only by roles that see that table, and its class is at least as strict as both fields it follows, as a calculated field's is.
     - **What it follows:** neither field can be removed while it follows them, nor be moved to a stricter class than it; nor can a list either draws on, the Positions and Hiring states lists included.
     - **Its values:** worked out in the browser, as `lookupColumn` in `apps/web/src/lookup-cells.ts` does, from the linked table's records the reader's own page reads, in the words that table's own column shows. Never required. New column offers it once the table has a Record column; a new private page has none.

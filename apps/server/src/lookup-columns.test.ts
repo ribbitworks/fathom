@@ -48,8 +48,11 @@ async function added(
   return field;
 }
 
-const recordColumn = (cookie: string, table = "people") =>
-  added(cookie, { type: "record", linkedTable: "people" }, table);
+const recordColumn = (
+  cookie: string,
+  table = "people",
+  linkedTable = "people",
+) => added(cookie, { type: "record", linkedTable }, table);
 
 const lookup = (
   cookie: string,
@@ -240,6 +243,27 @@ describe("a lookup", () => {
       ).featureColumns.fields.some(({ id }) => id === field.id);
     expect(await has(both)).toBe(true);
     expect(await has(featuresOnly)).toBe(false);
+  });
+
+  it("showing a feature's release is left out for a reader who doesn't see features", async () => {
+    // Given a lookup on People showing the release of a linked feature
+    const { cookie } = await editor();
+    const worksOn = await recordColumn(cookie, "people", "features");
+    const { field } = await ok<{ field: Field }>(
+      await lookup(cookie, worksOn.id, "release"),
+      201,
+    );
+    await test.approveLists();
+
+    // When readers of People, one seeing Features and one not, read the table
+    const both = await test.signedIn(["people:view", "features:view"]);
+    const peopleOnly = await test.signedIn(["people:view"]);
+
+    // Then only the one who sees Features gets it
+    const has = async (reader: { cookie: string }) =>
+      (await fieldsOf(reader.cookie)).some(({ id }) => id === field.id);
+    expect(await has(both)).toBe(true);
+    expect(await has(peopleOnly)).toBe(false);
   });
 });
 

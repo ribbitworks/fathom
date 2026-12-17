@@ -38,8 +38,7 @@ You're done when the page opens, and shows last under **Mine**.
 1. Type the first column's value in the empty row at the end of the table, and press Enter.
 
    The row is also saved when you Tab out of its last cell, or select anywhere outside it. Until it's saved, a hollow violet dot before it says it's new.
-1. To change a value, select its cell.
-1. Start typing, or press Enter to change what's there.
+1. Double-click the cell you want to change, or select it and start typing.
 1. Press Enter to keep the change.
 
 Tab moves to the next cell, and the arrow keys move around the table. Space ticks a **Checkbox** cell. You can paste rows from a spreadsheet too.
@@ -84,7 +83,7 @@ You're done when the row is gone from the table.
 1. If **Class** shows, choose the column's class. It shows only if your role can set classes. See [Data classes](data-classes.md).
 1. Select **Add column**.
 
-A page with a **Date** or **Month** column, or a **Lookup** column showing a date, a cycle or the day a release ships, can also be shown on a timeline, with **Table** and **Timeline** after its name. See [Timelines](timelines.md).
+A page with a **Date** or **Month** column, or a **Lookup** column showing a date, a cycle or a release, can also be shown on a timeline, with **Table** and **Timeline** after its name. See [Timelines](timelines.md).
 
 A calculated column works out each row's value, so you can't type in it. You can't remove a column while a calculated column works out from it, and a calculated column's class can't be less strict than the columns it works out from.
 

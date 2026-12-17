@@ -23,8 +23,10 @@ const tiers: BuiltInTiers = {
 };
 
 describe("lookupShowable", () => {
-  it("offers every table's own built-in columns but People's", () => {
-    for (const table of columnTables.filter((name) => name !== "people")) {
+  it("offers every table's own built-in columns but People's, Features adding its release", () => {
+    for (const table of columnTables.filter(
+      (name) => name !== "people" && name !== "features",
+    )) {
       // The table is always one of the fixed tables.
       // eslint-disable-next-line security/detect-object-injection
       expect(lookupShowable[table]).toBe(builtInColumnsOf[table]);
@@ -38,6 +40,19 @@ describe("lookupShowable", () => {
       "customerIds",
       "projectIds",
       "proposalIds",
+    ]);
+  });
+
+  it("offers a feature's release where its table shows it, and no other column worked out", () => {
+    const offered = [...lookupShowable.features];
+    const after = offered.findIndex(([key]) => key === "riskId");
+    expect(offered.slice(after, after + 3)).toEqual([
+      ["riskId", "Risk"],
+      ["release", "Release"],
+      ["startCycle", "Start cycle"],
+    ]);
+    expect(offered.filter(([key]) => key !== "release")).toEqual([
+      ...builtInColumnsOf.features,
     ]);
   });
 
@@ -77,6 +92,7 @@ describe("builtInShownTier", () => {
     ["people", "managerFrom", "confidential"],
     ["people", "preferredName", "general"],
     ["features", "estimateHours", "general"],
+    ["features", "release", "general"],
     ["feature_teams", "leadId", "general"],
   ] as const)("is %s's %s as %s", (table, key, tier) => {
     expect(builtInShownTier(table, key, tiers)).toBe(tier);

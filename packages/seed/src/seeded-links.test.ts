@@ -25,6 +25,7 @@ import { seedReleases, unseedReleases } from "./releases.ts";
 import {
   customerDescriptionColumnId,
   featureCycleColumnId,
+  featureReleaseColumnId,
   forCustomerColumnId,
   forFeatureColumnId,
   seededForCustomer,
@@ -142,21 +143,26 @@ describe("the seeded Record column", () => {
     );
   });
 
-  it("comes with one linking to Features, and a lookup of each one's target cycle", async () => {
+  it("comes with one linking to Features, and lookups of each one's target cycle and release", async () => {
     await seedThePlan();
     await seedLinks(connection);
 
-    const [lookup] = await connection
-      .select()
-      .from(fields)
-      .where(eq(fields.id, featureCycleColumnId));
-    expect(lookup).toMatchObject({
-      tableName: "activities",
-      type: "lookup",
-      linkedTable: "features",
-      lookupVia: forFeatureColumnId,
-      lookupShows: "targetCycle",
-    });
+    for (const [id, lookupShows] of [
+      [featureCycleColumnId, "targetCycle"],
+      [featureReleaseColumnId, "release"],
+    ] as const) {
+      const [lookup] = await connection
+        .select()
+        .from(fields)
+        .where(eq(fields.id, id));
+      expect(lookup).toMatchObject({
+        tableName: "activities",
+        type: "lookup",
+        linkedTable: "features",
+        lookupVia: forFeatureColumnId,
+        lookupShows,
+      });
+    }
     const linked = await valuesHeld(forFeatureColumnId);
     expect(linked).toHaveLength(seededForFeature.length);
     expect(linked).toEqual(
