@@ -140,7 +140,6 @@ export function withMonthEdits<
   Row extends LinedRow,
   Choice extends LineChoice,
   Col extends {
-    readOnlyIn?: ((row: Row) => string | undefined) | undefined;
     content?: ((row: Row) => ReactNode) | undefined;
   },
 >(
@@ -153,8 +152,7 @@ export function withMonthEdits<
   const past = month < currentMonth;
   return {
     ...column,
-    readOnlyIn: (row: Row) =>
-      past ? pastMonthsRefusal : column.readOnlyIn?.(row),
+    readOnlyIn: () => (past ? pastMonthsRefusal : undefined),
     edits: monthEdits(month, currentMonth, drafts, edits, column.content),
   };
 }

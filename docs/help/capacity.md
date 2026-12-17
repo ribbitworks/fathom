@@ -173,6 +173,19 @@ Each change holds from that month on, as your draft. Past months can't be change
 
 You're done when the month and the ones after it show the change, with a dot for your draft.
 
+### Take People Off Work That Has Shipped
+
+People can still be allocated to a feature or activity after its last month. Those months are shaded. If your role allocates people, take them off on **Features**:
+
+1. Find the work's row, and select its first shaded month with people in it, from the current month on.
+1. Press Enter or select the cell's pencil. The people still on the work are listed.
+1. Press Delete on each person to take off. Use the Down arrow to reach the next one.
+1. Press Enter to save.
+
+Each person is off the work from that month on, as your draft.
+
+You're done when each person you took off is struck through, with a dot for your draft.
+
 ### Allocate Someone
 
 If your role allocates people:
@@ -248,7 +261,7 @@ You're done when the cell shows its value from before the change.
 
 - **A line in a cell** names a person or planned hire allocated to the work that month, with their share, such as **Casey Fictional 50%**. A dot before the name marks a draft of the allocation.
 - **Short** or **Over**, in red, ends a month of the work's span whose people don't match its team size, with how far in people, such as **Short −0.4** or **Over +0.5**. The month's people are its shares added up, so 50% and 25% make 0.8. Point at it to see both, such as "Team size 2.1, 2.0 allocated". Done and cancelled work has none.
-- **Shaded months** are outside the work's span. Point at one to see "Outside its span", or, for a past month if your role allocates people, "Past months can't be changed". Their people still show, but nothing is compared.
+- **Shaded months** are outside the work's span. Point at one to see "Outside its span", or, for a past month if your role allocates people, "Past months can't be changed". Their people still show, but nothing is compared. If your role allocates people, you can still change who is on the work, from the current month on. See [Take People Off Work That Has Shipped](capacity.md#take-people-off-work-that-has-shipped).
 - **A team's heading**, when grouped by **Feature team**, shows the team's colour, its name and how many features and activities it has, such as **3 features, 1 activity**, then its lead and the people on all its work this month, even work a search hides, such as **Lead Avery Fictional · 5 people**.
 - **A dot in a team's heading** marks a draft changing the team's name or its lead. With **Live only** chosen in the **Draft** menu, the heading shows the name and lead as they are now.
 - **No feature team** heads the work with no team.

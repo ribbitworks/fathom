@@ -2,7 +2,7 @@
 
 // Capacity's Features: features and activities as rows and months as columns, each cell naming who
 // is allocated to the work that month and their share, then how far they fall short of its team
-// size or go over it, grouped by feature team with its lead. Read only.
+// size or go over it, grouped by feature team with its lead.
 
 import {
   type Allocations,
@@ -98,7 +98,7 @@ const workRows: GridRows<WorkRow> = {
   noun: "features and activities",
   countedAs: ({ id }) => id,
   outside: outsideSpan,
-  outsideWhy: () => outsideSpan,
+  outsideTip: () => outsideSpan,
 };
 
 // Features, then activities, every row in every month.
@@ -395,7 +395,8 @@ export function CapacityFeatures({
     };
     const monthEditsOf = (month: string) => ({
       name: (row: WorkRow) => row.work.name,
-      allows: (row: WorkRow) => !row.outside.has(month),
+      // People may still be on work outside its span, to be taken off.
+      allows: () => true,
       lines: (row: WorkRow) => editableLines(row, month),
       useChoices: () => choicesOf(month),
       subject: (row: WorkRow, key: string) => {

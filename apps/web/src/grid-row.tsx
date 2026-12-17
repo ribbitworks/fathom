@@ -542,7 +542,13 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                 data-shaded={
                   (row.record && column.shaded?.(row.record)) || undefined
                 }
-                {...{ [tipAttribute]: readOnlyWhy }}
+                {...{
+                  [tipAttribute]:
+                    readOnlyWhy ??
+                    (row.record === undefined
+                      ? undefined
+                      : column.tip?.(row.record)),
+                }}
                 aria-readonly={
                   // A cell with an editor of its own is read only where it isn't offered.
                   (row.record !== undefined && column.edits !== undefined

@@ -172,9 +172,9 @@ export interface GridRows<Rec extends GridRow> {
   noun: string;
   // What one row counts as, such as the person whose rows they are.
   countedAs: (record: Rec) => string;
-  // A shaded month's words, to a screen reader and in a file, and why it can't be changed.
+  // A shaded month's words, to a screen reader and in a file, and its tip.
   outside: string;
-  outsideWhy: (record: Rec, month: string) => string;
+  outsideTip: (record: Rec) => string;
 }
 
 // A person's or planned hire's rows, shaded outside their employment.
@@ -186,7 +186,7 @@ export const peopleRows: GridRows<MonthRow> = {
   outside: notEmployed,
   // Nobody is on a team outside their employment, nor a planned hire before the month it's
   // expected.
-  outsideWhy: (record) =>
+  outsideTip: (record) =>
     record.expected === undefined
       ? `${notEmployed} this month`
       : `Can't join before ${formatMonth(record.expected)}`,
@@ -276,6 +276,8 @@ export function monthGridTable<
       content: (record) => content(record, month),
       marksParts: true,
       shaded: (record) => record.outside.has(month),
+      tip: (record) =>
+        record.outside.has(month) ? rows.outsideTip(record) : undefined,
       mark: (record) =>
         record.outside.has(month) ? (
           <VisuallyHidden>{rows.outside}</VisuallyHidden>
@@ -284,8 +286,6 @@ export function monthGridTable<
       headingCentred: true,
       current: month === currentMonth,
       readOnly: readOnly(month),
-      readOnlyIn: (record) =>
-        record.outside.has(month) ? rows.outsideWhy(record, month) : undefined,
       choiceColour,
     };
   });

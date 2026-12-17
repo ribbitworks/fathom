@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI tests of a month's lines edited in their cell on Capacity: on People, a share typed on a line
-// and work added from the empty line, saved together; on Features, a person added; and a past
-// month left read only.
+// and work added from the empty line, saved together; on Features, a person added; people
+// taken off in a month outside a feature's span; and a past month left read only.
 
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
@@ -107,6 +107,47 @@ test("adds a person to a feature's month, finding them by name with their month'
   const saved = saving(page);
   await page.keyboard.press("Enter");
   expect((await saved).ok()).toBe(true);
+});
+
+test("takes people off a feature in a month outside its span, from the keyboard", async ({
+  page,
+}) => {
+  // Given a shaded month with people in it, from the current one on, with its tip
+  const grid = await openTab(page, "features");
+  const cell = grid
+    .locator("td[data-opens][data-shaded]")
+    .filter({ hasText: "%" })
+    .first();
+  await cell.click();
+  await expect(cell).toHaveAttribute("data-tip", "Outside its span");
+  await expect(
+    page.getByRole("tooltip", { name: "Outside its span" }),
+  ).toBeVisible();
+
+  // When each person is taken off with Delete, and the arrow goes on to the next
+  await page.keyboard.press("Enter");
+  const editor = page.getByRole("group", { name: /, [A-Z][a-z]{2} \d{4}$/ });
+  await expect(editor.getByRole("combobox")).toBeFocused();
+  const lines = editor.getByRole("listbox").first().getByRole("option");
+  const people = await lines.count();
+  for (let line = 0; line < people; line += 1) {
+    await page.keyboard.press("Delete");
+    await page.keyboard.press("ArrowDown");
+  }
+  await expect(lines.filter({ hasText: "Ends" })).toHaveCount(people);
+
+  // Then Enter saves them all off in one change set
+  const saved = saving(page);
+  await page.keyboard.press("Enter");
+  const response = await saved;
+  expect(response.ok()).toBe(true);
+  const sent = response.request().postDataJSON() as {
+    changes: { percentage: number | null }[];
+  };
+  expect(sent.changes.map(({ percentage }) => percentage)).toEqual(
+    Array.from({ length: people }, () => null),
+  );
+  await expect(editor).toHaveCount(0);
 });
 
 test("keeps a past month read only, saying why", async ({ page }) => {
