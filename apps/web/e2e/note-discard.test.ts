@@ -58,7 +58,7 @@ test.describe("a person's note beside the Org chart", () => {
       (each) => each.preferredName === "Max Munk",
     );
     await page.goto(`/org-chart?open=${person.employeeId}`);
-    await page.getByRole("button", { name: "Open Onboarding" }).click();
+    await page.getByRole("button", { name: "Open Onboarding" }).press("Enter");
     const panel = page.getByRole("region", { name: /Onboarding/u });
     const editor = panel.getByRole("textbox", { name: "Note" });
     await editor.fill("Fictional words");

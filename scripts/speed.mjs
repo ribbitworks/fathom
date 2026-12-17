@@ -301,7 +301,7 @@ async function timeRename(page, row) {
 // Clears the message after, so nothing is posted. The letter waits for the records # reads, as a
 // person's next keystroke finds them in, so the read racing a keystroke isn't timed.
 async function timeRecordList(page) {
-  await page.getByRole("button", { name: "Open Discussion" }).click();
+  await page.getByRole("button", { name: "Open Discussion" }).press("Enter");
   await page.getByRole("button", { name: "Add message" }).click();
   await page.getByRole("textbox", { name: "Message" }).click();
   await page.keyboard.type("#");
@@ -370,7 +370,7 @@ async function timePage(page, timed) {
     Object.assign(
       times,
       await timePanel(page, "its discussion", "Close Discussion", () =>
-        page.getByRole("button", { name: "Open Discussion" }).click(),
+        page.getByRole("button", { name: "Open Discussion" }).press("Enter"),
       ),
     );
     times["typing # and a letter"] = await timeRecordList(page);
