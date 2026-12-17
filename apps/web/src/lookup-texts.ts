@@ -76,6 +76,7 @@ import {
 } from "./stream-table.tsx";
 import type { GridRecord } from "./record-table.ts";
 import { type TableColumn, valueOrStandIn } from "./table-view.ts";
+import { type ColumnSpot, marksTimeline, spotsOf } from "./timeline-spots.ts";
 
 // What a page has read that a lookup's linked table is worded from, each left out until read.
 export interface LookupReads extends LinkedReads {
@@ -119,14 +120,15 @@ const draftIn = (
 const drafted = (record: GridRecord) =>
   record.draft !== undefined || (record.cellDrafts?.size ?? 0) > 0;
 
-// Each record's words, its value where values are given, and the draft of each that changes the
-// column where drafts are given and any record has one, words and drafts found once, since a cell
-// asks again on every draw.
+// Each record's words, its value and where it falls on a timeline where those are given, and the draft
+// of each that changes the column where drafts are given and any record has one, words and drafts
+// found once, since a cell asks again on every draw.
 function wordsOf<Rec extends GridRecord>(
   byId: ReadonlyMap<string, Rec>,
   columns: ReadonlyMap<string, (record: Rec) => string>,
   draftedColumns?: ReadonlyMap<string, DraftedColumn>,
   values?: ReadonlyMap<string, (record: Rec) => unknown>,
+  spots?: ReadonlyMap<string, (record: Rec) => readonly ColumnSpot[]>,
 ): ColumnWords {
   const anyDrafted =
     draftedColumns !== undefined && [...byId.values()].some(drafted);
@@ -148,6 +150,15 @@ function wordsOf<Rec extends GridRecord>(
         cellValue: (id: string) => {
           const record = byId.get(id);
           return record === undefined ? undefined : valued(record);
+        },
+      });
+    }
+    const spotted = spots?.get(shows);
+    if (spotted !== undefined) {
+      Object.assign(words, {
+        spots: (id: string) => {
+          const record = byId.get(id);
+          return record === undefined ? [] : spotted(record);
         },
       });
     }
@@ -181,7 +192,10 @@ interface Context {
 
 // A column of a linked table's grid, as much as is needed to word its cells.
 type WordedColumn<Rec> = Parameters<typeof shown>[0] &
-  Pick<TableColumn<Rec>, "key" | "value" | "standIn" | "filledIn"> & {
+  Pick<
+    TableColumn<Rec>,
+    "key" | "kind" | "value" | "standIn" | "filledIn" | "spots"
+  > & {
     changesWith?: readonly string[] | undefined;
   };
 
@@ -237,6 +251,14 @@ function gridWords<Rec extends GridRecord>(
         column.key,
         (record: Rec) => column.value(record),
       ]),
+    ),
+    new Map(
+      columns
+        .filter(marksTimeline)
+        .map((column) => [
+          column.key,
+          (record: Rec) => spotsOf(column, record),
+        ]),
     ),
   );
 }

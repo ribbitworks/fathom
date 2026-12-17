@@ -38,7 +38,9 @@ import {
   teamSizeColumnKey,
   type TeamSizeSpan,
 } from "./planning-columns.tsx";
+import { releaseSpots } from "./cycle-spots.ts";
 import {
+  releaseGroups,
   scheduledReleases,
   type TableChoices,
   teamSourcesOf,
@@ -114,6 +116,24 @@ const activitySpan =
       : { start: { month: activity.startMonth }, ...ends };
   };
 
+const releaseColumn = ({
+  releases,
+  streams,
+}: Pick<TableChoices, "releases" | "streams">): Column<
+  Activity,
+  PlanChange
+> => {
+  const { ofRelease } = releaseGroups(streams);
+  return {
+    ...field<Activity>("releaseId", planColumnNames.releaseId, "choice", {
+      choices: releases,
+      emptyLabel: noOwner,
+    }),
+    spots: ({ releaseId }) =>
+      releaseId === null ? [] : releaseSpots(ofRelease.get(releaseId)),
+  };
+};
+
 export function activityColumns(
   choices: TableChoices,
   {
@@ -127,10 +147,7 @@ export function activityColumns(
 ): Column<Activity, PlanChange>[] {
   const builtIn: Column<Activity, PlanChange>[] = [
     ...planningColumns<Activity>(choices, { editsFeatureTeams }),
-    field<Activity>("releaseId", planColumnNames.releaseId, "choice", {
-      choices: choices.releases,
-      emptyLabel: noOwner,
-    }),
+    releaseColumn(choices),
     projectColumn<Activity>(choices.projects, { emptyLabel: noOwner }),
     field<Activity>("startMonth", planColumnNames.startMonth, "month"),
     ...(choices.teamSize === undefined

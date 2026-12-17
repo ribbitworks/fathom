@@ -4,14 +4,14 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-16"
 ---
 
 # Manual Test: A Table's Timeline
 
 ## Scope
 
-Verifies a table's timeline of dates on People, Projects and Features: the Table | Timeline switch, Add to timeline and its notification, Add all, the rows' spans and named diamonds, moving among the diamonds by the arrow keys, names and diamonds kept whole at the timeline's ends, today's line on a timeline whose rows are all later, and Remove from timeline and the keyboard's undo. [Release Timelines and Links](releases-timeline-manual-test.md) verifies the shared timeline's zoom and strip.
+Verifies a table's timeline on People, Projects and Features: the Table | Timeline switch, Add to timeline and its notification, Add all, the rows' lines, named diamonds and cycles' bands, moving among the diamonds by the arrow keys, names and diamonds kept whole at the timeline's ends, today's line on a timeline whose rows are all later, and Remove from timeline and the keyboard's undo. [Release Timelines and Links](releases-timeline-manual-test.md) verifies the shared timeline's zoom and strip.
 
 ## Test Environment
 
@@ -153,15 +153,15 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `1CBF` Read a row with two dates on the same day, such as the **Next delivery** and **Last milestone** of 'Clinic Booking'.
   - **Expected:**
-    - One name sits a line above the other.
-    - The short line from the upper name to its diamond passes behind the lower name, never through its letters.
+    - The two dates share one diamond, with one name straight above the other.
+    - No short line runs from the upper name down through the lower.
   - **Notes:**
 
 ### TL-06: Accounts Has a Timeline Too
 
 Proved by automated tests in `apps/web/src/timeline-pages.test.tsx` and `apps/web/src/grid-timeline.test.tsx`.
 
-### TL-07: Features and Activities Have a Timeline From Needed By
+### TL-07: Features Show Their Cycles, Release and Needed By
 
 **Account:** Product Manager, `product.manager@fathom.test`, changed from TL-05.
 
@@ -171,7 +171,7 @@ Proved by automated tests in `apps/web/src/timeline-pages.test.tsx` and `apps/we
   - **Expected:** **Table**, **Board** and **Timeline** follow the **Features** heading.
   - **Notes:**
 
-- [ ] `1100` Note the **Needed by** month of 'Offline Sync', then select **Add to timeline** in the **⋯** menu at the end of its row.
+- [ ] `1100` Note the **Start cycle**, **Target cycle**, **Release** and **Needed by** of 'Offline Sync', then select **Add to timeline** in the **⋯** menu at the end of its row.
   - **Expected:** A notification says "Added Offline Sync to the timeline."
   - **Notes:**
 

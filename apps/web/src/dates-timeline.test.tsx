@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for a table's timeline of dates: each row's lane, its span, named diamonds and colour, rows
-// with no dates last, crowded names, a draft's Live lane, each row's menu, and the empty timeline.
+// Tests for a table's timeline: each row's lanes, its line, bands, diamonds and colour, rows with no
+// marks last, crowded names, a draft's Live lane, each row's menu, and the empty timeline.
 
 import { MantineProvider } from "@mantine/core";
 import {
@@ -14,8 +14,11 @@ import {
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type DatesRow, DatesTimeline } from "./dates-timeline.tsx";
+import type { RowSpot } from "./date-timeline.ts";
+import { formatDay } from "./day-formats.ts";
 import { EmptyLine } from "./empty-table.tsx";
 import { focusRecordCell } from "./grid-row.tsx";
+import { DraftView } from "./status-mark.tsx";
 import { testTheme, waitingDraft } from "./test-support.tsx";
 
 const zoomKey = "fathom-test-dates-timeline-zoom";
@@ -31,13 +34,29 @@ afterEach(() => {
   localStorage.removeItem(zoomKey);
 });
 
+const day = (key: string, name: string, on: string): RowSpot => ({
+  key,
+  name,
+  first: on,
+  last: on,
+  words: formatDay(on),
+});
+
+const cycle = (
+  key: string,
+  name: string,
+  words: string,
+  first: string,
+  last: string,
+): RowSpot => ({ key, name, first, last, words, band: words, named: true });
+
 const avery: DatesRow = {
   id: "p1",
   name: "Avery Fictional",
   colour: "violet",
-  dates: [
-    { key: "end", name: "End date", day: "2027-06-30" },
-    { key: "start", name: "Start", day: "2027-01-04" },
+  spots: [
+    day("end", "End date", "2027-06-30"),
+    day("start", "Start", "2027-01-04"),
   ],
 };
 
@@ -83,30 +102,58 @@ describe("a row's lane", () => {
     );
   });
 
-  it("names a month's diamond by its month, though it sits on the month's last day", () => {
+  it("draws a cycle as a band over its days, behind the line, with one for columns holding the same", () => {
     showDates([
       {
-        id: "f1",
-        name: "Offline Fictional",
-        colour: "teal",
-        dates: [
-          {
-            key: "neededBy",
-            name: "Needed by",
-            day: "2027-02-28",
-            month: "2027-02",
-          },
+        ...avery,
+        spots: [
+          cycle("target", "Target cycle", "27.3", "2027-07-01", "2027-09-30"),
+          cycle("launch", "Launch cycle", "27.3", "2027-07-01", "2027-09-30"),
+          cycle("start", "Start cycle", "27.2", "2027-04-01", "2027-06-30"),
+          day("neededBy", "Needed by", "2027-08-31"),
+        ],
+      },
+    ]);
+    const items = within(lane("Avery Fictional")).getAllByRole("listitem");
+    expect(items.map(({ textContent }) => textContent)).toEqual([
+      "Start cycle: 27.2",
+      "Target cycle: 27.3. Launch cycle: 27.3",
+      "Needed by, Aug 31, 2027",
+    ]);
+    // February to September 2027, 242 days, across the 720 pixels beside the labels at All.
+    const [start, target] = items.map(({ style }) => [
+      Number.parseFloat(style.left),
+      Number.parseFloat(style.width),
+    ]);
+    expect(start?.at(0)).toBeCloseTo((59 * 720) / 242, 1);
+    expect(start?.at(1)).toBeCloseTo((91 * 720) / 242, 1);
+    expect(target?.at(0)).toBeCloseTo((150 * 720) / 242, 1);
+    expect(target?.at(1)).toBeCloseTo((92 * 720) / 242, 1);
+  });
+
+  it("puts a cycle that overlaps another on a lane below", () => {
+    showDates([
+      {
+        ...avery,
+        spots: [
+          cycle("target", "Target cycle", "27.2", "2027-04-01", "2027-06-30"),
+          cycle("patch", "Patch cycle", "P9", "2027-06-15", "2027-07-14"),
         ],
       },
     ]);
     expect(
-      within(lane("Offline Fictional")).getByText(/^Needed by, /u).textContent,
-    ).toBe("Needed by, Feb 2027");
+      screen
+        .getAllByRole("list", { name: "Avery Fictional" })
+        .map(({ textContent }) => textContent),
+    ).toEqual([
+      expect.stringContaining("Target cycle: 27.2"),
+      expect.stringContaining("Patch cycle: P9"),
+    ]);
   });
 
   it("puts rows with no dates last, each on an empty lane", () => {
     showDates([
-      { id: "p2", name: "Blake Undated", colour: "teal", dates: [] },
+      { id: "p2", name: "Blake Undated", colour: "teal", spots: [] },
       avery,
     ]);
     expect(
@@ -119,14 +166,14 @@ describe("a row's lane", () => {
     );
   });
 
-  it("lifts a name that would touch the one before, and leaves one out with both lines full, its diamond's tip naming it", () => {
+  it("stacks two names on one day, and leaves a third to the diamond's tip", () => {
     showDates([
       {
         ...avery,
-        dates: [
-          { key: "a", name: "Signed", day: "2027-03-01" },
-          { key: "b", name: "Started", day: "2027-03-01" },
-          { key: "c", name: "Staffed", day: "2027-03-01" },
+        spots: [
+          day("a", "Signed", "2027-03-01"),
+          day("b", "Started", "2027-03-01"),
+          day("c", "Staffed", "2027-03-01"),
         ],
       },
     ]);
@@ -134,7 +181,9 @@ describe("a row's lane", () => {
     expect(within(row).getByText("Signed")).toBeDefined();
     expect(within(row).getByText("Started")).toBeDefined();
     expect(within(row).queryByText("Staffed")).toBeNull();
-    expect(within(row).getByText(/^Staffed, /u)).toBeDefined();
+    expect(within(row).getByText(/Staffed, Mar 1, 2027$/u).textContent).toBe(
+      "Signed, Mar 1, 2027. Started, Mar 1, 2027. Staffed, Mar 1, 2027",
+    );
   });
 
   it("draws a Live lane where a draft moves its dates, with the draft's mark on its name", () => {
@@ -142,7 +191,7 @@ describe("a row's lane", () => {
       {
         ...avery,
         draft: waitingDraft,
-        live: [{ key: "start", name: "Start", day: "2026-12-01" }],
+        live: [day("start", "Start", "2026-12-01")],
       },
     ]);
     const live = lane("Avery Fictional as it is live");
@@ -152,6 +201,43 @@ describe("a row's lane", () => {
     expect(label.closest("li")?.textContent).toMatch(
       /^Avery Fictional, Draft/u,
     );
+  });
+
+  it("starts a Live lane's dot inside a band that comes first", () => {
+    showDates([
+      {
+        ...avery,
+        live: [
+          cycle("start", "Start cycle", "27.1", "2027-01-01", "2027-03-31"),
+        ],
+      },
+    ]);
+    const dot = within(lane("Avery Fictional as it is live"))
+      .getByText(/live$/u)
+      .closest("li") as HTMLElement;
+    expect(Number.parseFloat(dot.style.left)).toBeGreaterThan(0);
+  });
+
+  it("leaves the Live lane out with drafts applied, and its days out of the months shown", () => {
+    render(
+      <MantineProvider theme={testTheme}>
+        <DraftView show="drafts">
+          <DatesTimeline
+            title="People timeline"
+            zoomKey={zoomKey}
+            today="2027-02-01"
+            rows={[{ ...avery, live: [day("start", "Start", "2020-12-01")] }]}
+            empty={null}
+            onShowDetails={vi.fn()}
+            onRemove={vi.fn()}
+          />
+        </DraftView>
+      </MantineProvider>,
+    );
+    expect(
+      screen.queryByRole("list", { name: "Avery Fictional as it is live" }),
+    ).toBeNull();
+    expect(screen.queryByText(/2020/u)).toBeNull();
   });
 
   it("draws each diamond in the middle of its day, across a timeline framed in whole months", () => {
@@ -167,9 +253,7 @@ describe("a row's lane", () => {
   });
 
   it("draws one date as a diamond alone, with no span", () => {
-    showDates([
-      { ...avery, dates: [{ key: "start", name: "Start", day: "2027-01-04" }] },
-    ]);
+    showDates([{ ...avery, spots: [day("start", "Start", "2027-01-04")] }]);
     const row = lane("Avery Fictional");
     expect(within(row).getAllByRole("listitem", { hidden: true })).toHaveLength(
       2,
@@ -179,7 +263,7 @@ describe("a row's lane", () => {
 
   it("frames rows that have no dates by today's month, so their empty lanes show", () => {
     const timeline = showDates([
-      { id: "p2", name: "Blake Undated", colour: "teal", dates: [] },
+      { id: "p2", name: "Blake Undated", colour: "teal", spots: [] },
     ]);
     expect(timeline).not.toBeNull();
     expect(lane("Blake Undated")).toBeDefined();
@@ -206,7 +290,7 @@ describe("the diamonds from the keyboard", () => {
     id: "p2",
     name: "Blake Fictional",
     colour: "teal",
-    dates: [{ key: "start", name: "Start", day: "2027-03-01" }],
+    spots: [day("start", "Start", "2027-03-01")],
   };
   const diamond = (row: string, words: RegExp) =>
     within(lane(row)).getByText(words).closest("li") as HTMLElement;

@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // A table's timeline as the shared table keeps it: the rows its view puts on it, drawn from the
-// records and Date columns the view shows, and the view with rows added, taken off and put back.
+// records and columns the view shows, and the view with rows added, taken off and put back.
 
 import {
   entriesOf,
-  isMonth,
-  lastDayOfMonth,
   type RecordKeyOf,
   recordKey,
   rowsShown,
@@ -15,23 +13,19 @@ import {
   withoutRow,
   withRow,
 } from "@fathom/shared";
-import { type RowDate, marksTimeline } from "./date-timeline.ts";
+import type { RowSpot } from "./date-timeline.ts";
 import type { DatesRow } from "./dates-timeline.tsx";
 import type { DraftLike } from "./draft-marks.ts";
 import { shown } from "./grid-columns.tsx";
 import type { Column, GridRecord } from "./record-table.ts";
-import {
-  type Kind,
-  type TableColumn,
-  type View,
-  asText,
-} from "./table-view.ts";
+import type { TableColumn, View } from "./table-view.ts";
+import { type ColumnSpot, sameSpots, spotsOf } from "./timeline-spots.ts";
 
 // A page's timeline of its table's dates, for a page that can show one in place of the table.
 export interface TableTimeline {
   // Whether the page shows the timeline in place of the table, while the table offers one.
   shows: boolean;
-  // Hears whether the table offers a timeline, as the Date columns it shows say, so the page shows
+  // Hears whether the table offers a timeline, as the columns it shows say, so the page shows
   // its switch only then.
   onOffered: (offered: boolean) => void;
 }
@@ -148,64 +142,81 @@ export function viewWithAll<Rec extends Keyed>(
   return { view: withTimeline(view, timeline), added, cut };
 }
 
-// A month is marked on its last day, as "needed by March" means by the end of March, and keeps its
-// month to be named by.
-const dateMarked = (
-  kind: Kind,
-  value: string,
-): Pick<RowDate, "day" | "month"> => {
-  if (kind !== "month") return { day: value };
-  return isMonth(value)
-    ? { day: lastDayOfMonth(`${value}-01`), month: value }
-    : { day: "" };
-};
-
-// A row's dates, one for each Date or Month column the view shows, named by the column, empty where
-// it has none.
-const datesOf = <Rec>(
+// Where a row's values fall, each under its column's name, in the columns' order.
+const rowSpots = <Rec>(
   columns: readonly TableColumn<Rec>[],
   record: Rec,
-): RowDate[] =>
-  columns
-    .filter(({ kind }) => marksTimeline(kind))
-    .map((column) => ({
+  spotsIn: (column: TableColumn<Rec>, record: Rec) => readonly ColumnSpot[],
+): RowSpot[] =>
+  columns.flatMap((column) =>
+    spotsIn(column, record).map((spot) => ({
       key: column.key,
       name: column.label,
-      ...dateMarked(column.kind, asText(column.value(record) ?? "")),
-    }));
+      ...spot,
+    })),
+  );
 
-// Each row on the timeline the view shows, in the order added, with its dates, its draft, and its
-// dates as they are live where the draft moves them.
-export function timelineRows<Rec extends Keyed>({
+// Whether a draft moves any of a row's marks, the row's own or one of another record it shows, such as
+// its release's. A column showing values other records hold counts only the row's own.
+const movedFrom = <Rec, Col extends TableColumn<Rec>>(
+  columns: readonly Col[],
+  liveColumn: (column: Col) => Col,
+  record: Rec,
+  live: Rec,
+): boolean =>
+  columns.some(
+    (column) =>
+      !sameSpots(
+        spotsOf(column, record),
+        spotsOf(
+          column.linkedLiveSpots === undefined ? liveColumn(column) : column,
+          live,
+        ),
+      ),
+  );
+
+// Each row on the timeline the view shows, in the order added, with its marks, its draft, and its
+// marks as they are live where a draft moves them.
+export function timelineRows<Rec extends Keyed, Col extends TableColumn<Rec>>({
   view,
   records,
   columns,
   table = noRefs,
   nameOf,
+  liveColumn,
   liveOf,
   draftOf,
 }: {
   view: View;
   records: readonly Rec[];
-  columns: readonly TableColumn<Rec>[];
+  columns: readonly Col[];
   table?: RowRefs<Rec>;
   nameOf: (record: Rec) => string;
+  // A column as it is live, with its choices and the records it names as they are live.
+  liveColumn: (column: Col) => Col;
   liveOf: (record: Rec) => Rec | undefined;
   draftOf: (record: Rec) => DraftLike | undefined;
 }): DatesRow[] {
   return rowsShown(entriesOf(onTimelineOf(view)), records, (record) =>
     refsOf(record, table),
   ).map(({ record, colour }) => {
-    const dates = datesOf(columns, record);
     const live = liveOf(record);
-    const liveDates = live === undefined ? undefined : datesOf(columns, live);
-    const moved = liveDates?.some(({ day }, at) => day !== dates.at(at)?.day);
+    const moved =
+      live !== undefined && movedFrom(columns, liveColumn, record, live);
     return {
       id: record.id,
       name: nameOf(record),
       colour,
-      dates,
-      live: moved === true ? liveDates : undefined,
+      spots: rowSpots(columns, record, spotsOf),
+      live: moved
+        ? rowSpots(
+            columns.map(liveColumn),
+            live,
+            (column, liveRecord) =>
+              column.linkedLiveSpots?.(liveRecord) ??
+              spotsOf(column, liveRecord),
+          )
+        : undefined,
       draft: draftOf(record),
       link: table.keyOf?.(record),
     };

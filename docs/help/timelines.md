@@ -1,9 +1,9 @@
 # A table's timeline
 
-A table with dates can show the rows you choose on a timeline, each spanning its dates. Every table with a **Date** or **Month** column you can see has one:
+A table with dates, cycles or releases can show the rows you choose on a timeline. A cycle is a stretch of work, such as a quarter, and a release ships on a day. Every table where you can see a **Date** or **Month** column, or one holding a cycle or a release, has a timeline:
 
-- **From the start:** **People**, **Features** and **Activities**, from **Needed by** while it's shown, the **Projects** and **Milestones** tabs of **Projects**, and **Accounts**.
-- **Once a Date or Month column is added:** the **Proposals** and **Customers** tabs of **Projects**, and your private pages.
+- **From the start:** **People**, **Features**, **Activities**, the **Projects** and **Milestones** tabs of **Projects**, and **Accounts**.
+- **Once such a column is added:** the **Proposals** and **Customers** tabs of **Projects**, and your private pages.
 
 The **Releases** timeline is its own, and always shows every schedule. **Drafts** has no timeline.
 
@@ -12,9 +12,15 @@ The **Releases** timeline is its own, and always shows every schedule. **Drafts*
 - **The switch:** **Table** and **Timeline** sit beside the page's heading, or after its tabs on a page with tabs, such as **Projects**. On **Features**, the switch reads **Table**, **Board** and **Timeline**.
 - **Rows you choose:** the timeline starts empty. You put rows on it one at a time, or all at once, and take them off again.
 - **Today:** the timeline always reaches today, with its red line, even when every row's dates are later or earlier, and **Today** at the end of the strip goes back to it.
-- **A row's span:** each row runs from its earliest date to its latest, across every **Date** and **Month** column. Each date is a diamond named by its column, such as **Start**. A month's diamond is on its last day, since **Needed by** March means by the end of March, and its tip names the month. A row with one date is a single diamond, and a row with none is an empty lane at the end.
+- **A row's marks:** each mark is named by its column, such as **Start**. A line joins the first mark to the last. A row with no marks is an empty lane at the end.
+  - **A date** is a diamond on its day.
+  - **A month** is a diamond on its last day, since **Needed by** March means by the end of March.
+  - **A release** is a diamond on the day it ships.
+  - **A cycle** is a faint grey band behind the line, from its first day to its last. On **Features**, **Start cycle** and **Target cycle** each have one. A start cycle you haven't chosen has none.
+- **Shared marks:** columns with the same day or the same cycle share one mark, with their names one above the other.
+- **Hidden columns:** hiding a column takes its marks off the timeline.
 - **A row's name and colour:** a row is named by the table's first column, and Fathom gives each row a colour of its own.
-- **Read only:** nothing is changed on the timeline. Drafts are marked as on other timelines, with a dot before the name and a **Live** lane where a draft moves the dates.
+- **Read only:** nothing is changed on the timeline. Drafts are marked as on other timelines, with a dot before the name and a **Live** lane where a draft moves the marks. When a release's draft moves the day it ships, each of its features has a **Live** lane too.
 - **Part of the view:** which rows are on the timeline is kept in the view, as hidden columns are. See [Saved views](saved-views.md).
 
 ## Main Tasks
@@ -40,9 +46,9 @@ You're done when the rows show on the timeline.
 ### Read the Timeline
 
 1. Select **Timeline**, beside the page's heading or after its tabs.
-1. To see a date's column and day, point at its diamond. From the keyboard, Tab to the diamonds, which come back to the last one you were on, then move between them with the arrow keys: left and right along a row, up and down to the next row, and **Home** and **End** to a row's first and last. Where names would crowd each other, a name moves up a line, or shows only when you point at its diamond.
+1. To see what a mark stands for and its days, point at it. From the keyboard, Tab to the marks, which come back to the last one you were on, then move between them with the arrow keys: left and right along a row, up and down to the next row, and **Home** and **End** to a row's first and last. Where names would crowd each other, a name moves up a line, or shows only when you point at its mark.
 1. To see a row's details, select its name.
-1. To see more or less time, use the zoom, which opens on **All**, so every row's dates show.
+1. To see more or less time, use the zoom, which opens on **All**, so every row's marks show.
 
 The search and filters narrow the timeline, as they narrow the table. A row they leave out stays on the timeline, and shows again once they change.
 

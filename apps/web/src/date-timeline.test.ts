@@ -1,156 +1,261 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Unit tests for a table's timeline of dates: which tables offer it, each row's span and named
-// marks, the days every row covers, names crowding each other, and what an empty one says.
+// Unit tests for a table's timeline: which tables offer it, each row's marks and lanes, names crowding
+// each other, a lane's layout, and what an empty one says.
 
 import { describe, expect, it } from "vitest";
 import {
-  datesSpan,
-  emptyTimelineWords,
   diamondReach,
+  emptyTimelineWords,
+  type LaneName,
   laneLayout,
-  nameRoom,
   lanesInOrder,
   liveReach,
+  markLanes,
+  marksRange,
+  nameRoom,
   offersTimeline,
   placeNames,
-  rangeOf,
+  type RowMark,
+  rowMarks,
+  type RowSpot,
 } from "./date-timeline.ts";
 import { textWidth } from "./text-width.ts";
 import { labelPadding, labelWidth } from "./timeline.ts";
 
+const day = (key: string, name: string, on: string): RowSpot => ({
+  key,
+  name,
+  first: on,
+  last: on,
+  words: on,
+});
+
+const cycle = (
+  key: string,
+  name: string,
+  band: string,
+  first: string,
+  last: string,
+): RowSpot => ({ key, name, first, last, words: band, band, named: true });
+
+const spring = ["27.2", "2027-04-01", "2027-06-30"] as const;
+const summer = ["27.3", "2027-07-01", "2027-09-30"] as const;
+// Another schedule's cycle, over some of the same days.
+const patch = ["P9", "2027-06-15", "2027-07-14"] as const;
+
 describe("which tables offer a timeline", () => {
-  it("is one with a Date or Month column the reader sees, not another column", () => {
+  it("is one with a column whose values are marks on it, not another column", () => {
     expect(offersTimeline([{ kind: "text" }, { kind: "date" }])).toBe(true);
     expect(offersTimeline([{ kind: "text" }, { kind: "month" }])).toBe(true);
+    expect(offersTimeline([{ kind: "choice", spots: () => [] }])).toBe(true);
     expect(offersTimeline([{ kind: "text" }, { kind: "number" }])).toBe(false);
     expect(offersTimeline([])).toBe(false);
   });
 });
 
-describe("a row's span and marks", () => {
-  it("runs from its earliest date to its latest, a mark for each date named by its column, by day", () => {
+describe("a row's marks", () => {
+  it("are a diamond for each day and a band for each cycle, in the columns' order", () => {
     expect(
-      datesSpan([
-        { key: "end", name: "End date", day: "2027-06-30" },
-        { key: "start", name: "Start", day: "2027-01-04" },
-        { key: "review", name: "Review", day: "" },
+      rowMarks([
+        cycle("target", "Target cycle", ...summer),
+        cycle("start", "Start cycle", ...spring),
+        day("neededBy", "Needed by", "2027-02-28"),
       ]),
-    ).toEqual({
-      range: { first: "2027-01-04", last: "2027-06-30" },
-      marks: [
-        { key: "start", name: "Start", day: "2027-01-04" },
-        { key: "end", name: "End date", day: "2027-06-30" },
-      ],
-    });
-  });
-
-  it("is a single mark for one date, and an empty lane for none", () => {
-    expect(
-      datesSpan([{ key: "start", name: "Start", day: "2027-01-04" }]).range,
-    ).toEqual({ first: "2027-01-04", last: "2027-01-04" });
-    expect(datesSpan([{ key: "start", name: "Start", day: "" }])).toEqual({
-      range: undefined,
-      marks: [],
-    });
-  });
-
-  it("puts rows with no dates last, the rest as they came", () => {
-    const spans = new Map([
-      ["a", datesSpan([])],
-      ["b", datesSpan([{ key: "s", name: "Start", day: "2027-02-01" }])],
-      ["c", datesSpan([{ key: "s", name: "Start", day: "2026-01-01" }])],
+    ).toEqual([
+      {
+        key: "27.3",
+        first: "2027-07-01",
+        last: "2027-09-30",
+        band: true,
+        names: [{ key: "target", name: "Target cycle" }],
+        tips: ["Target cycle: 27.3"],
+      },
+      expect.objectContaining({ key: "27.2", band: true }),
+      {
+        key: "2027-02-28",
+        first: "2027-02-28",
+        last: "2027-02-28",
+        band: false,
+        names: [{ key: "neededBy", name: "Needed by" }],
+        tips: ["Needed by, 2027-02-28"],
+      },
     ]);
-    expect(
-      lanesInOrder(["a", "b", "c"], (row) => spans.get(row) ?? datesSpan([])),
-    ).toEqual(["b", "c", "a"]);
   });
 
-  it("frames every row's dates together, leaving out rows with none", () => {
+  it("are one for columns holding the same cycle, or the same day, with each named and in the tip", () => {
+    const marks = rowMarks([
+      cycle("target", "Target cycle", ...spring),
+      cycle("start", "Start cycle", ...spring),
+      day("release", "Release", "2027-06-30"),
+      day("neededBy", "Needed by", "2027-06-30"),
+    ]);
+    expect(marks.map(({ names }) => names.map(({ name }) => name))).toEqual([
+      ["Target cycle", "Start cycle"],
+      ["Release", "Needed by"],
+    ]);
+    expect(marks.map(({ tips }) => tips)).toEqual([
+      ["Target cycle: 27.2", "Start cycle: 27.2"],
+      ["Release, 2027-06-30", "Needed by, 2027-06-30"],
+    ]);
+  });
+
+  it("name a column once where it holds several records' days, with each in the tip", () => {
+    const launch = {
+      ...day("launch", "Launch", "2027-06-30"),
+      named: true,
+    } as const;
+    const [mark] = rowMarks([
+      { ...launch, words: "Harbor 3" },
+      { ...launch, words: "Harbor 4" },
+      { ...launch, words: "Harbor 4" },
+    ]);
+    expect(mark?.names).toEqual([{ key: "launch", name: "Launch" }]);
+    expect(mark?.tips).toEqual(["Launch: Harbor 3", "Launch: Harbor 4"]);
+  });
+
+  it("are two for cycles of two schedules over the same days", () => {
     expect(
-      rangeOf([
-        datesSpan([{ key: "s", name: "Start", day: "2027-02-01" }]),
-        datesSpan([]),
-        datesSpan([
-          { key: "s", name: "Start", day: "2026-11-15" },
-          { key: "e", name: "End", day: "2027-01-01" },
-        ]),
+      rowMarks([
+        cycle("a", "Target cycle", "one", "2027-04-01", "2027-06-30"),
+        cycle("b", "Start cycle", "two", "2027-04-01", "2027-06-30"),
       ]),
-    ).toEqual({ first: "2026-11-15", last: "2027-02-01" });
-    expect(rangeOf([datesSpan([])])).toBeUndefined();
+    ).toHaveLength(2);
+  });
+
+  it("cover the days from the first to the last, and none without any", () => {
+    expect(
+      marksRange(
+        rowMarks([
+          day("neededBy", "Needed by", "2027-05-31"),
+          cycle("target", "Target cycle", ...spring),
+        ]),
+      ),
+    ).toEqual({ first: "2027-04-01", last: "2027-06-30" });
+    expect(marksRange([])).toBeUndefined();
+  });
+
+  it("put rows with none last, the rest as they came", () => {
+    const ranges = new Map([
+      ["b", { first: "2027-02-01", last: "2027-02-01" }],
+      ["c", { first: "2026-01-01", last: "2026-01-01" }],
+    ]);
+    expect(lanesInOrder(["a", "b", "c"], (row) => ranges.get(row))).toEqual([
+      "b",
+      "c",
+      "a",
+    ]);
+  });
+});
+
+describe("a row's lanes", () => {
+  const lanesOf = (spots: RowSpot[]) =>
+    markLanes(rowMarks(spots)).map((lane) => lane.map(({ key }) => key));
+
+  it("are one, by day, for cycles of one schedule and any days", () => {
+    expect(
+      lanesOf([
+        cycle("target", "Target cycle", ...summer),
+        cycle("start", "Start cycle", ...spring),
+        day("neededBy", "Needed by", "2027-05-31"),
+      ]),
+    ).toEqual([["27.2", "2027-05-31", "27.3"]]);
+  });
+
+  it("put a cycle that overlaps another on the next lane with room, every day staying on the first", () => {
+    expect(
+      lanesOf([
+        cycle("target", "Target cycle", ...spring),
+        cycle("lookup", "Patch cycle", ...patch),
+        cycle("later", "Later cycle", ...summer),
+        day("neededBy", "Needed by", "2027-07-10"),
+      ]),
+    ).toEqual([["27.2", "27.3", "2027-07-10"], ["P9"]]);
+  });
+
+  it("are one empty lane for a row with no marks", () => {
+    expect(lanesOf([])).toEqual([[]]);
   });
 });
 
 describe("names crowding each other on a lane", () => {
-  const width = (name: string) => labelWidth(name, labelPadding.block);
+  const named = (name: string, x: number): LaneName => ({ key: name, name, x });
+  const width = (name: string) => labelWidth(name, labelPadding.block, 500);
+  const linesOf = (...marks: LaneName[][]) =>
+    placeNames(marks).map((names) =>
+      names.map(({ line, over }) => (over ? `${String(line)} over` : line)),
+    );
 
   it("goes up a line where a name would touch the one before, and is left out with both lines full", () => {
     expect(
-      placeNames([
-        { key: "a", name: "Start", x: 0 },
-        { key: "b", name: "Review", x: 10 },
-        { key: "c", name: "Launch", x: 20 },
-        { key: "d", name: "End", x: 10 + width("Review") },
-      ]),
-    ).toEqual([
-      { key: "a", line: 0 },
-      { key: "b", line: 1 },
-      { key: "c", line: undefined },
-      { key: "d", line: 0 },
-    ]);
+      linesOf(
+        [named("Start", 0)],
+        [named("Review", 10)],
+        [named("Launch", 20)],
+        [named("End", 10 + width("Review"))],
+      ),
+    ).toEqual([[0], [1], [undefined], [0]]);
   });
 
   it("keeps a name on the first line where it starts just as the one before ends", () => {
     expect(
-      placeNames([
-        { key: "a", name: "Start", x: 0 },
-        { key: "b", name: "End", x: width("Start") },
-      ]),
-    ).toEqual([
-      { key: "a", line: 0 },
-      { key: "b", line: 0 },
-    ]);
+      linesOf([named("Start", 0)], [named("End", width("Start"))]),
+    ).toEqual([[0], [0]]);
   });
 
-  it("keeps every name on the first line while none touch", () => {
+  it("stacks a mark's two names, the first column's above, leaving a third to the tip", () => {
     expect(
-      placeNames([
-        { key: "b", name: "End", x: 500 },
-        { key: "a", name: "Start", x: 0 },
+      linesOf([
+        named("Target cycle", 0),
+        named("Start cycle", 0),
+        named("Launch cycle", 0),
       ]),
-    ).toEqual([
-      { key: "a", line: 0 },
-      { key: "b", line: 0 },
-    ]);
+    ).toEqual([["1 over", 0, undefined]]);
+  });
+
+  it("names only a mark's first column where one line has room, and none where neither has", () => {
+    expect(
+      linesOf(
+        [named("Start", 0)],
+        [named("Target cycle", 10), named("Start cycle", 10)],
+        [named("Release", 20), named("Needed by", 20)],
+      ),
+    ).toEqual([[0], [1, undefined], [undefined, undefined]]);
   });
 });
 
 describe("a lane's layout", () => {
-  const start = { key: "start", name: "Start", day: "2027-01-04" };
-  const end = { key: "end", name: "End date", day: "2027-06-30" };
-  const middleOf = (day: string) => (day === start.day ? 40 : 400);
-  const wide = 1000;
+  const [start, end] = rowMarks([
+    day("start", "Start", "2027-01-04"),
+    day("end", "End date", "2027-06-30"),
+  ]) as [RowMark, RowMark];
+  // Ten pixels to a day from the first day given.
+  const tenPerDay = (from: string) => (on: string, through: number) =>
+    ((Date.parse(on) - Date.parse(from)) / 86_400_000 + through) * 10;
+  const wide = 3000;
 
-  it("puts each name a little before its diamond's middle, on one line while it holds them all, and each diamond at its day", () => {
-    expect(laneLayout([start, end], middleOf, wide)).toEqual({
+  it("puts each diamond in the middle of its day with its name a little before, and joins them with a line", () => {
+    const layout = laneLayout([start, end], tenPerDay("2027-01-01"), wide);
+    expect(layout).toEqual({
       lines: 1,
-      diamonds: [
-        { ...start, at: 40 },
-        { ...end, at: 400 },
+      line: { left: 35, right: 1805 },
+      marks: [
+        { ...start, left: 35, right: 35, follows: false },
+        { ...end, left: 1805, right: 1805, follows: false },
       ],
       names: [
         {
-          key: "start",
+          key: "2027-01-04 start",
           name: "Start",
-          left: 35,
+          left: 30,
           line: 0,
           lifted: false,
           leader: 5,
         },
         {
-          key: "end",
+          key: "2027-06-30 end",
           name: "End date",
-          left: 395,
+          left: 1800,
           line: 0,
           lifted: false,
           leader: 5,
@@ -159,63 +264,94 @@ describe("a lane's layout", () => {
     });
   });
 
-  it("puts a lifted name on the top line and the rest a line lower, leaving out one with no line", () => {
-    const sameDay = (key: string, name: string) => ({
-      key,
-      name,
-      day: "2027-01-04",
-    });
+  it("covers a band's whole days with its name at its start, parted from the band it follows", () => {
     const layout = laneLayout(
-      [
-        sameDay("a", "Signed"),
-        sameDay("b", "Started"),
-        sameDay("c", "Staffed"),
-      ],
-      () => 40,
+      rowMarks([
+        cycle("start", "Start cycle", ...spring),
+        cycle("target", "Target cycle", ...summer),
+      ]),
+      tenPerDay("2027-04-01"),
       wide,
     );
-    expect(layout.lines).toBe(2);
-    expect(layout.names).toEqual([
-      { key: "a", name: "Signed", left: 35, line: 1, lifted: false, leader: 5 },
-      { key: "b", name: "Started", left: 35, line: 0, lifted: true, leader: 5 },
+    expect(
+      layout.marks.map(({ left, right, follows }) => [left, right, follows]),
+    ).toEqual([
+      [0, 910, false],
+      [910, 1830, true],
+    ]);
+    expect(layout.line).toEqual({ left: 0, right: 1830 });
+    expect(layout.names.map(({ name, left }) => [name, left])).toEqual([
+      ["Start cycle", 0],
+      ["Target cycle", 910],
     ]);
   });
 
-  it("keeps diamonds and names inside the track at either end, each lifted name's line dropping to its own diamond", () => {
+  it("draws no line for one diamond alone", () => {
+    expect(
+      laneLayout([start], tenPerDay("2027-01-01"), wide).line,
+    ).toBeUndefined();
+  });
+
+  it("puts a lifted name on the top line with a line down to its mark, and none for a name over its own mark's", () => {
+    const crowded = laneLayout(
+      [start, { ...end, first: "2027-01-05", last: "2027-01-05" }],
+      tenPerDay("2027-01-01"),
+      wide,
+    );
+    expect(crowded.lines).toBe(2);
+    expect(
+      crowded.names.map(({ name, line, lifted }) => [name, line, lifted]),
+    ).toEqual([
+      ["Start", 1, false],
+      ["End date", 0, true],
+    ]);
+
+    const shared = laneLayout(
+      rowMarks([
+        cycle("target", "Target cycle", ...spring),
+        cycle("start", "Start cycle", ...spring),
+      ]),
+      tenPerDay("2027-04-01"),
+      wide,
+    );
+    expect(
+      shared.names.map(({ name, line, lifted }) => [name, line, lifted]),
+    ).toEqual([
+      ["Target cycle", 0, false],
+      ["Start cycle", 1, false],
+    ]);
+  });
+
+  it("keeps diamonds and names inside the track at either end", () => {
     const layout = laneLayout(
       [start, end],
-      (day) => (day === start.day ? 1 : 299),
+      (on) => (on === start.first ? 1 : 299),
       300,
     );
-    expect(layout.diamonds).toEqual([
-      { ...start, at: diamondReach },
-      { ...end, at: 300 - diamondReach },
+    expect(layout.marks.map(({ left }) => left)).toEqual([
+      diamondReach,
+      300 - diamondReach,
     ]);
     const endLeft = 300 - nameRoom - textWidth("End date", 500);
-    expect(layout.names).toEqual([
-      expect.objectContaining({
-        key: "start",
-        left: 3,
-        leader: diamondReach - 3,
-      }),
-      expect.objectContaining({
-        key: "end",
-        left: endLeft,
-        leader: 300 - diamondReach - endLeft,
-      }),
+    expect(layout.names.map(({ left, leader }) => [left, leader])).toEqual([
+      [3, diamondReach - 3],
+      [endLeft, 300 - diamondReach - endLeft],
     ]);
   });
 
   it("keeps a Live lane's first diamond in far enough for Live's dot before it", () => {
     expect(
-      laneLayout([start], () => 0, 300, liveReach).diamonds.map(({ at }) => at),
+      laneLayout([start], () => 0, 300, liveReach).marks.map(
+        ({ left }) => left,
+      ),
     ).toEqual([liveReach]);
   });
 
-  it("keeps a lane with no dates at the lane's own height", () => {
-    expect(laneLayout([], middleOf, wide)).toEqual({
+  it("keeps a lane with no marks at the lane's own height", () => {
+    expect(laneLayout([], () => 0, wide)).toEqual({
       lines: 1,
-      diamonds: [],
+      line: undefined,
+      marks: [],
       names: [],
     });
   });

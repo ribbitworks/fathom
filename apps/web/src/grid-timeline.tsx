@@ -13,6 +13,7 @@ import {
 } from "react";
 import { emptyTimelineWords, offersTimeline } from "./date-timeline.ts";
 import { DatesTimeline } from "./dates-timeline.tsx";
+import { addedByDraft } from "./drafts.ts";
 import { EmptyLine } from "./empty-table.tsx";
 import {
   changeMade,
@@ -166,6 +167,7 @@ export function useGridTimeline<Rec extends GridRecord, Change, Request>({
   offers,
   records,
   columns,
+  liveColumn,
   view,
   onView,
   table,
@@ -176,6 +178,7 @@ export function useGridTimeline<Rec extends GridRecord, Change, Request>({
   // Every record the table has, which a row's menu acts on.
   records: readonly Rec[];
   columns: readonly Column<Rec, Change>[];
+  liveColumn: (column: Column<Rec, Change>) => Column<Rec, Change>;
   view: View;
   onView: ChangeView;
   table: RecordTable<Rec, Change, Request>;
@@ -258,6 +261,9 @@ export function useGridTimeline<Rec extends GridRecord, Change, Request>({
             columns,
             table,
             nameOf: (record) => rowName(columns, record, table.nameOf),
+            // A column a draft adds moves none of the marks beside it.
+            liveColumn: (column) =>
+              addedByDraft(column.field) ? column : liveColumn(column),
             liveOf: shown.liveOf,
             draftOf: shown.draftOf,
           })}

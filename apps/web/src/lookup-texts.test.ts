@@ -93,6 +93,8 @@ const read: LookupReads = {
     features: [
       fictionalFeature({
         id: "f1",
+        targetStreamId: "s1",
+        targetCycle: "2027-01-01",
         values: { [size.id]: [sizes.choices.at(0)?.id ?? ""] },
       }),
     ],
@@ -197,6 +199,28 @@ describe("the words a lookup shows", () => {
     expect(valueOf("activities", "neededBy")?.("a1")).toBe("2027-04");
     expect(valueOf("releases", "shipsOn")?.("r1")).toBe("2027-03-15");
     expect(valueOf("activities", "neededBy")?.("unknown")).toBeUndefined();
+  });
+
+  it("gives where a column's value falls on a timeline, for one that marks it", () => {
+    const daysOf = (table: LinkedTable, shows: string, id: string) =>
+      lookupTextsFrom(
+        read,
+        "both",
+        day,
+      )(table, shows)
+        ?.spots?.(id)
+        .map(({ first, last }) => [first, last]);
+    expect(daysOf("activities", "neededBy", "a1")).toEqual([
+      ["2027-04-30", "2027-04-30"],
+    ]);
+    expect(daysOf("releases", "shipsOn", "r1")).toEqual([
+      ["2027-03-15", "2027-03-15"],
+    ]);
+    expect(daysOf("features", "targetCycle", "f1")).toEqual([
+      ["2027-01-01", "2027-03-31"],
+    ]);
+    expect(daysOf("features", "targetCycle", "f-unseen")).toEqual([]);
+    expect(daysOf("features", "name", "f1")).toBeUndefined();
   });
 
   it("words a feature team by its name and its lead's", () => {

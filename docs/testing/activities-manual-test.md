@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/pages/activities.md", "docs/design/pages/capacity.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-16"
 ---
 
 # Manual Test: Activities
@@ -73,6 +73,8 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
       - **Staffed**
       - **For customer**
       - **Customer description**
+      - **For feature**
+      - **Feature's cycle**
     - 'Data migration' shows 'P-2001 Crane Control' under **Project**, with **P-2001** dimmed, and **Release** empty.
   - **Notes:**
 
@@ -81,7 +83,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - The details open beside the table, titled 'Data migration', with **#ACTIVITY-** and a number under the title.
     - Under **Details**: **Name**, **Status**, **Description**, **Notes**, **Release** empty, **Project** reading 'P-2001 Crane Control', with **P-2001** dimmed, and **Discussion**.
     - Under **Planning**: **Priority**, **Start**, **Needed by**, **Effort**, **Size**, **Risk**, **Feature team**, **Colour**, **Team size** and **Staffed**.
-    - Under **Columns**: **For customer** reading 'Bluefin Harbour Authority', as a link, then **Customer description** reading "Port operator running two container terminals and a ferry quay."
+    - Under **Columns**: **For customer** reading 'Bluefin Harbour Authority', as a link, then **Customer description** reading "Port operator running two container terminals and a ferry quay.", **For feature** reading 'Offline Sync', as a link, and **Feature's cycle** naming its target cycle.
   - **Notes:**
 
 ### ACT-02: An Activity Is Added to a Project

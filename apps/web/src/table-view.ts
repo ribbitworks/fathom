@@ -17,6 +17,7 @@ import {
 } from "@fathom/shared";
 import { z } from "zod";
 import { frozenByDefault } from "./frozen-columns.ts";
+import type { ColumnSpot } from "./timeline-spots.ts";
 import { hasEntries } from "./view-with.ts";
 
 // What a cell holds: text, a date as YYYY-MM-DD or empty, a number as typed or empty, the
@@ -96,6 +97,12 @@ export interface TableColumn<Row> {
   // the rows by it, such as Show shipped for a release's Status.
   filterable?: false;
   value: (row: Row) => CellValue;
+  // Where a row's value falls on the table's timeline, for a column whose kind doesn't say, such as one
+  // holding a cycle.
+  spots?: ((row: Row) => readonly ColumnSpot[]) | undefined;
+  // For a column showing values other records hold, such as a lookup: where they fall as they are live,
+  // for a row as it is live. Another record's draft alone gives such a column's row no Live lane.
+  linkedLiveSpots?: ((row: Row) => readonly ColumnSpot[]) | undefined;
   // For number columns: the unit the numbers are in, which each cell names by its code, and the most
   // decimal places shown, each number rounded up to them, as estimates are.
   unit?: ColumnUnit | undefined;

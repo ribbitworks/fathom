@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Unit tests for a table's timeline as the shared table keeps it: the rows its view puts on it,
-// drawn from the records and Date columns the view shows, and the view with rows added, taken off
+// drawn from the records and columns the view shows, and the view with rows added, taken off
 // and put back.
 
 import { describe, expect, it } from "vitest";
 import { recordDraft } from "./test-support.tsx";
+import type { TableColumn } from "./table-view.ts";
 import { type Row, columns, rows, view } from "./test-table-view.ts";
 import { gadget, gadgetColumns } from "./test-gadgets.tsx";
 import {
@@ -112,25 +113,40 @@ describe("a row's name", () => {
 
 describe("the rows drawn", () => {
   const drawn = (
-    given: Omit<Parameters<typeof timelineRows<Row>>[0], "nameOf">,
-  ) => timelineRows({ ...given, nameOf: (row) => row.name });
+    given: Partial<Parameters<typeof timelineRows<Row, TableColumn<Row>>>[0]>,
+  ) =>
+    timelineRows({
+      view: view({}),
+      records: people,
+      columns,
+      nameOf: (row) => row.name,
+      liveColumn: (column) => column,
+      liveOf: () => undefined,
+      draftOf: () => undefined,
+      ...given,
+    });
+  const startOn = (day: string, words: string) => ({
+    key: "start",
+    name: "Start",
+    first: day,
+    last: day,
+    words,
+  });
 
-  it("are the view's rows shown, in the order added, with their dates by column", () => {
+  it("are the view's rows shown, in the order added, with their marks by column", () => {
     expect(
       drawn({
         view: view({ onTimeline: ["PERSON-3.2", "PERSON-1.0", "x.1"] }),
         records: people,
         columns,
         table: keyed,
-        liveOf: () => undefined,
-        draftOf: () => undefined,
       }),
     ).toEqual([
       {
         id: "p3",
         name: "Cy",
         colour: expect.any(String) as string,
-        dates: [{ key: "start", name: "Start", day: "2027-03-01" }],
+        spots: [startOn("2027-03-01", "Mar 1, 2027")],
         live: undefined,
         draft: undefined,
         link: { kind: "person", keyNumber: 3 },
@@ -139,83 +155,70 @@ describe("the rows drawn", () => {
     ]);
   });
 
-  it("leave a row with no dates undated, and one with no key without a link", () => {
+  it("leave a row with no dates unmarked, and one with no key without a link", () => {
     const [first] = drawn({
       view: view({ onTimeline: ["p2.0"] }),
       records: people,
       columns,
-      liveOf: () => undefined,
-      draftOf: () => undefined,
     });
     expect(first).toMatchObject({
-      dates: [{ key: "start", name: "Start", day: "" }],
+      spots: [],
       link: undefined,
     });
   });
 
-  it("leave a date empty where its column holds none", () => {
-    const [first] = drawn({
-      view: view({ onTimeline: ["p1.0"] }),
-      records: people,
-      columns: columns.map((column) =>
-        column.kind === "date" ? { ...column, value: () => null } : column,
-      ),
-      liveOf: () => undefined,
-      draftOf: () => undefined,
-    });
-    expect(first?.dates).toEqual([{ key: "start", name: "Start", day: "" }]);
-  });
-
-  it("carry a draft, and the dates as they are live only where it moves them", () => {
+  it("carry a draft, and the marks as they are live only where it moves them", () => {
     const draft = recordDraft({ changed: ["start"] });
     const shown = drawn({
       view: view({ onTimeline: ["p1.0", "p3.1"] }),
-      records: people,
-      columns,
       liveOf: (record) =>
         record.id === "p1" ? { ...record, start: "2026-12-01" } : record,
       draftOf: (record) => (record.id === "p1" ? draft : undefined),
     });
     expect(shown.map(({ draft: own, live }) => [own, live])).toEqual([
-      [draft, [{ key: "start", name: "Start", day: "2026-12-01" }]],
+      [draft, [startOn("2026-12-01", "Dec 1, 2026")]],
       [undefined, undefined],
     ]);
   });
 
-  it("mark a Month column's month on its last day beside the Date columns, and leave any other value empty", () => {
-    const neededBy: Record<string, string> = {
-      p1: "2027-02",
-      p2: "",
-      p3: "soon",
-    };
+  // A column of the row's release, whose day the release itself holds.
+  const releaseColumn = (day: string): TableColumn<Row> => ({
+    key: "release",
+    label: "Release",
+    kind: "choice",
+    choices: [],
+    multiple: false,
+    value: () => "r1",
+    spots: () => [{ first: day, last: day, words: "Harbor 3", named: true }],
+  });
+
+  it("have the marks as they are live where only a record they name moves, such as their release", () => {
     const shown = drawn({
-      view: view({ onTimeline: ["p1.0", "p2.1", "p3.2"] }),
-      records: people,
-      columns: [
-        ...columns,
-        {
-          key: "neededBy",
-          label: "Needed by",
-          kind: "month",
-          choices: [],
-          multiple: false,
-          value: (row: Row) => neededBy[row.id] ?? "",
-        },
-      ],
-      liveOf: () => undefined,
-      draftOf: () => undefined,
+      view: view({ onTimeline: ["p1.0"] }),
+      columns: [...columns, releaseColumn("2028-06-30")],
+      liveColumn: (column) =>
+        column.key === "release" ? releaseColumn("2027-12-31") : column,
+      liveOf: (record) => record,
     });
-    expect(shown.map(({ dates }) => dates.map(({ day }) => day))).toEqual([
-      ["2027-01-04", "2027-02-28"],
-      ["", ""],
-      ["2027-03-01", ""],
+    expect(shown[0]?.live?.map(({ first }) => first)).toEqual([
+      "2027-01-04",
+      "2027-12-31",
     ]);
-    expect(shown[0]?.dates[1]).toEqual({
-      key: "neededBy",
-      name: "Needed by",
-      day: "2027-02-28",
-      month: "2027-02",
-    });
+  });
+
+  it("have none for a lookup its linked record's draft alone moves, but its live marks beside a move of their own", () => {
+    const lookup: TableColumn<Row> = {
+      ...releaseColumn("2028-06-30"),
+      linkedLiveSpots: releaseColumn("2027-12-31").spots,
+    };
+    const shown = (liveStart: string) =>
+      drawn({
+        view: view({ onTimeline: ["p1.0"] }),
+        columns: [...columns, lookup],
+        liveOf: (record) => ({ ...record, start: liveStart }),
+      })[0]?.live?.map(({ first }) => first);
+    expect(shown(ann.start)).toBeUndefined();
+    expect(shown("2026-12-01")).toEqual(["2026-12-01", "2027-12-31"]);
   });
 
   it("draw nothing for a view with no rows on it", () => {
@@ -224,8 +227,6 @@ describe("the rows drawn", () => {
         view: view({}),
         records: rows,
         columns,
-        liveOf: () => undefined,
-        draftOf: () => undefined,
       }),
     ).toEqual([]);
   });

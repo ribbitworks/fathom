@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// A table's timeline of dates, on the shared timeline: a row for each record put on it, with a Live
-// lane where a draft moves its dates.
+// A table's timeline, on the shared timeline: a row for each record put on it, with a Live lane where a
+// draft moves its marks.
 
 import {
   daysBetween,
@@ -13,22 +13,24 @@ import { type CSSProperties, type ReactNode, useMemo } from "react";
 import { CardMenu } from "./card-menu.tsx";
 import { ColouredName } from "./colour-swatch.tsx";
 import {
-  datesSpan,
   diamondReach,
   laneLayout,
   lanesInOrder,
   liveReach,
-  rangeOf,
-  type RowDate,
+  markLanes,
+  marksRange,
+  type PlacedMark,
+  rowMarks,
+  type RowMark,
+  type RowSpot,
 } from "./date-timeline.ts";
 import classes from "./dates-timeline.module.css";
-import { formatDay, formatMonth } from "./day-formats.ts";
 import type { DraftLike } from "./draft-marks.ts";
 import { timelineClasses } from "./page-styles.ts";
 import { CopyLinkItem } from "./record-key.tsx";
 import { releaseColourStyle } from "./releases.ts";
 import { joined } from "./side-panel.tsx";
-import { MarkedItem } from "./status-mark.tsx";
+import { MarkedItem, useBesideLive } from "./status-mark.tsx";
 import { TableTips, tipAttribute } from "./table-tips.tsx";
 import { TimelineDiamond } from "./timeline-diamond.tsx";
 import { TimelineRowName } from "./timeline-row-name.tsx";
@@ -36,18 +38,32 @@ import { useTimelineMark } from "./timeline-marks.ts";
 import type { Px, TimelineRow } from "./timeline.ts";
 import { TimelineView } from "./timeline-view.tsx";
 
-// A date's diamond, one of the timeline's marks, named in its tip.
-function DatesDiamond({ words, at }: { words: string; at: number }) {
-  return (
+// A mark on a row's lane: a diamond on its day, or a faint band over a cycle's days, behind the row's
+// line. Its tip gives each column it stands for, a line each.
+function DatesMark({ mark }: { mark: PlacedMark }) {
+  const { band, left, right, follows, tips } = mark;
+  const words = {
+    ...useTimelineMark(),
+    ...{ [tipAttribute]: tips.join("\n") },
+    children: <VisuallyHidden>{tips.join(". ")}</VisuallyHidden>,
+  };
+  return band ? (
+    <li
+      className={joined(
+        timelineClasses.timelineCycleBlock,
+        classes.band,
+        follows && classes.follows,
+      )}
+      style={{ left: pixels(left), width: pixels(right - left) }}
+      {...words}
+    />
+  ) : (
     <TimelineDiamond
       as="li"
-      left={pixels(at)}
+      left={pixels(left)}
       className={classes.diamond}
-      {...useTimelineMark()}
-      {...{ [tipAttribute]: words }}
-    >
-      <VisuallyHidden>{words}</VisuallyHidden>
-    </TimelineDiamond>
+      {...words}
+    />
   );
 }
 
@@ -56,52 +72,49 @@ export interface DatesRow {
   id: string;
   name: string;
   colour: PaletteColour;
-  // Its dates as the view shows them, each named by its column, and, where a draft moves them,
-  // as they are live.
-  dates: readonly RowDate[];
-  live?: readonly RowDate[] | undefined;
+  // Where its values fall as the view shows them, each named by its column, and, where a draft moves
+  // them, as they are live.
+  spots: readonly RowSpot[];
+  live?: readonly RowSpot[] | undefined;
   draft?: DraftLike | undefined;
   // Its key, for Copy link, once saved.
   link?: RecordKeyOf | undefined;
 }
-
-// A date's diamond sits in the middle of its day.
-const dayMiddle = 0.5;
 
 // The room under a lane's diamonds, and above its names.
 const lanePadding = 8;
 
 const pixels = (at: number) => `${String(at)}px`;
 
-// A lane of a row's dates: its span, a diamond for each date with its column and day in its tip,
-// and each date's name over it where laneLayout finds room, all inside the track, its lines of names
-// as tall as the text.
-function DatesLane({
+// How far in a band starting a Live lane leaves Live's dot.
+const bandDotInset = 4;
+
+// One lane of a row's marks: its bands, the line over them from the first mark to the last, its
+// diamonds over that, and each mark's names above where laneLayout finds room, all inside the track,
+// its lines of names as tall as the text.
+function MarksLane({
   name,
-  dates,
+  marks,
   from,
   px,
   width,
-  live = false,
+  live,
 }: {
   name: string;
-  dates: readonly RowDate[];
+  marks: readonly RowMark[];
   from: string;
   px: Px;
-  // The track's width, which the names and diamonds stay inside.
+  // The track's width, which the names and marks stay inside.
   width: number;
-  live?: boolean;
+  live: boolean;
 }) {
-  const { marks } = datesSpan(dates);
   const layout = laneLayout(
     marks,
-    (day) => px.of(daysBetween(from, day) + dayMiddle),
+    (day, through) => px.of(daysBetween(from, day) + through),
     width,
     live ? liveReach : diamondReach,
   );
-  // The diamonds are in order of their days, so the first and last end the span.
-  const first = layout.diamonds.at(0);
-  const last = layout.diamonds.at(-1);
+  const first = layout.marks.at(0);
   return (
     <TableTips>
       <ul
@@ -118,28 +131,34 @@ function DatesLane({
         }
         aria-label={live ? `${name} as it is live` : name}
       >
-        {first !== undefined && last !== undefined && first.at < last.at && (
+        {first !== undefined && live && (
+          <li
+            className={classes.liveMark}
+            style={{
+              left: pixels(
+                first.band
+                  ? Math.max(first.left + bandDotInset, liveReach)
+                  : first.left,
+              ),
+            }}
+          >
+            <MarkedItem tone="live" />
+          </li>
+        )}
+        {layout.marks.map((mark) => (
+          <DatesMark key={mark.key} mark={mark} />
+        ))}
+        {/* After the bands, so it is drawn over them. */}
+        {layout.line !== undefined && (
           <li
             className={classes.span}
             style={{
-              left: pixels(first.at),
-              width: pixels(last.at - first.at),
+              left: pixels(layout.line.left),
+              width: pixels(layout.line.right - layout.line.left),
             }}
             aria-hidden
           />
         )}
-        {first !== undefined && live && (
-          <li className={classes.liveMark} style={{ left: pixels(first.at) }}>
-            <MarkedItem tone="live" />
-          </li>
-        )}
-        {layout.diamonds.map((mark) => (
-          <DatesDiamond
-            key={mark.key}
-            words={`${mark.name}, ${mark.month === undefined ? formatDay(mark.day) : formatMonth(mark.month)}`}
-            at={mark.at}
-          />
-        ))}
         {layout.names.map((named) => (
           <li
             key={named.key}
@@ -230,20 +249,35 @@ export function DatesTimeline({
   onShowDetails: (id: string) => void;
   onRemove: (id: string) => void;
 }) {
+  const besideLive = useBesideLive();
   const drawn = useMemo(() => {
-    const spanned = rows.map((row) => ({
-      row,
-      span: datesSpan([...row.dates, ...(row.live ?? [])]),
-    }));
+    const marked = rows.map((row) => {
+      const marks = rowMarks(row.spots);
+      const liveSpots = besideLive ? row.live : undefined;
+      const live = rowMarks(liveSpots ?? []);
+      return {
+        row,
+        range: marksRange([...marks, ...live]),
+        lanes: [
+          ...markLanes(marks).map((lane) => ({ marks: lane, live: false })),
+          ...(liveSpots === undefined ? [] : markLanes(live)).map((lane) => ({
+            marks: lane,
+            live: true,
+          })),
+        ],
+      };
+    });
     return {
-      range: rangeOf(spanned.map(({ span }) => span)),
-      ordered: lanesInOrder(spanned, ({ span }) => span),
+      range: marksRange(
+        marked.flatMap(({ range }) => (range === undefined ? [] : [range])),
+      ),
+      ordered: lanesInOrder(marked, ({ range }) => range),
     };
-  }, [rows]);
+  }, [rows, besideLive]);
   const { range } = drawn;
   const timelineRows = useMemo(
     () =>
-      drawn.ordered.map(({ row }): TimelineRow => ({
+      drawn.ordered.map(({ row, lanes }): TimelineRow => ({
         id: row.id,
         name: row.name,
         label: (
@@ -254,24 +288,19 @@ export function DatesTimeline({
           />
         ),
         lanes: (px, from, days) => (
-          <div style={releaseColourStyle(row.colour)}>
-            <DatesLane
-              name={row.name}
-              dates={row.dates}
-              from={from}
-              px={px}
-              width={px.of(days)}
-            />
-            {row.live !== undefined && (
-              <DatesLane
+          <div className={classes.lanes} style={releaseColourStyle(row.colour)}>
+            {lanes.map(({ marks, live }, at) => (
+              <MarksLane
+                // A row's lanes keep their order.
+                key={at}
                 name={row.name}
-                dates={row.live}
+                marks={marks}
                 from={from}
                 px={px}
                 width={px.of(days)}
-                live
+                live={live}
               />
-            )}
+            ))}
           </div>
         ),
       })),

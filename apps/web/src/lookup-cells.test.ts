@@ -149,6 +149,45 @@ describe("a lookup column's cells", () => {
     });
   });
 
+  it("fall on a timeline where each linked record's value does, as it is live too", () => {
+    const on = (day: string) => [{ first: day, last: day, words: day }];
+    const days =
+      (places: ReadonlyMap<string, string>): LookupTexts =>
+      () =>
+        Object.assign(() => "", {
+          spots: (id: string) => {
+            const day = places.get(id);
+            return day === undefined ? [] : on(day);
+          },
+        });
+    const drafted = days(
+      new Map([
+        ["p-ines", "2027-01-04"],
+        ["p-tomas", "2027-03-01"],
+      ]),
+    );
+    const live = days(new Map([["p-ines", "2026-12-01"]]));
+    const column = lookup([mentor, mentorSite], (table, shows, asLive) =>
+      (asLive === true ? live : drafted)(table, shows),
+    );
+    const both = record(["p-ines", "p-unseen", "p-tomas"]);
+    expect(column.spots?.(both)).toEqual([
+      ...on("2027-01-04"),
+      ...on("2027-03-01"),
+    ]);
+    expect(column.linkedLiveSpots?.(both)).toEqual(on("2026-12-01"));
+    expect(lookup([mentor, mentorSite], texts).spots).toBeUndefined();
+  });
+
+  it("fall nowhere as they are live while the live table isn't read", () => {
+    const column = lookup([mentor, mentorSite], (_table, _shows, asLive) =>
+      asLive === true
+        ? undefined
+        : Object.assign(() => "", { spots: () => [] }),
+    );
+    expect(column.linkedLiveSpots?.(record(["p-ines"]))).toEqual([]);
+  });
+
   it("are empty for a record linking nothing", () => {
     const column = lookup([mentor, mentorSite], texts);
     expect(column.value({ ...record([]), linked: {} })).toBe("");

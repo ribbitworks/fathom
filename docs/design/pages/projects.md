@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/projects.md"]
-last_updated: "2026-12-15"
+last_updated: "2026-12-16"
 ---
 
 # Fathom: Projects Page
@@ -16,7 +16,7 @@ Projects holds the plan's projects, proposals, customers and milestones, each on
 ## Layout
 
 - **Tabs:** Projects, Proposals, Customers and Milestones, on the heading's line and kept in the address. Each tab keeps saved views of its own.
-- **Table | Timeline:** after the tabs, on a tab with a Date or Month column the reader sees, such as Projects and Milestones, as [A table's timeline](../../standards/ui-conventions/dates-timelines-and-boards.md#timelines) sets out. Changing tab goes back to the table.
+- **Table | Timeline:** after the tabs, on a tab with a column marking a timeline the reader sees, such as a date on Projects and Milestones, as [A table's timeline](../../standards/ui-conventions/dates-timelines-and-boards.md#timelines) sets out. Changing tab goes back to the table.
 - **Each tab:** a table edited like People's, as [People](people.md) sets out.
 - **Names:** projects and proposals follow [Links to Records](../../standards/ui-conventions/pages-and-panels.md#links-to-records).
 - **Show on Features:** a project's row menu, and a proposal's while it names a feature, opens [Features](features.md) filtered to its features.

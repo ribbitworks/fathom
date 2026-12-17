@@ -579,6 +579,8 @@ export interface ReleaseGroup {
   label: string;
   rank: number;
   name: string;
+  // The day the release ships; none for a stream's cycles in no release.
+  shipsOn?: string | undefined;
   // The release's colour; none for a stream's cycles in no release.
   colour: string | null;
 }
@@ -644,6 +646,7 @@ export function releaseGroups(streams: readonly ReleaseStream[]): {
       label: shipsOn === undefined ? name : `${name}, ${shipsWords(shipsOn)}`,
       rank,
       name,
+      shipsOn,
       colour: shownColour(release.colour),
     };
     ofRelease.set(release.id, group);

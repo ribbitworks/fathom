@@ -7,6 +7,7 @@ import type { Field, LinkedTable } from "@fathom/shared";
 import type { CellChange } from "./cell-kinds.tsx";
 import { chosenIds, oneMarkOf, type Renaming } from "./grid-drafts.ts";
 import type { CellRecord, Column } from "./record-table.ts";
+import type { ColumnSpot } from "./timeline-spots.ts";
 
 // The draft of a linked record that changes the column a lookup shows, and who made it.
 export type LinkedDraft = Pick<Renaming, "draft" | "by">;
@@ -20,6 +21,8 @@ export interface LookupWords {
   // The value the column holds for the record given, as its own cell holds it, such as a day, for
   // a calculation working from the lookup.
   cellValue?: ((id: string) => unknown) | undefined;
+  // Where the record's value falls on a timeline, for a column that marks one.
+  spots?: ((id: string) => readonly ColumnSpot[]) | undefined;
 }
 
 // The words of each column a lookup may show, by its table and the column's key or identifier, as the
@@ -59,6 +62,8 @@ export function lookupColumn<Rec extends CellRecord, Change extends CellChange>(
   const shownLive = (ids: readonly string[]) =>
     (liveShown ??= shownBy(wordsOf(true)))(ids);
   const draftOf = asShown?.draftOf;
+  const spotsIn = (words: LookupWords | undefined, ids: readonly string[]) =>
+    ids.flatMap((id) => words?.spots?.(id) ?? []);
   return {
     ...column,
     readOnly: true,
@@ -70,6 +75,14 @@ export function lookupColumn<Rec extends CellRecord, Change extends CellChange>(
           live: (draft, record) =>
             shownLive(chosenIds(via.live(draft, record))),
           liveContent: (record: Rec) => shownLive(chosenIds(via.value(record))),
+          ...(asShown?.spots === undefined
+            ? {}
+            : {
+                spots: (record: Rec) =>
+                  spotsIn(asShown, chosenIds(via.value(record))),
+                linkedLiveSpots: (record: Rec) =>
+                  spotsIn(wordsOf(true), chosenIds(via.value(record))),
+              }),
           ...(draftOf === undefined
             ? {}
             : {

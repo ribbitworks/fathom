@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// UI tests of a table's timeline of dates on People: a person put on it from their row's menu, said
+// UI tests of a table's timeline, on People and Features: a person put on it from their row's menu, said
 // with Undo, shown on the Timeline, taken off from their bar's menu, put back with the keyboard's
-// undo, every person shown added at once, today's line crossing their bars, and a date as it is
-// live dimmed.
+// undo, every person shown added at once, today's line crossing their bars, a date as it is live
+// dimmed, and a feature's cycles and release named by their tips.
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
@@ -184,4 +184,35 @@ test("dims a date as it is live in colour, not by fading its lane", async ({
       await colour(lane, part, property),
     );
   }
+});
+
+test("names a feature's cycles and release by their tips, from the pointer and the keyboard", async ({
+  page,
+}) => {
+  // Given Features' timeline with a feature whose start and target cycles follow each other
+  await page.goto("/features?mode=timeline&show=live&search=Offline Sync");
+  await page.getByRole("button", { name: "Add 1 feature" }).click();
+  const lane = page.getByRole("list", { name: "Offline Sync", exact: true });
+  const mark = (column: string) =>
+    lane.locator("[data-timeline-mark]").filter({ hasText: `${column}: ` });
+  const tip = page.getByRole("tooltip");
+  const cycleTip =
+    /^(?:Start|Target) cycle: Platform: \S+, \w+ \d+.* to \w+ \d+, \d{4}$/;
+
+  // When the pointer is on its start cycle's band, under the line the band is behind
+  await mark("Start cycle").hover();
+
+  // Then the tip gives the cycle and its days
+  await expect(tip).toHaveText(cycleTip);
+
+  // When the keyboard goes on to the target cycle, then the release
+  await mark("Start cycle").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(mark("Target cycle")).toBeFocused();
+  await expect(tip).toHaveText(cycleTip);
+  await page.keyboard.press("ArrowRight");
+
+  // Then the release's tip gives its name and the day it ships
+  await expect(mark("Release")).toBeFocused();
+  await expect(tip).toHaveText(/^Release: Platform: .+, ships\s.+$/);
 });

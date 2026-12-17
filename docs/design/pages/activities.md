@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/design/pages/features.md", "docs/help/activities.md"]
-last_updated: "2026-12-15"
+last_updated: "2026-12-16"
 ---
 
 # Fathom: Activities Page
@@ -15,7 +15,7 @@ Activities lists the work releases and projects need that isn't a feature, such 
 
 ## Layout
 
-- **Heading:** the title, with no Board, and Table | Timeline beside it, from Needed by or any Date or Month column the reader sees ([A table's timeline](../../standards/ui-conventions/dates-timelines-and-boards.md#timelines)); at the right, New column for those who edit features and see people, then New activity.
+- **Heading:** the title, with no Board, and Table | Timeline beside it, from Release, Start, Needed by or any other column marking a timeline the reader sees ([A table's timeline](../../standards/ui-conventions/dates-timelines-and-boards.md#timelines)); at the right, New column for those who edit features and see people, then New activity.
 - **The table:** the shared table, edited as Features' is, with its search, Draft menu, Metrics, Group by, Views and Export.
 - **Remove activity:** turned off while the activity has allocations, with "This activity has allocations, so it can't be removed. Cancel the activity instead.", as [Features](features.md#layout) sets out for a feature.
 - **Details:** grouped under Details (Name to Notes, then Release and Project, then Discussion), Planning (Priority to Staffed), then Columns, the added ones. The table starts its columns in the details' order.
