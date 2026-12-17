@@ -408,6 +408,7 @@ export function CapacityAllocations({
         : { featureId: key }),
     }),
     save: allocateMonth,
+    adds: "Add work",
   });
   const close = () => {
     const back = adding?.focusBack;

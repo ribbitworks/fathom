@@ -58,6 +58,7 @@ describe("Keys typed into a cell before its editor takes focus", () => {
       <MonthLinesEditor
         id="month"
         title="Casey Fictional, Apr 2027"
+        adds="Add work"
         lines={[{ key: "f-checkout", name: "Checkout", percentage: 50 }]}
         choices={[]}
         typed={typed}
@@ -81,6 +82,7 @@ describe("Keys typed into a cell before its editor takes focus", () => {
         <MonthLinesEditor
           id="month"
           title="Casey Fictional, Apr 2027"
+          adds="Add work"
           lines={[{ key: "f-checkout", name: "Checkout", percentage: 50 }]}
           choices={[]}
           typed=""
@@ -107,5 +109,61 @@ describe("Keys typed into a cell before its editor takes focus", () => {
     expect(within(lines).getByRole<HTMLInputElement>("combobox").value).toBe(
       "of",
     );
+  });
+});
+
+describe("The one line marked", () => {
+  const twoLines = () => {
+    render(
+      <MantineProvider theme={testTheme}>
+        <MonthLinesEditor
+          id="month"
+          title="Casey Fictional, Apr 2027"
+          adds="Add work"
+          lines={[
+            { key: "f-checkout", name: "Checkout", percentage: 50 },
+            { key: "f-search", name: "Search", percentage: 25 },
+          ]}
+          choices={[]}
+          typed=""
+          onDone={vi.fn()}
+          onCancel={vi.fn()}
+        />
+      </MantineProvider>,
+    );
+  };
+  // Each line marked, by its words, and the empty line by its placeholder.
+  const marked = (lines: HTMLElement) => [
+    ...within(lines)
+      .getAllByRole("option")
+      .filter((line) => line.dataset.comboboxSelected !== undefined)
+      .map((line) => line.textContent),
+    ...within(lines)
+      .getAllByPlaceholderText("Add work")
+      .filter((line) => line.dataset.at !== undefined)
+      .map(() => "Add work"),
+  ];
+
+  it("follows the arrows from line to line, then to the empty line", async () => {
+    twoLines();
+    const lines = await editor("Casey Fictional, Apr 2027");
+    expect(marked(lines)).toEqual(["Checkout50%"]);
+    await userEvent.keyboard("{ArrowDown}");
+    expect(marked(lines)).toEqual(["Search25%"]);
+    await userEvent.keyboard("{ArrowDown}");
+    expect(marked(lines)).toEqual(["Add work"]);
+    await userEvent.keyboard("{ArrowUp}");
+    expect(marked(lines)).toEqual(["Search25%"]);
+  });
+
+  it("is the empty line once something is typed in it, or it is selected", async () => {
+    twoLines();
+    const lines = await editor("Casey Fictional, Apr 2027");
+    await userEvent.keyboard("o");
+    expect(marked(lines)).toEqual(["Add work"]);
+    await userEvent.click(within(lines).getByText("Search"));
+    expect(marked(lines)).toEqual(["Search25%"]);
+    await userEvent.click(within(lines).getByRole("combobox"));
+    expect(marked(lines)).toEqual(["Add work"]);
   });
 });

@@ -58,6 +58,8 @@ export interface MonthEdits<Row, Choice extends LineChoice = LineChoice> {
   // The allocation a line names, from the row, the line's key and the choices it may be one of.
   subject: (row: Row, key: string, choices: readonly Choice[]) => ChangeSubject;
   save: (changes: readonly AllocationChange[], failure: string) => void;
+  // What the empty line adds, as its placeholder says it.
+  adds: string;
 }
 
 function MonthEditor<Row, Choice extends LineChoice>({
@@ -80,6 +82,7 @@ function MonthEditor<Row, Choice extends LineChoice>({
     <MonthLinesEditor
       id={props.id}
       title={title}
+      adds={edits.adds}
       lines={edits.lines(row)}
       choices={choices}
       typed={props.typed}

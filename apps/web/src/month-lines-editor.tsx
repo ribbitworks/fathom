@@ -100,6 +100,7 @@ const keepFocus = (event: MouseEvent) => {
 export function MonthLinesEditor({
   id,
   title,
+  adds,
   lines,
   choices,
   typed,
@@ -110,6 +111,8 @@ export function MonthLinesEditor({
   id: string;
   // What the month is, such as Offline Sync, Jan 2027.
   title: string;
+  // The empty line's placeholder, such as Add work.
+  adds: string;
   lines: readonly MonthLine[];
   // What the empty line may add, those the month already has left out.
   choices: readonly LineChoice[];
@@ -349,8 +352,11 @@ export function MonthLinesEditor({
                 id={lineId(lineAt)}
                 role="option"
                 aria-selected={lineAt === at}
-                className={styles.line}
-                data-at={lineAt === at || undefined}
+                className={[
+                  styles.line,
+                  lineAt === at ? comboboxClasses.option : "",
+                ].join(" ")}
+                data-combobox-selected={lineAt === at || undefined}
                 data-ended={line.percentage === null || undefined}
                 onClick={() => {
                   moveTo(lineAt);
@@ -372,6 +378,8 @@ export function MonthLinesEditor({
           <input
             id={id}
             className={styles.empty}
+            data-at={onEmpty || undefined}
+            placeholder={adds}
             role="combobox"
             aria-label={`Add to ${title}`}
             aria-expanded={matching.length > 0}
@@ -385,6 +393,9 @@ export function MonthLinesEditor({
               setSearch(event.currentTarget.value);
               setChoiceAt(0);
               moveTo(emptyAt);
+            }}
+            onClick={() => {
+              if (!onEmpty) moveTo(emptyAt);
             }}
             onKeyDown={onKeyDown}
             onBlur={() => {
