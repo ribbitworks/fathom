@@ -15,7 +15,11 @@ import {
 import { planDraftFields } from "./project-grids.tsx";
 import { planAddress } from "./projects.ts";
 import { activityRequest, movedActivity } from "./plan-record-operations.ts";
-import { project as fictionalProject } from "./test-projects-page.tsx";
+import {
+  activity,
+  project as fictionalProject,
+} from "./test-projects-page.tsx";
+import { fictionalRelease, fictionalStream } from "./test-releases.ts";
 import { choices, teamSizeSettings, testTheme } from "./test-support.tsx";
 
 const release = "release-1";
@@ -50,6 +54,27 @@ describe("Activities' columns", () => {
         "riskId",
       ]),
     );
+  });
+});
+
+describe("an activity's release on the timeline", () => {
+  it("is on the day it ships, and nowhere for none or one the reader isn't shown", () => {
+    const column = activityColumns(
+      choices({
+        streams: [
+          fictionalStream({
+            releases: [
+              fictionalRelease({ id: release, shipsOn: "2027-03-15" }),
+            ],
+          }),
+        ],
+      }),
+    ).find(({ key }) => key === "releaseId");
+    const daysOf = (releaseId: string | null) =>
+      column?.spots?.(activity({ releaseId })).map(({ first }) => first);
+    expect(daysOf(release)).toEqual(["2027-03-15"]);
+    expect(daysOf(null)).toEqual([]);
+    expect(daysOf("unseen")).toEqual([]);
   });
 });
 

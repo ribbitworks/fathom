@@ -237,12 +237,18 @@ You're done when the board shows the months or cycles you want.
 
 ### See Features on a Timeline
 
-Features has a timeline from **Needed by**, each feature's diamond at the end of its month, and from any **Date** or **Month** column added with **New column**.
+The timeline shows when each feature is worked on and when it ships:
+
+- **Start cycle** and **Target cycle** are faint grey bands, each over its cycle's days.
+- **Release** is a diamond on the day the release ships.
+- **Needed by** is a diamond at the end of its month.
+
+Columns added with **New column** that hold a date, a month or a cycle show there too.
 
 1. Open a feature's menu with **⋯** at the end of its row, and select **Add to timeline**.
 1. Select **Timeline** beside the **Features** heading.
 
-You're done when the feature shows on the timeline, with a diamond for each date it has. See [A table's timeline](timelines.md).
+You're done when the feature shows on the timeline, with its cycles, its release and its dates. See [A table's timeline](timelines.md).
 
 ### Export Features
 

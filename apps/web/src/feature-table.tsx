@@ -25,6 +25,7 @@ import {
   targetOf,
   teamSourcesOf,
 } from "./projects.ts";
+import { cycleSpots, releaseSpots } from "./cycle-spots.ts";
 import { type FeatureFields } from "./plan-record-operations.ts";
 import { byChoice, holdsChoices } from "./choice-grouping.ts";
 import {
@@ -90,12 +91,16 @@ const startOf = (feature: Partial<Feature>): string[] =>
 
 // The cycle a feature starts in: by default its target cycle, which an empty one is filled in with. It
 // is chosen from the target's schedule up to the target, or from any while the target is empty.
-function startColumn(cycles: readonly Choice[]): Column<Feature, PlanChange> {
+function startColumn({
+  cycles,
+  streams,
+}: Pick<TableChoices, "cycles" | "streams">): Column<Feature, PlanChange> {
   return {
     ...field<Feature>("startCycle", planColumnNames.startCycle, "choice", {
       choices: [...cycles],
     }),
     value: startOf,
+    spots: (feature) => cycleSpots(startOf(feature), streams),
     live: (draft) => startOf(draft.live),
     change: (value) => {
       const { targetStreamId, targetCycle } = targetOf(
@@ -192,6 +197,10 @@ function releaseColumn({
     }),
     choiceColour: (key) => groups.get(key)?.colour ?? null,
     value: releaseIn(releaseOfCycle),
+    spots: (feature) =>
+      targetChoiceOf(feature).flatMap((cycle) =>
+        releaseSpots(releaseOfCycle.get(cycle)),
+      ),
     live: (draft) => releaseIn(liveReleaseOfCycle)(draft.live),
     changedElsewhere: (feature) =>
       targetChoiceOf(feature)
@@ -271,10 +280,11 @@ export function featureColumns(
         emptyLabel: "Later",
       }),
       value: targetChoiceOf,
+      spots: (feature) => cycleSpots(targetChoiceOf(feature), choices.streams),
       live: (draft) => targetChoiceOf(draft.live),
       change: (value) => targetOf((value as string[]).at(0)),
     },
-    startColumn(choices.cycles),
+    startColumn(choices),
     releaseColumn(choices),
     ...(choices.teamSize === undefined
       ? []

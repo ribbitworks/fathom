@@ -106,7 +106,7 @@ You're done when the panel shows how many activities hold each value of the colu
 
 ### See Activities on a Timeline
 
-Activities has a timeline from **Needed by**, each activity's diamond at the end of its month, and from any **Date** or **Month** column added with **New column**. Select **Timeline** beside the **Activities** heading, then add the activities to show. See [A table's timeline](timelines.md).
+On the timeline, each activity has a diamond for its **Start** and **Needed by** months, each at the end of its month, and one for its **Release** on the day it ships. Columns added with **New column** that hold a date, a month or a cycle show there too. Select **Timeline** beside the **Activities** heading, then add the activities to show. See [A table's timeline](timelines.md).
 
 You're done when each activity you added shows on its dates.
 

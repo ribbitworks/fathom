@@ -143,19 +143,21 @@ describe("the Table | Timeline switch on a page whose table has dates", () => {
     },
   );
 
-  it("isn't offered on a page whose table shows no Date or Month column", async () => {
+  it("isn't offered on a page whose table shows no column marking a timeline", async () => {
     serverAnswers({ ...keptViews("customers"), ...planned({}) });
     renderApp("/projects?tab=customers");
     await screen.findByRole("grid", { name: "Customers" });
     expect(screen.queryByRole("radio", { name: "Timeline" })).toBeNull();
   });
 
-  it("shows Features' Table chosen while Needed by is hidden, so the timeline asked for isn't offered", async () => {
+  it("shows Features' Table chosen while every column marking one is hidden, so the timeline asked for isn't offered", async () => {
     serverAnswers({
       ...keptViews("features", {
         features: {
           table: "features",
-          definition: { hidden: ["neededBy"] },
+          definition: {
+            hidden: ["targetCycle", "startCycle", "release", "neededBy"],
+          },
           mode: "timeline",
         },
       }),

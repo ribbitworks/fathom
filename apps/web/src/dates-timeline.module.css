@@ -7,6 +7,13 @@
    diamonds, which are raised over it and stay under the row labels the lane scrolls under. */
 .lane {
   --dates-span: 6px;
+  --dates-band: 16px;
+}
+
+.lanes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 /* Dimmed as a Live copy is, in colours mixed with the panel's rather than by opacity, which would
@@ -35,6 +42,40 @@
   height: var(--dates-span);
   border-radius: calc(var(--dates-span) / 2);
   background: var(--release-filled);
+  /* The band behind it gives its tip wherever the pointer is on it. */
+  pointer-events: none;
+}
+
+/* A cycle's faint band, drawn as the Releases timeline's are, behind the line and taller than it, so it
+   shows above and below. The gap that parts a cycle from the one before is only where one is. */
+.band {
+  position: absolute;
+  top: calc(var(--dates-foot) - var(--dates-band) / 2);
+  height: var(--dates-band);
+  box-sizing: border-box;
+}
+
+.band:not(.follows) {
+  border-left: 0;
+}
+
+.band:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 1px;
+}
+
+.live .band {
+  background-color: color-mix(
+    in srgb,
+    var(--fathom-cycle) var(--dates-dimmed-share),
+    var(--mantine-color-body)
+  );
+  box-shadow: inset 0 0 0 1px
+    color-mix(
+      in srgb,
+      var(--fathom-cycle-edge) var(--dates-dimmed-share),
+      var(--mantine-color-body)
+    );
 }
 
 .diamond {

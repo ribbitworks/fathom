@@ -538,6 +538,67 @@ describe("features by release", () => {
   });
 });
 
+describe("a feature's cycles and release on the timeline", () => {
+  const streams = [
+    fictionalStream({
+      releases: [
+        fictionalRelease({
+          firstCycle: "2027-04-01",
+          lastCycle: "2027-04-01",
+          shipsOn: "2027-07-15",
+        }),
+      ],
+    }),
+  ];
+  const daysOf = (key: string, more: Partial<Feature>, given = streams) =>
+    featureColumns(
+      choices({
+        cycles: cycleChoices(given),
+        releaseOfCycle: releaseOfCycle(given),
+        streams: given,
+      }),
+    )
+      .find((column) => column.key === key)
+      ?.spots?.(feature({ targetStreamId: fictionalStream().id, ...more }))
+      .map(({ first, last }) => [first, last]);
+
+  it("are each cycle over its days, and the release on the day it ships", () => {
+    const planned = {
+      targetCycle: "2027-04-01",
+      startStreamId: fictionalStream().id,
+      startCycle: "2027-01-01",
+    };
+    expect(daysOf("targetCycle", planned)).toEqual([
+      ["2027-04-01", "2027-06-30"],
+    ]);
+    expect(daysOf("startCycle", planned)).toEqual([
+      ["2027-01-01", "2027-03-31"],
+    ]);
+    expect(daysOf("release", planned)).toEqual([["2027-07-15", "2027-07-15"]]);
+  });
+
+  it("leave out a start filled in from the target, a target not set, and a cycle in no release", () => {
+    expect(daysOf("startCycle", { targetCycle: "2027-04-01" })).toEqual([]);
+    expect(daysOf("release", { targetCycle: "2027-07-01" })).toEqual([]);
+    const later = { targetStreamId: null, targetCycle: null };
+    expect(daysOf("targetCycle", later)).toEqual([]);
+    expect(daysOf("release", later)).toEqual([]);
+  });
+
+  it("are none for a schedule the reader isn't shown", () => {
+    const planned = {
+      targetCycle: "2027-04-01",
+      startStreamId: fictionalStream().id,
+      startCycle: "2027-01-01",
+    };
+    expect(
+      ["targetCycle", "startCycle", "release"].map((key) =>
+        daysOf(key, planned, []),
+      ),
+    ).toEqual([[], [], []]);
+  });
+});
+
 describe("the Staffed column", () => {
   const offered = choices({
     featureStatuses: [

@@ -386,7 +386,7 @@ export async function seedCommand(
       }
       if (await seedLinks(database)) {
         console.log(
-          "Added a fictional Record column linking activities to customers",
+          "Added fictional Record columns linking activities to customers and features",
         );
       }
       if (await seedTeamSize(database, organization.referenceDate)) {

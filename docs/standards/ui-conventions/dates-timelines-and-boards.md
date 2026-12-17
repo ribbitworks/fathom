@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-15"
+last_updated: "2026-12-16"
 ---
 
 # Dates, Timelines and Boards
@@ -47,13 +47,14 @@ Every view with time across it (the Releases timeline, the Plan and the project 
 | Solid bar | Staffed months |
 | Dashed outline | A target cycle only, not staffed |
 | Diamond | A day: a milestone, a release's Ships on day, or a date or month on a table's timeline |
+| Faint grey band behind a line | A cycle, on a table's timeline |
 | Triangle under the bar, the size of a diamond, named such as Needed by May | A feature's Needed by on the Plan, at the end of its month |
 | Red Late or Not staffed pill at the end of a bar | [Late](../../product/domain.md#planning-terms), or [Not staffed](../../design/pages/features.md#columns). Never a faint red outline. |
 | Short upright grey line at a cycle lane's end | A schedule's last day, where it ends |
 | Red line | Today, only ever as a thin line, such as a timeline's line, the strip's underline, the underline of a month grid's current month and the underline of the Features Board's current heading. Never red words, a red fill or a red box, which mean a problem, such as Late. |
 
 - **The language:** Each mark in the table means one thing on every timeline. Drafts use the [draft marks](drafts-and-values.md#drafts), and a dashed edge never means a draft.
-  - **Today's line:** Down a timeline, it crosses every bar and passes behind every diamond. On a table's timeline of dates, `apps/web/src/dates-timeline.tsx`, it passes behind the dates' names too.
+  - **Today's line:** Down a timeline, it crosses every bar and passes behind every diamond. On a table's timeline, `apps/web/src/dates-timeline.tsx`, it crosses the cycles' bands too, and passes behind the names.
   - **Drawn by:** `Tracks` in `apps/web/src/timeline-view.tsx` draws today's line in the theme's `--fathom-today`; `RecordTimeline` in `apps/web/src/record-timeline.tsx` draws the same line across a record's timeline of days, newest first, as a person's timeline beside People. `ReleaseBar` and `useReleaseLayer` in `apps/web/src/release-layer.tsx` draw a schedule's end, the drafts of schedules and releases, and the release diamonds, each through `TimelineDiamond` in `apps/web/src/timeline-diamond.tsx`, which any timeline's diamond uses. Names are fitted by the width they are drawn at, measured by `textWidth` in `apps/web/src/text-width.ts`, so names in wide scripts, such as Korean, fit.
   - **Example:** Today's red line on the Releases timeline.
 - **The shared timeline:** One component draws every view with time across it. Zoom, axis and scrolling work the same on every timeline.
@@ -76,29 +77,43 @@ Every view with time across it (the Releases timeline, the Plan and the project 
   - Beside live, a release a draft removes stays, struck through. A release a draft moves keeps a dimmed copy as it is live, after a green dot, in a Live lane under the schedule's releases ([A move](drafts-and-values.md#drafts)).
   - A view may draw the layer in one of three forms, as the tabs of [Releases](../../design/pages/releases.md) do: releases as spans over faint cycles; cycles as named blocks with each release's diamond; or cycles alone with each schedule's end.
   - Where the view asks, each release span, cycle block, diamond and schedule name is a button that opens its record, named as its tip reads.
-  - A diamond with a tip that opens nothing, such as a date on a table's timeline, takes focus too, so its tip shows from the keyboard as from the pointer, with the same ring.
+  - A mark with a tip that opens nothing, such as a date or a cycle on a table's timeline, takes focus too, so its tip shows from the keyboard as from the pointer, with the same ring.
   - **Drawn by:** `useReleaseLayer` in `apps/web/src/release-layer.tsx` shows every schedule's releases, each drawn by `ReleaseBar` in the form its `ReleaseLayerForm` names. It opens a mark's record through its optional `onOpen`.
   - **Example:** Platform's releases on the Releases timeline.
-- **A table's timeline:** Every table with a Date or Month column the reader sees, after hidden columns and classes, offers Table | Timeline beside the title, or after the last tab on a page with tabs, through the shared `ModeSwitch` (Features: Table | Board | Timeline). Timelines that show every row by design, such as the Releases timeline, have no switch, and nor does Drafts.
+- **A table's timeline:** Every table with a column the reader sees whose values are marks on a timeline, after hidden columns and classes, offers Table | Timeline beside the title, or after the last tab on a page with tabs, through the shared `ModeSwitch` (Features: Table | Board | Timeline). Timelines that show every row by design, such as the Releases timeline, have no switch, and nor does Drafts.
+  - **Columns that are marks:** Date and Month columns, those holding a cycle, such as Start cycle and Target cycle, those holding a release, and lookups of any of these.
   - **Which mode:** kept in the address as `mode` and in the last view, as Features' Board is, not in the view, so Clear view leaves the page on Timeline, empty.
   - **Adding a row:** Add to timeline in a row's ⋯ and right-click menu adds it at once, offered only while it isn't on. It follows Show details, Copy link and the table's own items, set apart, before deciding and removing.
   - **Saying so:** a notification says "Added Kwame Mensah-Boateng to the timeline." with Undo, since the table doesn't change.
   - **Adding all:** Add all, under the empty timeline's line (Add all 9 people) and in the Views menu as Add all, adds every row the view shows, search and filters applied. It adds up to 200 and says so when the limit cuts it short.
   - **Taking a row off:** Remove from timeline in the row's menu (⋯, right-click, Shift+F10) acts at once with no notification, since the row leaves before the reader's eyes.
     - Cmd+Z or Ctrl+Z puts it back in its place and colour while that is the page's latest change and the view is otherwise unchanged.
-  - **A row:** It spans its earliest date to its latest across every Date and Month column the view shows, with a diamond for each date, named by its column. A month's diamond is on its last day, as Needed by March means by the end of March, and its tip names the month, such as Needed by, Mar 2027. A table's timeline draws every Month column, Needed by included, as a date's diamond; the triangle stays the Plan's mark for a feature's Needed by. One date is one diamond; none is an empty lane, last.
+  - **A row's marks:** Each value of the columns the view shows is a mark: a diamond for a day, a month or a release, and a band for a cycle. A row with none is an empty lane, last.
+    - **A month:** Its diamond is on its last day, as Needed by March means by the end of March, and its tip names the month, such as Needed by, Mar 2027. Needed by is a diamond here; the triangle stays the Plan's mark for it.
+    - **A release:** Its diamond is on the day it ships. A release whose day isn't known, or a cycle in no release, has none.
+    - **A cycle:** Its band runs from its first day to its last, faint, behind the line and taller than it, in the cycle colours the Releases timeline uses. A gap parts it from a cycle just before it. A start cycle filled in from the target has no band.
+    - **The line:** In the row's colour, on top of the bands, unbroken from the first day of the row's marks to the last. One diamond alone has none.
+    - **The same place:** Columns holding the same day, or the same cycle of the same schedule, share one mark.
+    - **Cycles that overlap:** Where two cycles overlap without being the same, such as two schedules', the first in the table's column order stays on the row's line and the other has a line of its own below.
+  - **A mark's names:** The exact names of the columns it stands for, as their headings have them, never one made from them.
+    - **Where they go:** On two lines, a band's starting at its left end. A name that would touch the one before it moves up a line; with no room there either, only its tip names it. No name is cut short.
+    - **A shared mark:** Its first two names sit one above the other, the first column's on top. Where only one line has room, the first column's takes it.
+    - **Its tip:** Every column it stands for with its value, a line each, such as Needed by, Sep 2027, or Target cycle: Platform: 27.2, Apr 1 to Jun 30, 2027. A comma comes before a day alone, and a colon before a value with a name.
+  - **A Live lane:** Beside live, a row whose marks a draft moves has its marks as they are live, dimmed, in a Live lane below. A release's draft that moves its day gives each of its features one, though they have no draft dot of their own. Another record's draft a lookup shows gives none.
+  - **A row's name, colour and menu:**
     - Its name is the view's first column. Its colour is picked in the order rows were added and kept with the row.
     - Its menu offers Show details and Copy link, then Remove from timeline, and selecting its name shows its details. A right-click on the name, Shift+F10 and the menu key open the menu.
     - The timeline is read only, with drafts marked as on other timelines, and opens on All.
-    - Names and diamonds stay inside the timeline: a date at either end has its diamond and name moved in, never cut.
+    - Names and diamonds stay inside the timeline: a mark at either end has its diamond and name moved in, never cut.
   - **People:** the timeline shows people as they are today; the date row and the day it chose are for the table alone.
   - **Empty:** a box of the empty table's words, No people on the timeline yet, with the Add all link under it, or No matching people while the search or filters leave out every row on it.
   - **Which rows show:** The search and filters narrow it, as they narrow a board; a row they leave out stays on it. A row whose record is gone or unseen drops off with nothing said.
     - Which rows are on it is part of the view, as hidden columns are, saved and shared with it.
   - **Drawn by:** `DatesTimeline` in `apps/web/src/dates-timeline.tsx`, drawn in place of the table by `useGridTimeline` in `apps/web/src/grid-timeline.tsx` through `RecordGrid`'s `timeline`, with the row menu's item from `useTimelineAdding` there.
     - The rules are in `apps/web/src/table-timeline.ts` and `apps/web/src/date-timeline.ts`.
+    - A column says where its values fall through `spotsOf` in `apps/web/src/timeline-spots.ts`: from its kind, or its own `spots`, which `apps/web/src/cycle-spots.ts` gives for cycles and releases.
     - The page's switch is `useTimelineSwitch` and `TableModeSwitch` in `apps/web/src/timeline-switch.tsx`, its mode in the address `modeProps` in `apps/web/src/table-view.ts`.
-  - **Example:** On People, Add to timeline in a person's menu, then Timeline beside the heading.
+  - **Example:** On Features, Timeline beside the heading, then Add all.
 - **The strip:** One strip sits above every timeline, the Features Board and the month grids. It shows the whole range as quarters, or as cycles on the board when it shows a schedule's, each as wide as its share. ‹ comes before the strip; › and Today come after it.
   - Periods in view are tinted, the chosen one is filled with the accent colour, and the current one is underlined in today's red.
   - **A rail when narrow:** A period is never narrower than its name. When the names don't all fit, the strip scrolls sideways, with the [shared scroll bar](tables.md#tables).
