@@ -241,12 +241,14 @@ export function FeatureBoard({
       <AppMenu position="bottom-start">
         <AppMenu.Target>
           <DropButton>
-            {boardMenuWords.columns}:{" "}
-            {stream !== undefined
-              ? cyclesOf(stream.name)
-              : schedule !== undefined
-                ? monthsOf(schedule.name)
-                : boardMenuWords.months}
+            <Text span inherit truncate>
+              {boardMenuWords.columns}:{" "}
+              {stream !== undefined
+                ? cyclesOf(stream.name)
+                : schedule !== undefined
+                  ? monthsOf(schedule.name)
+                  : boardMenuWords.months}
+            </Text>
           </DropButton>
         </AppMenu.Target>
         <AppMenu.Dropdown>
