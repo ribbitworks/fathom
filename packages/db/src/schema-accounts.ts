@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The tables for accounts, sessions and sign-in rate limits that Better Auth keeps, with roles,
-// their permissions, and the access history.
+// The tables for accounts and sessions that Better Auth keeps, the request limits it and Fathom
+// keep, and roles, their permissions, and the access history.
 
 import {
   bigint,
@@ -122,7 +122,8 @@ export const verifications = fathomSchema.table(
   (table) => [index("verifications_identifier_index").on(table.identifier)],
 );
 
-// Sign-in attempts by client address, so limits hold across restarts.
+// Requests counted against their limits, by client address and by account, so limits hold across
+// restarts.
 export const rateLimits = fathomSchema.table("rate_limits", {
   id: text("id").primaryKey(),
   key: text("key").notNull().unique(),

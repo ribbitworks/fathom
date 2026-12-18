@@ -19,6 +19,7 @@
     "test:merge": "vitest run --merge-reports --coverage"
   },
   "dependencies": {
+    "@better-auth/core": "1.7.27",
     "@fastify/helmet": "13.2.0",
     "@fastify/rate-limit": "11.3.0",
     "@fastify/static": "10.1.12",

@@ -64,7 +64,10 @@ describe("server configuration", () => {
       proxyHost: undefined,
       tls: { cert: "fictional certificate", key: "fictional key" },
       webRoot: undefined,
-      limits: { requestsPerMinute: 1500, signInsPerMinute: 5 },
+      limits: {
+        requestsPerMinute: 1500,
+        wrongSignInsPerMinute: { perAddress: 10, perAccount: 5 },
+      },
       logLevel: "info",
       fileStorageBytes: 5_368_709_120,
       database: {
@@ -148,10 +151,10 @@ describe("server configuration", () => {
     ).toThrow(/ENOENT/);
   });
 
-  it("keeps production's limits of 1,500 requests and 5 sign-ins a minute", () => {
+  it("keeps production's limits of 1,500 requests, and 10 wrong passwords from an address and 5 at each account, a minute", () => {
     expect(productionLimits).toEqual({
       requestsPerMinute: 1500,
-      signInsPerMinute: 5,
+      wrongSignInsPerMinute: { perAddress: 10, perAccount: 5 },
     });
   });
 
@@ -163,11 +166,17 @@ describe("server configuration", () => {
           FATHOM_DEV_SIGN_INS_PER_MINUTE: "100",
         }),
       ).limits,
-    ).toEqual({ requestsPerMinute: 3000, signInsPerMinute: 100 });
+    ).toEqual({
+      requestsPerMinute: 3000,
+      wrongSignInsPerMinute: { perAddress: 100, perAccount: 100 },
+    });
     expect(
       loadServerConfig(environment({ FATHOM_DEV_SIGN_INS_PER_MINUTE: "100" }))
         .limits,
-    ).toEqual({ requestsPerMinute: 1500, signInsPerMinute: 100 });
+    ).toEqual({
+      requestsPerMinute: 1500,
+      wrongSignInsPerMinute: { perAddress: 100, perAccount: 100 },
+    });
   });
 
   it("refuses to start with raised limits anywhere but development mode", () => {

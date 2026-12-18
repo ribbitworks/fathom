@@ -49,16 +49,23 @@ const fileStorageSchema = z.object({
     .default(fileLimits.storageGigabytes),
 });
 
-// How many requests, and how many sign-in attempts, each client address may make a minute. Everyone behind
-// one office address shares them, and opening a page takes up to about a dozen requests.
+// The most wrong passwords a minute from one address, at any account and at each account.
+export interface WrongSignInLimits {
+  perAddress: number;
+  perAccount: number;
+}
+
+// How many requests, and how many wrong passwords at sign-in, each client address may make a minute.
+// Everyone behind one office address shares them, and opening a page takes up to about a dozen
+// requests.
 export interface RequestLimits {
   requestsPerMinute: number;
-  signInsPerMinute: number;
+  wrongSignInsPerMinute: WrongSignInLimits;
 }
 
 export const productionLimits: RequestLimits = {
   requestsPerMinute: 1500,
-  signInsPerMinute: 5,
+  wrongSignInsPerMinute: { perAddress: 10, perAccount: 5 },
 };
 
 export interface TlsConfig {
@@ -128,9 +135,13 @@ function loadLimits(
     requestsPerMinute:
       raised.FATHOM_DEV_REQUESTS_PER_MINUTE ??
       productionLimits.requestsPerMinute,
-    signInsPerMinute:
-      raised.FATHOM_DEV_SIGN_INS_PER_MINUTE ??
-      productionLimits.signInsPerMinute,
+    wrongSignInsPerMinute:
+      raised.FATHOM_DEV_SIGN_INS_PER_MINUTE === undefined
+        ? productionLimits.wrongSignInsPerMinute
+        : {
+            perAddress: raised.FATHOM_DEV_SIGN_INS_PER_MINUTE,
+            perAccount: raised.FATHOM_DEV_SIGN_INS_PER_MINUTE,
+          },
   };
 }
 

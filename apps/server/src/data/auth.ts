@@ -17,11 +17,11 @@ import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 import { and, eq, exists } from "drizzle-orm";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { type AuthConfig, productionLimits } from "../config.ts";
+import type { AuthConfig } from "../config.ts";
 import { recordEvent } from "./history.ts";
 
-// The header the server sets to each request's client address, which Better Auth uses to limit
-// sign-in attempts. Any copy a client sends is removed first, so it cannot be forged.
+// The header the server sets to each request's client address, which Better Auth records with each
+// session and uses to limit its requests. Any copy a client sends is removed first, so it cannot be forged.
 export const clientAddressHeader = "x-fathom-client-address";
 
 export type AuthLog = (
@@ -40,16 +40,12 @@ function cookiePrefix(publicUrl: string): string | undefined {
 export interface AuthOptions {
   // Commands that report their own errors leave it out.
   log?: AuthLog;
-  signInsPerMinute?: number;
 }
 
 export function createAuth(
   database: Database,
   config: AuthConfig,
-  {
-    log,
-    signInsPerMinute = productionLimits.signInsPerMinute,
-  }: AuthOptions = {},
+  { log }: AuthOptions = {},
 ) {
   return betterAuth({
     appName: "Fathom",
@@ -89,7 +85,8 @@ export function createAuth(
       window: minute,
       max: 100,
       customRules: {
-        "/sign-in/email": { window: minute, max: signInsPerMinute },
+        // Fathom counts only wrong passwords at sign-in, as Better Auth can't tell them apart.
+        "/sign-in/email": false,
         // Guesses at the current password.
         "/change-password": { window: 10, max: 3 },
       },

@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for the application against a migrated PostgreSQL server, connected as the application's
-// database role: the greeting, the built front end, security headers, the request time limit, rate
-// limiting, the check that requests changing data come from Fathom's own pages, error responses that
-// reveal no internal details, and logs without personal data other than the client's address.
+// Tests for the application against a migrated PostgreSQL server: the built front end, security
+// headers, time and rate limits, the check on where changes come from, error responses, and logs.
 
 import { appInfo, createDatabase, createPool } from "@fathom/db";
 import {
@@ -48,7 +46,7 @@ async function appFor(
     password?: string;
     data?: DataAccess;
     requestsPerMinute?: number;
-    signInsPerMinute?: number;
+    wrongSignInsPerMinute?: number;
     webRoot?: string;
   } = {},
   logLines: string[] = [],
@@ -65,8 +63,13 @@ async function appFor(
     limits: {
       requestsPerMinute:
         options.requestsPerMinute ?? productionLimits.requestsPerMinute,
-      signInsPerMinute:
-        options.signInsPerMinute ?? productionLimits.signInsPerMinute,
+      wrongSignInsPerMinute:
+        options.wrongSignInsPerMinute === undefined
+          ? productionLimits.wrongSignInsPerMinute
+          : {
+              perAddress: options.wrongSignInsPerMinute,
+              perAccount: options.wrongSignInsPerMinute,
+            },
     },
     webRoot: options.webRoot,
   });
@@ -563,8 +566,8 @@ describe("rate limiting", () => {
     expect((await badRequest()).statusCode).toBe(429);
   });
 
-  it("limits each client's sign-ins to the number given", async () => {
-    const app = await appFor({ signInsPerMinute: 7 });
+  it("limits each client's wrong passwords to the number given", async () => {
+    const app = await appFor({ wrongSignInsPerMinute: 7 });
     const attempt = () =>
       app.inject({
         method: "POST",
