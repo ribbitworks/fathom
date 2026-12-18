@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for local accounts, sign-in, and sessions against a migrated PostgreSQL server: creating
-// accounts with their role, what the signed-in user's role lets them do, signing in and out, the
-// signed-in user, secure session cookies that last 30 minutes from last use, no public sign-up or
-// other Better Auth features, logs without users' details, and sign-in limits that a client cannot
-// dodge by naming another address.
+// Tests for accounts, sign-in and sessions against a migrated PostgreSQL server: creating accounts,
+// signing in and out, session cookies and their life, closed Better Auth features, logs, and the
+// limits on wrong passwords.
 
 import { createDatabase, createPool, type Database } from "@fathom/db";
 import {
@@ -19,6 +17,7 @@ import {
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { type App, buildApp } from "./app.ts";
+import { productionLimits } from "./config.ts";
 import { createAccountCommand } from "./create-account.ts";
 import { createAdministratorCommand } from "./create-administrator.ts";
 import { createAccount, createFirstAdministrator } from "./data/accounts.ts";
@@ -409,24 +408,59 @@ describe("signing in", () => {
 });
 
 describe("sign-in limits", () => {
-  it("limit each client address to five attempts a minute, whatever address the client claims", async () => {
-    const email = await newAccount();
+  const wrongPassword = "not the password";
+
+  it("accept an office's worth of right passwords from one address within a minute", async () => {
     const from = newAddress();
-    for (let attempt = 1; attempt <= 5; attempt += 1) {
-      const response = await signIn(email, {
+    for (let person = 1; person <= 20; person += 1) {
+      expect((await signIn(await newAccount(), { from })).statusCode).toBe(200);
+    }
+  });
+
+  it("refuse an address after its wrong passwords, whatever address the client claims", async () => {
+    const { perAddress } = productionLimits.wrongSignInsPerMinute;
+    const from = newAddress();
+    for (let attempt = 1; attempt <= perAddress; attempt += 1) {
+      const response = await signIn(await newAccount(), {
         from,
-        password: "not the password",
+        password: wrongPassword,
         claimedAddress: `198.51.100.${String(attempt)}`,
       });
       expect(response.statusCode).toBe(401);
     }
-    const blocked = await signIn(email, {
+    const blocked = await signIn(await newAccount(), {
       from,
       claimedAddress: "198.51.100.99",
     });
     expect(blocked.statusCode).toBe(429);
-    // Another client is not affected.
+  });
+
+  it("refuse an account from an address after its wrong passwords there, but not from another", async () => {
+    const { perAccount } = productionLimits.wrongSignInsPerMinute;
+    const email = await newAccount();
+    const from = newAddress();
+    for (let attempt = 1; attempt <= perAccount; attempt += 1) {
+      const response = await signIn(email, { from, password: wrongPassword });
+      expect(response.statusCode).toBe(401);
+    }
+    expect((await signIn(email, { from })).statusCode).toBe(429);
+    expect((await signIn(await newAccount(), { from })).statusCode).toBe(200);
     expect((await signIn(email)).statusCode).toBe(200);
+  });
+
+  it("count wrong passwords sent at once, so none pass the limit", async () => {
+    const { perAccount } = productionLimits.wrongSignInsPerMinute;
+    const email = await newAccount();
+    const from = newAddress();
+    const answers = await Promise.all(
+      Array.from({ length: perAccount + 3 }, () =>
+        signIn(email, { from, password: wrongPassword }),
+      ),
+    );
+    expect(answers.map(({ statusCode }) => statusCode).sort()).toEqual([
+      ...Array<number>(perAccount).fill(401),
+      ...Array<number>(3).fill(429),
+    ]);
   });
 });
 

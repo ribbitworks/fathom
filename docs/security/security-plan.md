@@ -1,6 +1,6 @@
 # Fathom: Security Plan
 
-**Last updated:** 2026-12-16
+**Last updated:** 2026-12-18
 
 How Fathom guards against threats as it ships: its code, its container images and its Compose configuration. The machine, network, certificates, secrets and backups around it come from whoever runs it, as [Securing Your Environment](../operations/securing-your-environment.md) sets out. [How Data Is Safeguarded](../privacy/data-protection.md) covers who sees which data, and the [Security Policy](../../SECURITY.md) how to report a vulnerability.
 
@@ -59,7 +59,11 @@ flowchart LR
 
 ### Spoofing
 
-- **Signing in as someone else:** Passwords must meet the rules set in Application settings, and are hashed with scrypt, Better Auth's default. Each client address may try to sign in 5 times a minute, apart from in [development mode](#denial-of-service), and every refused sign-in gets the same answer. Accepted: there is no lockout for an account, and failed sign-ins aren't recorded.
+- **Signing in as someone else:** Passwords must meet the rules set in Application settings, and are hashed with scrypt, Better Auth's default. Every refused sign-in gets the same answer.
+  - **Wrong passwords:** each client address, or IPv6 /64 network, may give 10 wrong passwords a minute, and 5 at any one account, apart from in [development mode](#denial-of-service). A right password doesn't count, so everyone behind one office address can sign in within a minute.
+  - **Counted first:** each attempt counts before its password is checked, and is given back if the password is right, so attempts made at once can't pass the limit.
+  - **No lockout:** an account's limit counts guesses only from the address they come from, so nobody can stop its holder signing in from elsewhere.
+  - **Accepted:** guesses at one account from many addresses are slowed only by each address's limit, and failed sign-ins aren't recorded. Someone sharing an address can stop everyone there signing in for a minute with wrong passwords, since letting a right one through would show which are right.
 - **Stolen or forged sessions:** Session cookies are Secure, HttpOnly and SameSite, and requests are checked against cross-site forgery.
   - **Session life:** each sign-in gets a new session, and a session ends after 30 minutes without use. A password change, an administrator's reset or a deactivation ends the account's other sessions.
   - **Accepted:** a session in use has no absolute end.
@@ -273,9 +277,9 @@ flowchart LR
 
 ### Denial of Service
 
-- **Too many requests:** The proxy limits connections in total. The server allows each client address 1,500 requests a minute, enough for tens of people behind one office address, and limits how long a request may take. Sign-in attempts have [their own, stricter limit](#spoofing).
+- **Too many requests:** The proxy limits connections in total. The server allows each client address 1,500 requests a minute, enough for tens of people behind one office address, and limits how long a request may take. Wrong passwords at sign-in have [their own, stricter limit](#spoofing).
   - **Changing a password:** each address may guess a current password 3 times in 10 seconds, and each user may have a new one checked for being easy to guess 20 times a minute, since that check takes the server a while.
-  - **Development mode:** `pnpm dev` raises the limits to 3,000 requests and 100 sign-ins a minute, since every browser tab and UI test reaches the development server from one address, through Vite. These higher limits are for development and the UI tests only.
+  - **Development mode:** `pnpm dev` raises the limits to 3,000 requests and 100 wrong passwords a minute, since every browser tab and UI test reaches the development server from one address, through Vite. These higher limits are for development and the UI tests only.
   - **Kept from production:** The server refuses to start with them when it serves the built front end, sits behind the proxy, or runs with `NODE_ENV` set to `production`, as the application image sets it, so a production server can't pick them up. A test proves each.
 - **Files:** a file may be up to 10 MB, refused by its declared size before any of it is read, and every file together up to 5 GB, or the room whoever runs Fathom sets. Each user may add 500 MB, or 500 files, a day, failed uploads included, whose rows clean-up keeps for a day to count them, and have 10 uploads and downloads under way at once. A file is stored and sent a piece at a time, never held whole.
 - **Private pages:** each user may have 50 pages, each with 100 columns and 5,000 rows, so no one user's own pages can grow without end.

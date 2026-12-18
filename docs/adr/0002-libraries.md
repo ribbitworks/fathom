@@ -21,6 +21,7 @@
   - 2026-12-01, to bring Renovate's minor and patch updates once a month, in one pull request, after 14 days, and its major updates after 30 days, once approved on the dependency dashboard, with the container images' and Node.js's patch and digest updates at once
   - 2026-12-04, to let whoever runs Fathom log less than every request
   - 2026-12-06, to add pdf.js for drawing PDF previews in the browser
+  - 2026-12-18, to count only wrong passwords at sign-in, in Fathom rather than in Better Auth, with Better Auth's own way of counting addresses
 
 ## Context
 
@@ -47,7 +48,7 @@ What matters most in these choices:
 | Database access | Drizzle ORM | Kysely, Prisma | TypeScript-first and close to SQL, so the queries behind class checks stay explicit |
 | PostgreSQL driver | node-postgres (`pg`) | postgres.js | The most widely used PostgreSQL driver for Node.js, and fully supported by Drizzle |
 | Migrations | drizzle-kit, generating SQL migration files | Hand-written SQL | Migrations are plain SQL files reviewed like any other change |
-| Authentication and sessions | Better Auth, with sessions stored in the database | A small in-house implementation | A maintained library for local accounts, password hashing, sessions, and sign-in rate limiting, rather than writing security-critical code ourselves |
+| Authentication and sessions | Better Auth, with sessions stored in the database | A small in-house implementation | A maintained library for local accounts, password hashing, sessions, and rate limiting, rather than writing security-critical code ourselves |
 | Password hashing | Better Auth's default, scrypt | Argon2id through Better Auth's custom hashing hooks | scrypt is an accepted password hashing algorithm and needs no native module, and is confirmed in use |
 | Password strength | zxcvbn-ts, with its common and English dictionaries (MIT) | A list of common passwords alone | Estimates how easily a password is guessed from common passwords, words, names, keyboard patterns, and the person's own details, and runs the same in the browser and on the server; the browser loads its dictionaries only when a form for a new password opens |
 | Logging | Pino, Fastify's built-in logger | Winston | Structured logs, with redaction of known fields |
@@ -79,7 +80,7 @@ Which component provides each security mitigation:
 
 - **Sign-in, sessions, and session cookies:** Better Auth, with secure, HttpOnly, SameSite cookies.
 - **Cross-site request forgery:** Better Auth checks the request origin on its own routes, and Fathom applies the same origin check to every other request that changes data.
-- **Rate limiting:** Better Auth limits sign-in attempts, with its limits stored in the database and enabled in every environment. @fastify/rate-limit limits all other requests.
+- **Rate limiting:** Fathom counts only wrong passwords at sign-in, so people sharing an address can all sign in, and Better Auth limits its other requests, such as password changes. Both keep their counts in the database, in every environment. @fastify/rate-limit limits all other requests.
 - **Security headers:** @fastify/helmet.
 - **Logs:** Pino redacts known sensitive fields, and database errors are logged by type and code, without their details. Personal data is never passed to the logger, and request logging leaves out query strings. The one exception is each request's client address, which is logged to investigate security problems, at the default log level, `info`.
 
@@ -93,7 +94,7 @@ Better Auth settings Fathom's security relies on:
   - **Browser sign-out:** The browser signs out on its own once none of the user's Fathom tabs has had a key, click, touch, scroll, or mouse movement for 30 minutes.
   - **Keeping the session alive:** While there is use, the browser keeps the session alive on the server, telling it at most once a minute, so the server's session ends no more than about two minutes before the browser signs out.
   - **After sign-out:** The sign-in page then says why, and brings the user back to the page they were on.
-- **Client addresses:** Sign-in limits use only the client address the server passes to Better Auth, never one a client sends, so they cannot be dodged.
+- **Client addresses:** Sign-in limits use only the client address the server knows, never one a client sends, so they cannot be dodged. Fathom counts it as Better Auth does, with an IPv6 address as its /64 network.
 - **Telemetry off:** Set explicitly, although it is off by default.
 
 ### Configuration and Deployment

@@ -29,6 +29,7 @@ import { createRoleAdministration } from "./data/role-administration.ts";
 import { accountRoutes } from "./routes/accounts.ts";
 import { roleRoutes } from "./routes/roles.ts";
 import { authRoutes, readActor } from "./routes/auth.ts";
+import { createSignInLimiter } from "./data/sign-in-limits.ts";
 import { dataClassRoutes } from "./routes/data-classes.ts";
 import { discussionRoutes } from "./routes/discussions.ts";
 import { mentionRoutes } from "./routes/mentions.ts";
@@ -192,7 +193,6 @@ export async function buildApp(options: AppOptions) {
     log: (level, message) => {
       app.log.warn({ authLevel: level }, message);
     },
-    signInsPerMinute: limits.signInsPerMinute,
   });
   // Every API request needs a signed-in user, apart from signing in and asking who is signed in.
   // Checked before the request is read, so a signed-out client learns nothing from validation. A
@@ -218,7 +218,18 @@ export async function buildApp(options: AppOptions) {
     request.sessionId = actor.sessionId;
     return undefined;
   });
-  await app.register(authRoutes(auth, options.data, options.auth.publicUrl));
+  await app.register(
+    authRoutes(
+      auth,
+      options.data,
+      options.auth.publicUrl,
+      createSignInLimiter(
+        options.database,
+        limits.wrongSignInsPerMinute,
+        app.log,
+      ),
+    ),
+  );
   await app.register(
     accountRoutes(createAccountAdministration(options.database, auth)),
   );

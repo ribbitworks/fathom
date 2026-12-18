@@ -18,6 +18,7 @@ import { z } from "zod";
 import { type Actor, actorWith, type SignedInUser } from "../access.ts";
 import { type Auth, clientAddressHeader } from "../data/auth.ts";
 import type { DataAccess } from "../data/index.ts";
+import type { SignInLimiter } from "../data/sign-in-limits.ts";
 import type { ActorAccess } from "../data/roles.ts";
 
 const ok = 200;
@@ -26,13 +27,14 @@ const changedPasswordAnswer = z.object({ token: z.string() });
 const noContent = 204;
 const unauthorized = 401;
 const tooManyRequests = 429;
+const tooManyAttempts = { error: "Too many attempts; try again in a minute" };
 const refusedSignIn = {
   code: "INVALID_EMAIL_OR_PASSWORD",
   message: "Invalid email or password",
 };
 
 // The request's headers as Better Auth reads them, with the client's address the server knows in place of
-// any a client sends, so sign-in limits can't be dodged by forging one.
+// any a client sends, so its limits can't be dodged by forging one.
 function headersFor(request: FastifyRequest): Headers {
   const headers = fromNodeHeaders(request.headers);
   headers.set(clientAddressHeader, request.ip);
@@ -162,6 +164,7 @@ export function authRoutes(
   auth: Auth,
   data: DataAccess,
   publicUrl: string,
+  signIns: SignInLimiter,
 ): FastifyPluginCallbackZod {
   return (app, _options, done) => {
     const pass = (
@@ -183,12 +186,24 @@ export function authRoutes(
 
     // Every refused sign-in gets the same answer, so it never reveals that a password was right
     // for an account that has been deactivated. Only an email address and password are passed on, so a
-    // client can't ask for a longer session.
+    // client can't ask for a longer session. Only wrong passwords count against the limits, so people
+    // sharing an office's address can all sign in.
     app.post(
       "/api/auth/sign-in/email",
       { schema: { body: signInRequestSchema } },
-      (request, reply) =>
-        pass(request, reply, request.body, { [unauthorized]: refusedSignIn }),
+      async (request, reply) => {
+        const counted = await signIns.count(request.ip, request.body.email);
+        if (counted === undefined) {
+          return reply.status(tooManyRequests).send(tooManyAttempts);
+        }
+        return pass(
+          request,
+          reply,
+          request.body,
+          { [unauthorized]: refusedSignIn },
+          () => signIns.giveBack(counted),
+        );
+      },
     );
     // Checking how easily a password is guessed takes the server a while, so a user may ask for it only
     // so often, however many requests their address may make.
@@ -216,9 +231,7 @@ export function authRoutes(
             ...(await passwordChecks(request)),
           };
           if (isExceeded) {
-            return reply
-              .status(tooManyRequests)
-              .send({ error: "Too many attempts; try again in a minute" });
+            return reply.status(tooManyRequests).send(tooManyAttempts);
           }
           await data.checkChosenPassword(request.body.newPassword, actor.user);
         }
