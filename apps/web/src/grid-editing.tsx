@@ -219,7 +219,9 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
     // The editor takes focus without scrolling, so its cell is brought wholly into view here.
     wholeInView(document.getElementById(cellId(cell.row, cell.column)));
     if (clicks !== "one") {
-      focusSoon(`${cellId(cell.row, cell.column)}-editor`);
+      // A note shown as it reads has its editor hidden, so its title takes focus.
+      const editorId = `${cellId(cell.row, cell.column)}-editor`;
+      focusSoon(editorId, `${editorId}-title`);
     }
   };
 

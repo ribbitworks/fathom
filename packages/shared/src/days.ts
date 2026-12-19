@@ -129,7 +129,11 @@ export const typedInPlace =
       return { text: before + kept.slice(keptCursor), cursor: before.length };
     }
     const typed = layOut(kept);
-    return { text: typed, cursor: typed.length };
+    // Digits typed at the end of a whole day or month start a new one, as typing over a cell does.
+    const extra = digitCount(kept) - digitCount(typed);
+    const started =
+      extra > 0 ? layOut(kept.replace(/\D/g, "").slice(-extra)) : typed;
+    return { text: started, cursor: started.length };
   };
 
 // The day a new reporting line starts unless another is given: today, or the person's start date if

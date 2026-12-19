@@ -17,6 +17,28 @@ import {
   site,
 } from "./test-gadgets.tsx";
 
+describe("a date cell opened with Enter", () => {
+  it("takes a new date typed over the one it holds", async () => {
+    // Given a gadget whose date is held
+    const update = vi.fn();
+    renderGadgets({
+      gadgets: [{ ...gadget("g1"), next: "2026-11-08" } as Gadget],
+      fields: [],
+      table: nameThen(nextColumn("date")),
+      given: actions({ update }),
+    });
+
+    // When its date cell is opened with Enter and a new date typed
+    act(() => {
+      document.getElementById("cell-g1-next")?.focus();
+    });
+    await userEvent.keyboard("{Enter}20270531{Enter}");
+
+    // Then the new date is saved
+    expect(update.mock.lastCall?.[1]).toEqual({ next: "2027-05-31" });
+  });
+});
+
 describe("a refused value", () => {
   it("keeps a record's value when clearing it is refused, leaving the row as it was", async () => {
     const update = vi.fn();

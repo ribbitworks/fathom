@@ -59,11 +59,17 @@ export const focusLeft = (): boolean =>
   document.activeElement === document.body ||
   document.activeElement?.matches(panelFrame) === true;
 
+// The first that can take focus: neither turned off nor hidden, as an editor is behind a note shown
+// as it reads.
 const firstOf = (ids: readonly string[]) => () =>
   ids
     .map((id) => document.getElementById(id))
-    .find((found) => found !== null && !found.matches(":disabled")) ??
-  undefined;
+    .find(
+      (found) =>
+        found !== null &&
+        !found.matches(":disabled") &&
+        found.closest("[hidden]") === null,
+    ) ?? undefined;
 
 const focus = (element: HTMLElement) => {
   element.focus();
