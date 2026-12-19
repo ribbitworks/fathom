@@ -26,6 +26,7 @@ import {
   sizes,
   unused,
 } from "./test-data-classes.ts";
+import { draftToDecide } from "./test-draft-lists.ts";
 
 const rowsOf = (
   given: Partial<Parameters<typeof classRows>[0]> = {},
@@ -112,6 +113,36 @@ describe("the Data classes table's rows", () => {
     expect(names).not.toContain("Drafted column");
     expect(names).not.toContain("Drafted");
     expect(names).not.toContain("Removed");
+  });
+
+  it("names a list and a column drafted to be renamed as approved, in a column's About too", () => {
+    const renamed = {
+      ...draftToDecide,
+      action: "changed" as const,
+      changed: ["name"],
+    };
+    const rows = rowsOf({
+      fields: [
+        {
+          ...site,
+          name: "Location",
+          draft: { ...renamed, live: { name: "Site" }, shared: {} },
+        },
+      ],
+      lists: [
+        {
+          ...sites,
+          name: "Locations",
+          draft: { ...renamed, live: { name: "Sites" } },
+        },
+      ],
+    }).map(({ name, about }) => [name, about]);
+    expect(rows).toContainEqual([
+      "Site",
+      "People shows this column, with the class of the Sites list.",
+    ]);
+    expect(rows).toContainEqual(["Sites", "People: Site"]);
+    expect(rows.flat().join(" ")).not.toMatch(/Location/u);
   });
 
   it("leaves out the lists for a role that doesn't read them, still giving a column its list's class", () => {
