@@ -385,6 +385,20 @@ describe("a feature team's draft in its panel", () => {
     );
   });
 
+  it("says when a lead a draft takes away goes, where it is not the day shown", () => {
+    openPanel({
+      shown: team({
+        ...drafted,
+        leadId: null,
+        draft: { ...drafted.draft, leadDay: "2027-04-01" },
+      } as FeatureTeam),
+      day: "2027-05-01",
+    });
+    expect(rowText("Feature lead")).toContain(
+      `from ${formatDay("2027-04-01")}`,
+    );
+  });
+
   it("reads no live lead as empty, with no words for none", () => {
     openPanel({
       shown: team({
