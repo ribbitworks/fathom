@@ -356,6 +356,9 @@ export function planningOut(
     note: text(record.note),
     staffed: staffed.drafted.has(id),
     staffedLive: staffed.live.has(id),
+    ...(staffed.drafted.has(id) === staffed.live.has(id)
+      ? {}
+      : { staffedDrafts: staffed.drafts.get(id) ?? [] }),
     ...valuedOut(state, makers, type, id, markOf(id)),
   };
 }

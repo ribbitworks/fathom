@@ -159,6 +159,7 @@ export {
   needsStaffing,
   type ProgressMeaning,
   progressMeanings,
+  type StaffedDraft,
 } from "./features.ts";
 export {
   type Activity,

@@ -44,6 +44,7 @@ import {
   type RowGrouping,
 } from "./record-table.ts";
 import { colourWords } from "./colours.ts";
+import { partsMark } from "./draft-marks.ts";
 import { derivedColumn } from "./grid-drafts.ts";
 import { count, decimal, decimalTo, percentage } from "./numbers.ts";
 import { rankOfNone } from "./row-groups.ts";
@@ -77,6 +78,8 @@ export const staffedColumnKey = "staffed";
 
 export const staffedChoices = { yes: "yes", no: "no" } as const;
 
+const staffedLabels = { yes: "Yes", no: "No" } as const;
+
 // Yes or No for committed work, whether any allocation gives it a month, and empty for others,
 // worked out rather than entered, so Not staffed is a plain filter.
 function staffedColumn<Rec extends Planned>(
@@ -94,13 +97,27 @@ function staffedColumn<Rec extends Planned>(
       readOnly: true,
       emptyLabel: "Not committed",
       choices: [
-        choice(staffedChoices.yes, "Yes", false),
-        choice(staffedChoices.no, "No", false),
+        choice(staffedChoices.yes, staffedLabels.yes, false),
+        choice(staffedChoices.no, staffedLabels.no, false),
       ],
     }),
     value: staffedOf,
-    // Allocations' drafts change it, never the record's own, so its draft never names it.
+    // Allocations' drafts change it, never the record's own, so its draft never names it, and theirs
+    // mark it.
     live: () => [],
+    changedElsewhere: (record) => {
+      const draft = partsMark(record.staffedDrafts ?? []);
+      return draft === undefined ||
+        record.staffed === record.staffedLive ||
+        staffedOf(record).length === 0
+        ? undefined
+        : {
+            draft,
+            by: undefined,
+            live: undefined,
+            was: record.staffedLive ? staffedLabels.yes : staffedLabels.no,
+          };
+    },
     change: () => ({}),
   };
 }
