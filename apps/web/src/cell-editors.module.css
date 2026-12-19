@@ -13,7 +13,7 @@
 }
 
 .recordEditor:focus {
-  border-color: var(--mantine-color-sea-filled);
+  border-color: var(--fathom-focus);
   outline: none;
 }
 

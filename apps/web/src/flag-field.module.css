@@ -24,3 +24,13 @@
   pointer-events: none;
   accent-color: var(--mantine-primary-color-filled);
 }
+
+/* The browser's dark unticked box barely shows on the dark panel, so it is drawn as a field's
+   outline is. */
+:global([data-mantine-color-scheme="dark"]) .box:not(:checked) {
+  appearance: none;
+  box-sizing: border-box;
+  border: 1px solid var(--fathom-control-edge);
+  border-radius: var(--mantine-radius-xs);
+  background: transparent;
+}

@@ -145,7 +145,7 @@
 .timelineMark:focus-visible,
 .timelineLabelButton:focus-visible,
 .timelineDiamond:focus-visible {
-  outline: 2px solid var(--mantine-primary-color-filled);
+  outline: 2px solid var(--fathom-focus);
   outline-offset: -2px;
 }
 
@@ -276,7 +276,7 @@
 
 /* A cycle's name inside its block, quiet beside the blocks' shades. */
 .timelineCycleName {
-  color: var(--mantine-color-dimmed);
+  color: var(--fathom-cycle-name);
 }
 
 /* A lane of named cycles, with each release's Ships on diamond on the lane's foot. */
@@ -542,7 +542,7 @@
 /* The strip clips what is drawn outside a period, so its focus ring is drawn inside it, a full box
    rather than a sliver at one edge. */
 .stripPeriod:focus-visible {
-  outline: 2px solid var(--mantine-primary-color-filled);
+  outline: 2px solid var(--fathom-focus);
   outline-offset: -2px;
 }
 

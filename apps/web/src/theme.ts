@@ -29,6 +29,8 @@ import {
 import { createElement } from "react";
 import checkboxClasses from "./checkbox.module.css";
 import comboboxClasses from "./combobox.module.css";
+import focusClasses from "./focus.module.css";
+import { focusRingClass } from "./mantine-classes.ts";
 import { Icon } from "./icons.tsx";
 import inputClasses from "./input.module.css";
 import overlayClasses from "./overlay.module.css";
@@ -140,6 +142,7 @@ export const theme = createTheme({
   colors: { sea, dark: deepWater },
   defaultRadius: "md",
   cursorType: "pointer",
+  focusClassName: focusRingClass,
   components: {
     // As big as Mantine's own ×: a share of its button, or the size a notification sets.
     CloseButton: CloseButton.extend({
@@ -201,6 +204,12 @@ export const theme = createTheme({
     // white on grey, which reads as turned off.
     SegmentedControl: SegmentedControl.extend({
       defaultProps: { color: "sea" },
+      // It draws its own focus ring, without the theme's focus class.
+      classNames: {
+        root: focusClasses.segmentedRoot,
+        input: focusClasses.segmentedInput,
+        label: focusClasses.segmentedLabel,
+      },
     }),
     VisuallyHidden: VisuallyHidden.extend({
       classNames: { root: visuallyHiddenClasses.root },
@@ -231,6 +240,16 @@ export const widestNameChars = 24;
 // Panels use Mantine's body colour; the canvas behind them is Fathom's own. The sidebar stays deep
 // water in both modes. Dimmed text is darker than Mantine's default in light mode, so it stays
 // readable on white.
+// Mantine sets these for each scheme, so each scheme sets them again. Filled red buttons take
+// Mantine's darkest red, so their white words read at 4.5 to 1, and an empty field's words take the
+// dimmed grey, since Mantine's placeholder grey reads under 4.5 to 1.
+const bothSchemes = {
+  "--mantine-color-red-filled": "var(--mantine-color-red-9)",
+  "--mantine-color-red-filled-hover":
+    "color-mix(in srgb, var(--mantine-color-red-9) 88%, black)",
+  "--mantine-color-placeholder": "var(--mantine-color-dimmed)",
+};
+
 export const cssVariables: CSSVariablesResolver = (mantine) => ({
   variables: {
     "--fathom-sidebar": "#0f2a38",
@@ -286,6 +305,10 @@ export const cssVariables: CSSVariablesResolver = (mantine) => ({
   },
   light: {
     "--mantine-color-body": "#ffffff",
+    ...bothSchemes,
+    "--fathom-focus": "var(--mantine-primary-color-filled)",
+    "--fathom-control-edge": "var(--mantine-color-default-border)",
+    "--fathom-cycle-name": "var(--mantine-color-dimmed)",
     "--fathom-canvas": "#f4f6f8",
     // Behind the sign-in card, tinted so the white card stands out.
     "--fathom-sign-in": "var(--mantine-color-sea-1)",
@@ -327,6 +350,13 @@ export const cssVariables: CSSVariablesResolver = (mantine) => ({
   },
   dark: {
     "--mantine-color-body": "#17212a",
+    ...bothSchemes,
+    // The accent's filled shade is too deep to see on the dark panel at WCAG's 3 to 1, and so is
+    // Mantine's dark border, so focus and fields take lighter shades.
+    "--fathom-focus": "var(--mantine-color-sea-3)",
+    "--fathom-control-edge": "var(--mantine-color-dark-3)",
+    // Lighter than the dimmed words, which fall under 4.5 to 1 on the lighter cycle blocks.
+    "--fathom-cycle-name": "var(--mantine-color-dark-1)",
     "--fathom-canvas": "#0f161c",
     "--fathom-sign-in": "var(--fathom-sidebar)",
     // Mantine's own dark error red is too deep to read on the dark panel; red words' lighter shade
@@ -337,7 +367,7 @@ export const cssVariables: CSSVariablesResolver = (mantine) => ({
     "--mantine-color-disabled": "var(--mantine-color-dark-4)",
     // The same colours as faint washes over the dark background, so light text stays readable.
     "--fathom-draft-tint":
-      "color-mix(in srgb, var(--mantine-color-yellow-5) 5%, transparent)",
+      "color-mix(in srgb, var(--mantine-color-yellow-5) 8%, transparent)",
     "--fathom-draft-cell-tint": "transparent",
     "--fathom-rejected-tint":
       "color-mix(in srgb, var(--mantine-color-red-5) 6%, transparent)",

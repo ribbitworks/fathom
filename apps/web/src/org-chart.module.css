@@ -25,14 +25,17 @@
   padding: 8px 12px;
   border: 1px solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
-  /* A card with a draft takes a row's tint, as a table's rows set it. */
-  background: var(--row-tint, var(--mantine-color-body));
+  /* A card with a draft takes a row's tint, as a table's rows set it, over the card's own fill,
+     since dark mode's tints are see-through. */
+  background:
+    linear-gradient(var(--row-tint, transparent), var(--row-tint, transparent)),
+    var(--mantine-color-body);
   box-shadow: var(--mantine-shadow-xs);
 }
 
 .card:focus-visible,
 .link:focus-visible {
-  outline: 2px solid var(--mantine-primary-color-filled);
+  outline: 2px solid var(--fathom-focus);
   outline-offset: 2px;
 }
 

@@ -4,9 +4,12 @@
 // Mantine's component for each takes longer to draw.
 
 import { Table, UnstyledButton } from "@mantine/core";
+import focusClasses from "./focus.module.css";
 
 const tableStyles = Table.classes as Readonly<Record<string, string>>;
 
 // Props and styles the theme gives Table.Td or UnstyledButton don't reach these elements.
 export const tableCellClass = String(tableStyles.td);
-export const plainButtonClass = `mantine-focus-auto ${String(UnstyledButton.classes.root)}`;
+// The theme's focus ring, which Mantine's own controls take as theme.focusClassName.
+export const focusRingClass = String(focusClasses.focusRing);
+export const plainButtonClass = `${focusRingClass} ${String(UnstyledButton.classes.root)}`;

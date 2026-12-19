@@ -7,3 +7,19 @@
   --input-color: var(--mantine-color-text);
   --input-placeholder-color: var(--mantine-color-placeholder);
 }
+
+/* Kept under Mantine's own rules, so a refused, filled or unstyled field keeps its own edge. */
+.input:where(
+  :not(
+    [data-error],
+    [data-success],
+    [data-variant="filled"],
+    [data-variant="unstyled"]
+  )
+) {
+  --input-bd: var(--fathom-control-edge);
+}
+
+.input:where(:not([data-variant="unstyled"])) {
+  --input-bd-focus: var(--fathom-focus);
+}

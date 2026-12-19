@@ -354,7 +354,7 @@ th[data-centred] .recordHeadButton {
 }
 
 .recordCell:focus {
-  box-shadow: inset 0 0 0 2px var(--mantine-color-sea-filled);
+  box-shadow: inset 0 0 0 2px var(--fathom-focus);
 }
 
 /* A row's refusal, under its first value, in line with it after the row's tick, slot and any colour
@@ -404,8 +404,6 @@ th[data-centred] .recordHeadButton {
    being filled in included, is untinted. A record or part a draft removes is struck through. */
 .draftRow {
   --row-tint: var(--fathom-draft-tint);
-
-  background: var(--row-tint);
 }
 
 .draftColumn {
@@ -530,8 +528,15 @@ tr:is(.draftRow, .recordLiveRow) > td:is(.draftColumn, .liveColumn) {
 
 .recordLiveRow {
   --row-tint: var(--mantine-color-green-0);
+}
 
-  background: var(--row-tint);
+/* A row's tint lies over the selected grey, as its frozen first cell lays them, so a selected
+   drafted row is one shade. */
+.draftRow,
+.recordLiveRow {
+  background:
+    linear-gradient(var(--row-tint), var(--row-tint)),
+    var(--selected-tint, transparent);
 }
 
 :global([data-mantine-color-scheme="dark"]) .recordLiveRow {
@@ -703,7 +708,7 @@ th.liveColumn {
   max-height: 100%;
   left: var(--frozen-width);
   width: 8px;
-  border-left: 1px solid var(--mantine-color-default-border);
+  border-left: 1px solid var(--fathom-control-edge);
   pointer-events: none;
 }
 

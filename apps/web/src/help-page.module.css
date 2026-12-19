@@ -13,7 +13,7 @@
 
 .diagram :global(.group) {
   fill: none;
-  stroke: var(--mantine-color-default-border);
+  stroke: var(--fathom-control-edge);
 }
 
 .diagram :global(.group-name) {
@@ -24,7 +24,7 @@
 
 .diagram :global(.box) {
   fill: var(--mantine-color-body);
-  stroke: var(--mantine-color-default-border);
+  stroke: var(--fathom-control-edge);
 }
 
 .diagram :global(.name) {
@@ -53,6 +53,6 @@
 }
 
 .diagram:focus-visible {
-  outline: 2px solid var(--mantine-primary-color-filled);
+  outline: 2px solid var(--fathom-focus);
   outline-offset: 2px;
 }
