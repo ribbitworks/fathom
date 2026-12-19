@@ -22,7 +22,7 @@ import {
 import { List as Lines } from "@mantine/core";
 import { z } from "zod";
 import { classColumn, ownValueColumn, wordsColumn } from "./grid-columns.tsx";
-import { listUseWords } from "./lists.ts";
+import { listUseWords, liveLists } from "./lists.ts";
 import { placeKey } from "./draft-places.ts";
 import { liveTableParts } from "./live-table.ts";
 import {
@@ -80,6 +80,10 @@ const approved = <Item extends Pick<List | Field, "draft">>(
   items.filter(
     ({ draft }) => draft?.action !== "created" && draft?.action !== "deleted",
   );
+
+// A column as approved, whatever a draft changes, so no drafted name shows unmarked.
+const liveField = (field: Field): Field =>
+  field.draft?.action === "changed" ? { ...field, ...field.draft.live } : field;
 
 function detailRow(field: ClassifiedField, dataClasses: DataClasses): ClassRow {
   const uses = shownIn(field);
@@ -147,12 +151,19 @@ export function classRows({
   lists: readonly List[];
   listsShown: boolean;
 }): ClassRow[] {
+  const live = new Map(liveLists(lists).map((list) => [list.id, list]));
+  const shownLists = lists.map((list) => ({
+    ...(live.get(list.id) ?? list),
+    draft: list.draft,
+  }));
   return [
     ...classifiedFieldSchema.options.map((field) =>
       detailRow(field, dataClasses),
     ),
-    ...approved(fields).flatMap((field) => columnRows(field, lists)),
-    ...(listsShown ? approved(lists).map(listRow) : []),
+    ...approved(fields).flatMap((field) =>
+      columnRows(liveField(field), shownLists),
+    ),
+    ...(listsShown ? approved(shownLists).map(listRow) : []),
   ].sort(
     (one, other) =>
       rankOf(one.kind) - rankOf(other.kind) ||
