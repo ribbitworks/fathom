@@ -6,6 +6,7 @@
 
 import react from "@vitejs/plugin-react";
 import { readFileSync } from "node:fs";
+import type { SecureServerOptions } from "node:http2";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 import { z } from "zod";
@@ -13,7 +14,8 @@ import { z } from "zod";
 const environment = process.env;
 const folder = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
-// 'pnpm dev' sets the certificate and the server's port; tests and builds do not need them.
+// 'pnpm dev' sets the certificate and the server's port; tests and builds do not need them. WebKit
+// drops a connection offering Node's unlimited HTTP/2 streams once a second context opens.
 function https() {
   const certFile = environment.FATHOM_TLS_CERT_FILE;
   const keyFile = environment.FATHOM_TLS_KEY_FILE;
@@ -25,7 +27,8 @@ function https() {
       cert: readFileSync(certFile),
       // eslint-disable-next-line security/detect-non-literal-fs-filename
       key: readFileSync(keyFile),
-    },
+      settings: { maxConcurrentStreams: 100 },
+    } satisfies SecureServerOptions,
   };
 }
 
