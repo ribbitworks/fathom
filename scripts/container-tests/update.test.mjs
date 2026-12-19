@@ -18,6 +18,7 @@ import {
   latestFullRelease,
   latestPublishedRelease,
   nextIsPatch,
+  releaseImagesPublished,
 } from "../release.mjs";
 import {
   comparableSchema,
@@ -33,7 +34,6 @@ import {
   installation,
   prepareFolder,
   releaseImages,
-  releaseImagesPublished,
   repositoryRoot,
   sql,
 } from "./test-stack.mjs";
@@ -41,19 +41,15 @@ import {
 const git = (args) => defaultGit(args, repositoryRoot);
 const tags = git(["tag", "--list", "v*", "--merged", "HEAD"]).split("\n");
 const released = latestFullRelease(tags) !== undefined;
-// A release tagged moments ago has no images until its workflow publishes them, so the update starts
-// from the newest whose images are there.
-const previous = latestPublishedRelease(tags, (release) =>
-  releaseImagesPublished(formatVersion(release)),
-);
-const patch =
-  previous !== undefined && nextIsPatch(previous, commitsSince(git, previous));
 
 // Copies of the repository running these tests at once never replace each other's containers.
 const project = cloneName("fathom-update-test", repositoryRoot);
 // The seeded account every role's pages are open to.
 const seededAccount = "superuser@fathom.test";
 
+// The newest full release whose images are published, and whether the next release is a patch.
+let previous;
+let patch;
 let prepared;
 let updated;
 let seedPassword;
@@ -140,10 +136,19 @@ describe(
   () => {
     before(
       async () => {
+        const tried = [];
+        previous = latestPublishedRelease(tags, (release) => {
+          tried.push(release.tag);
+          return releaseImagesPublished(
+            formatVersion(release),
+            releaseImages.registry,
+          );
+        });
         assert.ok(
           previous,
-          `No full release's images are in ${releaseImages.registry}`,
+          `No full release's images are in ${releaseImages.registry}: tried ${tried.join(", ")}`,
         );
+        patch = nextIsPatch(previous, commitsSince(git, previous));
         prepared = await prepareFolder("update-test");
         seedPassword = randomBytes(24).toString("base64url");
         const source = extractRelease(prepared.folder);

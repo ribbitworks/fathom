@@ -4,7 +4,7 @@
 // pushes a branch with the changelog, and `pnpm release:tag` tags the merge. Neither changes the
 // default branch or pushes a tag.
 
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -60,22 +60,48 @@ export function latestRelease(tags) {
   return tags.map(parseReleaseTag).filter(Boolean).sort(compareReleases).at(-1);
 }
 
-// The newest release that is not a pre-release, which is what people most likely run.
-export function latestFullRelease(tags) {
-  return latestRelease(
-    tags.filter((tag) => parseReleaseTag(tag)?.pre.length === 0),
-  );
-}
-
-// The newest full release that is out, as `published` says, such as by its images being there to
-// pull: a release tagged moments ago may not be. Each is asked newest first until one is.
-export function latestPublishedRelease(tags, published) {
-  return tags
+const fullReleases = (tags) =>
+  tags
     .map(parseReleaseTag)
     .filter((release) => release?.pre.length === 0)
-    .sort(compareReleases)
-    .reverse()
-    .find(published);
+    .sort(compareReleases);
+
+// The newest release that is not a pre-release, which is what people most likely run.
+export function latestFullRelease(tags) {
+  return fullReleases(tags).at(-1);
+}
+
+// The newest full release that is out, as `published` says, asked newest first until one is.
+export function latestPublishedRelease(tags, published) {
+  return fullReleases(tags).reverse().find(published);
+}
+
+export const releaseImageNames = [
+  "fathom-app",
+  "fathom-postgres",
+  "fathom-proxy",
+];
+
+const inspectManifest = (name) =>
+  spawnSync("docker", ["manifest", "inspect", name], { encoding: "utf8" });
+
+// Whether a release's images are in the registry, looked up without pulling them. A release tagged
+// moments ago has none until its workflow publishes them. Only the registry's answer that an image
+// is unknown says no: any other failure, such as no network, throws rather than pass the release over.
+export function releaseImagesPublished(
+  version,
+  registry,
+  inspect = inspectManifest,
+) {
+  return releaseImageNames.every((image) => {
+    const name = `${registry}/${image}:${version}`;
+    const { status, stderr, error } = inspect(name);
+    if (status === 0) return true;
+    if (/manifest unknown/i.test(stderr ?? "")) return false;
+    throw new Error(
+      `Could not look up ${name}: ${(stderr ?? "").trim() || String(error)}`,
+    );
+  });
 }
 
 const subjectPattern = /^([a-z]+)(!?):\s*(.*)$/;

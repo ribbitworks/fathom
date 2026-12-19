@@ -24,6 +24,7 @@ import {
   defaultGit,
   parseReleaseTag,
   release,
+  releaseImagesPublished,
   tagRelease,
 } from "./release.mjs";
 
@@ -160,6 +161,52 @@ describe("release tags", () => {
 
     assert.equal(chosen?.tag, "v1.0.0");
     assert.deepEqual(asked, ["v1.0.1", "v1.0.0"]);
+  });
+
+  it("finds a release's images published only when the registry has every one", () => {
+    const looked = [];
+    const registry = (missing) => (name) => {
+      looked.push(name);
+      return name.includes(missing)
+        ? { status: 1, stderr: "manifest unknown\n" }
+        : { status: 0, stderr: "" };
+    };
+
+    assert.equal(
+      releaseImagesPublished("1.0.0", "registry.test", registry("none")),
+      true,
+    );
+    assert.deepEqual(looked, [
+      "registry.test/fathom-app:1.0.0",
+      "registry.test/fathom-postgres:1.0.0",
+      "registry.test/fathom-proxy:1.0.0",
+    ]);
+    assert.equal(
+      releaseImagesPublished("1.0.1", "registry.test", registry("proxy")),
+      false,
+    );
+  });
+
+  it("says why it couldn't look a release's images up, rather than pass the release over", () => {
+    assert.throws(
+      () =>
+        releaseImagesPublished("1.0.0", "registry.test", () => ({
+          status: 1,
+          stderr: "error pinging v2 registry: no such host\n",
+        })),
+      {
+        message:
+          "Could not look up registry.test/fathom-app:1.0.0: error pinging v2 registry: no such host",
+      },
+    );
+    assert.throws(
+      () =>
+        releaseImagesPublished("1.0.0", "registry.test", () => ({
+          status: null,
+          error: new Error("spawnSync docker ENOENT"),
+        })),
+      { message: /^Could not look up .*: Error: spawnSync docker ENOENT$/ },
+    );
   });
 
   it("starts from none when no full release is published", () => {
