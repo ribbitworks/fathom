@@ -63,6 +63,7 @@ import {
 import { ChoiceRenamings, inUnitsWords, Row } from "./record-detail-row.tsx";
 import { isEmpty, onRow } from "./grid-columns.tsx";
 import {
+  markedFor,
   marksColumn,
   choiceRenamings,
   heldBack,
@@ -531,7 +532,7 @@ export function PersonPanel({
     return (
       <Row
         key={column.key}
-        column={column}
+        column={markedFor(column, drafted as Person)}
         value={column.value(person)}
         colour={colourOf(column, person)}
         changed={

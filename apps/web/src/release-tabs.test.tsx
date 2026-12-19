@@ -161,7 +161,10 @@ describe("a row's Features column", () => {
       id: "a",
       cycles,
       live: false,
-      draft: { live: { cycles: liveCycles } } as Row["draft"],
+      draft: {
+        action: "changed",
+        live: { cycles: liveCycles },
+      } as Row["draft"],
     });
 
     // When each is asked whether it keeps its features as they are live
@@ -179,15 +182,11 @@ describe("a row's Features column", () => {
     expect(kept).toEqual([true, true, false, false]);
   });
 
-  it("leaves changesWith out when none is given", () => {
+  it("changes with no field when none is given", () => {
     expect(
-      "changesWith" in
-        featuresColumn<Values, Row>(
-          "Features",
-          planned,
-          ({ cycles }) => cycles,
-        ),
-    ).toBe(false);
+      featuresColumn<Values, Row>("Features", planned, ({ cycles }) => cycles)
+        .changesWith,
+    ).toEqual([]);
   });
 
   it("names them in one line", () => {

@@ -44,6 +44,7 @@ import {
   type RowGrouping,
 } from "./record-table.ts";
 import { colourWords } from "./colours.ts";
+import { derivedColumn } from "./grid-drafts.ts";
 import { count, decimal, decimalTo, percentage } from "./numbers.ts";
 import { rankOfNone } from "./row-groups.ts";
 import { cycleUnitWords, lengthWords } from "./schedules.ts";
@@ -154,7 +155,7 @@ export function teamSizeTip(size: TeamSize, endsWith?: string): string {
 export function teamSizeColumn<Rec extends Planned>(
   settings: TeamSizeSettings,
   spanOf: (record: Rec) => TeamSizeSpan | undefined,
-  changesWith: readonly string[],
+  reads: readonly string[],
 ): Column<Rec, PlanChange> {
   // Worked out once for each record, since a row is drawn far more often than its record changes.
   const sizes = new WeakMap<Rec, { size: TeamSize; tip: string } | null>();
@@ -174,23 +175,25 @@ export function teamSizeColumn<Rec extends Planned>(
     return sized;
   };
   const shown = (record: Rec) => sizeOf(record)?.size.people.toString() ?? "";
-  return {
-    ...field<Rec>(teamSizeColumnKey, shownColumnNames.teamSize, "number", {
-      readOnly: true,
-    }),
-    changesWith,
-    value: shown,
-    // A draft holds only what it changed, so without its record there is no span to work out.
-    live: (draft, record) =>
-      record === undefined ? "" : shown({ ...record, ...draft.live }),
-    change: () => ({}),
-    content: (record) => {
-      const sized = sizeOf(record);
-      return sized === null ? null : (
-        <Tipped tip={sized.tip}>{decimalTo(sized.size.people, 1)}</Tipped>
-      );
+  return derivedColumn<Rec, Column<Rec, PlanChange>>(
+    {
+      ...field<Rec>(teamSizeColumnKey, shownColumnNames.teamSize, "number", {
+        readOnly: true,
+      }),
+      value: shown,
+      // A draft holds only what it changed, so without its record there is no span to work out.
+      live: (draft, record) =>
+        record === undefined ? "" : shown({ ...record, ...draft.live }),
+      change: () => ({}),
+      content: (record) => {
+        const sized = sizeOf(record);
+        return sized === null ? null : (
+          <Tipped tip={sized.tip}>{decimalTo(sized.size.people, 1)}</Tipped>
+        );
+      },
     },
-  };
+    reads,
+  );
 }
 
 // The rows' groups: each month work is needed by, earliest first, then those with none.

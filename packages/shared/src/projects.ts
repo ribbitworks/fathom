@@ -97,6 +97,12 @@ export interface MilestoneDay {
   customerDelivery: boolean;
 }
 
+// The fields of a milestone a project's dates are worked out from.
+export const milestoneDayFields: readonly (keyof MilestoneDay)[] = [
+  "date",
+  "customerDelivery",
+];
+
 // A project's dates, from its milestones, as of today.
 export function projectDates(
   milestones: readonly MilestoneDay[],

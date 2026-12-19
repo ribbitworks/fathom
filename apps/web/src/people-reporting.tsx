@@ -16,7 +16,7 @@ import {
   comingKeys,
   liveWithComing,
 } from "./coming-manager.tsx";
-import { isPending } from "./grid-drafts.ts";
+import { derivedColumn, isPending } from "./grid-drafts.ts";
 import { notYetLive } from "./draft-marks.ts";
 import { choice } from "./lists.ts";
 import type { Column } from "./people-grid.tsx";
@@ -187,16 +187,18 @@ function makeReportingColumns(
       detailFacts: (person) => <ComingManager person={person} />,
       liveWords: (person) => liveWithComing(person, people),
     },
-    {
-      ...manager,
-      key: "team",
-      label: builtInColumnNames.get("team") as string,
-      choices: teamChoices(people),
-      choiceFilledIn: (id) => madeTeams.has(id),
-      emptyLabel: "No team",
-      readOnly: true,
-      changesWith: ["managerId"],
-      change: () => ({}),
-    },
+    derivedColumn<Person, Column>(
+      {
+        ...manager,
+        key: "team",
+        label: builtInColumnNames.get("team") as string,
+        choices: teamChoices(people),
+        choiceFilledIn: (id) => madeTeams.has(id),
+        emptyLabel: "No team",
+        readOnly: true,
+        change: () => ({}),
+      },
+      ["managerId"],
+    ),
   ];
 }

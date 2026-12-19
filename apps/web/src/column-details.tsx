@@ -9,7 +9,7 @@ import { addedColumnsTitle } from "./added-columns.ts";
 import { DiscussionRow } from "./discussion-row.tsx";
 import type { FilesPlace } from "./files-field.tsx";
 import { focusSoon } from "./focus.ts";
-import { heldBack, marksColumn } from "./grid-drafts.ts";
+import { heldBack, markedFor, marksColumn } from "./grid-drafts.ts";
 import type { NoteContext, NoteOpening } from "./note-editing.tsx";
 import { NamerName, partsShown } from "./plan-table.tsx";
 import {
@@ -325,7 +325,7 @@ function DetailRow<Change>({
     !editing.open;
   return (
     <Row
-      column={column}
+      column={markedFor(column, drafted as never)}
       value={value}
       changed={changed}
       marked={ownDraft}

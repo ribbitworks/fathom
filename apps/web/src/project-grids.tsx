@@ -18,6 +18,7 @@ import {
   featuresEffort,
   type Milestone,
   milestoneColumnKeys,
+  milestoneDayFields,
   planColumnNames,
   planIdNames,
   type Project,
@@ -43,6 +44,8 @@ import {
   teamSourcesOf,
 } from "./projects.ts";
 import { isPending } from "./grid-drafts.ts";
+import { notYetLive, partsMark } from "./draft-marks.ts";
+import { cellKinds } from "./cell-kinds.tsx";
 import { ownChangesOf } from "./live-records.ts";
 import {
   choicesAs,
@@ -225,17 +228,53 @@ export const projectDateColumns: readonly [keyof Project["dates"], string][] = [
 
 export const dayOrEmpty = (day: string | null) => day ?? "";
 
-export const projectDateColumn = (
+// The drafts of a project's milestones that may move its dates: those adding or removing one, or
+// changing a field the dates are worked out from.
+const movingDrafts = (project: Project) =>
+  project.milestones.flatMap(({ draft }) =>
+    draft !== undefined &&
+    (draft.action !== "changed" ||
+      draft.changed.some((key) =>
+        (milestoneDayFields as readonly string[]).includes(key),
+      ))
+      ? [draft]
+      : [],
+  );
+
+export function projectDateColumn(
   key: keyof Project["dates"],
   label: string,
-): Column<Project, PlanChange> => ({
-  ...field<Project>(key, label, "date", { readOnly: true }),
+): Column<Project, PlanChange> {
   // The key is always one of the fixed dates.
   // eslint-disable-next-line security/detect-object-injection
-  value: (project) => dayOrEmpty(project.dates[key]),
-  live: () => "",
-  change: () => ({}),
-});
+  const dayIn = (dates: Project["dates"]) => dates[key];
+  const drafted = (project: Project) => dayIn(project.dates);
+  const liveDay = (project: Project) =>
+    dayIn(project.liveDates ?? project.dates);
+  const column: Column<Project, PlanChange> = {
+    ...field<Project>(key, label, "date", { readOnly: true }),
+    value: (project) => dayOrEmpty(drafted(project)),
+    live: (_draft, project) =>
+      project === undefined ? "" : dayOrEmpty(liveDay(project)),
+    // Its milestones' drafts move it, never the project's own.
+    changedElsewhere: (project) => {
+      const live = liveDay(project);
+      const draft = partsMark(movingDrafts(project));
+      return notYetLive(project.draft) ||
+        live === drafted(project) ||
+        draft === undefined
+        ? undefined
+        : {
+            draft,
+            by: undefined,
+            live: undefined,
+            was: cellKinds.date.inWords(column, dayOrEmpty(live)),
+          };
+    },
+    change: () => ({}),
+  };
+  return column;
+}
 
 // A project's own columns, in the one group its details show them in, before those added to it.
 export const projectColumnGroups: readonly ColumnGroup[] = [

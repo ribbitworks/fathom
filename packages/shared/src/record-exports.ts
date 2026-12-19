@@ -81,6 +81,7 @@ export {
   type PlanAddingRequests,
   milestoneAddingSchema,
   type MilestoneDay,
+  milestoneDayFields,
   type MilestoneRequest,
   milestoneRequestSchema,
   milestoneSchema,

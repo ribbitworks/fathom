@@ -19,13 +19,12 @@ import {
   isAddedColumnId,
   isBuiltInDay,
   type TeamCalculation,
-  type Weekday,
   workingDaysBetween,
 } from "@fathom/shared";
 import type { CellChange, CellSource } from "./cell-kinds.tsx";
 import { formatDay } from "./day-formats.ts";
-import { cellDraftOf } from "./grid-drafts.ts";
 import { amountText } from "./duration-cells.ts";
+import { cellDraftOf, leavesLive } from "./grid-drafts.ts";
 import { decimal, decimalTo, percentage } from "./numbers.ts";
 import { teamSizeTip } from "./planning-columns.tsx";
 import type { CellRecord, Column } from "./record-table.ts";
@@ -37,7 +36,7 @@ import {
   teamInputsOf,
   type TeamSources,
 } from "./team-inputs.ts";
-import { theWorkingDays, today } from "./today.ts";
+import { keptFor, theWorkingDays, today } from "./today.ts";
 
 // A record's values as they are live: those its draft changes from the draft, and the rest as the
 // record holds them, or the draft's alone without the record.
@@ -92,26 +91,6 @@ export type SpanShown<Rec> = (
   unit: DurationUnit,
   places: number,
 ) => string | undefined;
-
-// Each record's worked-out value, kept while it, today and the working days are the same, since a
-// table asks for every cell's value, words and mark each time it draws.
-function keptFor<Source extends object, Value>(
-  work: (source: Source) => Value,
-): (source: Source) => Value {
-  const kept = new WeakMap<
-    Source,
-    { day: string; days: readonly Weekday[]; value: Value }
-  >();
-  return (source) => {
-    const day = today();
-    const days = theWorkingDays();
-    const found = kept.get(source);
-    if (found?.day === day && found.days === days) return found.value;
-    const value = work(source);
-    kept.set(source, { day, days, value });
-    return value;
-  };
-}
 
 // What a Calculated end date was worked out from, such as Apr 1, 2027 + Effort with a 10% buffer ÷
 // (3 × 6.4 h a working day).
@@ -193,10 +172,12 @@ export function calculatedColumn<
   // record's, so it marks as the columns it follows do.
   const keepsLive = keptFor(
     (record: Rec) =>
-      record.draft?.action === "changed" &&
-      record.draft.takesBack !== true &&
       cellDraftOf(record.cellDrafts, worked) === undefined &&
-      shownOf(record) === shownOf(liveSource(record.draft, record)),
+      leavesLive(
+        record.draft,
+        () => shownOf(record),
+        (draft) => shownOf(liveSource(draft, record)),
+      ),
   );
   return { ...worked, keepsLive };
 }
