@@ -274,4 +274,19 @@ describe("undoing changes to lists saved before lists had drafts", () => {
     ]);
     expect((await undo(String(renamed))).statusCode).toBe(409);
   });
+
+  // Last, as it empties a built-in list.
+  it("refuses taking out a built-in list, though it holds no choices", async () => {
+    const [risks] = await test.connection
+      .select({ id: lists.id, name: lists.name })
+      .from(lists)
+      .where(eq(lists.builtIn, "feature-risks"));
+    const id = String(risks?.id);
+    await test.connection.delete(listItems).where(eq(listItems.listId, id));
+    const created = await legacy([
+      field("list", id, "created", "name", null, risks?.name),
+    ]);
+    expect((await undo(String(created))).statusCode).toBe(409);
+    expect(await readList(id)).toBeDefined();
+  });
 });
