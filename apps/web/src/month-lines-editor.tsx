@@ -41,6 +41,9 @@ export interface MonthLine {
 // A choice for the empty line, under its heading, such as Features or People.
 export interface LineChoice extends Option {
   group: string;
+  // Found by its name alone, as a person is, whose description only gives the month's share, which
+  // every person's has.
+  namedOnly?: true;
 }
 
 // A line changed in the editor: its new share, or none where it ends from the month.
@@ -182,7 +185,7 @@ export function MonthLinesEditor({
             ),
           ].map(([group, items]) => ({ group, items })),
           search,
-          (choice) => choice,
+          (choice) => (choice.namedOnly ? { label: choice.label } : choice),
         );
   const matching = groups.flatMap(({ items }) => items);
   const highlighted = onEmpty ? matching.at(choiceAt) : undefined;
