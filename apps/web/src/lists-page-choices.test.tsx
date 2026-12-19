@@ -26,7 +26,6 @@ import {
   listsAnswer,
   s1,
   savedAs,
-  refused,
   openPanel,
   panel,
   row,
@@ -36,6 +35,7 @@ import {
   startsWith,
   openList,
 } from "./test-lists-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -301,7 +301,7 @@ describe("adding choices", () => {
   });
 
   it("says when choices cannot be added", async () => {
-    await openPanel({ "POST /api/lists/l1/choices": refused(500) });
+    await openPanel({ "POST /api/lists/l1/choices": () => refusal(500) });
     await userEvent.type(entryName(), "Ashgrove{Enter}");
     expect(
       await screen.findByText(
@@ -454,7 +454,7 @@ describe("editing choices", () => {
   });
 
   it("says when a choice cannot be saved, and puts it back", async () => {
-    await openPanel({ "PUT /api/lists/l1/choices/c2": refused(500) });
+    await openPanel({ "PUT /api/lists/l1/choices/c2": () => refusal(500) });
     focusRow("c2");
     await userEvent.keyboard("{Enter}");
     await userEvent.type(await screen.findByLabelText("name"), " Lab{Enter}");
@@ -562,7 +562,7 @@ describe("ordering choices", () => {
     "puts a choice back and says why when the server answers %i",
     async (status, message) => {
       await openPanel({
-        "PUT /api/lists/l1/choices/c2/position": refused(status),
+        "PUT /api/lists/l1/choices/c2/position": () => refusal(status),
       });
       focusRow("c2");
       await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
@@ -680,7 +680,7 @@ describe("removing choices", () => {
   it("says when the undo cannot be done", async () => {
     const { fetch } = await openPanel({
       "DELETE /api/lists/l1/choices/c3": savedAs(),
-      [`POST /api/undo/${s1}`]: refused(500),
+      [`POST /api/undo/${s1}`]: () => refusal(500),
     });
     focusRow("c3");
     await userEvent.keyboard("{Delete}");

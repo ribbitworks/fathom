@@ -24,12 +24,12 @@ import {
   order,
   inRow,
   peopleAnswer,
-  refused,
   type Answers,
   openPeople,
   offeredOptions,
   pick,
 } from "./test-people-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 const now = "2026-06-15";
 
@@ -497,7 +497,7 @@ describe("adding from New", () => {
   it("keeps the form, with what was entered, when adding fails", async () => {
     // Given a new person with every value needed, whom the server will not add
     await openNew(hiringEditor, {
-      "POST /api/people": refused(500, "Fictional failure"),
+      "POST /api/people": () => refusal(500, "Fictional failure"),
     });
     await typeInto("Name", "Casey Fictional");
     await typeInto("ID", "E9");

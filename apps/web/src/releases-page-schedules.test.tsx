@@ -44,6 +44,7 @@ import {
   chooseInColumn,
   calls,
 } from "./test-releases-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 setUpEachTest();
 
@@ -277,8 +278,7 @@ describe("the Schedules table", () => {
     serverAnswers({
       "GET /api/session": signedIn,
       "GET /api/release-streams": streamsAnswer([fictionalStream()]),
-      "GET /api/projects": () =>
-        Response.json({ worded: true, error: "No" }, { status: 403 }),
+      "GET /api/projects": () => refusal(403, "No"),
     });
     renderApp(`/releases?tab=schedules&open=${streamId}`);
     await streamsGrid();
@@ -732,7 +732,7 @@ describe("the Schedules table", () => {
       "GET /api/release-streams": () => {
         tries += 1;
         return tries === 1
-          ? Response.json({ worded: true, error: "Broken" }, { status: 500 })
+          ? refusal(500, "Broken")
           : streamsAnswer([fictionalStream()])();
       },
     });

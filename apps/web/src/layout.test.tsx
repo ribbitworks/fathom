@@ -28,6 +28,7 @@ import {
   signedOut,
 } from "./test-support.tsx";
 import { pagesOpened, pagesReached } from "./layout.tsx";
+import { refusal } from "./test-refusal.ts";
 
 // An administrator who also sees the plan, as through the Viewer role.
 const administrator = () =>
@@ -570,7 +571,7 @@ describe("switching role", () => {
     serverAnswers({
       "GET /api/session": actingAs(teamMember),
       "PUT /api/session/role": () =>
-        Response.json({ error: "Internal Server Error" }, { status: 500 }),
+        refusal(500, "Internal Server Error", { worded: false }),
     });
     renderApp("/");
     await screen.findByText(overviewGreeting);

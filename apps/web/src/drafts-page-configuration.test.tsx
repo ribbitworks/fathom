@@ -28,6 +28,7 @@ import {
   showOn,
   entries,
 } from "./test-drafts-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -659,7 +660,7 @@ describe("the Drafts page", () => {
       "GET /api/planning-settings": () =>
         healthy
           ? Response.json(startingPlanningSettings)
-          : Response.json({ worded: true, error: "Down" }, { status: 500 }),
+          : refusal(500, "Down"),
     });
     renderApp("/drafts");
     const again = await screen.findByRole("button", { name: "Try again" });

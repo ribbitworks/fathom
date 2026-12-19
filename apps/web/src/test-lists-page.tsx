@@ -124,9 +124,6 @@ export const savedAs =
   (changeSetId: string | null = s1) =>
   () =>
     Response.json({ changeSetId });
-export const refused = (status: number) => () =>
-  Response.json({ error: "Refused", worded: true }, { status });
-
 export type Answers = Parameters<typeof serverAnswers>[0];
 
 // No people, which an Approver who sees people reads before deciding, since a list's drafts may be

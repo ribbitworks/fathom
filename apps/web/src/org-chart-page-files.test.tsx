@@ -14,6 +14,7 @@ import {
 } from "./test-people-columns.tsx";
 import { chartAnswer, setUpEachTest } from "./test-org-chart-page.tsx";
 import { positions, renderApp, serverAnswers } from "./test-support.tsx";
+import { refusal } from "./test-refusal.ts";
 
 setUpEachTest();
 
@@ -62,12 +63,7 @@ describe("a person's files beside the Org chart", () => {
       [`POST /api/undo/${s1}`]: () =>
         new Promise<Response>((resolve) => {
           refuseUndo = () => {
-            resolve(
-              Response.json(
-                { worded: true, error: "This change can't be undone" },
-                { status: 409 },
-              ),
-            );
+            resolve(refusal(409, "This change can't be undone"));
           };
         }),
     });

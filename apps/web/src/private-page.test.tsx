@@ -29,6 +29,7 @@ import {
   savedFiles,
   serverAnswers,
 } from "./test-support.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -338,7 +339,7 @@ describe("a page under Mine", () => {
       ...pageAnswers(withEffort(20)),
       "GET /api/effort-conversions": () =>
         failing
-          ? Response.json({ worded: true, error: "Down" }, { status: 500 })
+          ? refusal(500, "Down")
           : Response.json(startingEffortConversions),
     });
     renderApp(`/mine/${pageId}`);
@@ -503,7 +504,7 @@ describe("a page under Mine", () => {
         added += 1;
         return added === 1
           ? savedPage(followUps([one]))()
-          : Response.json({ worded: true, error: "Problem" }, { status: 500 });
+          : refusal(500, "Problem");
       },
       [`DELETE ${pagePath}/rows/r1`]: savedPage(followUps([])),
     });
@@ -606,9 +607,7 @@ describe("a page under Mine", () => {
     serverAnswers({
       ...pageAnswers(followUps([])),
       "GET /api/lists": () =>
-        failing
-          ? Response.json({ worded: true, error: "Problem" }, { status: 500 })
-          : Response.json({ lists: [] }),
+        failing ? refusal(500, "Problem") : Response.json({ lists: [] }),
     });
     renderApp(`/mine/${pageId}`);
     expect(
@@ -624,8 +623,7 @@ describe("a page under Mine", () => {
   it("says the server can't be reached when the page can't be read", async () => {
     serverAnswers({
       ...pageAnswers(followUps([])),
-      [`GET ${pagePath}`]: () =>
-        Response.json({ worded: true, error: "Problem" }, { status: 500 }),
+      [`GET ${pagePath}`]: () => refusal(500, "Problem"),
     });
     renderApp(`/mine/${pageId}`);
     expect(
@@ -645,8 +643,7 @@ describe("a page under Mine", () => {
     serverAnswers({
       "GET /api/session": () => Response.json(maker),
       "GET /api/private-pages": () => Response.json([]),
-      [`GET ${pagePath}`]: () =>
-        Response.json({ worded: true, error: "Not found" }, { status: 404 }),
+      [`GET ${pagePath}`]: () => refusal(404, "Not found"),
     });
     renderApp(`/mine/${pageId}`);
     expect(

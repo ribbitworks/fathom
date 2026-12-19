@@ -22,6 +22,7 @@ import {
 } from "./exports.ts";
 import type { GridDraft } from "./record-table.ts";
 import { bodyOf, savedFiles, serverAnswers } from "./test-support.tsx";
+import { refusal } from "./test-refusal.ts";
 
 interface Row {
   id: string;
@@ -448,8 +449,7 @@ describe("recording an export", () => {
 
   it("writes nothing, and removes nothing already there, when the server refuses the export", async () => {
     serverAnswers({
-      "POST /api/exports": () =>
-        Response.json({ error: "Forbidden" }, { status: 403 }),
+      "POST /api/exports": () => refusal(403, "Forbidden", { worded: false }),
     });
     const { written, removed } = savePicker();
     await expect(
@@ -461,8 +461,7 @@ describe("recording an export", () => {
 
   it("downloads nothing when the server refuses the export", async () => {
     serverAnswers({
-      "POST /api/exports": () =>
-        Response.json({ error: "Forbidden" }, { status: 403 }),
+      "POST /api/exports": () => refusal(403, "Forbidden", { worded: false }),
     });
     const files = savedFiles();
     await expect(

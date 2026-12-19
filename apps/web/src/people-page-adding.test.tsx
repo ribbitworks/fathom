@@ -22,7 +22,6 @@ import {
   order,
   peopleAnswer,
   savedAs,
-  refused,
   openPeople,
   cell,
   inRow,
@@ -33,6 +32,7 @@ import {
   paste,
   draftOf,
 } from "./test-people-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -236,12 +236,7 @@ describe("adding people", () => {
     await userEvent.keyboard("{Escape}{Enter}{Enter}");
     expect(await screen.findByText(/^, Draft: added/)).toBeDefined();
     await userEvent.keyboard("Dee{Tab}{Escape}");
-    answer(
-      Response.json(
-        { worded: true, error: "Fictional failure" },
-        { status: 500 },
-      ),
-    );
+    answer(refusal(500, "Fictional failure"));
     expect(
       await screen.findByText(
         "Fathom could not add the person. Try again in a moment.",
@@ -407,7 +402,7 @@ describe("adding people", () => {
   });
 
   it("gives back the new rows when they cannot be added", async () => {
-    await openPeople({ "POST /api/people": refused(500) });
+    await openPeople({ "POST /api/people": () => refusal(500) });
     await paste(newCell("Name"), "Fay Fictional\tE30\tEngineer\tHarbour");
     expect(
       await screen.findByText(

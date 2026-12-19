@@ -17,6 +17,7 @@ import {
   entries,
   approveOne,
 } from "./test-drafts-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -285,9 +286,7 @@ describe("drafts of feature teams on the Drafts page", () => {
     let failing = true;
     await open([], {
       "GET /api/feature-teams": () =>
-        failing
-          ? Response.json({ worded: true, error: "Down" }, { status: 503 })
-          : Response.json({ teams: [] }),
+        failing ? refusal(503, "Down") : Response.json({ teams: [] }),
     });
     expect(
       await screen.findByText("Fathom could not load the drafts."),
@@ -303,8 +302,7 @@ describe("drafts of feature teams on the Drafts page", () => {
 
   it("says when the org chart cannot be loaded", async () => {
     await open([], {
-      "GET /api/org-chart": () =>
-        Response.json({ worded: true, error: "Down" }, { status: 503 }),
+      "GET /api/org-chart": () => refusal(503, "Down"),
     });
     expect(
       await screen.findByText("Fathom could not load the drafts."),

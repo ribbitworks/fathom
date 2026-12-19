@@ -20,6 +20,7 @@ import {
 import { formatDay } from "./day-formats.ts";
 import { personPanelId } from "./person-editing.tsx";
 import { timelinePanelId } from "./person-timeline.tsx";
+import { refusal } from "./test-refusal.ts";
 
 const now = "2026-06-15";
 
@@ -339,12 +340,7 @@ describe("a person's timeline", () => {
     let failing = true;
     const { inPanel } = await openedTimeline({
       "GET /api/people/2/timeline": () =>
-        failing
-          ? Response.json(
-              { worded: true, error: "Fictional failure" },
-              { status: 500 },
-            )
-          : timeline(),
+        failing ? refusal(500, "Fictional failure") : timeline(),
     });
 
     await userEvent.click(
@@ -364,8 +360,7 @@ describe("a person's timeline", () => {
 
   it("opens a filled hire by its key", async () => {
     const { history, inPanel } = await openedTimeline({
-      "GET /api/go/hire/42": () =>
-        Response.json({ worded: true, error: "Not found" }, { status: 404 }),
+      "GET /api/go/hire/42": () => refusal(404, "Not found"),
     });
 
     await userEvent.click(

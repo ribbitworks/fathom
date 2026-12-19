@@ -18,6 +18,7 @@ import {
   newColumn,
   editColumn,
 } from "./test-feature-columns.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -333,14 +334,9 @@ describe("the column dialog on Features", () => {
     const path = "POST /api/features/columns";
     await openWith(withColumns(), {
       [path]: () =>
-        Response.json(
-          {
-            worded: true,
-            error: "There is already a list with that name",
-            field: "newList.name",
-          },
-          { status: 409 },
-        ),
+        refusal(409, "There is already a list with that name", {
+          field: "newList.name",
+        }),
     });
     const dialog = await newColumn();
     await userEvent.type(

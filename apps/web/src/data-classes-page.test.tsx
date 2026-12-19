@@ -29,6 +29,7 @@ import {
   openDetailsOf,
 } from "./test-support.tsx";
 import { detailsItem } from "./test-menus.tsx";
+import { refusal } from "./test-refusal.ts";
 
 type Answers = Parameters<typeof serverAnswers>[0];
 
@@ -379,12 +380,7 @@ describe("changing a class", () => {
       "PUT /api/data-classes/startDate": () =>
         new Promise<Response>((resolve) => {
           refuse = () => {
-            resolve(
-              Response.json(
-                { worded: true, error: "Refused" },
-                { status: 400 },
-              ),
-            );
+            resolve(refusal(400));
           };
         }),
     });

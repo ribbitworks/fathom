@@ -31,6 +31,7 @@ import {
   teamSizeSettings,
   undoWithKeys,
 } from "./test-support.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -564,7 +565,7 @@ describe("a team size or end date on a page under Mine", () => {
         }),
       "GET /api/projects/choices": () =>
         failing
-          ? Response.json({ worded: true, error: "Down" }, { status: 500 })
+          ? refusal(500, "Down")
           : teamAnswers["GET /api/projects/choices"](),
     });
 
@@ -585,8 +586,7 @@ describe("a team size or end date on a page under Mine", () => {
       start: planned([team]),
       answers: {
         ...teamAnswers,
-        "GET /api/projects/choices": () =>
-          Response.json({ worded: true, error: "No" }, { status: 403 }),
+        "GET /api/projects/choices": () => refusal(403, "No"),
       },
     });
 

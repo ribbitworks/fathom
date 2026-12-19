@@ -27,6 +27,7 @@ import {
   sentTo,
   statusId,
 } from "./test-projects-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -245,11 +246,7 @@ describe("adding a record in the side panel", () => {
 
   it("keeps what was entered when the server refuses it", async () => {
     await openPage("/projects?tab=customers", plan(), {
-      "POST /api/customers": () =>
-        Response.json(
-          { worded: true, error: "That name is taken" },
-          { status: 409 },
-        ),
+      "POST /api/customers": () => refusal(409, "That name is taken"),
     });
     await userEvent.click(await newButton("customer"));
     const name = screen.getByRole<HTMLInputElement>("textbox", {
@@ -336,7 +333,7 @@ describe("pasting rows into a table", () => {
     // Given a server that can't save the customers
     const { fetch } = await openPage("/projects?tab=customers", plan(), {
       "POST /api/customers": () =>
-        Response.json({ error: "Internal Server Error" }, { status: 500 }),
+        refusal(500, "Internal Server Error", { worded: false }),
     });
 
     // When three rows are pasted into the empty row

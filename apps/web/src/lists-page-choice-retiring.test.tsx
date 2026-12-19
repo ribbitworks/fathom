@@ -14,7 +14,6 @@ import {
   regions,
   s1,
   savedAs,
-  refused,
   openPanel,
   panel,
   row,
@@ -22,6 +21,7 @@ import {
   undone,
   undoLast,
 } from "./test-lists-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -172,7 +172,7 @@ describe("retiring and restoring choices", () => {
 
   it("says when a choice cannot be retired", async () => {
     await openPanel({
-      "PUT /api/lists/l1/choices/c3/retired": refused(500),
+      "PUT /api/lists/l1/choices/c3/retired": () => refusal(500),
     });
     focusRow("c3");
     await userEvent.keyboard("R");

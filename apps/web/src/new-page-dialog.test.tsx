@@ -21,6 +21,7 @@ import {
   teamsList,
   serverAnswers,
 } from "./test-support.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -340,8 +341,7 @@ describe("New page's columns", () => {
             { ...teamsList, name: "New teams" },
           ],
         }),
-      "POST /api/private-pages": () =>
-        Response.json({ worded: true, error: "Problem" }, { status: 500 }),
+      "POST /api/private-pages": () => refusal(500, "Problem"),
     });
     renderApp("/help");
     const box = await openNewPage();
@@ -388,10 +388,7 @@ describe("New page's columns", () => {
     serverAnswers({
       ...pageAnswers(followUps([])),
       "POST /api/private-pages": () =>
-        Response.json(
-          { worded: true, error: "Another page has that name", field: "name" },
-          { status: 409 },
-        ),
+        refusal(409, "Another page has that name", { field: "name" }),
     });
     renderApp("/help");
     const box = await openNewPage();
@@ -425,8 +422,7 @@ describe("New page at the most pages", () => {
   it("names the server's refusal at the cap, keeping the columns and the focus on Add page", async () => {
     serverAnswers({
       ...pageAnswers(followUps([])),
-      "POST /api/private-pages": () =>
-        Response.json({ worded: true, error: tooManyPages }, { status: 409 }),
+      "POST /api/private-pages": () => refusal(409, tooManyPages),
     });
     renderApp("/help");
     const box = await openNewPage();

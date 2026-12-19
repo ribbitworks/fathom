@@ -36,6 +36,7 @@ import { lastViewsPath } from "./last-views.ts";
 import type { TableChoices } from "./projects.ts";
 import type { GridRecord, RecordActions } from "./record-table.ts";
 import { theme } from "./theme.ts";
+import { refusal } from "./test-refusal.ts";
 
 type Answer = Response | Promise<Response>;
 
@@ -136,8 +137,7 @@ export const fictionalUser = {
   },
 };
 export const signedIn = () => Response.json(fictionalUser);
-export const signedOut = () =>
-  Response.json({ error: "Unauthorized" }, { status: 401 });
+export const signedOut = () => refusal(401, "Unauthorized", { worded: false });
 // The sidebar of Fathom's sections, holding a link to each page the role opens.
 export const sidebar = () =>
   screen.getByRole("navigation", { name: "Sections" });

@@ -18,6 +18,7 @@ import {
   openDrafts,
   entries,
 } from "./test-drafts-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -349,35 +350,30 @@ describe("publishing and discarding one's own changes on the Drafts page", () =>
         sent += 1;
         return sent > 2
           ? Response.json({ total: 2, left: 0 })
-          : Response.json(
-              {
-                worded: true,
-                error: "Someone else changed some of these since",
-                going: ["list l9", "list-item c90"],
-                conflicts: [
-                  {
-                    recordType: "list",
-                    recordId: "l9",
-                    subject: "the list Equipment",
+          : refusal(409, "Someone else changed some of these since", {
+              going: ["list l9", "list-item c90"],
+              conflicts: [
+                {
+                  recordType: "list",
+                  recordId: "l9",
+                  subject: "the list Equipment",
+                  field: "name",
+                  mine: {
                     field: "name",
-                    mine: {
-                      field: "name",
-                      oldValue: "Kit",
-                      newValue: "Equipment",
-                    },
-                    theirs: {
-                      field: "name",
-                      oldValue: "Kit",
-                      newValue: "Gear",
-                    },
-                    state: "waiting",
-                    by: "Second Fictional Editor",
-                    token: "t1",
+                    oldValue: "Kit",
+                    newValue: "Equipment",
                   },
-                ],
-              },
-              { status: 409 },
-            );
+                  theirs: {
+                    field: "name",
+                    oldValue: "Kit",
+                    newValue: "Gear",
+                  },
+                  state: "waiting",
+                  by: "Second Fictional Editor",
+                  token: "t1",
+                },
+              ],
+            });
       },
     });
     await userEvent.click(

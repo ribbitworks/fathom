@@ -14,6 +14,7 @@ import {
   serverAnswers,
   signedIn,
 } from "./test-support.tsx";
+import { refusal } from "./test-refusal.ts";
 
 const settingsEditor =
   (timeZone = "America/Vancouver") =>
@@ -214,7 +215,7 @@ describe("the time zone", () => {
     serverAnswers({
       "GET /api/session": settingsEditor(),
       "PUT /api/settings/time-zone": () =>
-        Response.json({ error: "Forbidden" }, { status: 403 }),
+        refusal(403, "Forbidden", { worded: false }),
     });
     renderApp("/settings");
     await screen.findByRole("combobox", { name: "Time zone" });
@@ -365,7 +366,7 @@ describe("the password settings", () => {
     serverAnswers({
       "GET /api/session": settingsEditor(),
       "PUT /api/settings/passwords": () =>
-        Response.json({ error: "Forbidden" }, { status: 403 }),
+        refusal(403, "Forbidden", { worded: false }),
     });
     await open();
     await userEvent.click(box("A digit"));

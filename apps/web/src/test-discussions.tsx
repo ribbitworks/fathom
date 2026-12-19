@@ -55,11 +55,6 @@ export const counted = (messages: number, fresh: number) => () =>
 
 export const answered = (body: unknown) => () => Response.json(body);
 
-export const refused =
-  (error: string, status = 409) =>
-  () =>
-    Response.json({ error, worded: true }, { status });
-
 // Sasha's details beside People, for a role that reads Person discussions, her discussion holding
 // two messages, the newest new, and nobody else reading it.
 export function discussionAnswers(

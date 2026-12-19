@@ -12,6 +12,7 @@ import {
   serverAnswers,
   signedIn,
 } from "./test-support.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -95,10 +96,7 @@ describe("changing one's own name", () => {
     serverAnswers({
       "GET /api/session": signedIn,
       "PUT /api/account/name": () =>
-        Response.json(
-          { worded: true, error: "Another account has that name" },
-          { status: 409 },
-        ),
+        refusal(409, "Another account has that name"),
     });
     renderApp("/");
     const dialog = await openDialog();

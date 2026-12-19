@@ -29,6 +29,7 @@ import {
 } from "./test-projects-page.tsx";
 import { columnsOf, withColumns } from "./test-feature-columns.tsx";
 import { pasting, pinToday, recordCell, screenshot } from "./test-support.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -138,15 +139,7 @@ describe("a Files column on Features", () => {
         [`POST /api/undo/${changeSetId}`]: () =>
           new Promise<Response>((resolve) => {
             refuseUndo = () => {
-              resolve(
-                Response.json(
-                  {
-                    worded: true,
-                    error: "Changes to the plan can't be undone yet",
-                  },
-                  { status: 409 },
-                ),
-              );
+              resolve(refusal(409, "Changes to the plan can't be undone yet"));
             };
           }),
       },

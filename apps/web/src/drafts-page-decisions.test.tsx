@@ -22,6 +22,7 @@ import {
   showOn,
   entries,
 } from "./test-drafts-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -548,11 +549,7 @@ describe("the Drafts page", () => {
 
   it("says why approving was refused, and can be cancelled", async () => {
     await openDrafts({
-      "POST /api/drafts/approval": () =>
-        Response.json(
-          { worded: true, error: "A draft no longer fits" },
-          { status: 409 },
-        ),
+      "POST /api/drafts/approval": () => refusal(409, "A draft no longer fits"),
     });
     await userEvent.click(
       await screen.findByRole("checkbox", {

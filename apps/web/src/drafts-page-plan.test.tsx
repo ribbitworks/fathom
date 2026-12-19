@@ -37,6 +37,7 @@ import {
   entries,
 } from "./test-drafts-page.tsx";
 import { activity } from "./test-projects-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -440,10 +441,7 @@ describe("the Drafts page", () => {
       "GET /api/people": peopleWith([]),
       "GET /api/lists": () => Response.json({ lists: [] }),
       "GET /api/projects/choices": noPlanChoices,
-      "GET /api/projects": () =>
-        healthy
-          ? noPlan()
-          : Response.json({ worded: true, error: "Down" }, { status: 500 }),
+      "GET /api/projects": () => (healthy ? noPlan() : refusal(500, "Down")),
     });
     renderApp("/drafts");
     const again = await screen.findByRole("button", { name: "Try again" });
@@ -460,7 +458,7 @@ describe("the Drafts page", () => {
       "GET /api/projects": noPlan,
       "GET /api/projects/choices": noPlanChoices,
       "GET /api/release-streams": () =>
-        Response.json({ error: "Forbidden" }, { status: 403 }),
+        refusal(403, "Forbidden", { worded: false }),
     });
     renderApp("/drafts");
     expect(await screen.findByText("No drafts")).not.toBeNull();

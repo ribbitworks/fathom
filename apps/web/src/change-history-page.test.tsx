@@ -9,6 +9,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fictionalUser, renderApp, serverAnswers } from "./test-support.tsx";
+import { refusal } from "./test-refusal.ts";
 
 const changesViewer = () =>
   Response.json({
@@ -614,7 +615,7 @@ describe("the entries", () => {
       "GET /api/session": changesViewer,
       "GET /api/changes": page([], older),
       [`GET /api/changes?before=${older}`]: () =>
-        Response.json({ error: "Internal Server Error" }, { status: 500 }),
+        refusal(500, "Internal Server Error", { worded: false }),
     });
     renderApp("/changes");
     expect(
@@ -638,8 +639,7 @@ describe("the entries", () => {
   });
 
   it("say so when they cannot be loaded, and try again on request", async () => {
-    let answer = () =>
-      Response.json({ error: "Internal Server Error" }, { status: 500 });
+    let answer = () => refusal(500, "Internal Server Error", { worded: false });
     serverAnswers({
       "GET /api/session": changesViewer,
       "GET /api/changes": () => answer(),

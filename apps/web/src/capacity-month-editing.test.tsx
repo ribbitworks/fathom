@@ -26,6 +26,7 @@ import {
   recordCell,
 } from "./test-support.tsx";
 import { tipAttribute } from "./table-tips.tsx";
+import { refusal } from "./test-refusal.ts";
 
 const offlineSync = {
   ...feature("Offline Sync", null),
@@ -322,12 +323,7 @@ describe("A month's cell on People", () => {
   });
 
   it("says a refusal in a notification", async () => {
-    open("", () =>
-      Response.json(
-        { worded: true, error: "Fictional refusal" },
-        { status: 400 },
-      ),
-    );
+    open("", () => refusal(400, "Fictional refusal"));
     await grid();
     focusCell("p-casey", "2027-04");
     await userEvent.keyboard("2");

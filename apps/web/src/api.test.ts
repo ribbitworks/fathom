@@ -19,6 +19,7 @@ import {
   sendFile,
   sendJsonFor,
 } from "./api.ts";
+import { refusal } from "./test-refusal.ts";
 
 const answerSchema = z.object({ answer: z.string() });
 
@@ -64,12 +65,7 @@ describe("reading JSON from the API", () => {
   });
 
   it("fails with the server's status and words when it refuses in words for users", async () => {
-    serverAnswers(
-      Response.json(
-        { error: "No such fictional record", worded: true },
-        { status: 404 },
-      ),
-    );
+    serverAnswers(refusal(404, "No such fictional record"));
     await expect(getJson("/api/fictional", answerSchema)).rejects.toMatchObject(
       { status: 404, serverMessage: "No such fictional record" },
     );
@@ -77,7 +73,7 @@ describe("reading JSON from the API", () => {
 
   it("keeps no words the server didn't write for users, such as a schema's", async () => {
     serverAnswers(
-      Response.json({ error: "body/date Invalid ISO date" }, { status: 400 }),
+      refusal(400, "body/date Invalid ISO date", { worded: false }),
     );
     const refused = await getJson("/api/fictional", answerSchema).catch(
       (error: unknown) => error,
@@ -189,12 +185,7 @@ describe("a file", () => {
   });
 
   it("fails with the server's refusal of an upload", async () => {
-    serverAnswers(
-      Response.json(
-        { error: "Too many files added today", worded: true },
-        { status: 409 },
-      ),
-    );
+    serverAnswers(refusal(409, "Too many files added today"));
     await expect(
       sendFile("c1", new File(["%PDF"], "plan.pdf")),
     ).rejects.toMatchObject({
@@ -217,12 +208,7 @@ describe("a file", () => {
   });
 
   it("fails with the server's refusal of a read", async () => {
-    serverAnswers(
-      Response.json(
-        { error: "This file has been deleted", worded: true },
-        { status: 404 },
-      ),
-    );
+    serverAnswers(refusal(404, "This file has been deleted"));
     await expect(getFile(place)).rejects.toMatchObject({
       status: 404,
       message: "This file has been deleted",

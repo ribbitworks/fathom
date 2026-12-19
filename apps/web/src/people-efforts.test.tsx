@@ -30,9 +30,9 @@ import {
   cell,
   choose as choosing,
   draftOf,
-  refused,
   settle,
 } from "./test-people-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 const rework = {
   id: "f1",
@@ -168,7 +168,7 @@ describe("an Effort column", () => {
 
   it("is shown in hours alone to a role not sent the conversions", async () => {
     await open(
-      { "GET /api/effort-conversions": refused(403) },
+      { "GET /api/effort-conversions": () => refusal(403) },
       inUnit("person-days"),
     );
     expect(effortOf("p1").textContent).toContain("20 h");
@@ -192,7 +192,7 @@ describe("an Effort column", () => {
       async () => {
         // Given People shown in hours alone
         const fetch = await open({
-          "GET /api/effort-conversions": refused(403),
+          "GET /api/effort-conversions": () => refusal(403),
         });
         const table = screen.getByRole("grid", { name: "People" });
 
@@ -217,7 +217,7 @@ describe("an Effort column", () => {
     it(
       "keeps the table on returning to the window",
       async () => {
-        await open({ "GET /api/effort-conversions": refused(403) });
+        await open({ "GET /api/effort-conversions": () => refusal(403) });
         const table = screen.getByRole("grid", { name: "People" });
         returnToWindow();
         await settle();
@@ -229,7 +229,7 @@ describe("an Effort column", () => {
     it(
       "offers no menu of units beside an amount being changed",
       async () => {
-        await open({ "GET /api/effort-conversions": refused(403) });
+        await open({ "GET /api/effort-conversions": () => refusal(403) });
         await openDetailsOf("Avery Fictional");
         await userEvent.click(
           await screen.findByRole("button", { name: "Change Rework" }),
@@ -345,7 +345,7 @@ describe("an Effort column", () => {
       "GET /api/lists": () => Response.json({ lists: [positions] }),
       "GET /api/effort-conversions": () =>
         failing
-          ? Response.json({ worded: true, error: "Down" }, { status: 500 })
+          ? refusal(500, "Down")
           : Response.json(startingEffortConversions),
     });
     renderApp("/people");
@@ -364,7 +364,7 @@ describe("an Effort column", () => {
     const fetch = await open(
       {
         "GET /api/effort-conversions": () =>
-          failing ? refused(500)() : Response.json(startingEffortConversions),
+          failing ? refusal(500) : Response.json(startingEffortConversions),
       },
       inUnit("person-days"),
     );
@@ -485,9 +485,7 @@ describe("an Effort column", () => {
       let failing = false;
       const fetch = await enterPersonWeeks({
         "GET /api/people": () =>
-          failing
-            ? refused(500)()
-            : peopleHolding([avery], [rework, support])(),
+          failing ? refusal(500) : peopleHolding([avery], [rework, support])(),
       });
 
       // When People fails to be read again, then is read on Try again

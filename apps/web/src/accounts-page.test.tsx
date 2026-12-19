@@ -35,6 +35,7 @@ import {
   sidebar,
   signedIn,
 } from "./test-support.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -259,7 +260,7 @@ describe("the list of accounts", () => {
       "GET /api/session": manager,
       "GET /api/roles": roleList,
       "GET /api/accounts": () =>
-        Response.json({ error: "Internal Server Error" }, { status: 500 }),
+        refusal(500, "Internal Server Error", { worded: false }),
     });
     renderApp("/accounts");
     expect((await screen.findByRole("alert")).textContent).toMatch(
@@ -312,7 +313,7 @@ describe("changing one's own account", () => {
       "GET /api/accounts": () => {
         if (session === signedIn) {
           refusedLists += 1;
-          return Response.json({ error: "Forbidden" }, { status: 403 });
+          return refusal(403, "Forbidden", { worded: false });
         }
         return Response.json({
           accounts: [own, { ...planner, ...holdingRoles(administratorRole) }],

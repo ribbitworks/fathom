@@ -9,6 +9,7 @@ import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { bodyOf, fictionalUser, wholeText } from "./test-support.tsx";
 import { ownChangeTo, submitAllOnDrafts } from "./test-drafts-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -61,15 +62,10 @@ const clash = {
 };
 
 const refused = (details: object) => () =>
-  Response.json(
-    {
-      worded: true,
-      error:
-        "Someone else changed some of these since. Choose which to keep, then submit again.",
-      going: ["person kai", "person noor"],
-      ...details,
-    },
-    { status: 409 },
+  refusal(
+    409,
+    "Someone else changed some of these since. Choose which to keep, then submit again.",
+    { going: ["person kai", "person noor"], ...details },
   );
 
 // Answers each publish in turn: those given, then the last again.
@@ -332,14 +328,7 @@ describe("publishing over a value someone else changed since", () => {
 
   it("names a refusal about anything else in a notification", async () => {
     await publish([
-      () =>
-        Response.json(
-          {
-            worded: true,
-            error: "The list Sites: This list's choices have drafts",
-          },
-          { status: 409 },
-        ),
+      () => refusal(409, "The list Sites: This list's choices have drafts"),
     ]);
     expect(
       await screen.findByText(

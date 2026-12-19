@@ -171,11 +171,6 @@ export const savedAs =
   (changeSetId: string | null = s1) =>
   () =>
     Response.json({ changeSetId });
-export const refused =
-  (status: number, error = "Refused") =>
-  () =>
-    Response.json({ error, worded: true }, { status });
-
 export type Answers = Parameters<typeof serverAnswers>[0];
 
 export async function openPeople(answers: Answers = {}) {

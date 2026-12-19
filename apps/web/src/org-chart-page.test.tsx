@@ -30,6 +30,7 @@ import {
   openChart,
   card,
 } from "./test-org-chart-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 setUpEachTest();
 
@@ -761,10 +762,7 @@ describe("the org chart", () => {
   it("says so when it cannot load, and tries again", async () => {
     let fail = true;
     await openChart(
-      () =>
-        fail
-          ? Response.json({ worded: true, error: "Down" }, { status: 500 })
-          : chartJson({ people }),
+      () => (fail ? refusal(500, "Down") : chartJson({ people })),
       false,
     );
     const alert = await screen.findByRole("alert");

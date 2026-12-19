@@ -15,6 +15,7 @@ import {
   renderApp,
   serverAnswers,
 } from "./test-support.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -83,7 +84,7 @@ describe("a changed cell whose save isn't answered yet", () => {
       expect(markIn(later.id, "name")).not.toBeNull();
     });
 
-    fail?.(Response.json({ worded: true, error: "Down" }, { status: 500 }));
+    fail?.(refusal(500, "Down"));
 
     await waitFor(() => {
       expect(markIn(later.id, "name")).toBeNull();

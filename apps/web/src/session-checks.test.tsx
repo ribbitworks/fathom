@@ -14,6 +14,7 @@ import {
   signedIn,
   signedOut,
 } from "./test-support.tsx";
+import { refusal } from "./test-refusal.ts";
 
 const openAccounts = async (session: () => Response = manager) => {
   const fetch = serverAnswers({
@@ -57,8 +58,7 @@ describe("the session", () => {
     let session = manager;
     const { checks } = await openAccounts(() => session());
     const before = checks();
-    session = () =>
-      Response.json({ worded: true, error: "Too many" }, { status: 429 });
+    session = () => refusal(429, "Too many");
     // Use after a while keeps the session alive, which asks for it.
     vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 6 * 60_000 });
     fireEvent.keyDown(window);

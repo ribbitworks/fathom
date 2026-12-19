@@ -21,6 +21,7 @@ import {
   session,
   showOn,
 } from "./test-drafts-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -154,7 +155,7 @@ describe("drafts of allocations on the Drafts page", () => {
       ]),
       "GET /api/people": people,
       "GET /api/allocations": () =>
-        Response.json({ error: "Forbidden" }, { status: 403 }),
+        refusal(403, "Forbidden", { worded: false }),
       "GET /api/projects": noPlan,
       "GET /api/projects/choices": noPlanChoices,
     });

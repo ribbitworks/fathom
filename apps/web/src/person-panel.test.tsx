@@ -25,6 +25,7 @@ import {
   panel,
   row,
 } from "./test-person-panel.tsx";
+import { refusal } from "./test-refusal.ts";
 
 setUpEachTest();
 
@@ -469,9 +470,7 @@ describe("a person's details", () => {
   it("says so when it cannot load, and tries again", async () => {
     let fail = true;
     answers(undefined, () =>
-      fail
-        ? Response.json({ worded: true, error: "Down" }, { status: 500 })
-        : Response.json({ lists: [positions] }),
+      fail ? refusal(500, "Down") : Response.json({ lists: [positions] }),
     );
     renderApp("/org-chart?open=E2");
     expect(
@@ -485,8 +484,7 @@ describe("a person's details", () => {
   it("says so when People cannot load beside the org chart", async () => {
     serverAnswers({
       "GET /api/session": viewer,
-      "GET /api/people": () =>
-        Response.json({ worded: true, error: "Down" }, { status: 500 }),
+      "GET /api/people": () => refusal(500, "Down"),
       "GET /api/lists": () => Response.json({ lists: [positions] }),
       "GET /api/unpublished": () => Response.json({ changes: [] }),
       "GET /api/org-chart": () =>

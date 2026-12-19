@@ -16,6 +16,7 @@ import {
   row,
 } from "./test-private-pages.ts";
 import { changesSent, renderApp, serverAnswers } from "./test-support.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -347,11 +348,7 @@ describe("Rename page…", () => {
 
   it("names a name the server finds taken under it, with focus there", async () => {
     const { dialog, name } = await openRename({
-      [`PATCH ${pagePath}`]: () =>
-        Response.json(
-          { worded: true, error: "Another page has that name" },
-          { status: 409 },
-        ),
+      [`PATCH ${pagePath}`]: () => refusal(409, "Another page has that name"),
     });
     await userEvent.clear(name);
     await userEvent.type(name, "Ideas{Enter}");
@@ -365,8 +362,7 @@ describe("Rename page…", () => {
 
   it("says so when the page can't be renamed, keeping the dialog open", async () => {
     const { dialog, name } = await openRename({
-      [`PATCH ${pagePath}`]: () =>
-        Response.json({ worded: true, error: "Unavailable" }, { status: 500 }),
+      [`PATCH ${pagePath}`]: () => refusal(500, "Unavailable"),
     });
     await userEvent.clear(name);
     await userEvent.type(name, "Ideas{Enter}");
@@ -375,8 +371,7 @@ describe("Rename page…", () => {
 
   it("renames the page while Mine's list can't be read, checking against none", async () => {
     const { fetch, name } = await openRename({
-      "GET /api/private-pages": () =>
-        Response.json({ worded: true, error: "Unavailable" }, { status: 500 }),
+      "GET /api/private-pages": () => refusal(500, "Unavailable"),
       [`PATCH ${pagePath}`]: () =>
         Response.json({
           page: { ...followUps([]), name: "Customer asks" },
@@ -424,8 +419,7 @@ describe("Rename page…", () => {
 describe("Remove page… failing", () => {
   it("keeps the page open, saying so, with focus back on the ⋯", async () => {
     await openPage({
-      [`DELETE ${pagePath}`]: () =>
-        Response.json({ worded: true, error: "Unavailable" }, { status: 500 }),
+      [`DELETE ${pagePath}`]: () => refusal(500, "Unavailable"),
     });
     await pageMenu();
     await userEvent.click(
