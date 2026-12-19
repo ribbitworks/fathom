@@ -9,6 +9,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import {
+  answeredAt,
   changesSent,
   ok,
   type PersonRow,
@@ -95,9 +96,16 @@ test("asks before discarding a submitted draft, then takes it away at once, with
       ).people.find((one) => one.id === id)?.draft;
     expect(await drafted()).toBeUndefined();
 
-    // And Undo puts the waiting draft back
+    // And Undo puts the waiting draft back, read once the server has answered, which under load can
+    // take longer than a poll waits
+    const undone = page.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" &&
+        new URL(response.url()).pathname.startsWith("/api/undo/"),
+    );
     await page.getByRole("button", { name: "Undo" }).click();
-    await expect.poll(drafted).toMatchObject({ state: "waiting" });
+    expect((await undone).ok()).toBe(true);
+    expect(await drafted()).toMatchObject({ state: "waiting" });
   } finally {
     await send(page, "DELETE", `/api/people/${id}/draft`);
   }
@@ -133,14 +141,17 @@ test("asks before discarding a private change over a submitted draft, taking bot
     const question = page.getByRole("dialog", {
       name: `Discard the draft of ${changedAgain}?`,
     });
+    const discarded = answeredAt(page, `/api/people/${id}/draft`, "DELETE");
     await question.getByRole("button", { name: "Discard" }).click();
     await expect(grid.getByText(renamed)).toHaveCount(0);
     expect(sent).toEqual([`DELETE /api/people/${id}/draft`]);
+    // Read once the server has answered, as the row goes before it does
+    expect((await discarded).ok()).toBe(true);
     const drafted = async () =>
       (
         (await send(page, "GET", "/api/people")).body as { people: PersonRow[] }
       ).people.find((one) => one.id === id)?.draft;
-    await expect.poll(drafted).toBeUndefined();
+    expect(await drafted()).toBeUndefined();
   } finally {
     await send(page, "DELETE", `/api/people/${id}/draft`);
   }
