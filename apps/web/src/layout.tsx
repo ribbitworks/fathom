@@ -46,6 +46,7 @@ import { memo, useEffect, useState } from "react";
 import { Brand } from "./brand.tsx";
 import { PageExportProvider } from "./page-export.tsx";
 import { PublishDraftProvider } from "./publish-draft.tsx";
+import { UnsavedWorkProvider } from "./unsaved-work.tsx";
 import { DiscardDraftProvider } from "./discard-draft.tsx";
 import { DevBadge, devLabel } from "./dev-label.tsx";
 import { Icon } from "./icons.tsx";
@@ -636,7 +637,9 @@ export const Layout = memo(function Layout({
           <PageExportProvider person={user.name}>
             <PublishDraftProvider publishes={makesDrafts}>
               <DiscardDraftProvider>
-                <Outlet />
+                <UnsavedWorkProvider>
+                  <Outlet />
+                </UnsavedWorkProvider>
               </DiscardDraftProvider>
             </PublishDraftProvider>
           </PageExportProvider>

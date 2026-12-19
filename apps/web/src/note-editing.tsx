@@ -3,6 +3,7 @@
 // A record's note, opened in a panel of its own under its details or form, or a file's preview in
 // its place, kept open in the page's address. The page holds this, since it draws both panels.
 
+import { useUnsavedWork } from "./unsaved-work.tsx";
 import { type ReactNode, useState } from "react";
 import { noteQuestion, type useDiscardQuestion } from "./discard-question.tsx";
 import { cellKinds, type EditorProps } from "./cell-kinds.tsx";
@@ -269,6 +270,11 @@ export function useNoteEditing(detailsTitleId: string) {
     leave(beside?.address);
     forget();
   };
+  // Leaving the page or its tab asks about a note being changed.
+  useUnsavedWork({
+    question: beside !== undefined && changing ? noteQuestion : undefined,
+    discard,
+  });
 
   return {
     start,

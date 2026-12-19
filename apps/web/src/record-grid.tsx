@@ -48,6 +48,8 @@ import {
   useSteadyValue,
 } from "./steady.ts";
 import { RowsInView } from "./rows-in-view.tsx";
+import { newRecordQuestion } from "./discard-question.tsx";
+import { useUnsavedWork } from "./unsaved-work.tsx";
 import { DraftView, MarkedItem } from "./status-mark.tsx";
 import type { ValueStore } from "./value-store.ts";
 
@@ -132,6 +134,16 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
   };
   const saving = { ...withLayout, ...gridSaving(withLayout) };
   const withSaving = { ...saving, ...useFilePasting(saving) };
+  // A new row with something in it is asked about before the page or its tab is left.
+  useUnsavedWork({
+    question: state.newRows.some(saving.clearable)
+      ? newRecordQuestion(given.table.one)
+      : undefined,
+    discard: () => {
+      state.setNewRows([{ key: state.nextKey, values: {} }]);
+      state.setNextKey(state.nextKey + 1);
+    },
+  });
   const withMenus = {
     ...withSaving,
     ...rowMenus({

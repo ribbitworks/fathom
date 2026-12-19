@@ -552,7 +552,7 @@ describe("the page around its tables", () => {
     expect(name.value).toBe("");
   });
 
-  it("does not carry what is typed in a new row to another tab", async () => {
+  it("asks before another tab about what is typed in a new row, then does not carry it there", async () => {
     await openPage("/projects?tab=customers", plan());
     act(() => {
       document.getElementById("cell-new-0-name")?.focus();
@@ -560,6 +560,13 @@ describe("the page around its tables", () => {
     await userEvent.keyboard("Half typed{Tab}");
     expect(screen.getByText("Half typed")).toBeTruthy();
     await userEvent.click(screen.getByRole("tab", { name: "Proposals" }));
+    await userEvent.click(
+      within(
+        await screen.findByRole("dialog", {
+          name: "Discard the new customer?",
+        }),
+      ).getByRole("button", { name: "Discard" }),
+    );
     await screen.findByRole("grid", { name: "Proposals" });
     expect(screen.queryByText("Half typed")).toBeNull();
   });
