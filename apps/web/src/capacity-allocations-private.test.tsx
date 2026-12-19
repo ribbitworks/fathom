@@ -140,46 +140,70 @@ describe("Allocations under a private change over a waiting draft", () => {
     ]);
   });
 
+  // Casey's allocation to Checkout with the user's private change making the months given over a
+  // waiting draft making those given.
+  const overShared = (
+    own: Record<string, number | null>,
+    shared: Record<string, number | null>,
+  ): Allocations => ({
+    ...overWaiting,
+    allocations: overWaiting.allocations.map((allocation) =>
+      allocation.draft?.shared === undefined
+        ? allocation
+        : {
+            ...allocation,
+            draft: {
+              ...allocation.draft,
+              months: own,
+              shared: {
+                ...allocation.draft.shared,
+                fields: { months: shared },
+              },
+            },
+          },
+    ),
+  });
+  const privateDotIn = (month: string) =>
+    recordCell("p-casey", month)?.querySelector('[class*="privateMark"]') ??
+    null;
+
   it("marks a month the private change puts back as it is live, which the waiting draft changes", async () => {
     // Given a waiting draft making March and April 70%, and the user's private change putting April
     // back to its live 50%
-    const backToLive: Allocations = {
-      ...allocations,
-      allocations: allocations.allocations.map((allocation) =>
-        allocation.id === "a-1" && allocation.draft === undefined
-          ? {
-              ...allocation,
-              draft: {
-                action: "changed" as const,
-                state: "waiting" as const,
-                months: { "2027-03": 70, "2027-04": 50, "2027-05": null },
-                madeBy: "Engineering Operations Manager",
-                madeAt: null,
-                unpublished: true,
-                shared: {
-                  action: "changed" as const,
-                  state: "waiting" as const,
-                  fields: {
-                    months: { "2027-03": 70, "2027-04": 70, "2027-05": null },
-                  },
-                  changed: ["months"],
-                  changedBy: { months: "Engineering Manager" },
-                },
-              },
-            }
-          : allocation,
-      ),
-    };
     openAllocations("", {
-      allocationsAnswer: () => Response.json(backToLive),
+      allocationsAnswer: () =>
+        Response.json(
+          overShared(
+            { "2027-03": 70, "2027-04": 50, "2027-05": null },
+            { "2027-03": 70, "2027-04": 70, "2027-05": null },
+          ),
+        ),
     });
     await grid();
 
     // Then April on the private row is marked as the private change's
-    const privateDot = recordCell("p-casey", "2027-04")?.querySelector(
-      '[class*="privateMark"]',
-    );
-    expect(privateDot).not.toBeNull();
+    expect(privateDotIn("2027-04")).not.toBeNull();
+  });
+
+  it("marks a month the private change empties, which only the waiting draft fills", async () => {
+    // Given a waiting draft carrying Checkout on into May, and the user's private change ending it
+    // after April again
+    openAllocations("", {
+      allocationsAnswer: () =>
+        Response.json(
+          overShared(
+            { "2027-03": 70, "2027-04": 70, "2027-05": null },
+            { "2027-03": 70, "2027-04": 70, "2027-05": 70, "2027-06": null },
+          ),
+        ),
+    });
+    await grid();
+
+    // Then May on the private row shows the line it takes off, marked as the private change's
+    expect([
+      recordCell("p-casey", "2027-05")?.textContent.includes("Checkout"),
+      privateDotIn("2027-05"),
+    ]).toEqual([true, expect.anything()]);
   });
 
   it("tints no cell of the private row, and tints the months the waiting draft changes on its row", async () => {

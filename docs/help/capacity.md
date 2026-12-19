@@ -166,7 +166,7 @@ If your role allocates people, such as an Engineering Manager or Director, you c
 1. Double-click a month's cell, from the current month on, or select it and press Enter. The month's lines open over the cell, each with its share, with an empty line last, reading **Add work** on **People** and **Add person** on **Features**.
 1. To change a share, use the arrow keys to reach a line and type its first digits: **5** for 50%, **2** for 25%, **1** for 10%, or **1**, **0**, **0** for 100%.
 1. To end a line from that month, press Delete on it. Press Delete again to keep it.
-1. To add a line, type in the empty line. On **People** it finds features and activities by their name or team; on **Features** it finds people and planned hires, each with their month, such as **50% allocated in Jan 2027**. Press Enter or Tab to add it at 100%, then type its share to change it.
+1. To add a line, type in the empty line. On **People** it finds features and activities by their name or team; on **Features** it finds people and planned hires by name, each shown with their month, such as **50% allocated in Jan 2027**. Press Enter or Tab to add it at 100%, then type its share to change it.
 1. Press Enter to save and move down, or Tab to save and move across. Press Esc to cancel.
 
 Each change holds from that month on, as your draft. Past months can't be changed in their cells. To correct one, use the allocation's details. For a change that ends in a later month, use **New allocation** or **Change**.

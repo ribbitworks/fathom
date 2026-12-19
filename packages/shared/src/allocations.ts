@@ -191,8 +191,9 @@ export function allocatedTotal(
 
 export type LoadMark = "over" | "under";
 
-// How a month's total reads from the current month on: over a whole month, or, in a month the
-// person or planned hire can be allocated in, under it. Past months are shown unmarked.
+// How a month's total reads from the current month on, in a month the person or planned hire can be
+// allocated in: over a whole month, or under it. Past months, and months outside someone's
+// employment, whose lines don't count, are shown unmarked.
 export function loadMark({
   total,
   month,
@@ -204,9 +205,9 @@ export function loadMark({
   currentMonth: string;
   allocatable: boolean;
 }): LoadMark | undefined {
-  if (month < currentMonth) return undefined;
+  if (month < currentMonth || !allocatable) return undefined;
   if (total > wholeMonth) return "over";
-  return allocatable && total < wholeMonth ? "under" : undefined;
+  return total < wholeMonth ? "under" : undefined;
 }
 
 // Capacity, in hundredths of a person-month: what is allocated against what is available.

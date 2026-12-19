@@ -399,21 +399,28 @@ export const monthsBefore = ({
 function changesMonth(allocation: Allocation, month: string): boolean {
   const made = madePercentage(allocation, month);
   if (made !== percentageIn(monthsBefore(allocation), month)) return true;
+  const published = publishedIn(allocation, month);
+  return published !== undefined && published !== made;
+}
+
+// A month's percentage as the published draft a private change stands over makes it; undefined
+// where the allocation holds no private change over a published draft.
+function publishedIn(
+  allocation: Allocation,
+  month: string,
+): number | null | undefined {
   const published = asEveryoneSees(allocation);
-  return (
-    published !== allocation &&
-    isDrafted(published) &&
-    draftedPercentage(published, month) !== made
-  );
+  return published !== allocation && isDrafted(published)
+    ? draftedPercentage(published, month)
+    : undefined;
 }
 
 // The draft a month's line is marked with: the published draft a private change stands over, in a
 // month the change leaves as that draft has it, else the allocation's own.
 function lineDraft(allocation: Drafted, month: string): AllocationDraft {
   const published = asEveryoneSees(allocation);
-  return allocation.draft.unpublished === true &&
-    isDrafted(published) &&
-    draftedPercentage(published, month) === draftedPercentage(allocation, month)
+  return isDrafted(published) &&
+    publishedIn(allocation, month) === draftedPercentage(allocation, month)
     ? published.draft
     : allocation.draft;
 }
@@ -432,7 +439,13 @@ function draftedLines(
     const drafted = draftedPercentage(allocation, month);
     const work = lineOf(allocation);
     if (drafted === null) {
-      const removed = live ?? percentageIn(monthsBefore(allocation), month);
+      // What the line had before: live, else as the draft is told against, else as the published
+      // draft a private change empties makes it.
+      const removed =
+        live ??
+        percentageIn(monthsBefore(allocation), month) ??
+        publishedIn(allocation, month) ??
+        null;
       return removed === null || show === "drafts"
         ? []
         : [{ ...work, percentage: removed, live, drafted: "removed", draft }];
