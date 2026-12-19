@@ -5,36 +5,26 @@
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { randomBytes } from "node:crypto";
-import {
-  chmodSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import { request } from "node:https";
-import { createServer } from "node:net";
+import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
-import { fileURLToPath } from "node:url";
 import { proxyProtocolHeader } from "../../packages/test-utils/src/https.ts";
 import { cloneName } from "../../packages/test-utils/src/clone.ts";
 import { fileLimits } from "../../packages/shared/src/files.ts";
+import {
+  built,
+  composeEnvironment,
+  compose as composeIn,
+  httpsRequest,
+  installation,
+  largestOutput,
+  prepareFolder,
+  repositoryRoot,
+  sql,
+  writeSecrets,
+} from "./test-stack.mjs";
 
-const repositoryRoot = fileURLToPath(new URL("../..", import.meta.url));
-
-// The release, commit and commit date, and the platform, read through scripts/lib.sh as the scripts
-// read them, so these images are the same as those 'pnpm stack:up' builds and share their tag.
-const [version, commit, commitDate, platform] = execFileSync(
-  "bash",
-  [
-    "-c",
-    'source scripts/lib.sh && printf "%s\\n" "$FATHOM_VERSION" "$FATHOM_COMMIT" "$FATHOM_COMMIT_DATE" "$(own_platform)"',
-  ],
-  { cwd: repositoryRoot, encoding: "utf8" },
-).split("\n");
+const { version, commit, commitDate } = built;
 // An address on the internet, which no isolated container may reach.
 const internetAddress = "1.1.1.1";
 const internetName = "example.com";
@@ -42,68 +32,11 @@ const internetName = "example.com";
 // Copies of the repository running these tests at once never replace each other's containers.
 const project = cloneName("fathom-container-test", repositoryRoot);
 
-let folder;
-let certificate;
-let port;
-
-// Settings for both Compose and deploy/backup.sh, which runs Compose itself.
-function composeEnvironment(projectName, secrets = join(folder, "secrets")) {
-  return {
-    ...process.env,
-    COMPOSE_PROJECT_NAME: projectName,
-    FATHOM_SECRETS_DIR: secrets,
-    FATHOM_TLS_CERT: join(folder, "cert.pem"),
-    FATHOM_TLS_KEY: join(folder, "key.pem"),
-    FATHOM_HTTPS_PORT: String(port),
-    FATHOM_PUBLIC_URL: `https://localhost:${String(port)}`,
-    // Built here, so named without a registry, never as a published release's.
-    FATHOM_REGISTRY: "",
-    FATHOM_IMAGE_TAG:
-      process.env.FATHOM_IMAGE_TAG ?? cloneName("latest", repositoryRoot),
-    FATHOM_SECURITY_FIXES_DATE:
-      process.env.FATHOM_SECURITY_FIXES_DATE ??
-      new Date().toISOString().slice(0, 10),
-    FATHOM_VERSION: version,
-    FATHOM_COMMIT: commit,
-    FATHOM_COMMIT_DATE: commitDate,
-    FATHOM_PLATFORM: platform,
-  };
-}
-
-function composeIn(projectName, secrets, ...args) {
-  return execFileSync(
-    "docker",
-    [
-      "compose",
-      "--project-name",
-      projectName,
-      "--file",
-      join(repositoryRoot, "deploy/compose.yaml"),
-      ...args,
-    ],
-    {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-      env: composeEnvironment(projectName, secrets),
-    },
-  );
-}
+let prepared;
+let installed;
 
 function compose(...args) {
-  return composeIn(project, undefined, ...args);
-}
-
-// Throwaway secrets, each random, in a folder of their own.
-function writeSecrets(secrets) {
-  mkdirSync(secrets);
-  for (const name of [
-    "postgres_superuser_password",
-    "fathom_migrator_password",
-    "fathom_app_password",
-    "fathom_auth_secret",
-  ]) {
-    writeFileSync(join(secrets, name), randomBytes(24).toString("base64url"));
-  }
+  return composeIn(installed, ...args);
 }
 
 // Runs a shell command in a container, returning whether it succeeded and what it printed.
@@ -135,65 +68,12 @@ function tcpProbe(service, host, targetPort) {
   return result.ok ? "connected" : result.output.trim() || "failed";
 }
 
-function freePort() {
-  return new Promise((resolve, reject) => {
-    const probe = createServer();
-    probe.on("error", reject);
-    probe.listen(0, "127.0.0.1", () => {
-      const { port: found } = probe.address();
-      probe.close(() => resolve(found));
-    });
-  });
-}
-
-function httpsGet(path) {
-  return new Promise((resolve, reject) => {
-    request({ host: "localhost", port, path, ca: certificate }, (response) => {
-      let body = "";
-      response.setEncoding("utf8");
-      response.on("data", (chunk) => (body += chunk));
-      response.on("end", () =>
-        resolve({ statusCode: response.statusCode, body }),
-      );
-    })
-      .on("error", reject)
-      .end();
-  });
-}
+const httpsGet = (path) => httpsRequest(installed, prepared.certificate, path);
 
 before(
   async () => {
-    // Inside the repository's git-ignored .tmp/ folder, which every container runtime can share.
-    mkdirSync(join(repositoryRoot, ".tmp"), { recursive: true });
-    folder = mkdtempSync(join(repositoryRoot, ".tmp", "container-test-"));
-    writeSecrets(join(folder, "secrets"));
-    execFileSync(
-      "openssl",
-      [
-        "req",
-        "-x509",
-        "-newkey",
-        "rsa:2048",
-        "-nodes",
-        "-days",
-        "1",
-        "-subj",
-        "/CN=localhost",
-        "-addext",
-        "subjectAltName=DNS:localhost,IP:127.0.0.1",
-        "-keyout",
-        join(folder, "key.pem"),
-        "-out",
-        join(folder, "cert.pem"),
-      ],
-      { stdio: "ignore" },
-    );
-    // The containers' users must be able to read the secrets, which never leave this folder.
-    chmodSync(folder, 0o755);
-    for (const file of ["key.pem", "cert.pem"])
-      chmodSync(join(folder, file), 0o644);
-    certificate = readFileSync(join(folder, "cert.pem"), "utf8");
-    port = await freePort();
+    prepared = await prepareFolder("container-test");
+    installed = installation(prepared, project);
     // A run killed part way leaves its containers and data, which this one mustn't start from.
     compose("down", "--volumes");
     compose("up", "--build", "--detach", "--wait");
@@ -203,9 +83,10 @@ before(
 
 after(() => {
   try {
-    if (port !== undefined) compose("down", "--volumes");
+    if (installed !== undefined) compose("down", "--volumes");
   } finally {
-    rmSync(folder, { recursive: true, force: true });
+    if (prepared !== undefined)
+      rmSync(prepared.folder, { recursive: true, force: true });
   }
 });
 
@@ -400,33 +281,14 @@ describe("network isolation", () => {
   });
 });
 
-// As the migrator, which owns Fathom's tables.
-function sql(projectName, secrets, statements) {
-  return composeIn(
-    projectName,
-    secrets,
-    "exec",
-    "-T",
-    "postgres",
-    "sh",
-    "-c",
-    'PGPASSWORD="$(cat /run/secrets/fathom_migrator_password)" psql --no-psqlrc --quiet --tuples-only --no-align --set ON_ERROR_STOP=1 --username fathom_migrator --dbname fathom --command "$1"',
-    "sh",
-    statements,
-  ).trim();
-}
-
-// A whole database's dump, held at once.
-const largestDump = 256 * 1024 * 1024;
-
-function backupScript(projectName, secrets, action, input) {
+function backupScript(target, action, input) {
   return execFileSync(
     "bash",
     [join(repositoryRoot, "deploy/backup.sh"), action],
     {
-      env: composeEnvironment(projectName, secrets),
+      env: composeEnvironment(target),
       input,
-      maxBuffer: largestDump,
+      maxBuffer: largestOutput,
       stdio: [input === undefined ? "ignore" : "pipe", "pipe", "pipe"],
     },
   );
@@ -442,8 +304,7 @@ describe("backups", () => {
     const size = pieces * fileLimits.partBytes;
     // Digests hold every byte value, so no byte is restored as another unnoticed.
     sql(
-      project,
-      undefined,
+      installed,
       `INSERT INTO fathom.users (id, name, email)
          VALUES ('fictional-backup-tester', 'Fictional Backup Tester', 'backup.tester@example.test');
        INSERT INTO fathom.files (id, field_id, name, type, size, uploaded_by, complete)
@@ -460,7 +321,7 @@ describe("backups", () => {
       FROM fathom.files JOIN fathom.file_parts ON file_parts.file_id = files.id
       WHERE files.id = '${fileId}' AND deleted_at IS NULL
       GROUP BY name, type, size, complete`;
-    const stored = sql(project, undefined, described);
+    const stored = sql(installed, described);
     const details = stored.split(" ");
     assert.match(String(details.pop()), /^[0-9a-f]{32}$/u);
     assert.equal(
@@ -469,21 +330,18 @@ describe("backups", () => {
     );
 
     // A new installation, with secrets of its own, as a restore onto a rebuilt server has.
-    const restored = `${project}-restored`;
-    const secrets = join(folder, "restored-secrets");
+    const secrets = join(prepared.folder, "restored-secrets");
     writeSecrets(secrets);
+    const restored = installation(prepared, `${project}-restored`, {
+      secrets,
+    });
     try {
-      composeIn(restored, secrets, "down", "--volumes");
-      composeIn(restored, secrets, "up", "--detach", "--wait", "postgres");
-      backupScript(
-        restored,
-        secrets,
-        "restore",
-        backupScript(project, undefined, "dump"),
-      );
-      assert.equal(sql(restored, secrets, described), stored);
+      composeIn(restored, "down", "--volumes");
+      composeIn(restored, "up", "--detach", "--wait", "postgres");
+      backupScript(restored, "restore", backupScript(installed, "dump"));
+      assert.equal(sql(restored, described), stored);
     } finally {
-      composeIn(restored, secrets, "down", "--volumes");
+      composeIn(restored, "down", "--volumes");
     }
   });
 });

@@ -80,6 +80,7 @@ Write the review to `.tmp/code-review/code-review_YYYY-MM-DD_HH-MM_{branch}.md`,
 - The change does what it is meant to, including edge cases and error paths.
 - It matches the agreed requirements and decisions, and does not add behaviour nobody asked for.
 - Database migrations that have been applied anywhere are never edited; a change goes in a new migration.
+- **Migrations keep data:** a migration converts the data installations already hold, never assuming an empty or reset database. A patch release has no migrations. [Checks and CI § The Update Test](../design/checks-and-ci.md#the-update-test) checks both.
 
 ### Architecture and Design
 

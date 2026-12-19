@@ -4,7 +4,7 @@ category: "Guide"
 audience: "Contributors"
 applies_to: ["package.json", "scripts/**", ".github/workflows/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-17"
+last_updated: "2026-12-19"
 ---
 
 # Checks and CI
@@ -433,7 +433,7 @@ flowchart TD
     DocsOnly -- No --> Skipped["Package tests, Coverage and Container tests are skipped"]
     CoverageSkipped --> Full
     DocsOnly -- Yes --> ReachesContainers{"A pull request, or a group in the merge queue whose changes reach what the containers are built or tested from?"}
-    ReachesContainers -- Yes --> TestContainers["Container tests: pnpm test:containers builds the images and tests them"]
+    ReachesContainers -- Yes --> TestContainers["Container tests: pnpm test:containers builds the images and tests them, and updates the previous release to them, as The Update Test draws"]
     ReachesContainers -- No --> ContainersSkipped["Container tests are skipped"]
     TestContainers --> Full
     ContainersSkipped --> Full
@@ -450,4 +450,46 @@ flowchart TD
 - **A lighter merge queue run:** each pull request in a group already passed the whole check, so a group runs the server tests and the container tests only when its changes since its base reach them, as `scripts/merge-queue-parts.mjs` decides. A group whose changes can't be told runs everything.
   - **Server tests:** all of them, split as on a pull request, when the group's changes reach any, as `pnpm test:changed` would choose them, and when it changes any file in `apps/server`, a removed test included, `packages/db`, `packages/test-utils` or `.github/`, which can reach any server test whatever imports them. Otherwise none.
   - **Why not only those reached:** they would run on one runner. A change to one data layer file reached 214 of the server's 289 test files, 273 seconds on a developer's computer, far longer on one runner than the split takes.
-  - **Container tests:** only when the group changes what the images are built from or the container tests import: `deploy/`, `scripts/container-tests/`, the server's, the web app's, the shared and the database packages' code other than tests, the Help pages, the test helpers' code, or a file that decides the image scan, as [The Security Report](#the-security-report) describes.
+  - **Container tests:** only when the group changes what the images are built from or the container tests import: `deploy/`, `scripts/container-tests/`, the server's, the web app's, the shared and the database packages' code other than tests, the Help pages, the test helpers' code, the release scripts the update test reads, `scripts/release.mjs` and `scripts/update-check.mjs`, or a file that decides the image scan, as [The Security Report](#the-security-report) describes.
+
+### The Update Test
+
+`scripts/container-tests/update.test.mjs`, one of the container tests, updates an installation of the previous release to the change's images, as [Installing Fathom § Updating](../operations/installing-fathom.md#updating) sets out, so a change that would lose or alter a team's data fails before it merges.
+
+```mermaid
+flowchart TD
+    Start["pnpm test:containers"] --> Previous{"Is there a full release in the commit's history?"}
+    Previous -- No --> Skipped["Skipped: there is no full release yet"]
+    Previous -- Yes --> Install["The newest one's own Compose file and published images, pulled and started"]
+    Install --> Seed["Its own fictional data added, by its own seed"]
+    Seed --> Before["Its proxy and application stopped, then the database read: its schema, and each table's rows"]
+    Before --> Update["The change's images built, and its migrations run on the same database"]
+    Update --> Migrated{"Did the migrations finish?"}
+    Migrated -- No --> Failed["Fails"]
+    Migrated -- Yes --> After["The database read again, before the application starts"]
+    After --> Started{"Did every container start healthy?"}
+    Started -- No --> Failed
+    Started -- Yes --> Rows{"Does every table keep all its rows?"}
+    Rows -- No --> Failed
+    Rows -- Yes --> Patch{"Is the next release a patch?"}
+    Patch -- Yes --> Same{"Are the schema and every table's rows as they were?"}
+    Same -- No --> Failed
+    Patch -- No --> SignIn
+    Same -- Yes --> SignIn{"Does a seeded account sign in and see the people kept?"}
+    SignIn -- No --> Failed
+    SignIn -- Yes --> Passed["Passes"]
+```
+
+- **The previous release:** the newest full release among the tags in the commit's history, leaving out candidates, as the daily image scan chooses it.
+  - **Its images:** from `FATHOM_REGISTRY`, `ghcr.io/ribbitworks` unless set, for linux/amd64, as a server runs them. On another processor, such as an Apple computer's, they run more slowly, emulated, and the change's images, built for that processor, take over the database from them, which no server does.
+  - **Its seed:** from a `git archive` of its tag, with its own packages installed, so its data fits its own schema. The database's port is open on this computer alone while the test runs, for the seed to reach it.
+- **The database read:** as the database's superuser, who sees every table: the schema from `pg_dump`, without its comments, and each table's number of rows and a digest of them, in byte order.
+  - **Before:** once the previous release's application has stopped, so nothing writes between the reads.
+  - **After:** once the change's migrations have run, before its application starts and tidies its stored files.
+- **A patch:** the next release is a patch when the commits since the previous release hold no feature and no breaking change, as `pnpm release` picks the version.
+  - **In a patch:** nothing in the database may change: not the schema, and not a row, since a patch has no migrations, as [Code Review Standards § Correctness](../standards/code-review.md#correctness) sets out.
+  - **Otherwise:** migrations may add and change tables, rows and the schema, converting the data installations hold. Every table still keeps all its rows.
+  - **A table dropped or renamed on purpose:** fails as gone, so the migration's pull request changes the test's rule with it.
+- **When:** with the other container tests, as [The Check Workflow](#the-check-workflow) draws: on every pull request but documentation alone, so on every one that adds a migration, and on a merge queue group that changes what the containers are built or tested from. Also before each release, as [Making a Release](development-setup.md#making-a-release) sets out.
+- **History:** the Container tests job checks out the whole history and its tags, to find the previous release and the commits since it.
+- **One at a time:** `pnpm test:containers` runs its test files in turn, since each builds images and starts its own installation.

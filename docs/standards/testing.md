@@ -28,13 +28,13 @@ How Fathom's changes are tested. Every change that adds or changes behaviour inc
 | Integration | The API and data access working together against a real database of the same kind as production | Every change |
 | Access control | Every role's access to every protected operation and every level of protected data, allowed and denied, as [Access Control Tests](#access-control-tests) sets out | Every change |
 | Security | Input handling, sessions, request forgery protection, rate limiting, audit records, and log contents | Every change |
-| Container | Behaviour that needs the built containers, such as network isolation | On every pull request but documentation alone, and on a merge queue group that changes what the containers are built or tested from; locally, every change that affects the containers, and before a stage is complete |
+| Container | Behaviour that needs the built containers, such as network isolation, and updating from the previous release | On every pull request but documentation alone, and on a merge queue group that changes what the containers are built or tested from; locally, every change that affects the containers, before a stage is complete, and before each release |
 | UI | Key user journeys in a real browser | Every change to a form's behaviour, before its pull request, as [UI Tests](#ui-tests) sets out; otherwise when the maintainer asks, and passing before a stage is complete |
 | Manual | What a person sees and does in a feature, by hand in a real browser, as [Manual Tests](#manual-tests) describes | Before a stage that changes the feature is complete, and when the maintainer asks |
 
 Every new or changed API operation has integration tests, as well as unit tests for its rules.
 
-Migrations have no upgrade tests yet; [issue #1394](https://github.com/ribbitworks/fathom/issues/1394) adds them.
+Every update from the previous release is tested on the built containers, as [Checks and CI § The Update Test](../design/checks-and-ci.md#the-update-test) sets out.
 
 ## The Testing Pyramid
 

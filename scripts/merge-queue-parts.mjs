@@ -25,6 +25,8 @@ const reachingEveryServerTest = [
 const buildingOrTestingContainers = [
   "deploy/",
   "scripts/container-tests/",
+  "scripts/release.mjs",
+  "scripts/update-check.mjs",
   "apps/server/src/",
   "apps/web/",
   "docs/help/",
