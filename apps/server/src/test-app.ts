@@ -378,6 +378,29 @@ export async function rejectedInPlace(
 
 const conflict = 409;
 const firstServerError = 500;
+const errorLevel = 50;
+
+// The test's log stream, keeping the errors the server logs too, so a test failed by a server
+// error can say what the error was.
+export function keepingErrors(logStream: LogStream): {
+  logStream: LogStream;
+  errorsSince: (count: number) => string[];
+  errorCount: () => number;
+} {
+  const errors: string[] = [];
+  return {
+    logStream: {
+      write(line) {
+        if ((JSON.parse(line) as { level?: number }).level === errorLevel) {
+          errors.push(line.trim());
+        }
+        logStream.write(line);
+      },
+    },
+    errorsSince: (count) => errors.slice(count),
+    errorCount: () => errors.length,
+  };
+}
 
 // Publishes the user's unpublished changes after a change they send, as they would, so tests of
 // published drafts need not; users who make no drafts are refused, which changes nothing. A change
@@ -390,8 +413,10 @@ export async function publishingAfter(
   headers: { cookie: string; origin: string },
   method: Method,
   url: string,
+  logged: Pick<ReturnType<typeof keepingErrors>, "errorsSince" | "errorCount">,
 ): Promise<void> {
   if (method === "GET" || url.startsWith("/api/unpublished")) return;
+  const errorsBefore = logged.errorCount();
   // The changes are listed only once some rejection has given one back.
   const givenBack =
     (await connection.$count(
@@ -416,7 +441,10 @@ export async function publishingAfter(
   }
   if (published.statusCode >= firstServerError) {
     throw new Error(
-      `Publishing after ${method} ${url} failed: ${published.body}`,
+      [
+        `Publishing after ${method} ${url} failed: ${published.body}`,
+        ...logged.errorsSince(errorsBefore),
+      ].join("\n"),
     );
   }
 }
@@ -454,12 +482,13 @@ export async function startTestApp({
   ]);
   const auth: Auth = createAuth(connection, { publicUrl, secret });
   const data = createDataAccess(connection, { discussionPage });
+  const logged = keepingErrors(logStream);
   const app = await buildApp({
     data,
     database: connection,
     auth: { publicUrl, secret },
     tls: certificate,
-    logStream,
+    logStream: logged.logStream,
     // Many sign-ins from one address; sign-in limits are tested elsewhere.
     limits: { ...productionLimits, requestsPerMinute: 10_000 },
   });
@@ -522,7 +551,7 @@ export async function startTestApp({
         ...(payload === undefined ? {} : { payload }),
       });
       if (options?.publish ?? publishEachChange) {
-        await publishingAfter(app, connection, headers, method, url);
+        await publishingAfter(app, connection, headers, method, url, logged);
       }
       return response;
     },
