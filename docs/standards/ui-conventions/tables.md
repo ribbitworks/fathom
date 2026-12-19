@@ -57,7 +57,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **Details already open:** A click on the same name leaves them open. Esc and × close them.
   - **Keyboard:** Cmd+Enter or Ctrl+Enter in the Name cell opens the details. Moving to a cell with the arrows opens nothing, and Enter and F2 edit. Enter on a note opens its panel with focus in it: in the Editor, or on the title of a note opened to read.
   - **Touch:** A tap does at once what one click does. Two edit, except in a name, which is changed in its details.
-  - **Drawn by:** `useCellClicks` in `apps/web/src/grid-clicks.ts`, with the cell first pressed kept by `followPresses` in `apps/web/src/cell-press.ts` and a note left through `useNoteLeaving` in `apps/web/src/note-leaving.ts`.
+  - **Drawn by:** `useCellClicks` in `apps/web/src/grid-clicks.ts`, with focus put in a note's panel by `focusNoteSoon` in `apps/web/src/note-editor.tsx`, with the cell first pressed kept by `followPresses` in `apps/web/src/cell-press.ts` and a note left through `useNoteLeaving` in `apps/web/src/note-leaving.ts`.
   - **Example:** On Features, click a name once, then another twice.
 - **A row's controls:** A row's ⋯, at its end, opens its menu, as a right-click on the row does.
   - **Always shown:** The ⋯ shows on every row that has a menu, pointed at or not.

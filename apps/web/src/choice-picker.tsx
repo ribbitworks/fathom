@@ -193,6 +193,8 @@ export function ChoicePicker({
   const shownRefused = refusedLabel !== undefined && search === refusedLabel;
   useTypedBeforeFocus(typed, search, setSearch);
   const [picked, setPicked] = useState(initial);
+  // The choice just ticked or unticked, kept in view as the list shows every choice again.
+  const [lastToggled, setLastToggled] = useState<string>();
   const wanted = searchWords(search);
   const noneShown = none !== undefined && !multiple && wanted.length === 0;
   const matching = matchingOptions(options, search, (option) => option);
@@ -260,15 +262,12 @@ export function ChoicePicker({
     setLastToggled(value);
   };
 
-  // The choice just ticked or unticked, kept in view as the list shows every choice again.
-  const [lastToggled, setLastToggled] = useState<string>();
   const listed = shown.filter(({ value }) => value !== addingValue);
   const lastToggledAt = listed.findIndex(({ value }) => value === lastToggled);
   useEffect(() => {
-    if (lastToggledAt === -1) return;
-    list
-      ?.querySelectorAll("[data-combobox-option]")
-      [lastToggledAt]?.scrollIntoView({ block: "nearest" });
+    if (lastToggledAt === -1 || list === null) return;
+    const options = [...list.querySelectorAll("[data-combobox-option]")];
+    options.at(lastToggledAt)?.scrollIntoView({ block: "nearest" });
   }, [list, lastToggledAt]);
 
   // Keys typed fast may finish before the list is drawn and highlighted; they take what will be.

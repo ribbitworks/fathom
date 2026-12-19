@@ -7,6 +7,7 @@ import { notePlainText, noteProblem } from "@fathom/shared";
 import { Button, Group, Stack, Text } from "@mantine/core";
 import { useEffect, useEffectEvent, useState } from "react";
 import { noteQuestion, useDiscardQuestion } from "./discard-question.tsx";
+import { focusSoon } from "./focus.ts";
 import { NoteView } from "./note-view.tsx";
 import { noteWriting, useNoteWriter } from "./note-writer.tsx";
 import { SidePanelFrame, useNarrow } from "./side-panel.tsx";
@@ -71,7 +72,7 @@ function NoteEditorPanel({
   return (
     <SidePanelFrame
       id={`${id}-panel`}
-      titleId={`${id}-title`}
+      titleId={noteTitleId(id)}
       title={title}
       narrow={narrow}
       // Closing a note being changed asks first; Esc, pressed easily by mistake, does nothing.
@@ -121,6 +122,15 @@ function NoteEditorPanel({
     </SidePanelFrame>
   );
 }
+
+// The title of a note's panel that may be changed, named after its editor.
+export const noteTitleId = (id: string) => `${id}-title`;
+
+// Puts focus in a note's panel once drawn: in its editor, or, where the note opens as it reads with
+// its editor hidden, on its title. A note only shown is titled by the editor's own ID.
+export const focusNoteSoon = (id: string) => {
+  focusSoon(id, noteTitleId(id));
+};
 
 // A note in the side panel beside the page: edited by those who may change it, and otherwise shown,
 // closed by its close button or Esc.
