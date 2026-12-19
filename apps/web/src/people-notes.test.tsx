@@ -153,6 +153,25 @@ describe("a Note column", () => {
     expect(bodyOf(fetch, "PATCH", "/api/people/p2")).toEqual([]);
   });
 
+  it("puts focus in a filled note's panel when Enter opens it to read", async () => {
+    // Given a person whose note is filled
+    await openPeople();
+
+    // When their note's cell is opened with Enter
+    act(() => {
+      cell("p1").focus();
+    });
+    await userEvent.keyboard("{Enter}");
+
+    // Then focus is on the note's title in its panel
+    const opened = await panel();
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        within(opened).getByRole("heading", { name: /^Background/ }),
+      );
+    });
+  });
+
   it("keeps keys and pasting in the panel from reaching the table", async () => {
     const fetch = await openPeople({ "PATCH /api/people/p1": saved });
     fireEvent.click(cell("p1"));

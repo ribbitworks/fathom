@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for picking choices: checks, Enter and Tab, descriptions, the word for none, the list's
-// width, and the New option.
+// Tests for picking choices: checks, Enter and Tab, the arrows from the value held, a ticked choice
+// kept in view, descriptions, the word for none, the list's width, and the New option.
 
 import { MantineProvider } from "@mantine/core";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ChoicePicker, fitList } from "./choice-picker.tsx";
 import { testTheme } from "./test-support.tsx";
 
@@ -242,7 +242,7 @@ describe("choosing none", () => {
 
   it("goes with Down to the first choice after none", async () => {
     const onDone = vi.fn();
-    renderOptional(onDone, false, ["n"]);
+    renderOptional(onDone, false, []);
 
     await userEvent.click(screen.getByLabelText("Site"));
     await userEvent.keyboard("{ArrowDown}");
@@ -254,6 +254,54 @@ describe("choosing none", () => {
     ).toBe(true);
     await userEvent.keyboard("{Enter}");
     expect(onDone).toHaveBeenCalledExactlyOnceWith(["a"], "enter");
+  });
+});
+
+describe("moving from the value held", () => {
+  it.each([
+    ["Down", "a", "{ArrowDown}", "n"],
+    ["Up", "n", "{ArrowUp}", "a"],
+  ])(
+    "goes with %s to the choice next to the value held",
+    async (_, held, keys, next) => {
+      // Given a value holding one choice
+      const onDone = vi.fn();
+      renderOptional(onDone, false, [held]);
+
+      // When the arrow is pressed, then Enter
+      await userEvent.click(screen.getByLabelText("Site"));
+      await userEvent.keyboard(`${keys}{Enter}`);
+
+      // Then the choice next to it is picked
+      expect(onDone).toHaveBeenCalledExactlyOnceWith([next], "enter");
+    },
+  );
+});
+
+describe("ticking a choice found by typing", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("keeps the choice in view as the list shows every choice again", async () => {
+    // Given a value that takes several choices
+    renderPicker(true);
+    const scrolled: Element[] = [];
+    vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(function (
+      this: Element,
+    ) {
+      scrolled.push(this);
+    });
+
+    // When a choice is found by typing and ticked with Enter
+    await userEvent.click(screen.getByLabelText("Teams"));
+    await userEvent.keyboard("alp");
+    scrolled.length = 0;
+    await userEvent.keyboard("{Enter}");
+
+    // Then every choice is listed again, with the one ticked brought into view
+    expect(screen.getAllByRole("option")).toHaveLength(2);
+    expect(scrolled.at(-1)).toBe(screen.getByRole("option", { name: "Alpha" }));
   });
 });
 

@@ -156,7 +156,7 @@ function CalendarInput({
             : problem
       }
       onChange={(event) => {
-        const next = typeIn(event.currentTarget, calendar.typed);
+        const next = typeIn(event.currentTarget, calendar.typed, text);
         setText(next);
         onChange(calendar.isWhole(next) ? next : undefined, next !== "");
       }}

@@ -16,6 +16,7 @@ import { composingWord } from "./composing.ts";
 import { focusOnOpening } from "./details-focus.ts";
 import { caretToEnd } from "./editor-focus.ts";
 import { focusSoon, wholeInView } from "./focus.ts";
+import { focusNoteSoon } from "./note-editor.tsx";
 import { focusRecordCell } from "./grid-row.tsx";
 import { isPending } from "./grid-drafts.ts";
 import { emptyValue, kindOf, readOnlyInCell } from "./grid-columns.tsx";
@@ -219,7 +220,9 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
     // The editor takes focus without scrolling, so its cell is brought wholly into view here.
     wholeInView(document.getElementById(cellId(cell.row, cell.column)));
     if (clicks !== "one") {
-      focusSoon(`${cellId(cell.row, cell.column)}-editor`);
+      const editorId = `${cellId(cell.row, cell.column)}-editor`;
+      if (opensPanel === true) focusNoteSoon(editorId);
+      else focusSoon(editorId);
     }
   };
 
@@ -653,7 +656,8 @@ function TypedInput({
       autoComplete="off"
       onChange={(event) => {
         const box = event.currentTarget;
-        const next = asTyped === undefined ? box.value : typeIn(box, asTyped);
+        const next =
+          asTyped === undefined ? box.value : typeIn(box, asTyped, value);
         setValue(next);
         onTyped(next);
       }}
