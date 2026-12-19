@@ -693,21 +693,87 @@ describe("each person's feature teams on People", () => {
     ]);
   });
 
-  it("names a team by its live name, leaving out a draft's new name", async () => {
-    // Given someone on a live team, with a draft renaming it
+  it("names a team as its waiting draft renames it, with the rename beside", async () => {
+    // Given someone on a live team, with a submitted draft renaming it
     const member = await person();
     const name = unique("Fictional Live Team");
+    const renamed = unique("Fictional Renamed");
     const id = await liveTeam({ name });
     await onTeamFrom(id, [member]);
-    await changed(id, { name: unique("Fictional Renamed") });
+    await changed(id, { name: renamed });
+
+    // When its maker and another reader read People
+    for (const who of [editor, planner]) {
+      // Then the team is named as renamed, with the rename and the live name beside
+      const teams = await teamsOf(member, who);
+      expect(teams).toHaveLength(1);
+      expect(teams?.[0]).toMatchObject({
+        id,
+        name: renamed,
+        colour: null,
+        draft: {
+          action: "changed",
+          changed: ["name"],
+          live: { name },
+          state: "waiting",
+        },
+      });
+    }
+    await ok(await discard(id));
+  });
+
+  it("tells only the rename of a draft that changes the lead too", async () => {
+    // Given a team renamed and given a new lead in one draft
+    const member = await person();
+    const newLead = await person();
+    const name = unique("Fictional Led Team");
+    const id = await liveTeam({ name });
+    await onTeamFrom(id, [member]);
+    await changed(id, {
+      name: unique("Fictional Relabelled"),
+      leadId: newLead,
+    });
 
     // When People is read
-    const everyone = await peopleSeen(editor);
+    const [team] = (await teamsOf(member)) ?? [];
 
-    // Then the team shows by its live name
-    expect(everyone.find((one) => one.id === member)?.featureTeams).toEqual([
-      { id, name, colour: null },
-    ]);
+    // Then its draft names the rename alone, and nothing of the lead
+    expect(team?.draft?.changed).toEqual(["name"]);
+    expect(team?.draft?.live).toEqual({ name });
+    expect(JSON.stringify(team)).not.toContain(newLead);
+    await ok(await discard(id));
+  });
+
+  it("tells nothing of a draft that changes only the lead", async () => {
+    const member = await person();
+    const name = unique("Fictional Steady Team");
+    const id = await liveTeam({ name });
+    await onTeamFrom(id, [member]);
+    await changed(id, { leadId: await person() });
+
+    expect(await teamsOf(member)).toEqual([{ id, name, colour: null }]);
+    await ok(await discard(id));
+  });
+
+  it("keeps a rename not yet submitted from everyone but its maker", async () => {
+    // Given a rename its maker hasn't submitted
+    const member = await person();
+    const name = unique("Fictional Quiet Team");
+    const renamed = unique("Fictional Private Name");
+    const id = await liveTeam({ name });
+    await onTeamFrom(id, [member]);
+    expect(
+      (await change(id, { name: renamed }, editor, { publish: false }))
+        .statusCode,
+    ).toBe(200);
+
+    // When its maker and another reader read People
+    const mine = await teamsOf(member, editor);
+    const theirs = await teamsOf(member, planner);
+
+    // Then only its maker sees it
+    expect(mine?.[0]?.name).toBe(renamed);
+    expect(theirs).toEqual([{ id, name, colour: null }]);
     await ok(await discard(id));
   });
 

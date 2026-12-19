@@ -552,6 +552,38 @@ describe("drafts", () => {
     await userEvent.keyboard("{ContextMenu}");
     expect(await screen.findByRole("menu")).toBeDefined();
   });
+  it("marks a feature team its draft renames, and names it live under Live only", async () => {
+    await openPeople({
+      "GET /api/people": () =>
+        Response.json({
+          people: [
+            {
+              ...avery,
+              featureTeams: [
+                {
+                  id: "t1",
+                  name: "Search and discovery",
+                  colour: null,
+                  draft: draftOf({
+                    action: "changed",
+                    changed: ["name"],
+                    live: { name: "Search" },
+                  }),
+                },
+              ],
+            },
+            { ...blake, featureTeams: [] },
+          ],
+          fields: [site, role],
+          order,
+        }),
+    });
+    expect(cell("p1", "featureTeams").textContent).toContain(
+      "Search and discovery, Draft: changed from “Search”",
+    );
+    await chooseInDraftMenu("Live only");
+    expect(cell("p1", "featureTeams").textContent).toMatch(/^Search,/);
+  });
 });
 
 describe("unpublished and held changes", () => {

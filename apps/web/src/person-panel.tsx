@@ -72,6 +72,7 @@ import {
   markedFor,
   marksColumn,
   choiceRenamings,
+  teamRenamings,
   heldBack,
   isPendingId,
   markingDraft,
@@ -206,8 +207,12 @@ export function PersonPanel({
   const navigate = useNavigate();
   const showHire = useShowPerson();
   const renamings = useMemo(
-    () => choiceRenamings(lists.data ?? []),
-    [lists.data],
+    () =>
+      new Map([
+        ...choiceRenamings(lists.data ?? []),
+        ...teamRenamings(query.data?.people ?? []),
+      ]),
+    [lists.data, query.data?.people],
   );
   const teamColourOf = useTeamColours(read);
   const { closeStale, editingOf } = usePersonEditing(notes);

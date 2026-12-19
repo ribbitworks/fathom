@@ -12,6 +12,7 @@ import {
 import { durationUnitSchema } from "./durations.ts";
 import { tierSchema } from "./access.ts";
 import { daySchema, monthSchema } from "./days.ts";
+import { featureTeamDraftSchema } from "./feature-teams.ts";
 import { timelineChangeSchema } from "./timeline.ts";
 import { columnTableSchema } from "./column-tables.ts";
 import { draftActionSchema, draftShape, sharedDraftOf } from "./drafts.ts";
@@ -207,11 +208,13 @@ export const rowKindSchema = z.enum(["person", "planned-hire"]);
 
 export type RowKind = z.infer<typeof rowKindSchema>;
 
-// A feature team a person or planned hire is on, as People names it.
+// A feature team a person or planned hire is on, as People names it: as its draft renames it, with
+// the draft beside, which tells only the rename, as the team's own draft tells the reader of it.
 export const personFeatureTeamSchema = z.object({
   id: z.string(),
   name: z.string(),
   colour: paletteColourSchema.nullable(),
+  draft: featureTeamDraftSchema.optional(),
 });
 
 export type PersonFeatureTeam = z.infer<typeof personFeatureTeamSchema>;

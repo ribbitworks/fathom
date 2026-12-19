@@ -83,6 +83,21 @@ export const peopleAsShown = (
   show: Show,
 ): Person[] => recordsAsShown(show, people, livePeople);
 
+// A person's feature teams under their live names, without the drafts renaming them.
+const withLiveTeamNames = (person: Person): Person =>
+  person.featureTeams?.some(({ draft }) => draft !== undefined) === true
+    ? {
+        ...person,
+        featureTeams: person.featureTeams.map(
+          ({ id, name, colour, draft }) => ({
+            id,
+            name: draft?.live.name ?? name,
+            colour,
+          }),
+        ),
+      }
+    : person;
+
 function makeLivePeople(people: readonly Person[]): Person[] {
   const drafted = new Map(people.map((person) => [person.id, person.draft]));
   const named = managersNamed(people);
@@ -159,7 +174,8 @@ function makeLivePeople(people: readonly Person[]): Person[] {
           comingValuesFrom: from,
         };
   };
-  const live = liveRecordsOf(people, detailKeys).map((shown): Person => {
+  const live = liveRecordsOf(people, detailKeys).map((row): Person => {
+    const shown = withLiveTeamNames(row);
     const draft = drafted.get(shown.id);
     if (draft?.action !== "changed") return shown;
     const person = withLiveComingValues(withLiveComing(shown, draft), draft);
