@@ -170,10 +170,10 @@ export function loadAuthConfig(
     );
   }
   const address = new URL(settings.FATHOM_PUBLIC_URL);
-  // Fathom is served only at its address's root, so a path, query or fragment would be dropped.
+  // Fathom is served only at its address's root, so a path, query, fragment or user name would be dropped.
   if (`${address.origin}/` !== address.href) {
     throw new Error(
-      "Invalid server configuration: FATHOM_PUBLIC_URL can't have anything after its name and port, such as a path",
+      "Invalid server configuration: FATHOM_PUBLIC_URL must hold only https://, a name and a port",
     );
   }
   return { publicUrl: address.origin, secret };

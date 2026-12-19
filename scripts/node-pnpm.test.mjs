@@ -5,9 +5,15 @@
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -15,19 +21,35 @@ const lib = fileURLToPath(new URL("lib.sh", import.meta.url));
 const wanted = "10.0.0";
 const folders = [];
 
-// A folder of programs, each printing the version given.
-function programs(versions) {
-  const folder = mkdtempSync(join(tmpdir(), "fathom-node-pnpm-"));
-  folders.push(folder);
-  for (const [name, version] of Object.entries(versions)) {
-    const program = join(folder, name);
-    writeFileSync(program, `#!/bin/sh\necho ${version}\n`);
-    chmodSync(program, 0o755);
-  }
-  return folder;
+function folder() {
+  const made = mkdtempSync(join(tmpdir(), "fathom-node-pnpm-"));
+  folders.push(made);
+  return made;
 }
 
-// Whether lib.sh finds pnpm of the wanted version beside the first node on the path.
+function program(path, output) {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, `#!/bin/sh\necho ${output}\n`);
+  chmodSync(path, 0o755);
+}
+
+// A Node.js whose npm installs global packages under a prefix apart from its own folder, as a
+// custom npm prefix does, with pnpm there when a version is given.
+function nodeWith(pnpm) {
+  const own = folder();
+  const prefix = folder();
+  program(join(own, "node"), "v24.0.0");
+  program(join(own, "npm"), prefix);
+  if (pnpm) program(join(prefix, "bin", "pnpm"), pnpm);
+  return own;
+}
+
+function pnpmAlone() {
+  const own = folder();
+  program(join(own, "pnpm"), wanted);
+  return own;
+}
+
 function hasPnpm(...path) {
   const result = spawnSync(
     "bash",
@@ -41,21 +63,24 @@ function hasPnpm(...path) {
 }
 
 afterEach(() => {
-  for (const folder of folders.splice(0))
-    rmSync(folder, { recursive: true, force: true });
+  for (const made of folders.splice(0))
+    rmSync(made, { recursive: true, force: true });
 });
 
 describe("the Node.js on the path's own pnpm", () => {
-  it("is found beside that Node.js", () => {
-    assert.equal(hasPnpm(programs({ node: "v24.0.0", pnpm: wanted })), true);
+  it("is found where its npm installs global packages", () => {
+    assert.equal(hasPnpm(nodeWith(wanted)), true);
   });
 
   it("is missing when only another Node.js's pnpm is on the path", () => {
-    const other = programs({ pnpm: wanted });
-    assert.equal(hasPnpm(programs({ node: "v24.0.0" }), other), false);
+    assert.equal(hasPnpm(nodeWith(), pnpmAlone()), false);
   });
 
   it("is missing when it is another version", () => {
-    assert.equal(hasPnpm(programs({ node: "v24.0.0", pnpm: "9.0.0" })), false);
+    assert.equal(hasPnpm(nodeWith("9.0.0")), false);
+  });
+
+  it("is missing when no Node.js is on the path", () => {
+    assert.equal(hasPnpm(pnpmAlone()), false);
   });
 });
