@@ -19,29 +19,28 @@ export function useNoteLeaving<Rec extends GridRecord, Change, Request>(
   >,
 ) {
   const question = useDiscardQuestion();
-  // Leaving the page or its tab asks about a note being changed too.
   const noteChanged = useSyncExternalStore(
     state.noteChanged.subscribe,
     state.noteChanged.get,
   );
+  const discardNote = () => {
+    state.setProblem(undefined);
+    state.closeEditing();
+  };
   useUnsavedWork({
     question: noteChanged ? noteQuestion : undefined,
-    discard: () => {
-      state.setProblem(undefined);
-      state.closeEditing();
-    },
+    discard: discardNote,
   });
   // Goes on to show something of a record, leaving any other record's note.
   const leavingNote = useSteady((recordId: string, go: () => void) => {
-    const { panelOpen, noteChanged, setProblem, closeEditing } = state;
+    const { panelOpen, noteChanged } = state;
     if (panelOpen === undefined || panelOpen.row.record?.id === recordId) {
       go();
       return;
     }
     const askAgain = askedAgain();
     question.ask(noteChanged.get() ? noteQuestion : undefined, () => {
-      setProblem(undefined);
-      closeEditing();
+      discardNote();
       askAgain();
       go();
     });

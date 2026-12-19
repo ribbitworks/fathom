@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// What on the page holds work not yet saved, such as a note being written or a half-filled new row,
-// so that leaving for another page or tab asks first, and closing the browser warns.
+// The work not yet saved that leaving for another page or tab asks about first, such as a note being
+// written or a half-filled new row.
 
 import { useBlocker } from "@tanstack/react-router";
 import {
@@ -41,17 +41,16 @@ export const placeOf = ({
   pathname: string;
   search: object;
 }) => {
-  const { tab } = search as { tab?: unknown };
+  const tab = "tab" in search ? search.tab : undefined;
   return `${pathname} ${typeof tab === "string" ? tab : ""}`;
 };
 
-// The question about the first work held, or none.
 const firstHeld = (work: Register["work"]) =>
   [...work].find(({ current }) => current.question !== undefined)?.current
     .question;
 
-// Asks about the work held before the page or its tab is left, Discard giving all of it up. The
-// router is asked to wait only while something is held, as waiting slows every change of address.
+// The router is asked to wait only while something is held, as waiting slows every change of
+// address.
 export function UnsavedWorkProvider({ children }: { children: ReactNode }) {
   const [held, setHeld] = useState(false);
   const [register] = useState<Register>(() => {
@@ -64,28 +63,40 @@ export function UnsavedWorkProvider({ children }: { children: ReactNode }) {
     };
   });
   const question = useDiscardQuestion();
+  const waiting = useRef<() => void>(undefined);
   useBlocker({
     disabled: !held,
-    shouldBlockFn: ({ current, next }) => {
-      const asked = firstHeld(register.work);
-      if (placeOf(current) === placeOf(next) || asked === undefined)
-        return false;
+    shouldBlockFn: async ({ current, next }) => {
+      if (placeOf(current) === placeOf(next)) return false;
       const origin = focusOrigin();
+      // A page that asked itself before leaving, as Projects' tabs do, has given its work up just
+      // now, which the register hears once React has drawn it.
+      await new Promise((drawn) => setTimeout(drawn));
+      const asked = firstHeld(register.work);
+      if (asked === undefined) return false;
+      // A second leaving, such as Back pressed again, takes the place of the one still asked about.
+      waiting.current?.();
       return new Promise<boolean>((resolve) => {
+        const stay = () => {
+          resolve(true);
+        };
+        waiting.current = stay;
         question.ask(
           asked,
           () => {
-            for (const { current: work } of register.work) work.discard();
+            for (const { current: work } of register.work) {
+              if (work.question !== undefined) work.discard();
+            }
             resolve(false);
           },
           () => {
             focusFoundSoon(origin, tableCellOrHeading);
-            resolve(true);
+            stay();
           },
         );
       });
     },
-    enableBeforeUnload: held,
+    enableBeforeUnload: false,
   });
   return (
     <UnsavedWorkContext value={register}>
@@ -101,8 +112,10 @@ export function useUnsavedWork(work: UnsavedWork) {
   const latest = useRef(work);
   useEffect(() => {
     latest.current = work;
-    register.changed();
   });
+  useEffect(() => {
+    register.changed();
+  }, [register, work.question]);
   useEffect(() => {
     register.work.add(latest);
     register.changed();

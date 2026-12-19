@@ -270,7 +270,6 @@ export function useNoteEditing(detailsTitleId: string) {
     leave(beside?.address);
     forget();
   };
-  // Leaving the page or its tab asks about a note being changed.
   useUnsavedWork({
     question: beside !== undefined && changing ? noteQuestion : undefined,
     discard,

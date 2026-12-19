@@ -11,6 +11,7 @@ import {
   createRouter,
   Outlet,
   RouterProvider,
+  useRouter,
 } from "@tanstack/react-router";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
@@ -25,9 +26,22 @@ import {
 
 const question = { title: "Discard the new gadget?", keep: "Keep adding" };
 
-// A page holding a gadget being added once Type is pressed.
-function GadgetPage({ discard }: { discard: () => void }) {
+// Work never holding anything, beside the gadget.
+function EmptyWork({ discard }: { discard: () => void }) {
+  useUnsavedWork({ question: undefined, discard });
+  return null;
+}
+
+// A page holding a gadget being added once Type is pressed, which it can give up itself as it leaves.
+function GadgetPage({
+  discard,
+  discardEmpty,
+}: {
+  discard: () => void;
+  discardEmpty: () => void;
+}) {
   const [typed, setTyped] = useState(false);
+  const router = useRouter();
   useUnsavedWork({
     question: typed ? question : undefined,
     discard: () => {
@@ -37,6 +51,7 @@ function GadgetPage({ discard }: { discard: () => void }) {
   });
   return (
     <>
+      <EmptyWork discard={discardEmpty} />
       <button
         type="button"
         onClick={() => {
@@ -45,12 +60,22 @@ function GadgetPage({ discard }: { discard: () => void }) {
       >
         Type
       </button>
+      <button
+        type="button"
+        onClick={() => {
+          setTyped(false);
+          router.history.push("/other");
+        }}
+      >
+        Give up and leave
+      </button>
     </>
   );
 }
 
 function renderGadgetPage() {
   const discard = vi.fn();
+  const discardEmpty = vi.fn();
   const root = createRootRoute({
     component: () => (
       <MantineProvider theme={testTheme}>
@@ -65,7 +90,9 @@ function renderGadgetPage() {
     path: "/gadgets",
     validateSearch: (search: Record<string, unknown>) =>
       search as { tab?: string; open?: string },
-    component: () => <GadgetPage discard={discard} />,
+    component: () => (
+      <GadgetPage discard={discard} discardEmpty={discardEmpty} />
+    ),
   });
   const other = createRoute({
     getParentRoute: () => root,
@@ -83,7 +110,7 @@ function renderGadgetPage() {
       router.history.push(to);
     });
   };
-  return { router, discard, go };
+  return { router, discard, discardEmpty, go };
 }
 
 const asked = () =>
@@ -108,8 +135,8 @@ describe("the register of unsaved work", () => {
     expect(discard).not.toHaveBeenCalled();
   });
 
-  it("discards what is held and goes on with Discard", async () => {
-    const { discard, go } = renderGadgetPage();
+  it("discards what is held, and only that, and goes on with Discard", async () => {
+    const { discard, discardEmpty, go } = renderGadgetPage();
     await userEvent.click(await screen.findByRole("button", { name: "Type" }));
     go("/other");
     await userEvent.click(
@@ -117,6 +144,34 @@ describe("the register of unsaved work", () => {
     );
     expect(await screen.findByRole("heading", { name: "Other" })).toBeDefined();
     expect(discard).toHaveBeenCalledOnce();
+    expect(discardEmpty).not.toHaveBeenCalled();
+  });
+
+  it("does not ask about work the page gave up as it left", async () => {
+    renderGadgetPage();
+    await userEvent.click(await screen.findByRole("button", { name: "Type" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Give up and leave" }),
+    );
+    expect(await screen.findByRole("heading", { name: "Other" })).toBeDefined();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("asks once about a second leaving, which takes the place of the first", async () => {
+    const { router, go } = renderGadgetPage();
+    await userEvent.click(await screen.findByRole("button", { name: "Type" }));
+    go("/other");
+    await asked();
+    go("/gadgets?tab=old");
+    await waitFor(() => {
+      expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    });
+    await userEvent.click(
+      within(await asked()).getByRole("button", { name: "Discard" }),
+    );
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ tab: "old" });
+    });
   });
 
   it("asks before another tab, but not before details shown in place", async () => {

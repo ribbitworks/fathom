@@ -134,15 +134,11 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
   };
   const saving = { ...withLayout, ...gridSaving(withLayout) };
   const withSaving = { ...saving, ...useFilePasting(saving) };
-  // A new row with something in it is asked about before the page or its tab is left.
   useUnsavedWork({
     question: state.newRows.some(saving.clearable)
       ? newRecordQuestion(given.table.one)
       : undefined,
-    discard: () => {
-      state.setNewRows([{ key: state.nextKey, values: {} }]);
-      state.setNextKey(state.nextKey + 1);
-    },
+    discard: saving.discardNewRows,
   });
   const withMenus = {
     ...withSaving,

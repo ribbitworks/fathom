@@ -274,6 +274,10 @@ Proved by automated tests in `apps/server/src/accounts-administering.test.ts` an
 **Preconditions:** ACCT-07 run, with its "Edit Fathom Administrator" dialog still open and unsaved. The first browser signed in with this account.
 
 - [ ] `5029` Select **Cancel**.
+  - **Expected:** A question asks "Discard changes to the account?", with **Keep editing** and **Discard**.
+  - **Notes:**
+
+- [ ] `831F` Select **Discard**.
   - **Expected:** The dialog closes, and nothing is saved.
   - **Notes:**
 

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI tests of leaving unsaved work: a note being written or a new row half filled in, for another
-// page or tab, and a role's dialog with a name typed, each asked about first. Each discards what it
-// typed.
+// page or tab, and a new role's or account's dialog with a name typed, each asked about first. Each
+// discards what it typed.
 
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
@@ -44,18 +44,24 @@ test("asks about a note being written before another page, keeping it with Keep 
   await expect(page).toHaveURL(/\/features/u);
   await expect(writing).toContainText("Fictional words");
 
-  // And Discard goes on to Projects
+  // And Discard goes on to Projects, and stays there
   await sidebarLink(page, "Projects").click();
   await question.getByRole("button", { name: "Discard" }).click();
+  await expect(page.getByRole("grid", { name: "Projects" })).toBeVisible();
   await expect(page).toHaveURL(/\/projects/u);
 });
 
-for (const [way, leave] of [
+for (const [way, leave, shown] of [
   [
     "another tab",
     (page: Page) => page.getByRole("tab", { name: "Customers" }).click(),
+    "Customers",
   ],
-  ["another page", (page: Page) => sidebarLink(page, "Features").click()],
+  [
+    "another page",
+    (page: Page) => sidebarLink(page, "Features").click(),
+    "Features",
+  ],
 ] as const) {
   test(`asks about a half-filled new row before ${way}`, async ({ page }) => {
     // Given a milestone's name typed in Milestones' empty row
@@ -80,40 +86,46 @@ for (const [way, leave] of [
     // And Discard goes on without it
     await leave(page);
     await question.getByRole("button", { name: "Discard" }).click();
+    await expect(page.getByRole("grid", { name: shown })).toBeVisible();
     await expect(page).not.toHaveURL(/tab=milestones/u);
   });
 }
 
-test.describe("a role being added", () => {
-  test.use({ storageState: signedInAs("fathomAdministrator") });
+for (const [thing, path] of [
+  ["role", "/roles"],
+  ["account", "/accounts"],
+] as const) {
+  test.describe(`a new ${thing}`, () => {
+    test.use({ storageState: signedInAs("fathomAdministrator") });
 
-  test("asks before Esc leaves it, keeping it with Keep adding", async ({
-    page,
-  }) => {
-    // Given a name typed in a new role
-    await page.goto("/roles");
-    await page.getByRole("button", { name: "New role" }).click();
-    const dialog = page.getByRole("dialog", { name: "New role", exact: true });
-    await dialog
-      .getByRole("textbox", { name: "Name" })
-      .fill("Fictional Planners");
+    test("asks before Esc leaves it, keeping it with Keep adding", async ({
+      page,
+    }) => {
+      // Given a name typed in the new record's dialog
+      await page.goto(path);
+      await page.getByRole("button", { name: `New ${thing}` }).click();
+      const dialog = page.getByRole("dialog", {
+        name: `New ${thing}`,
+        exact: true,
+      });
+      const name = dialog.getByRole("textbox", { name: "Name" });
+      await name.fill("Fictional Planners");
 
-    // When Esc is pressed
-    await page.keyboard.press("Escape");
+      // When Esc is pressed
+      await page.keyboard.press("Escape");
 
-    // Then the new role is asked about, and Keep adding keeps it
-    const question = page.getByRole("dialog", {
-      name: "Discard the new role?",
+      // Then it is asked about, and Keep adding keeps it
+      const question = page.getByRole("dialog", {
+        name: `Discard the new ${thing}?`,
+      });
+      await question.getByRole("button", { name: "Keep adding" }).click();
+      await expect(question).toBeHidden();
+      await expect(name).toHaveValue("Fictional Planners");
+
+      // And Discard closes it
+      await page.keyboard.press("Escape");
+      await question.getByRole("button", { name: "Discard" }).click();
+      await expect(dialog).toBeHidden();
     });
-    await question.getByRole("button", { name: "Keep adding" }).click();
-    await expect(question).toBeHidden();
-    await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveValue(
-      "Fictional Planners",
-    );
-
-    // And Discard closes it
-    await page.keyboard.press("Escape");
-    await question.getByRole("button", { name: "Discard" }).click();
-    await expect(dialog).toBeHidden();
   });
-});
+}
