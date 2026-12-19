@@ -113,6 +113,32 @@ describe("built-in lists and lists with meanings", () => {
     ).toBe(null);
   });
 
+  it("turns off Change class… for a list of a class the role can't see, saying why", async () => {
+    serverAnswers({
+      "GET /api/session": () =>
+        Response.json({
+          ...fictionalUser,
+          permissions: [
+            "configuration:edit",
+            "configuration:view",
+            "plan:view",
+            "people:view",
+            "data:classify",
+          ],
+        }),
+      "GET /api/lists": () => Response.json({ lists: [locations, skills] }),
+    });
+    renderApp("/lists/l2");
+    await screen.findByRole("heading", { name: "Skills", level: 2 });
+    const button = screen.getByRole("button", { name: "Change class…" });
+    expect(button).toHaveProperty("disabled", true);
+    expect(button.getAttribute("aria-describedby")).not.toBeNull();
+    expect(
+      document.getElementById(String(button.getAttribute("aria-describedby")))
+        ?.textContent,
+    ).toMatch(/Personal/u);
+  });
+
   it("changes an approved list's class at once, from its panel", async () => {
     let shown = skills;
     const fetch = serverAnswers({

@@ -66,6 +66,7 @@ export function ListPanel({
   onClose,
   onEditList,
   onMoveClass,
+  moveClassRefused,
   unchangeable,
 }: {
   list: List;
@@ -90,6 +91,8 @@ export function ListPanel({
   // Changes the list's class, for a role with Classify data, once the list is approved and while it
   // is not drafted to be removed.
   onMoveClass?: (() => void) | undefined;
+  // Why Change class… is turned off, for a class the role can't see.
+  moveClassRefused?: string | undefined;
 }) {
   const showLive = besideLive(show);
   // A list a draft removes cannot be changed until the draft is discarded.
@@ -333,6 +336,7 @@ export function ListPanel({
           draftActions={draftActions}
           onEditList={onEditList}
           onMoveClass={onMoveClass}
+          moveClassRefused={moveClassRefused}
         />
       }
       subtitle={
