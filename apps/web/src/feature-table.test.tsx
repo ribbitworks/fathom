@@ -727,6 +727,18 @@ describe("the Staffed column", () => {
     });
   });
 
+  it("names Yes as its live value where the drafts take its staffing away", () => {
+    expect(
+      staffed?.changedElsewhere?.(
+        feature({
+          staffed: false,
+          staffedLive: true,
+          staffedDrafts: [{ state: "waiting", unpublished: true }],
+        }),
+      )?.was,
+    ).toBe("Yes");
+  });
+
   it("is marked by no draft where it reads as live, as under Live only", () => {
     const [live] = livePlanRecords([
       feature({

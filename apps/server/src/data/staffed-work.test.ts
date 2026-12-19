@@ -93,6 +93,25 @@ describe("the work allocations staff", () => {
     expect(staffed.drafts.get("f2")).toEqual([{ state: "waiting" }]);
   });
 
+  it("is marked by no private change taking back another's draft, which leaves it live", () => {
+    const staffed = staffing(
+      [["a1", allocation("f1", 50)]],
+      [
+        [
+          "a1",
+          {
+            ...draft("changed"),
+            unpublished: true,
+            shared: draft("changed", { featureId: "f2" }),
+          },
+        ],
+      ],
+    );
+
+    expect([...staffed.drafted]).toEqual(["f1"]);
+    expect(staffed.drafts.size).toBe(0);
+  });
+
   it("marks work an allocation stops staffing", () => {
     const staffed = staffing(
       [["a1", allocation("f1", 50)]],
