@@ -12,7 +12,12 @@ import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
-import { changeOwnName, nameProblem } from "./accounts.ts";
+import {
+  changeOwnName,
+  footFailure,
+  nameProblem,
+  refuseNameIn,
+} from "./accounts.ts";
 import { DialogActions, AppDialog } from "./dialog-actions.tsx";
 import { notifySuccess } from "./notices.tsx";
 import { sessionQuery } from "./session.ts";
@@ -38,6 +43,7 @@ function NameForm({
   // The rest of Fathom, such as the top bar, then shows the new name.
   const changing = useMutation({
     mutationFn: changeOwnName,
+    onError: refuseNameIn(form.setError),
     onMutate: () => {
       onBusy(true);
     },
@@ -72,7 +78,7 @@ function NameForm({
           error={nameProblem(errors.name, "Name needed")}
         />
         <DialogActions
-          error={changing.error}
+          error={footFailure(changing.error)}
           pending={changing.isPending}
           label="Save"
           onCancel={onDone}

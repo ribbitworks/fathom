@@ -475,6 +475,18 @@ describe("creating accounts", () => {
     expect((await signIn("mixed.case@example.test")).statusCode).toBe(200);
   });
 
+  it("refuses a name another account has, ignoring letter case, as the seed's and the account command's accounts are made", async () => {
+    await newAccount();
+    await expect(
+      createAccount(auth, connection, {
+        name: `FICTIONAL PERSON ${String(nextAccount)}`,
+        email: "fictional.namesake@example.test",
+        password,
+        roleId: teamMember,
+      }),
+    ).rejects.toThrow("Another account has that name");
+  });
+
   it("refuses a second account with the same email address", async () => {
     const email = await newAccount();
     await expect(
@@ -577,7 +589,7 @@ describe("account command", () => {
   it("creates an account with a generated password, printed once, which must be changed", async () => {
     const { status, printed } = await run([
       "--name",
-      "Fictional Planner",
+      "Fictional Command Planner",
       "--email",
       "Command.Planner@example.test",
       "--role",

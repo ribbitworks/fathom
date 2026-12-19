@@ -126,7 +126,7 @@ describe("the Data classes table's rows", () => {
         {
           ...site,
           name: "Location",
-          draft: { ...renamed, live: { name: "Site" }, shared: {} },
+          draft: { ...renamed, live: { name: "Site" } },
         },
       ],
       lists: [

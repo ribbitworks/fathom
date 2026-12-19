@@ -18,8 +18,9 @@ import {
   type PasswordChangeRequest,
 } from "@fathom/shared";
 import { queryOptions } from "@tanstack/react-query";
+import type { ErrorOption } from "react-hook-form";
 import { z } from "zod";
-import { getJson, sendJson, sendJsonFor } from "./api.ts";
+import { getJson, refusalOf, sendJson, sendJsonFor } from "./api.ts";
 
 export const accountsQuery = queryOptions({
   queryKey: ["accounts"],
@@ -134,3 +135,27 @@ export function refusedChanges(
       account.active && !staysManageable(changed({ active: false }), roles),
   };
 }
+
+// Puts the server's refusal of a name under a dialog's Name field, with focus in it, rather than at
+// the dialog's foot, given the form's setError.
+export const refuseNameIn =
+  (
+    setError: (
+      name: "name",
+      error: ErrorOption,
+      options: { shouldFocus: boolean },
+    ) => void,
+  ) =>
+  (error: Error) => {
+    const refusal = refusalOf(error);
+    if (refusal?.field !== "name") return;
+    setError(
+      "name",
+      { type: "server", message: refusal.reason },
+      { shouldFocus: true },
+    );
+  };
+
+// A failure for a dialog's foot: any but a name's refusal, which shows under the field.
+export const footFailure = (error: Error | null): Error | null =>
+  error !== null && refusalOf(error)?.field === "name" ? null : error;

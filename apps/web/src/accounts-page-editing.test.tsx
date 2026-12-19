@@ -437,6 +437,37 @@ describe("creating an account", () => {
   });
 });
 
+describe("creating an account named as another", () => {
+  it("shows the server's refusal under Name, with focus in it", async () => {
+    serverAnswers({
+      "GET /api/session": manager,
+      "GET /api/roles": roleList,
+      "GET /api/accounts": accountList,
+      "POST /api/accounts": () =>
+        refusal(409, "Another account has that name", { field: "name" }),
+    });
+    renderApp("/accounts");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "New account" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    const name = within(dialog).getByLabelText("Name");
+    await userEvent.type(name, "Fictional Planner");
+    await userEvent.type(
+      within(dialog).getByLabelText("Email address"),
+      "twin@example.test",
+    );
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Create account" }),
+    );
+    await waitFor(() => {
+      expect(name.getAttribute("aria-invalid")).toBe("true");
+    });
+    expect(within(dialog).queryByRole("alert")).toBeNull();
+    expect(document.activeElement).toBe(name);
+  });
+});
+
 describe("changing an account", () => {
   it("shows the server's refusal of a name another account has under Name, with focus in it", async () => {
     serverAnswers({

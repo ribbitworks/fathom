@@ -2,7 +2,7 @@
 
 // UI tests of leaving unsaved work: a note being written or a new row half filled in, for another
 // page or tab, and a new role's or account's dialog with a name typed, each asked about first. Each
-// discards what it typed.
+// discards what it typed. An account's roles only ticked again in another order ask nothing.
 
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
@@ -129,3 +129,28 @@ for (const [thing, path] of [
     });
   });
 }
+
+test.describe("an account's roles ticked again in another order", () => {
+  test.use({ storageState: signedInAs("fathomAdministrator") });
+
+  test("asks nothing on Cancel", async ({ page }) => {
+    // Given the Feature Lead's Edit dialog, whose account holds Feature Lead and Engineering Manager
+    await page.goto("/accounts");
+    await nameCell(page, "Feature Lead").click();
+    await page.getByRole("button", { name: "Edit…" }).click();
+    const dialog = page.getByRole("dialog", { name: "Edit Feature Lead" });
+    const featureLead = dialog.getByRole("checkbox", {
+      name: /^Feature Lead/u,
+    });
+
+    // When Feature Lead is unticked, ticked again and chosen as the default, then Cancel chosen
+    await featureLead.uncheck();
+    await featureLead.check();
+    await dialog.getByRole("radio", { name: "Feature Lead" }).check();
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+
+    // Then the dialog closes without asking
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+});

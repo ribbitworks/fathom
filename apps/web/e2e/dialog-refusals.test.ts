@@ -83,3 +83,32 @@ test("puts focus in Names when a schedule's cycles are changed without them, sav
   await expect(dialog).toBeVisible();
   expect(changes).toEqual([]);
 });
+
+test.describe("an account named as another", () => {
+  test.use({ storageState: signedInAs("fathomAdministrator") });
+
+  test("puts the refusal under Name, with focus in it, creating no account", async ({
+    page,
+  }) => {
+    // Given the Administrator's New account dialog, with another account's name in another case
+    await page.goto("/accounts");
+    await page.getByRole("button", { name: "New account" }).click();
+    const dialog = page.getByRole("dialog", { name: "New account" });
+    const name = dialog.getByRole("textbox", { name: "Name" });
+    await name.fill("product manager");
+    await dialog
+      .getByRole("textbox", { name: "Email address" })
+      .fill("fictional.namesake@example.test");
+
+    // When the account is created
+    await dialog.getByRole("button", { name: "Create account" }).click();
+
+    // Then the reason shows under Name, which has the focus, and the dialog stays open
+    await expect(
+      dialog.getByText("Another account has that name"),
+    ).toBeVisible();
+    await expect(name).toHaveAttribute("aria-invalid", "true");
+    await expect(name).toBeFocused();
+    await expect(dialog).toBeVisible();
+  });
+});

@@ -24,6 +24,7 @@ import { z } from "zod";
 import { classColumn, ownValueColumn, wordsColumn } from "./grid-columns.tsx";
 import { listUseWords, liveLists } from "./lists.ts";
 import { placeKey } from "./draft-places.ts";
+import { liveFields } from "./live-records.ts";
 import { liveTableParts } from "./live-table.ts";
 import {
   type Column,
@@ -80,10 +81,6 @@ const approved = <Item extends Pick<List | Field, "draft">>(
   items.filter(
     ({ draft }) => draft?.action !== "created" && draft?.action !== "deleted",
   );
-
-// A column as approved, whatever a draft changes, so no drafted name shows unmarked.
-const liveField = (field: Field): Field =>
-  field.draft?.action === "changed" ? { ...field, ...field.draft.live } : field;
 
 function detailRow(field: ClassifiedField, dataClasses: DataClasses): ClassRow {
   const uses = shownIn(field);
@@ -151,19 +148,16 @@ export function classRows({
   lists: readonly List[];
   listsShown: boolean;
 }): ClassRow[] {
-  const live = new Map(liveLists(lists).map((list) => [list.id, list]));
-  const shownLists = lists.map((list) => ({
-    ...(live.get(list.id) ?? list),
-    draft: list.draft,
-  }));
+  // As approved, whatever drafts change, so no drafted name shows unmarked.
+  const liveListsOf = liveLists(lists);
   return [
     ...classifiedFieldSchema.options.map((field) =>
       detailRow(field, dataClasses),
     ),
-    ...approved(fields).flatMap((field) =>
-      columnRows(liveField(field), shownLists),
+    ...liveFields(approved(fields)).flatMap((field) =>
+      columnRows(field, liveListsOf),
     ),
-    ...(listsShown ? approved(shownLists).map(listRow) : []),
+    ...(listsShown ? liveLists(approved(lists)).map(listRow) : []),
   ].sort(
     (one, other) =>
       rankOf(one.kind) - rankOf(other.kind) ||
