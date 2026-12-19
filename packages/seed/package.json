@@ -9,7 +9,7 @@
   },
   "scripts": {
     "seed": "node src/seed.ts",
-    "test": "vitest run --coverage"
+    "test": "node ../../scripts/package-test.mjs run --coverage"
   },
   "dependencies": {
     "@fathom/db": "workspace:*",

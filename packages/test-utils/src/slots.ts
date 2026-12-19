@@ -269,7 +269,10 @@ export async function inSlot<T>(
 }
 
 // Whether the environment shows a run that already holds its turn, marked so by inTurn.
-function holdsTurn(environment: NodeJS.ProcessEnv, marker: string): boolean {
+export function holdsTurn(
+  environment: NodeJS.ProcessEnv,
+  marker: string,
+): boolean {
   return Object.entries(environment).some(
     ([name, value]) => name === marker && value === "1",
   );
