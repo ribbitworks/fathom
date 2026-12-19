@@ -390,8 +390,7 @@ export async function publishingAfter(
   headers: { cookie: string; origin: string },
   method: Method,
   url: string,
-  // The errors the server has logged, to name why a publish failed.
-  serverErrors: () => string = () => "",
+  serverErrors: () => readonly string[] = () => [],
 ): Promise<void> {
   if (method === "GET" || url.startsWith("/api/unpublished")) return;
   // The changes are listed only once some rejection has given one back.
@@ -403,6 +402,7 @@ export async function publishingAfter(
   const listed = givenBack
     ? await app.inject({ method: "GET", url: "/api/unpublished", headers })
     : undefined;
+  const errorsBefore = serverErrors().length;
   const published = await app.inject({
     method: "POST",
     url: "/api/unpublished/publish",
@@ -418,7 +418,10 @@ export async function publishingAfter(
   }
   if (published.statusCode >= firstServerError) {
     throw new Error(
-      `Publishing after ${method} ${url} failed: ${published.body}\n${serverErrors()}`,
+      [
+        `Publishing after ${method} ${url} failed: ${published.body}`,
+        ...serverErrors().slice(errorsBefore),
+      ].join("\n"),
     );
   }
 }
@@ -531,8 +534,13 @@ export async function startTestApp({
         ...(payload === undefined ? {} : { payload }),
       });
       if (options?.publish ?? publishEachChange) {
-        await publishingAfter(app, connection, headers, method, url, () =>
-          errorsLogged.join("\n"),
+        await publishingAfter(
+          app,
+          connection,
+          headers,
+          method,
+          url,
+          () => errorsLogged,
         );
       }
       return response;
