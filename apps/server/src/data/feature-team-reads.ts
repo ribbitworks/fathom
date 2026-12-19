@@ -280,13 +280,15 @@ async function teamRenamesSeen(
     drafts.flatMap(([id, draft]) => {
       const before = teams.get(id);
       const after = draftedOn(before, before, draft);
+      // A removal renames nothing.
+      if (after === undefined) return [];
       const told = draftAsSeen(
         sight,
-        { before, teamToday: before, after, team: after ?? before ?? {} },
+        { before, teamToday: before, after, team: after },
         draft,
         makers.get(id),
       ).draft;
-      return told === undefined || after === undefined
+      return told === undefined
         ? []
         : [[id, { name: String(after.name), draft: told }] as const];
     }),
