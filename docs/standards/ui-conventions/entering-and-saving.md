@@ -24,6 +24,8 @@ Part of [UI Conventions](../ui-conventions.md): fields, choices, entering data f
   - **Drawn by:** `ChoicePicker` and `OptionWords` in `apps/web/src/choice-picker.tsx`, with the choices found by `matchingOptions` in `apps/web/src/matching-options.ts`.
   - **Example:** On the Org chart, choose Feature teams, open Search's details and change its Lead: under each person's name are their position and the name of the team they're on, or whom they report to where it has none, such as Engineering Manager, reports to Mateo Quintero Reynoso under Max Munk.
 - **Highlighting:** In every picker, nothing is highlighted while nothing is typed, including once the search is emptied, until an arrow key moves to an option or the pointer points at one, so Enter finishes and keeps the value. Once something is typed, the first match is highlighted, so Enter or Tab picks it.
+  - **The arrow keys:** Where one choice is picked, the arrow keys start from the value held, so the Down arrow moves to the choice after it, and the Up arrow to the one before.
+  - **Ticking several:** Where several can be picked, ticking a choice found by typing empties the search and lists every choice again, scrolled to keep the choice just ticked in view.
   - **The @ and # lists:** One option is shaded at a time, the one last pointed at or moved to. The arrow keys scroll the list to it.
   - **A refused choice:** Shown again in the box, it is highlighted itself, never another choice whose name holds its words; where it may no longer be picked, nothing is. So Enter and Tab keep it.
   - **Drawn by:** `ChoicePicker` in `apps/web/src/choice-picker.tsx`, and `SuggestionList` in `apps/web/src/suggestion-list.tsx`.

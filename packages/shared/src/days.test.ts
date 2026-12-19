@@ -161,6 +161,16 @@ describe("typedInPlace", () => {
     });
   });
 
+  it("starts a new day or month with a digit typed at the end of a whole one", () => {
+    expect([
+      dayTyped({ text: "2026-11-082", cursor: 11 }),
+      typedInPlace(typedMonth)({ text: "2026-112", cursor: 8 }),
+    ]).toEqual([
+      { text: "2", cursor: 1 },
+      { text: "2", cursor: 1 },
+    ]);
+  });
+
   it("ignores a digit typed in the middle of a day that holds all its digits", () => {
     expect(dayTyped({ text: "2026-101-08", cursor: 7 })).toEqual({
       text: "2026-11-08",

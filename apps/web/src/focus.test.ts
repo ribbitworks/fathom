@@ -57,6 +57,24 @@ describe("focusing a control a change draws", () => {
     expect(document.activeElement).toBe(title);
   });
 
+  it("passes over a control that is hidden to the next one named", () => {
+    vi.useFakeTimers();
+    const hidden = document.createElement("div");
+    hidden.hidden = true;
+    const editor = document.createElement("input");
+    editor.id = "editor";
+    hidden.append(editor);
+    const title = document.createElement("h2");
+    title.id = "title";
+    title.tabIndex = -1;
+    document.body.append(hidden, title);
+
+    focusSoon("editor", "title");
+    vi.runAllTimers();
+
+    expect(document.activeElement).toBe(title);
+  });
+
   it("waits for a button turned off, such as while a change saves, to be turned back on", () => {
     vi.useFakeTimers();
     const change = document.createElement("button");
