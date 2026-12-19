@@ -47,6 +47,7 @@ async function adding(requests: readonly RowRequest[]): Promise<unknown> {
     approves: [],
     onDecision: vi.fn(),
     from: undefined,
+    now: "2026-06-15",
   }).add(
     requests.map((request, index) => ({ id: `new-${String(index)}`, request })),
     vi.fn(),
