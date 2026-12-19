@@ -1,14 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The question asked before an export holding Personal or Confidential data, naming each class
-// held in its own colour, with its columns, so nobody shares them by mistake. Exporting records it
-// in the access history, then saves the file; a refusal is shown in the dialog and saves nothing.
-// It can't be closed while the export is being recorded.
+// The question asked before an export holding Personal or Confidential data, so nobody shares it
+// by mistake.
 
 import { type ClassifiedTier, classNames } from "@fathom/shared";
-import { Modal, Stack, Text } from "@mantine/core";
+import { Stack, Text } from "@mantine/core";
 import { Fragment, useState } from "react";
-import { DialogActions } from "./dialog-actions.tsx";
+import { DialogActions, AppDialog } from "./dialog-actions.tsx";
 import { type ExportQuestionWords, failedExport } from "./exports.ts";
 import questionClasses from "./export-question.module.css";
 
@@ -56,9 +54,12 @@ export function ExportQuestion({
   onExport,
   onClose,
   onClosed,
+  returnFocus = true,
 }: {
   question: ExportQuestionWords | undefined;
   opened: boolean;
+  // False where whoever opened it puts focus back.
+  returnFocus?: boolean;
   onExport: () => Promise<void>;
   onClose: () => void;
   // Once it has closed, so the file's text it holds is let go of.
@@ -86,13 +87,12 @@ export function ExportQuestion({
     }
   };
   return (
-    <Modal
+    <AppDialog
       opened={opened && question !== undefined}
       onClose={close}
+      returnFocus={returnFocus}
       onExitTransitionEnd={onClosed}
-      closeOnEscape={!busy}
-      closeOnClickOutside={!busy}
-      withCloseButton={!busy}
+      busy={busy}
       title={question?.title}
     >
       <form
@@ -113,6 +113,6 @@ export function ExportQuestion({
           />
         </Stack>
       </form>
-    </Modal>
+    </AppDialog>
   );
 }

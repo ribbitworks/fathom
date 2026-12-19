@@ -1,11 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Users changing their own password, giving their current one: in a dialog opened from their
-// account's menu, and, while they still sign in with a password Fathom generated, on a page of its
-// own that is all they see until they change it, or sign out. The new password must differ from the
-// current one, meet the rules in the password settings, and not be too common or easy to guess. A
-// checklist under it shows each requirement met or not as they type. Changing it signs out their
-// other sessions, such as on another computer, which the notification says once it is done.
+// Users changing their own password, from their account's menu, or on a page of its own while
+// they still sign in with one Fathom generated.
 
 import {
   chosenPasswordProblem,
@@ -23,7 +19,6 @@ import {
   Button,
   Center,
   Group,
-  Modal,
   Paper,
   PasswordInput,
   Stack,
@@ -40,7 +35,7 @@ import { ApiError } from "./api.ts";
 import { Problem } from "./named-words.tsx";
 import { changePassword } from "./accounts.ts";
 import { Brand } from "./brand.tsx";
-import { DialogActions } from "./dialog-actions.tsx";
+import { DialogActions, AppDialog } from "./dialog-actions.tsx";
 import { useGuessableCheck } from "./guessable.ts";
 import { Icon } from "./icons.tsx";
 import { notifySuccess } from "./notices.tsx";
@@ -255,12 +250,10 @@ export function ChangePasswordDialog({
   // form starts afresh each time it opens, since the dialog's content is removed once it has closed.
   const [busy, setBusy] = useState(false);
   return (
-    <Modal
+    <AppDialog
       opened={opened}
       onClose={onClose}
-      closeOnEscape={!busy}
-      closeOnClickOutside={!busy}
-      withCloseButton={!busy}
+      busy={busy}
       title="Change password"
     >
       <PasswordForm
@@ -277,7 +270,7 @@ export function ChangePasswordDialog({
           />
         )}
       />
-    </Modal>
+    </AppDialog>
   );
 }
 

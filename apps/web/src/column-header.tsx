@@ -44,7 +44,10 @@ import { discardWords } from "./draft-marks.ts";
 import { type View, orderAfterMove, withHidden } from "./table-view.ts";
 import { removingColour } from "./theme.ts";
 
-const headerId = (column: { key: string }) => `${column.key}-heading`;
+// A column's heading, by the column's key, which for a column added is its field's.
+export const columnHeadingId = (key: string) => `${key}-heading`;
+
+const headerId = (column: { key: string }) => columnHeadingId(column.key);
 
 const shortcuts = shortcutsFor(navigator.userAgent);
 

@@ -18,7 +18,6 @@ import {
   type UnusableView,
   type ViewTable,
 } from "@fathom/shared";
-import { Modal } from "@mantine/core";
 import { type QueryKey, queryOptions, useQuery } from "@tanstack/react-query";
 import { type ReactNode, useCallback, useMemo, useState } from "react";
 import { z } from "zod";
@@ -36,7 +35,7 @@ import {
   type SavedViewResult,
   ViewDialog,
 } from "./view-dialog.tsx";
-import { noUndo } from "./dialog-actions.tsx";
+import { noUndo, AppDialog, useDialogState } from "./dialog-actions.tsx";
 
 const viewsPath = (table: ViewTable) => `/api/views/${table}`;
 const viewPath = (table: ViewTable, id: string) =>
@@ -186,8 +185,8 @@ export function useSavedViews({
   const query = viewsQuery(table, within);
   // Until the views load, the page offers none, and a view's name is checked against none.
   const listed = useQuery(query).data ?? noViews;
-  const [naming, setNaming] = useState<Naming>();
-  const [opened, setOpened] = useState(false);
+  const namingDialog = useDialogState<Naming>();
+  const { dialog: naming, opened } = namingDialog;
   const [busy, setBusy] = useState(false);
   const deleteQuestion = useRemovalQuestion();
   const deleteOpened = deleteQuestion.asking;
@@ -204,12 +203,10 @@ export function useSavedViews({
       onApply(shown, id, false, dayOf(listed, id));
     },
     onSave: (shown, parts) => {
-      setNaming({ view: shown, parts, day: time?.shown() });
-      setOpened(true);
+      namingDialog.open({ view: shown, parts, day: time?.shown() });
     },
     onRename: (view) => {
-      setNaming({ renaming: view });
-      setOpened(true);
+      namingDialog.open({ renaming: view });
     },
     onUpdate: (view, shown) => {
       // The day on screen, which on a month grid can be a month the address hasn't caught up with.
@@ -322,7 +319,7 @@ export function useSavedViews({
   // The dialog saved the view itself, so the page shows it at once. A new view is then the one
   // applied. Renaming a view that can't be used can't be undone, nor anything before it.
   const named = ({ view, changeSetId }: SavedViewResult) => {
-    setOpened(false);
+    namingDialog.close();
     changes.shown(
       (data) => withView(data, view),
       changeSetId,
@@ -349,14 +346,13 @@ export function useSavedViews({
 
   const dialogs = (
     <>
-      <Modal
+      <AppDialog
         opened={opened}
+        returnFocus={namingDialog.returnFocus}
         onClose={() => {
-          setOpened(false);
+          namingDialog.close();
         }}
-        closeOnEscape={!busy}
-        closeOnClickOutside={!busy}
-        withCloseButton={!busy}
+        busy={busy}
         title={
           naming !== undefined && "renaming" in naming
             ? "Rename view"
@@ -396,12 +392,12 @@ export function useSavedViews({
             }
             onSaved={named}
             onCancel={() => {
-              setOpened(false);
+              namingDialog.close();
             }}
             onBusy={setBusy}
           />
         )}
-      </Modal>
+      </AppDialog>
       {deleteQuestion.dialog}
     </>
   );

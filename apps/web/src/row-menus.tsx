@@ -273,17 +273,15 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
         );
       }
     };
-    const ownItems = ownItemsOf(
-      record,
-      place,
-      menuPlace(place).backToTable
-        ? () => {
-            backToTable();
-          }
-        : () => {
-            focusSoon(panelMenuId(record.id));
-          },
-    );
+    // Where focus goes once an item has acted, or its dialog closes.
+    const focusBack = menuPlace(place).backToTable
+      ? () => {
+          backToTable();
+        }
+      : () => {
+          focusSoon(panelMenuId(record.id));
+        };
+    const ownItems = ownItemsOf(record, place, focusBack);
     return (
       <>
         {columns.map((column) => {
@@ -318,6 +316,8 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
                   asking === "approve"
                     ? (decides?.approved ?? deciding)
                     : deciding,
+                  undefined,
+                  focusBack,
                 );
               }}
             />

@@ -22,7 +22,6 @@ import {
   Button,
   Checkbox,
   Group,
-  Modal,
   Select,
   Stack,
   Table,
@@ -61,6 +60,7 @@ import {
   privatePagesQuery,
 } from "./private-pages.ts";
 import { wholeList } from "./theme.ts";
+import { AppDialog } from "./dialog-actions.tsx";
 
 const conflict = 409;
 
@@ -166,7 +166,7 @@ export function NewPageDialog({
   });
   return (
     <>
-      <Modal
+      <AppDialog
         opened={opened}
         // One width for both steps, room for each column's type and list.
         size="lg"
@@ -175,8 +175,7 @@ export function NewPageDialog({
         title="New page"
         closeOnEscape={false}
         onKeyDown={onEscape}
-        closeOnClickOutside={!busy}
-        withCloseButton={!busy}
+        busy={busy}
         onClose={leave}
       >
         <NewPageSteps
@@ -188,7 +187,7 @@ export function NewPageDialog({
           onCancel={leave}
           onMade={close}
         />
-      </Modal>
+      </AppDialog>
       {question.dialog}
     </>
   );

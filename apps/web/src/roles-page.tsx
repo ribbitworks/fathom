@@ -24,7 +24,6 @@ import {
   Button,
   Group,
   Loader,
-  Modal,
   SimpleGrid,
   Stack,
   Textarea,
@@ -38,7 +37,7 @@ import type { z } from "zod";
 import { accountsQuery, nameProblem } from "./accounts.ts";
 import { CountedField } from "./counted-field.tsx";
 import { Count, countRoom, countShown } from "./counted-input.tsx";
-import { DialogActions, useDialogState } from "./dialog-actions.tsx";
+import { DialogActions, useDialogState, AppDialog } from "./dialog-actions.tsx";
 import { notifySuccess } from "./notices.tsx";
 import { PageHeader } from "./page-header.tsx";
 import { tablePageClasses } from "./page-styles.ts";
@@ -527,14 +526,12 @@ export function RolesPage({
         />
       )}
       {views.dialogs}
-      <Modal
+      <AppDialog
         opened={opened}
         size="70rem"
         onClose={close}
         returnFocus={returnFocus}
-        closeOnEscape={!busy}
-        closeOnClickOutside={!busy}
-        withCloseButton={!busy}
+        busy={busy}
         title={dialog && dialogTitle(dialog)}
       >
         {dialog?.kind === "view" && (
@@ -554,7 +551,7 @@ export function RolesPage({
             onBusy={setBusy}
           />
         )}
-      </Modal>
+      </AppDialog>
     </Stack>
   );
 }

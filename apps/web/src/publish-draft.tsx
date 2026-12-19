@@ -4,13 +4,13 @@
 // changes that go with it.
 
 import type { DraftsAsked, Unpublished } from "@fathom/shared";
-import { Modal, Stack, Text } from "@mantine/core";
+import { Stack, Text } from "@mantine/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, createContext, useContext, useMemo } from "react";
 import { useSteady } from "./steady.ts";
 import { describeProblem } from "./api.ts";
 import { CountedList } from "./counted-list.tsx";
-import { DialogActions, useDialogState } from "./dialog-actions.tsx";
+import { DialogActions, useDialogState, AppDialog } from "./dialog-actions.tsx";
 import { notifyFailure } from "./notices.tsx";
 import { PhraseText } from "./phrase.tsx";
 import { useUnpublishedActions } from "./unpublished.tsx";
@@ -102,14 +102,12 @@ export function PublishDraftProvider({
       <HeldContext.Provider value={publishes ? held : undefined}>
         {children}
       </HeldContext.Provider>
-      <Modal
+      <AppDialog
         opened={question.opened}
         onClose={question.close}
         // It opens once the changes load, when focus may have moved on, such as to the row's ⋯.
         returnFocus={question.returnFocus}
-        closeOnEscape={!publish.isPending}
-        closeOnClickOutside={!publish.isPending}
-        withCloseButton={!publish.isPending}
+        busy={publish.isPending}
         title={`Submit ${changeCount(along.length + 1)}?`}
       >
         {asking !== undefined && (
@@ -135,7 +133,7 @@ export function PublishDraftProvider({
             </Stack>
           </form>
         )}
-      </Modal>
+      </AppDialog>
       {clashQuestion}
     </PublishDraftContext.Provider>
   );

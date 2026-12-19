@@ -19,7 +19,6 @@ import {
   Checkbox,
   Group,
   Loader,
-  Modal,
   Radio,
   Stack,
   Text,
@@ -41,7 +40,7 @@ import {
 } from "./accounts.ts";
 import { CountedField } from "./counted-field.tsx";
 import { EmailField } from "./email-field.tsx";
-import { DialogActions, useDialogState } from "./dialog-actions.tsx";
+import { DialogActions, useDialogState, AppDialog } from "./dialog-actions.tsx";
 import {
   passwordQuestion,
   useDiscardQuestion,
@@ -751,7 +750,7 @@ export function AccountsPage({
         />
       )}
       {views.dialogs}
-      <Modal
+      <AppDialog
         opened={opened}
         returnFocus={returnFocus}
         // The dialogs that list every role, with what each is for, have room for them.
@@ -765,8 +764,7 @@ export function AccountsPage({
         }}
         closeOnEscape={false}
         onKeyDown={onEscape}
-        closeOnClickOutside={!busy}
-        withCloseButton={!busy}
+        busy={busy}
         title={dialog && dialogTitle(dialog)}
       >
         {dialog && (
@@ -777,7 +775,7 @@ export function AccountsPage({
             onOpen={next}
           />
         )}
-      </Modal>
+      </AppDialog>
       {question.dialog}
     </Stack>
   );

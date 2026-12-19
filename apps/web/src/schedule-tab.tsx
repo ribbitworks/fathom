@@ -4,20 +4,18 @@
 // selected schedule's details beside it.
 
 import {
-  type Asking,
   type DecidedKind,
   type PlanColumns,
   type ReleaseStream,
 } from "@fathom/shared";
 import { Button, Group, Menu } from "@mantine/core";
 import { type ReactNode, useMemo } from "react";
-import type { DraftSelection } from "./drafts.ts";
 import type { CellChange } from "./cell-kinds.tsx";
 import type { NoteOpening } from "./note-editing.tsx";
 import { AddedValues } from "./release-added-values.tsx";
 import type { SidePanel } from "./side-panel.tsx";
 import { RecordPanel } from "./record-details.tsx";
-import { noRecordActions } from "./record-table.ts";
+import { type Decide, noRecordActions } from "./record-table.ts";
 import { RecordKey } from "./record-key.tsx";
 import {
   markedDraft,
@@ -269,7 +267,7 @@ export function SchedulesTable({
   onOpen: (record: { id: string }) => void;
   onClose: (id: string) => void;
   actions: ScheduleActions;
-  decide: (asking: Asking, selection: DraftSelection, all?: boolean) => void;
+  decide: Decide;
 }) {
   const view = useSteadyValue(asked);
   const { show } = view;

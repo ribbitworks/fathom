@@ -81,7 +81,12 @@ export function useAllocationDeciding<Table extends object>({
       }),
     );
   }, [allocatedBy, records]);
-  const decide = (asking: Asking, chosen: DraftSelection, all?: boolean) => {
+  const decide = (
+    asking: Asking,
+    chosen: DraftSelection,
+    all?: boolean,
+    focusBack?: () => void,
+  ) => {
     decision.open(
       decisionFor(
         asking,
@@ -91,6 +96,7 @@ export function useAllocationDeciding<Table extends object>({
         { fields: [], records: nodes },
         all,
       ),
+      focusBack,
     );
   };
   // A row's allocations whose drafts can be decided now. Named for every reader, so the shared

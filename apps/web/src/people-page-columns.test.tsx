@@ -364,6 +364,27 @@ describe("columns", () => {
     });
   });
 
+  it("puts focus back on a column's heading once Edit column saves", async () => {
+    await openPeople({
+      "PUT /api/people/columns/f2": () =>
+        Response.json({ field: { ...role, name: "Roles" }, changeSetId: s1 }),
+    });
+    await userEvent.click(
+      screen.getByRole("button", { name: "Role on team column, Personal" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Edit column…" }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Edit column" });
+    const name = within(dialog).getByLabelText("Name");
+    await userEvent.clear(name);
+    await userEvent.type(name, "Roles{Enter}");
+
+    await waitFor(() => {
+      expect(document.activeElement?.id).toBe("f2-heading");
+    });
+  });
+
   it("moves any column from its menu, with Alt and the arrow keys, and by dragging, but not past either end", async () => {
     await openPeople();
     // A classified column's name ends with its class.

@@ -4,19 +4,16 @@
 // saves the decision.
 
 import { type Asking, reasonLength } from "@fathom/shared";
-import {
-  Button,
-  Group,
-  List,
-  Modal,
-  Stack,
-  Text,
-  Textarea,
-} from "@mantine/core";
+import { Button, Group, List, Stack, Text, Textarea } from "@mantine/core";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { CountedList } from "./counted-list.tsx";
-import { DialogActions, noUndo, useDialogState } from "./dialog-actions.tsx";
+import {
+  DialogActions,
+  noUndo,
+  useDialogState,
+  AppDialog,
+} from "./dialog-actions.tsx";
 import { waitingSentence } from "./draft-details.tsx";
 import { focusRefusedSoon } from "./focus.ts";
 import {
@@ -228,11 +225,14 @@ function Undecided({
 export function DecisionModal({
   decision,
   opened,
+  returnFocus = true,
   onClose,
   onDone,
 }: {
   decision: Decision | undefined;
   opened: boolean;
+  // False where whoever opened it puts focus back.
+  returnFocus?: boolean;
   onClose: () => void;
   onDone: () => void;
 }) {
@@ -240,12 +240,11 @@ export function DecisionModal({
   const total = decision === undefined ? 0 : draftTotal(decision.selection);
   const verb = decision?.asking === "reject" ? "reject" : "approve";
   return (
-    <Modal
+    <AppDialog
       opened={opened}
       onClose={onClose}
-      closeOnEscape={!busy}
-      closeOnClickOutside={!busy}
-      withCloseButton={!busy}
+      returnFocus={returnFocus}
+      busy={busy}
       title={
         decision?.beyondRole || decision?.othersApprove
           ? "Another approver needed"
@@ -292,12 +291,14 @@ export function DecisionModal({
             onBusy={setBusy}
           />
         )}
-    </Modal>
+    </AppDialog>
   );
 }
 
-export function useDecisionDialog() {
-  const { dialog, opened, open, close } = useDialogState<Decision>();
+// Approving or rejecting drafts, asked once the drafts are chosen; done follows a decision, not Esc.
+export function useDecisionDialog(done?: () => void) {
+  const { dialog, opened, open, close, returnFocus } =
+    useDialogState<Decision>();
   return {
     open,
     opened,
@@ -305,8 +306,12 @@ export function useDecisionDialog() {
       <DecisionModal
         decision={dialog}
         opened={opened}
+        returnFocus={returnFocus}
         onClose={close}
-        onDone={close}
+        onDone={() => {
+          close();
+          done?.();
+        }}
       />
     ),
   };

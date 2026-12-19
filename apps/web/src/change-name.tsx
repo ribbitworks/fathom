@@ -5,7 +5,7 @@
 
 import { accountLengths, ownNameSchema } from "@fathom/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Modal, Stack } from "@mantine/core";
+import { Stack } from "@mantine/core";
 import { CountedField } from "./counted-field.tsx";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
@@ -13,7 +13,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { changeOwnName, nameProblem } from "./accounts.ts";
-import { DialogActions } from "./dialog-actions.tsx";
+import { DialogActions, AppDialog } from "./dialog-actions.tsx";
 import { notifySuccess } from "./notices.tsx";
 import { sessionQuery } from "./session.ts";
 
@@ -95,15 +95,13 @@ export function ChangeNameDialog({
   // it opens, since the dialog's content is removed once it has closed.
   const [busy, setBusy] = useState(false);
   return (
-    <Modal
+    <AppDialog
       opened={opened}
       onClose={onClose}
-      closeOnEscape={!busy}
-      closeOnClickOutside={!busy}
-      withCloseButton={!busy}
+      busy={busy}
       title="Change name"
     >
       <NameForm name={name} onDone={onClose} onBusy={setBusy} />
-    </Modal>
+    </AppDialog>
   );
 }

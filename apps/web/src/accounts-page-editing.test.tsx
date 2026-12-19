@@ -372,6 +372,29 @@ describe("creating an account", () => {
     expect(within(dialog).getByText(emailNeeded)).toBeDefined();
   });
 
+  it("starts on Name once the roles have come", async () => {
+    let rolesCome: (answer: Response) => void = () => undefined;
+    serverAnswers({
+      "GET /api/session": manager,
+      "GET /api/roles": () =>
+        new Promise<Response>((resolve) => {
+          rolesCome = resolve;
+        }),
+      "GET /api/accounts": accountList,
+    });
+    renderApp("/accounts");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "New account" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    await within(dialog).findByLabelText("Loading");
+    rolesCome(roleList());
+    const name = await within(dialog).findByLabelText("Name");
+    await waitFor(() => {
+      expect(document.activeElement).toBe(name);
+    });
+  });
+
   it("shows the server's message when it refuses, and stays open", async () => {
     serverAnswers({
       "GET /api/session": manager,

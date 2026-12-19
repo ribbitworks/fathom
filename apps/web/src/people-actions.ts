@@ -97,7 +97,7 @@ export function peopleRecordActions({
   lists: List[] | undefined;
   // The kinds of draft the user's role approves and rejects.
   approves: readonly DecidedKind[];
-  onDecision: (decision: Decision) => void;
+  onDecision: (decision: Decision, focusBack?: () => void) => void;
   from: ChangesFrom | undefined;
 }): Pick<
   PeopleActions,
@@ -105,7 +105,7 @@ export function peopleRecordActions({
 > {
   const nameOf = (row: Person) => noticeName(row, lists as List[]);
   return {
-    decide: (asking, chosen, all) => {
+    decide: (asking, chosen, all, focusBack) => {
       // Approving names the drafts the choice uses, and rejecting those that use it.
       // Drafts are only decided once the people and lists are loaded.
       const { fields, people } = data as PeopleData;
@@ -118,6 +118,7 @@ export function peopleRecordActions({
           { fields, people },
           all,
         ),
+        focusBack,
       );
     },
     add: (added, onAdded, onFailed, onRefused) => {

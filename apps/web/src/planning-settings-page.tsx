@@ -29,12 +29,11 @@ import {
 } from "@fathom/shared";
 import { Loader, Stack, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { DecisionModal } from "./decision-dialog.tsx";
+import { useDecisionDialog } from "./decision-dialog.tsx";
 import { configDraftFields, draftLines } from "./draft-details.tsx";
 import { noDrafts } from "./drafts.ts";
 import { overShared } from "./grid-drafts.ts";
-import { type Decision, decisionFor } from "./draft-decisions.ts";
+import { decisionFor } from "./draft-decisions.ts";
 import { LoadProblem } from "./load-problem.tsx";
 import { percentage } from "./numbers.ts";
 import { PageHeader } from "./page-header.tsx";
@@ -209,14 +208,13 @@ export function PlanningSettingsPage({
   onShow: (show: Show) => void;
 }) {
   const settings = useQuery(planningSettingsQuery);
-  const [decision, setDecision] = useState<Decision>();
-  const [deciding, setDeciding] = useState(false);
   const askDiscard = useAskDiscard();
+  const decisionDialog = useDecisionDialog();
   const afterDiscardAsked = useAfterDiscardAsked();
   const { save, undoable, done } = useSaving<PlanningSettingsShown>({
     queryKey: planningSettingsQuery.queryKey,
     removed: "Fathom could not find the planning settings. Reload the page.",
-    blocked: deciding,
+    blocked: decisionDialog.opened,
   });
   const { editingOf } = useRecordEditing<Settings, PlanningSettingsChange>();
   const workingDaysEditing = useWorkingDaysEditing(workingDaysColumn);
@@ -316,13 +314,12 @@ export function PlanningSettingsPage({
         publishDraft({ ...noDrafts(), records: [asked] });
       }),
     decide: (asking: Asking) => {
-      setDecision(
+      decisionDialog.open(
         decisionFor(asking, { ...noDrafts(), records: [ref] }, approves, [], {
           fields: [],
           records: [node],
         }),
       );
-      setDeciding(true);
     },
     resubmit: () => {
       run(
@@ -490,16 +487,7 @@ export function PlanningSettingsPage({
           {settingRow("bufferPercent", true)}
         </RecordSection>
       </Stack>
-      <DecisionModal
-        decision={decision}
-        opened={deciding}
-        onClose={() => {
-          setDeciding(false);
-        }}
-        onDone={() => {
-          setDeciding(false);
-        }}
-      />
+      {decisionDialog.modal}
     </DraftView>
   );
 }

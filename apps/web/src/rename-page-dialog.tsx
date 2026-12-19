@@ -7,12 +7,12 @@ import {
   privatePageLengths,
   sameName,
 } from "@fathom/shared";
-import { Modal, Stack } from "@mantine/core";
+import { Stack } from "@mantine/core";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { isConflict } from "./api.ts";
 import { CountedInput } from "./counted-input.tsx";
-import { DialogActions } from "./dialog-actions.tsx";
+import { DialogActions, AppDialog } from "./dialog-actions.tsx";
 import { focusRefusedSoon } from "./focus.ts";
 import {
   pageNameProblem,
@@ -117,12 +117,10 @@ export function RenamePageDialog({
 }) {
   const [busy, setBusy] = useState(false);
   return (
-    <Modal
+    <AppDialog
       opened={opened}
       onClose={onClose}
-      closeOnEscape={!busy}
-      closeOnClickOutside={!busy}
-      withCloseButton={!busy}
+      busy={busy}
       returnFocus={false}
       title="Rename page"
     >
@@ -135,6 +133,6 @@ export function RenamePageDialog({
           onBusy={setBusy}
         />
       )}
-    </Modal>
+    </AppDialog>
   );
 }

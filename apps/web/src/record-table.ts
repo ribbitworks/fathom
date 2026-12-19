@@ -91,6 +91,16 @@ export interface GridRecord {
 
 export type DraftOf<Rec extends GridRecord> = NonNullable<Rec["draft"]>;
 
+// Asks to approve or reject the drafts chosen, of records or columns. Approving all those waiting
+// skips the drafts another approver must approve. Focus goes back where focusBack says once the
+// question closes, such as to the row whose menu asked.
+export type Decide = (
+  asking: Asking,
+  selection: DraftSelection,
+  all?: boolean,
+  focusBack?: () => void,
+) => void;
+
 // What a table's records and columns do. The table keeps each one the same while calling the latest
 // given, so each may be called only from an event.
 export interface RecordActions<Rec extends GridRecord, Change, Request> {
@@ -104,9 +114,7 @@ export interface RecordActions<Rec extends GridRecord, Change, Request> {
     onRefused?: (refusal: Refusal) => boolean,
   ) => void;
   update: (record: Rec, change: Change, saving?: Saving) => void;
-  // Asks to approve or reject the drafts chosen, of records or columns.
-  // Approving all those waiting skips the drafts another approver must approve.
-  decide: (asking: Asking, selection: DraftSelection, all?: boolean) => void;
+  decide: Decide;
   remove: (record: Rec) => void;
   // Asks before a record is removed, where that would lose something being written, then goes on.
   beforeRemoving?: ((record: Rec, go: () => void) => void) | undefined;

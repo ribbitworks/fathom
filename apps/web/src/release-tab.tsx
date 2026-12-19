@@ -4,7 +4,6 @@
 // release's details beside it, and its note in a panel of its own.
 
 import {
-  type Asking,
   type DecidedKind,
   featureReleaseColumnKey,
   type PlanColumns,
@@ -27,7 +26,6 @@ import {
 } from "./activity-list.tsx";
 import type { CellChange } from "./cell-kinds.tsx";
 import { noteOf } from "./note-kind.tsx";
-import type { DraftSelection } from "./drafts.ts";
 import type { NoteContext, NoteOpening } from "./note-editing.tsx";
 import {
   ColumnRows,
@@ -38,7 +36,7 @@ import {
 } from "./record-details.tsx";
 import { Row, ShowOnItem } from "./record-detail-row.tsx";
 import { useRecordEditing } from "./record-editing.tsx";
-import { noOthers, noRecordActions } from "./record-table.ts";
+import { type Decide, noOthers, noRecordActions } from "./record-table.ts";
 import { AddedValues } from "./release-added-values.tsx";
 import type { AddedToTable } from "./releases-tab-table.tsx";
 import { RecordKey } from "./record-key.tsx";
@@ -367,7 +365,7 @@ export function ReleasesTable({
   ) => void;
   run: TabChanges["run"];
   discard: TabChanges["discard"];
-  decide: (asking: Asking, selection: DraftSelection, all?: boolean) => void;
+  decide: Decide;
   // Why New release or New column is turned off, drawn above the table, since the heading stays one
   // line.
   reason?: ReactNode;
