@@ -30,6 +30,7 @@ import { rulesOf } from "./change-set-kinds.ts";
 import { undoMessageChange } from "./message-changes.ts";
 import { partedFrom, publishedCopyId, seenSets } from "./gone-sets.ts";
 import { madeAfter, publishedOver } from "./history-order.ts";
+import { foldedInto } from "./open-sets.ts";
 import { givingUpDiscards } from "./private-give-ups.ts";
 import {
   type Actor,
@@ -216,8 +217,10 @@ async function lockRecords(
 // Refuses undoing a change set once a record it changed has changed since, other than by the part
 // of the same undo already made, if any, and what submitting that part did. Only changes the user
 // may see count: another user's unpublished changes stay theirs, and a record they hold refuses the
-// undo for that reason instead. Where the undo puts a discarded draft back for everyone, a part of it
-// given back to another maker counts too, as the draft would otherwise be both waiting again and theirs.
+// undo for that reason instead. A step of the user's own that the change set records again as one
+// with the rest of its run changed nothing else, so doesn't count. Where the undo puts a discarded
+// draft back for everyone, a part of it given back to another maker counts too, as the draft would
+// otherwise be both waiting again and theirs.
 async function refuseChangedSince(
   transaction: Transaction,
   actor: Actor,
@@ -241,6 +244,7 @@ async function refuseChangedSince(
           putsDraftBack ? eq(changeSets.kind, "given-back") : undefined,
         ),
         not(partedFrom(changeSetId)),
+        not(foldedInto(changeSetId, actor.user.id)),
         partMade === null
           ? undefined
           : sql`NOT (${changeSets.madeBy} IS NOT DISTINCT FROM ${actor.user.id} AND ${changeSets.madeAt} >= (SELECT made_at FROM fathom.change_sets WHERE id = ${partMade}))`,

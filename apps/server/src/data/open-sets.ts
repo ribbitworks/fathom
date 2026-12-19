@@ -33,6 +33,12 @@ export function openChangeSets(userId: string): SQL {
 export const stillHeld = (userId: string): SQL<boolean> =>
   sql<boolean>`EXISTS (SELECT 1 FROM fathom.private_changes AS holding WHERE holding.user_id = ${userId} AND holding.record_type = ${changes.recordType} AND holding.record_id = ${changes.recordId} AND holding.since <= ${changeSets.madeAt})`;
 
+// Whether a change is a step of the user's, taken back on submitting, that the change set named
+// records again as part of one change to its field: in their private change set, no longer held, to
+// a field that change set changes in a change made later. Never published, so nobody else saw it.
+export const foldedInto = (changeSetId: string, userId: string): SQL =>
+  sql`(${changeSets.private} AND ${changeSets.madeBy} = ${userId} AND NOT ${stillHeld(userId)} AND EXISTS (SELECT 1 FROM fathom.changes AS restated WHERE restated.change_set_id = ${changeSetId} AND restated.record_type = ${changes.recordType} AND restated.record_id = ${changes.recordId} AND restated.field = ${changes.field} AND restated.id > ${changes.id}))`;
+
 // A user's private changes to drafts still to submit. None was made before the earliest they hold,
 // which leaves out change sets taken back long ago without judging each.
 export const stillToSubmit = (userId: string): SQL =>

@@ -36,6 +36,9 @@ export interface SubmittedChange {
   takesBackOwn: boolean;
   // Whether it records something of the record other than a value of its draft, so it stands with it.
   noValue: boolean;
+  // The people and days a change to a feature team's members or lead gives, told only to those who
+  // see them.
+  peopleDays?: StoredChange["peopleDays"];
 }
 
 // What submitting does to a field, from the value everyone else sees to the one submitted.
@@ -120,18 +123,63 @@ function showsAsMade(
   );
 }
 
+// The days a run of changes to a field gives, as one change: those it started from and who led until
+// then, from its first, and those it ends with, from its last, so nobody is told a lead the run
+// passed through.
+function runDays(
+  first: SubmittedChange,
+  last: SubmittedChange,
+): Effect["peopleDays"] {
+  const days = {
+    old: first.peopleDays?.old ?? {},
+    new: last.peopleDays?.new ?? {},
+  };
+  const leadUntil = first.peopleDays?.leadUntil;
+  if (
+    leadUntil === undefined &&
+    Object.values(days).every((given) => Object.keys(given).length === 0)
+  )
+    return null;
+  return { ...days, ...(leadUntil === undefined ? {} : { leadUntil }) };
+}
+
+// A run of a maker's changes to a field as one change, from where its first started to where its last
+// ended, recorded on its first where the run adds the record, so undoing it takes the record away
+// again, and on its last otherwise.
+function runAsOne(
+  first: SubmittedChange,
+  last: SubmittedChange,
+): readonly [id: number, effect: Effect] {
+  return [
+    first.action === "created" ? first.id : last.id,
+    {
+      oldValue: first.oldValue,
+      newValue: last.newValue,
+      tier: last.tier,
+      peopleDays: runDays(first, last),
+    },
+  ];
+}
+
 // What stands of the changes to one field, given what submitting does to it. Someone else may have
 // changed the field meanwhile, so a user back where they started may still change it for everyone,
 // and one who took theirs value for value may not. A change given back is recorded after those made
-// over it, so the last made isn't always the one submitted.
+// over it, so the last made isn't always the one submitted. A run of changes stands as one, so a value
+// replaced before submitting is never shown to others; its ends are the maker's own values, so it
+// shows nothing a merge with what they don't see brought.
 function standingInField(
   made: readonly SubmittedChange[],
   effect: Effect | undefined,
 ): Standing {
   if (effect === undefined) return { asMade: [], restated: [] };
   const standing = standingAsMade(made);
-  if (showsAsMade(standing, made, effect))
-    return { asMade: standing, restated: [] };
+  if (showsAsMade(standing, made, effect)) {
+    const [first, ...others] = standing;
+    const last = others.at(-1);
+    return first === undefined || last === undefined
+      ? { asMade: standing, restated: [] }
+      : { asMade: [], restated: [runAsOne(first, last)] };
+  }
   // The last that gave the value submitted, or else the last.
   const last = made
     .slice(
@@ -208,8 +256,8 @@ export interface TakenBack {
 }
 
 // What the user took back of the changes given, in the order made, where submissions says what
-// submitting each record submitted now does. A value replaced by another before submitting isn't
-// taken back.
+// submitting each record submitted now does. A value replaced by another before submitting is taken
+// back, the change that replaced it recorded again from the value before.
 export function takenBackAmong(
   made: readonly SubmittedChange[],
   submissions: ReadonlyMap<string, Submission>,
