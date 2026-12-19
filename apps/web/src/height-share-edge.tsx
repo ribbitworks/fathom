@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { keptNumber } from "./kept.ts";
 import { ResizeEdge } from "./resize-edge.tsx";
 
 // The least share of the height either part may have, in percent, and how far the arrow keys move
@@ -82,11 +83,6 @@ export function HeightShareEdge({
     />
   );
 }
-
-// A number read back from the browser, or nothing where what was kept isn't one, as after a change
-// by hand.
-export const keptNumber = (kept: unknown): number | undefined =>
-  typeof kept === "number" && Number.isFinite(kept) ? kept : undefined;
 
 // A share of a height above an edge, in percent, kept in the browser for next time. One kept that
 // isn't a number starts again at the start, and one out of range is kept to the range.
