@@ -16,6 +16,7 @@ import {
   defaultGit,
   formatVersion,
   latestFullRelease,
+  latestPublishedRelease,
   nextIsPatch,
 } from "../release.mjs";
 import {
@@ -32,13 +33,18 @@ import {
   installation,
   prepareFolder,
   releaseImages,
+  releaseImagesPublished,
   repositoryRoot,
   sql,
 } from "./test-stack.mjs";
 
 const git = (args) => defaultGit(args, repositoryRoot);
-const previous = latestFullRelease(
-  git(["tag", "--list", "v*", "--merged", "HEAD"]).split("\n"),
+const tags = git(["tag", "--list", "v*", "--merged", "HEAD"]).split("\n");
+const released = latestFullRelease(tags) !== undefined;
+// A release tagged moments ago has no images until its workflow publishes them, so the update starts
+// from the newest whose images are there.
+const previous = latestPublishedRelease(tags, (release) =>
+  releaseImagesPublished(formatVersion(release)),
 );
 const patch =
   previous !== undefined && nextIsPatch(previous, commitsSince(git, previous));
@@ -130,10 +136,14 @@ function readDatabase(target) {
 
 describe(
   "updating from the previous release",
-  { skip: previous === undefined && "There is no full release yet" },
+  { skip: !released && "There is no full release yet" },
   () => {
     before(
       async () => {
+        assert.ok(
+          previous,
+          `No full release's images are in ${releaseImages.registry}`,
+        );
         prepared = await prepareFolder("update-test");
         seedPassword = randomBytes(24).toString("base64url");
         const source = extractRelease(prepared.folder);

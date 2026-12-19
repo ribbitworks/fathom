@@ -67,6 +67,17 @@ export function latestFullRelease(tags) {
   );
 }
 
+// The newest full release that is out, as `published` says, such as by its images being there to
+// pull: a release tagged moments ago may not be. Each is asked newest first until one is.
+export function latestPublishedRelease(tags, published) {
+  return tags
+    .map(parseReleaseTag)
+    .filter((release) => release?.pre.length === 0)
+    .sort(compareReleases)
+    .reverse()
+    .find(published);
+}
+
 const subjectPattern = /^([a-z]+)(!?):\s*(.*)$/;
 const breakingLine = /^BREAKING[ -]CHANGE:/m;
 
