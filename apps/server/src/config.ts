@@ -169,7 +169,14 @@ export function loadAuthConfig(
       `Invalid server configuration: the file FATHOM_AUTH_SECRET_FILE names must hold at least ${String(minimumSecretLength)} characters`,
     );
   }
-  return { publicUrl: new URL(settings.FATHOM_PUBLIC_URL).origin, secret };
+  const address = new URL(settings.FATHOM_PUBLIC_URL);
+  // Fathom is served only at its address's root, so a path, query, fragment or user name would be dropped.
+  if (`${address.origin}/` !== address.href) {
+    throw new Error(
+      "Invalid server configuration: FATHOM_PUBLIC_URL must hold only https://, a name and a port",
+    );
+  }
+  return { publicUrl: address.origin, secret };
 }
 
 // The certificate, private key, and session secret come from files, such as container secrets, so

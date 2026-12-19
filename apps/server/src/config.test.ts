@@ -88,6 +88,33 @@ describe("server configuration", () => {
     }
   });
 
+  it("refuses an address holding more than its name and port, saying so", () => {
+    for (const address of [
+      "https://fathom.example.test/fathom",
+      "https://fathom.example.test/?view=people",
+      "https://fathom.example.test/#people",
+      "https://admin@fathom.example.test",
+    ]) {
+      expect(() =>
+        loadServerConfig(environment({ FATHOM_PUBLIC_URL: address })),
+      ).toThrow(
+        /^Invalid server configuration: FATHOM_PUBLIC_URL must hold only https:\/\/, a name and a port$/,
+      );
+    }
+  });
+
+  it("keeps an address's port and takes it with or without a closing slash", () => {
+    for (const address of [
+      "https://fathom.example.test:8443",
+      "https://fathom.example.test:8443/",
+    ]) {
+      expect(
+        loadServerConfig(environment({ FATHOM_PUBLIC_URL: address })).auth
+          .publicUrl,
+      ).toBe("https://fathom.example.test:8443");
+    }
+  });
+
   it("requires a session secret long enough to resist guessing, without revealing it", () => {
     writeFileSync(join(folder, "secret"), "too-short\n");
     expect(() => loadServerConfig(environment())).toThrow(

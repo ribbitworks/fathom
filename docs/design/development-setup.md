@@ -71,7 +71,7 @@ Fathom is developed on the machines and container runtimes that [Supported Platf
 
 1. Clone the repository and open a terminal in it.
 1. Run `bash scripts/dev-bootstrap.sh`.
-   - It installs fnm unless it's already there, then the Node.js version in `.node-version`, the pnpm version in `package.json`, and the dependencies.
+   - It installs fnm unless it's already there, then the Node.js version in `.node-version`, the pnpm version in `package.json` for that Node.js, even when another Node.js's pnpm is on the path, and the dependencies.
    - It's safe to run again at any time.
    - Add `--configure-shell` to add fnm to your shell profile, so each new terminal finds Node.js and pnpm.
 1. Run `eval "$(fnm env --use-on-cd)"`, so this terminal finds the Node.js and pnpm the script installed. If fnm isn't in your shell profile, run it again in each new terminal.
