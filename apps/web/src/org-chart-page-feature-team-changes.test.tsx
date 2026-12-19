@@ -27,6 +27,7 @@ import {
   openTeamPanel,
 } from "./test-org-chart-page.tsx";
 import { refusal } from "./test-refusal.ts";
+import { chooseInTeamMenu, teamMenuItems } from "./test-feature-team-panel.tsx";
 
 setUpEachTest();
 
@@ -471,9 +472,7 @@ describe("feature teams on the org chart", () => {
       expect(
         within(panel).queryByRole("button", { name: "Change Name" }),
       ).toBeNull();
-      expect(
-        within(panel).queryByRole("button", { name: "Remove feature team" }),
-      ).toBeNull();
+      expect(await teamMenuItems(panel)).toEqual(["Copy link"]);
       expect(
         within(panel).queryByRole("button", { name: /^Colour of/ }),
       ).toBeNull();
@@ -678,9 +677,7 @@ describe("feature teams on the org chart", () => {
       },
     });
     const panel = await openTeamPanel("Fictional Lighthouse");
-    await userEvent.click(
-      within(panel).getByRole("button", { name: "Remove feature team" }),
-    );
+    await chooseInTeamMenu("Remove feature team", panel);
     expect(
       await screen.findByText(
         "Someone else has removed this feature team. The teams have been refreshed.",
@@ -721,9 +718,7 @@ describe("feature teams on the org chart", () => {
       "Discard draft…",
       "Remove feature team",
     ]) {
-      await userEvent.click(
-        within(panel).getByRole("button", { name: action }),
-      );
+      await chooseInTeamMenu(action, panel);
       if (action === "Discard draft…") await confirmDiscard();
     }
     await waitFor(() => {

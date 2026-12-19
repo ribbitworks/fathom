@@ -17,7 +17,7 @@ import {
   type Show,
   type TeamHire,
 } from "@fathom/shared";
-import { Button, Group, Text } from "@mantine/core";
+import { Menu, Text } from "@mantine/core";
 import {
   type ReactNode,
   useLayoutEffect,
@@ -49,7 +49,10 @@ import {
 import { fieldColumn } from "./grid-columns.tsx";
 import { type Column, noOthers, noRecordProblem } from "./record-table.ts";
 import type { CellValue } from "./table-view.ts";
-import { KeyAfter, RecordKey } from "./record-key.tsx";
+import { CopyLinkItem, KeyAfter, RecordKey } from "./record-key.tsx";
+import { MenuTitle } from "./draft-details.tsx";
+import { PanelMoreMenu } from "./panel-menu.tsx";
+import { actionsFor } from "./row-controls.tsx";
 import { SidePanelFrame, sidePanelScroll } from "./side-panel.tsx";
 import {
   FilledIn,
@@ -522,6 +525,8 @@ function TeamDetails({
     decides: false,
     publishes: false,
   });
+  const removes = changes && edits.undated && draft?.action !== "deleted";
+  const teamKey = { kind: "team", keyNumber: team.keyNumber } as const;
   const columns = teamColumns(
     people,
     choices,
@@ -577,9 +582,44 @@ function TeamDetails({
       marked={(heading) => (
         <DraftedName draft={ownDraft}>{heading}</DraftedName>
       )}
-      subtitle={
-        <RecordKey record={{ kind: "team", keyNumber: team.keyNumber }} />
+      actions={
+        <PanelMoreMenu label={actionsFor(shown.name)}>
+          <MenuTitle>{shown.name}</MenuTitle>
+          <CopyLinkItem record={teamKey} />
+          {changes && (teamOffer.resubmit || teamOffer.discard || removes) && (
+            <Menu.Divider />
+          )}
+          {changes && teamOffer.resubmit && (
+            <Menu.Item
+              onClick={() => {
+                actions.resubmit(team);
+              }}
+            >
+              Resubmit
+            </Menu.Item>
+          )}
+          {changes && teamOffer.discard && (
+            <Menu.Item
+              onClick={() => {
+                actions.discard(team);
+              }}
+            >
+              {discardWords(team.draft)}
+            </Menu.Item>
+          )}
+          {removes && (
+            <Menu.Item
+              color={removingColour}
+              onClick={() => {
+                actions.removeTeam(team);
+              }}
+            >
+              Remove feature team
+            </Menu.Item>
+          )}
+        </PanelMoreMenu>
       }
+      subtitle={<RecordKey record={teamKey} />}
       narrow={narrow}
       close={{
         label: "Close feature team",
@@ -650,41 +690,6 @@ function TeamDetails({
               personOf={personOf}
             />
           </RecordSection>
-          {changes && (
-            <Group gap="xs">
-              {teamOffer.resubmit && (
-                <Button
-                  variant="default"
-                  onClick={() => {
-                    actions.resubmit(team);
-                  }}
-                >
-                  Resubmit
-                </Button>
-              )}
-              {teamOffer.discard && (
-                <Button
-                  variant="default"
-                  onClick={() => {
-                    actions.discard(team);
-                  }}
-                >
-                  {discardWords(team.draft)}
-                </Button>
-              )}
-              {edits.undated && draft?.action !== "deleted" && (
-                <Button
-                  variant="outline"
-                  color={removingColour}
-                  onClick={() => {
-                    actions.removeTeam(team);
-                  }}
-                >
-                  Remove feature team
-                </Button>
-              )}
-            </Group>
-          )}
         </DetailSections>
       </div>
     </SidePanelFrame>

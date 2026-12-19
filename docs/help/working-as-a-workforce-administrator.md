@@ -107,7 +107,7 @@ You're done when the work's cell names the person. See [Capacity](capacity.md#pu
 On the **Org chart**, choose **Feature teams** in the switch beside the heading. Then:
 
 - **To add a team:** open the **Feature teams** button's menu, and select **New feature team**. Type its **Name**, choose its **Feature lead**, and select **Add**.
-- **To rename or remove a team:** select the **Feature teams** button, and choose the team. In its panel, change its **Name**, or select **Remove feature team** at its foot.
+- **To rename or remove a team:** select the **Feature teams** button, and choose the team. In its panel, change its **Name**, or select **Remove feature team** in the **⋯** at its top.
 
 Then submit your changes from **Private** in the top bar.
 
