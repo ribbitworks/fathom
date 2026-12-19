@@ -320,6 +320,7 @@ describe("drafts on the Lists page", () => {
       within(panel()).getByRole("button", { name: "Show retired (1)" }),
     );
     expect(within(row("c2")).getByText(/Rejected, moved/)).toBeDefined();
+    expect(row("c2").className).toMatch(/rejectedRow/);
     focusRow("c4");
     await userEvent.keyboard("{Enter}r{Delete}{Alt>}{ArrowUp}{/Alt}");
     expect(screen.queryByLabelText("name")).toBeNull();
