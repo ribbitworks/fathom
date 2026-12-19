@@ -351,8 +351,11 @@ describe("the side panel", () => {
     await waitFor(() => {
       expect(history.location.pathname).toBe("/projects");
     });
-    expect(history.location.search).toContain("tab=milestones");
-    expect(history.location.search).toContain(projectId);
+    expect(history.location.search).toBe(
+      `?tab=milestones&filters=${encodeURIComponent(
+        JSON.stringify({ projectId: { any: [projectId] } }),
+      )}`,
+    );
   });
 
   it("offers no Show milestones beside Features to a role that can't open Projects", async () => {

@@ -719,7 +719,15 @@ describe("feature teams on the org chart", () => {
       "Remove feature team",
     ]) {
       await chooseInTeamMenu(action, panel);
-      if (action === "Discard draft…") await confirmDiscard();
+      if (action === "Discard draft…") {
+        await confirmDiscard();
+        // The team stays, so focus goes back to its ⋯.
+        await waitFor(() => {
+          expect(document.activeElement).toBe(
+            within(panel).getByRole("button", { name: /^Actions for / }),
+          );
+        });
+      }
     }
     await waitFor(() => {
       expect(changesSent(fetch, "DELETE")).toHaveLength(3);
