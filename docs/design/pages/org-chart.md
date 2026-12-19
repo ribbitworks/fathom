@@ -82,6 +82,7 @@ The views follow [The three Draft views](../../standards/ui-conventions/drafts-a
 - **Cards:** No Show only this team, and no naming or colouring of reporting teams.
 - **Feature teams menu:** Replaces Teams, ending with New feature team. Each team is its draft's dot, then its colour's square, then its name, as [A coloured name](../../standards/ui-conventions/drafts-and-values.md#values) sets out.
 - **Team panel:** Opens beside the chart, with Name, Colour, Feature lead, Members and, for a team with any, Planned hires. A change of lead is a draft from the date shown.
+  - **Its ⋯:** at its top, as [A panel's menu](../../standards/ui-conventions/pages-and-panels.md#details-panels) sets out: Copy link, then, for those who change teams, Resubmit, the draft's Discard, and Remove feature team in red. The team has no row or card menu for it to repeat, so it offers what those would.
   - **Members:** read only, since allocations decide it: the people on the team on the date shown, by name. Planned hires, a row under it, lists the team's planned hires, each on two lines, with no Planned box, since the row's label says it; the card keeps its box.
     - **First line:** its name, or its position and ID in grey italics when it has no name of its own, then its key, such as #HIRE-12. Names and keys are plain text.
     - **Second line, small and dimmed:** Expected and its month, such as Expected Oct 2026; No target date; or, once filled, Filled by and its person, then starts and their start date, such as Filled by Fictional joiner, starts Feb 1, 2027.

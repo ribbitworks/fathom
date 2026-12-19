@@ -10,6 +10,7 @@ import { noFeatureTeamEdits } from "./feature-team-panel.tsx";
 import { formatDay } from "./day-formats.ts";
 import {
   changeButton,
+  chooseInTeamMenu,
   draft,
   everything,
   headingRow,
@@ -19,6 +20,7 @@ import {
   pick,
   rowText,
   team,
+  teamMenuItems,
 } from "./test-feature-team-panel.tsx";
 
 beforeEach(() => {
@@ -252,15 +254,13 @@ describe("a feature team's panel", () => {
     );
   });
 
-  it("renames, colours and removes nothing on another day, which they take no date from", () => {
+  it("renames, colours and removes nothing on another day, which they take no date from", async () => {
     openPanel({ edits: { ...everything, undated: false } });
     expect([changeButton("Name"), changeButton("Colour")]).toEqual([
       null,
       null,
     ]);
-    expect(
-      screen.queryByRole("button", { name: "Remove feature team" }),
-    ).toBeNull();
+    expect(await teamMenuItems()).toEqual(["Copy link"]);
   });
 
   it("chooses the team's colour", async () => {
@@ -274,11 +274,17 @@ describe("a feature team's panel", () => {
     expect(asked.colour).toHaveBeenCalledWith(team({ colour: "teal" }));
   });
 
+  it("offers its actions in a ⋯ at its top, as other details do", async () => {
+    openPanel();
+    expect(await teamMenuItems()).toEqual(["Copy link", "Remove feature team"]);
+    expect(
+      screen.queryByRole("button", { name: "Remove feature team" }),
+    ).toBeNull();
+  });
+
   it("removes the team", async () => {
     const { asked } = openPanel();
-    await userEvent.click(
-      screen.getByRole("button", { name: "Remove feature team" }),
-    );
+    await chooseInTeamMenu("Remove feature team");
     expect(asked.removeTeam).toHaveBeenCalledWith(team());
   });
 });
@@ -293,7 +299,7 @@ describe("a feature team's draft in its panel", () => {
     }),
   });
 
-  it("gives each drafted value with its live one, leaving the members unmarked", () => {
+  it("gives each drafted value with its live one, leaving the members unmarked", async () => {
     openPanel({ shown: drafted });
     expect(rowText("Name")).toBe(
       "Fictional Drafted, Draft: changed from “Fictional Lighthouse”Fictional Lighthouse, live",
@@ -302,10 +308,11 @@ describe("a feature team's draft in its panel", () => {
       "Blake Fictional, Draft: changed from “Avery Fictional”Avery Fictional, live",
     );
     expect(memberLines()).toEqual(["Avery Fictional", "Blake Fictional"]);
-    expect(
-      screen.getByRole("button", { name: "Discard draft…" }),
-    ).toBeDefined();
-    expect(screen.queryByRole("button", { name: "Resubmit" })).toBeNull();
+    expect(await teamMenuItems()).toEqual([
+      "Copy link",
+      "Discard draft…",
+      "Remove feature team",
+    ]);
   });
 
   it("marks a drafted name in the title, but not a drafted lead", () => {
@@ -412,9 +419,7 @@ describe("a feature team's draft in its panel", () => {
 
   it("discards the draft", async () => {
     const { asked } = openPanel({ shown: drafted });
-    await userEvent.click(
-      screen.getByRole("button", { name: "Discard draft…" }),
-    );
+    await chooseInTeamMenu("Discard draft…");
     expect(asked.discard).toHaveBeenCalledWith(drafted);
   });
 
@@ -424,26 +429,26 @@ describe("a feature team's draft in its panel", () => {
     });
     const { asked } = openPanel({ shown: rejected });
     expect(screen.getByText("Reason: Fictional reason")).toBeDefined();
-    await userEvent.click(screen.getByRole("button", { name: "Resubmit" }));
+    await chooseInTeamMenu("Resubmit");
     expect(asked.resubmit).toHaveBeenCalledWith(rejected);
   });
 
-  it("gives no reason for a rejected draft without one", () => {
+  it("gives no reason for a rejected draft without one", async () => {
     openPanel({ shown: team({ draft: draft({ state: "rejected" }) }) });
     expect(screen.queryByText(/^Reason:/)).toBeNull();
-    expect(screen.getByRole("button", { name: "Resubmit" })).toBeDefined();
+    expect(await teamMenuItems()).toContain("Resubmit");
   });
 
-  it("offers no changes to a team the draft removes, marking it in the title", () => {
+  it("offers no changes to a team the draft removes, marking it in the title", async () => {
     openPanel({ shown: team({ draft: draft({ action: "deleted" }) }) });
     expect(headingRow().textContent).toBe(
       "Fictional Lighthouse, Draft: removed",
     );
     expect([
-      screen.queryByRole("button", { name: "Remove feature team" }),
       screen.queryByRole("button", { name: /^Change / }),
       screen.queryByRole("button", { name: "Change Colour" }),
-    ]).toEqual([null, null, null]);
+    ]).toEqual([null, null]);
+    expect(await teamMenuItems()).toEqual(["Copy link", "Discard draft…"]);
   });
 
   it("offers no colour for a team only drafted to be added, marking it in the title", () => {
@@ -464,7 +469,7 @@ describe("a feature team's panel read only", () => {
     ]).toEqual([null, null, null]);
   });
 
-  it("shows the team as it is live with Live only, offering no changes but for its colour", () => {
+  it("shows the team as it is live with Live only, offering no changes but for its colour", async () => {
     openPanel({
       shown: team({
         name: "Fictional Drafted",
@@ -484,8 +489,8 @@ describe("a feature team's panel read only", () => {
       screen.queryByRole("button", {
         name: /^Change (Name|Feature lead|Members)$/,
       }),
-      screen.queryByRole("button", { name: "Discard draft…" }),
-    ]).toEqual([null, null, null]);
+    ]).toEqual([null, null]);
+    expect(await teamMenuItems()).toEqual(["Copy link"]);
   });
 
   it("shows a team only drafted to be added as drafted, with Live only", () => {

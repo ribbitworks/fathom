@@ -193,3 +193,28 @@ export async function pick(label: string, option: RegExp | string) {
   await userEvent.click(changeButton(label) as HTMLElement);
   await userEvent.click(await screen.findByRole("option", { name: option }));
 }
+
+// The team's ⋯ at the top of its panel, opened, in the panel given or the one rendered.
+export const openTeamMenu = async (panel: HTMLElement = document.body) => {
+  const more = within(panel).getByRole("button", { name: /^Actions for / });
+  await userEvent.click(more);
+  return screen.findByRole("menu", {
+    name: (_name, menu) => menu.id === more.getAttribute("aria-controls"),
+  });
+};
+
+// The items the team's ⋯ offers, closing it again.
+export const teamMenuItems = async (panel?: HTMLElement) => {
+  const menu = await openTeamMenu(panel);
+  const items = within(menu)
+    .getAllByRole("menuitem")
+    .map((item) => item.textContent);
+  await userEvent.keyboard("{Escape}");
+  return items;
+};
+
+// An item of the team's ⋯, chosen.
+export const chooseInTeamMenu = async (name: string, panel?: HTMLElement) => {
+  const menu = await openTeamMenu(panel);
+  await userEvent.click(within(menu).getByRole("menuitem", { name }));
+};

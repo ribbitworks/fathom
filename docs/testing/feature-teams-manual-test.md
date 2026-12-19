@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/org-chart*", "apps/web/src/people-grid.tsx", "apps/web/src/feature-team*", "apps/web/src/choice-picker.tsx", "apps/server/src/data/feature-teams.ts", "apps/server/src/data/feature-team-days.ts", "apps/server/src/data/feature-team-rules.ts", "apps/server/src/data/feature-team-memberships.ts", "apps/server/src/data/feature-team-sight.ts", "apps/server/src/data/feature-team-reads.ts", "apps/server/src/data/feature-team-records.ts", "apps/server/src/data/feature-team-decisions.ts", "apps/server/src/data/feature-team-undo.ts", "apps/server/src/data/feature-team-removals.ts", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/org-chart.md"]
-last_updated: "2026-12-17"
+last_updated: "2026-12-19"
 ---
 
 # Manual Test: Feature Teams
@@ -81,7 +81,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
       - **Feature lead**, reading "None".
       - **Members**, listing 'Fulcran Deschamps' alone.
     - No row has a change button.
-    - There are no buttons under the **Members** section.
+    - The **⋯** at the top of the panel offers **Copy link** alone.
   - **Notes:**
 
 - [ ] `8BA2` Select the Feature teams button, then 'Search and discovery'.
@@ -194,21 +194,21 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The team panel is titled 'Data pipeline'.
   - **Notes:**
 
-- [ ] `473A` Select **Remove feature team**, under the **Members** section.
+- [ ] `473A` Select **Remove feature team** in the **⋯** at the top of the panel.
   - **Expected:**
     - A notification says "The feature Timesheet Sync uses this feature team, so this feature team can't be removed while it does."
     - The panel's title, 'Data pipeline', has no dot.
-    - **Remove feature team** is still there.
+    - The **⋯** still offers **Remove feature team**.
   - **Notes:**
 
 - [ ] `CF25` Select the Feature teams button, then `Fictional data team`.
   - **Expected:**
     - The panel's title is a hollow violet dot, then `Fictional data team`.
     - **Members** reads "None".
-    - **Discard private change** and **Remove feature team** are under the **Members** section.
+    - The **⋯** at the top of the panel offers **Copy link**, then **Discard private change** and **Remove feature team**.
   - **Notes:**
 
-- [ ] `B569` Select **Remove feature team**.
+- [ ] `B569` Select **Remove feature team** in the **⋯**.
   - **Expected:**
     - The team panel closes.
     - No card on the chart names `Fictional data team`.
@@ -372,7 +372,7 @@ Proved by automated tests in `apps/web/src/org-chart-page-feature-team-changes.t
     - After his name, in grey, "from" and the first day of next month, such as "from Jan 1, 2027".
   - **Notes:**
 
-- [ ] `77F1` Select **Discard private change**, under the **Members** section.
+- [ ] `77F1` Select **Discard private change** in the **⋯** at the top of the panel.
   - **Expected:**
     - No dot is in the panel.
     - **Feature lead** doesn't read 'Branson O'Keefe'.

@@ -90,7 +90,7 @@ Choose your team in the feature's **Feature team**, on **Features**. See [Featur
 On the **Org chart**, choose **Feature teams** in the switch beside the heading. Then:
 
 - **To add a team:** open the **Feature teams** button's menu, and select **New feature team**. Type its **Name**, choose its **Feature lead**, and select **Add**.
-- **To rename or remove a team:** select the **Feature teams** button, and choose the team. In its panel, change its **Name**, or select **Remove feature team** at its foot.
+- **To rename or remove a team:** select the **Feature teams** button, and choose the team. In its panel, change its **Name**, or select **Remove feature team** in the **⋯** at its top.
 
 See [Org chart](org-chart.md#change-a-feature-team).
 
