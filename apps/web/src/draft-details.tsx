@@ -40,7 +40,7 @@ import {
   submitWords,
 } from "./draft-marks.ts";
 import { useHeldReason } from "./held-context.tsx";
-import { type DetailKey } from "./people-rows.ts";
+import { type DetailKey, managerName, notShown } from "./people-rows.ts";
 import { linkablePeople } from "./linkable-records.ts";
 import { newPersonId, teamsTakenOn } from "./hire-fill.ts";
 import { today } from "./today.ts";
@@ -67,7 +67,6 @@ export const fieldSetBack = (changed: DraftField): Phrase =>
 // A person's reporting fields as a draft words them, live and drafted: managers by name, found
 // among the people given, so a manager not among them is said to be someone not shown, never none,
 // or left unnamed when no people are given.
-export const notShown = "Someone not shown in People";
 
 function reportingValues(
   key: string,
@@ -80,8 +79,7 @@ function reportingValues(
       return [
         live.managerId == null || people === undefined
           ? null
-          : (people.find(({ id }) => id === live.managerId)?.preferredName ??
-            notShown),
+          : managerName(people, live.managerId),
         person.manager?.preferredName ?? null,
       ];
     case "managerFrom":
@@ -167,9 +165,7 @@ function comingField(
   people: readonly Person[] | undefined,
 ): DraftField {
   const nameOf = (id: string | null | undefined) =>
-    id == null
-      ? "No manager"
-      : (people?.find((one) => one.id === id)?.preferredName ?? notShown);
+    id == null ? "No manager" : managerName(people, id);
   const current = person.manager?.id;
   const before =
     (typeof live.comingFrom === "string" ? live.comingManagerId : current) ??

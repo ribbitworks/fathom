@@ -101,6 +101,14 @@ export const detailKeys: readonly DetailKey[] = [
   "nextChange",
 ];
 
+export const notShown = "Someone not shown in People";
+
+// A manager's name, found among the people given, or someone not shown when they are not among them.
+export const managerName = (
+  people: readonly Person[] | undefined,
+  id: string,
+): string => people?.find((one) => one.id === id)?.preferredName ?? notShown;
+
 export const stateMeaning = (
   lists: readonly List[],
   stateId: string | null | undefined,

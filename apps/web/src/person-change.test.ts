@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for a change to a person or planned hire as it is shown before it is saved, and for dating a
-// change of manager made from another day.
+// Tests for a change to a person or planned hire, and a row being added, as shown before it is saved,
+// and for dating a change of manager made from another day.
 
 import { noColumnValues, type Person } from "@fathom/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -12,6 +12,9 @@ import {
   managerLockedWords,
   personUpdate,
 } from "./person-change.ts";
+import { peopleRecordActions } from "./people-actions.ts";
+import type { RowRequest } from "./people-rows.ts";
+import { notShown } from "./people-rows.ts";
 
 const day = "2025-01-01";
 
@@ -208,6 +211,160 @@ describe("a change shown before it is saved", () => {
     };
     const person = live({ stateId: "left", draft });
     expect(shown(person, { stateId: "hired" })?.draft).toBe(draft);
+  });
+});
+
+describe("a change of manager, as shown before it is saved", () => {
+  const sasha = live({
+    id: "2",
+    preferredName: "Sasha Fictional",
+    isManager: true,
+    teamName: "Fictional Platform",
+  });
+  const lena = live({ id: "4", preferredName: "Lena Fictional" });
+  const uma = live({
+    manager: { id: "4", preferredName: "Lena Fictional" },
+    managerFrom: "2024-05-01",
+    managerLeft: true,
+    team: null,
+  });
+  const changedTo = (change: Parameters<typeof personUpdate>[1]) =>
+    personUpdate(uma, change, "Uma").next({
+      people: [sasha, lena, uma],
+      fields: [],
+      order: [],
+    }).people[2];
+
+  it("names a new manager at once, with the team they lead", () => {
+    const row = changedTo({ managerId: "2", managerFrom: day });
+    expect(row).toMatchObject({
+      manager: { id: "2", preferredName: "Sasha Fictional" },
+      managerFrom: day,
+      team: "Fictional Platform",
+    });
+    expect(row).not.toHaveProperty("managerLeft");
+    expect(row).not.toHaveProperty("managerId");
+  });
+
+  it("shows no manager once the manager is taken away", () => {
+    expect(changedTo({ managerId: null })).toMatchObject({
+      manager: null,
+      team: null,
+    });
+  });
+
+  it("names a manager not among those shown as someone not shown", () => {
+    expect(changedTo({ managerId: "9" })?.manager).toEqual({
+      id: "9",
+      preferredName: notShown,
+    });
+  });
+
+  it("keeps the days values are given from off the row", () => {
+    const row = changedTo({
+      positionId: "p2",
+      positionFrom: day,
+      isManager: true,
+      isManagerFrom: day,
+      texts: { f1: "North 2" },
+      valuesFrom: { f1: day },
+    });
+    expect(row).toMatchObject({ positionId: "p2", isManager: true });
+    expect(row).not.toHaveProperty("positionFrom");
+    expect(row).not.toHaveProperty("isManagerFrom");
+    expect(row).not.toHaveProperty("valuesFrom");
+  });
+
+  it("says whether the new manager has left, where the reader sees when lines start", () => {
+    const gone = live({
+      id: "5",
+      preferredName: "Ida Fictional",
+      endDate: "2020-01-31",
+    });
+    const row = personUpdate(uma, { managerId: "5" }, "Uma").next({
+      people: [gone, uma],
+      fields: [],
+      order: [],
+    }).people[1];
+    expect(row).toMatchObject({
+      manager: { id: "5", preferredName: "Ida Fictional" },
+      managerLeft: true,
+    });
+  });
+
+  it("keeps a value the change leaves out", () => {
+    expect(
+      changedTo({ preferredName: undefined, employeeId: "E9" }),
+    ).toMatchObject({ preferredName: "Uma Fictional", employeeId: "E9" });
+  });
+});
+
+describe("a row being added, as shown before it is saved", () => {
+  const sasha = live({
+    id: "2",
+    preferredName: "Sasha Fictional",
+    isManager: true,
+    teamName: "Fictional Platform",
+  });
+  const added = (request: RowRequest) => {
+    let shown: Person[] = [];
+    const actions = peopleRecordActions({
+      changes: {
+        save: ({ next }) => {
+          shown = next({ people: [sasha], fields: [], order: [] }).people;
+        },
+        undoable: () => undefined,
+        done: () => undefined,
+      },
+      askDiscard: () => undefined,
+      data: undefined,
+      lists: [],
+      approves: [],
+      onDecision: () => undefined,
+      from: undefined,
+    });
+    actions.add(
+      [{ id: "new", request }],
+      () => undefined,
+      () => undefined,
+    );
+    return shown.find(({ id }) => id === "new");
+  };
+
+  it("names the manager of someone being added, with the team they lead", () => {
+    expect(
+      added({
+        preferredName: "Noor Fictional",
+        employeeId: "E8",
+        positionId: "p1",
+        managerId: "2",
+        values: {},
+        links: {},
+      }),
+    ).toMatchObject({
+      preferredName: "Noor Fictional",
+      manager: { id: "2", preferredName: "Sasha Fictional" },
+      team: "Fictional Platform",
+      draft: { action: "created" },
+    });
+  });
+
+  it("keeps a planned hire's kind and the values of its columns", () => {
+    expect(
+      added({
+        kind: "planned-hire",
+        preferredName: "",
+        employeeId: "TBD-1",
+        positionId: "p1",
+        values: { f2: ["c1"] },
+        links: {},
+        texts: { f1: "North 2" },
+      }),
+    ).toMatchObject({
+      kind: "planned-hire",
+      values: { f2: ["c1"] },
+      texts: { f1: "North 2" },
+    });
   });
 });
 

@@ -20,7 +20,7 @@ import { NewFormEnter, useAfterUpdate } from "./new-form-enter.ts";
 import { cellKinds } from "./cell-kinds.tsx";
 import { ColouredName } from "./colour-swatch.tsx";
 import { formatDay } from "./day-formats.ts";
-import { notShown } from "./draft-details.tsx";
+import { notShown } from "./people-rows.ts";
 import { choice } from "./lists.ts";
 import {
   fillCandidates,

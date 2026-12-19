@@ -18,8 +18,7 @@ import {
 } from "./live-records.ts";
 import { today } from "./today.ts";
 import { type ChangesFrom } from "./person-change.ts";
-import { detailKeys } from "./people-rows.ts";
-import { notShown } from "./draft-details.tsx";
+import { detailKeys, managerName, notShown } from "./people-rows.ts";
 import { madeOnce } from "./made-once.ts";
 
 // Who each person reports to, live or as drafted, whoever the people shown name as a manager.
@@ -105,7 +104,7 @@ function makeLivePeople(people: readonly Person[]): Person[] {
       comingFrom: from,
       comingManager:
         typeof id === "string"
-          ? { id, preferredName: nameOf.get(id) ?? notShown }
+          ? { id, preferredName: managerName(people, id) }
           : null,
     };
   };
@@ -182,16 +181,24 @@ function makeLivePeople(people: readonly Person[]): Person[] {
     return livePerson;
   });
   const byId = new Map(live.map((person) => [person.id, person]));
-  return live.map((person) => {
-    const manager =
-      person.manager === undefined || person.manager === null
-        ? undefined
-        : byId.get(person.manager.id);
-    if (manager === undefined) return person;
-    // Only readers who see Personal details see when a line starts, and whether its manager left.
-    const withTeam = { ...person, team: manager.teamName ?? null };
-    if (person.managerFrom === undefined) return withTeam;
-    delete withTeam.managerLeft;
-    return leftBy(manager, now) ? { ...withTeam, managerLeft: true } : withTeam;
-  });
+  return live.map((person) =>
+    person.manager === undefined || person.manager === null
+      ? person
+      : withManagerTeam(person, byId.get(person.manager.id), now),
+  );
+}
+
+// A person with their manager's team and whether the manager has left, as the manager's row has
+// them; left as they are when the manager isn't among the rows.
+export function withManagerTeam(
+  person: Person,
+  manager: Person | undefined,
+  now: string,
+): Person {
+  if (manager === undefined) return person;
+  const withTeam = { ...person, team: manager.teamName ?? null };
+  // Only readers who see Personal details see when a line starts, and whether its manager left.
+  if (person.managerFrom === undefined) return withTeam;
+  delete withTeam.managerLeft;
+  return leftBy(manager, now) ? { ...withTeam, managerLeft: true } : withTeam;
 }
