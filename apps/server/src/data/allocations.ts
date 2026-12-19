@@ -96,32 +96,8 @@ const type = "allocation";
 // The one field of an allocation a draft changes, as the read names it.
 const draftedFields = ["months"];
 
-const monthsOf = (record: Recorded | undefined): AllocationMonths =>
+export const monthsOf = (record: Recorded | undefined): AllocationMonths =>
   (record?.months ?? {}) as AllocationMonths;
-
-// The features and activities some allocation gives a month: as the reader's view of drafts makes
-// the allocations, and as they are live.
-export function staffedWork(state: RecordsState): {
-  drafted: ReadonlySet<string>;
-  live: ReadonlySet<string>;
-} {
-  const { live } = stateOf(state, type);
-  const staffing = (version: (id: string) => Recorded | undefined) =>
-    new Set(
-      shownIds(state, type).flatMap((id) => {
-        const record = version(id);
-        return Object.values(monthsOf(record)).some(
-          (percentage) => percentage !== null,
-        )
-          ? [workOf(record as Recorded).id]
-          : [];
-      }),
-    );
-  return {
-    drafted: staffing((id) => versionOf(state, type, id)),
-    live: staffing((id) => live.get(id)),
-  };
-}
 
 // The first and last months someone can be allocated: a person's start and end months, which every
 // reader of allocations sees, and a planned hire's month it is expected.

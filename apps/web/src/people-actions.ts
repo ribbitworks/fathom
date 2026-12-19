@@ -4,18 +4,7 @@
 // people and planned hires, and ask to decide their drafts.
 
 import { type AskDiscard, discardAsking } from "./discard-draft.tsx";
-import {
-  askedAsShown,
-  type ColumnValue,
-  columnValueMapsOf,
-  type DecidedKind,
-  type List,
-  type Person,
-  type ShownAsAskedMap,
-  shownAsAskedMaps,
-  type SomeRequestedColumnValues,
-} from "@fathom/shared";
-import { kept, withoutColumnValues } from "./added-columns.ts";
+import { type DecidedKind, type List, type Person } from "@fathom/shared";
 import { type Decision, decisionFor } from "./draft-decisions.ts";
 import { draftSentAgain, pendingDraft, unsavedKeyNumber } from "./drafts.ts";
 import {
@@ -46,27 +35,29 @@ import {
   changedFrom,
   type ChangesFrom,
   personUpdate,
+  withRequested,
 } from "./person-change.ts";
 import { type RecordSaving, type Saved, undoOffered } from "./saving.ts";
 
 // Someone or a planned hire being added, as the table shows them before they are saved: a draft
 // adding them.
-function adding(id: string, request: RowRequest): Person {
-  const requested: SomeRequestedColumnValues = request;
+function adding(
+  id: string,
+  request: RowRequest,
+  people: readonly Person[],
+): Person {
   return {
-    id,
-    keyNumber: unsavedKeyNumber,
-    ...withoutColumnValues(request),
-    values: request.values,
-    links: kept(request.links),
-    ...columnValueMapsOf(
-      shownAsAskedMaps,
-      <Name extends ShownAsAskedMap>(map: Name) => {
-        // The map is one of the request's own.
-        // eslint-disable-next-line security/detect-object-injection
-        const asked = askedAsShown<Name>(requested[map]);
-        return asked === undefined ? undefined : kept<ColumnValue<Name>>(asked);
+    ...withRequested(
+      {
+        id,
+        keyNumber: unsavedKeyNumber,
+        preferredName: request.preferredName,
+        employeeId: request.employeeId,
+        values: {},
+        links: {},
       },
+      request,
+      people,
     ),
     // A draft adding someone changes everything, so names nothing in particular.
     draft: pendingDraft("created", { values: {}, links: {} }),
@@ -127,7 +118,7 @@ export function peopleRecordActions({
           ...data,
           people: [
             ...data.people,
-            ...added.map(({ id, request }) => adding(id, request)),
+            ...added.map(({ id, request }) => adding(id, request, data.people)),
           ],
         }),
         save: async () => {

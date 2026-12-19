@@ -390,6 +390,8 @@ export async function publishingAfter(
   headers: { cookie: string; origin: string },
   method: Method,
   url: string,
+  // The errors the server has logged, to name why a publish failed.
+  serverErrors: () => string = () => "",
 ): Promise<void> {
   if (method === "GET" || url.startsWith("/api/unpublished")) return;
   // The changes are listed only once some rejection has given one back.
@@ -416,7 +418,7 @@ export async function publishingAfter(
   }
   if (published.statusCode >= firstServerError) {
     throw new Error(
-      `Publishing after ${method} ${url} failed: ${published.body}`,
+      `Publishing after ${method} ${url} failed: ${published.body}\n${serverErrors()}`,
     );
   }
 }
@@ -454,12 +456,19 @@ export async function startTestApp({
   ]);
   const auth: Auth = createAuth(connection, { publicUrl, secret });
   const data = createDataAccess(connection, { discussionPage });
+  // Errors the server logs, kept so a test failed by one can say what it was.
+  const errorsLogged: string[] = [];
   const app = await buildApp({
     data,
     database: connection,
     auth: { publicUrl, secret },
     tls: certificate,
-    logStream,
+    logStream: {
+      write: (line) => {
+        if (line.includes('"level":50')) errorsLogged.push(line);
+        logStream.write(line);
+      },
+    },
     // Many sign-ins from one address; sign-in limits are tested elsewhere.
     limits: { ...productionLimits, requestsPerMinute: 10_000 },
   });
@@ -522,7 +531,9 @@ export async function startTestApp({
         ...(payload === undefined ? {} : { payload }),
       });
       if (options?.publish ?? publishEachChange) {
-        await publishingAfter(app, connection, headers, method, url);
+        await publishingAfter(app, connection, headers, method, url, () =>
+          errorsLogged.join("\n"),
+        );
       }
       return response;
     },

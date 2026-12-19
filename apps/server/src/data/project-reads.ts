@@ -41,7 +41,7 @@ import {
   type Recorded,
   shownDrafted,
 } from "./draft-records.ts";
-import { staffedWork } from "./allocations.ts";
+import { staffedWork } from "./staffed-work.ts";
 import { readTeamDrafts } from "./feature-team-reads.ts";
 import {
   type ColumnsState,
@@ -329,6 +329,12 @@ function customerOut(
   };
 }
 
+// The marks of the allocations' drafts that staff the work or stop it, where they change it.
+const staffedMarks = (staffed: ReturnType<typeof staffedWork>, id: string) => {
+  const marks = staffed.drafts.get(id);
+  return marks === undefined ? {} : { staffedDrafts: marks };
+};
+
 // The planning fields a feature and an activity share, as the viewer sees them.
 export function planningOut(
   state: RecordsState,
@@ -356,6 +362,7 @@ export function planningOut(
     note: text(record.note),
     staffed: staffed.drafted.has(id),
     staffedLive: staffed.live.has(id),
+    ...staffedMarks(staffed, id),
     ...valuedOut(state, makers, type, id, markOf(id)),
   };
 }

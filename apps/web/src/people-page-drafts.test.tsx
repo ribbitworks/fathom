@@ -6,7 +6,13 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { bodyOf, confirmDiscard, rowActions } from "./test-support.tsx";
+import {
+  bodyOf,
+  confirmDiscard,
+  detailValue,
+  openDetailsOf,
+  rowActions,
+} from "./test-support.tsx";
 import {
   s1,
   session,
@@ -551,6 +557,47 @@ describe("drafts", () => {
     focusCell("p1", "f1");
     await userEvent.keyboard("{ContextMenu}");
     expect(await screen.findByRole("menu")).toBeDefined();
+  });
+  it("marks a feature team its draft renames, and names it live under Live only", async () => {
+    await openPeople({
+      "GET /api/people": () =>
+        Response.json({
+          people: [
+            {
+              ...avery,
+              featureTeams: [
+                {
+                  id: "t1",
+                  name: "Search and discovery",
+                  colour: null,
+                  draft: draftOf({
+                    action: "changed",
+                    changed: ["name"],
+                    live: { name: "Search" },
+                  }),
+                },
+                { id: "t2", name: "Payments", colour: null },
+              ],
+            },
+            { ...blake, featureTeams: [] },
+          ],
+          fields: [site, role],
+          order,
+        }),
+    });
+    expect(cell("p1", "featureTeams").textContent).toContain(
+      "Search and discovery, Payments, Draft: changed from “Search, Payments”",
+    );
+    await openDetailsOf("Avery Fictional");
+    await waitFor(() => {
+      expect(detailValue("Feature teams")).toMatch(
+        /^Search and discovery.*Payments, Draft: changed from “Search, Payments”/,
+      );
+    });
+    await chooseInDraftMenu("Live only");
+    expect(cell("p1", "featureTeams").textContent).toMatch(
+      /^Search, Payments,/,
+    );
   });
 });
 

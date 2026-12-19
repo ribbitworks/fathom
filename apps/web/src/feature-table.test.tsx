@@ -712,6 +712,54 @@ describe("the Staffed column", () => {
     expect(staffed?.value(live as Feature)).toEqual([staffedChoices.no]);
   });
 
+  it("is marked by the allocations' drafts that staff it, with its live value", () => {
+    const drafted = feature({
+      staffed: true,
+      staffedLive: false,
+      staffedDrafts: [{ state: "waiting", unpublished: true }],
+    });
+
+    expect(staffed?.changedElsewhere?.(drafted)).toEqual({
+      draft: { action: "changed", state: "waiting", unpublished: true },
+      by: undefined,
+      live: undefined,
+      was: "No",
+    });
+  });
+
+  it("names Yes as its live value where the drafts take its staffing away", () => {
+    expect(
+      staffed?.changedElsewhere?.(
+        feature({
+          staffed: false,
+          staffedLive: true,
+          staffedDrafts: [{ state: "waiting", unpublished: true }],
+        }),
+      )?.was,
+    ).toBe("Yes");
+  });
+
+  it("is marked by no draft where it reads as live, as under Live only", () => {
+    const [live] = livePlanRecords([
+      feature({
+        staffed: true,
+        staffedLive: false,
+        staffedDrafts: [{ state: "waiting" }],
+      }),
+    ]);
+
+    expect(staffed?.changedElsewhere?.(live as Feature)).toBeUndefined();
+    expect(
+      staffed?.changedElsewhere?.(
+        feature({
+          statusId: "idea",
+          staffed: true,
+          staffedDrafts: [{ state: "waiting" }],
+        }),
+      ),
+    ).toBeUndefined();
+  });
+
   it("follows the details' Planning group, after Feature team and Team size", () => {
     const planning = featureColumnGroups.find(
       ({ title }) => title === "Planning",

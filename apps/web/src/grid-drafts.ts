@@ -8,6 +8,7 @@ import {
   type Field,
   type FieldDraft,
   type List,
+  type Person,
   type Show,
   allOf,
   draftFilterKey,
@@ -358,19 +359,44 @@ export function renamingOf(
     : { draft: mark, by: changedBy(draft, { key: field }), live };
 }
 
-// The drafts renaming choices, by the choice's identifier, from every list with its drafts.
-export function choiceRenamings(
-  lists: readonly List[],
+// The drafts renaming the items given, by each item's identifier, from the field naming it.
+function renamingsOf<
+  Item extends { id: string; draft?: GridDraft | undefined },
+>(
+  items: readonly Item[],
+  field: string,
+  liveName: (draft: NonNullable<Item["draft"]>) => string | undefined,
 ): ReadonlyMap<string, Renaming> {
   return new Map(
-    lists.flatMap(({ choices }) =>
-      choices.flatMap(({ id, draft }): [string, Renaming][] => {
-        const renaming = renamingOf(draft, "label", draft?.live.label);
-        return renaming === undefined ? [] : [[id, renaming]];
-      }),
-    ),
+    items.flatMap(({ id, draft }): [string, Renaming][] => {
+      const renaming =
+        draft === undefined
+          ? undefined
+          : renamingOf(draft, field, liveName(draft));
+      return renaming === undefined ? [] : [[id, renaming]];
+    }),
   );
 }
+
+// The drafts renaming choices, by the choice's identifier, from every list with its drafts.
+export const choiceRenamings = (
+  lists: readonly List[],
+): ReadonlyMap<string, Renaming> =>
+  renamingsOf(
+    lists.flatMap(({ choices }) => choices),
+    "label",
+    (draft) => draft.live.label,
+  );
+
+// The drafts renaming the feature teams people are on, by team, for the values naming them.
+export const teamRenamings = (
+  people: readonly Pick<Person, "featureTeams">[],
+): ReadonlyMap<string, Renaming> =>
+  renamingsOf(
+    people.flatMap(({ featureTeams = [] }) => featureTeams),
+    "name",
+    (draft) => draft.live.name,
+  );
 
 // The identifiers a choice or Record cell holds.
 export const chosenIds = (value: CellValue): readonly string[] => {
