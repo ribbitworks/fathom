@@ -3,7 +3,13 @@
 // One person's or planned hire's details in a side panel, beside People or the org chart.
 
 import { freshFor } from "./api.ts";
-import { hasMadeName, leftBy, type Person, type Show } from "@fathom/shared";
+import {
+  hasMadeName,
+  leftBy,
+  type Person,
+  type Show,
+  draftRemoves,
+} from "@fathom/shared";
 import { Alert, Button, Group, Loader, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -333,7 +339,7 @@ export function PersonPanel({
     return frame(
       name,
       <Text>
-        {drafted.draft?.action === "deleted"
+        {draftRemoves(drafted)
           ? "Drafted to be removed."
           : drafted.draft?.state === "rejected"
             ? "Rejected, so not added."
@@ -457,7 +463,7 @@ export function PersonPanel({
       onChange === undefined ||
       departed !== undefined ||
       show === "live" ||
-      heldBack(person) ||
+      heldBack(drafted as Person) ||
       (isHire(person) && !canEditHires) ||
       sent === undefined
         ? undefined

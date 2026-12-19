@@ -455,6 +455,9 @@ export interface RecordTable<Rec extends GridRecord, Change, Request> {
   ) => Column<Rec, Change>[];
   // The records as they are live, without drafts.
   liveRecords: (records: readonly Rec[]) => Rec[];
+  // The records with their own drafts taken back, keeping what other records' drafts change, where
+  // that differs from their live form, as a project's dates come from its milestones.
+  takenBackRecords?: (records: readonly Rec[]) => Rec[];
   // Those of the records the user changed privately over a published draft, as that draft makes
   // them, for a table whose live records can't be worked out from a draft's live values, such as
   // the month grids', whose rows hold their live versions.

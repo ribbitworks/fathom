@@ -3,6 +3,7 @@
 // Helpers for the Drafts page's tests: a fictional session, people and lists with their drafts,
 // the server's answers, and ways to open the page and read its drafts.
 
+import type { PlanChoices } from "@fathom/shared";
 import { screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import {
@@ -132,16 +133,16 @@ export const noPlanRecords = {
   activityColumns: noPlanColumns,
 };
 export const noPlan = () => Response.json(noPlanRecords);
-export const noPlanChoices = () =>
-  Response.json({
-    owners: [],
-    statuses: [],
-    featureStatuses: [],
-    featureTeams: [],
-    priorities: [],
-    sizes: [],
-    risks: [],
-  });
+export const emptyPlanChoices: PlanChoices = {
+  owners: [],
+  statuses: [],
+  featureStatuses: [],
+  featureTeams: [],
+  priorities: [],
+  sizes: [],
+  risks: [],
+};
+export const noPlanChoices = () => Response.json(emptyPlanChoices);
 
 const columnCount = 9;
 

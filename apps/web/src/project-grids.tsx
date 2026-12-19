@@ -307,7 +307,7 @@ export function projectColumns(
     pickedColumn<Project>(
       "featureIds",
       planColumnNames.featureIds,
-      choices.features,
+      withOwnDrafts(choices.features, choices.drafted.features),
       choices.drafted.projects,
     ),
     ...projectActivitiesColumn(choices.activities),
@@ -427,7 +427,7 @@ export function proposalColumns(
   onFeatures?: (proposal: Proposal) => void,
   shown: AddedColumns = choices.proposalColumns,
 ): Column<Proposal, PlanChange>[] {
-  const standIn = featuresStandIn(choices.featuresShown ?? choices.features);
+  const standIn = featuresStandIn(choices.features);
   const builtIn: Column<Proposal, PlanChange>[] = [
     nameColumn(),
     idColumn<Proposal>(planIdNames.proposal),
@@ -446,7 +446,7 @@ export function proposalColumns(
       ...pickedColumn<Proposal>(
         "featureIds",
         planColumnNames.featureIds,
-        choices.features,
+        withOwnDrafts(choices.features, choices.drafted.features),
         choices.drafted.proposals,
       ),
       chooseWords: "Choose features",

@@ -378,6 +378,27 @@ describe("drafts", () => {
     ).toEqual([]);
   });
 
+  it("keeps a person whose removal was rejected from being changed once drafts are applied", async () => {
+    await openPeople(
+      {
+        "GET /api/people": () =>
+          Response.json({
+            people: [
+              avery,
+              {
+                ...blake,
+                draft: draftOf({ action: "deleted", state: "rejected" }),
+              },
+            ],
+            fields: [site, role],
+            order,
+          }),
+      },
+      "/people?show=drafts",
+    );
+    expect(cell("p2", "employeeId").getAttribute("aria-readonly")).toBe("true");
+  });
+
   it("discards a draft from the person's menu, showing them as they are, and undoes it", async () => {
     let discarded = false;
     const fetch = await openPeople({

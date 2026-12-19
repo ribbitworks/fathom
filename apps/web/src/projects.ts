@@ -382,10 +382,20 @@ const planRecordsOf = (
   activity: plan.activities,
 });
 
+export function planRecordOf(
+  plan: PlanLists,
+  id: string | undefined,
+): PlanRecord | undefined {
+  if (id === undefined) return undefined;
+  for (const records of Object.values(planRecordsOf(plan))) {
+    const found = records.find((record) => record.id === id);
+    if (found !== undefined) return found;
+  }
+  return undefined;
+}
+
 export const holdsPlanRecord = (plan: PlanLists, id: string) =>
-  Object.values(planRecordsOf(plan)).some((records) =>
-    records.some((record) => record.id === id),
-  );
+  planRecordOf(plan, id) !== undefined;
 
 export const planNodes = (
   plan: PlanLists,
@@ -470,9 +480,6 @@ export interface TableChoices {
   proposals: readonly Proposal[];
   projects: readonly Project[];
   features: readonly Feature[];
-  // The features as the view shows them, with their drafts applied or not, where a page shows a
-  // view, whose efforts a proposal's total adds up.
-  featuresShown?: readonly Feature[] | undefined;
   statuses: Choice[];
   // In their list's order, each with its meaning.
   featureStatuses: Choice[];

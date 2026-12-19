@@ -20,6 +20,7 @@ import {
 import {
   choicesAs,
   livePlanRecords,
+  planRecordsAsShown,
   type PlanChange,
   savedKind,
 } from "./plan-table.tsx";
@@ -51,7 +52,7 @@ import {
 } from "./projects.ts";
 import { ScopeHistory } from "./scope-history.tsx";
 import { type AddsByKey, withAdding } from "./add-from-panel.tsx";
-import { recordsAsShown, withOwnDrafts } from "./live-records.ts";
+import { recordIn } from "./live-records.ts";
 import {
   type ActivitiesOf,
   listingActivities,
@@ -184,12 +185,12 @@ export function recordPanel({
   ) => {
     const held = records.find(({ id }) => id === open);
     if (held === undefined) return undefined;
-    // As its row shows it; a record Drafts applied leaves out keeps its details.
-    const record =
-      withOwnDrafts(
-        recordsAsShown(show, records, livePlanRecords),
-        records,
-      ).find(({ id }) => id === open) ?? (show === "live" ? undefined : held);
+    const record = recordIn(
+      records,
+      planRecordsAsShown(show, records),
+      open,
+      show,
+    );
     return record === undefined
       ? undefined
       : {
@@ -295,10 +296,10 @@ export function recordPanel({
   // Projects and proposals, which name features, show their scope history to those who see them,
   // once saved.
   const scope =
-    "featureIds" in held && seesFeatures && !isPending(held) ? (
+    "featureIds" in shown && seesFeatures && !isPending(held) ? (
       <ScopeHistory
         type={isProposal(held) ? "proposal" : "project"}
-        record={held}
+        record={shown}
         features={choices.features}
         show={show}
         onShow={(featureId) => {

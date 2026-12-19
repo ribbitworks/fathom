@@ -2,7 +2,7 @@
 
 // Tests for the columns added to Features: adding, editing and removing them, and their drafts.
 
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -455,6 +455,32 @@ describe("the Features page", () => {
       );
       return opened;
     };
+
+    it("closes a note once the Draft view hides its feature", async () => {
+      const why = { ...requiredNote, required: false };
+      const { history } = await openWith(
+        withColumns({
+          featureColumns: columnsOf([why]),
+          features: [{ ...later, draft: recordDraft({ action: "created" }) }],
+        }),
+        {},
+        featureEditor,
+        `/features?open=${later.id}&note=${why.id}.${later.id}`,
+      );
+      await screen.findByRole("region", {
+        name: "Fictional Why for Fictional Later",
+      });
+      act(() => {
+        history.push(
+          `/features?open=${later.id}&note=${why.id}.${later.id}&show=live`,
+        );
+      });
+      await waitFor(() => {
+        expect(
+          screen.queryByRole("region", { name: /^Fictional Why for / }),
+        ).toBeNull();
+      });
+    });
 
     it("writes a new feature's note in the note's own panel, and sends it", async () => {
       const start = withColumns({ featureColumns: columnsOf([requiredNote]) });

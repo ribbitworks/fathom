@@ -3,6 +3,7 @@
 // The shared table's rows: each record's, with its Live row under it, the new rows, the group
 // headings and the totals.
 
+import { draftRemoves } from "@fathom/shared";
 import { Table, Text, VisuallyHidden } from "@mantine/core";
 import type { CSSProperties, FocusEvent } from "react";
 import { ColouredName, colourPlaceWidth } from "./colour-swatch.tsx";
@@ -22,7 +23,7 @@ import {
 import {
   cellDraftOf,
   changesCell,
-  isPending,
+  heldBack,
   liveRowDraft,
   markedFor,
   markingDraft,
@@ -307,7 +308,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
             ...(record?.cellDrafts?.values() ?? []),
           ]),
         ),
-        draft.action === "deleted" ? recordTableClasses.recordRemovedRow : "",
+        draftRemoves({ draft }) ? recordTableClasses.recordRemovedRow : "",
       ].join(" ");
     }
     const isSelected = record !== undefined && record.id === selected;
@@ -543,8 +544,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                     : readOnlyInCell(column, rowKind(row))) ||
                   (row.record && table.readOnlyRecord?.(row.record)) ||
                   readOnlyWhy !== undefined ||
-                  draft?.action === "deleted" ||
-                  (row.record && isPending(row.record))
+                  (row.record !== undefined && heldBack(drafted ?? row.record))
                     ? true
                     : undefined
                 }

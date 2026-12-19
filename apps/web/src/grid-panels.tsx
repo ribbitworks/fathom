@@ -222,6 +222,7 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
         allColumns,
         liveForMetrics,
         table.liveRecords,
+        table.takenBackRecords,
       )}
       offered={columns.filter(breaksDown)}
       breakdown={view.breakdown}

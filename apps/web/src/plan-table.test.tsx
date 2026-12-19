@@ -7,6 +7,7 @@ import type { Feature, Proposal } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import { addedColumn } from "./added-columns.ts";
 import { describeField } from "./changes.ts";
+import { countedRecords } from "./live-records.ts";
 import { phraseText } from "./phrase.tsx";
 import {
   draftFieldsOf,
@@ -14,6 +15,8 @@ import {
   keptMilestonesReason,
   livePlanRecords,
   choicesAs,
+  planRecordsAsShown,
+  takenBackPlanRecords,
 } from "./plan-table.tsx";
 import { milestone, project, proposal } from "./test-projects-page.tsx";
 import {
@@ -92,6 +95,47 @@ describe("the plan's records as they are live", () => {
     ]);
 
     expect(live).toMatchObject({ proposalIds: ["live"], dates: liveDates });
+  });
+});
+
+describe("the plan's records as a Draft view shows them", () => {
+  it("keeps a project's dates as its milestones' drafts move them where its own draft was rejected", () => {
+    const dates = { first: "2030-02-01", last: null, nextDelivery: null };
+    const [shown] = planRecordsAsShown("drafts", [
+      project({
+        name: "Drafted",
+        dates,
+        liveDates: { first: "2030-01-01", last: null, nextDelivery: null },
+        draft: recordDraft({
+          state: "rejected",
+          changed: ["name"],
+          live: { name: "Live" },
+        }),
+      }),
+    ]);
+
+    expect(shown).toMatchObject({ name: "Live", dates });
+  });
+
+  it("counts such a project in the metrics with those dates", () => {
+    const dates = { first: "2030-02-01", last: null, nextDelivery: null };
+    const rejected = project({
+      dates,
+      liveDates: { first: "2030-01-01", last: null, nextDelivery: null },
+      draft: recordDraft({ state: "rejected", changed: ["name"] }),
+    });
+
+    const counted = countedRecords(
+      "both",
+      [rejected],
+      [],
+      [],
+      () => undefined,
+      livePlanRecords,
+      takenBackPlanRecords,
+    );
+
+    expect(counted.drafted?.waiting.rows).toMatchObject([{ dates }]);
   });
 });
 

@@ -98,6 +98,7 @@ import { useSavedViews } from "./saved-views.tsx";
 import { usePersonTimeline } from "./person-timeline.tsx";
 import { usePeopleColumnWords } from "./people-column-words.ts";
 import { today } from "./today.ts";
+import { noteRecordIn } from "./live-records.ts";
 import { peopleOwnDays } from "./calculation-fields.tsx";
 
 const newColumnId = "column-new";
@@ -239,7 +240,11 @@ export function PeoplePage({
     setFilling(undefined);
   }
   const shownRecord = query.data?.people.find(({ id }) => id === shownId);
-  const note = notes.note(beingAdded === undefined ? shownId : newRecordId);
+  const note = notes.note(
+    beingAdded === undefined
+      ? noteRecordIn(shownId, shownRecord, view.show)
+      : newRecordId,
+  );
   const discussion = usePersonDiscussion(access);
   const discussed = discussion.panel(
     beingAdded === undefined ? shownId : undefined,

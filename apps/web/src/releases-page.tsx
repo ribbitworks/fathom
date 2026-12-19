@@ -105,6 +105,7 @@ import {
   type ReleasesDialog,
 } from "./releases-dialogs.ts";
 import { AppDialog } from "./dialog-actions.tsx";
+import { noteRecordIn } from "./live-records.ts";
 
 const tabsId = "releases-tabs";
 const newScheduleId = "releases-new-schedule";
@@ -218,9 +219,13 @@ export function ReleasesPage({
     access,
     tab === "schedules" ? schedulePanelTitleId : releasePanelTitleId,
   );
-  const under = [notes.note(openId), discussion.panel(openId)].filter(
-    (panel) => panel !== undefined,
-  );
+  const noted = query.data?.streams
+    .flatMap((stream) => [stream, ...stream.releases])
+    .find(({ id }) => id === openId);
+  const under = [
+    notes.note(noteRecordIn(openId, noted, show)),
+    discussion.panel(openId),
+  ].filter((panel) => panel !== undefined);
   const question = useDiscardQuestion();
   const addsActivities =
     activitiesOf !== undefined &&

@@ -33,6 +33,7 @@ import {
   type ReactElement,
   type ReactNode,
   useCallback,
+  useMemo,
   useState,
 } from "react";
 import { z } from "zod";
@@ -58,6 +59,7 @@ import {
 import {
   type FeatureNamer,
   holdsPlanRecord,
+  planRecordOf,
   planChoicesQuery,
   planNodes,
   type PlanRecord,
@@ -68,6 +70,7 @@ import {
   streamsOfRelease,
   type ValuedRecords,
 } from "./projects.ts";
+import { noteRecordIn } from "./live-records.ts";
 import {
   planColumnTable,
   type PlanColumnTable,
@@ -212,7 +215,16 @@ export function ProjectsPage({
   const form = beingAdded?.tab === tab ? beingAdded : undefined;
   const open = added.shown ?? opened;
   const notes = useNoteEditing(panelTitleId);
-  const note = notes.note(form === undefined ? open : newRecordId);
+  const openRecord = useMemo(
+    () =>
+      query.data === undefined ? undefined : planRecordOf(query.data, open),
+    [query.data, open],
+  );
+  const note = notes.note(
+    form === undefined
+      ? noteRecordIn(open, openRecord, view.show)
+      : newRecordId,
+  );
   const discussion = useDiscussionOpening(access, panelTitleId);
   const discussed = discussion.panel(form === undefined ? open : undefined);
   const question = useDiscardQuestion();

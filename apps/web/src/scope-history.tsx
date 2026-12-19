@@ -11,6 +11,7 @@ import {
   projectLengths,
   type Proposal,
   type Show,
+  draftRemoves,
 } from "@fathom/shared";
 import { ActionIcon, Stack, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
@@ -121,8 +122,7 @@ export function ScopeHistory({
     ...(show === "live" ? [] : draftedRows(record)),
     ...(approved ?? []),
   ];
-  const changeable =
-    onChangeReason !== undefined && record.draft?.action !== "deleted";
+  const changeable = onChangeReason !== undefined && !draftRemoves(record);
   const changeId = (featureId: string) => `scope-reason-change-${featureId}`;
   // A drafted row carries no name of its own, so a feature gone from the plan reads as removed.
   const removalOf = (row: ScopeRow) =>
