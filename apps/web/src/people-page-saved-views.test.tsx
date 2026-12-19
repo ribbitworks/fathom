@@ -6,6 +6,7 @@ import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { bodyOf } from "./test-support.tsx";
+import { viewsButton, viewsMenu } from "./test-menus.tsx";
 import {
   s1,
   session,
@@ -15,8 +16,6 @@ import {
   openAt,
   shownNames,
   choose,
-  viewsButton,
-  viewsMenu,
   viewsMenuItems,
   viewsMenuLayout,
   chooseView,

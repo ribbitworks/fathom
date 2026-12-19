@@ -7,6 +7,7 @@ import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { formatDay } from "./day-formats.ts";
 import { bodyOf } from "./test-support.tsx";
+import { viewsButton, viewsMenu } from "./test-menus.tsx";
 import {
   address,
   chooseView,
@@ -15,8 +16,6 @@ import {
   peopleAnswer,
   s1,
   viewer,
-  viewsButton,
-  viewsMenu,
 } from "./test-people-page.tsx";
 
 afterEach(() => {

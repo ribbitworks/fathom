@@ -14,7 +14,7 @@ import {
   serverAnswers,
   signedIn,
 } from "./test-support.tsx";
-import { turnedOffItem } from "./test-menus.tsx";
+import { turnedOffItem, tickInViews } from "./test-menus.tsx";
 import {
   viewer,
   editor,
@@ -36,7 +36,6 @@ import {
   openList,
   cellText,
 } from "./test-lists-page.tsx";
-import { tickInViews } from "./test-people-page.tsx";
 import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
