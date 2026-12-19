@@ -6,11 +6,11 @@
 import {
   drafts,
   inChunks,
+  lockNamed,
   privateChanges,
   privateSetOf,
   type Reader,
   type Transactor,
-  lockNamed,
 } from "@fathom/db";
 import { type DraftKind } from "@fathom/shared";
 import { and, eq, inArray, isNull, ne, type SQL, sql } from "drizzle-orm";

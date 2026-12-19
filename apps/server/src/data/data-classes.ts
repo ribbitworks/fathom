@@ -6,8 +6,8 @@
 import {
   type Database,
   dataClasses as classesTable,
-  type Reader,
   lockNamed,
+  type Reader,
 } from "@fathom/db";
 import {
   type ClassifiedField,

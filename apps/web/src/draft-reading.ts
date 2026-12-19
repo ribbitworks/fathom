@@ -155,8 +155,8 @@ export function useDraftEntries({
     () => wordsOf<Permission>(permissionsKey),
     [permissionsKey],
   );
-  // Worked out once for what was read, since a page renders far more often than its reads change.
   const now = today();
+  // Worked out once for what was read, since a page renders far more often than its reads change.
   const loaded = useMemo(
     () =>
       loadedEntries(

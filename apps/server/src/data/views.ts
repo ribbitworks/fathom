@@ -3,7 +3,7 @@
 // Saved views of each table that keeps them, in the data access layer: reading those a user may
 // see, and saving, changing, sharing, and deleting them, each change in the change history.
 
-import { type Database, type Reader, savedViews, lockNamed } from "@fathom/db";
+import { type Database, lockNamed, type Reader, savedViews } from "@fathom/db";
 import {
   classesOfView,
   draftFilterKey,

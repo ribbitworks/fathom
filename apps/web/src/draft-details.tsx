@@ -43,7 +43,6 @@ import { useHeldReason } from "./held-context.tsx";
 import { type DetailKey, managerName, notShown } from "./people-rows.ts";
 import { linkablePeople } from "./linkable-records.ts";
 import { newPersonId, teamsTakenOn } from "./hire-fill.ts";
-import { today } from "./today.ts";
 import { formatDay } from "./day-formats.ts";
 
 export interface DraftField {
@@ -308,12 +307,13 @@ function comingColumnField(
 function takenOnFields(
   hire: Person,
   people: readonly Person[] | undefined,
+  now: string,
 ): DraftField[] {
   const filler = people?.find(({ id }) => id === hire.filler);
   const leads = teamsTakenOn(
     hire,
     { id: filler?.id ?? newPersonId, startDate: filler?.startDate ?? null },
-    today(),
+    now,
   );
   if (leads.length === 0) return [];
   // The filler's name is marked as a value, as the fill's own line marks it.
@@ -338,6 +338,7 @@ export function personDraftFields(
   draft: PersonDraft,
   fields: readonly Field[],
   lists: readonly List[],
+  now: string,
   // Absent where the people are not to hand, when an old manager goes unnamed.
   people?: readonly Person[],
   // The records of the other tables a Record column may link to, for a role that sees them.
@@ -347,7 +348,7 @@ export function personDraftFields(
   // a table whose records weren't read is left out, since they can't be named here.
   const linkedChoices: LinkableRecords = {
     ...linked,
-    people: linkablePeople(people ?? [], lists, today()),
+    people: linkablePeople(people ?? [], lists, now),
   };
   // A column's value in words, read from a person or what a draft holds live; none for a column
   // linking to a table whose records weren't read, since they can't be named here.
@@ -384,7 +385,7 @@ export function personDraftFields(
               null,
           },
         },
-        ...takenOnFields(person, people),
+        ...takenOnFields(person, people, now),
       ];
     }
     // A change to the coming manager is one line, named by its day, as is a coming Position's or Has

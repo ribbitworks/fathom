@@ -51,6 +51,7 @@ function adding(
   id: string,
   request: RowRequest,
   people: readonly Person[],
+  now: string,
 ): Person {
   return {
     ...withRequested(
@@ -64,6 +65,7 @@ function adding(
       },
       request,
       people,
+      now,
     ),
     // A draft adding someone changes everything, so names nothing in particular.
     draft: pendingDraft("created", { values: {}, links: {} }),
@@ -86,6 +88,7 @@ export function peopleRecordActions({
   approves,
   onDecision,
   from,
+  now,
 }: {
   changes: RecordSaving<PeopleData, Person>;
   askDiscard: AskDiscard;
@@ -96,6 +99,7 @@ export function peopleRecordActions({
   approves: readonly DecidedKind[];
   onDecision: (decision: Decision, focusBack?: () => void) => void;
   from: ChangesFrom | undefined;
+  now: string;
 }): Pick<
   PeopleActions,
   "decide" | "add" | "update" | "remove" | "resubmit" | "discard"
@@ -124,7 +128,9 @@ export function peopleRecordActions({
           ...data,
           people: [
             ...data.people,
-            ...added.map(({ id, request }) => adding(id, request, data.people)),
+            ...added.map(({ id, request }) =>
+              adding(id, request, data.people, now),
+            ),
           ],
         }),
         save: async () => {
@@ -201,7 +207,7 @@ export function peopleRecordActions({
       const change =
         from === undefined ? given : changedFrom(given, person.id, from);
       save({
-        ...personUpdate(person, change, nameOf(person)),
+        ...personUpdate(person, change, nameOf(person), now),
         onSaved: undoOffered(undoable, saving),
       });
     },

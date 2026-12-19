@@ -1,11 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Today as Fathom's time zone has it, the same day for every reader and for the server's checks,
-// and the day a page reads as of; and the working days, which come with the session too.
-// The time zone comes with the session, which every signed-in page reads before it opens, so it is
-// kept here rather than passed down. Components and hooks read today here; plain helpers take it from
-// them, so a helper agrees with its page's day and its tests can fix one. Only people's live copies
-// read it themselves, being made once for each read and shared by every kind of record's views.
+// and the day a page reads as of; and the working days. Both come with the session, which every
+// signed-in page reads before it opens, so they are kept here rather than passed down.
 
 import {
   type DaysSeen,
@@ -33,6 +30,9 @@ export function setWorkingDays(days: readonly Weekday[]): void {
 
 export const theWorkingDays = (): readonly Weekday[] => workingDays;
 
+// Components, hooks, route loaders and keptFor read today and hand it to the plain helpers they call,
+// so a helper agrees with its page's day and its tests can fix one. People's live copies read it
+// themselves, being made once a read and shared by every kind of record's views.
 // Today as YYYY-MM-DD, worked out once a minute, since every cell of a calculated column asks; a day
 // turns on a minute, so it is never late.
 let kept: { minute: number; zone: string; day: string } | undefined;
@@ -57,9 +57,9 @@ export const shownDay = (
 ): string | undefined => dayShown(asked, today(), sees);
 
 // Each record's worked-out value, kept while it, today and the working days are the same, since a
-// table asks for every cell's value, words and mark each time it draws.
+// table asks for every cell's value, words and mark each time it draws. The work is given the day.
 export function keptFor<Source extends object, Value>(
-  work: (source: Source) => Value,
+  work: (source: Source, day: string) => Value,
 ): (source: Source) => Value {
   const kept = new WeakMap<
     Source,
@@ -70,7 +70,7 @@ export function keptFor<Source extends object, Value>(
     const days = theWorkingDays();
     const found = kept.get(source);
     if (found?.day === day && found.days === days) return found.value;
-    const value = work(source);
+    const value = work(source, day);
     kept.set(source, { day, days, value });
     return value;
   };

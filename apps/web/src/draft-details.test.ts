@@ -17,6 +17,8 @@ import { choice } from "./lists.ts";
 import { phraseText } from "./phrase.tsx";
 import { fictionalFile, filesField } from "./test-support.tsx";
 
+const now = "2026-06-15";
+
 const draft = {
   madeBy: "Fictional Editor",
   editors: ["Fictional Editor"],
@@ -156,6 +158,7 @@ describe("a draft's details", () => {
       },
       [],
       [],
+      now,
       [someone("m1", "Fictional Old Manager")],
     );
     expect(fields.map(({ field }) => field)).toEqual([
@@ -207,6 +210,7 @@ describe("a draft's details", () => {
         },
         [mentor],
         [],
+        now,
         given
           ? [person("p2", "Blake Fictional"), person("p3", "Casey Fictional")]
           : undefined,
@@ -253,6 +257,7 @@ describe("a draft's details", () => {
       },
       [mainFeature],
       [],
+      now,
       [],
       {
         features: [
@@ -304,6 +309,7 @@ describe("a draft's details", () => {
         },
         [project],
         [],
+        now,
         [],
         linked,
       );
@@ -356,6 +362,7 @@ describe("a draft's details", () => {
           },
           [filesField("f1", "Certificates")],
           [],
+          now,
         ),
       ).map(phraseText);
     expect([
@@ -399,6 +406,7 @@ describe("a draft's details", () => {
       },
       [lastReview],
       [],
+      now,
     );
     expect(field?.field).toEqual({
       field: "value",
@@ -440,6 +448,7 @@ describe("a draft's details", () => {
       },
       [rework],
       [],
+      now,
     );
     expect(field?.field).toEqual({
       field: "value",
@@ -470,6 +479,7 @@ describe("a draft's details", () => {
       },
       [],
       [],
+      now,
       [],
     );
     expect(field?.field.oldValue).toBe("Someone not shown in People");
@@ -506,7 +516,7 @@ describe("a draft's details", () => {
     const lines = (person: Person) =>
       draftLines(
         { ...draft, action: "changed" },
-        personDraftFields(person, filling, [], [], [starter]),
+        personDraftFields(person, filling, [], [], now, [starter]),
       ).map(phraseText);
 
     expect(lines(hire("p9"))).toEqual([
@@ -569,7 +579,7 @@ describe("a draft's details", () => {
           madeAs: "Fictional Role",
           changedBy: { filledBy: "Fictional Filler" },
         },
-        personDraftFields(hire, filling, [], [], people),
+        personDraftFields(hire, filling, [], [], now, people),
       ).map(phraseText);
 
     // Then the person leads only the team the hire still leads, credited as the fill is
@@ -578,7 +588,7 @@ describe("a draft's details", () => {
       "Fictional Starter leads Fictional Harbour, by Fictional Filler",
     ]);
     // And the person is named as a value, as the fill's own line names them
-    const [, leads] = personDraftFields(hire, filling, [], [], [starter]);
+    const [, leads] = personDraftFields(hire, filling, [], [], now, [starter]);
     expect(leads?.phrase?.[0]).toEqual({ value: "Fictional Starter" });
     // And setting the fill back says they no longer lead it
     expect(leads && phraseText(fieldSetBack(leads))).toBe(
@@ -634,6 +644,7 @@ describe("a draft's details", () => {
       },
       [],
       [],
+      now,
     );
     expect(field?.field.oldValue).toBeNull();
   });
@@ -659,6 +670,7 @@ describe("a draft's details", () => {
       },
       [],
       [],
+      now,
     );
     expect(fields.map(({ field }) => field.newValue)).toEqual([
       null,
@@ -721,6 +733,7 @@ describe("a draft's details", () => {
         },
         [],
         [positions],
+        now,
       ).map(({ field }) => [field.oldValue, field.newValue]);
     expect(wording("position-2", "changed", "position-1")).toEqual([
       ["Engineer", "Tester"],

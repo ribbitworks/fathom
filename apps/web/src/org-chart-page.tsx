@@ -526,6 +526,7 @@ export function OrgChartPage({
                                         person,
                                         change,
                                         person.preferredName,
+                                        today(),
                                       ),
                                       onSaved: undoOffered(undoable, saving),
                                     });

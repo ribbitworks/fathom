@@ -578,7 +578,7 @@ function peopleTable(
         ),
     liveRecords: (records) => liveAmong(people, records),
     draftFields: (person, draft, fields, lists) =>
-      personDraftFields(person, draft, fields, lists, people, linked),
+      personDraftFields(person, draft, fields, lists, today(), people, linked),
     recordProblem,
     request: requestFromChanges,
     newRowKinds: {

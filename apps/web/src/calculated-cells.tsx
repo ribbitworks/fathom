@@ -36,7 +36,7 @@ import {
   teamInputsOf,
   type TeamSources,
 } from "./team-inputs.ts";
-import { keptFor, theWorkingDays, today } from "./today.ts";
+import { keptFor, theWorkingDays } from "./today.ts";
 
 // A record's values as they are live: those its draft changes from the draft, and the rest as the
 // record holds them, or the draft's alone without the record.
@@ -110,8 +110,7 @@ function teamColumn<Rec extends CellRecord, Change extends CellChange>(
   fields: readonly Field[],
   team: TeamSources,
 ): { worked: Column<Rec, Change>; shownOf: (source: CellSource) => string } {
-  const worked = keptFor((source: CellSource) => {
-    const now = today();
+  const worked = keptFor((source: CellSource, now) => {
     const inputs = teamInputsOf(source, fields, team, now);
     if ("team" in calculation) {
       const end = calculatedEndDay(calculation, inputs, now, team.settings);
@@ -200,13 +199,8 @@ function workedOutColumn<Rec extends CellRecord, Change extends CellChange>(
       : teamColumn(calculated, calculation, fields, team);
   }
   if ("add" in calculation) {
-    const worked = keptFor((source: CellSource) =>
-      calculatedDay(
-        calculation,
-        rowInputsOf(source),
-        today(),
-        theWorkingDays(),
-      ),
+    const worked = keptFor((source: CellSource, now) =>
+      calculatedDay(calculation, rowInputsOf(source), now, theWorkingDays()),
     );
     const dayOf = (source: CellSource) => {
       const day = worked(source);
@@ -237,8 +231,8 @@ function workedOutColumn<Rec extends CellRecord, Change extends CellChange>(
     };
   }
   const { start, end } = calculation;
-  const span = keptFor((source: CellSource) =>
-    calculatedSpan(calculation, rowInputsOf(source), today()),
+  const span = keptFor((source: CellSource, now) =>
+    calculatedSpan(calculation, rowInputsOf(source), now),
   );
   const daysOf = (source: CellSource) => {
     const days = span(source);

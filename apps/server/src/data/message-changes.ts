@@ -8,9 +8,9 @@ import {
   changes,
   type Database,
   discussionReads,
+  lockNamed,
   messages,
   plannedHires,
-  lockNamed,
 } from "@fathom/db";
 import {
   dayLimitProblem,
