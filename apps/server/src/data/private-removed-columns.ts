@@ -9,7 +9,7 @@ import { inArray } from "drizzle-orm";
 import { type Actor } from "../access.ts";
 import { type Transaction } from "./changes.ts";
 import { toUnpublished, wantsNoDraft } from "./draft-records.ts";
-import { readDrafts, sameDraft } from "./drafts.ts";
+import { draftsForRules, sameDraft } from "./drafts.ts";
 import { givenUp, type Seen, seenByOthers } from "./private-conflicts.ts";
 import { giveUp } from "./private-give-ups.ts";
 import { type Resolved } from "./private-resolutions.ts";
@@ -39,7 +39,12 @@ async function removedAmong(
     for (const { id } of live) removed.delete(id);
   }
   if (removed.size === 0) return removed;
-  const drafted = await readDrafts(transaction, "field", [...removed], userId);
+  const drafted = await draftsForRules(
+    transaction,
+    "field",
+    [...removed],
+    userId,
+  );
   for (const id of drafted.keys()) removed.delete(id);
   return removed;
 }

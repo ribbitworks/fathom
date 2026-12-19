@@ -24,7 +24,12 @@ import {
 import { type Actor } from "../access.ts";
 import { type Transaction } from "./changes.ts";
 import { type AddedUse, addedColumnsByList } from "./list-uses.ts";
-import { type Draft, drafted, type Recorded } from "./draft-records.ts";
+import {
+  type Draft,
+  drafted,
+  type Recorded,
+  takesBack,
+} from "./draft-records.ts";
 import { draftMakers, everything, type Maker } from "./draft-makers.ts";
 import {
   draftStanding,
@@ -32,6 +37,7 @@ import {
   sharedVersion,
 } from "./draft-standing.ts";
 import { keyNumberOf } from "./record-keys.ts";
+import { draftsAsShown } from "./drafts.ts";
 import { tablesMadeWith } from "./lists-made-with.ts";
 import { builtInKey, generalOnlyListIds } from "./list-rules.ts";
 import {
@@ -143,10 +149,12 @@ export function listsOut(
     const list = drafted(live, draft) ?? live;
     if (list === undefined) return [];
     const orderDraft = state.orderDrafts.get(id);
-    // A draft of the order that no longer changes it is not shown.
+    // A draft of the order that no longer changes it is not shown, but for a private change setting
+    // a submitted one back.
     const order: OrderDraft | undefined =
       orderDraft === undefined ||
-      orderToHold(state, id, draftedOrder(state, id)) === undefined
+      (!takesBack(orderDraft) &&
+        orderToHold(state, id, draftedOrder(state, id)) === undefined)
         ? undefined
         : {
             live: liveOrder(state, id),
@@ -275,7 +283,8 @@ export async function readListsWithin(
     withUses?: boolean;
   } = {},
 ): Promise<List[]> {
-  const state = read ?? (await readState(transaction, viewer.user.id));
+  const state =
+    read ?? (await readState(transaction, viewer.user.id, draftsAsShown));
   return listsOut(
     state,
     await readMakers(transaction, state, viewer),

@@ -30,7 +30,7 @@ import { and, inArray, or, sql } from "drizzle-orm";
 import { type Actor, requirePermission, requireView } from "../access.ts";
 import type { Draft, Recorded } from "./draft-records.ts";
 import { draftMakers } from "./draft-makers.ts";
-import { type DraftsRead, readDrafts } from "./drafts.ts";
+import { type DraftsRead, draftsForRules, draftsRead } from "./drafts.ts";
 import {
   type Everyone,
   hasLeft,
@@ -282,7 +282,7 @@ export const readTeamDrafts = (
   ids?: readonly string[],
   viewer?: string,
   read?: DraftsRead,
-) => readDrafts(reader, recordType, ids, viewer, read);
+) => draftsRead(reader, recordType, ids, viewer, read);
 
 // Every lead record of the teams any of the people or planned hires given has led or will lead,
 // theirs and other leads'.
@@ -389,7 +389,9 @@ async function removalsDrafted(
   ids: readonly string[],
   viewer: string | undefined,
 ): Promise<Set<string>> {
-  const drafts = [...(await readDrafts(reader, hireRecordType, ids, viewer))];
+  const drafts = [
+    ...(await draftsForRules(reader, hireRecordType, ids, viewer)),
+  ];
   return new Set(
     drafts.flatMap(([id, draft]) =>
       removedWhenApplied({ draft }) ? [id] : [],

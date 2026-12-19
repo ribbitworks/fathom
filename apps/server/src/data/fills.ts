@@ -45,7 +45,7 @@ import {
   type Viewer,
 } from "./draft-records.ts";
 import { givingNothingBack } from "./discard-give-back.ts";
-import { lockDrafts, readDrafts, readPersonDrafts } from "./drafts.ts";
+import { lockDrafts, draftsForRules, readPersonDrafts } from "./drafts.ts";
 import { refuseDiscardingOthers } from "./record-discards.ts";
 import { recordHiringChanges } from "./hire-fields.ts";
 import { readHireDrafts, readLiveHires } from "./hire-reads.ts";
@@ -530,7 +530,7 @@ async function refuseDiscardingAsked(
 ): Promise<void> {
   if (asked.kind === "person") requirePermission(actor, "people:edit");
   else requireHiringEdit(actor);
-  const found = await readDrafts(
+  const found = await draftsForRules(
     transaction,
     asked.kind,
     [asked.id],
@@ -549,7 +549,9 @@ async function refuseOwnChangesAlong(
   asked: Asked,
   along: readonly { kind: Asked["kind"]; ids: readonly string[] }[],
 ): Promise<void> {
-  if (!(await readDrafts(transaction, asked.kind, [asked.id])).has(asked.id)) {
+  if (
+    !(await draftsForRules(transaction, asked.kind, [asked.id])).has(asked.id)
+  ) {
     return;
   }
   const [held] = await transaction

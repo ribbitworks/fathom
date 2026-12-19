@@ -101,6 +101,7 @@ import {
   readNextChanges,
   withNextChanges,
 } from "./next-changes-read.ts";
+import { draftsAsShown } from "./drafts.ts";
 import { draftsOn } from "./people-drafts-on.ts";
 import { withComingLines, withLineEditors } from "./people-drafts-shown.ts";
 
@@ -179,7 +180,12 @@ const pageIn: ReadIn<PeoplePageRead> = async (
   today,
   on,
 ) => {
-  const state = await readColumnsState(transaction, actor.user.id);
+  const state = await readColumnsState(
+    transaction,
+    actor.user.id,
+    undefined,
+    draftsAsShown,
+  );
   const columns = await columnsWithAdded(
     transaction,
     actor.user.id,

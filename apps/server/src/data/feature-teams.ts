@@ -31,7 +31,7 @@ import {
   same,
   tidy,
 } from "./draft-records.ts";
-import { lockDrafts, reopened, writeDraft } from "./drafts.ts";
+import { type DraftsRead, lockDrafts, reopened, writeDraft } from "./drafts.ts";
 import { othersGivenBackIn } from "./discard-give-back.ts";
 import {
   readLiveTeams,
@@ -232,13 +232,15 @@ export async function draftedTeam(
   actor: Actor,
   id: string,
   today: string,
+  // As a page shows it, so a private change taking back the published draft counts as one.
+  read: DraftsRead = {},
 ) {
   const before = (
     await readLiveTeams(transaction, today, { ids: [id] })
   ).teams.get(id);
-  const draft = (await readTeamDrafts(transaction, [id], actor.user.id)).get(
-    id,
-  );
+  const draft = (
+    await readTeamDrafts(transaction, [id], actor.user.id, read)
+  ).get(id);
   if (before === undefined && draft === undefined) {
     throw new NotFoundError(noTeam);
   }
@@ -516,6 +518,10 @@ export async function discardFeatureTeamDraft(
       actor,
       id,
       today,
+      // A private change setting the published draft back is theirs to discard. Read so only for
+      // someone told of people's days: for anyone else the draft may hold a later lead, which their
+      // discard would then record.
+      { shown: seesField(actor, "featureTeamDates") },
     );
     const isTold = seesField(actor, "featureTeamDates");
     const { left, published } = await leftByDiscard(

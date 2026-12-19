@@ -72,7 +72,9 @@ export async function readPlanningSettings(
       settingsOut(
         transaction,
         actor,
-        await readRecordsState(transaction, actor.user.id),
+        await readRecordsState(transaction, actor.user.id, undefined, {
+          shown: true,
+        }),
       ),
     { isolationLevel: "repeatable read", accessMode: "read only" },
   );
@@ -133,7 +135,9 @@ export async function changePlanningSettings(
       result: await settingsOut(
         transaction,
         actor,
-        await readRecordsState(transaction, actor.user.id),
+        await readRecordsState(transaction, actor.user.id, undefined, {
+          shown: true,
+        }),
       ),
       changeSetId,
     };

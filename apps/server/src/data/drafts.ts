@@ -201,19 +201,50 @@ const ofKindRead =
       ? shownDraftsOfKind(recordType, rows, beneathOwn)
       : draftsOfKind(recordType, rows, beneathOwn);
 
-// The drafts of the records of one kind given, or of every record of that kind.
-export async function readDrafts(
+// The drafts of the records of one kind given, or of every record of that kind, for rules to check:
+// a record whose published draft the viewer's private change takes back has none.
+export async function draftsForRules(
   reader: Reader,
   recordType: DraftKind,
   ids?: readonly string[],
   viewer?: Viewer,
-  read: DraftsRead = {},
+  beneathOwn?: DraftsRead["beneathOwn"],
 ): Promise<Map<string, Draft>> {
-  return ofKindRead(read)(
+  return draftsOfKind(
     recordType,
     await readDraftRows(reader, [recordType], ids, viewer),
+    beneathOwn,
   );
 }
+
+// The drafts of the records of one kind given, or of every record of that kind, as a page shows
+// them to the viewer: with their private change taking back a published draft, so they can see it
+// and discard it.
+export async function draftsAsShown(
+  reader: Reader,
+  recordType: DraftKind,
+  ids?: readonly string[],
+  viewer?: Viewer,
+  beneathOwn?: DraftsRead["beneathOwn"],
+): Promise<Map<string, Draft>> {
+  return shownDraftsOfKind(
+    recordType,
+    await readDraftRows(reader, [recordType], ids, viewer),
+    beneathOwn,
+  );
+}
+
+// One kind's drafts, read for rules or as shown as a read asks.
+export const draftsRead = (
+  reader: Reader,
+  recordType: DraftKind,
+  ids?: readonly string[],
+  viewer?: Viewer,
+  { shown = false, beneathOwn }: DraftsRead = {},
+): Promise<Map<string, Draft>> =>
+  shown
+    ? draftsAsShown(reader, recordType, ids, viewer, beneathOwn)
+    : draftsForRules(reader, recordType, ids, viewer, beneathOwn);
 
 // The drafts of every record of each kind given, read at once rather than kind by kind; then each
 // kind's.
@@ -238,7 +269,7 @@ export async function overPublished<
     const ids = rows
       .filter((row) => row.recordType === recordType)
       .map(({ recordId }) => recordId);
-    for (const [id, draft] of await readDrafts(
+    for (const [id, draft] of await draftsForRules(
       reader,
       recordType as DraftKind,
       ids,
@@ -343,7 +374,7 @@ export const readPersonDrafts = (
   ids?: readonly string[],
   viewer?: Viewer,
   read?: DraftsRead,
-) => readDrafts(reader, "person", ids, viewer, read);
+) => draftsRead(reader, "person", ids, viewer, read);
 
 // Sends a rejected draft for approval again, its rejection cleared.
 export const reopened = (
@@ -447,7 +478,9 @@ export async function keepUnpublished(
   draft: Pick<Draft, "action" | "fields"> | undefined,
   live?: Recorded,
 ): Promise<void> {
-  const published = (await readDrafts(transaction, recordType, [id])).get(id);
+  const published = (await draftsForRules(transaction, recordType, [id])).get(
+    id,
+  );
   const editors = and(
     eq(privateChanges.recordType, recordType),
     eq(privateChanges.recordId, id),
@@ -543,7 +576,7 @@ export async function withoutOwnFields(
     id,
     fields,
   );
-  const seen = await readDrafts(transaction, recordType, [id], editor);
+  const seen = await draftsForRules(transaction, recordType, [id], editor);
   return { record: drafted(live, seen.get(id)) ?? live, hasOthers };
 }
 

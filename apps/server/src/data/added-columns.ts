@@ -8,7 +8,7 @@ import type { ColumnTable } from "@fathom/shared";
 import { mostSensitive } from "../access.ts";
 import type { ColumnsState } from "./column-state.ts";
 import type { Draft, Recorded, Viewer } from "./draft-records.ts";
-import { readDrafts } from "./drafts.ts";
+import { draftsForRules } from "./drafts.ts";
 import { typeOf } from "./column-types.ts";
 import { draftedList, listTier, readState } from "./list-state.ts";
 import {
@@ -42,7 +42,8 @@ export async function columnsWithAdded(
 ): Promise<TableColumns> {
   const live = await readColumns(reader, lock, table);
   const fieldDrafts =
-    read?.fieldDrafts ?? (await readDrafts(reader, "field", undefined, viewer));
+    read?.fieldDrafts ??
+    (await draftsForRules(reader, "field", undefined, viewer));
   const columns = added(fieldDrafts, new Set(live.map(({ id }) => id))).filter(
     ([, draft]) => draft.fields.tableName === table,
   );
@@ -51,7 +52,7 @@ export async function columnsWithAdded(
   const published = await readState(reader);
   // A column's published draft is read only when the viewer has changed it unpublished.
   const publishedFields = columns.some(([, draft]) => draft.unpublished)
-    ? await readDrafts(reader, "field")
+    ? await draftsForRules(reader, "field")
     : new Map<string, Draft>();
   const all = [
     ...live,
@@ -118,7 +119,7 @@ export async function choicesWithAdded(
   const found = new Set(live.map(({ id }) => id));
   const wanted = new Set(choiceIds.filter((id) => !found.has(id)));
   if (wanted.size === 0) return live;
-  const choiceDrafts = await readDrafts(
+  const choiceDrafts = await draftsForRules(
     reader,
     "list-item",
     [...wanted],
