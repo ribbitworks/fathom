@@ -10,7 +10,9 @@ import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import {
   answeredAt,
+  answeredUnder,
   changesSent,
+  draftOfPerson,
   ok,
   type PersonRow,
   personOnly,
@@ -84,28 +86,22 @@ test("asks before discarding a submitted draft, then takes it away at once, with
 
     // When Discard is chosen, Then the draft goes at once, and a notification says so
     await chooseDiscard();
+    const discarded = answeredAt(page, `/api/people/${id}/draft`, "DELETE");
     await question.getByRole("button", { name: "Discard" }).click();
     await expect(
       page.getByText(`Discarded the draft of ${renamed}.`),
     ).toBeVisible();
     await expect(grid.getByText(renamed)).toHaveCount(0);
     expect(sent).toEqual([`DELETE /api/people/${id}/draft`]);
-    const drafted = async () =>
-      (
-        (await send(page, "GET", "/api/people")).body as { people: PersonRow[] }
-      ).people.find((one) => one.id === id)?.draft;
-    expect(await drafted()).toBeUndefined();
+    // The server is read once it has answered, as the page shows the change before it does
+    expect((await discarded).ok()).toBe(true);
+    expect(await draftOfPerson(page, id)).toBeUndefined();
 
-    // And Undo puts the waiting draft back, read once the server has answered, which under load can
-    // take longer than a poll waits
-    const undone = page.waitForResponse(
-      (response) =>
-        response.request().method() === "POST" &&
-        new URL(response.url()).pathname.startsWith("/api/undo/"),
-    );
+    // And Undo puts the waiting draft back
+    const undone = answeredUnder(page, "/api/undo/");
     await page.getByRole("button", { name: "Undo" }).click();
     expect((await undone).ok()).toBe(true);
-    expect(await drafted()).toMatchObject({ state: "waiting" });
+    expect(await draftOfPerson(page, id)).toMatchObject({ state: "waiting" });
   } finally {
     await send(page, "DELETE", `/api/people/${id}/draft`);
   }
@@ -145,13 +141,8 @@ test("asks before discarding a private change over a submitted draft, taking bot
     await question.getByRole("button", { name: "Discard" }).click();
     await expect(grid.getByText(renamed)).toHaveCount(0);
     expect(sent).toEqual([`DELETE /api/people/${id}/draft`]);
-    // Read once the server has answered, as the row goes before it does
     expect((await discarded).ok()).toBe(true);
-    const drafted = async () =>
-      (
-        (await send(page, "GET", "/api/people")).body as { people: PersonRow[] }
-      ).people.find((one) => one.id === id)?.draft;
-    expect(await drafted()).toBeUndefined();
+    expect(await draftOfPerson(page, id)).toBeUndefined();
   } finally {
     await send(page, "DELETE", `/api/people/${id}/draft`);
   }

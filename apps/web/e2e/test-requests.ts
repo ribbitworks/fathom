@@ -18,6 +18,12 @@ export interface PersonRow {
   draft?: unknown;
 }
 
+// A person's draft as the server lists it now, if any.
+export const draftOfPerson = async (page: Page, id: string) =>
+  (
+    (await send(page, "GET", "/api/people")).body as { people: PersonRow[] }
+  ).people.find((one) => one.id === id)?.draft;
+
 // The first person the server lists, as the page's account sees them, who matches.
 export async function personWhere(
   page: Page,
@@ -159,10 +165,21 @@ export const privateNamed = (count: number) => `Private (${String(count)})`;
 // The server's answer to what the page sends to an address, by default adding, as a New form
 // closes before it comes.
 export const answeredAt = (page: Page, path: string, method = "POST") =>
+  answeredWhere(page, method, (sentTo) => sentTo === path);
+
+// The same, for an address under a path, such as an Undo's, which names its change set.
+export const answeredUnder = (page: Page, path: string, method = "POST") =>
+  answeredWhere(page, method, (sentTo) => sentTo.startsWith(path));
+
+const answeredWhere = (
+  page: Page,
+  method: string,
+  matches: (path: string) => boolean,
+) =>
   page.waitForResponse(
     (response) =>
       response.request().method() === method &&
-      new URL(response.url()).pathname === path,
+      matches(new URL(response.url()).pathname),
   );
 
 // Holds what the page sends to an address, by default adding, until the release returned is called.
