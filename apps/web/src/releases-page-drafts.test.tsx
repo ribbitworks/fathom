@@ -25,6 +25,7 @@ import {
   serverAnswers,
   signedIn,
   confirmDiscard,
+  timesAsked,
 } from "./test-support.tsx";
 import { turnedOffItem } from "./test-menus.tsx";
 import {
@@ -253,9 +254,7 @@ describe("a schedule's draft in its row's menu", () => {
     await confirmDiscard();
     // The schedules are read again once the discard is saved.
     await waitFor(() => {
-      expect(
-        fetch.mock.calls.filter(([url]) => url === "/api/release-streams"),
-      ).toHaveLength(2);
+      expect(timesAsked(fetch, "/api/release-streams")).toBe(2);
     });
     expect(
       await screen.findByText("Discarded the draft adding Fictional Majors."),

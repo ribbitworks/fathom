@@ -7,7 +7,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fictionalUser } from "./test-support.tsx";
+import { fictionalUser, timesAsked } from "./test-support.tsx";
 import { ownChangeTo, submitAllOnDrafts } from "./test-drafts-page.tsx";
 import { refusal } from "./test-refusal.ts";
 
@@ -139,9 +139,7 @@ describe("Private, once Submit is selected", () => {
     lose([]);
     expect(await screen.findByText("Submitted 2 changes.")).toBeDefined();
     expect(link()).toBeNull();
-    expect(
-      fetch.mock.calls.filter(([url]) => url === "/api/unpublished/publish"),
-    ).toHaveLength(1);
+    expect(timesAsked(fetch, "/api/unpublished/publish")).toBe(1);
   });
 
   it("comes back with every change when the connection drops before the server submitted", async () => {

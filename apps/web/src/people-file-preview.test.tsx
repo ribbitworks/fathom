@@ -21,7 +21,12 @@ import {
 } from "./test-people-columns.tsx";
 import { panelFrame } from "./panel-frame.ts";
 import { openAt, s1, savedAs, u1 } from "./test-people-page.tsx";
-import { background, onNarrowScreen, positions } from "./test-support.tsx";
+import {
+  background,
+  onNarrowScreen,
+  positions,
+  timesAsked,
+} from "./test-support.tsx";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -189,9 +194,7 @@ describe("an image's preview", () => {
     await waitFor(() => {
       expect(names).toEqual([photo.name]);
     });
-    expect(
-      fetch.mock.calls.filter(([url]) => url === photoAddress),
-    ).toHaveLength(1);
+    expect(timesAsked(fetch, photoAddress)).toBe(1);
   });
 
   it("fits the whole picture by its shape once it loads", async () => {

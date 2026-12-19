@@ -7,7 +7,7 @@ import { defaultAccountSettings, type Message } from "@fathom/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import { bodyOf, undoWithKeys } from "./test-support.tsx";
+import { bodyOf, undoWithKeys, timesAsked } from "./test-support.tsx";
 import {
   answered,
   discussionAnswers,
@@ -15,7 +15,6 @@ import {
   openSashas,
   page,
   sashasDiscussion,
-  timesAsked,
   typeMessage,
 } from "./test-discussions.tsx";
 import { setUpEachTest } from "./test-person-panel.tsx";
@@ -216,11 +215,7 @@ describe("the reader's own message", () => {
       expect(messagesShown()[1]).toMatch(/Message deleted$/u);
     });
     expect(menuOf(1)).toBeNull();
-    expect(
-      fetch.mock.calls.filter(
-        ([url, init]) => url === minePath && init?.method === "DELETE",
-      ),
-    ).toHaveLength(1);
+    expect(timesAsked(fetch, minePath, "DELETE")).toBe(1);
     expect(await screen.findByText("Deleted the message.")).toBeDefined();
     await userEvent.click(screen.getByRole("button", { name: "Undo" }));
     await waitFor(() => {

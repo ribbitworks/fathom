@@ -7,7 +7,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { bodyOf } from "./test-support.tsx";
+import { bodyOf, timesAsked } from "./test-support.tsx";
 import {
   noStreams,
   s1,
@@ -200,8 +200,7 @@ describe("the Drafts page", () => {
         name: "Select the draft of Avery Fictional",
       }),
     );
-    const streamReads = () =>
-      fetch.mock.calls.filter(([url]) => url === "/api/release-streams").length;
+    const streamReads = () => timesAsked(fetch, "/api/release-streams");
     const before = streamReads();
 
     await userEvent.click(

@@ -21,6 +21,7 @@ import {
   serverAnswers,
   testTheme,
   openDetailsOf,
+  timesAsked,
 } from "./test-support.tsx";
 import {
   noStreams,
@@ -97,9 +98,7 @@ describe("the Drafts page", () => {
     failing = false;
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await entries()).toHaveLength(1);
-    expect(
-      fetch.mock.calls.filter(([url]) => url === "/api/people").length,
-    ).toBeGreaterThan(1);
+    expect(timesAsked(fetch, "/api/people")).toBeGreaterThan(1);
   });
 
   it("shows a detail the user does not receive as empty", async () => {

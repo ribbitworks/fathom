@@ -13,6 +13,7 @@ import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { stackShares } from "./height-share-edge.tsx";
 import {
+  drawn,
   keptHeights,
   motionLasts,
   panelWidths,
@@ -347,6 +348,15 @@ describe("the panels' kept size", () => {
     expect(
       keptHeights({ a: "tall", b: -1, c: 0, d: Infinity, e: 2.5 }),
     ).toEqual({ e: 2.5 });
+  });
+});
+
+describe("an element the panels hold", () => {
+  it("is given back once drawn, and is a fault before", () => {
+    const element = document.createElement("div");
+    expect(drawn(element)).toBe(element);
+    expect(() => drawn(null)).toThrow("The side panel is not drawn.");
+    expect(() => drawn(undefined)).toThrow("The side panel is not drawn.");
   });
 });
 

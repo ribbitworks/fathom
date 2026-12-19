@@ -22,6 +22,7 @@ import {
   renderApp,
   serverAnswers,
   confirmDiscard,
+  timesAsked,
 } from "./test-support.tsx";
 import { refusal } from "./test-refusal.ts";
 
@@ -144,10 +145,7 @@ describe("changing a setting", () => {
   it("shows the settings as the save answers them, reading them no more", async () => {
     const fetch = settingsServer(editor);
     await openSettings();
-    const reads = () =>
-      fetch.mock.calls.filter(
-        ([url, init]) => url === path && (init?.method ?? "GET") === "GET",
-      ).length;
+    const reads = () => timesAsked(fetch, path, "GET");
     const before = reads();
     await change("Hours a day", "7.5");
     await waitFor(() => {

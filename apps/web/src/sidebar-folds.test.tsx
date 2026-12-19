@@ -18,6 +18,7 @@ import {
   findSidebar,
   renderApp,
   serverAnswers,
+  timesAsked,
 } from "./test-support.tsx";
 
 afterEach(() => {
@@ -236,9 +237,7 @@ describe("a section's heading", () => {
 
     // Then its last page is sent once, refused, read again, and nothing is said
     await waitFor(() => {
-      expect(
-        fetch.mock.calls.filter(([url]) => url === settingsPath),
-      ).toHaveLength(3);
+      expect(timesAsked(fetch, settingsPath)).toBe(3);
     });
     expect(bodyOf(fetch, "PATCH", settingsPath)).toEqual([
       { lastPages: { help: "/help" } },

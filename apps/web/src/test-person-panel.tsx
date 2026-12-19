@@ -12,6 +12,7 @@ import {
   fictionalUser,
   positions,
   serverAnswers,
+  timesAsked,
 } from "./test-support.tsx";
 import { userEvent } from "@testing-library/user-event";
 
@@ -191,7 +192,7 @@ export function editAnswers(more: Record<string, () => Response> = {}) {
 }
 
 export const undone = (fetch: ReturnType<typeof serverAnswers>) =>
-  fetch.mock.calls.filter(([url]) => url === `/api/undo/${saved}`).length;
+  timesAsked(fetch, `/api/undo/${saved}`);
 
 export const change = (label: string) =>
   screen.getByRole("button", { name: `Change ${label}` });

@@ -11,6 +11,7 @@ import {
   serverAnswers,
   changesSent,
   confirmDiscard,
+  timesAsked,
 } from "./test-support.tsx";
 import {
   setUpEachTest,
@@ -401,8 +402,7 @@ describe("feature teams on the org chart", () => {
           }),
       },
     });
-    const reads = () =>
-      fetch.mock.calls.filter(([url]) => url === "/api/feature-teams").length;
+    const reads = () => timesAsked(fetch, "/api/feature-teams");
     const panel = await openTeamPanel("Fictional Lighthouse");
     const before = reads();
 

@@ -15,6 +15,7 @@ import {
   serverAnswers,
   signedIn,
   signedOut,
+  timesAsked,
 } from "./test-support.tsx";
 import { refusal } from "./test-refusal.ts";
 
@@ -268,8 +269,6 @@ describe("signing out after a time without use", () => {
   const later = (time: number) => {
     vi.setSystemTime(Date.now() + time);
   };
-  const calls = (fetch: ReturnType<typeof serverAnswers>, url: string) =>
-    fetch.mock.calls.filter(([called]) => called === url).length;
 
   it("signs out after 30 minutes without use, once, says why, and offers to come back to the same page", async () => {
     let session = signedIn;
@@ -294,7 +293,7 @@ describe("signing out after a time without use", () => {
     expect(
       document.querySelector("form")?.getAttribute("aria-describedby"),
     ).toBe(screen.getByRole("status").id);
-    expect(calls(fetch, "/api/auth/sign-out")).toBe(1);
+    expect(timesAsked(fetch, "/api/auth/sign-out")).toBe(1);
   });
 
   it("signs out on use that comes after the time is up, rather than starting it again", async () => {
@@ -358,14 +357,14 @@ describe("signing out after a time without use", () => {
 
   it("keeps the server's session alive while in use, telling it at most once a minute", async () => {
     const { fetch } = await openHome({});
-    const before = calls(fetch, "/api/session");
+    const before = timesAsked(fetch, "/api/session");
     fireEvent.keyDown(window);
-    expect(calls(fetch, "/api/session")).toBe(before);
+    expect(timesAsked(fetch, "/api/session")).toBe(before);
     later(6 * minute);
     fireEvent.pointerMove(window);
     fireEvent.pointerMove(window);
     await act(() => Promise.resolve());
-    expect(calls(fetch, "/api/session")).toBe(before + 1);
+    expect(timesAsked(fetch, "/api/session")).toBe(before + 1);
     expect(localStorage.getItem("fathom-last-use")).toBe(String(Date.now()));
   });
 

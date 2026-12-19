@@ -13,7 +13,7 @@ import {
 import { mentionMarkdown } from "@fathom/shared";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import { bodyOf, renderApp } from "./test-support.tsx";
+import { bodyOf, renderApp, timesAsked } from "./test-support.tsx";
 import {
   answered,
   discussionAnswers,
@@ -26,7 +26,6 @@ import {
   sashaId,
   sashasDiscussion,
   showSasha,
-  timesAsked,
   typeMessage,
 } from "./test-discussions.tsx";
 import { setUpEachTest } from "./test-person-panel.tsx";
