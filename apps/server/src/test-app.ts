@@ -380,20 +380,28 @@ const conflict = 409;
 const firstServerError = 500;
 const errorLevel = 50;
 
-// The test's log stream, keeping the errors the server logs too, so a test failed by a server
-// error can say what the error was.
-export function keepingErrors(logStream: LogStream): {
+export interface LoggedErrors {
   logStream: LogStream;
   errorsSince: (count: number) => string[];
   errorCount: () => number;
-} {
+}
+
+function levelOf(line: string): number | undefined {
+  try {
+    return (JSON.parse(line) as { level?: number }).level;
+  } catch {
+    return undefined;
+  }
+}
+
+// The test's log stream, keeping the errors the server logs too, so a test failed by a server
+// error can say what the error was.
+export function keepingErrors(logStream: LogStream): LoggedErrors {
   const errors: string[] = [];
   return {
     logStream: {
       write(line) {
-        if ((JSON.parse(line) as { level?: number }).level === errorLevel) {
-          errors.push(line.trim());
-        }
+        if ((levelOf(line) ?? 0) >= errorLevel) errors.push(line.trim());
         logStream.write(line);
       },
     },
@@ -413,7 +421,7 @@ export async function publishingAfter(
   headers: { cookie: string; origin: string },
   method: Method,
   url: string,
-  logged: Pick<ReturnType<typeof keepingErrors>, "errorsSince" | "errorCount">,
+  logged: Pick<LoggedErrors, "errorsSince" | "errorCount">,
 ): Promise<void> {
   if (method === "GET" || url.startsWith("/api/unpublished")) return;
   const errorsBefore = logged.errorCount();
@@ -443,6 +451,7 @@ export async function publishingAfter(
     throw new Error(
       [
         `Publishing after ${method} ${url} failed: ${published.body}`,
+        "Errors the server logged meanwhile:",
         ...logged.errorsSince(errorsBefore),
       ].join("\n"),
     );
