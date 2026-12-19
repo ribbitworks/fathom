@@ -89,6 +89,7 @@ import {
 } from "./message-history.ts";
 import { latestFirst } from "./history-order.ts";
 import { readFillsBy } from "./hire-reads.ts";
+import { type CycleNamer, nameCycles, unnamed } from "./history-cycles.ts";
 
 // The most recent change sets shown at once; older ones are read by naming the last one read. When
 // change sets read are hidden or, in a search, do not match, reading goes on, up to ten times as
@@ -135,6 +136,7 @@ function changedField(
   row: StoredChange,
   names: Map<string, string>,
   valueName: (id: string) => string | undefined,
+  cycleName: CycleNamer,
 ): ChangedField | undefined {
   // A message's words are shown whether it was posted, edited or deleted.
   if (
@@ -155,8 +157,12 @@ function changedField(
           ? "valueFrom"
           : "value",
     ...(column === undefined ? {} : { column }),
-    oldValue: shown(row, row.oldValue, valueName),
-    newValue: shown(row, row.newValue, valueName),
+    oldValue:
+      cycleName(row, "oldValue") ??
+      shown(row, row.oldValue, valueName, row.newValue),
+    newValue:
+      cycleName(row, "newValue") ??
+      shown(row, row.newValue, valueName, row.oldValue),
     ...filesMark(row),
   };
 }
@@ -166,6 +172,7 @@ function recordsOf(
   rows: readonly StoredChange[],
   { names, lists: listOf, pages, hidden, seesPersonal, subjects }: Named,
   access: ClassAccess,
+  cycles: CycleNamer,
 ): ChangedRecord[] {
   const name = (id: string) => names.get(id);
   const valueName = valueNamer(names, hidden, seesPersonal, access);
@@ -189,7 +196,7 @@ function recordsOf(
       fields: [],
     };
     records.set(key, record);
-    const field = changedField(row, names, valueName(row));
+    const field = changedField(row, names, valueName(row), cycles);
     if (field !== undefined) record.fields.push(field);
   }
   return [...records.values()];
@@ -206,6 +213,8 @@ interface Named {
   seesPersonal: boolean;
   // The record each message changed is on.
   subjects: ReadonlyMap<string, Subject>;
+  // How the changes name their cycles, read only by those that put changes in words.
+  cycles: () => Promise<CycleNamer>;
 }
 
 // Each change given as the actor is told of it, left out where they are told of nothing: to those who
@@ -337,6 +346,7 @@ async function namedRows(
     hidden,
     seesPersonal,
     subjects,
+    cycles: () => nameCycles(database, actor, rows),
   };
 }
 
@@ -367,7 +377,14 @@ export async function draftsNotSeenWhole(
   tierNow: TierNow,
 ): Promise<Set<string>> {
   const all = [...drafts.values()].flat();
-  const shown = await shownChanges(database, actor, all, tables, tierNow);
+  const shown = await shownChanges(
+    database,
+    actor,
+    all,
+    tables,
+    tierNow,
+    false,
+  );
   const hidden = await unseenBy(
     database,
     actor,
@@ -393,6 +410,8 @@ export async function shownChanges(
   rows: readonly StoredChange[],
   tables: ReadonlyMap<string, ColumnTable>,
   tierNow: TierNow = columnTiersNow(database),
+  // Whether the values are wanted in words, rather than only which changes are shown.
+  inWords = true,
 ): Promise<Map<StoredChange, ChangedField | undefined>> {
   const told = await asToldTo(
     database,
@@ -407,12 +426,13 @@ export async function shownChanges(
     actor,
   );
   const visible = new Set(named.visible.map(({ row }) => row));
+  const cycles = inWords ? await named.cycles() : unnamed;
   return new Map(
     [...told]
       .filter(([, row]) => visible.has(row))
       .map(([change, row]) => [
         change,
-        changedField(row, named.names, valueName(row)),
+        changedField(row, named.names, valueName(row), cycles),
       ]),
   );
 }
@@ -530,6 +550,7 @@ async function readBatch(
         unseenIn(row, named.hidden),
       ),
   );
+  const cycles = await named.cycles();
   for (const { row, tier } of shownGivenUp(visible, givenUp)) {
     const held = bySet.get(row.changeSetId) ?? { rows: [], sensitive: false };
     held.rows.push(row);
@@ -549,7 +570,7 @@ async function readBatch(
                 madeAt: set.madeAt.toISOString(),
                 madeBy: set.madeBy,
                 madeAs: set.madeAs,
-                records: recordsOf(held.rows, named, actor),
+                records: recordsOf(held.rows, named, actor, cycles),
               },
               sensitive: held.sensitive,
             },

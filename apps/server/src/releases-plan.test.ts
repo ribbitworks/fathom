@@ -377,6 +377,36 @@ describe("drafts of streams, patterns, and releases", () => {
     });
   });
 
+  it("a release's cycles are shown in the change history by their names", async () => {
+    // Given a release on a schedule's first two quarters, drafted onto its third
+    const stream = await liveStream();
+    const name = unique("Fictional Moved Release");
+    const drafted = await draftRelease(stream.id, { name, ...firstHalf });
+    const [release] = drafted.json<{ stream: ReleaseStream }>().stream.releases;
+    await test.request(
+      planner.cookie,
+      "PUT",
+      `/api/release-streams/${stream.id}/releases/${String(release?.id)}`,
+      { name, firstCycle: "2027-07-01", lastCycle: "2027-07-01" },
+    );
+
+    // When the change history is read
+    const response = await test.request(planner.cookie, "GET", "/api/changes");
+
+    // Then each cycle is named as the schedule names it
+    const fields = response
+      .json<ChangeHistory>()
+      .entries.flatMap(({ records }) => records)
+      .filter((record) => record.name === name)
+      .flatMap((record) => record.fields);
+    expect(fields).toEqual(
+      expect.arrayContaining([
+        { field: "firstCycle", oldValue: "27.1", newValue: "27.3" },
+        { field: "lastCycle", oldValue: "27.2", newValue: "27.3" },
+      ]),
+    );
+  });
+
   it("a release's ships-on day cleared is shown in the change history as cleared", async () => {
     const stream = await liveStream();
     const name = unique("Fictional Cleared Ship");

@@ -92,6 +92,17 @@ const draftsUnseenBy = (actor: Actor): string[] => {
 
 // Fields whose value is one record's identifier: a choice's list, a list's order, a manager, or a
 // choice in a built-in list, such as a position or a hiring state.
+// The changes an actor may be told of: those in change sets they see, a draft only of a kind whose
+// drafts they see.
+export const seenBy = (actor: Actor) =>
+  and(
+    seenSets(actor),
+    or(
+      eq(changes.draft, false),
+      notInArray(changes.recordType, draftsUnseenBy(actor)),
+    ),
+  );
+
 const referencesOne = (field: string) =>
   ["listId", "order", "managerId", "positionId", "stateId", "leadId"].includes(
     field,
@@ -266,11 +277,7 @@ export async function readFacts(
             "linkedTable",
           ]),
           sql`${changes.newValue} IS NOT NULL`,
-          seenSets(actor),
-          or(
-            eq(changes.draft, false),
-            notInArray(changes.recordType, draftsUnseenBy(actor)),
-          ),
+          seenBy(actor),
         ),
       )
       .orderBy(changes.recordId, changes.field, ...latestFirst);
@@ -446,6 +453,7 @@ export function shown(
   row: StoredChange,
   value: unknown,
   name: (id: string) => string | undefined,
+  other?: unknown,
 ): ChangeValue {
   const named = (ids: string[]) =>
     ids.flatMap((id) => {
@@ -498,7 +506,7 @@ export function shown(
   if (calculation !== undefined) return calculationInWords(calculation, name);
   const words = planKindOf
     .get(row.recordType)
-    ?.valueInWords?.(row.field, value, name);
+    ?.valueInWords?.(row.field, value, name, other);
   if (words !== undefined) return words;
   if (isNoteField(row.recordType, row.field)) {
     return typeof value === "string" ? notePlainText(value) : null;

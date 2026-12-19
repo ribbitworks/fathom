@@ -503,6 +503,67 @@ describe("the Drafts page", () => {
     ]);
   });
 
+  it("names a release's changed cycles as its schedule names them, live and as drafted, or by the day one the schedule no longer names starts", async () => {
+    serverAnswers({
+      "GET /api/session": session([
+        "plan:approve",
+        "features:approve",
+        "configuration:approve",
+        "plan:view",
+        "features:view",
+      ]),
+      "GET /api/projects": noPlan,
+      "GET /api/projects/choices": noPlanChoices,
+      "GET /api/release-streams": streamsAnswer([
+        fictionalStream({
+          releases: [
+            fictionalRelease({
+              firstCycle: "2027-07-01",
+              lastCycle: "2027-07-01",
+              draft: recordDraft({
+                changed: ["firstCycle", "lastCycle"],
+                live: { firstCycle: "2026-10-01", lastCycle: "2027-04-01" },
+              }),
+            }),
+          ],
+        }),
+      ]),
+    });
+    renderApp("/drafts");
+    const [entry] = await entries();
+    expect(entry).toContain("First cycle from Oct 1, 2026 to 27.3");
+    expect(entry).toContain("Last cycle from 27.2 to 27.3");
+  });
+
+  it("shows a release's cycle stored as no day as it is stored", async () => {
+    serverAnswers({
+      "GET /api/session": session([
+        "plan:approve",
+        "features:approve",
+        "configuration:approve",
+        "plan:view",
+        "features:view",
+      ]),
+      "GET /api/projects": noPlan,
+      "GET /api/projects/choices": noPlanChoices,
+      "GET /api/release-streams": streamsAnswer([
+        fictionalStream({
+          releases: [
+            fictionalRelease({
+              draft: recordDraft({
+                changed: ["firstCycle"],
+                live: { firstCycle: "Fictional" },
+              }),
+            }),
+          ],
+        }),
+      ]),
+    });
+    renderApp("/drafts");
+    const [entry] = await entries();
+    expect(entry).toContain("First cycle from Fictional to");
+  });
+
   it("opens for Approvers who see only the plan, putting drafts of streams, cycles, and releases in words, and approves a release with the stream it uses", async () => {
     const stream = fictionalStream({
       draft: recordDraft({ action: "created" }),

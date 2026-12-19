@@ -97,10 +97,11 @@ const changeTo = (
   {
     tier = "general",
     peopleDays = null,
-  }: Partial<Pick<StoredChange, "tier" | "peopleDays">> = {},
+    changeSetId = "",
+  }: Partial<Pick<StoredChange, "tier" | "peopleDays" | "changeSetId">> = {},
 ): StoredChange => ({
   id: 0,
-  changeSetId: "",
+  changeSetId,
   recordType: row.recordType,
   recordId: row.recordId,
   action: "changed",
@@ -201,7 +202,10 @@ function changesShownFor(
       ({ field, was, mine, theirs }): [string, StoredChange][] => [
         [
           sideKey(each, `mine ${field}`),
+          // Each side as a change of its own, so the values it goes with, such as a cycle's
+          // schedule, are found on the same side.
           changeTo(row, field, was, mine, {
+            changeSetId: "mine",
             tier: tierOf(field),
             ...daysTo(field, row.fields),
           }),
@@ -209,6 +213,7 @@ function changesShownFor(
         [
           sideKey(each, `theirs ${field}`),
           changeTo(row, field, was, theirs, {
+            changeSetId: "theirs",
             tier: tierOf(field),
             ...daysTo(field, published?.fields),
           }),

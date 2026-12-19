@@ -176,6 +176,33 @@ export const changedTogether = {
   activity: [["projectId", "releaseId"]],
 } as const;
 
+// The fields holding a cycle, kept as the day it starts, by kind, each with the field holding its
+// schedule, which names it.
+export const cycleFields: ReadonlyMap<
+  string,
+  ReadonlyMap<string, string>
+> = new Map([
+  [
+    "release",
+    new Map([
+      ["firstCycle", "streamId"],
+      ["lastCycle", "streamId"],
+    ]),
+  ],
+  [
+    "feature",
+    new Map([
+      ["startCycle", "startStreamId"],
+      ["targetCycle", "targetStreamId"],
+    ]),
+  ],
+]);
+
+// Every field that holds a cycle, of any kind.
+export const anyCycleField = new Set(
+  [...cycleFields.values()].flatMap((fields) => [...fields.keys()]),
+);
+
 // The value each day goes with, for the days a record or its draft holds beside the value.
 export const valueOfDay: ReadonlyMap<string, string> = new Map([
   ["managerFrom", "managerId"],
