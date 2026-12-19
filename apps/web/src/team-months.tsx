@@ -20,6 +20,8 @@ import type { ReactNode } from "react";
 import { getJson } from "./api.ts";
 import type { CellChange } from "./cell-kinds.tsx";
 import { noDrafts } from "./drafts.ts";
+import type { ValueDraft } from "./drafted-value.tsx";
+import type { Renaming } from "./grid-drafts.ts";
 import { cellColumn, fieldColumn } from "./grid-columns.tsx";
 import {
   type CellRecord,
@@ -50,6 +52,8 @@ export interface GridRow extends CellRecord {
   madeName?: string;
   // The feature team this row is grouped under, when grouped by feature team.
   group?: HeadedTeam | undefined;
+  // The draft renaming the row's person, which marks its name.
+  renamed?: Renaming | undefined;
 }
 
 // A person's or planned hire's row, whose shaded months are those outside their employment.
@@ -63,7 +67,7 @@ export interface MonthRow extends GridRow {
 
 // A person's or planned hire's row with the teams they are on each month.
 export interface PersonMonths extends MonthRow {
-  teamsIn: ReadonlyMap<string, MonthTeam[]>;
+  teamsIn: ReadonlyMap<string, HeadedTeam[]>;
 }
 
 // Labels are in a smaller font than the table, so this fits about 20 of their letters.
@@ -97,14 +101,22 @@ export const teamMonthsQuery = ({ from, to }: MonthRange) =>
 export const managerGrouping = "manager";
 export const featureTeamGrouping = "feature-team";
 
+// A manager to group by, with the draft renaming them, if any.
+export interface GroupingManager {
+  id: string;
+  name: string;
+  draft?: ValueDraft;
+}
+
 // Grouped by manager, under each manager given, by name, and then those with none.
 function groupedByManager<Rec extends Pick<MonthRow, "manager">>(
-  managersGiven: readonly { id: string; name: string }[],
+  managersGiven: readonly GroupingManager[],
 ): RowGrouping<Rec> {
   const managers = [
     ...new Map(managersGiven.map((manager) => [manager.id, manager])).values(),
   ].sort(byName);
   const ranks = new Map(managers.map(({ id }, rank) => [id, rank]));
+  const drafts = new Map(managers.map(({ id, draft }) => [id, draft]));
   return {
     key: managerGrouping,
     label: "Manager",
@@ -117,6 +129,7 @@ function groupedByManager<Rec extends Pick<MonthRow, "manager">>(
             label: manager.name,
             // Every manager of a row is given above.
             rank: ranks.get(manager.id) as number,
+            draft: drafts.get(manager.id),
           },
     ],
   };
@@ -314,6 +327,7 @@ export function monthGridTable<
       }),
       readOnly: true,
       standIn: madeNameOf,
+      changedElsewhere: (record: Rec) => record.renamed,
       // As narrow as a month, so the names stay frozen beside a panel opened at the side, a long
       // name cut short as any is.
       cellChars: nameCellChars,
@@ -362,7 +376,7 @@ export const peopleManagers = (data: TeamMonths) =>
 // The ways the grid's rows group: by manager, given the managers for roles that may, and by feature
 // team.
 export function monthGroupings<Rec extends MonthRow>(
-  managers: readonly { id: string; name: string }[] | undefined,
+  managers: readonly GroupingManager[] | undefined,
   data: TeamMonths,
 ): RowGrouping<Rec>[] {
   return [
@@ -373,15 +387,14 @@ export function monthGroupings<Rec extends MonthRow>(
 
 // The teams in any of someone's months, by name, each with the months they are on it.
 export function teamsAcross(
-  teamsIn: ReadonlyMap<string, readonly MonthTeam[]>,
-): { team: MonthTeam; months: string[] }[] {
-  const each = new Map<string, { team: MonthTeam; months: string[] }>();
+  teamsIn: ReadonlyMap<string, readonly HeadedTeam[]>,
+): { team: HeadedTeam; months: string[] }[] {
+  const each = new Map<string, { team: HeadedTeam; months: string[] }>();
   for (const [month, teams] of teamsIn) {
     for (const team of teams) {
-      const { id, name, colour } = team;
-      const held = each.get(id) ?? { team: { id, name, colour }, months: [] };
+      const held = each.get(team.id) ?? { team, months: [] };
       held.months.push(month);
-      each.set(id, held);
+      each.set(team.id, held);
     }
   }
   return [...each.values()].sort((first, second) =>
@@ -412,7 +425,7 @@ export function personDraft(
 }
 
 // A row for each person by name, then each planned hire given, with the teams they are on each
-// month. A planned hire's teams are those the data gives it, if any.
+// month, each team as the data heads it. A planned hire's teams are those the data gives it, if any.
 export function teamMonthRecords(
   data: TeamMonths,
   hires: readonly MonthRow[] = [],
@@ -420,7 +433,7 @@ export function teamMonthRecords(
   const teams = new Map(data.teams.map((team) => [team.id, team]));
   // The server lists every team a person's or planned hire's months name.
   const teamsOf = (teamIds: readonly string[]) =>
-    teamIds.map((teamId) => teams.get(teamId) as MonthTeam).sort(byName);
+    teamIds.map((teamId) => teams.get(teamId) as HeadedTeam).sort(byName);
   const people = [...data.people].sort((first, second) =>
     byName({ name: first.preferredName }, { name: second.preferredName }),
   );

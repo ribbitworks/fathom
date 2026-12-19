@@ -269,13 +269,13 @@ You're done when the cell shows its value from before the change.
 - Point at a total to see it in words. Totals count only the rows shown.
 - **Someone on a feature team with nothing allocated** reads **Not allocated**, and counts as **0 of 1** in the totals. Being on a team doesn't allocate anyone to its features.
 - **A green dot inside a line**, in the light green Live row under a drafted row, marks a feature or activity the draft takes off or changes. With **Live only** chosen in the **Draft** menu, it marks each one a waiting draft would change.
-- **A dot before a feature's or activity's name** marks a draft renaming it, red for whoever made it once the rename is rejected. With **Drafts applied** chosen in the **Draft** menu, a rejected rename shows the name as it is. With **Live only**, every feature and activity shows its name as it is.
+- **A dot before a feature's or activity's name** marks a draft renaming it, red for whoever made it once the rename is rejected. With **Drafts applied** chosen in the **Draft** menu, a rejected rename shows the name as it is. With **Live only**, every feature and activity shows its name as it is. A person's name in their row, and a manager's or feature team's in its heading, are marked the same way.
 - **No manager**, when grouped by **Manager**, heads the people who report to nobody today.
 - **People** is read only, except for roles that allocate people. They can't change months before the current one: point at one to see "Past months can't be changed".
 
 ### In Features
 
-- **A line in a cell** names a person or planned hire allocated to the work that month, with their share, such as **Casey Fictional 50%**. A dot before the name marks a draft of the allocation.
+- **A line in a cell** names a person or planned hire allocated to the work that month, with their share, such as **Casey Fictional 50%**. A dot before the name marks a draft of the allocation, or one renaming the person.
 - **Short** or **Over**, in red, is a month's last line when its people don't match the work's team size. It says how far, in people, such as **Short −0.4** or **Over +0.5**. It shows only from the work's first month to its last. The month's people are its shares added up, so 50% and 25% make 0.8. Point at it to see both, such as "Team size 2.1, 2.0 allocated". Done and cancelled work has none.
 - **Shaded months** come before the work's first month or after its last. Point at one to see which, such as "Ended: last month Dec 2026", or, for a past month if your role allocates people, "Past months can't be changed". Their people still show, but nothing is compared. If your role allocates people, you can still change who is on the work, from the current month on. See [Take People Off Work That Has Shipped](capacity.md#take-people-off-work-that-has-shipped).
 - **A team's heading**, when grouped by **Feature team**, shows the team's colour, its name and how many features and activities it has, such as **3 features, 1 activity**, then its lead and the people on all its work this month, even work a search hides, such as **Lead Avery Fictional · 5 people**.

@@ -24,6 +24,8 @@ import { expectedMonth } from "./hire-fields.ts";
 import { currentOn, employedMonths, type Employment } from "./people-reads.ts";
 import { type LineRow, readLines } from "./reporting.ts";
 import { readToday } from "./settings.ts";
+import type { Draft } from "./draft-records.ts";
+import { readPersonDraftsSeen } from "./planned-lines.ts";
 
 function employedIn(person: Employment, month: string): boolean {
   const { first, last } = employedMonths(person);
@@ -61,6 +63,39 @@ export interface TeamMonthsRead {
     colour: string | null;
   }[];
   readonly memberships: readonly WorkedOutMembership[];
+  // The drafts renaming people, by person, as People tells the reader of them.
+  readonly renames?: ReadonlyMap<string, PersonRename>;
+}
+
+type PersonRename = NonNullable<TeamMonths["people"][number]["rename"]>;
+
+// The names people's drafts give them, by person, leaving out drafts that keep the name.
+function renamesIn(
+  drafts: ReadonlyMap<string, Draft>,
+  rows: readonly { id: string; preferredName: string }[],
+): Map<string, PersonRename> {
+  const live = new Map(
+    rows.map(({ id, preferredName }) => [id, preferredName]),
+  );
+  return new Map(
+    [...drafts].flatMap(([id, draft]): [string, PersonRename][] => {
+      const name = draft.fields.preferredName;
+      return draft.action !== "changed" ||
+        typeof name !== "string" ||
+        name === live.get(id)
+        ? []
+        : [
+            [
+              id,
+              {
+                name,
+                state: draft.state,
+                ...(draft.unpublished === true ? { unpublished: true } : {}),
+              },
+            ],
+          ];
+    }),
+  );
 }
 
 export async function readTeamMonths(
@@ -71,21 +106,34 @@ export async function readTeamMonths(
   requirePermission(actor, "feature-teams:view");
   const today = await readToday(database);
   const seesPersonal = seesEmployment(actor);
+  const seesPeople = actor.permissions.includes("people:view");
   const read: TeamMonthsRead = await database.transaction(
     async (transaction) => {
       // A reader who doesn't see people yet to start is shown a filled hire in their place.
       const standIns = seesPersonal
         ? { records: [], fillers: new Map<string, string>() }
         : await readStandIns(transaction, today);
-      return {
-        rows: await transaction
-          .select({
-            id: people.id,
-            preferredName: people.preferredName,
-            startDate: people.startDate,
-            endDate: people.endDate,
+      const rows = await transaction
+        .select({
+          id: people.id,
+          preferredName: people.preferredName,
+          startDate: people.startDate,
+          endDate: people.endDate,
+        })
+        .from(people);
+      const starts = new Map(rows.map(({ id, startDate }) => [id, startDate]));
+      // People's drafts are told only to readers who see people, as People and the Org chart tell
+      // them.
+      const drafts = seesPeople
+        ? await readPersonDraftsSeen(transaction, undefined, actor, {
+            startOf: (id) => starts.get(id),
+            today,
+            shown: true,
           })
-          .from(people),
+        : new Map<string, Draft>();
+      return {
+        rows,
+        renames: renamesIn(drafts, rows),
         hires: (
           await transaction
             .select({
@@ -123,13 +171,16 @@ export async function readTeamMonths(
     months: monthsBetween(from, to),
     today,
     byManager: seesView("groupingByManager", actor),
-    seesPeople: actor.permissions.includes("people:view"),
+    seesPeople,
     seesPersonal,
   });
 }
 
+const renamedOf = (rename: PersonRename | undefined) =>
+  rename === undefined ? {} : { rename };
+
 export function teamMonthsFrom(
-  { rows, hires, lines, teams, memberships }: TeamMonthsRead,
+  { rows, hires, lines, teams, memberships, renames }: TeamMonthsRead,
   {
     months,
     today,
@@ -197,6 +248,7 @@ export function teamMonthsFrom(
         : {}),
       teams: monthsOf(person.id, employmentShown(person)),
       ...(outside.length > 0 ? { outside } : {}),
+      ...renamedOf(renames?.get(person.id)),
     };
   });
   // Planned hires are shown as placeholders only to those who see people; others see those on a

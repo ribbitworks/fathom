@@ -36,6 +36,7 @@ import {
   teamAsShown,
   teamPersonOf,
 } from "./feature-teams.ts";
+import { namedAsShown, personRenames, type Renamed } from "./capacity-names.ts";
 import {
   type GridCounting,
   MonthGrid,
@@ -55,7 +56,9 @@ import {
   FilledIn,
   marksIn,
   useDraftView,
+  viewedDraft,
 } from "./status-mark.tsx";
+import { DraftedValue } from "./drafted-value.tsx";
 import { tipAttribute } from "./table-tips.tsx";
 import { today } from "./today.ts";
 import {
@@ -136,13 +139,16 @@ function GapLine({
   );
 }
 
-// A team's lead as the Draft view shows it on the page's day, marked where a draft changes it.
+// A team's lead as the Draft view shows it on the page's day, marked where a draft changes it or
+// renames them.
 function TeamLead({
   asShown,
   people,
+  renames,
 }: {
   asShown: TeamAsShown;
   people: readonly OrgChartPerson[];
+  renames: ReadonlyMap<string, Renamed>;
 }) {
   const show = useDraftView();
   const { team, leadChange } = asShown;
@@ -154,6 +160,17 @@ function TeamLead({
   const emptied = marked && lead === undefined;
   if (lead === undefined && !emptied) return null;
   const was = leadChange?.liveLeadId ?? null;
+  const renamed = leadId === undefined ? undefined : renames.get(leadId);
+  const leadName =
+    renamed === undefined ? (
+      lead?.name
+    ) : (
+      <DraftedValue draft={renamed.rename} fields={["name"]} named="Name">
+        {viewedDraft(renamed.rename, show).draft === undefined
+          ? lead?.name
+          : renamed.name}
+      </DraftedValue>
+    );
   return (
     <>
       <span className={recordTableClasses.recordGroupFact}>
@@ -173,7 +190,7 @@ function TeamLead({
               {...(marked && besideLive(show) ? { fw: 600 } : {})}
             >
               {lead.hire?.shownId === undefined ? (
-                lead.name
+                leadName
               ) : (
                 <FilledIn>{lead.name}</FilledIn>
               )}
@@ -190,15 +207,17 @@ function TeamLead({
 function TeamFacts({
   asShown,
   chart,
+  renames,
   people,
 }: {
   asShown: TeamAsShown;
   chart: OrgChart;
+  renames: ReadonlyMap<string, Renamed>;
   people: number;
 }) {
   return (
     <Text component="span" fz="sm" c="dimmed">
-      <TeamLead asShown={asShown} people={chart.people} />
+      <TeamLead asShown={asShown} people={chart.people} renames={renames} />
       <span className={recordTableClasses.recordGroupFact}>
         {count(people)} {people === 1 ? "person" : "people"}
       </span>
@@ -338,11 +357,15 @@ export function CapacityFeatures({
     const teamsShown = teams.teams.flatMap(
       (team) => teamAsShown(team, show, now, clockDay) ?? [],
     );
+    const renames = personRenames(teamMonths);
+    const named = namedAsShown({ teamMonths, chart }, renames, show);
+    // Everyone named as the view shows them, in lines, headings and the editor's choices alike.
     return {
-      teamMonths,
+      teamMonths: named.teamMonths,
       allocations: namedIn(allocations, show),
-      names: holderNames(teamMonths, chart),
-      chart,
+      names: holderNames(named.teamMonths, named.chart),
+      renames,
+      chart: named.chart,
       teamsShown,
       teams: teamsShown.map(({ team }) => team),
     };
@@ -370,6 +393,7 @@ export function CapacityFeatures({
           // Every heading's team is among them.
           asShown={teamsById.get(team.id) as TeamAsShown}
           chart={read.chart}
+          renames={read.renames}
           people={
             // A heading is drawn only over a team's rows.
             teamPeopleIn(byTeam.get(team.id) as WorkRow[], currentMonth, show)
