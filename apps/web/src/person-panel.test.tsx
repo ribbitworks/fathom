@@ -470,7 +470,7 @@ describe("a person's details", () => {
     let fail = true;
     answers(undefined, () =>
       fail
-        ? Response.json({ error: "Down" }, { status: 500 })
+        ? Response.json({ worded: true, error: "Down" }, { status: 500 })
         : Response.json({ lists: [positions] }),
     );
     renderApp("/org-chart?open=E2");
@@ -486,7 +486,7 @@ describe("a person's details", () => {
     serverAnswers({
       "GET /api/session": viewer,
       "GET /api/people": () =>
-        Response.json({ error: "Down" }, { status: 500 }),
+        Response.json({ worded: true, error: "Down" }, { status: 500 }),
       "GET /api/lists": () => Response.json({ lists: [positions] }),
       "GET /api/unpublished": () => Response.json({ changes: [] }),
       "GET /api/org-chart": () =>

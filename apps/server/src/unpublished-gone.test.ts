@@ -514,6 +514,6 @@ describe("a withdrawal of private changes as their record goes", () => {
     const response = await undo(ben, changeSetId);
 
     expect(response.statusCode).toBe(409);
-    expect(response.json()).toEqual({ error: goneUndoRefused });
+    expect(response.json()).toEqual({ worded: true, error: goneUndoRefused });
   });
 });

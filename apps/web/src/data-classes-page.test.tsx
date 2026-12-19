@@ -379,7 +379,12 @@ describe("changing a class", () => {
       "PUT /api/data-classes/startDate": () =>
         new Promise<Response>((resolve) => {
           refuse = () => {
-            resolve(Response.json({ error: "Refused" }, { status: 400 }));
+            resolve(
+              Response.json(
+                { worded: true, error: "Refused" },
+                { status: 400 },
+              ),
+            );
           };
         }),
     });

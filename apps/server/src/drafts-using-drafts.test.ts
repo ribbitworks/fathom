@@ -519,6 +519,7 @@ describe("approving a draft with the drafts it uses", () => {
     );
     expect(refused.statusCode).toBe(403);
     expect(refused.json()).toEqual({
+      worded: true,
       error: `Approving this also approves the new list ${list.name}, which needs Approve Configuration.`,
     });
     expect(await isLive(lists, list.id)).toBe(false);
@@ -583,6 +584,7 @@ describe("rejecting a draft only with the drafts that use it", () => {
     );
     expect(refused.statusCode).toBe(403);
     expect(refused.json()).toEqual({
+      worded: true,
       error: "This role can't reject drafts of people",
     });
     const states = await test.connection

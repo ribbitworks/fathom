@@ -181,7 +181,7 @@ describe("changing one's own password", () => {
       "GET /api/session": signedIn,
       "POST /api/auth/change-password": () =>
         Response.json(
-          { error: "The password must include a symbol." },
+          { worded: true, error: "The password must include a symbol." },
           { status: 400 },
         ),
     });
@@ -303,7 +303,7 @@ describe("changing one's own password", () => {
     serverAnswers({
       "GET /api/session": signedIn,
       "POST /api/auth/change-password": () =>
-        Response.json({ error: "Fictional" }, { status: 500 }),
+        Response.json({ worded: true, error: "Fictional" }, { status: 500 }),
     });
     renderApp("/");
     const dialog = await openDialog();
@@ -542,7 +542,8 @@ describe("changing a generated password first", () => {
     serverAnswers({
       "GET /api/session": () => session(),
       "POST /api/auth/change-password": () => {
-        session = () => Response.json({ error: "Too many" }, { status: 429 });
+        session = () =>
+          Response.json({ worded: true, error: "Too many" }, { status: 429 });
         return Response.json({});
       },
     });

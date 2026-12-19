@@ -278,7 +278,7 @@ describe("the Schedules table", () => {
       "GET /api/session": signedIn,
       "GET /api/release-streams": streamsAnswer([fictionalStream()]),
       "GET /api/projects": () =>
-        Response.json({ error: "No" }, { status: 403 }),
+        Response.json({ worded: true, error: "No" }, { status: 403 }),
     });
     renderApp(`/releases?tab=schedules&open=${streamId}`);
     await streamsGrid();
@@ -732,7 +732,7 @@ describe("the Schedules table", () => {
       "GET /api/release-streams": () => {
         tries += 1;
         return tries === 1
-          ? Response.json({ error: "Broken" }, { status: 500 })
+          ? Response.json({ worded: true, error: "Broken" }, { status: 500 })
           : streamsAnswer([fictionalStream()])();
       },
     });

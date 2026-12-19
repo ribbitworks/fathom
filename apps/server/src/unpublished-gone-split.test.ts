@@ -125,6 +125,7 @@ describe("the copy of a split change set", () => {
     // Then it is refused, as the original would have been
     expect(response.statusCode, response.body).toBe(409);
     expect(response.json()).toEqual({
+      worded: true,
       error: "This has been changed since, so it can no longer be undone.",
     });
   });

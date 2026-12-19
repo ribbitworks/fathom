@@ -351,6 +351,7 @@ describe("publishing and discarding one's own changes on the Drafts page", () =>
           ? Response.json({ total: 2, left: 0 })
           : Response.json(
               {
+                worded: true,
                 error: "Someone else changed some of these since",
                 going: ["list l9", "list-item c90"],
                 conflicts: [

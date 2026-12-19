@@ -80,6 +80,7 @@ describe("adding people", () => {
     });
     expect(response.statusCode).toBe(409);
     expect(response.json()).toEqual({
+      worded: true,
       error: "Someone already has that ID",
       field: "employeeId",
     });
@@ -112,6 +113,7 @@ describe("adding people", () => {
     });
     expect(response.statusCode).toBe(400);
     expect(response.json()).toEqual({
+      worded: true,
       error: "The end date cannot be before the start date.",
     });
   });
@@ -148,7 +150,7 @@ describe("adding people", () => {
         people: [personRequest({ values })],
       });
       expect(response.statusCode).toBe(400);
-      expect(response.json()).toEqual({ error });
+      expect(response.json()).toEqual({ worded: true, error });
     }
     // Choices that are not identifiers, or the same choice twice, are refused before they are read.
     for (const values of [
@@ -173,6 +175,7 @@ describe("adding people", () => {
     });
     expect(response.statusCode).toBe(400);
     expect(response.json()).toEqual({
+      worded: true,
       error: `${field.name} takes one choice.`,
     });
   });
@@ -268,6 +271,7 @@ describe("changing and deleting people", () => {
     });
     expect(cleared.statusCode).toBe(400);
     expect(cleared.json()).toEqual({
+      worded: true,
       error: `${field.name} must be filled in.`,
     });
     await test.connection.execute(
@@ -281,7 +285,10 @@ describe("changing and deleting people", () => {
         {},
       );
       expect(missing.statusCode).toBe(404);
-      expect(missing.json()).toEqual({ error: "There is no such person." });
+      expect(missing.json()).toEqual({
+        worded: true,
+        error: "There is no such person.",
+      });
     }
   });
 

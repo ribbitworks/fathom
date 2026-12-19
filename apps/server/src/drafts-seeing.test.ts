@@ -210,7 +210,10 @@ describe("drafts as people see them", () => {
     );
     expect([discarded.statusCode, discarded.json()]).toEqual([
       403,
-      { error: "Only someone who changed this draft can discard it." },
+      {
+        worded: true,
+        error: "Only someone who changed this draft can discard it.",
+      },
     ]);
     await test.connection.delete(drafts).where(eq(drafts.recordId, id));
   });
@@ -259,6 +262,7 @@ describe("changing drafts", () => {
     );
     expect(change.statusCode).toBe(409);
     expect(change.json()).toEqual({
+      worded: true,
       error:
         "This person is drafted to be removed. Discard that draft to change their details.",
     });
@@ -321,7 +325,10 @@ describe("changing drafts", () => {
       "DELETE",
       `/api/people/${removed.id}/draft`,
     );
-    expect(none.json()).toEqual({ error: "This person has no draft." });
+    expect(none.json()).toEqual({
+      worded: true,
+      error: "This person has no draft.",
+    });
   });
 
   it("refuses an Employee ID someone has, live or in a draft, or that two people asked for share", async () => {
@@ -365,6 +372,7 @@ describe("changing drafts", () => {
       });
       expect(response.statusCode).toBe(409);
       expect(response.json()).toEqual({
+        worded: true,
         error: "Someone already has that ID",
         field: "employeeId",
       });

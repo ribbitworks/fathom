@@ -183,6 +183,7 @@ describe("refusing requests", () => {
         const response = await send(cookie, route);
         expect(response.statusCode, response.body).toBe(403);
         expect(response.json()).toEqual({
+          worded: true,
           error: "The password must be changed before continuing.",
         });
       },

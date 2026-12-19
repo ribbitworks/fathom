@@ -147,6 +147,7 @@ describe("making a page", () => {
     });
     expect(response.statusCode).toBe(409);
     expect(response.json()).toEqual({
+      worded: true,
       error: "Another page has that name",
       field: "name",
     });
@@ -545,6 +546,7 @@ describe("a page's columns", () => {
     );
     expect(taken.statusCode).toBe(409);
     expect(taken.json()).toEqual({
+      worded: true,
       error: "There is already a column with that name",
       field: "name",
     });
@@ -567,7 +569,7 @@ describe("a page's columns", () => {
     });
     expect([refused.statusCode, refused.json()]).toEqual([
       400,
-      { error: "body/columns No column can be called Key" },
+      { error: "Bad Request" },
     ]);
     const pages = (await send("GET", "/api/private-pages")).json<
       { name: string }[]
@@ -578,6 +580,7 @@ describe("a page's columns", () => {
   it("refuses the Key column's name for a column added or renamed, case ignored", async () => {
     const { page } = await makePage();
     const taken = {
+      worded: true,
       error: "There is already a column with that name",
       field: "name",
     };

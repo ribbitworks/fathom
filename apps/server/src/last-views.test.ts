@@ -148,7 +148,10 @@ describe("the last view of a page", () => {
   ])("refuses %s", async (_, page, body, error) => {
     const { cookie } = await test.signedIn(generalReader);
     const response = await remember(cookie, page, body);
-    expect([response.statusCode, response.json()]).toEqual([400, { error }]);
+    expect([response.statusCode, response.json()]).toEqual([
+      400,
+      { worded: true, error },
+    ]);
   });
 
   it("keeps the day a page shows, for a role that sees people then", async () => {
@@ -189,7 +192,7 @@ describe("the last view of a page", () => {
     // Then it is refused, and the view before it stays
     expect([response.statusCode, response.json()]).toEqual([
       400,
-      { error: "Choose only what this page offers" },
+      { worded: true, error: "Choose only what this page offers" },
     ]);
     expect(await lastOf(cookie, "people")).toEqual({
       table: "people",

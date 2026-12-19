@@ -111,6 +111,7 @@ describe("adding choices", () => {
     );
     expect(response.statusCode).toBe(409);
     expect(response.json()).toEqual({
+      worded: true,
       error: "This list already has a choice with that name",
     });
     expect(await labelsOf(cookie, created.id)).toEqual(["Northmere"]);
@@ -223,7 +224,10 @@ describe("changing choices", () => {
           payload,
         );
         expect(response.statusCode).toBe(404);
-        expect(response.json()).toEqual({ error: "There is no such choice" });
+        expect(response.json()).toEqual({
+          worded: true,
+          error: "There is no such choice",
+        });
       }
     },
   );
@@ -336,6 +340,7 @@ describe("retiring and restoring choices", () => {
       const response = await request(editor.cookie, "PUT", url, { retired });
       expect(response.statusCode).toBe(409);
       expect(response.json()).toEqual({
+        worded: true,
         error:
           "This choice is only drafted to be added, so it can't be retired or restored until it's approved",
       });

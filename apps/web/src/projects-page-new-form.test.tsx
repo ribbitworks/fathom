@@ -31,7 +31,10 @@ describe("a value refused in a page's New form", () => {
     async (one, tab, reason) => {
       await openPage(`/projects?tab=${tab}`, plan(), {
         [`POST /api/${tab}`]: () =>
-          Response.json({ error: reason, field: "name" }, { status: 409 }),
+          Response.json(
+            { worded: true, error: reason, field: "name" },
+            { status: 409 },
+          ),
       });
       await userEvent.click(await newButton(one));
       await userEvent.type(name(), "Crane Control");
@@ -96,7 +99,7 @@ describe("a value refused in a page's New form", () => {
     const reason = "Someone else saved a change at the same moment. Try again.";
     await openPage("/projects?tab=customers", plan(), {
       "POST /api/customers": () =>
-        Response.json({ error: reason }, { status: 409 }),
+        Response.json({ worded: true, error: reason }, { status: 409 }),
     });
     await userEvent.click(await newButton("customer"));
     await userEvent.type(name(), "Zeta Depot");

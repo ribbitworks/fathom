@@ -95,7 +95,7 @@ describe("personal and shared views", () => {
     const planner = await test.signedIn(generalReader);
     const refused = await share(planner.cookie, "For everyone", {});
     expect(refused.statusCode).toBe(403);
-    expect(refused.json()).toEqual({ error: notSharedViewMaker });
+    expect(refused.json()).toEqual({ worded: true, error: notSharedViewMaker });
 
     const administrator = await test.signedIn("workforce-administrator");
     const { view } = (
@@ -114,7 +114,7 @@ describe("personal and shared views", () => {
   it("keeps names unique among the shared views one sees and among each maker's personal views", async () => {
     const first = await test.signedIn("workforce-administrator");
     const second = await test.signedIn("workforce-administrator");
-    const duplicate = { error: "Another view has that name" };
+    const duplicate = { worded: true, error: "Another view has that name" };
 
     expect((await save(first.cookie, "Quarter", {})).statusCode).toBe(201);
     expect((await save(second.cookie, "QUARTER", {})).statusCode).toBe(201);
@@ -129,13 +129,13 @@ describe("personal and shared views", () => {
     expect((await share(first.cookie, "Half", {})).statusCode).toBe(201);
     expect(
       (await change(second.cookie, view.id, { scope: "shared" })).json(),
-    ).toEqual({ error: "Another shared view is named Half" });
+    ).toEqual({ worded: true, error: "Another shared view is named Half" });
 
     const own = (await share(second.cookie, "Whole", {})).json<Saved>().view;
     expect((await save(second.cookie, "Whole", {})).statusCode).toBe(201);
     expect(
       (await change(second.cookie, own.id, { scope: "personal" })).json(),
-    ).toEqual({ error: "Another personal view is named Whole" });
+    ).toEqual({ worded: true, error: "Another personal view is named Whole" });
 
     // A view renamed as it is shared is refused under its new name.
     await share(first.cookie, "Taken", {});
@@ -147,7 +147,7 @@ describe("personal and shared views", () => {
           scope: "shared",
         })
       ).json(),
-    ).toEqual({ error: "Another shared view is named Taken" });
+    ).toEqual({ worded: true, error: "Another shared view is named Taken" });
   });
 
   it("keeps a shared view kept from a saver out of their name check, so a refusal never names it", async () => {
@@ -251,6 +251,7 @@ describe("personal and shared views", () => {
     release();
     await rival;
     expect((await saving).json()).toEqual({
+      worded: true,
       error: "Another view has that name",
     });
   });
@@ -278,7 +279,7 @@ describe("personal and shared views", () => {
     const own = (await save(planner.cookie, "Staying", {})).json<Saved>().view;
     const refused = await change(planner.cookie, own.id, { scope: "shared" });
     expect(refused.statusCode).toBe(403);
-    expect(refused.json()).toEqual({ error: notSharer });
+    expect(refused.json()).toEqual({ worded: true, error: notSharer });
     // Sending the scope a view already has shares nothing, so needs no right to share.
     expect(
       (
@@ -355,10 +356,13 @@ describe("personal and shared views", () => {
     await demote(maker.id);
     const undoShare = await undo(maker.cookie, shared.changeSetId);
     expect(undoShare.statusCode).toBe(403);
-    expect(undoShare.json()).toEqual({ error: notSharer });
+    expect(undoShare.json()).toEqual({ worded: true, error: notSharer });
     const undoDelete = await undo(maker.cookie, deleted.changeSetId);
     expect(undoDelete.statusCode).toBe(403);
-    expect(undoDelete.json()).toEqual({ error: notSharedViewMaker });
+    expect(undoDelete.json()).toEqual({
+      worded: true,
+      error: notSharedViewMaker,
+    });
   });
 
   it("puts back a deleted shared view for someone who may still save one", async () => {
@@ -397,6 +401,7 @@ describe("personal and shared views", () => {
     // Then only the one whose name a view it sees has taken is refused
     expect((await undo(saver.cookie, behindHidden)).statusCode).toBe(200);
     expect((await undo(saver.cookie, behindSeen)).json()).toEqual({
+      worded: true,
       error: "This has been changed since, so it can no longer be undone.",
     });
   });
@@ -455,6 +460,7 @@ describe("personal and shared views", () => {
     const refused = await undo(other.cookie, renamed.changeSetId);
     expect(refused.statusCode).toBe(409);
     expect(refused.json()).toEqual({
+      worded: true,
       error: "This has been changed since, so it can no longer be undone.",
     });
   });

@@ -120,7 +120,10 @@ describe("a record's files", () => {
     await vi.waitFor(() => {
       expect(names).toEqual([survey.name]);
     });
-    expect(fetch).toHaveBeenCalledWith(`/api/files/feature/r1/c1/${survey.id}`);
+    expect(fetch).toHaveBeenCalledWith(
+      `/api/files/feature/r1/c1/${survey.id}`,
+      {},
+    );
     await userEvent.click(
       within(await menuOf(survey.name)).getByRole("menuitem", {
         name: "Download",
@@ -168,7 +171,7 @@ describe("a record's files", () => {
       vi.fn(() =>
         Promise.resolve(
           Response.json(
-            { error: "This file has been deleted" },
+            { worded: true, error: "This file has been deleted" },
             { status: 404 },
           ),
         ),
@@ -261,7 +264,7 @@ describe("adding files", () => {
       vi.fn(() =>
         Promise.resolve(
           Response.json(
-            { error: "Too many files added today" },
+            { worded: true, error: "Too many files added today" },
             { status: 409 },
           ),
         ),
@@ -289,7 +292,7 @@ describe("adding files", () => {
         vi.fn((_path: string, init: RequestInit) =>
           Promise.resolve(
             (init.body as File).name === "crane.png"
-              ? Response.json({ error }, { status: 409 })
+              ? Response.json({ error, worded: true }, { status: 409 })
               : Response.json(uploaded, { status: 201 }),
           ),
         ),

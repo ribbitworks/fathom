@@ -763,7 +763,7 @@ describe("the org chart", () => {
     await openChart(
       () =>
         fail
-          ? Response.json({ error: "Down" }, { status: 500 })
+          ? Response.json({ worded: true, error: "Down" }, { status: 500 })
           : chartJson({ people }),
       false,
     );

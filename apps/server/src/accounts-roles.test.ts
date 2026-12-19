@@ -283,6 +283,7 @@ describe("several roles", () => {
     });
     expect(outside.statusCode).toBe(400);
     expect(outside.json()).toEqual({
+      worded: true,
       error: "The default role must be one of the account's roles",
     });
     const other = await newAccount("team-member");
@@ -483,6 +484,7 @@ describe("several roles", () => {
     const refused = await switchTo(holder.cookie, await roleId("executive"));
     expect(refused.statusCode).toBe(404);
     expect(refused.json()).toEqual({
+      worded: true,
       error: "This account doesn't have that role",
     });
     expect((await sessionOf(holder.cookie)).role?.key).toBe("team-member");

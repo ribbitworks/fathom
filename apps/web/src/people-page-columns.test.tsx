@@ -136,7 +136,11 @@ describe("columns", () => {
   it("says what is wrong with a new column, and shows the server's refusals", async () => {
     let answer = () =>
       Response.json(
-        { error: "There is already a column with that name", field: "name" },
+        {
+          worded: true,
+          error: "There is already a column with that name",
+          field: "name",
+        },
         { status: 409 },
       );
     const fetch = await openPeople({

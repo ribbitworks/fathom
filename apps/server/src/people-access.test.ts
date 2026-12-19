@@ -111,7 +111,7 @@ describe("who may read and change people", () => {
     const { cookie } = await test.signedIn(role);
     const response = await send(cookie, method, url, payload);
     expect(response.statusCode).toBe(403);
-    expect(response.json()).toEqual({ error });
+    expect(response.json()).toEqual({ worded: true, error });
   });
 
   // Saved views need only seeing people, so each role is tried on its own.

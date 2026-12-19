@@ -549,7 +549,10 @@ describe("the Drafts page", () => {
   it("says why approving was refused, and can be cancelled", async () => {
     await openDrafts({
       "POST /api/drafts/approval": () =>
-        Response.json({ error: "A draft no longer fits" }, { status: 409 }),
+        Response.json(
+          { worded: true, error: "A draft no longer fits" },
+          { status: 409 },
+        ),
     });
     await userEvent.click(
       await screen.findByRole("checkbox", {

@@ -564,7 +564,7 @@ describe("a team size or end date on a page under Mine", () => {
         }),
       "GET /api/projects/choices": () =>
         failing
-          ? Response.json({ error: "Down" }, { status: 500 })
+          ? Response.json({ worded: true, error: "Down" }, { status: 500 })
           : teamAnswers["GET /api/projects/choices"](),
     });
 
@@ -586,7 +586,7 @@ describe("a team size or end date on a page under Mine", () => {
       answers: {
         ...teamAnswers,
         "GET /api/projects/choices": () =>
-          Response.json({ error: "No" }, { status: 403 }),
+          Response.json({ worded: true, error: "No" }, { status: 403 }),
       },
     });
 

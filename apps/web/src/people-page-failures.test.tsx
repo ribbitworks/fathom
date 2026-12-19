@@ -40,7 +40,7 @@ const hire = {
 };
 
 const failed = () =>
-  Response.json({ error: "Fictional failure" }, { status: 500 });
+  Response.json({ worded: true, error: "Fictional failure" }, { status: 500 });
 
 afterEach(() => {
   vi.unstubAllGlobals();

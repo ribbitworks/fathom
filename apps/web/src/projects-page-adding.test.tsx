@@ -246,7 +246,10 @@ describe("adding a record in the side panel", () => {
   it("keeps what was entered when the server refuses it", async () => {
     await openPage("/projects?tab=customers", plan(), {
       "POST /api/customers": () =>
-        Response.json({ error: "That name is taken" }, { status: 409 }),
+        Response.json(
+          { worded: true, error: "That name is taken" },
+          { status: 409 },
+        ),
     });
     await userEvent.click(await newButton("customer"));
     const name = screen.getByRole<HTMLInputElement>("textbox", {

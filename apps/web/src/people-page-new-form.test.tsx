@@ -28,7 +28,10 @@ describe("a value refused in People's New person form", () => {
       "GET /api/people": peopleAnswer(),
       "GET /api/lists": () => Response.json({ lists: [positions] }),
       "POST /api/people": () =>
-        Response.json({ error: reason, field: "employeeId" }, { status: 409 }),
+        Response.json(
+          { worded: true, error: reason, field: "employeeId" },
+          { status: 409 },
+        ),
     });
     renderApp("/people");
     await userEvent.click(

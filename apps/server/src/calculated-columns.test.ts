@@ -140,7 +140,7 @@ describe("a calculated date", () => {
       add: { length: { amount: 10, unit: "wd" } },
     });
     expect(refused.statusCode).toBe(400);
-    expect(errorOf(refused)).toContain("Start or Add needs to be a column");
+    expect(refused.json()).toEqual({ error: "Bad Request" });
   });
 
   it("is never given a value", async () => {
@@ -516,7 +516,10 @@ describe("a calculated duration", () => {
       start: { today: true },
       end: { today: true },
     });
-    expect(errorOf(refused)).toContain("Start or End needs to be a column");
+    expect([refused.statusCode, refused.json()]).toEqual([
+      400,
+      { error: "Bad Request" },
+    ]);
   });
 
   it("refuses a Duration column as its end", async () => {

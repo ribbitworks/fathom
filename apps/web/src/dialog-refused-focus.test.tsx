@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for where focus goes when a dialog refuses Save: into the field the reason is under, in the
-// dialogs naming views, lists, columns, schedules and releases, and where the server refuses a name
-// as taken, but not where it refuses a column past its table's cap. The schedule's end, the
-// milestone, the account and the reject dialogs are tested with the rest of their own tests.
+// Tests for where focus goes when a dialog naming a view, list, column, schedule or release refuses
+// Save: into the field the reason is under, including a name the server refuses as taken, but not
+// for a column past its table's cap. Other dialogs test this with the rest of their own tests.
 
 import { defaultClasses, tooManyAddedColumns } from "@fathom/shared";
 import { screen, waitFor } from "@testing-library/react";
@@ -44,7 +43,7 @@ const dialogProps = {
 };
 
 const refusedAs = (error: string, field?: string) => () =>
-  Response.json({ error, field }, { status: 409 });
+  Response.json({ error, worded: true, field }, { status: 409 });
 
 describe("a refused Save puts focus in the field refused", () => {
   it("names a view", async () => {

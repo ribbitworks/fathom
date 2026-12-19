@@ -560,6 +560,7 @@ describe("a new list drafted with a column on Features", () => {
 
     expect(refused.statusCode).toBe(409);
     expect(refused.json()).toEqual({
+      worded: true,
       error: "There is already a list with that name",
       field: "newList.name",
     });

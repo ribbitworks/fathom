@@ -87,6 +87,7 @@ describe("columns", () => {
     });
     expect(taken.statusCode).toBe(409);
     expect(taken.json()).toEqual({
+      worded: true,
       error: "There is already a column with that name",
       field: "name",
     });
@@ -94,7 +95,10 @@ describe("columns", () => {
       name: unique("Column"),
       listId: randomUUID(),
     });
-    expect(missing.json()).toEqual({ error: "There is no such list" });
+    expect(missing.json()).toEqual({
+      worded: true,
+      error: "There is no such list",
+    });
     const retired = await listWith(cookie, ["A"]);
     await send(cookie, "PUT", `/api/lists/${retired.list.id}/retired`, {
       retired: true,
@@ -106,6 +110,7 @@ describe("columns", () => {
     });
     expect(onRetired.statusCode).toBe(400);
     expect(onRetired.json()).toEqual({
+      worded: true,
       error: "Choose a list that is not retired",
     });
   });
@@ -315,6 +320,7 @@ describe("lists and choices in use", () => {
     );
     expect(removed.statusCode).toBe(409);
     expect(removed.json()).toEqual({
+      worded: true,
       error:
         "This choice cannot be removed while it is in use; retire it instead",
     });
@@ -331,6 +337,7 @@ describe("lists and choices in use", () => {
     const { list, field } = await columnWith(cookie, ["A"]);
     const response = await send(cookie, "DELETE", `/api/lists/${list.id}`);
     expect(response.json()).toEqual({
+      worded: true,
       error: `This list can't be removed while a column uses it: ${named(field.name)}.`,
     });
   });

@@ -125,6 +125,7 @@ describe("columns and choices that drafts use", () => {
       `/api/lists/${list.id}/choices/${a}`,
     );
     expect(deleteChoice.json()).toEqual({
+      worded: true,
       error:
         "This choice cannot be removed while it is in use; retire it instead",
     });

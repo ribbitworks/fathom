@@ -345,7 +345,7 @@ describe("an Effort column", () => {
       "GET /api/lists": () => Response.json({ lists: [positions] }),
       "GET /api/effort-conversions": () =>
         failing
-          ? Response.json({ error: "Down" }, { status: 500 })
+          ? Response.json({ worded: true, error: "Down" }, { status: 500 })
           : Response.json(startingEffortConversions),
     });
     renderApp("/people");

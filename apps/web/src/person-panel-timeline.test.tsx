@@ -340,7 +340,10 @@ describe("a person's timeline", () => {
     const { inPanel } = await openedTimeline({
       "GET /api/people/2/timeline": () =>
         failing
-          ? Response.json({ error: "Fictional failure" }, { status: 500 })
+          ? Response.json(
+              { worded: true, error: "Fictional failure" },
+              { status: 500 },
+            )
           : timeline(),
     });
 
@@ -362,7 +365,7 @@ describe("a person's timeline", () => {
   it("opens a filled hire by its key", async () => {
     const { history, inPanel } = await openedTimeline({
       "GET /api/go/hire/42": () =>
-        Response.json({ error: "Not found" }, { status: 404 }),
+        Response.json({ worded: true, error: "Not found" }, { status: 404 }),
     });
 
     await userEvent.click(

@@ -6,7 +6,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { notAllowedMessage } from "./api.ts";
 import {
   fictionalRelease,
   fictionalStream,
@@ -204,14 +203,21 @@ describe("a published draft on the Drafts page", () => {
     await openDrafts(
       discardingServer(() =>
         Response.json(
-          { error: "Only someone who changed this draft can discard it." },
+          {
+            worded: true,
+            error: "Only someone who changed this draft can discard it.",
+          },
           { status: 403 },
         ),
       ),
       "/drafts?tab=all",
     );
     await discardFromRow("Avery Fictional");
-    expect(await screen.findByText(notAllowedMessage)).toBeDefined();
+    expect(
+      await screen.findByText(
+        "Only someone who changed this draft can discard it.",
+      ),
+    ).toBeDefined();
     await waitFor(() => {
       expect(nameCell("Avery Fictional")).toBeDefined();
     });

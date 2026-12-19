@@ -83,7 +83,7 @@ describe("a changed cell whose save isn't answered yet", () => {
       expect(markIn(later.id, "name")).not.toBeNull();
     });
 
-    fail?.(Response.json({ error: "Down" }, { status: 500 }));
+    fail?.(Response.json({ worded: true, error: "Down" }, { status: 500 }));
 
     await waitFor(() => {
       expect(markIn(later.id, "name")).toBeNull();

@@ -437,7 +437,7 @@ describe("reading ahead", () => {
     let reads = 0;
     const fetch = await showCustomer(() =>
       (reads += 1) === 1
-        ? Response.json({ error: "Try again." }, { status: 503 })
+        ? Response.json({ worded: true, error: "Try again." }, { status: 503 })
         : Response.json(page([message(1)])),
     );
     // When the pointer comes over the Discussion row, and the read fails

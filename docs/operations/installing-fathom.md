@@ -1,6 +1,6 @@
 # Fathom: Installing Fathom
 
-**Last updated:** 2026-12-17
+**Last updated:** 2026-12-19
 
 How to install Fathom on a host, through to the first Administrator's sign-in, from a release's published images, and how to choose and change its address. The host builds nothing: it runs the images the release scanned and published. [Supported Platforms](supported-platforms.md) says which hosts Fathom runs on, and [Securing Your Environment](securing-your-environment.md) what whoever runs it must secure.
 
@@ -22,7 +22,7 @@ Users type one address to reach Fathom, such as `https://fathom.example.com`, an
 - **HTTPS only:** the address begins with `https://`. Fathom doesn't start with any other.
 - **A name of its own:** Fathom can't share a name by taking a path, such as `https://example.com/fathom`.
 - **Nothing on plain HTTP beside it:** Fathom tells browsers to use only HTTPS for its name and every name under it, so anything there on plain HTTP would stop opening.
-- **One name throughout:** DNS, the certificate and `FATHOM_PUBLIC_URL` all give the same name. Fathom refuses sign-ins from any other address.
+- **One name throughout:** DNS, the certificate and `FATHOM_PUBLIC_URL` all give the same name. Fathom refuses sign-ins from any other address, saying which address to open, and its log names `FATHOM_PUBLIC_URL`.
 - **The port:** 443 needs no mention in the address. Any other goes in both `FATHOM_HTTPS_PORT` and `FATHOM_PUBLIC_URL`, such as `8443` and `https://fathom.example.com:8443`.
 
 To choose another address later, see [Changing Fathom's Address](#changing-fathoms-address).

@@ -105,7 +105,10 @@ describe("the dialog naming a release stream", () => {
   it("says why the server refused the change", async () => {
     serverAnswers({
       "POST /api/release-streams": () =>
-        Response.json({ error: "Fictional refusal" }, { status: 409 }),
+        Response.json(
+          { worded: true, error: "Fictional refusal" },
+          { status: 409 },
+        ),
     });
     show((handlers) => <StreamDialog streams={[]} {...handlers} />);
     await userEvent.type(box("Name"), "Fictional Minors");

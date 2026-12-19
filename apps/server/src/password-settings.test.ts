@@ -175,6 +175,7 @@ describe("the password settings", () => {
     expect([response.statusCode, response.json()]).toEqual([
       400,
       {
+        worded: true,
         error:
           "Generated passwords must include symbols, because passwords must contain a symbol.",
       },
@@ -199,7 +200,7 @@ describe("a password a person chooses", () => {
     );
     expect([response.statusCode, response.json()]).toEqual([
       400,
-      { error: "The password must include a symbol." },
+      { worded: true, error: "The password must include a symbol." },
     ]);
     expect(
       (await test.request(user.cookie, "GET", "/api/session")).statusCode,
@@ -265,7 +266,7 @@ describe("a password too common or easy to guess", () => {
     );
     expect([response.statusCode, response.json()]).toEqual([
       400,
-      { error: guessablePasswordMessage },
+      { worded: true, error: guessablePasswordMessage },
     ]);
     expect(
       (await test.request(user.cookie, "GET", "/api/session")).statusCode,
@@ -282,7 +283,7 @@ describe("a password too common or easy to guess", () => {
     const refused = await changePassword(session, generated, "Newcomer2026!");
     expect([refused.statusCode, refused.json()]).toEqual([
       400,
-      { error: guessablePasswordMessage },
+      { worded: true, error: guessablePasswordMessage },
     ]);
     expect(
       (await test.request(session, "GET", "/api/session")).json(),

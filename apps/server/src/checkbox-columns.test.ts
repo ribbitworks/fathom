@@ -5,7 +5,7 @@
 // how the change history shows them, and who sees them.
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { errorOf, startTestApp, type TestApp, unique } from "./test-app.ts";
+import { startTestApp, type TestApp, unique } from "./test-app.ts";
 import {
   addedColumnTests,
   type ColumnKind,
@@ -65,7 +65,7 @@ describe("adding checkbox columns", () => {
       required: true,
     });
     expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toContain("A checkbox column can't be required");
+    expect(response.json()).toEqual({ error: "Bad Request" });
   });
 });
 

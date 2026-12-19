@@ -174,7 +174,7 @@ describe("an Effort column on Proposals", () => {
       "GET /api/projects/choices": choices,
       "GET /api/lists": lists,
       "GET /api/effort-conversions": () =>
-        Response.json({ error: "Down" }, { status: 500 }),
+        Response.json({ worded: true, error: "Down" }, { status: 500 }),
     });
     renderApp("/projects?tab=proposals");
     expect(

@@ -82,7 +82,10 @@ describe("views of every table", () => {
         definition: {},
       });
       expect(response.statusCode, url).toBe(404);
-      expect(response.json(), url).toEqual({ error: "There is no such page" });
+      expect(response.json(), url).toEqual({
+        worded: true,
+        error: "There is no such page",
+      });
     }
   });
 
@@ -114,6 +117,7 @@ describe("views of every table", () => {
         choices,
       });
       expect(response.json(), table).toEqual({
+        worded: true,
         error: "Choose only what this page offers",
       });
     }
@@ -138,7 +142,7 @@ describe("views of every table", () => {
           choices: { team: "E-1042" },
         })
       ).json(),
-    ).toEqual({ error: "Choose only what this page offers" });
+    ).toEqual({ worded: true, error: "Choose only what this page offers" });
   });
 
   it("keep each of Drafts' tabs, reading each back, and refuse any other choice", async () => {
@@ -156,7 +160,7 @@ describe("views of every table", () => {
     for (const choices of [{ decide: "mine" }, { tab: "mine" }]) {
       expect(
         (await drafts.save(cookie, unique("Old"), { choices })).json(),
-      ).toEqual({ error: "Choose only what this page offers" });
+      ).toEqual({ worded: true, error: "Choose only what this page offers" });
     }
   });
 
@@ -176,7 +180,7 @@ describe("views of every table", () => {
     // Then the first is kept as asked, and the second refused
     expect([shown.json<Saved>().view.definition, other.json()]).toEqual([
       { choices: { shipped: "shown" } },
-      { error: "Choose only what this page offers" },
+      { worded: true, error: "Choose only what this page offers" },
     ]);
   });
 
@@ -197,7 +201,7 @@ describe("views of every table", () => {
     // Then the first is kept as asked, and the second refused
     expect([shown.json<Saved>().view.definition, other.json()]).toEqual([
       { choices: { past: "shown", later: "shown" } },
-      { error: "Choose only what this page offers" },
+      { worded: true, error: "Choose only what this page offers" },
     ]);
   });
 
@@ -208,7 +212,7 @@ describe("views of every table", () => {
     expect((await features.save(cookie, name, {})).statusCode).toBe(201);
     expect(
       (await features.save(cookie, name.toUpperCase(), {})).json(),
-    ).toEqual({ error: "Another view has that name" });
+    ).toEqual({ worded: true, error: "Another view has that name" });
   });
 
   it("keep their grouping and send it, and are kept from readers who can't see the column grouped by", async () => {
@@ -227,7 +231,7 @@ describe("views of every table", () => {
     ).toBe(false);
     expect(
       (await save(viewer.cookie, "By end", { grouping: "endDate" })).json(),
-    ).toEqual({ error: "Choose only columns this role can see" });
+    ).toEqual({ worded: true, error: "Choose only columns this role can see" });
     expect(
       (await save(maker.cookie, "Unknown", { grouping: "nothing" })).statusCode,
     ).toBe(400);
@@ -253,7 +257,7 @@ describe("views of every table", () => {
     ).toBe(false);
     expect(
       (await save(viewer.cookie, "Then by end", definition)).json(),
-    ).toEqual({ error: "Choose only columns this role can see" });
+    ).toEqual({ worded: true, error: "Choose only columns this role can see" });
     expect(
       (
         await save(maker.cookie, "Unknown", {
@@ -301,7 +305,7 @@ describe("views of every table", () => {
       (
         await capacityViews.save(viewer.cookie, "Then by manager", definition)
       ).json(),
-    ).toEqual({ error: "Choose only columns this role can see" });
+    ).toEqual({ worded: true, error: "Choose only columns this role can see" });
     await test.holdOnly(maker.id, capacityReader);
     expect(await capacityViews.list(maker.cookie)).toContainEqual({
       id: view.id,
@@ -342,7 +346,7 @@ describe("views of every table", () => {
           grouping: "manager",
         })
       ).json(),
-    ).toEqual({ error: "Choose only columns this role can see" });
+    ).toEqual({ worded: true, error: "Choose only columns this role can see" });
   });
 
   it("send each reader only the hidden columns they can see, keeping the others when that reader updates them", async () => {
@@ -494,7 +498,7 @@ describe("views of every table", () => {
       (
         await save(maker.cookie, unique("Again"), { grouping: "featureTeams" })
       ).json(),
-    ).toEqual({ error: "Choose only columns this role can see" });
+    ).toEqual({ worded: true, error: "Choose only columns this role can see" });
   });
 
   it("name a grouping whose data the maker no longer sees as what's missing", async () => {
@@ -531,6 +535,7 @@ describe("views of every table", () => {
     expect(
       (await accounts.save(configurer.cookie, "Ours", {}, "shared")).json(),
     ).toEqual({
+      worded: true,
       error: "This role can't save shared views on this table.",
     });
     expect(

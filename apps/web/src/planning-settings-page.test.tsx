@@ -113,7 +113,7 @@ describe("the settings read only", () => {
       [`GET ${path}`]: () => {
         attempts += 1;
         return attempts === 1
-          ? Response.json({ error: "Failed" }, { status: 500 })
+          ? Response.json({ worded: true, error: "Failed" }, { status: 500 })
           : Response.json(startingPlanningSettings);
       },
     });

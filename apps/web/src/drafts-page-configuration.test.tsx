@@ -659,7 +659,7 @@ describe("the Drafts page", () => {
       "GET /api/planning-settings": () =>
         healthy
           ? Response.json(startingPlanningSettings)
-          : Response.json({ error: "Down" }, { status: 500 }),
+          : Response.json({ worded: true, error: "Down" }, { status: 500 }),
     });
     renderApp("/drafts");
     const again = await screen.findByRole("button", { name: "Try again" });

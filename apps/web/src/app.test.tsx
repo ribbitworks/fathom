@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for Fathom's front end, with the server's responses simulated: signing in, being sent to
-// sign in and brought back, including when a session ends, signing out, by choice or after a time
-// without use, the Overview every role opens on, and the pages and messages shown when something
-// goes wrong.
+// Tests for Fathom's front end, with the server's answers simulated: signing in and out, being sent
+// to sign in and brought back, the Overview every role opens on, and the pages and messages shown
+// when something goes wrong.
 
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
@@ -175,11 +174,32 @@ describe("signing in", () => {
     serverAnswers({
       "GET /api/session": signedOut,
       "POST /api/auth/sign-in/email": () =>
-        Response.json({ error: "Fictional" }, { status }),
+        Response.json({ worded: true, error: "Fictional" }, { status }),
     });
     renderApp("/sign-in");
     await fillIn("person@example.test", "not the password");
     expect((await screen.findByRole("alert")).textContent).toBe(message);
+  });
+});
+
+describe("signing in at another address", () => {
+  it("shows the server's words naming Fathom's address", async () => {
+    serverAnswers({
+      "GET /api/session": signedOut,
+      "POST /api/auth/sign-in/email": () =>
+        Response.json(
+          {
+            error: "Open Fathom at https://fathom.example.test.",
+            worded: true,
+          },
+          { status: 403 },
+        ),
+    });
+    renderApp("/sign-in");
+    await fillIn("person@example.test", "not the password");
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "Open Fathom at https://fathom.example.test.",
+    );
   });
 });
 
@@ -374,7 +394,7 @@ describe("signing out after a time without use", () => {
     serverAnswers({
       "GET /api/session": signedOut,
       "POST /api/auth/sign-in/email": () =>
-        Response.json({ error: "Fictional" }, { status: 401 }),
+        Response.json({ worded: true, error: "Fictional" }, { status: 401 }),
     });
     renderApp("/sign-in?idle=true");
     expect(await screen.findByRole("status")).toBeDefined();
@@ -401,6 +421,35 @@ describe("when something goes wrong", () => {
     session = signedIn;
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByText(overviewGreeting)).toBeDefined();
+  });
+
+  it("puts a fault in the page on the page, not the server", async () => {
+    serverAnswers({
+      "GET /api/session": () => Response.json({ fictional: "shape" }),
+    });
+    renderApp("/");
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "Something went wrong on this page.",
+    );
+  });
+
+  it.each([
+    [
+      "in the server's words when it gives some",
+      { error: "Fictional words for this refusal", worded: true },
+      "Fictional words for this refusal",
+    ],
+    [
+      "plainly when it gives none",
+      { error: "Bad Request" },
+      "Fathom could not open this page.",
+    ],
+  ])("puts a refusal while a page opens %s", async (_case, refusal, shown) => {
+    serverAnswers({
+      "GET /api/session": () => Response.json(refusal, { status: 400 }),
+    });
+    renderApp("/");
+    expect((await screen.findByRole("alert")).textContent).toBe(shown);
   });
 
   it("says when an address names no page, with a way home", async () => {

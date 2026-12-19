@@ -441,7 +441,9 @@ describe("the Drafts page", () => {
       "GET /api/lists": () => Response.json({ lists: [] }),
       "GET /api/projects/choices": noPlanChoices,
       "GET /api/projects": () =>
-        healthy ? noPlan() : Response.json({ error: "Down" }, { status: 500 }),
+        healthy
+          ? noPlan()
+          : Response.json({ worded: true, error: "Down" }, { status: 500 }),
     });
     renderApp("/drafts");
     const again = await screen.findByRole("button", { name: "Try again" });

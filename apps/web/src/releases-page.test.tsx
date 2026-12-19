@@ -374,7 +374,10 @@ describe("changing streams", () => {
       can: editsAll,
       answers: {
         [`PUT ${streamPath}/retired`]: () =>
-          Response.json({ error: "Fictional refusal" }, { status: 409 }),
+          Response.json(
+            { worded: true, error: "Fictional refusal" },
+            { status: 409 },
+          ),
       },
     });
     await chooseRowAction("Retire");

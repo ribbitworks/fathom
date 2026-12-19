@@ -275,7 +275,7 @@ describe("a list's row menu", () => {
     const refusal = "A column uses this list, so it can't be retired";
     await openLists({
       "PUT /api/lists/l1/retired": () =>
-        Response.json({ error: refusal }, { status: 409 }),
+        Response.json({ worded: true, error: refusal }, { status: 409 }),
     });
 
     // When Retire is chosen in Locations' menu

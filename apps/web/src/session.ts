@@ -9,7 +9,7 @@ import {
   type SignInRequest,
 } from "@fathom/shared";
 import { queryOptions } from "@tanstack/react-query";
-import { ApiError, getJson, isSignedOut, sendJson } from "./api.ts";
+import { ApiError, askServer, getJson, isSignedOut, sendJson } from "./api.ts";
 
 export type SignedInUser = SessionResponse["user"];
 
@@ -39,15 +39,19 @@ export const sessionQuery = queryOptions({
 export type SignInResult = "signed-in" | "refused" | "too-many-attempts";
 
 export async function signIn(request: SignInRequest): Promise<SignInResult> {
-  const response = await fetch("/api/auth/sign-in/email", {
-    method: "POST",
-    headers: json,
-    body: JSON.stringify(request),
-  });
-  if (response.ok) return "signed-in";
-  if (response.status === tooManyRequests) return "too-many-attempts";
-  if (response.status === unauthorized) return "refused";
-  throw new ApiError(response.status);
+  try {
+    await askServer("/api/auth/sign-in/email", {
+      method: "POST",
+      headers: json,
+      body: JSON.stringify(request),
+    });
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error;
+    if (error.status === tooManyRequests) return "too-many-attempts";
+    if (error.status === unauthorized) return "refused";
+    throw error;
+  }
+  return "signed-in";
 }
 
 export async function signOut(): Promise<void> {

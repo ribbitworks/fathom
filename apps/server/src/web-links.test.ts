@@ -5,12 +5,7 @@
 // history shows them, and who sees them.
 
 import { fields, fieldValues, recordChanges, valueField } from "@fathom/db";
-import {
-  addressProblem,
-  type ChangeHistory,
-  type Field,
-  type Person,
-} from "@fathom/shared";
+import { type ChangeHistory, type Field, type Person } from "@fathom/shared";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { rolesGranting } from "./access.ts";
@@ -122,20 +117,25 @@ describe("adding web link columns", () => {
   });
 
   it.each([
-    [{ visibility: undefined }, "Choose a visibility"],
-    [{ listId: missingRecord }, "has no list"],
-    [{ multiple: true }, "holds one link"],
-  ])("refuses a web link column with %j", async (settings, message) => {
-    const { cookie } = await editor();
-    const response = await send(cookie, "POST", "/api/people/columns", {
-      name: unique("Fictional Link"),
-      type: "link",
-      visibility: "general",
-      ...settings,
-    });
-    expect(response.statusCode).toBe(400);
-    expect(response.body).toContain(message);
-  });
+    { settings: { visibility: undefined }, reason: "Choose a visibility" },
+    { settings: { listId: missingRecord }, reason: "has no list" },
+    { settings: { multiple: true }, reason: "holds one link" },
+  ])(
+    "refuses a web link column with $settings, as $reason",
+    async ({ settings }) => {
+      const { cookie } = await editor();
+      const response = await send(cookie, "POST", "/api/people/columns", {
+        name: unique("Fictional Link"),
+        type: "link",
+        visibility: "general",
+        ...settings,
+      });
+      expect([response.statusCode, response.json()]).toEqual([
+        400,
+        { error: "Bad Request" },
+      ]);
+    },
+  );
 
   it("refuses changing a column's type", async () => {
     const { cookie } = await editor();
@@ -152,6 +152,7 @@ describe("adding web link columns", () => {
     );
     expect(response.statusCode).toBe(400);
     expect(response.json()).toEqual({
+      worded: true,
       error: "A column's type cannot change",
     });
   });
@@ -208,7 +209,7 @@ describe("people's links", () => {
       [field.id]: { address, text: "" },
     });
     expect(response.statusCode).toBe(400);
-    expect(response.body).toContain(addressProblem);
+    expect(response.json()).toEqual({ error: "Bad Request" });
   });
 
   it("refuses choices in a web link column", async () => {
@@ -224,7 +225,10 @@ describe("people's links", () => {
         },
       ],
     });
-    expect(response.json()).toEqual({ error: "There is no such column." });
+    expect(response.json()).toEqual({
+      worded: true,
+      error: "There is no such column.",
+    });
   });
 
   it("refuses a link in a choice column", async () => {
@@ -241,7 +245,10 @@ describe("people's links", () => {
     const response = await addPerson(cookie, {
       [column.json<{ field: Field }>().field.id]: proposal,
     });
-    expect(response.json()).toEqual({ error: "There is no such column." });
+    expect(response.json()).toEqual({
+      worded: true,
+      error: "There is no such column.",
+    });
   });
 
   it("refuses an address that is too long once kept, as when https:// is added to it", async () => {
@@ -251,7 +258,7 @@ describe("people's links", () => {
       [field.id]: { address: `example.test/${"x".repeat(1987)}`, text: "" },
     });
     expect(response.statusCode).toBe(400);
-    expect(response.body).toContain("Address is too long");
+    expect(response.json()).toEqual({ error: "Bad Request" });
   });
 
   it("keeps a link as long as Fathom allows, recognising it once approved", async () => {

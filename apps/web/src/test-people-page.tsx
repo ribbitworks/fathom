@@ -174,7 +174,7 @@ export const savedAs =
 export const refused =
   (status: number, error = "Refused") =>
   () =>
-    Response.json({ error }, { status });
+    Response.json({ error, worded: true }, { status });
 
 export type Answers = Parameters<typeof serverAnswers>[0];
 

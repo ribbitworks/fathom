@@ -341,7 +341,7 @@ describe("New page's columns", () => {
           ],
         }),
       "POST /api/private-pages": () =>
-        Response.json({ error: "Problem" }, { status: 500 }),
+        Response.json({ worded: true, error: "Problem" }, { status: 500 }),
     });
     renderApp("/help");
     const box = await openNewPage();
@@ -389,7 +389,7 @@ describe("New page's columns", () => {
       ...pageAnswers(followUps([])),
       "POST /api/private-pages": () =>
         Response.json(
-          { error: "Another page has that name", field: "name" },
+          { worded: true, error: "Another page has that name", field: "name" },
           { status: 409 },
         ),
     });
@@ -426,7 +426,7 @@ describe("New page at the most pages", () => {
     serverAnswers({
       ...pageAnswers(followUps([])),
       "POST /api/private-pages": () =>
-        Response.json({ error: tooManyPages }, { status: 409 }),
+        Response.json({ worded: true, error: tooManyPages }, { status: 409 }),
     });
     renderApp("/help");
     const box = await openNewPage();

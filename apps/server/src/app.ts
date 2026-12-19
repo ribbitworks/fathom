@@ -20,7 +20,7 @@ import {
 } from "./config.ts";
 import { createAuth } from "./data/auth.ts";
 import { savedAtSameMoment } from "./data/changes.ts";
-import { RequestError } from "./errors.ts";
+import { RequestError, statusName, wordedRefusal } from "./errors.ts";
 import type { DataAccess } from "./data/index.ts";
 import { type LogLevel, loggerOptions, type LogStream } from "./logging.ts";
 import type { Actor } from "./access.ts";
@@ -150,16 +150,26 @@ export async function buildApp(options: AppOptions) {
       done();
       return;
     }
-    void reply.status(forbidden).send({ error: "Forbidden" });
+    request.log.warn(
+      { origin: request.headers.origin },
+      "Refused a change from an address other than FATHOM_PUBLIC_URL",
+    );
+    void reply
+      .status(forbidden)
+      .send(wordedRefusal(`Open Fathom at ${options.auth.publicUrl}.`));
   });
 
-  // Errors the client caused keep their message; any other error is logged, and the client is told
-  // only that the request failed, so internal details never reach the browser.
+  // A refusal worded for users keeps its words; any other is named by its status alone, and a server
+  // error is logged, so neither schema nor internal text ever reaches the browser.
   app.setErrorHandler((error: FastifyError, request, reply) => {
     if (savedAtSameMoment(error)) {
-      return reply.status(conflict).send({
-        error: "Someone else saved a change at the same moment. Try again.",
-      });
+      return reply
+        .status(conflict)
+        .send(
+          wordedRefusal(
+            "Someone else saved a change at the same moment. Try again.",
+          ),
+        );
     }
     const statusCode = error.statusCode ?? internalServerError;
     if (statusCode >= internalServerError) {
@@ -168,12 +178,14 @@ export async function buildApp(options: AppOptions) {
         .status(internalServerError)
         .send({ error: "Internal Server Error" });
     }
-    // Only a refusal of Fathom's own says which field it is about, or answers more.
-    const { field, details } =
-      error instanceof RequestError ? error : { field: undefined, details: {} };
+    // Only a refusal of Fathom's own has words for users, says which field it is about, or answers
+    // more. Any other, such as a schema's, is named by its status alone.
+    if (!(error instanceof RequestError))
+      return reply.status(statusCode).send({ error: statusName(statusCode) });
+    const { field, details, message, worded } = error;
     return reply.status(statusCode).send({
       ...details,
-      error: error.message,
+      ...(worded ? wordedRefusal(message) : { error: message }),
       ...(field === undefined ? {} : { field }),
     });
   });
@@ -212,7 +224,7 @@ export async function buildApp(options: AppOptions) {
     if (actor.mustChangePassword) {
       return reply
         .status(forbidden)
-        .send({ error: "The password must be changed before continuing." });
+        .send(wordedRefusal("The password must be changed before continuing."));
     }
     request.actor = actor;
     request.sessionId = actor.sessionId;

@@ -142,6 +142,7 @@ describe("publishing a draft from its record's menu", () => {
       "POST /api/unpublished/publish": () =>
         Response.json(
           {
+            worded: true,
             error: "Someone else changed some of these since",
             going: ["list g1", "list g2"],
             conflicts: [
@@ -245,7 +246,10 @@ describe("publishing a draft from its record's menu", () => {
       "POST /api/unpublished/publish": () => {
         // A browser takes focus off a button once it is busy.
         (document.activeElement as HTMLElement).blur();
-        return Response.json({ error: "No longer fits" }, { status: 409 });
+        return Response.json(
+          { worded: true, error: "No longer fits" },
+          { status: 409 },
+        );
       },
     });
     renderPublishing([gadget("g1", { draft: unpublished })]);

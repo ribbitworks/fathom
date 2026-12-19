@@ -2,7 +2,7 @@
 
 // Tests for an allocation's details on Capacity's Allocations, with the server's responses
 // simulated: opened from a click on its line or the row's menu, for a role that allocates, and its
-// Change and End forms, stacked under it, each saving a draft at once.
+// Change and End forms saving a draft at once. The forms' other tests are in their own file.
 
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { focusManager } from "@tanstack/react-query";
@@ -13,179 +13,21 @@ import {
   address,
   allocations,
   grid,
-  openAllocations,
   seesAllocations,
 } from "./test-capacity.tsx";
-import { noStreams } from "./test-drafts-page.tsx";
+import { fictionalTeamMonths, gridNow, recordCell } from "./test-support.tsx";
+
 import {
-  activity,
-  choices,
-  feature,
-  plan,
-  teamId,
-} from "./test-projects-page.tsx";
-import {
-  bodyOf,
-  fictionalTeamMonths,
-  gridNow,
-  monthsUrl,
-  recordCell,
-} from "./test-support.tsx";
-
-// Casey's allocated work in the fictional allocations, as the plan lists it.
-const checkout = {
-  ...feature("Checkout", null),
-  id: "f-checkout",
-  featureTeamId: teamId,
-};
-const offlineSync = { ...feature("Offline Sync", null), id: "f-sync" };
-const hardening = activity({
-  id: "act-hardening",
-  name: "Hardening",
-  releaseId: "30000000-0000-4000-8000-000000000001",
-});
-const allocates = [...seesAllocations, "allocations:edit", "plan:view"];
-
-const waiting = {
-  state: "waiting" as const,
-  madeBy: "Engineering Manager",
-  madeAt: null,
-};
-
-// Beside Casey on Checkout: Payments tester drafted onto Hardening from April; Casey on Hardening
-// since last year; Casey on Offline Sync last year, ended; and Casey on work no longer in the plan,
-// drafted to be taken off.
-const more: Allocations = {
-  ...allocations,
-  allocations: [
-    allocations.allocations[0] as Allocations["allocations"][number],
-    {
-      id: "a-hardening",
-      personId: null,
-      plannedHireId: "h-tester",
-      featureId: null,
-      activityId: "act-hardening",
-      months: {},
-      draft: { ...waiting, action: "created", months: { "2027-04": 50 } },
-    },
-    {
-      id: "a-casey-hardening",
-      personId: "p-casey",
-      plannedHireId: null,
-      featureId: null,
-      activityId: "act-hardening",
-      months: { "2026-06": 75 },
-    },
-    {
-      id: "a-sync",
-      personId: "p-casey",
-      plannedHireId: null,
-      featureId: "f-sync",
-      activityId: null,
-      months: { "2026-06": 25, "2026-09": null },
-    },
-    {
-      id: "a-gone",
-      personId: "p-casey",
-      plannedHireId: null,
-      featureId: "f-gone",
-      activityId: null,
-      months: { "2027-01": 25 },
-      draft: { ...waiting, action: "deleted", months: {} },
-    },
-  ],
-  features: [
-    ...allocations.features,
-    {
-      id: "f-sync",
-      name: "Offline Sync",
-      meaning: "in-progress",
-      colour: null,
-    },
-    {
-      id: "f-gone",
-      name: "Retired Work",
-      meaning: "in-progress",
-      colour: null,
-    },
-  ],
-  activities: [
-    {
-      id: "act-hardening",
-      name: "Hardening",
-      meaning: "in-progress",
-      colour: null,
-    },
-  ],
-};
-
-const open = (
-  permissions: readonly string[] = allocates,
-  {
-    answer = allocations,
-    saved = () => Response.json({ changeSetId: crypto.randomUUID() }),
-    search = "",
-    months = () => Response.json(fictionalTeamMonths),
-    projects = () =>
-      Response.json(
-        plan({
-          features: [checkout, offlineSync],
-          activities: [hardening],
-        }),
-      ),
-  }: {
-    answer?: Allocations;
-    saved?: () => Response | Promise<Response>;
-    search?: string;
-    // The plan's work to allocate to, as the server answers it.
-    projects?: () => Response | Promise<Response>;
-    // People's months, as the server answers them.
-    months?: () => Response | Promise<Response>;
-  } = {},
-) =>
-  openAllocations(search, {
-    permissions,
-    allocationsAnswer: () => Response.json(answer),
-    more: {
-      "GET /api/projects": projects,
-      [monthsUrl]: months,
-      "GET /api/projects/choices": choices,
-      "GET /api/release-streams": noStreams,
-      "GET /api/unpublished": () => Response.json({ changes: [] }),
-      "PUT /api/last-views/capacity": () => new Response(null, { status: 204 }),
-      "POST /api/allocations/changes": saved,
-    },
-  });
-
-const rowOf = (name: string) =>
-  screen.getAllByText(name)[0]?.closest("tr") as HTMLElement;
-
-const details = "Casey Fictional: Checkout";
-
-// An allocation's details from its row's menu.
-async function fromMenu(name: string, work: string) {
-  await grid();
-  const [more] = within(rowOf(name)).getAllByRole("button", {
-    name: `Actions for ${name}`,
-  });
-  await userEvent.click(more as HTMLElement);
-  await userEvent.click(
-    await screen.findByRole("menuitem", { name: `Show details of ${work}` }),
-  );
-  return screen.findByRole("region", { name: `${name}: ${work}` });
-}
-
-// Casey's Checkout details, from a click on the line in the current month.
-async function openDetails() {
-  await grid();
-  const [line] = await screen.findAllByRole("button", {
-    name: "Show details of Checkout",
-  });
-  await userEvent.click(line as HTMLElement);
-  return screen.findByRole("region", { name: details });
-}
-
-const sent = () => bodyOf(vi.mocked(fetch), "POST", "/api/allocations/changes");
+  allocates,
+  details,
+  fromMenu,
+  more,
+  open,
+  openDetails,
+  rowOf,
+  sent,
+  waiting,
+} from "./test-allocation-details.tsx";
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -384,153 +226,6 @@ describe("An allocation's details", () => {
         true,
       );
     });
-  });
-
-  it("keeps the cursor where it's typed in Change", async () => {
-    open();
-    const panel = within(await openDetails());
-    await userEvent.click(panel.getByRole("button", { name: "Change" }));
-    const form = within(
-      await screen.findByRole("region", { name: "Change allocation" }),
-    );
-    // Choosing a share redraws the page, which once put the cursor back in From
-    await userEvent.click(form.getByText("25%"));
-    await userEvent.keyboard("{ArrowRight}");
-    expect(
-      form.getByRole<HTMLInputElement>("radio", { name: "50%" }).checked,
-    ).toBe(true);
-    expect(document.activeElement).toBe(
-      form.getByRole("radio", { name: "50%" }),
-    );
-  });
-
-  it("opens Change afresh once its changes are discarded for Change itself", async () => {
-    // Given 25% chosen in Change
-    open();
-    const panel = within(await openDetails());
-    await userEvent.click(panel.getByRole("button", { name: "Change" }));
-    await userEvent.click(
-      within(
-        await screen.findByRole("region", { name: "Change allocation" }),
-      ).getByText("25%"),
-    );
-
-    // When Change is chosen again, and the changes discarded
-    await userEvent.click(panel.getByRole("button", { name: "Change" }));
-    await userEvent.click(
-      within(
-        await screen.findByRole("dialog", {
-          name: "Discard changes to the allocation?",
-        }),
-      ).getByRole("button", { name: "Discard" }),
-    );
-
-    // Then it opens on the run's share again
-    await waitFor(() => {
-      expect(
-        within(
-          screen.getByRole("region", { name: "Change allocation" }),
-        ).getByRole<HTMLInputElement>("radio", { name: "50%" }).checked,
-      ).toBe(true);
-    });
-  });
-
-  it("asks before Change is left with a share chosen, and opens afresh once discarded", async () => {
-    // Given 25% chosen in Change
-    open();
-    const panel = within(await openDetails());
-    await userEvent.click(panel.getByRole("button", { name: "Change" }));
-    const form = within(
-      await screen.findByRole("region", { name: "Change allocation" }),
-    );
-    await userEvent.click(form.getByText("25%"));
-
-    // When it's cancelled, and the changes discarded
-    await userEvent.click(form.getByRole("button", { name: "Cancel" }));
-    const question = await screen.findByRole("dialog", {
-      name: "Discard changes to the allocation?",
-    });
-    await userEvent.click(
-      within(question).getByRole("button", { name: "Discard" }),
-    );
-
-    // Then Change opens again on the run's share
-    await userEvent.click(panel.getByRole("button", { name: "Change" }));
-    const again = within(
-      await screen.findByRole("region", { name: "Change allocation" }),
-    );
-    expect(
-      again.getByRole<HTMLInputElement>("radio", { name: "50%" }).checked,
-    ).toBe(true);
-  });
-
-  it("asks before End is left with its month changed, and opens End afresh once discarded", async () => {
-    // Given another month typed in End
-    open();
-    const panel = within(await openDetails());
-    await userEvent.click(panel.getByRole("button", { name: "End" }));
-    const form = within(
-      await screen.findByRole("region", { name: "End allocation" }),
-    );
-    await userEvent.clear(form.getByLabelText("Last month"));
-    await userEvent.type(form.getByLabelText("Last month"), "202704");
-
-    // When Change is chosen, and End's month discarded
-    await userEvent.click(panel.getByRole("button", { name: "Change" }));
-    await userEvent.click(
-      within(
-        await screen.findByRole("dialog", {
-          name: "Discard changes to the allocation?",
-        }),
-      ).getByRole("button", { name: "Discard" }),
-    );
-    await userEvent.click(
-      within(
-        await screen.findByRole("region", { name: "Change allocation" }),
-      ).getByRole("button", { name: "Cancel" }),
-    );
-
-    // Then Cancel asked nothing, and End opens again on the current month
-    await waitFor(() => {
-      expect(screen.queryByRole("dialog", { name: /^Discard/u })).toBeNull();
-    });
-    await userEvent.click(panel.getByRole("button", { name: "End" }));
-    expect(
-      within(
-        await screen.findByRole("region", { name: "End allocation" }),
-      ).getByLabelText<HTMLInputElement>("Last month").value,
-    ).toBe(gridNow.slice(0, 7));
-  });
-
-  it("asks for End's last month, and shows the server's refusal of it under it", async () => {
-    // Given End open, its month emptied
-    open(allocates, {
-      saved: () =>
-        Response.json(
-          {
-            error: "Choose a month before Casey Fictional leaves",
-            field: "to",
-          },
-          { status: 400 },
-        ),
-    });
-    const panel = within(await openDetails());
-    await userEvent.click(panel.getByRole("button", { name: "End" }));
-    const form = within(
-      await screen.findByRole("region", { name: "End allocation" }),
-    );
-    await userEvent.clear(form.getByLabelText("Last month"));
-
-    // When ended, then ended again with a month the server refuses
-    await userEvent.click(form.getByRole("button", { name: "End" }));
-    expect(await form.findByText("Month needed")).toBeTruthy();
-    await userEvent.type(form.getByLabelText("Last month"), "202704");
-    await userEvent.click(form.getByRole("button", { name: "End" }));
-
-    // Then the refusal shows under it, and the form stays open
-    expect(
-      await form.findByText("Choose a month before Casey Fictional leaves"),
-    ).toBeTruthy();
   });
 
   it("shows a planned hire's draft, with no live months, changing from the run's first month and ending its activity", async () => {
