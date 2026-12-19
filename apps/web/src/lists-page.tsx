@@ -16,22 +16,22 @@ import {
   type Permission,
   type Tier,
 } from "@fathom/shared";
-import { Button, Loader, Modal, Stack } from "@mantine/core";
+import { Button, Loader, Stack } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type MouseEvent, type ReactNode, useMemo, useState } from "react";
-import { DecisionModal } from "./decision-dialog.tsx";
+import { useDecisionDialog } from "./decision-dialog.tsx";
 import {
   type DraftSelection,
   editedDraft,
   mayDecide,
   waitsForRejected,
 } from "./drafts.ts";
-import { type Decision, decisionFor } from "./draft-decisions.ts";
+import { decisionFor } from "./draft-decisions.ts";
 import { focusSoon } from "./focus.ts";
 import { ListDialog } from "./list-dialog.tsx";
-import { useDialogState } from "./dialog-actions.tsx";
+import { useDialogState, AppDialog } from "./dialog-actions.tsx";
 import { moveListClass } from "./data-classes.ts";
 import {
   MoveClassModal,
@@ -182,18 +182,18 @@ export function ListsPage({
     opened,
     open: openDialog,
     close: closeDialog,
+    returnFocus,
   } = useDialogState<Dialog>();
   const [busy, setBusy] = useState(false);
+  const decisionDialog = useDecisionDialog();
   const classMove = useClassMove();
   // Approving or rejecting drafts, which asks first.
-  const [decision, setDecision] = useState<Decision>();
-  const [deciding, setDeciding] = useState(false);
   const askDiscard = useAskDiscard();
   const { save, shown, undoable, done } = useSaving<List[], List>({
     queryKey: listsQuery.queryKey,
     merge: mergeRows,
     removed: "Someone else has removed this. The lists have been refreshed.",
-    blocked: opened || classMove.opened || deciding,
+    blocked: opened || classMove.opened || decisionDialog.opened,
   });
   const lists =
     show === "live"
@@ -470,10 +470,9 @@ export function ListsPage({
     decide: (asking, what) => {
       // Every list, with its rejected drafts, whatever is shown, so a draft that depends on one
       // waits.
-      setDecision(
+      decisionDialog.open(
         decisionFor(asking, selectionOf(what), approves, all, people.data),
       );
-      setDeciding(true);
     },
   };
 
@@ -571,7 +570,7 @@ export function ListsPage({
     applied,
     onApply,
     canShare: canShareViews,
-    blocked: opened || classMove.opened || deciding,
+    blocked: opened || classMove.opened || decisionDialog.opened,
   });
   const panels =
     open === undefined
@@ -654,8 +653,8 @@ export function ListsPage({
           canEditColumns={false}
           actions={{
             ...noRecordActions<ListRow, ListChange, undefined>(
-              (asking, selection, every) => {
-                setDecision(
+              (asking, selection, every, focusBack) => {
+                decisionDialog.open(
                   decisionFor(
                     asking,
                     selection,
@@ -664,8 +663,8 @@ export function ListsPage({
                     people.data,
                     every,
                   ),
+                  focusBack,
                 );
-                setDeciding(true);
               },
             ),
             update: renameList,
@@ -736,22 +735,12 @@ export function ListsPage({
       />
       {content}
       {views.dialogs}
-      <DecisionModal
-        decision={decision}
-        opened={deciding}
-        onClose={() => {
-          setDeciding(false);
-        }}
-        onDone={() => {
-          setDeciding(false);
-        }}
-      />
-      <Modal
+      {decisionDialog.modal}
+      <AppDialog
         opened={opened}
         onClose={closeDialog}
-        closeOnEscape={!busy}
-        closeOnClickOutside={!busy}
-        withCloseButton={!busy}
+        returnFocus={returnFocus}
+        busy={busy}
         title={dialog?.kind === "edit" ? "Edit list" : "New list"}
       >
         {dialog && (
@@ -766,10 +755,11 @@ export function ListsPage({
             permissions={permissions}
           />
         )}
-      </Modal>
+      </AppDialog>
       <MoveClassModal
         moving={classMove.dialog}
         opened={classMove.opened}
+        returnFocus={classMove.returnFocus}
         permissions={permissions}
         onClose={classMove.close}
       />

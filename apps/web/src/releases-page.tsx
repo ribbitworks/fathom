@@ -16,7 +16,7 @@ import type {
   RowsTouched,
   ViewTable,
 } from "@fathom/shared";
-import { Alert, Button, Group, Loader, Modal, Stack } from "@mantine/core";
+import { Alert, Button, Group, Loader, Stack } from "@mantine/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type MouseEvent, type ReactNode, useState } from "react";
 import { z } from "zod";
@@ -27,7 +27,7 @@ import {
   useColumnDialog,
 } from "./column-editing.tsx";
 import { tablePlace } from "./column-places.ts";
-import { DecisionModal } from "./decision-dialog.tsx";
+import { useDecisionDialog } from "./decision-dialog.tsx";
 import { dialogFormModal } from "./dialog-form.tsx";
 import { listsQuery } from "./lists.ts";
 import type { LinkedColumn } from "./record-table.ts";
@@ -35,7 +35,7 @@ import type { AddedToTable } from "./releases-tab-table.tsx";
 import { changeSetOf, useSaving } from "./saving.ts";
 import { changesOf, PageChanges } from "./saves-settled.ts";
 import { type DraftSelection } from "./drafts.ts";
-import { type Decision, decisionFor } from "./draft-decisions.ts";
+import { decisionFor } from "./draft-decisions.ts";
 import { heldBack } from "./grid-drafts.ts";
 import { notifySuccess } from "./notices.tsx";
 import { HeadingTabPanel, HeadingTabs, PageHeader } from "./page-header.tsx";
@@ -104,6 +104,7 @@ import {
   dialogTitle,
   type ReleasesDialog,
 } from "./releases-dialogs.ts";
+import { AppDialog } from "./dialog-actions.tsx";
 
 const tabsId = "releases-tabs";
 const newScheduleId = "releases-new-schedule";
@@ -205,12 +206,9 @@ export function ReleasesPage({
     busy,
     opened: dialog !== undefined,
   });
-  const [decision, setDecision] = useState<Decision>();
-  const [deciding, setDeciding] = useState(false);
-  const showDecision = (shown: Decision) => {
-    setDecision(shown);
-    setDeciding(true);
-  };
+  const decisionDialog = useDecisionDialog();
+  const deciding = decisionDialog.opened;
+  const showDecision = decisionDialog.open;
   // A release's note, written in a panel of its own beside its details, which closes once the
   // release is no longer shown; anything that would close it while it is changed asks first.
   const notes = useNoteEditing(
@@ -377,7 +375,12 @@ export function ReleasesPage({
     ...columnsWithReleases(query.data).map(({ columns }) => columns),
     ...(plan.data === undefined ? [] : [allPlanColumns(plan.data)]),
   ];
-  const decide = (asking: Asking, selection: DraftSelection, all?: boolean) => {
+  const decide = (
+    asking: Asking,
+    selection: DraftSelection,
+    all?: boolean,
+    focusBack?: () => void,
+  ) => {
     showDecision(
       decisionFor(
         asking,
@@ -387,6 +390,7 @@ export function ReleasesPage({
         { fields: added.flatMap(({ fields }) => fields), records: nodes },
         all,
       ),
+      focusBack,
     );
   };
   const actions: ScheduleActions = {
@@ -702,15 +706,14 @@ export function ReleasesPage({
           />
           {views.dialogs}
           {question.dialog}
-          <Modal
+          <AppDialog
             opened={dialog !== undefined}
             onClose={closeDialog}
             classNames={dialogFormModal}
             // Heard here, after a list or a link's form open in the dialog, which Esc closes first.
             closeOnEscape={false}
             onKeyDown={onEscape}
-            closeOnClickOutside={!busy}
-            withCloseButton={!busy}
+            busy={busy}
             title={dialog === undefined ? "" : dialogTitle(dialog)}
           >
             {dialog !== undefined && (
@@ -727,17 +730,8 @@ export function ReleasesPage({
                 onBusy={setBusy}
               />
             )}
-          </Modal>
-          <DecisionModal
-            decision={decision}
-            opened={deciding}
-            onClose={() => {
-              setDeciding(false);
-            }}
-            onDone={() => {
-              setDeciding(false);
-            }}
-          />
+          </AppDialog>
+          {decisionDialog.modal}
         </Stack>
       </PageChanges>
     </DiscussionProvider>

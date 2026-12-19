@@ -3,8 +3,8 @@
 // Asking before a change that takes much away at once, such as removing a page with its rows or
 // discarding what was typed: the button keeping it, such as Cancel, and the change's own in red.
 
-import { Modal, Stack, Text } from "@mantine/core";
-import { DialogActions, useDialogState } from "./dialog-actions.tsx";
+import { Stack, Text } from "@mantine/core";
+import { DialogActions, useDialogState, AppDialog } from "./dialog-actions.tsx";
 import classes from "./removal-question.module.css";
 
 export interface RemovalQuestion {
@@ -52,7 +52,7 @@ export function useRemovalQuestion() {
     open({ ...question, go }, kept);
   };
   const dialog = (
-    <Modal
+    <AppDialog
       opened={opened}
       onClose={close}
       returnFocus={returnFocus}
@@ -91,7 +91,7 @@ export function useRemovalQuestion() {
           </Stack>
         </form>
       )}
-    </Modal>
+    </AppDialog>
   );
   // Whether the question is showing, so Cmd+Z leaves the page alone meanwhile.
   return { ask, dialog, asking: opened };

@@ -11,11 +11,11 @@ import {
   resolutionKey,
   type Unpublished,
 } from "@fathom/shared";
-import { Modal, SegmentedControl, Stack, Text } from "@mantine/core";
+import { SegmentedControl, Stack, Text } from "@mantine/core";
 import { useState } from "react";
 import { CountedList } from "./counted-list.tsx";
 import classes from "./publish-conflicts.module.css";
-import { DialogActions, useDialogState } from "./dialog-actions.tsx";
+import { DialogActions, useDialogState, AppDialog } from "./dialog-actions.tsx";
 import { PhraseText } from "./phrase.tsx";
 import {
   alsoPublished,
@@ -171,14 +171,12 @@ function PublishConflictsModal({
       ? []
       : alsoPublished(clashing.going, clashing.clashes);
   return (
-    <Modal
+    <AppDialog
       opened={opened}
       onClose={onCancel}
       returnFocus={returnFocus}
       title={`Submit ${total}?`}
-      closeOnEscape={!pending}
-      closeOnClickOutside={!pending}
-      withCloseButton={!pending}
+      busy={pending}
     >
       {clashing !== undefined && (
         <form
@@ -230,7 +228,7 @@ function PublishConflictsModal({
           </Stack>
         </form>
       )}
-    </Modal>
+    </AppDialog>
   );
 }
 

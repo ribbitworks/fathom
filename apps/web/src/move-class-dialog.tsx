@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Changing the class of data, for a role with Classify data: a built-in detail, a list, or a column
-// with a class of its own. Each class the data can't go to is turned off, with why. The dialog saves
-// the change itself, and cannot be closed while it saves: at once, or in the draft of a list or
-// column only drafted to be added. A new list or column is given its class with the same choice.
+// with a class of its own.
 
 import {
   classNames,
@@ -12,10 +10,10 @@ import {
   tierSchema,
   whyNoMove,
 } from "@fathom/shared";
-import { Modal, Radio, Stack } from "@mantine/core";
+import { Radio, Stack } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { DialogActions, useDialogState } from "./dialog-actions.tsx";
+import { DialogActions, useDialogState, AppDialog } from "./dialog-actions.tsx";
 import type { useSaving } from "./saving.ts";
 
 // What is being moved: its name, as the dialog's title gives it, its class now, the request that
@@ -147,13 +145,11 @@ export function MoveClassModal({
 }) {
   const [busy, setBusy] = useState(false);
   return (
-    <Modal
+    <AppDialog
       opened={opened}
       onClose={onClose}
       returnFocus={returnFocus}
-      closeOnEscape={!busy}
-      closeOnClickOutside={!busy}
-      withCloseButton={!busy}
+      busy={busy}
       title={moving && `Change class of ${moving.name}`}
     >
       {moving && (
@@ -165,7 +161,7 @@ export function MoveClassModal({
           onBusy={setBusy}
         />
       )}
-    </Modal>
+    </AppDialog>
   );
 }
 

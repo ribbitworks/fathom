@@ -73,6 +73,15 @@ export function focusSoon(...ids: string[]): void {
   soon(firstOf(ids), focus);
 }
 
+// Puts focus on the element with the ID once drawn, or else, if it never is, on the one found
+// otherwise.
+export function focusIdSoon(
+  id: string,
+  otherwise: () => HTMLElement | null,
+): void {
+  soon(firstOf([id]), focus, otherwise);
+}
+
 // Scrolls an element just far enough to show all of it, as the browser leaves one it focuses half
 // out of view. A table's scroll padding keeps it clear of the header and the frozen columns.
 export function wholeInView(element: HTMLElement | null): void {

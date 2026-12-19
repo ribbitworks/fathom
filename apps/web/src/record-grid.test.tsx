@@ -119,10 +119,12 @@ describe("a table of another kind of record", () => {
     await userEvent.click(
       await screen.findByRole("menuitem", { name: "Approve draft…" }),
     );
-    expect(decide).toHaveBeenCalledWith("approve", {
-      ...noDrafts(),
-      lists: ["g2"],
-    });
+    expect(decide).toHaveBeenCalledWith(
+      "approve",
+      { ...noDrafts(), lists: ["g2"] },
+      undefined,
+      expect.any(Function),
+    );
   });
 
   it("checks a changed record whole, naming the column changed and giving the other records' values and its own before", async () => {

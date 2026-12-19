@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Help's About box: which release and commit of Fathom this is, and the day of that commit, so
-// someone reporting a problem can say what they were using. The scripts read them from git and pass
-// them to the build, since the container build cannot see .git; a build without them shows them as
-// unknown.
+// Help's About box: which release and commit of Fathom this is, for reporting a problem.
 
 import { parseDay } from "@fathom/shared";
-import { Modal, Table } from "@mantine/core";
+import { Table } from "@mantine/core";
 import { Brand } from "./brand.tsx";
 import { count } from "./numbers.ts";
+import { AppDialog } from "./dialog-actions.tsx";
 
+// Read from git by the scripts and passed to the build, since the container build cannot see .git;
+// a build without them shows them as unknown.
 export interface Build {
   // Such as 0.3.0, or 0.3.0+4 for 4 commits after it; empty before the first release.
   version: string;
@@ -76,7 +76,7 @@ export function AboutBox({
     ["Committed", describeDate(build.date)],
   ];
   return (
-    <Modal opened={opened} onClose={onClose} title="About Fathom" centered>
+    <AppDialog opened={opened} onClose={onClose} title="About Fathom" centered>
       <Brand />
       <Table variant="vertical" layout="fixed" mt="md">
         <Table.Tbody>
@@ -88,6 +88,6 @@ export function AboutBox({
           ))}
         </Table.Tbody>
       </Table>
-    </Modal>
+    </AppDialog>
   );
 }

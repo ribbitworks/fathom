@@ -64,9 +64,14 @@ export function planRecordActions({
   streams: readonly ReleaseStream[];
   // The kinds of draft the user's role approves and rejects.
   approves: readonly DecidedKind[];
-  onDecision: (decision: Decision) => void;
+  onDecision: (decision: Decision, focusBack?: () => void) => void;
 }) {
-  const decide = (asking: Asking, chosen: DraftSelection, all?: boolean) => {
+  const decide = (
+    asking: Asking,
+    chosen: DraftSelection,
+    all?: boolean,
+    focusBack?: () => void,
+  ) => {
     const shownPlan = plan as ProjectPlan;
     const { fields, lists } = allPlanColumns(shownPlan);
     onDecision(
@@ -78,6 +83,7 @@ export function planRecordActions({
         { fields, records: planNodes(shownPlan, streams) },
         all,
       ),
+      focusBack,
     );
   };
 

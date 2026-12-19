@@ -36,7 +36,7 @@ export function useActivityAdding({
   // The units the page's table shows its columns in, which the form opens on.
   units: FormUnits;
   // Shows a decision on a draft of the plan's records, as the page shows its own.
-  onDecision: (decision: Decision) => void;
+  onDecision: (decision: Decision, focusBack?: () => void) => void;
 }) {
   const choicesQuery = useQuery({ ...planChoicesQuery, enabled: canAdd });
   const effort = useEffortConversions(undefined, { always: canAdd });

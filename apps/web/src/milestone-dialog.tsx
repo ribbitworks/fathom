@@ -3,12 +3,11 @@
 // The dialog that adds a milestone to a project, or changes one, in the project's details.
 
 import type { Milestone, MilestoneRequest, ProjectPlan } from "@fathom/shared";
-import { Modal } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAddedFields } from "./added-fields.tsx";
 import { cellKinds } from "./cell-kinds.tsx";
-import { DialogActions } from "./dialog-actions.tsx";
+import { DialogActions, AppDialog } from "./dialog-actions.tsx";
 import { DialogForm, dialogFormModal } from "./dialog-form.tsx";
 import {
   changesQuestion,
@@ -75,13 +74,12 @@ export function MilestoneDialog({
   });
   return (
     <>
-      <Modal
+      <AppDialog
         opened={opened}
         onClose={leave}
         closeOnEscape={false}
         onKeyDown={onEscape}
-        closeOnClickOutside={!busy}
-        withCloseButton={!busy}
+        busy={busy}
         title={adding ? "New milestone" : "Edit milestone"}
         classNames={dialogFormModal}
       >
@@ -95,7 +93,7 @@ export function MilestoneDialog({
             onSaved={onSaved}
           />
         )}
-      </Modal>
+      </AppDialog>
       {question.dialog}
     </>
   );

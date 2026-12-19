@@ -11,7 +11,7 @@ import {
   unpublishedPublishedSchema,
   type UnpublishedPublished,
 } from "@fathom/shared";
-import { Button, Group, Modal, Stack, Text } from "@mantine/core";
+import { Button, Group, Stack, Text } from "@mantine/core";
 import { Link } from "@tanstack/react-router";
 import {
   useMutation,
@@ -40,6 +40,7 @@ import {
   couldNotPublish,
   publishedWords,
 } from "./unpublished-words.ts";
+import { AppDialog } from "./dialog-actions.tsx";
 
 // What publishing asks for: the changes chosen, and the side kept of each value someone else changed
 // since.
@@ -287,14 +288,12 @@ export function DiscardChangesModal({
   children?: ReactNode;
 }) {
   return (
-    <Modal
+    <AppDialog
       opened={opened}
       onClose={onCancel}
       returnFocus={returnFocus}
       title={`Discard ${what}?`}
-      closeOnEscape={!pending}
-      closeOnClickOutside={!pending}
-      withCloseButton={!pending}
+      busy={pending}
     >
       <Stack gap="md">
         {children !== undefined && <Text fz="sm">{children}</Text>}
@@ -312,7 +311,7 @@ export function DiscardChangesModal({
           </Button>
         </Group>
       </Stack>
-    </Modal>
+    </AppDialog>
   );
 }
 

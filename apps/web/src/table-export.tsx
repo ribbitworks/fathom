@@ -110,6 +110,7 @@ export function useTableExport<
       onExport={async () => dialog.dialog?.run()}
       onClose={dialog.close}
       onClosed={dialog.forget}
+      returnFocus={dialog.returnFocus}
     />
   );
 }

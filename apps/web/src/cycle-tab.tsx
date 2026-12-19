@@ -3,7 +3,7 @@
 // The Releases page's Cycles tab: the table of every schedule's cycles, with a timeline above it
 // and the selected cycle's details beside it.
 
-import type { Asking, DecidedKind, ReleaseStream } from "@fathom/shared";
+import type { DecidedKind, ReleaseStream } from "@fathom/shared";
 import {
   type CycleDetailRows,
   cycleColumnOrder,
@@ -16,7 +16,6 @@ import {
   cycleTitle,
   durationColumn,
 } from "./cycle-table.tsx";
-import type { DraftSelection } from "./drafts.ts";
 import { cycleChoiceId } from "./projects.ts";
 import {
   ColumnRows,
@@ -24,7 +23,7 @@ import {
   RecordPanel,
   RecordSection,
 } from "./record-details.tsx";
-import { noRecordActions } from "./record-table.ts";
+import { type Decide, noRecordActions } from "./record-table.ts";
 import { inShownOrder, streamsShown } from "./releases.ts";
 import { ReleasesTabTable } from "./releases-tab-table.tsx";
 import { listingFeatures } from "./release-features.tsx";
@@ -204,7 +203,7 @@ export function CyclesTable({
   onOpen: (record: { id: string }) => void;
   onClose: (id: string) => void;
   actions: ScheduleActions;
-  decide: (asking: Asking, selection: DraftSelection, all?: boolean) => void;
+  decide: Decide;
 }) {
   const view = useSteadyValue(asked);
   const { show } = view;

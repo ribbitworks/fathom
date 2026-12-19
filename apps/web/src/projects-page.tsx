@@ -38,8 +38,7 @@ import {
 import { z } from "zod";
 import { useNewForm } from "./new-form.ts";
 import { useColumnDialog } from "./column-editing.tsx";
-import { DecisionModal } from "./decision-dialog.tsx";
-import { type Decision } from "./draft-decisions.ts";
+import { useDecisionDialog } from "./decision-dialog.tsx";
 import { listsQuery } from "./lists.ts";
 import { LoadProblem } from "./load-problem.tsx";
 import { HeadingTabPanel } from "./page-header.tsx";
@@ -177,6 +176,7 @@ export function ProjectsPage({
   const onBoard = tab === "features" && mode === "board";
   const tableTimeline = useTimelineSwitch(mode);
   const [now] = useState(today);
+  const decisionDialog = useDecisionDialog();
   const settingsPending =
     (page.loadsStreams && streamsQuery.isPending) || effort.loading;
   // Every list a new column could draw on; the plan holds only those columns already do.
@@ -216,8 +216,6 @@ export function ProjectsPage({
   const discussion = useDiscussionOpening(access, panelTitleId);
   const discussed = discussion.panel(form === undefined ? open : undefined);
   const question = useDiscardQuestion();
-  const [decision, setDecision] = useState<Decision>();
-  const [deciding, setDeciding] = useState(false);
   // A milestone being added to a project, or changed, in the project's panel.
   const [milestoneDialog, setMilestoneDialog] = useState<
     { projectId: string; milestone?: Milestone } | undefined
@@ -232,13 +230,17 @@ export function ProjectsPage({
     mode: givenMode,
     onApply,
     canShare: canShareViews,
-    blocked: deciding || dialogOpened || columnDialog.opened,
+    blocked: decisionDialog.opened || dialogOpened || columnDialog.opened,
   });
   const askDiscard = useAskDiscard();
   const changes = useSaving<ProjectPlan>({
     queryKey: projectPlanQuery.queryKey,
     removed: "Someone else has removed this. The plan has been refreshed.",
-    blocked: deciding || dialogOpened || columnDialog.opened || views.opened,
+    blocked:
+      decisionDialog.opened ||
+      dialogOpened ||
+      columnDialog.opened ||
+      views.opened,
   });
   const { shown, undoable } = changes;
   const canEdit = query.data !== undefined && page.mayEdit(query.data);
@@ -266,10 +268,7 @@ export function ProjectsPage({
     plan: query.data,
     streams,
     approves,
-    onDecision: (decision) => {
-      setDecision(decision);
-      setDeciding(true);
-    },
+    onDecision: decisionDialog.open,
   });
 
   const linked = useAddFromPanel({
@@ -721,16 +720,7 @@ export function ProjectsPage({
           )}
           {question.dialog}
           {views.dialogs}
-          <DecisionModal
-            decision={decision}
-            opened={deciding}
-            onClose={() => {
-              setDeciding(false);
-            }}
-            onDone={() => {
-              setDeciding(false);
-            }}
-          />
+          {decisionDialog.modal}
           {planShown && (
             <MilestoneDialog
               opened={dialogOpened}
