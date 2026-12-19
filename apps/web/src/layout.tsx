@@ -60,9 +60,9 @@ import {
   mineLabel,
   MineSection,
   opensUnderMine,
-  showsMine,
   useMinePlace,
 } from "./mine-section.tsx";
+import { showsMine } from "./private-pages.ts";
 import { initials } from "./names.ts";
 import { useCutTip } from "./cut-tip.ts";
 import { MentionsAskedEachPage, useNewMentions } from "./mentions.ts";

@@ -16,7 +16,7 @@ import {
 } from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
-import { getJson } from "./api.ts";
+import { freshFor, getJson } from "./api.ts";
 
 // Every page of them, newest first, each from before the last one read, so a table can search and
 // sort them all.
@@ -63,6 +63,7 @@ export const newMentionsQuery = (count: number) =>
 
 export const mentionCountQuery = queryOptions({
   queryKey: [...mentionsKey, "count"],
+  staleTime: freshFor,
   queryFn: ({ signal }) =>
     getJson("/api/mentions/count", mentionCountSchema, signal),
 });

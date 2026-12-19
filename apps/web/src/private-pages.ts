@@ -6,6 +6,8 @@ import {
   type FieldRequest,
   type ListedPrivatePage,
   listedPrivatePageSchema,
+  pageNeeds,
+  type Permission,
   type PrivatePage,
   privatePageLengths,
   privatePageRequestSchema,
@@ -15,16 +17,18 @@ import {
   savedSchema,
   privatePageCaps,
   type PrivatePagePosition,
+  reaches,
   roomLeft,
   tooManyColumns,
 } from "@fathom/shared";
-import { queryOptions } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import type { CellChange } from "./cell-kinds.tsx";
 import { getJson, sendDeleteFor, sendJsonFor } from "./api.ts";
 import { takenNameProblem } from "./lists.ts";
 import { movedItem } from "./table-view.ts";
 import type { Saved } from "./saving.ts";
+import { sessionQuery } from "./session.ts";
 
 const pagesPath = "/api/private-pages";
 const pagePath = (pageId: string) =>
@@ -38,6 +42,20 @@ export const privatePagesQuery = queryOptions({
   queryKey: ["private-pages"],
   queryFn: () => getJson(pagesPath, z.array(listedPrivatePageSchema)),
 });
+
+// Whether a role's permissions show Mine.
+export const showsMine = (permissions: readonly Permission[]): boolean =>
+  reaches(pageNeeds.mine, permissions);
+
+// The user's private pages, asked for only where the role shows Mine, since the server refuses any
+// other role, and only while the caller needs them.
+export function usePrivatePages(needed = true) {
+  const permissions = useQuery(sessionQuery).data?.permissions ?? [];
+  return useQuery({
+    ...privatePagesQuery,
+    enabled: needed && showsMine(permissions),
+  });
+}
 
 export const privatePageQuery = (pageId: string) =>
   queryOptions({

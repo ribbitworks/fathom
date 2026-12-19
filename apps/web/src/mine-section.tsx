@@ -5,17 +5,14 @@
 
 import {
   type ListedPrivatePage,
-  pageNeeds,
   type ClassAccess,
   type Permission,
   privatePageCaps,
-  reaches,
   roomLeft,
   tooManyPages,
 } from "@fathom/shared";
 import { Text, UnstyledButton, VisuallyHidden } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useFolds } from "./account-settings.ts";
@@ -26,7 +23,7 @@ import classes from "./layout.module.css";
 import { menuChoice } from "./last-views.ts";
 import { NewPageDialog } from "./new-page-dialog.tsx";
 import { useMineChanges } from "./mine-changes.tsx";
-import { minePageLinkId, privatePagesQuery } from "./private-pages.ts";
+import { minePageLinkId, showsMine, usePrivatePages } from "./private-pages.ts";
 import {
   RailTip,
   SidebarGroup,
@@ -50,10 +47,6 @@ const SidebarReasonLine = ({ id, children }: ReasonLineProps) => (
 );
 
 const minePrefix = "/mine/";
-
-// Whether a role's permissions show Mine.
-export const showsMine = (permissions: readonly Permission[]): boolean =>
-  reaches(pageNeeds.mine, permissions);
 
 // Whether a role's permissions open the page at an address, as far as Mine decides: every page
 // outside Mine, and Mine's pages where they show Mine.
@@ -145,7 +138,7 @@ export function MineSection({
   rail: boolean;
   access: ClassAccess;
 }) {
-  const pages = useQuery(privatePagesQuery);
+  const pages = usePrivatePages();
   const listed = pages.data ?? [];
   const isCurrentPage = useCurrentPage();
   const isCurrent = (page: ListedPrivatePage) =>
@@ -240,10 +233,7 @@ export function useMinePlace(
     showsMine(permissions) && pathname.startsWith(minePrefix)
       ? pathname.slice(minePrefix.length)
       : undefined;
-  const pages = useQuery({
-    ...privatePagesQuery,
-    enabled: pageId !== undefined,
-  });
+  const pages = usePrivatePages(pageId !== undefined);
   if (pageId === undefined) return undefined;
   const page = pages.data?.find(({ id }) => id === pageId);
   return page === undefined

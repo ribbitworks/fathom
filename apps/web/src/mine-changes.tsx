@@ -4,7 +4,6 @@
 // removing the page that's open leaves it, and its Undo opens it again.
 
 import type { ListedPrivatePage } from "@fathom/shared";
-import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { createContext, type ReactNode, useContext } from "react";
 import { useDialogState } from "./dialog-actions.tsx";
@@ -16,6 +15,7 @@ import {
   pagesMoved,
   privatePagesQuery,
   removePrivatePage,
+  usePrivatePages,
 } from "./private-pages.ts";
 import {
   removalQuestion,
@@ -55,7 +55,7 @@ const focusHeading = () => {
 export function MineChangesProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const question = useRemovalQuestion();
-  const listed = useQuery(privatePagesQuery).data;
+  const listed = usePrivatePages().data;
   const renaming = useDialogState<{ page: Page; kept: () => void }>();
   const changes = useSaving<ListedPrivatePage[]>({
     queryKey: privatePagesQuery.queryKey,

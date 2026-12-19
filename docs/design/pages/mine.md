@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/mine-section.tsx", "apps/web/src/new-page-dialog.tsx", "apps/web/src/private-page.tsx", "apps/web/src/private-table.ts", "apps/web/src/private-row-panel.tsx", "apps/web/src/private-row-actions.ts", "apps/web/src/private-columns.ts", "apps/web/src/private-pages.ts"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/design/domain-model.md", "docs/help/private-pages.md"]
-last_updated: "2026-12-17"
+last_updated: "2026-12-19"
 ---
 
 # Fathom: Mine and Private Pages
@@ -15,7 +15,7 @@ Mine holds a person's own pages, each a table of free rows typed in like a sprea
 
 ## The Sidebar
 
-- **Mine:** after People and before Administration, or where they would be for a role that sees neither, listing the maker's pages in their order, then New page. It folds as every section does. Its pages are read from the server, so it is the one section not in `sections` in `apps/web/src/navigation.ts`; `MineSection` in `apps/web/src/mine-section.tsx` draws it with `SidebarGroup` in `apps/web/src/sidebar-group.tsx`, as every section is drawn.
+- **Mine:** after People and before Administration, or where they would be for a role that sees neither, listing the maker's pages in their order, then New page. It folds as every section does. Its pages are read from the server, so it is the one section not in `sections` in `apps/web/src/navigation.ts`; `MineSection` in `apps/web/src/mine-section.tsx` draws it with `SidebarGroup` in `apps/web/src/sidebar-group.tsx`, as every section is drawn. Every page reads them through `usePrivatePages` in `apps/web/src/private-pages.ts`, which asks only for a role that makes private pages, since the server refuses any other.
 - **Each page:** its name after the private ring, as [The private ring](../../standards/ui-conventions/drafts-and-values.md#access) sets out, cut short with an ellipsis where long. In the collapsed rail, its first character after the ring, with its name in the rail's tip, as other items show their icons.
 - **The first 8:** with more than 8 pages, the first 8 show, then Show all (n), counting every page, which unfolds the rest in place and then reads Show less. A page past the first 8 shows alone after them while it is open. In the collapsed rail, while Mine is open, the first 8, then a ⋯ named Show all (n). As [A long section](../../standards/ui-conventions/pages-and-panels.md#the-sidebar) sets out.
 - **Moving pages:** as [Moving items](../../standards/ui-conventions/entering-and-saving.md#entering-data) sets out, three ways:
