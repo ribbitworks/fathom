@@ -629,6 +629,12 @@ export function chartViewSearch(search: ChartSearch) {
 
 export const chartChoiceKeys = ["teams", "departed", "team", "levels"] as const;
 
+// The chart's choices that leave people out of it, so a link finding a person opens without them.
+export const chartNarrowingKeys = [
+  "teams",
+  "team",
+] as const satisfies readonly (typeof chartChoiceKeys)[number][];
+
 // A chart view as the address keeps it.
 export function chartAddressOf(
   written: ViewSearch & Record<string, unknown>,

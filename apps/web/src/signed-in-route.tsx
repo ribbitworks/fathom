@@ -93,8 +93,9 @@ export function reaching(page: GuardedPage) {
   };
 }
 
-// What an address can name to open on its tab: a record, a column, or a note in a record's cell.
-const itemKeys = new Set(["open", "column", "tableNote"]);
+// What an address can name to open on its tab: a record, a column, a note in a record's cell, or the
+// person the org chart finds.
+const itemKeys = new Set(["open", "column", "tableNote", "person"]);
 
 const namesItem = (search: object): boolean =>
   Object.entries(search).some(

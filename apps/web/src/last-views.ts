@@ -55,6 +55,9 @@ export interface Shown {
   applied: string | undefined;
   mode?: string | undefined;
   day?: string | undefined;
+  // The page's choices that narrow what it lists, such as a tab or one team, which a link naming an
+  // item must not have laid over it, so the item is listed.
+  narrowing?: readonly string[];
 }
 
 // The view a page keeps, naming only what its table has, when the page says, as the server keeps it.
@@ -93,6 +96,8 @@ export function isKept(shown: Shown, last: LastView | undefined): boolean {
 // The address to open a page on, by the names it gives a view, and the table the last view was on:
 // none when the address names a view, already shows the last view, names a tab other than the
 // page's first and the last view's, or names something on the tab shown, as a link to a record does.
+// An address naming an item takes no choice that would narrow what is listed, so the item is listed,
+// nor the saved view such a choice was part of; and none when nothing else would be kept.
 export function lastViewAddress(
   shown: Shown,
   last: LastView | undefined,
@@ -107,15 +112,21 @@ export function lastViewAddress(
     return undefined;
   }
   const { choices, ...definition } = last.definition;
-  return {
-    table: last.table,
-    address: {
-      ...definition,
-      ...choices,
-      ...(last.view === undefined ? {} : { view: last.view }),
-      ...(last.mode === undefined ? {} : { mode: last.mode }),
-    },
+  const narrowing = new Set(namesItem ? shown.narrowing : []);
+  const kept = Object.entries(choices ?? {}).filter(
+    ([key]) => !narrowing.has(key),
+  );
+  const narrowed = kept.length < Object.keys(choices ?? {}).length;
+  const address = {
+    ...definition,
+    ...Object.fromEntries(kept),
+    ...(last.view === undefined || narrowed ? {} : { view: last.view }),
+    ...(last.mode === undefined ? {} : { mode: last.mode }),
   };
+  if (last.table === shown.table && Object.keys(address).length === 0) {
+    return undefined;
+  }
+  return { table: last.table, address };
 }
 
 // Keeps the view a page shows as its last view, once the views kept have been read, naming only what
