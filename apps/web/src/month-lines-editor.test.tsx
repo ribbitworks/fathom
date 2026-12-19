@@ -102,6 +102,40 @@ describe("Keys typed into a cell before its editor takes focus", () => {
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps a share typed off a first line that can only be ended, saying why", async () => {
+    const endsOnlyOf = (typed: string) => (
+      <MantineProvider theme={testTheme}>
+        <MonthLinesEditor
+          id="month"
+          title="Checkout, Apr 2027"
+          adds="Add person"
+          lines={[
+            {
+              key: "p-casey",
+              name: "Casey Fictional",
+              percentage: 50,
+              endsOnly: "Not employed this month",
+            },
+          ]}
+          choices={[]}
+          typed={typed}
+          onDone={vi.fn()}
+          onCancel={vi.fn()}
+        />
+      </MantineProvider>
+    );
+    const { rerender } = render(endsOnlyOf(""));
+    const lines = await editor("Checkout, Apr 2027");
+    rerender(endsOnlyOf("7"));
+    expect(linesOf(lines)).toEqual(["Casey Fictional50%"]);
+    expect(within(lines).getByRole<HTMLInputElement>("combobox").value).toBe(
+      "",
+    );
+    expect(within(lines).getByRole("status").textContent).toBe(
+      "Not employed this month",
+    );
+  });
+
   it("carries on a search typed as letters", async () => {
     const { rerender } = render(editorOf("o"));
     const lines = await editor("Casey Fictional, Apr 2027");

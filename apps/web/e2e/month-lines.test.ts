@@ -4,7 +4,7 @@
 // people taken off outside a feature's span, and work after someone leaves, on People and Features;
 // and past months left read only.
 
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { clickTwice } from "./test-details.ts";
@@ -46,6 +46,20 @@ const saving = (page: Page) =>
       response.request().method() === "POST" &&
       response.url().endsWith("/api/allocations/change-sets"),
   );
+
+// Ends the line with Delete, then saves it alone with Enter, closing the editor.
+async function endsAlone(page: Page, editor: Locator, line: Locator) {
+  await page.keyboard.press("Delete");
+  await expect(line).toContainText("Ends");
+  const saved = saving(page);
+  await page.keyboard.press("Enter");
+  const response = await saved;
+  expect(response.ok()).toBe(true);
+  expect(response.request().postDataJSON()).toMatchObject({
+    changes: [{ percentage: null }],
+  });
+  await expect(editor).toHaveCount(0);
+}
 
 test("changes a share and adds work in a person's month, saving both together", async ({
   page,
@@ -179,16 +193,7 @@ test("takes work off someone in a month after they leave, where nothing else can
   await expect(editor.getByRole("listbox", { name: "Choices" })).toBeEmpty();
 
   // And Delete, then Enter, takes the line off
-  await page.keyboard.press("Delete");
-  await expect(line).toContainText("Ends");
-  const saved = saving(page);
-  await page.keyboard.press("Enter");
-  const response = await saved;
-  expect(response.ok()).toBe(true);
-  expect(response.request().postDataJSON()).toMatchObject({
-    changes: [{ percentage: null }],
-  });
-  await expect(editor).toHaveCount(0);
+  await endsAlone(page, editor, line);
 });
 
 test("keeps a share on Features for someone after they leave, ending only their line", async ({
@@ -246,16 +251,7 @@ test("keeps a share on Features for someone after they leave, ending only their 
   );
 
   // And Delete, then Enter, ends it alone
-  await page.keyboard.press("Delete");
-  await expect(line).toContainText("Ends");
-  const saved = saving(page);
-  await page.keyboard.press("Enter");
-  const response = await saved;
-  expect(response.ok()).toBe(true);
-  expect(response.request().postDataJSON()).toMatchObject({
-    changes: [{ percentage: null }],
-  });
-  await expect(editor).toHaveCount(0);
+  await endsAlone(page, editor, line);
 });
 
 test("keeps a past month read only, saying why", async ({ page }) => {
