@@ -326,8 +326,8 @@ export async function restore(
   await putBackPlaceAndValues(transaction, record);
 }
 
-// Refuses to delete a list or column that something added since belongs to: a choice in the list,
-// or a value in the column. The database refuses for choices and people.
+// Refuses to delete a list or column that something added since belongs to: a choice in the list, a
+// column drawing on the list, or a value in the column. The database refuses for choices and people.
 async function refuseIfHeld(
   transaction: Transaction,
   record: Undone,
@@ -359,6 +359,10 @@ async function refuseIfHeld(
     if ((await holders[record.recordType]()) > 0) {
       throw new ConflictError(changedSince);
     }
+  }
+  // A built-in list's own column, or a column added since, draws on the list.
+  if (record.recordType === "list") {
+    await refuseIfUsed(transaction, record.id, "removed", undefined);
   }
 }
 
