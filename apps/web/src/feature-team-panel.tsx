@@ -515,7 +515,7 @@ function TeamDetails({
       ? ownDraft
       : undefined;
   const changes = edits.leads && show !== "live";
-  // The panel's buttons offer the team's own draft; deciding it is the Drafts page's.
+  // The ⋯ offers the team's own draft; deciding it is the Drafts page's.
   const teamOffer = draftOffer({
     hasDraft: draft !== undefined,
     rejected: draft?.state === "rejected",
