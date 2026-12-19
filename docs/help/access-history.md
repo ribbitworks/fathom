@@ -40,7 +40,7 @@ You're done when you've checked each entry marked **Worth checking**.
 - **Opening a file** from a Personal or Confidential column is recorded at most once a day for each account and person. It names the person only to roles that see people. A planned hire's file is recorded as viewing the hiring plan, or private details for roles that don't see the plan, and a file on a private page as viewing private details.
 - **Reading a person's discussion** is recorded at most once a day for each account and person, while the class Person discussions are kept in is Personal or Confidential. Showing a mention on it, on Mentions or the Overview, counts as reading it. It names the person only to roles that see people. A planned hire's is recorded as viewing the hiring plan.
 - **An export** is recorded only when the file held Personal or Confidential data. The entry names the table, and that data. For a private page, it gives only how many columns held each kind.
-- **A change to private details** is recorded without its values. It names the person only to roles that see people.
+- **A change to private details** is recorded without its values. It names the person only to roles that see people. Someone not yet approved to be added is named as their draft names them.
 - **A change to the time zone or the rules for passwords** shows both the old and the new.
 - **Fathom's operators** made a change from outside Fathom, such as installing it.
 - **A removed account** made a change from an account that no longer exists.

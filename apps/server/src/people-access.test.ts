@@ -363,4 +363,26 @@ describe("access history", () => {
       ["personal-changed", { id, name, email: null }],
     ]);
   });
+
+  it("names a person only drafted to be added by their draft, only to readers who may see people", async () => {
+    const { cookie, id: editorId } = await editor();
+    const name = unique("Fictional Drafted");
+    const { id } = await addPerson(cookie, {
+      preferredName: name,
+      startDate: "2023-01-01",
+    });
+    const changed = (entries: unknown[][]) =>
+      entries.filter(([action]) => action === "personal-changed");
+    const administrator = await test.signedIn("administrator");
+    expect(changed(await entriesBy(administrator.cookie, editorId))).toEqual([
+      ["personal-changed", { id, name: null, email: null }],
+    ]);
+    const seesPeople = await test.signedIn([
+      "administration:view",
+      "people:view",
+    ]);
+    expect(changed(await entriesBy(seesPeople.cookie, editorId))).toEqual([
+      ["personal-changed", { id, name, email: null }],
+    ]);
+  });
 });
