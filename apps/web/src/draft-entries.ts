@@ -621,8 +621,19 @@ export interface DraftedData {
 
 const noPeople: PeopleData = { people: [], fields: [], order: [] };
 
+// Every column added to a table that was read, People's first.
+export const fieldsRead = (
+  read: Pick<DraftReads, "people" | "plan" | "releases">,
+) => [
+  ...(read.people ?? noPeople).fields,
+  ...columnsRead(read).flatMap(({ columns }) => columns.fields),
+];
+
 // The columns added to every table other than People that was read.
-const columnsRead = ({ plan, releases }: DraftReads) => [
+const columnsRead = ({
+  plan,
+  releases,
+}: Pick<DraftReads, "plan" | "releases">) => [
   ...(plan === undefined ? [] : planColumnsByTable(plan)),
   ...(releases === undefined ? [] : columnsWithReleases(releases)),
 ];
@@ -723,10 +734,7 @@ export function draftedOf(read: DraftReads): DraftedData {
   return {
     lists,
     columns: {
-      fields: [
-        ...peopleData.fields,
-        ...columnsRead(read).flatMap(({ columns }) => columns.fields),
-      ],
+      fields: fieldsRead(read),
       people: peopleData.people,
       records: [
         ...recordNodes(streams),

@@ -6,6 +6,7 @@ import { discardRemoves } from "./draft-marks.ts";
 import { discardAsking, useAskDiscard } from "./discard-draft.tsx";
 import { LoadProblem } from "./load-problem.tsx";
 import {
+  type Asking,
   type Choice,
   type ChoiceRequest,
   columnTables,
@@ -19,7 +20,10 @@ import {
 } from "@fathom/shared";
 import { Button, Loader, Stack } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { fieldsRead } from "./draft-entries.ts";
+import { projectPlanQuery } from "./projects.ts";
+import { releaseStreamsQuery } from "./releases.ts";
 import { useNavigate } from "@tanstack/react-router";
 import { type MouseEvent, type ReactNode, useMemo, useState } from "react";
 import { useDecisionDialog } from "./decision-dialog.tsx";
@@ -187,6 +191,38 @@ export function ListsPage({
   } = useDialogState<Dialog>();
   const [busy, setBusy] = useState(false);
   const decisionDialog = useDecisionDialog();
+  const queryClient = useQueryClient();
+  // Every list, with its rejected drafts, whatever is shown, so a draft that depends on one waits;
+  // and the columns of every table the role reads, read once asked, so rejecting a list drafted with
+  // a column on any table takes the column along. A read that fails leaves its columns out, which the
+  // server then refuses with why.
+  const decide = async (
+    asking: Asking,
+    selection: DraftSelection,
+    every?: boolean,
+    focusBack?: () => void,
+  ) => {
+    const readIf = <Data,>(reads: boolean, read: () => Promise<Data>) =>
+      reads ? read().catch(() => undefined) : Promise.resolve(undefined);
+    const [plan, releases] = await Promise.all([
+      readIf(permissions.includes("plan:view"), () =>
+        queryClient.query(projectPlanQuery),
+      ),
+      readIf(
+        permissions.includes("features:view") ||
+          permissions.includes("configuration:view"),
+        () => queryClient.query(releaseStreamsQuery),
+      ),
+    ]);
+    const columns = {
+      fields: fieldsRead({ people: people.data, plan, releases }),
+      people: people.data?.people,
+    };
+    decisionDialog.open(
+      decisionFor(asking, selection, approves, all, columns, every),
+      focusBack,
+    );
+  };
   const classMove = useClassMove();
   // Approving or rejecting drafts, which asks first.
   const askDiscard = useAskDiscard();
@@ -469,11 +505,7 @@ export function ListsPage({
       });
     },
     decide: (asking, what) => {
-      // Every list, with its rejected drafts, whatever is shown, so a draft that depends on one
-      // waits.
-      decisionDialog.open(
-        decisionFor(asking, selectionOf(what), approves, all, people.data),
-      );
+      void decide(asking, selectionOf(what));
     },
   };
 
@@ -660,17 +692,7 @@ export function ListsPage({
           actions={{
             ...noRecordActions<ListRow, ListChange, undefined>(
               (asking, selection, every, focusBack) => {
-                decisionDialog.open(
-                  decisionFor(
-                    asking,
-                    selection,
-                    approves,
-                    all,
-                    people.data,
-                    every,
-                  ),
-                  focusBack,
-                );
+                void decide(asking, selection, every, focusBack);
               },
             ),
             update: renameList,
