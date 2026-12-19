@@ -386,6 +386,8 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
 
 Each organization renames, adds to, reorders and retires these lists' choices. Choices are kept in the order shown. Each list keeps a choice offered: its last choice offered, or in a list with meanings the last for each meaning, cannot be retired or removed.
 
+All but Positions and Hiring states are drawn on by the plan's columns, so they stay General, as those columns do.
+
 | List | Choices Fathom starts with | Rules |
 | --- | --- | --- |
 | Positions | Employee, Manager | No meanings. The last position offered cannot be retired or removed, so everyone can be given one. |
