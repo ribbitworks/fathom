@@ -4,7 +4,11 @@
 
 import { z } from "zod";
 import { daySchema, monthSchema } from "./days.ts";
-import { recordDraftSchema, sharedDraftOf } from "./drafts.ts";
+import {
+  draftStateSchema,
+  recordDraftSchema,
+  sharedDraftOf,
+} from "./drafts.ts";
 import { effortHoursSchema } from "./effort.ts";
 import {
   plannedColumnValues,
@@ -143,6 +147,16 @@ export const valuedRecordShape = {
   ...shownColumnValues,
 };
 
+// The mark of a draft changing a value another record holds: whether it waits or was rejected, and
+// whether it is the reader's own change, not yet published, taking back the published draft or not.
+export const staffedDraftSchema = z.object({
+  state: draftStateSchema,
+  unpublished: z.literal(true).optional(),
+  takesBack: z.literal(true).optional(),
+});
+
+export type StaffedDraft = z.infer<typeof staffedDraftSchema>;
+
 // The planning fields a feature and an activity share, as a draft makes them.
 export const planningShape = {
   ...valuedRecordShape,
@@ -162,6 +176,9 @@ export const planningShape = {
   // a fact about the work, seen by all who see it, though the allocations aren't.
   staffed: z.boolean(),
   staffedLive: z.boolean(),
+  // Where the two differ, the marks of the allocations' drafts that make them, each told once, which
+  // say only how the drafts stand, never whose allocations they are.
+  staffedDrafts: z.array(staffedDraftSchema).optional(),
 };
 
 // A feature as its draft makes it. A target cycle is known by its stream and the day it starts, and

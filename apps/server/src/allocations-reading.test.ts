@@ -547,6 +547,69 @@ describe("a feature's staffing on the plan", () => {
     expect(await staffingOf(featureId, featureLead)).toEqual([false, false]);
   });
 
+  const staffedDraftsOf = async (featureId: string, who: Account) => {
+    const response = await test.request(who.cookie, "GET", "/api/projects");
+    return response
+      .json<ProjectPlan>()
+      .features.find(({ id }) => id === featureId)?.staffedDrafts;
+  };
+
+  it("marks staffing a waiting allocation changes, telling only how the draft stands", async () => {
+    // Given an allocation's draft waiting, which staffs a feature
+    const featureLead = await test.signedIn("feature-lead");
+    const personId = await addPerson();
+    const featureId = await addFeature();
+    await changed({ personId, featureId, percentage: 50, from: month(0) });
+
+    // When a role that doesn't see allocations reads the plan
+    const marks = await staffedDraftsOf(featureId, featureLead);
+
+    // Then its staffing has the draft's mark, and nothing of whose allocation it is
+    expect(marks).toEqual([{ state: "waiting" }]);
+  });
+
+  it("marks staffing as private only to the maker of a change not yet published", async () => {
+    const featureLead = await test.signedIn("feature-lead");
+    const personId = await addPerson();
+    const featureId = await addFeature();
+    const response = await change(
+      { personId, featureId, percentage: 50, from: month(0) },
+      allocator,
+      false,
+    );
+    expect(response.statusCode).toBe(200);
+
+    expect(await staffedDraftsOf(featureId, allocator)).toEqual([
+      { state: "waiting", unpublished: true },
+    ]);
+    expect(await staffedDraftsOf(featureId, featureLead)).toBeUndefined();
+  });
+
+  it("tells each mark once, however many allocations' drafts staff the feature", async () => {
+    const featureLead = await test.signedIn("feature-lead");
+    const featureId = await addFeature();
+    for (const personId of [await addPerson(), await addPerson()]) {
+      await changed({ personId, featureId, percentage: 50, from: month(0) });
+    }
+
+    expect(await staffedDraftsOf(featureId, featureLead)).toEqual([
+      { state: "waiting" },
+    ]);
+  });
+
+  it("marks nothing once the allocation is approved", async () => {
+    const featureLead = await test.signedIn("feature-lead");
+    const personId = await addPerson();
+    const featureId = await addFeature();
+    await changed({ personId, featureId, percentage: 50, from: month(0) });
+    const id = String((await allocationOf({ personId }, featureId))?.id);
+    expect((await decide(projectManager, "approval", [id])).statusCode).toBe(
+      200,
+    );
+
+    expect(await staffedDraftsOf(featureId, featureLead)).toBeUndefined();
+  });
+
   it("is not staffed by an allocation drafted to stop from its first month", async () => {
     const featureLead = await test.signedIn("feature-lead");
     const personId = await addPerson();

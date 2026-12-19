@@ -35,6 +35,7 @@ import {
   type WorkEffort,
   seesEmployment,
   seesView,
+  type StaffedDraft,
 } from "@fathom/shared";
 import { inArray } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -43,7 +44,7 @@ import { BadRequestError, ConflictError, NotFoundError } from "../errors.ts";
 import type { Transaction } from "./changes.ts";
 import { kindMakers } from "./record-makers.ts";
 import { planDiscardRule } from "./record-discards.ts";
-import type { Recorded } from "./draft-records.ts";
+import { type Recorded, takesBack } from "./draft-records.ts";
 import { sharedVersion } from "./draft-standing.ts";
 import { allocationKind, workOf } from "./allocation-kinds.ts";
 import { type HireFacts, hiresOf } from "./hire-reads.ts";
@@ -100,12 +101,14 @@ const monthsOf = (record: Recorded | undefined): AllocationMonths =>
   (record?.months ?? {}) as AllocationMonths;
 
 // The features and activities some allocation gives a month: as the reader's view of drafts makes
-// the allocations, and as they are live.
+// the allocations, and as they are live, with the marks of the allocations' drafts on each, each
+// mark told once.
 export function staffedWork(state: RecordsState): {
   drafted: ReadonlySet<string>;
   live: ReadonlySet<string>;
+  drafts: ReadonlyMap<string, StaffedDraft[]>;
 } {
-  const { live } = stateOf(state, type);
+  const { live, drafts } = stateOf(state, type);
   const staffing = (version: (id: string) => Recorded | undefined) =>
     new Set(
       shownIds(state, type).flatMap((id) => {
@@ -117,9 +120,28 @@ export function staffedWork(state: RecordsState): {
           : [];
       }),
     );
+  const marks = new Map<string, Map<string, StaffedDraft>>();
+  for (const [id, draft] of drafts) {
+    const mark: StaffedDraft = {
+      state: draft.state,
+      ...(draft.unpublished === true ? { unpublished: true } : {}),
+      ...(takesBack(draft) ? { takesBack: true } : {}),
+    };
+    const works = [versionOf(state, type, id), live.get(id)].flatMap(
+      (record) => (record === undefined ? [] : [workOf(record).id]),
+    );
+    for (const work of new Set(works)) {
+      const held = marks.get(work) ?? new Map<string, StaffedDraft>();
+      held.set(JSON.stringify(mark), mark);
+      marks.set(work, held);
+    }
+  }
   return {
     drafted: staffing((id) => versionOf(state, type, id)),
     live: staffing((id) => live.get(id)),
+    drafts: new Map(
+      [...marks].map(([work, held]) => [work, [...held.values()]]),
+    ),
   };
 }
 
