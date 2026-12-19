@@ -140,6 +140,48 @@ describe("Allocations under a private change over a waiting draft", () => {
     ]);
   });
 
+  it("marks a month the private change puts back as it is live, which the waiting draft changes", async () => {
+    // Given a waiting draft making March and April 70%, and the user's private change putting April
+    // back to its live 50%
+    const backToLive: Allocations = {
+      ...allocations,
+      allocations: allocations.allocations.map((allocation) =>
+        allocation.id === "a-1" && allocation.draft === undefined
+          ? {
+              ...allocation,
+              draft: {
+                action: "changed" as const,
+                state: "waiting" as const,
+                months: { "2027-03": 70, "2027-04": 50, "2027-05": null },
+                madeBy: "Engineering Operations Manager",
+                madeAt: null,
+                unpublished: true,
+                shared: {
+                  action: "changed" as const,
+                  state: "waiting" as const,
+                  fields: {
+                    months: { "2027-03": 70, "2027-04": 70, "2027-05": null },
+                  },
+                  changed: ["months"],
+                  changedBy: { months: "Engineering Manager" },
+                },
+              },
+            }
+          : allocation,
+      ),
+    };
+    openAllocations("", {
+      allocationsAnswer: () => Response.json(backToLive),
+    });
+    await grid();
+
+    // Then April on the private row is marked as the private change's
+    const privateDot = recordCell("p-casey", "2027-04")?.querySelector(
+      '[class*="privateMark"]',
+    );
+    expect(privateDot).not.toBeNull();
+  });
+
   it("tints no cell of the private row, and tints the months the waiting draft changes on its row", async () => {
     openAllocations("", {
       allocationsAnswer: () => Response.json(overWaiting),
