@@ -15,6 +15,7 @@ import {
   mergeRows,
   type Permission,
   type Tier,
+  whyNoMove,
 } from "@fathom/shared";
 import { Button, Loader, Stack } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
@@ -623,6 +624,11 @@ export function ListsPage({
                         }
                       : undefined
                   }
+                  moveClassRefused={whyNoMove(
+                    permissions,
+                    open.visibility,
+                    open.visibility,
+                  )}
                 />
               </div>
             ),

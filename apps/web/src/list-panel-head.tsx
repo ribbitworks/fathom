@@ -5,6 +5,7 @@
 
 import type { List } from "@fathom/shared";
 import { Button } from "@mantine/core";
+import { ReasonedButton } from "./turned-off.tsx";
 import type { ReactNode } from "react";
 import { type DraftSelection, noDrafts } from "./drafts.ts";
 import { ListDraftMenu, type ListDraftActions } from "./list-drafts.tsx";
@@ -61,6 +62,7 @@ export function ListActions({
   draftActions,
   onEditList,
   onMoveClass,
+  moveClassRefused,
 }: {
   list: List;
   canEdit: boolean;
@@ -70,6 +72,7 @@ export function ListActions({
   draftActions: ListDraftActions;
   onEditList: () => void;
   onMoveClass?: (() => void) | undefined;
+  moveClassRefused?: string | undefined;
 }) {
   return (
     <>
@@ -81,9 +84,14 @@ export function ListActions({
       {onMoveClass &&
         (mayEdit || list.draft?.action !== "created") &&
         list.draft?.action !== "deleted" && (
-          <Button variant="default" size="compact-sm" onClick={onMoveClass}>
+          <ReasonedButton
+            reason={moveClassRefused}
+            variant="default"
+            size="compact-sm"
+            onClick={onMoveClass}
+          >
             Change class…
-          </Button>
+          </ReasonedButton>
         )}
       {(list.draft ?? list.orderDraft) && (
         <ListDraftMenu
