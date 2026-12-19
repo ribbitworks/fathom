@@ -248,9 +248,9 @@ describe("loadMark", () => {
     );
   });
 
-  it("marks over even in a month someone cannot be allocated in", () => {
+  it("marks nothing in a month someone cannot be allocated in, whose lines don't count", () => {
     expect(loadMark({ ...current, total: 110, allocatable: false })).toBe(
-      "over",
+      undefined,
     );
   });
 

@@ -124,7 +124,6 @@ describe("a month's cell", () => {
             month="2027-03"
             currentMonth="2027-03"
             allocatable={false}
-            employed={false}
             show="both"
             side="drafted"
           />
