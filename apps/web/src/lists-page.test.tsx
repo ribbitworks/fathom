@@ -36,8 +36,8 @@ import {
   shownLists,
   openList,
   cellText,
-  chooseInViews,
 } from "./test-lists-page.tsx";
+import { tickInViews } from "./test-people-page.tsx";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -551,7 +551,7 @@ describe("the table of lists", () => {
     };
     const history = renderApp("/lists");
     expect(await names()).toEqual(["LocationsRetired, Draft: retired"]);
-    await chooseInViews("Show retired (1)");
+    await tickInViews("Show retired (1)");
     await waitFor(async () => {
       expect(await names()).toEqual([
         "LocationsRetired, Draft: retired",
@@ -585,13 +585,13 @@ describe("the table of lists", () => {
     const history = renderApp("/lists");
     await listsGrid();
     expect(shownLists()).not.toContain("Regions");
-    await chooseInViews("Show retired (1)");
+    await tickInViews("Show retired (1)");
     await waitFor(() => {
       expect(shownLists()).toContain("Regions");
     });
     expect(cellText("l4", "name")).toContain("Retired");
     expect(history.location.search).toContain("retired=true");
-    await chooseInViews("Show retired (1), chosen");
+    await tickInViews("Show retired (1), chosen");
     await waitFor(() => {
       expect(shownLists()).not.toContain("Regions");
     });
