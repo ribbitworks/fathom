@@ -438,6 +438,30 @@ describe("creating an account", () => {
 });
 
 describe("changing an account", () => {
+  it("shows the server's refusal of a name another account has under Name, with focus in it", async () => {
+    serverAnswers({
+      "GET /api/session": manager,
+      "GET /api/roles": roleList,
+      "GET /api/accounts": accountList,
+      "PATCH /api/accounts/10000000-0000-4000-8000-000000000002": () =>
+        refusal(409, "Another account has that name", { field: "name" }),
+    });
+    renderApp("/accounts");
+    const dialog = await openEditFor("Fictional Planner");
+    const name = within(dialog).getByLabelText("Name");
+    await userEvent.clear(name);
+    await userEvent.type(name, "Fictional Former");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      expect(name.getAttribute("aria-invalid")).toBe("true");
+    });
+    expect(
+      within(dialog).getByText("Another account has that name"),
+    ).toBeDefined();
+    expect(within(dialog).queryByRole("alert")).toBeNull();
+    expect(document.activeElement).toBe(name);
+  });
+
   it("changes its name, email address, and roles together", async () => {
     const fetch = serverAnswers({
       "GET /api/session": manager,

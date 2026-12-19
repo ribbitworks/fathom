@@ -18,7 +18,7 @@ To see an account's details, select its name. They open in a panel beside the ta
 ## Make an Account
 
 1. Select **New account**.
-1. Type the person's **Name**.
+1. Type the person's **Name**. No other account can have the same one, even a deactivated one.
 1. Type their **Email address**. No other account can have the same one.
 1. Tick each role the account holds. **Team Member** starts ticked: untick it if the account doesn't need it.
 1. If more than one is ticked, choose the **Default role**.

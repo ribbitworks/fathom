@@ -167,6 +167,30 @@ describe("administering accounts", () => {
     });
   });
 
+  it("refuses an account whose name another account has, whatever its case, keeping no account", async () => {
+    const { cookie } = await signedIn("administrator");
+    const existing = await newAccount();
+    const [{ name } = { name: "" }] = await connection
+      .select({ name: users.name })
+      .from(users)
+      .where(eq(users.id, existing.id));
+    const response = await request(cookie, "POST", "/api/accounts", {
+      name: ` ${name.toUpperCase()} `,
+      email: "fictional.namesake@example.test",
+      roleId: await roleId("team-member"),
+    });
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toMatchObject({
+      error: "Another account has that name",
+      field: "name",
+    });
+    const kept = await connection
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.email, "fictional.namesake@example.test"));
+    expect(kept).toEqual([]);
+  });
+
   it("changes an account's role, which applies on its next request", async () => {
     const { cookie } = await signedIn("administrator");
     const other = await signedIn("team-member");
@@ -347,6 +371,40 @@ describe("administering accounts", () => {
     expect(kept.json()).toMatchObject({
       account: { name: "Fictional Kept", email: other.email },
     });
+  });
+
+  it("refuses renaming an account to a name another has, deactivated or not, but keeps its own in another case", async () => {
+    const { cookie } = await signedIn("administrator");
+    const other = await newAccount();
+    const existing = await newAccount();
+    await connection
+      .update(users)
+      .set({ name: "Fictional Namesake", deactivatedAt: new Date() })
+      .where(eq(users.id, existing.id));
+    const taken = await request(cookie, "PATCH", `/api/accounts/${other.id}`, {
+      name: "fictional namesake",
+      email: other.email,
+    });
+    expect(taken.statusCode).toBe(409);
+    expect(taken.json()).toMatchObject({
+      error: "Another account has that name",
+      field: "name",
+    });
+    const recased = await request(
+      cookie,
+      "PATCH",
+      `/api/accounts/${other.id}`,
+      {
+        name: "FICTIONAL PERSON RECASED",
+        email: other.email,
+      },
+    );
+    expect(recased.statusCode).toBe(200);
+    const kept = await request(cookie, "PATCH", `/api/accounts/${other.id}`, {
+      name: "Fictional Person Recased",
+      email: other.email,
+    });
+    expect(kept.statusCode).toBe(200);
   });
 
   it.each([

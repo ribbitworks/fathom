@@ -157,6 +157,28 @@ async function checkEmail(
   return normalized;
 }
 
+// Refuses a name another account has, whatever its case and whether or not it is active, so nobody
+// acts under a colleague's name in the histories.
+async function refuseTakenName(
+  database: Database | Transaction,
+  name: string,
+  ownerId?: string,
+): Promise<void> {
+  const [taken] = await database
+    .select({ id: users.id })
+    .from(users)
+    .where(
+      and(
+        sql`lower(${users.name}) = lower(${name})`,
+        ownerId === undefined ? undefined : ne(users.id, ownerId),
+      ),
+    )
+    .limit(1);
+  if (taken !== undefined) {
+    throw new ConflictError("Another account has that name", "name");
+  }
+}
+
 // Creates an account, records who created it in the access history, and returns its identifier.
 // The creator is null for the server's operators, as when the account command creates one.
 export async function createAccount(
@@ -175,6 +197,7 @@ export async function createAccount(
   const context = await auth.$context;
   await checkPassword(auth, password);
   const normalizedEmail = await checkEmail(auth, email);
+  await refuseTakenName(database, name.trim());
   const held = [...new Set(roleIds)];
   if (!held.includes(roleId)) throw new BadRequestError(defaultRoleOutside);
   await findRoles(database, held);
@@ -445,6 +468,9 @@ export function createAccountAdministration(
         await lockAccessManagers(transaction);
         const previous = await readAccount(userId, transaction);
         const name = change.name?.trim() ?? previous.name;
+        if (name !== previous.name) {
+          await refuseTakenName(transaction, name, userId);
+        }
         const email = changedEmail ?? previous.email;
         const roles = changedRoles(previous, change);
         const events: HistoryEvent[] = [
@@ -536,19 +562,7 @@ export function createAccountAdministration(
       await database.transaction(async (transaction) => {
         const previous = await readAccount(userId, transaction);
         if (next === previous.name) return;
-        const [taken] = await transaction
-          .select({ id: users.id })
-          .from(users)
-          .where(
-            and(
-              sql`lower(${users.name}) = lower(${next})`,
-              ne(users.id, userId),
-            ),
-          )
-          .limit(1);
-        if (taken !== undefined) {
-          throw new ConflictError("Another account has that name");
-        }
+        await refuseTakenName(transaction, next, userId);
         await transaction
           .update(users)
           .set({ name: next, updatedAt: new Date() })
