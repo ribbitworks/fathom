@@ -233,7 +233,8 @@ export function OrgChartPage({
     fixedDay || query.isPlaceholderData || teamsQuery.isPlaceholderData;
   const show = readOnly ? "live" : (search.show ?? "both");
   const [creating, setCreating] = useState(false);
-  const drawnOn = day ?? today();
+  const now = today();
+  const drawnOn = day ?? now;
   const everyone = useMemo(() => {
     if (query.data === undefined) return undefined;
     if (!featureView) {
@@ -247,9 +248,10 @@ export function OrgChartPage({
             teamCardPeople(query.data),
             show,
             drawnOn,
+            now,
           ),
         );
-  }, [query.data, show, featureView, teamsQuery.data, drawnOn]);
+  }, [query.data, show, featureView, teamsQuery.data, drawnOn, now]);
   // Show departed adds to the reporting chart alone.
   const departedChoices =
     featureView || query.data === undefined
