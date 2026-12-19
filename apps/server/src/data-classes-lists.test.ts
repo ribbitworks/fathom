@@ -5,6 +5,7 @@
 // change history and their drafts.
 
 import { accessHistory, fields, lists, users } from "@fathom/db";
+import { planListGeneral } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { errorOf, unique } from "./test-app.ts";
@@ -363,6 +364,7 @@ describe("a list's class", () => {
         "confidential",
       );
       expect(response.statusCode).toBe(409);
+      expect(errorOf(response)).toBe(planListGeneral);
     },
   );
 
