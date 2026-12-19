@@ -64,7 +64,12 @@ import {
 } from "./status-mark.tsx";
 import { DraftedValue, LiveValue } from "./drafted-value.tsx";
 import { tipAttribute } from "./table-tips.tsx";
-import { monthGridTable, monthGroupings, peopleRows } from "./team-months.tsx";
+import {
+  type GroupingManager,
+  monthGridTable,
+  monthGroupings,
+  peopleRows,
+} from "./team-months.tsx";
 
 export const allocationsQuery = queryOptions({
   queryKey: ["allocations"],
@@ -450,7 +455,7 @@ export function allocationMonthsTable({
   // Whether it may be, for a reader who sees the planning settings, since its hours tell them.
   offersWork: boolean;
   // The managers to group by, for roles that may group by manager.
-  managers: readonly { id: string; name: string }[] | undefined;
+  managers: readonly GroupingManager[] | undefined;
   currentMonth: string;
   show: Show;
 }): RecordTable<AllocationRow, CellChange, CellChange> {

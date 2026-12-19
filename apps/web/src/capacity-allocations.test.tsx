@@ -678,6 +678,7 @@ describe("Allocations kept to what someone is allocated to", () => {
       [monthsUrl]: () => Response.json(fictionalTeamMonths),
       "GET /api/allocations": () => Response.json(allocations),
       "GET /api/org-chart": () => Response.json(chart),
+      "GET /api/feature-teams": () => Response.json(featureTeams),
       "GET /api/views/capacity": () => Response.json([saved]),
     });
     renderApp("/capacity?mode=people");
@@ -750,6 +751,7 @@ describe("Capacity's saved views", () => {
       [monthsUrl]: () => Response.json(fictionalTeamMonths),
       "GET /api/allocations": () => Response.json(allocations),
       "GET /api/org-chart": () => Response.json(chart),
+      "GET /api/feature-teams": () => Response.json(featureTeams),
       "GET /api/views/capacity": () => Response.json([saved]),
     });
     const history = renderApp("/capacity?mode=people");
@@ -785,6 +787,7 @@ describe("Capacity's saved views", () => {
         [monthsUrl]: () => Response.json(fictionalTeamMonths),
         "GET /api/allocations": () => Response.json(allocations),
         "GET /api/org-chart": () => Response.json(chart),
+        "GET /api/feature-teams": () => Response.json(featureTeams),
         "GET /api/views/capacity": () => Response.json([]),
       });
       renderApp("/capacity?mode=people&search=Casey");

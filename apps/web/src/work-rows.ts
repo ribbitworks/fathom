@@ -31,6 +31,7 @@ import {
   totalsSide,
   withAllocations,
 } from "./allocation-rows.ts";
+import { noRenames, type Renamed } from "./capacity-names.ts";
 import { hireRows } from "./planned-hire-months.ts";
 import { type HeadedTeam, teamMonthRecords } from "./team-months.tsx";
 
@@ -106,6 +107,7 @@ export function workMonthRecords({
   allocations,
   teams: shownTeams,
   names,
+  renames = noRenames,
   show,
 }: {
   teamMonths: TeamMonths;
@@ -114,6 +116,8 @@ export function workMonthRecords({
   teams: readonly HeadedTeam[];
   // Who each allocation is for, by name, as holderNames gives them.
   names: ReadonlyMap<string, string>;
+  // The drafts renaming them, which mark their names.
+  renames?: ReadonlyMap<string, Renamed>;
   show: Show;
 }): WorkRow[] {
   const teams = new Map(shownTeams.map((team) => [team.id, team]));
@@ -124,10 +128,12 @@ export function workMonthRecords({
       const lineOf: LineNaming = (allocation) => {
         const key = holderOf(allocation);
         const name = String(names.get(key));
+        const rename = renames.get(key)?.rename;
         return {
           key,
           name,
           tip: name,
+          ...(rename === undefined ? {} : { rename }),
           meaning: work.meaning,
           colour: null,
           monthHours: hoursOf(allocation),

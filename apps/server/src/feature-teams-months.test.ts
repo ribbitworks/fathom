@@ -10,6 +10,7 @@ import {
   test,
   editor,
   planner,
+  chartOnly,
   startFeatureTeamTests,
   closeFeatureTeamTests,
   send,
@@ -116,6 +117,49 @@ describe("feature teams month by month", () => {
       name: preferredName,
     });
     expect(find(top)?.manager).toBeNull();
+  });
+
+  it("sends a person's rename, as People tells it, to readers who see people", async () => {
+    const renamed = await person();
+    const name = unique("Fictional Person");
+    await ok(
+      await send(editor, "PATCH", `/api/people/${renamed}`, {
+        preferredName: name,
+      }),
+    );
+
+    expect(
+      (await rowOf(renamed, "2025-01", "2025-01", planner))?.rename,
+    ).toEqual({
+      name,
+      state: "waiting",
+    });
+    expect(
+      (await rowOf(renamed, "2025-01", "2025-01", chartOnly))?.rename,
+    ).toBeUndefined();
+  });
+
+  it("sends a private rename to its maker alone", async () => {
+    const renamed = await person();
+    const name = unique("Fictional Person");
+    await ok(
+      await send(
+        editor,
+        "PATCH",
+        `/api/people/${renamed}`,
+        { preferredName: name },
+        { publish: false },
+      ),
+    );
+
+    expect((await rowOf(renamed, "2025-01", "2025-01"))?.rename).toEqual({
+      name,
+      state: "waiting",
+      unpublished: true,
+    });
+    expect(
+      (await rowOf(renamed, "2025-01", "2025-01", planner))?.rename,
+    ).toBeUndefined();
   });
 
   describe("for readers who see Personal details", () => {

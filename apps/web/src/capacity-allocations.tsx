@@ -76,6 +76,14 @@ import {
 } from "./month-grid.tsx";
 import { useSavedViews } from "./saved-views.tsx";
 import { orgChartQuery } from "./org-chart.ts";
+import { featureTeamsQuery } from "./feature-teams.ts";
+import { today } from "./today.ts";
+import {
+  headedTeams,
+  managersRenamed,
+  namedAsShown,
+  personRenames,
+} from "./capacity-names.ts";
 import { monthManagers } from "./planned-hire-months.ts";
 import { activeGrouping, emptyView } from "./table-view.ts";
 import { keptByChoices } from "./view-choices.ts";
@@ -151,27 +159,41 @@ export function CapacityAllocations({
     time: viewMonths.time,
   });
   const chartRead = useQuery(orgChartQuery);
+  const teamsRead = useQuery(featureTeamsQuery);
   const teamMonths = monthsRead.data;
   const allocations = allocationsRead.data;
   const chart = chartRead.data;
+  const teams = teamsRead.data;
   const currentMonth = monthOf(now);
   // Grouped by what each is allocated to, which only a reader offered it can be.
   const byWork = groupsByWork && view.grouping === allocatedToGrouping;
   const show = view.show;
-  // The work named as the Draft view shows it, for the rows and the filter alike.
-  const sources = useMemo(
-    () =>
+  // The work, people and teams named as the Draft view shows them, for the rows and the filter
+  // alike.
+  const sources = useMemo(() => {
+    if (
       teamMonths === undefined ||
       allocations === undefined ||
-      chart === undefined
-        ? undefined
-        : {
-            teamMonths,
-            allocations: namedIn(allocations, show),
-            chart,
-          },
-    [teamMonths, allocations, chart, show],
-  );
+      chart === undefined ||
+      teams === undefined
+    )
+      return undefined;
+    const renames = personRenames(teamMonths);
+    const named = namedAsShown({ teamMonths, chart }, renames, show);
+    return {
+      teamMonths: {
+        ...named.teamMonths,
+        teams: headedTeams(teamMonths.teams, teams, {
+          show,
+          day: now,
+          now: today(),
+        }),
+      },
+      allocations: namedIn(allocations, show),
+      chart: named.chart,
+      renames,
+    };
+  }, [teamMonths, allocations, chart, teams, show, now]);
   const allocate = useAllocating(false);
   // The row being allocated from its menu, the month the form starts from, and where focus goes
   // once it closes.
@@ -260,7 +282,10 @@ export function CapacityAllocations({
             works: namedWork(sources.allocations),
             allocations: sources.allocations.allocations,
             managers: byManager
-              ? monthManagers(sources.teamMonths, sources.chart)
+              ? managersRenamed(
+                  monthManagers(sources.teamMonths, sources.chart),
+                  sources.renames,
+                )
               : undefined,
             currentMonth,
             show: view.show,
@@ -717,7 +742,7 @@ export function CapacityAllocations({
         what="the allocations"
         counting={peopleCounting}
         exported={exported}
-        reads={[monthsRead, allocationsRead, chartRead]}
+        reads={[monthsRead, allocationsRead, chartRead, teamsRead]}
         table={deciding.table}
         records={kept.rows}
         rowActions={allocates}

@@ -29,6 +29,12 @@ import { lastMaker } from "./drafts.ts";
 import { hireRows } from "./planned-hire-months.ts";
 import { type DraftedPart, viewedDraft } from "./status-mark.tsx";
 import {
+  personLiveName,
+  nameRenaming,
+  noRenames,
+  type Renamed,
+} from "./capacity-names.ts";
+import {
   type GridRow,
   type MonthRow,
   personDraft,
@@ -648,18 +654,36 @@ function byAssignee(allocations: readonly Allocation[]) {
   return { ofPeople, ofHires };
 }
 
+const renamedOf = (renamed: Renamed | undefined): Pick<GridRow, "renamed"> =>
+  renamed === undefined ? {} : { renamed: nameRenaming(renamed) };
+
+// A row whose Live row, under it, names its person as they are live.
+function withLiveName<Row extends LinedRow>(
+  row: Row,
+  renamed: Renamed | undefined,
+): Row {
+  const { live } = row;
+  if (live === undefined || renamed === undefined) return row;
+  return {
+    ...row,
+    live: { ...live, name: personLiveName(renamed) },
+  };
+}
+
 // A row for each person, as the Teams grid has them, and each planned hire, with their allocations
-// as the Draft menu shows them.
+// as the Draft menu shows them, and each person's name marked where a draft renames them.
 export function allocationMonthRecords({
   teamMonths,
   allocations,
   chart,
+  renames = noRenames,
   grouping,
   show,
 }: {
   teamMonths: TeamMonths;
   allocations: Allocations;
   chart: OrgChart;
+  renames?: ReadonlyMap<string, Renamed>;
   grouping: string | undefined;
   show: Show;
 }): AllocationRow[] {
@@ -684,6 +708,7 @@ export function allocationMonthRecords({
         links: {},
         allocated: noLines,
         outside: person.outside,
+        ...renamedOf(renames.get(person.personId)),
         ...(person.madeName === undefined ? {} : { madeName: person.madeName }),
         ...(person.plannedHire === undefined ? {} : { plannedHire: true }),
         ...(person.expected === undefined ? {} : { expected: person.expected }),
@@ -703,12 +728,15 @@ export function allocationMonthRecords({
         ? rowsByWork(base, theirs)
         : [{ row: base, allocations: theirs }]
     ).map(({ row, allocations: own }) =>
-      withAllocations<AllocationRow>(
-        row,
-        own,
-        workOf(works),
-        teamMonths.months,
-        show,
+      withLiveName(
+        withAllocations<AllocationRow>(
+          row,
+          own,
+          workOf(works),
+          teamMonths.months,
+          show,
+        ),
+        renames.get(row.personId),
       ),
     );
   };
