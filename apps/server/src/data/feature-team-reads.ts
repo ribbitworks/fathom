@@ -16,6 +16,7 @@ import {
   byName,
   disbandedMonth,
   type FeatureTeam,
+  type FeatureTeamDraft,
   type FeatureTeams,
   knownColour,
   type PersonFeatureTeam,
@@ -248,15 +249,67 @@ export const namedTeam = (
   colour: knownColour(colour),
 });
 
+// The drafts renaming the teams given, as the reader is told of them where the teams are listed,
+// with each team's name as drafted. Only the rename is told: who leads a team is no part of the teams
+// a person is on.
+async function teamRenamesSeen(
+  reader: Reader,
+  told: { actor: Actor; today: string },
+  teams: ReadonlyMap<string, Recorded>,
+  day: string,
+): Promise<Map<string, { name: string; draft: FeatureTeamDraft }>> {
+  const { actor, today } = told;
+  const drafts = [
+    ...(await readTeamDrafts(reader, [...teams.keys()], actor.user.id, {
+      shown: true,
+      beneathOwn: (submitted) => toldBeneathOwn(actor, submitted),
+    })),
+  ].filter(([, draft]) => isToldOf(actor, draft));
+  const makers = await draftMakers(
+    reader,
+    recordType,
+    drafts.map(([id]) => id),
+    seesTeamField(actor),
+    actor,
+  );
+  const sight: TeamSight = {
+    ...teamSight(actor, new Map(), { day, today }),
+    seesPeople: false,
+    seesDays: false,
+    seen: (field) => field === "name" && seesTeamField(actor)(field),
+  };
+  return new Map(
+    drafts.flatMap(([id, draft]) => {
+      const before = teams.get(id);
+      const after = draftedOn(before, before, draft);
+      const seen = draftAsSeen(
+        sight,
+        { before, teamToday: before, after, team: after ?? before ?? {} },
+        draft,
+        makers.get(id),
+      ).draft;
+      return seen === undefined || after === undefined
+        ? []
+        : [[id, { name: String(after.name), draft: seen }] as const];
+    }),
+  );
+}
+
 // The live teams each person and planned hire is on as of a day, by name, each with its colour, by
 // person or planned hire, and, when hires stand in for people, each filled hire whose person starts
-// later on the teams its fill's months make.
+// later on the teams its fill's months make. A reader told of drafts has each team named as its
+// draft renames it, with the rename beside.
 export async function readTeamsOfMembers(
   reader: Reader,
   day: string,
   hiresStandIn: boolean,
+  told?: { actor: Actor; today: string },
 ): Promise<Map<string, PersonFeatureTeam[]>> {
   const { teams, members, colours } = await readLiveTeams(reader, day);
+  const renamed =
+    told === undefined
+      ? new Map<string, { name: string; draft: FeatureTeamDraft }>()
+      : await teamRenamesSeen(reader, told, teams, day);
   const standIns = hiresStandIn
     ? await readStandInsOn(reader, day, day)
     : new Map<string, StandInOnTeam[]>();
@@ -267,9 +320,15 @@ export async function readTeamsOfMembers(
       ...(members.get(id) as string[]),
       ...(standIns.get(id) ?? []).map(({ hireId }) => hireId),
     ]) {
+      const rename = renamed.get(id);
       teamsOf.set(memberId, [
         ...(teamsOf.get(memberId) ?? []),
-        namedTeam(id, team.name, colours.get(id)),
+        rename === undefined
+          ? namedTeam(id, team.name, colours.get(id))
+          : {
+              ...namedTeam(id, rename.name, colours.get(id)),
+              draft: rename.draft,
+            },
       ]);
     }
   }

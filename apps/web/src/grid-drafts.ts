@@ -8,6 +8,7 @@ import {
   type Field,
   type FieldDraft,
   type List,
+  type Person,
   type Show,
   allOf,
   draftFilterKey,
@@ -366,6 +367,20 @@ export function choiceRenamings(
     lists.flatMap(({ choices }) =>
       choices.flatMap(({ id, draft }): [string, Renaming][] => {
         const renaming = renamingOf(draft, "label", draft?.live.label);
+        return renaming === undefined ? [] : [[id, renaming]];
+      }),
+    ),
+  );
+}
+
+// The drafts renaming the feature teams people are on, by team, for the values naming them.
+export function teamRenamings(
+  people: readonly Pick<Person, "featureTeams">[],
+): ReadonlyMap<string, Renaming> {
+  return new Map(
+    people.flatMap(({ featureTeams = [] }) =>
+      featureTeams.flatMap(({ id, draft }): [string, Renaming][] => {
+        const renaming = renamingOf(draft, "name", draft?.live.name);
         return renaming === undefined ? [] : [[id, renaming]];
       }),
     ),

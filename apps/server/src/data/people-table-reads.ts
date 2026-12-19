@@ -592,7 +592,14 @@ async function readPeopleIn(
   // each planned hire carries is sent on today, when hires are filled, and only to those who see start
   // and end dates, since approving a fill changes it from the day its person starts.
   const featureTeamsOf = seesBuiltInColumn(actor.permissions, "featureTeams")
-    ? await readTeamsOfMembers(database, day, hiring.standingIn.size > 0)
+    ? await readTeamsOfMembers(
+        database,
+        day,
+        hiring.standingIn.size > 0,
+        withDrafts
+          ? { actor: { ...actor, dataClasses: access.dataClasses }, today }
+          : undefined,
+      )
     : undefined;
   const carriedOf =
     featureTeamsOf !== undefined && day === today && seesPersonal

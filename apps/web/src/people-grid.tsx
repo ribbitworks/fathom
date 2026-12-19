@@ -33,7 +33,7 @@ import { canFill } from "./hire-fill.ts";
 import { noDrafts } from "./drafts.ts";
 import { choice, offered } from "./lists.ts";
 import { fieldColumn, inOrder } from "./grid-columns.tsx";
-import { derivedColumn, isPending } from "./grid-drafts.ts";
+import { derivedColumn, isPending, teamRenamings } from "./grid-drafts.ts";
 import { shownSchema } from "./live-records.ts";
 import { RecordGrid } from "./record-grid.tsx";
 import type {
@@ -494,6 +494,7 @@ function peopleTable(
     );
   return {
     label: "People",
+    renamings: teamRenamings(people),
     rowsAsOf: asOn,
     groupings: peopleGroupings(
       columnsShown(schema.fields, schema.lists, [], people),
