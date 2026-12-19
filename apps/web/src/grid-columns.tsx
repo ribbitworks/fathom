@@ -12,6 +12,7 @@ import {
   type Tier,
   keyColumnKey,
   keyColumnName,
+  eitherOf,
 } from "@fathom/shared";
 import {
   type CellChange,
@@ -369,6 +370,10 @@ export function keptForKind<Col extends AnyColumn>(
     lost,
   };
 }
+
+// Why a record's values were cleared when it became a kind without their columns, named by label.
+export const clearedWords = (noun: string, labels: readonly string[]): string =>
+  `A ${noun} has no ${eitherOf(labels)}, so ${labels.length === 1 ? "it was" : "they were"} cleared.`;
 
 export function breaksDown(
   column: Pick<AnyColumn, "required" | "kind" | "breaksDown">,

@@ -220,6 +220,7 @@ describe("a table of another kind of record", () => {
       ],
       expect.any(Function),
       expect.any(Function),
+      expect.any(Function),
     );
   });
 });

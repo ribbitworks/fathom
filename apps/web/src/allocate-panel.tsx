@@ -376,6 +376,7 @@ export function NewAllocationPanel({
         onAllocate(change, ({ reason, field }) => {
           // Only a refusal of a month names a field, From or To; any other, such as of the work, is
           // said in a notification.
+          if (field === undefined) return false;
           const at = field === "to" ? "to" : "from";
           setProblems({ [at]: reason });
           // Once the form is no longer busy, which keeps focus out of it.

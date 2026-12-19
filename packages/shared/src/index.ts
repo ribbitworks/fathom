@@ -591,7 +591,7 @@ export {
   numberSample,
   typeFor,
 } from "./refusal-words.ts";
-export { type Refusal, refusalSchema } from "./refusals.ts";
+export { type Refusal, refusalSchema, type RowRefusal } from "./refusals.ts";
 export {
   textLimit,
   textProblem,

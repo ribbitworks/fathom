@@ -164,6 +164,49 @@ describe.each(Object.entries(kinds))(
   },
 );
 
+describe("adding several customers at once with names taken", () => {
+  it("names each row refused, with its field, adding none", async () => {
+    const taken = [unique("Fictional Taken"), unique("Fictional Taken")];
+    await ok(
+      await send(
+        "POST",
+        "/api/customers",
+        { records: taken.map((name) => ({ name })) },
+        { publish: false },
+      ),
+      201,
+    );
+    const fresh = unique("Fictional Fresh");
+
+    const response = await send(
+      "POST",
+      "/api/customers",
+      {
+        records: [
+          { name: taken[0] },
+          { name: fresh },
+          { name: taken[1]?.toUpperCase() },
+        ],
+      },
+      { publish: false },
+    );
+
+    expect(response.statusCode, response.body).toBe(conflict);
+    const refusal = "Another customer has that name";
+    expect(response.json()).toMatchObject({
+      error: refusal,
+      field: "name",
+      refusals: [
+        { row: 0, field: "name", error: refusal },
+        { row: 2, field: "name", error: refusal },
+      ],
+    });
+    expect((await readPlan()).customers.map(({ name }) => name)).not.toContain(
+      fresh,
+    );
+  });
+});
+
 describe("adding milestones at once", () => {
   it("adds them to each project they name", async () => {
     const [first, second] = [await addProject(), await addProject()];
