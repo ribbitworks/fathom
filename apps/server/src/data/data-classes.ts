@@ -7,6 +7,7 @@ import {
   type Database,
   dataClasses as classesTable,
   type Reader,
+  lockNamed,
 } from "@fathom/db";
 import {
   type ClassifiedField,
@@ -18,7 +19,6 @@ import {
   needsClassify,
   whyNoMove,
 } from "@fathom/shared";
-import { sql } from "drizzle-orm";
 import { type Actor, storedTier } from "../access.ts";
 import { BadRequestError, ForbiddenError } from "../errors.ts";
 import type { Transaction } from "./changes.ts";
@@ -86,9 +86,7 @@ export async function moveFieldClass(
   requireClassify(actor);
   return database.transaction(async (transaction) => {
     // Two moves at once take turns, so each records the class it really moved from.
-    await transaction.execute(
-      sql`SELECT pg_advisory_xact_lock(hashtextextended('fathom.data-classes', 0))`,
-    );
+    await lockNamed(transaction, "data-classes");
     const classes = await readDataClasses(transaction);
     // The field is always one of the fixed fields.
     // eslint-disable-next-line security/detect-object-injection

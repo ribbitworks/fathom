@@ -3,7 +3,7 @@
 // Saved views of each table that keeps them, in the data access layer: reading those a user may
 // see, and saving, changing, sharing, and deleting them, each change in the change history.
 
-import { type Database, type Reader, savedViews } from "@fathom/db";
+import { type Database, type Reader, savedViews, lockNamed } from "@fathom/db";
 import {
   classesOfView,
   draftFilterKey,
@@ -457,9 +457,7 @@ export async function refuseSeenSharedName(
   view: Pick<ViewRow, "id" | "name">,
   refusal: string,
 ): Promise<void> {
-  await transaction.execute(
-    sql`SELECT pg_advisory_xact_lock(hashtextextended(${`fathom.shared-views:${table.name}`}, 0))`,
-  );
+  await lockNamed(transaction, `shared-views:${table.name}`);
   const named = await transaction
     .select({ definition: savedViews.definition })
     .from(savedViews)

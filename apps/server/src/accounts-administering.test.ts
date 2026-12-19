@@ -6,6 +6,7 @@
 // Administrator.
 
 import { roles as roleTable, userRoles, users } from "@fathom/db";
+import { lockAccessManagers } from "./data/roles.ts";
 import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { missingRecord } from "./test-app.ts";
@@ -708,9 +709,7 @@ describe("the last active Administrator", () => {
       locked = resolve as () => unknown;
     });
     const other = connection.transaction(async (transaction) => {
-      await transaction.execute(
-        sql`SELECT pg_advisory_xact_lock(hashtextextended('fathom.administrators', 0))`,
-      );
+      await lockAccessManagers(transaction);
       await transaction
         .delete(userRoles)
         .where(eq(userRoles.userId, second.id));
