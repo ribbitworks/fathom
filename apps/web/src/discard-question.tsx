@@ -2,7 +2,13 @@
 
 // Asking whether to discard what is being written before leaving it.
 
-import { type KeyboardEvent, useEffect, useEffectEvent } from "react";
+import {
+  type KeyboardEvent,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+} from "react";
 import { composingWord } from "./composing.ts";
 import { useRemovalQuestion } from "./removal-question.tsx";
 
@@ -47,6 +53,29 @@ export function useDiscardQuestion() {
   };
   // Whether the question is showing, so a dialog under it leaves Esc to it.
   return { ask, dialog: question.dialog, asking: question.asking };
+}
+
+// Whether the form in a dialog differs from how it opened, as the form tells it, so leaving asks first.
+export function useFormChanged() {
+  const changed = useRef(false);
+  const onChanged = useCallback((holds: boolean) => {
+    changed.current = holds;
+  }, []);
+  return { changed, onChanged };
+}
+
+// Tells the dialog whether its form differs from how it opened, and that it holds nothing once gone,
+// such as when the dialog moves on to what follows.
+export function useTellsChanged(
+  changed: boolean,
+  onChanged: (changed: boolean) => void,
+) {
+  useEffect(() => {
+    onChanged(changed);
+    return () => {
+      onChanged(false);
+    };
+  }, [onChanged, changed]);
 }
 
 // Esc in a dialog that asks before it's left, wherever focus is. The dialog's own Esc is turned off, so
