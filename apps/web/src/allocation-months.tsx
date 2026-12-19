@@ -207,6 +207,7 @@ export function AllocationLines({
           name,
           tip,
           rename,
+          meaning,
           colour,
           percentage,
           drafted,
@@ -216,6 +217,22 @@ export function AllocationLines({
         }) => {
           // A Live row shows the work as it is, so only the drafted row warns of it.
           const warns = inLiveRow === true ? undefined : outside;
+          // What the box after the name says: a warning, or that the work is possible, so the month
+          // doesn't count it, except on a work's own row, which is all that work.
+          const boxed =
+            warns !== undefined
+              ? {
+                  tone: "warning" as const,
+                  words: warns.words,
+                  spoken: outsideWhen(warns),
+                }
+              : meaning === "possible" && foot === undefined
+                ? {
+                    tone: "planned" as const,
+                    words: "Possible",
+                    spoken: "not counted",
+                  }
+                : undefined;
           const coloured = <ColouredName colour={colour}>{name}</ColouredName>;
           // Most lines have no draft, and a grid draws hundreds, so only one that has is wrapped in
           // its marks.
@@ -296,14 +313,14 @@ export function AllocationLines({
                     : "",
                 ].join(" ")}
               >
-                {warns === undefined ? (
+                {boxed === undefined ? (
                   nameNode
                 ) : (
-                  // The name is cut short before its warning, which always shows.
+                  // The name is cut short before its box, which always shows.
                   <MarkedItem
-                    tone="warning"
-                    words={warns.words}
-                    spoken={outsideWhen(warns)}
+                    tone={boxed.tone}
+                    words={boxed.words}
+                    spoken={boxed.spoken}
                   >
                     <span
                       className={[styles.warnedName, partLineClass].join(" ")}

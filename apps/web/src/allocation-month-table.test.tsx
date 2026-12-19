@@ -135,6 +135,44 @@ describe("a month's cell", () => {
     expect(lineTexts()).toEqual(["Billing100%", "Checkout100%"]);
   });
 
+  it("says a line's work is possible, so a month holding it alone reads as not allocated", () => {
+    cell([allocation({ featureId: "f-maybe", months: { "2027-03": 100 } })]);
+
+    expect(lineTexts()).toEqual([
+      "Maybe laterPossible, not counted100%",
+      "Not allocated",
+    ]);
+  });
+
+  it("leaves the lines of a possible work's own row unboxed, the whole row being that work", () => {
+    render(
+      <MantineProvider theme={testTheme}>
+        <div data-cell>
+          <AllocationLines
+            lines={
+              casey(
+                rowsOf([
+                  allocation({
+                    featureId: "f-maybe",
+                    months: { "2027-03": 50 },
+                  }),
+                ]),
+              ).allocated.get("2027-03") ?? []
+            }
+            month="2027-03"
+            currentMonth="2027-03"
+            allocatable={false}
+            show="both"
+            side="drafted"
+            foot={<span>Fictional foot</span>}
+          />
+        </div>
+      </MantineProvider>,
+    );
+
+    expect(lineTexts()).toEqual(["Maybe later50%", "Fictional foot"]);
+  });
+
   it("marks a month under a whole month, even with one feature", () => {
     cell([allocation({ months: { "2027-03": 50 } })]);
 
