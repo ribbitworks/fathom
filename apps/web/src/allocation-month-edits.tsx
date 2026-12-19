@@ -196,6 +196,7 @@ export function holderChoices(
           value: holder.personId,
           label,
           group,
+          namedOnly: true,
           filledIn: holder.madeName !== undefined,
           turnedOff: `Expected ${formatMonth(holder.expected)}`,
         },
@@ -208,6 +209,7 @@ export function holderChoices(
         value: holder.personId,
         label,
         group,
+        namedOnly: true,
         filledIn: holder.madeName !== undefined,
         description:
           total === undefined

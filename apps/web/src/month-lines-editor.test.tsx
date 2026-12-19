@@ -201,3 +201,55 @@ describe("The one line marked", () => {
     expect(marked(lines)).toEqual(["Add work"]);
   });
 });
+
+describe("The empty line's search", () => {
+  const found = async (typed: string) => {
+    render(
+      <MantineProvider theme={testTheme}>
+        <MonthLinesEditor
+          id="month"
+          title="Checkout, Jan 2027"
+          adds="Add person"
+          lines={[]}
+          choices={[
+            {
+              value: "p-alex",
+              label: "Alex Rivers",
+              group: "People",
+              namedOnly: true,
+              description: "Not allocated in Jan 2027",
+            },
+            {
+              value: "p-casey",
+              label: "Casey Rivers",
+              group: "People",
+              namedOnly: true,
+              description: "50% allocated in Jan 2027",
+            },
+            {
+              value: "f-search",
+              label: "Search",
+              group: "Features",
+              description: "Platform team",
+            },
+          ]}
+          typed={typed}
+          onDone={vi.fn()}
+          onCancel={vi.fn()}
+        />
+      </MantineProvider>,
+    );
+    const lines = await editor("Checkout, Jan 2027");
+    return within(lines)
+      .getAllByRole("option")
+      .map((option) => option.textContent);
+  };
+
+  it("finds a person by name alone, not by the month their line under it names", async () => {
+    expect(await found("al")).toEqual(["Alex RiversNot allocated in Jan 2027"]);
+  });
+
+  it("finds work by what is under its name too", async () => {
+    expect(await found("platform")).toEqual(["SearchPlatform team"]);
+  });
+});
