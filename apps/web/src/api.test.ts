@@ -16,6 +16,7 @@ import {
   getJson,
   NoAnswerError,
   refusalOf,
+  refusedAmong,
   sendFile,
   sendJsonFor,
 } from "./api.ts";
@@ -134,7 +135,7 @@ describe("a refusal of a field", () => {
 
   it("names the field the server gives, before the one the change was made in", () => {
     expect(
-      refusalOf(new ApiError(409, refused, undefined, "name"), "members"),
+      refusalOf(new ApiError(409, refused, { field: "name" }), "members"),
     ).toEqual({ reason: refused, field: "name" });
   });
 
@@ -145,13 +146,67 @@ describe("a refusal of a field", () => {
     });
   });
 
+  it("names no field when neither the server nor the change gives one", () => {
+    expect(refusalOf(new ApiError(400, refused))).toEqual({ reason: refused });
+  });
+
   it.each([
-    ["no field at all", new ApiError(400, refused), undefined],
     ["a failure that refuses nothing", new ApiError(500, refused), "members"],
     ["no message of the server's", new ApiError(400), "members"],
     ["an error not from the server", new Error(refused), "members"],
   ])("is none for %s", (_case, error, about) => {
     expect(refusalOf(error, about)).toBeUndefined();
+  });
+});
+
+describe("a refusal of rows asked for together", () => {
+  const refusals = [
+    { row: 0, error: "Fictional First is refused", field: "stateId" },
+    { row: 1, error: "Fictional Second is refused" },
+  ];
+
+  it("names every row the server refused, read from its answer, though it names no field", async () => {
+    serverAnswers(
+      Response.json(
+        { error: "Fictional First is refused", worded: true, refusals },
+        { status: 400 },
+      ),
+    );
+    const refused: unknown = await getJson(
+      "/api/fictional",
+      answerSchema,
+    ).catch((error: unknown) => error);
+    expect(refusalOf(refused as Error)).toEqual({
+      reason: "Fictional First is refused",
+      rows: [
+        { row: 0, reason: "Fictional First is refused", field: "stateId" },
+        { row: 1, reason: "Fictional Second is refused" },
+      ],
+    });
+  });
+
+  it("names rows sent apart from the others by their places among all asked", () => {
+    const sent = new ApiError(400, "Refused", {
+      field: "stateId",
+      refusals,
+    });
+    let thrown: unknown;
+    try {
+      refusedAmong([1, 3])(sent);
+    } catch (error) {
+      thrown = error;
+    }
+    expect((thrown as ApiError).refusals?.map(({ row }) => row)).toEqual([
+      1, 3,
+    ]);
+    expect((thrown as ApiError).field).toBe("stateId");
+  });
+
+  it.each([
+    ["any other error", new Error("Refused")],
+    ["a refusal naming no row of several sent", new ApiError(400, "Refused")],
+  ])("leaves %s as it is", (_case, error) => {
+    expect(() => refusedAmong([1, 3])(error)).toThrow(error);
   });
 });
 

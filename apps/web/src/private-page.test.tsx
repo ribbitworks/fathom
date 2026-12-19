@@ -521,6 +521,45 @@ describe("a page under Mine", () => {
     });
   });
 
+  it("names the server's refusal of a later pasted row under that row, adding none", async () => {
+    // Given a server adding the first pasted row and refusing the second
+    const one = row("r1", "Check offline conflicts");
+    let added = 0;
+    serverAnswers({
+      ...pageAnswers(followUps([])),
+      [`POST ${pagePath}/rows`]: () => {
+        added += 1;
+        return added === 1
+          ? savedPage(followUps([one]))()
+          : Response.json(
+              { worded: true, error: "Too long", field: nameField },
+              { status: 400 },
+            );
+      },
+      [`DELETE ${pagePath}/rows/r1`]: savedPage(followUps([])),
+    });
+    renderApp(`/mine/${pageId}`);
+    await screen.findByRole("grid", { name: "Follow-ups" });
+
+    // When two rows are pasted into the empty row
+    act(() => {
+      document.getElementById(`cell-new-0-${nameField}`)?.focus();
+    });
+    await userEvent.paste("Check offline conflicts\nAsk about bulk edits");
+
+    // Then the second row names the refusal, and the first names none
+    const rowOf = (name: string) =>
+      screen
+        .getAllByRole("row")
+        .find((shown) => shown.textContent.includes(name));
+    await waitFor(() => {
+      expect(rowOf("Ask about bulk edits")?.textContent).toContain("Too long");
+    });
+    expect(rowOf("Check offline conflicts")?.textContent).not.toContain(
+      "Too long",
+    );
+  });
+
   it("removes a row at once from its menu, saying so with Undo", async () => {
     // Given a page with two rows
     const fetch = serverAnswers({

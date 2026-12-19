@@ -20,7 +20,12 @@ import {
   requireSensitivityEdit,
   seesSensitivity,
 } from "../access.ts";
-import { ConflictError, ForbiddenError, NotFoundError } from "../errors.ts";
+import {
+  ConflictError,
+  eachRowChecked,
+  ForbiddenError,
+  NotFoundError,
+} from "../errors.ts";
 import { peopleAsked } from "./linked-records.ts";
 import { hiddenReader } from "./listed-people.ts";
 import { columnsWithAdded } from "./added-columns.ts";
@@ -135,9 +140,7 @@ export async function createHires(
     const known = await choicesAskedFor(transaction, actor.user.id, requests);
     const hidden = hiddenReader(transaction, actor, "people");
     await hidden.among(peopleAsked(columns, requests));
-    const ids: string[] = [];
-    const made: Change[] = [];
-    for (const request of requests) {
+    const added = await eachRowChecked(requests, async (request) => {
       const id = randomUUID();
       // Notes left empty are left out.
       const after: Recorded = tidy({
@@ -172,21 +175,21 @@ export async function createHires(
       await addDrafts(transaction, actor.user.id, recordType, [
         { id, fields: after },
       ]);
-      ids.push(id);
-      made.push(
-        ...asDraft(
-          await checkHireChange({
-            transaction,
-            actor,
-            tierOf,
-            id,
-            live: undefined,
-            hire: undefined,
-            after,
-          }),
-        ),
+      const changes = asDraft(
+        await checkHireChange({
+          transaction,
+          actor,
+          tierOf,
+          id,
+          live: undefined,
+          hire: undefined,
+          after,
+        }),
       );
-    }
+      return { id, changes };
+    });
+    const ids = added.map(({ id }) => id);
+    const made = added.flatMap(({ changes }) => changes);
     await recordHiringChanges(transaction, actor.user.id, made);
     return {
       ids,

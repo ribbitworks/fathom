@@ -4,10 +4,13 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  BadRequestError,
   ConflictError,
+  eachRowChecked,
   ForbiddenError,
   NotFoundError,
-  type RequestError,
+  RequestError,
+  refuseRows,
   statusName,
   wordedRefusal,
 } from "./errors.ts";
@@ -54,5 +57,89 @@ describe("a worded refusal's answer", () => {
       error: "Try again.",
       worded: true,
     });
+  });
+});
+
+describe("rows asked for together", () => {
+  // Checks each row, refusing those named, as a missing record where it says so.
+  const check = (row: string) => {
+    if (row === "gone") throw new NotFoundError();
+    if (row.startsWith("refused")) {
+      throw row === "refused here"
+        ? new BadRequestError(`${row} is refused`, "name")
+        : new ConflictError(`${row} is refused`);
+    }
+    return row.toUpperCase();
+  };
+  const thrown = async (rows: string[]) =>
+    eachRowChecked(rows, check).then(
+      () => undefined,
+      (error: unknown) => error as RequestError,
+    );
+
+  it("gives what each row makes when none is refused", async () => {
+    await expect(eachRowChecked(["a", "b"], check)).resolves.toEqual([
+      "A",
+      "B",
+    ]);
+  });
+
+  it("names every row refused, with its field, as the first's refusal", async () => {
+    const refused = await thrown(["refused here", "fine", "refused there"]);
+    expect(refused).toBeInstanceOf(RequestError);
+    expect([refused?.statusCode, refused?.message, refused?.field]).toEqual([
+      400,
+      "refused here is refused",
+      "name",
+    ]);
+    expect(refused?.details).toEqual({
+      refusals: [
+        { row: 0, error: "refused here is refused", field: "name" },
+        { row: 2, error: "refused there is refused" },
+      ],
+    });
+  });
+
+  it("gives a single row's refusal as it is", async () => {
+    const refused = await thrown(["refused here"]);
+    expect(refused).toBeInstanceOf(BadRequestError);
+    expect(refused?.details).toBeUndefined();
+  });
+
+  it("ends at once on a refusal of the request as a whole", async () => {
+    const refused = await thrown(["refused here", "gone", "refused there"]);
+    expect(refused).toBeInstanceOf(NotFoundError);
+  });
+
+  it("keeps what the first refusal answers beside its words", () => {
+    const first = new RequestError(409, "Taken", {
+      field: "name",
+      details: { kept: ["a"] },
+    });
+    let refused: unknown;
+    try {
+      refuseRows(
+        [
+          { row: 1, error: first },
+          { row: 2, error: new ConflictError("Also taken") },
+        ],
+        3,
+      );
+    } catch (error) {
+      refused = error;
+    }
+    expect((refused as RequestError).details).toEqual({
+      kept: ["a"],
+      refusals: [
+        { row: 1, error: "Taken", field: "name" },
+        { row: 2, error: "Also taken" },
+      ],
+    });
+  });
+
+  it("refuses nothing when no row is refused", () => {
+    expect(() => {
+      refuseRows([], 2);
+    }).not.toThrow();
   });
 });

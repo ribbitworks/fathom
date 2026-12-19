@@ -7,6 +7,7 @@ import {
   type FileRef,
   fileRefSchema,
   refusalSchema,
+  type RowRefusal,
 } from "@fathom/shared";
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import { z } from "zod";
@@ -30,13 +31,22 @@ export class ApiError extends Error {
   readonly serverMessage: string | undefined;
   readonly field: string | undefined;
   readonly body: unknown;
+  readonly refusals: readonly RowRefusal[] | undefined;
 
   constructor(
     status: number,
     message?: string,
-    code?: string,
-    field?: string,
-    body?: unknown,
+    {
+      code,
+      field,
+      body,
+      refusals,
+    }: {
+      code?: string | undefined;
+      field?: string | undefined;
+      body?: unknown;
+      refusals?: readonly RowRefusal[] | undefined;
+    } = {},
   ) {
     super(message ?? `The server answered with status ${String(status)}`);
     this.status = status;
@@ -44,6 +54,7 @@ export class ApiError extends Error {
     this.serverMessage = message;
     this.field = field;
     this.body = body;
+    this.refusals = refusals;
   }
 }
 
@@ -66,14 +77,15 @@ const failureSchema = refusalSchema
 async function failure(response: Response): Promise<ApiError> {
   const answer: unknown = await response.json().catch(() => ({}));
   const body = failureSchema.safeParse(answer);
-  const { error, worded, code, field } = body.success ? body.data : {};
-  return new ApiError(
-    response.status,
-    worded ? error : undefined,
+  const { error, worded, code, field, refusals } = body.success
+    ? body.data
+    : {};
+  return new ApiError(response.status, worded ? error : undefined, {
     code,
     field,
-    answer,
-  );
+    body: answer,
+    refusals: worded ? refusals : undefined,
+  });
 }
 
 // Asks the server, throwing an ApiError for a refusal, and a NoAnswerError when it never answers,
@@ -232,24 +244,72 @@ const tooManyRequests = 429;
 // The server's answers refusing the values given, such as a name another record has.
 const refusedValues = new Set([400, 409]);
 
-// A value the server refused: why, and the field it is about.
+// A value the server refused: why, the field it is about where it names one, and every row
+// refused where several were asked for together, each by its place among them.
 export interface Refusal {
   reason: string;
-  field: string;
+  field?: string;
+  rows?: readonly RowRefused[];
 }
 
-// The server's refusal of one value given, which belongs under its field, as any refused value
-// does; undefined for every other failure, which a notification names. A change made in one field
-// gives it, for a refusal the server names no field for.
+export interface RowRefused {
+  row: number;
+  reason: string;
+  field?: string;
+}
+
+// The server's refusal of the values given, which belongs under their field or row, as any refused
+// value does; undefined for every other failure, which a notification names. A change made in one
+// field gives it, for a refusal the server names no field for.
 export function refusalOf(error: Error, about?: string): Refusal | undefined {
   if (!(error instanceof ApiError)) return undefined;
+  if (!refusedValues.has(error.status) || error.serverMessage === undefined) {
+    return undefined;
+  }
   const field = error.field ?? about;
-  return refusedValues.has(error.status) &&
-    error.serverMessage !== undefined &&
-    field !== undefined
-    ? { reason: error.serverMessage, field }
-    : undefined;
+  const rows = error.refusals?.map(({ row, error: reason, field: at }) => ({
+    row,
+    reason,
+    ...(at === undefined ? {} : { field: at }),
+  }));
+  return {
+    reason: error.serverMessage,
+    ...(field === undefined ? {} : { field }),
+    ...(rows === undefined ? {} : { rows }),
+  };
 }
+
+// A refusal of rows sent apart from the others asked for with them, its rows named by their places
+// among all those asked, as given in the order sent; the server names no row where one was sent.
+export const refusedAmong =
+  (places: readonly number[]) =>
+  (error: unknown): never => {
+    if (!(error instanceof ApiError) || error.serverMessage === undefined) {
+      throw error;
+    }
+    const refusals =
+      error.refusals ??
+      (places.length === 1
+        ? [
+            {
+              row: 0,
+              error: error.serverMessage,
+              ...(error.field === undefined ? {} : { field: error.field }),
+            },
+          ]
+        : undefined);
+    if (refusals === undefined) throw error;
+    throw new ApiError(error.status, error.serverMessage, {
+      code: error.code,
+      field: error.field,
+      body: error.body,
+      // The server names rows only among those sent.
+      refusals: refusals.map((refusal) => ({
+        ...refusal,
+        row: places.at(refusal.row) as number,
+      })),
+    });
+  };
 
 export const notAllowedMessage =
   "Not allowed for this account. Its roles may have changed.";
