@@ -6,6 +6,7 @@
 
 import {
   accessHistory,
+  drafts,
   type Database,
   inChunks,
   people,
@@ -123,17 +124,25 @@ export async function readHistory(
       actorEmail: actors.email,
       subjectId: accessHistory.subjectId,
       subjectEmail: subjects.email,
-      // A subject is an account or, for changes to Personal details and files opened, a person.
+      // A subject is an account or, for changes to Personal details and files opened, a person, who
+      // until their draft is approved has only that draft's name.
       subjectName: namesPeople
         ? sql<
             string | null
-          >`coalesce(${subjects.name}, ${people.preferredName})`
+          >`coalesce(${subjects.name}, ${people.preferredName}, ${drafts.fields} ->> 'preferredName')`
         : subjects.name,
     })
     .from(accessHistory)
     .leftJoin(actors, eq(actors.id, accessHistory.actorId))
     .leftJoin(subjects, eq(subjects.id, accessHistory.subjectId))
     .leftJoin(people, sql`${people.id}::text = ${accessHistory.subjectId}`)
+    .leftJoin(
+      drafts,
+      and(
+        eq(drafts.recordType, "person"),
+        eq(drafts.recordId, accessHistory.subjectId),
+      ),
+    )
     .orderBy(desc(accessHistory.occurredAt), desc(accessHistory.id))
     .limit(shownEntries);
   return rows.map((row) => ({
