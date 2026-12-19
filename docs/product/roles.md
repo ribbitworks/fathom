@@ -1,6 +1,6 @@
 # Fathom: Roles
 
-**Last updated:** 2026-12-16
+**Last updated:** 2026-12-19
 
 What each role can see, change and approve. The [Administration Pages](../design/pages/administration.md#roles) describe the Roles page.
 
@@ -197,4 +197,4 @@ Whoever edits a table's records sets the table up, and whoever approves them app
 - **The first Administrator:** The install creates the Fathom Administrator account, holding the Administrator role, so no employee starts with full access. A person later given the Administrator role takes over from it, as [Securing Your Environment](../operations/securing-your-environment.md#accounts) sets out.
 - **Changes take effect at once:** Changes to roles and to an account's roles are not drafts, since Approvers decide data, not who sees what. A second person's confirmation of changes granting Confidential data is deferred in [issue #8](https://github.com/ribbitworks/fathom/issues/8).
 - **Updates never change grants:** An update never changes what an organization's roles grant. A changed starting role reaches an organization only when someone who may edit roles chooses Restore template and saves it, recorded like any change to a role. An update may add a new starting role, since it grants nothing until given to an account.
-  - **One exception before the first release:** The migration that adds Make private pages also grants it to the six starting roles that make pages, as an earlier one granted View Confidential data to Project Managers and Engineering Managers. A new database's starting roles come from the migrations, and nothing is converted, since databases are reset rather than upgraded until the first release.
+  - **One exception before 1.0.0:** The migration that adds Make private pages also grants it to the six starting roles that make pages, as an earlier one granted View Confidential data to Project Managers and Engineering Managers. A new database's starting roles come from the migrations, and nothing is converted, since databases were reset rather than upgraded before 1.0.0.

@@ -16,7 +16,12 @@ Reports are read by the maintainer, who replies in the report's own thread on Gi
 
 ## Supported Versions
 
-Fathom is in early development and has no supported versions before 1.0. Fixes are made on `main` only.
+| Version | Supported |
+| --- | --- |
+| 1.0.x | Yes |
+| Earlier versions and release candidates | No |
+
+Fixes are made on `main` and come out in the next release.
 
 ## How Fathom Is Kept Secure
 
