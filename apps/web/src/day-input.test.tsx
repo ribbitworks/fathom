@@ -8,7 +8,7 @@ import { MantineProvider } from "@mantine/core";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { DayInput, dayNeeded, dayProblem } from "./day-input.tsx";
+import { DayInput, dayNeeded, dayProblem, MonthInput } from "./day-input.tsx";
 import { testTheme } from "./test-support.tsx";
 
 describe("a day typed", () => {
@@ -57,6 +57,15 @@ describe("the day box", () => {
     await userEvent.type(input, "20270104");
     expect([(input as HTMLInputElement).value, onChange.mock.lastCall]).toEqual(
       ["2027-01-04", ["2027-01-04", true]],
+    );
+  });
+
+  it("starts a new day with digits typed at the end of a whole one", async () => {
+    const { input, onChange } = box();
+    await userEvent.type(input, "20270104");
+    await userEvent.type(input, "20270531");
+    expect([(input as HTMLInputElement).value, onChange.mock.lastCall]).toEqual(
+      ["2027-05-31", ["2027-05-31", true]],
     );
   });
 
@@ -172,5 +181,21 @@ describe("the day box", () => {
     await userEvent.keyboard("{Backspace}");
     rerender(shown(""));
     expect(input.value).toBe("2027-01-0");
+  });
+});
+
+describe("the month box", () => {
+  it("starts a new month with digits typed at the end of a whole one", async () => {
+    const onChange = vi.fn();
+    render(
+      <MantineProvider theme={testTheme}>
+        <MonthInput label="Ends" value="2027-01" onChange={onChange} />
+      </MantineProvider>,
+    );
+    const input = screen.getByRole("textbox", { name: "Ends" });
+    await userEvent.type(input, "202705");
+    expect([(input as HTMLInputElement).value, onChange.mock.lastCall]).toEqual(
+      ["2027-05", ["2027-05", true]],
+    );
   });
 });

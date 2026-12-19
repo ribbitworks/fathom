@@ -257,7 +257,19 @@ export function ChoicePicker({
     store.resetSelectedOption();
     setPicked(toggled(value));
     setSearch("");
+    setLastToggled(value);
   };
+
+  // The choice just ticked or unticked, kept in view as the list shows every choice again.
+  const [lastToggled, setLastToggled] = useState<string>();
+  const listed = shown.filter(({ value }) => value !== addingValue);
+  const lastToggledAt = listed.findIndex(({ value }) => value === lastToggled);
+  useEffect(() => {
+    if (lastToggledAt === -1) return;
+    list
+      ?.querySelectorAll("[data-combobox-option]")
+      [lastToggledAt]?.scrollIntoView({ block: "nearest" });
+  }, [list, lastToggledAt]);
 
   // Keys typed fast may finish before the list is drawn and highlighted; they take what will be.
   const highlighted = () => {
@@ -270,13 +282,13 @@ export function ChoicePicker({
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (composingWord(event)) return;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      // The combobox moves on after this, so Down from nothing passes over none to the first choice.
-      if (
-        event.key === "ArrowDown" &&
-        noneShown &&
-        store.getSelectedOptionIndex() === -1
-      ) {
-        store.selectOption(0);
+      // The combobox moves on after this, so the arrows go from the value held, or from none, to the
+      // choice next to it.
+      const heldAt = shown.findIndex(
+        ({ value }) => value === (picked[0] ?? noneValue),
+      );
+      if (!multiple && heldAt !== -1 && store.getSelectedOptionIndex() === -1) {
+        store.selectOption(heldAt);
       }
     } else if (event.key === "Escape") {
       event.preventDefault();
@@ -343,6 +355,7 @@ export function ChoicePicker({
           onFocus={caretToEnd}
           onChange={(event) => {
             setSearch(event.currentTarget.value);
+            setLastToggled(undefined);
           }}
           onKeyDown={onKeyDown}
           onBlur={() => {
@@ -359,29 +372,27 @@ export function ChoicePicker({
           </Combobox.Header>
         )}
         <Combobox.Options ref={setList} className={pageClasses.choiceOptions}>
-          {shown
-            .filter(({ value }) => value !== addingValue)
-            .map((option) => (
-              <Combobox.Option
-                key={option.value}
-                value={option.value}
-                className={
-                  option.value === noneValue
-                    ? comboboxClasses.none
-                    : turnedOff(option.value)
-                      ? comboboxClasses.turnedOff
-                      : undefined
-                }
-                active={chosen(option.value)}
-                aria-selected={chosen(option.value)}
-                // Not disabled, which the arrow keys skip, so a screen reader reaches it and hears why.
-                aria-disabled={turnedOff(option.value) || undefined}
-              >
-                <Ticked ticked={chosen(option.value)}>
-                  <OptionWords option={option} />
-                </Ticked>
-              </Combobox.Option>
-            ))}
+          {listed.map((option) => (
+            <Combobox.Option
+              key={option.value}
+              value={option.value}
+              className={
+                option.value === noneValue
+                  ? comboboxClasses.none
+                  : turnedOff(option.value)
+                    ? comboboxClasses.turnedOff
+                    : undefined
+              }
+              active={chosen(option.value)}
+              aria-selected={chosen(option.value)}
+              // Not disabled, which the arrow keys skip, so a screen reader reaches it and hears why.
+              aria-disabled={turnedOff(option.value) || undefined}
+            >
+              <Ticked ticked={chosen(option.value)}>
+                <OptionWords option={option} />
+              </Ticked>
+            </Combobox.Option>
+          ))}
           {matching.length === 0 && !noneShown && adding === undefined && (
             <Combobox.Empty>No matches</Combobox.Empty>
           )}
