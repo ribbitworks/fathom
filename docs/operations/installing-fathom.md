@@ -20,7 +20,7 @@ To run Fathom for yourself on your own Windows PC, follow [Running Fathom for Yo
 Users type one address to reach Fathom, such as `https://fathom.example.com`, and `FATHOM_PUBLIC_URL` holds it.
 
 - **HTTPS only:** the address begins with `https://`. Fathom doesn't start with any other.
-- **A name of its own:** Fathom can't share a name by taking a path, such as `https://example.com/fathom`. It doesn't start with an address that has anything after its name and port, a closing `/` aside.
+- **A name of its own:** Fathom can't share a name by taking a path, such as `https://example.com/fathom`. It starts only with an address that holds `https://`, a name and a port, with no path (a closing `/` aside), query or user name.
 - **Nothing on plain HTTP beside it:** Fathom tells browsers to use only HTTPS for its name and every name under it, so anything there on plain HTTP would stop opening.
 - **One name throughout:** DNS, the certificate and `FATHOM_PUBLIC_URL` all give the same name. Fathom refuses sign-ins from any other address, saying which address to open, and its log names `FATHOM_PUBLIC_URL`.
 - **The port:** 443 needs no mention in the address. Any other goes in both `FATHOM_HTTPS_PORT` and `FATHOM_PUBLIC_URL`, such as `8443` and `https://fathom.example.com:8443`.

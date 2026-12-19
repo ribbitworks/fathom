@@ -88,16 +88,17 @@ describe("server configuration", () => {
     }
   });
 
-  it("refuses an address with anything after its name and port, saying so", () => {
+  it("refuses an address holding more than its name and port, saying so", () => {
     for (const address of [
       "https://fathom.example.test/fathom",
       "https://fathom.example.test/?view=people",
       "https://fathom.example.test/#people",
+      "https://admin@fathom.example.test",
     ]) {
       expect(() =>
         loadServerConfig(environment({ FATHOM_PUBLIC_URL: address })),
       ).toThrow(
-        /^Invalid server configuration: FATHOM_PUBLIC_URL can't have anything after its name and port, such as a path$/,
+        /^Invalid server configuration: FATHOM_PUBLIC_URL must hold only https:\/\/, a name and a port$/,
       );
     }
   });
