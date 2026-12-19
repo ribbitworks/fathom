@@ -289,6 +289,7 @@ describe("adding people without dates", () => {
       ],
       expect.any(Function),
       expect.any(Function),
+      expect.any(Function),
     );
   });
 });

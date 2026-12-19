@@ -258,7 +258,7 @@ describe("a change the server refuses", () => {
     "names a refused value (%i) under its field, with no notification",
     async (status) => {
       const onRefused = await refusedWith(
-        new ApiError(status, taken, undefined, "name"),
+        new ApiError(status, taken, { field: "name" }),
       );
       expect(onRefused).toHaveBeenCalledWith({ reason: taken, field: "name" });
       expect(notifyFailure).not.toHaveBeenCalled();
@@ -279,15 +279,20 @@ describe("a change the server refuses", () => {
   });
 
   it("names a refusal in a notification when its field isn't shown", async () => {
-    await refusedWith(new ApiError(409, taken, undefined, "name"), false);
+    await refusedWith(new ApiError(409, taken, { field: "name" }), false);
     expect(notifyFailure).toHaveBeenCalledWith(taken);
   });
 
+  it("offers the page a refusal about no field, named in a notification where the page can't show it", async () => {
+    const onRefused = await refusedWith(new ApiError(409, "Try again."), false);
+    expect(onRefused).toHaveBeenCalledWith({ reason: "Try again." });
+    expect(notifyFailure).toHaveBeenCalledWith("Try again.");
+  });
+
   it.each([
-    ["a refusal about no field", new ApiError(409, "Try again.")],
     [
       "a refusal with no reason",
-      new ApiError(400, undefined, undefined, "name"),
+      new ApiError(400, undefined, { field: "name" }),
     ],
     ["a server error", new ApiError(500)],
   ])("names %s in a notification", async (_, error) => {

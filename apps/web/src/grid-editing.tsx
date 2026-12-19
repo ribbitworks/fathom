@@ -259,7 +259,7 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
       submitNewRows(
         newRows.map((newRow) =>
           newRow.key === row.newRow.key
-            ? withValue(newRow, column, value)
+            ? withValue(newRow, column, value, newRows)
             : newRow,
         ),
       );

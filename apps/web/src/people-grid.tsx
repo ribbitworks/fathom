@@ -54,6 +54,7 @@ import {
   type RowRequest,
   personKind,
   hireKind,
+  kindNoun,
   type DetailKey,
   startOf,
 } from "./people-rows.ts";
@@ -530,10 +531,8 @@ function peopleTable(
     countInGroup: peopleAndHiresInGroup(isHire),
     kinds: [personKind, hireKind],
     kindOf,
-    newRowLabel: (kind) =>
-      kind === hireKind ? "New planned hire" : "New person",
-    removeLabel: (row) =>
-      isHire(row) ? "Remove planned hire" : "Remove person",
+    newRowLabel: (kind) => `New ${kindNoun(kind)}`,
+    removeLabel: (row) => `Remove ${kindNoun(kindOf(row))}`,
     nameOf: (row) => rowName(row, lists),
     nameColumn: "preferredName",
     // On another day planned hires don't change; a person's columns that may are changed from that day.
@@ -582,8 +581,10 @@ function peopleTable(
       personDraftFields(person, draft, fields, lists, people, linked),
     recordProblem,
     request: requestFromChanges,
-    kindOfNewRow: (values) =>
-      kindOfState(lists, asIds(values.stateId ?? [])[0]),
+    newRowKinds: {
+      of: (values) => kindOfState(lists, asIds(values.stateId ?? [])[0]),
+      noun: kindNoun,
+    },
     drafts: (ids) => ({
       ...noDrafts(),
       people: ids.filter((id) => !hireIds.has(id)),

@@ -7,6 +7,7 @@ import { capitalized, draftsAtOnce, roomLeft } from "@fathom/shared";
 import { pastedCells } from "./pasted-cells.ts";
 import type { ClipboardEvent } from "react";
 import {
+  clearedWords,
   columnsOn,
   emptyValue,
   isEmpty,
@@ -16,6 +17,8 @@ import {
   onRow,
   readOnlyInCell,
 } from "./grid-columns.tsx";
+import type { Refusal } from "./api.ts";
+import { sameValue } from "./drafts.ts";
 import { pendingId } from "./grid-drafts.ts";
 import type { LayoutGrid } from "./grid-layout.ts";
 import type { Cell, NewRow, Row, UnreadValue } from "./grid-places.ts";
@@ -248,9 +251,9 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
     );
 
   // Every record's and new row's values, by the record's stable identifier or the new row's key,
-  // read once for a save or for adding
-  // rows, and only when a record's problem needs them.
-  const everyRowsValues = () => {
+  // records first, read once for a save or for adding rows, and only when a record's problem needs
+  // them; the new rows are those shown, or those being added, such as rows just pasted.
+  const everyRowsValues = (rows: readonly NewRow[] = newRows) => {
     let read: [string, Record<string, CellValue>][] | undefined;
     return () => {
       read ??= [
@@ -258,7 +261,7 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
           stableId(record),
           valuesOf(record),
         ]),
-        ...newRows.map((newRow): [string, Record<string, CellValue>] => [
+        ...rows.map((newRow): [string, Record<string, CellValue>] => [
           `new-${String(newRow.key)}`,
           newRow.values,
         ]),
@@ -273,18 +276,34 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
     () =>
       rowsValues().flatMap(([key, values]) => (key === except ? [] : [values]));
 
+  // The values of every record and of the new rows before the one named by its key, so of two new
+  // rows that clash, such as two with one ID, the second is the one refused.
+  const valuesBefore =
+    (rowsValues: () => [string, Record<string, CellValue>][], key: string) =>
+    () => {
+      const all = rowsValues();
+      return all
+        .slice(
+          0,
+          all.findIndex(([at]) => at === key),
+        )
+        .map(([, values]) => values);
+    };
+
   // What is wrong so far with a new row's values, named by its row's key, besides what it still
   // needs, such as an Employee ID someone else has. An empty row has nothing wrong yet.
   const wrongSoFar = (
     values: Record<string, CellValue>,
     key: string,
     kind: string,
+    rows: readonly NewRow[],
   ): RowProblem | undefined => {
     if (Object.values(values).every(isEmpty)) return undefined;
     const found = firstProblem(
       columnsOn(allColumns, kind),
       (column) => values[column.key] ?? emptyValue(column),
-      () => table.recordProblem(values, otherValues(everyRowsValues(), key)),
+      () =>
+        table.recordProblem(values, valuesBefore(everyRowsValues(rows), key)),
     );
     return found?.needed === true ? undefined : found;
   };
@@ -308,20 +327,30 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
     newRow: NewRow,
     column: Column<Rec, Change>,
     value: CellValue,
+    rows: readonly NewRow[],
   ): NewRow => {
-    const made = followingKind({
+    const given: NewRow = {
       key: newRow.key,
       ...kindKept(newRow),
       values: { ...newRow.values, [column.key]: value },
-    });
-    const soFar = wrongSoFar(
-      made.values,
-      rowKey({ newRow }),
-      made.kind ?? defaultKind,
-    );
+    };
+    const changed = changingKind(given);
+    const { made } = changed;
+    const kind = made.kind ?? defaultKind;
+    // What the row's change of kind cleared is said first, until another value is given.
+    const cleared =
+      changed.cleared ??
+      (sameValue(newRow.values[column.key], value)
+        ? newRow.cleared
+        : undefined);
+    const soFar =
+      cleared === undefined
+        ? wrongSoFar(made.values, rowKey({ newRow }), kind, rows)
+        : { message: cleared };
     return {
       ...made,
       ...(soFar ? { soFar } : {}),
+      ...(cleared === undefined ? {} : { cleared }),
       ...stillUnread(
         (newRow.unread ?? []).filter((one) => one.column !== column.key),
       ),
@@ -337,7 +366,7 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
   ) => {
     setNewRows((current) =>
       current.map((newRow) =>
-        newRow.key === key ? withValue(newRow, column, value) : newRow,
+        newRow.key === key ? withValue(newRow, column, value, current) : newRow,
       ),
     );
   };
@@ -375,28 +404,40 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
     return true;
   };
 
+  // A new row holding nothing, not even a pasted value it couldn't read.
   const emptyNewRow = (newRow: NewRow) =>
-    Object.values(newRow.values).every(isEmpty);
+    Object.values(newRow.values).every(isEmpty) &&
+    (newRow.unread ?? []).length === 0;
 
   // A new row's kind, kept when the row is made again with new values.
   const kindKept = (newRow: NewRow) =>
     newRow.kind === undefined ? {} : { kind: newRow.kind };
 
   // A new row of the kind its values make it, when they decide one, without the values that kind
-  // does not have.
-  const followingKind = (newRow: NewRow): NewRow => {
-    const kind = table.kindOfNewRow?.(newRow.values);
-    if (kind === undefined || kind === (newRow.kind ?? defaultKind)) {
-      return newRow;
+  // does not have; with what that cleared, in words, or none when it kept every value.
+  const changingKind = (newRow: NewRow): { made: NewRow; cleared?: string } => {
+    const kinds = table.newRowKinds;
+    const kind = kinds?.of(newRow.values);
+    if (
+      kind === undefined ||
+      kinds === undefined ||
+      kind === (newRow.kind ?? defaultKind)
+    ) {
+      return { made: newRow };
     }
-    const made: NewRow = {
-      ...newRow,
-      kind,
-      values: keptForKind(allColumns, newRow.values, kind).values,
-    };
+    const { values, lost } = keptForKind(allColumns, newRow.values, kind);
+    const made: NewRow = { ...newRow, kind, values };
     if (kind === defaultKind) delete made.kind;
-    return made;
+    if (lost.length === 0) return { made };
+    return {
+      made,
+      cleared: clearedWords(
+        kinds.noun(kind),
+        lost.map(({ label }) => label),
+      ),
+    };
   };
+  const followingKind = (newRow: NewRow): NewRow => changingKind(newRow).made;
 
   // A new row with something in it can be cleared, so it is no longer added.
   const clearable = (newRow: NewRow) => !emptyNewRow(newRow);
@@ -457,7 +498,7 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
       focusNew(first.key);
       return;
     }
-    const rowsValues = everyRowsValues();
+    const rowsValues = everyRowsValues(filled);
     const checked = filled.map((newRow): NewRow => {
       if (newRow.problem !== undefined) return newRow;
       const found = firstProblem(
@@ -467,13 +508,17 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
         () =>
           table.recordProblem(
             newRow.values,
-            otherValues(rowsValues, `new-${String(newRow.key)}`),
+            valuesBefore(rowsValues, `new-${String(newRow.key)}`),
           ),
       );
       if (found === undefined) return newRow;
       return {
         ...newRow,
-        problem: found.message,
+        // What its change of kind cleared stays said, before what keeps it from being added.
+        problem:
+          newRow.cleared === undefined
+            ? found.message
+            : `${newRow.cleared} ${found.message}`,
         ...(found.column === undefined ? {} : { problemAt: found.column }),
       };
     });
@@ -516,12 +561,50 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
       () => {
         setNewRows((current) => [...filled, ...current]);
       },
+      (refusal) => refuseRows(filled, refusal),
     );
     setNewRows([{ key: free, values: {} }]);
     setNextKey(free + 2);
     setProblem(undefined);
     focusNew(free);
   };
+  // Marks each new row the server refused with why, in its column where the row has it, and puts
+  // focus on the first, saying whether the refusal named any rows. The server names rows where
+  // several were sent; one sent alone is the one refused.
+  const refuseRows = (
+    sent: readonly NewRow[],
+    { reason, field: about, rows }: Refusal,
+  ): boolean => {
+    const named =
+      rows ?? (sent.length === 1 ? [{ row: 0, reason, field: about }] : []);
+    const refused = new Map(
+      sent.flatMap((newRow, index) => {
+        const one = named.find(({ row }) => row === index);
+        if (one === undefined) return [];
+        const { reason: why, field } = one;
+        const shown = columnsOn(allColumns, newRow.kind ?? defaultKind).some(
+          ({ key }) => key === field,
+        );
+        return [
+          [
+            newRow.key,
+            {
+              problem: why,
+              ...(shown && field !== undefined ? { problemAt: field } : {}),
+            },
+          ],
+        ];
+      }),
+    );
+    const first = sent.find(({ key }) => refused.has(key));
+    if (first === undefined) return false;
+    setNewRows((current) =>
+      current.map((newRow) => ({ ...newRow, ...refused.get(newRow.key) })),
+    );
+    focusNew(first.key);
+    return true;
+  };
+
   // Pasting rows into a new row adds a record for each, from the cell pasted into across.
   const onPaste = (event: ClipboardEvent, cell: Cell) => {
     const { row } = at(cell);

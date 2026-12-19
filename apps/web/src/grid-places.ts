@@ -33,6 +33,8 @@ export interface NewRow {
   // What is wrong with the row so far, besides what it still needs, found when a value is put in
   // it, so its mark names it before it is added.
   soFar?: RowProblem | undefined;
+  // Why values were cleared when its last value made it another kind of record, until the next.
+  cleared?: string;
 }
 
 // A record's row under each group it's in, or a new row.

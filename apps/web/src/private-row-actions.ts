@@ -9,6 +9,7 @@ import {
   privateRowSchema,
 } from "@fathom/shared";
 import { withCellChange } from "./added-columns.ts";
+import { refusedAmong } from "./api.ts";
 import { columnRemover, type useColumnDialog } from "./column-editing.tsx";
 import type { ColumnPlace } from "./column-places.ts";
 import type { CellChange } from "./cell-kinds.tsx";
@@ -84,11 +85,12 @@ export function privateRowActions({
               answer = pageSaved(saved);
             }
           } catch (error) {
-            // Each is removed whatever becomes of the others, and the failure named is the add's.
+            // Each is removed whatever becomes of the others, and the failure named is the add's, of
+            // the row after those added.
             await Promise.allSettled(
               ids.map((id) => removePrivateRow(pageId, id)),
             );
-            throw error;
+            return refusedAmong([ids.length])(error);
           }
           onAdded(ids);
           return answer;

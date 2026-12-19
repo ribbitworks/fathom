@@ -3,13 +3,14 @@
 // The form beside People that adds a person or a planned hire.
 
 import type { Refusal } from "./api.ts";
-import { eitherOf, hireCalled, type List, type Person } from "@fathom/shared";
+import { hireCalled, type List, type Person } from "@fathom/shared";
 import { Text } from "@mantine/core";
 import { type Column } from "./people-grid.tsx";
 import {
   positionLabel,
   type RowRequest,
   hireKind,
+  kindNoun,
   personKind,
 } from "./people-rows.ts";
 import {
@@ -28,7 +29,7 @@ import {
 import { RecordSection } from "./record-details.tsx";
 import { Row } from "./record-detail-row.tsx";
 import { type FormUnits, unitEntry } from "./record-editing.tsx";
-import { keptForKind } from "./grid-columns.tsx";
+import { clearedWords, keptForKind } from "./grid-columns.tsx";
 import type { CellValue } from "./table-view.ts";
 import {
   kindOfState,
@@ -57,7 +58,7 @@ export const newRecord = (units: FormUnits): NewRecord => ({
 });
 
 export const recordQuestion = (kind: string) =>
-  newRecordQuestion(kind === hireKind ? "planned hire" : "person");
+  newRecordQuestion(kindNoun(kind));
 
 export function NewPersonPanel({
   record,
@@ -106,7 +107,7 @@ export function NewPersonPanel({
         allColumns.map((column) => [column.key, column.value(one)]),
       ),
     );
-  const title = kind === hireKind ? "New planned hire" : "New person";
+  const title = `New ${kindNoun(kind)}`;
   const context: EditingContext = {
     id: newRecordId,
     kind,
@@ -198,7 +199,7 @@ export function NewPersonPanel({
         )}
         <Text size="sm" c="dimmed" role="status" mt={4}>
           {record.cleared.length > 0 &&
-            `A ${kind === hireKind ? "planned hire" : "person"} has no ${eitherOf(record.cleared)}, so ${record.cleared.length === 1 ? "it was" : "they were"} cleared.`}
+            clearedWords(kindNoun(kind), record.cleared)}
         </Text>
       </div>
       <RecordSection id="new-record-details" title="Details">

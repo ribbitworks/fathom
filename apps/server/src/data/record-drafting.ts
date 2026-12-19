@@ -7,7 +7,12 @@
 import type { Transactor } from "@fathom/db";
 import { type ClassAccess, type RecordType } from "@fathom/shared";
 import type { Actor } from "../access.ts";
-import { ConflictError, NotFoundError, type RequestError } from "../errors.ts";
+import {
+  ConflictError,
+  NotFoundError,
+  refuseRows,
+  type RequestError,
+} from "../errors.ts";
 import {
   allGeneral,
   type Change,
@@ -176,31 +181,38 @@ export async function saveRecordDraft(
 }
 
 // Keeps the editor's drafts of several records as wanted, in one change set, judging each against
-// the others as they will all be, so a change that needs them all is not refused part way.
+// the others as they will all be, so a change that needs them all is not refused part way. Records
+// asked for as rows, as when adding several, are each named where refused.
 export async function saveRecordDrafts(
   transaction: Transaction,
   maker: Actor,
   state: RecordsState,
   wanted: readonly Wanted[],
+  { asRows = false }: { asRows?: boolean } = {},
 ): Promise<string | null> {
   let after = state;
   for (const { type, id, record } of wanted) {
     after = withVersion(after, type, id, record);
   }
+  refuseRows(
+    wanted.flatMap(({ type, id, record }, row) => {
+      const misfit = misfitOf(
+        kindOf(type),
+        after,
+        id,
+        record,
+        (versionOf(state, type, id) ?? record) as Recorded,
+        maker,
+      );
+      return misfit === undefined ? [] : [{ row, error: misfit }];
+    }),
+    asRows ? wanted.length : 1,
+  );
   const made: Change[] = [];
   for (const { type, id, record } of wanted) {
     const kind = kindOf(type);
     const live = stateOf(state, type).live.get(id);
     const before = versionOf(state, type, id);
-    const misfit = misfitOf(
-      kind,
-      after,
-      id,
-      record,
-      (before ?? record) as Recorded,
-      maker,
-    );
-    if (misfit !== undefined) throw misfit;
     const changes = asDraft(kindChanges(kind, id, before, record));
     if (changes.length === 0) continue;
     await writeDraft(transaction, maker.user.id, type, id, live, record);

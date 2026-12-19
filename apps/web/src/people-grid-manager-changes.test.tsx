@@ -268,6 +268,7 @@ describe("managers and teams", () => {
       ],
       expect.any(Function),
       expect.any(Function),
+      expect.any(Function),
     );
   });
 
