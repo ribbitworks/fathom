@@ -26,7 +26,8 @@ import { isHire, personKeyOf } from "./people-rows.ts";
 import type { ViewSearch } from "./table-view.ts";
 import { formatDay } from "./day-formats.ts";
 import { shownDay, today } from "./today.ts";
-import { type DraftTint, partsTint } from "./draft-marks.ts";
+import { type DraftLike, type DraftTint, partsTint } from "./draft-marks.ts";
+import type { DraftedPart } from "./status-mark.tsx";
 
 // The chart as it is today, with drafts, or as approved on a chosen day, for readers who see
 // Personal details, with drafts laid over it where reporting lines change from that day; with
@@ -93,6 +94,9 @@ export interface ChartPerson extends OrgChartPerson {
   repositioned?: { live?: string; draft: OrgChartDraft };
   // The draft adding the person, who is on no approved chart.
   added?: OrgChartDraft;
+  // On the feature team chart, what the team's draft does to the lead, or the team itself on its own
+  // card: adds or takes them off.
+  teamPart?: { draft: DraftLike; part: DraftedPart };
   // The draft naming the team otherwise, with the live name, drawn under it beside live.
   renamed?: { live: string | null; draft: OrgChartDraft };
   // The team's approved name, which only a team with one can be coloured by, as the chart shows the
@@ -226,6 +230,7 @@ export const cardTint = (
       person.added,
       person.repositioned?.draft,
       person.renamed?.draft,
+      person.teamPart?.draft,
     ],
     show,
   );

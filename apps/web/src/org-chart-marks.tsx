@@ -5,11 +5,12 @@
 
 import type { ReactNode } from "react";
 import { type ChartPerson, changeOf } from "./org-chart.ts";
-import { DraftedItem } from "./status-mark.tsx";
+import { DraftedItem, DraftedPartItem } from "./status-mark.tsx";
 
 // A person's name as the chart marks it, on their card and in the finder alike: a draft's dot when
-// a draft moves them, or, shown live only, Live's while a draft waits. A feature team's own card, while it has no lead, is named
-// for the team, so it is marked as the team is.
+// a draft moves them, or makes or unmakes them a feature team's lead, or, shown live only, Live's
+// while a draft waits. A feature team's own card, while it has no lead, is named for the team, so it
+// is marked as the team is, and as a draft adds or removes it.
 export function PersonMarks({
   person,
   children,
@@ -17,6 +18,16 @@ export function PersonMarks({
   person: ChartPerson;
   children: ReactNode;
 }) {
+  if (person.teamPart !== undefined) {
+    return (
+      <DraftedPartItem
+        draft={person.teamPart.draft}
+        part={person.teamPart.part}
+      >
+        {children}
+      </DraftedPartItem>
+    );
+  }
   if (person.teamCard === true) {
     return <TeamMarks person={person}>{children}</TeamMarks>;
   }

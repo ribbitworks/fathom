@@ -216,6 +216,73 @@ export const takesEffect = (
   shown: string,
 ): string | undefined => dayUnlessShown(draftedDay(draft), shown);
 
+// Someone leading a team as a Draft view shows it: what the team's draft does to their lead of it,
+// whatever the view, which decides how it shows, and from when a change of lead takes effect, where
+// that isn't the day shown.
+export interface TeamLead {
+  id: string;
+  part: DraftedPart | undefined;
+  from: string | undefined;
+}
+
+export interface TeamAsShown {
+  // As the Draft view shows it, keeping its draft.
+  team: FeatureTeam;
+  // The draft marking it, unless the view takes it back.
+  draft: FeatureTeamDraft | undefined;
+  // Whether the draft adds or removes the team itself.
+  part: DraftedPart | undefined;
+  renamed: boolean;
+  lead: TeamLead | undefined;
+  // Beside live, the live lead a draft takes off the team's lead.
+  replaced: TeamLead | undefined;
+}
+
+// What a draft adding or removing a team does to it, and so to its lead.
+const teamParts: Record<FeatureTeamDraft["action"], DraftedPart | undefined> = {
+  created: "added",
+  deleted: "removed",
+  changed: undefined,
+};
+
+// A team as a Draft view shows it on a day; none where it isn't there. Allocations make its
+// members, so a draft changes only its name and lead.
+export function teamAsShown(
+  team: FeatureTeam,
+  show: Show,
+  day: string,
+): TeamAsShown | undefined {
+  const shown = teamIn(team, show);
+  if (shown === undefined) return undefined;
+  const draft = takenBackIn(team.draft, show) ? undefined : team.draft;
+  const live = liveTeam(team);
+  const changesLead =
+    draft?.action === "changed" && draft.changed.includes("leadId");
+  const from = changesLead ? takesEffect(draft, day) : undefined;
+  const part = draft === undefined ? undefined : teamParts[draft.action];
+  const partOf = (id: string): DraftedPart | undefined => {
+    if (part !== undefined || !changesLead) return part;
+    return id === team.leadId ? "added" : "removed";
+  };
+  const leadOf = (id: string | null): TeamLead | undefined => {
+    if (id === null) return undefined;
+    const part = partOf(id);
+    return { id, part, from: part === undefined ? undefined : from };
+  };
+  const liveLead = live?.leadId ?? null;
+  return {
+    team: shown,
+    draft,
+    part,
+    renamed: draft?.action === "changed" && draft.changed.includes("name"),
+    lead: leadOf(shown.leadId),
+    replaced:
+      besideLive(show) && changesLead && liveLead !== shown.leadId
+        ? leadOf(liveLead)
+        : undefined,
+  };
+}
+
 export interface LedTeam {
   team: FeatureTeam;
   // What the team's draft does to their lead of it, or that it renames the team, and from when a
@@ -232,35 +299,16 @@ export function teamsLedBy(
   shownDay: string,
 ): LedTeam[] {
   return teams.flatMap((team): LedTeam[] => {
-    const { draft } = team;
-    const live = liveTeam(team);
-    const leadsLive = live?.leadId === personId;
-    const leadsDrafted = team.leadId === personId;
-    const shown = teamIn(team, show);
-    if (
-      shown === undefined ||
-      (shown.leadId !== personId && !(besideLive(show) && leadsLive))
-    ) {
-      return [];
-    }
-    const part =
-      draft === undefined || takenBackIn(draft, show)
-        ? undefined
-        : !leadsLive
-          ? "added"
-          : !leadsDrafted || draft.action === "deleted"
-            ? "removed"
-            : draft.changed.includes("name")
-              ? "changed"
-              : undefined;
+    const shown = teamAsShown(team, show, shownDay);
+    const led = [shown?.lead, shown?.replaced].find(
+      (lead) => lead?.id === personId,
+    );
+    if (shown === undefined || led === undefined) return [];
     return [
       {
-        team: shown,
-        part,
-        from:
-          draft?.action === "changed" && leadsLive !== leadsDrafted
-            ? takesEffect(draft, shownDay)
-            : undefined,
+        team: shown.team,
+        part: led.part ?? (shown.renamed ? "changed" : undefined),
+        from: led.from,
       },
     ];
   });
@@ -285,18 +333,29 @@ export const teamCardPeople = ({
 
 // The chart's people as feature teams: each team's lead, or a card naming it while it has none,
 // with its members under it, from the people the org chart draws. A team's colour reaches its lead's
-// card, which names it as a manager's team is named. Allocations make its members, so a draft changes
-// only its name and lead.
+// card, which names it as a manager's team is named.
 export function featureTeamPeople(
   teams: readonly FeatureTeam[],
   everyone: readonly OrgChartPerson[],
   show: Show,
+  day: string,
 ): ChartPerson[] {
   const byId = new Map(everyone.map((person) => [person.id, person]));
   return teams.flatMap((team): ChartPerson[] => {
-    const shown = show === "live" ? liveTeam(team) : team;
-    if (shown === undefined) return [];
+    const asShown = teamAsShown(team, show, day);
+    if (asShown === undefined) return [];
+    const { team: shown, draft } = asShown;
     const live = liveTeam(team);
+    // A lead's card, or the team's own while it has none, marked with what the draft does to it,
+    // and from when, on a line of its own, as a move from another day is. Live only leaves the
+    // card unmarked: Live's dot on a person's name would read as their own removal waiting.
+    const ledBy = (lead: TeamLead | undefined): Partial<ChartPerson> =>
+      show === "live" || draft === undefined || lead?.part === undefined
+        ? {}
+        : {
+            teamPart: { draft, part: lead.part },
+            ...(lead.from === undefined ? {} : { movedFrom: lead.from }),
+          };
     const liveName = live?.name ?? null;
     const hires = new Map(Object.entries(team.hires ?? {}));
     // A planned hire's card says who fills it, as its team's details do, where the team names them.
@@ -332,6 +391,7 @@ export function featureTeamPeople(
             featureTeamId: team.id,
             teamKeyNumber: team.keyNumber,
             teamCard: true,
+            ...ledBy({ id: rootId, part: asShown.part, from: undefined }),
           }
         : {
             ...lead,
@@ -344,13 +404,11 @@ export function featureTeamPeople(
             featureTeam: shown.name,
             featureTeamId: team.id,
             teamKeyNumber: team.keyNumber,
+            ...ledBy(asShown.lead),
           };
     // A draft renaming the team, in any Draft view, which decides how it shows, with the live name
     // drawn under it beside live, all marked on its root card's team name.
-    const renaming =
-      team.draft?.action === "changed" && team.draft.changed.includes("name")
-        ? team.draft
-        : undefined;
+    const renaming = asShown.renamed ? draft : undefined;
     const teamMarks: Partial<ChartPerson> = {
       ...(renaming === undefined
         ? {}
@@ -382,6 +440,29 @@ export function featureTeamPeople(
         },
       ];
     });
-    return [root, ...members];
+    // The live lead a draft replaces is drawn under the team only while off it, since a member's card
+    // is there already.
+    const replaced = asShown.replaced;
+    const replacedPerson =
+      replaced === undefined || shown.members.includes(replaced.id)
+        ? undefined
+        : byId.get(replaced.id);
+    const leaving: ChartPerson[] =
+      replaced === undefined || replacedPerson === undefined
+        ? []
+        : [
+            {
+              ...onTeam(replacedPerson),
+              id: memberCardId(team.id, replaced.id),
+              ownId: replaced.id,
+              teamName: null,
+              teamColour: null,
+              managerId: rootId,
+              featureTeam: shown.name,
+              featureTeamId: team.id,
+              ...ledBy(replaced),
+            },
+          ];
+    return [root, ...leaving, ...members];
   });
 }

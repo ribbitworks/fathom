@@ -137,7 +137,8 @@ You're done when the chart shows the day you chose.
 - **A red Left box** after a name means the person has left. Only roles that see Personal details see it.
 - **People who have left** are off the chart, as they are on People. For roles that see Personal details, a manager who has left stays while people still report to them. To see the others, select **Views**, then **Show departed**, at the bottom of the menu. Each shows under the manager they last reported to. Only roles that see Personal details have it.
 - **A light green card**, with grey words and a dashed edge, shows where someone is now, when a draft moves them to another manager.
-- **from** and a day, after the lead in a team's panel, says when a drafted change of lead takes effect, if that's not the date shown.
+- **from** and a day, after the lead in a team's panel, or under the name on the lead's card, says when a drafted change of lead takes effect, if that's not the date shown.
+- **A drafted change of lead** in **Feature teams** marks the new lead's card as added. In **Drafts & Live**, the lead it replaces hangs under it, struck through, unless still on the team.
 
 ## Where Changes Go
 

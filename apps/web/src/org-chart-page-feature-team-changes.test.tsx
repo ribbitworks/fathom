@@ -91,6 +91,57 @@ describe("feature teams on the org chart", () => {
     ).toBeNull();
   });
 
+  describe("the Feature teams menu", () => {
+    const renamed = (state: "waiting" | "rejected") => [
+      featureTeam({
+        id: lighthouse,
+        leadId: "p2",
+        colour: "teal",
+        members: ["p2", "p4"],
+        name: "Fictional Drafted",
+        draft: {
+          action: "changed",
+          changed: ["name"],
+          live: { name: "Fictional Lighthouse" },
+          state,
+          madeBy: "Fictional Editor",
+          madeAt: "2026-10-30T15:00:00.000Z",
+        },
+      }),
+      featureTeam({ id: quay, name: "Fictional Quay" }),
+    ];
+    const openMenu = async (path: string, shown: readonly object[]) => {
+      await openFeatureTeams({ path, shown });
+      await userEvent.click(
+        await screen.findByRole("button", { name: "Feature teams" }),
+      );
+      await screen.findByRole("menuitem", { name: "Fictional Quay" });
+    };
+
+    it("marks a team with its draft's dot, then its colour's square, then its name", async () => {
+      await openMenu("/org-chart?teams=feature", renamed("waiting"));
+      const item = screen.getByRole("menuitem", {
+        name: /^Fictional Drafted/,
+      });
+      expect(
+        [...item.querySelectorAll("[class*='dotPlace'], [data-colour]")].map(
+          (mark) => (mark.hasAttribute("data-colour") ? "square" : "dot"),
+        ),
+      ).toEqual(["dot", "square"]);
+    });
+
+    it("names a team by its live name, unmarked, with the drafts applied once its renaming is rejected", async () => {
+      await openMenu(
+        "/org-chart?teams=feature&show=drafts",
+        renamed("rejected"),
+      );
+      const item = screen.getByRole("menuitem", {
+        name: "Fictional Lighthouse",
+      });
+      expect(item.querySelector("[class*='dotPlace']")).toBeNull();
+    });
+  });
+
   it("leaves focus where the person went while a team added is saved", async () => {
     // Given a team being added, its save not yet answered
     let shown = teams;

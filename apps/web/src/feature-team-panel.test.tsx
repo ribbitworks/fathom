@@ -346,6 +346,25 @@ describe("a feature team's draft in its panel", () => {
     );
   });
 
+  it("gives the live name and lead, unmarked, with the drafts applied once rejected", () => {
+    openPanel({
+      shown: team({
+        ...drafted,
+        draft: { ...drafted.draft, state: "rejected" },
+      } as FeatureTeam),
+      show: "drafts",
+    });
+    expect([
+      headingRow().textContent,
+      rowText("Name"),
+      rowText("Feature lead"),
+    ]).toEqual([
+      "Fictional Lighthouse",
+      "Fictional Lighthouse",
+      "Avery Fictional",
+    ]);
+  });
+
   it("says when the change of lead takes effect where it is not the day shown", () => {
     openPanel({
       shown: team({
