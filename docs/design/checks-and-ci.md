@@ -201,10 +201,10 @@ This chart is part of [The Local Check](#the-local-check), which also draws the 
   - `pnpm check`, `pnpm check:push`, and `pnpm test:changed` when it runs tests, each take a turn before running their jobs, once their arguments and the connection are checked.
   - `pnpm test:ui` takes one once the development server answers, since the browser, the server and the database it loads slow a check beside it.
   - `pnpm test` takes one for its package tests only, after the script tests.
-  - A package's own test script, such as `pnpm --filter @fathom/server test`, takes one when it runs the whole package. A run naming test files, such as `pnpm --filter @fathom/server test src/config.test.ts`, takes no turn and uses at most 2 workers, so a quick check of a few files never waits. Within a check's turn it runs as the check asks.
+  - A package's own test script, such as `pnpm --filter @fathom/server test`, takes one when it runs the whole package, or a folder or part of a name that may match much of it. A run naming test files, such as `pnpm --filter @fathom/server test src/config.test.ts --coverage.enabled=false`, takes no turn and uses at most 2 workers, so a quick check of a few files never waits. Within a check's turn it runs as the check asks, and outside one it stops past a check's time limit too.
 - **Waiting:** copies take their turns in the order they asked. A copy that has to wait says so straight away, naming the processes and folders that hold the turns, and how many copies asked first.
 - **A check started by a check,** such as `pnpm test:changed` within `pnpm check:push`, uses the turn its check holds.
-- **Cores:** each turn sizes its workers for half the cores, leaving two free for the development servers, so the two turns at once never ask for more than the computer has. A copy alone runs more slowly than on every core, but three or four copies building at once wait less than they would for one turn at a time.
+- **Cores:** each turn sizes its workers for half the cores, leaving two free for the development servers, so the two turns at once never ask for more than the computer has. A copy alone runs more slowly than on every core, but copies wait for a turn no longer than before, which matters with three or four building at once.
 - **Workers:** each package's tests use a share of the turn's cores. Four packages have long-running tests: the web app, the server, the database and the seed data. The turn's cores are shared among those of the four a run tests with their database tests, by how much work each has, so on 18 cores the web app's tests alone get 8 workers, and when all four run the server gets 4, the web app 2, and the seed data and the database 1 each. A package that starts test databases gets at most 12, the most measured. `VITEST_MAX_WORKERS` sets the number instead.
 - **Side by side:** `pnpm test:changed` runs the script tests and the type check beside the package tests, and leaves them two more cores, so the web app's tests alone get 7 workers there.
 - **Measured:**
@@ -327,7 +327,7 @@ flowchart TD
     AllPassed -- Yes --> Passed["Passes; the turn's slot is freed either way"]
 ```
 
-- **Package tests:** each package runs `vitest run --coverage`, which fails below the thresholds [Coverage Enforcement](../standards/testing.md#coverage-enforcement) sets; how many workers and test databases they use is in [Sharing the Machine](#sharing-the-machine).
+- **Package tests:** each package runs `vitest run --coverage` through `scripts/package-test.mjs`, which fails below the thresholds [Coverage Enforcement](../standards/testing.md#coverage-enforcement) sets; how many workers and test databases they use is in [Sharing the Machine](#sharing-the-machine).
 - **Renovate settings:** passes at once unless `renovate.json` changed, as [Checks and Tests](development-setup.md#checks-and-tests) sets out.
 - **A container runtime:** Package tests, Security report, Licences and Renovate settings each fail, naming it, when no container runtime is running.
 - **Licences:** checks that every file states its copyright and licence, with the REUSE tool. The script tests check each header's layout.

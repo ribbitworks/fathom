@@ -1,30 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Runs one package's tests with Vitest, as its test script. A run of the whole package waits for a
-// check's turn on this computer and takes the package's share of the cores; a run naming test files
-// goes ahead at once on a few workers. Within a check's turn it runs as it is asked.
-// Usage, from a package's folder: node ../../scripts/package-test.mjs <vitest arguments>
+// Runs one package's tests with Vitest, as its test script: the whole package in a check's turn on
+// this computer, test files named on a few workers at once, and as asked within a check's turn.
 
+import { realpathSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkRuns, holdsCheckTurn, inCheckTurn } from "./check-turn.mjs";
 import { workersFor } from "./package-tests.mjs";
-import { runCommand } from "./run-command.mjs";
+import { jobLimitSeconds, runCommand } from "./run-command.mjs";
 
-const repositoryRoot = fileURLToPath(new URL("..", import.meta.url));
+const repositoryRoot = realpathSync(
+  fileURLToPath(new URL("..", import.meta.url)),
+);
 
 // Enough for a few test files, which most such runs name, without slowing the runs in a turn.
 export const namedFileWorkers = 2;
 
-// Whether the arguments name test files, by a path or a test file's extension, rather than run the
-// whole package.
+// Whether the arguments name test files by their file names. A folder or a part of a name can match
+// much of the package, so it runs as the whole package does.
 export const namesFiles = (args) =>
-  args.some(
-    (arg) =>
-      !arg.startsWith("-") &&
-      (arg.includes("/") || /\.test\.[cm]?[jt]sx?$/.test(arg)),
-  );
+  args.some((arg) => !arg.startsWith("-") && /\.test\.[cm]?[jt]sx?$/.test(arg));
 
 // How the run goes: in a turn or not, and with how many workers, unless the environment says.
 export function planOf(
@@ -34,23 +31,27 @@ export function planOf(
   cores = availableParallelism(),
 ) {
   if (holdsCheckTurn(environment)) return { turn: false };
-  const workers = namesFiles(args)
-    ? namedFileWorkers
-    : workersFor(folder, cores, [folder]);
+  const turn = !namesFiles(args);
+  const workers = turn ? workersFor(folder, cores, [folder]) : namedFileWorkers;
   return {
-    turn: !namesFiles(args),
+    turn,
     workers: environment.VITEST_MAX_WORKERS || String(workers),
   };
 }
 
+const runVitest = (args, environment) =>
+  runCommand("vitest", args, environment, {
+    limitSeconds: jobLimitSeconds(environment),
+  });
+
 export async function runPackageTest(
   args,
   {
-    folder = relative(repositoryRoot, process.cwd()),
+    folder = relative(repositoryRoot, realpathSync(process.cwd())),
     environment = process.env,
     cores = availableParallelism(),
     slots = checkRuns,
-    run = (given) => runCommand("vitest", args, given),
+    run = runVitest,
   } = {},
 ) {
   const { turn, workers } = planOf(args, folder, environment, cores);
@@ -58,7 +59,10 @@ export async function runPackageTest(
     workers === undefined
       ? environment
       : { ...environment, VITEST_MAX_WORKERS: workers };
-  return turn ? inCheckTurn(run, { slots, environment: given }) : run(given);
+  const running = (marked) => run(args, marked);
+  return turn
+    ? inCheckTurn(running, { slots, environment: given })
+    : running(given);
 }
 
 if (
