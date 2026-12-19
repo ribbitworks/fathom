@@ -351,17 +351,20 @@ describe("a list's class", () => {
     expect(response.statusCode).toBe(409);
   });
 
-  it("stays General when a built-in column on Features draws on it", async () => {
-    const [risks] = await test.connection
-      .select({ id: lists.id })
-      .from(lists)
-      .where(eq(lists.builtIn, "feature-risks"));
-    const response = await move(
-      `/api/lists/${String(risks?.id)}/class`,
-      "personal",
-    );
-    expect(response.statusCode).toBe(409);
-  });
+  it.each(["feature-risks", "feature-statuses", "proposal-statuses"] as const)(
+    "stays General when a built-in column of the plan draws on it, as on %s",
+    async (builtIn) => {
+      const [list] = await test.connection
+        .select({ id: lists.id })
+        .from(lists)
+        .where(eq(lists.builtIn, builtIn));
+      const response = await move(
+        `/api/lists/${String(list?.id)}/class`,
+        "confidential",
+      );
+      expect(response.statusCode).toBe(409);
+    },
+  );
 
   it("is not found for a list that does not exist", async () => {
     const response = await move(

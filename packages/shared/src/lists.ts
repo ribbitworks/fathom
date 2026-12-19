@@ -145,6 +145,13 @@ export const featureBuiltInLists = [
   "feature-risks",
 ] as const satisfies readonly BuiltInList[];
 
+// The built-in lists the plan's own columns draw on, which stay General as the plan's columns are.
+export const planBuiltInLists = [
+  ...featureBuiltInLists,
+  "feature-statuses",
+  "proposal-statuses",
+] as const satisfies readonly BuiltInList[];
+
 // The meanings each built-in list's choices are tied to, in the order its choices start in; a list
 // with none is not a list with meanings.
 export const listMeanings: Readonly<Record<BuiltInList, readonly Meaning[]>> = {

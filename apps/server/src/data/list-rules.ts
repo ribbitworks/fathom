@@ -20,7 +20,7 @@ import {
   columnTablePolicies,
   columnTables,
   planListGeneral,
-  featureBuiltInLists,
+  planBuiltInLists,
   builtInListUses,
   builtInListSchema,
   type Kept,
@@ -520,7 +520,7 @@ export async function generalOnlyListIds(
   const builtIn = await reader
     .select({ listId: lists.id })
     .from(lists)
-    .where(inArray(lists.builtIn, [...featureBuiltInLists]));
+    .where(inArray(lists.builtIn, [...planBuiltInLists]));
   const live = new Map(
     (
       await reader
