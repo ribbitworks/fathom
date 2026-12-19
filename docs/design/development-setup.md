@@ -102,6 +102,7 @@ Fathom then opens at `https://localhost:8443` in a Windows browser, since WSL2 p
   - The front end's development server passes API requests to the server, so the browser sees one HTTPS address.
   - That development server doesn't send the server's security headers, so a test checks that the built front end needs no inline scripts, which those headers block.
   - Every browser tab and UI test reaches the server from one address through Vite, so the server allows more requests and wrong passwords a minute than in production, as the [Security Plan](../security/security-plan.md#denial-of-service) sets out.
+  - The development server prepares the packages pages load in `apps/web/node_modules/.vite/`. The front end's tests keep theirs in `apps/web/node_modules/.vite-tests/` instead, so they can run beside `pnpm dev` without taking its packages away.
 - **Production-like mode,** with `pnpm stack:up`:
   - The containers in the [Architecture](architecture.md) run with Docker Compose, over HTTPS, with the same network isolation as production.
   - It runs at `https://localhost:9443`, or the port for the copy's clone number, so development mode can run beside it.

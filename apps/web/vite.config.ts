@@ -70,13 +70,20 @@ if (environment.VITEST !== undefined) environment.LC_ALL = "en_US.UTF-8";
 
 export default defineConfig({
   plugins: [react()],
-  // Loaded only on demand, so bundled at start: found later, Vite reloads every page mid-load.
+  // Under Vitest, a Vite server a test starts has other settings than 'pnpm dev', so sharing the
+  // folder would replace, then remove, the packages 'pnpm dev' prepared.
+  cacheDir:
+    environment.VITEST === undefined
+      ? "node_modules/.vite"
+      : "node_modules/.vite-tests",
+  // Loaded only on demand, so bundled at start: found later, Vite reloads every page mid-load. The
+  // password checker's packages are the shared package's, so they are found through it.
   optimizeDeps: {
     include: [
       "pdfjs-dist",
-      "@zxcvbn-ts/core",
-      "@zxcvbn-ts/language-common",
-      "@zxcvbn-ts/language-en",
+      "@fathom/shared > @zxcvbn-ts/core",
+      "@fathom/shared > @zxcvbn-ts/language-common",
+      "@fathom/shared > @zxcvbn-ts/language-en",
     ],
   },
   define: {
