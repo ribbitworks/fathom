@@ -8,7 +8,7 @@ import {
   sameName,
 } from "@fathom/shared";
 import { Modal, Stack } from "@mantine/core";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { isConflict } from "./api.ts";
 import { CountedInput } from "./counted-input.tsx";
@@ -17,8 +17,8 @@ import { focusRefusedSoon } from "./focus.ts";
 import {
   pageNameProblem,
   privatePageQuery,
-  privatePagesQuery,
   renamePrivatePage,
+  usePrivatePages,
 } from "./private-pages.ts";
 
 type Page = Pick<ListedPrivatePage, "id" | "name">;
@@ -35,7 +35,7 @@ function RenameForm({
   onBusy: (busy: boolean) => void;
 }) {
   const queryClient = useQueryClient();
-  const pages = useQuery(privatePagesQuery).data ?? [];
+  const pages = usePrivatePages().data ?? [];
   const [name, setName] = useState(page.name);
   const [tried, setTried] = useState(false);
   const [sent, setSent] = useState("");

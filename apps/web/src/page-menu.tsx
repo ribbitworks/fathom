@@ -5,12 +5,11 @@
 
 import type { PrivatePage } from "@fathom/shared";
 import { Menu } from "@mantine/core";
-import { useQuery } from "@tanstack/react-query";
 import { focusSoon } from "./focus.ts";
 import { useMineChanges } from "./mine-changes.tsx";
 import { MoveItems } from "./move-items.tsx";
 import { PanelMoreMenu } from "./panel-menu.tsx";
-import { privatePagesQuery } from "./private-pages.ts";
+import { usePrivatePages } from "./private-pages.ts";
 import { CopyItems } from "./record-key.tsx";
 import { actionsFor } from "./row-controls.tsx";
 import { removingColour } from "./theme.ts";
@@ -23,7 +22,7 @@ export function PageMenu({
   page: Pick<PrivatePage, "id" | "name" | "key">;
 }) {
   const changes = useMineChanges();
-  const listed = useQuery(privatePagesQuery).data ?? [];
+  const listed = usePrivatePages().data ?? [];
   const place = listed.findIndex(({ id }) => id === page.id);
   // The menu's item is gone once a dialog opens over it, so focus goes back to the ⋯.
   const back = () => {
