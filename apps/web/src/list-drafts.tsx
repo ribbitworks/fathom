@@ -15,7 +15,12 @@ import {
   SubmitItem,
   UnpublishedNote,
 } from "./draft-details.tsx";
-import { decidable, type DraftSelection, noDrafts } from "./drafts.ts";
+import {
+  decidable,
+  type DraftSelection,
+  editedDraft,
+  noDrafts,
+} from "./drafts.ts";
 import { canPublish, draftOffer, offersDraft } from "./menu-offer.ts";
 import { makerNames } from "./names.ts";
 import type { GridDraft } from "./record-table.ts";
@@ -80,8 +85,8 @@ export function draftRowClass(
   ].join(" ");
 }
 
-// A list or choice as a change makes it before the server has saved it: its draft waits for
-// approval, and changes the fields given, beside those it changed already, or removes it.
+// A list or choice as a change makes it before the server has saved it: its draft holds the user's
+// private change, and changes the fields given, beside those it changed already, or removes it.
 export function drafting<Record extends Choice | List>(
   record: Record,
   changed: readonly string[],
@@ -97,9 +102,11 @@ export function drafting<Record extends Choice | List>(
           ? [...new Set([...(draft?.changed ?? []), ...changed])]
           : [],
       live: draft?.live ?? {},
-      state: "waiting",
+      ...editedDraft(draft),
       madeBy: draft?.madeBy ?? null,
       madeAt: draft?.madeAt ?? null,
+      // Until the server has it, it can't be submitted.
+      saving: true,
     },
   };
 }
@@ -198,7 +205,10 @@ export function listMark(
       ? waiting.length === 1 && waiting[0] === list.orderDraft
       : drafts.length === 1 && drafts[0] === list.orderDraft;
   return orderAlone && list.orderDraft !== undefined
-    ? { state: list.orderDraft.state }
+    ? {
+        state: list.orderDraft.state,
+        ...(list.orderDraft.unpublished === true ? { unpublished: true } : {}),
+      }
     : partsMark(found, show);
 }
 

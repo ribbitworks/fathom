@@ -621,6 +621,8 @@ export const pendingDraft = <Live>(
   state: "waiting" as const,
   madeBy: null,
   madeAt: new Date().toISOString(),
+  // A change is the user's own until submitted.
+  unpublished: true as const,
   // Until the server has it, it has no maker to name and can't be published.
   saving: true as const,
 });

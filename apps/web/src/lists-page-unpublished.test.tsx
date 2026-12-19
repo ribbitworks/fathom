@@ -7,7 +7,16 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderApp, serverAnswers } from "./test-support.tsx";
-import { approver, locations, noPeople, panel } from "./test-lists-page.tsx";
+import {
+  approver,
+  choice,
+  focusRow,
+  locations,
+  noPeople,
+  openPanel,
+  panel,
+  row,
+} from "./test-lists-page.tsx";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -112,5 +121,84 @@ describe("unpublished changes on the Lists page", () => {
       1,
     );
     expect(heading?.querySelectorAll('[class*="privateMark"]')).toHaveLength(1);
+  });
+});
+
+describe("a private change saving on the Lists page", () => {
+  // Locations with Harbour, a choice the user added privately and hasn't submitted.
+  const withPrivateAdded = () =>
+    Response.json({
+      lists: [
+        {
+          ...locations,
+          choices: [
+            choice("c1", "Harbour", {
+              draft: {
+                action: "created",
+                changed: ["label"],
+                live: {},
+                state: "waiting",
+                madeBy: "Fictional Editor",
+                madeAt: "2026-11-01T10:00:00.000Z",
+                unpublished: true,
+              },
+            }),
+            ...locations.choices.slice(1),
+          ],
+        },
+      ],
+    });
+
+  const hanging = () => new Promise<Response>(() => undefined);
+  const marksIn = (element: HTMLElement, tone: string) =>
+    element.querySelectorAll(`[class*="${tone}"]`);
+
+  it("keeps a private choice's hollow violet dot, offering no Submit, while a change to it saves", async () => {
+    // Given Harbour, added privately, renamed while the save hangs
+    await openPanel({
+      "GET /api/lists": withPrivateAdded,
+      "PUT /api/lists/l1/choices/c1": hanging,
+    });
+    focusRow("c1");
+    await userEvent.keyboard("{Enter}");
+    const name = await screen.findByLabelText<HTMLInputElement>("name");
+    await waitFor(() => {
+      expect(document.activeElement).toBe(name);
+    });
+    await userEvent.type(name, "side{Enter}");
+    await waitFor(() => {
+      expect(row("c1").textContent).toContain("Harbourside");
+    });
+
+    // Then its dot stays the hollow violet one, and its menu can't submit it yet
+    expect(marksIn(row("c1"), "privateMark")).toHaveLength(1);
+    expect(marksIn(row("c1"), "draftMark")).toHaveLength(0);
+    await userEvent.click(
+      screen.getByRole("button", { name: "Actions for Harbourside" }),
+    );
+    const menu = await screen.findByRole("menu");
+    expect(
+      within(menu).queryByRole("menuitem", { name: "Submit for approval…" }),
+    ).toBeNull();
+  });
+
+  it("marks a live list reordered with the hollow violet dot", async () => {
+    // Given Kestrel Bay, live, moved down while the save hangs
+    await openPanel({ "PUT /api/lists/l1/choices/c1/position": hanging });
+    focusRow("c1");
+    await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+
+    // Then the list's choices are marked as the user's own, never as waiting
+    const choices = () => {
+      const cell = screen
+        .getAllByRole("gridcell")
+        .find(({ textContent }) => textContent.includes("Northmere, "));
+      if (cell === undefined) throw new Error("No cell lists the choices");
+      return cell;
+    };
+    await waitFor(() => {
+      expect(marksIn(choices(), "privateMark")).toHaveLength(1);
+    });
+    expect(marksIn(choices(), "draftMark")).toHaveLength(0);
   });
 });
