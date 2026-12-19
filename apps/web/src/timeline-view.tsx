@@ -585,13 +585,14 @@ function Tracks({
             className={timelineClasses.timelineRows}
             aria-label={name}
           >
-            {rows.map(({ id, name, label, lanes }) => (
+            {rows.map(({ id, name, label, lanes, onContextMenu }) => (
               <NearRow
                 key={id}
                 name={name}
                 label={label}
                 lanes={() => lanes(px, frame.from, frame.days)}
                 trackStyle={width}
+                onContextMenu={onContextMenu}
               />
             ))}
           </ul>

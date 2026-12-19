@@ -60,7 +60,7 @@ You're done when the timeline shows the rows and dates you want.
 
 ### Take a Row Off the Timeline
 
-1. Open the row's menu on the timeline: select **⋯** after its name, or right-click its name.
+1. Open the row's menu on the timeline: right-click anywhere on the row. On a touch screen, select **⋯** after its name.
 1. Select **Remove from timeline**.
 
 To put it back where it was, press **Cmd+Z** on a Mac, or **Ctrl+Z** elsewhere. To take every row off, select **Views**, then **Clear view**, which clears the rest of the view too.

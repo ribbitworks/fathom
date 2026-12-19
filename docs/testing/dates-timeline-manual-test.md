@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-16"
+last_updated: "2026-12-19"
 ---
 
 # Manual Test: A Table's Timeline
@@ -34,7 +34,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Restore t
 
 - **Switch:** **Table** and **Timeline**, just after the page's heading, on the same line, or after the tabs on **Projects**.
 - **Timeline:** what the page shows in place of the table once **Timeline** is chosen: a section with the zoom buttons at its top right, the strip, and a row for each record put on it, named on the left.
-- **Bar's menu:** the menu of a row on the timeline, from the **⋯** after its name, shown while the name is pointed at or has focus.
+- **Bar's menu:** the menu of a row on the timeline, from a right-click anywhere on the row.
 
 ## Test Cases
 
@@ -92,7 +92,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** Run after TL-02. **People** open, on **Timeline**.
 
-- [ ] `19A6` Select the **⋯** after the name 'Anahi Bins' on the timeline.
+- [ ] `4E5E` Right-click the row of 'Anahi Bins' on the timeline, over its line, to the right of the name.
   - **Expected:** It offers **Show details** and **Copy link**, then, after a line, **Remove from timeline**.
   - **Notes:**
 

@@ -14,7 +14,7 @@ import {
   weekdays,
   weeksWithin,
 } from "@fathom/shared";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { characterWidth, textWidth, type Weight } from "./text-width.ts";
 import {
   lastCycleEnd,
@@ -454,4 +454,6 @@ export interface TimelineRow {
   label: ReactNode;
   // Given the pixels of its days, the timeline's first day and how many days it covers.
   lanes: (px: Px, from: string, days: number) => ReactNode;
+  // A right-click anywhere on the row, for a row with a menu.
+  onContextMenu?: ((event: MouseEvent) => void) | undefined;
 }

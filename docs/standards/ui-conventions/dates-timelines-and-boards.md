@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-16"
+last_updated: "2026-12-19"
 ---
 
 # Dates, Timelines and Boards
@@ -86,7 +86,7 @@ Every view with time across it (the Releases timeline, the Plan and the project 
   - **Adding a row:** Add to timeline in a row's ⋯ and right-click menu adds it at once, offered only while it isn't on. It follows Show details, Copy link and the table's own items, set apart, before deciding and removing.
   - **Saying so:** a notification says "Added Kwame Mensah-Boateng to the timeline." with Undo, since the table doesn't change.
   - **Adding all:** Add all, under the empty timeline's line (Add all 9 people) and in the Views menu as Add all, adds every row the view shows, search and filters applied. It adds up to 200 and says so when the limit cuts it short.
-  - **Taking a row off:** Remove from timeline in the row's menu (⋯, right-click, Shift+F10) acts at once with no notification, since the row leaves before the reader's eyes.
+  - **Taking a row off:** Remove from timeline in the row's menu (right-click, Shift+F10, or ⋯ on a touch screen) acts at once with no notification, since the row leaves before the reader's eyes.
     - Cmd+Z or Ctrl+Z puts it back in its place and colour while that is the page's latest change and the view is otherwise unchanged.
   - **A row's marks:** Each value of the columns the view shows is a mark: a diamond for a day, a month or a release, and a band for a cycle. A row with none is an empty lane, last.
     - **A month:** Its diamond is on its last day, as Needed by March means by the end of March, and its tip names the month, such as Needed by, Mar 2027. Needed by is a diamond here; the triangle stays the Plan's mark for it.
@@ -102,14 +102,14 @@ Every view with time across it (the Releases timeline, the Plan and the project 
   - **A Live lane:** Beside live, a row whose marks a draft moves has its marks as they are live, dimmed, in a Live lane below. A release's draft that moves its day gives each of its features and activities one, though they have no draft dot of their own. Another record's draft a lookup shows gives none.
   - **A row's name, colour and menu:**
     - Its name is the view's first column. Its colour is picked in the order rows were added and kept with the row.
-    - Its menu offers Show details and Copy link, then Remove from timeline, and selecting its name shows its details. A right-click on the name, Shift+F10 and the menu key open the menu.
+    - Its menu offers Show details and Copy link, then Remove from timeline, and selecting its name shows its details. A right-click anywhere on the row opens the menu beside the pointer, and Shift+F10 and the menu key on the name open it under the name. On a touch screen, where there is no right-click, a ⋯ after the name opens it; elsewhere the row has none, as a table's cells have no ⋯ beside the name.
     - The timeline is read only, with drafts marked as on other timelines, and opens on All.
     - Names and diamonds stay inside the timeline: a mark at either end has its diamond and name moved in, never cut.
   - **People:** the timeline shows people as they are today; the date row and the day it chose are for the table alone.
   - **Empty:** a box of the empty table's words, No people on the timeline yet, with the Add all link under it, or No matching people while the search or filters leave out every row on it.
   - **Which rows show:** The search and filters narrow it, as they narrow a board; a row they leave out stays on it. A row whose record is gone or unseen drops off with nothing said.
     - Which rows are on it is part of the view, as hidden columns are, saved and shared with it.
-  - **Drawn by:** `DatesTimeline` in `apps/web/src/dates-timeline.tsx`, drawn in place of the table by `useGridTimeline` in `apps/web/src/grid-timeline.tsx` through `RecordGrid`'s `timeline`, with the row menu's item from `useTimelineAdding` there.
+  - **Drawn by:** `DatesTimeline` in `apps/web/src/dates-timeline.tsx`, drawn in place of the table by `useGridTimeline` in `apps/web/src/grid-timeline.tsx` through `RecordGrid`'s `timeline`, with the row menu's item from `useTimelineAdding` there, and the timeline's row menu from `useRecordMenu` in `apps/web/src/menu-opening.tsx`.
     - The rules are in `apps/web/src/table-timeline.ts` and `apps/web/src/date-timeline.ts`.
     - A column says where its values fall through `spotsOf` in `apps/web/src/timeline-spots.ts`: from its kind, or its own `spots`, which `apps/web/src/cycle-spots.ts` gives for cycles and releases.
     - The page's switch is `useTimelineSwitch` and `TableModeSwitch` in `apps/web/src/timeline-switch.tsx`, its mode in the address `modeProps` in `apps/web/src/table-view.ts`.

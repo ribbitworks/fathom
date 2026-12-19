@@ -5,14 +5,13 @@
 
 import { type Asking, draftKeysOf } from "@fathom/shared";
 import { Menu } from "@mantine/core";
-import { Fragment, type MouseEvent, type ReactNode } from "react";
 import {
-  MenuAtPoint,
-  clickedPoint,
-  closesOnBlankClick,
-  noPoint,
-  ReasonedItem,
-} from "./app-menu.tsx";
+  Fragment,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
+import { closesOnBlankClick, ReasonedItem } from "./app-menu.tsx";
 import {
   approveTurnedOff,
   draftLines,
@@ -36,6 +35,7 @@ import {
   recordMenuOffer,
 } from "./menu-offer.ts";
 import type { Column, DraftOf, GridRecord } from "./record-table.ts";
+import { RecordMenuAtPoint } from "./menu-opening.tsx";
 import { MoreButton, actionsFor } from "./row-controls.tsx";
 import { focusSoon } from "./focus.ts";
 import { besideOnTimeline } from "./timeline-row-name.tsx";
@@ -160,8 +160,7 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     | "rowKind"
     | "menuFor"
     | "setMenuFor"
-    | "pointedAt"
-    | "setPointedAt"
+    | "pointMenu"
     | "records"
     | "rows"
     | "rowKey"
@@ -196,8 +195,7 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     rowKind,
     menuFor,
     setMenuFor,
-    pointedAt,
-    setPointedAt,
+    pointMenu,
     records,
     rows,
     rowKey,
@@ -502,39 +500,39 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     />
   );
 
-  // The menu of the row last right-clicked, beside the pointer, drawn before any right-click.
-  const pointerMenu = () => {
-    const { key, place } = pointedAt ?? { key: "", place: noPoint };
-    const row = rows.find((one) => rowKey(one) === key);
-    return (
-      <MenuAtPoint
-        at={place}
-        opened={menuFor?.key === key && menuFor.place === place}
-        onClose={() => {
-          setMenuFor(undefined);
-        }}
-      >
-        {row !== undefined && rowMenuItems(row)}
-      </MenuAtPoint>
-    );
+  // The menu of the row last opened at a point, drawn before any is, and closed with the row's
+  // menu, as when an edit starts.
+  const pointerMenu = () => (
+    <RecordMenuAtPoint
+      menu={pointMenu}
+      stillOpen={(key) => menuFor?.key === key && menuFor.place !== "end"}
+      onClose={() => {
+        setMenuFor(undefined);
+      }}
+      items={(key) => {
+        const row = rows.find((one) => rowKey(one) === key);
+        return row !== undefined && rowMenuItems(row);
+      }}
+    />
+  );
+
+  const openRowMenu = (event: MouseEvent | KeyboardEvent, row: Row<Rec>) => {
+    if (!hasRowMenu(row)) return;
+    const key = rowKey(row);
+    setMenuFor({ key, place: pointMenu.openFrom(key, event) });
   };
 
-  // A right-click on a row opens its menu beside the pointer, except in a field being typed in,
-  // which keeps the browser's own, and in the row's menus, drawn elsewhere, whose clicks still reach
-  // the row.
+  // A right-click on a row opens its menu, except in a field being typed in, which keeps the
+  // browser's own, and in the row's menus, drawn elsewhere, whose clicks still reach the row.
   const onRowContextMenu = (event: MouseEvent, row: Row<Rec>) => {
     const target = event.target as HTMLElement;
     if (
-      !hasRowMenu(row) ||
       !event.currentTarget.contains(target) ||
       target.closest("input, textarea") !== null
     ) {
       return;
     }
-    event.preventDefault();
-    const opened = { key: rowKey(row), place: clickedPoint(event) };
-    setPointedAt(opened);
-    setMenuFor(opened);
+    openRowMenu(event, row);
   };
   // The key of the user's own private change to a record, whose marks' tips say why it waits.
   const heldKeyOf = (record: Rec): string | undefined =>
@@ -550,6 +548,7 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     rowMenu,
     rowMoreButton,
     pointerMenu,
+    openRowMenu,
     onRowContextMenu,
   };
 }

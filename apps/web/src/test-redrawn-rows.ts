@@ -34,7 +34,7 @@ const stateInputs = {
   openedWith: true,
   problem: true,
   menuFor: true,
-  pointedAt: true,
+  pointMenu: true,
   dragging: true,
   filtering: true,
 } satisfies Record<StateInput, true>;

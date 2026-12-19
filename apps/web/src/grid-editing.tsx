@@ -67,7 +67,7 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
     | "withValue"
     | "emptyNewRow"
     | "submitNewRows"
-    | "hasRowMenu"
+    | "openRowMenu"
     | "withDrafts"
   >,
 ) {
@@ -108,7 +108,7 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
     emptyNewRow,
     submitNewRows,
     withDrafts,
-    hasRowMenu,
+    openRowMenu,
   } = grid;
   // Whether a cell's value may not change, as in a record nobody may change yet, or a column whose
   // values follow from another's or that its kind of row does not have.
@@ -368,7 +368,7 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
     }
     if (opensMenu(event)) {
       event.preventDefault();
-      if (hasRowMenu(row)) setMenuFor({ key: rowKey(row), place: "end" });
+      openRowMenu(event, row);
       return;
     }
     // A record's details open from its name, with focus on their title.

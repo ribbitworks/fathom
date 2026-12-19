@@ -38,11 +38,12 @@ test("opens a milestone's details from its timeline row, as from its table row",
   // Then its details open
   await expect(page.getByRole("region", { name })).toBeVisible();
 
-  // And its row's menu there offers Show details, then Remove from timeline
+  // And its row's menu there, from a right-click on its name, offers Show details, then Remove from
+  // timeline
   await page
     .getByRole("list", { name: "Milestones rows" })
-    .getByRole("button", { name: `Actions for ${name}` })
-    .click();
+    .getByRole("button", { name, exact: true })
+    .click({ button: "right" });
   await expect(
     page.getByRole("menuitem", { name: "Show details" }),
   ).toBeVisible();

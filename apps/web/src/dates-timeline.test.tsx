@@ -390,6 +390,18 @@ describe("a row's menu", () => {
     await userEvent.click(name);
     expect(onShowDetails).toHaveBeenCalledWith("p1");
   });
+
+  it("opens from a right-click anywhere on its row, away from its name", async () => {
+    showDates([avery, { ...avery, id: "p2", name: "Blake Example" }]);
+    const row = screen
+      .getByRole("button", { name: "Blake Example" })
+      .closest("li") as HTMLElement;
+
+    fireEvent.contextMenu(row);
+
+    const menu = await screen.findByRole("menu");
+    expect(within(menu).getByText("Blake Example")).toBeDefined();
+  });
 });
 
 describe("a row's menu from the keyboard", () => {

@@ -10,7 +10,6 @@ import {
 } from "@fathom/shared";
 import { Menu, VisuallyHidden } from "@mantine/core";
 import { type CSSProperties, type ReactNode, useMemo } from "react";
-import { CardMenu } from "./card-menu.tsx";
 import { ColouredName } from "./colour-swatch.tsx";
 import {
   diamondReach,
@@ -25,7 +24,14 @@ import {
   type RowSpot,
 } from "./date-timeline.ts";
 import classes from "./dates-timeline.module.css";
+import { MenuTitle } from "./draft-details.tsx";
 import type { DraftLike } from "./draft-marks.ts";
+import {
+  type RecordMenu,
+  RecordMenuAtPoint,
+  RecordMoreButton,
+  useRecordMenu,
+} from "./menu-opening.tsx";
 import { timelineClasses } from "./page-styles.ts";
 import { CopyLinkItem } from "./record-key.tsx";
 import { releaseColourStyle } from "./releases.ts";
@@ -180,53 +186,81 @@ function MarksLane({
   );
 }
 
-// A row's label: its coloured name, with its draft's marks, which shows its details, then its menu.
+// A row's label: its coloured name, with its draft's marks, which shows its details, then, on a
+// screen that can't be pointed at, the ⋯ that opens its menu.
 function DatesLabel({
   row,
   onShowDetails,
-  onRemove,
+  menu,
 }: {
   row: DatesRow;
   onShowDetails: (id: string) => void;
+  menu: RecordMenu;
+}) {
+  return (
+    <span className={classes.label}>
+      <TimelineRowName
+        record={row.id}
+        name={row.name}
+        draft={row.draft}
+        onOpen={() => {
+          onShowDetails(row.id);
+        }}
+        onKeyDown={(event) => {
+          menu.onMenuKey(row.id, event);
+        }}
+      >
+        <ColouredName colour={row.colour}>{row.name}</ColouredName>
+      </TimelineRowName>
+      <span className={classes.touchMore}>
+        <RecordMoreButton menu={menu} record={row.id} name={row.name} />
+      </span>
+    </span>
+  );
+}
+
+// The menu of the row last opened, at its point.
+function DatesRowMenu({
+  rows,
+  menu,
+  onShowDetails,
+  onRemove,
+}: {
+  rows: readonly DatesRow[];
+  menu: RecordMenu;
+  onShowDetails: (id: string) => void;
   onRemove: (id: string) => void;
 }) {
-  const showDetails = () => {
-    onShowDetails(row.id);
-  };
   return (
-    <CardMenu
-      name={row.name}
-      inline
-      items={
-        <>
-          <Menu.Item onClick={showDetails}>Show details</Menu.Item>
-          <CopyLinkItem record={row.link} />
-          <Menu.Divider />
-          <Menu.Item
-            onClick={() => {
-              onRemove(row.id);
-            }}
-          >
-            Remove from timeline
-          </Menu.Item>
-        </>
-      }
-    >
-      {({ onContextMenu, onMenuKey }) => (
-        <TimelineRowName
-          record={row.id}
-          name={row.name}
-          draft={row.draft}
-          onOpen={showDetails}
-          onContextMenu={onContextMenu}
-          onKeyDown={(event) => {
-            onMenuKey(event);
-          }}
-        >
-          <ColouredName colour={row.colour}>{row.name}</ColouredName>
-        </TimelineRowName>
-      )}
-    </CardMenu>
+    <RecordMenuAtPoint
+      menu={menu}
+      items={(key) => {
+        const row = rows.find(({ id }) => id === key);
+        return (
+          row !== undefined && (
+            <>
+              <MenuTitle>{row.name}</MenuTitle>
+              <Menu.Item
+                onClick={() => {
+                  onShowDetails(row.id);
+                }}
+              >
+                Show details
+              </Menu.Item>
+              <CopyLinkItem record={row.link} />
+              <Menu.Divider />
+              <Menu.Item
+                onClick={() => {
+                  onRemove(row.id);
+                }}
+              >
+                Remove from timeline
+              </Menu.Item>
+            </>
+          )
+        );
+      }}
+    />
   );
 }
 
@@ -250,6 +284,7 @@ export function DatesTimeline({
   onRemove: (id: string) => void;
 }) {
   const besideLive = useBesideLive();
+  const menu = useRecordMenu();
   const drawn = useMemo(() => {
     const marked = rows.map((row) => {
       const marks = rowMarks(row.spots);
@@ -281,12 +316,11 @@ export function DatesTimeline({
         id: row.id,
         name: row.name,
         label: (
-          <DatesLabel
-            row={row}
-            onShowDetails={onShowDetails}
-            onRemove={onRemove}
-          />
+          <DatesLabel row={row} onShowDetails={onShowDetails} menu={menu} />
         ),
+        onContextMenu: (event) => {
+          menu.openFrom(row.id, event);
+        },
         lanes: (px, from, days) => (
           <div className={classes.lanes} style={releaseColourStyle(row.colour)}>
             {lanes.map(({ marks, live }, at) => (
@@ -304,21 +338,29 @@ export function DatesTimeline({
           </div>
         ),
       })),
-    [drawn, onShowDetails, onRemove],
+    [drawn, onShowDetails, menu],
   );
   return (
-    <TimelineView
-      title={title}
-      zoomKey={zoomKey}
-      today={today}
-      layerForm="releases"
-      defaultZoom="all"
-      rows={{ name: `${title} rows`, range, rows: timelineRows }}
-      // Rows with no dates are framed by today's month alone, so their empty lanes still show.
-      spanWhileEmpty={
-        rows.length === 0 ? undefined : { first: today, last: today }
-      }
-      empty={empty}
-    />
+    <>
+      <TimelineView
+        title={title}
+        zoomKey={zoomKey}
+        today={today}
+        layerForm="releases"
+        defaultZoom="all"
+        rows={{ name: `${title} rows`, range, rows: timelineRows }}
+        // Rows with no dates are framed by today's month alone, so their empty lanes still show.
+        spanWhileEmpty={
+          rows.length === 0 ? undefined : { first: today, last: today }
+        }
+        empty={empty}
+      />
+      <DatesRowMenu
+        rows={rows}
+        menu={menu}
+        onShowDetails={onShowDetails}
+        onRemove={onRemove}
+      />
+    </>
   );
 }

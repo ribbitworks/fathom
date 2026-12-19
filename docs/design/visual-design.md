@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/standards/ui-conventions.md"]
-last_updated: "2026-12-17"
+last_updated: "2026-12-19"
 ---
 
 # Fathom: Visual Design
@@ -267,7 +267,7 @@ One component does each job, in `apps/web/src/`. A new screen uses or extends th
 - **Typing a list's choices:** `ChoiceEntryRow` in `choice-entry-row.tsx`, the empty row starting with + where a choice is typed or several pasted, with `useChoiceEntry` in `choice-entry.ts` and the refusals in `choice-rules.ts`, on a list's panel and in a column's dialog for a new list, through `NewListChoices` in `new-list-choices.tsx`.
 - **Adding another kind of record from a record's details:** the same stacked New form, from `useAddFromPanel`'s `addActivity`, wired to Add activity by `addingActivity` in `activity-list.tsx`.
 - **A group of choices in a menu, the chosen one ticked:** `MenuChoices` in `app-menu.tsx`.
-- **A menu beside the pointer:** `MenuAtPoint` in `app-menu.tsx`, for a right-click on a table's row or a card, and a card's menu opened from its keys or its ⋯.
+- **A menu beside the pointer:** `MenuAtPoint` in `app-menu.tsx`, for a right-click on a table's row, a timeline's row or a card, and their menus opened from their keys or a card's ⋯, placed by `menuPoint` in `menu-opening.tsx`, with `useRecordMenu` there holding the menu of a table's rows, a card or a timeline's rows, and `RecordMoreButton` there the ⋯ of a card or, on a touch screen, a timeline's row.
 - **A column in units:** a column's `units` in `record-table.ts`, resolved into the unit and decimal places the view names by `inViewUnits` in `grid-columns.tsx`, with `useChosenUnits` in `record-editing.tsx` for a form or panel's own choice, and an estimate's cell in `EffortCell` in `effort-cell.tsx`.
   - **A column of effort:** `effortColumn` in `effort-column.tsx`, the built-in Effort and every added Effort column alike, given where its hours are held and, for a proposal's, the features' total that stands in for none, with the conversions read by `useEffortConversions` in `effort.ts` wherever a table shows one.
 - **Entering a day:** `DayInput` in `day-input.tsx`.
