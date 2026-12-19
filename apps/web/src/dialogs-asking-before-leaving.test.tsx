@@ -8,11 +8,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   accountList,
   generated,
+  holdingRoles,
   manager,
   openEditFor,
+  own,
   planner,
+  productManagerRole,
   roleList as accountRoleList,
   showsGeneratedPassword,
+  teamMemberRole,
 } from "./test-accounts-page.tsx";
 import {
   box,
@@ -140,6 +144,37 @@ describe("the account dialogs", () => {
     await userEvent.type(within(dialog).getByLabelText("Name"), " Two");
     await userEvent.click(closeButton(dialog));
     await answer("Discard changes to the account?", "Discard");
+    await closesAtOnce();
+  });
+
+  it("asks nothing when an account's roles are only ticked again in another order", async () => {
+    serverAnswers({
+      "GET /api/session": manager,
+      "GET /api/roles": accountRoleList,
+      "GET /api/accounts": () =>
+        Response.json({
+          accounts: [
+            own,
+            {
+              ...planner,
+              ...holdingRoles(productManagerRole, teamMemberRole),
+            },
+          ],
+        }),
+    });
+    renderApp("/accounts");
+    const dialog = await openEditFor("Fictional Planner");
+    const productManager = within(dialog).getByRole("checkbox", {
+      name: /^Product Manager/u,
+    });
+    await userEvent.click(productManager);
+    await userEvent.click(productManager);
+    await userEvent.click(
+      within(dialog).getByRole("radio", { name: "Product Manager" }),
+    );
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Cancel" }),
+    );
     await closesAtOnce();
   });
 

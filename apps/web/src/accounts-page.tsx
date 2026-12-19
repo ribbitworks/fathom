@@ -33,6 +33,7 @@ import {
   refusedChanges,
   createAccount,
   defaultAmong,
+  inListedOrder,
   nameProblem,
   resetPassword,
   setActive,
@@ -206,7 +207,7 @@ function RolesChoice({
             label="Roles"
             value={field.value}
             onChange={(roleIds) => {
-              field.onChange(roleIds);
+              field.onChange(inListedOrder(roles, roleIds));
               form.setValue(
                 "roleId",
                 defaultAmong(roleIds, form.getValues("roleId")),
@@ -379,7 +380,10 @@ function EditAccount({
       name: account.name,
       email: account.email,
       roleId: account.role?.id ?? "",
-      roleIds: account.roles.map(({ id }) => id),
+      roleIds: inListedOrder(
+        roles,
+        account.roles.map(({ id }) => id),
+      ),
     },
   });
   useTellsChanged(form.formState.isDirty, onChanged);

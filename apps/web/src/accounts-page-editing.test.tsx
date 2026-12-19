@@ -100,7 +100,7 @@ describe("creating an account", () => {
           name: "Fictional Newcomer",
           email: "newcomer@example.test",
           roleId: auditorsRole.id,
-          roleIds: [teamMemberRole.id, auditorsRole.id],
+          roleIds: [auditorsRole.id, teamMemberRole.id],
         }),
       }),
     );

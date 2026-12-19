@@ -60,6 +60,15 @@ export async function resetPassword(id: string): Promise<string> {
   ).password;
 }
 
+// Role identifiers in the order the roles are listed, so ticking them in another order is no change.
+export function inListedOrder(
+  roles: readonly { id: string }[],
+  roleIds: readonly string[],
+): string[] {
+  const listed = roles.map(({ id }) => id).filter((id) => roleIds.includes(id));
+  return [...listed, ...roleIds.filter((id) => !listed.includes(id))];
+}
+
 // The default role among an account's roles: the one it had, while it still holds it, or else the
 // first, or none without roles.
 export function defaultAmong(
