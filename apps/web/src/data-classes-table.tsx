@@ -149,13 +149,13 @@ export function classRows({
   listsShown: boolean;
 }): ClassRow[] {
   // As approved, whatever drafts change, so no drafted name shows unmarked.
-  const liveListsOf = liveLists(lists);
+  const everyListLive = liveLists(lists);
   return [
     ...classifiedFieldSchema.options.map((field) =>
       detailRow(field, dataClasses),
     ),
     ...liveFields(approved(fields)).flatMap((field) =>
-      columnRows(field, liveListsOf),
+      columnRows(field, everyListLive),
     ),
     ...(listsShown ? liveLists(approved(lists)).map(listRow) : []),
   ].sort(

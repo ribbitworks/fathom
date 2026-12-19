@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Account administration, and changing one's own name and password, through the server's API. The
-// server answers a new account and a password reset with the password it generated, this once.
+// Account administration, and changing one's own name and password, through the server's API, with
+// what the account dialogs share for a name the server refuses. The server answers a new account and
+// a password reset with the password it generated, this once.
 
 import {
   type Account,
@@ -137,7 +138,7 @@ export function refusedChanges(
 }
 
 // Puts the server's refusal of a name under a dialog's Name field, with focus in it, rather than at
-// the dialog's foot, given the form's setError.
+// the dialog's foot, where it would read as about the whole account.
 export const refuseNameIn =
   (
     setError: (

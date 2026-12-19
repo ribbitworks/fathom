@@ -57,9 +57,10 @@ export function knowsTimeZone(timeZone: string): boolean {
   }
 }
 
-// A named time zone, in the spelling the list gives it when it is listed, or as given otherwise:
-// some browsers list names the server's list leaves out, such as other older names. Offsets, such
-// as +05:00, are refused, since PostgreSQL reads them the other way round.
+// A named time zone, in the spelling the list gives it when it is listed, or as given otherwise: a
+// browser may list a name the server's runtime knows but leaves out of its list, such as an alias
+// like Asia/Ulan_Bator. Offsets, such as +05:00, are refused, since PostgreSQL reads them the other
+// way round.
 export function namedTimeZone(text: string): string | undefined {
   const asked = text.trim();
   const listed = timeZoneChoices().find(

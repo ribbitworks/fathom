@@ -96,9 +96,8 @@ test.describe("an account named as another", () => {
     const dialog = page.getByRole("dialog", { name: "New account" });
     const name = dialog.getByRole("textbox", { name: "Name" });
     await name.fill("product manager");
-    await dialog
-      .getByRole("textbox", { name: "Email address" })
-      .fill("fictional.namesake@example.test");
+    const email = `fictional.namesake.${String(Date.now())}@example.test`;
+    await dialog.getByRole("textbox", { name: "Email address" }).fill(email);
 
     // When the account is created
     await dialog.getByRole("button", { name: "Create account" }).click();
@@ -110,5 +109,13 @@ test.describe("an account named as another", () => {
     await expect(name).toHaveAttribute("aria-invalid", "true");
     await expect(name).toBeFocused();
     await expect(dialog).toBeVisible();
+
+    // And no account was made
+    const listed = (await (await page.request.get("/api/accounts")).json()) as {
+      accounts: { email: string }[];
+    };
+    expect(listed.accounts.map((account) => account.email)).not.toContain(
+      email,
+    );
   });
 });

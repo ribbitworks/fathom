@@ -728,6 +728,24 @@ describe("administrator command", () => {
     );
   });
 
+  it("restores access though another account has the Fathom Administrator's name", async () => {
+    await ownDatabase.superuserQuery(
+      "UPDATE fathom.user_roles SET role_id = (SELECT id FROM fathom.roles WHERE key = 'team-member')",
+    );
+    expect(
+      await ownDatabase.superuserQuery(
+        "SELECT count(*) FROM fathom.users WHERE name = 'Fathom Administrator'",
+      ),
+    ).toBe("1");
+    const restored = await run(["--email", "restored.admin@example.test"]);
+    expect(restored.status).toBe(0);
+    expect(
+      await ownDatabase.superuserQuery(
+        "SELECT u.email FROM fathom.users u JOIN fathom.user_roles ur ON ur.user_id = u.id JOIN fathom.roles r ON r.id = ur.role_id WHERE r.key = 'administrator' AND u.name = 'Fathom Administrator'",
+      ),
+    ).toBe("restored.admin@example.test");
+  });
+
   it("creates only one when run twice at once", async () => {
     // No account holds the Administrator role again.
     await ownDatabase.superuserQuery(

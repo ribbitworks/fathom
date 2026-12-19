@@ -73,7 +73,7 @@ flowchart LR
 - **First passwords and resets:** Whoever creates an account, or resets another's password, never chooses it: Fathom generates one from the recipe in Application settings and shows it once, so nobody knows another's working password. Until its user changes it, the server refuses every request but that change and signing out, and the new password must differ from the generated one.
 - **Resetting a password:** There is no self-service reset; only administrators reset passwords, and each reset is recorded in the access history.
 - **Posing as the proxy:** The application accepts connections, and the user addresses they name, only from the proxy.
-- **Taking a colleague's name:** No account can be given a name another account has, deactivated or not, ignoring letter case, whether a user renames themselves or an Administrator creates or renames an account, and some invisible characters are refused. The access history shows each account's email address beside its name.
+- **Taking a colleague's name:** No account can be given a name another account has, deactivated or not, ignoring letter case, whether a user renames themselves or an Administrator creates or renames an account, and some invisible characters are refused. The one exception is the Fathom Administrator that the server's operators create to restore access, which takes its name whatever other accounts are named, since restoring access matters more and only those running the server can do it. The access history shows each account's email address beside its name.
 
 ### Tampering
 

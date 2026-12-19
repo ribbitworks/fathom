@@ -232,7 +232,7 @@ The copy gets new names, and so a new, empty database.
 - An account holds Team Member unless `--role` names another starting role, as [Roles](../product/roles.md) names it, in lowercase with hyphens, such as `workforce-administrator`.
 - Each new account changes its password at first sign-in.
 - `pnpm admin:create` does nothing once any account holds the Administrator role.
-- `pnpm account:create` and the seed refuse a name another account has, as the Accounts page does, so the seed can't make its Fathom Administrator once `pnpm admin:create` has. `pnpm admin:create` takes the name whatever other accounts are named, so access can always be restored.
+- `pnpm account:create` refuses a name another account has, as the Accounts page does. `pnpm admin:create` and the seed take their names whatever other accounts are named, so access can always be restored, and the seed's Fathom Administrator can follow the one `pnpm admin:create` made.
 
 #### Checks and Tests
 
