@@ -16,7 +16,7 @@ import {
 import { openDraftMenu } from "./test-lists-page.tsx";
 import { noStreams } from "./test-drafts-page.tsx";
 import { choices, feature, plan } from "./test-projects-page.tsx";
-import { bodyOf, gridNow } from "./test-support.tsx";
+import { bodyOf, gridNow, timesAsked } from "./test-support.tsx";
 
 const approves = [...seesAllocations, "allocations:approve"];
 
@@ -248,9 +248,7 @@ describe("an allocation draft", () => {
 
   it("is read again once decided, so the grid shows the decision", async () => {
     open();
-    const reads = () =>
-      vi.mocked(fetch).mock.calls.filter(([url]) => url === "/api/allocations")
-        .length;
+    const reads = () => timesAsked(vi.mocked(fetch), "/api/allocations");
     await chooseRowAction("Casey Fictional", "Approve Checkout's draft…");
     const before = reads();
     const dialog = await screen.findByRole("dialog", {

@@ -13,6 +13,7 @@ import {
   renderApp,
   serverAnswers,
   signedIn,
+  timesAsked,
 } from "./test-support.tsx";
 
 afterEach(() => {
@@ -187,8 +188,7 @@ describe("Mentions in the sidebar", () => {
           answerMentions = resolve;
         }),
     });
-    const counts = () =>
-      fetch.mock.calls.filter(([url]) => url === "/api/mentions/count").length;
+    const counts = () => timesAsked(fetch, "/api/mentions/count");
     renderApp("/help");
     await within(await plan()).findByRole("link", {
       name: "Mentions, 1 new",

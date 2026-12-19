@@ -18,6 +18,7 @@ import {
   planAnswers,
   renderApp,
   serverAnswers,
+  timesAsked,
 } from "./test-support.tsx";
 
 type Answers = Parameters<typeof serverAnswers>[0];
@@ -197,8 +198,7 @@ describe("the Table | Timeline switch on a page whose table has dates", () => {
     expect(
       await screen.findByRole("button", { name: "Previous month" }),
     ).toBeDefined();
-    const today = () =>
-      fetch.mock.calls.filter(([url]) => url === "/api/people").length;
+    const today = () => timesAsked(fetch, "/api/people");
     const before = today();
 
     await userEvent.click(screen.getByRole("radio", { name: "Timeline" }));

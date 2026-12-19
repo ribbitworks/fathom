@@ -15,7 +15,7 @@ import {
   useNoteWriter,
   type WritingSetup,
 } from "./note-writer.tsx";
-import { testTheme } from "./test-support.tsx";
+import { testTheme, timesAsked } from "./test-support.tsx";
 
 beforeAll(() => {
   Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
@@ -70,7 +70,7 @@ function server({ failing = false, records = toLink } = {}) {
 }
 
 const listings = (fetch: ReturnType<typeof server>) =>
-  fetch.mock.calls.filter(([url]) => url === "/api/records/to-link").length;
+  timesAsked(fetch, "/api/records/to-link");
 
 function Writer({ setup }: { setup: WritingSetup }) {
   return useNoteWriter({ id: "writer", note: "", setup }).writer;

@@ -13,7 +13,7 @@ import {
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { followPresses } from "./cell-press.ts";
-import { bodyOf, renderApp } from "./test-support.tsx";
+import { bodyOf, renderApp, timesAsked } from "./test-support.tsx";
 import {
   counted,
   discussionAnswers,
@@ -26,7 +26,6 @@ import {
   sashaId,
   sashasDiscussion,
   showSasha,
-  timesAsked,
   typeMessage,
   umaId,
 } from "./test-discussions.tsx";

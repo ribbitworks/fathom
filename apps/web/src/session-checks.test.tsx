@@ -13,6 +13,7 @@ import {
   sidebar,
   signedIn,
   signedOut,
+  timesAsked,
 } from "./test-support.tsx";
 import { refusal } from "./test-refusal.ts";
 
@@ -24,8 +25,7 @@ const openAccounts = async (session: () => Response = manager) => {
   });
   const history = renderApp("/accounts");
   await screen.findByText("Fictional Planner");
-  const checks = () =>
-    fetch.mock.calls.filter(([called]) => called === "/api/session").length;
+  const checks = () => timesAsked(fetch, "/api/session");
   return { history, checks };
 };
 

@@ -12,6 +12,7 @@ import {
   detailValue,
   openDetailsOf,
   rowActions,
+  timesAsked,
 } from "./test-support.tsx";
 import {
   s1,
@@ -68,9 +69,7 @@ describe("drafts", () => {
       fetch.mock.calls.map(([url, init]) => [url, init?.method]),
     ).toContainEqual(["/api/people/p2", "DELETE"]);
     await waitFor(() => {
-      expect(
-        fetch.mock.calls.filter(([url]) => url === "/api/people"),
-      ).toHaveLength(2);
+      expect(timesAsked(fetch, "/api/people")).toBe(2);
     });
     await userEvent.keyboard("{Control>}z{/Control}");
     await waitFor(() => {
@@ -447,9 +446,7 @@ describe("drafts", () => {
     expect(await screen.findByText("Avery Live")).toBeDefined();
     expect(cell("p1", "f1").textContent).toBe("Northmere");
     await waitFor(() => {
-      expect(
-        fetch.mock.calls.filter(([url]) => url === "/api/people"),
-      ).toHaveLength(2);
+      expect(timesAsked(fetch, "/api/people")).toBe(2);
     });
     await userEvent.keyboard("{Control>}z{/Control}");
     await waitFor(() => {

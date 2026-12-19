@@ -17,6 +17,7 @@ import {
   renderApp,
   serverAnswers,
   openDetailsOf,
+  timesAsked,
 } from "./test-support.tsx";
 import {
   columnEditor,
@@ -59,8 +60,7 @@ const inUnit = (unit: string) =>
   `/people?units=${encodeURIComponent(JSON.stringify({ f1: unit }))}`;
 
 const conversionsRead = (fetch: Awaited<ReturnType<typeof open>>) =>
-  fetch.mock.calls.filter(([url]) => url.endsWith("/api/effort-conversions"))
-    .length;
+  timesAsked(fetch, "/api/effort-conversions");
 // Leaves the window and comes back, when what the page shows is read again.
 // Returns to the window once what was read is no longer fresh.
 const returnToWindow = () => {

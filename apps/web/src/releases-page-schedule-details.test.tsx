@@ -22,6 +22,7 @@ import {
   renderApp,
   serverAnswers,
   signedIn,
+  timesAsked,
 } from "./test-support.tsx";
 import {
   setUpEachTest,
@@ -644,8 +645,7 @@ describe("changing one cycle's length", () => {
     const field = within(dialog).getByRole("textbox", { name: "Length" });
     await userEvent.clear(field);
     await userEvent.type(field, "2");
-    const planReads = () =>
-      fetch.mock.calls.filter(([url]) => url === "/api/projects").length;
+    const planReads = () => timesAsked(fetch, "/api/projects");
     const before = planReads();
 
     // When it is saved

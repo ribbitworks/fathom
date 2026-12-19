@@ -20,6 +20,7 @@ import {
   recordCell,
   renderApp,
   serverAnswers,
+  timesAsked,
 } from "./test-support.tsx";
 
 afterEach(() => {
@@ -167,8 +168,7 @@ describe("a Files column on a private page", () => {
 
     // Then the file is read only once the Undo is saved
     const fileAddress = `/api/files/row/${rowId}/${filesField}/${survey.id}`;
-    const reads = () =>
-      fetch.mock.calls.filter(([url]) => url === fileAddress).length;
+    const reads = () => timesAsked(fetch, fileAddress);
     expect(reads()).toBe(0);
     answerUndo();
     await waitFor(() => {

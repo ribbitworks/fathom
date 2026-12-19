@@ -11,6 +11,7 @@ import {
   positions,
   renderApp,
   serverAnswers,
+  timesAsked,
 } from "./test-support.tsx";
 import {
   setUpEachTest,
@@ -420,7 +421,7 @@ describe("changing a person's details", () => {
 
   describe("beside the org chart", () => {
     const charts = (fetch: ReturnType<typeof serverAnswers>) =>
-      fetch.mock.calls.filter(([url]) => url === "/api/org-chart").length;
+      timesAsked(fetch, "/api/org-chart");
 
     it("saves a change, and draws the chart again", async () => {
       // Given Robin's details beside the chart

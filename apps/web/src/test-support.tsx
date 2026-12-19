@@ -67,11 +67,26 @@ export function bodyOf(
     .map(([, init]) => JSON.parse(init?.body as string) as unknown);
 }
 
+// How many times the app asked for an address, by any method or by the one given, a fetch given
+// none being a read.
+export const timesAsked = (
+  fetch: {
+    mock: {
+      calls: readonly (readonly [unknown, (RequestInit | undefined)?])[];
+    };
+  },
+  url: string,
+  method?: string,
+) =>
+  fetch.mock.calls.filter(
+    ([called, init]) =>
+      called === url &&
+      (method === undefined || (init?.method ?? "GET") === method),
+  ).length;
+
 // How many times an address was read.
 export const readsOf = (fetch: ReturnType<typeof serverAnswers>, url: string) =>
-  fetch.mock.calls.filter(
-    ([called, init]) => called === url && (init?.method ?? "GET") === "GET",
-  ).length;
+  timesAsked(fetch, url, "GET");
 
 // The view a page with saved views keeps, which it sends on its own a second after its view
 // settles, so it can land in any test that runs past that.

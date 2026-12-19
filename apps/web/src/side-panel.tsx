@@ -51,6 +51,14 @@ export function panelWidth(wanted: number, room: number): number {
 
 export const useNarrow = () => useMediaQuery("(max-width: 48em)");
 
+// An element a ref holds once the panels are drawn, as by the time the user moves an edge; one
+// missing then is a fault, said at once.
+export function drawn(element: HTMLDivElement | null | undefined) {
+  if (element === null || element === undefined)
+    throw new Error("The side panel is not drawn.");
+  return element;
+}
+
 // A panel beside the content. Several open at once are stacked, the first at the top, each taking a
 // share of the height that the edges between them move, kept for next time by the kind of panel, or
 // as tall as what it holds, with no edge beside it to move.
@@ -323,7 +331,7 @@ const PanelStack = memo(function PanelStack({
   const smallest = Math.min(...shown.map(height));
   // Where each panel is drawn, by the time an edge beside it is moved.
   const box = (panel: SidePanel) =>
-    (items.current.get(panel.key) as HTMLDivElement).getBoundingClientRect();
+    drawn(items.current.get(panel.key)).getBoundingClientRect();
   // A panel is as tall as what it holds only beside another, with none maximized; alone or
   // maximized, it fills the column as any panel does.
   // A narrow screen shows one panel, covering it.
@@ -469,7 +477,7 @@ const roomOf = (layout: HTMLDivElement) =>
 function useRoom(layout: RefObject<HTMLDivElement | null>) {
   const [room, setRoom] = useState(0);
   useLayoutEffect(() => {
-    const element = layout.current as HTMLDivElement;
+    const element = drawn(layout.current);
     const measure = () => {
       setRoom(roomOf(element));
     };
@@ -531,7 +539,7 @@ export function WithSidePanel({
   // While the panels slide, the content keeps the width it has once they are closed.
   const sliding = opening || closing !== undefined;
   const resize = (wanted: number) => {
-    setWidth(panelWidth(wanted, roomOf(layout.current as HTMLDivElement)));
+    setWidth(panelWidth(wanted, roomOf(drawn(layout.current))));
   };
   const beside = (
     <div
@@ -578,9 +586,8 @@ export function WithSidePanel({
               }}
               className={classes.resizer}
               onDrag={({ x }) => {
-                const right = (
-                  layout.current as HTMLDivElement
-                ).getBoundingClientRect().right;
+                const right = drawn(layout.current).getBoundingClientRect()
+                  .right;
                 resize(right - x);
               }}
             />

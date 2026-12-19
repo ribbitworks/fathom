@@ -19,6 +19,7 @@ import {
   serverAnswers,
   signedIn,
   signedOut,
+  timesAsked,
 } from "./test-support.tsx";
 
 type Answers = Parameters<typeof serverAnswers>[0];
@@ -497,9 +498,6 @@ describe("Capacity opening on the view it last showed", () => {
 });
 
 describe("reading the views kept", () => {
-  const callsTo = (fetch: ReturnType<typeof serverAnswers>, url: string) =>
-    fetch.mock.calls.filter(([called]) => called === url);
-
   it("asks for them beside the session, not once it answers", async () => {
     // Given a session the server hasn't answered yet
     let answer: () => void = () => undefined;
@@ -524,9 +522,9 @@ describe("reading the views kept", () => {
     // Then the views kept are asked for already, and the page opens on its own once the session
     // answers
     await vi.waitFor(() => {
-      expect(callsTo(fetch, "/api/session")).toHaveLength(1);
+      expect(timesAsked(fetch, "/api/session")).toBe(1);
     });
-    expect(callsTo(fetch, "/api/last-views")).toHaveLength(1);
+    expect(timesAsked(fetch, "/api/last-views")).toBe(1);
     answer();
     expect(
       (
@@ -549,7 +547,7 @@ describe("reading the views kept", () => {
     await userEvent.click(screen.getByRole("link", { name: "Overview" }));
 
     expect(await screen.findByText(overviewGreeting)).toBeDefined();
-    expect(callsTo(fetch, "/api/last-views")).toHaveLength(1);
+    expect(timesAsked(fetch, "/api/last-views")).toBe(1);
   });
 
   it("sends someone to sign in when the views kept find the session has ended", async () => {
@@ -580,8 +578,8 @@ describe("reading the views kept", () => {
       await screen.findByRole("heading", { name: "Sign in" }),
     ).toBeDefined();
     expect([
-      callsTo(fetch, "/api/session").length,
-      callsTo(fetch, "/api/last-views").length,
+      timesAsked(fetch, "/api/session"),
+      timesAsked(fetch, "/api/last-views"),
     ]).toEqual([2, 2]);
   });
 
@@ -596,6 +594,6 @@ describe("reading the views kept", () => {
     expect(
       await screen.findByRole("heading", { name: "Sign in" }),
     ).toBeDefined();
-    expect(callsTo(fetch, "/api/session")).toHaveLength(1);
+    expect(timesAsked(fetch, "/api/session")).toBe(1);
   });
 });

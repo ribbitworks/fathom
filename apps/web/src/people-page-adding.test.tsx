@@ -11,7 +11,12 @@ import {
 } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { bodyOf, renderApp, serverAnswers } from "./test-support.tsx";
+import {
+  bodyOf,
+  renderApp,
+  serverAnswers,
+  timesAsked,
+} from "./test-support.tsx";
 import {
   s1,
   editor,
@@ -102,11 +107,7 @@ describe("adding people", () => {
           { status: 201 },
         ),
     });
-    const reads = () =>
-      fetch.mock.calls.filter(
-        ([url, init]) =>
-          url === "/api/people" && (init?.method ?? "GET") === "GET",
-      ).length;
+    const reads = () => timesAsked(fetch, "/api/people", "GET");
     const before = reads();
     act(() => {
       newCell("Name").focus();
@@ -210,9 +211,7 @@ describe("adding people", () => {
     saved = true;
     answer(Response.json({ ids: ["p9"], changeSetId: s1 }, { status: 201 }));
     await waitFor(() => {
-      expect(
-        fetch.mock.calls.filter(([url]) => url === "/api/people"),
-      ).toHaveLength(2);
+      expect(timesAsked(fetch, "/api/people")).toBe(2);
     });
     await waitFor(() => {
       expect(inRow(row, "ID").getAttribute("aria-readonly")).toBeNull();

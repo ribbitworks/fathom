@@ -26,6 +26,7 @@ import {
   sidebar,
   signedIn,
   signedOut,
+  timesAsked,
 } from "./test-support.tsx";
 import { pagesOpened, pagesReached } from "./layout.tsx";
 import { refusal } from "./test-refusal.ts";
@@ -546,9 +547,7 @@ describe("switching role", () => {
         .getByRole("button", { name: "Help" })
         .getAttribute("aria-expanded"),
     ).toBe("false");
-    expect(
-      fetch.mock.calls.filter(([url]) => url === "/api/account-settings"),
-    ).toHaveLength(1);
+    expect(timesAsked(fetch, "/api/account-settings")).toBe(1);
   });
 
   it("sends nothing when the role acted as is chosen again", async () => {

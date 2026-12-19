@@ -15,7 +15,7 @@ import {
   personWith,
 } from "./test-people-columns.tsx";
 import { openAt, s1 } from "./test-people-page.tsx";
-import { positions } from "./test-support.tsx";
+import { positions, timesAsked } from "./test-support.tsx";
 import { type Watched, watchingPages } from "./test-pdf-pages.ts";
 
 vi.mock("./pdf-document.ts", async (actual) => ({
@@ -176,8 +176,7 @@ describe("a PDF's preview", () => {
     await preview();
 
     // Then the file is read only once the change is saved
-    const reads = () =>
-      fetch.mock.calls.filter(([url]) => url === surveyAddress).length;
+    const reads = () => timesAsked(fetch, surveyAddress);
     expect(reads()).toBe(0);
     answer();
     await waitFor(() => {

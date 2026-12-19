@@ -19,7 +19,7 @@ import {
   useLastView,
 } from "./last-views.ts";
 import { emptyView, type View } from "./table-view.ts";
-import { bodyOf, serverAnswers } from "./test-support.tsx";
+import { bodyOf, serverAnswers, timesAsked } from "./test-support.tsx";
 
 const savedId = "20000000-0000-4000-8000-000000000001";
 const sorted: View = {
@@ -351,7 +351,7 @@ describe("keeping a page's view", () => {
 
     expect([
       client.getQueryData(lastViewsQuery.queryKey),
-      fetch.mock.calls.filter(([url]) => url === every).length,
+      timesAsked(fetch, every),
       bodyOf(fetch, "PUT", path),
     ]).toEqual([{ people: kept }, 1, [kept]]);
   });

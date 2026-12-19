@@ -34,16 +34,12 @@ import {
   renderApp,
   serverAnswers,
   confirmDiscard,
+  readsOf,
 } from "./test-support.tsx";
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
-
-const readsOf = (fetch: ReturnType<typeof serverAnswers>, path: string) =>
-  fetch.mock.calls.filter(
-    ([url, init]) => url === path && (init?.method ?? "GET") === "GET",
-  ).length;
 
 const typeInCell = async (id: string, columnKey: string) => {
   act(() => {

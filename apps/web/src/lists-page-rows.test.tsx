@@ -15,6 +15,7 @@ import {
   renderApp,
   serverAnswers,
   confirmDiscard,
+  timesAsked,
 } from "./test-support.tsx";
 import {
   added,
@@ -127,8 +128,7 @@ describe("renaming a list in its row", () => {
       "PUT /api/lists/l2": () =>
         Response.json({ changeSetId: s1, list: talents }),
     });
-    const reads = () =>
-      fetch.mock.calls.filter(([url]) => url === "/api/lists").length;
+    const reads = () => timesAsked(fetch, "/api/lists");
     const before = reads();
 
     // When Skills is renamed in its row

@@ -5,7 +5,7 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { bodyOf } from "./test-support.tsx";
+import { bodyOf, timesAsked } from "./test-support.tsx";
 import { viewsButton, viewsMenu } from "./test-menus.tsx";
 import {
   s1,
@@ -338,10 +338,7 @@ describe("saved views", () => {
         ).getByRole("button", { name: "Cancel" }),
       );
       const deletes = () =>
-        fetch.mock.calls.filter(
-          ([url, init]) =>
-            url === `/api/views/people/${v3}` && init?.method === "DELETE",
-        ).length;
+        timesAsked(fetch, `/api/views/people/${v3}`, "DELETE");
       expect(deletes()).toBe(0);
       await userEvent.click(
         within(await viewsMenu()).getByRole("menuitem", {

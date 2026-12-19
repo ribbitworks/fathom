@@ -23,6 +23,7 @@ import {
   serverAnswers,
   signedIn,
   onNarrowScreen,
+  timesAsked,
 } from "./test-support.tsx";
 import {
   setUpEachTest,
@@ -288,9 +289,7 @@ describe("changing streams", () => {
         level: 2,
       }),
     ).toBeDefined();
-    expect(
-      fetch.mock.calls.filter(([url]) => url === "/api/release-streams"),
-    ).toHaveLength(1);
+    expect(timesAsked(fetch, "/api/release-streams")).toBe(1);
   });
 
   it("closes a dialog when cancelled", async () => {

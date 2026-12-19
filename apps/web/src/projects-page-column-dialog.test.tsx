@@ -7,7 +7,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "./test-user.ts";
 import { listLengths, mostChoicesAtOnce } from "@fathom/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { chooseIn } from "./test-support.tsx";
+import { chooseIn, timesAsked } from "./test-support.tsx";
 import { changeSetId, sent } from "./test-projects-page.tsx";
 import {
   size,
@@ -87,8 +87,7 @@ describe("the column dialog on Features", () => {
       "Fictional Tiers",
     );
     await userEvent.type(choiceEntry(dialog), "Gold{Enter}Silver{Enter}");
-    const listReads = () =>
-      fetch.mock.calls.filter(([url]) => url === "/api/lists").length;
+    const listReads = () => timesAsked(fetch, "/api/lists");
     const readsBefore = listReads();
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Add column" }),

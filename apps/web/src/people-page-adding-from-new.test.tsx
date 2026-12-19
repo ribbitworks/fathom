@@ -6,7 +6,7 @@ import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { addToMonth, monthOf, startingEffortConversions } from "@fathom/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { bodyOf, detailRow } from "./test-support.tsx";
+import { bodyOf, detailRow, timesAsked } from "./test-support.tsx";
 import {
   s1,
   session,
@@ -316,10 +316,7 @@ describe("adding from New", () => {
     await typeInto("Name", "Dee Fictional");
     answer(Response.json({ ids: ["p9"], changeSetId: s1 }, { status: 201 }));
     // Then, once it is saved, the new form stays, with what was typed in it
-    const reads = () =>
-      fetch.mock.calls.filter(
-        ([url, init]) => url === "/api/people" && init?.method === undefined,
-      ).length;
+    const reads = () => timesAsked(fetch, "/api/people", "GET");
     const before = reads();
     await waitFor(() => {
       expect(reads()).toBeGreaterThan(before);
