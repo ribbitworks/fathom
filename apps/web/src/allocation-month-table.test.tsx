@@ -104,6 +104,37 @@ describe("a month's cell", () => {
     ]);
   });
 
+  it("marks no month outside someone's employment, whose lines don't count", () => {
+    render(
+      <MantineProvider theme={testTheme}>
+        <div data-cell>
+          <AllocationLines
+            lines={
+              casey(
+                rowsOf([
+                  allocation({ months: { "2027-03": 100 } }),
+                  allocation({
+                    id: "a-2",
+                    featureId: "f-billing",
+                    months: { "2027-03": 100 },
+                  }),
+                ]),
+              ).allocated.get("2027-03") ?? []
+            }
+            month="2027-03"
+            currentMonth="2027-03"
+            allocatable={false}
+            employed={false}
+            show="both"
+            side="drafted"
+          />
+        </div>
+      </MantineProvider>,
+    );
+
+    expect(lineTexts()).toEqual(["Billing100%", "Checkout100%"]);
+  });
+
   it("marks a month under a whole month, even with one feature", () => {
     cell([allocation({ months: { "2027-03": 50 } })]);
 

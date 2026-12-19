@@ -340,6 +340,35 @@ describe("planned hires' allocations", () => {
     ).toEqual([]);
   });
 
+  it("marks no Over before a planned hire is expected, though work there adds up to more", () => {
+    // Given a hire expected in April, with two whole months of work in March
+    const rows = rowsOf(
+      [
+        allocation({
+          personId: null,
+          plannedHireId: "h-unnamed",
+          months: { "2027-03": 100 },
+        }),
+        allocation({
+          id: "a-2",
+          personId: null,
+          plannedHireId: "h-unnamed",
+          featureId: "f-billing",
+          months: { "2027-03": 100 },
+        }),
+      ],
+      { chart },
+    );
+    const hire = rows.find(({ personId }) => personId === "h-unnamed");
+
+    // Then March is not marked Over
+    expect(
+      hire === undefined
+        ? undefined
+        : [...marksFrom(hire, ["2027-03"], "2027-02", "both")],
+    ).toEqual([]);
+  });
+
   it("reads a planned hire's past expected month as a person's past month: unmarked, and counted", () => {
     // Given nothing allocated, and April the current month
     const rows = rowsOf([], { chart });

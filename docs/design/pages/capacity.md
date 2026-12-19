@@ -107,7 +107,7 @@ People and Features are one month grid, on the shared table, with the same month
   - **Drafts:** a drafted row totals and marks its months as drafted, a feature or activity taken off counting nothing, and its Live row as live.
   - A whole month, and every past month, has no last line. The totals still count each row that could be allocated in a past month, a planned hire from the month it was expected included, since the plan allowed allocating it then, so a past cell with nothing allocated is blank and counts as 0 of 1, as a person's does.
   - These are a status, not a [warning](../../standards/ui-conventions/drafts-and-values.md#values).
-- **Over:** more than 100%, counting every feature and activity but Possible ones. Done and Cancelled ones count, since allocations are time spent, so future allocations to a cancelled feature or activity show Over until cleared.
+- **Over:** more than 100%, counting every feature and activity but Possible ones, in a month of someone's employment; a shaded month's lines don't count, so it is never marked. Done and Cancelled ones count, since allocations are time spent, so future allocations to a cancelled feature or activity show Over until cleared.
 - **Under:** less than 100% in a month the person or planned hire can be allocated in.
 - **Over and Under choices:** Over and Under, last in the Views menu, keep only the rows Over, or Under or Not allocated, in the current month or any later month in the grid, and either while both are on.
   - Each shows how many rows it keeps, and is offered while a row matches it or while it is on.
