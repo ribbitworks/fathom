@@ -30,7 +30,7 @@ import {
   type LinkedReads,
   planLinkable,
 } from "./linkable-records.ts";
-import { recordsAsShown, shownSchema } from "./live-records.ts";
+import { shownSchema } from "./live-records.ts";
 import {
   cellDraft,
   changedBy,
@@ -45,7 +45,7 @@ import { livePeople } from "./people-live.ts";
 import { isHire } from "./people-rows.ts";
 import { planChoicesAsShown } from "./plan-choices-shown.ts";
 import { planRenamings } from "./plan-renamings.ts";
-import { livePlanRecords } from "./plan-table.tsx";
+import { livePlanRecords, planRecordsAsShown } from "./plan-table.tsx";
 import {
   customerColumns,
   milestoneColumns,
@@ -365,7 +365,7 @@ const plannedOf = (plan: ProjectPlan | undefined, show: Show) =>
     ? { planned: undefined, activities: undefined }
     : {
         planned: plannedFeatures(plan.features),
-        activities: recordsAsShown(show, plan.activities, livePlanRecords),
+        activities: planRecordsAsShown(show, plan.activities),
       };
 
 const teamWords: Readonly<

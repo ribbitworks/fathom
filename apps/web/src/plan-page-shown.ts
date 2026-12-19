@@ -14,10 +14,9 @@ import { useMemo } from "react";
 import { useLinkable, useLookupTexts } from "./linkable-reads.ts";
 import { planOwnTables } from "./linkable-records.ts";
 import { customerFilter } from "./customer-filter.ts";
-import { recordsAsShown } from "./live-records.ts";
 import { planChoicesAsShown } from "./plan-choices-shown.ts";
 import { planRenamings } from "./plan-renamings.ts";
-import { livePlanRecords } from "./plan-table.tsx";
+import { planRecordsAsShown } from "./plan-table.tsx";
 import { allMilestones, allPlanColumns, type PlanRecord } from "./projects.ts";
 import { useSteadyValue } from "./steady.ts";
 import type { View } from "./table-view.ts";
@@ -61,7 +60,7 @@ export function usePlanShown({
     const asShown = <Rec extends PlanRecord>(
       records: readonly Rec[],
       view = show,
-    ) => recordsAsShown(view, records, livePlanRecords);
+    ) => planRecordsAsShown(view, records);
     const shownFrom = {
       plan,
       picks,

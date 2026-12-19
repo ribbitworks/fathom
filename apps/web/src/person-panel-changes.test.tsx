@@ -58,24 +58,26 @@ describe("changing a person's details", () => {
     expect(screen.queryByRole("button", { name: "Change Name" })).toBeNull();
   });
 
-  it.each([["drafted to be removed", { draft: drafting("deleted") }]])(
-    "offers no changes to someone %s",
-    async (_, details) => {
-      editAnswers({
-        "GET /api/people": peopleAnswer([
-          { ...(robin as Record<string, unknown>), ...details },
-          sasha,
-          uma,
-        ]),
-      });
-      renderApp("/people?open=E1");
-      await screen.findByRole("region", { name: /^Robin Fictional/ });
-      expect(screen.queryByRole("button", { name: "Change Name" })).toBeNull();
-      expect(
-        screen.queryByRole("checkbox", { name: /Has reports/ }),
-      ).toBeNull();
-    },
-  );
+  it.each([
+    ["drafted to be removed", { draft: drafting("deleted") }, ""],
+    [
+      "whose removal was rejected, once drafts are applied",
+      { draft: { ...drafting("deleted"), state: "rejected" } },
+      "&show=drafts",
+    ],
+  ])("offers no changes to someone %s", async (_, details, view) => {
+    editAnswers({
+      "GET /api/people": peopleAnswer([
+        { ...(robin as Record<string, unknown>), ...details },
+        sasha,
+        uma,
+      ]),
+    });
+    renderApp(`/people?open=E1${view}`);
+    await screen.findByRole("region", { name: /^Robin Fictional/ });
+    expect(screen.queryByRole("button", { name: "Change Name" })).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: /Has reports/ })).toBeNull();
+  });
 
   it("offers no change to the team, which follows the manager", async () => {
     editAnswers();

@@ -8,8 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useEffortConversions } from "./effort.ts";
 import { useLookupTexts } from "./linkable-reads.ts";
-import { recordsAsShown } from "./live-records.ts";
-import { livePlanRecords } from "./plan-table.tsx";
+import { planRecordsAsShown } from "./plan-table.tsx";
 import { projectPlanQuery } from "./projects.ts";
 import { type PlannedFeatures, plannedFeatures } from "./release-tabs.ts";
 import { releaseStreamsQuery } from "./releases.ts";
@@ -53,8 +52,7 @@ export function useReleasesShown(show: Show) {
     [plan.data],
   );
   const shownActivities = useMemo(
-    () =>
-      plan.data && recordsAsShown(show, plan.data.activities, livePlanRecords),
+    () => plan.data && planRecordsAsShown(show, plan.data.activities),
     [plan.data, show],
   );
   return { query, plan, effort, withConversions, planned, shownActivities };

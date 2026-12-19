@@ -38,7 +38,7 @@ describe("the Features page", () => {
         );
       const historyPath = (path: string, id: string) =>
         `GET /api/${path}/${id}/scope-history`;
-      const removing = () =>
+      const removing = (state: "waiting" | "rejected" = "waiting") =>
         featurePlan({
           canEdit: true,
           proposals: [
@@ -46,6 +46,7 @@ describe("the Features page", () => {
               featureIds: [],
               removalReasons: { [first.id]: "Too costly" },
               draft: featureDraft({
+                state,
                 changed: ["featureIds", "removalReasons"],
                 live: { featureIds: [first.id], removalReasons: {} },
               }),
@@ -316,6 +317,17 @@ describe("the Features page", () => {
         await openPage(
           `/projects?tab=proposals&open=${proposalId}&show=live`,
           removing(),
+          { ...answers, ...history() },
+          planEditor,
+        );
+        await screen.findByText(`Added ${day(at)}`);
+        expect(rows().queryByText(/^Removed/)).toBeNull();
+      });
+
+      it("leaves out a rejected draft's rows once drafts are applied", async () => {
+        await openPage(
+          `/projects?tab=proposals&open=${proposalId}&show=drafts`,
+          removing("rejected"),
           { ...answers, ...history() },
           planEditor,
         );

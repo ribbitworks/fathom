@@ -11,6 +11,7 @@ import {
   type Show,
   allOf,
   draftFilterKey,
+  draftRemoves,
 } from "@fathom/shared";
 import { configDraftFields, draftLines } from "./draft-details.tsx";
 import { type DraftSelection, decidable, sameValue } from "./drafts.ts";
@@ -45,9 +46,7 @@ export const isPending = (record: GridRecord) => isPendingId(record.id);
 // removed, until the draft is discarded; while it is being added; or while the user's private
 // discard of its waiting addition leaves nothing of theirs to change.
 export const heldBack = (record: GridRecord) =>
-  record.draft?.action === "deleted" ||
-  takesBackAdding(record.draft) ||
-  isPending(record);
+  draftRemoves(record) || takesBackAdding(record.draft) || isPending(record);
 
 // A column as a draft marks it: its key, the fields its values follow from, and whether it is the
 // copy no draft of the record marks, as markedFor gives it.
@@ -164,7 +163,7 @@ export function draftChanges(
   draft: GridDraft | undefined,
   column: MarkedColumn,
 ): boolean {
-  if (draft === undefined || draft.action === "deleted") return false;
+  if (draft === undefined || draftRemoves({ draft })) return false;
   return draft.action === "created" || changedIn(draft, column);
 }
 

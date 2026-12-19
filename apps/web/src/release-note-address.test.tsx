@@ -3,14 +3,19 @@
 // Tests for a release's note kept in the Releases page's address, with the server's responses
 // simulated.
 
-import { screen } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   fictionalRelease,
   fictionalStream,
   streamsAnswer,
 } from "./test-releases.ts";
-import { renderApp, serverAnswers, signedIn } from "./test-support.tsx";
+import {
+  recordDraft,
+  renderApp,
+  serverAnswers,
+  signedIn,
+} from "./test-support.tsx";
 
 const release = fictionalRelease();
 
@@ -27,5 +32,32 @@ describe("a release's note in the address", () => {
     expect(
       await screen.findByRole("region", { name: "Note for Fictional One" }),
     ).toBeDefined();
+  });
+
+  it("closes once the Draft view hides its release", async () => {
+    const added = fictionalRelease({
+      draft: recordDraft({ action: "created" }),
+    });
+    serverAnswers({
+      "GET /api/session": signedIn,
+      "GET /api/release-streams": streamsAnswer(
+        [fictionalStream({ releases: [added] })],
+        { canEditReleases: true },
+      ),
+    });
+    const history = renderApp(
+      `/releases?open=${added.id}&note=note.${added.id}`,
+    );
+    await screen.findByRole("region", { name: "Note for Fictional One" });
+    act(() => {
+      history.push(
+        `/releases?open=${added.id}&note=note.${added.id}&show=live`,
+      );
+    });
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("region", { name: "Note for Fictional One" }),
+      ).toBeNull();
+    });
   });
 });

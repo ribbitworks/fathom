@@ -13,6 +13,7 @@ import {
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { cellOfNote } from "./grid-note-address.ts";
+import { draftOf } from "./test-people-page.tsx";
 import {
   avery,
   averyNote,
@@ -192,6 +193,46 @@ describe("a note opened from the details, kept in the address", () => {
     await waitFor(() => {
       expect(noteIn(history)).toBeNull();
     });
+  });
+
+  const hiddenAt = async () => {
+    const history = await openAt(
+      "/people?open=E1&note=f1.p1",
+      editor,
+      peopleAnswer([
+        { ...avery, draft: draftOf({ action: "created" }) },
+        blake,
+      ]),
+    );
+    return { history, opened: await detailsNote("Avery Fictional") };
+  };
+  const hide = (history: { push: (path: string) => void }) => {
+    act(() => {
+      history.push("/people?open=E1&note=f1.p1&show=live");
+    });
+  };
+
+  it("closes the note once the Draft view hides its person", async () => {
+    const { history } = await hiddenAt();
+    hide(history);
+    await waitFor(() => {
+      noDetailsNote();
+    });
+  });
+
+  it("keeps a changed note open once the Draft view hides its person", async () => {
+    const { history, opened } = await hiddenAt();
+    await userEvent.click(within(opened).getByText("Markdown"));
+    await userEvent.type(
+      within(opened).getByRole("textbox", { name: "Markdown" }),
+      " again",
+    );
+    hide(history);
+    expect(
+      within(await detailsNote("Avery Fictional")).getByRole("textbox", {
+        name: "Markdown",
+      }),
+    ).toHaveProperty("value", `${averyNote} again`);
   });
 
   it("opens the note the address names once another being changed closes", async () => {

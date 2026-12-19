@@ -59,7 +59,7 @@ import {
 } from "./status-mark.tsx";
 import { fieldColumn } from "./grid-columns.tsx";
 import { changedIn, type Renaming } from "./grid-drafts.ts";
-import { liveRecordsOf } from "./live-records.ts";
+import { liveRecordsOf, recordsAsShown } from "./live-records.ts";
 import {
   type Column,
   type ColumnGroup,
@@ -110,6 +110,18 @@ export function livePlanRecords<Rec extends PlanRecord>(
     withLiveStaffing,
   );
 }
+
+// Records with their own drafts undone, keeping what other records' drafts change: a project's dates
+// as its milestones' drafts move them, and planned work as its allocations' drafts staff it.
+export const takenBackPlanRecords = <Rec extends PlanRecord>(
+  records: readonly Rec[],
+): Rec[] => liveRecordsOf(records, ownDetailKeys);
+
+export const planRecordsAsShown = <Rec extends PlanRecord>(
+  show: Show,
+  records: readonly Rec[],
+): Rec[] =>
+  recordsAsShown(show, records, livePlanRecords, takenBackPlanRecords);
 
 // A table's columns: its own in its details' groups' order, then those added to it in the order the
 // server keeps.
@@ -341,6 +353,7 @@ export function planTable<Rec extends PlanRecord, Request>({
     columnsFor: (fields, lists, order, _records, asLive) =>
       columns({ fields, lists, order }, asLive),
     liveRecords: livePlanRecords,
+    takenBackRecords: takenBackPlanRecords,
     draftFields: (record, draft, fields, lists) =>
       draftFieldsOf(columns({ fields, lists, order: [] }), record, draft),
     recordProblem,
@@ -458,7 +471,7 @@ export function listParts<Rec extends PlanRecord>(
   holds: (record: Rec) => boolean,
 ): (NamingPart & { record: Rec })[] {
   return records.flatMap((record) => {
-    const drafted = record.draft?.action !== "deleted" && holds(record);
+    const drafted = !draftRemoves(record) && holds(record);
     const liveRecord = livePlanRecords([record]).at(0);
     const live = liveRecord !== undefined && holds(liveRecord);
     if (!drafted && !live) return [];

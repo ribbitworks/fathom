@@ -349,6 +349,59 @@ describe("the panel in the Live only and Drafts applied views", () => {
     expect(
       await screen.findByRole("heading", { name: /Fictional Project/ }),
     ).toBeDefined();
+    expect(
+      within(sidePanel()).getByRole("button", {
+        name: "Actions for Fictional Project",
+      }),
+    ).toBeDefined();
+  });
+
+  it("offers from a row what its details offer once drafts are applied, a rejected removal no removal", async () => {
+    await openPage(
+      `/projects?open=${projectId}&show=drafts`,
+      plan({
+        projects: [
+          project({
+            draft: recordDraft({
+              action: "deleted",
+              state: "rejected",
+              reason: "No",
+            }),
+          }),
+        ],
+      }),
+    );
+    const menu = await rowMenu("Fictional Project");
+    expect(
+      within(menu).getByRole("menuitem", { name: /Resubmit/ }),
+    ).toBeDefined();
+    expect(
+      within(menu).queryByRole("menuitem", { name: "Remove project" }),
+    ).toBeNull();
+  });
+
+  it("keeps the dates its milestones' drafts give a project whose own draft was rejected, once drafts are applied", async () => {
+    await openPage(
+      `/projects?show=drafts`,
+      plan({
+        projects: [
+          project({
+            name: "Fictional Drafted",
+            dates: { first: "2030-02-01", last: null, nextDelivery: null },
+            liveDates: { first: "2030-01-01", last: null, nextDelivery: null },
+            draft: recordDraft({
+              state: "rejected",
+              changed: ["name"],
+              live: { name: "Fictional Project" },
+            }),
+          }),
+        ],
+      }),
+    );
+    await screen.findByRole("grid", { name: "Projects" });
+    expect(recordCell(projectId, "first")?.textContent).toContain(
+      "Feb 1, 2030",
+    );
   });
 
   it("shows no details of a project only drafted to be added under Live only", async () => {

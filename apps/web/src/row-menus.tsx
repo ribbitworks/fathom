@@ -41,6 +41,7 @@ import { focusSoon } from "./focus.ts";
 import { besideOnTimeline } from "./timeline-row-name.tsx";
 import { focusRecordCell } from "./grid-row.tsx";
 import { panelMenuId } from "./panel-menu.tsx";
+import { recordIn, withOwnDraft } from "./live-records.ts";
 import { discardWords, discardRemoves, inSentence } from "./draft-marks.ts";
 import { removingColour } from "./theme.ts";
 
@@ -162,6 +163,9 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     | "setMenuFor"
     | "pointMenu"
     | "records"
+    | "everyone"
+    | "view"
+    | "draftedById"
     | "rows"
     | "rowKey"
     | "activeNow"
@@ -197,6 +201,9 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     setMenuFor,
     pointMenu,
     records,
+    everyone,
+    view,
+    draftedById,
     rows,
     rowKey,
     activeNow,
@@ -213,7 +220,9 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
   // Whether a row has a menu: a record with anything in it to offer, or a new row with something in
   // it to clear.
   const hasRowMenu = (row: Row<Rec>) =>
-    row.newRow ? clearable(row.newRow) : hasMenu(row.record);
+    row.newRow
+      ? clearable(row.newRow)
+      : hasMenu(withOwnDraft(row.record, draftedById));
 
   // Which draft items a record's menu offers, and whether it offers removing the record.
   const offerOf = (record: Rec) =>
@@ -394,8 +403,9 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     );
   };
 
-  // A record's row menu: whose it is, and its draft in words, then what it offers.
-  const recordMenuItems = (record: Rec) => {
+  // A record's row menu: whose it is, and its draft in words as its row shows it, then what its own
+  // draft lets it offer.
+  const recordMenuItems = (record: Rec, own: Rec) => {
     const draft = record.draft as DraftOf<Rec> | undefined;
     return (
       <>
@@ -424,21 +434,22 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
             ]}
             // Set apart from the items after it, when any are offered.
             divider={
-              mayChange(record) ||
-              decidesOwnDraft(record) ||
-              decidedInMenu(record) !== undefined ||
-              ownItemsOf(record).length > 0
+              mayChange(own) ||
+              decidesOwnDraft(own) ||
+              decidedInMenu(own) !== undefined ||
+              ownItemsOf(own).length > 0
             }
           />
         )}
-        {recordActionItems(record, "row")}
+        {recordActionItems(own, "row")}
       </>
     );
   };
 
-  // What a record's details panel offers in its menu, or none when it offers nothing.
+  // What a record's details panel offers in its menu, or none when it offers nothing. Drafts applied
+  // keeps the details of a record whose row it leaves out.
   const panelMenuItems = (id: string) => {
-    const record = records.find((one) => one.id === id);
+    const record = recordIn(everyone, records, id, view.show);
     return record !== undefined &&
       !isPending(record) &&
       (ownItemsOf(record, "panel").length > 0 || offersAny(offerOf(record)))
@@ -460,7 +471,9 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
   );
 
   const rowMenuItems = (row: Row<Rec>) =>
-    row.newRow ? newRowMenuItems(row.newRow) : recordMenuItems(row.record);
+    row.newRow
+      ? newRowMenuItems(row.newRow)
+      : recordMenuItems(row.record, withOwnDraft(row.record, draftedById));
 
   // The menu of the row keyed, opened from its ⋯.
   const rowMenu = (key: string, target: ReactNode, items: () => ReactNode) => (

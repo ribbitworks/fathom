@@ -2,17 +2,25 @@
 
 // Tests for records and columns as they are live, with a made-up kind of record, gadgets.
 
+import type { Show } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import {
   countedRecords,
   discardedRecord,
   keptWhenApplied,
   liveFields,
+  recordIn,
+  recordsAsShown,
   withLiveHeld,
   withPrivateUndone,
 } from "./live-records.ts";
 import { waiting } from "./test-support.tsx";
-import { gadget, gadgetColumns, liveGadgets } from "./test-gadgets.tsx";
+import {
+  type Gadget,
+  gadget,
+  gadgetColumns,
+  liveGadgets,
+} from "./test-gadgets.tsx";
 
 describe("the records as they are live", () => {
   it("leave out those only drafted to be added, and put back each detail and column a draft changes", () => {
@@ -526,5 +534,57 @@ describe("the records left once drafts apply", () => {
     expect(keptWhenApplied([gadget("g1"), takenBack, removed])).toEqual([
       gadget("g1"),
     ]);
+  });
+});
+
+describe("a record as a Draft view shows it", () => {
+  const renamed = (state: "waiting" | "rejected") =>
+    gadget("g1", {
+      name: "Gadget Renamed",
+      draft: {
+        ...waiting,
+        state,
+        action: "changed",
+        changed: ["name"],
+        live: { ...waiting.live, name: "Gadget g1" },
+      },
+    });
+  const added = gadget("g2", { draft: { ...waiting, action: "created" } });
+  const removal = (state: "waiting" | "rejected") =>
+    gadget("g3", { draft: { ...waiting, state, action: "deleted" } });
+  const shownIn = (show: Show, records: readonly Gadget[], id: string) =>
+    recordIn(records, recordsAsShown(show, records, liveGadgets), id, show);
+
+  it("is as its row shows it, keeping its own draft", () => {
+    const record = renamed("waiting");
+    expect(shownIn("live", [record], "g1")).toEqual({
+      ...record,
+      name: "Gadget g1",
+    });
+    expect(shownIn("both", [record], "g1")).toEqual(record);
+    expect(shownIn("drafts", [record], "g1")).toEqual(record);
+  });
+
+  it("is as live under Drafts applied where its draft was rejected, still keeping the draft", () => {
+    const record = renamed("rejected");
+    expect(shownIn("drafts", [record], "g1")).toEqual({
+      ...record,
+      name: "Gadget g1",
+    });
+    expect(shownIn("drafts", [removal("rejected")], "g3")).toEqual(
+      removal("rejected"),
+    );
+  });
+
+  it("is as drafted where Drafts applied leaves it out", () => {
+    expect(shownIn("drafts", [removal("waiting")], "g3")).toEqual(
+      removal("waiting"),
+    );
+  });
+
+  it("is none under Live only where it is only drafted to be added, or nowhere at all", () => {
+    expect(shownIn("live", [added], "g2")).toBeUndefined();
+    expect(shownIn("both", [added], "g2")).toEqual(added);
+    expect(shownIn("both", [added], "g9")).toBeUndefined();
   });
 });

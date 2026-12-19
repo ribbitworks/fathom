@@ -15,11 +15,13 @@ import {
   type Show,
   withoutRemovals,
   takenBack,
+  draftRemoves,
 } from "@fathom/shared";
 import { withoutColumnValues } from "./added-columns.ts";
 import { addedByDraft } from "./drafts.ts";
 import { ownChanges } from "./grid-drafts.ts";
 import {
+  type AddingDraft,
   discardRemoves,
   notYetLive,
   overPublished,
@@ -59,7 +61,7 @@ export function liveRecordsBy<Rec extends Undoable>(
     const { draft, ...rest } = record;
     if (draft === undefined) return [record];
     if (notYetLive(draft)) return [];
-    if (draft.action === "deleted") return [rest as Rec];
+    if (draftRemoves(record)) return [rest as Rec];
     return [whenChanged(record, draft, rest as Rec)];
   });
 }
@@ -188,11 +190,12 @@ export function countedRecords<
   columns: readonly Col[],
   liveOf: (column: Col) => Col | undefined,
   liveRecords: (records: readonly Rec[]) => Rec[],
+  takenBackRecords: (records: readonly Rec[]) => Rec[] = liveRecords,
 ): CountedDrafts<Rec> {
   if (besides === undefined) return { rows: [...shown], besideLive: false };
   if (show === "live") {
     const asApplied = (records: readonly Rec[]) => ({
-      rows: recordsAsShown("drafts", records, liveRecords),
+      rows: recordsAsShown("drafts", records, liveRecords, takenBackRecords),
       columns: [...columns],
     });
     return {
@@ -206,7 +209,7 @@ export function countedRecords<
   }
   const drafted = [...shown, ...besides];
   const published = withPrivateUndone(drafted, liveRecords);
-  const waiting = withDraftsUndone(published, takenBack, liveRecords);
+  const waiting = withDraftsUndone(published, takenBack, takenBackRecords);
   return {
     rows: keptWhenApplied(shown),
     drafted: {
@@ -261,7 +264,7 @@ export function shownSchema(
         : applied
           ? fields.flatMap((field) => {
               if (field.draft?.state === "rejected") return liveFields([field]);
-              return field.draft?.action === "deleted" ? [] : [field];
+              return draftRemoves(field) ? [] : [field];
             })
           : [...fields],
     lists:
@@ -275,15 +278,49 @@ export function shownSchema(
 
 // The records as a choice of the Draft menu shows them: as they are live, as drafted, or as they
 // will be once approved, where a rejected draft is taken back and those drafted to be removed are
-// left out.
+// left out. A record whose values other records' drafts change, such as a project's dates, keeps
+// those where its own draft is taken back, by the records given for that.
 export function recordsAsShown<Rec extends GridRecord>(
   show: Show,
   records: readonly Rec[],
   liveRecords: (records: readonly Rec[]) => Rec[],
+  takenBackRecords: (records: readonly Rec[]) => Rec[] = liveRecords,
 ): Rec[] {
   if (show === "live") return liveRecords(records);
   if (besideLive(show)) return [...records];
-  return keptWhenApplied(withDraftsUndone(records, takenBack, liveRecords));
+  return keptWhenApplied(
+    withDraftsUndone(records, takenBack, takenBackRecords),
+  );
+}
+
+// Whether a Draft view hides a record whose details are asked for: Live only has none of one only
+// drafted to be added.
+const viewHides = (record: { draft?: AddingDraft }, show: Show): boolean =>
+  show === "live" && notYetLive(record.draft);
+
+// The id of the record a note beside its details stays open for: none once the view hides the
+// record, which closes a note left unchanged.
+export const noteRecordIn = (
+  id: string | undefined,
+  record: { draft?: AddingDraft } | undefined,
+  show: Show,
+): string | undefined =>
+  record !== undefined && viewHides(record, show) ? undefined : id;
+
+// A record as a Draft view shows it beside its row: as the row shows it, keeping its own draft,
+// which decides its marks and what may be done with it; as drafted where Drafts applied leaves the
+// row out, so its details stay open; or none where Live only has no such record.
+export function recordIn<Rec extends { id: string; draft?: unknown }>(
+  records: readonly Rec[],
+  shown: readonly Rec[],
+  id: string | undefined,
+  show: Show,
+): Rec | undefined {
+  const held = records.find((record) => record.id === id);
+  if (held === undefined) return undefined;
+  const asShown = shown.find((record) => record.id === id);
+  if (asShown !== undefined) return { ...asShown, draft: held.draft };
+  return show === "live" ? undefined : held;
 }
 
 // The records left once drafts apply: none a draft removes, nor a waiting addition the user's
@@ -422,6 +459,12 @@ export const withOwnDrafts = <Rec extends { id: string; draft?: unknown }>(
   shown: readonly Rec[],
   records: readonly Rec[],
 ): Rec[] => {
-  const drafts = new Map(records.map(({ id, draft }) => [id, draft]));
-  return shown.map((record) => ({ ...record, draft: drafts.get(record.id) }));
+  const drafted = new Map(records.map((record) => [record.id, record]));
+  return shown.map((record) => withOwnDraft(record, drafted));
 };
+
+// A record as a view shows it, keeping its own draft, from the records with drafts by id.
+export const withOwnDraft = <Rec extends { id: string; draft?: unknown }>(
+  record: Rec,
+  drafted: ReadonlyMap<string, Rec>,
+): Rec => ({ ...record, draft: drafted.get(record.id)?.draft });

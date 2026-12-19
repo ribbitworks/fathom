@@ -9,10 +9,9 @@ import type {
   ReleaseStream,
   Show,
 } from "@fathom/shared";
-import { recordsAsShown } from "./live-records.ts";
 import type { Renaming } from "./grid-drafts.ts";
 import { releaseChanges } from "./plan-renamings.ts";
-import { livePlanRecords } from "./plan-table.tsx";
+import { planRecordsAsShown } from "./plan-table.tsx";
 import {
   type PlanRecord,
   type TableChoices,
@@ -29,18 +28,19 @@ export interface PlanShownFrom {
   withActivities: boolean;
 }
 
-// Projects, proposals and activities as the view shows them, so the features they name follow it.
+// Projects, proposals, features and activities as the view shows them, so the records they name
+// follow it.
 export function planChoicesAsShown(
   { plan, picks, streams, effort, renamings, withActivities }: PlanShownFrom,
   view: Show,
 ): TableChoices {
   const asShown = <Rec extends PlanRecord>(records: readonly Rec[]) =>
-    recordsAsShown(view, records, livePlanRecords);
+    planRecordsAsShown(view, records);
   return {
     ...tableChoices(plan, picks, streams, effort, view),
     projects: asShown(plan.projects),
     proposals: asShown(plan.proposals),
-    featuresShown: asShown(plan.features),
+    features: asShown(plan.features),
     ...(withActivities ? { activities: asShown(plan.activities) } : {}),
     releaseChanges: releaseChanges(streams, view),
     renamings,

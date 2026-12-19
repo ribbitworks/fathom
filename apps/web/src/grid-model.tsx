@@ -10,6 +10,7 @@ import {
   type Field,
   draftFilterKey,
   keyColumnKey,
+  draftRemoves,
 } from "@fathom/shared";
 import { Menu } from "@mantine/core";
 import { Fragment, type ReactNode, useMemo } from "react";
@@ -321,7 +322,12 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
       },
     };
   }
-  const records = recordsAsShown(known.show, everyone, table.liveRecords);
+  const records = recordsAsShown(
+    known.show,
+    everyone,
+    table.liveRecords,
+    table.takenBackRecords,
+  );
   // A record's own mark, in its row's slot, unless its draft only changes values the row shows,
   // each marked by its own dot, so the slot would only repeat them.
   const shownKeys = new Set(columns.flatMap(readsOf));
@@ -540,7 +546,7 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
       tinted && draft.state === "rejected"
         ? recordTableClasses.rejectedColumn
         : "",
-      draft.action === "deleted" ? recordTableClasses.removedColumn : "",
+      draftRemoves({ draft }) ? recordTableClasses.removedColumn : "",
     ].join(" ");
   };
   const copiesLinks =
@@ -618,8 +624,10 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
     ];
   };
   // Whether a record's cells cannot be changed: by those who may only view it, while it is drafted
-  // to be removed, until the draft is discarded, or while it is being added.
-  const locked = (record: Rec) => !mayChange(record) || heldBack(record);
+  // to be removed, until the draft is discarded, or while it is being added. Its own draft decides,
+  // since the server refuses a change to a record whose removal was rejected too.
+  const locked = (record: Rec) =>
+    !mayChange(record) || heldBack(draftedById.get(record.id) ?? record);
   const defaultKind = table.kinds?.[0] ?? "";
   // The kind of record a row is, or adds.
   const rowKind = (row: Row<Rec>) =>

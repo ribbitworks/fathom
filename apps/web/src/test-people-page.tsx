@@ -178,7 +178,7 @@ export const refused =
 
 export type Answers = Parameters<typeof serverAnswers>[0];
 
-export async function openPeople(answers: Answers = {}) {
+export async function openPeople(answers: Answers = {}, at = "/people") {
   const fetch = serverAnswers({
     "GET /api/session": editor,
     "GET /api/people": peopleAnswer,
@@ -186,7 +186,7 @@ export async function openPeople(answers: Answers = {}) {
     [`POST /api/undo/${s1}`]: savedAs(u1),
     ...answers,
   });
-  renderApp("/people");
+  renderApp(at);
   await screen.findByRole("grid", { name: "People" });
   return fetch;
 }
