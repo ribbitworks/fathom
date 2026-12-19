@@ -5,11 +5,11 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { tickInViews } from "./test-menus.tsx";
 import {
   address,
   avery,
   blake,
-  tickInViews,
   openAt,
   order,
   role,

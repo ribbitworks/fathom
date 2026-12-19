@@ -11,6 +11,7 @@ import {
 } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { viewsButton } from "./test-menus.tsx";
 import {
   s1,
   site,
@@ -25,7 +26,6 @@ import {
   shownNames,
   header,
   choose,
-  viewsButton,
   viewsMenuItems,
   viewsMenuLayout,
   chooseView,

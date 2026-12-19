@@ -9,6 +9,7 @@ import { userEvent } from "@testing-library/user-event";
 import { expect } from "vitest";
 import { fictionalUser, renderApp, serverAnswers } from "./test-support.tsx";
 import { answers } from "./test-hire-fill-form.tsx";
+import { viewsMenu } from "./test-menus.tsx";
 
 export const s1 = "00000000-0000-4000-8000-000000000001";
 export const u1 = "00000000-0000-4000-8000-000000000002";
@@ -333,15 +334,6 @@ export async function choose(label: string, item: string | RegExp) {
   });
 }
 
-export const viewsButton = () =>
-  screen.getByRole("button", { name: (name) => name.startsWith("Views") });
-
-// Found by name, since a column's menu just used may still be closing.
-export async function viewsMenu() {
-  await userEvent.click(viewsButton());
-  return screen.findByRole("menu", { name: /^Views/ });
-}
-
 export async function viewsMenuItems() {
   return within(await viewsMenu())
     .getAllByRole("menuitem")
@@ -367,19 +359,6 @@ export async function chooseView(item: string | RegExp) {
   );
   await waitFor(() => {
     expect(screen.queryByRole("menu")).toBeNull();
-  });
-}
-
-// Ticks an item of the Views menu, which leaves it open, then closes it. Closing hands focus back to
-// Views a moment later, which would take it from whatever the test focuses next.
-export async function tickInViews(item: string | RegExp) {
-  await userEvent.click(
-    within(await viewsMenu()).getByRole("menuitem", { name: item }),
-  );
-  await userEvent.click(viewsButton());
-  await waitFor(() => {
-    expect(screen.queryByRole("menu")).toBeNull();
-    expect(document.activeElement).toBe(viewsButton());
   });
 }
 
