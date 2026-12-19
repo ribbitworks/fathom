@@ -603,7 +603,9 @@ describe("A month's cell on Features", () => {
     const tester = await within(lines).findByRole("option", {
       name: /Payments tester/u,
     });
-    expect(tester.textContent).toBe("Payments testerExpected Apr 2027");
+    expect(tester.textContent).toBe(
+      "Payments testerCan't join before Apr 2027",
+    );
     expect(tester.getAttribute("aria-disabled")).toBe("true");
     await userEvent.keyboard("{Enter}");
     await userEvent.click(tester);
