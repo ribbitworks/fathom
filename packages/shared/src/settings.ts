@@ -10,10 +10,40 @@ import { weekdaySchema } from "./working-week.ts";
 
 export const defaultTimeZone = "America/Vancouver";
 
-// The time zones offered for choosing, by name, with UTC, which some browsers leave out. Offsets,
-// such as +05:00, are not offered, since PostgreSQL reads them the other way round.
+// The current names of time zones that Chromium and Node list by an older name, so a zone can be
+// found by the name people know it by, such as Kolkata.
+const currentNames: ReadonlyMap<string, string> = new Map([
+  ["Africa/Asmera", "Africa/Asmara"],
+  ["America/Buenos_Aires", "America/Argentina/Buenos_Aires"],
+  ["America/Catamarca", "America/Argentina/Catamarca"],
+  ["America/Coral_Harbour", "America/Atikokan"],
+  ["America/Cordoba", "America/Argentina/Cordoba"],
+  ["America/Godthab", "America/Nuuk"],
+  ["America/Indianapolis", "America/Indiana/Indianapolis"],
+  ["America/Jujuy", "America/Argentina/Jujuy"],
+  ["America/Louisville", "America/Kentucky/Louisville"],
+  ["America/Mendoza", "America/Argentina/Mendoza"],
+  ["Asia/Calcutta", "Asia/Kolkata"],
+  ["Asia/Katmandu", "Asia/Kathmandu"],
+  ["Asia/Rangoon", "Asia/Yangon"],
+  ["Asia/Saigon", "Asia/Ho_Chi_Minh"],
+  ["Atlantic/Faeroe", "Atlantic/Faroe"],
+  ["Europe/Kiev", "Europe/Kyiv"],
+  ["Pacific/Enderbury", "Pacific/Kanton"],
+  ["Pacific/Ponape", "Pacific/Pohnpei"],
+  ["Pacific/Truk", "Pacific/Chuuk"],
+]);
+
+// The time zones offered for choosing, by name, with UTC, which some browsers leave out, and the
+// current name of any listed by an older one, which stays offered for a setting saved with it.
+// Offsets, such as +05:00, are not offered, since PostgreSQL reads them the other way round.
 export function timeZoneChoices(): string[] {
-  return [...new Set([...Intl.supportedValuesOf("timeZone"), "UTC"])].sort();
+  const listed = Intl.supportedValuesOf("timeZone");
+  const current = listed.flatMap((zone) => {
+    const name = currentNames.get(zone);
+    return name !== undefined && knowsTimeZone(name) ? [name] : [];
+  });
+  return [...new Set([...listed, ...current, "UTC"])].sort();
 }
 
 // Whether dates can be worked out in a time zone here, which a browser with older time zone data

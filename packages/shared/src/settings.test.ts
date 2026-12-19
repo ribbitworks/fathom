@@ -3,7 +3,7 @@
 // Tests for Fathom's settings: which text is a time zone Fathom offers, and the day a moment falls
 // on in one.
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   dayIn,
   defaultTimeZone,
@@ -57,10 +57,42 @@ describe("timeZoneRequestSchema", () => {
 });
 
 describe("timeZoneChoices", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("offers the default and UTC", () => {
     expect(timeZoneChoices()).toEqual(
       expect.arrayContaining([defaultTimeZone, "UTC"]),
     );
+  });
+
+  it("offers a zone listed by its older name by its current one too", () => {
+    vi.spyOn(Intl, "supportedValuesOf").mockReturnValue([
+      "Asia/Calcutta",
+      "Europe/Kiev",
+      "Asia/Tokyo",
+    ]);
+    expect(timeZoneChoices()).toEqual([
+      "Asia/Calcutta",
+      "Asia/Kolkata",
+      "Asia/Tokyo",
+      "Europe/Kiev",
+      "Europe/Kyiv",
+      "UTC",
+    ]);
+  });
+
+  it("leaves out a current name dates can't be worked out in here", () => {
+    const Format = Intl.DateTimeFormat;
+    vi.spyOn(Intl, "supportedValuesOf").mockReturnValue(["Asia/Calcutta"]);
+    vi.spyOn(Intl, "DateTimeFormat").mockImplementation(
+      function (locale, options) {
+        if (options?.timeZone === "Asia/Kolkata") throw new RangeError();
+        return new Format(locale, options);
+      },
+    );
+    expect(timeZoneChoices()).toEqual(["Asia/Calcutta", "UTC"]);
   });
 });
 
