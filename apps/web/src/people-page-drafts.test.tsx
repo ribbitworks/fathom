@@ -6,7 +6,13 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { bodyOf, confirmDiscard, rowActions } from "./test-support.tsx";
+import {
+  bodyOf,
+  confirmDiscard,
+  detailValue,
+  openDetailsOf,
+  rowActions,
+} from "./test-support.tsx";
 import {
   s1,
   session,
@@ -581,6 +587,12 @@ describe("drafts", () => {
     expect(cell("p1", "featureTeams").textContent).toContain(
       "Search and discovery, Draft: changed from “Search”",
     );
+    await openDetailsOf("Avery Fictional");
+    await waitFor(() => {
+      expect(detailValue("Feature teams")).toContain(
+        "Search and discovery, Draft: changed from “Search”",
+      );
+    });
     await chooseInDraftMenu("Live only");
     expect(cell("p1", "featureTeams").textContent).toMatch(/^Search,/);
   });

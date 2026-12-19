@@ -259,38 +259,36 @@ async function teamRenamesSeen(
   day: string,
 ): Promise<Map<string, { name: string; draft: FeatureTeamDraft }>> {
   const { actor, today } = told;
-  const drafts = [
-    ...(await readTeamDrafts(reader, [...teams.keys()], actor.user.id, {
-      shown: true,
-      beneathOwn: (submitted) => toldBeneathOwn(actor, submitted),
-    })),
-  ].filter(([, draft]) => isToldOf(actor, draft));
+  const drafts = [...(await teamDraftsTold(reader, actor, [...teams.keys()]))];
+  const seen = (field: string) =>
+    field === "name" && seesTeamField(actor)(field);
+  // Its makers are those of the rename alone, as are those the draft names.
   const makers = await draftMakers(
     reader,
     recordType,
     drafts.map(([id]) => id),
-    seesTeamField(actor),
+    seen,
     actor,
   );
   const sight: TeamSight = {
     ...teamSight(actor, new Map(), { day, today }),
     seesPeople: false,
     seesDays: false,
-    seen: (field) => field === "name" && seesTeamField(actor)(field),
+    seen,
   };
   return new Map(
     drafts.flatMap(([id, draft]) => {
       const before = teams.get(id);
       const after = draftedOn(before, before, draft);
-      const seen = draftAsSeen(
+      const told = draftAsSeen(
         sight,
         { before, teamToday: before, after, team: after ?? before ?? {} },
         draft,
         makers.get(id),
       ).draft;
-      return seen === undefined || after === undefined
+      return told === undefined || after === undefined
         ? []
-        : [[id, { name: String(after.name), draft: seen }] as const];
+        : [[id, { name: String(after.name), draft: told }] as const];
     }),
   );
 }
@@ -334,6 +332,23 @@ export async function readTeamsOfMembers(
   }
   for (const held of teamsOf.values()) held.sort(byName);
   return teamsOf;
+}
+
+// The teams' drafts, of the teams given or every team, as the reader is told of them, with their own
+// changes in place.
+async function teamDraftsTold(
+  reader: Reader,
+  actor: Actor,
+  ids?: readonly string[],
+): Promise<Map<string, Draft>> {
+  return new Map(
+    [
+      ...(await readTeamDrafts(reader, ids, actor.user.id, {
+        shown: true,
+        beneathOwn: (submitted) => toldBeneathOwn(actor, submitted),
+      })),
+    ].filter(([, draft]) => isToldOf(actor, draft)),
+  );
 }
 
 export const readTeamDrafts = (
@@ -579,14 +594,7 @@ export async function readFeatureTeams(
     async (transaction) => {
       const live = await readLiveTeams(transaction, day, { employmentDay });
       const draftsNow = seesDrafts
-        ? new Map(
-            [
-              ...(await readTeamDrafts(transaction, undefined, actor.user.id, {
-                shown: true,
-                beneathOwn: (submitted) => toldBeneathOwn(actor, submitted),
-              })),
-            ].filter(([, draft]) => isToldOf(actor, draft)),
-          )
+        ? await teamDraftsTold(transaction, actor)
         : new Map<string, Draft>();
       const liveToday =
         day === today

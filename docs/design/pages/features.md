@@ -40,7 +40,7 @@ Features lists the plan's features in one table, with a board as a second way of
 - **Team size:** read only, worked out with the shared team-size rule from Effort, with the buffer, over the whole months from the start cycle's first month to the target cycle's last, each worth the planning settings' hours a month after focus, to one decimal. Empty without Effort or a target cycle.
   - **Its tip:** the span, months, hours and buffer, such as "Apr 2027 to Sep 2027: 6 months at 128 h a month each. Includes a 10% buffer", leaving out the buffer at 0%.
   - **Who sees it:** only readers who view the planning settings, since its figures show them; the plan's choices carry the settings to them alone.
-- **Staffed:** read only; for Planned or In progress features, Yes when any allocation gives them a month, a planned hire's included. It is empty for other statuses, so Not staffed is a plain filter.
+- **Staffed:** read only; for Planned or In progress features, Yes when any allocation gives them a month, a planned hire's included. It is empty for other statuses, so Not staffed is a plain filter. While only allocations' drafts make it differ from live, it has their dot, as [another record's draft](../../standards/ui-conventions/drafts-and-values.md#drafts) does.
 - **Customers:** changed only by those who change the plan, who alone see it in New feature; the server refuses others' changes and their discarding of such a change.
 - **Projects and Proposals:** changed only by those who change the plan; New feature doesn't offer them.
   - A change drafts the project or proposal, so the feature's row isn't marked.

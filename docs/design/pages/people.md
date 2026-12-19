@@ -51,7 +51,7 @@ People lists everyone employed, one row each, with planned hires beside them. It
 - **Reporting since:** The date the line runs from, in Past managers' class; changing it moves the line. Shown, in the table and in details, only to readers who see Past managers as well as start and end dates.
 - **Reporting team:** Follows from Reports to and isn't edited, shown by the team's name, or its manager's while it has none. The team is renamed on the [Org chart](org-chart.md) or in its manager's details.
 - **Effort columns:** An added Effort column is shown in the unit its column menu's Show in chooses, as Effort is on Features, with the conversions read once People holds one. A person's details spell it out in People's unit, with its hours, and edit it with a menu of units beside the field, as New person and Fill do. Beside the Org chart, which has no column to take a unit from, the details start in hours. Metrics adds it up, and nothing counts it in capacity, as [Units](../visual-design.md#components) sets out.
-- **Feature teams:** After Reporting team, each person's feature teams on the date shown, by their live names, each after its colour's square, read only, since allocations decide them, as [Feature team membership](../domain-model.md#feature-teams) sets out. Sent only to those who see feature teams.
+- **Feature teams:** After Reporting team, each person's feature teams on the date shown, each after its colour's square, named as the Draft view shows them, so a team its draft renames has the rename's dot, as a renamed choice does, read only, since allocations decide them, as [Feature team membership](../domain-model.md#feature-teams) sets out. Sent only to those who see feature teams.
 
 ## Date Row
 
