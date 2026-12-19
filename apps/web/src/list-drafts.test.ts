@@ -98,6 +98,13 @@ describe("the mark beside a list", () => {
     expect(
       listMark(
         plain("l1", {
+          orderDraft: { ...waiting, live: [], unpublished: true },
+        }),
+      ),
+    ).toEqual({ state: "waiting", unpublished: true });
+    expect(
+      listMark(
+        plain("l1", {
           choices: [
             {
               ...choice("a"),

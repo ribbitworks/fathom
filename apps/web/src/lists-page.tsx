@@ -22,7 +22,12 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type MouseEvent, type ReactNode, useMemo, useState } from "react";
 import { DecisionModal } from "./decision-dialog.tsx";
-import { type DraftSelection, mayDecide, waitsForRejected } from "./drafts.ts";
+import {
+  type DraftSelection,
+  editedDraft,
+  mayDecide,
+  waitsForRejected,
+} from "./drafts.ts";
 import { type Decision, decisionFor } from "./draft-decisions.ts";
 import { focusSoon } from "./focus.ts";
 import { ListDialog } from "./list-dialog.tsx";
@@ -290,9 +295,10 @@ export function ListsPage({
           choices: reordered(current.choices, choice, after),
           orderDraft: {
             live: current.orderDraft?.live ?? [],
-            state: "waiting",
+            ...editedDraft(current.orderDraft),
             madeBy: current.orderDraft?.madeBy ?? null,
             madeAt: current.orderDraft?.madeAt ?? null,
+            saving: true,
           },
         }),
         () => moveChoice(list.id, choice.id, after),

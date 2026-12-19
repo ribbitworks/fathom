@@ -28,6 +28,7 @@ import {
   linkedGroups,
   mayDecide,
   noDrafts,
+  pendingDraft,
   rejectedAmong,
   usedDrafts,
   unseenDetails,
@@ -35,6 +36,7 @@ import {
   usingDrafts,
   without,
 } from "./drafts.ts";
+import { canPublish } from "./menu-offer.ts";
 import { type RecordNode, recordNode } from "./record-drafts.ts";
 import {
   addedChoice,
@@ -80,6 +82,14 @@ describe("a draft as an edit leaves it until the server answers", () => {
       state: "waiting",
       unpublished: true,
     });
+  });
+});
+
+describe("a draft as a record added or removed shows until the server answers", () => {
+  it("is the user's own, not yet to be submitted", () => {
+    const draft = pendingDraft("created", {});
+    expect(draft).toMatchObject({ state: "waiting", unpublished: true });
+    expect(canPublish(draft)).toBe(false);
   });
 });
 
