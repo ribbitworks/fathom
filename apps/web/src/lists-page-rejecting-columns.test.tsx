@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
+// Tests for rejecting, on the Lists page, a list drafted with a column on a table other than People.
+
 import { screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { noStreams } from "./test-drafts-page.tsx";
