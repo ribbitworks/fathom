@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI tests of a month's lines edited in their cell on Capacity: shares, work and people changed;
-// people taken off outside a feature's span, and work after someone leaves; and past months left
-// read only.
+// people taken off outside a feature's span, and work after someone leaves, on People and Features;
+// and past months left read only.
 
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
@@ -22,7 +22,8 @@ test.afterEach(async ({ page }) => {
 async function openTab(
   page: Page,
   mode: "people" | "features",
-  view: "" | "&warnings=shown" = "",
+  // More of the address, such as &warnings=shown or a search.
+  view = "",
 ) {
   await page.goto(`/capacity?mode=${mode}${view}`);
   noted = await unpublishedKeys(page);
@@ -35,6 +36,9 @@ async function openTab(
 
 // A month's cell that can be changed.
 const editable = '[role="gridcell"]:not([aria-readonly="true"])';
+
+// A line's name, from its words without its share.
+const nameOf = (line: string) => line.replace(/(\d+%|Ends)$/u, "");
 
 const saving = (page: Page) =>
   page.waitForResponse(
@@ -175,6 +179,73 @@ test("takes work off someone in a month after they leave, where nothing else can
   await expect(editor.getByRole("listbox", { name: "Choices" })).toBeEmpty();
 
   // And Delete, then Enter, takes the line off
+  await page.keyboard.press("Delete");
+  await expect(line).toContainText("Ends");
+  const saved = saving(page);
+  await page.keyboard.press("Enter");
+  const response = await saved;
+  expect(response.ok()).toBe(true);
+  expect(response.request().postDataJSON()).toMatchObject({
+    changes: [{ percentage: null }],
+  });
+  await expect(editor).toHaveCount(0);
+});
+
+test("keeps a share on Features for someone after they leave, ending only their line", async ({
+  page,
+}) => {
+  // Given a month of work marked Left on People, its person and work as its editor names them
+  const people = await openTab(page, "people", "&warnings=shown");
+  const left = people
+    .locator(`${editable}[data-shaded]`)
+    .filter({ hasText: /Left/ })
+    .first();
+  const month = String(await left.getAttribute("aria-colindex"));
+  await left.click();
+  await page.keyboard.press("Enter");
+  const named = page.getByRole("group", { name: /, [A-Z][a-z]{2} \d{4}$/ });
+  const title = String(await named.locator('[id$="-title"]').textContent());
+  const person = title.slice(0, title.lastIndexOf(", "));
+  const work = nameOf(
+    String(await named.getByRole("option").first().textContent()),
+  );
+  await page.keyboard.press("Escape");
+
+  // When that work's month on Features is opened, on that person's line
+  const features = await openTab(
+    page,
+    "features",
+    `&search=${encodeURIComponent(work)}`,
+  );
+  await features
+    .getByRole("row")
+    .filter({ hasText: work })
+    .first()
+    .locator(`td[aria-colindex="${month}"]`)
+    .click();
+  await page.keyboard.press("Enter");
+  const editor = page.getByRole("group", {
+    name: `${work}, ${title.slice(person.length + 2)}`,
+  });
+  await expect(editor.getByRole("combobox")).toBeFocused();
+  const lines = editor.getByRole("listbox").first().getByRole("option");
+  const names = (await lines.allTextContents()).map(nameOf);
+  expect(names).toContain(person);
+  for (let line = 0; line < names.indexOf(person); line += 1) {
+    await page.keyboard.press("ArrowDown");
+  }
+  const line = lines.nth(names.indexOf(person));
+  const before = String(await line.textContent());
+
+  // And a share is typed on it, then nothing changes and the empty line says why
+  await page.keyboard.press("1");
+  await expect(line).toHaveText(before);
+  await expect(editor.getByRole("combobox")).toHaveAttribute(
+    "placeholder",
+    "Not employed this month",
+  );
+
+  // And Delete, then Enter, ends it alone
   await page.keyboard.press("Delete");
   await expect(line).toContainText("Ends");
   const saved = saving(page);

@@ -66,6 +66,7 @@ import {
   type HeadedTeam,
   monthGridTable,
   type MonthRow,
+  peopleRows,
   teamMonthRecords,
   teamMonthsQuery,
 } from "./team-months.tsx";
@@ -397,25 +398,27 @@ export function CapacityFeatures({
       choicesIn.set(month, found);
       return found;
     };
+    // The rows draw lines only for the people and planned hires the holders list, and the choices
+    // are the holders, so every key is one of theirs.
+    const holderOf = (key: string) =>
+      holders.find(({ personId }) => personId === key) as MonthRow;
     const monthEditsOf = (month: string) => ({
       name: (row: WorkRow) => row.work.name,
       // People may still be on work outside its span, to be taken off.
       allows: () => true,
-      lines: (row: WorkRow) => editableLines(row, month),
+      // Someone's line outside their employment can only be ended, as on People.
+      lines: (row: WorkRow) =>
+        editableLines(row, month).map((line) => ({
+          ...line,
+          endsOnly: peopleRows.outside(holderOf(line.key), month)?.tip,
+        })),
       useChoices: () => choicesOf(month),
-      subject: (row: WorkRow, key: string) => {
-        // The rows draw lines only for the people and planned hires the holders list, and the
-        // choices are the holders, so every key is one of theirs.
-        const holder = holders.find(
-          ({ personId }) => personId === key,
-        ) as MonthRow;
-        return {
-          ...holderIdOf(holder),
-          ...(row.work.activity === true
-            ? { activityId: row.work.id }
-            : { featureId: row.work.id }),
-        };
-      },
+      subject: (row: WorkRow, key: string) => ({
+        ...holderIdOf(holderOf(key)),
+        ...(row.work.activity === true
+          ? { activityId: row.work.id }
+          : { featureId: row.work.id }),
+      }),
       save: allocateMonth,
       adds: "Add person",
     });
