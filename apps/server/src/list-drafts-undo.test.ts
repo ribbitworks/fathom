@@ -275,9 +275,13 @@ describe("undoing changes to lists saved before lists had drafts", () => {
     expect((await undo(String(renamed))).statusCode).toBe(409);
   });
 
-  it("refuses taking out a list a column draws on, though it holds no choices", async () => {
+  it("refuses taking out a list a drafted column draws on, though it holds no choices", async () => {
     const { list } = await liveList(["A"]);
-    await columnOn(list.id);
+    const drafted = await send("POST", "/api/people/columns", {
+      name: unique("Fictional Column"),
+      listId: list.id,
+    });
+    expect(drafted.statusCode).toBe(201);
     await test.connection
       .delete(listItems)
       .where(eq(listItems.listId, list.id));
