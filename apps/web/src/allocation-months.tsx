@@ -95,22 +95,30 @@ export function monthTotal(
   );
 }
 
-// A month's total, and its mark as its cell shows it, from the current month on.
+// A month's total, and its mark as its cell shows it, from the current month on. A month outside
+// someone's employment is never marked, since its lines don't count.
 function monthMark({
   lines,
   month,
   currentMonth,
   allocatable,
+  employed,
   side,
 }: {
   lines: readonly AllocationLine[];
   month: string;
   currentMonth: string;
   allocatable: boolean;
+  employed: boolean;
   side: Side;
 }): { total: number; mark: LoadMark | undefined } {
   const total = monthTotal(lines, side);
-  return { total, mark: loadMark({ total, month, currentMonth, allocatable }) };
+  return {
+    total,
+    mark: employed
+      ? loadMark({ total, month, currentMonth, allocatable })
+      : undefined,
+  };
 }
 
 // The marks a record's own row shows in the months given, from the current month on.
@@ -129,6 +137,7 @@ export function marksFrom(
         month,
         currentMonth,
         allocatable: allocatableIn(row, month),
+        employed: !row.outside.has(month),
         side,
       });
       return mark === undefined ? [] : [mark];
@@ -150,12 +159,15 @@ export function AllocationLines({
   month,
   currentMonth,
   allocatable,
+  employed = true,
   show,
   side,
   outside,
   onOpen,
   foot,
 }: {
+  // Whether the month is in someone's employment; a month outside it holds lines that don't count.
+  employed?: boolean;
   // The last line in place of a person's load, such as a work's Short or Over against its team size.
   foot?: ReactNode;
   // For a month outside someone's employment: Left or Not started, and the month it's after or
@@ -178,6 +190,7 @@ export function AllocationLines({
     month,
     currentMonth,
     allocatable,
+    employed,
     side,
   });
   // A work's foot stands in place of a person's load. The key is one of the union's own.
@@ -467,6 +480,7 @@ export function allocationMonthsTable({
             currentMonth={currentMonth}
             // A row for one feature holds part of someone's month, so their load isn't marked on it.
             allocatable={!byWork && allocatableIn(row, month)}
+            employed={!row.outside.has(month)}
             show={show}
             side={sideOf(row)}
             outside={outsideWords(row, teamMonths.months, month)}
