@@ -3,9 +3,12 @@
 // How well a part of an element stands out from what is behind it, as WCAG measures contrast, for
 // the UI tests of what must stay readable.
 
-import type { Locator } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 type Colour = [number, number, number];
+// A part of an element whose colour is measured: its words, its edge, its outline, which is drawn
+// outside it so its own fill isn't behind it, or the words a field shows while empty.
+type Part = "color" | "border-top-color" | "outline-color" | "placeholder";
 
 // Marks an element so the page's own code, given as text, can find it once.
 export const markMeasured = (element: Locator) =>
@@ -21,11 +24,7 @@ export const markMeasured = (element: Locator) =>
 // that isn't one of its own, such as a segmented control's fill. Only background colours count, not
 // a tint painted as a gradient, such as a drafted column's, so what is measured must not sit on one.
 // The page's code is text, as the UI tests have no types for the browser's own objects.
-const drawnColours = async (
-  element: Locator,
-  part: "color" | "border-top-color",
-  over?: Locator,
-) => {
+const drawnColours = async (element: Locator, part: Part, over?: Locator) => {
   await over?.evaluate(
     (node: { setAttribute: (name: string, value: string) => void }) => {
       node.setAttribute("data-measured-over", "");
@@ -49,7 +48,7 @@ const drawnColours = async (
       return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
     };
     const backgrounds = [];
-    for (let at = node; at !== null; at = at.parentElement)
+    for (let at = ${part === "outline-color" ? "node.parentElement" : "node"}; at !== null; at = at.parentElement)
       backgrounds.unshift(getComputedStyle(at).backgroundColor);
     const fill = document.querySelector("[data-measured-over]");
     if (fill !== null) {
@@ -57,7 +56,7 @@ const drawnColours = async (
       backgrounds.push(getComputedStyle(fill).backgroundColor);
     }
     return {
-      drawn: painted([...backgrounds, getComputedStyle(node).getPropertyValue("${part}")]),
+      drawn: painted([...backgrounds, ${part === "placeholder" ? 'getComputedStyle(node, "::placeholder").color' : `getComputedStyle(node).getPropertyValue("${part}")`}]),
       behind: painted(backgrounds),
     };
   })()`);
@@ -72,14 +71,30 @@ const luminance = (colour: Colour) => {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 };
 
-export const contrastOf = async (
-  element: Locator,
-  part: "color" | "border-top-color",
-  over?: Locator,
-) => {
-  const { drawn, behind } = await drawnColours(element, part, over);
+const ratio = (drawn: Colour, behind: Colour) => {
   const [lighter, darker] = [luminance(drawn), luminance(behind)].sort(
     (first, second) => second - first,
   ) as [number, number];
   return (lighter + 0.05) / (darker + 0.05);
 };
+
+export const contrastOf = async (
+  element: Locator,
+  part: Part,
+  over?: Locator,
+) => {
+  const { drawn, behind } = await drawnColours(element, part, over);
+  return ratio(drawn, behind);
+};
+
+// One of the theme's colours, given as CSS, such as "var(--mantine-color-error)", as the page in its
+// current scheme computes it.
+export const themeColour = (page: Page, colour: string) =>
+  page.evaluate<string>(`(() => {
+    const probe = document.createElement("span");
+    probe.style.color = ${JSON.stringify(colour)};
+    document.body.append(probe);
+    const computed = getComputedStyle(probe).color;
+    probe.remove();
+    return computed;
+  })()`);

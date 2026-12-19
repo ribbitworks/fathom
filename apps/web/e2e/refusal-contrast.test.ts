@@ -6,7 +6,7 @@
 
 import type { Locator, Page } from "@playwright/test";
 import { signedInAs } from "./test-accounts.ts";
-import { contrastOf, markMeasured } from "./test-contrast.ts";
+import { contrastOf, markMeasured, themeColour } from "./test-contrast.ts";
 import { expect, test } from "./test-fixtures.ts";
 
 const textContrast = 4.5;
@@ -33,17 +33,6 @@ const runsPast = async (element: Locator) => {
     return node.scrollWidth > node.clientWidth;
   })()`);
 };
-
-// The theme's red for refusals, as the page computes it.
-const errorRed = (page: Page) =>
-  page.evaluate<string>(`(() => {
-    const probe = document.createElement("span");
-    probe.style.color = "var(--mantine-color-error)";
-    document.body.append(probe);
-    const colour = getComputedStyle(probe).color;
-    probe.remove();
-    return colour;
-  })()`);
 
 const neededByRefused = async (page: Page) => {
   await page.goto("/features");
@@ -74,7 +63,7 @@ for (const colorScheme of ["light", "dark"] as const) {
         const { reason, editor } = await neededByRefused(page);
 
         // Then its reason under the row, and the outline of the value refused, are the refusal red
-        const red = await errorRed(page);
+        const red = await themeColour(page, "var(--mantine-color-error)");
         await expect(reason).toHaveCSS("color", red);
         await expect(editor).toHaveCSS("border-top-color", red);
 
