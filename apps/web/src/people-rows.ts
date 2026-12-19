@@ -143,6 +143,10 @@ export const peopleKinds: RowKinds = {
   second: ["planned hire", "planned hires"],
 };
 
+// What a row of a kind is called in words.
+export const kindNoun = (kind: string): string =>
+  (kind === hireKind ? peopleKinds.second : peopleKinds.first)[0];
+
 interface Counts {
   first: number;
   second: number;

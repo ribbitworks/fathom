@@ -4,7 +4,7 @@
 // handler sends their messages, which hold no internal details, and marks those written for users.
 
 import { STATUS_CODES } from "node:http";
-import type { Refusal } from "@fathom/shared";
+import type { Refusal, RowRefusal } from "@fathom/shared";
 
 // A status's plain name, such as Forbidden, for a refusal with no words written for users.
 const statusNames = new Map(Object.entries(STATUS_CODES));
@@ -68,4 +68,57 @@ export class ConflictError extends RequestError {
   constructor(message: string, field?: string) {
     super(409, message, { field });
   }
+}
+
+// Whether an error refuses the values asked for, in words for users, rather than the request as a
+// whole, such as one the role may not make.
+const refusesValues = (error: unknown): error is RequestError =>
+  error instanceof RequestError &&
+  error.worded &&
+  (error.statusCode === 400 || error.statusCode === 409);
+
+// Refuses the rows given, if any, all together where more than one row was asked for: as the first
+// one's refusal, naming each row refused with its place, field and words. A refusal of the request
+// as a whole, rather than of a row's values, is given alone, as is the first where one row was asked.
+export function refuseRows(
+  refused: readonly { row: number; error: RequestError }[],
+  asked: number,
+): void {
+  const [first] = refused;
+  if (first === undefined) return;
+  const whole = refused.find(({ error }) => !refusesValues(error));
+  if (asked === 1 || whole !== undefined) throw (whole ?? first).error;
+  const refusals: RowRefusal[] = refused.map(({ row, error }) => ({
+    row,
+    error: error.message,
+    ...(error.field === undefined ? {} : { field: error.field }),
+  }));
+  const { statusCode, message, field, details } = first.error;
+  throw new RequestError(statusCode, message, {
+    field,
+    details: { ...details, refusals },
+  });
+}
+
+// Checks rows asked for together in turn, going on past any whose values are refused so every one
+// refused is named at once, then refuses those together; any other failure ends at once.
+export async function eachRowChecked<Row, Made>(
+  rows: readonly Row[],
+  check: (row: Row, index: number) => Promise<Made> | Made,
+): Promise<Made[]> {
+  const made: Made[] = [];
+  const refused: { row: number; error: RequestError }[] = [];
+  // In turn, since a transaction runs one query at a time. Going on past a refusal is safe only while
+  // no refusal of values comes from a failed statement, which would end the transaction; each is
+  // found in what was read.
+  for (const [index, row] of rows.entries()) {
+    try {
+      made.push(await check(row, index));
+    } catch (error) {
+      if (!refusesValues(error)) throw error;
+      refused.push({ row: index, error });
+    }
+  }
+  refuseRows(refused, rows.length);
+  return made;
 }

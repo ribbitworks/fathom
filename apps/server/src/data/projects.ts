@@ -29,6 +29,7 @@ import type { Actor } from "../access.ts";
 import {
   BadRequestError,
   ConflictError,
+  eachRowChecked,
   ForbiddenError,
   NotFoundError,
 } from "../errors.ts";
@@ -134,12 +135,17 @@ export async function addingPlan<Request>(
     maker,
     async (transaction, state) => {
       const made = await newRecords(transaction, maker, requests);
-      const wanted: Wanted[] = [];
-      // In turn, since a transaction runs one query at a time.
-      for (const { id, request } of adding) {
-        wanted.push({ type, id, record: await made(request) });
-      }
-      return saveRecordDrafts(transaction, maker, state, wanted);
+      const wanted = await eachRowChecked(
+        adding,
+        async ({ id, request }): Promise<Wanted> => ({
+          type,
+          id,
+          record: await made(request),
+        }),
+      );
+      return saveRecordDrafts(transaction, maker, state, wanted, {
+        asRows: true,
+      });
     },
   );
   return { ...saved, ids: adding.map(({ id }) => id) };

@@ -16,6 +16,7 @@ import {
   type SomeRequestedColumnValues,
 } from "@fathom/shared";
 import { kept, withoutColumnValues } from "./added-columns.ts";
+import { refusedAmong } from "./api.ts";
 import { type Decision, decisionFor } from "./draft-decisions.ts";
 import { draftSentAgain, pendingDraft, unsavedKeyNumber } from "./drafts.ts";
 import {
@@ -47,7 +48,12 @@ import {
   type ChangesFrom,
   personUpdate,
 } from "./person-change.ts";
-import { type RecordSaving, type Saved, undoOffered } from "./saving.ts";
+import {
+  type RecordSaving,
+  type Saved,
+  undoChange,
+  undoOffered,
+} from "./saving.ts";
 
 // Someone or a planned hire being added, as the table shows them before they are saved: a draft
 // adding them.
@@ -135,6 +141,9 @@ export function peopleRecordActions({
           const requests = added.map(({ request }) => request);
           const people = requests.filter((request) => !isHire(request));
           const hires = requests.filter(isHire);
+          // Where each sent was among all those asked, so a refusal names the rows asked.
+          const placesOf = (sent: readonly RowRequest[]) =>
+            sent.map((request) => requests.indexOf(request));
           const none: Saved<Person> & { ids: string[] } = {
             ids: [],
             changeSetId: null,
@@ -142,11 +151,24 @@ export function peopleRecordActions({
           const savedPeople =
             people.length === 0
               ? none
-              : await createPeople(people.map(personOnly));
+              : await createPeople(people.map(personOnly)).catch(
+                  refusedAmong(placesOf(people)),
+                );
+          // The people just added are taken back where the hires aren't, so none is added twice.
           const savedHires =
             hires.length === 0
               ? none
-              : await createHires(hires.map(hireRequest));
+              : await createHires(hires.map(hireRequest)).catch(
+                  async (error: unknown) => {
+                    // Whatever becomes of taking them back, the failure named is the add's.
+                    if (savedPeople.changeSetId !== null) {
+                      await Promise.allSettled([
+                        undoChange(savedPeople.changeSetId),
+                      ]);
+                    }
+                    return refusedAmong(placesOf(hires))(error);
+                  },
+                );
           const ids = new Map([
             ...people.map(
               (request, index) => [request, savedPeople.ids.at(index)] as const,

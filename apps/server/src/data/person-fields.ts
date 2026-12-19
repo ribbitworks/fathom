@@ -161,10 +161,12 @@ export async function checkState(
     throw new BadRequestError("That state is for planned hires.");
   }
   if (meaning !== meaningOn(person, today)) {
+    const name = String(person.preferredName);
     throw new BadRequestError(
       meaning === "left"
-        ? "A Left state is for someone whose end date has passed."
-        : "This person has left, so choose a state that means Left.",
+        ? `${name} hasn't left, so choose a Hired state for State.`
+        : `${name} has left, so choose a Left state for State.`,
+      "stateId",
     );
   }
 }

@@ -280,3 +280,248 @@ describe("the problems with a new record", () => {
     ).toEqual([{ message: "Name needed", column: "name" }]);
   });
 });
+
+// Gadgets and gizmos, where a gizmo has no code and a row named Gizmo is one, which can't be added.
+function gizmoTable() {
+  const base = gadgetTable((values) =>
+    values.name === "Gizmo" ? { message: "Gizmos are refused" } : undefined,
+  );
+  return {
+    ...base,
+    kinds: ["gadget", "gizmo"],
+    newRowKinds: {
+      of: (values: Record<string, unknown>) =>
+        values.name === "Gizmo" ? "gizmo" : undefined,
+      noun: (kind: string) => kind,
+    },
+    columnsFor: (...given: Parameters<typeof base.columnsFor>) =>
+      base
+        .columnsFor(...given)
+        .map((column) =>
+          column.key === "code"
+            ? { ...column, offeredOn: (kind: string) => kind !== "gizmo" }
+            : column,
+        ),
+  };
+}
+
+describe("adding rows refused, by the page or the server", () => {
+  // A gadget's code is another's only once.
+  const codeTaken = gadgetTable((values, others) =>
+    others().some(({ code }) => code !== undefined && code === values.code)
+      ? { message: "Another gadget has that code", column: "code" }
+      : undefined,
+  );
+  const pasteInto = async (text: string) => {
+    act(() => {
+      document.getElementById("cell-new-0-name")?.focus();
+    });
+    await userEvent.paste(text);
+  };
+  const rowOf = (text: string) =>
+    screen
+      .getAllByRole("row", { name: "New gadget" })
+      .find((row) => row.textContent.includes(text));
+
+  it("refuses the second of two pasted rows sharing a value only one may have, before sending either", async () => {
+    // Given gadgets whose codes are each one's own
+    const add = vi.fn();
+    renderGadgets({
+      gadgets: [],
+      fields: [],
+      table: codeTaken,
+      given: actions({ add }),
+    });
+
+    // When two rows with one code are pasted
+    await pasteInto("Widget\tW1\nSprocket\tW1");
+
+    // Then neither is sent, the second names why, and focus is in it
+    expect(add).not.toHaveBeenCalled();
+    const second = rowOf("Sprocket");
+    expect(second?.textContent).toContain("Another gadget has that code");
+    expect(rowOf("Widget")?.textContent).not.toContain("Another gadget");
+    expect(second?.contains(document.activeElement)).toBe(true);
+  });
+
+  it("keeps a pasted row holding only a value it couldn't read, naming why", async () => {
+    // Given a column of choices
+    const add = vi.fn();
+    renderGadgets({
+      gadgets: [],
+      fields: [],
+      table: nameThen(nextColumn("choice")),
+      given: actions({ add }),
+    });
+
+    // When a row holding only a choice the column doesn't have is pasted
+    act(() => {
+      document.getElementById("cell-new-0-next")?.focus();
+    });
+    await userEvent.paste("Nowhere");
+
+    // Then the row stays, naming the value, and nothing is sent
+    expect(add).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert").textContent).toContain("Nowhere");
+  });
+
+  it("names each row the server refuses under it, with focus in the first, and goes on to the next once one is put right", async () => {
+    // Given a server refusing the first and third rows added
+    const add = vi.fn<RecordActions<Gadget, GadgetChange, GadgetChange>["add"]>(
+      (_added, _onAdded, onFailed, onRefused) => {
+        // As the server answers, once the rows are sent.
+        queueMicrotask(() => {
+          onFailed();
+          onRefused?.({
+            reason: "Widget is refused",
+            field: "code",
+            rows: [
+              { row: 0, reason: "Widget is refused", field: "code" },
+              { row: 2, reason: "Gear is refused" },
+            ],
+          });
+        });
+      },
+    );
+    renderGadgets({
+      gadgets: [],
+      fields: [],
+      given: actions({ add }),
+    });
+
+    // When three rows are pasted
+    await pasteInto("Widget\tW1\nSprocket\tS1\nGear\tG1");
+
+    // Then each refused row names why, its cell marked where the server named one, and focus is in
+    // the first
+    await waitFor(() => {
+      expect(rowOf("Widget")?.textContent).toContain("Widget is refused");
+    });
+    expect(rowOf("Gear")?.textContent).toContain("Gear is refused");
+    expect(rowOf("Sprocket")?.textContent).not.toContain("refused");
+    const code = () =>
+      within(rowOf("Widget") as HTMLElement).getByRole("gridcell", {
+        name: /W\d/,
+      });
+    expect(code().getAttribute("aria-invalid")).toBe("true");
+    expect(rowOf("Widget")?.contains(document.activeElement)).toBe(true);
+
+    // When the first row's code is put right and the rows added again
+    act(() => {
+      code().focus();
+    });
+    await userEvent.keyboard("{Enter}{Control>}a{/Control}W2{Enter}{Enter}");
+
+    // Then nothing more is sent, the first row no longer names a refusal, and focus moves to the
+    // next refused row
+    expect(add).toHaveBeenCalledOnce();
+    expect(rowOf("Widget")?.textContent).not.toContain("refused");
+    expect(rowOf("Gear")?.contains(document.activeElement)).toBe(true);
+  });
+
+  it("names under the only row sent the server's refusal naming no row or field", async () => {
+    // Given a server refusing the one row added, for a reason with no column
+    const add = vi.fn<RecordActions<Gadget, GadgetChange, GadgetChange>["add"]>(
+      (_added, _onAdded, onFailed, onRefused) => {
+        queueMicrotask(() => {
+          onFailed();
+          onRefused?.({ reason: "Widgets are closed" });
+        });
+      },
+    );
+    renderGadgets({ gadgets: [], fields: [], given: actions({ add }) });
+
+    // When one row is pasted
+    await pasteInto("Widget\tW1");
+
+    // Then the row names why, and focus is in it
+    await waitFor(() => {
+      expect(rowOf("Widget")?.textContent).toContain("Widgets are closed");
+    });
+    expect(rowOf("Widget")?.contains(document.activeElement)).toBe(true);
+  });
+
+  it("leaves to a notification the server's refusal of several rows that names none", async () => {
+    // Given a server refusing the rows added without naming any
+    let shownInPlace: boolean | undefined;
+    const add = vi.fn<RecordActions<Gadget, GadgetChange, GadgetChange>["add"]>(
+      (_added, _onAdded, onFailed, onRefused) => {
+        queueMicrotask(() => {
+          onFailed();
+          shownInPlace = onRefused?.({ reason: "Gadgets are closed" });
+        });
+      },
+    );
+    renderGadgets({ gadgets: [], fields: [], given: actions({ add }) });
+
+    // When two rows are pasted
+    await pasteInto("Widget\tW1\nSprocket\tS1");
+
+    // Then neither row names it, so it goes to a notification
+    await waitFor(() => {
+      expect(shownInPlace).toBe(false);
+    });
+    expect(rowOf("Widget")?.textContent).not.toContain("closed");
+    expect(rowOf("Sprocket")?.textContent).not.toContain("closed");
+  });
+
+  it("names nothing cleared when a new row's change of kind keeps every value", async () => {
+    // Given gadgets and gizmos
+    renderGadgets({
+      gadgets: [],
+      fields: [],
+      table: gizmoTable(),
+      given: actions(),
+    });
+
+    // When only a name that makes the empty row a gizmo is typed
+    act(() => {
+      document.getElementById("cell-new-0-name")?.focus();
+    });
+    await userEvent.keyboard("Gizmo{Tab}{Escape}");
+
+    // Then the row names nothing cleared
+    expect(
+      screen.getAllByRole("row", { name: "New gadget" })[0]?.textContent,
+    ).not.toContain("cleared");
+  });
+
+  it("names what a new row's change of kind cleared, and still once adding it is refused", async () => {
+    // Given gadgets and gizmos, where a gizmo has no code and a row named Gizmo is one, which can't
+    // be added
+    const add = vi.fn();
+    const table = gizmoTable();
+    renderGadgets({ gadgets: [], fields: [], table, given: actions({ add }) });
+
+    // When a code is typed in the empty row, then a name that makes it a gizmo
+    act(() => {
+      document.getElementById("cell-new-0-code")?.focus();
+    });
+    await userEvent.keyboard("C1{Enter}");
+    act(() => {
+      document.getElementById("cell-new-0-code")?.focus();
+    });
+    await userEvent.keyboard("C1{Enter}");
+    act(() => {
+      document.getElementById("cell-new-0-name")?.focus();
+    });
+    await userEvent.keyboard("Gizmo{Tab}{Escape}");
+
+    // Then the row says its code was cleared, and why
+    expect(
+      screen.getAllByRole("row", { name: "New gadget" })[0]?.textContent,
+    ).toContain("A gizmo has no Code, so it was cleared.");
+
+    // When the row is added
+    act(() => {
+      document.getElementById("cell-new-0-name")?.focus();
+    });
+    await userEvent.keyboard("{Enter}{Enter}");
+
+    // Then it says both what was cleared and why it can't be added
+    expect(add).not.toHaveBeenCalled();
+    expect(
+      screen.getAllByRole("row", { name: "New gadget" })[0]?.textContent,
+    ).toContain("A gizmo has no Code, so it was cleared. Gizmos are refused");
+  });
+});

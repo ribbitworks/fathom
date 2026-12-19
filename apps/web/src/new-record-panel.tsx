@@ -179,8 +179,9 @@ export function NewRecordPanel<Rec extends GridRecord, Change, Request>({
         kind,
       ),
       ({ reason, field }) => {
-        if (!columns.some(({ key }) => key === field)) return false;
-        const found = [{ column: field, message: reason }];
+        const column = columns.find(({ key }) => key === field)?.key;
+        if (column === undefined) return false;
+        const found = [{ column, message: reason }];
         if (!stillShown.current) return onRefusedClosed?.(found) === true;
         onRefused(found);
         return true;

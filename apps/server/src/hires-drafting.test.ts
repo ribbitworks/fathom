@@ -280,6 +280,29 @@ describe("adding a hire", () => {
     expect(clash.statusCode).toBe(409);
   });
 
+  it("refuses hires added together by naming each one refused, adding none", async () => {
+    const [first, second] = [unique("Fictional-ID"), unique("Fictional-ID")];
+    await person({ employeeId: first });
+    await person({ employeeId: second });
+    const free = unique("Fictional-REQ");
+    const hire = (requisition: string) => ({
+      positionId: testPosition,
+      targetDate: "2027-03-15",
+      requisition,
+    });
+    const response = await send(editor, "POST", "/api/planned-hires", {
+      hires: [hire(first), hire(free), hire(second)],
+    });
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toMatchObject({
+      refusals: [
+        { row: 0, error: "Someone already has that ID", field: "employeeId" },
+        { row: 2, error: "Someone already has that ID", field: "employeeId" },
+      ],
+    });
+    await draftHire({ requisition: free });
+  });
+
   it("refuses a requisition that looks like a temporary ID", async () => {
     const response = await send(
       editor,

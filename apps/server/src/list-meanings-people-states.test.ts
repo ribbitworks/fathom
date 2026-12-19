@@ -26,6 +26,12 @@ beforeAll(startListMeaningTests);
 afterAll(closeListMeaningTests);
 
 describe("people's states", () => {
+  const person = (details: object) => ({
+    preferredName: unique("Fictional Person"),
+    employeeId: unique("S"),
+    positionId: testPosition,
+    ...details,
+  });
   // The first state offered with each meaning a person can have.
   async function firstOf(meaning: "hired" | "left"): Promise<string> {
     const list = await readList(states.id);
@@ -92,33 +98,59 @@ describe("people's states", () => {
     expect(await stateSeen(leaver)).toBe(resigned);
   });
 
-  it("refuses a state of another meaning than the end date gives, or one for planned hires", async () => {
+  it("refuses a state of another meaning than the end date gives, naming the person and State, or one for planned hires", async () => {
     const left = await firstOf("left");
     const hired = await firstOf("hired");
-    const add = (details: object) =>
-      send("POST", "/api/people", {
-        people: [
-          {
-            preferredName: unique("Fictional Person"),
-            employeeId: unique("S"),
-            positionId: testPosition,
-            ...details,
-          },
-        ],
-      });
-    const early = await add({ stateId: left });
+    const add = (...people: object[]) =>
+      send("POST", "/api/people", { people });
+    const leftTooSoon = person({ stateId: left });
+    const early = await add(leftTooSoon);
     expect(early.statusCode).toBe(400);
-    expect(errorOf(early)).toBe(
-      "A Left state is for someone whose end date has passed.",
-    );
-    const late = await add({ endDate: "2021-01-01", stateId: hired });
+    expect(early.json()).toMatchObject({
+      error: `${leftTooSoon.preferredName} hasn't left, so choose a Hired state for State.`,
+      field: "stateId",
+    });
+    const stillHired = person({ endDate: "2021-01-01", stateId: hired });
+    const late = await add(stillHired);
     expect(late.statusCode).toBe(400);
     expect(errorOf(late)).toBe(
-      "This person has left, so choose a state that means Left.",
+      `${stillHired.preferredName} has left, so choose a Left state for State.`,
     );
-    const hiring = await add({ stateId: open });
+    const hiring = await add(person({ stateId: open }));
     expect(hiring.statusCode).toBe(400);
     expect(errorOf(hiring)).toBe("That state is for planned hires.");
+  });
+
+  it("refuses people added together by naming each one refused, with its row and field, adding none", async () => {
+    const hired = await firstOf("hired");
+    const people = [
+      person({ endDate: "2021-01-01", stateId: hired }),
+      person({ stateId: hired }),
+      person({ endDate: "2021-02-01", stateId: hired }),
+    ];
+    const [first = "", second = "", third = ""] = people.map(
+      ({ preferredName }) => preferredName,
+    );
+    const refused = await send("POST", "/api/people", { people });
+    expect(refused.statusCode).toBe(400);
+    expect(refused.json()).toMatchObject({
+      error: `${first} has left, so choose a Left state for State.`,
+      field: "stateId",
+      refusals: [
+        {
+          row: 0,
+          field: "stateId",
+          error: `${first} has left, so choose a Left state for State.`,
+        },
+        {
+          row: 2,
+          field: "stateId",
+          error: `${third} has left, so choose a Left state for State.`,
+        },
+      ],
+    });
+    const listed = await send("GET", "/api/people");
+    expect(listed.body).not.toContain(second);
   });
 
   it("keeps planned hires out of Left, and refuses a state meaning Left while a hire is in it", async () => {
