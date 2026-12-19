@@ -58,6 +58,8 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
 - **Colours:** Defined once in the theme as CSS variables and used by name, never written into a page.
   - **Red words:** From the theme's `--mantine-color-red-text`, a deep red in light mode and a bright one in dark, reading at WCAG's 4.5 to 1 on every panel and tint. Refusals and a refused value's outline take it through `--mantine-color-error`, and warnings such as Left take it too.
     - **Removing:** Menu items and outlined buttons that remove or delete, such as Remove person and Remove column, take it through `removingColour` in `theme.ts`, since Mantine's own red reads at only 3.3 to 1 on white.
+  - **Filled red buttons:** Discard, Remove and the like take Mantine's darkest red, `--mantine-color-red-filled` in `theme.ts`, so their white words read at 4.5 to 1 in both modes.
+  - **Focus and fields:** The outline round what has keyboard focus is `--fathom-focus`, the accent in light mode and a lighter sea in dark, reading at 3 to 1 on every panel. Mantine's controls draw it through the theme's `focusClassName`, a switch through its own `classNames`, and the app's own outlines and plain buttons use the same colour. A field's outline, an unticked box, a record's key and a Help diagram's boxes take `--fathom-control-edge`, three steps lighter than the panel in dark. Words in an empty field, such as a planned hire's made name, are the dimmed grey.
   - **Turned-off controls:** Filled grey in light mode and, in dark, two steps lighter than the panel, from the theme's `--mantine-color-disabled`, so a turned-off button keeps its box in both.
 
 ## Components
