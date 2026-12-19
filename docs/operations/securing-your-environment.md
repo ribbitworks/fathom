@@ -130,7 +130,7 @@ You're done when Fathom shows the **Sign in** page, and signing in works.
 
 ## Accounts
 
-- **The first administrator:** Once Fathom is running, create the Fathom Administrator account as [Installing Fathom](installing-fathom.md#steps) sets out. It prints a password once, which must be changed at first sign-in. Then give the Administrator role to a named person, and stop using that shared account.
+- **The first administrator:** Once Fathom is running, create the Fathom Administrator account as [Installing Fathom](installing-fathom.md#steps) sets out. It prints a password once, which must be changed at first sign-in. Then give the Administrator role to a named person, and stop using that shared account. If no account holds the Administrator role, the same command restores access, making the account even when another account already has its name; rename one of them once signed in.
 - **Roles:** Give each account only the roles its user needs. Anyone who manages accounts can give themselves any role.
 - **Separate duties:** Running Fathom, such as backups and updates, needs no Fathom account, so those who run it need no role that sees people's data.
 - **The access history:** Review it for changes marked worth checking, such as accounts created and roles changed.

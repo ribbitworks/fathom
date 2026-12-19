@@ -90,7 +90,7 @@ export interface NewAccount {
 
 export type AccountDetails = Omit<
   NewAccount,
-  "password" | "mustChangePassword"
+  "password" | "mustChangePassword" | "nameShared"
 >;
 
 // A whole number from 0 up to, but not including, the bound, each equally likely.
@@ -247,7 +247,7 @@ export async function createAccount(
 export async function createAccountWithGeneratedPassword(
   auth: Auth,
   database: Database,
-  account: AccountDetails,
+  account: AccountDetails & Pick<NewAccount, "nameShared">,
   createdBy: string | null = null,
 ): Promise<{ id: string; password: string }> {
   const password = await generatePasswordFor(database);

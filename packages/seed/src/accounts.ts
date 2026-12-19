@@ -214,6 +214,8 @@ export async function seedAccounts(
           password,
           roleId,
           roleIds: [roleId, ...others],
+          // Its Fathom Administrator may follow the one the operators' command made.
+          nameShared: true,
         },
         null,
       );

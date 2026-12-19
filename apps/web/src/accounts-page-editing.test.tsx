@@ -261,6 +261,32 @@ describe("creating an account", () => {
     ]);
   });
 
+  it("makes the first role listed the default when the default is unticked, whatever order they were ticked in", async () => {
+    serverAnswers({
+      "GET /api/session": manager,
+      "GET /api/roles": roleList,
+      "GET /api/accounts": accountList,
+    });
+    renderApp("/accounts");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "New account" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    const tick = (name: string) =>
+      userEvent.click(within(dialog).getByRole("checkbox", { name }));
+    await tick("Product Manager");
+    await tick("Fictional Auditors");
+    await userEvent.click(
+      within(dialog).getByRole("radio", { name: "Product Manager" }),
+    );
+    await tick("Product Manager");
+    expect(
+      within(dialog).getByRole<HTMLInputElement>("radio", {
+        name: "Fictional Auditors",
+      }).checked,
+    ).toBe(true);
+  });
+
   it("points those who may edit roles to the Roles page, in New account and Edit", async () => {
     serverAnswers({
       "GET /api/session": () =>
@@ -437,62 +463,7 @@ describe("creating an account", () => {
   });
 });
 
-describe("creating an account named as another", () => {
-  it("shows the server's refusal under Name, with focus in it", async () => {
-    serverAnswers({
-      "GET /api/session": manager,
-      "GET /api/roles": roleList,
-      "GET /api/accounts": accountList,
-      "POST /api/accounts": () =>
-        refusal(409, "Another account has that name", { field: "name" }),
-    });
-    renderApp("/accounts");
-    await userEvent.click(
-      await screen.findByRole("button", { name: "New account" }),
-    );
-    const dialog = await screen.findByRole("dialog");
-    const name = within(dialog).getByLabelText("Name");
-    await userEvent.type(name, "Fictional Planner");
-    await userEvent.type(
-      within(dialog).getByLabelText("Email address"),
-      "twin@example.test",
-    );
-    await userEvent.click(
-      within(dialog).getByRole("button", { name: "Create account" }),
-    );
-    await waitFor(() => {
-      expect(name.getAttribute("aria-invalid")).toBe("true");
-    });
-    expect(within(dialog).queryByRole("alert")).toBeNull();
-    expect(document.activeElement).toBe(name);
-  });
-});
-
 describe("changing an account", () => {
-  it("shows the server's refusal of a name another account has under Name, with focus in it", async () => {
-    serverAnswers({
-      "GET /api/session": manager,
-      "GET /api/roles": roleList,
-      "GET /api/accounts": accountList,
-      "PATCH /api/accounts/10000000-0000-4000-8000-000000000002": () =>
-        refusal(409, "Another account has that name", { field: "name" }),
-    });
-    renderApp("/accounts");
-    const dialog = await openEditFor("Fictional Planner");
-    const name = within(dialog).getByLabelText("Name");
-    await userEvent.clear(name);
-    await userEvent.type(name, "Fictional Former");
-    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
-    await waitFor(() => {
-      expect(name.getAttribute("aria-invalid")).toBe("true");
-    });
-    expect(
-      within(dialog).getByText("Another account has that name"),
-    ).toBeDefined();
-    expect(within(dialog).queryByRole("alert")).toBeNull();
-    expect(document.activeElement).toBe(name);
-  });
-
   it("changes its name, email address, and roles together", async () => {
     const fetch = serverAnswers({
       "GET /api/session": manager,

@@ -145,6 +145,18 @@ describe("the Data classes table's rows", () => {
     expect(rows.flat().join(" ")).not.toMatch(/Location/u);
   });
 
+  it("gives a column the class of its list drafted to be removed, which has no row", () => {
+    const rows = rowsOf({
+      fields: [{ ...site, listId: removedList.id }],
+      lists: [{ ...removedList, visibility: "personal" }],
+    });
+    expect(rowNamed(rows, "Site")).toMatchObject({
+      visibility: "personal",
+      about: "People shows this column, with the class of the Removed list.",
+    });
+    expect(rows.map(({ name }) => name)).not.toContain("Removed");
+  });
+
   it("leaves out the lists for a role that doesn't read them, still giving a column its list's class", () => {
     const rows = rowsOf({
       lists: [{ ...sites, visibility: "personal" }],
