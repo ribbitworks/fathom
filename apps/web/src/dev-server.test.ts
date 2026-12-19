@@ -7,8 +7,8 @@
 
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { createServer, type ViteDevServer } from "vite";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createServer, resolveConfig, type ViteDevServer } from "vite";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 const webFolder = join(import.meta.dirname, "..");
 const repositoryRoot = join(webFolder, "..", "..");
@@ -57,5 +57,23 @@ describe("development server", () => {
       expect(response.status).toBe(403);
       expect(await response.text()).not.toContain("fictional-outside-marker");
     }
+  });
+});
+
+describe("development server over HTTPS", () => {
+  it("offers at most 100 streams at once, so WebKit keeps a second browser context's connection", async () => {
+    // Given the certificate 'pnpm dev' names, read only when a server starts
+    const certificate = join(outsideFolder, "certificate.pem");
+    writeFileSync(certificate, "fictional");
+    vi.stubEnv("FATHOM_TLS_CERT_FILE", certificate);
+    vi.stubEnv("FATHOM_TLS_KEY_FILE", certificate);
+    // When Vite reads the settings
+    const config = await resolveConfig({ root: webFolder }, "serve").finally(
+      () => vi.unstubAllEnvs(),
+    );
+    // Then its HTTP/2 server is held to 100 streams
+    expect(config.server.https).toMatchObject({
+      settings: { maxConcurrentStreams: 100 },
+    });
   });
 });
