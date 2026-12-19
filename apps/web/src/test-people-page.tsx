@@ -375,14 +375,16 @@ export async function chooseView(item: string | RegExp) {
   });
 }
 
-// Ticks an item of the Views menu, which leaves it open, then closes it.
+// Ticks an item of the Views menu, which leaves it open, then closes it. Closing hands focus back to
+// Views a moment later, which would take it from whatever the test focuses next.
 export async function tickInViews(item: string | RegExp) {
   await userEvent.click(
     within(await viewsMenu()).getByRole("menuitem", { name: item }),
   );
-  await userEvent.click(screen.getByRole("button", { name: /^Views/u }));
+  await userEvent.click(viewsButton());
   await waitFor(() => {
     expect(screen.queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(viewsButton());
   });
 }
 

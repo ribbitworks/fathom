@@ -329,12 +329,6 @@ export const rowMenu = async (name: string) => {
   return screen.findByRole("menu");
 };
 
-// Turns Show retired on or off in the Views menu, by the item's whole name.
-export const chooseInViews = async (item: string) => {
-  await userEvent.click(await screen.findByRole("button", { name: /^Views/ }));
-  await userEvent.click(await screen.findByRole("menuitem", { name: item }));
-};
-
 export const openDraftMenu = async () => {
   await userEvent.click(
     // Not a list's menu of drafts, "Drafts of" the list, beside its name in the panel.
