@@ -16,6 +16,7 @@ import {
   commitsSince,
   compareReleases,
   latestFullRelease,
+  latestPublishedRelease,
   latestRelease,
   nextIsPatch,
   nextVersion,
@@ -143,6 +144,33 @@ describe("release tags", () => {
       "v0.10.0",
     );
     assert.equal(latestFullRelease(["v0.1.0-rc.1", "latest"]), undefined);
+  });
+
+  it("starts from the newest full release that is published, asking newest first until one is", () => {
+    const asked = [];
+    const published = (release) => {
+      asked.push(release.tag);
+      return release.tag !== "v1.0.1";
+    };
+
+    const chosen = latestPublishedRelease(
+      ["v1.0.0", "v1.0.1", "v0.9.0", "v1.1.0-rc.1", "vtest"],
+      published,
+    );
+
+    assert.equal(chosen?.tag, "v1.0.0");
+    assert.deepEqual(asked, ["v1.0.1", "v1.0.0"]);
+  });
+
+  it("starts from none when no full release is published", () => {
+    assert.equal(
+      latestPublishedRelease(["v1.0.0", "v1.1.0-rc.1"], () => false),
+      undefined,
+    );
+    assert.equal(
+      latestPublishedRelease([], () => true),
+      undefined,
+    );
   });
 
   it("prints the latest full release from tags on standard input, or nothing before the first", () => {
