@@ -33,18 +33,18 @@
   text-overflow: ellipsis;
 }
 
-/* A line allocated outside someone's employment, its warning after its name. The name is cut short
-   before the warning, which always shows. */
-.name.warned {
+/* A line with a box after its name: a warning, for work outside someone's employment, or Possible.
+   The name is cut short before the box, which always shows. */
+.name.boxed {
   display: flex;
   align-items: baseline;
   min-width: 0;
 }
 
 /* Where the cell is too narrow for both, the name shortens first, down to its colour, its start and
-   its ellipsis; only then does the warning shorten its word to an ellipsis inside its border, which
+   its ellipsis; only then does the box shorten its word to an ellipsis inside its border, which
    always shows whole. */
-.warnedName {
+.boxedName {
   flex: 0 1000 auto;
   /* A few letters, and the room its dot hangs into. */
   min-width: calc(3em + var(--fathom-hang-room));
@@ -52,13 +52,13 @@
   text-overflow: ellipsis;
 }
 
-.name.warned > :not(.warnedName) {
+.name.boxed > :not(.boxedName) {
   flex: 0 1 auto;
   min-width: 2.5em;
   overflow: hidden;
 }
 
-.name.warned > :not(.warnedName) > * {
+.name.boxed > :not(.boxedName) > * {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

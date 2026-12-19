@@ -305,7 +305,7 @@ export function AllocationLines({
                   styles.name,
                   // Each part that cuts the line short gives its dot room to hang back.
                   partLineClass,
-                  warns === undefined ? "" : styles.warned,
+                  boxed === undefined ? "" : styles.boxed,
                   inLiveRow !== true &&
                   besideLive(show) &&
                   viewedDraft(rename, show).draft !== undefined
@@ -323,7 +323,7 @@ export function AllocationLines({
                     spoken={boxed.spoken}
                   >
                     <span
-                      className={[styles.warnedName, partLineClass].join(" ")}
+                      className={[styles.boxedName, partLineClass].join(" ")}
                     >
                       {nameNode}
                     </span>
