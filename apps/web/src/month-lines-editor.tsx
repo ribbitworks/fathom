@@ -220,7 +220,9 @@ export function MonthLinesEditor({
       setOpening(text);
       share(0, shareTyped(text) as number);
     } else if (typesShare(text) && firstEndsOnly !== undefined) {
-      setSaid(firstEndsOnly);
+      // Called as the editor draws, and the share it holds back changes nothing shown, so it says
+      // why once.
+      if (said !== firstEndsOnly) setSaid(firstEndsOnly);
     } else {
       setSearch(text);
     }
