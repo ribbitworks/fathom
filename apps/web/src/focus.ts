@@ -59,8 +59,7 @@ export const focusLeft = (): boolean =>
   document.activeElement === document.body ||
   document.activeElement?.matches(panelFrame) === true;
 
-// The first that can take focus: neither turned off nor hidden, as an editor is behind a note shown
-// as it reads.
+// The first that can take focus: neither turned off nor hidden.
 const firstOf = (ids: readonly string[]) => () =>
   ids
     .map((id) => document.getElementById(id))

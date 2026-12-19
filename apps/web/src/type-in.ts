@@ -10,10 +10,12 @@ import type { Typing } from "@fathom/shared";
 export function typeIn(
   box: HTMLInputElement,
   asTyped: (typing: Typing) => Typing,
+  was: string,
 ): string {
   const { text, cursor } = asTyped({
     text: box.value,
     cursor: box.selectionStart,
+    was,
   });
   box.value = text;
   box.setSelectionRange(cursor, cursor);

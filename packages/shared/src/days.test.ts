@@ -161,14 +161,37 @@ describe("typedInPlace", () => {
     });
   });
 
-  it("starts a new day or month with a digit typed at the end of a whole one", () => {
+  it("starts a new day or month with what is typed or pasted at the end of a whole one", () => {
     expect([
-      dayTyped({ text: "2026-11-082", cursor: 11 }),
-      typedInPlace(typedMonth)({ text: "2026-112", cursor: 8 }),
+      dayTyped({ text: "2026-11-082", cursor: 11, was: "2026-11-08" }),
+      typedInPlace(typedMonth)({ text: "2026-112", cursor: 8, was: "2026-11" }),
+      dayTyped({
+        text: "2026-11-082027-05-31",
+        cursor: 20,
+        was: "2026-11-08",
+      }),
     ]).toEqual([
       { text: "2", cursor: 1 },
       { text: "2", cursor: 1 },
+      { text: "2027-05-31", cursor: 10 },
     ]);
+  });
+
+  it.each([
+    ["a time pasted into an empty box", "2026-11-08T10:30", ""],
+    ["a date and time pasted into an empty box", "2026-11-08 12:00:00", ""],
+    ["a range pasted", "2026-11-08 to 2026-12-01", ""],
+  ])("keeps the first day of %s", (_, text, was) => {
+    expect(dayTyped({ text, cursor: text.length, was })).toEqual({
+      text: "2026-11-08",
+      cursor: 10,
+    });
+  });
+
+  it("keeps a day pasted after one not yet whole as laid out, dropping the digits past a day", () => {
+    expect(
+      dayTyped({ text: "2026-11-02027-05-31", cursor: 19, was: "2026-11-0" }),
+    ).toEqual({ text: "2026-11-02", cursor: 10 });
   });
 
   it("ignores a digit typed in the middle of a day that holds all its digits", () => {

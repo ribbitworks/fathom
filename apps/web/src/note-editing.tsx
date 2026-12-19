@@ -14,6 +14,7 @@ import {
   previewTitleId,
 } from "./file-preview.tsx";
 import { focusSoon } from "./focus.ts";
+import { focusNoteSoon, noteTitleId } from "./note-editor.tsx";
 import {
   labelledFor,
   noteLeftBehind,
@@ -114,13 +115,7 @@ export function useNoteEditing(detailsTitleId: string) {
       inAddress: kept === undefined || kept === address.note,
     });
     setRefused(undefined);
-    // A note with something in it opens as it reads, with its editor hidden, its title then taking
-    // focus; a read-only note's panel is titled by the editor's own ID, as an empty note's editor is.
-    focusSoon(
-      readOnly || context.values[column.key] === ""
-        ? editorId(column)
-        : `${editorId(column)}-title`,
-    );
+    focusNoteSoon(editorId(column));
   };
 
   // The note the address asks to open, while none is open and it wasn't just given up.
@@ -130,7 +125,7 @@ export function useNoteEditing(detailsTitleId: string) {
   // Whether a note being changed is open, which then keeps focus.
   const keepsChanged = () => {
     if (beside?.kind !== "note" || !changing) return false;
-    focusSoon(`${editorId(beside.column)}-title`);
+    focusSoon(noteTitleId(editorId(beside.column)));
     return true;
   };
 

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for picking choices: checks, Enter and Tab, descriptions, the word for none, the list's
-// width, and the New option.
+// Tests for picking choices: checks, Enter and Tab, the arrows from the value held, a ticked choice
+// kept in view, descriptions, the word for none, the list's width, and the New option.
 
 import { MantineProvider } from "@mantine/core";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ChoicePicker, fitList } from "./choice-picker.tsx";
 import { testTheme } from "./test-support.tsx";
 
@@ -279,6 +279,10 @@ describe("moving from the value held", () => {
 });
 
 describe("ticking a choice found by typing", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("keeps the choice in view as the list shows every choice again", async () => {
     // Given a value that takes several choices
     renderPicker(true);
