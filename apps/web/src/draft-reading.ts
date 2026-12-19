@@ -45,6 +45,7 @@ import { peopleQuery } from "./people.ts";
 import { planningSettingsQuery } from "./planning-settings.ts";
 import { planChoicesQuery, projectPlanQuery } from "./projects.ts";
 import { releaseStreamsQuery } from "./releases.ts";
+import { today } from "./today.ts";
 
 // What drafts a role sees, by the data it sees, and which kinds it approves.
 export interface DraftsSeen {
@@ -155,22 +156,27 @@ export function useDraftEntries({
     [permissionsKey],
   );
   // Worked out once for what was read, since a page renders far more often than its reads change.
+  const now = today();
   const loaded = useMemo(
     () =>
-      loadedEntries({
-        people: seesPeople ? people.data : undefined,
-        lists: seesLists ? lists.data : undefined,
-        releases: seesPlan ? releases.data : undefined,
-        plan: seesProjects ? plan.data : undefined,
-        choices: seesProjects ? choices.data : undefined,
-        settings: seesSettings ? settings.data : undefined,
-        teams: seesTeams ? featureTeams.data?.teams : undefined,
-        chartPeople: seesTeams ? chart.data?.people : undefined,
-        allocations: seesAllocations ? allocations.data : undefined,
-        approves: kinds,
-        permissions: held,
-      }),
+      loadedEntries(
+        {
+          people: seesPeople ? people.data : undefined,
+          lists: seesLists ? lists.data : undefined,
+          releases: seesPlan ? releases.data : undefined,
+          plan: seesProjects ? plan.data : undefined,
+          choices: seesProjects ? choices.data : undefined,
+          settings: seesSettings ? settings.data : undefined,
+          teams: seesTeams ? featureTeams.data?.teams : undefined,
+          chartPeople: seesTeams ? chart.data?.people : undefined,
+          allocations: seesAllocations ? allocations.data : undefined,
+          approves: kinds,
+          permissions: held,
+        },
+        now,
+      ),
     [
+      now,
       seesPeople,
       people.data,
       seesLists,
@@ -221,11 +227,12 @@ const wordsOf = <Word extends string>(joined: string): Word[] =>
 // Deciding is of published drafts, so it works from the records as everyone else sees them.
 function loadedEntries(
   read: DraftReads,
+  now: string,
 ): Extract<DraftEntries, { state: "loaded" }> {
   // Others see the reads as read unless the user holds a private change.
   let othersSee: DraftReads | undefined;
   const shared = () => (othersSee ??= readsAsShared(read));
-  const all = entriesOf(read, shared);
+  const all = entriesOf(read, now, shared);
   const asOthersSee = all.some(({ unpublished }) => unpublished)
     ? shared()
     : read;

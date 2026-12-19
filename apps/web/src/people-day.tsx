@@ -94,15 +94,17 @@ export function usePeopleDay({
         : changingKey.split(" ").filter((key) => key !== ""),
     [changingKey],
   );
+  const now = today();
   const from = useMemo(
     () =>
       changesFromDay(
         changesFrom,
+        now,
         todays.data?.people,
         query.data?.people,
         changing,
       ),
-    [changesFrom, todays.data, query.data, changing],
+    [changesFrom, now, todays.data, query.data, changing],
   );
   return {
     query,

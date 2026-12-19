@@ -163,11 +163,15 @@ export function OrgChartPage({
   onSearch: (search: ChartSearch, replace: boolean) => void;
 }) {
   const featureView = search.teams === "feature";
-  const { day, peopleDay } = chartDays(search.day, {
-    otherDates,
-    futureLines: futureDates,
-    featureTeams: featureView,
-  });
+  const { day, peopleDay } = chartDays(
+    search.day,
+    {
+      otherDates,
+      futureLines: futureDates,
+      featureTeams: featureView,
+    },
+    today(),
+  );
   // Feature teams and reporting lines change from the day shown for those who may date changes
   // then; people's other details change only today.
   const dated = day !== undefined;

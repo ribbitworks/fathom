@@ -4,7 +4,7 @@
 // details each card opens.
 
 import type { OrgChartDraft, OrgChartPerson, Person } from "@fathom/shared";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   type ChartPerson,
   cardHeight,
@@ -444,15 +444,7 @@ describe("the people the Draft menu draws", () => {
 });
 
 describe("chartDays", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2027-03-10T12:00:00Z"));
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
+  const now = "2027-03-10";
   const later = "2028-03-15";
   it.each([
     [
@@ -471,7 +463,7 @@ describe("chartDays", () => {
       { day: undefined, peopleDay: undefined },
     ],
   ])("%s", (_, sees, expected) => {
-    expect(chartDays(later, sees)).toEqual(expected);
+    expect(chartDays(later, sees, now)).toEqual(expected);
   });
 });
 

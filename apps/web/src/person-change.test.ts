@@ -131,7 +131,7 @@ describe("a change of manager from another day", () => {
     changedFrom(
       { managerId },
       "3",
-      changesFromDay(day, todays, [shown]) as NonNullable<
+      changesFromDay(day, "2026-06-15", todays, [shown]) as NonNullable<
         ReturnType<typeof changesFromDay>
       >,
     );

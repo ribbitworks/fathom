@@ -111,19 +111,15 @@ function teamColumn<Rec extends CellRecord, Change extends CellChange>(
   team: TeamSources,
 ): { worked: Column<Rec, Change>; shownOf: (source: CellSource) => string } {
   const worked = keptFor((source: CellSource) => {
-    const inputs = teamInputsOf(source, fields, team);
+    const now = today();
+    const inputs = teamInputsOf(source, fields, team, now);
     if ("team" in calculation) {
-      const end = calculatedEndDay(calculation, inputs, today(), team.settings);
+      const end = calculatedEndDay(calculation, inputs, now, team.settings);
       return end === undefined
         ? undefined
         : { value: end.day, words: formatDay(end.day), tip: endDayTip(end) };
     }
-    const size = calculatedTeamSize(
-      calculation,
-      inputs,
-      today(),
-      team.settings,
-    );
+    const size = calculatedTeamSize(calculation, inputs, now, team.settings);
     return size === undefined
       ? undefined
       : {

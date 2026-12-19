@@ -24,7 +24,7 @@ import {
 import type { CellSource } from "./cell-kinds.tsx";
 import type { LookupTexts } from "./lookup-cells.ts";
 import { targetOf } from "./projects.ts";
-import { theWorkingDays, today } from "./today.ts";
+import { theWorkingDays } from "./today.ts";
 
 // A row's days and lengths: its Date and Duration columns', and on People its own Start and End,
 // held by their keys.
@@ -98,6 +98,7 @@ export function teamInputsOf(
   source: CellSource,
   fields: readonly Field[],
   { settings, streams, lookups, standInEffort }: TeamSources,
+  now: string,
 ): TeamInputs {
   const fieldOf = (column: string | null | undefined) =>
     column == null ? undefined : byId(fields).get(column);
@@ -166,7 +167,7 @@ export function teamInputsOf(
               : calculatedDay(
                   calculation,
                   rowInputsOf(source),
-                  today(),
+                  now,
                   theWorkingDays(),
                 );
           return day !== undefined && "day" in day
@@ -178,7 +179,7 @@ export function teamInputsOf(
             ? undefined
             : once(column, () =>
                 spanOf(
-                  calculatedEndDay(calculation, inputs, today(), settings)?.day,
+                  calculatedEndDay(calculation, inputs, now, settings)?.day,
                 ),
               );
         default:
@@ -204,7 +205,7 @@ export function teamInputsOf(
             : once(
                 column,
                 () =>
-                  calculatedTeamSize(calculation, inputs, today(), settings)
+                  calculatedTeamSize(calculation, inputs, now, settings)
                     ?.people,
               );
         }
