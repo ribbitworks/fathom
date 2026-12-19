@@ -128,3 +128,25 @@
   border-left: 1px solid var(--mantine-color-dimmed);
   opacity: 0.6;
 }
+
+/* A row's label: its name, cut short before any ⋯ after it. */
+.label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+}
+
+/* A right-click, Shift+F10 or the menu key opens a row's menu where there is a pointer; a touch screen
+   has the ⋯ instead. */
+.touchMore {
+  display: none;
+  flex: none;
+  margin-left: auto;
+}
+
+@media (hover: none) {
+  .touchMore {
+    display: inline-flex;
+  }
+}

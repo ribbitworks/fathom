@@ -5,22 +5,14 @@
 // pointed at or has focus. The ⋯ sits beside the card rather than in it, since the card is itself a
 // button, and isn't a stop for Tab, as the card's keys reach the menu.
 
-import {
-  type KeyboardEvent,
-  type MouseEvent,
-  type ReactNode,
-  useState,
-} from "react";
-import {
-  clickedPoint,
-  MenuAtPoint,
-  noPoint,
-  pointBelow,
-  type ScreenPoint,
-} from "./app-menu.tsx";
+import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 import classes from "./card-menu.module.css";
 import { MenuTitle } from "./draft-details.tsx";
-import { actionsFor, MoreButton, opensMenu } from "./row-controls.tsx";
+import {
+  RecordMenuAtPoint,
+  RecordMoreButton,
+  useRecordMenu,
+} from "./menu-opening.tsx";
 
 export interface CardMenuHandlers {
   onContextMenu: (event: MouseEvent<HTMLElement>) => void;
@@ -32,7 +24,6 @@ export function CardMenu({
   name,
   items,
   withMore = true,
-  inline = false,
   children,
 }: {
   // The card's record, as the ⋯ names it.
@@ -40,54 +31,31 @@ export function CardMenu({
   items: ReactNode;
   // Whether the card has room for the ⋯, which a small card, such as the Org chart's, leaves out.
   withMore?: boolean;
-  // Set for a name on a line, such as a timeline row's, which is cut short before the ⋯ after it.
-  inline?: boolean;
   children: (handlers: CardMenuHandlers) => ReactNode;
 }) {
-  const [menu, setMenu] = useState({ at: noPoint, opened: false });
-  const openAt = (at: ScreenPoint) => {
-    setMenu({ at, opened: true });
-  };
-  const Holder = inline ? "span" : "div";
+  const menu = useRecordMenu();
   return (
-    <Holder className={inline ? classes.inlineHolder : classes.holder}>
+    <div className={classes.holder}>
       {children({
         onContextMenu: (event) => {
-          event.preventDefault();
-          openAt(clickedPoint(event));
+          menu.openFrom(name, event);
         },
-        onMenuKey: (event) => {
-          if (!opensMenu(event)) return false;
-          event.preventDefault();
-          openAt(pointBelow(event.currentTarget));
-          return true;
-        },
+        onMenuKey: (event) => menu.onMenuKey(name, event),
       })}
       {withMore && (
         <span className={classes.more}>
-          <MoreButton
-            label={actionsFor(name)}
-            size="sm"
-            tabIndex={-1}
-            onClick={(event) => {
-              event.stopPropagation();
-              openAt(pointBelow(event.currentTarget));
-            }}
-            aria-haspopup="menu"
-            aria-expanded={menu.opened}
-          />
+          <RecordMoreButton menu={menu} record={name} name={name} stopsClick />
         </span>
       )}
-      <MenuAtPoint
-        at={menu.at}
-        opened={menu.opened}
-        onClose={() => {
-          setMenu((shown) => ({ ...shown, opened: false }));
-        }}
-      >
-        <MenuTitle>{name}</MenuTitle>
-        {items}
-      </MenuAtPoint>
-    </Holder>
+      <RecordMenuAtPoint
+        menu={menu}
+        items={() => (
+          <>
+            <MenuTitle>{name}</MenuTitle>
+            {items}
+          </>
+        )}
+      />
+    </div>
   );
 }

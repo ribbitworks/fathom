@@ -3,7 +3,8 @@
 // Tests for the People page's row marked as the person whose details are open beside its table, and
 // for details, a menu or an edit drawing only its own row again, with the server's responses simulated.
 
-import { screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { editor, peopleAnswer } from "./people-note-fixtures.ts";
 import { cell, openPeople } from "./test-people-page.tsx";
@@ -64,6 +65,29 @@ describe("People's rows", () => {
     expect(await recordsRedrawn(() => rowMenu("Avery Fictional"))).toEqual([
       "p1",
     ]);
+  });
+
+  it("are drawn again only where a menu opens from the keyboard", async () => {
+    await openPeople();
+    act(() => {
+      cell("p1", "preferredName").focus();
+    });
+    expect(
+      await recordsRedrawn(async () => {
+        await userEvent.keyboard("{Shift>}{F10}{/Shift}");
+        return screen.findByRole("menu");
+      }),
+    ).toEqual(["p1"]);
+  });
+
+  it("are drawn again only where a menu opens from a right-click", async () => {
+    await openPeople();
+    expect(
+      await recordsRedrawn(async () => {
+        fireEvent.contextMenu(cell("p1", "preferredName"));
+        return screen.findByRole("menu");
+      }),
+    ).toEqual(["p1"]);
   });
 
   it("are drawn again only where a cell is edited", async () => {

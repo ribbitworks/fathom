@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-17"
+last_updated: "2026-12-19"
 ---
 
 # Tables, Addresses and Search
@@ -62,7 +62,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
 - **A row's controls:** A row's ⋯, at its end, opens its menu, as a right-click on the row does.
   - **Always shown:** The ⋯ shows on every row that has a menu, pointed at or not.
   - **No symbols in a table's cells:** No details button, no pencil, and no ⋯ beside the name. One click and two open and edit, as [One click and two](#tables) sets out.
-  - **Right-click and keyboard:** A right-click anywhere on the row opens the same menu beside the pointer, except in a cell being typed in, which keeps the browser's own. Shift+F10 and the menu key open it from the keyboard.
+  - **Right-click and keyboard:** A right-click anywhere on the row opens the same menu beside the pointer, except in a cell being typed in, which keeps the browser's own. Shift+F10 and the menu key open it from the keyboard, under the cell with focus, so it opens inside the window however far the ⋯ is.
   - **The menu:** A record's menu holds, in this order:
     - **Links:** Open and the column's name, such as Open Spec, for each Web link column holding a link. A column Fathom names keeps the menu's sentence case, such as Open link; a name someone typed stays as typed.
     - **The record:** Show details, where it has details, with its shortcut beside it, and Copy link, where it has a key.
@@ -75,7 +75,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **Focus after an item:** Once Submit for approval…, either Discard or Remove acts, or the question Submit for approval… asks closes, focus goes back to the row's cell. It goes back there too when a dialog opened by one of the table's own items closes, such as Edit… on Roles or Change class… on Data classes.
   - **In its details:** The same menu, less Show details, opens from the ⋯ at the top of the record's details panel, as [A panel's menu](pages-and-panels.md#details-panels) sets out.
   - **No row header:** There is no row header at the left: the slot before the first value keeps the draft's dot.
-  - **Drawn by:** `MoreButton` in `apps/web/src/row-controls.tsx`, placed by `rowMenu` in `apps/web/src/row-menus.tsx`, the menu's items by `recordActionItems` there, from the rule `recordMenuOffer` in `apps/web/src/menu-offer.ts`, with the draft's `discardable` mark. The record's details come from the table's `showDetails`, and its own items from its `menuItems`, given where focus goes after them as `focusBack` (the row's cell, or the panel's ⋯) and where the menu is, which a dialog's `useDialogState` in `apps/web/src/dialog-actions.tsx` takes when it opens. `MenuAtPoint` in `apps/web/src/app-menu.tsx` draws the menu beside the pointer, and a card's `CardMenu` uses it too.
+  - **Drawn by:** `MoreButton` in `apps/web/src/row-controls.tsx`, placed by `rowMenu` in `apps/web/src/row-menus.tsx`, the menu's items by `recordActionItems` there, from the rule `recordMenuOffer` in `apps/web/src/menu-offer.ts`, with the draft's `discardable` mark. The record's details come from the table's `showDetails`, and its own items from its `menuItems`, given where focus goes after them as `focusBack` (the row's cell, or the panel's ⋯) and where the menu is, which a dialog's `useDialogState` in `apps/web/src/dialog-actions.tsx` takes when it opens. `MenuAtPoint` in `apps/web/src/app-menu.tsx` draws the menu beside the pointer or under the cell, placed by `menuPoint` in `apps/web/src/menu-opening.tsx`, which a timeline's rows and a card's `CardMenu` share.
   - **Example:** On People, select the ⋯ at the end of any row, or right-click its Start cell.
 - **Column widths:** Each column starts as wide as what it holds, among every record the table holds when it opens, or when the column is added, whatever its search or filters show, up to about 30 characters. It never follows typing.
   - **Measured:** Values and their marks, such as a draft's dot and a colour's square, are measured as drawn. A header, and a list column's longest choice, whether in use or not, are counted by their characters.

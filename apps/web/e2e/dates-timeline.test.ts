@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI tests of a table's timeline, on People and Features: rows put on it, taken off and put back,
-// what is drawn over what, its dimmed Live lane, and the tips of a feature's cycles and release.
+// a row's menu on a touch screen, what is drawn over what, its dimmed Live lane, and the tips of a
+// feature's cycles and release.
 
+import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 
@@ -50,11 +52,14 @@ test("puts a person on People's timeline from their row, takes them off, and put
 
   // Then the table gives way to the timeline, with the person's row on it
   await expect(grid).toBeHidden();
-  const bar = page.getByRole("button", { name: `Actions for ${name}` });
+  const bar = page
+    .getByRole("list", { name: "People rows" })
+    .getByRole("listitem")
+    .filter({ has: page.getByRole("button", { name, exact: true }) });
   await expect(bar).toBeVisible();
 
-  // When they take the person off from their bar's menu
-  await bar.click();
+  // When they right-click the row's line, away from the name, and take the person off
+  await bar.locator(":scope > div").last().click({ button: "right" });
   await page.getByRole("menuitem", { name: "Remove from timeline" }).click();
 
   // Then the timeline is empty, offering to add every person shown
@@ -88,8 +93,51 @@ test("adds every person People shows to the timeline from the Views menu", async
   // Then each person shown has a row, and the empty line is gone
   await expect(page.getByText("No people on the timeline yet")).toBeHidden();
   await expect(
-    page.getByRole("button", { name: /^Actions for / }).first(),
+    page
+      .getByRole("list", { name: "People rows" })
+      .getByRole("listitem")
+      .first(),
   ).toBeVisible();
+});
+
+const addAdrien = async (page: Page) => {
+  await page.goto("/people?mode=timeline&search=Adrien Denis");
+  const add = page.getByRole("button", { name: "Add 1 person" });
+  const name = page.getByRole("button", { name: "Adrien Denis", exact: true });
+  await expect(add.or(name)).toBeVisible();
+  if (await add.isVisible()) await add.click();
+  await expect(name).toBeVisible();
+};
+
+test("gives a row no ⋯ where there is a pointer", async ({ page }) => {
+  // Given a person on People's timeline, with a pointer
+  await addAdrien(page);
+
+  // Then their row has no ⋯
+  await expect(
+    page.getByRole("button", { name: "Actions for Adrien Denis" }),
+  ).toBeHidden();
+});
+
+test.describe("on a touch screen", () => {
+  test.use({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 820, height: 1180 },
+  });
+
+  test("offers a row's menu from the ⋯ after its name", async ({ page }) => {
+    // Given a person on People's timeline, on a touch screen
+    await addAdrien(page);
+
+    // When the ⋯ after the name is tapped
+    await page.getByRole("button", { name: "Actions for Adrien Denis" }).tap();
+
+    // Then the row's menu opens
+    await expect(
+      page.getByRole("menuitem", { name: "Remove from timeline" }),
+    ).toBeVisible();
+  });
 });
 
 test("draws today's line over a person's bar, under their dates' names and diamonds", async ({

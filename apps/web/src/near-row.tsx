@@ -6,6 +6,7 @@
 
 import {
   type CSSProperties,
+  type MouseEvent,
   type ReactNode,
   useEffect,
   useLayoutEffect,
@@ -35,12 +36,14 @@ export function NearRow({
   label,
   lanes,
   trackStyle,
+  onContextMenu,
 }: {
   name: string;
   label: ReactNode;
   // Its lanes, made only once drawn.
   lanes: () => ReactNode;
   trackStyle: CSSProperties;
+  onContextMenu?: ((event: MouseEvent) => void) | undefined;
 }) {
   const row = useRef<HTMLLIElement>(null);
   // Without a way to watch the view, as in tests, every row's lanes are drawn at once.
@@ -76,7 +79,11 @@ export function NearRow({
     };
   }, [near]);
   return (
-    <li ref={row} className={timelineClasses.timelineRow}>
+    <li
+      ref={row}
+      className={timelineClasses.timelineRow}
+      onContextMenu={onContextMenu}
+    >
       <div className={timelineClasses.timelineLabel}>
         <MarkRow className={timelineClasses.timelineLabelLine}>
           {near ? (

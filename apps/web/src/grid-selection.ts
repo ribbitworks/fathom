@@ -4,8 +4,8 @@
 // while it is used.
 
 import { useLayoutEffect, useRef, useState } from "react";
-import type { ScreenPoint } from "./app-menu.tsx";
 import { focusInViewSoon } from "./focus.ts";
+import { useRecordMenu } from "./menu-opening.tsx";
 import type { ShownGrid } from "./grid-groups.tsx";
 import {
   type Cell,
@@ -67,9 +67,8 @@ export function useGridState<Rec extends GridRecord, Change>() {
   }>();
   const [problem, setProblem] = useState<ShownProblem>();
   const [menuFor, setMenuFor] = useState<OpenMenu>();
-  const [pointedAt, setPointedAt] = useState<
-    OpenMenu & { place: ScreenPoint }
-  >();
+  // The menu opened at a point, kept in a store, so opening it redraws only the row it is for.
+  const pointMenu = useRecordMenu();
   const [dragging, setDragging] = useState<string>();
   // The column whose filter is open, by key.
   const [filtering, setFiltering] = useState<string>();
@@ -95,8 +94,7 @@ export function useGridState<Rec extends GridRecord, Change>() {
     setProblem,
     menuFor,
     setMenuFor,
-    pointedAt,
-    setPointedAt,
+    pointMenu,
     dragging,
     setDragging,
     filtering,

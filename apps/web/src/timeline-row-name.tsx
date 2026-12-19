@@ -34,7 +34,6 @@ export function TimelineRowName({
   name,
   draft,
   onOpen,
-  onContextMenu,
   onKeyDown,
   children = name,
 }: {
@@ -43,7 +42,6 @@ export function TimelineRowName({
   name: string;
   draft: DraftLike | undefined;
   onOpen?: ((event: MouseEvent<HTMLElement>) => void) | undefined;
-  onContextMenu?: ((event: MouseEvent<HTMLElement>) => void) | undefined;
   onKeyDown?: ((event: KeyboardEvent<HTMLElement>) => void) | undefined;
   // What the name shows, such as its colour's square before it.
   children?: ReactNode;
@@ -58,7 +56,6 @@ export function TimelineRowName({
             className={timelineClasses.timelineLabelButton}
             {...{ [rowRecordAttribute]: record }}
             onClick={onOpen}
-            onContextMenu={onContextMenu}
             onKeyDown={onKeyDown}
           >
             {children}
