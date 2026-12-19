@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Saving a change to one person or planned hire, as People's cells and the Person details panel both
-// do: shown at once, then saved as a draft, and dating a change of manager made from another day.
+// do: shown at once, then saved as a draft, and dating a change of manager made from another day. A
+// row being added is shown the same way.
 
 import {
   askedColumnIds,
@@ -13,24 +14,70 @@ import {
 import { formatDay } from "./day-formats.ts";
 import { withCellChange, withoutColumnValues } from "./added-columns.ts";
 import { hireChange, updateHire } from "./hires.ts";
-import { isHire, personOnly, type RowChange } from "./people-rows.ts";
+import {
+  isHire,
+  managerName,
+  personOnly,
+  type RowChange,
+  type RowRequest,
+} from "./people-rows.ts";
 import { type PeopleData, updatePerson } from "./people.ts";
+import { withManagerTeam } from "./people-live.ts";
 import { withPendingChange } from "./pending-changes.ts";
+import { today } from "./today.ts";
 import type { Change } from "./saving.ts";
+
+// The days a change gives values from, which the server keeps as lines rather than on the row.
+const onLinesOnly = [
+  "positionFrom",
+  "isManagerFrom",
+  "valuesFrom",
+] as const satisfies readonly (keyof RowChange)[];
+
+// A row with what a request adds or changes, as the table and details show it until the server
+// answers, which names its manager, with their team and whether they have left.
+export function withRequested(
+  row: Person,
+  request: RowChange | RowRequest,
+  people: readonly Person[],
+): Person {
+  const { managerId, ...details } = withoutColumnValues(request);
+  const shown: Person = {
+    ...row,
+    ...Object.fromEntries(
+      Object.entries(details).filter(
+        ([key, value]) =>
+          value !== undefined &&
+          !(onLinesOnly as readonly string[]).includes(key),
+      ),
+    ),
+    ...withCellChange(row, request),
+  };
+  if (managerId === undefined) return shown;
+  const reporting: Person = {
+    ...shown,
+    manager:
+      managerId === null
+        ? null
+        : { id: managerId, preferredName: managerName(people, managerId) },
+    team: null,
+  };
+  delete reporting.managerLeft;
+  return withManagerTeam(
+    reporting,
+    people.find(({ id }) => id === managerId),
+    today(),
+  );
+}
 
 // A row with a change applied, as the table shows it before it is saved. A planned hire's ID
 // cleared shows empty until the server gives it a temporary one.
-function changed(person: Person, change: RowChange): Person {
-  const { preferredName, employeeId, positionId, stateId, ...dates } = change;
-  const next = {
-    ...person,
-    ...withoutColumnValues(dates),
-    ...withCellChange(person, change),
-    preferredName: preferredName ?? person.preferredName,
-    employeeId: employeeId ?? person.employeeId,
-    positionId: positionId ?? person.positionId,
-    stateId: stateId ?? person.stateId,
-  };
+function changed(
+  person: Person,
+  change: RowChange,
+  people: readonly Person[],
+): Person {
+  const next = withRequested(person, change, people);
   return draftedByServer(person, change)
     ? next
     : withPendingChange(person, next, change);
@@ -52,7 +99,7 @@ export const personUpdate = (
   next: (data) => ({
     ...data,
     people: data.people.map((other) =>
-      other.id === person.id ? changed(other, change) : other,
+      other.id === person.id ? changed(other, change, data.people) : other,
     ),
   }),
   save: () =>

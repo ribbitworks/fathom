@@ -6,7 +6,7 @@
 import type { Person } from "@fathom/shared";
 import { Text } from "@mantine/core";
 import { formatDay } from "./day-formats.ts";
-import { notShown } from "./draft-details.tsx";
+import { notShown } from "./people-rows.ts";
 
 // The draft's names for a change to the coming manager, which marks the manager's cell as drafted.
 export const comingKeys = ["comingManagerId", "comingFrom"];
