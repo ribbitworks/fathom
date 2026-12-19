@@ -93,7 +93,7 @@ export async function refused(
 ) {
   const response = await send(who, method, url, payload);
   expect(response.statusCode, response.body).toBe(409);
-  expect(response.json<{ error: string }>().error).toBe(error);
+  expect(response.json()).toMatchObject({ error, worded: true });
 }
 
 export const readPeople = async (who: User) =>

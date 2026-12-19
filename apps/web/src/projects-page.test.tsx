@@ -132,7 +132,7 @@ describe("the page's tabs", () => {
       "GET /api/projects": () =>
         healthy
           ? Response.json(plan())
-          : Response.json({ error: "Down" }, { status: 500 }),
+          : Response.json({ worded: true, error: "Down" }, { status: 500 }),
       "GET /api/projects/choices": () =>
         Response.json({
           owners: [],
@@ -467,7 +467,7 @@ describe("the page around its tables", () => {
     await screen.findByRole("region", { name: "Slow" });
 
     // When the server refuses it
-    finish(Response.json({ error: "Refused" }, { status: 409 }));
+    finish(Response.json({ worded: true, error: "Refused" }, { status: 409 }));
 
     // Then the form is back, with what was entered
     expect(await screen.findByText("Refused")).toBeTruthy();

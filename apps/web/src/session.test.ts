@@ -1,16 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for the session and API functions on their own: where a user may be sent after signing in,
-// the errors for responses the page does not expect, and which failed requests are tried again.
+// a sign-in the server never answers, the errors for responses the page does not expect, and which
+// failed requests are tried again.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ApiError,
   describeProblem,
+  NoAnswerError,
   notAllowedMessage,
   shouldRetry,
 } from "./api.ts";
-import { safeRedirect, sessionQuery } from "./session.ts";
+import { safeRedirect, sessionQuery, signIn } from "./session.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -47,12 +49,26 @@ describe("reading the session", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(() =>
-        Promise.resolve(Response.json({ error: "Fictional" }, { status: 500 })),
+        Promise.resolve(
+          Response.json({ worded: true, error: "Fictional" }, { status: 500 }),
+        ),
       ),
     );
     await expect(sessionQuery.queryFn?.({} as never)).rejects.toMatchObject({
       status: 500,
     });
+  });
+});
+
+describe("signing in", () => {
+  it("fails as unanswered when the server can't be reached", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.reject(new TypeError("Failed to fetch"))),
+    );
+    await expect(
+      signIn({ email: "person@example.test", password: "fictional" }),
+    ).rejects.toThrow(NoAnswerError);
   });
 });
 
@@ -72,7 +88,7 @@ describe("retrying failed requests", () => {
 describe("putting failures plainly", () => {
   const fallback = "Fathom could not make this change. Try again in a moment.";
 
-  it.each([
+  it.each<[string, Error, string]>([
     [
       "the server's own message for a refusal",
       new ApiError(409, "Already exists"),
@@ -84,8 +100,21 @@ describe("putting failures plainly", () => {
       new ApiError(500, "Internal Server Error"),
       fallback,
     ],
-    ["a lost connection", new TypeError("Failed to fetch"), fallback],
-    ["a missing permission", new ApiError(403, "Forbidden"), notAllowedMessage],
+    [
+      "a lost connection",
+      new NoAnswerError(new TypeError("Failed to fetch")),
+      fallback,
+    ],
+    ["a fault in the page", new TypeError("x is undefined"), fallback],
+    ["a missing permission", new ApiError(403), notAllowedMessage],
+    [
+      "the server's own words for a missing permission",
+      new ApiError(
+        403,
+        "Every person needs a position, and this role can't see positions",
+      ),
+      "Every person needs a position, and this role can't see positions",
+    ],
     [
       "too many requests",
       new ApiError(429),

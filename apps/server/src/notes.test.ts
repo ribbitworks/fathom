@@ -123,6 +123,7 @@ describe("a required note column", () => {
     for (const empty of [{}, { [required.id]: "" }, { [required.id]: "  " }]) {
       const response = await addPerson(cookie, empty);
       expect(response.json()).toEqual({
+        worded: true,
         error: `${required.name} must be filled in.`,
       });
     }
@@ -135,6 +136,7 @@ describe("a required note column", () => {
       notes: { [required.id]: null },
     });
     expect(removed.json()).toEqual({
+      worded: true,
       error: `${required.name} must be filled in.`,
     });
     // A draft giving someone a note fills the column for them.
@@ -175,20 +177,25 @@ describe("adding note columns", () => {
   });
 
   it.each([
-    [{ visibility: undefined }, "Choose a visibility"],
-    [{ listId: missingRecord }, "has no list"],
-    [{ multiple: true }, "holds one note"],
-  ])("refuses a note column with %j", async (settings, message) => {
-    const { cookie } = await editor();
-    const response = await send(cookie, "POST", "/api/people/columns", {
-      name: unique("Fictional Notes"),
-      type: "note",
-      visibility: "general",
-      ...settings,
-    });
-    expect(response.statusCode).toBe(400);
-    expect(response.body).toContain(message);
-  });
+    { settings: { visibility: undefined }, reason: "Choose a visibility" },
+    { settings: { listId: missingRecord }, reason: "has no list" },
+    { settings: { multiple: true }, reason: "holds one note" },
+  ])(
+    "refuses a note column with $settings, as $reason",
+    async ({ settings }) => {
+      const { cookie } = await editor();
+      const response = await send(cookie, "POST", "/api/people/columns", {
+        name: unique("Fictional Notes"),
+        type: "note",
+        visibility: "general",
+        ...settings,
+      });
+      expect([response.statusCode, response.json()]).toEqual([
+        400,
+        { error: "Bad Request" },
+      ]);
+    },
+  );
 
   it("refuses changing a note column into a web link column", async () => {
     const { cookie } = await editor();
@@ -200,6 +207,7 @@ describe("adding note columns", () => {
       { name: field.name, type: "link", visibility: "general" },
     );
     expect(response.json()).toEqual({
+      worded: true,
       error: "A column's type cannot change",
     });
   });
@@ -232,7 +240,7 @@ describe("people's notes", () => {
     const field = await noteColumn(cookie);
     const response = await addPerson(cookie, { [field.id]: note });
     expect(response.statusCode).toBe(400);
-    expect(response.json()).toEqual({ error: noteProblem(note) });
+    expect(response.json()).toEqual({ worded: true, error: noteProblem(note) });
   });
 
   it("keeps headings, checkboxes, numbered lists and links to Help pages", async () => {
@@ -255,7 +263,10 @@ describe("people's notes", () => {
     const response = await send(cookie, "PATCH", `/api/people/${id}`, {
       notes: { [field.id]: "> A quote" },
     });
-    expect(response.json()).toEqual({ error: "A note can't hold quotes." });
+    expect(response.json()).toEqual({
+      worded: true,
+      error: "A note can't hold quotes.",
+    });
   });
 
   it("keeps a note as long as notes allow", async () => {
@@ -279,7 +290,10 @@ describe("people's notes", () => {
     const inLink = await addPerson(cookie, {
       [link.json<{ field: Field }>().field.id]: kind,
     });
-    expect(inLink.json()).toEqual({ error: "There is no such column." });
+    expect(inLink.json()).toEqual({
+      worded: true,
+      error: "There is no such column.",
+    });
     const choices = await send(cookie, "POST", "/api/people", {
       people: [
         {
@@ -290,7 +304,10 @@ describe("people's notes", () => {
         },
       ],
     });
-    expect(choices.json()).toEqual({ error: "There is no such column." });
+    expect(choices.json()).toEqual({
+      worded: true,
+      error: "There is no such column.",
+    });
   });
 
   it("are changed and removed by drafts, showing the live note beside", async () => {

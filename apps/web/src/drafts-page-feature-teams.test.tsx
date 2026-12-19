@@ -286,7 +286,7 @@ describe("drafts of feature teams on the Drafts page", () => {
     await open([], {
       "GET /api/feature-teams": () =>
         failing
-          ? Response.json({ error: "Down" }, { status: 503 })
+          ? Response.json({ worded: true, error: "Down" }, { status: 503 })
           : Response.json({ teams: [] }),
     });
     expect(
@@ -304,7 +304,7 @@ describe("drafts of feature teams on the Drafts page", () => {
   it("says when the org chart cannot be loaded", async () => {
     await open([], {
       "GET /api/org-chart": () =>
-        Response.json({ error: "Down" }, { status: 503 }),
+        Response.json({ worded: true, error: "Down" }, { status: 503 }),
     });
     expect(
       await screen.findByText("Fathom could not load the drafts."),

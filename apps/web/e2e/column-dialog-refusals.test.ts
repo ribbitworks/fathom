@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// UI tests of where the column dialog shows the server's refusal: a taken name under Name, which
-// takes the focus, and the table at its cap at the dialog's foot.
+// UI tests of where and in what words the column dialog shows the server's refusal: a taken name
+// under Name, which takes the focus, the table at its cap at the dialog's foot, a missing permission
+// in the server's words, and never a schema's words.
 
 import type { Page } from "@playwright/test";
 import { tooManyAddedColumns } from "@fathom/shared";
@@ -12,10 +13,10 @@ test.use({ storageState: signedInAs("productManager") });
 
 // Opens New column on Features with a name typed, its saving answered with the refusal given, and
 // returns the dialog and its Name.
-async function refusedWith(page: Page, refusal: object) {
+async function refusedWith(page: Page, refusal: object, status = 409) {
   await page.route(/\/api\/features\/columns$/u, (route) =>
     route.request().method() === "POST"
-      ? route.fulfill({ status: 409, json: refusal })
+      ? route.fulfill({ status, json: refusal })
       : route.continue(),
   );
   await page.goto("/features");
@@ -32,6 +33,7 @@ test("shows a name the server refuses as taken under Name, which takes the focus
   // Given a new column whose name the server answers is taken
   const { dialog, name } = await refusedWith(page, {
     error: "There is already a column with that name",
+    worded: true,
     field: "name",
   });
 
@@ -50,6 +52,7 @@ test("shows the server's refusal at the cap at the dialog's foot, leaving Name a
   // Given a new column the server refuses, as Features holds as many as it may
   const { dialog, name } = await refusedWith(page, {
     error: tooManyAddedColumns("features"),
+    worded: true,
   });
 
   // When it is added
@@ -63,4 +66,41 @@ test("shows the server's refusal at the cap at the dialog's foot, leaving Name a
   await expect(
     dialog.getByRole("button", { name: "Add column" }),
   ).toBeFocused();
+});
+
+test("shows a missing permission in the server's words when it gives some", async ({
+  page,
+}) => {
+  // Given a new column the server refuses this role, in words of its own
+  const { dialog } = await refusedWith(
+    page,
+    { error: "Fictional Tier needs a class this role can see", worded: true },
+    403,
+  );
+
+  // When it is added
+  await dialog.getByRole("button", { name: "Add column" }).click();
+
+  // Then the server's words show at the foot
+  await expect(dialog.getByRole("alert")).toHaveText(
+    "Fictional Tier needs a class this role can see",
+  );
+});
+
+test("never shows a schema's words for a refusal the server didn't word", async ({
+  page,
+}) => {
+  // Given a new column the server's schema refuses
+  const { dialog } = await refusedWith(
+    page,
+    { error: "body/name Too big" },
+    400,
+  );
+
+  // When it is added
+  await dialog.getByRole("button", { name: "Add column" }).click();
+
+  // Then a plain sentence shows, never the schema's words
+  await expect(dialog.getByRole("alert")).toBeVisible();
+  await expect(dialog.getByText("body/name Too big")).toHaveCount(0);
 });

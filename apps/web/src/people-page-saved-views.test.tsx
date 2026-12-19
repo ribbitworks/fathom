@@ -422,7 +422,7 @@ describe("saved views", () => {
       "GET /api/views/people": withViews([mine]),
       [`PUT /api/views/people/${v1}`]: () =>
         Response.json(
-          { error: "Another shared view is named Harbour" },
+          { worded: true, error: "Another shared view is named Harbour" },
           { status: 409 },
         ),
     });
@@ -527,7 +527,10 @@ describe("saved views", () => {
     await openAt("/people?search=avery", {
       "GET /api/views/people": withViews([]),
       "POST /api/views/people": () =>
-        Response.json({ error: "Another view has that name" }, { status: 409 }),
+        Response.json(
+          { worded: true, error: "Another view has that name" },
+          { status: 409 },
+        ),
     });
     await chooseView("Save view…");
     const dialog = await screen.findByRole("dialog", { name: "Save view" });
@@ -666,7 +669,10 @@ describe("saved views", () => {
     await openAt("/people?search=avery", {
       "GET /api/views/people": withViews([]),
       "POST /api/views/people": () =>
-        Response.json({ error: "Another view has that name" }, { status }),
+        Response.json(
+          { worded: true, error: "Another view has that name" },
+          { status },
+        ),
     });
     await chooseView("Save view…");
     const dialog = await screen.findByRole("dialog", { name: "Save view" });

@@ -294,7 +294,12 @@ describe("an edit the server answers late", () => {
     const answer = heldAnswer();
     answers({ [`PATCH ${minePath}`]: answer.held });
     await savedThenClosed();
-    answer.give(Response.json({ error: "Fictional refusal" }, { status: 409 }));
+    answer.give(
+      Response.json(
+        { worded: true, error: "Fictional refusal" },
+        { status: 409 },
+      ),
+    );
     expect(await screen.findByText(/Fictional refusal/u)).toBeDefined();
   });
 

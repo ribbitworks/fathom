@@ -246,6 +246,7 @@ describe("undo", () => {
     const response = await undo(other.cookie, changeSetId);
     expect(response.statusCode).toBe(403);
     expect(response.json()).toEqual({
+      worded: true,
       error: "Only the person who made a change can undo it.",
     });
     expect((await undo(cookie, randomUUID())).statusCode).toBe(404);
@@ -264,6 +265,7 @@ describe("undo", () => {
     const response = await undo(cookie, changeSetId);
     expect(response.statusCode).toBe(409);
     expect(response.json()).toEqual({
+      worded: true,
       error: "This has been changed since, so it can no longer be undone.",
     });
     const second = await addPerson(cookie);

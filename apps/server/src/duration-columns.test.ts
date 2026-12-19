@@ -104,7 +104,7 @@ describe("adding Duration columns", () => {
 
   it("refuses one with no unit, and a unit on another type", async () => {
     const { cookie } = await editor();
-    for (const [settings, refusal] of [
+    for (const [settings] of [
       [{ type: "duration" }, "Choose a unit"],
       [{ type: "number", unit: "wk" }, "Only a Duration column has a unit"],
     ] as const) {
@@ -113,8 +113,10 @@ describe("adding Duration columns", () => {
         visibility: "general",
         ...settings,
       });
-      expect(refused.statusCode).toBe(400);
-      expect(errorOf(refused)).toContain(refusal);
+      expect([refused.statusCode, refused.json()]).toEqual([
+        400,
+        { error: "Bad Request" },
+      ]);
     }
   });
 });

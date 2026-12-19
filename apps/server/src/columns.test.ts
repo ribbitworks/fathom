@@ -82,10 +82,14 @@ describe("required columns", () => {
       people: [{ ...person, employeeId: "E-2", values: {} }],
     });
     expect(missing.statusCode).toBe(400);
-    expect(missing.json()).toEqual({ error: "Site must be filled in." });
+    expect(missing.json()).toEqual({
+      worded: true,
+      error: "Site must be filled in.",
+    });
 
     // A draft that adds someone without a value keeps a column from becoming required.
     expect((await addColumn("Desk", true)).json()).toEqual({
+      worded: true,
       error: "Drafts leave Desk empty, so it cannot be required yet",
     });
     await approve([firstId]);
@@ -99,6 +103,7 @@ describe("required columns", () => {
     expect(made.json<{ field: Field }>().field.required).toBe(true);
     await test.approveLists();
     expect((await addColumn("Desk", true)).json()).toEqual({
+      worded: true,
       error: "1 person has no Desk, so it cannot be required yet",
     });
 
@@ -129,6 +134,7 @@ describe("required columns", () => {
         )
       ).json(),
     ).toEqual({
+      worded: true,
       error: "Drafts leave Desk empty, so it cannot be required yet",
     });
     await test.request(cookie, "DELETE", `/api/people/${firstId}/draft`);
@@ -219,6 +225,7 @@ describe("required columns", () => {
 
     // Then only the editor whose draft leaves it empty is refused
     expect(own.json()).toEqual({
+      worded: true,
       error: "Drafts leave Floor empty, so it cannot be required yet",
     });
     expect(theirs.statusCode, theirs.body).toBe(200);

@@ -250,7 +250,7 @@ describe("feature teams on the org chart", () => {
       signedInAs: editor,
       answers: {
         "POST /api/feature-teams": () =>
-          Response.json({ error: "Down" }, { status: 500 }),
+          Response.json({ worded: true, error: "Down" }, { status: 500 }),
       },
     });
     await userEvent.click(
@@ -504,7 +504,7 @@ describe("feature teams on the org chart", () => {
       ],
       [
         "it cannot load",
-        () => Response.json({ error: "Down" }, { status: 500 }),
+        () => Response.json({ worded: true, error: "Down" }, { status: 500 }),
         "Fathom could not load the org chart.",
       ],
     ])(
@@ -602,7 +602,7 @@ describe("feature teams on the org chart", () => {
       signedInAs: editor,
       answers: {
         [`PATCH /api/feature-teams/${lighthouse}`]: () =>
-          Response.json({ error: "Down" }, { status: 500 }),
+          Response.json({ worded: true, error: "Down" }, { status: 500 }),
       },
     });
     const panel = await openTeamPanel("Fictional Lighthouse");
@@ -624,7 +624,7 @@ describe("feature teams on the org chart", () => {
       signedInAs: editor,
       answers: {
         [`DELETE /api/feature-teams/${lighthouse}`]: () =>
-          Response.json({ error: "Not found" }, { status: 404 }),
+          Response.json({ worded: true, error: "Not found" }, { status: 404 }),
       },
     });
     const panel = await openTeamPanel("Fictional Lighthouse");

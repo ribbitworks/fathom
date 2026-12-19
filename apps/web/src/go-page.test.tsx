@@ -366,7 +366,7 @@ describe("a link whose lookup fails", () => {
   it("shows the server problem page rather than a blank one", async () => {
     await follow("/go/feature/9", {
       "GET /api/go/feature/9": () =>
-        Response.json({ error: "Down" }, { status: 500 }),
+        Response.json({ worded: true, error: "Down" }, { status: 500 }),
     });
     expect(
       await screen.findByText("Fathom could not reach its server."),

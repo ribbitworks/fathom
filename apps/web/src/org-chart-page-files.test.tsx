@@ -64,7 +64,7 @@ describe("a person's files beside the Org chart", () => {
           refuseUndo = () => {
             resolve(
               Response.json(
-                { error: "This change can't be undone" },
+                { worded: true, error: "This change can't be undone" },
                 { status: 409 },
               ),
             );

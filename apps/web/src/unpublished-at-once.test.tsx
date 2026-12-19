@@ -85,7 +85,9 @@ describe("Private, once Submit is selected", () => {
   it("comes back when the server refuses", async () => {
     const { answer } = await publishing(["Kai"]);
     await gone();
-    answer(Response.json({ error: "No longer fits" }, { status: 409 }));
+    answer(
+      Response.json({ worded: true, error: "No longer fits" }, { status: 409 }),
+    );
     expect(await screen.findByText("No longer fits")).toBeDefined();
     expect(
       await screen.findByRole("link", { name: "Private (1)" }),
@@ -98,6 +100,7 @@ describe("Private, once Submit is selected", () => {
     answer(
       Response.json(
         {
+          worded: true,
           error: "Someone else changed some of these",
           going: ["person Kai"],
           conflicts: [],

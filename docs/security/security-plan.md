@@ -1,6 +1,6 @@
 # Fathom: Security Plan
 
-**Last updated:** 2026-12-18
+**Last updated:** 2026-12-19
 
 How Fathom guards against threats as it ships: its code, its container images and its Compose configuration. The machine, network, certificates, secrets and backups around it come from whoever runs it, as [Securing Your Environment](../operations/securing-your-environment.md) sets out. [How Data Is Safeguarded](../privacy/data-protection.md) covers who sees which data, and the [Security Policy](../../SECURITY.md) how to report a vulnerability.
 
@@ -269,7 +269,7 @@ flowchart LR
   - **Accounts:** an account's name and email address are Personal in an export, whose classes the server holds fixed, so it is recorded. It isn't refused for the class, since every role that sees accounts sees them.
   - **Drafts:** a draft's What changes and Reason can name or repeat any detail it changes, and nothing records which, so the server counts each as every class the role sees, after checking the role opens the Drafts page and that each column is one of Drafts'. It is never under-recorded, and never refused for the class, since the words hold only what the role is shown. Tests in `apps/server/src/exports.test.ts` prove every starting role, the classes recorded and the refusals, and `packages/shared/src/exports.test.ts` the rule both the page and the server use.
   - **Accepted:** a changed browser or a script can save the data without the record, as it could copy it from the screen.
-- **Logs and errors:** Logs leave out database error messages and known sensitive fields, though a path can name a record's ID. A file's name travels in a header, never in the path, so it is never logged. Server errors shown to users are generic.
+- **Logs and errors:** Logs leave out database error messages and known sensitive fields, though a path can name a record's ID. A file's name travels in a header, never in the path, so it is never logged. Server errors shown to users are generic, and a refusal the server hasn't worded for people, such as its schema's, is sent as its status's name alone.
 - **Outside services:** Fathom calls no outside service and loads nothing from the internet, such as fonts or scripts, so it needs no internet access to run. The application and database containers have no route out.
 - **At rest:** The database isn't encrypted at rest; [ADR 0012](../adr/0012-encryption-at-rest.md) leaves that to the disk. Accepted: traffic between the application and the database isn't encrypted, since it stays on an internal network, and session tokens are stored as they are, along with each session's address and browser.
 - **Secrets:** Secrets are kept out of the repository and container images.

@@ -63,6 +63,7 @@ const clash = {
 const refused = (details: object) => () =>
   Response.json(
     {
+      worded: true,
       error:
         "Someone else changed some of these since. Choose which to keep, then submit again.",
       going: ["person kai", "person noor"],
@@ -328,7 +329,10 @@ describe("publishing over a value someone else changed since", () => {
     await publish([
       () =>
         Response.json(
-          { error: "The list Sites: This list's choices have drafts" },
+          {
+            worded: true,
+            error: "The list Sites: This list's choices have drafts",
+          },
           { status: 409 },
         ),
     ]);

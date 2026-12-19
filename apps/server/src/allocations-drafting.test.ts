@@ -48,6 +48,7 @@ describe("allocating", () => {
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toEqual({
+      worded: true,
       error: "There is no allocation to stop on that feature",
     });
   });
@@ -146,7 +147,7 @@ describe("allocating", () => {
 
     expect([again.statusCode, again.json()]).toEqual([
       400,
-      { error: "There is no allocation to stop on that feature" },
+      { worded: true, error: "There is no allocation to stop on that feature" },
     ]);
     await test.request(director.cookie, "POST", "/api/unpublished/discard");
   });

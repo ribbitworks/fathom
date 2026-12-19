@@ -5,6 +5,7 @@
 
 import { z } from "zod";
 import { changedFieldSchema } from "./changes.ts";
+import { refusalSchema } from "./refusals.ts";
 import {
   draftActionSchema,
   draftKinds,
@@ -178,5 +179,5 @@ export type PrivateConflicts = z.infer<typeof privateConflictsSchema>;
 // about where it is about one.
 export const publishRefusalSchema = z.union([
   privateConflictsSchema,
-  z.object({ error: z.string(), field: z.string().optional() }),
+  refusalSchema,
 ]);

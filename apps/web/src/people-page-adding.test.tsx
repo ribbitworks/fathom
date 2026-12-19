@@ -236,7 +236,12 @@ describe("adding people", () => {
     await userEvent.keyboard("{Escape}{Enter}{Enter}");
     expect(await screen.findByText(/^, Draft: added/)).toBeDefined();
     await userEvent.keyboard("Dee{Tab}{Escape}");
-    answer(Response.json({ error: "Fictional failure" }, { status: 500 }));
+    answer(
+      Response.json(
+        { worded: true, error: "Fictional failure" },
+        { status: 500 },
+      ),
+    );
     expect(
       await screen.findByText(
         "Fathom could not add the person. Try again in a moment.",

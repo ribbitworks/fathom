@@ -117,7 +117,10 @@ describe("New allocation from a row's menu", () => {
       more: {
         ...workAnswers,
         "GET /api/projects": () =>
-          Response.json({ error: "Fictional failure" }, { status: 500 }),
+          Response.json(
+            { worded: true, error: "Fictional failure" },
+            { status: 500 },
+          ),
       },
     });
     const form = within(await openNew("Casey Fictional"));
@@ -182,6 +185,7 @@ describe("New allocation from a row's menu", () => {
     open(() =>
       Response.json(
         {
+          worded: true,
           error: "Casey Fictional starts in Apr 2027",
           field: "from",
         },
@@ -203,6 +207,7 @@ describe("New allocation from a row's menu", () => {
     open(() =>
       Response.json(
         {
+          worded: true,
           error: "Casey Fictional leaves in Apr 2027",
           field: "to",
         },
@@ -287,7 +292,7 @@ describe("New allocation from a row's menu", () => {
   it("says a refusal of the work in a notification, keeping the form", async () => {
     open(() =>
       Response.json(
-        { error: "This feature is waiting for approval" },
+        { worded: true, error: "This feature is waiting for approval" },
         { status: 400 },
       ),
     );

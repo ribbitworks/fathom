@@ -1,16 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for reading JSON from the API: the request it makes, and the errors for a failed response
-// and for a response in an unexpected shape; which failures are refusals of a field; and uploading
-// and reading a file.
+// Tests for reading JSON from the API: the request it makes, and the errors for a failed response,
+// an unanswered one and one in an unexpected shape; what kind of failure each is; which failures are
+// refusals of a field; and uploading and reading a file.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import {
   ApiError,
+  describeProblem,
+  type Failure,
+  failureOf,
   fileAddress,
   getFile,
   getJson,
+  NoAnswerError,
   refusalOf,
   sendFile,
   sendJsonFor,
@@ -59,11 +63,52 @@ describe("reading JSON from the API", () => {
     });
   });
 
-  it("fails with the server's status and message when it does not succeed", async () => {
-    serverAnswers(Response.json({ error: "Not Found" }, { status: 404 }));
-    await expect(getJson("/api/fictional", answerSchema)).rejects.toMatchObject(
-      { status: 404, message: "Not Found" },
+  it("fails with the server's status and words when it refuses in words for users", async () => {
+    serverAnswers(
+      Response.json(
+        { error: "No such fictional record", worded: true },
+        { status: 404 },
+      ),
     );
+    await expect(getJson("/api/fictional", answerSchema)).rejects.toMatchObject(
+      { status: 404, serverMessage: "No such fictional record" },
+    );
+  });
+
+  it("keeps no words the server didn't write for users, such as a schema's", async () => {
+    serverAnswers(
+      Response.json({ error: "body/date Invalid ISO date" }, { status: 400 }),
+    );
+    const refused = await getJson("/api/fictional", answerSchema).catch(
+      (error: unknown) => error,
+    );
+    expect(refused).toMatchObject({ status: 400, serverMessage: undefined });
+    expect(describeProblem(refused, "Fictional fallback")).toBe(
+      "Fictional fallback",
+    );
+  });
+
+  it("fails as unanswered when the server can't be reached", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.reject(new TypeError("Failed to fetch"))),
+    );
+    await expect(getJson("/api/fictional", answerSchema)).rejects.toThrow(
+      NoAnswerError,
+    );
+  });
+
+  it("passes on a request called off as it is", async () => {
+    const calledOff = new DOMException("Called off", "AbortError");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.reject(calledOff)),
+    );
+    const controller = new AbortController();
+    controller.abort();
+    await expect(
+      getJson("/api/fictional", answerSchema, controller.signal),
+    ).rejects.toBe(calledOff);
   });
 
   it.each([
@@ -145,7 +190,10 @@ describe("a file", () => {
 
   it("fails with the server's refusal of an upload", async () => {
     serverAnswers(
-      Response.json({ error: "Too many files added today" }, { status: 409 }),
+      Response.json(
+        { error: "Too many files added today", worded: true },
+        { status: 409 },
+      ),
     );
     await expect(
       sendFile("c1", new File(["%PDF"], "plan.pdf")),
@@ -161,6 +209,7 @@ describe("a file", () => {
     await expect(blob.text()).resolves.toBe("%PDF");
     expect(fetch).toHaveBeenCalledWith(
       `/api/files/feature/r%2F1/c1/${uploaded.id}`,
+      {},
     );
     expect(fileAddress(place)).toBe(
       `/api/files/feature/r%2F1/c1/${uploaded.id}`,
@@ -169,11 +218,45 @@ describe("a file", () => {
 
   it("fails with the server's refusal of a read", async () => {
     serverAnswers(
-      Response.json({ error: "This file has been deleted" }, { status: 404 }),
+      Response.json(
+        { error: "This file has been deleted", worded: true },
+        { status: 404 },
+      ),
     );
     await expect(getFile(place)).rejects.toMatchObject({
       status: 404,
       message: "This file has been deleted",
     });
+  });
+});
+
+describe("the kind of a failure", () => {
+  it.each<[string, unknown, Failure]>([
+    [
+      "a refusal in the server's words",
+      new ApiError(403, "This role can't see positions"),
+      { kind: "worded refusal", words: "This role can't see positions" },
+    ],
+    [
+      "a refusal with no words",
+      new ApiError(400),
+      { kind: "unworded refusal" },
+    ],
+    ["a missing permission", new ApiError(403), { kind: "not allowed" }],
+    ["a session that ended", new ApiError(401), { kind: "signed out" }],
+    ["too many requests", new ApiError(429), { kind: "too many requests" }],
+    ["a server that failed", new ApiError(500), { kind: "no answer" }],
+    [
+      "a server that never answered",
+      new NoAnswerError(new TypeError("Failed to fetch")),
+      { kind: "no answer" },
+    ],
+    [
+      "anything else, which is the page's own",
+      new TypeError("Cannot read properties of undefined"),
+      { kind: "fault in the page" },
+    ],
+  ])("is %s", (_case, error, failure) => {
+    expect(failureOf(error)).toEqual(failure);
   });
 });

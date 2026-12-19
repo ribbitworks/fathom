@@ -6,6 +6,7 @@ import {
   type FileRecordKind,
   type FileRef,
   fileRefSchema,
+  refusalSchema,
 } from "@fathom/shared";
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import { z } from "zod";
@@ -19,13 +20,13 @@ const conflictStatus = 409;
 const firstServerError = 500;
 const maximumRetries = 2;
 
-// A failed request, with the server's status, its message for users when it gave one, Better
+// A failed request, with the server's status, its words for users when it gave some, Better
 // Auth's code for the problem when it gave one, the field the server's refusal is about, when it
 // named one, and the whole answer, for a refusal that says more, such as which values to keep.
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string | undefined;
-  // The server's own message for users, when it gave one.
+  // The server's own words for users, when it gave some.
   readonly serverMessage: string | undefined;
   readonly field: string | undefined;
   readonly body: unknown;
@@ -50,22 +51,50 @@ export class ApiError extends Error {
 export const isConflict = (error: unknown): boolean =>
   error instanceof ApiError && error.status === conflictStatus;
 
-const failureSchema = z.object({
-  error: z.string().optional(),
-  code: z.string().optional(),
-  field: z.string().optional(),
-});
+// A request the server never answered, such as when the connection is lost.
+export class NoAnswerError extends Error {
+  constructor(cause: unknown) {
+    super("The server did not answer", { cause });
+  }
+}
 
+const failureSchema = refusalSchema
+  .partial({ error: true })
+  .extend({ code: z.string().optional() });
+
+// The server's refusal; its message is kept only when the server wrote it for users.
 async function failure(response: Response): Promise<ApiError> {
   const answer: unknown = await response.json().catch(() => ({}));
   const body = failureSchema.safeParse(answer);
-  const { error, code, field } = body.success ? body.data : {};
-  return new ApiError(response.status, error, code, field, answer);
+  const { error, worded, code, field } = body.success ? body.data : {};
+  return new ApiError(
+    response.status,
+    worded ? error : undefined,
+    code,
+    field,
+    answer,
+  );
 }
 
-export function isSignedOut(error: unknown): boolean {
-  return error instanceof ApiError && error.status === unauthorized;
+// Asks the server, throwing an ApiError for a refusal, and a NoAnswerError when it never answers,
+// unless the request was called off.
+export async function askServer(
+  path: string,
+  init: RequestInit = {},
+): Promise<Response> {
+  let response;
+  try {
+    response = await fetch(path, init);
+  } catch (error) {
+    if (init.signal?.aborted === true) throw error;
+    throw new NoAnswerError(error);
+  }
+  if (!response.ok) throw await failure(response);
+  return response;
 }
+
+export const isSignedOut = (error: unknown): boolean =>
+  failureOf(error).kind === "signed out";
 
 // Whether the server may have done what a failed request asked: its answer was lost on the way, or a
 // proxy gave up waiting for it.
@@ -74,8 +103,8 @@ export const mayHaveBeenDone = (error: unknown): boolean =>
 
 // Server errors and lost connections may pass, so are tried again; the server's refusals will not.
 export function shouldRetry(failureCount: number, error: unknown): boolean {
-  if (error instanceof ApiError && error.status < firstServerError)
-    return false;
+  const { kind } = failureOf(error);
+  if (kind !== "no answer" && kind !== "fault in the page") return false;
   return failureCount < maximumRetries;
 }
 
@@ -86,11 +115,10 @@ export async function getJson<Schema extends z.ZodType>(
   // Ends the request once its answer is no longer wanted.
   signal?: AbortSignal,
 ): Promise<z.infer<Schema>> {
-  const response = await fetch(path, {
+  const response = await askServer(path, {
     headers: { accept: "application/json" },
     signal: signal ?? null,
   });
-  if (!response.ok) throw await failure(response);
   return schema.parse(await response.json());
 }
 
@@ -111,7 +139,7 @@ async function send(
   { outlivesPage = false }: Sending = {},
 ): Promise<Response> {
   const text = JSON.stringify(body);
-  const response = await fetch(path, {
+  return askServer(path, {
     method,
     headers: {
       accept: "application/json",
@@ -122,8 +150,6 @@ async function send(
       ? { keepalive: true }
       : {}),
   });
-  if (!response.ok) throw await failure(response);
-  return response;
 }
 
 // Sends JSON to the API with a method that changes data.
@@ -147,14 +173,11 @@ export async function sendJsonFor<Schema extends z.ZodType>(
   return schema.parse(await (await send(method, path, body, sending)).json());
 }
 
-async function remove(path: string): Promise<Response> {
-  const response = await fetch(path, {
+const remove = (path: string): Promise<Response> =>
+  askServer(path, {
     method: "DELETE",
     headers: { accept: "application/json" },
   });
-  if (!response.ok) throw await failure(response);
-  return response;
-}
 
 // Asks the API to remove something, and returns its answer, checked against the given schema.
 export async function sendDeleteFor<Schema extends z.ZodType>(
@@ -167,16 +190,18 @@ export async function sendDeleteFor<Schema extends z.ZodType>(
 // Uploads a file to a column, returning it as a value names it; nobody can open it until a save
 // names it.
 export async function sendFile(columnId: string, file: File): Promise<FileRef> {
-  const response = await fetch(`/api/files/${encodeURIComponent(columnId)}`, {
-    method: "POST",
-    headers: {
-      accept: "application/json",
-      "content-type": "application/octet-stream",
-      "x-file-name": encodeURIComponent(file.name),
+  const response = await askServer(
+    `/api/files/${encodeURIComponent(columnId)}`,
+    {
+      method: "POST",
+      headers: {
+        accept: "application/json",
+        "content-type": "application/octet-stream",
+        "x-file-name": encodeURIComponent(file.name),
+      },
+      body: file,
     },
-    body: file,
-  });
-  if (!response.ok) throw await failure(response);
+  );
   return fileRefSchema.parse(await response.json());
 }
 
@@ -197,8 +222,7 @@ export const fileAddress = ({ kind, recordId, columnId, fileId }: FilePlace) =>
 
 // Reads a file shown on a record.
 export async function getFile(place: FilePlace): Promise<Blob> {
-  const response = await fetch(fileAddress(place));
-  if (!response.ok) throw await failure(response);
+  const response = await askServer(fileAddress(place));
   return response.blob();
 }
 
@@ -230,18 +254,50 @@ export function refusalOf(error: Error, about?: string): Refusal | undefined {
 export const notAllowedMessage =
   "Not allowed for this account. Its roles may have changed.";
 
-// Puts a failed request plainly for users: the server's own message when it refused the request for
-// a reason the user can act on, and otherwise a plain sentence, never a raw error.
+// What kind of failure an error is, so each kind is put the same way wherever it shows: a refusal
+// in the server's own words, one with none, a missing permission, a session that ended, too many
+// requests, a server that didn't answer or failed, or a fault in the page itself.
+export type Failure =
+  | { kind: "worded refusal"; words: string }
+  | {
+      kind:
+        | "unworded refusal"
+        | "not allowed"
+        | "signed out"
+        | "too many requests"
+        | "no answer"
+        | "fault in the page";
+    };
+
+export function failureOf(error: unknown): Failure {
+  if (error instanceof NoAnswerError) return { kind: "no answer" };
+  if (!(error instanceof ApiError)) return { kind: "fault in the page" };
+  if (error.status === unauthorized) return { kind: "signed out" };
+  if (error.status >= firstServerError) return { kind: "no answer" };
+  if (error.serverMessage !== undefined)
+    return { kind: "worded refusal", words: error.serverMessage };
+  if (error.status === forbidden) return { kind: "not allowed" };
+  if (error.status === tooManyRequests) return { kind: "too many requests" };
+  return { kind: "unworded refusal" };
+}
+
+// Puts a failed request plainly for users: the server's own words when it gave some, and otherwise
+// a plain sentence, never a raw error.
 export function describeProblem(error: unknown, fallback: string): string {
-  if (!(error instanceof ApiError)) return fallback;
-  if (error.status === forbidden) return notAllowedMessage;
-  if (error.status === tooManyRequests) {
-    return "Too many requests. Wait a minute, then try again.";
+  const failure = failureOf(error);
+  switch (failure.kind) {
+    case "worded refusal":
+      return failure.words;
+    case "not allowed":
+      return notAllowedMessage;
+    case "too many requests":
+      return "Too many requests. Wait a minute, then try again.";
+    case "unworded refusal":
+    case "signed out":
+    case "no answer":
+    case "fault in the page":
+      return fallback;
   }
-  const isRefusal = error.status >= 400 && error.status < firstServerError;
-  return isRefusal && error.serverMessage !== undefined
-    ? error.serverMessage
-    : fallback;
 }
 
 // How long a read is used as it stands, so a panel opened beside a page, or straight after its row

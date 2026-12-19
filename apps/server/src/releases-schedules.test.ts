@@ -183,6 +183,7 @@ describe("a schedule only drafted to be added", () => {
       );
       expect(response.statusCode).toBe(409);
       expect(response.json()).toEqual({
+        worded: true,
         error:
           "This schedule is only drafted to be added, so it can't be retired or restored until it's approved",
       });

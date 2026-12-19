@@ -125,7 +125,7 @@ export const savedAs =
   () =>
     Response.json({ changeSetId });
 export const refused = (status: number) => () =>
-  Response.json({ error: "Refused" }, { status });
+  Response.json({ error: "Refused", worded: true }, { status });
 
 export type Answers = Parameters<typeof serverAnswers>[0];
 

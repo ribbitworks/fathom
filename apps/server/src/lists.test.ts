@@ -213,6 +213,7 @@ describe("lists", () => {
       });
       expect(response.statusCode).toBe(409);
       expect(response.json()).toEqual({
+        worded: true,
         error: "There is already a list with that name",
       });
     }
@@ -285,6 +286,7 @@ describe("lists", () => {
       const response = await request(cookie, "PUT", url, { retired });
       expect(response.statusCode).toBe(409);
       expect(response.json()).toEqual({
+        worded: true,
         error:
           "This list is only drafted to be added, so it can't be retired or restored until it's approved",
       });
@@ -362,7 +364,10 @@ describe("lists", () => {
         payload,
       );
       expect(response.statusCode).toBe(404);
-      expect(response.json()).toEqual({ error: "There is no such list" });
+      expect(response.json()).toEqual({
+        worded: true,
+        error: "There is no such list",
+      });
     },
   );
 

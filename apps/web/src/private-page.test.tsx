@@ -338,7 +338,7 @@ describe("a page under Mine", () => {
       ...pageAnswers(withEffort(20)),
       "GET /api/effort-conversions": () =>
         failing
-          ? Response.json({ error: "Down" }, { status: 500 })
+          ? Response.json({ worded: true, error: "Down" }, { status: 500 })
           : Response.json(startingEffortConversions),
     });
     renderApp(`/mine/${pageId}`);
@@ -503,7 +503,7 @@ describe("a page under Mine", () => {
         added += 1;
         return added === 1
           ? savedPage(followUps([one]))()
-          : Response.json({ error: "Problem" }, { status: 500 });
+          : Response.json({ worded: true, error: "Problem" }, { status: 500 });
       },
       [`DELETE ${pagePath}/rows/r1`]: savedPage(followUps([])),
     });
@@ -607,7 +607,7 @@ describe("a page under Mine", () => {
       ...pageAnswers(followUps([])),
       "GET /api/lists": () =>
         failing
-          ? Response.json({ error: "Problem" }, { status: 500 })
+          ? Response.json({ worded: true, error: "Problem" }, { status: 500 })
           : Response.json({ lists: [] }),
     });
     renderApp(`/mine/${pageId}`);
@@ -625,7 +625,7 @@ describe("a page under Mine", () => {
     serverAnswers({
       ...pageAnswers(followUps([])),
       [`GET ${pagePath}`]: () =>
-        Response.json({ error: "Problem" }, { status: 500 }),
+        Response.json({ worded: true, error: "Problem" }, { status: 500 }),
     });
     renderApp(`/mine/${pageId}`);
     expect(
@@ -646,7 +646,7 @@ describe("a page under Mine", () => {
       "GET /api/session": () => Response.json(maker),
       "GET /api/private-pages": () => Response.json([]),
       [`GET ${pagePath}`]: () =>
-        Response.json({ error: "Not found" }, { status: 404 }),
+        Response.json({ worded: true, error: "Not found" }, { status: 404 }),
     });
     renderApp(`/mine/${pageId}`);
     expect(

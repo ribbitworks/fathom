@@ -96,7 +96,7 @@ describe("changing one's own name", () => {
       "GET /api/session": signedIn,
       "PUT /api/account/name": () =>
         Response.json(
-          { error: "Another account has that name" },
+          { worded: true, error: "Another account has that name" },
           { status: 409 },
         ),
     });

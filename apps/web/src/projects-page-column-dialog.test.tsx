@@ -335,6 +335,7 @@ describe("the column dialog on Features", () => {
       [path]: () =>
         Response.json(
           {
+            worded: true,
             error: "There is already a list with that name",
             field: "newList.name",
           },

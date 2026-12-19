@@ -210,6 +210,7 @@ describe("recording an export", () => {
     ]);
     expect(response.statusCode).toBe(409);
     expect(response.json()).toEqual({
+      worded: true,
       error:
         "The table's columns have changed since the page opened. Reload the page and export again.",
     });
@@ -289,6 +290,7 @@ describe("who may record an export", () => {
     const response = await exported(reader.cookie, [name, start]);
     expect(response.statusCode).toBe(403);
     expect(response.json()).toEqual({
+      worded: true,
       error: "This file holds Personal data, which this role can't see.",
     });
     expect(await exportsBy(reader.id)).toEqual([]);
@@ -308,6 +310,7 @@ describe("who may record an export", () => {
     // Then the export is refused for its Confidential data
     expect(response.statusCode).toBe(403);
     expect(response.json()).toEqual({
+      worded: true,
       error: "This file holds Confidential data, which this role can't see.",
     });
     expect(await exportsBy(reader.id)).toEqual([]);

@@ -323,7 +323,10 @@ describe("A month's cell on People", () => {
 
   it("says a refusal in a notification", async () => {
     open("", () =>
-      Response.json({ error: "Fictional refusal" }, { status: 400 }),
+      Response.json(
+        { worded: true, error: "Fictional refusal" },
+        { status: 400 },
+      ),
     );
     await grid();
     focusCell("p-casey", "2027-04");

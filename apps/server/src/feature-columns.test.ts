@@ -204,7 +204,11 @@ describe("the columns on Features", () => {
     const added = await addColumn({ name: "name", listId });
     expect([added.statusCode, added.json()]).toEqual([
       409,
-      { error: "There is already a column with that name", field: "name" },
+      {
+        worded: true,
+        error: "There is already a column with that name",
+        field: "name",
+      },
     ]);
     const { field } = await liveColumn();
     const renamed = await test.request(

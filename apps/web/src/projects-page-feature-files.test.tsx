@@ -140,7 +140,10 @@ describe("a Files column on Features", () => {
             refuseUndo = () => {
               resolve(
                 Response.json(
-                  { error: "Changes to the plan can't be undone yet" },
+                  {
+                    worded: true,
+                    error: "Changes to the plan can't be undone yet",
+                  },
                   { status: 409 },
                 ),
               );

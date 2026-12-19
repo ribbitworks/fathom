@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The sign-in page: an email address and password, checked with the same schema as the server, and
-// plain messages when they are refused, when there have been too many attempts, or when the user
-// was signed out after a time without use. After signing in, the user goes to the page they were
-// trying to reach.
+// The sign-in page: an email address and password, checked with the same schema as the server, a
+// plain message for each refusal, in the server's words where it gives some, and then the page the
+// user was trying to reach.
 
 import {
   type SignInRequest,
@@ -27,15 +26,15 @@ import { useForm } from "react-hook-form";
 import { Brand } from "./brand.tsx";
 import { EmailField } from "./email-field.tsx";
 import { pageClasses } from "./page-styles.ts";
-import { safeRedirect, signIn } from "./session.ts";
+import { describeProblem } from "./api.ts";
+import { safeRedirect, signIn, type SignInResult } from "./session.ts";
 
-type Problem = "refused" | "too-many-attempts" | "failed";
-
-const messages = new Map<Problem, string>([
+const messages = new Map<Exclude<SignInResult, "signed-in">, string>([
   ["refused", "That email address and password do not match an account."],
   ["too-many-attempts", "Too many attempts. Wait a minute, then try again."],
-  ["failed", "Fathom could not reach its server. Try again in a moment."],
 ]);
+
+const notReached = "Fathom could not reach its server. Try again in a moment.";
 
 const idleMessageId = "signed-out-idle";
 
@@ -48,7 +47,7 @@ export function SignIn({
 }) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [problem, setProblem] = useState<Problem>();
+  const [problem, setProblem] = useState<string>();
   const form = useForm<SignInRequest>({
     resolver: zodResolver(signInRequestSchema),
     defaultValues: { email: "", password: "" },
@@ -60,12 +59,12 @@ export function SignIn({
     let result;
     try {
       result = await signIn(values);
-    } catch {
-      setProblem("failed");
+    } catch (error) {
+      setProblem(describeProblem(error, notReached));
       return;
     }
     if (result !== "signed-in") {
-      setProblem(result);
+      setProblem(messages.get(result));
       return;
     }
     // Nothing loaded for an earlier user, whose session may have ended, is shown to this one.
@@ -89,7 +88,7 @@ export function SignIn({
               <VisuallyHidden component="h1">Sign in</VisuallyHidden>
               {problem ? (
                 <Alert color="red" role="alert">
-                  {messages.get(problem)}
+                  {problem}
                 </Alert>
               ) : (
                 idle && (

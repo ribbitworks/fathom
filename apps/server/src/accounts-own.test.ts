@@ -97,7 +97,10 @@ describe("changing a generated password first", () => {
     return { id, email, cookie: await signIn(email) };
   }
 
-  const refused = { error: "The password must be changed before continuing." };
+  const refused = {
+    worded: true,
+    error: "The password must be changed before continuing.",
+  };
 
   it.each([
     ["GET", "/api/accounts", undefined],

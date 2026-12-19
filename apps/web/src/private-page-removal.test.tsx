@@ -348,7 +348,10 @@ describe("Rename page…", () => {
   it("names a name the server finds taken under it, with focus there", async () => {
     const { dialog, name } = await openRename({
       [`PATCH ${pagePath}`]: () =>
-        Response.json({ error: "Another page has that name" }, { status: 409 }),
+        Response.json(
+          { worded: true, error: "Another page has that name" },
+          { status: 409 },
+        ),
     });
     await userEvent.clear(name);
     await userEvent.type(name, "Ideas{Enter}");
@@ -363,7 +366,7 @@ describe("Rename page…", () => {
   it("says so when the page can't be renamed, keeping the dialog open", async () => {
     const { dialog, name } = await openRename({
       [`PATCH ${pagePath}`]: () =>
-        Response.json({ error: "Unavailable" }, { status: 500 }),
+        Response.json({ worded: true, error: "Unavailable" }, { status: 500 }),
     });
     await userEvent.clear(name);
     await userEvent.type(name, "Ideas{Enter}");
@@ -373,7 +376,7 @@ describe("Rename page…", () => {
   it("renames the page while Mine's list can't be read, checking against none", async () => {
     const { fetch, name } = await openRename({
       "GET /api/private-pages": () =>
-        Response.json({ error: "Unavailable" }, { status: 500 }),
+        Response.json({ worded: true, error: "Unavailable" }, { status: 500 }),
       [`PATCH ${pagePath}`]: () =>
         Response.json({
           page: { ...followUps([]), name: "Customer asks" },
@@ -422,7 +425,7 @@ describe("Remove page… failing", () => {
   it("keeps the page open, saying so, with focus back on the ⋯", async () => {
     await openPage({
       [`DELETE ${pagePath}`]: () =>
-        Response.json({ error: "Unavailable" }, { status: 500 }),
+        Response.json({ worded: true, error: "Unavailable" }, { status: 500 }),
     });
     await pageMenu();
     await userEvent.click(

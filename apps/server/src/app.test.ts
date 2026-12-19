@@ -182,7 +182,7 @@ describe("greeting", () => {
     });
     expect([response.statusCode, response.json()]).toEqual([
       409,
-      { error: "Another customer has that name", field: "name" },
+      { error: "Another customer has that name", worded: true, field: "name" },
     ]);
   });
 
@@ -207,11 +207,12 @@ describe("greeting", () => {
     expect(response.json()).toEqual({
       choices: ["North"],
       error: "Choose one",
+      worded: true,
       field: "name",
     });
   });
 
-  it("answers no field or details from an error not of Fathom's own", async () => {
+  it("answers no words, field or details from an error not of Fathom's own", async () => {
     const realData = createDataAccess(createDatabase(poolFor()));
     const app = await appFor({
       data: {
@@ -232,7 +233,19 @@ describe("greeting", () => {
     });
     expect([response.statusCode, response.json()]).toEqual([
       409,
-      { error: "Refused" },
+      { error: "Conflict" },
+    ]);
+  });
+
+  it("names a schema's refusal by its status alone, never in the schema's words", async () => {
+    const app = await appFor();
+    const response = await app.inject({
+      url: "/api/people?on=not-a-day",
+      headers: { cookie: await signedIn(app) },
+    });
+    expect([response.statusCode, response.json()]).toEqual([
+      400,
+      { error: "Bad Request" },
     ]);
   });
 
@@ -258,6 +271,7 @@ describe("greeting", () => {
       expect(response.statusCode).toBe(409);
       expect(response.json()).toEqual({
         error: "Someone else saved a change at the same moment. Try again.",
+        worded: true,
       });
     },
   );
@@ -528,13 +542,20 @@ describe("requests that change data", () => {
       headers: origin === undefined ? {} : { origin },
     });
 
-  it("are refused unless they come from Fathom's own pages", async () => {
-    const app = await appFor();
+  it("are refused unless they come from Fathom's own pages, naming its address", async () => {
+    const logLines: string[] = [];
+    const app = await appFor({}, logLines);
     for (const origin of [undefined, "https://another.example.test", "null"]) {
       const response = await post(app, origin);
       expect(response.statusCode).toBe(403);
-      expect(response.json()).toEqual({ error: "Forbidden" });
+      expect(response.json()).toEqual({
+        error: `Open Fathom at ${publicUrl}.`,
+        worded: true,
+      });
     }
+    expect(logLines.join("")).toContain(
+      "Refused a change from an address other than FATHOM_PUBLIC_URL",
+    );
   });
 
   it("are handled when they come from Fathom's own pages", async () => {
@@ -549,7 +570,7 @@ describe("rate limiting", () => {
     await app.inject("/api/greeting");
     const response = await app.inject("/api/greeting");
     expect(response.statusCode).toBe(429);
-    expect(response.json<{ error: string }>().error).toMatch(/rate limit/i);
+    expect(response.json()).toEqual({ error: "Too Many Requests" });
   });
 
   it("counts requests to unknown paths with bodies that cannot be read", async () => {

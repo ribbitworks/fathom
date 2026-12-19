@@ -139,6 +139,7 @@ describe("approving and rejecting", () => {
     const refused = await approve([partly.id], planner.cookie);
     expect(refused.statusCode).toBe(403);
     expect(refused.json()).toEqual({
+      worded: true,
       error:
         "A draft here holds details this role can't see, so an Approver who sees them must decide it.",
     });
@@ -181,6 +182,7 @@ describe("approving and rejecting", () => {
       "configuration:edit",
     ] as const;
     const refusal = {
+      worded: true,
       error:
         "This account changed a draft here, so another approver must approve it.",
     };
@@ -391,6 +393,7 @@ describe("approving and rejecting", () => {
     const missing = await approve([randomUUID()]);
     expect(missing.statusCode).toBe(404);
     expect(missing.json()).toEqual({
+      worded: true,
       error: "A person here no longer has a draft. Refresh to see the latest.",
     });
     expect((await reject([randomUUID()], "Fictional")).statusCode).toBe(404);
@@ -413,6 +416,7 @@ describe("approving and rejecting", () => {
     const rejected = await approve([inPlace.id]);
     expect(rejected.statusCode).toBe(409);
     expect(rejected.json()).toEqual({
+      worded: true,
       error:
         "A draft here, or one these depend on, was rejected. They can be approved once it's resubmitted.",
     });
@@ -458,11 +462,13 @@ describe("approving and rejecting", () => {
     const clashed = await approve([clash]);
     expect(clashed.statusCode).toBe(409);
     expect(clashed.json()).toEqual({
+      worded: true,
       error:
         "A draft here conflicts with changes made since. Refresh, change the draft, then approve it.",
     });
     const strayed = await approve([stray]);
     expect(strayed.json()).toEqual({
+      worded: true,
       error:
         "The draft of Fictional Stray no longer matches People's columns. Change the draft, then approve it.",
     });
@@ -564,6 +570,7 @@ describe("approving and rejecting", () => {
     );
     expect(waiting.statusCode).toBe(409);
     expect(waiting.json()).toEqual({
+      worded: true,
       error: "Only a rejected draft can be resubmitted",
     });
     await rejectedInPlace(

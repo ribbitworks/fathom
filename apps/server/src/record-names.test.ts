@@ -25,7 +25,6 @@ import {
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
-  errorOf,
   startTestApp,
   type TestApp,
   testPosition,
@@ -367,14 +366,12 @@ describe("what may be asked", () => {
     ).toEqual([{ key: unknown, kind: "feature" }]);
     const tooMany = await ask(everything, [...keys, "FEATURE-1"]);
     expect(tooMany.statusCode).toBe(400);
-    expect(errorOf(tooMany)).toContain(
-      `Ask for at most ${String(mostNamedKeys)} keys at once`,
-    );
+    expect(tooMany.json()).toEqual({ error: "Bad Request" });
   });
 
   it("refuses words that aren't a key", async () => {
     const response = await ask(everything, ["FEATURE-1", "not a key"]);
     expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toContain("Not a key");
+    expect(response.json()).toEqual({ error: "Bad Request" });
   });
 });

@@ -427,7 +427,10 @@ describe("filling a planned hire with a new person", () => {
   it("keeps the form and what was entered when the server refuses", async () => {
     answers([robin, hire()], {
       fill: () =>
-        Response.json({ error: "Fictional refusal" }, { status: 409 }),
+        Response.json(
+          { worded: true, error: "Fictional refusal" },
+          { status: 409 },
+        ),
     });
     renderApp("/people");
     await openForm();

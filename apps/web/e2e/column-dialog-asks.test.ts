@@ -47,7 +47,10 @@ test("asks before Esc discards a new column once the server has refused it", asy
   // Given a new column refused after Add column was clicked, so its button took the focus with it
   await page.route(/\/api\/features\/columns$/u, (route) =>
     route.request().method() === "POST"
-      ? route.fulfill({ status: 409, json: { error: "Fictional refusal" } })
+      ? route.fulfill({
+          status: 409,
+          json: { worded: true, error: "Fictional refusal" },
+        })
       : route.continue(),
   );
   await page.goto("/features");

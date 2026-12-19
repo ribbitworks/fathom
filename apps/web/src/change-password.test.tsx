@@ -29,7 +29,10 @@ describe("before the check for guessable passwords has loaded", () => {
       "GET /api/session": signedIn,
       "POST /api/auth/change-password": () =>
         Response.json(
-          { error: "This password is too common or easy to guess." },
+          {
+            worded: true,
+            error: "This password is too common or easy to guess.",
+          },
           { status: 400 },
         ),
     });

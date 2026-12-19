@@ -76,7 +76,7 @@ import {
   mentionsRoute,
 } from "./history-routes.tsx";
 import { followLink } from "./record-links.ts";
-import { ServerProblem } from "./problems.tsx";
+import { RouteProblem } from "./problems.tsx";
 import { RolesPage } from "./roles-page.tsx";
 import {
   editsFeatureTeams,
@@ -691,7 +691,7 @@ export function createAppRouter(
     routeTree,
     context: { queryClient },
     history,
-    defaultErrorComponent: ServerProblem,
+    defaultErrorComponent: RouteProblem,
     defaultStructuralSharing: true,
   });
 }

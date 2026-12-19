@@ -243,6 +243,7 @@ describe("publishing and discarding chosen changes", () => {
     });
     expect(refused.statusCode).toBe(403);
     expect(refused.json()).toEqual({
+      worded: true,
       error:
         "This account changed a draft here, so another approver must approve it.",
     });
@@ -300,6 +301,7 @@ describe("publishing and discarding chosen changes", () => {
   it("lets each person publish or discard only their own changes", async () => {
     const [person = ""] = await draftPeople(alice, ["Fictional Own"]);
     const notOwn = {
+      worded: true,
       error:
         "A change here was already submitted or discarded. Refresh to see the latest.",
     };

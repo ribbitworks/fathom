@@ -190,7 +190,7 @@ describe("feature teams on the org chart", () => {
       answers: {
         "GET /api/feature-teams": () =>
           fail
-            ? Response.json({ error: "Down" }, { status: 500 })
+            ? Response.json({ worded: true, error: "Down" }, { status: 500 })
             : Response.json({ teams: [] }),
       },
     });

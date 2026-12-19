@@ -228,6 +228,7 @@ describe("creating a role", () => {
     });
     expect(response.statusCode).toBe(409);
     expect(response.json()).toEqual({
+      worded: true,
       error: "Another role has that name",
     });
   });
@@ -251,6 +252,7 @@ describe("creating a role", () => {
       const response = await racing;
       expect(response.statusCode).toBe(409);
       expect(response.json()).toEqual({
+        worded: true,
         error: "Another role has that name",
       });
     } finally {
@@ -414,6 +416,7 @@ describe("changing a role someone else has changed", () => {
     });
     expect(stale.statusCode).toBe(409);
     expect(stale.json()).toEqual({
+      worded: true,
       error: "Someone else changed this role since it opened. Open it again.",
     });
     expect((await roleNamed(role.name)).permissions).toEqual([
@@ -470,6 +473,7 @@ describe("keeping Fathom manageable", () => {
       });
       expect(response.statusCode).toBe(409);
       expect(response.json()).toEqual({
+        worded: true,
         error: "Some active account must keep Edit Administration.",
       });
       expect((await roleNamed("Administrator")).permissions).toEqual(

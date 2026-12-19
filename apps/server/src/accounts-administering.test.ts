@@ -145,7 +145,10 @@ describe("administering accounts", () => {
       roleId: missingRecord,
     });
     expect(response.statusCode).toBe(400);
-    expect(response.json()).toEqual({ error: "There is no such role." });
+    expect(response.json()).toEqual({
+      worded: true,
+      error: "There is no such role.",
+    });
     expect(await signIn("unknown.role@example.test")).toBe("");
   });
 
@@ -159,6 +162,7 @@ describe("administering accounts", () => {
     });
     expect(response.statusCode).toBe(409);
     expect(response.json()).toEqual({
+      worded: true,
       error: "An account with this email address already exists",
     });
   });
@@ -216,7 +220,10 @@ describe("administering accounts", () => {
       },
     );
     expect(response.statusCode).toBe(400);
-    expect(response.json()).toEqual({ error: "There is no such role." });
+    expect(response.json()).toEqual({
+      worded: true,
+      error: "There is no such role.",
+    });
     const listed = await request(cookie, "GET", "/api/accounts");
     expect(
       listed
@@ -330,6 +337,7 @@ describe("administering accounts", () => {
     });
     expect(taken.statusCode).toBe(409);
     expect(taken.json()).toEqual({
+      worded: true,
       error: "An account with this email address already exists",
     });
     const kept = await request(cookie, "PATCH", `/api/accounts/${other.id}`, {
@@ -366,7 +374,10 @@ describe("administering accounts", () => {
       const { cookie } = await signedIn("administrator");
       const response = await request(cookie, method, url, payload);
       expect(response.statusCode).toBe(404);
-      expect(response.json()).toEqual({ error: "There is no such account." });
+      expect(response.json()).toEqual({
+        worded: true,
+        error: "There is no such account.",
+      });
     },
   );
 
@@ -404,6 +415,7 @@ describe("administering accounts", () => {
     );
     expect(response.statusCode).toBe(403);
     expect(response.json()).toEqual({
+      worded: true,
       error:
         "This account's password can't be reset here. Change it with Change password in the account menu.",
     });
@@ -525,6 +537,7 @@ describe("the last active Administrator", () => {
     );
     expect(response.statusCode).toBe(409);
     expect(response.json()).toEqual({
+      worded: true,
       error: "No other account can manage accounts.",
     });
     expect(
@@ -560,6 +573,7 @@ describe("the last active Administrator", () => {
     );
     expect(response.statusCode).toBe(409);
     expect(response.json()).toEqual({
+      worded: true,
       error: "No other account can manage accounts.",
     });
     expect(

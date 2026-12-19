@@ -89,7 +89,7 @@ describe("the Drafts page", () => {
     const { fetch } = await openDrafts({
       "GET /api/people": () =>
         failing
-          ? Response.json({ error: "Down" }, { status: 503 })
+          ? Response.json({ worded: true, error: "Down" }, { status: 503 })
           : peopleWith([changed])(),
     });
     expect(
@@ -528,7 +528,7 @@ describe("loading for a role that sees part of the drafts", () => {
     // Given people that could not be loaded, still held from before the role changed
     serverAnswers({
       "GET /api/people": () =>
-        Response.json({ error: "Down" }, { status: 503 }),
+        Response.json({ worded: true, error: "Down" }, { status: 503 }),
       "GET /api/lists": () => Response.json({ lists: [] }),
       "GET /api/release-streams": noStreams,
       "GET /api/projects": noPlan,

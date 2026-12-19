@@ -295,7 +295,10 @@ describe("adding a record from a picker", () => {
   it("keeps the form, with what was entered, when the server refuses it", async () => {
     await typeInCustomers("Taken", atProposal, {
       "POST /api/customers": () =>
-        Response.json({ error: "That name is taken" }, { status: 409 }),
+        Response.json(
+          { worded: true, error: "That name is taken" },
+          { status: 409 },
+        ),
     });
     await userEvent.keyboard("{Enter}");
     const form = newForm() as HTMLElement;
@@ -408,7 +411,10 @@ describe("a value refused in the new record's form", () => {
     const reason = "Another customer has that name";
     await typeInCustomers("Marlow City Transit", atProposal, {
       "POST /api/customers": () =>
-        Response.json({ error: reason, field: "name" }, { status: 409 }),
+        Response.json(
+          { worded: true, error: reason, field: "name" },
+          { status: 409 },
+        ),
     });
     await userEvent.keyboard("{Enter}");
     const form = newForm() as HTMLElement;

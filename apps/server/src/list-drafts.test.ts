@@ -198,6 +198,7 @@ describe("rejecting drafts of lists", () => {
     const waiting = await decide("approval", { choices: [String(choice?.id)] });
     expect(waiting.statusCode).toBe(409);
     expect(waiting.json()).toEqual({
+      worded: true,
       error:
         "A draft here, or one these depend on, was rejected. They can be approved once it's resubmitted.",
     });
@@ -499,6 +500,7 @@ describe("drafts made under several roles", () => {
     );
     expect(refused.statusCode).toBe(403);
     expect(refused.json()).toEqual({
+      worded: true,
       error:
         "This account changed a draft here, so another approver must approve it.",
     });
