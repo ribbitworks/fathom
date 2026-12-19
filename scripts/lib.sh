@@ -489,6 +489,14 @@ fathom_https_url() {
   printf 'https://%s\n' "$url"
 }
 
+# Whether the Node.js on the path has pnpm $1 of its own: one another Node.js installed may come
+# first on the path, leaving this one without pnpm.
+node_has_pnpm() {
+  local own
+  own="$(dirname "$(command -v node)")/pnpm"
+  [ -x "$own" ] && [ "$("$own" --version 2>/dev/null || true)" = "$1" ]
+}
+
 require_container_runtime() {
   command -v docker >/dev/null 2>&1 || fail "A container runtime is required; see docs/operations/supported-platforms.md"
   docker info >/dev/null 2>&1 || fail "The container runtime is installed but not running"
