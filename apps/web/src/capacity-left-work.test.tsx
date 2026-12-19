@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for taking work off someone in a month outside their employment, in its cell on Capacity's
-// People, with the server's responses simulated.
+// People and in a work's month on Features, with the server's responses simulated.
 
 import type { Allocations, TeamMonths } from "@fathom/shared";
 import { screen, waitFor, within } from "@testing-library/react";
@@ -12,7 +12,6 @@ import {
   allocations,
   editor,
   focusCell,
-  grid,
   linesOf,
   noEditorIn,
   openAllocations,
@@ -66,10 +65,13 @@ const openOutside = async ({
   search = "",
   data = outside,
   permissions = [...seesAllocations, "allocations:edit"],
+  shown = "Allocations by month",
 }: {
   search?: string;
   data?: Allocations;
   permissions?: readonly string[];
+  // The grid's name, which shows once the page is read.
+  shown?: string;
 } = {}) => {
   openAllocations(search, {
     permissions,
@@ -80,7 +82,7 @@ const openOutside = async ({
         Response.json({ changeSetId: crypto.randomUUID() }),
     },
   });
-  await grid();
+  await screen.findByRole("grid", { name: shown });
 };
 
 beforeEach(() => {
@@ -278,5 +280,92 @@ describe("A month outside someone's employment that holds work", () => {
     );
     await userEvent.keyboard("{Enter}");
     await noEditorIn("h-tester", "2027-02");
+  });
+});
+
+describe("A line of someone outside their employment in a work's month", () => {
+  it("can only be ended, saying why, while the month's other lines change", async () => {
+    // Given Checkout in May, after Casey leaves and before Avery starts, with the planned hire
+    // expected since April
+    await openOutside({
+      search: "?mode=features",
+      shown: "Features by month",
+    });
+    focusCell("f-checkout", "2027-05");
+    await userEvent.keyboard("{Enter}");
+    const lines = await editor("Checkout, May 2027");
+    const empty = within(lines).getByRole("combobox");
+
+    // When a share is typed on Avery's line
+    await userEvent.keyboard("7");
+
+    // Then it stays, and the empty line says why
+    expect(linesOf(lines)).toEqual([
+      "Avery Fictional100%",
+      "Casey Fictional50%",
+      "Payments tester100%",
+    ]);
+    expect(within(lines).getByRole("status").textContent).toBe(
+      "Not employed this month",
+    );
+    expect(empty.getAttribute("placeholder")).toBe("Not employed this month");
+
+    // When the planned hire's share changes and Casey's line is ended
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}5");
+    expect(empty.getAttribute("placeholder")).toBe("Add person");
+    await userEvent.keyboard("{ArrowUp}{Delete}{Enter}");
+
+    // Then both are saved together
+    await waitFor(() => {
+      expect(sentChanges()).toEqual([
+        {
+          changes: [
+            {
+              personId: "p-casey",
+              featureId: "f-checkout",
+              percentage: null,
+              from: "2027-05",
+            },
+            {
+              plannedHireId: "h-tester",
+              featureId: "f-checkout",
+              percentage: 50,
+              from: "2027-05",
+            },
+          ],
+        },
+      ]);
+    });
+  });
+
+  it("keeps a share typed on the cell off a first line that can only be ended", async () => {
+    // Given Checkout in May, whose first line, Avery's, is before they start
+    await openOutside({
+      search: "?mode=features",
+      shown: "Features by month",
+    });
+    focusCell("f-checkout", "2027-05");
+
+    // When a share is typed on the cell
+    await userEvent.keyboard("75");
+
+    // Then nothing changes, nothing is found, and the empty line says why
+    const lines = await editor("Checkout, May 2027");
+    const empty = within(lines).getByRole<HTMLInputElement>("combobox");
+    expect(linesOf(lines)).toEqual([
+      "Avery Fictional100%",
+      "Casey Fictional50%",
+      "Payments tester100%",
+    ]);
+    expect(empty.value).toBe("");
+    expect(empty.getAttribute("placeholder")).toBe("Not employed this month");
+    expect(within(lines).getByRole("status").textContent).toBe(
+      "Not employed this month",
+    );
+
+    // And Enter saves nothing
+    await userEvent.keyboard("{Enter}");
+    expect(screen.queryByRole("group", { name: /May 2027/u })).toBeNull();
+    expect(sentChanges()).toEqual([]);
   });
 });

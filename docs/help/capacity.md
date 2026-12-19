@@ -198,6 +198,8 @@ Someone can still have work after they leave, marked **Left**, or before they st
 
 The work is off from that month on, as your draft. If you take work off before someone starts, add it again in their first month if they're still to do it. You can't add work or change a share in these months, and a shaded month with no work doesn't open.
 
+On **Features**, a person's line in a month they aren't employed can only be ended in the same way. When you reach it, the empty line says why, such as "Not employed this month". You can still change the month's other lines.
+
 You're done when each line you took off is struck through, with a dot for your draft.
 
 ### Allocate Someone

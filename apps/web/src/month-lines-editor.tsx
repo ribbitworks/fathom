@@ -2,7 +2,7 @@
 
 // One month's allocation lines edited in place, over their cell: a share typed on a line, a line
 // ended with Delete, and a line added from the empty line's choices; or lines only ended, in a month
-// that takes no others.
+// or for a holder that takes no others.
 
 import { allocationPercentages, byKey } from "@fathom/shared";
 import { Popover, VisuallyHidden } from "@mantine/core";
@@ -34,6 +34,8 @@ export interface MonthLine {
   name: string;
   colour?: string | null | undefined;
   percentage: number;
+  // Why the line can only be ended, where the server refuses any other share for it.
+  endsOnly?: string | undefined;
 }
 
 // A choice for the empty line, under its heading, such as Features or People.
@@ -51,6 +53,7 @@ export interface Edited {
   key: string;
   name: string;
   colour?: string | null | undefined;
+  endsOnly?: string | undefined;
   // As the month had it; none for a line added here.
   before: number | null;
   // None for a line ended here.
@@ -130,8 +133,15 @@ export function MonthLinesEditor({
   onCancel: () => void;
 }) {
   const typed = endsOnly === undefined ? opened : "";
-  const startsShare = (text: string) =>
+  const typesShare = (text: string) =>
     lines.length > 0 && /^\d+$/u.test(text) && shareTyped(text) !== undefined;
+  // Why the first line, which digits typed to open the editor change, can only be ended.
+  const firstEndsOnly = lines[0]?.endsOnly;
+  const startsShare = (text: string) =>
+    typesShare(text) && firstEndsOnly === undefined;
+  // Why a share typed to open the editor changes nothing, on a first line that can only be ended.
+  const heldWhy = typesShare(typed) ? firstEndsOnly : undefined;
+  const shareHeld = heldWhy !== undefined;
   // Digits typed to open the editor, which digits typed next carry on.
   const [opening, setOpening] = useState(startsShare(typed) ? typed : "");
   const [edited, setEdited] = useState<Edited[]>(() =>
@@ -143,19 +153,23 @@ export function MonthLinesEditor({
         line.percentage,
     })),
   );
-  const [search, setSearch] = useState(opening === "" ? typed : "");
+  const [search, setSearch] = useState(
+    opening === "" && !shareHeld ? typed : "",
+  );
   // The line the keyboard is on; the empty line is last.
   const [at, setAt] = useState(
-    typed === "" || opening !== "" ? 0 : lines.length,
+    typed === "" || opening !== "" || shareHeld ? 0 : lines.length,
   );
   const [choiceAt, setChoiceAt] = useState(0);
   // What a screen reader is told once a line changes, such as Checkout 50%.
-  const [said, setSaid] = useState("");
+  const [said, setSaid] = useState(heldWhy ?? "");
   const digits = useRef({ typed: "", at: 0 });
   const done = useRef(false);
   const emptyAt = edited.length;
   const lastAt = endsOnly === undefined ? emptyAt : emptyAt - 1;
   const onEmpty = at === emptyAt;
+  // The empty line, past the last line edited, holds no reason of its own.
+  const endsOnlyAt = endsOnly ?? edited.at(at)?.endsOnly;
   const named = new Set(edited.map(({ key }) => key));
   const groups =
     search.trim() === ""
@@ -205,6 +219,8 @@ export function MonthLinesEditor({
     if (startsShare(text)) {
       setOpening(text);
       share(0, shareTyped(text) as number);
+    } else if (typesShare(text) && firstEndsOnly !== undefined) {
+      setSaid(firstEndsOnly);
     } else {
       setSearch(text);
     }
@@ -284,8 +300,8 @@ export function MonthLinesEditor({
       end(at);
     } else if (!onEmpty && /^\d$/u.test(key)) {
       event.preventDefault();
-      if (endsOnly === undefined) typeDigit(key, event.timeStamp);
-      else setSaid(endsOnly);
+      if (endsOnlyAt === undefined) typeDigit(key, event.timeStamp);
+      else setSaid(endsOnlyAt);
     } else if (!onEmpty && key === " ") {
       event.preventDefault();
     }
@@ -390,7 +406,7 @@ export function MonthLinesEditor({
             role="combobox"
             aria-label={`${endsOnly === undefined ? "Add to" : "Change"} ${title}`}
             readOnly={endsOnly !== undefined}
-            placeholder={endsOnly ?? adds}
+            placeholder={endsOnlyAt ?? adds}
             aria-expanded={matching.length > 0}
             aria-controls={`${linesId} ${listId}`}
             aria-activedescendant={activeId}
