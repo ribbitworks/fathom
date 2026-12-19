@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["**/*"]
 dependencies: ["docs/standards/code-review.md", "docs/standards/typescript.md", "docs/design/checks-and-ci.md"]
-last_updated: "2026-12-14"
+last_updated: "2026-12-19"
 ---
 
 # Testing Standards
@@ -34,7 +34,7 @@ How Fathom's changes are tested. Every change that adds or changes behaviour inc
 
 Every new or changed API operation has integration tests, as well as unit tests for its rules.
 
-Until Fathom's first release, migrations have no upgrade tests, since databases are reset instead of upgraded.
+Migrations have no upgrade tests yet; [issue #1394](https://github.com/ribbitworks/fathom/issues/1394) adds them.
 
 ## The Testing Pyramid
 

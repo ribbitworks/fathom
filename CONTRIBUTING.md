@@ -1,6 +1,6 @@
 # Contributing to Fathom
 
-Thank you for your interest in Fathom. It is in early development, and it isn't accepting outside contributions yet.
+Thank you for your interest in Fathom. It isn't accepting outside contributions yet.
 
 ## Pull Requests
 

@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["**/*"]
 dependencies: ["docs/standards/core-principles.md", "docs/standards/testing.md", "docs/standards/documentation.md", "docs/standards/markdown-style-guidelines.md", "docs/standards/typescript.md", "docs/standards/shell.md"]
-last_updated: "2026-12-12"
+last_updated: "2026-12-19"
 ---
 
 # Code Review Standards
@@ -79,7 +79,7 @@ Write the review to `.tmp/code-review/code-review_YYYY-MM-DD_HH-MM_{branch}.md`,
 
 - The change does what it is meant to, including edge cases and error paths.
 - It matches the agreed requirements and decisions, and does not add behaviour nobody asked for.
-- Database migrations that have been applied anywhere are never edited; a change goes in a new migration. Until Fathom's first release, this is relaxed: a merged migration may be edited in place, and every development database is then reset. A change that edits one says so, and names the reset, in its pull request.
+- Database migrations that have been applied anywhere are never edited; a change goes in a new migration.
 
 ### Architecture and Design
 
