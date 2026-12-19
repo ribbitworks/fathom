@@ -11,11 +11,11 @@ import {
   hasDatabaseCode,
   listItems,
   lists,
+  lockNamed,
   people,
   type Reader,
   savedViews,
   removePrivateLinks,
-  lockNamed,
 } from "@fathom/db";
 import {
   type DraftKind,

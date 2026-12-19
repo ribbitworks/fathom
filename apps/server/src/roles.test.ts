@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for editing roles through the API: who may, listing roles with what they grant and how many
-// active accounts hold them, creating and changing roles, what a change would do to the accounts
-// holding a role, the access history it leaves, and the refusal of any change that would leave no
-// active account with Edit Administration.
+// Tests for editing roles through the API: who may, listing and changing roles, what a change does to
+// the accounts holding one and the access history it leaves, and refusing any change that would leave
+// no active account with Edit Administration.
 
 import { rolePermissions, userRoles, users } from "@fathom/db";
 import {

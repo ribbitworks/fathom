@@ -15,6 +15,8 @@ import { columnsFor } from "./people-grid.tsx";
 import { phraseText } from "./phrase.tsx";
 import { testTheme } from "./test-support.tsx";
 
+const now = "2026-06-15";
+
 const person = (id: string, details: Partial<Person> = {}): Person => ({
   id,
   keyNumber: 1,
@@ -132,13 +134,10 @@ describe("a person's coming manager", () => {
 
   it("is worded on the Drafts page as one line, from the manager before to the one after", () => {
     const words = (shown: Person) =>
-      personDraftFields(
-        shown,
-        shown.draft as PersonDraft,
-        [],
-        [],
-        [lena, ana],
-      ).map((field) => phraseText(fieldPhrase(field)));
+      personDraftFields(shown, shown.draft as PersonDraft, [], [], now, [
+        lena,
+        ana,
+      ]).map((field) => phraseText(fieldPhrase(field)));
 
     expect(
       words(
@@ -174,7 +173,7 @@ describe("a person's coming manager", () => {
       draft: draft({ comingManagerId: "ana", comingFrom: day }),
     });
     expect(
-      personDraftFields(unnamed, unnamed.draft as PersonDraft, [], []).map(
+      personDraftFields(unnamed, unnamed.draft as PersonDraft, [], [], now).map(
         (field) => phraseText(fieldPhrase(field)),
       ),
     ).toEqual([`Reports to from ${notShown} to ${notShown} on Mar 1, 2027`]);
@@ -191,13 +190,10 @@ describe("a person's coming manager", () => {
     });
 
     expect(
-      personDraftFields(
-        moved,
-        moved.draft as PersonDraft,
-        [],
-        [],
-        [lena, ana],
-      ).map((field) => phraseText(fieldPhrase(field))),
+      personDraftFields(moved, moved.draft as PersonDraft, [], [], now, [
+        lena,
+        ana,
+      ]).map((field) => phraseText(fieldPhrase(field))),
     ).toEqual([
       "Reports to Ana Fictional moved from Feb 1, 2027 to Mar 1, 2027",
     ]);
@@ -209,7 +205,7 @@ describe("a person's coming manager", () => {
       },
     };
     expect(
-      personDraftFields(listed, listed.draft, [], [], [lena, ana]).map(
+      personDraftFields(listed, listed.draft, [], [], now, [lena, ana]).map(
         (field) => phraseText(fieldPhrase(field)),
       ),
     ).toEqual([
@@ -225,7 +221,7 @@ describe("a person's coming manager", () => {
     });
 
     expect(
-      personDraftFields(leaving, leaving.draft as PersonDraft, [], []).map(
+      personDraftFields(leaving, leaving.draft as PersonDraft, [], [], now).map(
         (field) => phraseText(fieldPhrase(field)),
       ),
     ).toEqual(["Reports to No manager moved from Feb 1, 2027 to Mar 1, 2027"]);
@@ -239,7 +235,7 @@ describe("a person's coming manager", () => {
     });
 
     expect(
-      personDraftFields(unseen, unseen.draft as PersonDraft, [], []).map(
+      personDraftFields(unseen, unseen.draft as PersonDraft, [], [], now).map(
         (field) => phraseText(fieldPhrase(field)),
       ),
     ).toEqual([

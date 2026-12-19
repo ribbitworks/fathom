@@ -306,6 +306,7 @@ function personEntries(
   data: PeopleData,
   lists: readonly List[],
   linked: LinkableRecords,
+  now: string,
 ): Entry[] {
   return draftedPeople(data).map((drafted) => {
     const fields =
@@ -317,6 +318,7 @@ function personEntries(
               drafted.draft,
               data.fields,
               lists,
+              now,
               data.people,
               linked,
             ),
@@ -697,7 +699,7 @@ function entriesFrom(read: DraftReads, now: string): Entry[] {
     now,
   );
   return [
-    ...personEntries(peopleData, listsData, linked),
+    ...personEntries(peopleData, listsData, linked, now),
     ...columnEntries(peopleData, listsData),
     ...listEntries(listsData),
     ...(releases === undefined ? [] : recordEntries(releases)),

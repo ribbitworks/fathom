@@ -16,6 +16,8 @@ import { livePeople } from "./people-live.ts";
 import { phraseText } from "./phrase.tsx";
 import { testTheme } from "./test-support.tsx";
 
+const now = "2026-06-15";
+
 const day = "2027-03-01";
 
 const positions: List = {
@@ -186,9 +188,13 @@ describe("a coming Position and Has reports in their columns", () => {
 
   it("is worded on the Drafts page as one line, from the value before to the one after", () => {
     const words = (shown: Person) =>
-      personDraftFields(shown, shown.draft as PersonDraft, [], [positions]).map(
-        (field) => phraseText(fieldPhrase(field)),
-      );
+      personDraftFields(
+        shown,
+        shown.draft as PersonDraft,
+        [],
+        [positions],
+        now,
+      ).map((field) => phraseText(fieldPhrase(field)));
     expect(words(planned)).toEqual([
       "Position from Engineer to Senior Engineer on Mar 1, 2027",
     ]);
@@ -228,9 +234,13 @@ describe("a coming Position and Has reports in their columns", () => {
 
   it("is worded on the Drafts page by its days when a draft moves only the day", () => {
     const words = (shown: Person) =>
-      personDraftFields(shown, shown.draft as PersonDraft, [], [positions]).map(
-        (field) => phraseText(fieldPhrase(field)),
-      );
+      personDraftFields(
+        shown,
+        shown.draft as PersonDraft,
+        [],
+        [positions],
+        now,
+      ).map((field) => phraseText(fieldPhrase(field)));
     expect(
       words(
         person({
@@ -265,9 +275,13 @@ describe("a coming Position and Has reports in their columns", () => {
 
   it("names a replaced plan's day on the Drafts page when the new value comes on another", () => {
     const words = (shown: Person) =>
-      personDraftFields(shown, shown.draft as PersonDraft, [], [positions]).map(
-        (field) => phraseText(fieldPhrase(field)),
-      );
+      personDraftFields(
+        shown,
+        shown.draft as PersonDraft,
+        [],
+        [positions],
+        now,
+      ).map((field) => phraseText(fieldPhrase(field)));
     const replacing = (from: string) =>
       words(
         person({
@@ -307,6 +321,7 @@ describe("a coming value in a column that changes over time", () => {
       shown.draft as PersonDraft,
       [desk],
       [positions],
+      now,
     ).map((field) => phraseText(fieldPhrase(field)));
   const atDesk = (more: Partial<Person> = {}) =>
     person({ texts: { f1: "North 4-12" }, ...more });
@@ -507,9 +522,13 @@ describe("values in columns that change over time, in words", () => {
     });
 
     expect(
-      personDraftFields(unread, unread.draft as PersonDraft, fields, [
-        positions,
-      ]),
+      personDraftFields(
+        unread,
+        unread.draft as PersonDraft,
+        fields,
+        [positions],
+        now,
+      ),
     ).toEqual([]);
   });
 
@@ -540,9 +559,13 @@ describe("values in columns that change over time, in words", () => {
     });
 
     expect(
-      personDraftFields(moved, moved.draft as PersonDraft, fields, [
-        positions,
-      ]).map((field) => phraseText(fieldPhrase(field))),
+      personDraftFields(
+        moved,
+        moved.draft as PersonDraft,
+        fields,
+        [positions],
+        now,
+      ).map((field) => phraseText(fieldPhrase(field))),
     ).toEqual(["Desk North 2 moved from Feb 1, 2027 to Mar 1, 2027"]);
   });
 });

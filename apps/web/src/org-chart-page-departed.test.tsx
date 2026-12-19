@@ -17,6 +17,7 @@ import {
   showLevels,
   viewer,
 } from "./test-org-chart-page.tsx";
+import { viewsMenu } from "./test-menus.tsx";
 import { renderApp, serverAnswers } from "./test-support.tsx";
 
 setUpEachTest();
@@ -24,11 +25,6 @@ setUpEachTest();
 const vic = person("p5", "Vic Fictional", "p2", { left: true });
 
 const named = (name: string) => screen.queryByRole("link", { name });
-
-const viewsMenu = async () => {
-  await userEvent.click(screen.getByRole("button", { name: /^Views/u }));
-  return screen.findByRole("menu", { name: /^Views/u });
-};
 
 // The server leaves Vic, who has left, out unless asked for them.
 async function openWithVic(path: string) {

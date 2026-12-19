@@ -16,6 +16,8 @@ import { peopleRecordActions } from "./people-actions.ts";
 import type { RowRequest } from "./people-rows.ts";
 import { notShown } from "./people-rows.ts";
 
+const now = "2026-06-15";
+
 const day = "2025-01-01";
 
 const live = (details: Partial<Person> = {}): Person => ({
@@ -117,7 +119,7 @@ describe("the columns that change from another day", () => {
 describe("a change of manager from another day", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-06-15T12:00:00Z"));
+    vi.setSystemTime(new Date(`${now}T12:00:00Z`));
   });
   afterEach(() => {
     vi.useRealTimers();
@@ -131,7 +133,7 @@ describe("a change of manager from another day", () => {
     changedFrom(
       { managerId },
       "3",
-      changesFromDay(day, "2026-06-15", todays, [shown]) as NonNullable<
+      changesFromDay(day, now, todays, [shown]) as NonNullable<
         ReturnType<typeof changesFromDay>
       >,
     );
@@ -181,7 +183,7 @@ describe("a change of manager from another day", () => {
 
 describe("a change shown before it is saved", () => {
   const shown = (person: Person, change: Parameters<typeof personUpdate>[1]) =>
-    personUpdate(person, change, "Uma").next({
+    personUpdate(person, change, "Uma", now).next({
       people: [person],
       fields: [],
       order: [],
@@ -229,7 +231,7 @@ describe("a change of manager, as shown before it is saved", () => {
     team: null,
   });
   const changedTo = (change: Parameters<typeof personUpdate>[1]) =>
-    personUpdate(uma, change, "Uma").next({
+    personUpdate(uma, change, "Uma", now).next({
       people: [sasha, lena, uma],
       fields: [],
       order: [],
@@ -281,7 +283,7 @@ describe("a change of manager, as shown before it is saved", () => {
       preferredName: "Ida Fictional",
       endDate: "2020-01-31",
     });
-    const row = personUpdate(uma, { managerId: "5" }, "Uma").next({
+    const row = personUpdate(uma, { managerId: "5" }, "Uma", now).next({
       people: [gone, uma],
       fields: [],
       order: [],
@@ -309,6 +311,7 @@ describe("a row being added, as shown before it is saved", () => {
   const added = (request: RowRequest) => {
     let shown: Person[] = [];
     const actions = peopleRecordActions({
+      now,
       changes: {
         save: ({ next }) => {
           shown = next({ people: [sasha], fields: [], order: [] }).people;

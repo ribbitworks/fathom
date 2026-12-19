@@ -5,13 +5,13 @@
 
 import {
   type Database,
+  lockNamed,
   type Reader,
   rolePermissions,
   roles as roleTable,
   sessions,
   userRoles,
   users,
-  lockNamed,
 } from "@fathom/db";
 import type { AccountRole, DataClasses } from "@fathom/shared";
 import { keptPermissions } from "@fathom/shared";

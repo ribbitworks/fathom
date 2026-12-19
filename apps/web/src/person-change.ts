@@ -24,7 +24,6 @@ import {
 import { type PeopleData, updatePerson } from "./people.ts";
 import { withManagerTeam } from "./people-live.ts";
 import { withPendingChange } from "./pending-changes.ts";
-import { today } from "./today.ts";
 import type { Change } from "./saving.ts";
 
 // The days a change gives values from, which the server keeps as lines rather than on the row.
@@ -40,6 +39,7 @@ export function withRequested(
   row: Person,
   request: RowChange | RowRequest,
   people: readonly Person[],
+  now: string,
 ): Person {
   const { managerId, ...details } = withoutColumnValues(request);
   const shown: Person = {
@@ -66,7 +66,7 @@ export function withRequested(
   return withManagerTeam(
     reporting,
     people.find(({ id }) => id === managerId),
-    today(),
+    now,
   );
 }
 
@@ -76,8 +76,9 @@ function changed(
   person: Person,
   change: RowChange,
   people: readonly Person[],
+  now: string,
 ): Person {
-  const next = withRequested(person, change, people);
+  const next = withRequested(person, change, people, now);
   return draftedByServer(person, change)
     ? next
     : withPendingChange(person, next, change);
@@ -95,11 +96,12 @@ export const personUpdate = (
   person: Person,
   change: RowChange,
   name: string,
+  now: string,
 ): Change<PeopleData, Person> => ({
   next: (data) => ({
     ...data,
     people: data.people.map((other) =>
-      other.id === person.id ? changed(other, change, data.people) : other,
+      other.id === person.id ? changed(other, change, data.people, now) : other,
     ),
   }),
   save: () =>

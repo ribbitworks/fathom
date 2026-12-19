@@ -359,6 +359,7 @@ export function PeoplePage({
 
   const actions: PeopleActions = {
     ...peopleRecordActions({
+      now: today(),
       changes,
       askDiscard,
       data: query.data,

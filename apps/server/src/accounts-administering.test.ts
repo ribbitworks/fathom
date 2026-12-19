@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Integration tests for administering accounts against a migrated PostgreSQL server: creating them
-// and changing their names, email addresses, roles, passwords and whether they can sign in, signing
-// users out when their password is reset or their account deactivated, and keeping the last active
-// Administrator.
+// Integration tests for administering accounts: creating them, changing their details, roles,
+// passwords and sign-in, signing users out when a password is reset or an account deactivated, and
+// keeping the last active Administrator.
 
 import { roles as roleTable, userRoles, users } from "@fathom/db";
-import { lockAccessManagers } from "./data/roles.ts";
 import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { lockAccessManagers } from "./data/roles.ts";
 import { missingRecord } from "./test-app.ts";
 import {
   database,
