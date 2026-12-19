@@ -91,7 +91,6 @@ export function ListPanel({
   // Changes the list's class, for a role with Classify data, once the list is approved and while it
   // is not drafted to be removed.
   onMoveClass?: (() => void) | undefined;
-  // Why Change class… is turned off, for a class the role can't see.
   moveClassRefused?: string | undefined;
 }) {
   const showLive = besideLive(show);

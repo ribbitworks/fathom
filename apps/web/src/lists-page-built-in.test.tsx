@@ -136,7 +136,7 @@ describe("built-in lists and lists with meanings", () => {
     expect(
       document.getElementById(String(button.getAttribute("aria-describedby")))
         ?.textContent,
-    ).toMatch(/Personal/u);
+    ).toBe("This role can't see Personal data");
   });
 
   it("changes an approved list's class at once, from its panel", async () => {

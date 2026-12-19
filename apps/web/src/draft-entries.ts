@@ -621,7 +621,6 @@ export interface DraftedData {
 
 const noPeople: PeopleData = { people: [], fields: [], order: [] };
 
-// Every column added to a table that was read, People's first.
 export const fieldsRead = (
   read: Pick<DraftReads, "people" | "plan" | "releases">,
 ) => [

@@ -20,8 +20,9 @@ import {
 } from "@fathom/shared";
 import { Button, Loader, Stack } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { fieldsRead } from "./draft-entries.ts";
+import { draftsSeen } from "./draft-reading.ts";
 import { projectPlanQuery } from "./projects.ts";
 import { releaseStreamsQuery } from "./releases.ts";
 import { useNavigate } from "@tanstack/react-router";
@@ -171,10 +172,21 @@ export function ListsPage({
   const mayApprove = listKinds.some((kind) => approves.includes(kind));
   const readsPeople = seesPeople && mayApprove;
   const people = useQuery({ ...peopleQuery, enabled: readsPeople });
+  const seen = draftsSeen(permissions);
+  const readsPlan = seen.seesProjects && mayApprove;
+  const readsReleases = seen.seesPlan && mayApprove;
+  const plan = useQuery({ ...projectPlanQuery, enabled: readsPlan });
+  const releases = useQuery({ ...releaseStreamsQuery, enabled: readsReleases });
   // Deciding waits for the people, since rejecting must include the drafts of people that use a
-  // list.
+  // list; and for the columns of the other tables the role reads, so rejecting a list drafted with
+  // a column takes the column along. A read of those that fails leaves its columns out, which the
+  // server then refuses with why.
   const canApprove =
-    mayApprove && show !== "live" && (!readsPeople || people.isSuccess);
+    mayApprove &&
+    show !== "live" &&
+    (!readsPeople || people.isSuccess) &&
+    (!readsPlan || !plan.isPending) &&
+    (!readsReleases || !releases.isPending);
   const all = query.data ?? noneRead;
   // Who decides a list or choice made with a column is told by the list's own draft.
   const decidedBy = useMemo(() => ({ lists: all, fields: noFields }), [all]);
@@ -191,31 +203,19 @@ export function ListsPage({
   } = useDialogState<Dialog>();
   const [busy, setBusy] = useState(false);
   const decisionDialog = useDecisionDialog();
-  const queryClient = useQueryClient();
-  // Every list, with its rejected drafts, whatever is shown, so a draft that depends on one waits;
-  // and the columns of every table the role reads, read once asked, so rejecting a list drafted with
-  // a column on any table takes the column along. A read that fails leaves its columns out, which the
-  // server then refuses with why.
-  const decide = async (
+  // Every list, with its rejected drafts, whatever is shown, so a draft that depends on one waits.
+  const decide = (
     asking: Asking,
     selection: DraftSelection,
     every?: boolean,
     focusBack?: () => void,
   ) => {
-    const readIf = <Data,>(reads: boolean, read: () => Promise<Data>) =>
-      reads ? read().catch(() => undefined) : Promise.resolve(undefined);
-    const [plan, releases] = await Promise.all([
-      readIf(permissions.includes("plan:view"), () =>
-        queryClient.query(projectPlanQuery),
-      ),
-      readIf(
-        permissions.includes("features:view") ||
-          permissions.includes("configuration:view"),
-        () => queryClient.query(releaseStreamsQuery),
-      ),
-    ]);
     const columns = {
-      fields: fieldsRead({ people: people.data, plan, releases }),
+      fields: fieldsRead({
+        people: people.data,
+        plan: plan.data,
+        releases: releases.data,
+      }),
       people: people.data?.people,
     };
     decisionDialog.open(
@@ -505,7 +505,7 @@ export function ListsPage({
       });
     },
     decide: (asking, what) => {
-      void decide(asking, selectionOf(what));
+      decide(asking, selectionOf(what));
     },
   };
 
@@ -692,7 +692,7 @@ export function ListsPage({
           actions={{
             ...noRecordActions<ListRow, ListChange, undefined>(
               (asking, selection, every, focusBack) => {
-                void decide(asking, selection, every, focusBack);
+                decide(asking, selection, every, focusBack);
               },
             ),
             update: renameList,
