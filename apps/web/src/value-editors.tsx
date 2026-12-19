@@ -73,7 +73,7 @@ export function ValueField({
       autoComplete="off"
       onChange={(event) => {
         const box = event.currentTarget;
-        onText(asTyped === undefined ? box.value : typeIn(box, asTyped));
+        onText(asTyped === undefined ? box.value : typeIn(box, asTyped, text));
       }}
       onKeyDown={(event) => {
         if (composingWord(event)) return;

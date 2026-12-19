@@ -92,8 +92,9 @@ export const typedDay = (text: string): string => laidOut(text, [4, 2, 2]);
 export const typedMonth = (text: string): string => laidOut(text, [4, 2]);
 
 // What a day or month box holds, with the cursor where the last key left it: null, as a browser
-// gives for a box without one, is taken as the end.
-export type Typing = { text: string; cursor: number | null };
+// gives for a box without one, is taken as the end. What it held before the key, when known, tells
+// a whole day typed on from one typed or pasted whole.
+export type Typing = { text: string; cursor: number | null; was?: string };
 
 const notDigitOrDash = /[^\d-]/g;
 
@@ -113,10 +114,12 @@ const lastDigit = /\d-*$/;
 // them while typing goes on at the end. A key in the middle, such as deleting a digit to correct it,
 // leaves the rest where it was, with the cursor in the gap, so laying them out again doesn't move
 // them along. There, digits past what the form holds are taken back out, just before the cursor, as
-// those just typed, so the box never holds more than one day or month.
+// those just typed, so the box never holds more than one day or month. At the end of a whole one,
+// what is typed or pasted starts a new one, as typing over a cell does; anywhere else, digits past
+// what the form holds are dropped.
 export const typedInPlace =
   (layOut: (text: string) => string) =>
-  ({ text, cursor }: Typing): Typing => {
+  ({ text, cursor, was }: Typing): Typing => {
     const kept = text.replace(notDigitOrDash, "");
     const keptCursor = text
       .slice(0, cursor ?? text.length)
@@ -128,12 +131,14 @@ export const typedInPlace =
         before = before.replace(lastDigit, "");
       return { text: before + kept.slice(keptCursor), cursor: before.length };
     }
-    const typed = layOut(kept);
-    // Digits typed at the end of a whole day or month start a new one, as typing over a cell does.
-    const extra = digitCount(kept) - digitCount(typed);
-    const started =
-      extra > 0 ? layOut(kept.replace(/\D/g, "").slice(-extra)) : typed;
-    return { text: started, cursor: started.length };
+    const typedOn =
+      was !== undefined &&
+      was !== "" &&
+      layOutDropsDigits(layOut, `${was}0`) &&
+      kept.length > was.length &&
+      kept.startsWith(was);
+    const typed = layOut(typedOn ? kept.slice(was.length) : kept);
+    return { text: typed, cursor: typed.length };
   };
 
 // The day a new reporting line starts unless another is given: today, or the person's start date if

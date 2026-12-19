@@ -22,7 +22,7 @@ describe("a date cell opened with Enter", () => {
     // Given a gadget whose date is held
     const update = vi.fn();
     renderGadgets({
-      gadgets: [{ ...gadget("g1"), next: "2026-11-08" } as Gadget],
+      gadgets: [{ ...gadget("g1"), next: "2026-11-08" }],
       fields: [],
       table: nameThen(nextColumn("date")),
       given: actions({ update }),

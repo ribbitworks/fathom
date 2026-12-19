@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for typing a day: digits laid out as a day as they are typed, and saying what to type once
-// a whole day's worth is not one.
+// Tests for typing a day or a month: digits laid out as they are typed, a new one started at the
+// end of a whole one, and saying what to type once a whole day's worth is not one.
 
 import { typedDay } from "@fathom/shared";
 import { MantineProvider } from "@mantine/core";
