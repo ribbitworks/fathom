@@ -13,7 +13,9 @@ import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { stackShares } from "./height-share-edge.tsx";
 import {
+  keptHeights,
   motionLasts,
+  panelWidths,
   SidePanelFrame,
   sidePanelScroll,
   roomWithoutScrollBar,
@@ -143,6 +145,40 @@ describe("stacked panels", () => {
     );
     // Then the one left fills the column
     expect(Number(grows("Below"))).toBe(1);
+  });
+
+  it("start sharing the height evenly where what was kept is no weight, and keep a move from there", async () => {
+    // Given heights kept by hand: one not a number, one below none
+    localStorage.clear();
+    localStorage.setItem(
+      "fathom-test-panel-width-heights",
+      JSON.stringify({ above: "tall", below: -3 }),
+    );
+    // When the panels open
+    stacked();
+    // Then they share the height evenly
+    expect(edge().getAttribute("aria-valuenow")).toBe("50");
+    expect(grows("Above")).toBe(grows("Below"));
+    // And moving the edge keeps the move
+    act(() => {
+      edge().focus();
+    });
+    await userEvent.keyboard("{ArrowDown}");
+    expect(edge().getAttribute("aria-valuenow")).toBe(
+      String(50 + stackShares.step),
+    );
+  });
+
+  it("give a panel kept with less than its least share its least", () => {
+    localStorage.clear();
+    localStorage.setItem(
+      "fathom-test-panel-width-heights",
+      JSON.stringify({ above: 1, below: 99 }),
+    );
+    stacked();
+    expect(edge().getAttribute("aria-valuenow")).toBe(
+      String(stackShares.least),
+    );
   });
 
   it("share the height by dragging the edge, leaving each its least", () => {
@@ -285,6 +321,32 @@ describe("stacked panels", () => {
     expect(item.className).toMatch(/stackItemArriving/u);
     fireEvent(item, new Event("transitioncancel", { bubbles: true }));
     expect(item.className).not.toMatch(/stackItemArriving/u);
+  });
+});
+
+describe("the panels' kept size", () => {
+  const widthEdge = () =>
+    screen.getByRole("separator", { name: "Resize above" });
+
+  it.each([
+    ["not a number", "wide", panelWidths.start],
+    ["below the least", -50, panelWidths.least],
+  ])(
+    "starts at the start, or the least, where the width kept is %s",
+    (_, kept, width) => {
+      localStorage.clear();
+      localStorage.setItem("fathom-test-panel-width", JSON.stringify(kept));
+      render(layout([one("Above", "above")]));
+      expect(widthEdge().getAttribute("aria-valuenow")).toBe(String(width));
+    },
+  );
+
+  it("keeps only the heights that are weights above none", () => {
+    expect(keptHeights("tall")).toEqual({});
+    expect(keptHeights(null)).toEqual({});
+    expect(
+      keptHeights({ a: "tall", b: -1, c: 0, d: Infinity, e: 2.5 }),
+    ).toEqual({ e: 2.5 });
   });
 });
 

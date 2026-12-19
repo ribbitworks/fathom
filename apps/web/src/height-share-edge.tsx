@@ -54,7 +54,7 @@ export function HeightShareEdge({
   span: () => { top: number; bottom: number };
   className: string | undefined;
 }) {
-  const shown = Math.min(share, most);
+  const shown = keptShare(share, most);
   // Only a move the screen shows is kept, so pressing on against where the edge stops leaves the
   // share kept as it was, for when the panel has more room.
   const moveTo = (wanted: number) => {
@@ -83,9 +83,13 @@ export function HeightShareEdge({
   );
 }
 
+// A number read back from the browser, or nothing where what was kept isn't one, as after a change
+// by hand.
+export const keptNumber = (kept: unknown): number | undefined =>
+  typeof kept === "number" && Number.isFinite(kept) ? kept : undefined;
+
 // A share of a height above an edge, in percent, kept in the browser for next time. One kept that
-// isn't a number, as after a change by hand, starts again at the start, and one out of range is
-// kept to the range.
+// isn't a number starts again at the start, and one out of range is kept to the range.
 export function useKeptShare(key: string, start: number) {
   const [kept, setKept] = useLocalStorage<unknown>({
     key,
@@ -93,10 +97,8 @@ export function useKeptShare(key: string, start: number) {
     // Read before the edge is first drawn, so it opens where it was left.
     getInitialValueInEffect: false,
   });
-  const share =
-    typeof kept === "number" && Number.isFinite(kept)
-      ? keptShare(kept, mostShare)
-      : start;
+  const number = keptNumber(kept);
+  const share = number === undefined ? start : keptShare(number, mostShare);
   return {
     share,
     keep: (wanted: number) => {
