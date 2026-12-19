@@ -11,6 +11,7 @@ import { describe, expect, it, vi } from "vitest";
 import { droppedAfter } from "./column-header.tsx";
 import { RecordGrid } from "./record-grid.tsx";
 import { type View, emptyView } from "./table-view.ts";
+import { viewsMenu } from "./test-menus.tsx";
 import { noop, testTheme } from "./test-support.tsx";
 import {
   actions,
@@ -143,11 +144,6 @@ describe("hiding columns", () => {
     );
   });
 
-  const viewsMenu = async () => {
-    await userEvent.click(screen.getByRole("button", { name: /^Views/ }));
-    return screen.findByRole("menu");
-  };
-
   it("names the hidden columns in the Views menu under Hidden, in the table's order, after Show all columns", async () => {
     // Given two columns hidden
     renderViewing({ ...emptyView, hidden: ["f1", "code"] });
@@ -223,7 +219,7 @@ describe("hiding columns", () => {
 
   it("shows every hidden column at once", async () => {
     renderViewing({ ...emptyView, hidden: ["code", "f1"] });
-    await userEvent.click(screen.getByRole("button", { name: /^Views/ }));
+    await viewsMenu();
 
     await userEvent.click(
       await screen.findByRole("menuitem", { name: "Show all columns" }),
@@ -385,7 +381,7 @@ describe("hiding columns", () => {
   it("focuses the table once the Views menu closes with nothing left to offer", async () => {
     // Given only Code hidden, ticked again from the Views menu, which stays open
     renderViewing({ ...emptyView, hidden: ["code"] });
-    await userEvent.click(screen.getByRole("button", { name: /^Views/ }));
+    await viewsMenu();
     await userEvent.click(
       await screen.findByRole("menuitem", { name: "Code" }),
     );

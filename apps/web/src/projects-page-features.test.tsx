@@ -55,6 +55,7 @@ import {
   rowNames,
 } from "./test-projects-page.tsx";
 import { markedUntilClosed } from "./test-open-row.tsx";
+import { viewsMenu } from "./test-menus.tsx";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -116,10 +117,6 @@ describe("the Features page", () => {
       canShare: false,
     };
     const views = (listed: object[]) => () => Response.json(listed);
-    const viewsMenu = async () => {
-      await userEvent.click(screen.getByRole("button", { name: /^Views/ }));
-      return screen.findByRole("menu");
-    };
 
     it("keeps the Board's stream and card parts in a view, naming them, but not Table or Board", async () => {
       // Given Features showing the board's stream and card parts in its address
