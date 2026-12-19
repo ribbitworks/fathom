@@ -74,7 +74,6 @@ import {
 import { columnsWithReleases, recordNodes, shownColour } from "./releases.ts";
 import { formatDay, wordsOf } from "./day-formats.ts";
 import { addedColumnsOf, type LinkableRecords } from "./added-columns.ts";
-import { today } from "./today.ts";
 import { draftFieldsOf } from "./plan-table.tsx";
 import type { Column } from "./record-table.ts";
 
@@ -646,14 +645,17 @@ const newestFirst = (a: Entry, b: Entry) =>
 // private change has a key of its own.
 export function entriesOf(
   read: DraftReads,
+  now: string,
   asOthersSee: () => DraftReads = () => readsAsShared(read),
 ): Entry[] {
-  const own = entriesFrom(read);
+  const own = entriesFrom(read, now);
   const privateKeys = new Set(
     own.filter((one) => one.unpublished).map(({ key }) => key),
   );
   if (privateKeys.size === 0) return own;
-  const everyone = entriesFrom(asOthersSee()).filter((one) => !one.unpublished);
+  const everyone = entriesFrom(asOthersSee(), now).filter(
+    (one) => !one.unpublished,
+  );
   const publishedByKey = new Map(everyone.map((one) => [one.key, one]));
   const published = everyone.map((one) =>
     privateKeys.has(one.key) ? { ...one, key: `shared ${one.key}` } : one,
@@ -673,7 +675,7 @@ export function entriesOf(
   return [...mine, ...published].sort(newestFirst);
 }
 
-function entriesFrom(read: DraftReads): Entry[] {
+function entriesFrom(read: DraftReads, now: string): Entry[] {
   const peopleData = read.people ?? noPeople;
   const listsData = read.lists ?? [];
   const { plan: planData, settings: settingsData, releases } = read;
@@ -692,7 +694,7 @@ function entriesFrom(read: DraftReads): Entry[] {
       streams,
       teams: read.teams,
     },
-    today(),
+    now,
   );
   return [
     ...personEntries(peopleData, listsData, linked),

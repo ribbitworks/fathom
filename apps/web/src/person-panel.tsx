@@ -443,6 +443,7 @@ export function PersonPanel({
   // change from it.
   const from = changesFromDay(
     changesFrom,
+    today(),
     todays.data?.people,
     people,
     changing,

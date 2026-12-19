@@ -2,9 +2,10 @@
 
 // Today as Fathom's time zone has it, the same day for every reader and for the server's checks,
 // and the day a page reads as of; and the working days, which come with the session too.
-// The time zone comes with the session, which every signed-in page reads before it opens. Pages
-// work out today in plain functions as well as components, so it is kept here rather than passed
-// down.
+// The time zone comes with the session, which every signed-in page reads before it opens, so it is
+// kept here rather than passed down. Components and hooks read today here; plain helpers take it from
+// them, so a helper agrees with its page's day and its tests can fix one. Only people's live copies
+// read it themselves, being made once for each read and shared by every kind of record's views.
 
 import {
   type DaysSeen,

@@ -18,6 +18,7 @@ import {
   searchWords,
   parseRecordKey,
   type RecordKeyOf,
+  dayShown,
 } from "@fathom/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
@@ -25,7 +26,6 @@ import { dayQuery, freshFor, sendJson } from "./api.ts";
 import { isHire, personKeyOf } from "./people-rows.ts";
 import type { ViewSearch } from "./table-view.ts";
 import { formatDay } from "./day-formats.ts";
-import { shownDay, today } from "./today.ts";
 import { type DraftLike, type DraftTint, partsTint } from "./draft-marks.ts";
 import type { DraftedPart } from "./status-mark.tsx";
 
@@ -663,13 +663,14 @@ export function chartAddressOf(
 export function chartDays(
   asked: string | undefined,
   sees: { otherDates: boolean; futureLines: boolean; featureTeams: boolean },
+  now: string,
 ): { day: string | undefined; peopleDay: string | undefined } {
-  const day = shownDay(asked, {
+  const day = dayShown(asked, now, {
     otherDates: sees.otherDates,
     futureDates: sees.featureTeams || sees.futureLines,
   });
   const peopleDay =
-    day !== undefined && day > today() && !sees.futureLines ? undefined : day;
+    day !== undefined && day > now && !sees.futureLines ? undefined : day;
   return { day, peopleDay };
 }
 

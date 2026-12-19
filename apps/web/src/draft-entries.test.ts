@@ -8,6 +8,8 @@ import type { PeopleData } from "./people.ts";
 import { phraseText } from "./phrase.tsx";
 import { noPlanRecords } from "./test-drafts-page.tsx";
 
+const now = "2026-06-15";
+
 const reads = (people: PeopleData, plan?: DraftReads["plan"]): DraftReads => ({
   people,
   lists: [],
@@ -89,6 +91,7 @@ describe("the Drafts page's entries", () => {
         fields: [],
         order: [],
       } as never),
+      now,
     );
     expect(own?.details.map(phraseText)).toEqual([
       expect.stringContaining("Robin Before"),
@@ -147,6 +150,7 @@ describe("the Drafts page's entries", () => {
           },
         ],
       } as never),
+      now,
     );
     const [own, shared] = entries;
     expect(entries).toHaveLength(2);
@@ -194,7 +198,7 @@ describe("the Drafts page's entries", () => {
     } as never);
 
   it("marks a private change setting the waiting draft under it back, naming each value as it goes back", () => {
-    const [own] = entriesOf(takingBack());
+    const [own] = entriesOf(takingBack(), now);
     expect(own?.takesBack).toBe(true);
     expect(own?.setsBack).toBe(true);
     expect(own?.details.map(phraseText)).toEqual([
@@ -253,7 +257,7 @@ describe("the Drafts page's entries", () => {
       { comingManagerId: to.id, comingManager: to, comingFrom: "2027-03-01" },
     );
     expect(
-      entriesOf(read).map(({ details }) => details.map(phraseText)),
+      entriesOf(read, now).map(({ details }) => details.map(phraseText)),
     ).toEqual(lines.map((line) => [line]));
   });
 
@@ -266,6 +270,7 @@ describe("the Drafts page's entries", () => {
         fields: [],
         order: [],
       } as never),
+      now,
     );
     expect(own?.who).toBe("Fictional Editor");
   });
@@ -284,6 +289,7 @@ describe("the Drafts page's entries", () => {
         fields: [],
         order: [],
       } as never),
+      now,
     );
     expect([own?.takesBack, own?.setsBack]).toEqual([true, undefined]);
     expect(own?.details.map(phraseText)).toEqual([
@@ -292,7 +298,7 @@ describe("the Drafts page's entries", () => {
   });
 
   it("names nothing a change takes back where everyone else sees no draft", () => {
-    const [own] = entriesOf(takingBack(), () =>
+    const [own] = entriesOf(takingBack(), now, () =>
       reads({ people: [], fields: [], order: [] }),
     );
     expect(own?.details).toEqual([]);
@@ -320,10 +326,13 @@ describe("the Drafts page's entries", () => {
       ...extra,
     });
     const listed = (lists: object[]) =>
-      entriesOf({
-        ...reads({ people: [], fields: [], order: [] }),
-        lists: lists as never,
-      });
+      entriesOf(
+        {
+          ...reads({ people: [], fields: [], order: [] }),
+          lists: lists as never,
+        },
+        now,
+      );
     // Fathom's own draft, with no time recorded, so it is listed last.
     const waitingDraft = {
       state: "waiting",

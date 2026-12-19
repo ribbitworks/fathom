@@ -62,6 +62,7 @@ export const changingOnDay = (
 // and from a later day by its people as they are live.
 export function changesFromDay(
   day: string | undefined,
+  now: string,
   todays: readonly Person[] | undefined,
   shown: readonly Person[] | undefined,
   changing: readonly string[] = ["managerId"],
@@ -71,7 +72,7 @@ export function changesFromDay(
   return {
     day,
     today: live,
-    lines: day > today() ? liveById(shown) : live,
+    lines: day > now ? liveById(shown) : live,
     changing,
   };
 }
