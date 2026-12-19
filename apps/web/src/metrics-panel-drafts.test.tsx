@@ -158,6 +158,35 @@ describe("the Metrics panel's drafts", () => {
     ).toBeDefined();
   });
 
+  it("shows the live figure under one drafts move, though they leave it as it is", () => {
+    // Given a waiting draft moving someone out of P3, and a private change moving someone else in
+    const people = [
+      ...everyone,
+      person("w", ["p4"], ["dev"], {
+        ...waiting,
+        action: "changed",
+        changed: ["f1"],
+        live: { values: { f1: ["p3"] }, links: {} },
+      }),
+      person("u", ["p3"], ["dev"], {
+        ...waiting,
+        unpublished: true,
+        action: "changed",
+        changed: ["f1"],
+        live: { values: { f1: [] }, links: {} },
+      }),
+    ];
+
+    // When they are broken down by level, drafts beside live
+    render(
+      <Table people={people} start={{ ...emptyView, breakdown: ["f1"] }} />,
+    );
+
+    // Then P3's count, marked though the same, has its live figure under it, as its share does
+    expect(marksOf("P3", "privateMark")).toBe(2);
+    expect(figures("P3")[0]).toBe("22, live");
+  });
+
   it("marks, with Drafts applied, a figure a removal moves, though the removed are not counted", () => {
     // Given one person drafted to be removed from P3, waiting, and another from P4, private
     const removal = {

@@ -93,7 +93,8 @@ function figureMark(moves: readonly FigureMove[]): FigureMark {
 }
 
 // A figure, after the dot of what moves it, if anything, and semibold where drafts show beside live,
-// as a value a draft changes is, with the live one under it when it differs, after Live's green dot.
+// as a value a draft changes is, with the live one under it, after Live's green dot, when it differs
+// or drafts move it, so a figure drafts leave as it is lines up with those beside it.
 function Figure({
   now,
   moves,
@@ -111,7 +112,7 @@ function Figure({
       <MarkedFigure mark={figureMark(moves)}>
         <span className={beside ? classes.moved : undefined}>{now}</span>
       </MarkedFigure>
-      {live !== undefined && live !== now && (
+      {live !== undefined && (live !== now || beside) && (
         <Text component="span" fz="xs" c="dimmed" className={classes.live}>
           <MarkedItem tone="live">{live}</MarkedItem>
         </Text>
