@@ -12,7 +12,12 @@ import {
   requireSensitivityEdit,
   seesSensitivity,
 } from "../access.ts";
-import { ConflictError, ForbiddenError, NotFoundError } from "../errors.ts";
+import {
+  ConflictError,
+  eachRowChecked,
+  ForbiddenError,
+  NotFoundError,
+} from "../errors.ts";
 import { type Change, recordChanges, type Transaction } from "./changes.ts";
 import {
   addPersonDrafts,
@@ -121,8 +126,7 @@ export async function draftNewPeople(
   const known = await choicesAskedFor(transaction, actor.user.id, requests);
   const hidden = hiddenReader(transaction, actor, "people");
   await hidden.among(peopleAsked(columns, requests));
-  const added: { id: string; fields: Recorded }[] = [];
-  for (const request of requests) {
+  const added = await eachRowChecked(requests, async (request) => {
     const id = randomUUID();
     const values = checkedValues(columns, known, request.values, undefined);
     const columnValues = await checkedColumnValues(
@@ -143,7 +147,7 @@ export async function draftNewPeople(
       stateId: request.stateId ?? null,
     };
     // Notes left empty are left out.
-    added.push({
+    return {
       id,
       fields: tidy({
         ...recorded(row, values),
@@ -159,8 +163,8 @@ export async function draftNewPeople(
             }),
         ...(request.teamName == null ? {} : { teamName: request.teamName }),
       }),
-    });
-  }
+    };
+  });
   // Their positions, Employee IDs and team names are checked together, and their managers read once,
   // so many added at once cost few reads; each person's other rules are a change's.
   for (const positionId of new Set(requests.map((one) => one.positionId))) {
@@ -187,10 +191,9 @@ export async function draftNewPeople(
     actor.user.id,
     today,
   );
-  const made: Change[] = [];
-  for (const { id, fields } of added) {
-    made.push(
-      ...(await checkPersonChange({
+  const made = (
+    await eachRowChecked(added, async ({ id, fields }) =>
+      checkPersonChange({
         transaction,
         actor,
         columns,
@@ -200,9 +203,9 @@ export async function draftNewPeople(
         after: fields,
         today,
         batch: { managers },
-      })),
-    );
-  }
+      }),
+    )
+  ).flat();
   await addPersonDrafts(transaction, actor.user.id, added);
   return { ids: added.map(({ id }) => id), made: asDraft(made) };
 }

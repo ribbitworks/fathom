@@ -409,8 +409,12 @@ export interface RecordTable<Rec extends GridRecord, Change, Request> {
   kinds?: readonly string[];
   kindOf?: (record: Rec) => string;
   // For a table of several kinds of record: the kind a new row's values make it, such as a state
-  // only one kind has, or none when they leave it as it is.
-  kindOfNewRow?: (values: Record<string, CellValue>) => string | undefined;
+  // only one kind has, or none when they leave it as it is; and what a record of a kind is called,
+  // such as planned hire, for the row to say what its change of kind cleared.
+  newRowKinds?: {
+    of: (values: Record<string, CellValue>) => string | undefined;
+    noun: (kind: string) => string;
+  };
   // The drafts renaming records the table's values name, such as a feature's release, by the
   // identifier a value holds, which mark those values as a renamed choice's does.
   renamings?: ReadonlyMap<string, Renaming> | undefined;
