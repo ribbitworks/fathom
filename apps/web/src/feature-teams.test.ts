@@ -3,7 +3,7 @@
 // Tests for feature teams as the chart draws them: a team as it is live, and each team's cards,
 // under its lead or its own card while it has none, as each choice of the Draft menu shows them.
 
-import type { FeatureTeam, OrgChartPerson, TeamHire } from "@fathom/shared";
+import type { FeatureTeam, TeamHire } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import {
   featureTeamPeople,
@@ -19,59 +19,10 @@ import {
   teamPersonOf,
   teamsLedBy,
 } from "./feature-teams.ts";
-
-const person = (id: string, preferredName: string): OrgChartPerson => ({
-  id,
-  keyNumber: 1,
-  preferredName,
-  employeeId: `E-${id}`,
-  position: "Fictional Engineer",
-  teamName: "Fictional reporting team",
-  teamColour: "teal",
-  managerId: "someone",
-});
-
-// A planned hire's placeholder, named by its position and ID, as it has no name of its own.
-const hire = (id: string, shownId: string): OrgChartPerson => ({
-  ...person(id, `Fictional Tester, ${shownId}`),
-  employeeId: null,
-  position: "Fictional Tester",
-  teamName: null,
-  teamColour: null,
-  planned: { expected: "2027-02", shownId },
-});
-
-const everyone = [
-  person("lead", "Quinn Fictional"),
-  person("m1", "Avery Fictional"),
-  person("m2", "Blake Fictional"),
-  person("m3", "Casey Fictional"),
-  hire("h1", "TBD-1"),
-];
-
-const team = (fields: Partial<FeatureTeam> = {}): FeatureTeam => ({
-  id: "t1",
-  keyNumber: 1,
-  name: "Fictional Harbour",
-  leadId: "lead",
-  colour: "grape",
-  members: ["lead", "m1"],
-  names: {},
-  ...fields,
-});
-
-const draft = (fields: Partial<NonNullable<FeatureTeam["draft"]>> = {}) => ({
-  action: "changed" as const,
-  changed: [],
-  live: {},
-  state: "waiting" as const,
-  madeBy: "Fictional Editor",
-  madeAt: "2026-10-30T15:00:00.000Z",
-  ...fields,
-});
+import { day, draft, everyone, hire, team } from "./test-feature-teams.ts";
 
 const cards = (teams: FeatureTeam[], show: "both" | "drafts" | "live") =>
-  featureTeamPeople(teams, everyone, show).map(
+  featureTeamPeople(teams, everyone, show, day).map(
     ({ id, preferredName, managerId }) => ({ id, preferredName, managerId }),
   );
 
@@ -213,6 +164,12 @@ describe("the teams someone leads", () => {
     ]).toEqual([both, drafts, live]);
   });
 
+  it("gives no day for a rejected change of lead with the drafts applied, which takes it back", () => {
+    expect(
+      ledBy(draftedOut({ ...rejected, leadDay: "2026-12-01" }), "drafts"),
+    ).toEqual([unmarked]);
+  });
+
   it("says when a drafted change of lead takes effect, on another day than the one shown", () => {
     expect(ledBy(draftedIn({ leadDay: "2026-12-01" }), "both")).toEqual([
       { ...added, from: "Dec 1, 2026" },
@@ -222,7 +179,7 @@ describe("the teams someone leads", () => {
 
 describe("feature teams on the chart", () => {
   it("draws each team under its lead's card, naming the team in its colour, with its members below", () => {
-    const [lead, member] = featureTeamPeople([team()], everyone, "both");
+    const [lead, member] = featureTeamPeople([team()], everyone, "both", day);
     expect(lead).toMatchObject({
       id: memberCardId("t1", "lead"),
       preferredName: "Quinn Fictional",
@@ -250,6 +207,7 @@ describe("feature teams on the chart", () => {
       [team({ leadId: null })],
       everyone,
       "both",
+      day,
     );
     expect(own).toEqual({
       id: teamCardId("t1"),
@@ -307,6 +265,7 @@ describe("feature teams on the chart", () => {
       [team({ members: ["lead", "m1", "h1"] })],
       everyone,
       "both",
+      day,
     );
     expect(drawn).toMatchObject({
       id: memberCardId("t1", "h1"),
@@ -321,6 +280,7 @@ describe("feature teams on the chart", () => {
       [team({ leadId: "h1", members: ["h1", "m1"] })],
       everyone,
       "both",
+      day,
     );
     expect(lead).toMatchObject({
       id: memberCardId("t1", "h1"),
@@ -335,6 +295,7 @@ describe("feature teams on the chart", () => {
       [team({ members: ["lead", "m1", "h1"] })],
       everyone,
       "both",
+      day,
     );
     expect(drawn?.filled).toBeUndefined();
   });
@@ -352,6 +313,7 @@ describe("feature teams on the chart", () => {
         [team({ members: ["lead", "m1", "h1"], hires })],
         everyone,
         "both",
+        day,
       );
       expect(drawn).toMatchObject({
         id: memberCardId("t1", "h1"),
@@ -370,6 +332,7 @@ describe("feature teams on the chart", () => {
         [team({ leadId: "h1", members: ["h1", "m1"], hires })],
         everyone,
         "both",
+        day,
       );
       expect(lead).toMatchObject({
         id: memberCardId("t1", "h1"),
@@ -422,7 +385,7 @@ describe("feature teams on the chart", () => {
     });
 
     it("names the team as drafted, with its approved name kept", () => {
-      const [lead] = featureTeamPeople([drafted], everyone, "both");
+      const [lead] = featureTeamPeople([drafted], everyone, "both", day);
       expect([lead?.teamName, lead?.approvedTeamName]).toEqual([
         "Fictional Drafted",
         "Fictional Harbour",
@@ -434,6 +397,7 @@ describe("feature teams on the chart", () => {
         [team({ draft: draft({ action: "created" }) })],
         everyone,
         "both",
+        day,
       );
       expect(lead?.approvedTeamName).toBeNull();
     });
@@ -450,7 +414,7 @@ describe("feature teams on the chart", () => {
     });
 
     it("marks the team's card with the drafted name, and the live name beside live", () => {
-      const [lead] = featureTeamPeople([renamed], everyone, "both");
+      const [lead] = featureTeamPeople([renamed], everyone, "both", day);
       expect(lead?.renamed).toEqual({
         live: "Fictional Harbour",
         draft: {
@@ -462,7 +426,7 @@ describe("feature teams on the chart", () => {
     });
 
     it("marks the drafted name without the live name when the drafts are applied", () => {
-      const [lead] = featureTeamPeople([renamed], everyone, "drafts");
+      const [lead] = featureTeamPeople([renamed], everyone, "drafts", day);
       expect(lead?.renamed).toEqual({
         live: null,
         draft: {
@@ -485,6 +449,7 @@ describe("feature teams on the chart", () => {
         ],
         everyone,
         "both",
+        day,
       );
       expect(lead?.renamed?.draft).toMatchObject({ unpublished: false });
     });
@@ -499,6 +464,7 @@ describe("feature teams on the chart", () => {
       ],
       everyone,
       "both",
+      day,
     );
     expect(lead?.renamed).toBeUndefined();
   });

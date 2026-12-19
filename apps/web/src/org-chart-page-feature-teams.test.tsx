@@ -81,6 +81,46 @@ describe("feature teams on the org chart", () => {
     ).toBeNull();
   });
 
+  it("marks a drafted lead's card added, and the live lead's it replaces removed, struck through", async () => {
+    await openFeatureTeams({
+      shown: [
+        featureTeam({
+          id: lighthouse,
+          name: "Fictional Lighthouse",
+          leadId: "p4",
+          colour: "teal",
+          members: ["p4"],
+          draft: {
+            action: "changed",
+            changed: ["leadId"],
+            live: { leadId: "p2" },
+            state: "waiting",
+            madeBy: "Fictional Editor",
+            madeAt: "2026-10-30T15:00:00.000Z",
+          },
+        }),
+      ],
+    });
+    await screen.findByRole("link", { name: "Sasha Fictional" });
+    const nameOf = (name: string) =>
+      screen.getByRole("link", { name }).closest("div") as HTMLElement;
+    const struck = (name: string) =>
+      screen
+        .getByRole("link", { name })
+        .parentElement?.className.includes("struck");
+    expect([
+      nameOf("Uma Fictional").textContent,
+      nameOf("Sasha Fictional").textContent,
+      struck("Uma Fictional"),
+      struck("Sasha Fictional"),
+    ]).toEqual([
+      "Uma Fictional, added",
+      "Sasha Fictional, removed",
+      false,
+      true,
+    ]);
+  });
+
   it("draws a planned hire on a team after its people, and one leading a team at its head", async () => {
     // Given a named hire on Lighthouse, and an unnamed one leading Quay
     const hires = [

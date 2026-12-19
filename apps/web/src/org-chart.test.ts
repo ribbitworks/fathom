@@ -749,6 +749,19 @@ describe("a card's tint", () => {
     ]).toEqual(["rejected", "waiting", "waiting", "rejected"]);
   });
 
+  it("is a feature team's draft making or taking away its lead, on the lead's card", () => {
+    expect([
+      cardTint(
+        card({ teamPart: { draft: drafted("waiting"), part: "added" } }),
+        "both",
+      ),
+      cardTint(
+        card({ teamPart: { draft: drafted("rejected"), part: "removed" } }),
+        "both",
+      ),
+    ]).toEqual(["waiting", "rejected"]);
+  });
+
   it("is none with drafts not beside live, for a private change, or where a rejection gave one back", () => {
     expect([
       cardTint(card({ moved: drafted("rejected") }), "drafts"),

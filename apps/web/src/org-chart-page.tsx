@@ -246,6 +246,7 @@ export function OrgChartPage({
             teamsQuery.data.teams,
             teamCardPeople(query.data),
             show,
+            drawnOn,
           ),
         );
   }, [query.data, show, featureView, teamsQuery.data, drawnOn]);
@@ -619,6 +620,7 @@ export function OrgChartPage({
                           <FeatureTeamsList
                             teams={(teamsQuery.data as FeatureTeams).teams}
                             show={show}
+                            day={drawnOn}
                             canAdd={featureTeamEdits.leads && show !== "live"}
                             onOpen={openTeam}
                             onNew={() => {

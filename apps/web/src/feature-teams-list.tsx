@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The list of feature teams beside the org chart, where a team is opened in its panel, and where
-// those who edit feature teams add one; each team named with its colour, and marked when its
-// draft is waiting. Shown live only, each team is as it is live, marked Live while a draft waits.
+// those who edit feature teams add one.
 
 import type { FeatureTeam, Show } from "@fathom/shared";
 import { Group, Menu, Text } from "@mantine/core";
 import { AppMenu, DropButton } from "./app-menu.tsx";
-import { Swatch, teamSwatchSize } from "./colour-swatch.tsx";
-import { liveTeam } from "./feature-teams.ts";
+import { ColouredName } from "./colour-swatch.tsx";
+import { teamAsShown } from "./feature-teams.ts";
 import { DraftedItem } from "./status-mark.tsx";
 
 // The menu's button.
@@ -17,24 +16,24 @@ export const featureTeamsMenuId = "feature-teams-menu";
 export function FeatureTeamsList({
   teams: all,
   show,
+  day,
   canAdd,
   onOpen,
   onNew,
 }: {
   teams: readonly FeatureTeam[];
   show: Show;
+  day: string;
   canAdd: boolean;
   onOpen: (id: string) => void;
   onNew: () => void;
 }) {
-  // Each team as the view shows it, keeping its draft, so the Draft view decides how it is marked.
-  const teams =
-    show === "live"
-      ? all.flatMap((team) => {
-          const live = liveTeam(team);
-          return live === undefined ? [] : [{ ...live, draft: team.draft }];
-        })
-      : all;
+  const teams = all.flatMap((team) => {
+    const asShown = teamAsShown(team, show, day);
+    return asShown === undefined
+      ? []
+      : [{ ...asShown.team, draft: asShown.draft }];
+  });
   return (
     <AppMenu id={featureTeamsMenuId} position="bottom-end">
       <AppMenu.Target>
@@ -45,18 +44,17 @@ export function FeatureTeamsList({
         {teams.map((team) => (
           <Menu.Item
             key={team.id}
-            leftSection={
-              team.colour === null ? null : (
-                <Swatch colour={team.colour} size={teamSwatchSize} alone />
-              )
-            }
             onClick={() => {
               onOpen(team.id);
             }}
           >
             <Group gap="xs" wrap="nowrap">
               <Text size="sm">
-                <DraftedItem draft={team.draft}>{team.name}</DraftedItem>
+                <DraftedItem draft={team.draft} slot>
+                  <ColouredName colour={team.colour} keepsPlace>
+                    {team.name}
+                  </ColouredName>
+                </DraftedItem>
               </Text>
             </Group>
           </Menu.Item>

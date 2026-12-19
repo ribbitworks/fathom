@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/org-chart.md"]
-last_updated: "2026-12-15"
+last_updated: "2026-12-19"
 ---
 
 # Fathom: Org Chart Page
@@ -74,12 +74,13 @@ The views follow [The three Draft views](../../standards/ui-conventions/drafts-a
 
 - **Where they're kept:** Here, rather than a page of their own or People, so team upkeep stays in one place.
 - **Chart:** Each team hangs under its lead's card, or a card reading No feature lead, with those allocated to its work on the date shown under it, as [Feature team membership](../domain-model.md#feature-teams) sets out. Someone on two teams has two cards.
+- **Drafts:** Each team is as the Draft view shows it, from one rule (`teamAsShown` in `apps/web/src/feature-teams.ts`) that the chart, the team's panel, the Feature teams menu and a person's Leads share. A drafted lead's card is marked added, and beside live the live lead it replaces hangs under it, struck through, unless still a member; each gives the day the change takes effect where that is not the date shown. A team a draft adds or removes is marked so on its lead's card, or its own. With drafts applied, a rejected draft is taken back, so the team shows as it is live. Live only marks no lead's card, since Live's dot on a person's name would read as their own removal waiting; a team's draft shows there only on its name, for a renaming, and in the Feature teams menu.
 - **Planned hires on a team:** A hire's placeholder card, as under its manager, after the team's people. A hire leading a team heads it, its card a line taller for the team's name, and the team is drawn after those people lead, as a planned manager's team is on Reporting teams.
   - **Filled:** Approving a fill puts its person on the hire's teams. Until the person starts, a reader who doesn't see Personal details sees the hire's card there in their place, with its own Expected month, and its lead's card counts it among the members. For readers who see Personal details, the person's own card is on those teams; a filled hire still on a team, such as one leading it, has a grey box that reads Filled by and its person, then starts and their start date, in place of Planned, expected and its month, the same words as its line under Planned hires. The box takes at most two lines, and the card is a line taller for it: Filled by and the person on one line, a name too long for it cut short with an ellipsis before its comma, with the whole name in its tip; then starts and the day, kept whole, after it or on the second line where they don't fit. Any other reader sees the card as not yet filled, with its Planned, expected box.
   - **An earlier day:** The chart draws placeholders today and later only, since past plans aren't kept, so on an earlier day it leaves out a hire on a team, and draws a team a hire led then under a card reading No feature lead. The team's panel still lists the hire under Planned hires, as on any day.
 - **Colours:** Chosen for each feature team from the same palette, and shown only on this chart, so they never meet reporting teams' colours.
 - **Cards:** No Show only this team, and no naming or colouring of reporting teams.
-- **Feature teams menu:** Replaces Teams, ending with New feature team.
+- **Feature teams menu:** Replaces Teams, ending with New feature team. Each team is its draft's dot, then its colour's square, then its name, as [A coloured name](../../standards/ui-conventions/drafts-and-values.md#values) sets out.
 - **Team panel:** Opens beside the chart, with Name, Colour, Feature lead, Members and, for a team with any, Planned hires. A change of lead is a draft from the date shown.
   - **Members:** read only, since allocations decide it: the people on the team on the date shown, by name. Planned hires, a row under it, lists the team's planned hires, each on two lines, with no Planned box, since the row's label says it; the card keeps its box.
     - **First line:** its name, or its position and ID in grey italics when it has no name of its own, then its key, such as #HIRE-12. Names and keys are plain text.

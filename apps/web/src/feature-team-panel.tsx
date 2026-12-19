@@ -9,7 +9,6 @@ import {
   capitalized,
   type Choice,
   type FeatureTeam,
-  type FeatureTeamDraft,
   featureTeamColumnNames,
   featureTeamLengths,
   type FeatureTeamRequest,
@@ -30,8 +29,8 @@ import { expectedWords, formatMonth } from "./day-formats.ts";
 import {
   featureTeamsQuery,
   liveTeam,
+  teamAsShown,
   plannedHireOrder,
-  takesEffect,
   teamHireWords,
   type TeamPerson,
   teamPersonOf,
@@ -501,12 +500,13 @@ function TeamDetails({
   >();
   const choices = useMemo(() => teamChoices(people), [people]);
   const personOf = useMemo(() => teamPersonOf(team, people), [team, people]);
-  const shown = show === "live" ? (liveTeam(team) ?? team) : team;
+  const asShown = teamAsShown(team, show, day ?? today());
+  const shown = asShown?.team ?? team;
   const live = liveTeam(team);
   const draft = show === "live" ? undefined : team.draft;
-  // The team's draft, whatever the view, which marks it and the values it changes, so the Draft view
-  // decides how they show.
-  const ownDraft = team.draft;
+  // The draft marking the team and the values it changes, in any view that doesn't take it back,
+  // so the Draft view decides how they show.
+  const ownDraft = asShown?.draft;
   const markedHere = (key: string) =>
     ownDraft?.action === "changed" && ownDraft.changed.includes(key)
       ? ownDraft
@@ -566,8 +566,6 @@ function TeamDetails({
   };
   closeStale(context);
   const editing = editingOf(context);
-  const from = (drafted: FeatureTeamDraft) =>
-    takesEffect(drafted, day ?? today());
   const lead = shown.leadId === null ? undefined : personOf(shown.leadId);
   const nameDraft = markedHere("name");
   const leadDraft = markedHere("leadId");
@@ -633,7 +631,7 @@ function TeamDetails({
                   : {
                       live: columns.leadId.live(leadDraft),
                       draft: leadDraft,
-                      from: from(leadDraft),
+                      from: asShown?.lead?.from,
                     }
               }
               editing={editing(columns.leadId)}
