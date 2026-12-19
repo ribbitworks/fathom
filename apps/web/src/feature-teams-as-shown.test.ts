@@ -36,7 +36,7 @@ const newLead = (fields: Partial<Draft> = {}) =>
   });
 
 const shown = (one: FeatureTeam, show: Show, day = leadDay) => {
-  const asShown = teamAsShown(one, show, day);
+  const asShown = teamAsShown(one, show, day, chartDay);
   return asShown === undefined
     ? undefined
     : {
@@ -237,7 +237,7 @@ describe("a drafted change of lead on the chart", () => {
       }),
     });
   const marks = (one: FeatureTeam, show: "both" | "drafts" | "live") =>
-    featureTeamPeople([one], everyone, show, chartDay).map(
+    featureTeamPeople([one], everyone, show, chartDay, chartDay).map(
       ({ id, managerId, teamPart, movedFrom }) => ({
         id,
         managerId,
@@ -364,6 +364,7 @@ describe("a drafted change of lead on the chart", () => {
       [team({ leadId: null, draft: draft({ action: "created" }) })],
       everyone,
       "both",
+      chartDay,
       chartDay,
     );
     expect([card?.teamCard, card?.teamPart?.part]).toEqual([true, "added"]);

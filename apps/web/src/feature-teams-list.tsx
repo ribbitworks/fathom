@@ -9,6 +9,7 @@ import { AppMenu, DropButton } from "./app-menu.tsx";
 import { ColouredName } from "./colour-swatch.tsx";
 import { teamAsShown } from "./feature-teams.ts";
 import { DraftedItem } from "./status-mark.tsx";
+import { today } from "./today.ts";
 
 // The menu's button.
 export const featureTeamsMenuId = "feature-teams-menu";
@@ -29,7 +30,7 @@ export function FeatureTeamsList({
   onNew: () => void;
 }) {
   const teams = all.flatMap((team) => {
-    const asShown = teamAsShown(team, show, day);
+    const asShown = teamAsShown(team, show, day, today());
     return asShown === undefined
       ? []
       : [{ ...asShown.team, draft: asShown.draft }];

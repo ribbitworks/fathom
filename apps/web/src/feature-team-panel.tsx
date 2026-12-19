@@ -500,7 +500,7 @@ function TeamDetails({
   >();
   const choices = useMemo(() => teamChoices(people), [people]);
   const personOf = useMemo(() => teamPersonOf(team, people), [team, people]);
-  const asShown = teamAsShown(team, show, day ?? today());
+  const asShown = teamAsShown(team, show, day ?? today(), today());
   const shown = asShown?.team ?? team;
   const live = liveTeam(team);
   const draft = show === "live" ? undefined : team.draft;

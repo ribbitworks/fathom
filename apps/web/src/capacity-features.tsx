@@ -57,6 +57,7 @@ import {
   useDraftView,
 } from "./status-mark.tsx";
 import { tipAttribute } from "./table-tips.tsx";
+import { today } from "./today.ts";
 import {
   gridMonthsAround,
   type GridRows,
@@ -323,6 +324,8 @@ export function CapacityFeatures({
   const teams = teamsRead.data;
   const streams = streamsRead.data?.streams;
   const currentMonth = monthOf(now);
+  // The page keeps the day it opened on, but a change of lead given no day takes effect today.
+  const clockDay = today();
   const { show } = view;
   const read = useMemo(() => {
     if (
@@ -333,7 +336,7 @@ export function CapacityFeatures({
     )
       return undefined;
     const teamsShown = teams.teams.flatMap(
-      (team) => teamAsShown(team, show, now) ?? [],
+      (team) => teamAsShown(team, show, now, clockDay) ?? [],
     );
     return {
       teamMonths,
@@ -343,7 +346,7 @@ export function CapacityFeatures({
       teamsShown,
       teams: teamsShown.map(({ team }) => team),
     };
-  }, [teamMonths, allocations, chart, teams, show, now]);
+  }, [teamMonths, allocations, chart, teams, show, now, clockDay]);
   const records = useMemo(
     () => (read === undefined ? [] : workMonthRecords({ ...read, show })),
     [read, show],

@@ -42,6 +42,7 @@ export function PersonFeatureTeams({
     personId,
     show,
     shownOn ?? today(),
+    today(),
   );
   const teamLink = (team: FeatureTeam) => (
     <ColouredName colour={team.colour}>

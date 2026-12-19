@@ -31,7 +31,6 @@ import {
   dayUnlessShown,
   type FillerWords,
 } from "./org-chart.ts";
-import { today } from "./today.ts";
 import { takenBackIn, besideLive } from "./draft-marks.ts";
 import { type DraftedPart } from "./status-mark.tsx";
 
@@ -207,14 +206,15 @@ export const teamIn = (
   show === "live" || takenBackIn(team.draft, show) ? liveTeam(team) : team;
 
 // The day a drafted change of lead takes effect: its day, or today for a change given no day.
-export const draftedDay = (draft: FeatureTeamDraft): string =>
-  draft.leadDay ?? draft.hireLeadDay ?? today();
+export const draftedDay = (draft: FeatureTeamDraft, now: string): string =>
+  draft.leadDay ?? draft.hireLeadDay ?? now;
 
 // When a drafted change of lead takes effect, unless that is the day shown.
 export const takesEffect = (
   draft: FeatureTeamDraft,
   shown: string,
-): string | undefined => dayUnlessShown(draftedDay(draft), shown);
+  now: string,
+): string | undefined => dayUnlessShown(draftedDay(draft, now), shown);
 
 // Someone leading a team as a Draft view shows it: what the team's draft does to their lead of it,
 // whatever the view, which decides how it shows, and from when a change of lead takes effect, where
@@ -260,6 +260,7 @@ export function teamAsShown(
   team: FeatureTeam,
   show: Show,
   day: string,
+  now: string,
 ): TeamAsShown | undefined {
   const shown = teamIn(team, show);
   if (shown === undefined) return undefined;
@@ -267,7 +268,7 @@ export function teamAsShown(
   const live = liveTeam(team);
   const changesLead =
     draft?.action === "changed" && draft.changed.includes("leadId");
-  const from = changesLead ? takesEffect(draft, day) : undefined;
+  const from = changesLead ? takesEffect(draft, day, now) : undefined;
   const part = draft === undefined ? undefined : teamParts[draft.action];
   const partOf = (id: string): DraftedPart | undefined => {
     if (part !== undefined || !changesLead) return part;
@@ -307,9 +308,10 @@ export function teamsLedBy(
   personId: string,
   show: Show,
   shownDay: string,
+  now: string,
 ): LedTeam[] {
   return teams.flatMap((team): LedTeam[] => {
-    const shown = teamAsShown(team, show, shownDay);
+    const shown = teamAsShown(team, show, shownDay, now);
     const led = [shown?.lead, shown?.replaced].find(
       (lead) => lead?.id === personId,
     );
@@ -349,10 +351,11 @@ export function featureTeamPeople(
   everyone: readonly OrgChartPerson[],
   show: Show,
   day: string,
+  now: string,
 ): ChartPerson[] {
   const byId = new Map(everyone.map((person) => [person.id, person]));
   return teams.flatMap((team): ChartPerson[] => {
-    const asShown = teamAsShown(team, show, day);
+    const asShown = teamAsShown(team, show, day, now);
     if (asShown === undefined) return [];
     const { team: shown, draft } = asShown;
     const live = liveTeam(team);
