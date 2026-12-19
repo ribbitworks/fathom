@@ -24,12 +24,13 @@ import {
   notYetLive,
   overPublished,
   takesBackAdding,
+  besideLive,
 } from "./draft-marks.ts";
 import { draftedLists, liveLists } from "./lists.ts";
 import type { CountedDrafts } from "./metrics-panel.tsx";
 import { asPublishedDraft } from "./published-drafts.ts";
 import type { CellRecord, GridDraft, GridRecord } from "./record-table.ts";
-import { besideLive } from "./status-mark.tsx";
+
 import type { TableColumn } from "./table-view.ts";
 
 // A record with a draft that can be undone: what it does, and the fields it changes.

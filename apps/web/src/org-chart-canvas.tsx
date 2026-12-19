@@ -16,6 +16,7 @@ import {
   cardWidth,
   type ChartPerson,
   fitOptions,
+  cardTint,
   liveCopyId,
   heightOf,
   type ChartLevels,
@@ -31,7 +32,6 @@ import {
 } from "./org-chart.ts";
 import classes from "./org-chart.module.css";
 import { motionLasts } from "./side-panel.tsx";
-import { besideLive } from "./status-mark.tsx";
 import { DraftMenu } from "./draft-menu.tsx";
 
 // The least zoom at which a card can still be read, below which a person found is centred alone
@@ -204,6 +204,7 @@ export function Chart({
                 ? undefined
                 : colours.get(person.managerId),
             reports,
+            tint: cardTint(person, show),
             collapsed: collapsed.has(id),
             found: id === found,
             opened,
@@ -265,6 +266,7 @@ export function Chart({
       editsTeams,
       search,
       onSearch,
+      show,
     ],
   );
   const edges = useMemo(
@@ -471,12 +473,7 @@ export function Chart({
   return (
     <>
       {controlsPlace !== null && createPortal(controls, controlsPlace)}
-      <Paper
-        withBorder
-        className={classes.chart}
-        ref={chartArea}
-        data-tinted={besideLive(show) || undefined}
-      >
+      <Paper withBorder className={classes.chart} ref={chartArea}>
         <ReactFlow
           nodes={nodes}
           edges={edges}

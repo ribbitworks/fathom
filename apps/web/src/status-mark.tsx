@@ -26,6 +26,7 @@ import {
   privateWord,
   takenBackIn,
   type Was,
+  besideLive,
 } from "./draft-marks.ts";
 
 // How many characters a draft's dot takes in a table, with the space after it.
@@ -241,9 +242,6 @@ export function DraftView({
 
 // The Draft view around a mark.
 export const useDraftView = (): Show => useContext(DraftViewContext);
-
-// Whether a view shows drafts beside live, with tints, semibold changed values and Live rows.
-export const besideLive = (show: Show): boolean => show === "both";
 
 // Whether the Draft view around a mark shows drafts beside live.
 export const useBesideLive = (): boolean => besideLive(useDraftView());

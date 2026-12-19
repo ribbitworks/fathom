@@ -60,12 +60,13 @@ import type {
   RecordGridProps,
 } from "./record-table.ts";
 import { type GridTimeline, useTimelineAdding } from "./grid-timeline.tsx";
-import { besideLive } from "./status-mark.tsx";
+
 import {
   recordMark,
   tintsBeside,
   notYetLive,
   overPublished,
+  besideLive,
 } from "./draft-marks.ts";
 import {
   type View,

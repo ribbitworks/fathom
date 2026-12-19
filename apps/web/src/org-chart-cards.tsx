@@ -18,7 +18,8 @@ import { Link } from "@tanstack/react-router";
 import { Handle, type Node, type NodeProps, Position } from "@xyflow/react";
 import { type CSSProperties, type MouseEvent } from "react";
 import { ColouredName } from "./colour-swatch.tsx";
-import { tintsBeside } from "./draft-marks.ts";
+import type { DraftTint } from "./draft-marks.ts";
+import { draftTintClass } from "./draft-tints.ts";
 import { FillerBox } from "./filler-box.tsx";
 import { CardMenu } from "./card-menu.tsx";
 import { CopyLinkItem } from "./record-key.tsx";
@@ -70,6 +71,7 @@ interface CardData extends Record<string, unknown> {
   // Shows the person's details beside the chart, or a planned hire's, or those of the person filling
   // it; absent for a card People shows the reader nothing for.
   onOpen: (() => void) | undefined;
+  tint: DraftTint | undefined;
 }
 
 export type CardNode = Node<CardData, "person">;
@@ -247,6 +249,7 @@ function PersonCard({ data }: NodeProps<CardNode>) {
     editsTeams,
     onToggle,
     onOpen,
+    tint,
   } = data;
   const { planned } = person;
   // A planned hire with no name of its own goes by its position and ID, as People names it, so its
@@ -292,18 +295,9 @@ function PersonCard({ data }: NodeProps<CardNode>) {
           {...(onOpen !== undefined
             ? {}
             : { tabIndex: 0, role: "group", "aria-label": cardName })}
-          className={classes.card}
+          className={[classes.card, draftTintClass(tint)].join(" ")}
           data-found={found || undefined}
           data-planned={planned === undefined ? undefined : true}
-          data-draft={
-            [
-              person.moved,
-              person.added,
-              person.repositioned?.draft,
-              person.renamed?.draft,
-            ].some((draft) => draft !== undefined && tintsBeside(draft)) ||
-            undefined
-          }
           {...teamColourProps(colour)}
         >
           <TargetHandles />

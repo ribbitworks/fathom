@@ -19,7 +19,6 @@ import {
   streamsShown,
 } from "./releases.ts";
 import {
-  besideLive,
   DraftedItem,
   draftedItemWidth,
   draftMarkChars,
@@ -28,7 +27,7 @@ import {
   useDraftView,
   viewedDraft,
 } from "./status-mark.tsx";
-import { draftTip, liveWaitingWords } from "./draft-marks.ts";
+import { draftTip, liveWaitingWords, besideLive } from "./draft-marks.ts";
 import { TableTips, tipAttribute } from "./table-tips.tsx";
 import { formatDay, formatDayRange } from "./day-formats.ts";
 import { TimelineDiamond } from "./timeline-diamond.tsx";

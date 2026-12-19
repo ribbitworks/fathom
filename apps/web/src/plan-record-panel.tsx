@@ -59,7 +59,7 @@ import {
 } from "./activity-list.tsx";
 import { ColourMenu, ColourRow } from "./colour-menu.tsx";
 import { ColumnDetails } from "./column-details.tsx";
-import { besideLive } from "./status-mark.tsx";
+
 import { RecordPanel } from "./record-details.tsx";
 import type { Column, ColumnGroup, RecordTable } from "./record-table.ts";
 import type { NoteOpening } from "./note-editing.tsx";
@@ -76,7 +76,7 @@ import type { SidePanel } from "./side-panel.tsx";
 import type { View } from "./table-view.ts";
 import type { Saving } from "./saving.ts";
 import { isPending, markingDraft } from "./grid-drafts.ts";
-import { staysLive } from "./draft-marks.ts";
+import { staysLive, besideLive } from "./draft-marks.ts";
 
 export const panelId = "project-record-panel";
 export const panelTitleId = "project-record-panel-title";

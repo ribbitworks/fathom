@@ -3,11 +3,12 @@
 // Tests for the org chart's tree, its layout, the people each Draft view draws, its view, and the
 // details each card opens.
 
-import type { OrgChartPerson, Person } from "@fathom/shared";
+import type { OrgChartDraft, OrgChartPerson, Person } from "@fathom/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   type ChartPerson,
   cardHeight,
+  cardTint,
   cardWidth,
   chartAddressOf,
   chartAddressOfCard,
@@ -714,5 +715,52 @@ describe("whether a change of address draws the same chart", () => {
     expect(drawsSameChart({ levels: 3 }, { levels: 4 })).toBe(false);
     expect(drawsSameChart({}, { teams: "feature" })).toBe(false);
     expect(drawsSameChart({ timeline: true }, {})).toBe(false);
+  });
+});
+
+describe("a card's tint", () => {
+  const drafted = (
+    state: "waiting" | "rejected",
+    unpublished = false,
+  ): OrgChartDraft => ({ managerId: "m2", state, unpublished });
+  const card = (drafts: Partial<ChartPerson>): ChartPerson => ({
+    ...person("r1", "m1", "Drew"),
+    ...drafts,
+  });
+
+  it("is red once every draft drawing the card was rejected, and yellow while any waits", () => {
+    expect([
+      cardTint(card({ moved: drafted("rejected") }), "both"),
+      cardTint(
+        card({
+          moved: drafted("rejected"),
+          repositioned: { draft: drafted("waiting") },
+        }),
+        "both",
+      ),
+      cardTint(card({ added: drafted("waiting") }), "both"),
+      cardTint(
+        card({
+          moved: drafted("rejected"),
+          renamed: { live: null, draft: drafted("waiting", true) },
+        }),
+        "both",
+      ),
+    ]).toEqual(["rejected", "waiting", "waiting", "rejected"]);
+  });
+
+  it("is none with drafts not beside live, for a private change, or where a rejection gave one back", () => {
+    expect([
+      cardTint(card({ moved: drafted("rejected") }), "drafts"),
+      cardTint(card({ moved: drafted("waiting", true) }), "both"),
+      cardTint(
+        card({
+          moved: drafted("waiting"),
+          renamed: { live: null, draft: drafted("rejected", true) },
+        }),
+        "both",
+      ),
+      cardTint(card({}), "both"),
+    ]).toEqual([undefined, undefined, undefined, undefined]);
   });
 });

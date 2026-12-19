@@ -30,7 +30,7 @@ import {
 } from "./allocation-months.tsx";
 import { namedIn, sideOf, totalsSide } from "./allocation-rows.ts";
 import type { CellChange } from "./cell-kinds.tsx";
-import { changedValue, wasWords } from "./draft-marks.ts";
+import { changedValue, wasWords, besideLive } from "./draft-marks.ts";
 import {
   featureTeamsQuery,
   takesEffect,
@@ -51,7 +51,6 @@ import { noRecordActions, type RecordTable } from "./record-table.ts";
 import { releaseStreamsQuery } from "./releases.ts";
 import { useSavedViews } from "./saved-views.tsx";
 import {
-  besideLive,
   DraftedItem,
   EmptySide,
   FilledIn,

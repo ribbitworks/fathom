@@ -8,6 +8,8 @@ import {
   changedValue,
   discardWords,
   draftHeading,
+  draftTint,
+  partsTint,
   draftTip,
   draftWords,
   emptiedWords,
@@ -311,5 +313,45 @@ describe("which marks a record and its values get", () => {
       state: "waiting",
       unpublished: true,
     });
+  });
+});
+
+describe("a draft's tint", () => {
+  const own = { ...waiting, unpublished: true };
+  const givenBack = { ...rejected, unpublished: true };
+
+  it("is yellow while waiting and red once rejected, only beside live", () => {
+    expect([
+      draftTint(waiting, "both"),
+      draftTint(rejected, "both"),
+      draftTint(waiting, "drafts"),
+      draftTint(rejected, "live"),
+      draftTint(undefined, "both"),
+    ]).toEqual(["waiting", "rejected", undefined, undefined, undefined]);
+  });
+
+  it("is none for a private change, rejected back to its maker or not, or where a rejection gave a part back", () => {
+    expect([
+      draftTint(own, "both"),
+      draftTint(givenBack, "both"),
+      draftTint(waiting, "both", [givenBack]),
+    ]).toEqual([undefined, undefined, undefined]);
+  });
+
+  it("stays yellow while any draft marking the record's parts waits, and is red once every one was rejected", () => {
+    expect([
+      draftTint(rejected, "both", [waiting]),
+      draftTint(waiting, "both", [rejected]),
+      draftTint(rejected, "both", [rejected, undefined]),
+    ]).toEqual(["waiting", "waiting", "rejected"]);
+  });
+
+  it("counts for nothing a private change still waiting on a part, which nobody else sees", () => {
+    expect([
+      draftTint(rejected, "both", [own]),
+      draftTint(waiting, "both", [own]),
+      partsTint([own], "both"),
+      partsTint([own, rejected], "both"),
+    ]).toEqual(["rejected", "waiting", undefined, "rejected"]);
   });
 });

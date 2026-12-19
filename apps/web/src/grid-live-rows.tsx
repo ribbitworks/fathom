@@ -21,6 +21,8 @@ import {
 } from "./grid-drafts.ts";
 import type { PanelGrid } from "./grid-panels.tsx";
 import { recordTableClasses } from "./page-styles.ts";
+import { draftTintClass } from "./draft-tints.ts";
+import { draftTint } from "./draft-marks.ts";
 import {
   type Column,
   colourOf,
@@ -263,14 +265,12 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
     renamings: ReadonlyMap<string, Renaming>,
   ) => {
     const draft = shared.draft as DraftOf<Rec>;
-    const rejected = draft.state === "rejected";
     return (
       <Table.Tr
         key={`${key}-shared`}
         className={[
-          recordTableClasses.draftRow,
+          draftTintClass(draftTint(draft, "both")),
           recordTableClasses.sharedRow,
-          rejected ? recordTableClasses.rejectedRow : "",
         ].join(" ")}
         aria-hidden="true"
       >

@@ -19,12 +19,7 @@ import { draftRowClass } from "./list-drafts.tsx";
 import { RiskMark, SizeMark } from "./planning-marks.tsx";
 import { CopyLinkItem, isSaved } from "./record-key.tsx";
 import { AlsoUnder } from "./grid-groups.tsx";
-import {
-  besideLive,
-  DraftedItem,
-  MarkedItem,
-  useDraftView,
-} from "./status-mark.tsx";
+import { DraftedItem, MarkedItem, useDraftView } from "./status-mark.tsx";
 import { DraftedValue } from "./drafted-value.tsx";
 import { type DraftLike, recordMark } from "./draft-marks.ts";
 import type { OtherPlace } from "./row-groups.ts";
@@ -131,7 +126,7 @@ export function FeatureCard({
           role="button"
           className={[
             classes.card,
-            draftRowClass(draft, besideLive(show)),
+            draftRowClass(draft, show),
             selected ? classes.selected : "",
           ].join(" ")}
           tabIndex={tabIndex}

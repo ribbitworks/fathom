@@ -32,15 +32,10 @@ import { noDrafts } from "./drafts.ts";
 import { usePublishDraft } from "./publish-draft.tsx";
 import { RecordMenu } from "./record-menu.tsx";
 import { ListActions } from "./short-list.tsx";
-import {
-  besideLive,
-  DraftedItem,
-  MarkRow,
-  viewedDraft,
-} from "./status-mark.tsx";
+import { DraftedItem, MarkRow, viewedDraft } from "./status-mark.tsx";
 import { formatDay } from "./day-formats.ts";
 import { isPending } from "./grid-drafts.ts";
-import { notYetLive } from "./draft-marks.ts";
+import { notYetLive, besideLive } from "./draft-marks.ts";
 import { removingColour } from "./theme.ts";
 
 export interface MilestoneMenu {

@@ -21,6 +21,24 @@ import {
 
 setUpEachTest();
 
+const renamed =
+  (id: string, state: "waiting" | "rejected", unpublished: boolean) =>
+  (one: (typeof people)[number]): (typeof people)[number] =>
+    one.id === id
+      ? {
+          ...one,
+          teamName: "Fictional crew",
+          draft: { teamName: "Fictional quay", state, unpublished },
+        }
+      : one;
+
+// A card's tint, read from the classes a table's rows are tinted by.
+const tintOf = (name: string) => {
+  const tinted = card(name).querySelector('[class*="draftRow"]');
+  if (tinted === null) return undefined;
+  return tinted.className.includes("rejectedRow") ? "rejected" : "waiting";
+};
+
 describe("the org chart", () => {
   // The chart for one who may change people and their teams, at the address given.
   function openEditableAt(path: string, answer: () => Response) {
@@ -67,33 +85,19 @@ describe("the org chart", () => {
     ]).toEqual(["teal", "teal"]);
   });
 
-  it("tints a card with a waiting draft, but not one with a private change", async () => {
-    const renamed =
-      (id: string, unpublished: boolean) =>
-      (one: (typeof people)[number]): (typeof people)[number] =>
-        one.id === id
-          ? {
-              ...one,
-              teamName: "Fictional crew",
-              draft: {
-                teamName: "Fictional quay",
-                state: "waiting" as const,
-                unpublished,
-              },
-            }
-          : one;
+  it("tints a card yellow for a waiting draft and red for a rejected one, but not for a private change", async () => {
     await openChart(() =>
       chartJson({
-        people: people.map(renamed("p2", false)).map(renamed("p1", true)),
+        people: people
+          .map(renamed("p1", "waiting", false))
+          .map(renamed("p2", "rejected", false))
+          .map(renamed("p3", "waiting", true)),
       }),
     );
     await screen.findByRole("link", { name: "Sasha Fictional" });
-    const tinted = (name: string) =>
-      card(name).querySelector("[data-draft]") !== null;
-    expect([tinted("Sasha Fictional"), tinted("Robin Fictional")]).toEqual([
-      true,
-      false,
-    ]);
+    expect(
+      ["Robin Fictional", "Sasha Fictional", "Tatum Fictional"].map(tintOf),
+    ).toEqual(["waiting", "rejected", undefined]);
   });
 
   it("offers no renaming, colouring or Teams panel with Live only", async () => {

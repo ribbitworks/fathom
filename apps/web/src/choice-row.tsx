@@ -12,6 +12,7 @@ import {
   type List,
   type Meaning,
   meaningName,
+  type Show,
 } from "@fathom/shared";
 import { VisuallyHidden } from "@mantine/core";
 import type { FocusEvent, KeyboardEvent, ReactNode } from "react";
@@ -171,7 +172,7 @@ export function ChoiceRow({
   amongRetired,
   moved,
   orderDraft,
-  showLive,
+  show,
   onKeyDown,
   onSelect,
   onStartEdit,
@@ -192,7 +193,7 @@ export function ChoiceRow({
   moved: boolean;
   // The list's order draft, whose state and privacy a moved choice's row is marked with.
   orderDraft: List["orderDraft"];
-  showLive: boolean;
+  show: Show;
   onKeyDown: (event: KeyboardEvent) => void;
   onSelect: () => void;
   onStartEdit: (field: Field) => void;
@@ -205,6 +206,10 @@ export function ChoiceRow({
       {children}
     </>
   );
+  const movedBy =
+    moved && orderDraft !== undefined
+      ? { ...orderDraft, action: "changed" as const }
+      : undefined;
   const rowProps = {
     id: rowId(choice),
     role: "row",
@@ -213,11 +218,7 @@ export function ChoiceRow({
       ...shape,
       choice.retired ? listClasses.choiceRetired : "",
       selected || editing ? listClasses.selectedRow : "",
-      draftRowClass(
-        choice.draft ??
-          (moved ? { ...orderDraft, action: "changed" } : undefined),
-        showLive,
-      ),
+      draftRowClass(choice.draft ?? movedBy, show, [movedBy]),
     ].join(" "),
     ...(canEdit
       ? {

@@ -53,11 +53,11 @@ import { allocatedHours, countedOver, WorkFacts } from "./allocated-work.tsx";
 import { ColouredName } from "./colour-swatch.tsx";
 import { opensFromCell } from "./grid-clicks.ts";
 import { formatMonth } from "./day-formats.ts";
+import { besideLive } from "./draft-marks.ts";
 import {
   changedPartClass,
   DraftedPartItem,
   MarkedItem,
-  besideLive,
   partLineClass,
   viewedDraft,
 } from "./status-mark.tsx";

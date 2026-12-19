@@ -39,13 +39,12 @@ import {
   streamsShown,
 } from "./releases.ts";
 import {
-  besideLive,
   DraftedItem,
   MarkedItem,
   MarkRow,
   useDraftView,
 } from "./status-mark.tsx";
-import { wasWords } from "./draft-marks.ts";
+import { wasWords, besideLive } from "./draft-marks.ts";
 import { byGroupRank, type OtherPlace, type RowGroups } from "./row-groups.ts";
 import { formatDayRange } from "./day-formats.ts";
 import { TeamLabels } from "./team-labels.tsx";
