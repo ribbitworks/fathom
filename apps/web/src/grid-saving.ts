@@ -401,9 +401,9 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
   // A new row with something in it can be cleared, so it is no longer added.
   const clearable = (newRow: NewRow) => !emptyNewRow(newRow);
 
+  const freeKey = () => Math.max(nextKey, ...newRows.map(({ key }) => key + 1));
   // Takes away a new row and what it holds, leaving an empty one at the end, and puts focus on the
   // row after it.
-  const freeKey = () => Math.max(nextKey, ...newRows.map(({ key }) => key + 1));
   const clearNewRow = (newRow: NewRow) => {
     const kept = newRows.filter(({ key }) => key !== newRow.key);
     const last = kept.at(-1);

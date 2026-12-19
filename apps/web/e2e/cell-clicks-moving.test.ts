@@ -63,7 +63,8 @@ test("shows the details of the name clicked, though the press saves an edit that
   await name.click();
 
   await expect(details(page, lower)).toBeVisible();
-  expect(await topOf(name)).toBeGreaterThan(before);
+  // The edit's row moves once it is saved, which may come after the details show.
+  await expect.poll(() => topOf(name)).toBeGreaterThan(before);
 });
 
 for (const [when, wait] of [

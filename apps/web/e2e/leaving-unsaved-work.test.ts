@@ -44,7 +44,7 @@ test("asks about a note being written before another page, keeping it with Keep 
   await expect(page).toHaveURL(/\/features/u);
   await expect(writing).toContainText("Fictional words");
 
-  // And Discard goes on to Projects, and stays there
+  // And Discard goes on to Projects
   await sidebarLink(page, "Projects").click();
   await question.getByRole("button", { name: "Discard" }).click();
   await expect(page.getByRole("grid", { name: "Projects" })).toBeVisible();

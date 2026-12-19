@@ -84,10 +84,15 @@ export function UnsavedWorkProvider({ children }: { children: ReactNode }) {
         question.ask(
           asked,
           () => {
-            for (const { current: work } of register.work) {
-              if (work.question !== undefined) work.discard();
-            }
+            const held = [...register.work]
+              .map(({ current }) => current)
+              .filter((work) => work.question !== undefined);
             resolve(false);
+            // Once the new address is in place, so what a discard does to the address, such as
+            // closing a note, can't land before it.
+            setTimeout(() => {
+              for (const work of held) work.discard();
+            });
           },
           () => {
             focusFoundSoon(origin, tableCellOrHeading);
@@ -113,9 +118,10 @@ export function useUnsavedWork(work: UnsavedWork) {
   useEffect(() => {
     latest.current = work;
   });
+  const holds = work.question !== undefined;
   useEffect(() => {
     register.changed();
-  }, [register, work.question]);
+  }, [register, holds]);
   useEffect(() => {
     register.work.add(latest);
     register.changed();
