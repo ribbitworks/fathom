@@ -76,7 +76,7 @@ import {
   emptyColumns,
   fieldRecord,
 } from "./column-state.ts";
-import { readDrafts } from "./drafts.ts";
+import { draftsForRules } from "./drafts.ts";
 import { readState } from "./list-state.ts";
 import { readColumnsById } from "./values.ts";
 import {
@@ -277,7 +277,7 @@ async function changedColumnTiers(
   if (ids.length === 0) return new Map();
   const live = await readColumnsById(database, ids);
   const tiers = new Map(live.map(({ id, tier }) => [id, tier]));
-  const fieldDrafts = await readDrafts(database, "field", ids);
+  const fieldDrafts = await draftsForRules(database, "field", ids);
   if (fieldDrafts.size === 0) return tiers;
   const state: ColumnsState = {
     ...emptyColumns(await readState(database)),

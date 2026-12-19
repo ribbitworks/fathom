@@ -59,7 +59,7 @@ import {
   fieldEditorsOf,
   sharedVersion,
 } from "./draft-standing.ts";
-import { readDrafts } from "./drafts.ts";
+import { draftsAsShown, draftsForRules } from "./drafts.ts";
 import {
   readRecordsShown,
   sightOfDraft,
@@ -120,7 +120,7 @@ export const readHireDrafts = (
   reader: Reader,
   ids?: readonly string[],
   viewer?: Viewer,
-) => readDrafts(reader, recordType, ids, viewer);
+) => draftsForRules(reader, recordType, ids, viewer);
 
 const byId = new Intl.Collator("en", { sensitivity: "base", numeric: true });
 
@@ -216,9 +216,7 @@ export async function readHiresIn(
         columns.map(({ id }) => id),
       ),
       drafts: withDrafts
-        ? await readDrafts(transaction, recordType, undefined, actor.user.id, {
-            shown: true,
-          })
+        ? await draftsAsShown(transaction, recordType, undefined, actor.user.id)
         : new Map<string, Draft>(),
     },
     "people",

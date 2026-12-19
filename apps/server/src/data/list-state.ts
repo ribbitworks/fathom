@@ -8,7 +8,7 @@ import { removalRejected, type Tier } from "@fathom/shared";
 import { asc } from "drizzle-orm";
 import { mostSensitive, storedTier } from "../access.ts";
 import { type Change, changesBetween, type Transaction } from "./changes.ts";
-import { readDrafts, writeDraft } from "./drafts.ts";
+import { draftsForRules, writeDraft } from "./drafts.ts";
 import {
   type Draft,
   drafted,
@@ -113,9 +113,12 @@ export const emptyLists = (): ListsState => ({
   keys: new Map(),
 });
 
+// The lists, their choices and their drafts, read for rules, or, given draftsAsShown, as a page shows
+// them to the viewer.
 export async function readState(
   reader: Reader,
   viewer?: Viewer,
+  readDraftsOf: typeof draftsForRules = draftsForRules,
 ): Promise<ListsState> {
   const listRows = await reader.select().from(lists).orderBy(asc(lists.id));
   const choiceRows = await reader
@@ -135,9 +138,9 @@ export async function readState(
         { record: choiceRecord(row), position: row.position },
       ]),
     ),
-    listDrafts: await readDrafts(reader, "list", undefined, viewer),
-    choiceDrafts: await readDrafts(reader, "list-item", undefined, viewer),
-    orderDrafts: await readDrafts(reader, "choice-order", undefined, viewer),
+    listDrafts: await readDraftsOf(reader, "list", undefined, viewer),
+    choiceDrafts: await readDraftsOf(reader, "list-item", undefined, viewer),
+    orderDrafts: await readDraftsOf(reader, "choice-order", undefined, viewer),
     keys: await readKeyNumbers(reader, "list"),
   };
 }
@@ -220,13 +223,14 @@ export const addedChoices = (state: ListsState, listId: string): string[] =>
     )
     .map(([id]) => id);
 
-// The order of a list's choices that a draft of its order holds, of those that still exist.
+// The order of a list's choices that a draft of its order holds, of those that still exist: the live
+// order where the draft is a private change setting a submitted order back.
 export const orderIn = (
   state: ListsState,
   listId: string,
   fields: Recorded,
 ): string[] =>
-  (fields.order as string[]).filter(
+  ((fields.order as string[] | undefined) ?? liveOrder(state, listId)).filter(
     (id) => choiceExists(state, id) && listOfChoice(state, id) === listId,
   );
 

@@ -49,7 +49,7 @@ import {
 } from "./draft-records.ts";
 import { draftMakers, everything } from "./draft-makers.ts";
 import { fieldsDraftOut } from "./draft-standing.ts";
-import { readDrafts } from "./drafts.ts";
+import { draftsForRules } from "./drafts.ts";
 import { seesLinksTo, typeOf } from "./column-types.ts";
 import { fieldFields } from "./fields.ts";
 import {
@@ -126,19 +126,22 @@ export const emptyColumns = (lists: ListsState): ColumnsState => ({
   lists,
 });
 
+// Every column and its draft, with the lists, read for rules, or, given draftsAsShown, as a page shows
+// them to the viewer.
 export async function readColumnsState(
   reader: Reader,
   viewer?: Viewer,
   // The lists as the same viewer sees them, where already read; another's would mix versions.
   lists?: ListsState,
+  readDraftsOf: typeof draftsForRules = draftsForRules,
 ): Promise<ColumnsState> {
   // Every table's columns, since a column's draft is decided the same way whichever table it is on.
   const rows = await reader.select().from(fields).orderBy(asc(fields.id));
   return {
     fields: new Map(rows.map((row) => [row.id, fieldRecord(row)])),
-    fieldDrafts: await readDrafts(reader, "field", undefined, viewer),
+    fieldDrafts: await readDraftsOf(reader, "field", undefined, viewer),
     liveOrder: await readColumnOrder(reader),
-    lists: lists ?? (await readState(reader, viewer)),
+    lists: lists ?? (await readState(reader, viewer, readDraftsOf)),
   };
 }
 

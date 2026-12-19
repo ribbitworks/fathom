@@ -18,7 +18,7 @@ import { allocationFields, allocationKind } from "./allocation-kinds.ts";
 import { type Change, changesBetween, type Transaction } from "./changes.ts";
 import { draftMakers, everything } from "./draft-makers.ts";
 import type { Recorded, Viewer } from "./draft-records.ts";
-import { readDrafts } from "./drafts.ts";
+import { draftsForRules } from "./drafts.ts";
 import type { RecordRef } from "./private-gone.ts";
 import { readsKind } from "./record-state.ts";
 import { text } from "./reporting.ts";
@@ -158,7 +158,7 @@ export async function refuseFillingInAllocationDrafts(
   personId: string | null,
   editor: Viewer,
 ): Promise<void> {
-  const drafted = await readDrafts(reader, type, undefined, editor);
+  const drafted = await draftsForRules(reader, type, undefined, editor);
   const rows = await reader
     .select()
     .from(allocations)

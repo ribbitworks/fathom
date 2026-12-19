@@ -49,7 +49,7 @@ import { type Transaction } from "./changes.ts";
 import { type Draft, drafted, type Recorded } from "./draft-records.ts";
 
 import { draftsUse } from "./drafted-values.ts";
-import { asSeenBy, readDrafts, seenByEither } from "./drafts.ts";
+import { asSeenBy, draftsForRules, seenByEither } from "./drafts.ts";
 import { isNamedByRecord } from "./records.ts";
 import {
   type ChoiceRow,
@@ -163,7 +163,7 @@ export async function columnsDrawingOn(
     .select({ total: count() })
     .from(fields)
     .where(and(eq(fields.listId, id), isNotNull(fields.pageId)));
-  const seen = await readDrafts(transaction, "field", undefined, editor);
+  const seen = await draftsForRules(transaction, "field", undefined, editor);
   // Each column once, by the name the editor sees while that version draws on the list; a live column
   // drawing on it still does, by its live name, until a draft moving it off or removing it is approved.
   const drawing = [...new Set([...live.keys(), ...seen.keys()])].flatMap(
@@ -534,7 +534,7 @@ export async function generalOnlyListIds(
   );
   const versions = [...live.values()];
   for (const viewer of seenByEither(editor)) {
-    const seen = await readDrafts(reader, "field", undefined, viewer);
+    const seen = await draftsForRules(reader, "field", undefined, viewer);
     for (const [id, draft] of seen) {
       const version = drafted(live.get(id), draft);
       if (version !== undefined) versions.push(version);

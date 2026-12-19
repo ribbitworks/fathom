@@ -30,7 +30,7 @@ import {
 import {
   deleteDrafts,
   keepGivenBack,
-  readDrafts,
+  draftsForRules,
   setRejection,
 } from "./drafts.ts";
 import { columnTiersNow, draftsNotSeenWhole } from "./change-history.ts";
@@ -356,7 +356,7 @@ export async function partsGoing(
   partsOf: PartsOf,
   untold?: Untold,
 ): Promise<PartsGoing> {
-  const published = await readDrafts(transaction, recordType, ids);
+  const published = await draftsForRules(transaction, recordType, ids);
   const found = ids.filter((id) => published.has(id));
   const makers = await draftMakers(
     transaction,

@@ -229,6 +229,48 @@ describe("undoing a discard made over one's own lead", () => {
   });
 });
 
+describe("discarding a private change that sets a submitted name back", () => {
+  it("discards it, as for a person, with the submitted rename", async () => {
+    // Given the editor's submitted rename, which another Workforce Administrator set back privately
+    const name = unique("Fictional Feature Team");
+    const team = await liveTeam({ name });
+    await changed(team, { name: unique("Fictional Renamed") });
+    const other = await test.signedIn("workforce-administrator");
+    await ok(await change(team, { name }, other, { publish: false }));
+
+    // When they discard the team's draft
+    await ok(await discard(team, other));
+
+    // Then their change is gone, and the submitted rename too, for everyone
+    for (const reader of [other, editor]) {
+      const after = await teamSeen(team, reader);
+      expect([after?.name, after?.draft]).toEqual([name, undefined]);
+    }
+  });
+
+  it("tells a Feature Lead nothing of a later lead the submitted draft holds", async () => {
+    // Given the editor's submitted rename and later lead, the rename set back by a Feature Lead
+    const leading = await named();
+    const name = unique("Fictional Feature Team");
+    const team = await liveTeam({ name });
+    await changed(team, {
+      name: unique("Fictional Renamed"),
+      leadId: leading.id,
+      from: later,
+    });
+    await ok(await change(team, { name }, proposer, { publish: false }));
+
+    // When they discard the team's draft
+    await discard(team, proposer);
+
+    // Then nothing they are told names the later lead
+    expect(JSON.stringify(await historyOf(name, proposer))).not.toContain(
+      leading.preferredName,
+    );
+    expect((await teamSeen(team))?.draft).toMatchObject({ leadDay: later });
+  });
+});
+
 describe("a Feature Lead discarding a team's draft", () => {
   // What someone who sees people's days is shown of a team and its draft.
   const shown = async (team: string) => {
