@@ -26,6 +26,7 @@ import { isHire, personKeyOf } from "./people-rows.ts";
 import type { ViewSearch } from "./table-view.ts";
 import { formatDay } from "./day-formats.ts";
 import { shownDay, today } from "./today.ts";
+import { type DraftTint, partsTint } from "./draft-marks.ts";
 
 // The chart as it is today, with drafts, or as approved on a chosen day, for readers who see
 // Personal details, with drafts laid over it where reporting lines change from that day; with
@@ -213,6 +214,21 @@ export const changeOf = (draft: OrgChartDraft) => ({
 // more for the team's name.
 const plannedLead = (person: ChartPerson | undefined): boolean =>
   person?.planned !== undefined && typeof person.teamName === "string";
+
+// A card is tinted by every draft drawing it, as a record's parts are.
+export const cardTint = (
+  person: ChartPerson,
+  show: Show,
+): DraftTint | undefined =>
+  partsTint(
+    [
+      person.moved,
+      person.added,
+      person.repositioned?.draft,
+      person.renamed?.draft,
+    ],
+    show,
+  );
 
 export const heightOf = (person: ChartPerson | undefined): number =>
   cardHeight +

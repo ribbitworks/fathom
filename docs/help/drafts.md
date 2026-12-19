@@ -92,7 +92,7 @@ You're done when the notification says your changes were submitted.
 - **A date** after the name, such as **from Dec 1, 2026**, says when a change takes effect, where that's not the date shown.
 - **A green dot** marks the value or record as it is now, without the draft. It's in the light green row or line under the draft.
 - **A dot alone**, with no value after it, means the draft empties the value. Point at it to see what it was. Where the draft fills in an empty value, the green dot under it stands alone instead, or comes before the value Fathom fills in, in grey italics.
-- **A faint yellow tint**, while drafts are shown beside live, marks a row, column or card with a submitted draft. It's faintly red once the draft is rejected, and the changed values are in bold. A private change has no tint, unless it was rejected.
+- **A faint yellow tint**, while drafts are shown beside live, marks a row, column or card with a submitted draft. It's faintly red once the draft is rejected, and the changed values are in bold. A private change has no tint, even once rejected.
 
 ## What the Draft Menu Shows
 

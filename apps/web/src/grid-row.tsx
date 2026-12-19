@@ -29,12 +29,12 @@ import {
   renamedValue,
   renamedWas,
   fromShared,
-  rowState,
 } from "./grid-drafts.ts";
 import { NamedWithOthers } from "./grid-groups.tsx";
 import type { Row } from "./grid-places.ts";
 import type { PanelGrid } from "./grid-panels.tsx";
 import { listClasses, recordTableClasses } from "./page-styles.ts";
+import { draftTintClass } from "./draft-tints.ts";
 import { type Column, type DraftOf, type GridRecord } from "./record-table.ts";
 import { gridLiveRows } from "./grid-live-rows.tsx";
 import { CellValueMarks } from "./grid-cell-value.tsx";
@@ -43,9 +43,9 @@ import { blockAttribute } from "./rows-in-view.tsx";
 import { RowTick } from "./row-ticks.tsx";
 import { standInSource } from "./stand-in-source.tsx";
 import { DraftedName } from "./drafted-value.tsx";
-import { besideLive, DraftedItem, FilledIn } from "./status-mark.tsx";
+import { DraftedItem, FilledIn } from "./status-mark.tsx";
 import { HeldKey } from "./held-context.tsx";
-import { tintsBeside, takesBackAdding } from "./draft-marks.ts";
+import { draftTint, takesBackAdding, besideLive } from "./draft-marks.ts";
 import {
   detailsCell,
   EmptyCell,
@@ -301,12 +301,12 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     let rowClass: string | undefined;
     const filling = row.newRow && !emptyNewRow(row.newRow);
     if (row.newRow === undefined && draft && marksRows) {
-      const tinted = besideLive(view.show) && tintsBeside(draft);
       rowClass = [
-        tinted ? recordTableClasses.draftRow : "",
-        tinted && rowState(draft, record?.cellDrafts) === "rejected"
-          ? recordTableClasses.rejectedRow
-          : "",
+        draftTintClass(
+          draftTint(draft, view.show, [
+            ...(record?.cellDrafts?.values() ?? []),
+          ]),
+        ),
         draft.action === "deleted" ? recordTableClasses.recordRemovedRow : "",
       ].join(" ");
     }

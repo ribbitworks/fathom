@@ -72,7 +72,7 @@ import { PageHeader } from "./page-header.tsx";
 import { listClasses, tablePageClasses } from "./page-styles.ts";
 import { type Saved, useSaving } from "./saving.ts";
 import { useSteady, useSteadyValue } from "./steady.ts";
-import { besideLive } from "./status-mark.tsx";
+
 import {
   listColumnOrder,
   type ListChange,
@@ -589,7 +589,7 @@ export function ListsPage({
                     openWhy === undefined && decides(selection)
                   }
                   unchangeable={mayEdit || mayApprove ? openWhy : undefined}
-                  showLive={besideLive(show)}
+                  show={show}
                   drafted={originalOf(drafted, open)}
                   waits={(selection) =>
                     waitsForRejected(selection, all, people.data)

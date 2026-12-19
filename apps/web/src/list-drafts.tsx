@@ -29,8 +29,9 @@ import {
   type DraftLike,
   keptIn,
   partsMark,
-  tintsBeside,
+  draftTint,
 } from "./draft-marks.ts";
+import { draftTintClass } from "./draft-tints.ts";
 
 // What can be done with drafts on the Lists page; each names the draft it acts on.
 export interface ListDraftActions {
@@ -66,20 +67,15 @@ export function draftName(what: DraftOn): string {
     : what.list.name;
 }
 
-// The classes of a row with a draft: tinted as its dot is, while drafts are shown beside live and the
-// draft isn't private, and struck through once a draft removes it. Shown alone, drafts or live rows
-// are left untinted, so the view stays clean while its dots still show the changes.
+// The classes of a row or card with a draft: tinted, and struck through once a draft removes it.
 export function draftRowClass(
-  draft:
-    | (Partial<Pick<DraftLike, "state" | "unpublished">> & { action: string })
-    | undefined,
-  besideLive = true,
+  draft: DraftLike | undefined,
+  show: Show,
+  parts: readonly (DraftLike | undefined)[] = [],
 ): string {
   if (draft === undefined) return "";
-  const tinted = besideLive && tintsBeside(draft);
   return [
-    tinted ? recordTableClasses.draftRow : "",
-    tinted && draft.state === "rejected" ? recordTableClasses.rejectedRow : "",
+    draftTintClass(draftTint(draft, show, parts)),
     draft.action === "deleted" ? recordTableClasses.removedRow : "",
   ].join(" ");
 }

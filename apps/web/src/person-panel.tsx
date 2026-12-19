@@ -72,13 +72,12 @@ import {
 import { shownSchema } from "./live-records.ts";
 import { colourOf } from "./record-table.ts";
 import {
-  besideLive,
   DraftedPartItem,
   FilledIn,
   leftWarning,
   MarkedItem,
 } from "./status-mark.tsx";
-import { type DraftLike, notYetLive } from "./draft-marks.ts";
+import { type DraftLike, notYetLive, besideLive } from "./draft-marks.ts";
 import type { CellValue, View } from "./table-view.ts";
 import { formatDay, plannedWords } from "./day-formats.ts";
 import { TimelinePreview } from "./person-timeline.tsx";

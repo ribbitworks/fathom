@@ -112,7 +112,7 @@ export function SharedChoiceRow({
     <div
       className={[
         ...shape,
-        draftRowClass(shared.draft),
+        draftRowClass(shared.draft, "both"),
         recordTableClasses.sharedRow,
       ].join(" ")}
       aria-hidden="true"

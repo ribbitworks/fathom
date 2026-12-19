@@ -10,6 +10,7 @@ import {
   type List,
   meaningsOf,
   weighs,
+  type Show,
 } from "@fathom/shared";
 import { Button, Group, Text } from "@mantine/core";
 import { Fragment, useState } from "react";
@@ -21,6 +22,7 @@ import { entryNameId, rowId } from "./choice-ids.ts";
 import { ChoiceMenu, useChoiceMenus } from "./choice-menu.tsx";
 import { ChoiceCells, ChoiceRow, choiceShape } from "./choice-row.tsx";
 import { meaningKeptBy, removedChoice as removed } from "./choice-rules.ts";
+import { besideLive } from "./draft-marks.ts";
 import { type DraftSelection, noDrafts } from "./drafts.ts";
 import { useDetailsFocus } from "./details-focus.ts";
 import { builtInNote } from "./list-facts.tsx";
@@ -55,7 +57,7 @@ export function ListPanel({
   list,
   canEdit: mayEdit,
   decides,
-  showLive = true,
+  show = "both",
   drafted,
   waits,
   narrow,
@@ -72,8 +74,8 @@ export function ListPanel({
   decides: (selection: DraftSelection) => boolean;
   // Why the role, which changes or decides lists, may not change this one or decide its drafts.
   unchangeable?: string | undefined;
-  // Whether a choice a draft changes or moves shows its live row too.
-  showLive?: boolean;
+  // The Draft view, beside live showing the live row of a choice a draft changes or moves too.
+  show?: Show;
   // The list with every draft, whatever the view, which the marks are worked out from, so the Draft
   // view decides how they show.
   drafted: List;
@@ -89,6 +91,7 @@ export function ListPanel({
   // is not drafted to be removed.
   onMoveClass?: (() => void) | undefined;
 }) {
+  const showLive = besideLive(show);
   // A list a draft removes cannot be changed until the draft is discarded.
   const listRemoved = list.draft?.action === "deleted";
   const canEdit = mayEdit && !listRemoved;
@@ -179,7 +182,7 @@ export function ListPanel({
         amongRetired={amongRetired}
         moved={moved.has(choice.id)}
         orderDraft={original.orderDraft}
-        showLive={showLive}
+        show={show}
         onKeyDown={(event) => {
           editing.onRowKey(event, choice);
         }}

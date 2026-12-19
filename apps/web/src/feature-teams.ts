@@ -32,8 +32,8 @@ import {
   type FillerWords,
 } from "./org-chart.ts";
 import { today } from "./today.ts";
-import { takenBackIn } from "./draft-marks.ts";
-import { besideLive, type DraftedPart } from "./status-mark.tsx";
+import { takenBackIn, besideLive } from "./draft-marks.ts";
+import { type DraftedPart } from "./status-mark.tsx";
 
 // The teams on a day, today unless another is given, with drafts for those who see them.
 export const featureTeamsQueryOn = dayQuery(

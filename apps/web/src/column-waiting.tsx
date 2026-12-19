@@ -5,13 +5,16 @@
 
 import type { Field } from "@fathom/shared";
 import { Stack, Text } from "@mantine/core";
-import { rejectedChangeWords, waitingWords } from "./draft-marks.ts";
+import {
+  rejectedChangeWords,
+  waitingWords,
+  besideLive,
+} from "./draft-marks.ts";
 import { overShared, sharedUnder } from "./grid-drafts.ts";
 import {
   DraftedItem,
   LiveLine,
   MarkRow,
-  besideLive,
   useDraftView,
 } from "./status-mark.tsx";
 

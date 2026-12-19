@@ -89,10 +89,44 @@ export const setsBack = (
 const takingBackWords = (draft: DraftLike): string =>
   setsBack(draft) ? "Draft: set back" : "Discards the draft";
 
+// Whether a view shows drafts beside live, with tints, semibold changed values and Live rows.
+export const besideLive = (show: Show): boolean => show === "both";
+
 // Whether a draft tints its row, column or card, where the view tints drafts: a private change has
 // its violet ring alone, since a tint would mark the whole row as waiting for approval.
 export const tintsBeside = (draft: Pick<DraftLike, "unpublished">): boolean =>
   draft.unpublished !== true;
+
+export type DraftTint = "waiting" | "rejected";
+
+// A record's tint, beside live only, as partsMark marks its drafts: a private change still waiting
+// counts for nothing, since nobody else sees it, while one a rejection gave back to the user leaves
+// the record untinted, as their own.
+export function partsTint(
+  drafts: readonly (DraftLike | undefined)[],
+  show: Show,
+): DraftTint | undefined {
+  if (!besideLive(show)) return undefined;
+  const mark = partsMark(
+    drafts.filter(
+      (draft) =>
+        draft !== undefined &&
+        (tintsBeside(draft) || draft.state === "rejected"),
+    ),
+  );
+  if (mark === undefined || !tintsBeside(mark)) return undefined;
+  return mark.state === "rejected" ? "rejected" : "waiting";
+}
+
+// A row's tint, with the drafts marking its parts or values: none while its own draft is private.
+export const draftTint = (
+  draft: DraftLike | undefined,
+  show: Show,
+  parts: readonly (DraftLike | undefined)[] = [],
+): DraftTint | undefined =>
+  draft === undefined || !tintsBeside(draft)
+    ? undefined
+    : partsTint([draft, ...parts], show);
 
 const rejectedWord = "Rejected";
 

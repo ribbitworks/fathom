@@ -25,7 +25,8 @@
   padding: 8px 12px;
   border: 1px solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
-  background: var(--mantine-color-body);
+  /* A card with a draft takes a row's tint, as a table's rows set it. */
+  background: var(--row-tint, var(--mantine-color-body));
   box-shadow: var(--mantine-shadow-xs);
 }
 
@@ -75,12 +76,6 @@
   border-style: dashed;
   border-color: var(--mantine-color-gray-5);
   box-shadow: none;
-}
-
-/* A card with a draft is tinted as a row with one is on tables, while drafts are shown beside live;
-   a private change tints nothing. */
-.chart[data-tinted] .card[data-draft] {
-  background: var(--fathom-draft-tint);
 }
 
 /* The copy of a person drafted to another manager, under the one they report to now: light green,

@@ -17,7 +17,7 @@ import { type DraftSelection, decidable, sameValue } from "./drafts.ts";
 import type { Phrase } from "./phrase.tsx";
 import { asPublishedDraft } from "./published-drafts.ts";
 import type { AnyColumn, GridDraft, GridRecord } from "./record-table.ts";
-import { besideLive, marksIn } from "./status-mark.tsx";
+import { marksIn } from "./status-mark.tsx";
 import { type CellKind, cellKinds } from "./cell-kinds.tsx";
 import {
   type DraftLike,
@@ -25,6 +25,7 @@ import {
   partsMark,
   takesBackAdding,
   wasWords,
+  besideLive,
 } from "./draft-marks.ts";
 import type { CellValue, TableColumn, View } from "./table-view.ts";
 
