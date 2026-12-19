@@ -36,6 +36,7 @@ import {
   newButton,
   rowMenu,
   chooseFrom,
+  answers,
 } from "./test-projects-page.tsx";
 import { refusal } from "./test-refusal.ts";
 
@@ -336,6 +337,32 @@ describe("the side panel", () => {
     });
     await userEvent.click(screen.getByRole("tab", { name: "Projects" }));
     await screen.findByRole("grid", { name: "Projects" });
+  });
+
+  it("goes from beside Features to the project's milestones on Projects", async () => {
+    const { history } = await openPage(
+      `/features?open=${projectId}`,
+      plan(),
+      answers,
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Show milestones" }),
+    );
+    await waitFor(() => {
+      expect(history.location.pathname).toBe("/projects");
+    });
+    expect(history.location.search).toContain("tab=milestones");
+    expect(history.location.search).toContain(projectId);
+  });
+
+  it("offers no Show milestones beside Features to a role that can't open Projects", async () => {
+    await openPage(`/features?open=${projectId}`, plan(), answers, [
+      "features:view",
+    ]);
+    await screen.findByRole("heading", { name: /Fictional Project/ });
+    expect(
+      screen.queryByRole("button", { name: "Show milestones" }),
+    ).toBeNull();
   });
 
   it("closes from its button", async () => {

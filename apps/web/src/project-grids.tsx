@@ -344,7 +344,7 @@ export function projectTable(
     onFeatures,
     showOn,
   }: NamerMenu<Project> & {
-    onMilestones?: (project: Project) => void;
+    onMilestones?: ((project: Project) => void) | undefined;
     // Where the project's activities show, for a role that sees them.
     showOn?: ((project: Project) => ShowOn | undefined) | undefined;
   } = {},

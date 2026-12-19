@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/projects.md"]
-last_updated: "2026-12-16"
+last_updated: "2026-12-19"
 ---
 
 # Fathom: Projects Page
@@ -42,7 +42,7 @@ Projects holds the plan's projects, proposals, customers and milestones, each on
 
 ## Record Details
 
-- **Milestones:** each has a panel of its own: Name, Project, Due and Customer delivery, then Discussion, under Details, then Columns, the added ones. A project's panel lists its milestones, each a link to its panel, with Add milestone and Show milestones under them.
+- **Milestones:** each has a panel of its own: Name, Project, Due and Customer delivery, then Discussion, under Details, then Columns, the added ones. A project's panel lists its milestones, each a link to its panel, with Add milestone and Show milestones under them. Show milestones opens Projects' Milestones tab with the project's alone, from beside Features too, for a role that opens Projects; for any other it isn't offered.
   - **The dialog:** Add milestone and a milestone's Edit… open one dialog: Name, Due and Customer delivery, then, under Columns, those added to Milestones, drawn as the dialog's own fields. Where they don't fit the window, they scroll and the buttons stay in view. Leaving it with anything changed asks first.
   - **Notes:** a Note column isn't in the dialog, since a note opens in a side panel. While a required one is empty, the dialog's main button is turned off, saying notes are added on the Milestones tab.
 - **A new milestone's project:** the Milestones table's empty row's Project picker offers New project, which fills the row with the project once added, as [Adding from a picker](../../standards/ui-conventions/entering-and-saving.md#choices) sets out. A saved milestone's project can't change.

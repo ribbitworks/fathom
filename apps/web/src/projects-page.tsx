@@ -365,11 +365,13 @@ export function ProjectsPage({
         onOpen?.(record.id);
       });
     };
-    const showMilestonesOf = (project: Project) => {
-      leave(() => {
-        onMilestonesOf?.(project);
+    const showMilestonesOf =
+      onMilestonesOf &&
+      ((project: Project) => {
+        leave(() => {
+          onMilestonesOf(project);
+        });
       });
-    };
     const showFeaturesOf =
       (type: FeatureNamer["type"]) => (record: { id: string }) => {
         leave(() => {

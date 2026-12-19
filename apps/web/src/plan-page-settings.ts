@@ -104,7 +104,7 @@ export interface ProjectsPageProps {
   open?: string | undefined;
   onOpen?: (id: string | undefined) => void;
   // Shows the Milestones tab with only a project's milestones.
-  onMilestonesOf?: (project: Project) => void;
+  onMilestonesOf?: ((project: Project) => void) | undefined;
   // Shows Features with only those a project or proposal names.
   onFeaturesOf?: (namer: FeatureNamer) => void;
   // Shows Features with every feature a customer gets or asks for.

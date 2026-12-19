@@ -101,7 +101,7 @@ export const makingProjects = (
   choices: Choices,
   handlers: {
     onOpen: Opens<Project>;
-    onMilestones: Opens<Project>;
+    onMilestones: Opens<Project> | undefined;
     onFeatures: Opens<Project>;
     // For a role that sees activities, as the choices hold them.
     showAll: ActivitiesOf["showAll"] | undefined;
