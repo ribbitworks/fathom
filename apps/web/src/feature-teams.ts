@@ -225,6 +225,12 @@ export interface TeamLead {
   from: string | undefined;
 }
 
+export interface LeadChange {
+  draft: FeatureTeamDraft;
+  liveLeadId: string | null;
+  from: string | undefined;
+}
+
 export interface TeamAsShown {
   // As the Draft view shows it, keeping its draft.
   team: FeatureTeam;
@@ -234,6 +240,9 @@ export interface TeamAsShown {
   part: DraftedPart | undefined;
   renamed: boolean;
   lead: TeamLead | undefined;
+  // The draft changing the lead, the live lead it replaces, and from when it takes effect, where
+  // that isn't the day shown.
+  leadChange: LeadChange | undefined;
   // Beside live, the live lead a draft takes off the team's lead.
   replaced: TeamLead | undefined;
 }
@@ -276,6 +285,7 @@ export function teamAsShown(
     part,
     renamed: draft?.action === "changed" && draft.changed.includes("name"),
     lead: leadOf(shown.leadId),
+    leadChange: changesLead ? { draft, liveLeadId: liveLead, from } : undefined,
     replaced:
       besideLive(show) && changesLead && liveLead !== shown.leadId
         ? leadOf(liveLead)

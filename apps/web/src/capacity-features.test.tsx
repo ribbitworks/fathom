@@ -162,11 +162,14 @@ describe("Capacity's Features", () => {
       leadId = "p-casey",
       liveLead = "p-blair",
       draft = {},
+      afterOpening,
       ...named
     }: Partial<Pick<FeatureTeam, "names" | "hires">> & {
       leadId?: string | null;
       liveLead?: string | null;
       draft?: Partial<FeatureTeamDraft>;
+      // What happens once the heading is drawn, before it is read.
+      afterOpening?: () => Promise<void>;
     } = {},
   ) => {
     openAllocations(`?mode=features&grouping=feature-team&show=${show}`, {
@@ -198,13 +201,17 @@ describe("Capacity's Features", () => {
       },
     });
     const grid = await screen.findByRole("grid", { name: "Features by month" });
-    const heading = await waitFor(() => {
-      const found = within(grid)
-        .getAllByRole("rowheader")
-        .find(({ textContent }) => textContent.includes("Mobile"));
-      if (found === undefined) throw new Error("No heading yet");
-      return found;
-    });
+    const headingNow = () =>
+      waitFor(() => {
+        const found = within(grid)
+          .getAllByRole("rowheader")
+          .find(({ textContent }) => textContent.includes("Mobile"));
+        if (found === undefined) throw new Error("No heading yet");
+        return found;
+      });
+    await headingNow();
+    await afterOpening?.();
+    const heading = await headingNow();
     const tips = [...heading.querySelectorAll("[data-tip]")].map((one) =>
       one.getAttribute("data-tip"),
     );
@@ -234,6 +241,38 @@ describe("Capacity's Features", () => {
     expect(live.text).toContain("Lead Blair Fictional");
     expect(live.text).not.toContain("Casey");
     expect(live.tips).toEqual([waiting, waiting]);
+  });
+
+  // Capacity opened five minutes before Apr 1 in Vancouver, then drafts applied after midnight,
+  // well before the session would end.
+  const openedBeforeMidnight = () => {
+    vi.setSystemTime(new Date("2027-04-01T06:55:00Z"));
+    return async () => {
+      await userEvent.click(
+        screen.getByRole("button", { name: "Draft: Drafts & Live" }),
+      );
+      const applied = await screen.findByRole("menuitem", {
+        name: "Drafts applied",
+      });
+      vi.setSystemTime(new Date("2027-04-01T07:05:00Z"));
+      await userEvent.click(applied);
+      await screen.findByRole("button", { name: "Draft: Drafts applied" });
+    };
+  };
+
+  it("keeps a drafted lead's day against the day the page opened on, after the clock passes midnight", async () => {
+    const afterOpening = openedBeforeMidnight();
+    expect((await headingIn("both", { afterOpening })).tips).toContain(
+      "Draft: changed from “Blair Fictional”, from Apr 1, 2027",
+    );
+  });
+
+  it("dates a change of lead given no day from today, once the clock passes the day the page opened on", async () => {
+    const afterOpening = openedBeforeMidnight();
+    expect(
+      (await headingIn("both", { afterOpening, draft: { leadDay: undefined } }))
+        .tips,
+    ).toContain("Draft: changed from “Blair Fictional”, from Apr 1, 2027");
   });
 
   it("takes a rejected draft of a feature team back once drafts are applied", async () => {

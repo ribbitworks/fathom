@@ -7,7 +7,6 @@
 import {
   type Allocations,
   byKey,
-  type FeatureTeam,
   monthOf,
   type OrgChart,
   type OrgChartPerson,
@@ -33,8 +32,8 @@ import type { CellChange } from "./cell-kinds.tsx";
 import { changedValue, wasWords, besideLive } from "./draft-marks.ts";
 import {
   featureTeamsQuery,
-  takesEffect,
-  teamIn,
+  type TeamAsShown,
+  teamAsShown,
   teamPersonOf,
 } from "./feature-teams.ts";
 import {
@@ -69,7 +68,6 @@ import {
   teamMonthRecords,
   teamMonthsQuery,
 } from "./team-months.tsx";
-import { today } from "./today.ts";
 import { byProject, byRelease } from "./work-groupings.ts";
 import {
   editableLines,
@@ -137,36 +135,33 @@ function GapLine({
   );
 }
 
-// A team's lead as the Draft view shows it, marked where a draft changes it.
+// A team's lead as the Draft view shows it on the page's day, marked where a draft changes it.
 function TeamLead({
-  team,
+  asShown,
   people,
 }: {
-  team: FeatureTeam;
+  asShown: TeamAsShown;
   people: readonly OrgChartPerson[];
 }) {
-  const { leadId, draft } = team;
-  const personOf = teamPersonOf(team, people);
   const show = useDraftView();
-  const changed = changedValue(draft, "leadId");
+  const { team, leadChange } = asShown;
+  const personOf = teamPersonOf(team, people);
+  const changed = changedValue(leadChange?.draft, "leadId");
   const marked = marksIn(changed, show);
-  const lead = leadId === null ? undefined : personOf(leadId);
+  const leadId = asShown.lead?.id;
+  const lead = leadId === undefined ? undefined : personOf(leadId);
   const emptied = marked && lead === undefined;
   if (lead === undefined && !emptied) return null;
-  const was = draft?.live.leadId;
+  const was = leadChange?.liveLeadId ?? null;
   return (
     <>
       <span className={recordTableClasses.recordGroupFact}>
         Lead{" "}
         <DraftedItem
           draft={changed}
-          was={wasWords(typeof was === "string" ? personOf(was).name : "")}
+          was={wasWords(was === null ? "" : personOf(was).name)}
           emptied={emptied}
-          from={
-            draft === undefined || changed === undefined
-              ? undefined
-              : takesEffect(draft, today())
-          }
+          from={leadChange?.from}
         >
           {lead === undefined ? (
             <EmptySide />
@@ -192,17 +187,17 @@ function TeamLead({
 
 // After a team's name: its lead, and how many people are on its work in the current month.
 function TeamFacts({
-  team,
+  asShown,
   chart,
   people,
 }: {
-  team: FeatureTeam;
+  asShown: TeamAsShown;
   chart: OrgChart;
   people: number;
 }) {
   return (
     <Text component="span" fz="sm" c="dimmed">
-      <TeamLead team={team} people={chart.people} />
+      <TeamLead asShown={asShown} people={chart.people} />
       <span className={recordTableClasses.recordGroupFact}>
         {count(people)} {people === 1 ? "person" : "people"}
       </span>
@@ -329,29 +324,35 @@ export function CapacityFeatures({
   const streams = streamsRead.data?.streams;
   const currentMonth = monthOf(now);
   const { show } = view;
-  const read = useMemo(
-    () =>
+  const read = useMemo(() => {
+    if (
       teamMonths === undefined ||
       allocations === undefined ||
       chart === undefined ||
       teams === undefined
-        ? undefined
-        : {
-            teamMonths,
-            allocations: namedIn(allocations, show),
-            names: holderNames(teamMonths, chart),
-            chart,
-            teams: teams.teams.flatMap((team) => teamIn(team, show) ?? []),
-          },
-    [teamMonths, allocations, chart, teams, show],
-  );
+    )
+      return undefined;
+    const teamsShown = teams.teams.flatMap(
+      (team) => teamAsShown(team, show, now) ?? [],
+    );
+    return {
+      teamMonths,
+      allocations: namedIn(allocations, show),
+      names: holderNames(teamMonths, chart),
+      chart,
+      teamsShown,
+      teams: teamsShown.map(({ team }) => team),
+    };
+  }, [teamMonths, allocations, chart, teams, show, now]);
   const records = useMemo(
     () => (read === undefined ? [] : workMonthRecords({ ...read, show })),
     [read, show],
   );
   const table = useMemo(() => {
     if (read === undefined) return undefined;
-    const teamsById = new Map(read.teams.map((team) => [team.id, team]));
+    const teamsById = new Map(
+      read.teamsShown.map((asShown) => [asShown.team.id, asShown]),
+    );
     const byTeam = byKey(records, ({ group }) => group?.id ?? "");
     return workMonthsTable({
       teamMonths: read.teamMonths,
@@ -364,7 +365,7 @@ export function CapacityFeatures({
       teamFacts: (team) => (
         <TeamFacts
           // Every heading's team is among them.
-          team={teamsById.get(team.id) as FeatureTeam}
+          asShown={teamsById.get(team.id) as TeamAsShown}
           chart={read.chart}
           people={
             // A heading is drawn only over a team's rows.

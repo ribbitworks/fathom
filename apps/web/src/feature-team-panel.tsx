@@ -568,7 +568,7 @@ function TeamDetails({
   const editing = editingOf(context);
   const lead = shown.leadId === null ? undefined : personOf(shown.leadId);
   const nameDraft = markedHere("name");
-  const leadDraft = markedHere("leadId");
+  const leadDraft = asShown?.leadChange?.draft;
   return (
     <SidePanelFrame
       id={featureTeamPanelId}
@@ -631,7 +631,7 @@ function TeamDetails({
                   : {
                       live: columns.leadId.live(leadDraft),
                       draft: leadDraft,
-                      from: asShown?.lead?.from,
+                      from: asShown?.leadChange?.from,
                     }
               }
               editing={editing(columns.leadId)}
