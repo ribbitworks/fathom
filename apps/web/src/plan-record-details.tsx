@@ -152,7 +152,7 @@ export function ProjectMilestones({
   approves: readonly DecidedKind[];
   nodes: readonly RecordNode[];
   menu: MilestoneMenu;
-  showMilestones: (project: Project) => void;
+  showMilestones: ((project: Project) => void) | undefined;
   showMilestone: (milestone: Milestone) => void;
 }) {
   const pending = isPending(project);
@@ -268,7 +268,7 @@ export function ProjectMilestones({
                     },
                   ]
                 : []),
-              ...(pending
+              ...(pending || showMilestones === undefined
                 ? []
                 : [
                     {

@@ -147,7 +147,8 @@ export function recordPanel({
   nodes: readonly RecordNode[];
   onClose: () => void;
   menu: MilestoneMenu;
-  showMilestones: (project: Project) => void;
+  // Where the project's milestones show, if anywhere the role opens.
+  showMilestones: ((project: Project) => void) | undefined;
   // Shows Features with only those a proposal names.
   showFeatures?: ((proposal: Proposal) => void) | undefined;
   // Set for a role that sees activities.

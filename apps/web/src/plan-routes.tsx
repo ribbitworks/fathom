@@ -396,6 +396,9 @@ export const featuresRoute = createRoute({
         onReleaseStream={(streamId) => {
           void navigate(streamAddress(streamId));
         }}
+        onMilestonesOf={showsMilestonesOf(access, (to) => {
+          void navigate(to);
+        })}
         approves={approvableKinds(permissions)}
         {...viewProps(
           search,
@@ -460,6 +463,24 @@ const showsActivitiesOf = (
     go(activitiesAddress(owner, id));
   },
 });
+
+// A project's milestones, alone on Projects' Milestones tab.
+const milestonesAddress = (id: string) =>
+  ({
+    to: "/projects",
+    search: { tab: "milestones", filters: { projectId: { any: [id] } } },
+  }) as const;
+
+// Showing a project's milestones, for a role that opens Projects.
+const showsMilestonesOf = (
+  access: Parameters<typeof opensWith>[1],
+  go: (to: ReturnType<typeof milestonesAddress>) => void,
+) =>
+  opensWith(pageNeeds.projects, access)
+    ? ({ id }: { id: string }) => {
+        go(milestonesAddress(id));
+      }
+    : undefined;
 
 export const activitiesRoute = createRoute({
   getParentRoute: () => signedInRoute,
@@ -566,14 +587,9 @@ export const projectsRoute = createRoute({
             search: { ...search, tab, open, ...notes, mode: next },
           });
         })}
-        onMilestonesOf={(project) => {
-          void navigate({
-            search: {
-              tab: "milestones",
-              filters: { projectId: { any: [project.id] } },
-            },
-          });
-        }}
+        onMilestonesOf={showsMilestonesOf(access, (to) => {
+          void navigate(to);
+        })}
         seesFeatures={opensWith(pageNeeds.features, access)}
         onCustomerFeatures={({ id }) => {
           void navigate({
