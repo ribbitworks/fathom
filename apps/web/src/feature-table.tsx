@@ -50,6 +50,7 @@ import {
   type RowGrouping,
   type RowProblem,
 } from "./record-table.ts";
+import { derivedColumn } from "./grid-drafts.ts";
 import type { CellValue } from "./table-view.ts";
 import { type RowGroup, rankOfNone } from "./row-groups.ts";
 import {
@@ -96,38 +97,41 @@ function startColumn({
   cycles,
   streams,
 }: Pick<TableChoices, "cycles" | "streams">): Column<Feature, PlanChange> {
-  return {
-    ...field<Feature>("startCycle", planColumnNames.startCycle, "choice", {
-      choices: [...cycles],
-    }),
-    value: startOf,
-    spots: (feature) => cycleSpots(startOf(feature), streams),
-    live: (draft) => startOf(draft.live),
-    change: (value) => {
-      const { targetStreamId, targetCycle } = targetOf(
-        (value as string[]).at(0),
-      );
-      return { startStreamId: targetStreamId, startCycle: targetCycle };
+  return derivedColumn<Feature, Column<Feature, PlanChange>>(
+    {
+      ...field<Feature>("startCycle", planColumnNames.startCycle, "choice", {
+        choices: [...cycles],
+      }),
+      value: startOf,
+      spots: (feature) => cycleSpots(startOf(feature), streams),
+      live: (draft) => startOf(draft.live),
+      change: (value) => {
+        const { targetStreamId, targetCycle } = targetOf(
+          (value as string[]).at(0),
+        );
+        return { startStreamId: targetStreamId, startCycle: targetCycle };
+      },
+      filledIn: targetChoiceOf,
+      standInFrom: { label: planColumnNames.targetCycle },
+      pickableOn: (choice, feature, _kind, values) => {
+        // A saved feature's target, or a new one's chosen so far.
+        const target =
+          feature === undefined
+            ? targetOf((values?.targetCycle as string[] | undefined)?.at(0))
+            : feature;
+        if (target.targetStreamId == null || target.targetCycle == null) {
+          return true;
+        }
+        const offered = targetOf(choice.id);
+        return (
+          offered.targetStreamId === target.targetStreamId &&
+          offered.targetCycle !== null &&
+          offered.targetCycle <= target.targetCycle
+        );
+      },
     },
-    filledIn: targetChoiceOf,
-    standInFrom: { label: planColumnNames.targetCycle },
-    pickableOn: (choice, feature, _kind, values) => {
-      // A saved feature's target, or a new one's chosen so far.
-      const target =
-        feature === undefined
-          ? targetOf((values?.targetCycle as string[] | undefined)?.at(0))
-          : feature;
-      if (target.targetStreamId == null || target.targetCycle == null) {
-        return true;
-      }
-      const offered = targetOf(choice.id);
-      return (
-        offered.targetStreamId === target.targetStreamId &&
-        offered.targetCycle !== null &&
-        offered.targetCycle <= target.targetCycle
-      );
-    },
-  };
+    ["startStreamId"],
+  );
 }
 
 // The span a feature's team size is worked out over, from its start cycle's first month, or its
@@ -164,6 +168,9 @@ export function featureRecordProblem(
   return message === undefined ? undefined : { message, column };
 }
 
+// A target cycle is stored as its stream and the cycle's first day.
+const targetReads = ["targetStreamId", "targetCycle"];
+
 // The release a feature's target cycle is in, or that cycle's stream when it is in none, worked out
 // rather than entered, and empty in Later.
 function releaseColumn({
@@ -186,32 +193,35 @@ function releaseColumn({
         const group = of.get(cycle);
         return group === undefined ? [] : [group.key];
       });
-  return {
-    ...field<Feature>(
-      featureReleaseColumnKey,
-      shownColumnNames.release,
-      "choice",
-      {
-        readOnly: true,
-        emptyLabel: "Later",
-        choices: [...groups.values()]
-          .sort((a, b) => a.rank - b.rank)
-          .map(({ key, name }) => choice(key, name, false)),
-      },
-    ),
-    choiceColour: (key) => groups.get(key)?.colour ?? null,
-    value: releaseIn(releaseOfCycle),
-    spots: (feature) =>
-      targetChoiceOf(feature).flatMap((cycle) =>
-        releaseSpots(releaseOfCycle.get(cycle)),
+  return derivedColumn<Feature, Column<Feature, PlanChange>>(
+    {
+      ...field<Feature>(
+        featureReleaseColumnKey,
+        shownColumnNames.release,
+        "choice",
+        {
+          readOnly: true,
+          emptyLabel: "Later",
+          choices: [...groups.values()]
+            .sort((a, b) => a.rank - b.rank)
+            .map(({ key, name }) => choice(key, name, false)),
+        },
       ),
-    live: (draft) => releaseIn(liveReleaseOfCycle)(draft.live),
-    changedElsewhere: (feature) =>
-      targetChoiceOf(feature)
-        .map((cycle) => releaseChanges?.get(cycle))
-        .find((change) => change !== undefined),
-    change: () => ({}),
-  };
+      choiceColour: (key) => groups.get(key)?.colour ?? null,
+      value: releaseIn(releaseOfCycle),
+      spots: (feature) =>
+        targetChoiceOf(feature).flatMap((cycle) =>
+          releaseSpots(releaseOfCycle.get(cycle)),
+        ),
+      live: (draft) => releaseIn(liveReleaseOfCycle)(draft.live),
+      changedElsewhere: (feature) =>
+        targetChoiceOf(feature)
+          .map((cycle) => releaseChanges?.get(cycle))
+          .find((change) => change !== undefined),
+      change: () => ({}),
+    },
+    targetReads,
+  );
 }
 
 // A feature's built-in columns in the headed groups its details show them in, in order: the order
@@ -278,16 +288,25 @@ export function featureColumns(
       choices.drafted.proposals,
       editsCommitments,
     ),
-    {
-      ...field<Feature>("targetCycle", planColumnNames.targetCycle, "choice", {
-        choices: choices.cycles,
-        emptyLabel: "Later",
-      }),
-      value: targetChoiceOf,
-      spots: (feature) => cycleSpots(targetChoiceOf(feature), choices.streams),
-      live: (draft) => targetChoiceOf(draft.live),
-      change: (value) => targetOf((value as string[]).at(0)),
-    },
+    derivedColumn<Feature, Column<Feature, PlanChange>>(
+      {
+        ...field<Feature>(
+          "targetCycle",
+          planColumnNames.targetCycle,
+          "choice",
+          {
+            choices: choices.cycles,
+            emptyLabel: "Later",
+          },
+        ),
+        value: targetChoiceOf,
+        spots: (feature) =>
+          cycleSpots(targetChoiceOf(feature), choices.streams),
+        live: (draft) => targetChoiceOf(draft.live),
+        change: (value) => targetOf((value as string[]).at(0)),
+      },
+      ["targetStreamId"],
+    ),
     startColumn(choices),
     releaseColumn(choices),
     ...(choices.teamSize === undefined
@@ -296,7 +315,7 @@ export function featureColumns(
           teamSizeColumn<Feature>(
             choices.teamSize,
             featureSpan(choices.streams),
-            ["estimateHours", "startCycle", "targetCycle"],
+            ["estimateHours", "startStreamId", "startCycle", ...targetReads],
           ),
         ]),
   ];

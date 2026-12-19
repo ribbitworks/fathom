@@ -28,6 +28,7 @@ import {
   besideLive,
 } from "./draft-marks.ts";
 import type { CellValue, TableColumn, View } from "./table-view.ts";
+import { keptFor } from "./today.ts";
 
 // A record added but not saved yet is shown at once under an identifier of the table's own, until
 // the server gives its own; until then it cannot be changed. The table goes on naming its row by it,
@@ -48,19 +49,33 @@ export const heldBack = (record: GridRecord) =>
   takesBackAdding(record.draft) ||
   isPending(record);
 
+// A column as a draft marks it: its key, the fields its values follow from, and whether it is the
+// copy no draft of the record marks, as markedFor gives it.
+export interface MarkedColumn {
+  key: string;
+  changesWith?: readonly string[] | undefined;
+  unmarked?: boolean | undefined;
+}
+
+// The fields a column's value is read from: its own, and those its values follow from.
+export const readsOf = (column: MarkedColumn): readonly string[] => [
+  column.key,
+  ...(column.changesWith ?? []),
+];
+
+// The fields whose change by the record's own draft marks a column: none for its unmarked copy.
+const keysOf = (column: MarkedColumn): readonly string[] =>
+  column.unmarked === true ? [] : readsOf(column);
+
 // Whether a draft changing a record names a column, or the column its values follow from.
-export const changedIn = (
-  draft: GridDraft,
-  column: { key: string; changesWith?: readonly string[] | undefined },
-) =>
-  draft.changed.includes(column.key) ||
-  (column.changesWith?.some((key) => draft.changed.includes(key)) ?? false);
+export const changedIn = (draft: GridDraft, column: MarkedColumn) =>
+  keysOf(column).some((key) => draft.changed.includes(key));
 
 // A column's copy no draft marks, kept so each column has one.
 const unmarkedCopies = new WeakMap<object, object>();
 
-// The column as it marks a record's cell, given the record as its draft has it: changing with no
-// other column where the draft leaves the value shown as it is live.
+// The column as it marks a record's cell, given the record as its draft has it: marked by none of the
+// fields it reads where the draft leaves the value shown as it is live.
 export function markedFor<
   Rec,
   Col extends {
@@ -73,17 +88,53 @@ export function markedFor<
   }
   const known = unmarkedCopies.get(column);
   if (known !== undefined) return known as Col;
-  const unmarked = { ...column, changesWith: [] };
+  const unmarked = { ...column, unmarked: true };
   unmarkedCopies.set(column, unmarked);
   return unmarked;
+}
+
+// Whether a record's own draft leaves a value as it is live: only a change, and not a private discard
+// of a published draft, which holds others' values.
+export const leavesLive = <Draft extends GridDraft>(
+  draft: Draft | undefined,
+  drafted: () => unknown,
+  live: (draft: Draft) => unknown,
+): boolean =>
+  draft?.action === "changed" &&
+  draft.takesBack !== true &&
+  sameValue(drafted(), live(draft));
+
+// A column whose value a record's draft may leave as it is live though it changes a field the value
+// is read from: the draft marks it only where the value as drafted differs from the value as live.
+// Naming the fields it reads keeps a draft changing only them out of the row's slot.
+export function derivedColumn<
+  Rec extends GridRecord,
+  Col extends Pick<TableColumn<Rec>, "value"> & {
+    live: (draft: NonNullable<Rec["draft"]>, record?: Rec) => CellValue;
+  },
+>(column: Col, reads: readonly string[] = []): Col & DerivedMarks<Rec> {
+  return {
+    ...column,
+    changesWith: reads,
+    keepsLive: keptFor((record: Rec) =>
+      leavesLive(
+        record.draft,
+        () => column.value(record),
+        (draft) => column.live(draft, record),
+      ),
+    ),
+  };
+}
+
+interface DerivedMarks<Rec> {
+  changesWith: readonly string[];
+  keepsLive: (record: Rec) => boolean;
 }
 
 // Whether a record's draft marks a column's value, as the column's cell marks it.
 export const marksColumn = <Rec>(
   draft: GridDraft,
-  column: {
-    key: string;
-    changesWith?: readonly string[] | undefined;
+  column: MarkedColumn & {
     keepsLive?: ((record: Rec) => boolean) | undefined;
   },
   record: Rec | undefined,
@@ -111,7 +162,7 @@ export const markingDraft = <Draft extends GridDraft>(
 // names. A removal shows the record as it is.
 export function draftChanges(
   draft: GridDraft | undefined,
-  column: { key: string; changesWith?: readonly string[] | undefined },
+  column: MarkedColumn,
 ): boolean {
   if (draft === undefined || draft.action === "deleted") return false;
   return draft.action === "created" || changedIn(draft, column);
@@ -127,38 +178,26 @@ export const listsRecords = (
 // Whether a draft marks a cell as changed as a whole.
 export const changesCell = (
   draft: GridDraft | undefined,
-  column: {
-    key: string;
-    changesWith?: readonly string[] | undefined;
-    parts?: unknown;
-  },
+  column: MarkedColumn & { parts?: unknown },
 ): boolean => draftChanges(draft, column) && !listsRecords(draft, column);
 
 // The draft a value in a column is marked with, when the record's draft changes it.
-export const cellDraft = (
-  draft: GridDraft | undefined,
-  column: { key: string; changesWith?: readonly string[] | undefined },
-) => changedValue(draft, column.key, ...(column.changesWith ?? []));
+export const cellDraft = (draft: GridDraft | undefined, column: MarkedColumn) =>
+  changedValue(draft, ...keysOf(column));
 
 // The draft a cell is marked with as a whole: none where its content marks its own parts.
 export const wholeCellDraft = (
   draft: GridDraft | undefined,
-  column: {
-    key: string;
-    changesWith?: readonly string[] | undefined;
-    marksParts?: boolean | undefined;
-  },
+  column: MarkedColumn & { marksParts?: boolean | undefined },
 ) => (column.marksParts === true ? undefined : cellDraft(draft, column));
 
 // Who changed a value a draft changes, as the draft names them.
 export function changedBy(
   draft: GridDraft | undefined,
-  column: { key: string; changesWith?: readonly string[] | undefined },
+  column: MarkedColumn,
 ): string | undefined {
   const by = new Map(Object.entries(draft?.changedBy ?? {}));
-  const key = [column.key, ...(column.changesWith ?? [])].find((each) =>
-    by.has(each),
-  );
+  const key = keysOf(column).find((each) => by.has(each));
   if (key === undefined) return undefined;
   return by.get(key) ?? "Fathom";
 }
@@ -280,9 +319,9 @@ export function waitingDrafts<Rec extends GridRecord>(
 // value: by the column's key, or the column its values follow from.
 export function cellDraftOf<Draft>(
   cellDrafts: ReadonlyMap<string, Draft> | undefined,
-  column: { key: string; changesWith?: readonly string[] | undefined },
+  column: MarkedColumn,
 ): Draft | undefined {
-  return [column.key, ...(column.changesWith ?? [])]
+  return readsOf(column)
     .map((key) => cellDrafts?.get(key))
     .find((draft) => draft !== undefined);
 }
@@ -293,7 +332,7 @@ export function markingDraftOf<Draft>(
     draft?: Draft | undefined;
     cellDrafts?: ReadonlyMap<string, Draft> | undefined;
   },
-  column: { key: string; changesWith?: readonly string[] | undefined },
+  column: MarkedColumn,
 ): Draft | undefined {
   return cellDraftOf(record.cellDrafts, column) ?? record.draft;
 }
@@ -356,9 +395,7 @@ export function oneMarkOf(found: readonly Renaming[]): Renaming | undefined {
 // else, in a column of choices, the renaming of a choice it holds, as one mark.
 export function renamedValue(
   renamings: ReadonlyMap<string, Renaming>,
-  column: {
-    key: string;
-    changesWith?: readonly string[] | undefined;
+  column: MarkedColumn & {
     marksParts?: boolean | undefined;
     choices: readonly Choice[];
   },

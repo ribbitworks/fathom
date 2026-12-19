@@ -9,6 +9,7 @@ import { recordMark, notYetLive, discardRemoves } from "./draft-marks.ts";
 import { type DraftSelection, decidable, noDrafts } from "./drafts.ts";
 import {
   cellDraftOf,
+  changedIn,
   choiceRenamings,
   draftColumn,
   fromShared,
@@ -635,13 +636,14 @@ describe("a column as it marks a record's cell", () => {
     expect(marking).toEqual([column, column]);
   });
 
-  it("follows none for a record whose draft keeps its value, as one copy", () => {
+  it("is marked by none of its fields for a record whose draft keeps its value, as one copy", () => {
     // When it marks two records whose drafts keep its value
     const first = markedFor(column, { name: "kept" });
     const again = markedFor(column, { name: "kept" });
 
-    // Then each is the same copy, following no column
-    expect(first.changesWith).toEqual([]);
+    // Then each is the same copy, marked by neither its own field nor those it follows
+    const draft = { changed: ["f1", "start"] } as unknown as GridDraft;
+    expect(changedIn(draft, first)).toBe(false);
     expect(again).toBe(first);
   });
 });

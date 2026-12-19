@@ -113,17 +113,23 @@ export function ProjectDates({
           // eslint-disable-next-line security/detect-object-injection
           project.liveDates?.[key]
         : undefined;
+    const elsewhere = column.changedElsewhere?.(project);
     return (
       <Row
         key={key}
         column={column}
         value={column.value(project)}
-        changed={
-          // eslint-disable-next-line security/detect-object-injection
-          live === undefined || live === project.dates[key]
-            ? undefined
-            : { live: dayOrEmpty(live) }
-        }
+        // eslint-disable-next-line security/detect-object-injection
+        {...(live === undefined || live === project.dates[key]
+          ? elsewhere === undefined
+            ? {}
+            : { elsewhere }
+          : {
+              changed: {
+                live: dayOrEmpty(live),
+                ...(elsewhere === undefined ? {} : { draft: elsewhere.draft }),
+              },
+            })}
       />
     );
   });

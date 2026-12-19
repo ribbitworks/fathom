@@ -54,3 +54,23 @@ export const shownDay = (
   asked: string | undefined,
   sees: DaysSeen,
 ): string | undefined => dayShown(asked, today(), sees);
+
+// Each record's worked-out value, kept while it, today and the working days are the same, since a
+// table asks for every cell's value, words and mark each time it draws.
+export function keptFor<Source extends object, Value>(
+  work: (source: Source) => Value,
+): (source: Source) => Value {
+  const kept = new WeakMap<
+    Source,
+    { day: string; days: readonly Weekday[]; value: Value }
+  >();
+  return (source) => {
+    const day = today();
+    const days = theWorkingDays();
+    const found = kept.get(source);
+    if (found?.day === day && found.days === days) return found.value;
+    const value = work(source);
+    kept.set(source, { day, days, value });
+    return value;
+  };
+}

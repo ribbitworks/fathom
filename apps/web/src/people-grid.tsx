@@ -33,7 +33,7 @@ import { canFill } from "./hire-fill.ts";
 import { noDrafts } from "./drafts.ts";
 import { choice, offered } from "./lists.ts";
 import { fieldColumn, inOrder } from "./grid-columns.tsx";
-import { isPending } from "./grid-drafts.ts";
+import { derivedColumn, isPending } from "./grid-drafts.ts";
 import { shownSchema } from "./live-records.ts";
 import { RecordGrid } from "./record-grid.tsx";
 import type {
@@ -303,12 +303,15 @@ export function columnsFor(
       coming(reportsTo),
       ...(showReportingSince
         ? [
-            // Fathom takes today, or a new person's start date, when no date is given.
-            onPeopleOnly({
-              ...builtIn("managerFrom", "date"),
-              change: (value: CellValue) =>
-                value === "" ? {} : { managerFrom: value as string },
-            }),
+            // Fathom takes today, or a new person's start date, when no date is given. A draft
+            // choosing another manager names the day even where it stays the same.
+            onPeopleOnly(
+              derivedColumn<Person, Column>({
+                ...builtIn("managerFrom", "date"),
+                change: (value: CellValue) =>
+                  value === "" ? {} : { managerFrom: value as string },
+              }),
+            ),
           ]
         : []),
       team,

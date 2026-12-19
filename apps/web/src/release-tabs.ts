@@ -13,7 +13,8 @@ import {
   withoutRemovals,
   releaseColumnNames,
 } from "@fathom/shared";
-import { noDrafts, sameValue } from "./drafts.ts";
+import { noDrafts } from "./drafts.ts";
+import { derivedColumn } from "./grid-drafts.ts";
 import type { ReactNode } from "react";
 import { type AddedColumns, addedColumnsOf } from "./added-columns.ts";
 import { byChoice, holdsChoices } from "./choice-grouping.ts";
@@ -171,17 +172,16 @@ export const featuresColumn = <
 ): Column<Rec, never> => {
   const named = (values: Values, live: boolean) =>
     planned.in(cyclesOf(values), live).map(({ id }) => id);
-  return {
-    ...recordsColumn<Rec, never>(featuresColumnKey, label, planned.all, {
-      namedBy: (row) => named(row, row.live),
-      readOnly: true,
-    }),
-    live: (draft) => named(draft.live, true),
-    keepsLive: (row) =>
-      row.draft !== undefined &&
-      sameValue(named(row, row.live), named(row.draft.live, true)),
-    ...(changesWith === undefined ? {} : { changesWith: [changesWith] }),
-  };
+  return derivedColumn<Rec, Column<Rec, never>>(
+    {
+      ...recordsColumn<Rec, never>(featuresColumnKey, label, planned.all, {
+        namedBy: (row) => named(row, row.live),
+        readOnly: true,
+      }),
+      live: (draft) => named(draft.live, true),
+    },
+    changesWith === undefined ? [] : [changesWith],
+  );
 };
 
 // What a row's change answers: its stream as saved, or only the change set that recorded it.

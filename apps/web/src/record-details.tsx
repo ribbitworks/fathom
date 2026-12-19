@@ -13,7 +13,7 @@ import { usePanelMenu } from "./panel-menu.tsx";
 import { RecordKey } from "./record-key.tsx";
 import classes from "./record-details.module.css";
 import { isEmpty } from "./grid-columns.tsx";
-import { cellDraftOf, marksColumn } from "./grid-drafts.ts";
+import { cellDraftOf, markedFor, marksColumn } from "./grid-drafts.ts";
 import { type Column, colourOf, type GridRecord } from "./record-table.ts";
 import { SidePanelFrame, sidePanelScroll } from "./side-panel.tsx";
 import { DraftedItem } from "./status-mark.tsx";
@@ -218,7 +218,7 @@ export function ColumnRows<Rec extends GridRecord, Change>({
         return (
           <Row
             key={column.key}
-            column={column}
+            column={markedFor(column, shown)}
             value={value}
             colour={colourOf(column, shown)}
             showOn={column.showOn?.(shown)}

@@ -283,11 +283,13 @@ describe("a feature's Team size", () => {
     ).toBe("");
   });
 
-  it("is never changed, and changes with the effort and both cycles", () => {
+  it("is never changed, and changes with the effort and both cycles, each with its stream", () => {
     expect(team.readOnly).toBe(true);
     expect(team.changesWith).toEqual([
       "estimateHours",
+      "startStreamId",
       "startCycle",
+      "targetStreamId",
       "targetCycle",
     ]);
   });
