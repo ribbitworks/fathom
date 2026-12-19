@@ -394,9 +394,18 @@ export const monthsBefore = ({
   return draft.shared.action === "deleted" ? {} : draft.shared.fields.months;
 };
 
-const changesMonth = (allocation: Allocation, month: string): boolean =>
-  madePercentage(allocation, month) !==
-  percentageIn(monthsBefore(allocation), month);
+// Whether a draft changes a month: from the months it is told against, or, for a private change over
+// a published draft, from that draft, though it puts the month back as it is live.
+function changesMonth(allocation: Allocation, month: string): boolean {
+  const made = madePercentage(allocation, month);
+  if (made !== percentageIn(monthsBefore(allocation), month)) return true;
+  const published = asEveryoneSees(allocation);
+  return (
+    published !== allocation &&
+    isDrafted(published) &&
+    draftedPercentage(published, month) !== made
+  );
+}
 
 // The draft a month's line is marked with: the published draft a private change stands over, in a
 // month the change leaves as that draft has it, else the allocation's own.
