@@ -39,25 +39,6 @@ export const releaseImages = {
   platform: "linux/amd64",
 };
 
-// Whether a release's images are published, each found in the registry without pulling it.
-export function releaseImagesPublished(
-  version,
-  registry = releaseImages.registry,
-) {
-  return ["fathom-app", "fathom-postgres", "fathom-proxy"].every((image) => {
-    try {
-      execFileSync(
-        "docker",
-        ["manifest", "inspect", `${registry}/${image}:${version}`],
-        { stdio: "ignore" },
-      );
-      return true;
-    } catch {
-      return false;
-    }
-  });
-}
-
 // Built here, so named without a registry, never as a published release's.
 export const builtImages = {
   composeFile: join(repositoryRoot, "deploy/compose.yaml"),

@@ -482,7 +482,7 @@ flowchart TD
     SignIn -- Yes --> Passed["Passes"]
 ```
 
-- **The previous release:** the newest full release among the tags in the commit's history whose images are published, leaving out candidates. A release tagged before its images are out is passed over until they are, so merge queue runs don't fail in between. With releases tagged but none of their images found, the test fails, naming the registry.
+- **The previous release:** the newest full release among the tags in the commit's history whose images are published, leaving out candidates. A release tagged before its images are out is passed over until they are, so merge queue runs don't fail in between. Only the registry's answer that an image is unknown passes a release over: any other failure to look one up, such as no network, fails the test, naming it, as does finding no release's images. The daily image scan instead fails while the newest release's images can't be pulled, since it checks what people run.
   - **Its images:** from `FATHOM_REGISTRY`, `ghcr.io/ribbitworks` unless set, for linux/amd64, as a server runs them. On another processor, such as an Apple computer's, they run more slowly, emulated, and the change's images, built for that processor, take over the database from them, which no server does.
   - **Its seed:** from a `git archive` of its tag, with its own packages installed, so its data fits its own schema. The database's port is open on this computer alone while the test runs, for the seed to reach it.
 - **The database read:** as the database's superuser, who sees every table: the schema from `pg_dump`, without its comments, and each table's number of rows and a digest of them, in byte order.
