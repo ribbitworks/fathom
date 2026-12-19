@@ -41,6 +41,12 @@ afterAll(async () => {
 });
 
 describe("development server", () => {
+  it("keeps its prepared packages apart from those 'pnpm dev' prepared", () => {
+    expect(server.config.cacheDir).toBe(
+      join(webFolder, "node_modules", ".vite-tests"),
+    );
+  });
+
   it("serves the front end's own files", async () => {
     expect((await fetch(`${url}src/app.tsx`)).status).toBe(200);
   });
