@@ -146,10 +146,13 @@
 }
 
 .resizer:hover::after,
-.resizer:focus-visible::after,
-.stackResizer:hover::after,
-.stackResizer:focus-visible::after {
+.stackResizer:hover::after {
   background: var(--mantine-primary-color-filled);
+}
+
+.resizer:focus-visible::after,
+.stackResizer:focus-visible::after {
+  background: var(--fathom-focus);
 }
 
 .resizer:focus-visible,

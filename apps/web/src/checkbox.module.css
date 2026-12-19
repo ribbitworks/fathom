@@ -8,3 +8,8 @@
 .root:has(input[readonly]) .label {
   cursor: default;
 }
+
+/* An unticked box's edge, which Mantine draws too faint to see in dark mode. */
+.input:where(:not(:checked, [data-error])) {
+  border-color: var(--fathom-control-edge);
+}

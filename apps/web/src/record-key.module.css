@@ -21,7 +21,7 @@
 
 .key:hover,
 .key:focus-visible {
-  border-color: var(--mantine-color-default-border);
+  border-color: var(--fathom-control-edge);
   color: var(--mantine-color-text);
 }
 

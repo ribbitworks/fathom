@@ -7,3 +7,16 @@
 .readFirst:focus {
   outline: none;
 }
+
+/* The outline Mantine's controls and the app's plain buttons draw round keyboard focus. */
+.focusRing:focus-visible {
+  outline: 2px solid var(--fathom-focus);
+  outline-offset: calc(0.125rem * var(--mantine-scale));
+}
+
+/* A segmented control draws its own ring, round the label of the choice with focus. */
+.segmentedRoot
+  .segmentedInput[data-focus-ring]:focus:focus-visible
+  + .segmentedLabel {
+  --segmented-control-outline: 2px solid var(--fathom-focus);
+}
