@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The fields of the account dialogs: name, email address and roles, with the server's refusal of a
-// name shown under it.
+// The fields of the account dialogs: name, email address and roles.
 
 import {
   accountLengths,
@@ -15,7 +14,6 @@ import type { Ref } from "react";
 import { Controller, type useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { defaultAmong, inListedOrder, nameProblem } from "./accounts.ts";
-import { refusalOf } from "./api.ts";
 import { CountedField } from "./counted-field.tsx";
 import { EmailField } from "./email-field.tsx";
 
@@ -99,8 +97,9 @@ export function RolesChoice({
           <Checkbox.Group
             label="Roles"
             value={field.value}
-            onChange={(roleIds) => {
-              field.onChange(inListedOrder(roles, roleIds));
+            onChange={(ticked) => {
+              const roleIds = inListedOrder(roles, ticked);
+              field.onChange(roleIds);
               form.setValue(
                 "roleId",
                 defaultAmong(roleIds, form.getValues("roleId")),
@@ -153,20 +152,3 @@ export function RolesChoice({
     </Stack>
   );
 }
-
-// Puts the server's refusal of a name under the Name field, with focus in it, rather than at the
-// dialog's foot.
-export const refuseNameIn =
-  (form: ReturnType<typeof useForm<AccountForm>>) => (error: Error) => {
-    const refusal = refusalOf(error);
-    if (refusal?.field !== "name") return;
-    form.setError(
-      "name",
-      { type: "server", message: refusal.reason },
-      { shouldFocus: true },
-    );
-  };
-
-// A failure for the dialog's foot: any but a name's refusal, which shows under the field.
-export const footFailure = (error: Error | null): Error | null =>
-  error !== null && refusalOf(error)?.field === "name" ? null : error;

@@ -48,6 +48,14 @@ describe("timeZoneRequestSchema", () => {
     });
   });
 
+  it("keeps a name the list leaves out that dates can be worked out in, as given", () => {
+    expect(
+      timeZoneRequestSchema.parse({ timeZone: "Asia/Ulan_Bator" }),
+    ).toEqual({
+      timeZone: "Asia/Ulan_Bator",
+    });
+  });
+
   it.each(["Middle/Earth", "+05:00", "-0700", "GMT+5"])(
     "refuses %s, which is not a time zone Fathom offers",
     (timeZone) => {

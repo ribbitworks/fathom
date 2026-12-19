@@ -19,7 +19,9 @@ import {
   accountsQuery,
   refusedChanges,
   createAccount,
+  footFailure,
   inListedOrder,
+  refuseNameIn,
   resetPassword,
   setActive,
   updateAccount,
@@ -27,9 +29,7 @@ import {
 import {
   type AccountForm,
   accountFormSchema,
-  footFailure,
   NameAndEmail,
-  refuseNameIn,
   RolesChoice,
 } from "./account-fields.tsx";
 import { DialogActions, useDialogState, AppDialog } from "./dialog-actions.tsx";
@@ -170,7 +170,7 @@ function CreateAccount({
       onSubmit={(event) =>
         void form.handleSubmit((values) => {
           creating.mutate(values, {
-            onError: refuseNameIn(form),
+            onError: refuseNameIn(form.setError),
             onSuccess: ({ account, password }) => {
               onOpen({
                 kind: "generated",
@@ -258,7 +258,7 @@ function EditAccount({
       onSubmit={(event) =>
         void form.handleSubmit((values) => {
           saving.mutate(values, {
-            onError: refuseNameIn(form),
+            onError: refuseNameIn(form.setError),
             onSuccess: (saved) => {
               onDone(`Saved the account for ${saved.name}.`);
             },

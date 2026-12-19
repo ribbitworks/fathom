@@ -92,6 +92,26 @@ describe("changing one's own name", () => {
     expect(await within(dialog).findByText("Name is too long")).toBeDefined();
   });
 
+  it("shows a name another account has under Name, with focus in it", async () => {
+    serverAnswers({
+      "GET /api/session": signedIn,
+      "PUT /api/account/name": () =>
+        refusal(409, "Another account has that name", { field: "name" }),
+    });
+    renderApp("/");
+    const dialog = await openDialog();
+    const name = within(dialog).getByLabelText("Name");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      expect(name.getAttribute("aria-invalid")).toBe("true");
+    });
+    expect(
+      within(dialog).getByText("Another account has that name"),
+    ).toBeDefined();
+    expect(within(dialog).queryByRole("alert")).toBeNull();
+    expect(document.activeElement).toBe(name);
+  });
+
   it("explains a refusal plainly, keeping the dialog open", async () => {
     serverAnswers({
       "GET /api/session": signedIn,

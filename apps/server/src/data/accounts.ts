@@ -83,6 +83,9 @@ export interface NewAccount {
   roleIds?: readonly string[] | undefined;
   // Whether its user must change the password before doing anything else.
   mustChangePassword?: boolean;
+  // Whether it may take a name another account has, as the operators' Fathom Administrator may, so
+  // access can be restored whatever the other accounts are named.
+  nameShared?: boolean;
 }
 
 export type AccountDetails = Omit<
@@ -191,13 +194,14 @@ export async function createAccount(
     roleId,
     roleIds = [roleId],
     mustChangePassword = false,
+    nameShared = false,
   }: NewAccount,
   createdBy: string | null = null,
 ): Promise<string> {
   const context = await auth.$context;
   await checkPassword(auth, password);
   const normalizedEmail = await checkEmail(auth, email);
-  await refuseTakenName(database, name.trim());
+  if (!nameShared) await refuseTakenName(database, name.trim());
   const held = [...new Set(roleIds)];
   if (!held.includes(roleId)) throw new BadRequestError(defaultRoleOutside);
   await findRoles(database, held);
@@ -281,6 +285,7 @@ export async function createFirstAdministrator(
       name: administratorName,
       email,
       roleId: await findStartingRole(transaction, "administrator"),
+      nameShared: true,
     });
   });
 }

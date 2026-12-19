@@ -58,9 +58,8 @@ export function knowsTimeZone(timeZone: string): boolean {
 }
 
 // A named time zone, in the spelling the list gives it when it is listed, or as given otherwise:
-// browsers list current names, such as Asia/Kolkata, that Node lists by older ones, such as
-// Asia/Calcutta. Offsets, such as +05:00, are refused, since PostgreSQL reads them the other way
-// round.
+// some browsers list names the server's list leaves out, such as other older names. Offsets, such
+// as +05:00, are refused, since PostgreSQL reads them the other way round.
 export function namedTimeZone(text: string): string | undefined {
   const asked = text.trim();
   const listed = timeZoneChoices().find(
