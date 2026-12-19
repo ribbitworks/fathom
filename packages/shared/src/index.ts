@@ -248,6 +248,12 @@ export {
 } from "./days.ts";
 export { byName, capitalized } from "./text.ts";
 export {
+  changedMonthsInWords,
+  type ValueKind,
+  type ValueWording,
+  valueInWords,
+} from "./value-words.ts";
+export {
   cleanNote,
   colourClosing,
   colourOpened,

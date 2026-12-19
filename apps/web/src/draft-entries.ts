@@ -6,6 +6,7 @@
 import {
   calculationInWords,
   calculationSchema,
+  anyCycleField,
   type ChangeValue,
   type Choice,
   type ColumnTable,
@@ -25,6 +26,7 @@ import {
   type PlanningSettingsShown,
   type ProjectPlan,
   type RecordType,
+  type Cycle,
   type ReleaseStream,
   type ReleaseStreams,
 } from "@fathom/shared";
@@ -70,7 +72,7 @@ import {
   draftedAllocations,
 } from "./allocation-draft-words.ts";
 import { columnsWithReleases, recordNodes, shownColour } from "./releases.ts";
-import { formatDay } from "./day-formats.ts";
+import { formatDay, wordsOf } from "./day-formats.ts";
 import { addedColumnsOf, type LinkableRecords } from "./added-columns.ts";
 import { today } from "./today.ts";
 import { draftFieldsOf } from "./plan-table.tsx";
@@ -114,11 +116,29 @@ const draftValue = (
     ? notePlainText(value)
     : ((value ?? null) as ChangeValue);
 
+// A release's cycles by their names, live and as drafted, as its schedule lays them out.
+interface CycleNames {
+  live: (startsOn: string) => string | undefined;
+  drafted: (startsOn: string) => string | undefined;
+}
+
+// A value a draft gives a field, a release's cycle by its name where its schedule names it.
+const namedValue = (
+  kind: RecordType | undefined,
+  field: string,
+  value: unknown,
+  cycleName: ((startsOn: string) => string | undefined) | undefined,
+): ChangeValue =>
+  anyCycleField.has(field) && typeof value === "string"
+    ? (wordsOf("cycle", cycleName)(value) ?? value)
+    : draftValue(kind, field, value);
+
 // What a list's, choice's, or plan record's draft changes, field by field, from its live value.
 function configFields(
   draft: { action: string; changed: string[]; live: object } & Credited,
   now: Record<string, unknown>,
   kind?: RecordType,
+  cycles?: CycleNames,
 ): Phrase[] {
   if (draft.action !== "changed") return [];
   return draft.changed.map((field) =>
@@ -128,12 +148,13 @@ function configFields(
           field,
           // The fields are the record's own, as its draft names them.
           /* eslint-disable security/detect-object-injection */
-          oldValue: draftValue(
+          oldValue: namedValue(
             kind,
             field,
             (draft.live as Record<string, unknown>)[field],
+            cycles?.live,
           ),
-          newValue: draftValue(kind, field, now[field]),
+          newValue: namedValue(kind, field, now[field], cycles?.drafted),
           /* eslint-enable security/detect-object-injection */
         },
         kind,
@@ -345,6 +366,7 @@ function recordEntries(releases: ReleaseStreams): Entry[] {
     place: LinkedRecord,
     // The columns added to the record's table, whose values its draft may change.
     added: readonly Column<never, never>[] = [],
+    cycles?: CycleNames,
   ): Entry[] => {
     const { draft } = record;
     if (draft === undefined) return [];
@@ -363,6 +385,7 @@ function recordEntries(releases: ReleaseStreams): Entry[] {
             },
             now,
             type,
+            cycles,
           ),
           ...draftFieldsOf(added, now as never, draft as never).map(
             ({ key, field }) => credited(describeField(field), key, draft),
@@ -376,6 +399,14 @@ function recordEntries(releases: ReleaseStreams): Entry[] {
   const onSchedules = (stream: ReleaseStream): LinkedRecord => ({
     kind: "schedule",
     keyNumber: stream.keyNumber,
+  });
+  const namesIn =
+    (cycles: readonly Cycle[]) =>
+    (startsOn: string): string | undefined =>
+      cycles.find((cycle) => cycle.startsOn === startsOn)?.name;
+  const cycleNamesOf = (stream: ReleaseStream): CycleNames => ({
+    live: namesIn(stream.liveCycles ?? stream.cycles),
+    drafted: namesIn(stream.cycles),
   });
   return releases.streams.flatMap((stream) => [
     ...of(
@@ -403,6 +434,7 @@ function recordEntries(releases: ReleaseStreams): Entry[] {
         `${release.name} in ${stream.name}`,
         { kind: "release", keyNumber: release.keyNumber },
         addedToReleases,
+        cycleNamesOf(stream),
       ).map((one) => ({ ...one, colour: shownColour(release.colour) })),
     ),
   ]);

@@ -4,11 +4,13 @@
 // what each side of a clash is called, who changed them, which side is kept, and why Publish waits.
 
 import {
+  anyCycleField,
   type BlindField,
   capitalized,
   type ChangedField,
   type ChangeValue,
   draftKey,
+  named,
   type PrivateConflict,
   type Resolution,
   resolutionKey,
@@ -86,8 +88,8 @@ function changesOf(clash: PrivateConflict, side: Side): ChangedField[] {
 const valuesIn = (changes: readonly ChangedField[]): ChangedField[] =>
   changes.filter(({ field }, place) => place === 0 || !days.has(field));
 
-// The other fields of a choice read as a day.
-const dayValues = new Set(["startCycle", "targetCycle", "endDate"]);
+// The other fields of a choice read as a day, or as a cycle, which may be the day it starts.
+const dayValues = new Set([...anyCycleField, "endDate"]);
 
 // A value in words, a day kept on one line where the words wrap, or none for an empty one.
 function inWords(field: string, value: ChangeValue): string | undefined {
@@ -233,7 +235,7 @@ export function givenUpSentence(givenUp: readonly BlindField[]): string {
 }
 
 // Why Publish waits, or nothing once a side is kept of every clash: the one value still to choose,
-// such as "Choose which Site to keep first", or every clash still to choose.
+// such as "First choose which to keep for Site", or every clash still to choose.
 export function stillToChoose(
   clashes: readonly PrivateConflict[],
   kept: Kept,
@@ -243,8 +245,8 @@ export function stillToChoose(
   if (only === undefined) return undefined;
   const name = clashName(only);
   return open.length === 1 && name !== undefined
-    ? `Choose which ${name} to keep first`
-    : "Choose which to keep first";
+    ? `First choose which to keep for ${named(name)}`
+    : "First choose which to keep";
 }
 
 // The changes publishing takes along beside the clashes, which go through without asking.

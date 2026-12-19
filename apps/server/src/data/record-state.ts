@@ -79,11 +79,13 @@ export interface RecordKind {
     ) => string | undefined;
   };
   // A field's value as the history says it, for a field it cannot show as it is kept, such as an
-  // allocation's months, with the records its value names by the names idsInValue asks for.
+  // allocation's months, with the records its value names by the names idsInValue asks for, given
+  // the value on the change's other side.
   valueInWords?: (
     field: string,
     value: unknown,
     name: (id: string) => string | undefined,
+    other: unknown,
   ) => string[] | undefined;
   // The records a field's value names that valueInWords names, beyond the kind's links, by field:
   // their kind, and how the value holds them.

@@ -171,9 +171,12 @@ describe("publishing over a value someone else changed since", () => {
     expect(publish).toHaveProperty("disabled", true);
     expect(
       within(dialog)
-        .getByText("Choose which Site to keep first")
+        .getByText(wholeText("First choose which to keep for Site"))
         .getAttribute("id"),
     ).toBe(publish.getAttribute("aria-describedby"));
+    expect(
+      within(dialog).getByText("Site", { selector: "strong" }),
+    ).toBeDefined();
   });
 
   it("sends the value kept, and publishes", async () => {
@@ -242,7 +245,9 @@ describe("publishing over a value someone else changed since", () => {
       within(dialog).getByRole("button", { name: "Submit 2 changes" }),
     );
     expect(
-      await within(dialog).findByText("Choose which Site to keep first"),
+      await within(dialog).findByText(
+        wholeText("First choose which to keep for Site"),
+      ),
     ).toBeDefined();
     expect(
       within(
@@ -321,7 +326,7 @@ describe("publishing over a value someone else changed since", () => {
     expect(within(sides).getByText("Ana Brandt, live")).toBeDefined();
     expect(within(sides).getByText("Changed")).toBeDefined();
     expect(
-      within(dialog).getByText("Choose which to keep first"),
+      within(dialog).getByText("First choose which to keep"),
     ).toBeDefined();
   });
 

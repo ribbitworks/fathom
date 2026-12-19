@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-17"
+last_updated: "2026-12-19"
 ---
 
 # Pages and Panels
@@ -126,6 +126,9 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the pa
   - **In a table's cell:** In a table's cell, such as the Drafts table's What changes, it is lighter: the field in medium weight and each value on a fainter ground, so a column of changes doesn't outweigh the rows' names.
   - **Drawn by:** `PhraseText` and `PhraseList` in `apps/web/src/phrase.tsx`, with `PhraseList`'s `light` for the lighter form.
   - **Example:** The seeded draft of the Level column, Name from Level to Grade, in the Drafts table's What changes and in its details.
+  - **Values by what they are:** A day, a month or a cycle reads the same in every one of them: a day and a month as the reader's language puts them, such as Mar 1, 2027 or Mar 2027, and a cycle by the name its schedule gives it, such as 27.2, or as the day it starts where its schedule no longer names it. An allocation's months name only those whose percentage changes, each as the percentage in force from it, such as 75% from Dec 2026.
+    - **Drawn by:** `valueInWords` and `changedMonthsInWords` in `packages/shared/src/value-words.ts`, used by `wordsOf` in `apps/web/src/day-formats.ts` for `valueText` in `apps/web/src/changes.ts`, the date column kind's words in `apps/web/src/cell-kinds.tsx` and a release's cycles in the Drafts table in `apps/web/src/draft-entries.ts`, and on the server by the history's names, which name a cycle through `nameCycles` in `apps/server/src/data/history-cycles.ts`, by its schedule as the reader may see it when the change was made, and an allocation's months through `allocationKind` in `apps/server/src/data/allocation-kinds.ts`. `cycleFields` in `packages/shared/src/drafts.ts` gives each field holding a cycle and its schedule's field.
+    - **Example:** A release's draft moved onto later cycles, in the Drafts table's What changes and the change history, such as First cycle from 27.1 to 27.3.
   - **Names in sentences:** Every sentence naming a column, such as a tip, a turned-off control's reason, a refusal or a dialog's line, sets the name in semibold, in the sentence's own colour, as a change in words sets its field. A change's values keep their light ground.
     - **Marked where written:** A name is marked where its sentence is written, by the server for its refusals and by the screen for its own words, so every place that shows the sentence draws it the same.
     - **Drawn by:** `named` in `packages/shared/src/names-in-words.ts` marks a name, and `NamedWords` in `apps/web/src/named-words.tsx` draws the sentence, in a turned-off control's line through `useTurnedOff` in `apps/web/src/turned-off.tsx`, in a notification through `notifyFailure` in `apps/web/src/notices.tsx`, and in a dialog's refusal through `Problem` there, which `DialogActions` in `apps/web/src/dialog-actions.tsx` uses. `usesLine` in `packages/shared/src/calculations.ts` words a column that another uses, such as Chase by uses Raised.

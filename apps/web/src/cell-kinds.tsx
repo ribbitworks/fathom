@@ -333,9 +333,7 @@ const dayOrNone = (value: CellValue) => laidOutOrNone(typedDay, value);
 // A date that only its month is known for, such as a planned hire's Start to a reader not sent its
 // day, reads as that month.
 const dayOrMonthWords: CellKind["inWords"] = (_column, value) =>
-  isDay(asText(value)) || isMonth(asText(value))
-    ? formatDayOrMonth(asText(value))
-    : asText(value);
+  formatDayOrMonth(asText(value));
 
 // A day is shown in words in a draft's details too, as the built-in days are.
 const date: CellKind = {

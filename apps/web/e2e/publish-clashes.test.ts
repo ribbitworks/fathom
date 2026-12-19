@@ -100,7 +100,7 @@ test("asks which name to keep of a person someone else renamed since, and publis
     const publish = dialog.getByRole("button", { name: "Submit 1 change" });
     await expect(publish).toBeDisabled();
     await expect(publish).toHaveAccessibleDescription(
-      "Choose which Name to keep first",
+      "First choose which to keep for Name",
     );
     // Its reason, wider than it is, leaves Cancel beside it
     const cancel = dialog.getByRole("button", { name: "Cancel" });

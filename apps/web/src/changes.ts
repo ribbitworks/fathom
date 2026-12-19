@@ -6,6 +6,7 @@
 
 import {
   allOf,
+  anyCycleField,
   builtInFieldNames,
   type ChangedField,
   classNames,
@@ -16,8 +17,6 @@ import {
   changeHistorySchema,
   type ChangeKind,
   type ChangeValue,
-  isDay,
-  isMonth,
   linkedTableSchema,
   meaningName,
   meaningSchema,
@@ -44,7 +43,7 @@ import { getJson } from "./api.ts";
 import type { Phrase } from "./phrase.tsx";
 import { effortColumnUnits } from "./effort.ts";
 import { unitAmountWords } from "./table-view.ts";
-import { formatDay, formatMonth } from "./day-formats.ts";
+import { wordsOf } from "./day-formats.ts";
 import { count, decimal, percentage } from "./numbers.ts";
 import { nameAs } from "./names.ts";
 import { colourName } from "./releases.ts";
@@ -187,15 +186,9 @@ export function valueText(field: string, value: ChangeValue): string | null {
   return valueWords.get(field)?.(value) ?? value;
 }
 
-// A day or a month as people read it, for the fields that hold one; anything else they hold is shown
-// as recorded.
-const dayWords = (value: string) =>
-  isDay(value) ? formatDay(value) : undefined;
-const monthWords = (value: string) =>
-  isMonth(value) ? formatMonth(value) : undefined;
-
-// The fields that hold a day or a month. Others, such as a name or an ID, show as typed even when
-// they look like one, such as a release named 2027-02.
+// The fields that hold a day or a month, as valueInWords words each, and those holding a cycle; anything else they
+// hold is shown as recorded. Others, such as a name or an ID, show as typed even when they look like
+// one, such as a release named 2027-02.
 const dayFields = [
   "startDate",
   "endDate",
@@ -208,14 +201,9 @@ const dayFields = [
   "targetDate",
   "startsOn",
   "endsOn",
-  "firstCycle",
-  "lastCycle",
   "shipsOn",
   "cyclesUntil",
   "date",
-  // A feature's start and target cycles, each kept as the cycle's first day.
-  "startCycle",
-  "targetCycle",
 ];
 const monthFields = ["neededBy", "startMonth", "expected", "disbandedFrom"];
 
@@ -257,8 +245,10 @@ const valueWords = new Map<string, (value: string) => string | undefined>([
     },
   ],
   ["weight", (value) => decimal(Number(value))],
-  ...dayFields.map((field) => [field, dayWords] as const),
-  ...monthFields.map((field) => [field, monthWords] as const),
+  ...dayFields.map((field) => [field, wordsOf("day")] as const),
+  ...monthFields.map((field) => [field, wordsOf("month")] as const),
+  // The server names a cycle where its schedule's patterns do, and sends the day it starts otherwise.
+  ...[...anyCycleField].map((field) => [field, wordsOf("cycle")] as const),
   ["workingDays", weekdayWords(weekdayShortNames)],
   ["weekStartsOn", weekdayWords(weekdayNames)],
   [

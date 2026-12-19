@@ -3,11 +3,17 @@
 // Integration tests for the features routes against a PostgreSQL server: features' start and target
 // cycles, and what happens to them when their schedule's cycles change or the schedule is retired.
 
-import { cyclePatterns, releaseStreams } from "@fathom/db";
-import { type ReleaseStream } from "@fathom/shared";
-import { eq } from "drizzle-orm";
+import { changes, cyclePatterns, releaseStreams } from "@fathom/db";
+import {
+  type ChangeHistory,
+  defaultClasses,
+  type ReleaseStream,
+} from "@fathom/shared";
+import { and, eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { StoredChange } from "./data/changes.ts";
+import { shownChanges } from "./data/change-history.ts";
 import { errorOf, missingRecord, unique } from "./test-app.ts";
 import {
   test,
@@ -33,8 +39,12 @@ const cycle = {
   fourth: "2027-10-01",
 };
 
-// A live schedule of quarters from the start of 2027, ending on the day given, if any.
-async function liveStream(endsOn: string | null = null): Promise<string> {
+// A live schedule of quarters from the start of 2027, ending on the day given, if any, its cycles
+// named as given.
+async function liveStream(
+  endsOn: string | null = null,
+  naming = "{YY}.{N}",
+): Promise<string> {
   const id = randomUUID();
   await test.connection.insert(releaseStreams).values({
     id,
@@ -46,7 +56,7 @@ async function liveStream(endsOn: string | null = null): Promise<string> {
     startsOn: cycle.first,
     length: 3,
     unit: "months",
-    naming: "{YY}.{N}",
+    naming,
   });
   return id;
 }
@@ -55,10 +65,198 @@ const target = (streamId: string, day = cycle.third) => ({
   target: { streamId, cycle: day },
 });
 
+// A change of a feature's field, as the history holds one, in the change set given.
+const changeOf = (
+  recordId: string,
+  changeSetId: string,
+  field: string,
+  oldValue: string,
+  newValue: string,
+  id = 0,
+): StoredChange => ({
+  id,
+  changeSetId,
+  recordType: "feature",
+  recordId,
+  action: "changed",
+  field,
+  tier: "general",
+  oldValue,
+  newValue,
+  draft: true,
+  keepsDraft: false,
+  takesBackOwn: false,
+  takesBack: null,
+  peopleDays: null,
+});
+
+const plannerActor = () => ({
+  user: { id: planner.id, name: "Fictional", email: "" },
+  roleId: null,
+  dataClasses: defaultClasses,
+  permissions: ["features:view" as const, "plan:view" as const],
+});
+
+// The words the planner reads for the new side of a target cycle's change alone.
+async function targetInWords(change: StoredChange): Promise<unknown> {
+  const shown = await shownChanges(
+    test.connection,
+    plannerActor(),
+    [change],
+    new Map(),
+  );
+  return shown.get(change)?.newValue;
+}
+
 beforeAll(startFeatureTests);
 afterAll(closeFeatureTests);
 
 describe("target cycles", () => {
+  it("are shown in the change history by their names, each on its own side's schedule", async () => {
+    // Given a live target on one schedule, drafted onto another schedule's cycle
+    const [from, to] = [
+      await liveStream(),
+      await liveStream(null, "FA{YY}.{N}"),
+    ];
+    const feature = await liveFeature(target(from));
+    await put(feature.id, { name: feature.name, ...target(to, cycle.second) });
+
+    // When the change history is read
+    const response = await test.request(planner.cookie, "GET", "/api/changes");
+
+    // Then each side's cycle is named as its schedule names it
+    const fields = response
+      .json<ChangeHistory>()
+      .entries.flatMap(({ records }) => records)
+      .filter((record) => record.name === feature.name)
+      .flatMap((record) => record.fields);
+    expect(fields).toContainEqual({
+      field: "targetCycle",
+      oldValue: "27.3",
+      newValue: "FA27.2",
+    });
+  });
+
+  it("are named on each side of a choice by that side's own schedule", async () => {
+    // Given a choice between the user's later cycle on one schedule and another's on a second
+    const [from, to] = [
+      await liveStream(),
+      await liveStream(null, "FA{YY}.{N}"),
+    ];
+    const { id } = await liveFeature(target(from));
+    const side = (
+      changeSetId: string,
+      field: string,
+      oldValue: string,
+      newValue: string,
+    ) => changeOf(id, changeSetId, field, oldValue, newValue);
+    const mine = side("mine", "targetCycle", cycle.third, cycle.fourth);
+    const theirs = side("theirs", "targetCycle", cycle.third, cycle.second);
+
+    // When the choice is put in words
+    const shown = await shownChanges(
+      test.connection,
+      plannerActor(),
+      [
+        side("mine", "targetStreamId", from, from),
+        mine,
+        side("theirs", "targetStreamId", from, to),
+        theirs,
+      ],
+      new Map(),
+    );
+
+    // Then each side's cycle is named as its own schedule names it
+    expect([shown.get(mine)?.newValue, shown.get(theirs)?.newValue]).toEqual([
+      "27.4",
+      "FA27.2",
+    ]);
+  });
+
+  it("are named by no schedule the reader may not see", async () => {
+    // Given a live target, and another account's private draft moving it to another schedule
+    const [live, other] = [
+      await liveStream(),
+      await liveStream(null, "FA{YY}.{N}"),
+    ];
+    const { id, name } = await liveFeature(target(live));
+    const who = await test.signedIn("product-manager");
+    const kept = await test.request(
+      who.cookie,
+      "PUT",
+      `/api/features/${id}`,
+      { name, ...target(other, cycle.second) },
+      { publish: false },
+    );
+    expect(kept.statusCode, kept.body).toBe(200);
+
+    // When a change of the cycle alone is put in words for the planner
+    const words = await targetInWords(
+      changeOf(id, "alone", "targetCycle", cycle.third, cycle.fourth),
+    );
+
+    // Then the cycle is named by the live schedule
+    expect(words).toBe("27.4");
+  });
+
+  it("are named by the schedule as it was when the change was made", async () => {
+    // Given a live target whose schedule was later moved
+    const [first, later] = [
+      await liveStream(),
+      await liveStream(null, "FA{YY}.{N}"),
+    ];
+    const { id, name } = await liveFeature(target(first));
+    const [made] = await test.connection
+      .select({ id: changes.id, changeSetId: changes.changeSetId })
+      .from(changes)
+      .where(
+        and(eq(changes.recordId, id), eq(changes.field, "targetStreamId")),
+      );
+    await put(id, { name, ...target(later, cycle.second) });
+    await approved(id);
+
+    // When a change of the cycle alone, made with the first schedule, is put in words
+    const words = await targetInWords(
+      changeOf(
+        id,
+        String(made?.changeSetId),
+        "targetCycle",
+        cycle.third,
+        cycle.fourth,
+        Number(made?.id),
+      ),
+    );
+
+    // Then the cycle is named by the schedule of its time
+    expect(words).toBe("27.4");
+  });
+
+  it("are named by the day they start where no schedule is known", async () => {
+    // Given a target that was cleared, and a feature with no recorded change
+    const { id, name } = await liveFeature(target(await liveStream()));
+    await put(id, { name, target: null });
+    await approved(id);
+
+    // When a change of the cycle alone is put in words for each
+    const words = [
+      await targetInWords(
+        changeOf(id, "alone", "targetCycle", cycle.third, cycle.fourth),
+      ),
+      await targetInWords(
+        changeOf(
+          randomUUID(),
+          "alone",
+          "targetCycle",
+          cycle.third,
+          cycle.fourth,
+        ),
+      ),
+    ];
+
+    // Then each reads as the day it starts
+    expect(words).toEqual([cycle.fourth, cycle.fourth]);
+  });
+
   it("targets one of its stream's cycles", async () => {
     const streamId = await liveStream();
     expect(await draftFeature(target(streamId))).toMatchObject({

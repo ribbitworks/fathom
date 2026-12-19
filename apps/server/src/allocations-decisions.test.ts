@@ -323,7 +323,7 @@ describe("the change history", () => {
     return String(person?.name);
   }
 
-  it("names an allocation by who is on which feature, and gives its months in words", async () => {
+  it("names an allocation by who is on which feature, and gives the months it changes in words", async () => {
     const { personId, featureId } = await liveAllocation({ from: 0, to: 1 });
     await changed({ personId, featureId, percentage: 25, from: month(2) });
     const [feature] = await test.connection
@@ -339,8 +339,8 @@ describe("the change history", () => {
       records.find(({ action }) => action === "changed")?.fields,
     ).toContainEqual({
       field: "months",
-      oldValue: [`50% from ${month(0)}`, `0% from ${month(2)}`],
-      newValue: [`50% from ${month(0)}`, `25% from ${month(2)}`],
+      oldValue: [`0% from ${monthInWords(month(2))}`],
+      newValue: [`25% from ${monthInWords(month(2))}`],
     });
   });
 

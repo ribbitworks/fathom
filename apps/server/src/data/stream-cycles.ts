@@ -44,7 +44,7 @@ export const onCycles = [
 export type OnCyclesType = (typeof onCycles)[number]["type"];
 
 // A pattern as the cycles are worked out from it.
-const asPattern = (record: Recorded): CyclePatternLike => ({
+export const asPattern = (record: Recorded): CyclePatternLike => ({
   startsOn: String(record.startsOn),
   length: Number(record.length),
   unit: cycleUnitSchema.catch("months").parse(record.unit),

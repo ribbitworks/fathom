@@ -8,7 +8,9 @@ import {
   allocatedRefusal,
   type AllocationMonths,
   capitalized,
+  changedMonthsInWords,
   type ClassAccess,
+  monthInWords,
 } from "@fathom/shared";
 import type { Recorded } from "./draft-records.ts";
 import {
@@ -51,13 +53,6 @@ const allocationsTo = (state: State, work: ReturnType<typeof workOf>) =>
     return kind === work.kind && workId === work.id;
   });
 
-// An allocation's months, as the percentage that takes effect from each, such as "50% from 2027-01",
-// and "0% from 2027-07" where it stops.
-const monthsInWords = (months: AllocationMonths): string[] =>
-  Object.entries(months)
-    .sort(([first], [second]) => first.localeCompare(second))
-    .map(([month, percentage]) => `${String(percentage ?? 0)}% from ${month}`);
-
 // Named by its feature or activity, as the Drafts page and refusals name records, and, in the
 // change history, by who it puts on which, such as "Alex Kim on Offline Sync", seen there only by
 // roles that get Allocations.
@@ -79,9 +74,16 @@ export const allocationKind: RecordKind = {
         : `${assignee} on ${work}`;
     },
   },
-  // Only a change shows its fields, and a change to an allocation always holds its months.
-  valueInWords: (field, value) =>
-    field === "months" ? monthsInWords(value as AllocationMonths) : undefined,
+  // Only a change shows its fields, and a change to an allocation always holds its months on both
+  // sides.
+  valueInWords: (field, value, _name, other) =>
+    field === "months"
+      ? changedMonthsInWords(
+          value as AllocationMonths,
+          other as AllocationMonths | undefined,
+          { month: monthInWords },
+        )
+      : undefined,
   subject: (state, id, access) => {
     // A record named is always shown, live or as its draft makes it.
     const work = workOf(shownVersion(state, "allocation", id) as Recorded);

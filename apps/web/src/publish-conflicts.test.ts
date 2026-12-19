@@ -5,6 +5,7 @@
 
 import {
   type ChangedField,
+  named,
   type PrivateConflict,
   resolutionKey,
 } from "@fathom/shared";
@@ -153,6 +154,11 @@ describe("a clash's words", () => {
     expect(sideValue(clash, "theirs")).toBe(
       "Fictional Core, Jul\u00a01,\u00a02027",
     );
+    const named = site({
+      ...clash,
+      beside: [{ mine: cycle("PL27.2"), theirs: cycle("FC27.3") }],
+    });
+    expect(sideValue(named, "theirs")).toBe("Fictional Core, FC27.3");
   });
 
   it("says what a side leaves empty where the other has a value", () => {
@@ -278,26 +284,32 @@ describe("the sides kept", () => {
 describe("why Publish waits", () => {
   it("names the one value left", () => {
     expect(stillToChoose([site()], new Map())).toBe(
-      "Choose which Site to keep first",
+      `First choose which to keep for ${named("Site")}`,
     );
     const office = site({
       mine: { field: "value", column: "Office", oldValue: null, newValue: "A" },
     });
     expect(stillToChoose([office], new Map())).toBe(
-      "Choose which Office to keep first",
+      `First choose which to keep for ${named("Office")}`,
+    );
+    const manager = site({
+      mine: { field: "managerId", oldValue: "A", newValue: "B" },
+    });
+    expect(stillToChoose([manager], new Map())).toBe(
+      `First choose which to keep for ${named("Reports to")}`,
     );
   });
 
   it("asks for every choice where more are left, or a whole record or a value not shown", () => {
     expect(stillToChoose([site(), site({ recordId: "lee" })], new Map())).toBe(
-      "Choose which to keep first",
+      "First choose which to keep",
     );
     expect(stillToChoose([removal("theirs")], new Map())).toBe(
-      "Choose which to keep first",
+      "First choose which to keep",
     );
     expect(
       stillToChoose([site({ mine: undefined, theirs: undefined })], new Map()),
-    ).toBe("Choose which to keep first");
+    ).toBe("First choose which to keep");
   });
 
   it("waits for nothing once every clash has a side kept", () => {

@@ -2,7 +2,12 @@
 
 // Days, moments and months as people read them, in their own language, each with its year.
 
-import { isMonth, parseDay } from "@fathom/shared";
+import {
+  parseDay,
+  type ValueKind,
+  type ValueWording,
+  valueInWords,
+} from "@fathom/shared";
 
 const day = new Intl.DateTimeFormat(undefined, {
   day: "numeric",
@@ -82,11 +87,6 @@ export function formatMonth(value: string): string {
   return formatted;
 }
 
-// A date as people read it, or, where only its month is known, such as a planned hire's Start to a
-// reader not sent its day, that month.
-export const formatDayOrMonth = (value: string): string =>
-  isMonth(value) ? formatMonth(value) : formatDay(value);
-
 interface Expected {
   expected: string;
   undated?: true | undefined;
@@ -107,3 +107,20 @@ export function formatMonthRange(first: string, last: string): string {
     ? formatMonth(first)
     : `${formatMonth(first)} to ${formatMonth(last)}`;
 }
+
+const browserWording: ValueWording = { day: formatDay, month: formatMonth };
+
+// A stored value of a kind in the reader's words, a cycle by the name given where one is, or none
+// for a value that isn't of its kind.
+export const wordsOf =
+  (kind: ValueKind, cycle?: ValueWording["cycle"]) =>
+  (value: string): string | undefined =>
+    valueInWords(kind, value, { ...browserWording, cycle });
+
+const dayWords = wordsOf("day");
+const monthWords = wordsOf("month");
+
+// A date as people read it, or, where only its month is known, such as a planned hire's Start to a
+// reader not sent its day, that month; anything else as it is.
+export const formatDayOrMonth = (value: string): string =>
+  dayWords(value) ?? monthWords(value) ?? value;
