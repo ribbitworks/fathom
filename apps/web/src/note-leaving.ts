@@ -3,12 +3,13 @@
 // Leaving a note open from one of the shared table's cells for another record's details: one being
 // changed is asked about first, and any other closes, so no note stands under another record's name.
 
-import { useMemo } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { askedAgain } from "./details-focus.ts";
 import { noteQuestion, useDiscardQuestion } from "./discard-question.tsx";
 import type { useGridState } from "./grid-selection.ts";
 import type { GridRecord, RecordTable } from "./record-table.ts";
 import { useSteady } from "./steady.ts";
+import { useUnsavedWork } from "./unsaved-work.tsx";
 
 export function useNoteLeaving<Rec extends GridRecord, Change, Request>(
   table: RecordTable<Rec, Change, Request>,
@@ -18,6 +19,18 @@ export function useNoteLeaving<Rec extends GridRecord, Change, Request>(
   >,
 ) {
   const question = useDiscardQuestion();
+  // Leaving the page or its tab asks about a note being changed too.
+  const noteChanged = useSyncExternalStore(
+    state.noteChanged.subscribe,
+    state.noteChanged.get,
+  );
+  useUnsavedWork({
+    question: noteChanged ? noteQuestion : undefined,
+    discard: () => {
+      state.setProblem(undefined);
+      state.closeEditing();
+    },
+  });
   // Goes on to show something of a record, leaving any other record's note.
   const leavingNote = useSteady((recordId: string, go: () => void) => {
     const { panelOpen, noteChanged, setProblem, closeEditing } = state;
