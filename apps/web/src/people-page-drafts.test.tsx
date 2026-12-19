@@ -576,6 +576,7 @@ describe("drafts", () => {
                     live: { name: "Search" },
                   }),
                 },
+                { id: "t2", name: "Payments", colour: null },
               ],
             },
             { ...blake, featureTeams: [] },
@@ -585,16 +586,18 @@ describe("drafts", () => {
         }),
     });
     expect(cell("p1", "featureTeams").textContent).toContain(
-      "Search and discovery, Draft: changed from “Search”",
+      "Search and discovery, Payments, Draft: changed from “Search, Payments”",
     );
     await openDetailsOf("Avery Fictional");
     await waitFor(() => {
-      expect(detailValue("Feature teams")).toContain(
-        "Search and discovery, Draft: changed from “Search”",
+      expect(detailValue("Feature teams")).toMatch(
+        /^Search and discovery.*Payments, Draft: changed from “Search, Payments”/,
       );
     });
     await chooseInDraftMenu("Live only");
-    expect(cell("p1", "featureTeams").textContent).toMatch(/^Search,/);
+    expect(cell("p1", "featureTeams").textContent).toMatch(
+      /^Search, Payments,/,
+    );
   });
 });
 

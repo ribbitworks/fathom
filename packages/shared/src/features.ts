@@ -148,11 +148,10 @@ export const valuedRecordShape = {
 };
 
 // The mark of a draft changing a value another record holds: whether it waits or was rejected, and
-// whether it is the reader's own change, not yet published, taking back the published draft or not.
+// whether it is the reader's own change, not yet published.
 export const staffedDraftSchema = z.object({
   state: draftStateSchema,
   unpublished: z.literal(true).optional(),
-  takesBack: z.literal(true).optional(),
 });
 
 export type StaffedDraft = z.infer<typeof staffedDraftSchema>;

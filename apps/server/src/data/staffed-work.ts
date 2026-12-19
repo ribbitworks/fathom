@@ -7,7 +7,7 @@ import type { StaffedDraft } from "@fathom/shared";
 import { workOf } from "./allocation-kinds.ts";
 import { monthsOf } from "./allocations.ts";
 import { stableJson } from "./changes.ts";
-import { type Recorded, takesBack } from "./draft-records.ts";
+import type { Recorded } from "./draft-records.ts";
 import {
   type RecordsState,
   shownIds,
@@ -43,7 +43,6 @@ export function staffedWork(state: RecordsState): {
     const mark: StaffedDraft = {
       state: draft.state,
       ...(draft.unpublished === true ? { unpublished: true } : {}),
-      ...(takesBack(draft) ? { takesBack: true } : {}),
     };
     for (const work of [now, was]) {
       if (work === undefined) continue;
