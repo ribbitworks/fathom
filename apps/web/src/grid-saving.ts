@@ -403,10 +403,11 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
 
   // Takes away a new row and what it holds, leaving an empty one at the end, and puts focus on the
   // row after it.
+  const freeKey = () => Math.max(nextKey, ...newRows.map(({ key }) => key + 1));
   const clearNewRow = (newRow: NewRow) => {
     const kept = newRows.filter(({ key }) => key !== newRow.key);
     const last = kept.at(-1);
-    const free = Math.max(nextKey, ...newRows.map(({ key }) => key + 1));
+    const free = freeKey();
     const next =
       last === undefined || !emptyNewRow(last)
         ? [...kept, { key: free, values: {} }]
@@ -419,6 +420,16 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
     // New rows end with an empty one, which a row that can be cleared is always before.
     const after = next.find(({ key }) => key > newRow.key) as NewRow;
     focusNew(after.key);
+  };
+
+  // Takes away every new row and what it holds, leaving one empty row, without moving focus.
+  const discardNewRows = () => {
+    const free = freeKey();
+    setNewRows([{ key: free, values: {} }]);
+    setNextKey(free + 1);
+    setProblem(undefined);
+    setMenuFor(undefined);
+    setEditing(undefined);
   };
 
   // Adds the records in the new rows, all together, once every one of them will do; otherwise shows
@@ -559,6 +570,7 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
     followingKind,
     clearable,
     clearNewRow,
+    discardNewRows,
     submitNewRows,
     onPaste,
   };

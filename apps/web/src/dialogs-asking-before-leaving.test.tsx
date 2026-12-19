@@ -7,9 +7,12 @@ import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   accountList,
+  generated,
   manager,
   openEditFor,
+  planner,
   roleList as accountRoleList,
+  showsGeneratedPassword,
 } from "./test-accounts-page.tsx";
 import {
   box,
@@ -137,6 +140,41 @@ describe("the account dialogs", () => {
     await userEvent.type(within(dialog).getByLabelText("Name"), " Two");
     await userEvent.click(closeButton(dialog));
     await answer("Discard changes to the account?", "Discard");
+    await closesAtOnce();
+  });
+
+  it("asks nothing about the new account once created and its password copied", async () => {
+    serverAnswers({
+      "GET /api/session": manager,
+      "GET /api/roles": accountRoleList,
+      "GET /api/accounts": accountList,
+      "POST /api/accounts": () =>
+        Response.json(
+          {
+            account: { ...planner, name: "Fictional Hire" },
+            password: generated,
+          },
+          { status: 201 },
+        ),
+    });
+    renderApp("/accounts");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "New account" }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "New account" });
+    await userEvent.type(
+      within(dialog).getByLabelText("Name"),
+      "Fictional Hire",
+    );
+    await userEvent.type(
+      within(dialog).getByLabelText("Email address"),
+      "hire@example.test",
+    );
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Create account" }),
+    );
+    await showsGeneratedPassword("Fictional Hire");
+    await userEvent.keyboard("{Escape}");
     await closesAtOnce();
   });
 });
