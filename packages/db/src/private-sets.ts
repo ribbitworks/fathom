@@ -3,8 +3,9 @@
 // Each user's set of private changes, made with their first one.
 
 import { randomUUID } from "node:crypto";
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import type { Database } from "./client.ts";
+import { lockNamed } from "./locks.ts";
 import { privateSets } from "./schema.ts";
 
 // The user's set of private changes, made if they have none. It waits for the user's other changes,
@@ -13,9 +14,7 @@ export async function privateSetOf(
   transaction: Pick<Database, "execute" | "select" | "insert">,
   userId: string,
 ): Promise<string> {
-  await transaction.execute(
-    sql`SELECT pg_advisory_xact_lock(hashtextextended(${`fathom.private_sets:${userId}`}, 0))`,
-  );
+  await lockNamed(transaction, `private_sets:${userId}`);
   const [kept] = await transaction
     .select({ id: privateSets.id })
     .from(privateSets)

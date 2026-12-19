@@ -4,6 +4,7 @@
 // migrated PostgreSQL server.
 
 import { accessHistory, people, recordChanges } from "@fathom/db";
+import { lockDrafts } from "./data/drafts.ts";
 import { type Choice, type List } from "@fathom/shared";
 import { and, eq, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -391,9 +392,7 @@ describe("undo", () => {
       locked = resolve as () => unknown;
     });
     const other = test.connection.transaction(async (transaction) => {
-      await transaction.execute(
-        sql`SELECT pg_advisory_xact_lock(hashtextextended('fathom.drafts', 0))`,
-      );
+      await lockDrafts(transaction);
       await transaction
         .select()
         .from(people)

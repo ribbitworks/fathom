@@ -3,7 +3,7 @@
 // Tests for personal and shared saved views of People, against a PostgreSQL server of their own:
 // who may share a view, who sees it, and which names a saver may take.
 
-import { savedViews } from "@fathom/db";
+import { lockNamed, savedViews } from "@fathom/db";
 import { roleSchema } from "@fathom/shared";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -223,9 +223,7 @@ describe("personal and shared views", () => {
       locked = resolve as () => unknown;
     });
     const rival = test.connection.transaction(async (transaction) => {
-      await transaction.execute(
-        sql`SELECT pg_advisory_xact_lock(hashtextextended('fathom.shared-views:people', 0))`,
-      );
+      await lockNamed(transaction, "shared-views:people");
       await transaction.insert(savedViews).values({
         tableName: "people",
         name: "Raced",

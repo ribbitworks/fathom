@@ -27,6 +27,7 @@ export {
 export { type LinkableTable, linkedTableRows } from "./linked-tables.ts";
 export { runMigrations } from "./migrate.ts";
 export { removePrivateLinks } from "./private-links.ts";
+export { lockNamed } from "./locks.ts";
 export { privateSetOf } from "./private-sets.ts";
 export {
   accessHistory,

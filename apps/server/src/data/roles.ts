@@ -11,10 +11,11 @@ import {
   sessions,
   userRoles,
   users,
+  lockNamed,
 } from "@fathom/db";
 import type { AccountRole, DataClasses } from "@fathom/shared";
 import { keptPermissions } from "@fathom/shared";
-import { and, asc, eq, isNull, notInArray, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, notInArray } from "drizzle-orm";
 import { BadRequestError, ConflictError, NotFoundError } from "../errors.ts";
 import type { Transaction } from "./changes.ts";
 import { readDataClasses } from "./data-classes.ts";
@@ -291,9 +292,7 @@ export async function switchRole(
 export async function lockAccessManagers(
   transaction: Transaction,
 ): Promise<void> {
-  await transaction.execute(
-    sql`SELECT pg_advisory_xact_lock(hashtextextended('fathom.administrators', 0))`,
-  );
+  await lockNamed(transaction, "administrators");
 }
 
 // Refuses a change, made earlier in the same transaction, that leaves no active account with a role

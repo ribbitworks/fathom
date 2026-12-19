@@ -10,6 +10,7 @@ import {
   privateSetOf,
   type Reader,
   type Transactor,
+  lockNamed,
 } from "@fathom/db";
 import { type DraftKind } from "@fathom/shared";
 import { and, eq, inArray, isNull, ne, type SQL, sql } from "drizzle-orm";
@@ -35,9 +36,7 @@ import { togetherIn, wholeChoices } from "./together.ts";
 // same draft, take the same Employee ID or name, or remove a choice a draft is being given, at
 // once. It is taken before any row is locked.
 export async function lockDrafts(transaction: Transaction) {
-  await transaction.execute(
-    sql`SELECT pg_advisory_xact_lock(hashtextextended('fathom.drafts', 0))`,
-  );
+  await lockNamed(transaction, "drafts");
 }
 
 // Rows of one table for the records given, or for every record, read in chunks small enough for one

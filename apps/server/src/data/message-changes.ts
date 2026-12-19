@@ -10,6 +10,7 @@ import {
   discussionReads,
   messages,
   plannedHires,
+  lockNamed,
 } from "@fathom/db";
 import {
   dayLimitProblem,
@@ -51,9 +52,7 @@ async function refuseOverDayLimit(
   actor: Actor,
   timeZone: string,
 ): Promise<void> {
-  await transaction.execute(
-    sql`SELECT pg_advisory_xact_lock(hashtextextended(${`fathom.messages:${actor.user.id}`}, 0))`,
-  );
+  await lockNamed(transaction, `messages:${actor.user.id}`);
   const madeToday = await transaction.$count(
     changes,
     and(
@@ -121,11 +120,10 @@ export async function lockHireDiscussion(
   hireId: string,
   by: "post" | "approval",
 ): Promise<void> {
-  const key = sql`hashtextextended(${`fathom.hire-discussion:${hireId}`}, 0)`;
-  await transaction.execute(
-    by === "post"
-      ? sql`SELECT pg_advisory_xact_lock_shared(${key})`
-      : sql`SELECT pg_advisory_xact_lock(${key})`,
+  await lockNamed(
+    transaction,
+    `hire-discussion:${hireId}`,
+    by === "post" ? "shared" : "alone",
   );
 }
 

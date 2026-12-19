@@ -15,6 +15,7 @@ import {
   type Reader,
   savedViews,
   removePrivateLinks,
+  lockNamed,
 } from "@fathom/db";
 import {
   type DraftKind,
@@ -297,9 +298,7 @@ async function undoIn(
   const refused = rulesOf(changeSet.kind).undoRefused;
   if (refused !== null) throw new ConflictError(refused);
   // Undoing the same change twice at once: the second waits, then finds the first's changes since.
-  await transaction.execute(
-    sql`SELECT pg_advisory_xact_lock(hashtextextended(${changeSetId}, 0))`,
-  );
+  await lockNamed(transaction, `change-sets:${changeSetId}`);
   const all = await transaction
     .select()
     .from(changes)

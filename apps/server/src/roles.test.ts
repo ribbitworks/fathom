@@ -16,7 +16,7 @@ import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { rolesGranting } from "./access.ts";
-import { giveRole } from "./data/roles.ts";
+import { giveRole, lockAccessManagers } from "./data/roles.ts";
 import { startTestApp, type TestApp } from "./test-app.ts";
 
 let test: TestApp;
@@ -548,9 +548,7 @@ describe("a change to a role and a deactivation at once", () => {
       locked = resolve as () => unknown;
     });
     const deactivating = test.connection.transaction(async (transaction) => {
-      await transaction.execute(
-        sql`SELECT pg_advisory_xact_lock(hashtextextended('fathom.administrators', 0))`,
-      );
+      await lockAccessManagers(transaction);
       await transaction
         .update(users)
         .set({ deactivatedAt: new Date() })
