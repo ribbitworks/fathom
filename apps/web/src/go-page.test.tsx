@@ -11,6 +11,7 @@ import {
   renderApp,
   serverAnswers,
 } from "./test-support.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -365,8 +366,7 @@ describe("a link to no record", () => {
 describe("a link whose lookup fails", () => {
   it("shows the server problem page rather than a blank one", async () => {
     await follow("/go/feature/9", {
-      "GET /api/go/feature/9": () =>
-        Response.json({ worded: true, error: "Down" }, { status: 500 }),
+      "GET /api/go/feature/9": () => refusal(500, "Down"),
     });
     expect(
       await screen.findByText("Fathom could not reach its server."),

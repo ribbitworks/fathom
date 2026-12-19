@@ -23,7 +23,6 @@ import {
   openSashas,
   page,
   personCounts,
-  refused,
   sashaId,
   sashasDiscussion,
   showSasha,
@@ -33,6 +32,7 @@ import {
 } from "./test-discussions.tsx";
 import { panel, session, setUpEachTest } from "./test-person-panel.tsx";
 import { customerId, openPage, plan } from "./test-projects-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 setUpEachTest();
 
@@ -99,7 +99,7 @@ describe("the Discussion row", () => {
 
   it("still marks a discussion read when the counts couldn't be read", async () => {
     const fetch = discussionAnswers({
-      [`GET ${personCounts}`]: refused("Fictional failure", 500),
+      [`GET ${personCounts}`]: () => refusal(500, "Fictional failure"),
     });
     await openSashas();
     await waitFor(() => {
@@ -437,7 +437,7 @@ describe("reading ahead", () => {
     let reads = 0;
     const fetch = await showCustomer(() =>
       (reads += 1) === 1
-        ? Response.json({ worded: true, error: "Try again." }, { status: 503 })
+        ? refusal(503, "Try again.")
         : Response.json(page([message(1)])),
     );
     // When the pointer comes over the Discussion row, and the read fails

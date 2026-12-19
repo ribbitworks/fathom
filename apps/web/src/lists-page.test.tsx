@@ -25,7 +25,6 @@ import {
   regions,
   removal,
   listsAnswer,
-  refused,
   panel,
   focusRow,
   startsWith,
@@ -38,6 +37,7 @@ import {
   cellText,
 } from "./test-lists-page.tsx";
 import { tickInViews } from "./test-people-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -621,7 +621,7 @@ describe("the table of lists", () => {
       "GET /api/session": viewer,
       "GET /api/lists": () => {
         attempts += 1;
-        return attempts === 1 ? refused(500)() : listsAnswer();
+        return attempts === 1 ? refusal(500) : listsAnswer();
       },
     });
     renderApp("/lists");

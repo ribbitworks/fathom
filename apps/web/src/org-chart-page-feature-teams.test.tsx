@@ -22,6 +22,7 @@ import {
   people,
   person,
 } from "./test-org-chart-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 setUpEachTest();
 
@@ -229,9 +230,7 @@ describe("feature teams on the org chart", () => {
     await openFeatureTeams({
       answers: {
         "GET /api/feature-teams": () =>
-          fail
-            ? Response.json({ worded: true, error: "Down" }, { status: 500 })
-            : Response.json({ teams: [] }),
+          fail ? refusal(500, "Down") : Response.json({ teams: [] }),
       },
     });
     const alert = await screen.findByRole("alert");

@@ -22,6 +22,7 @@ import { bodiesOf, box, show, stream } from "./test-release-dialogs.tsx";
 import { fictionalPattern } from "./test-releases.ts";
 import { serverAnswers } from "./test-support.tsx";
 import { ViewDialog } from "./view-dialog.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -41,9 +42,6 @@ const dialogProps = {
   onCancel: () => undefined,
   onBusy: () => undefined,
 };
-
-const refusedAs = (error: string, field?: string) => () =>
-  Response.json({ error, worded: true, field }, { status: 409 });
 
 describe("a refused Save puts focus in the field refused", () => {
   it("names a view", async () => {
@@ -106,7 +104,8 @@ describe("a refused Save puts focus in the field refused", () => {
   it("names a list the server refuses as taken, and sends it again once the name changes", async () => {
     // Given a list's name the server answers is taken
     const fetch = serverAnswers({
-      "POST /api/lists": refusedAs("There is already a list with that name"),
+      "POST /api/lists": () =>
+        refusal(409, "There is already a list with that name"),
     });
     listDialog();
     await userEvent.type(box("Name"), "Fictional list");
@@ -160,10 +159,10 @@ describe("a refused Save puts focus in the field refused", () => {
   it("names a column the server refuses as taken", async () => {
     // Given a note column whose name the server answers is taken
     serverAnswers({
-      "POST /api/people/columns": refusedAs(
-        "There is already a column with that name",
-        "name",
-      ),
+      "POST /api/people/columns": () =>
+        refusal(409, "There is already a column with that name", {
+          field: "name",
+        }),
     });
     columnDialog();
     await userEvent.type(box("Name"), "Fictional column");
@@ -183,7 +182,8 @@ describe("a refused Save puts focus in the field refused", () => {
   it("shows the server's refusal at the cap at the foot, leaving Name as it is and the focus on Add column", async () => {
     // Given a note column the server refuses, since its table holds as many as it may
     serverAnswers({
-      "POST /api/people/columns": refusedAs(tooManyAddedColumns("people")),
+      "POST /api/people/columns": () =>
+        refusal(409, tooManyAddedColumns("people")),
     });
     columnDialog();
     await userEvent.type(box("Name"), "Fictional column");

@@ -20,11 +20,11 @@ import {
   sites,
   role,
   savedAs,
-  refused,
   openPeople,
   undone,
   settle,
 } from "./test-people-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -135,14 +135,9 @@ describe("columns", () => {
 
   it("says what is wrong with a new column, and shows the server's refusals", async () => {
     let answer = () =>
-      Response.json(
-        {
-          worded: true,
-          error: "There is already a column with that name",
-          field: "name",
-        },
-        { status: 409 },
-      );
+      refusal(409, "There is already a column with that name", {
+        field: "name",
+      });
     const fetch = await openPeople({
       "POST /api/people/columns": () => answer(),
     });
@@ -168,10 +163,8 @@ describe("columns", () => {
     ).toBeDefined();
     // A name the server says is taken must change before trying again.
     await userEvent.type(within(dialog).getByLabelText("Name"), "s");
-    answer = refused(
-      409,
-      "1 person has no Desks, so it cannot be required yet",
-    );
+    answer = () =>
+      refusal(409, "1 person has no Desks, so it cannot be required yet");
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Add column" }),
     );

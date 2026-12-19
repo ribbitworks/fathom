@@ -42,6 +42,7 @@ import {
   openDrafts,
   entries,
 } from "./test-drafts-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -88,9 +89,7 @@ describe("the Drafts page", () => {
     let failing = true;
     const { fetch } = await openDrafts({
       "GET /api/people": () =>
-        failing
-          ? Response.json({ worded: true, error: "Down" }, { status: 503 })
-          : peopleWith([changed])(),
+        failing ? refusal(503, "Down") : peopleWith([changed])(),
     });
     expect(
       await screen.findByText("Fathom could not load the drafts."),
@@ -527,8 +526,7 @@ describe("loading for a role that sees part of the drafts", () => {
   it("ignores a failed read the role no longer makes, such as people's from before its role changed", async () => {
     // Given people that could not be loaded, still held from before the role changed
     serverAnswers({
-      "GET /api/people": () =>
-        Response.json({ worded: true, error: "Down" }, { status: 503 }),
+      "GET /api/people": () => refusal(503, "Down"),
       "GET /api/lists": () => Response.json({ lists: [] }),
       "GET /api/release-streams": noStreams,
       "GET /api/projects": noPlan,

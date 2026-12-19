@@ -30,6 +30,7 @@ import {
   renderApp,
   serverAnswers,
 } from "./test-support.tsx";
+import { refusal } from "./test-refusal.ts";
 
 setUpEachTest();
 
@@ -129,10 +130,7 @@ describe("a column added to Releases", () => {
       ),
       "GET /api/effort-conversions": () =>
         fails
-          ? Response.json(
-              { worded: true, error: "Fictional failure" },
-              { status: 400 },
-            )
+          ? refusal(400, "Fictional failure")
           : Response.json({ hoursPerDay: 8, daysPerWeek: 5, daysPerMonth: 20 }),
     });
     const units = JSON.stringify({ [effort.id]: "person-days" });
@@ -350,10 +348,7 @@ describe("a column added to Releases", () => {
       "GET /api/release-streams": streamsAnswer(inStream(release)),
       "GET /api/lists": () =>
         fails
-          ? Response.json(
-              { worded: true, error: "Fictional failure" },
-              { status: 400 },
-            )
+          ? refusal(400, "Fictional failure")
           : Response.json({ lists: [] }),
     });
     renderApp("/releases");

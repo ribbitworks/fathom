@@ -9,6 +9,7 @@ import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fictionalUser } from "./test-support.tsx";
 import { ownChangeTo, submitAllOnDrafts } from "./test-drafts-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -85,9 +86,7 @@ describe("Private, once Submit is selected", () => {
   it("comes back when the server refuses", async () => {
     const { answer } = await publishing(["Kai"]);
     await gone();
-    answer(
-      Response.json({ worded: true, error: "No longer fits" }, { status: 409 }),
-    );
+    answer(refusal(409, "No longer fits"));
     expect(await screen.findByText("No longer fits")).toBeDefined();
     expect(
       await screen.findByRole("link", { name: "Private (1)" }),
@@ -98,16 +97,11 @@ describe("Private, once Submit is selected", () => {
     const { answer } = await publishing(["Kai"]);
     await gone();
     answer(
-      Response.json(
-        {
-          worded: true,
-          error: "Someone else changed some of these",
-          going: ["person Kai"],
-          conflicts: [],
-          givenUp: [{ recordType: "person", recordId: "kai", subject: "Kai" }],
-        },
-        { status: 409 },
-      ),
+      refusal(409, "Someone else changed some of these", {
+        going: ["person Kai"],
+        conflicts: [],
+        givenUp: [{ recordType: "person", recordId: "kai", subject: "Kai" }],
+      }),
     );
     const question = await screen.findByRole("dialog", {
       name: "Submit 1 change?",

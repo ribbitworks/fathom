@@ -8,6 +8,7 @@ import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { gridNow } from "./test-support.tsx";
 import { allocates, open, openDetails } from "./test-allocation-details.tsx";
+import { refusal } from "./test-refusal.ts";
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -140,14 +141,9 @@ describe("An allocation's Change and End", () => {
     // Given End open, its month emptied
     open(allocates, {
       saved: () =>
-        Response.json(
-          {
-            worded: true,
-            error: "Choose a month before Casey Fictional leaves",
-            field: "to",
-          },
-          { status: 400 },
-        ),
+        refusal(400, "Choose a month before Casey Fictional leaves", {
+          field: "to",
+        }),
     });
     const panel = within(await openDetails());
     await userEvent.click(panel.getByRole("button", { name: "End" }));

@@ -27,6 +27,7 @@ import {
   statusId,
 } from "./test-projects-page.tsx";
 import { recordCell } from "./test-support.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -294,11 +295,7 @@ describe("adding a record from a picker", () => {
 
   it("keeps the form, with what was entered, when the server refuses it", async () => {
     await typeInCustomers("Taken", atProposal, {
-      "POST /api/customers": () =>
-        Response.json(
-          { worded: true, error: "That name is taken" },
-          { status: 409 },
-        ),
+      "POST /api/customers": () => refusal(409, "That name is taken"),
     });
     await userEvent.keyboard("{Enter}");
     const form = newForm() as HTMLElement;
@@ -410,11 +407,7 @@ describe("a value refused in the new record's form", () => {
   it("names a refusal from the server under Name, with focus in it, not in a notification", async () => {
     const reason = "Another customer has that name";
     await typeInCustomers("Marlow City Transit", atProposal, {
-      "POST /api/customers": () =>
-        Response.json(
-          { worded: true, error: reason, field: "name" },
-          { status: 409 },
-        ),
+      "POST /api/customers": () => refusal(409, reason, { field: "name" }),
     });
     await userEvent.keyboard("{Enter}");
     const form = newForm() as HTMLElement;

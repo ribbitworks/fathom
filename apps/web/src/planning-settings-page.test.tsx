@@ -23,6 +23,7 @@ import {
   serverAnswers,
   confirmDiscard,
 } from "./test-support.tsx";
+import { refusal } from "./test-refusal.ts";
 
 const path = "/api/planning-settings";
 const changeSetId = "20000000-0000-4000-8000-000000000001";
@@ -113,7 +114,7 @@ describe("the settings read only", () => {
       [`GET ${path}`]: () => {
         attempts += 1;
         return attempts === 1
-          ? Response.json({ worded: true, error: "Failed" }, { status: 500 })
+          ? refusal(500, "Failed")
           : Response.json(startingPlanningSettings);
       },
     });

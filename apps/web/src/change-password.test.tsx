@@ -8,6 +8,7 @@ import { screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { renderApp, serverAnswers, signedIn } from "./test-support.tsx";
+import { refusal } from "./test-refusal.ts";
 
 vi.mock("./guessable.ts", () => ({ useGuessableCheck: () => undefined }));
 
@@ -28,13 +29,7 @@ describe("before the check for guessable passwords has loaded", () => {
     const fetch = serverAnswers({
       "GET /api/session": signedIn,
       "POST /api/auth/change-password": () =>
-        Response.json(
-          {
-            worded: true,
-            error: "This password is too common or easy to guess.",
-          },
-          { status: 400 },
-        ),
+        refusal(400, "This password is too common or easy to guess."),
     });
     renderApp("/");
     const dialog = await openDialog();

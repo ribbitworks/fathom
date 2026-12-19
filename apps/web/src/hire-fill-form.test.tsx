@@ -19,6 +19,7 @@ import {
   type,
 } from "./test-hire-fill-form.tsx";
 import { choose } from "./test-people-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 setUpEachTest();
 
@@ -426,11 +427,7 @@ describe("filling a planned hire with a new person", () => {
 
   it("keeps the form and what was entered when the server refuses", async () => {
     answers([robin, hire()], {
-      fill: () =>
-        Response.json(
-          { worded: true, error: "Fictional refusal" },
-          { status: 409 },
-        ),
+      fill: () => refusal(409, "Fictional refusal"),
     });
     renderApp("/people");
     await openForm();

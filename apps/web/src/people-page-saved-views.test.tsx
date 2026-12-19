@@ -22,6 +22,7 @@ import {
   chooseView,
   address,
 } from "./test-people-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -421,10 +422,7 @@ describe("saved views", () => {
     await openAt(`/people?view=${v1}`, {
       "GET /api/views/people": withViews([mine]),
       [`PUT /api/views/people/${v1}`]: () =>
-        Response.json(
-          { worded: true, error: "Another shared view is named Harbour" },
-          { status: 409 },
-        ),
+        refusal(409, "Another shared view is named Harbour"),
     });
     await chooseView("Share");
     await screen.findByText("Another shared view is named Harbour");
@@ -527,10 +525,7 @@ describe("saved views", () => {
     await openAt("/people?search=avery", {
       "GET /api/views/people": withViews([]),
       "POST /api/views/people": () =>
-        Response.json(
-          { worded: true, error: "Another view has that name" },
-          { status: 409 },
-        ),
+        refusal(409, "Another view has that name"),
     });
     await chooseView("Save view…");
     const dialog = await screen.findByRole("dialog", { name: "Save view" });
@@ -669,10 +664,7 @@ describe("saved views", () => {
     await openAt("/people?search=avery", {
       "GET /api/views/people": withViews([]),
       "POST /api/views/people": () =>
-        Response.json(
-          { worded: true, error: "Another view has that name" },
-          { status },
-        ),
+        refusal(status, "Another view has that name"),
     });
     await chooseView("Save view…");
     const dialog = await screen.findByRole("dialog", { name: "Save view" });

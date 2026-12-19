@@ -13,6 +13,7 @@ import {
   shouldRetry,
 } from "./api.ts";
 import { safeRedirect, sessionQuery, signIn } from "./session.ts";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -48,11 +49,7 @@ describe("reading the session", () => {
   it("fails when the server does not answer as expected", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(() =>
-        Promise.resolve(
-          Response.json({ worded: true, error: "Fictional" }, { status: 500 }),
-        ),
-      ),
+      vi.fn(() => Promise.resolve(refusal(500, "Fictional"))),
     );
     await expect(sessionQuery.queryFn?.({} as never)).rejects.toMatchObject({
       status: 500,

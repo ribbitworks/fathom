@@ -12,6 +12,7 @@ import {
   serverAnswers,
   signedIn,
 } from "./test-support.tsx";
+import { refusal } from "./test-refusal.ts";
 
 const historyViewer = () =>
   Response.json({
@@ -458,7 +459,7 @@ describe("the entries", () => {
     serverAnswers({
       "GET /api/session": historyViewer,
       "GET /api/access-history": () =>
-        Response.json({ error: "Internal Server Error" }, { status: 500 }),
+        refusal(500, "Internal Server Error", { worded: false }),
     });
     renderApp("/history");
     expect((await screen.findByRole("alert")).textContent).toMatch(

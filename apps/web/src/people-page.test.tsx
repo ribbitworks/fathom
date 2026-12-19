@@ -30,7 +30,6 @@ import {
   order,
   peopleAnswer,
   savedAs,
-  refused,
   openPeople,
   cell,
   focusCell,
@@ -41,6 +40,7 @@ import {
   shownNames,
 } from "./test-people-page.tsx";
 import { detailsItem } from "./test-menus.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -176,7 +176,7 @@ describe("who sees the People page", () => {
   });
 
   it("says when there is no one yet, and when the people cannot be loaded", async () => {
-    let answer = refused(500);
+    let answer = () => refusal(500);
     serverAnswers({
       "GET /api/session": viewer,
       "GET /api/people": () => answer(),
@@ -491,7 +491,7 @@ describe("editing people", () => {
 
   it("says when a change cannot be saved", async () => {
     await openPeople({
-      "PATCH /api/people/p1": refused(409, "Someone already has that ID"),
+      "PATCH /api/people/p1": () => refusal(409, "Someone already has that ID"),
     });
     focusCell("p1", "employeeId");
     await userEvent.keyboard("{Enter}");

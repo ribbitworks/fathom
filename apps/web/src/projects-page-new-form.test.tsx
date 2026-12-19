@@ -7,6 +7,7 @@ import { screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { newButton, openPage, plan, sent } from "./test-projects-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -30,11 +31,7 @@ describe("a value refused in a page's New form", () => {
     "names the server's refusal of a new %s under Name, with focus in it, not in a notification",
     async (one, tab, reason) => {
       await openPage(`/projects?tab=${tab}`, plan(), {
-        [`POST /api/${tab}`]: () =>
-          Response.json(
-            { worded: true, error: reason, field: "name" },
-            { status: 409 },
-          ),
+        [`POST /api/${tab}`]: () => refusal(409, reason, { field: "name" }),
       });
       await userEvent.click(await newButton(one));
       await userEvent.type(name(), "Crane Control");
@@ -98,8 +95,7 @@ describe("a value refused in a page's New form", () => {
   it("names a refusal about no field of the form in a notification", async () => {
     const reason = "Someone else saved a change at the same moment. Try again.";
     await openPage("/projects?tab=customers", plan(), {
-      "POST /api/customers": () =>
-        Response.json({ worded: true, error: reason }, { status: 409 }),
+      "POST /api/customers": () => refusal(409, reason),
     });
     await userEvent.click(await newButton("customer"));
     await userEvent.type(name(), "Zeta Depot");

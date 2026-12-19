@@ -37,6 +37,7 @@ import {
   detailsOf,
   calls,
 } from "./test-releases-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 setUpEachTest();
 
@@ -373,11 +374,7 @@ describe("changing streams", () => {
     await openStream([fictionalStream()], {
       can: editsAll,
       answers: {
-        [`PUT ${streamPath}/retired`]: () =>
-          Response.json(
-            { worded: true, error: "Fictional refusal" },
-            { status: 409 },
-          ),
+        [`PUT ${streamPath}/retired`]: () => refusal(409, "Fictional refusal"),
       },
     });
     await chooseRowAction("Retire");

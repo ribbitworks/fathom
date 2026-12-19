@@ -38,6 +38,7 @@ import {
   renderApp,
   serverAnswers,
 } from "./test-support.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -340,7 +341,7 @@ describe("creating an account", () => {
     serverAnswers({
       "GET /api/session": manager,
       "GET /api/roles": () =>
-        Response.json({ error: "Internal Server Error" }, { status: 500 }),
+        refusal(500, "Internal Server Error", { worded: false }),
       "GET /api/accounts": accountList,
     });
     renderApp("/accounts");
@@ -401,13 +402,7 @@ describe("creating an account", () => {
       "GET /api/roles": roleList,
       "GET /api/accounts": accountList,
       "POST /api/accounts": () =>
-        Response.json(
-          {
-            worded: true,
-            error: "An account with this email address already exists",
-          },
-          { status: 409 },
-        ),
+        refusal(409, "An account with this email address already exists"),
     });
     renderApp("/accounts");
     await userEvent.click(
@@ -541,10 +536,7 @@ describe("changing an account", () => {
       "GET /api/roles": roleList,
       "GET /api/accounts": accountList,
       "POST /api/accounts/10000000-0000-4000-8000-000000000002/password": () =>
-        Response.json(
-          { worded: true, error: "There is no such account." },
-          { status: 404 },
-        ),
+        refusal(404, "There is no such account."),
     });
     renderApp("/accounts");
     await openAction("Fictional Planner", "Reset password");
@@ -688,7 +680,7 @@ describe("after a change", () => {
       "GET /api/roles": roleList,
       "GET /api/accounts": accountList,
       "PATCH /api/accounts/10000000-0000-4000-8000-000000000002": () =>
-        Response.json({ error: "Forbidden" }, { status: 403 }),
+        refusal(403, "Forbidden", { worded: false }),
     });
     renderApp("/accounts");
     const dialog = await openEditFor("Fictional Planner");
@@ -706,8 +698,7 @@ describe("after a change", () => {
       "GET /api/accounts": accountList,
       "POST /api/accounts/10000000-0000-4000-8000-000000000002/password":
         () => {
-          session = () =>
-            Response.json({ error: "Unauthorized" }, { status: 401 });
+          session = () => refusal(401, "Unauthorized", { worded: false });
           return session();
         },
     });

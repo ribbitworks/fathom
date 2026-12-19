@@ -13,6 +13,7 @@ import {
   recordDraft,
   confirmDiscard,
 } from "./test-support.tsx";
+import { refusal } from "./test-refusal.ts";
 
 const rejected = (changed: string, live: object) =>
   recordDraft({
@@ -39,8 +40,7 @@ const hire = {
   draft: rejected("stateId", { stateId: "proposed" }),
 };
 
-const failed = () =>
-  Response.json({ worded: true, error: "Fictional failure" }, { status: 500 });
+const failed = () => refusal(500, "Fictional failure");
 
 afterEach(() => {
   vi.unstubAllGlobals();

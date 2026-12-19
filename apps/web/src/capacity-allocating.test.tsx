@@ -18,6 +18,7 @@ import {
 } from "./test-projects-page.tsx";
 import { recordsRedrawn } from "./test-redrawn-rows.ts";
 import { bodyOf, detailValue, gridNow } from "./test-support.tsx";
+import { refusal } from "./test-refusal.ts";
 
 vi.mock("./grid-row.tsx", async (actual) =>
   (await import("./test-redrawn-rows.ts")).countingRows(await actual()),
@@ -116,11 +117,7 @@ describe("New allocation from a row's menu", () => {
       permissions: allocates,
       more: {
         ...workAnswers,
-        "GET /api/projects": () =>
-          Response.json(
-            { worded: true, error: "Fictional failure" },
-            { status: 500 },
-          ),
+        "GET /api/projects": () => refusal(500, "Fictional failure"),
       },
     });
     const form = within(await openNew("Casey Fictional"));
@@ -183,14 +180,7 @@ describe("New allocation from a row's menu", () => {
 
   it("shows the server's refusal of a month under From, keeping the form", async () => {
     open(() =>
-      Response.json(
-        {
-          worded: true,
-          error: "Casey Fictional starts in Apr 2027",
-          field: "from",
-        },
-        { status: 400 },
-      ),
+      refusal(400, "Casey Fictional starts in Apr 2027", { field: "from" }),
     );
     const form = within(await openNew("Casey Fictional"));
     await userEvent.click(form.getByLabelText("Work"));
@@ -205,14 +195,7 @@ describe("New allocation from a row's menu", () => {
 
   it("shows the server's refusal of a last month under To", async () => {
     open(() =>
-      Response.json(
-        {
-          worded: true,
-          error: "Casey Fictional leaves in Apr 2027",
-          field: "to",
-        },
-        { status: 400 },
-      ),
+      refusal(400, "Casey Fictional leaves in Apr 2027", { field: "to" }),
     );
     const region = await openNew("Casey Fictional");
     const form = within(region);
@@ -290,12 +273,7 @@ describe("New allocation from a row's menu", () => {
   });
 
   it("says a refusal of the work in a notification, keeping the form", async () => {
-    open(() =>
-      Response.json(
-        { worded: true, error: "This feature is waiting for approval" },
-        { status: 400 },
-      ),
-    );
+    open(() => refusal(400, "This feature is waiting for approval"));
     const region = await openNew("Casey Fictional");
     await chooseWork(region);
     await userEvent.click(within(region).getByRole("button", { name: "Add" }));

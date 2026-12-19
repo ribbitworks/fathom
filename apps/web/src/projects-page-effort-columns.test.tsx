@@ -28,6 +28,7 @@ import {
   sent,
   type Plan,
 } from "./test-projects-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -173,8 +174,7 @@ describe("an Effort column on Proposals", () => {
       "GET /api/projects": () => Response.json(withRework()),
       "GET /api/projects/choices": choices,
       "GET /api/lists": lists,
-      "GET /api/effort-conversions": () =>
-        Response.json({ worded: true, error: "Down" }, { status: 500 }),
+      "GET /api/effort-conversions": () => refusal(500, "Down"),
     });
     renderApp("/projects?tab=proposals");
     expect(

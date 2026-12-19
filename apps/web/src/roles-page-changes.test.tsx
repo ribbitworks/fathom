@@ -19,6 +19,7 @@ import {
   box,
   summaryLines,
 } from "./test-roles-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 setUpEachTest();
 
@@ -159,11 +160,7 @@ describe("creating a role", () => {
     serverAnswers({
       "GET /api/session": roleEditor,
       "GET /api/roles": roleList,
-      "POST /api/roles": () =>
-        Response.json(
-          { worded: true, error: "Another role has that name" },
-          { status: 409 },
-        ),
+      "POST /api/roles": () => refusal(409, "Another role has that name"),
     });
     renderApp("/roles");
     const dialog = await openDialog("New role", "New role");
@@ -348,10 +345,7 @@ describe("changing a role", () => {
           effects: [{ account: planner, before: ["plan:view"], after: [] }],
         }),
       "PUT /api/roles/00000000-0000-4000-8000-000000000002": () =>
-        Response.json(
-          { worded: true, error: "Another role has that name" },
-          { status: 409 },
-        ),
+        refusal(409, "Another role has that name"),
     });
     renderApp("/roles");
     const dialog = await openFromMenu(
@@ -377,7 +371,7 @@ describe("changing a role", () => {
       "GET /api/session": roleEditor,
       "GET /api/roles": roleList,
       "POST /api/roles/00000000-0000-4000-8000-000000000002/effects": () =>
-        Response.json({ error: "Forbidden" }, { status: 403 }),
+        refusal(403, "Forbidden", { worded: false }),
     });
     renderApp("/roles");
     const dialog = await openFromMenu(
@@ -641,7 +635,7 @@ describe("the permissions that keep access managed", () => {
       "GET /api/roles": () =>
         Response.json({ roles: [administrators, auditors] }),
       "GET /api/accounts": () =>
-        Response.json({ error: "Internal Server Error" }, { status: 500 }),
+        refusal(500, "Internal Server Error", { worded: false }),
     });
     renderApp("/roles");
     const dialog = await openFromMenu(

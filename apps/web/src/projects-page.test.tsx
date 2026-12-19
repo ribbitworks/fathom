@@ -37,6 +37,7 @@ import {
   rowMenu,
   chooseFrom,
 } from "./test-projects-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -130,9 +131,7 @@ describe("the page's tabs", () => {
     serverAnswers({
       "GET /api/session": () => Response.json(fictionalUser),
       "GET /api/projects": () =>
-        healthy
-          ? Response.json(plan())
-          : Response.json({ worded: true, error: "Down" }, { status: 500 }),
+        healthy ? Response.json(plan()) : refusal(500, "Down"),
       "GET /api/projects/choices": () =>
         Response.json({
           owners: [],
@@ -467,7 +466,7 @@ describe("the page around its tables", () => {
     await screen.findByRole("region", { name: "Slow" });
 
     // When the server refuses it
-    finish(Response.json({ worded: true, error: "Refused" }, { status: 409 }));
+    finish(refusal(409));
 
     // Then the form is back, with what was entered
     expect(await screen.findByText("Refused")).toBeTruthy();

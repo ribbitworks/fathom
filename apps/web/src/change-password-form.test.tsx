@@ -15,6 +15,7 @@ import {
   signedIn,
   signedOut,
 } from "./test-support.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -180,10 +181,7 @@ describe("changing one's own password", () => {
     serverAnswers({
       "GET /api/session": signedIn,
       "POST /api/auth/change-password": () =>
-        Response.json(
-          { worded: true, error: "The password must include a symbol." },
-          { status: 400 },
-        ),
+        refusal(400, "The password must include a symbol."),
     });
     renderApp("/");
     const dialog = await openDialog();
@@ -302,8 +300,7 @@ describe("changing one's own password", () => {
   it("explains another refusal plainly", async () => {
     serverAnswers({
       "GET /api/session": signedIn,
-      "POST /api/auth/change-password": () =>
-        Response.json({ worded: true, error: "Fictional" }, { status: 500 }),
+      "POST /api/auth/change-password": () => refusal(500, "Fictional"),
     });
     renderApp("/");
     const dialog = await openDialog();
@@ -542,8 +539,7 @@ describe("changing a generated password first", () => {
     serverAnswers({
       "GET /api/session": () => session(),
       "POST /api/auth/change-password": () => {
-        session = () =>
-          Response.json({ worded: true, error: "Too many" }, { status: 429 });
+        session = () => refusal(429, "Too many");
         return Response.json({});
       },
     });
@@ -615,7 +611,7 @@ describe("changing a generated password first", () => {
     serverAnswers({
       "GET /api/session": mustChange,
       "POST /api/auth/change-password": () =>
-        Response.json({ error: "Internal Server Error" }, { status: 500 }),
+        refusal(500, "Internal Server Error", { worded: false }),
     });
     renderApp("/");
     await change(generated, "fictional password 2");
@@ -647,7 +643,7 @@ describe("changing a generated password first", () => {
     serverAnswers({
       "GET /api/session": mustChange,
       "POST /api/auth/sign-out": () =>
-        Response.json({ error: "Internal Server Error" }, { status: 500 }),
+        refusal(500, "Internal Server Error", { worded: false }),
     });
     renderApp("/");
     await userEvent.click(

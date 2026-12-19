@@ -30,6 +30,7 @@ import {
   session,
   sites,
 } from "./test-drafts-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -202,13 +203,7 @@ describe("a published draft on the Drafts page", () => {
   it("stays, saying so, when the server refuses its discard", async () => {
     await openDrafts(
       discardingServer(() =>
-        Response.json(
-          {
-            worded: true,
-            error: "Only someone who changed this draft can discard it.",
-          },
-          { status: 403 },
-        ),
+        refusal(403, "Only someone who changed this draft can discard it."),
       ),
       "/drafts?tab=all",
     );

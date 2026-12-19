@@ -14,12 +14,12 @@ import {
   message,
   openSashas,
   page,
-  refused,
   sashasDiscussion,
   timesAsked,
   typeMessage,
 } from "./test-discussions.tsx";
 import { setUpEachTest } from "./test-person-panel.tsx";
+import { refusal } from "./test-refusal.ts";
 
 setUpEachTest();
 
@@ -118,7 +118,7 @@ describe("the reader's own message", () => {
   });
 
   it("puts focus back in its Markdown once the server refuses it there", async () => {
-    answers({ [`PATCH ${minePath}`]: refused("Fictional refusal") });
+    answers({ [`PATCH ${minePath}`]: () => refusal(409, "Fictional refusal") });
     await openSashas();
     await editMine();
     await userEvent.click(screen.getByText("Markdown"));
@@ -160,7 +160,7 @@ describe("the reader's own message", () => {
   });
 
   it("keeps the editor open with the server's refusal under it, and the words typed", async () => {
-    answers({ [`PATCH ${minePath}`]: refused("Fictional refusal") });
+    answers({ [`PATCH ${minePath}`]: () => refusal(409, "Fictional refusal") });
     await openSashas();
     const editor = await editMine();
     await userEvent.type(editor, " more");
@@ -294,12 +294,7 @@ describe("an edit the server answers late", () => {
     const answer = heldAnswer();
     answers({ [`PATCH ${minePath}`]: answer.held });
     await savedThenClosed();
-    answer.give(
-      Response.json(
-        { worded: true, error: "Fictional refusal" },
-        { status: 409 },
-      ),
-    );
+    answer.give(refusal(409, "Fictional refusal"));
     expect(await screen.findByText(/Fictional refusal/u)).toBeDefined();
   });
 

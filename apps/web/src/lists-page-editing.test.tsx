@@ -27,7 +27,6 @@ import {
   s1,
   u1,
   savedAs,
-  refused,
   openPanel,
   panel,
   row,
@@ -37,6 +36,7 @@ import {
   undoLast,
   listsGrid,
 } from "./test-lists-page.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -171,7 +171,7 @@ describe("creating and editing lists", () => {
     serverAnswers({
       "GET /api/session": editor,
       "GET /api/lists": listsAnswer,
-      "POST /api/lists": refused(status),
+      "POST /api/lists": () => refusal(status),
     });
     renderApp("/lists");
     await userEvent.click(
@@ -261,7 +261,7 @@ describe("creating and editing lists", () => {
     serverAnswers({
       "GET /api/session": editor,
       "GET /api/lists": listsAnswer,
-      "PUT /api/lists/l2/retired": refused(500),
+      "PUT /api/lists/l2/retired": () => refusal(500),
     });
     renderApp("/lists/l2");
     await userEvent.click(
@@ -371,7 +371,7 @@ describe("creating and editing lists", () => {
     serverAnswers({
       "GET /api/session": editor,
       "GET /api/lists": listsAnswer,
-      "DELETE /api/lists/l2": refused(500),
+      "DELETE /api/lists/l2": () => refusal(500),
     });
     renderApp("/lists/l2");
     await userEvent.click(
@@ -480,7 +480,7 @@ describe("focus", () => {
 
 describe("adding choices, more", () => {
   it("gives back what was typed when a choice cannot be added", async () => {
-    await openPanel({ "POST /api/lists/l1/choices": refused(500) });
+    await openPanel({ "POST /api/lists/l1/choices": () => refusal(500) });
     await userEvent.type(entryName(), "Ashgrove{Enter}");
     await waitFor(() => {
       expect(entryName().value).toBe("Ashgrove");

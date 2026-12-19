@@ -8,6 +8,7 @@ import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { positions, renderApp, serverAnswers } from "./test-support.tsx";
 import { editor, peopleAnswer } from "./people-note-fixtures.ts";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -27,11 +28,7 @@ describe("a value refused in People's New person form", () => {
       "GET /api/session": editor,
       "GET /api/people": peopleAnswer(),
       "GET /api/lists": () => Response.json({ lists: [positions] }),
-      "POST /api/people": () =>
-        Response.json(
-          { worded: true, error: reason, field: "employeeId" },
-          { status: 409 },
-        ),
+      "POST /api/people": () => refusal(409, reason, { field: "employeeId" }),
     });
     renderApp("/people");
     await userEvent.click(

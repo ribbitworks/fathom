@@ -23,7 +23,6 @@ import {
   openSashas,
   page,
   personCounts,
-  refused,
   sashaId,
   sashasDiscussion,
   showSasha,
@@ -31,6 +30,7 @@ import {
   typeMessage,
 } from "./test-discussions.tsx";
 import { setUpEachTest } from "./test-person-panel.tsx";
+import { refusal } from "./test-refusal.ts";
 
 setUpEachTest();
 
@@ -90,7 +90,7 @@ describe("a discussion's messages", () => {
 
   it("says when it couldn't be read, and reads it again on Try again", async () => {
     const fetch = discussionAnswers({
-      [`GET ${sashasDiscussion}`]: refused("Fictional failure", 500),
+      [`GET ${sashasDiscussion}`]: () => refusal(500, "Fictional failure"),
     });
     await showSasha();
     await userEvent.click(openButton());
@@ -172,10 +172,8 @@ describe("a discussion's messages", () => {
   it("says when earlier messages couldn't be read", async () => {
     discussionAnswers({
       [`GET ${sashasDiscussion}`]: answered(page([message(5)], true)),
-      [`GET ${sashasDiscussion}?before=${message(5).id}`]: refused(
-        "Fictional failure",
-        500,
-      ),
+      [`GET ${sashasDiscussion}?before=${message(5).id}`]: () =>
+        refusal(500, "Fictional failure"),
     });
     await openSashas();
     await userEvent.click(button("Show earlier messages"));
@@ -240,7 +238,7 @@ describe("marking a discussion read", () => {
 
   it("says nothing when it can't be marked read", async () => {
     const fetch = discussionAnswers({
-      [`PUT ${sashasDiscussion}/read`]: refused("Fictional failure", 500),
+      [`PUT ${sashasDiscussion}/read`]: () => refusal(500, "Fictional failure"),
     });
     await openSashas();
     await waitFor(() => {
@@ -665,7 +663,8 @@ describe("writing a message", () => {
 
   it("names the server's refusal under the editor, keeping the message", async () => {
     discussionAnswers({
-      [`POST ${sashasDiscussion}/messages`]: refused("Too many messages today"),
+      [`POST ${sashasDiscussion}/messages`]: () =>
+        refusal(409, "Too many messages today"),
     });
     await openSashas();
     await typeMessage("Fictional words");

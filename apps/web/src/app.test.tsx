@@ -16,6 +16,7 @@ import {
   signedIn,
   signedOut,
 } from "./test-support.tsx";
+import { refusal } from "./test-refusal.ts";
 
 async function fillIn(email: string, password: string) {
   const user = userEvent.setup();
@@ -101,7 +102,7 @@ describe("home page", () => {
     serverAnswers({
       "GET /api/session": administratorOnly,
       "GET /api/accounts": () =>
-        Response.json({ error: "Internal Server Error" }, { status: 500 }),
+        refusal(500, "Internal Server Error", { worded: false }),
     });
     renderApp("/accounts");
     expect((await screen.findByRole("alert")).textContent).toMatch(
@@ -173,8 +174,7 @@ describe("signing in", () => {
   ])("explains a refusal with status %i plainly", async (status, message) => {
     serverAnswers({
       "GET /api/session": signedOut,
-      "POST /api/auth/sign-in/email": () =>
-        Response.json({ worded: true, error: "Fictional" }, { status }),
+      "POST /api/auth/sign-in/email": () => refusal(status, "Fictional"),
     });
     renderApp("/sign-in");
     await fillIn("person@example.test", "not the password");
@@ -187,13 +187,7 @@ describe("signing in at another address", () => {
     serverAnswers({
       "GET /api/session": signedOut,
       "POST /api/auth/sign-in/email": () =>
-        Response.json(
-          {
-            error: "Open Fathom at https://fathom.example.test.",
-            worded: true,
-          },
-          { status: 403 },
-        ),
+        refusal(403, "Open Fathom at https://fathom.example.test."),
     });
     renderApp("/sign-in");
     await fillIn("person@example.test", "not the password");
@@ -240,7 +234,7 @@ describe("signing out", () => {
     serverAnswers({
       "GET /api/session": signedIn,
       "POST /api/auth/sign-out": () =>
-        Response.json({ error: "Internal Server Error" }, { status: 500 }),
+        refusal(500, "Internal Server Error", { worded: false }),
     });
     renderApp("/");
     await signOutFromMenu();
@@ -315,7 +309,7 @@ describe("signing out after a time without use", () => {
   it("still signs out when the server cannot be told", async () => {
     const { history } = await openHome({
       "POST /api/auth/sign-out": () =>
-        Response.json({ error: "Internal Server Error" }, { status: 500 }),
+        refusal(500, "Internal Server Error", { worded: false }),
     });
     later(31 * minute);
     seen();
@@ -393,8 +387,7 @@ describe("signing out after a time without use", () => {
   it("shows a refusal in place of saying why the user was signed out", async () => {
     serverAnswers({
       "GET /api/session": signedOut,
-      "POST /api/auth/sign-in/email": () =>
-        Response.json({ worded: true, error: "Fictional" }, { status: 401 }),
+      "POST /api/auth/sign-in/email": () => refusal(401, "Fictional"),
     });
     renderApp("/sign-in?idle=true");
     expect(await screen.findByRole("status")).toBeDefined();
@@ -410,7 +403,7 @@ describe("signing out after a time without use", () => {
 describe("when something goes wrong", () => {
   it("says when the server cannot be reached, and tries again on request", async () => {
     let session = () =>
-      Response.json({ error: "Internal Server Error" }, { status: 500 });
+      refusal(500, "Internal Server Error", { worded: false });
     serverAnswers({
       "GET /api/session": () => session(),
     });
@@ -436,21 +429,26 @@ describe("when something goes wrong", () => {
   it.each([
     [
       "in the server's words when it gives some",
-      { error: "Fictional words for this refusal", worded: true },
+      "Fictional words for this refusal",
+      true,
       "Fictional words for this refusal",
     ],
     [
       "plainly when it gives none",
-      { error: "Bad Request" },
+      "Bad Request",
+      false,
       "Fathom could not open this page.",
     ],
-  ])("puts a refusal while a page opens %s", async (_case, refusal, shown) => {
-    serverAnswers({
-      "GET /api/session": () => Response.json(refusal, { status: 400 }),
-    });
-    renderApp("/");
-    expect((await screen.findByRole("alert")).textContent).toBe(shown);
-  });
+  ])(
+    "puts a refusal while a page opens %s",
+    async (_case, error, worded, shown) => {
+      serverAnswers({
+        "GET /api/session": () => refusal(400, error, { worded }),
+      });
+      renderApp("/");
+      expect((await screen.findByRole("alert")).textContent).toBe(shown);
+    },
+  );
 
   it("says when an address names no page, with a way home", async () => {
     serverAnswers({

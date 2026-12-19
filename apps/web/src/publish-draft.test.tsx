@@ -22,6 +22,7 @@ import {
   waiting,
 } from "./test-support.tsx";
 import { type Gadget, actions, gadget, gadgetTable } from "./test-gadgets.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -140,27 +141,22 @@ describe("publishing a draft from its record's menu", () => {
       "GET /api/unpublished": () =>
         Response.json({ changes: [change("g1", ["list g2"]), change("g2")] }),
       "POST /api/unpublished/publish": () =>
-        Response.json(
-          {
-            worded: true,
-            error: "Someone else changed some of these since",
-            going: ["list g1", "list g2"],
-            conflicts: [
-              {
-                recordType: "list",
-                recordId: "g1",
-                subject: "the gadget g1",
-                field: "code",
-                mine: { field: "code", oldValue: "OLD", newValue: "MINE" },
-                theirs: { field: "code", oldValue: "OLD", newValue: "THEIRS" },
-                state: "waiting",
-                by: "Fictional Other",
-                token: "t1",
-              },
-            ],
-          },
-          { status: 409 },
-        ),
+        refusal(409, "Someone else changed some of these since", {
+          going: ["list g1", "list g2"],
+          conflicts: [
+            {
+              recordType: "list",
+              recordId: "g1",
+              subject: "the gadget g1",
+              field: "code",
+              mine: { field: "code", oldValue: "OLD", newValue: "MINE" },
+              theirs: { field: "code", oldValue: "OLD", newValue: "THEIRS" },
+              state: "waiting",
+              by: "Fictional Other",
+              token: "t1",
+            },
+          ],
+        }),
     });
     renderPublishing([gadget("g1", { draft: unpublished })]);
     await publishFromMenu();
@@ -246,10 +242,7 @@ describe("publishing a draft from its record's menu", () => {
       "POST /api/unpublished/publish": () => {
         // A browser takes focus off a button once it is busy.
         (document.activeElement as HTMLElement).blur();
-        return Response.json(
-          { worded: true, error: "No longer fits" },
-          { status: 409 },
-        );
+        return refusal(409, "No longer fits");
       },
     });
     renderPublishing([gadget("g1", { draft: unpublished })]);

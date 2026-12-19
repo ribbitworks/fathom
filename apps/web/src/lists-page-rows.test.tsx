@@ -41,6 +41,7 @@ import {
   type Answers,
 } from "./test-lists-page.tsx";
 import { currentRows } from "./test-open-row.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -272,10 +273,9 @@ describe("a list's row menu", () => {
 
   it("says why the server refuses retiring a list, leaving it as it was", async () => {
     // Given an editor on the table of lists, where a column uses Locations
-    const refusal = "A column uses this list, so it can't be retired";
+    const reason = "A column uses this list, so it can't be retired";
     await openLists({
-      "PUT /api/lists/l1/retired": () =>
-        Response.json({ worded: true, error: refusal }, { status: 409 }),
+      "PUT /api/lists/l1/retired": () => refusal(409, reason),
     });
 
     // When Retire is chosen in Locations' menu
@@ -286,7 +286,7 @@ describe("a list's row menu", () => {
     );
 
     // Then the refusal is shown, and Locations isn't drafted to be retired
-    expect(await screen.findByText(refusal, { exact: false })).toBeDefined();
+    expect(await screen.findByText(reason, { exact: false })).toBeDefined();
     expect(screen.queryByText("Drafted retiring Locations.")).toBeNull();
     expect(cellText("l1", "name")).not.toContain("Retired");
   });

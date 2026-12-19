@@ -32,6 +32,7 @@ import {
   teamMemberRole,
 } from "./test-roles-page.tsx";
 import { detailsItem } from "./test-menus.tsx";
+import { refusal } from "./test-refusal.ts";
 
 setUpEachTest();
 
@@ -114,7 +115,7 @@ describe("the table of roles", () => {
     serverAnswers({
       "GET /api/session": roleEditor,
       "GET /api/roles": () =>
-        Response.json({ error: "Internal Server Error" }, { status: 500 }),
+        refusal(500, "Internal Server Error", { worded: false }),
     });
     renderApp("/roles");
     expect((await screen.findByRole("alert")).textContent).toBe(
@@ -428,7 +429,7 @@ describe("a role's details", () => {
       "GET /api/session": roleViewer,
       "GET /api/roles": roleList,
       "GET /api/accounts": () =>
-        Response.json({ error: "Internal Server Error" }, { status: 500 }),
+        refusal(500, "Internal Server Error", { worded: false }),
     });
     renderApp("/roles");
     const panel = await openDetails("Fictional Auditors");

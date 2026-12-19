@@ -36,6 +36,7 @@ import {
   noPlanColumns,
   featureDraft,
 } from "./test-support.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -104,11 +105,7 @@ describe("the dialog naming a release stream", () => {
 
   it("says why the server refused the change", async () => {
     serverAnswers({
-      "POST /api/release-streams": () =>
-        Response.json(
-          { worded: true, error: "Fictional refusal" },
-          { status: 409 },
-        ),
+      "POST /api/release-streams": () => refusal(409, "Fictional refusal"),
     });
     show((handlers) => <StreamDialog streams={[]} {...handlers} />);
     await userEvent.type(box("Name"), "Fictional Minors");

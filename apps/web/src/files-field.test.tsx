@@ -22,6 +22,7 @@ import {
   screenshot,
   testTheme,
 } from "./test-support.tsx";
+import { refusal } from "./test-refusal.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -168,14 +169,7 @@ describe("a record's files", () => {
   it("say so in a notification when a file can't be read", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(() =>
-        Promise.resolve(
-          Response.json(
-            { worded: true, error: "This file has been deleted" },
-            { status: 404 },
-          ),
-        ),
-      ),
+      vi.fn(() => Promise.resolve(refusal(404, "This file has been deleted"))),
     );
     renderField();
     await userEvent.click(screen.getByRole("button", { name: survey.name }));
@@ -261,14 +255,7 @@ describe("adding files", () => {
   it("adds none when the server refuses one, naming why", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(() =>
-        Promise.resolve(
-          Response.json(
-            { worded: true, error: "Too many files added today" },
-            { status: 409 },
-          ),
-        ),
-      ),
+      vi.fn(() => Promise.resolve(refusal(409, "Too many files added today"))),
     );
     const { onFiles, onRefused } = renderField();
     await userEvent.upload(chooser(), [fileNamed("plan.pdf")]);
@@ -292,7 +279,7 @@ describe("adding files", () => {
         vi.fn((_path: string, init: RequestInit) =>
           Promise.resolve(
             (init.body as File).name === "crane.png"
-              ? Response.json({ error, worded: true }, { status: 409 })
+              ? refusal(409, error)
               : Response.json(uploaded, { status: 201 }),
           ),
         ),
