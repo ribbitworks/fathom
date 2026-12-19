@@ -92,12 +92,6 @@ describe("the private changes taken back before submitting", () => {
       [2, 3],
     ],
     [
-      "leave out a value replaced by another",
-      [change(1, null, day), change(2, day, "b")],
-      { startDate: effect(null, "b") },
-      [],
-    ],
-    [
       "hold a value set back before another was given",
       [change(1, null, day), change(2, day, null), change(3, null, "b")],
       { startDate: effect(null, "b") },
@@ -215,8 +209,8 @@ describe("the private changes taken back before submitting", () => {
     ],
     [
       "leave out one whose value was merged with what its maker doesn't see",
-      [change(1, null, "a"), change(2, "a", "b")],
-      { startDate: effect("unseen", "b and unseen") },
+      [change(1, null, "a")],
+      { startDate: effect("unseen", "a and unseen") },
       [],
     ],
     [
@@ -464,5 +458,127 @@ describe("a change set's parts, once some changes are taken back", () => {
         restated: new Map(restated.map((id) => [id, again])),
       }),
     ).toEqual({ standing, back, asMade });
+  });
+});
+
+describe("a value replaced by another before submitting", () => {
+  const asOne = (
+    oldValue: unknown,
+    newValue: unknown,
+    peopleDays: Effect["peopleDays"] = null,
+  ): Effect => ({ oldValue, newValue, tier: "personal", peopleDays });
+
+  it.each<[string, SubmittedChange[], Effects, number[], number, Effect]>([
+    [
+      "is taken back, the last change recorded again from the first value",
+      [change(1, null, day), change(2, day, "b")],
+      { startDate: effect(null, "b") },
+      [1],
+      2,
+      asOne(null, "b"),
+    ],
+    [
+      "is taken back at each step between",
+      [change(1, "a", "b"), change(2, "b", "c"), change(3, "c", "d")],
+      { startDate: effect("a", "d") },
+      [1, 2],
+      3,
+      asOne("a", "d"),
+    ],
+    [
+      "starts from the maker's own first value, where the value submitted was merged with what they don't see",
+      [change(1, null, "a"), change(2, "a", "b")],
+      { startDate: effect("unseen", "b and unseen") },
+      [1],
+      2,
+      asOne(null, "b"),
+    ],
+    [
+      "starts from the maker's own first value, where someone else changed the field meanwhile",
+      [change(1, null, "a"), change(2, "a", "b")],
+      { startDate: effect("theirs", "b") },
+      [1],
+      2,
+      asOne(null, "b"),
+    ],
+    [
+      "is taken back from an addition, which ends with the value submitted",
+      [change(1, null, "a", { action: "created" }), change(2, "a", "b")],
+      { startDate: effect(null, "b") },
+      [2],
+      1,
+      asOne(null, "b"),
+    ],
+    [
+      "tells only the days the run started from and ends with, and who led until then",
+      [
+        change(1, "lead", "passed", {
+          field: "leadId",
+          peopleDays: {
+            old: { lead: "2019-01-01" },
+            new: { passed: "2019-06-01" },
+            leadUntil: "2019-06-01",
+          },
+        }),
+        change(2, "passed", "next", {
+          field: "leadId",
+          peopleDays: { old: { passed: "2019-06-01" }, new: { next: day } },
+        }),
+      ],
+      { leadId: effect("lead", "next") },
+      [1],
+      2,
+      asOne("lead", "next", {
+        old: { lead: "2019-01-01" },
+        new: { next: day },
+        leadUntil: "2019-06-01",
+      }),
+    ],
+    [
+      "tells days where only its first gave any",
+      [
+        change(1, "lead", "passed", {
+          field: "leadId",
+          peopleDays: { old: { lead: "2019-01-01" }, new: {} },
+        }),
+        change(2, "passed", "next", { field: "leadId" }),
+      ],
+      { leadId: effect("lead", "next") },
+      [1],
+      2,
+      asOne("lead", "next", { old: { lead: "2019-01-01" }, new: {} }),
+    ],
+  ])("%s", (_, made, effects, taken, again, restated) => {
+    expect(judged(made, effects)).toEqual({
+      taken,
+      restated: [[again, restated]],
+    });
+  });
+
+  it("leaves another field of its change set as made", () => {
+    const made = [
+      change(1, null, day),
+      change(2, null, day, { changeSetId: "1", field: "endDate" }),
+      change(3, day, "b"),
+    ];
+    expect(
+      judged(made, {
+        startDate: effect(null, "b"),
+        endDate: effect(null, day),
+      }),
+    ).toEqual({ taken: [1], restated: [[3, asOne(null, "b")]] });
+  });
+
+  it("keeps a lead brought to today with its day in the run's last change set, and takes it back in an earlier one", () => {
+    const made = [
+      change(1, null, "2019-06-01", { field: "leadFrom" }),
+      change(2, "lead", "lead", { changeSetId: "1", field: "leadId" }),
+      change(3, "2019-06-01", day, { field: "leadFrom" }),
+      change(4, "lead", "lead", { changeSetId: "3", field: "leadId" }),
+    ];
+    expect(judged(made, { leadFrom: effect(null, day) })).toEqual({
+      taken: [1, 2],
+      restated: [[3, asOne(null, day)]],
+    });
   });
 });

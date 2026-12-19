@@ -197,6 +197,33 @@ describe("the change history of a later change to a team", () => {
   });
 });
 
+describe("a later lead replaced before submitting", () => {
+  it("is told to nobody who can't see dates", async () => {
+    // Given a later lead submitted, replaced twice privately by its maker, then submitted
+    const [passed, between, chosen] = [
+      await named(),
+      await named(),
+      await named(),
+    ];
+    const name = unique("Fictional Feature Team");
+    const team = await liveTeam({ name, leadId: await person() });
+    const who = await test.signedIn("workforce-administrator");
+    await changed(team, { leadId: passed.id, from: later }, who);
+    const privately = { publish: false };
+    await ok(await change(team, { leadId: between.id }, who, privately));
+    await ok(await change(team, { leadId: chosen.id }, who, privately));
+    await ok(await send(who, "POST", "/api/unpublished/publish"));
+
+    // Then no reader without dates is told the later lead, nor the lead between
+    for (const reader of [proposer, planner]) {
+      const told = JSON.stringify(await historyOf(name, reader));
+      expect(told).toContain(chosen.preferredName);
+      expect(told).not.toContain(passed.preferredName);
+      expect(told).not.toContain(between.preferredName);
+    }
+  });
+});
+
 describe("a Feature Lead publishing over a later change", () => {
   it("takes a lead away from today whom a draft takes away later, though the day moves", async () => {
     const leading = await person();

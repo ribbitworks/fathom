@@ -26,7 +26,7 @@ When a save changed many records, a button such as **Show 3 more** lists the res
 ## Marks and Terms
 
 - **Undoing a change** adds a new entry that puts the old values back. Nothing is ever taken out of the history.
-- **A private change you take back** before you submit it, by discarding it, undoing it, putting the value back or removing the record, stays in your history. Nobody else ever sees it. If you replace a value with another instead, then submit, others see both, where they can see that data.
+- **A private change you take back** before you submit it, by discarding it, undoing it, putting the value back or removing the record, stays in your history. Nobody else ever sees it. If you replace a value with another before you submit, others see only the value you submit, as one change from the value before. You still see each value you gave.
 - **A rejection** is left out when the draft it rejected held details you can't see, or named someone you don't see, since its reason may repeat them.
 - **A rejected draft given back** to you shows as your own change again, which only you see. Once you submit it, it shows as your change a second time, as any submitted change does.
 - **Your part of a draft someone else discarded** shows as your own change again, which only you see, until you submit it.

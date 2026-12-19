@@ -237,16 +237,6 @@ describe("a private value taken back without being submitted", () => {
     expect(await shows(alice, day)).toBe(true);
   });
 
-  // Others still see a value changed to another before it was submitted.
-  it("shows once changed to another value and submitted", async () => {
-    const [id] = (await livePeople(1)) as [string];
-    const day = privateDay();
-    await change(alice, id, { startDate: day });
-    await change(alice, id, { startDate: "2020-01-15" });
-    await publish(alice);
-    expect(await shows(approver, day)).toBe(true);
-  });
-
   it("stays out of the access history, which names only the person", async () => {
     const administrator = await user("administrator");
     const [id, another] = (await livePeople(2)) as [string, string];
