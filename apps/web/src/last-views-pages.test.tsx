@@ -249,6 +249,20 @@ describe("Drafts opening on the view it last showed", () => {
       await screen.findByRole("tab", { name: tab, selected: true }),
     ).toBeDefined();
   });
+
+  it("opens a link to a draft on the tab the link is for, not the tab it showed", async () => {
+    openOn(
+      "/drafts?open=fictional-draft",
+      "drafts",
+      { table: "drafts", definition: { choices: { tab: "all" } } },
+      ["people:view", "people:edit"],
+      onePerson,
+    );
+
+    expect(
+      await screen.findByRole("tab", { name: /^Private/u, selected: true }),
+    ).toBeDefined();
+  });
 });
 
 describe("Roles opening on the view it last showed", () => {
@@ -317,6 +331,32 @@ describe("the Org chart opening on the view it last showed", () => {
     await screen.findByRole("heading", { name: "Org chart" });
     expect(address().get("teams")).toBe(teams);
   });
+
+  it.each([
+    ["one team alone", { team: "FX-p9" }, "team"],
+    ["feature teams", { teams: "feature" }, "teams"],
+  ])(
+    "opens whole to find a person where it last showed %s",
+    async (_, choices, key) => {
+      const { address } = openOn(
+        "/org-chart?person=FX-p1",
+        "org-chart",
+        { table: "org-chart", definition: { choices } },
+        ["people:view", "feature-teams:view"],
+        {
+          ...onePerson,
+          "GET /api/org-chart": () =>
+            Response.json({ people: [], drafted: [] }),
+        },
+      );
+
+      await screen.findByRole("heading", { name: "Org chart" });
+      expect([address().get(key), address().get("person")]).toEqual([
+        null,
+        "FX-p1",
+      ]);
+    },
+  );
 
   it("opens on the day the address names, not the view it last showed", async () => {
     const day = "2026-01-05";

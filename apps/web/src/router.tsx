@@ -54,6 +54,7 @@ import { PlanningSettingsPage } from "./planning-settings-page.tsx";
 import {
   chartAddressOf,
   chartChoiceKeys,
+  chartNarrowingKeys,
   type ChartSearch,
   chartViewSearch,
 } from "./org-chart.ts";
@@ -545,7 +546,10 @@ const orgChartRoute = createRoute({
     reaching("org-chart")(match);
     openOnLastView(
       match,
-      shownOn("org-chart", chartViewSearch(match.search), chartChoiceKeys),
+      {
+        ...shownOn("org-chart", chartViewSearch(match.search), chartChoiceKeys),
+        narrowing: chartNarrowingKeys,
+      },
       chartAddressOf,
     );
   },

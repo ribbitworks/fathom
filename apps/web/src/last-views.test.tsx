@@ -132,6 +132,69 @@ describe("the address a page opens on", () => {
   });
 });
 
+describe("the address a link naming an item opens on", () => {
+  const draftsShown: Shown = {
+    table: "drafts",
+    view: emptyView,
+    applied: undefined,
+    narrowing: ["tab"],
+  };
+  const chartShown: Shown = {
+    table: "org-chart",
+    view: emptyView,
+    applied: undefined,
+    narrowing: ["team", "teams"],
+  };
+
+  it("leaves out the tab last shown on Drafts, keeping the rest of the view", () => {
+    const last: LastView = {
+      table: "drafts",
+      definition: { sort: ["-made"], choices: { tab: "unpublished" } },
+    };
+    expect([
+      lastViewAddress(draftsShown, last, true),
+      lastViewAddress(draftsShown, last),
+    ]).toEqual([
+      { table: "drafts", address: { sort: ["-made"] } },
+      { table: "drafts", address: { sort: ["-made"], tab: "unpublished" } },
+    ]);
+  });
+
+  it.each([
+    ["one team alone", { team: "E10001" }],
+    ["feature teams", { teams: "feature" }],
+  ])("opens the org chart whole where it last showed %s", (_case, choices) => {
+    const last: LastView = {
+      table: "org-chart",
+      definition: { choices: { ...choices, levels: "2" } },
+    };
+    expect(lastViewAddress(chartShown, last, true)).toEqual({
+      table: "org-chart",
+      address: { levels: "2" },
+    });
+  });
+
+  it("leaves out a saved view that held what would narrow it", () => {
+    const last: LastView = {
+      table: "drafts",
+      definition: { sort: ["-made"], choices: { tab: "unpublished" } },
+      view: savedId,
+    };
+    expect(lastViewAddress(draftsShown, last, true)).toEqual({
+      table: "drafts",
+      address: { sort: ["-made"] },
+    });
+  });
+
+  it("is none when the view kept holds only what would narrow it", () => {
+    const last: LastView = {
+      table: "drafts",
+      definition: { choices: { tab: "unpublished" } },
+    };
+    expect(lastViewAddress(draftsShown, last, true)).toBeUndefined();
+  });
+});
+
 describe("whether a view is the one kept", () => {
   const kept: LastView = { table: "people", definition: { sort: ["-name"] } };
 

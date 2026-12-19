@@ -58,13 +58,19 @@ const draftsSearch = viewSearchSchema.extend({
   open: z.string().max(draftRowLength).optional().catch(undefined),
 });
 
+// Drafts' one choice, its tab, which also narrows what it lists.
+const draftsChoiceKeys = ["tab"] as const;
+
 export const draftsRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: "/drafts",
   validateSearch: draftsSearch,
   beforeLoad: (match) => {
     reaching("drafts")(match);
-    openOnLastView(match, shownOn("drafts", match.search, ["tab"]));
+    openOnLastView(match, {
+      ...shownOn("drafts", match.search, draftsChoiceKeys),
+      narrowing: draftsChoiceKeys,
+    });
   },
   component: function Drafts() {
     const { permissions, access } = signedIn.useRouteContext();
