@@ -43,29 +43,12 @@ export function runnerSpeed(actions, reference) {
   return speeds;
 }
 
-export const standings = {
-  within: "within",
-  baseAbove: "base above",
-  above: "above",
-};
-
-// How a change stands against its reference at the runner's speed. Past it while the base is above
-// it by no more than the allowance, the change is held to its base instead, since a slow runner reads
-// both alike; a base past it by more fails every change still past it, until the reference moves.
-export function againstReference(before, after, expected) {
-  if (expected === undefined || !isPast(after, expected, noticeable))
-    return standings.within;
-  return before > expected && !isPast(before, expected, noticeable)
-    ? standings.baseAbove
-    : standings.above;
-}
-
 // An action the base already takes over its budget on is held only to being no slower, so a change
-// isn't failed for what was slow before it.
+// isn't failed for what was slow before it. Its reference is shown, never failed on; Checks and CI says
+// why.
 export function judge({ name, budget, base, head }, expected) {
   const before = median(base);
   const after = median(head);
-  const standing = againstReference(before, after, expected);
   return {
     name,
     budget,
@@ -73,19 +56,19 @@ export function judge({ name, budget, base, head }, expected) {
     after,
     expected,
     slower: isPast(after, before, noticeable),
-    aboveReference: standing === standings.above,
-    baseAboveReference: standing === standings.baseAbove,
+    aboveReference:
+      expected !== undefined && isPast(after, expected, noticeable),
     overBudget: isPast(after, budget, budgetMargin) && before <= budget,
     baseOverBudget: before > budget,
   };
 }
 
-const failed = ({ slower, aboveReference, overBudget, unreferenced }) =>
-  slower || aboveReference || overBudget || unreferenced === true;
+const failed = ({ slower, overBudget, unreferenced }) =>
+  slower || overBudget || unreferenced === true;
 
 // Judges each action by its first times and, where those fail, by a second set alone, so one noisy
-// minute on a shared runner fails nothing. Without a reference given, none is judged. The second set
-// is held to the first set's speeds, since its few pages are too few to take a speed from.
+// minute on a shared runner fails nothing. Without a reference given, none is shown. The second set
+// is shown against the first set's speeds, since its few pages are too few to take a speed from.
 export function judgeTwice(
   first,
   second = [],
@@ -123,22 +106,20 @@ function outcome({
   overBudget,
   unreferenced,
   baseOverBudget,
-  baseAboveReference,
 }) {
   const words = [
     ...(slower ? ["slower"] : []),
-    ...(aboveReference ? ["above its reference"] : []),
     ...(overBudget ? ["over budget"] : []),
     ...(unreferenced ? ["no reference"] : []),
   ];
-  if (words.length > 0) return `**Fails:** ${words.join(", ")}`;
   const notes = [
-    ...(baseAboveReference
-      ? ["held to its base, which is above its reference"]
-      : []),
+    ...(aboveReference ? ["above its reference"] : []),
     ...(baseOverBudget ? ["the base is over budget"] : []),
   ];
-  return ["Passes", ...notes].join("; ");
+  return [
+    words.length > 0 ? `**Fails:** ${words.join(", ")}` : "Passes",
+    ...notes,
+  ].join("; ");
 }
 
 export function report(verdicts, speeds) {

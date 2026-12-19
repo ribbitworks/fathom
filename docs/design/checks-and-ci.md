@@ -133,19 +133,21 @@ The Speed workflow times a few main actions on a pull request's production build
   - **A name's wait:** a name's 250 ms wait is meant, so opening details is timed from its end.
   - **Panels:** opening and closing them is timed so a panel that draws the page again fails.
 - **How:** one runner builds and serves both versions, each with its own seeded database, and takes turns timing them. Each action's times are compared by their medians.
-- **Fails:** when an action is slower than the base by more than 5% or 50 ms, whichever is larger, or goes over its budget by more than 5% or 10 ms. The budgets are 100 ms an action and 600 ms for a first paint.
-- **Timed again:** a page with a failing action is timed again, and an action fails only if its second times fail too, judged at the first times' runner speeds, since the few pages timed again are too few to take a speed from.
-- **Why 50 ms:** timing the same code on both sides, six runs read the two sides at most 18 ms apart on an action and 31 ms on a first paint, so a smaller step can be chance. 50 ms is past that, and still less than a person notices.
-- **Already over budget:** an action the base takes over its budget on isn't held to the budget, only to its base and its reference.
-- **The reference:** `scripts/speed-reference.json` holds each action's accepted time, so small steps, each within 50 ms of its base, can't pile up. An action also fails when it is past its reference by more than the same 5% or 50 ms, and fails until its line is added when it has none.
-  - **A base above it too:** while the base is above its reference by no more than that allowance, a change past its reference is held to the base instead, so a slow runner that reads both above it fails nothing that adds no work; the result then says "Passes; held to its base, which is above its reference". A change slower than the base past the allowance still fails. So one change may leave its action up to about two allowances above its reference; once the base is past its reference by more than one, every change still past its reference fails until the reference is moved by hand, as for any slowdown.
-  - **The runner's speed:** runners differ, and the same code read up to 70% slower on one run than another, first paints slowing by a larger share than other actions. So each run takes two speeds, one for first paints and one for other actions.
-  - **Taking it:** each speed is the middle of the base's times over their references, and each action is held to its reference times its kind's speed. The summary names both speeds.
-  - **Its limit:** the speeds come from the base, so a slowdown spread evenly over every action of a kind moves that speed too, and the reference doesn't catch it. Slowdowns in some actions, the usual creep, are caught.
+- **Fails:** when an action does any of these:
+  - **Slower:** it is slower than the base by more than 5% or 50 ms, whichever is larger.
+  - **Over budget:** it goes over its budget by more than 5% or 10 ms. The budgets are 100 ms an action and 600 ms for a first paint.
+  - **No reference:** it has no line in the reference.
+- **Against its base only:** both copies are timed on one runner, taking turns, so a change that adds no time reads close to its base. Over 96 runs, the most a change read above its base was 31 ms on an action and 50 ms on a first paint.
+- **Timed again:** a page with a failing action is timed again, and an action fails only if its second times fail too.
+- **Why 50 ms:** it is at the edge of those runs' spread, still less than a person notices, and a page that reaches it by chance is timed again before it fails.
+- **Already over budget:** an action the base takes over its budget on isn't held to the budget, only to its base.
+- **The reference:** `scripts/speed-reference.json` holds each action's accepted time. It is a guide, never a failure: an action past it by more than 5% or 50 ms passes, and its result says "above its reference", so small steps that pile up, each within 50 ms of its base, still show. Nothing fails on them: such a creep shows only in the run's summary, until the reference is moved or the slowness fixed.
+  - **Why not a failure:** over the same 96 runs, main's own time for submitting a change read from 11% below its reference to 21% above it. Holding a change to its reference failed nine of them, each on a change no slower than its base.
+  - **The runner's speed:** runners differ, and the same code read up to 70% slower on one run than another, first paints slowing by a larger share than other actions. So each run takes two speeds, one for first paints and one for other actions, and shows each reference times its kind's speed.
+  - **Taking it:** each speed is the middle of the base's times over their references. The summary names both speeds.
   - **Not a fixed task:** laying out a table of 1,000 rows in the same browser was tried as the speed instead. Over four runs, first paints swung 71% and other actions 54%, and the one task tracked first paints within 11% but other actions only within 15%.
-  - **Tried on the same code:** across the ten seeding runs, no action passed its reference by its limit; the closest was a first paint, 45 ms past it.
   - **Seeded:** from ten runs of main against itself, each action's middle base time.
-  - **Moving it:** only by hand, in a pull request that says which action moves and why; the check never writes it. A pull request that adds an action adds its line.
+  - **Moving it:** only by hand, in a pull request that says which action moves and why; the check never writes it. A pull request that adds an action adds its line, or the action fails with "no reference".
 - **Results:** the run's summary lists each action's times and result.
 - **Changed seed data** is timed as part of the change, since each version seeds its own.
 
