@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test": "vitest run --coverage",
+    "test": "node ../../scripts/package-test.mjs run --coverage",
     "test:merge": "vitest run --merge-reports --coverage"
   },
   "dependencies": {

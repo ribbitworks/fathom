@@ -6,6 +6,7 @@
 
 import { pathToFileURL } from "node:url";
 import {
+  holdsTurn,
   inTurn,
   machineSlots,
   millisecondsPerSecond,
@@ -22,6 +23,9 @@ export const checkRuns = machineSlots("checks", {
 });
 
 const slotMarker = "FATHOM_CHECK_SLOT";
+
+export const holdsCheckTurn = (environment = process.env) =>
+  holdsTurn(environment, slotMarker);
 
 // Runs the work in its turn, and gives back what it gives. The work's environment is marked, so a
 // check started from within it goes ahead rather than waiting on the turn this one holds.

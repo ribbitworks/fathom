@@ -119,31 +119,31 @@ describe("running package tests", () => {
     assert.deepEqual(reports, []);
   });
 
-  it("shares the cores but two by how much work each package's tests are, giving each at least one", () => {
+  it("shares a turn's part of the cores but two by how much work each package's tests are, giving each at least one", () => {
     const shares = (cores) =>
       everyLong.map((each) => workersFor(each, cores, everyLong));
 
-    assert.deepEqual(shares(18), [8, 5, 1, 2]);
-    assert.deepEqual(shares(10), [4, 2, 1, 1]);
+    assert.deepEqual(shares(18), [4, 2, 1, 1]);
+    assert.deepEqual(shares(10), [2, 1, 1, 1]);
     assert.deepEqual(shares(1), [1, 1, 1, 1]);
     // Packages run together, not told apart, take an equal share each.
-    assert.equal(workersFor(undefined, 18), 4);
+    assert.equal(workersFor(undefined, 18), 2);
   });
 
   it("shares them among fewer when fewer of those packages run, and all of them when none does", () => {
     const both = ["apps/server", "apps/web"];
 
-    assert.equal(workersFor("apps/web", 18, ["apps/web"]), 16);
-    assert.equal(workersFor("apps/server", 18, both), 9);
-    assert.equal(workersFor("apps/web", 18, both), 6);
+    assert.equal(workersFor("apps/web", 18, ["apps/web"]), 8);
+    assert.equal(workersFor("apps/server", 18, both), 4);
+    assert.equal(workersFor("apps/web", 18, both), 3);
     assert.equal(workersFor("packages/shared", 18, both), 1);
-    assert.equal(workersFor("packages/shared", 18, ["packages/shared"]), 16);
+    assert.equal(workersFor("packages/shared", 18, ["packages/shared"]), 8);
     // One left out of those running long takes as little as the least.
-    assert.equal(workersFor("apps/server", 18, ["apps/web"]), 3);
+    assert.equal(workersFor("apps/server", 18, ["apps/web"]), 1);
   });
 
   it("gives a package starting test databases no more workers than were measured", () => {
-    assert.equal(workersFor("apps/server", 18, ["apps/server"]), 12);
+    assert.equal(workersFor("apps/server", 34, ["apps/server"]), 12);
   });
 
   it("runs each package chosen once on its own, with its own workers", async () => {
@@ -162,8 +162,8 @@ describe("running package tests", () => {
         environment.VITEST_MAX_WORKERS,
       ]),
       [
-        ["--filter", "./apps/server", "--parallel", "9"],
-        ["--filter", "./apps/web", "--parallel", "6"],
+        ["--filter", "./apps/server", "--parallel", "4"],
+        ["--filter", "./apps/web", "--parallel", "3"],
       ],
     );
   });
@@ -224,12 +224,12 @@ describe("running package tests", () => {
     }
   });
 
-  it("gives a run of the web app's tests alone the cores but two", async () => {
+  it("gives a run of the web app's tests alone a turn's part of the cores but two", async () => {
     await runPackageTests(["--filter", "./apps/web", "test"], {
       ...options(),
       cores: 18,
     });
-    assert.equal(runs.at(-1)?.environment.VITEST_MAX_WORKERS, "16");
+    assert.equal(runs.at(-1)?.environment.VITEST_MAX_WORKERS, "8");
   });
 
   it("chooses the packages given after the script's name", async () => {

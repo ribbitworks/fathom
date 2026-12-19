@@ -15,7 +15,7 @@
   "scripts": {
     "dev": "node --watch src/main.ts",
     "start": "node src/main.ts",
-    "test": "vitest run --coverage",
+    "test": "node ../../scripts/package-test.mjs run --coverage",
     "test:merge": "vitest run --merge-reports --coverage"
   },
   "dependencies": {

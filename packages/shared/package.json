@@ -9,7 +9,7 @@
     "./guessable-passwords": "./src/guessable-passwords.ts"
   },
   "scripts": {
-    "test": "vitest run --coverage"
+    "test": "node ../../scripts/package-test.mjs run --coverage"
   },
   "dependencies": {
     "@zxcvbn-ts/core": "4.3.0",

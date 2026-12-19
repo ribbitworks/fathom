@@ -5,7 +5,7 @@
 
 import { availableParallelism } from "node:os";
 import { pathToFileURL } from "node:url";
-import { inCheckTurn } from "./check-turn.mjs";
+import { checkRuns, inCheckTurn } from "./check-turn.mjs";
 import { jobLimitSeconds, runCommand } from "./run-command.mjs";
 import { workspaceManifests } from "./workspace.mjs";
 
@@ -38,7 +38,8 @@ const coresLeftFree = 2;
 
 // A package's workers when these run side by side, by how much work its tests are, so one with more
 // to do isn't left running alone on a few. Packages run together, with no folder to tell them apart,
-// take an equal share each.
+// take an equal share each. Each check's turn takes its part of the cores, so the turns at once never
+// ask for more than the computer has.
 export function workersFor(
   folder,
   cores = availableParallelism(),
@@ -51,7 +52,9 @@ export function workersFor(
     folder === undefined ? work / Math.max(1, long.length) || 1 : listed;
   const share = Math.max(
     1,
-    Math.floor(((cores - coresLeftFree) * own) / Math.max(own, work)),
+    Math.floor(
+      ((cores - coresLeftFree) * own) / checkRuns.atOnce / Math.max(own, work),
+    ),
   );
   return folder === undefined || packagesWithDatabases.has(folder)
     ? Math.min(share, databaseWorkersAtMost)
