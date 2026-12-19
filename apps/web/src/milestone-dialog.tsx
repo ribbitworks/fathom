@@ -4,7 +4,7 @@
 
 import type { Milestone, MilestoneRequest, ProjectPlan } from "@fathom/shared";
 import { useMutation } from "@tanstack/react-query";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useAddedFields } from "./added-fields.tsx";
 import { cellKinds } from "./cell-kinds.tsx";
 import { DialogActions, AppDialog } from "./dialog-actions.tsx";
@@ -14,6 +14,8 @@ import {
   newRecordQuestion,
   useDiscardQuestion,
   useEscapeLeaves,
+  useFormChanged,
+  useTellsChanged,
 } from "./discard-question.tsx";
 import { newRecordProblems } from "./grid-saving.ts";
 import { isMilestoneField, MilestoneField } from "./milestone-field.tsx";
@@ -50,10 +52,7 @@ export function MilestoneDialog({
   onSaved: (saved: Saved<never, ProjectPlan>) => void;
 }) {
   const [busy, setBusy] = useState(false);
-  const changed = useRef(false);
-  const noteChanged = useCallback((holds: boolean) => {
-    changed.current = holds;
-  }, []);
+  const { changed, onChanged: noteChanged } = useFormChanged();
   const question = useDiscardQuestion();
   const adding = editing?.milestone === undefined;
   const leaveWith = (holds: boolean) => {
@@ -149,9 +148,7 @@ function MilestoneForm({
   });
   const changed =
     added.changed || JSON.stringify(values) !== JSON.stringify(opening);
-  useEffect(() => {
-    onChanged(changed);
-  }, [onChanged, changed]);
+  useTellsChanged(changed, onChanged);
   const mutation = useMutation({
     mutationFn: async (request: MilestoneRequest) =>
       planSaved(

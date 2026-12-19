@@ -42,9 +42,13 @@ import { CountedField } from "./counted-field.tsx";
 import { EmailField } from "./email-field.tsx";
 import { DialogActions, useDialogState, AppDialog } from "./dialog-actions.tsx";
 import {
+  changesQuestion,
+  newRecordQuestion,
   passwordQuestion,
   useDiscardQuestion,
   useEscapeLeaves,
+  useFormChanged,
+  useTellsChanged,
 } from "./discard-question.tsx";
 import { GeneratedPassword } from "./generated-password.tsx";
 import { notifySuccess } from "./notices.tsx";
@@ -99,6 +103,9 @@ type Dialog =
 // when it opens another dialog in its place.
 interface DialogProps {
   onDone: (notice?: string) => void;
+  // Leaving the dialog, which asks first when its form has changed.
+  onCancel: () => void;
+  onChanged: (changed: boolean) => void;
   onBusy: (busy: boolean) => void;
   onOpen: (dialog: Dialog) => void;
 }
@@ -282,7 +289,8 @@ function useAccountChange<Input, Output>(
 
 function CreateAccount({
   roles,
-  onDone,
+  onCancel,
+  onChanged,
   onBusy,
   onOpen,
 }: DialogProps & { roles: readonly RoleSummary[] }) {
@@ -297,6 +305,7 @@ function CreateAccount({
       roleIds: teamMember === undefined ? [] : [teamMember],
     },
   });
+  useTellsChanged(form.formState.isDirty, onChanged);
   const creating = useAccountChange(createAccount, onBusy);
   return (
     <form
@@ -324,7 +333,7 @@ function CreateAccount({
           error={creating.error}
           pending={creating.isPending}
           label="Create account"
-          onCancel={onDone}
+          onCancel={onCancel}
         />
       </Stack>
     </form>
@@ -355,6 +364,8 @@ function EditAccount({
   accounts,
   roles,
   onDone,
+  onCancel,
+  onChanged,
   onBusy,
 }: DialogProps & {
   account: Account;
@@ -371,6 +382,7 @@ function EditAccount({
       roleIds: account.roles.map(({ id }) => id),
     },
   });
+  useTellsChanged(form.formState.isDirty, onChanged);
   const picked = useWatch({ control: form.control, name: "roleIds" });
   const refused = refusedChanges(account, picked, accounts, roles);
   const refreshOwn = useOwnAccountRefresh();
@@ -399,7 +411,7 @@ function EditAccount({
           error={saving.error}
           pending={saving.isPending}
           label="Save"
-          onCancel={onDone}
+          onCancel={onCancel}
         />
       </Stack>
     </form>
@@ -611,9 +623,17 @@ export function AccountsPage({
     closeDialog();
   };
   const question = useDiscardQuestion();
+  const { changed, onChanged } = useFormChanged();
   const leave = () => {
     const uncopied = dialog?.kind === "generated" && !dialog.copied;
-    question.ask(uncopied ? passwordQuestion : undefined, close);
+    const asked = uncopied
+      ? passwordQuestion
+      : changed.current
+        ? dialog?.kind === "create"
+          ? newRecordQuestion("account")
+          : changesQuestion("account")
+        : undefined;
+    question.ask(asked, close);
   };
   const onEscape = useEscapeLeaves({
     leave,
@@ -771,6 +791,8 @@ export function AccountsPage({
           <DialogContent
             dialog={dialog}
             onDone={close}
+            onCancel={leave}
+            onChanged={onChanged}
             onBusy={setBusy}
             onOpen={next}
           />

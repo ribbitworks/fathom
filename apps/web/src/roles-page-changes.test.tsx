@@ -174,6 +174,11 @@ describe("creating a role", () => {
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Cancel" }),
     );
+    await userEvent.click(
+      within(
+        await screen.findByRole("dialog", { name: "Discard the new role?" }),
+      ).getByRole("button", { name: "Discard" }),
+    );
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });

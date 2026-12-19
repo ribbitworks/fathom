@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// UI tests of leaving unsaved work for another page or tab: a note being written, and a new row
-// half filled in, each asked about first. Each discards what it typed.
+// UI tests of leaving unsaved work: a note being written or a new row half filled in, for another
+// page or tab, and a role's dialog with a name typed, each asked about first. Each discards what it
+// typed.
 
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
@@ -82,3 +83,37 @@ for (const [way, leave] of [
     await expect(page).not.toHaveURL(/tab=milestones/u);
   });
 }
+
+test.describe("a role being added", () => {
+  test.use({ storageState: signedInAs("fathomAdministrator") });
+
+  test("asks before Esc leaves it, keeping it with Keep adding", async ({
+    page,
+  }) => {
+    // Given a name typed in a new role
+    await page.goto("/roles");
+    await page.getByRole("button", { name: "New role" }).click();
+    const dialog = page.getByRole("dialog", { name: "New role", exact: true });
+    await dialog
+      .getByRole("textbox", { name: "Name" })
+      .fill("Fictional Planners");
+
+    // When Esc is pressed
+    await page.keyboard.press("Escape");
+
+    // Then the new role is asked about, and Keep adding keeps it
+    const question = page.getByRole("dialog", {
+      name: "Discard the new role?",
+    });
+    await question.getByRole("button", { name: "Keep adding" }).click();
+    await expect(question).toBeHidden();
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveValue(
+      "Fictional Planners",
+    );
+
+    // And Discard closes it
+    await page.keyboard.press("Escape");
+    await question.getByRole("button", { name: "Discard" }).click();
+    await expect(dialog).toBeHidden();
+  });
+});

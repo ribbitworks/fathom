@@ -38,6 +38,14 @@ import { accountsQuery, nameProblem } from "./accounts.ts";
 import { CountedField } from "./counted-field.tsx";
 import { Count, countRoom, countShown } from "./counted-input.tsx";
 import { DialogActions, useDialogState, AppDialog } from "./dialog-actions.tsx";
+import {
+  changesQuestion,
+  newRecordQuestion,
+  useDiscardQuestion,
+  useEscapeLeaves,
+  useFormChanged,
+  useTellsChanged,
+} from "./discard-question.tsx";
 import { notifySuccess } from "./notices.tsx";
 import { PageHeader } from "./page-header.tsx";
 import { tablePageClasses } from "./page-styles.ts";
@@ -123,28 +131,33 @@ function RoleForm({
   userId,
   dataClasses,
   onDone,
+  onCancel,
+  onChanged,
   onBusy,
 }: {
   dialog: Exclude<Dialog, { kind: "view" }>;
   userId: string;
   dataClasses: DataClasses;
   onDone: () => void;
+  onCancel: () => void;
+  onChanged: (changed: boolean) => void;
   onBusy: (busy: boolean) => void;
 }) {
   const queryClient = useQueryClient();
   const router = useRouter();
   const source = dialog.kind === "edit" ? dialog.role : dialog.from;
+  const opening = {
+    name:
+      dialog.kind === "edit"
+        ? dialog.role.name
+        : source === undefined
+          ? ""
+          : `Copy of ${source.name}`,
+    description: source?.description ?? "",
+  };
   const form = useForm<Details>({
     resolver: zodResolver(detailsSchema),
-    defaultValues: {
-      name:
-        dialog.kind === "edit"
-          ? dialog.role.name
-          : source === undefined
-            ? ""
-            : `Copy of ${source.name}`,
-      description: source?.description ?? "",
-    },
+    defaultValues: opening,
   });
   const { errors } = form.formState;
   const first = source?.permissions ?? [];
@@ -226,6 +239,12 @@ function RoleForm({
     name === starting.template.name &&
     description === starting.template.description &&
     sameItems(granted, starting.template.permissions);
+  useTellsChanged(
+    name !== opening.name ||
+      description !== opening.description ||
+      !sameItems(granted, first),
+    onChanged,
+  );
   // A change to a role that changes what some account may do is confirmed first.
   const submit = form.handleSubmit(async (details) => {
     if (dialog.kind === "edit" && effects === null) {
@@ -322,7 +341,7 @@ function RoleForm({
           error={saving.error ?? previewing.error}
           pending={busy}
           label={dialog.kind === "edit" ? "Save" : "Create role"}
-          onCancel={onDone}
+          onCancel={onCancel}
           beforeCancel={
             <>
               {starting !== undefined && (
@@ -424,6 +443,20 @@ export function RolesPage({
   const roles = useQuery(rolesQuery);
   const { dialog, opened, open, close, returnFocus } = useDialogState<Dialog>();
   const [busy, setBusy] = useState(false);
+  const question = useDiscardQuestion();
+  const { changed, onChanged } = useFormChanged();
+  const leave = () => {
+    const asked =
+      dialog?.kind === "edit"
+        ? changesQuestion("role")
+        : newRecordQuestion("role");
+    question.ask(changed.current ? asked : undefined, close);
+  };
+  const onEscape = useEscapeLeaves({
+    leave,
+    busy,
+    opened: opened && !question.asking,
+  });
   const narrow = useNarrow();
   const navigate = useNavigate();
   const views = useSavedViews({
@@ -529,7 +562,9 @@ export function RolesPage({
       <AppDialog
         opened={opened}
         size="70rem"
-        onClose={close}
+        onClose={leave}
+        closeOnEscape={false}
+        onKeyDown={onEscape}
         returnFocus={returnFocus}
         busy={busy}
         title={dialog && dialogTitle(dialog)}
@@ -548,10 +583,13 @@ export function RolesPage({
             userId={user.id}
             dataClasses={dataClasses}
             onDone={close}
+            onCancel={leave}
+            onChanged={onChanged}
             onBusy={setBusy}
           />
         )}
       </AppDialog>
+      {question.dialog}
     </Stack>
   );
 }
