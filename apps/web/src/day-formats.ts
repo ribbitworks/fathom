@@ -97,6 +97,10 @@ interface Expected {
 export const expectedWords = ({ expected, undated }: Expected): string =>
   undated === true ? "no target date" : `expected ${formatMonth(expected)}`;
 
+// Why a planned hire has no work before the month it is expected, wherever Capacity says so.
+export const joinsFromWords = (expected: string): string =>
+  `Can't join before ${formatMonth(expected)}`;
+
 // What marks a planned hire, with when it is expected.
 export const plannedWords = (planned: Expected): string =>
   `Planned, ${expectedWords(planned)}`;

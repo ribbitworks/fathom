@@ -3,7 +3,11 @@
 // Tests for spans of days and months as people read them.
 
 import { describe, expect, it } from "vitest";
-import { formatDayRange, formatMonthRange } from "./day-formats.ts";
+import {
+  formatDayRange,
+  formatMonthRange,
+  joinsFromWords,
+} from "./day-formats.ts";
 
 describe("formatDayRange", () => {
   it("names the year once when both days share it", () => {
@@ -26,5 +30,11 @@ describe("formatMonthRange", () => {
 
   it("names one month alone", () => {
     expect(formatMonthRange("2027-03", "2027-03")).toBe("Mar 2027");
+  });
+});
+
+describe("joinsFromWords", () => {
+  it("says a planned hire can't join before its expected month", () => {
+    expect(joinsFromWords("2027-03")).toBe("Can't join before Mar 2027");
   });
 });

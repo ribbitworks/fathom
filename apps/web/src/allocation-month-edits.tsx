@@ -17,7 +17,7 @@ import {
 } from "./allocation-rows.ts";
 import { holderOf } from "./allocation-draft-words.ts";
 import type { EditorProps } from "./cell-kinds.tsx";
-import { formatMonth } from "./day-formats.ts";
+import { formatMonth, joinsFromWords } from "./day-formats.ts";
 import {
   type LineChange,
   type LineChoice,
@@ -198,7 +198,7 @@ export function holderChoices(
           group,
           namedOnly: true,
           filledIn: holder.madeName !== undefined,
-          turnedOff: `Expected ${formatMonth(holder.expected)}`,
+          turnedOff: joinsFromWords(holder.expected),
         },
       ];
     }

@@ -29,7 +29,7 @@ import {
   type RecordTable,
   type RowGrouping,
 } from "./record-table.ts";
-import { formatMonth } from "./day-formats.ts";
+import { formatMonth, joinsFromWords } from "./day-formats.ts";
 import { rankOfNone, type RowGroup } from "./row-groups.ts";
 import type { TableColumn } from "./table-view.ts";
 import { exportValue, joiner } from "./exports.ts";
@@ -199,7 +199,7 @@ export const peopleRows: GridRows<MonthRow> = {
           tip:
             record.expected === undefined
               ? `${notEmployed} this month`
-              : `Can't join before ${formatMonth(record.expected)}`,
+              : joinsFromWords(record.expected),
         }
       : undefined,
 };
