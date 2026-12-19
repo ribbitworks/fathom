@@ -12,8 +12,8 @@ import {
   maximizedPanel,
   motionLasts,
   type SidePanel,
-  SidePanelFrame,
-} from "./side-panel.tsx";
+} from "./side-panel-stack.tsx";
+import { SidePanelFrame } from "./side-panel.tsx";
 
 import { withWindowWidth, narrowTo, layout, one } from "./test-side-panels.tsx";
 

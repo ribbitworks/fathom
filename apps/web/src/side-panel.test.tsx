@@ -13,14 +13,13 @@ import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { stackShares } from "./height-share-edge.tsx";
 import {
-  drawn,
-  keptHeights,
   motionLasts,
   panelWidths,
   SidePanelFrame,
   sidePanelScroll,
   roomWithoutScrollBar,
 } from "./side-panel.tsx";
+import { drawn, keptHeights } from "./side-panel-stack.tsx";
 import { testTheme } from "./test-support.tsx";
 import {
   withWindowWidth,
