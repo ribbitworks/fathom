@@ -31,6 +31,7 @@ import {
   HeightShareEdge,
   PartsShareEdge,
   shareStyle,
+  keptNumber,
   stackShares,
 } from "./height-share-edge.tsx";
 import { frameMark } from "./panel-frame.ts";
@@ -190,21 +191,34 @@ function useStackChanges(
   };
 }
 
+// The stacked panels' weights read back from the browser, leaving out any that isn't above 0, so
+// each such panel starts again at its default.
+export function keptHeights(kept: unknown): Record<string, number> {
+  if (typeof kept !== "object" || kept === null) return {};
+  return Object.fromEntries(
+    Object.entries(kept).flatMap(([key, weight]) => {
+      const number = keptNumber(weight);
+      return number !== undefined && number > 0 ? [[key, number]] : [];
+    }),
+  );
+}
+
 // Each stacked panel's share of the height, kept for next time by the kind of panel, and moving the
 // edge between two to share it differently.
 function useStackHeights(storageKey: string) {
-  const [heights, setHeights] = useLocalStorage<Record<string, number>>({
+  const [kept, setHeights] = useLocalStorage<unknown>({
     key: `${storageKey}-heights`,
     defaultValue: {},
   });
+  const heights = keptHeights(kept);
   const height = (panel: SidePanel) => heights[panel.key] ?? 1;
   // The share of the height of the panel above an edge, of it and the one below, in percent.
   const shareOf = (above: SidePanel, below: SidePanel) =>
     Math.round((100 * height(above)) / (height(above) + height(below)));
   const share = (above: SidePanel, below: SidePanel, kept: number) => {
     const both = height(above) + height(below);
-    setHeights((current) => ({
-      ...current,
+    setHeights((current: unknown) => ({
+      ...keptHeights(current),
       [above.key]: (both * kept) / 100,
       [below.key]: (both * (100 - kept)) / 100,
     }));
@@ -488,10 +502,16 @@ export function WithSidePanel({
   const narrow = useNarrow();
   const reduceMotion = useReducedMotion();
   const layout = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useLocalStorage<number>({
+  const [kept, setWidth] = useLocalStorage<unknown>({
     key: storageKey,
     defaultValue: panelWidths.start,
   });
+  // A width kept that isn't a number starts again at the start, and one below the least is kept to
+  // it; panelWidth keeps the most to the room.
+  const width = Math.max(
+    panelWidths.least,
+    keptNumber(kept) ?? panelWidths.start,
+  );
   const shownWidth = panelWidth(width, useRoom(layout));
   const open = panels.length > 0;
   const moves = !reduceMotion && !narrow;
