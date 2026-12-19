@@ -248,6 +248,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The update test finds the previous release among the tags, and the next release's
+          # version from the commits since it.
+          fetch-depth: 0
 
       - name: Set up Node.js and the dependencies
         uses: ./.github/actions/setup

@@ -17,6 +17,7 @@ import {
   compareReleases,
   latestFullRelease,
   latestRelease,
+  nextIsPatch,
   nextVersion,
   parseCommit,
   defaultGit,
@@ -231,6 +232,31 @@ describe("next version", () => {
       minor: 4,
       patch: 0,
     });
+  });
+});
+
+describe("whether the next release is a patch", () => {
+  const previous = parseReleaseTag("v1.0.0");
+  const types = (...subjects) => subjects.map((s) => parseCommit(commit(s)));
+
+  it("is after fixes, documents and chores alone", () => {
+    assert.equal(
+      nextIsPatch(previous, types("fix: a", "docs: b", "chore: c")),
+      true,
+    );
+  });
+
+  it("is with no commits since", () => {
+    assert.equal(nextIsPatch(previous, []), true);
+  });
+
+  it("isn't after a feature or a change to the interface", () => {
+    for (const subject of ["feat: a", "ui: a"])
+      assert.equal(nextIsPatch(previous, types("fix: b", subject)), false);
+  });
+
+  it("isn't after a breaking change", () => {
+    assert.equal(nextIsPatch(previous, types("fix!: a")), false);
   });
 });
 

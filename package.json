@@ -54,7 +54,7 @@
     "admin:create": "bash scripts/create-administrator.sh",
     "files:space": "bash scripts/file-space.sh",
     "test:ui": "bash scripts/test-ui.sh",
-    "test:containers": "node --test --test-timeout=1800000 \"scripts/container-tests/*.test.mjs\"",
+    "test:containers": "node --test --test-concurrency=1 --test-timeout=1800000 \"scripts/container-tests/*.test.mjs\"",
     "typecheck": "tsc --build",
     "build": "pnpm --filter @fathom/web build"
   },

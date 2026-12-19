@@ -129,7 +129,7 @@ describe("whether a merge queue group runs the container tests", () => {
       needsContainerTests([
         "apps/server/src/people.test.ts",
         "apps/web/src/app.test.tsx",
-        "scripts/release.mjs",
+        "scripts/speed.mjs",
         "docs/design/checks-and-ci.md",
       ]),
       false,
@@ -186,7 +186,7 @@ describe("the command", () => {
 
   it("prints that neither is needed when only a script changed", () => {
     const base = git("rev-parse", "HEAD");
-    write("scripts/release.mjs");
+    write("scripts/speed.mjs");
     git("add", ".");
     git("commit", "--quiet", "-m", "script");
     const result = run(base);

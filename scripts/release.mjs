@@ -90,6 +90,12 @@ export function nextVersion(last, commits) {
   return { major, minor, patch: patch + 1 };
 }
 
+// Whether the release after a full release is a patch, which may change nothing in the database.
+export function nextIsPatch(last, commits) {
+  const next = nextVersion(last, commits);
+  return next.major === last.major && next.minor === last.minor;
+}
+
 export const formatVersion = ({ major, minor, patch }) =>
   `${major}.${minor}.${patch}`;
 

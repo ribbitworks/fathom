@@ -4,7 +4,7 @@ category: "Guide"
 audience: "Contributors"
 applies_to: ["package.json", "scripts/**", ".github/**"]
 dependencies: ["docs/design/architecture.md", "docs/standards/testing.md", "docs/design/checks-and-ci.md"]
-last_updated: "2026-12-18"
+last_updated: "2026-12-19"
 ---
 
 # Fathom: Development Setup
@@ -241,7 +241,7 @@ The copy gets new names, and so a new, empty database.
 | `pnpm test:changed` | The tests a change can affect, and the type check, failing when a changed source file, or a package running every test, falls short of its coverage, as on GitHub; with `--uncommitted`, only the work not yet committed; with `--unit`, no test that needs a database, and coverage shown without being checked; with `--without-types`, no type check, as `pnpm check:push` runs its own |
 | `pnpm test:scripts` | The script tests alone |
 | `pnpm test:packages` | Every package's tests; with `--filter` and a package, such as `--filter @fathom/web`, only those packages, as pnpm chooses them |
-| `pnpm test:containers` | The container tests: users reach Fathom only through the proxy, the application and database can't reach the internet, and the application image holds none of the tests or the files only they use |
+| `pnpm test:containers` | The container tests: users reach Fathom only through the proxy, the application and database can't reach the internet, the application image holds none of the tests or the files only they use, and an update from the previous release keeps every row, as [Checks and CI § The Update Test](checks-and-ci.md#the-update-test) sets out. It pulls that release's images, so it needs the internet |
 | `pnpm test:ui` | The UI tests in a real browser, against this copy's development server, which must be running, after reseeding its fictional data, as [ADR 0013](../adr/0013-ui-tests.md) sets out. With files listed after it, only those, as [Checks and CI § Before a Pull Request](checks-and-ci.md#before-a-pull-request) sets out. It waits for a check's turn first, as [Sharing the Machine](checks-and-ci.md#sharing-the-machine) sets out |
 | `pnpm typecheck` | Type checking across the workspace |
 | `pnpm lint`, `pnpm lint:md`, `pnpm lint:shell`, `pnpm lint:licences`, `pnpm lint:renovate`, `pnpm lint:duplicates` | Each linter on its own. `pnpm lint:renovate` validates `renovate.json` with Renovate's own validator, only when it has changed since `origin/main` |
@@ -384,6 +384,7 @@ A release is made by hand, wherever the repository is hosted, as [ADR 0011](../a
 ### Making a Release
 
 1. On an up-to-date, clean default branch, run every UI test with `pnpm test:ui`, with `pnpm dev` running, since each change runs only its own, unless a candidate of this version ran them with nothing merged since. Fix any failure first.
+1. Run `pnpm test:containers`, which updates the previous release to this one, as [Checks and CI § The Update Test](checks-and-ci.md#the-update-test) sets out, since a merge queue group runs it only when its changes reach the containers. Fix any failure first.
 1. Run `pnpm release`. It picks the version, adds the changelog on a `release/vX.Y.Z` branch, and pushes that branch.
 1. Open a pull request from that branch, and merge it.
 1. On the updated default branch, run `pnpm release:tag` to tag the merge.
@@ -409,6 +410,7 @@ A release is made by hand, wherever the repository is hosted, as [ADR 0011](../a
 A candidate is a release to try before the full one. It has no changelog or pull request:
 
 1. On an up-to-date, clean default branch, run every UI test with `pnpm test:ui`, with `pnpm dev` running, since each change runs only its own. Fix any failure first.
+1. Run `pnpm test:containers`, as for a release. Fix any failure first.
 1. Tag it with the version it leads to, such as `git tag -a v1.0.0-rc.1 -m "Release v1.0.0-rc.1"`.
 1. Push the tag with `git push origin v1.0.0-rc.1`, then review and publish its draft as for any release. Its images are published as `1.0.0-rc.1`. There's no hurry: the daily image scan leaves candidates out.
 1. After a fix, tag the next one, such as `v1.0.0-rc.2`.
