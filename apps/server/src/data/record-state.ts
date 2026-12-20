@@ -115,6 +115,24 @@ export interface KindState {
 
 export type RecordsState = Record<RecordType, KindState>;
 
+// The records as everyone else sees them, without the viewer's unpublished changes, as deciding a
+// draft reads them.
+export const asPublished = (state: RecordsState): RecordsState =>
+  Object.fromEntries(
+    Object.entries(state).map(([type, kind]) => [
+      type,
+      {
+        ...kind,
+        drafts: new Map(
+          [...kind.drafts].flatMap(([id, draft]) => {
+            const published = draft.unpublished === true ? draft.shared : draft;
+            return published === undefined ? [] : [[id, published] as const];
+          }),
+        ),
+      },
+    ]),
+  ) as RecordsState;
+
 // No records of any kind, where none are read.
 export const emptyRecords = (): RecordsState =>
   Object.fromEntries(

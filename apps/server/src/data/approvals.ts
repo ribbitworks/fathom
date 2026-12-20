@@ -604,14 +604,7 @@ export async function approveDrafts(
       await keepOverApproved(transaction, made);
       // An approval that removes a record leaves everyone's private changes to it nothing to change,
       // withdrawn after it, so each maker's history reads the removal, then the withdrawal.
-      await discardPrivateOfGone(
-        transaction,
-        actor.dataClasses,
-        privateBefore,
-        {
-          approved: true,
-        },
-      );
+      await discardPrivateOfGone(transaction, actor.dataClasses, privateBefore);
       return approval;
     });
   } catch (error) {

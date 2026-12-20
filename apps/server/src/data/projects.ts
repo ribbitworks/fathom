@@ -78,6 +78,7 @@ import { untoldPeople } from "./named-leavers.ts";
 import { shownPeople } from "./people-reads.ts";
 import { readToday } from "./settings.ts";
 import {
+  ownersDecided,
   planOut,
   type PlanRecords,
   reasonsOf,
@@ -170,16 +171,10 @@ export async function checkRecordsAsked(
   // those asked for.
   const decided =
     asking === "approve" ? withUsedRecords(state, records) : records;
-  const changes = decided.flatMap(({ type, id }) => {
-    if (type !== "project" && type !== "proposal") return [];
-    const live = text(stateOf(state, type).live.get(id)?.ownerId);
-    const drafted = text(versionOf(state, type, id)?.ownerId);
-    return live === drafted ? [] : [live, drafted];
-  });
   const hidden = await hiddenPeople(
     transaction,
     actor,
-    changes.filter((id): id is string => id !== null),
+    ownersDecided(state, decided),
     "projects",
     today,
   );

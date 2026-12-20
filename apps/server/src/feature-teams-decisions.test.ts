@@ -276,6 +276,22 @@ describe("approving a team's draft", () => {
     await approved(adding, approverWithoutPersonal);
   });
 
+  it("is marked, for an Approver who does not see Personal details, when it renames a team and gives it a lead who has not started", async () => {
+    const starting = await person({ startDate: "2099-01-01" });
+    const id = await liveTeam();
+    await changed(id, {
+      name: unique("Fictional Renamed Team"),
+      leadId: starting,
+    });
+
+    expect(
+      (await teamSeen(id, approverWithoutPersonal))?.draft?.holdsUnseen,
+    ).toBe(true);
+    expect((await teamSeen(id, approver))?.draft).not.toHaveProperty(
+      "holdsUnseen",
+    );
+  });
+
   it("records the access history of the lead whose day it makes", async () => {
     const lead = await person();
     const { id } = await drafted({ leadId: lead, from: "2025-01-01" });

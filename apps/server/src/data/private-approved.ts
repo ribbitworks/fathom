@@ -8,13 +8,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { type Change, type Transaction } from "./changes.ts";
 import { columnsWithAdded } from "./added-columns.ts";
 import { valueGoingWith } from "./dated-fields.ts";
-import {
-  type Draft,
-  emptied,
-  type Recorded,
-  same,
-  wantsNoDraft,
-} from "./draft-records.ts";
+import { emptied, type Recorded, same, wantsNoDraft } from "./draft-records.ts";
 import { chunksByKind } from "./draft-makers.ts";
 import { readLiveTeams } from "./feature-team-reads.ts";
 import { readLive } from "./people-reads.ts";
@@ -203,7 +197,6 @@ export async function keepOverApproved(
   }
 }
 
-// Writes a private change as it now stands, where that differs from the row read.
 export async function rewritten(
   transaction: Transaction,
   row: Row,
@@ -225,38 +218,4 @@ export async function rewritten(
         eq(privateChanges.userId, row.userId),
       ),
     );
-}
-
-// A private change begun over values of a published draft that has since gone, rejected back to its
-// maker or discarded, as if begun over the record as it now is, so submitting it asks about nothing
-// nobody else changed. While a published draft stands, such as one rejected where it stands or
-// changed by its maker, Submit is asked over it instead.
-export function overGone(
-  row: Row,
-  gone: Draft | undefined,
-  now: Draft | undefined,
-  live: Recorded | undefined,
-): Row {
-  if (
-    now !== undefined ||
-    row.action !== "changed" ||
-    gone?.action !== "changed"
-  ) {
-    return row;
-  }
-  const goneValues = new Map(Object.entries(gone.fields));
-  const liveValues = new Map(Object.entries(live ?? {}));
-  const begun = Object.entries(row.startedFrom).flatMap(([field, started]) =>
-    goneValues.has(field) &&
-    same(started, goneValues.get(field)) &&
-    !same(started, liveValues.get(field) ?? null)
-      ? [[field, liveValues.get(field) ?? null] as const]
-      : [],
-  );
-  return begun.length === 0
-    ? row
-    : {
-        ...row,
-        startedFrom: { ...row.startedFrom, ...Object.fromEntries(begun) },
-      };
 }

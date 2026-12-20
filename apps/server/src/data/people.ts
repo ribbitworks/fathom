@@ -353,7 +353,7 @@ export async function draftPersonChange(
             today,
           ),
           before,
-          (await readPlannedValues(transaction, today, id)).get(id),
+          (await readPlannedValues(transaction, today, [id])).get(id),
           today,
         );
   const made = await checkPersonChange({

@@ -27,7 +27,11 @@ import { recordHiringChanges } from "./hire-fields.ts";
 import { asksForLists, rejectListDrafts } from "./list-approvals.ts";
 import { draftTiers } from "./person-tiers.ts";
 import { readOnce } from "./planning-records.ts";
-import { discardPrivateOfGone, readPrivateBefore } from "./private-gone.ts";
+import {
+  beginOverGone,
+  discardPrivateOfGone,
+  readPrivateBefore,
+} from "./private-gone.ts";
 import { checkRecordsAsked } from "./projects.ts";
 import { rejectRecordDrafts } from "./record-decisions.ts";
 import { readRecordsState } from "./records.ts";
@@ -158,9 +162,13 @@ export async function rejectDrafts(
           )
         : null;
     // An addition given back stays its adder's, with their own changes to what goes with it.
-    await discardPrivateOfGone(transaction, actor.dataClasses, privateBefore, {
-      own: await readGivenBack(transaction, rejecting),
-    });
+    await discardPrivateOfGone(
+      transaction,
+      actor.dataClasses,
+      privateBefore,
+      await readGivenBack(transaction, rejecting),
+    );
+    await beginOverGone(transaction, privateBefore);
     return gaveBack ?? rejected;
   });
 }

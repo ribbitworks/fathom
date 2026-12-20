@@ -79,7 +79,7 @@ import {
   readPlannedValues,
   withComingValues,
 } from "./coming-values.ts";
-import { readPersonDraftsSeen } from "./planned-lines.ts";
+import { readPersonDraftsSeen, seesEveryDay } from "./planned-lines.ts";
 import {
   type ColumnInfo,
   readerKeyOf,
@@ -378,16 +378,22 @@ async function readPeopleIn(
   const { live, drafts: draftsNow } = records;
   // A plan left out of the drafts read for a role that doesn't see it is still part of what approving
   // decides, so an Approver's mark is judged on the whole published draft, as approving is.
+  const shownIds = [...draftsNow.keys()];
   const decidedSight =
-    approvesPeople &&
-    !(["pastValues", "plannedValues", "futureReorganizations"] as const).every(
-      (field) => seesField(access, field),
-    )
+    approvesPeople && !seesEveryDay(access) && shownIds.length > 0
       ? await personDraftSights(
           database,
           { ...actor, dataClasses: access.dataClasses },
           allColumns,
-          { live: read, drafts: await readPersonDrafts(database) },
+          {
+            live: new Map(
+              shownIds.flatMap((id) => {
+                const person = read.get(id);
+                return person === undefined ? [] : [[id, person] as const];
+              }),
+            ),
+            drafts: await readPersonDrafts(database, shownIds),
+          },
           today,
         )
       : undefined;

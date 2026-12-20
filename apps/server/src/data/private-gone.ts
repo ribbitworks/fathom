@@ -21,7 +21,7 @@ import {
 import { and, eq, inArray, ne, or, type SQL, sql } from "drizzle-orm";
 import { type Transaction } from "./changes.ts";
 import { fieldExists } from "./column-state.ts";
-import { type Draft } from "./draft-records.ts";
+import { type Draft, type Recorded, same } from "./draft-records.ts";
 import { chunksByKind } from "./draft-makers.ts";
 import { takeOutOwnFields } from "./drafts.ts";
 import { choiceExists, listExists } from "./list-state.ts";
@@ -40,7 +40,7 @@ import {
   type Versions,
 } from "./private-versions.ts";
 import { isSpent, spentFields } from "./private-set-backs.ts";
-import { overGone, rewritten } from "./private-approved.ts";
+import { rewritten } from "./private-approved.ts";
 import { withdraw } from "./private-withdrawals.ts";
 import { partOpenSets } from "./private-set-copies.ts";
 import { reversed } from "./undo-records.ts";
@@ -319,22 +319,14 @@ export async function readPrivateBefore(
 
 // Discards each maker's private changes, read before, to records there before and gone now, but to
 // those they now hold as their own, and those with nothing left to do since the published draft they
-// set back went. A change begun over values of a draft that went without going live begins over
-// what is live instead. Each is their own withdrawal, seen only by them, as the role they last
-// changed one of those records as. A maker is read only for a change to a record going, and
-// withdrawing nothing writes nothing.
+// set back went. Each is their own withdrawal, seen only by them, as the role they last changed one
+// of those records as. A maker is read only for a change to a record going, and withdrawing nothing
+// writes nothing.
 export async function discardPrivateOfGone(
   transaction: Transaction,
   classes: DataClasses,
   before: PrivateBefore,
-  {
-    own = new Set(),
-    approved = false,
-  }: {
-    own?: ReadonlySet<string>;
-    // Whether the drafts went live, so changes begun over them already began over what is live.
-    approved?: boolean;
-  } = {},
+  own: ReadonlySet<string> = new Set(),
 ): Promise<void> {
   const withdrawing = [];
   for (const [userId, { all, versions }] of before) {
@@ -342,15 +334,11 @@ export async function discardPrivateOfGone(
     const spent = new Set<string>();
     for (const row of await ownRows(transaction, userId)) {
       const { recordType, recordId } = row;
-      const { published, live } = seenByOthers(now, row);
+      const { published } = seenByOthers(now, row);
       const fields = spentFields(row, published);
       if (isSpent(row, published, fields)) {
         spent.add(changeKey(row));
         continue;
-      }
-      if (!approved) {
-        const { published: gone } = seenByOthers(versions, row);
-        await rewritten(transaction, row, overGone(row, gone, published, live));
       }
       if (fields.length > 0 && isDraftKind(recordType)) {
         await takeOutOwnFields(
@@ -399,5 +387,55 @@ export async function discardPrivateOfGone(
       ],
       classes,
     );
+  }
+}
+
+// A private change begun over values of a published draft that has since gone, rejected back to its
+// maker or discarded, as if begun over the record as it now is, so submitting it asks about nothing
+// nobody else changed. While a published draft stands, such as one rejected where it stands or
+// changed by its maker, Submit is asked over it instead.
+export function overGone(
+  row: Row,
+  gone: Draft | undefined,
+  now: Draft | undefined,
+  live: Recorded | undefined,
+): Row {
+  if (
+    now !== undefined ||
+    row.action !== "changed" ||
+    gone?.action !== "changed"
+  ) {
+    return row;
+  }
+  const goneValues = new Map(Object.entries(gone.fields));
+  const liveValues = new Map(Object.entries(live ?? {}));
+  const begun = Object.entries(row.startedFrom).flatMap(([field, started]) =>
+    goneValues.has(field) &&
+    same(started, goneValues.get(field)) &&
+    !same(started, liveValues.get(field) ?? null)
+      ? [[field, liveValues.get(field) ?? null] as const]
+      : [],
+  );
+  return begun.length === 0
+    ? row
+    : {
+        ...row,
+        startedFrom: { ...row.startedFrom, ...Object.fromEntries(begun) },
+      };
+}
+
+// Has each private change begun over values of a published draft that has gone without going live
+// begin over the record as it now is, as overGone sets out.
+export async function beginOverGone(
+  transaction: Transaction,
+  before: PrivateBefore,
+): Promise<void> {
+  for (const [userId, { all, versions }] of before) {
+    const now = await readVersions(transaction, userId, all);
+    for (const row of await ownRows(transaction, userId)) {
+      const { published, live } = seenByOthers(now, row);
+      const gone = seenByOthers(versions, row).published;
+      await rewritten(transaction, row, overGone(row, gone, published, live));
+    }
   }
 }

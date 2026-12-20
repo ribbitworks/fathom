@@ -54,6 +54,10 @@ export const daysSeen = (access: ClassAccess): DaysSeen => ({
   pastValues: seesField(access, "pastValues"),
 });
 
+// Whether a reader is shown every dated change of a person's draft, so is left none out.
+export const seesEveryDay = (access: ClassAccess): boolean =>
+  Object.values(daysSeen(access)).every(Boolean);
+
 // A person's draft without the changes dated to a day the reader doesn't see: one drafted to be added
 // loses them too, and a change left with nothing is none. A draft losing any loses its rejection's
 // reason too, which may name them. The person's start, as recorded, tells a planned line from a first
