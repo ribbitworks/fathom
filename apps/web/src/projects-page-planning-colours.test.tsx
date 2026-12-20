@@ -114,6 +114,24 @@ describe("a feature's colour in its details", () => {
     });
   });
 
+  it("is undone by Cmd+Z, as other changes saved at once are", async () => {
+    const { fetch } = await openFeature({ features: [onTeam] }, true);
+    await userEvent.click(
+      await within(sidePanel()).findByRole("button", { name: "Change Colour" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Grape" }),
+    );
+    await screen.findByText("Fictional First now has the colour Grape.");
+    await userEvent.keyboard("{Meta>}z{/Meta}");
+    await vi.waitFor(() => {
+      expect(sent(fetch, `PUT /api/features/${first.id}/colour`)).toEqual([
+        { colour: "grape" },
+        { colour: null },
+      ]);
+    });
+  });
+
   it("goes back to its team's", async () => {
     const { fetch } = await openFeature(
       { features: [{ ...onTeam, colour: "grape" }] },

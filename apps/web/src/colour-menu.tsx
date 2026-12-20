@@ -9,7 +9,7 @@ import {
   useMutation,
   useQueryClient,
 } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { describeProblem } from "./api.ts";
 import { AppMenu, MenuGroup } from "./app-menu.tsx";
 import { Swatch, teamSwatchSize } from "./colour-swatch.tsx";
@@ -18,6 +18,7 @@ import { Icon } from "./icons.tsx";
 import { changeButton, Row } from "./record-detail-row.tsx";
 import { changeMade, notifyFailure, notifyUndoable } from "./notices.tsx";
 import classes from "./org-chart.module.css";
+import { type LatestUndo, useUndoKeys } from "./saving.ts";
 
 type ColourMenuLook = "dot" | "square" | "change";
 
@@ -47,13 +48,17 @@ export function ColourMenu({
   const takesTeams = inherited !== undefined;
   // The colour a record with none of its own shows: its team's, if it takes one.
   const inheritedShown = inherited ?? null;
+  const [undo, setUndo] = useState<LatestUndo>();
+  useUndoKeys(undo);
   const change = useMutation({
     mutationFn: ({
       colour,
     }: {
       colour: PaletteColour | null;
-      // The colour before, which Undo puts back; none when this is the undoing.
+      // The colour before, which Undo puts back, and the change's count; none when this is the
+      // undoing.
       previous?: PaletteColour | null;
+      made?: number;
     }) => save(colour),
     onError: (error) => {
       notifyFailure(
@@ -63,23 +68,26 @@ export function ColourMenu({
         ),
       );
     },
-    onSuccess: (_, { colour, previous }) => {
-      if (previous === undefined) return;
+    onSuccess: (_, { colour, previous, made }) => {
+      if (previous === undefined || made === undefined) return;
       const shown = colour ?? inheritedShown;
       const done =
         shown !== null
           ? `${name} now has the colour ${colourWords(shown)}.`
           : `${name} no longer has a colour.`;
-      notifyUndoable(done, () => {
+      const run = () => {
+        setUndo(undefined);
+        changeMade();
         change.mutate({ colour: previous });
-      });
+      };
+      setUndo({ run, change: made });
+      notifyUndoable(done, run);
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: refreshes }),
   });
   const choose = (colour: PaletteColour | null) => {
     if (colour === current) return;
-    changeMade();
-    change.mutate({ colour, previous: current });
+    change.mutate({ colour, previous: current, made: changeMade() });
   };
   const ticked = (colour: PaletteColour | null) =>
     colour === current ? <Icon name="check" /> : null;
