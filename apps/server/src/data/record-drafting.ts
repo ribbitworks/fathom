@@ -187,15 +187,20 @@ export async function saveRecordDraft(
   ]);
 }
 
-// A name is held to plain text only when given or changed, so a record kept with one from before
-// can still have its other details changed.
-const namedPlainly = (
+const plainFields = ["name", "externalId", "description"] as const;
+
+// The first text held to plain text that isn't, checked only when given or changed, so a record
+// kept with one from before can still have its other details changed.
+export const unplainField = (
   record: Recorded | undefined,
   before: Recorded | undefined,
-): boolean =>
-  typeof record?.name !== "string" ||
-  record.name === before?.name ||
-  isPlainText(record.name);
+): string | undefined =>
+  plainFields.find((field) => {
+    // The field is one of plainFields, never a name the request chose.
+    // eslint-disable-next-line security/detect-object-injection
+    const [text, was] = [record?.[field], before?.[field]];
+    return typeof text === "string" && text !== was && !isPlainText(text);
+  });
 
 // The records wanted that break a rule, each judged against the others as they will all be, by its
 // place among them.
@@ -210,16 +215,18 @@ export function rowMisfits(
   }
   return wanted.flatMap(({ type, id, record }, row) => {
     const before = versionOf(state, type, id);
-    const misfit: RequestError | undefined = namedPlainly(record, before)
-      ? misfitOf(
-          kindOf(type),
-          after,
-          id,
-          record,
-          (before ?? record) as Recorded,
-          maker,
-        )
-      : new BadRequestError(plainTextNeeded, "name");
+    const unplain = unplainField(record, before);
+    const misfit: RequestError | undefined =
+      unplain === undefined
+        ? misfitOf(
+            kindOf(type),
+            after,
+            id,
+            record,
+            (before ?? record) as Recorded,
+            maker,
+          )
+        : new BadRequestError(plainTextNeeded, unplain);
     return misfit === undefined ? [] : [{ row, error: misfit }];
   });
 }

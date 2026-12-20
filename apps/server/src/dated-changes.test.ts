@@ -7,6 +7,7 @@ import { accessHistory, datedValues } from "@fathom/db";
 import {
   changesNotBefore,
   dayInWords,
+  type Field,
   named,
   type Person,
   startingRoles,
@@ -16,6 +17,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   approvedPerson,
   errorOf,
+  ok,
   otherTestPosition,
   personalReader,
   unique,
@@ -302,6 +304,61 @@ describe("a change of Position from another day", () => {
 
     expect(await positionDays(id)).toEqual([earlier]);
     expect((await on(undefined, id))?.positionId).toBe(otherTestPosition);
+  });
+
+  it("names its day in the draft only to a role that sees past values", async () => {
+    // Given a Position drafted from an earlier day, beside a new name
+    const id = await person();
+    await change(id, {
+      positionId: otherTestPosition,
+      positionFrom: earlier,
+      preferredName: "Fictional Renamed",
+    });
+
+    // Then a role that sees past values is told the day it takes effect
+    expect((await on(undefined, id))?.draft?.takesEffect).toEqual({
+      positionId: earlier,
+    });
+
+    // And one that doesn't is told of neither the change nor its day
+    const reader = await test.signedIn(
+      personalReader.filter((permission) => permission !== "personal:view"),
+    );
+    const shown = (await test.request(reader.cookie, "GET", "/api/people"))
+      .json<{ people: Person[] }>()
+      .people.find((one) => one.id === id);
+    expect(shown?.draft?.changed).toEqual(["preferredName"]);
+    expect(shown?.draft?.takesEffect).toBeUndefined();
+  });
+
+  it("names no day of a column the role can't see", async () => {
+    // Given a Confidential column that changes over time
+    const { field: grade } = await ok<{ field: Field }>(
+      await test.request(cookie, "POST", "/api/people/columns", {
+        name: unique("Fictional Grade"),
+        type: "text",
+        visibility: "confidential",
+        dated: true,
+      }),
+      201,
+    );
+    await test.approveLists();
+
+    // And a draft changing it and Position from an earlier day
+    const id = await person();
+    await change(id, {
+      positionId: otherTestPosition,
+      positionFrom: earlier,
+      texts: { [grade.id]: "Fictional G4" },
+      valuesFrom: { [grade.id]: earlier },
+    });
+
+    // Then a role that sees past values but not Confidential data is told Position's day alone
+    const reader = await test.signedIn(personalReader);
+    const shown = (await test.request(reader.cookie, "GET", "/api/people"))
+      .json<{ people: Person[] }>()
+      .people.find((one) => one.id === id);
+    expect(shown?.draft?.takesEffect).toEqual({ positionId: earlier });
   });
 
   it("is refused a day without its change, before the start, or to a role that may not plan", async () => {

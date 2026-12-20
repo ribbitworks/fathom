@@ -108,6 +108,28 @@ describe("a release's details", () => {
     );
   });
 
+  it("say first why a release whose removal was rejected is locked", async () => {
+    await openRelease(
+      inStream(
+        fictionalRelease({
+          draft: recordDraft({
+            action: "deleted",
+            state: "rejected",
+            reason: "Fictional reason",
+          }),
+        }),
+      ),
+    );
+    const panel = releasePanel();
+    const [firstLabel] = panel.querySelectorAll("dt");
+    expect(
+      within(panel)
+        .getByText("Its removal was rejected. Discard the draft to change it.")
+        .compareDocumentPosition(firstLabel as Node) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it("mark the note when a draft changes it", async () => {
     await openRelease(
       inStream(

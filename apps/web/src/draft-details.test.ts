@@ -684,34 +684,35 @@ describe("a draft's details", () => {
     ]);
   });
 
+  const positions = {
+    id: "positions",
+    keyNumber: 1,
+    name: "Positions",
+    description: "",
+    visibility: "general" as const,
+    retired: false,
+    builtIn: "positions" as const,
+    choices: [
+      {
+        id: "position-1",
+        label: "Engineer",
+        description: "",
+        retired: false,
+      },
+      { id: "position-2", label: "Tester", description: "", retired: false },
+    ],
+  };
+  const person = (positionId: string): Person => ({
+    id: "p3",
+    keyNumber: 1,
+    preferredName: "Fictional Mover",
+    employeeId: "p3",
+    positionId,
+    values: {},
+    links: {},
+  });
+
   it("names positions by their labels, with none for one no longer in any list", () => {
-    const positions = {
-      id: "positions",
-      keyNumber: 1,
-      name: "Positions",
-      description: "",
-      visibility: "general" as const,
-      retired: false,
-      builtIn: "positions" as const,
-      choices: [
-        {
-          id: "position-1",
-          label: "Engineer",
-          description: "",
-          retired: false,
-        },
-        { id: "position-2", label: "Tester", description: "", retired: false },
-      ],
-    };
-    const person = (positionId: string): Person => ({
-      id: "p3",
-      keyNumber: 1,
-      preferredName: "Fictional Mover",
-      employeeId: "p3",
-      positionId,
-      values: {},
-      links: {},
-    });
     const wording = (
       positionId: string,
       action: "created" | "changed",
@@ -741,6 +742,32 @@ describe("a draft's details", () => {
     expect(wording("position-1", "created")).toEqual([[null, "Engineer"]]);
     expect(wording("removed", "changed", "position-1")).toEqual([
       ["Engineer", null],
+    ]);
+  });
+
+  it("names the day a change from another day takes effect, either way", () => {
+    const [changed] = personDraftFields(
+      person("position-2"),
+      {
+        action: "changed",
+        changed: ["positionId"],
+        live: { positionId: "position-1", values: {}, links: {} },
+        takesEffect: { positionId: "2026-03-02" },
+        state: "waiting",
+        madeBy: null,
+        madeAt: null,
+      },
+      [],
+      [positions],
+      now,
+    );
+    expect(
+      changed === undefined
+        ? []
+        : [fieldPhrase(changed), fieldSetBack(changed)].map(phraseText),
+    ).toEqual([
+      "Position from Engineer to Tester on Mar 2, 2026",
+      "Position from Tester to Engineer on Mar 2, 2026",
     ]);
   });
 });

@@ -24,6 +24,7 @@ import {
   cellDraftOf,
   changesCell,
   heldBack,
+  heldBackWhy,
   liveRowDraft,
   markedFor,
   markingDraft,
@@ -459,7 +460,8 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
             const readOnlyWhy =
               row.record === undefined
                 ? undefined
-                : column.readOnlyIn?.(row.record);
+                : (column.readOnlyIn?.(row.record) ??
+                  heldBackWhy(drafted ?? row.record));
             const facts =
               row.record && !editingHere && column.facts?.(row.record);
             const namedMark =

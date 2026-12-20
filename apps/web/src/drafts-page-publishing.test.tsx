@@ -63,7 +63,7 @@ describe("unpublished drafts on the Drafts page", () => {
     await userEvent.click(screen.getByRole("tab", { name: /^Private/u }));
     await waitFor(async () => {
       expect(await entries()).toEqual([
-        "Blake Fictional, Draft: added, private | Added | Private | ID filled in: E-p2; Site filled in: Harbour | Person | People | Oct 30, 2026 | ",
+        "Blake Fictional, Draft: added, private | Added | Private | ID E-p2; Site Harbour | Person | People | Oct 30, 2026 | ",
       ]);
     });
     expect(

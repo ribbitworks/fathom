@@ -427,6 +427,30 @@ describe("filling a planned hire with a new person", () => {
     expect(row("Direct reports").textContent).toContain("Fictional Report");
   });
 
+  it("keeps a planned manager's planned hires, and the person chosen, while the fill saves", async () => {
+    const report = person("h3", "Fictional Report", {
+      kind: "planned-hire",
+      employeeId: "TBD-3",
+      stateId: "proposed",
+      manager: { id: "h1", preferredName: "Fictional Hire" },
+    });
+    answers([robin, sasha, hire({ isManager: true }), report], {
+      fill: () => new Promise<Response>(() => undefined),
+    });
+    renderApp("/people");
+    await openForm();
+    await useExisting();
+    await pick("Person", /Sasha/);
+
+    await fillNow();
+    await waitFor(() => {
+      expect(fillForm().hasAttribute("inert")).toBe(true);
+    });
+
+    expect(row("Direct reports").textContent).toContain("Fictional Report");
+    expect(row("Person").textContent).toContain("Sasha");
+  });
+
   it("keeps the form and what was entered when the server refuses", async () => {
     answers([robin, hire()], {
       fill: () => refusal(409, "Fictional refusal"),

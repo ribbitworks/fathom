@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Unit tests for a record to change: the record as its draft makes it, or why it can't be changed,
-// and the error each refusal is sent as.
+// the error each refusal is sent as, and the texts a draft holds to plain text.
 
 import { describe, expect, it } from "vitest";
 import { ConflictError, NotFoundError } from "../errors.ts";
@@ -9,6 +9,7 @@ import {
   changeableRecord,
   recordToChange,
   refusalError,
+  unplainField,
 } from "./record-drafting.ts";
 import {
   draft,
@@ -97,5 +98,39 @@ describe("changing a record", () => {
     expect(() => changeableRecord(recordsState({}), "customer", id)).toThrow(
       NotFoundError,
     );
+  });
+});
+
+// Built from its code point, so the test's own source holds no mark that changes direction.
+const turned = `North${String.fromCodePoint(0x202e)}wing`;
+
+describe("unplainField", () => {
+  it.each(["name", "externalId", "description"])(
+    "names the %s when given with a hidden character",
+    (field) => {
+      expect(unplainField({ [field]: turned }, undefined)).toBe(field);
+    },
+  );
+
+  it("names the field changed to one with a hidden character", () => {
+    expect(
+      unplainField({ name: "Atlas", externalId: turned }, { name: "Atlas" }),
+    ).toBe("externalId");
+  });
+
+  it("passes one kept as it was saved before, so other details can change", () => {
+    expect(
+      unplainField(
+        { name: "Atlas renamed", description: turned },
+        { name: "Atlas", description: turned },
+      ),
+    ).toBeUndefined();
+  });
+
+  it("passes plain text, a field not given, and one emptied", () => {
+    expect(
+      unplainField({ name: "Atlas", description: null }, undefined),
+    ).toBeUndefined();
+    expect(unplainField(undefined, { name: turned })).toBeUndefined();
   });
 });

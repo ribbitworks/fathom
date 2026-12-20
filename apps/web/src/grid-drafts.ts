@@ -13,6 +13,7 @@ import {
   allOf,
   draftFilterKey,
   draftRemoves,
+  removalRejected,
 } from "@fathom/shared";
 import { configDraftFields, draftLines } from "./draft-details.tsx";
 import { type DraftSelection, decidable, sameValue } from "./drafts.ts";
@@ -48,6 +49,13 @@ export const isPending = (record: GridRecord) => isPendingId(record.id);
 // discard of its waiting addition leaves nothing of theirs to change.
 export const heldBack = (record: GridRecord) =>
   draftRemoves(record) || takesBackAdding(record.draft) || isPending(record);
+
+// Why a record held back can't be changed, where nothing else on it says so: one whose removal was
+// rejected stays as it is live until its draft is discarded.
+export const heldBackWhy = (record: GridRecord): string | undefined =>
+  removalRejected(record)
+    ? "Its removal was rejected. Discard the draft to change it."
+    : undefined;
 
 // A column as a draft marks it: its key, the fields its values follow from, and whether it is the
 // copy no draft of the record marks, as markedFor gives it.

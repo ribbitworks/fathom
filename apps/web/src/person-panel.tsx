@@ -3,13 +3,7 @@
 // One person's or planned hire's details in a side panel, beside People or the org chart.
 
 import { freshFor } from "./api.ts";
-import {
-  hasMadeName,
-  leftBy,
-  type Person,
-  type Show,
-  draftRemoves,
-} from "@fathom/shared";
+import { hasMadeName, leftBy, type Person, type Show } from "@fathom/shared";
 import { Alert, Button, Group, Loader, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -77,7 +71,8 @@ import {
   isPendingId,
   markingDraft,
 } from "./grid-drafts.ts";
-import { shownSchema } from "./live-records.ts";
+import { HeldBackLine } from "./column-details.tsx";
+import { recordIn, shownSchema } from "./live-records.ts";
 import { colourOf } from "./record-table.ts";
 import {
   DraftedPartItem,
@@ -307,7 +302,7 @@ export function PersonPanel({
     );
   }
   const asShown = peopleAsShown(people, show);
-  const person = asShown.find(({ id }) => id === drafted?.id);
+  const person = recordIn(people, asShown, drafted?.id, show);
   if (person === undefined) {
     if (drafted === undefined) {
       // Today's people hold everyone the role is shown, whatever the day, the departed and those
@@ -340,16 +335,9 @@ export function PersonPanel({
         </>,
       );
     }
-    const name = rowName(drafted, lists.data);
     return frame(
-      name,
-      <Text>
-        {draftRemoves(drafted)
-          ? "Drafted to be removed."
-          : drafted.draft?.state === "rejected"
-            ? "Rejected, so not added."
-            : "Only drafted to be added, so not live yet."}
-      </Text>,
+      rowName(drafted, lists.data),
+      <Text>Only drafted to be added, so not live yet.</Text>,
     );
   }
   const kind = person.kind ?? personKind;
@@ -621,6 +609,7 @@ export function PersonPanel({
         </Group>
         {elsewhere(person)}
         {fill?.action}
+        <HeldBackLine record={person} />
       </div>
       {fill?.form ?? (
         <>

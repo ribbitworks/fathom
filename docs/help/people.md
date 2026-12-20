@@ -98,7 +98,7 @@ On a past day, you can change someone's manager in **Reports to**, from the day 
 
 On today, they see the coming manager in grey after the current one in the person's details, such as *Ana Ruiz from Mar 1, 2027*. The Drafts page shows the plan as *Reports to from Lena Fischer to Ana Ruiz on Mar 1, 2027*. To take a plan back, choose the manager before it again on its day.
 
-**Position** and **Has reports** change the same way from the day shown, as a promotion planned for a later day if your role changes Confidential data. On today, the details show it in grey, such as *Senior Engineer from Mar 1, 2027*. The table shows today's values alone.
+**Position** and **Has reports** change the same way from the day shown, as a promotion planned for a later day if your role changes Confidential data. On today, the details show it in grey, such as *Senior Engineer from Mar 1, 2027*. The table shows today's values alone. A change from an earlier day names its day on the Drafts page and in the row's menu too, such as *Position from Engineer to Senior Engineer on Mar 2, 2026*, if your role sees the class of [**Past values**](data-classes.md).
 
 A column added with **Changes over time** changes the same way, such as a **Site** planned to move. The details show *Ashgrove from Mar 11, 2027*, and the Drafts page shows *Site from Kestrel Bay to Ashgrove on Mar 11, 2027*. A value emptied from a later day shows as *None*.
 

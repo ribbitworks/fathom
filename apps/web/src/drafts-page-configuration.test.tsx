@@ -164,7 +164,7 @@ describe("the Drafts page", () => {
     await openDrafts({}, "/drafts?tab=all");
     expect(await entries()).toEqual([
       "Avery Fictional, Draft | Changed | Waiting | Start filled in: Nov 2, 2026; Site from Northmere to Harbour; A removed column changed | Person | People | Fictional Editor | Oct 31, 2026 | ",
-      "Blake Fictional, Draft: added | Added | Waiting | ID filled in: E-p2; Site filled in: Harbour | Person | People | Fictional Editor | Oct 30, 2026 | ",
+      "Blake Fictional, Draft: added | Added | Waiting | ID E-p2; Site Harbour | Person | People | Fictional Editor | Oct 30, 2026 | ",
       "Casey Fictional, Draft: removed | Removed | Waiting |  | Person | People | Fathom | Oct 30, 2026 | ",
       "Drew Fictional, Rejected: Fictional reason | Changed | Rejected | Name from Drew Before to Drew Fictional | Person | People | Fictional Editor | Oct 29, 2026 | Fictional reason",
     ]);

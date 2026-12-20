@@ -6,7 +6,7 @@
 import type { Reader } from "@fathom/db";
 import { type ClassAccess, seesField } from "@fathom/shared";
 import type { Actor } from "../access.ts";
-import { datedDayFieldsIn } from "./dated-changes.ts";
+import { datedDaysIn } from "./dated-changes.ts";
 import { type Draft, eachShown, type Recorded } from "./draft-records.ts";
 import { readPersonDrafts } from "./drafts.ts";
 import {
@@ -83,14 +83,9 @@ export function withoutUnseenDay(
     !seenOn(lineFrom, sees.futureReorganizations, sees.managerHistory)
       ? lineFields
       : []),
-    ...datedDayFieldsIn(draft.fields).flatMap(([field, dayField]) => {
-      // The fields are the dated details' own.
-      // eslint-disable-next-line security/detect-object-injection
-      const day = text(draft.fields[dayField]);
-      return day !== null && !seenOn(day, sees.plannedValues, sees.pastValues)
-        ? [field, dayField]
-        : [];
-    }),
+    ...datedDaysIn(draft.fields).flatMap(([field, dayField, day]) =>
+      seenOn(day, sees.plannedValues, sees.pastValues) ? [] : [field, dayField],
+    ),
   ]);
   if (unseen.size === 0) return draft;
   const fields = Object.fromEntries(

@@ -69,7 +69,7 @@ import { readTeamsOfMembers } from "./feature-team-reads.ts";
 import { hireRow, readHiresIn } from "./hire-reads.ts";
 import { keyNumberOf, readKeyNumbers } from "./record-keys.ts";
 import { shownReporting, text } from "./reporting.ts";
-import { datedDayFieldsOf } from "./dated-changes.ts";
+import { datedDayFieldsOf, datedDaysIn } from "./dated-changes.ts";
 import { detailOfField } from "./dated-fields.ts";
 import {
   comingColumnValuesShown,
@@ -572,18 +572,38 @@ async function readPeopleIn(
           seesSensitivity(actor, tierOf(field)) && !unseenLinks.has(field),
       );
 
+    // The day each change from another day in a version of the draft takes effect, for the fields
+    // sent of it.
+    const daysOf = (judged: Draft, sent: readonly string[]) => {
+      const days = Object.fromEntries(
+        datedDaysIn(judged.fields).flatMap(([field, , day]) =>
+          sent.includes(field) ? [[readerKeyOf(field), day]] : [],
+        ),
+      );
+      return Object.keys(days).length === 0 ? {} : { takesEffect: days };
+    };
+    const { shared, ...beneath } = sharedVersion(draft, {
+      before,
+      fieldsIn,
+      valuesOf,
+      keyOf: readerKeyOf,
+      maker,
+      reasonShown,
+    });
     return {
       action: draft.action,
       changed: takesBack(draft) ? [] : fields.map(readerKeyOf),
       live: liveValues,
-      ...sharedVersion(draft, {
-        before,
-        fieldsIn,
-        valuesOf,
-        keyOf: readerKeyOf,
-        maker,
-        reasonShown,
-      }),
+      ...(takesBack(draft) ? {} : daysOf(draft, fields)),
+      ...(shared === undefined || draft.shared === undefined
+        ? {}
+        : {
+            shared: {
+              ...shared,
+              ...daysOf(draft.shared, fieldsIn([draft.shared])),
+            },
+          }),
+      ...beneath,
       ...unseenMark(markSight(id), approvesPeople),
       ...draftStanding(draft, maker, { reasonShown }),
       changedBy: fieldEditorsOf(maker, fields, readerKeyOf),

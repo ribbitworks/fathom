@@ -55,6 +55,18 @@ export const datedDayFieldsIn = (record: Recorded): DatedDayField[] =>
     return field === dayField ? [] : [[field, dayField]];
   });
 
+// The day each dated field a record gives a day for takes effect, with the day's field; a day field
+// held without a day, as a change taking effect today leaves it before it is stored, gives none.
+export const datedDaysIn = (
+  record: Recorded,
+): [field: string, dayField: string, day: string][] =>
+  datedDayFieldsIn(record).flatMap(([field, dayField]) => {
+    // The day field is one the record holds, named just above.
+    // eslint-disable-next-line security/detect-object-injection
+    const day = record[dayField];
+    return typeof day === "string" ? [[field, dayField, day]] : [];
+  });
+
 // A change's fields as the dated details and values are found in it: each detail it names, each
 // column's value it asks for by the value's field, and each column's day by the day's field. A day is
 // refused for a column that doesn't change over time.

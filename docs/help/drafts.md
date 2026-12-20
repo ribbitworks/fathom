@@ -18,6 +18,7 @@ A draft goes through these stages:
 - **Rejected:** the draft goes back to whoever made it, as their private change, with any reason shown beside it. Nobody else sees it any more. They can change it, submit it again, or discard it.
   - When several people changed the draft, each gets back the values they changed. A new record goes back whole to whoever added it, and a removal to whoever removed it.
   - Rejecting a new list, column or choice also rejects the drafts that depend on it.
+  - A record whose removal was rejected can't be changed until the draft is discarded. Its details say so first, and so does each of its cells as you point to it.
 - **Discarded:** the draft is removed, and the record stays as it was.
   - Discarding a submitted draft takes it away for everyone at once, as approving or rejecting it does. Fathom asks you first. A new record goes, and a changed one is back as it is live.
   - If others changed the draft too, each gets their part back as their own private change, to submit again or discard. Nothing goes back from a new record, what a fill sets, a change of cycles with what it moves, a draft you made no part of, or to someone who can't see the whole draft.

@@ -800,6 +800,14 @@ export const takenBack = (
 export const removedWhenApplied = (record: Removable): boolean =>
   draftRemoves(record) && !takenBack(record.draft);
 
+// The fields that name a record, such as a list's name, a choice's label, or a person's preferred
+// name: an added record's entry is named by it already.
+export const namingFields: ReadonlySet<string> = new Set([
+  "name",
+  "label",
+  "preferredName",
+]);
+
 // Whether an Approver rejected a record's removal, which keeps it.
 export const removalRejected = (record: Removable): boolean =>
   draftRemoves(record) && takenBack(record.draft);

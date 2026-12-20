@@ -161,6 +161,21 @@ describe("people as the Draft menu shows them", () => {
     ]);
   });
 
+  it("keeps a manager's drafted team for a report whose own draft is taken back", () => {
+    const manager = someone("7", {
+      isManager: true,
+      ...drafted("changed", "waiting", { teamName: "Fictional Crew" }),
+    });
+    const report = someone("8", {
+      manager: { id: "7", preferredName: "Fictional 7" },
+      team: "Fictional Crew",
+      ...drafted("changed", "rejected", { preferredName: "Refused" }),
+    });
+    expect(
+      peopleAsShown([manager, report], "drafts").map(({ team }) => team),
+    ).toEqual([undefined, "Fictional Crew"]);
+  });
+
   it("shows those live as they are", () => {
     expect(names("live")).toEqual([
       "Fictional 1",

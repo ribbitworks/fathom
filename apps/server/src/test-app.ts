@@ -97,6 +97,9 @@ export const personalReader: Permission[] = startingRoles[
 ].permissions.filter((permission) => permission !== "confidential:view");
 
 // A name no other in the run has, so tests never collide on a name that must be unique.
+// The text with a mark after it that turns the words after it round, as hidden characters do.
+export const turned = (text: string) => `${text} \u202Ereversed`;
+
 export const unique = (prefix: string) => {
   uniqueNames += 1;
   return `${prefix} ${String(uniqueNames)}`;

@@ -8,7 +8,7 @@ import { drafts } from "@fathom/db";
 import type { Field } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { testPosition, unique } from "./test-app.ts";
+import { otherTestPosition, testPosition, unique } from "./test-app.ts";
 import {
   test,
   alice,
@@ -196,6 +196,46 @@ describe("drafts of people, until published", () => {
       expect.arrayContaining([siteColumn.id, "preferredName"]),
       expect.objectContaining({ [siteColumn.id]: [north.id] }),
     ]);
+    await discard(bob);
+  });
+
+  it("come with the day the published draft's change from an earlier day takes effect", async () => {
+    // Given a person whose Position Alice's published draft changes from an earlier day
+    const { ids } = await saved<{ ids: string[] }>(
+      alice,
+      "POST",
+      "/api/people",
+      {
+        people: [
+          {
+            preferredName: unique("Fictional Person"),
+            employeeId: unique("E"),
+            positionId: testPosition,
+            startDate: "2024-01-01",
+          },
+        ],
+      },
+    );
+    const person = String(ids[0]);
+    await publish(alice);
+    expect((await decide("approval", { people: [person] })).statusCode).toBe(
+      200,
+    );
+    await saved(alice, "PATCH", `/api/people/${person}`, {
+      positionId: otherTestPosition,
+      positionFrom: "2026-03-02",
+    });
+    await publish(alice);
+
+    // When Bob renames them, privately
+    await saved(bob, "PATCH", `/api/people/${person}`, {
+      preferredName: unique("Fictional Private Name"),
+    });
+
+    // Then the published draft beside the private change names its own day
+    expect((await personOf(bob, person))?.draft?.shared?.takesEffect).toEqual({
+      positionId: "2026-03-02",
+    });
     await discard(bob);
   });
 

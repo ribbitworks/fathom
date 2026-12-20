@@ -5,8 +5,9 @@
 // history shows them; with what every type of column shares, for planned hires, features,
 // activities, and who sees a Personal or Confidential column.
 
+import { plainTextNeeded } from "@fathom/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { errorOf, startTestApp, type TestApp } from "./test-app.ts";
+import { errorOf, startTestApp, type TestApp, turned } from "./test-app.ts";
 import {
   addedColumnTests,
   type ColumnKind,
@@ -85,6 +86,19 @@ describe("people's texts", () => {
     );
     expect(long.statusCode).toBe(400);
     expect(errorOf(long)).toBe(`${field.name}: use 200 characters or fewer`);
+  });
+
+  it("refuses a text with a hidden character in the words its cell uses", async () => {
+    const { cookie } = await editor();
+    const field = await textColumn(cookie);
+    const hidden = await send(
+      cookie,
+      "POST",
+      "/api/people",
+      newPerson({ [field.id]: turned("North") }),
+    );
+    expect(hidden.statusCode).toBe(400);
+    expect(errorOf(hidden)).toBe(plainTextNeeded);
   });
 });
 

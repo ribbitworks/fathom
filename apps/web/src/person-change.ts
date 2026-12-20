@@ -6,6 +6,7 @@
 
 import {
   askedColumnIds,
+  changedTogether,
   changesNotBefore,
   defaultLineFrom,
   lineChangesFrom,
@@ -79,7 +80,7 @@ export function withRequested(
 
 // A row with a change applied, as the table shows it before it is saved. A planned hire's ID
 // cleared shows empty until the server gives it a temporary one.
-function changed(
+export function withChangeShown(
   person: Person,
   change: RowChange,
   people: readonly Person[],
@@ -88,8 +89,19 @@ function changed(
   const next = withRequested(person, change, people, now);
   return draftedByServer(person, change)
     ? next
-    : withPendingChange(person, next, change);
+    : withPendingChange(
+        person,
+        next,
+        change,
+        isHire(person) ? [] : changedTogether.person,
+        managerHeld,
+      );
 }
+
+// A row holds its manager with their name, and a draft names them by identifier alone.
+const managerHeld = (person: Person) => ({
+  managerId: person.manager?.id ?? null,
+});
 
 // Changes whose draft only the server can tell: a planned hire's ID cleared, which it gives a
 // temporary one, and a state put back, since one never recorded is worked out from the dates.
@@ -107,7 +119,9 @@ export const personUpdate = (
 ): Change<PeopleData, Person> => ({
   next: (data) => {
     const after = data.people.map((other) =>
-      other.id === person.id ? changed(other, change, data.people, now) : other,
+      other.id === person.id
+        ? withChangeShown(other, change, data.people, now)
+        : other,
     );
     const renamed = after.find(({ id }) => id === person.id);
     return {

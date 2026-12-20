@@ -194,11 +194,19 @@ const personLiveSchema = z.object({
   ...shownColumnValues,
 });
 
+// The day each change from another day in a draft takes effect, by the key it changes, such as a
+// Position from an earlier day; sent only where its change is.
+const takesEffectSchema = z.record(z.string(), day).optional();
+
 export const personDraftSchema = z.object({
   action: draftActionSchema,
   changed: z.array(z.string()),
   live: personLiveSchema,
-  shared: sharedDraftOf(personLiveSchema),
+  takesEffect: takesEffectSchema,
+  shared: sharedDraftOf(personLiveSchema)
+    .unwrap()
+    .extend({ takesEffect: takesEffectSchema })
+    .optional(),
   ...draftShape,
 });
 
@@ -348,6 +356,7 @@ export const recordIdSchema = z
   .trim()
   .min(1)
   .max(personLengths.employeeId)
+  .refine(isPlainText, plainTextNeeded)
   .refine(
     (id) => !id.toLowerCase().startsWith(temporaryIdPrefix.toLowerCase()),
     `An ID cannot start with ${temporaryIdPrefix}, which temporary IDs use`,

@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import type { Draft } from "./draft-records.ts";
 import {
   datedDays,
+  datedDaysIn,
   datedDayFieldsOf,
   refuseDraftedDays,
   withDetailsHeld,
@@ -24,6 +25,19 @@ describe("the detail a field's change is a change of", () => {
   it("is the field itself for any other", () => {
     expect(detailOfField("positionId")).toBe("positionId");
     expect(detailOfField("managerFrom")).toBe("managerFrom");
+  });
+});
+
+describe("the days a draft's dated details take effect", () => {
+  it("are those it holds, and none for a day field held without a day", () => {
+    expect(
+      datedDaysIn({
+        positionId: "position-1",
+        positionFrom: "2026-03-02",
+        isManager: true,
+        isManagerFrom: undefined,
+      }),
+    ).toEqual([["positionId", "positionFrom", "2026-03-02"]]);
   });
 });
 

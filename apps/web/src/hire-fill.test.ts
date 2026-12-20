@@ -206,6 +206,11 @@ describe("the people while a fill saves", () => {
       positionId: "p2",
       manager: { id: "m1", preferredName: "Fictional Lead" },
       managerFrom: day,
+      draft: {
+        changed: ["positionId", "positionFrom", "managerId", "managerFrom"],
+        live: { managerId: "m2", positionId: "p1" },
+        unpublished: true,
+      },
     });
   });
 
@@ -254,6 +259,64 @@ describe("the people while a fill saves", () => {
     }).people;
 
     expect(people[3]?.isManager).toBe(true);
+  });
+
+  it("moves a planned manager's planned reports to the person at once", () => {
+    const report = hire({
+      id: "h2",
+      manager: { id: "h1", preferredName: "Fictional h1" },
+    });
+    const elsewhere = hire({
+      id: "h3",
+      manager: { id: "m1", preferredName: "Fictional Lead" },
+    });
+    const people = withFill(
+      { ...open, isManager: true },
+      { by: "existing person", personId: "p1" },
+      day,
+    )({
+      people: [lead, other, open, filler, report, elsewhere],
+      fields: [],
+      order: [],
+    }).people;
+
+    expect(people.slice(4)).toMatchObject([
+      {
+        id: "h2",
+        manager: { id: "p1", preferredName: "Fictional p1" },
+        draft: {
+          changed: ["managerId"],
+          live: { managerId: "h1" },
+          unpublished: true,
+        },
+      },
+      elsewhere,
+    ]);
+  });
+
+  it("leaves a planned manager's reports for a new person, whom the server adds", () => {
+    const report = hire({
+      id: "h2",
+      manager: { id: "h1", preferredName: "Fictional h1" },
+    });
+    const people = withFill(
+      { ...open, isManager: true },
+      {
+        by: "new person",
+        preferredName: "Fictional New",
+        employeeId: "E9",
+        startDate: null,
+        values: {},
+        links: {},
+      },
+      day,
+    )({
+      people: [lead, other, open, filler, report],
+      fields: [],
+      order: [],
+    }).people;
+
+    expect(people[4]).toEqual(report);
   });
 
   it("leaves the person's manager and position for a hire with neither", () => {
