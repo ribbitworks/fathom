@@ -23,6 +23,7 @@ import { ownChanges } from "./grid-drafts.ts";
 import {
   type AddingDraft,
   discardRemoves,
+  keepsSharedValues,
   notYetLive,
   overPublished,
   takesBackAdding,
