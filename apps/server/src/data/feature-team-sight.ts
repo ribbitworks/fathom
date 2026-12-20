@@ -69,9 +69,10 @@ export const isToldOf = (access: ClassAccess, draft: Draft): boolean =>
   seesField(access, "featureTeamDates") ||
   !datesPerson(listedDraft(draft).fields);
 
-// What a reader is told of the submitted draft their own change stands over. Its reason goes with a
-// later lead, since it may name them.
-export function toldBeneathOwn(
+// What a reader is told of a submitted draft, on its own or beneath their own change: all of it, or,
+// where it dates a later lead they are not told of, the rest, marked as told in part. Its reason goes
+// with a later lead, since it may name them.
+export function toldOf(
   access: ClassAccess,
   submitted: Draft,
 ): Draft | undefined {
@@ -81,7 +82,7 @@ export function toldBeneathOwn(
       ([field]) => field !== "leadId" && field !== "leadFrom",
     ),
   );
-  const told = { ...submitted, fields, reason: null };
+  const told = { ...submitted, fields, reason: null, toldInPart: true };
   return wantsNoDraft(told) ? undefined : told;
 }
 
@@ -348,7 +349,9 @@ export function draftAsSeen(
       ...(leadDay === undefined ? {} : { leadDay }),
       ...(hireLeadDay === undefined ? {} : { hireLeadDay }),
       ...unseenMark(
-        decided === undefined || seesWholeDraft(sight, teamToday, decided)
+        decided === undefined ||
+          (decided.toldInPart !== true &&
+            seesWholeDraft(sight, teamToday, decided))
           ? "all"
           : "part",
         approves,

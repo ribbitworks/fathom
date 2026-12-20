@@ -143,6 +143,23 @@ describe("a private change to a feature team over a published draft", () => {
       await ok(await send(proposer, "POST", "/api/unpublished/discard"));
     });
 
+    it("shows them their own submitted rename waiting, marked, and not the later lead", async () => {
+      // Given a later lead submitted, and the Feature Lead's rename of the team, submitted too
+      const { id, coming } = await ownLeadOverLater();
+      const renamed = unique("Fictional Renamed Team");
+      await changed(id, { name: renamed }, proposer);
+
+      // Then they see their rename waiting, and nothing of the later lead
+      const answer = await send(proposer, "GET", "/api/feature-teams");
+      expect(answer.body).not.toContain(later);
+      const seen = await teamSeen(id, proposer);
+      expect(JSON.stringify(seen?.draft)).not.toContain(coming);
+      expect(seen).toMatchObject({
+        name: renamed,
+        draft: { state: "waiting", changed: ["name"] },
+      });
+    });
+
     it("shows nothing waiting where the later lead is all that waits", async () => {
       const { id, coming, chosen, choose } = await ownLeadOverLater();
       await choose();
