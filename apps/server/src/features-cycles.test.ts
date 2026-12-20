@@ -14,7 +14,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { StoredChange } from "./data/changes.ts";
 import { shownChanges } from "./data/change-history.ts";
-import { errorOf, missingRecord, unique } from "./test-app.ts";
+import { errorOf, missingRecord, publishKeeping, unique } from "./test-app.ts";
 import {
   test,
   approved,
@@ -320,8 +320,14 @@ describe("target cycles", () => {
     await test.request(planner.cookie, "POST", "/api/unpublished/publish");
     await approved(id);
 
-    // Then the private change still makes the target it chose, schedule and cycle
-    await test.request(who.cookie, "POST", "/api/unpublished/publish");
+    // Then submitting the private change asks which to keep, and kept, it makes the target it chose,
+    // schedule and cycle
+    const asked = await publishKeeping(
+      (body) =>
+        test.request(who.cookie, "POST", "/api/unpublished/publish", body),
+      "mine",
+    );
+    expect(asked.statusCode, asked.body).toBe(200);
     expect(await shown(id)).toMatchObject({
       targetStreamId: live,
       targetCycle: cycle.fourth,
