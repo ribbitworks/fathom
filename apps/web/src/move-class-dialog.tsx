@@ -4,7 +4,6 @@
 // with a class of its own.
 
 import {
-  classNames,
   type Permission,
   type Tier,
   tierSchema,
@@ -13,6 +12,7 @@ import {
 import { Radio, Stack } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
+import { ClassName } from "./class-marks.tsx";
 import { DialogActions, useDialogState, AppDialog } from "./dialog-actions.tsx";
 import type { useSaving } from "./saving.ts";
 
@@ -60,9 +60,7 @@ export function ClassChoice({
             <Radio
               key={dataClass}
               value={dataClass}
-              // The class is always one of the fixed classes.
-              // eslint-disable-next-line security/detect-object-injection
-              label={classNames[dataClass]}
+              label={<ClassName dataClass={dataClass} />}
               description={refused}
               disabled={refused !== undefined}
             />

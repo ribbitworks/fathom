@@ -275,6 +275,17 @@ describe("an item's menu", () => {
 });
 
 describe("changing a class", () => {
+  it("marks each class offered with its symbol, as a class named elsewhere is", async () => {
+    openPage();
+    await table();
+    const dialog = await changeClass("End date");
+    for (const radio of within(dialog).getAllByRole("radio")) {
+      const choice = radio.closest("[class*='Radio-root']") as HTMLElement;
+      expect(choice.querySelector("[class*='classSymbol'] svg")).not.toBeNull();
+    }
+    expect(within(dialog).getAllByRole("radio")).toHaveLength(3);
+  });
+
   it("changes a detail's class at once, to a class the role sees", async () => {
     let dataClasses = defaultClasses;
     const { fetch } = openPage({
