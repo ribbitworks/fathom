@@ -22,9 +22,12 @@ import {
 } from "../access.ts";
 import {
   ConflictError,
-  eachRowChecked,
   ForbiddenError,
   NotFoundError,
+  refusedAmong,
+  refuseRows,
+  type RowRefused,
+  rowsChecked,
 } from "../errors.ts";
 import { peopleAsked } from "./linked-records.ts";
 import { hiddenReader } from "./listed-people.ts";
@@ -68,6 +71,7 @@ import {
   requireHireEdits,
 } from "./hire-fields.ts";
 import { readHireDrafts, readLiveHires } from "./hire-reads.ts";
+import { takenIdRows } from "./person-checks.ts";
 import { refuseDiscardingOthers } from "./record-discards.ts";
 import {
   checkHireChange,
@@ -77,6 +81,7 @@ import {
 import {
   refuseChangingFill,
   requireHiringEdit,
+  requisitionTaken,
   unfilled,
 } from "./hire-checks.ts";
 import { publishedUnder, withSetBack } from "./discard-parts.ts";
@@ -115,6 +120,28 @@ const noHire = "There is no such planned hire.";
 const toBeRemoved =
   "This planned hire is drafted to be removed. Discard that draft to change the planned hire.";
 
+// The refusals of hires asked for together whose requisition someone else has, live or in a draft,
+// or that two of them share, so each is named before any is drafted.
+async function requisitionRefusals(
+  transaction: Transaction,
+  requests: readonly HireRequest[],
+  editor: string,
+): Promise<RowRefused[]> {
+  const named = requests.flatMap(({ requisition }, row) =>
+    typeof requisition === "string" ? [{ row, requisition }] : [],
+  );
+  const taken = await takenIdRows(
+    transaction,
+    named.map(({ requisition }) => requisition),
+    [],
+    editor,
+  );
+  return refusedAmong(
+    named,
+    taken.map((row) => ({ row, error: requisitionTaken() })),
+  );
+}
+
 // Drafts adding the hires asked for, together in one change, so they are undone together, or none
 // of them when any is refused.
 export async function createHires(
@@ -141,7 +168,16 @@ export async function createHires(
     const known = await choicesAskedFor(transaction, actor.user.id, requests);
     const hidden = hiddenReader(transaction, actor, "people");
     await hidden.among(peopleAsked(columns, requests));
-    const added = await eachRowChecked(requests, async (request) => {
+    const taken = await requisitionRefusals(
+      transaction,
+      requests,
+      actor.user.id,
+    );
+    const takenRows = new Set(taken.map(({ row }) => row));
+    const unrefused = requests.flatMap((request, row) =>
+      takenRows.has(row) ? [] : [{ row, request }],
+    );
+    const checked = await rowsChecked(unrefused, async ({ request }) => {
       const id = randomUUID();
       // Notes left empty are left out.
       const after: Recorded = tidy({
@@ -171,8 +207,8 @@ export async function createHires(
           hidden,
         })),
       });
-      // Each hire is drafted before it is checked, and before the next, so two asked for can't
-      // share an ID.
+      // Each hire is drafted before it is checked, and before the next, so the checks of each read
+      // those asked for before it, as drafts.
       await addDrafts(transaction, actor.user.id, recordType, [
         { id, fields: after },
       ]);
@@ -189,6 +225,11 @@ export async function createHires(
       );
       return { id, changes };
     });
+    refuseRows(
+      [...taken, ...refusedAmong(unrefused, checked.refused)],
+      requests.length,
+    );
+    const added = checked.passed.map(({ made }) => made);
     const ids = added.map(({ id }) => id);
     const made = added.flatMap(({ changes }) => changes);
     await recordHiringChanges(transaction, actor.user.id, made);

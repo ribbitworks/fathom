@@ -280,6 +280,21 @@ describe("adding a hire", () => {
     expect(clash.statusCode).toBe(409);
   });
 
+  it("refuses changing a hire's requisition to an ID someone has", async () => {
+    const employeeId = unique("Fictional-ID");
+    await person({ employeeId });
+    const { id } = await draftHire();
+    const response = await send(editor, "PATCH", `/api/planned-hires/${id}`, {
+      requisition: employeeId,
+    });
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toEqual({
+      worded: true,
+      error: "Someone already has that ID",
+      field: "employeeId",
+    });
+  });
+
   it("refuses hires added together by naming each one refused, adding none", async () => {
     const [first, second] = [unique("Fictional-ID"), unique("Fictional-ID")];
     await person({ employeeId: first });
@@ -301,6 +316,25 @@ describe("adding a hire", () => {
       ],
     });
     await draftHire({ requisition: free });
+  });
+
+  it("names every hire added together that shares a requisition", async () => {
+    const shared = unique("Fictional-REQ");
+    const hire = (requisition: string) => ({
+      positionId: testPosition,
+      targetDate: "2027-03-15",
+      requisition,
+    });
+    const response = await send(editor, "POST", "/api/planned-hires", {
+      hires: [hire(shared), hire(unique("Fictional-REQ")), hire(shared)],
+    });
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toMatchObject({
+      refusals: [
+        { row: 0, error: "Someone already has that ID", field: "employeeId" },
+        { row: 2, error: "Someone already has that ID", field: "employeeId" },
+      ],
+    });
   });
 
   it("refuses a requisition that looks like a temporary ID", async () => {
