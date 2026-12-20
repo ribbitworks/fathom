@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-17"
+last_updated: "2026-12-19"
 ---
 
 # Manual Test: Release Timelines and Links
@@ -104,6 +104,12 @@ To run the test again, start again from Restore the Seed Data.
     - The **−** button is greyed out.
   - **Notes:**
 
+- [ ] `6830` Select **Week**.
+  - **Expected:**
+    - The axis's top row names months, such as "Jan 2027", and its second row weeks by their Mondays.
+    - Each month's first week names its month, such as "Jan 4", and the other weeks only their day, such as "11".
+  - **Notes:**
+
 - [ ] `FC03` Select **Quarter**.
   - **Expected:**
     - The axis's top row names quarters, such as "Q1 2027", and its second row months, such as "Jan".
@@ -178,8 +184,9 @@ Covered by [REL-17](releases-manual-test.md#rel-17-a-release-ships-on-a-day-of-i
 
 - [ ] `5E7C` Select **All** at the top right of the timeline.
   - **Expected:**
+    - The whole timeline fits across, with no scrolling sideways.
     - At the right end of 'Field Apps''s row, its cycles stop at that day, with a short upright grey line there.
-    - After the line, it reads "Ends" and the day, such as "Ends Sep 30, 2029".
+    - Just before the line, it reads "Ends" and the day, such as "Ends Sep 30, 2029", whole.
   - **Notes:**
 
 **Afterwards:** Run Discard the Private Changes.
