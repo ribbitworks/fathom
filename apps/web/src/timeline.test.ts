@@ -325,7 +325,7 @@ describe("the timeline of release streams", () => {
     });
 
     it("names only the years, every year or every few, once half years' names don't fit", () => {
-      // "Jul" needs 30 pixels in 181 days, and "2000" 37 in a year, two or five.
+      // "Jan" needs 30 pixels in 181 days, and "2000" 37 in a year, two or five.
       expect(
         [
           0.48,
