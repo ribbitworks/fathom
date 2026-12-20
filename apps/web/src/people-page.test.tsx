@@ -16,6 +16,7 @@ import {
   overviewGreeting,
   renderApp,
   serverAnswers,
+  undone,
 } from "./test-support.tsx";
 import {
   s1,
@@ -33,7 +34,6 @@ import {
   openPeople,
   cell,
   focusCell,
-  undone,
   settle,
   offeredOptions,
   pick,

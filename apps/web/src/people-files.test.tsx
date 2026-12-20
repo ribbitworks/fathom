@@ -21,6 +21,7 @@ import {
   pinToday,
   recordCell,
   screenshot,
+  undone,
 } from "./test-support.tsx";
 import { sentTo } from "./test-projects-page.tsx";
 import {
@@ -28,7 +29,7 @@ import {
   peopleHolding,
   personWith,
 } from "./test-people-columns.tsx";
-import { s1, undone, viewer } from "./test-people-page.tsx";
+import { s1, viewer } from "./test-people-page.tsx";
 
 afterEach(() => {
   vi.unstubAllGlobals();
