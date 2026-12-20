@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for which planned hires can be filled, who can fill one, and what a fill says about the
-// manager.
+// Tests for which planned hires can be filled, who can fill one, what a fill says about the
+// manager, and the people as they show while a fill saves.
 
 import type { List, Person } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
@@ -11,6 +11,7 @@ import {
   managerChange,
   newFilling,
   underPlannedManager,
+  withFill,
   wouldMove,
 } from "./hire-fill.ts";
 
@@ -168,5 +169,94 @@ describe("a new fill", () => {
       values: {},
       units: { f1: "person-days" },
     });
+  });
+});
+
+describe("the people while a fill saves", () => {
+  const lead = person("m1", { preferredName: "Fictional Lead" });
+  const other = person("m2", { preferredName: "Fictional Other" });
+  const open = hire({
+    positionId: "p2",
+    manager: { id: "m1", preferredName: "Fictional Lead" },
+  });
+  const filler = person("p1", {
+    positionId: "p1",
+    manager: { id: "m2", preferredName: "Fictional Other" },
+    managerFrom: "2025-01-01",
+  });
+  const filled = (request: Parameters<typeof withFill>[1]) =>
+    withFill(
+      open,
+      request,
+      day,
+    )({
+      people: [lead, other, open, filler],
+      fields: [],
+      order: [],
+    }).people;
+
+  it("shows the person under the hire's manager at once, in its position, from today", () => {
+    const [, , hireRow, moved] = filled({
+      by: "existing person",
+      personId: "p1",
+    });
+
+    expect(hireRow?.filler).toBe("p1");
+    expect(moved).toMatchObject({
+      positionId: "p2",
+      manager: { id: "m1", preferredName: "Fictional Lead" },
+      managerFrom: day,
+    });
+  });
+
+  it("moves them to the manager chosen, from the day chosen, or leaves their own given none", () => {
+    const chosen = filled({
+      by: "existing person",
+      personId: "p1",
+      managerId: "m2",
+      managerFrom: "2026-12-01",
+    })[3];
+    const kept = filled({
+      by: "existing person",
+      personId: "p1",
+      managerId: null,
+    })[3];
+
+    expect(chosen).toMatchObject({
+      manager: { id: "m2" },
+      managerFrom: "2026-12-01",
+    });
+    expect(kept).toMatchObject({
+      positionId: "p2",
+      manager: { id: "m2" },
+      managerFrom: "2025-01-01",
+    });
+  });
+
+  it("leaves the person's manager and position for a hire with neither", () => {
+    const people = withFill(
+      hire(),
+      { by: "existing person", personId: "p1" },
+      day,
+    )({
+      people: [hire(), filler],
+      fields: [],
+      order: [],
+    }).people;
+
+    expect(people[1]).toEqual(filler);
+  });
+
+  it("changes nobody else for a new person, whom the server adds", () => {
+    const people = filled({
+      by: "new person",
+      preferredName: "Fictional New",
+      employeeId: "E9",
+      startDate: null,
+      values: {},
+      links: {},
+    });
+
+    expect([people[2]?.filler, people[3]]).toEqual([null, filler]);
   });
 });
