@@ -382,6 +382,21 @@ export function partsMark(
     : undefined;
 }
 
+// The mark of the drafts that change whether committed work is staffed: allocations' drafts, never
+// the record's own, so theirs mark it, and only where they change it. None where only live is shown.
+export function staffedMark(
+  record: {
+    staffed: boolean;
+    staffedLive: boolean;
+    staffedDrafts?: readonly DraftLike[] | undefined;
+  },
+  show: Show = "both",
+): DraftLike | undefined {
+  if (show === "live" || record.staffed === record.staffedLive)
+    return undefined;
+  return partsMark(record.staffedDrafts ?? [], show);
+}
+
 // A column's name inside a sentence: its first letter lower-cased for a name written as a phrase,
 // as in "needed by" or "proposal ID", and kept for an abbreviation, as in "ID", or a name whose
 // later words are capitalized, as an added column's "Fictional Score".

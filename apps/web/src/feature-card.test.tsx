@@ -7,7 +7,10 @@ import { fireEvent, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  feature,
+  ids,
   size,
+  target,
   openBoard,
   column,
   cardNames,
@@ -50,6 +53,27 @@ describe("a card", () => {
     expect(words.closest('[class*="warningKind"]')).toBeNull();
     expect(card("Fictional Beta").textContent).not.toContain("Not staffed");
     expect(card("Fictional Gamma").textContent).not.toContain("Not staffed");
+  });
+
+  it("marks Not staffed with the allocations' drafts that make it so, as the table does", async () => {
+    // Given a feature staffed live, whose allocations a private change takes away
+    await openBoard("/features?mode=board", {
+      features: [
+        feature("Fictional Delta", {
+          ...target("2027-04-01"),
+          statusId: ids.started,
+          staffed: false,
+          staffedLive: true,
+          staffedDrafts: [{ state: "waiting", unpublished: true }],
+        }),
+      ],
+    });
+
+    // Then its card's Not staffed has the private change's dot
+    const line = within(card("Fictional Delta"))
+      .getByText("Not staffed")
+      .closest('[class*="line"]') as HTMLElement;
+    expect(line.querySelector('[class*="privateMark"]')).not.toBeNull();
   });
 
   it("shows a move with its box, and a dimmed copy where it is live", async () => {

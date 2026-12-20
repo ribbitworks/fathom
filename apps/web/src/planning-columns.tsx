@@ -44,7 +44,7 @@ import {
   type RowGrouping,
 } from "./record-table.ts";
 import { colourWords } from "./colours.ts";
-import { partsMark } from "./draft-marks.ts";
+import { staffedMark } from "./draft-marks.ts";
 import { derivedColumn } from "./grid-drafts.ts";
 import { count, decimal, decimalTo, percentage } from "./numbers.ts";
 import { rankOfNone } from "./row-groups.ts";
@@ -106,10 +106,8 @@ function staffedColumn<Rec extends Planned>(
     // mark it.
     live: () => [],
     changedElsewhere: (record) => {
-      const draft = partsMark(record.staffedDrafts ?? []);
-      return draft === undefined ||
-        record.staffed === record.staffedLive ||
-        staffedOf(record).length === 0
+      const draft = staffedMark(record);
+      return draft === undefined || staffedOf(record).length === 0
         ? undefined
         : {
             draft,
