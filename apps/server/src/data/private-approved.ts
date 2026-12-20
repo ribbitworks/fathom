@@ -1,14 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Keeps everyone's private changes meaning what their makers meant once an approval makes the
-// published draft under them live. Part of the data access layer.
+// published draft under them live, or once it goes. Part of the data access layer.
 
 import { privateChanges } from "@fathom/db";
 import { and, eq, inArray } from "drizzle-orm";
 import { type Change, type Transaction } from "./changes.ts";
 import { columnsWithAdded } from "./added-columns.ts";
 import { valueGoingWith } from "./dated-fields.ts";
-import { emptied, type Recorded, same, wantsNoDraft } from "./draft-records.ts";
+import {
+  type Draft,
+  emptied,
+  type Recorded,
+  same,
+  wantsNoDraft,
+} from "./draft-records.ts";
 import { chunksByKind } from "./draft-makers.ts";
 import { readLiveTeams } from "./feature-team-reads.ts";
 import { readLive } from "./people-reads.ts";
@@ -98,9 +104,25 @@ const datedChoices = <Approved extends Pick<Change, "field" | "newValue">>(
     );
 };
 
+// Whether a person's private change plans its own value of a choice for the very day approved, so
+// submitting compares it with the plan approved for that day, which it began over.
+const plansSameDay = (
+  row: Row,
+  choice: readonly Pick<Change, "field" | "newValue">[],
+): boolean => {
+  const own = new Map(Object.entries(row.fields));
+  return (
+    row.recordType === "person" &&
+    choice.some(
+      ({ field, newValue }) =>
+        isDatedDay({ field, newValue }) && own.get(field) === newValue,
+    )
+  );
+};
+
 // A private change begun over a draft approved from a day of its own, as if begun over the record as
 // it now is live, which holds no plan for a later day. Comparing the two would otherwise ask about a
-// change nobody made.
+// change nobody made. A person's change planned for the same day stays begun over the plan.
 export function overPlanned(
   row: Row,
   approved: readonly Pick<Change, "field" | "newValue">[],
@@ -108,7 +130,7 @@ export function overPlanned(
 ): Row {
   const values = new Map(Object.entries(live));
   const begun = datedChoices(row.recordType, approved)
-    .filter((choice) => beganOver(row, choice))
+    .filter((choice) => beganOver(row, choice) && !plansSameDay(row, choice))
     .flat()
     .map(({ field }) => [field, values.get(field) ?? null] as const);
   return begun.length === 0
@@ -175,23 +197,66 @@ export async function keepOverApproved(
               made,
               liveNow.get(row.recordId) ?? {},
             );
-        if (now === row) continue;
-        await transaction
-          .update(privateChanges)
-          .set({
-            action: now.action,
-            fields: now.fields,
-            startedFrom: now.startedFrom,
-            writtenAt: new Date(),
-          })
-          .where(
-            and(
-              eq(privateChanges.recordType, row.recordType),
-              eq(privateChanges.recordId, row.recordId),
-              eq(privateChanges.userId, row.userId),
-            ),
-          );
+        await rewritten(transaction, row, now);
       }
     }
   }
+}
+
+// Writes a private change as it now stands, where that differs from the row read.
+export async function rewritten(
+  transaction: Transaction,
+  row: Row,
+  now: Row,
+): Promise<void> {
+  if (now === row) return;
+  await transaction
+    .update(privateChanges)
+    .set({
+      action: now.action,
+      fields: now.fields,
+      startedFrom: now.startedFrom,
+      writtenAt: new Date(),
+    })
+    .where(
+      and(
+        eq(privateChanges.recordType, row.recordType),
+        eq(privateChanges.recordId, row.recordId),
+        eq(privateChanges.userId, row.userId),
+      ),
+    );
+}
+
+// A private change begun over values of a published draft that has since gone, rejected back to its
+// maker or discarded, as if begun over the record as it now is, so submitting it asks about nothing
+// nobody else changed. While a published draft stands, such as one rejected where it stands or
+// changed by its maker, Submit is asked over it instead.
+export function overGone(
+  row: Row,
+  gone: Draft | undefined,
+  now: Draft | undefined,
+  live: Recorded | undefined,
+): Row {
+  if (
+    now !== undefined ||
+    row.action !== "changed" ||
+    gone?.action !== "changed"
+  ) {
+    return row;
+  }
+  const goneValues = new Map(Object.entries(gone.fields));
+  const liveValues = new Map(Object.entries(live ?? {}));
+  const begun = Object.entries(row.startedFrom).flatMap(([field, started]) =>
+    goneValues.has(field) &&
+    same(started, goneValues.get(field)) &&
+    !same(started, liveValues.get(field) ?? null)
+      ? [[field, liveValues.get(field) ?? null] as const]
+      : [],
+  );
+  return begun.length === 0
+    ? row
+    : {
+        ...row,
+        startedFrom: { ...row.startedFrom, ...Object.fromEntries(begun) },
+      };
 }

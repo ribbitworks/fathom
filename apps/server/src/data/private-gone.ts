@@ -40,6 +40,7 @@ import {
   type Versions,
 } from "./private-versions.ts";
 import { isSpent, spentFields } from "./private-set-backs.ts";
+import { overGone, rewritten } from "./private-approved.ts";
 import { withdraw } from "./private-withdrawals.ts";
 import { partOpenSets } from "./private-set-copies.ts";
 import { reversed } from "./undo-records.ts";
@@ -318,14 +319,22 @@ export async function readPrivateBefore(
 
 // Discards each maker's private changes, read before, to records there before and gone now, but to
 // those they now hold as their own, and those with nothing left to do since the published draft they
-// set back went. Each is their own withdrawal, seen only by them, as the role they last changed one
-// of those records as. A maker is read only for a change to a record going, and withdrawing nothing
-// writes nothing.
+// set back went. A change begun over values of a draft that went without going live begins over
+// what is live instead. Each is their own withdrawal, seen only by them, as the role they last
+// changed one of those records as. A maker is read only for a change to a record going, and
+// withdrawing nothing writes nothing.
 export async function discardPrivateOfGone(
   transaction: Transaction,
   classes: DataClasses,
   before: PrivateBefore,
-  own: ReadonlySet<string> = new Set(),
+  {
+    own = new Set(),
+    approved = false,
+  }: {
+    own?: ReadonlySet<string>;
+    // Whether the drafts went live, so changes begun over them already began over what is live.
+    approved?: boolean;
+  } = {},
 ): Promise<void> {
   const withdrawing = [];
   for (const [userId, { all, versions }] of before) {
@@ -333,10 +342,17 @@ export async function discardPrivateOfGone(
     const spent = new Set<string>();
     for (const row of await ownRows(transaction, userId)) {
       const { recordType, recordId } = row;
-      const { published } = seenByOthers(now, row);
+      const { published, live } = seenByOthers(now, row);
       const fields = spentFields(row, published);
-      if (isSpent(row, published, fields)) spent.add(changeKey(row));
-      else if (fields.length > 0 && isDraftKind(recordType)) {
+      if (isSpent(row, published, fields)) {
+        spent.add(changeKey(row));
+        continue;
+      }
+      if (!approved) {
+        const { published: gone } = seenByOthers(versions, row);
+        await rewritten(transaction, row, overGone(row, gone, published, live));
+      }
+      if (fields.length > 0 && isDraftKind(recordType)) {
         await takeOutOwnFields(
           transaction,
           userId,

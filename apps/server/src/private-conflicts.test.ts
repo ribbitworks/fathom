@@ -440,3 +440,38 @@ describe("another user's private change", () => {
     await discard(cleo);
   });
 });
+
+describe("a change begun over another's draft, once that draft is decided otherwise", () => {
+  const rename = (who: User, person: string, preferredName: string) =>
+    saved(who, "PATCH", `/api/people/${person}`, { preferredName });
+
+  it.each([
+    [
+      "rejected",
+      (person: string) =>
+        decide("rejection", { people: [person], reason: "Fictional" }),
+    ],
+    [
+      "discarded",
+      (person: string) => send(alice, "DELETE", `/api/people/${person}/draft`),
+    ],
+  ])(
+    "submits as any other once it is %s, asking nothing",
+    async (_, decided) => {
+      // Given Bob's name over Alice's waiting one
+      const [person = ""] = await livePeople(1);
+      await rename(alice, person, unique("Fictional Ana's Name"));
+      await publish(alice);
+      const bobs = unique("Fictional Ben's Name");
+      await rename(bob, person, bobs);
+
+      // When hers is decided otherwise, and Bob submits
+      expect((await decided(person)).statusCode).toBe(200);
+      const response = await publishing(bob);
+
+      // Then his goes as any other would, holding the value
+      expect(response.statusCode, response.body).toBe(200);
+      expect((await personOf(approver, person))?.preferredName).toBe(bobs);
+    },
+  );
+});

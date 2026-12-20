@@ -158,12 +158,9 @@ export async function rejectDrafts(
           )
         : null;
     // An addition given back stays its adder's, with their own changes to what goes with it.
-    await discardPrivateOfGone(
-      transaction,
-      actor.dataClasses,
-      privateBefore,
-      await readGivenBack(transaction, rejecting),
-    );
+    await discardPrivateOfGone(transaction, actor.dataClasses, privateBefore, {
+      own: await readGivenBack(transaction, rejecting),
+    });
     return gaveBack ?? rejected;
   });
 }
