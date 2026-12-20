@@ -56,7 +56,7 @@ A user's changes are seen only by that user until they publish them:
   - **Others' changes:** An addition given back is gone for everyone else, so their private changes to it are withdrawn, as when its discard is published.
   - **Shown:** A change given back reads Rejected until its maker submits it, so Drafts applied leaves it out, as it does any rejected draft. Resubmit is refused for it.
   - **Over a maker's own change:** A maker's later private change to a field stands over what comes back, and one that adds, removes or holds the whole record stands as it is. Each field given back starts from the live value, so publishing it again clashes only with what went live since.
-  - **The reason stays:** The reason stays through the maker's later changes and undos, as it stayed on a rejected published draft, until they publish or discard the change. Publishing sends it with their other changes, waiting again.
+  - **The reason stays:** The reason stays through the maker's later changes and undos, as it stayed on a rejected published draft, until they publish or discard the change. Undoing that discard gives the change back rejected, with its reason. Publishing sends it with their other changes, waiting again.
   - **A removal given back:** keeps its record for everyone, links to it included, as a rejected removal did.
 - **Read per user:** Reading a table puts each user's own unpublished drafts over the published drafts and nobody else's. A record that exists only as someone else's unpublished draft is not shown at all.
 - **Publishing moves the rows:** Publishing writes each of the user's unpublished drafts, its own fields over the published draft for the same record, waiting for approval, and removes them, all in one transaction.

@@ -5,6 +5,7 @@
 
 import type { PeopleDays } from "@fathom/db";
 import { mostSensitive, type Tier } from "@fathom/shared";
+import { storedTier } from "../access.ts";
 import {
   type Draft,
   drafted,
@@ -182,11 +183,8 @@ export function daysHidden<Change extends DiscardChange & { tier: string }>(
   });
 }
 
-// The changes to record beside those a discard made, marked as withOwnMarked marks them, of the
-// rejection each of its maker's private changes it takes back was given back with: the reason, as
-// sensitive as the most sensitive change taking it back, so undoing the discard gives the change back
-// rejected. A record whose private change the discard keeps, or that already holds a rejection's
-// change, has none.
+// A rejection's reason is recorded with what it was given back with, so undoing the discard gives
+// the change back rejected, and is told to those who see all of that.
 export function rejectionsTaken<
   Change extends DiscardChange & { tier: string },
 >(
@@ -213,7 +211,7 @@ export function rejectionsTaken<
         ...first,
         action: "changed" as const,
         field: rejectedField,
-        tier: mostSensitive(ofRecord.map(({ tier }) => tier as Tier)),
+        tier: mostSensitive(ofRecord.map(({ tier }) => storedTier(tier))),
         oldValue: reason,
         newValue: null,
         peopleDays: null,
@@ -230,10 +228,8 @@ export const publishedUnder = (
 ): Recorded | undefined =>
   draft?.shared === undefined ? undefined : drafted(live, draft.shared);
 
-// The changes a discard records of a record, made from the version its maker was shown by the kind's
-// own rule, with a change for each value of the published draft their private change had set back to
-// what the discard leaves: from their own value, that same one, so the history tells of it and
-// undoing the discard puts the published value back for everyone, and theirs over it.
+// A published value the private change set back shows no change from the version its maker sees, so
+// it is recorded from that value too, for undoing the discard to put it back.
 export function withSetBack<
   Made extends Pick<DiscardChange, "field" | "oldValue" | "newValue">,
 >(

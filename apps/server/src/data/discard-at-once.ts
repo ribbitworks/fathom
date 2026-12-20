@@ -94,7 +94,14 @@ export function discardAtOnce(
     const givingBack: ((submitted: Transaction) => Promise<void>)[] = [];
     const discarded = new Set<string>();
     const changeSetId = await findingGiveBack(
-      async (reader, discarder, recordType, ids, liveOf, untold, withheld) => {
+      async (
+        reader,
+        discarder,
+        recordType,
+        ids,
+        liveOf,
+        { untold, withheld },
+      ) => {
         for (const recordId of ids) {
           discarded.add(changeKey({ recordType, recordId }));
         }

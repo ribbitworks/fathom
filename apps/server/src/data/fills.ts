@@ -598,8 +598,6 @@ async function discardWithFill(
   );
 }
 
-// The fields a fill sets in each of its records: the hire's filler and manager, and the manager of
-// each hire moved to its person, and its people's fields.
 const fillSets =
   (fill: Fill): Withheld =>
   (recordType, id) => {
