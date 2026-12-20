@@ -23,7 +23,7 @@ const saidUnder = (field: HTMLElement) =>
 
 describe("a value refused in People's New person form", () => {
   it("names an Employee ID the server refuses under ID, with focus in it", async () => {
-    const reason = "Someone already has that ID";
+    const reason = "Someone already has that ID.";
     serverAnswers({
       "GET /api/session": editor,
       "GET /api/people": peopleAnswer(),

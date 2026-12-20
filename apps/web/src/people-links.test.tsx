@@ -254,7 +254,7 @@ describe("a web link column", () => {
     await userEvent.paste("Casey Fictional\tE3\tjavascript:alert(1)\n");
     expect(
       await screen.findByText(
-        "Type a web address for Profile, such as https://example.com",
+        "Type a web address for Profile, such as https://example.com.",
       ),
     ).toBeDefined();
     expect(bodyOf(fetch, "POST", "/api/people")).toEqual([]);

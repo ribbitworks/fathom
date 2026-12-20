@@ -45,7 +45,7 @@ describe("the columns typed in", () => {
     ).toEqual([
       { name: "Name needed" },
       {},
-      { name: "Another column has that name" },
+      { name: "Another column has that name." },
       { list: "List needed" },
     ]);
   });
@@ -60,7 +60,7 @@ describe("the columns typed in", () => {
   it("can't be called Key, after the column of row keys", () => {
     expect(columnProblems([typed("Title"), typed(" key")])).toEqual([
       {},
-      { name: "Another column has that name" },
+      { name: "Another column has that name." },
     ]);
   });
 
@@ -107,7 +107,7 @@ describe("New page", () => {
     await userEvent.type(name, "follow-ups{Enter}");
 
     // Then each is refused under Name, staying on the first step
-    expect(dialog.getByText("Another page has that name")).toBeDefined();
+    expect(dialog.getByText("Another page has that name.")).toBeDefined();
     expect(dialog.queryByRole("textbox", { name: "Column name" })).toBeNull();
   });
 
@@ -395,14 +395,16 @@ describe("New page's columns", () => {
     serverAnswers({
       ...pageAnswers(followUps([])),
       "POST /api/private-pages": () =>
-        refusal(409, "Another page has that name", { field: "name" }),
+        refusal(409, "Another page has that name.", { field: "name" }),
     });
     renderApp("/help");
     const box = await openNewPage();
     const dialog = within(box);
     await toColumns(box, "Reading list");
     await userEvent.click(dialog.getByRole("button", { name: "Add page" }));
-    expect(await dialog.findByText("Another page has that name")).toBeDefined();
+    expect(
+      await dialog.findByText("Another page has that name."),
+    ).toBeDefined();
     expect(dialog.getByRole("textbox", { name: "Name" })).toBeDefined();
   });
 });
@@ -459,7 +461,7 @@ describe("a column named twice", () => {
     const dialog = within(box);
     await userEvent.type(await toColumns(box, "Reading list"), "name");
     await userEvent.click(dialog.getByRole("button", { name: "Add page" }));
-    expect(dialog.getByText("Another column has that name")).toBeDefined();
+    expect(dialog.getByText("Another column has that name.")).toBeDefined();
     await waitFor(() => {
       expect(document.activeElement).toBe(
         dialog.getAllByRole("textbox", { name: "Column name" })[1],

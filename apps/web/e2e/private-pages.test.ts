@@ -47,14 +47,14 @@ test("refuses a missing name, a column named twice and one called Key, then make
   await expect(added).toBeFocused();
   await page.keyboard.type("name");
   await dialog.getByRole("button", { name: "Add page" }).click();
-  await expect(dialog.getByText("Another column has that name")).toBeVisible();
+  await expect(dialog.getByText("Another column has that name.")).toBeVisible();
   const second = dialog.getByRole("textbox", { name: "Column name" }).nth(1);
   await expect(second).toBeFocused();
 
   // And one called Key, the name of the column of row keys, is refused the same way
   await second.fill("Key");
   await dialog.getByRole("button", { name: "Add page" }).click();
-  await expect(dialog.getByText("Another column has that name")).toBeVisible();
+  await expect(dialog.getByText("Another column has that name.")).toBeVisible();
   await expect(second).toBeFocused();
 
   // Then a page with a name of its own is made and opened

@@ -77,7 +77,9 @@ describe("a refused Save puts focus in the field refused", () => {
     await press("Save view");
 
     // Then the reason is under Name, which has the focus
-    expect(await screen.findByText("Another view has that name")).toBeDefined();
+    expect(
+      await screen.findByText("Another view has that name."),
+    ).toBeDefined();
     await expectFocusIn(box("Name"));
   });
 
@@ -104,8 +106,7 @@ describe("a refused Save puts focus in the field refused", () => {
   it("names a list the server refuses as taken, and sends it again once the name changes", async () => {
     // Given a list's name the server answers is taken
     const fetch = serverAnswers({
-      "POST /api/lists": () =>
-        refusal(409, "There is already a list with that name"),
+      "POST /api/lists": () => refusal(409, "Another list has that name."),
     });
     listDialog();
     await userEvent.type(box("Name"), "Fictional list");
@@ -114,7 +115,9 @@ describe("a refused Save puts focus in the field refused", () => {
     await press("Create list");
 
     // Then the reason is under Name, which has the focus
-    expect(await screen.findByText("Another list has that name")).toBeDefined();
+    expect(
+      await screen.findByText("Another list has that name."),
+    ).toBeDefined();
     await expectFocusIn(box("Name"));
 
     // And once the name is changed, creating sends it
@@ -160,7 +163,7 @@ describe("a refused Save puts focus in the field refused", () => {
     // Given a note column whose name the server answers is taken
     serverAnswers({
       "POST /api/people/columns": () =>
-        refusal(409, "There is already a column with that name", {
+        refusal(409, "Another column has that name.", {
           field: "name",
         }),
     });
@@ -174,7 +177,7 @@ describe("a refused Save puts focus in the field refused", () => {
 
     // Then the reason is under Name, which has the focus
     expect(
-      await screen.findByText("Another column has that name"),
+      await screen.findByText("Another column has that name."),
     ).toBeDefined();
     await expectFocusIn(box("Name"));
   });
@@ -197,7 +200,7 @@ describe("a refused Save puts focus in the field refused", () => {
     expect((await screen.findByRole("alert")).textContent).toBe(
       tooManyAddedColumns("people"),
     );
-    expect(screen.queryByText("Another column has that name")).toBeNull();
+    expect(screen.queryByText("Another column has that name.")).toBeNull();
     expect(box("Name").getAttribute("aria-invalid")).not.toBe("true");
     await expectFocusIn(screen.getByRole("button", { name: "Add column" }));
   });

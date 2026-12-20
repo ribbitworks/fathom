@@ -246,7 +246,7 @@ describe("a fixed team's People", () => {
 describe("a fixed duration", () => {
   it.each([
     ["", "Duration needed"],
-    ["1.5 mo", "Type a whole number for Duration, such as 2 wk"],
+    ["1.5 mo", "Type a whole number for Duration, such as 2 wk."],
     ["10 wd", undefined],
     ["10", undefined],
   ])("typed as %j: %s", (typed, problem) => {

@@ -26,7 +26,7 @@ describe("a name another account has", () => {
       "GET /api/roles": roleList,
       "GET /api/accounts": accountList,
       "POST /api/accounts": () =>
-        refusal(409, "Another account has that name", { field: "name" }),
+        refusal(409, "Another account has that name.", { field: "name" }),
     });
     renderApp("/accounts");
     await userEvent.click(
@@ -46,7 +46,7 @@ describe("a name another account has", () => {
       expect(name.getAttribute("aria-invalid")).toBe("true");
     });
     expect(
-      within(dialog).getByText("Another account has that name"),
+      within(dialog).getByText("Another account has that name."),
     ).toBeDefined();
     expect(within(dialog).queryByRole("alert")).toBeNull();
     expect(document.activeElement).toBe(name);
@@ -58,7 +58,7 @@ describe("a name another account has", () => {
       "GET /api/roles": roleList,
       "GET /api/accounts": accountList,
       "PATCH /api/accounts/10000000-0000-4000-8000-000000000002": () =>
-        refusal(409, "Another account has that name", { field: "name" }),
+        refusal(409, "Another account has that name.", { field: "name" }),
     });
     renderApp("/accounts");
     const dialog = await openEditFor("Fictional Planner");
@@ -70,7 +70,7 @@ describe("a name another account has", () => {
       expect(name.getAttribute("aria-invalid")).toBe("true");
     });
     expect(
-      within(dialog).getByText("Another account has that name"),
+      within(dialog).getByText("Another account has that name."),
     ).toBeDefined();
     expect(within(dialog).queryByRole("alert")).toBeNull();
     expect(document.activeElement).toBe(name);

@@ -19,7 +19,7 @@ const rowOf = (page: Page, name: string) =>
 const cellOf = (page: Page, name: string, key: string) =>
   rowOf(page, name).locator(`[id^="cell-"][id$="-${key}"]`);
 
-const refused = "Target cycle is before the Start cycle";
+const refused = "Target cycle is before the Start cycle.";
 
 // Moves Offline Sync's Target cycle to the cycle before its start, which is refused, giving the
 // cell and the cycle it named before.

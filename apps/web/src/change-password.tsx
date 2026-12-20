@@ -11,7 +11,6 @@ import {
   passwordRequirements,
   type PasswordRules,
   refusingSamePassword,
-  samePasswordMessage,
 } from "@fathom/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -213,11 +212,7 @@ function PasswordForm({
             />
           }
           inputWrapperOrder={["label", "input", "description", "error"]}
-          error={
-            errors.newPassword?.message === samePasswordMessage
-              ? `${samePasswordMessage}.`
-              : errors.newPassword?.message
-          }
+          error={errors.newPassword?.message}
           {...form.register("newPassword")}
         />
         <PasswordInput

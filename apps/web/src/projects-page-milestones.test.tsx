@@ -129,7 +129,7 @@ describe("a project's milestones in its panel", () => {
       await userEvent.type(date, "2030");
       await submit();
       expect(
-        dialog.getByText("Type a date for Due, such as 2026-10-31"),
+        dialog.getByText("Type a date for Due, such as 2026-10-31."),
       ).toBeTruthy();
     });
 

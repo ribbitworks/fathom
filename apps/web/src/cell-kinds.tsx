@@ -38,6 +38,7 @@ import {
   durationText,
   parseDuration,
   plainTextNeeded,
+  tooLong,
 } from "@fathom/shared";
 import { fileIdsIn, fileNamesIn, filesValue } from "./file-values.ts";
 import { FilesCell } from "./files-field.tsx";
@@ -220,7 +221,7 @@ const detailText: Omit<CellKind, "change" | "inDetail"> = {
     const text = asText(value).trim();
     if (!isPlainText(text)) return plainTextNeeded;
     return column.maxLength !== undefined && text.length > column.maxLength
-      ? `${column.label} is too long`
+      ? tooLong(column.label)
       : undefined;
   },
   pasted: (_column, content) => ({ value: content }),
@@ -262,7 +263,7 @@ const text: CellKind = {
   ),
   problem: (column, value) =>
     asText(value).trim().includes("\n")
-      ? `${column.label}: use one line`
+      ? `${column.label}: use one line.`
       : detailText.problem(column, value),
 };
 
@@ -409,10 +410,10 @@ const number: CellKind = {
     const held = typedOf(value);
     if (held === undefined) return undefined;
     if (column.least !== undefined && held < column.least) {
-      return `Use ${decimal(column.least)} or more for ${column.label}`;
+      return `Use ${decimal(column.least)} or more for ${column.label}.`;
     }
     return column.most !== undefined && held > column.most
-      ? `Use ${decimal(column.most)} or less for ${column.label}`
+      ? `Use ${decimal(column.most)} or less for ${column.label}.`
       : undefined;
   },
   pasted: (_column, content) => ({ value: content.trim() }),
@@ -524,10 +525,10 @@ const choiceInCells: CellKind = {
       case "one":
         return { value: [named.choice.id] };
       case "none":
-        return { problem: `No ${noun} called ${content}` };
+        return { problem: `No ${noun} called ${content}.` };
       case "several":
         return {
-          problem: `More than one ${noun} is called ${content}`,
+          problem: `More than one ${noun} is called ${content}.`,
         };
     }
   },
@@ -675,7 +676,7 @@ const flag: CellKind = {
       return { value: [flagChoice] };
     }
     if (["no", "n", "false", "", "0"].includes(word)) return { value: [] };
-    return { problem: `Choose Yes or No for ${column.label}` };
+    return { problem: `Choose Yes or No for ${column.label}.` };
   },
   change: (key, value) => ({
     flags: { [key]: chosen(value).length > 0 ? true : null },
@@ -725,7 +726,7 @@ const files: CellKind = {
   }),
   problem: () => undefined,
   pasted: (column) => ({
-    problem: `Add files to ${column.label} in the details panel`,
+    problem: `Add files to ${column.label} in the details panel.`,
   }),
   change: (key, value) => ({ files: { [key]: fileIdsIn(value) } }),
   Cell: FilesCell,

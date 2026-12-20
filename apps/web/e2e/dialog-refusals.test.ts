@@ -73,7 +73,7 @@ test("puts focus in Schedule when a new release is made without one, saving noth
   await dialog.getByRole("button", { name: "Make release" }).click();
 
   // Then the reason shows under Schedule, which has the focus, its list shut
-  await expect(dialog.getByText("Choose a schedule")).toBeVisible();
+  await expect(dialog.getByText("Choose a schedule.")).toBeVisible();
   await expect(schedule).toHaveAttribute("aria-invalid", "true");
   await expect(schedule).toBeFocused();
   await expect(schedule).toHaveAttribute("aria-expanded", "false");
@@ -129,7 +129,7 @@ test.describe("an account named as another", () => {
 
     // Then the reason shows under Name, which has the focus, and the dialog stays open
     await expect(
-      dialog.getByText("Another account has that name"),
+      dialog.getByText("Another account has that name."),
     ).toBeVisible();
     await expect(name).toHaveAttribute("aria-invalid", "true");
     await expect(name).toBeFocused();

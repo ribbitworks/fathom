@@ -90,7 +90,7 @@ describe("a text column", () => {
     await userEvent.keyboard("{Enter}");
     await userEvent.paste("x".repeat(201));
     await userEvent.keyboard("{Enter}");
-    expect(await screen.findByText("Desk is too long")).toBeDefined();
+    expect(await screen.findByText("Desk is too long.")).toBeDefined();
     expect(bodyOf(fetch, "PATCH", "/api/people/p2")).toEqual([]);
   });
 
@@ -170,7 +170,7 @@ describe("a text column", () => {
   it("refuses text of several lines", () => {
     const column = addedColumn<Person, never>(desk as Field, [], []);
     expect(cellKinds.text.problem(column, "North\nwing")).toBe(
-      "Desk: use one line",
+      "Desk: use one line.",
     );
   });
 

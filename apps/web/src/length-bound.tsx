@@ -88,7 +88,7 @@ export function LengthRange({
       ? undefined
       : (shown.to.problem ??
         (shown.reversed && shown.from.days !== undefined
-          ? `Type ${shownBound(column, shown.from.days, shown.from.unit)} or more`
+          ? `Type ${shownBound(column, shown.from.days, shown.from.unit)} or more.`
           : undefined));
   const field = (
     label: string,

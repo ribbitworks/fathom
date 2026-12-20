@@ -44,7 +44,7 @@ const neededByRefused = async (page: Page) => {
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.type("203013");
   await page.keyboard.press("Enter");
-  const reason = page.getByText("Type a month for Needed by, such as 2027-03");
+  const reason = page.getByText("Type a month for Needed by, such as 2027-03.");
   await expect(reason).toBeVisible();
   await expect(editor).toHaveAttribute("aria-invalid", "true");
   return { reason, editor };

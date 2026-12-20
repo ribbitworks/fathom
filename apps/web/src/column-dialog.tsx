@@ -24,6 +24,10 @@ import {
   removedWhenApplied,
   type Tier,
   sameName,
+  nameTaken,
+  fixedDating,
+  fixedType,
+  fixedTable,
 } from "@fathom/shared";
 import { Checkbox, Select, Stack, Text } from "@mantine/core";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -37,12 +41,7 @@ import { CountedInput } from "./counted-input.tsx";
 import { ColumnWaitingFact, ColumnWaitingNames } from "./column-waiting.tsx";
 import { unitsOffered } from "./duration-cells.ts";
 import { type NewChoice, NewListChoices } from "./new-list-choices.tsx";
-import {
-  columnNameProblem,
-  listsQuery,
-  nameProblem,
-  nameTaken,
-} from "./lists.ts";
+import { columnNameProblem, listsQuery, nameProblem } from "./lists.ts";
 import { removingColour, wholeList } from "./theme.ts";
 import { ClassChoice } from "./move-class-dialog.tsx";
 import type { ColumnPlace } from "./column-places.ts";
@@ -135,8 +134,6 @@ export const tablesOffered = (tables: readonly LinkedTable[]) =>
     // eslint-disable-next-line security/detect-object-injection
     label: linkedTablePolicies[linked].name,
   }));
-
-const fixedOverTime = "A column cannot start or stop changing over time";
 
 export function ColumnDialog({
   place,
@@ -425,9 +422,7 @@ export function ColumnDialog({
         <Select
           {...wholeList}
           label="Type"
-          description={
-            field === undefined ? undefined : "A column's type cannot change"
-          }
+          description={field === undefined ? undefined : fixedType}
           // Mantine puts a description above its field; a turned-off control's reason goes under it.
           inputWrapperOrder={["label", "input", "description", "error"]}
           disabled={field !== undefined}
@@ -500,11 +495,7 @@ export function ColumnDialog({
                 <Select
                   {...wholeList}
                   label="Table"
-                  description={
-                    field === undefined
-                      ? undefined
-                      : "A column's table cannot change"
-                  }
+                  description={field === undefined ? undefined : fixedTable}
                   disabled={field !== undefined}
                   data={tablesOffered(
                     field === undefined ? tables : [linkedTable],
@@ -594,7 +585,7 @@ export function ColumnDialog({
         {datedOffered && (
           <Checkbox
             label="Changes over time"
-            description={field === undefined ? undefined : fixedOverTime}
+            description={field === undefined ? undefined : fixedDating}
             checked={field === undefined ? dated : field.dated === true}
             disabled={field !== undefined}
             onChange={(event) => {

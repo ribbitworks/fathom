@@ -10,6 +10,7 @@ import {
   type Permission,
   type Tier,
   sameName,
+  tooLong,
 } from "@fathom/shared";
 import { Button, Group, Stack, Text, Textarea } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
@@ -130,7 +131,7 @@ export function ListDialog({
           minRows={2}
           maxRows={6}
           value={description}
-          error={descriptionTooLong ? "Description is too long" : undefined}
+          error={descriptionTooLong ? tooLong("Description") : undefined}
           onChange={(event) => {
             setDescription(event.currentTarget.value);
           }}

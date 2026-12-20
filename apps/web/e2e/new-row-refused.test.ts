@@ -33,7 +33,7 @@ test("names under a new row the server's refusal of a name another customer has,
 
   // Then the refusal shows under the row, with focus in it, and nothing is added
   const refused = table.getByRole("row", { name: "New customer" }).first();
-  await expect(refused).toContainText("Another customer has that name", {
+  await expect(refused).toContainText("Another customer has that name.", {
     timeout: 15_000,
   });
   await expect(page.locator("#cell-new-0-name")).toBeFocused();

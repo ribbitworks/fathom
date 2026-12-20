@@ -106,7 +106,7 @@ describe("creating a role", () => {
       within(dialog).getByRole("button", { name: "Create role" }),
     );
     expect(await within(dialog).findByText("Name needed")).toBeDefined();
-    expect(within(dialog).getByText("Description is too long")).toBeDefined();
+    expect(within(dialog).getByText("Description is too long.")).toBeDefined();
     expect(fetch).not.toHaveBeenCalledWith(
       "/api/roles",
       expect.objectContaining({ method: "POST" }),
@@ -160,7 +160,7 @@ describe("creating a role", () => {
     serverAnswers({
       "GET /api/session": roleEditor,
       "GET /api/roles": roleList,
-      "POST /api/roles": () => refusal(409, "Another role has that name"),
+      "POST /api/roles": () => refusal(409, "Another role has that name."),
     });
     renderApp("/roles");
     const dialog = await openDialog("New role", "New role");
@@ -169,7 +169,7 @@ describe("creating a role", () => {
       within(dialog).getByRole("button", { name: "Create role" }),
     );
     expect((await within(dialog).findByRole("alert")).textContent).toBe(
-      "Another role has that name",
+      "Another role has that name.",
     );
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Cancel" }),
@@ -350,7 +350,7 @@ describe("changing a role", () => {
           effects: [{ account: planner, before: ["plan:view"], after: [] }],
         }),
       "PUT /api/roles/00000000-0000-4000-8000-000000000002": () =>
-        refusal(409, "Another role has that name"),
+        refusal(409, "Another role has that name."),
     });
     renderApp("/roles");
     const dialog = await openFromMenu(
@@ -364,7 +364,7 @@ describe("changing a role", () => {
       await within(dialog).findByRole("button", { name: "Save changes" }),
     );
     expect((await within(dialog).findByRole("alert")).textContent).toBe(
-      "Another role has that name",
+      "Another role has that name.",
     );
     expect(
       within(dialog).getByText("This change affects 1 account."),

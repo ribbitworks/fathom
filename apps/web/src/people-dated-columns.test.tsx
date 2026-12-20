@@ -118,7 +118,7 @@ describe("New column's Changes over time", () => {
     expect(shown.disabled).toBe(true);
     expect(
       within(dialog).getByText(
-        "A column cannot start or stop changing over time",
+        "A column can't start or stop changing over time",
       ),
     ).toBeDefined();
   });

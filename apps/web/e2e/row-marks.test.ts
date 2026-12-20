@@ -53,7 +53,7 @@ test("lines a row's refusal up with the name above it", async ({ page }) => {
 
   // Then the refusal under the row starts where the feature's name does
   await expect(row.getByRole("alert")).toHaveText(
-    "Type a month for Needed by, such as 2027-03",
+    "Type a month for Needed by, such as 2027-03.",
   );
   const { nameStart, refusalStart } = await refusedRow(
     page,
@@ -148,7 +148,7 @@ for (const width of [1440, 760]) {
 
       // Then the refusal's words stay inside the row's first cell, wrapping as they need
       await expect(row.getByRole("alert")).toHaveText(
-        "Type a month for Needed by, such as 2027-03",
+        "Type a month for Needed by, such as 2027-03.",
       );
       expect(await refusalOverrun(page)).toBeLessThanOrEqual(0);
 

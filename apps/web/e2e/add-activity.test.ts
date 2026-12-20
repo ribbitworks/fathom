@@ -54,7 +54,7 @@ test("refuses a Start that isn't a month under it, then adds the activity with i
 
   // Then the reason shows under Start, which has the focus, and nothing is sent
   await expect(
-    form.getByText("Type a month for Start, such as 2027-03"),
+    form.getByText("Type a month for Start, such as 2027-03."),
   ).toBeVisible();
   await expect(start).toBeFocused();
   expect(changes).toEqual([]);

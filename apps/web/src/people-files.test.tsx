@@ -280,7 +280,7 @@ describe("a person's Files cell", () => {
     fireEvent.paste(cell, pasting([screenshot()]));
     expect(
       await within(screen.getByRole("grid", { name: "People" })).findByText(
-        "Documents takes up to 10 files",
+        "Documents takes up to 10 files.",
       ),
     ).toBeDefined();
     expect(uploads(fetch)).toEqual([]);

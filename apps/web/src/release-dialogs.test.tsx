@@ -81,7 +81,7 @@ describe("the dialog naming a release stream", () => {
   it("says a name is too long as it is typed", async () => {
     show((handlers) => <StreamDialog streams={[]} {...handlers} />);
     await userEvent.type(box("Name"), "x".repeat(41));
-    expect(screen.getByText("Name is too long")).toBeDefined();
+    expect(screen.getByText("Name is too long.")).toBeDefined();
   });
 
   it("refuses the name of another stream, whatever its case", async () => {
@@ -238,7 +238,7 @@ describe("the dialog changing a stream's cycles", () => {
     await userEvent.click(screen.getByText("Months"));
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect([
-      screen.getByText("Type a number from 1 to 24 months"),
+      screen.getByText("Type a number from 1 to 24 months."),
       fetch.mock.calls,
     ]).toEqual([expect.anything(), []]);
   });
@@ -255,10 +255,9 @@ describe("the dialog changing a stream's cycles", () => {
     await userEvent.clear(box("Names"));
     await userEvent.type(box("Names"), "Q".repeat(releaseLengths.naming + 1));
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect([screen.getByText("Names are too long"), fetch.mock.calls]).toEqual([
-      expect.anything(),
-      [],
-    ]);
+    expect([screen.getByText("Names are too long."), fetch.mock.calls]).toEqual(
+      [expect.anything(), []],
+    );
   });
 
   it("asks for a pattern for the names before saving", async () => {
@@ -398,7 +397,7 @@ describe("the dialog changing a stream's cycles", () => {
     await userEvent.click(
       screen.getByRole("button", { name: "Change cycles" }),
     );
-    expect([screen.getByText("Choose a cycle"), fetch.mock.calls]).toEqual([
+    expect([screen.getByText("Choose a cycle."), fetch.mock.calls]).toEqual([
       expect.anything(),
       [],
     ]);

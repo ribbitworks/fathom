@@ -263,10 +263,10 @@ describe("a file", () => {
   });
 
   it("fails with the server's refusal of a read", async () => {
-    serverAnswers(refusal(404, "This file has been deleted"));
+    serverAnswers(refusal(404, "This file has been deleted."));
     await expect(getFile(place)).rejects.toMatchObject({
       status: 404,
-      message: "This file has been deleted",
+      message: "This file has been deleted.",
     });
   });
 });
@@ -275,8 +275,8 @@ describe("the kind of a failure", () => {
   it.each<[string, unknown, Failure]>([
     [
       "a refusal in the server's words",
-      new ApiError(403, "This role can't see positions"),
-      { kind: "worded refusal", words: "This role can't see positions" },
+      new ApiError(403, "This role can't see positions."),
+      { kind: "worded refusal", words: "This role can't see positions." },
     ],
     [
       "a refusal with no words",

@@ -101,7 +101,7 @@ describe("managers and teams", () => {
     await userEvent.paste("Fictional p7\tp7\tFictional Engineer\tFictional p1");
     expect(add).not.toHaveBeenCalled();
     expect(screen.getByRole("alert").textContent).toBe(
-      "More than one manager is called Fictional p1",
+      "More than one manager is called Fictional p1.",
     );
   });
 
@@ -213,7 +213,7 @@ describe("managers and teams", () => {
     await userEvent.paste("Fictional p8\tp8\tFictional Engineer\tmaybe");
     expect(add).toHaveBeenCalledTimes(1);
     expect(document.body.textContent).toContain(
-      "Choose Yes or No for Has reports",
+      "Choose Yes or No for Has reports.",
     );
   });
 
@@ -286,7 +286,7 @@ describe("managers and teams", () => {
     focus("p1", "managerFrom");
     await userEvent.keyboard("{Enter}2024-05-01{Enter}");
     expect(screen.getByRole("alert").textContent).toBe(
-      "Choose a manager, or leave Reporting since empty",
+      "Choose a manager, or leave Reporting since empty.",
     );
     expect(update).not.toHaveBeenCalled();
     await userEvent.keyboard("{Escape}");
@@ -309,7 +309,7 @@ describe("managers and teams", () => {
     await userEvent.paste("Fictional p6\tp6\t2024-05-01");
     expect(add).not.toHaveBeenCalled();
     expect(screen.getByRole("alert").textContent).toBe(
-      "Choose a manager, or leave Reporting since empty",
+      "Choose a manager, or leave Reporting since empty.",
     );
   });
 });

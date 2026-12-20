@@ -308,7 +308,7 @@ describe("filling a planned hire with a new person", () => {
     await userEvent.tab();
 
     expect(
-      await screen.findByText("Someone already has that ID"),
+      await screen.findByText("Someone already has that ID."),
     ).toBeDefined();
   });
 
