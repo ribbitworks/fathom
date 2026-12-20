@@ -36,10 +36,14 @@ export function rowsTaken(
 ): number[] {
   const lowered = values.map((value) => value.toLowerCase());
   const others = new Set(taken.map((value) => value.toLowerCase()));
-  const times = new Map<string, number>();
-  for (const value of lowered) times.set(value, (times.get(value) ?? 0) + 1);
+  const seen = new Set<string>();
+  const shared = new Set<string>();
+  for (const value of lowered) {
+    if (seen.has(value)) shared.add(value);
+    seen.add(value);
+  }
   return lowered.flatMap((value, row) =>
-    others.has(value) || (times.get(value) ?? 0) > 1 ? [row] : [],
+    others.has(value) || shared.has(value) ? [row] : [],
   );
 }
 
