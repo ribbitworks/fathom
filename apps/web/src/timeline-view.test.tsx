@@ -503,7 +503,7 @@ describe("the release layer's forms", () => {
           "timelineCycleFaint timelineCycleAlternate",
           "timelineCycleFaint timelineCycleBlock",
           "timelineCycleFaint timelineCycleAlternate",
-          "timelineStreamEnd",
+          "timelineStreamEnd timelineStreamEndBefore",
           "timelineReleaseSlot",
         ],
       },
@@ -560,7 +560,8 @@ describe("the release layer's forms", () => {
           "timelineCycle timelineCycleAlternate",
           "timelineCycle timelineCycleBlock",
           "timelineCycle timelineCycleAlternate",
-          "timelineStreamEnd",
+          // Its end is the timeline's last day, so its words go before its line, inside it.
+          "timelineStreamEnd timelineStreamEndBefore",
         ],
       },
     ]);
@@ -582,6 +583,28 @@ describe("the release layer's forms", () => {
     expect(
       within(timeline).queryByRole("list", { name: /^Releases of/ }),
     ).toBeNull();
+  });
+
+  it("names a schedule's end after its line where the timeline goes on long enough", () => {
+    // Given a schedule ending a year before another's last cycle
+    const timeline = showTimeline({
+      streams: [
+        ending(),
+        fictionalStream({
+          id: "s2",
+          name: "Fictional Later",
+          cycles: [fictionalCycle("28.4", "2028-10-01", "2028-12-31")],
+        }),
+      ],
+      layerForm: "schedules",
+    });
+
+    // Then its end is named after its line
+    const end = within(timeline)
+      .getByRole("list", { name: "Cycles of Fictional Majors" })
+      .querySelector("[class*='timelineStreamEnd']");
+    expect(end?.textContent).toBe("Ends Dec 31, 2027");
+    expect(end?.className).not.toMatch(/timelineStreamEndBefore/);
   });
 
   it("names each cycle where its name fits, marks the one holding today, and draws each release's diamond alone, for cycles", () => {
@@ -607,7 +630,7 @@ describe("the release layer's forms", () => {
           "timelineCycle timelineCycleAlternate",
           "timelineCycle timelineCycleBlock",
           "timelineCycle timelineCycleAlternate",
-          "timelineStreamEnd",
+          "timelineStreamEnd timelineStreamEndBefore",
           "timelineDiamond timelineShips",
         ],
       },

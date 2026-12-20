@@ -311,11 +311,15 @@ function ShipsMark({
   );
 }
 
+// The room between an end line and its words, as the stylesheet sets it.
+const endLabelGap = 7;
+
 function ReleaseLanes({
   row: { stream, cycles, end, releases, live },
   form,
   markOf,
   px,
+  days,
   today,
   onOpen,
 }: {
@@ -323,24 +327,35 @@ function ReleaseLanes({
   form: ReleaseLayerForm;
   markOf: (id: string) => BarMark;
   px: Px;
+  // How many days the timeline covers.
+  days: number;
   today: string;
   onOpen: OpenMark;
 }): ReactNode {
-  // The stream's end line, named with its last day where asked.
-  const endLine = (named: boolean) =>
-    end !== undefined && (
+  // The stream's end line, named with its last day where asked: after the line, or before it where
+  // the timeline ends too soon after, so All still fits the whole timeline.
+  const endLine = (named: boolean) => {
+    if (end === undefined) return false;
+    const words = `Ends ${formatDay(end.day)}`;
+    return (
       <li
-        className={timelineClasses.timelineStreamEnd}
+        className={[
+          timelineClasses.timelineStreamEnd,
+          fits(words, px.of(days - end.at), endLabelGap)
+            ? undefined
+            : timelineClasses.timelineStreamEndBefore,
+        ].join(" ")}
         style={{ left: px(end.at) }}
         aria-hidden={!named}
       >
         {named && (
           <span className={timelineClasses.timelineStreamEndLabel}>
-            Ends {formatDay(end.day)}
+            {words}
           </span>
         )}
       </li>
     );
+  };
   const bars = releases.map((span) => (
     <ReleaseBar
       key={span.release.id}
@@ -510,12 +525,13 @@ export function useReleaseLayer(
             <EndedBox stream={row.stream} day={today} />
           </>
         ),
-        lanes: (px) => (
+        lanes: (px, _from, days) => (
           <ReleaseLanes
             row={row}
             form={form}
             markOf={markOf}
             px={px}
+            days={days}
             today={today}
             onOpen={onOpen}
           />

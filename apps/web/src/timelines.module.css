@@ -305,6 +305,20 @@
   white-space: nowrap;
 }
 
+/* An end too near the timeline's own end for its words after it: the line kept inside, and its
+   words before it on the panel's ground, clear of the cycles' edges. The gap is endLabelGap in
+   release-layer.tsx. */
+.timelineStreamEndBefore {
+  transform: translateX(-100%);
+}
+
+.timelineStreamEndBefore .timelineStreamEndLabel {
+  right: 7px;
+  left: auto;
+  padding-inline: 4px;
+  background: var(--mantine-color-body);
+}
+
 .timelineReleaseSlot {
   position: absolute;
   top: 0;
