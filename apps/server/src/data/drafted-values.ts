@@ -28,6 +28,21 @@ import { asSeenBy, ownFieldsSeen, publishedFieldsSeen } from "./drafts.ts";
 
 export const duplicateEmployeeId = "Someone already has that ID";
 
+// The rows whose value, ignoring letter case, is among those taken by other records, or that
+// another of the rows shares.
+export function rowsTaken(
+  values: readonly string[],
+  taken: readonly string[],
+): number[] {
+  const lowered = values.map((value) => value.toLowerCase());
+  const others = new Set(taken.map((value) => value.toLowerCase()));
+  const times = new Map<string, number>();
+  for (const value of lowered) times.set(value, (times.get(value) ?? 0) + 1);
+  return lowered.flatMap((value, row) =>
+    others.has(value) || (times.get(value) ?? 0) > 1 ? [row] : [],
+  );
+}
+
 // The IDs asked for that another row of the ID column already has, ignoring letter case: a person's
 // Employee ID or a planned hire's requisition, live or as a published draft makes it. A live ID
 // stays taken until a draft that changes it is approved, so approving drafts one at a time never

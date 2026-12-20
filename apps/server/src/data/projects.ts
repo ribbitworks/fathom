@@ -29,9 +29,10 @@ import type { Actor } from "../access.ts";
 import {
   BadRequestError,
   ConflictError,
-  eachRowChecked,
   ForbiddenError,
   NotFoundError,
+  refuseRows,
+  rowsChecked,
 } from "../errors.ts";
 import type { Added, Saved, Transaction } from "./changes.ts";
 import { type Recorded, same, unseenDraft } from "./draft-records.ts";
@@ -62,6 +63,7 @@ import {
   changeableRecord,
   drafting,
   saveRecordDraft,
+  rowMisfits,
   saveRecordDrafts,
   type Wanted,
 } from "./record-drafting.ts";
@@ -136,7 +138,7 @@ export async function addingPlan<Request>(
     maker,
     async (transaction, state) => {
       const made = await newRecords(transaction, maker, requests);
-      const wanted = await eachRowChecked(
+      const asked = await rowsChecked(
         adding,
         async ({ id, request }): Promise<Wanted> => ({
           type,
@@ -144,9 +146,35 @@ export async function addingPlan<Request>(
           record: await made(request),
         }),
       );
-      return saveRecordDrafts(transaction, maker, state, wanted, {
-        asRows: true,
-      });
+      const wanted = asked.made.flatMap((one, row) =>
+        one === undefined ? [] : [{ one, row }],
+      );
+      // The rows that passed are judged by the plan's rules too, so one add names every refusal.
+      if (asked.refused.length > 0) {
+        refuseRows(
+          [
+            ...asked.refused,
+            ...rowMisfits(
+              maker,
+              state,
+              wanted.map(({ one }) => one),
+            ).map(({ row, error }) => ({
+              // Each judged row is one wanted.
+              // eslint-disable-next-line security/detect-object-injection
+              row: (wanted[row] as { row: number }).row,
+              error,
+            })),
+          ],
+          requests.length,
+        );
+      }
+      return saveRecordDrafts(
+        transaction,
+        maker,
+        state,
+        wanted.map(({ one }) => one),
+        { asRows: true },
+      );
     },
   );
   return { ...saved, ids: adding.map(({ id }) => id) };

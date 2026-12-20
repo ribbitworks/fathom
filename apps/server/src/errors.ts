@@ -78,12 +78,11 @@ const refusesValues = (error: unknown): error is RequestError =>
   (error.statusCode === 400 || error.statusCode === 409);
 
 // Refuses the rows given, if any, all together where more than one row was asked for: as the first
-// one's refusal, naming each row refused with its place, field and words. A refusal of the request
-// as a whole, rather than of a row's values, is given alone, as is the first where one row was asked.
-export function refuseRows(
-  refused: readonly { row: number; error: RequestError }[],
-  asked: number,
-): void {
+// one's refusal, naming each row refused with its place, field and words, by row and then in the
+// order found. A refusal of the request as a whole, rather than of a row's values, is given alone, as
+// is the first where one row was asked.
+export function refuseRows(found: readonly RowRefused[], asked: number): void {
+  const refused = found.toSorted((one, other) => one.row - other.row);
   const [first] = refused;
   if (first === undefined) return;
   const whole = refused.find(({ error }) => !refusesValues(error));
@@ -100,25 +99,55 @@ export function refuseRows(
   });
 }
 
+// A row asked for together with others, refused for its values.
+export interface RowRefused {
+  row: number;
+  error: RequestError;
+}
+
+// The refusal of values a check makes, if it makes one; any other failure ends at once.
+export async function refusalOf(
+  check: () => Promise<unknown>,
+): Promise<RequestError | undefined> {
+  try {
+    await check();
+    return undefined;
+  } catch (error) {
+    if (!refusesValues(error)) throw error;
+    return error;
+  }
+}
+
+// Checks rows asked for together in turn, going on past any whose values are refused, and gives what
+// each made, or nothing for one refused, with the refusals, so the checks that follow on the rows
+// that passed are refused together with them.
+export async function rowsChecked<Row, Made>(
+  rows: readonly Row[],
+  check: (row: Row, index: number) => Promise<Made> | Made,
+): Promise<{ made: (Made | undefined)[]; refused: RowRefused[] }> {
+  const made: (Made | undefined)[] = [];
+  const refused: RowRefused[] = [];
+  // In turn, since a transaction runs one query at a time. Going on past a refusal is safe only while
+  // no refusal of values comes from a failed statement, which would end the transaction; each is
+  // found in what was read.
+  for (const [index, row] of rows.entries()) {
+    let one: Made | undefined;
+    const error = await refusalOf(async () => {
+      one = await check(row, index);
+    });
+    made.push(one);
+    if (error !== undefined) refused.push({ row: index, error });
+  }
+  return { made, refused };
+}
+
 // Checks rows asked for together in turn, going on past any whose values are refused so every one
 // refused is named at once, then refuses those together; any other failure ends at once.
 export async function eachRowChecked<Row, Made>(
   rows: readonly Row[],
   check: (row: Row, index: number) => Promise<Made> | Made,
 ): Promise<Made[]> {
-  const made: Made[] = [];
-  const refused: { row: number; error: RequestError }[] = [];
-  // In turn, since a transaction runs one query at a time. Going on past a refusal is safe only while
-  // no refusal of values comes from a failed statement, which would end the transaction; each is
-  // found in what was read.
-  for (const [index, row] of rows.entries()) {
-    try {
-      made.push(await check(row, index));
-    } catch (error) {
-      if (!refusesValues(error)) throw error;
-      refused.push({ row: index, error });
-    }
-  }
+  const { made, refused } = await rowsChecked(rows, check);
   refuseRows(refused, rows.length);
-  return made;
+  return made as Made[];
 }

@@ -14,9 +14,12 @@ import {
 } from "../access.ts";
 import {
   ConflictError,
-  eachRowChecked,
   ForbiddenError,
   NotFoundError,
+  refusalOf,
+  refuseRows,
+  type RowRefused,
+  rowsChecked,
 } from "../errors.ts";
 import { type Change, recordChanges, type Transaction } from "./changes.ts";
 import {
@@ -64,17 +67,18 @@ import {
   checkedValues,
   checkedColumnValues,
 } from "./person-fields.ts";
+import { duplicateEmployeeId } from "./drafted-values.ts";
 import { draftTiers } from "./person-tiers.ts";
 import { refuseChangingFilled } from "./hire-checks.ts";
 import { checkBuiltInChoice } from "./built-in-lists.ts";
 import { readManagers } from "./reporting.ts";
-import { refuseTakenTeamNames } from "./reporting-refusals.ts";
+import { takenTeamNameRows, teamNameTaken } from "./reporting-refusals.ts";
 import { readLive } from "./people-reads.ts";
 import {
   checkPersonChange,
   checkPersonRemoval,
-  refuseTakenIds,
   requireEdits,
+  takenIdRows,
 } from "./person-checks.ts";
 
 const toBeRemoved =
@@ -107,6 +111,54 @@ export async function createPeople(
   });
 }
 
+// The refusals of people added at once that are checked together, so many cost few reads: each row
+// whose position isn't offered, whose Employee ID someone else has, or whose team name another team
+// has, or that two of them share.
+async function batchRefusals(
+  transaction: Transaction,
+  editor: string,
+  requests: readonly PersonRequest[],
+  ids: readonly string[],
+): Promise<RowRefused[]> {
+  const refused: RowRefused[] = [];
+  for (const positionId of new Set(requests.map((one) => one.positionId))) {
+    const error = await refusalOf(() =>
+      checkBuiltInChoice(transaction, "positions", positionId),
+    );
+    if (error === undefined) continue;
+    for (const [row, request] of requests.entries()) {
+      if (request.positionId === positionId) refused.push({ row, error });
+    }
+  }
+  for (const row of await takenIdRows(
+    transaction,
+    requests.map(({ employeeId }) => employeeId),
+    [],
+    editor,
+  )) {
+    refused.push({
+      row,
+      error: new ConflictError(duplicateEmployeeId, "employeeId"),
+    });
+  }
+  const named = requests.flatMap(({ teamName }, row) =>
+    typeof teamName === "string"
+      ? // Fresh for each row.
+        // eslint-disable-next-line security/detect-object-injection
+        [{ row, id: ids[row] as string, name: teamName }]
+      : [],
+  );
+  for (const one of await takenTeamNameRows(transaction, named, editor)) {
+    refused.push({
+      // Each taken row is one named.
+      // eslint-disable-next-line security/detect-object-injection
+      row: (named[one] as { row: number }).row,
+      error: new ConflictError(teamNameTaken),
+    });
+  }
+  return refused;
+}
+
 // Drafts adding people, within a change already under way with drafts locked, and returns them with
 // the changes made, for the caller to record. A request may carry values checked when they were
 // given, such as a planned hire's as it is filled, which aren't checked against the editor's sight.
@@ -126,8 +178,11 @@ export async function draftNewPeople(
   const known = await choicesAskedFor(transaction, actor.user.id, requests);
   const hidden = hiddenReader(transaction, actor, "people");
   await hidden.among(peopleAsked(columns, requests));
-  const added = await eachRowChecked(requests, async (request) => {
-    const id = randomUUID();
+  const ids = requests.map(() => randomUUID());
+  const asked = await rowsChecked(requests, async (request, index) => {
+    // Fresh for each row.
+    // eslint-disable-next-line security/detect-object-injection
+    const id = ids[index] as string;
     const values = checkedValues(columns, known, request.values, undefined);
     const columnValues = await checkedColumnValues(
       transaction,
@@ -165,48 +220,51 @@ export async function draftNewPeople(
       }),
     };
   });
-  // Their positions, Employee IDs and team names are checked together, and their managers read once,
-  // so many added at once cost few reads; each person's other rules are a change's.
-  for (const positionId of new Set(requests.map((one) => one.positionId))) {
-    await checkBuiltInChoice(transaction, "positions", positionId);
-  }
-  await refuseTakenIds(
-    transaction,
-    requests.map(({ employeeId }) => employeeId),
-    [],
-    actor.user.id,
-  );
-  await refuseTakenTeamNames(
-    transaction,
-    added.flatMap(({ id, fields }) =>
-      typeof fields.teamName === "string"
-        ? [{ id, name: fields.teamName }]
-        : [],
-    ),
-    actor.user.id,
-  );
+  // Every row goes through every check, those refused already too, so one add names every refusal.
+  const refused = [
+    ...asked.refused,
+    ...(await batchRefusals(transaction, actor.user.id, requests, ids)),
+  ];
   const managers = await readManagers(
     transaction,
     requests.map(({ managerId }) => managerId ?? null),
     actor.user.id,
     today,
   );
-  const made = (
-    await eachRowChecked(added, async ({ id, fields }) =>
-      checkPersonChange({
-        transaction,
-        actor,
-        columns,
-        id,
-        live: undefined,
-        person: undefined,
-        after: fields,
-        today,
-        batch: { managers },
-      }),
-    )
-  ).flat();
-  await addPersonDrafts(transaction, actor.user.id, added);
+  const added = asked.made.flatMap((one, row) =>
+    one === undefined ? [] : [{ ...one, row }],
+  );
+  const checked = await rowsChecked(added, async ({ id, fields }) =>
+    checkPersonChange({
+      transaction,
+      actor,
+      columns,
+      id,
+      live: undefined,
+      person: undefined,
+      after: fields,
+      today,
+      batch: { managers },
+    }),
+  );
+  refuseRows(
+    [
+      ...refused,
+      ...checked.refused.map(({ row, error }) => ({
+        // Each checked row is one added.
+        // eslint-disable-next-line security/detect-object-injection
+        row: (added[row] as { row: number }).row,
+        error,
+      })),
+    ],
+    requests.length,
+  );
+  const made = checked.made.flatMap((changes) => changes ?? []);
+  await addPersonDrafts(
+    transaction,
+    actor.user.id,
+    added.map(({ id, fields }) => ({ id, fields })),
+  );
   return { ids: added.map(({ id }) => id), made: asDraft(made) };
 }
 

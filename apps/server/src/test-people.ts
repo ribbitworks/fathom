@@ -112,6 +112,8 @@ interface NewPerson {
   startDate?: string | null;
   endDate?: string | null;
   values?: Record<string, string[]>;
+  isManager?: boolean;
+  teamName?: string;
 }
 
 export function personRequest(person: NewPerson = {}) {
