@@ -4,14 +4,28 @@
 
 import type { Page } from "@playwright/test";
 
-import { expect, type SendAfter } from "./test-fixtures.ts";
+import { expect, type UndoAfter } from "./test-fixtures.ts";
 import { send } from "./test-requests.ts";
+
+const notFound = 404;
+
+// Removes a page of the user's own once the test ends, checked, since a page is no draft for the
+// settling to find, and one the test removed itself is already gone.
+export const removedOnceDone = (undoAfter: UndoAfter, id: string) => {
+  undoAfter(async (page) => {
+    const path = `/api/private-pages/${id}`;
+    const answer = await send(page, "DELETE", path);
+    expect
+      .soft(answer.ok || answer.status === notFound, JSON.stringify(answer))
+      .toBe(true);
+  });
+};
 
 // A page of the user's own with the columns given, made through the API and opened, answering its
 // ID and its columns' IDs.
 export async function openNewPage(
   page: Page,
-  sendAfter: SendAfter,
+  undoAfter: UndoAfter,
   name: string,
   columns: readonly {
     name: string;
@@ -27,7 +41,7 @@ export async function openNewPage(
   const { id, columns: added } = (
     answer.body as { page: { id: string; columns: { id: string }[] } }
   ).page;
-  sendAfter("DELETE", `/api/private-pages/${id}`);
+  removedOnceDone(undoAfter, id);
   await page.goto(`/mine/${id}`);
   await expect(page.getByRole("grid", { name })).toBeVisible();
   return { id, columnIds: added.map((column) => column.id) };

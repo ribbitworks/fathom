@@ -33,20 +33,19 @@ export const test = playwrightTest.extend({
   },
 });
 
-// Asks for a request to be sent once the test ends, to undo a change it made.
+// Asks for a request to be sent once the test ends, to undo a change it made. Its answer goes
+// unchecked, as the test may have undone the change itself.
 export type SendAfter = (method: string, path: string, body?: object) => void;
 
-// Undoes what each test changed once it ends: the requests it asks to send, newest first, as an
-// undo may need what came after it undone first, then whatever drafts the account made since the
-// test began, discarded, or published where the test means to keep them. From afterEach, since a test
-// that times out has its page closed before its own finally block runs, and what it left would break
-// the tests after it; and by the drafts themselves, so a test that times out before asking for an
-// undo still has them taken back. The requests' answers go unchecked, as the test itself may have
-// undone the change already.
+// Asks for an undo of the test's own to be run once it ends.
+export type UndoAfter = (undo: (page: Page) => Promise<unknown>) => void;
+
+// Undoes each test's changes from afterEach, which still runs once a timeout closes the page: the
+// undos asked for, newest first, then the drafts made since, discarded even where it timed out before
+// asking, or published in publish mode, which keeps them.
 export function undoneAfterEach(settle: "discard" | "publish" = "discard"): {
   sendAfter: SendAfter;
-  // Asks for an undo of the test's own, run once it ends among the requests asked for.
-  undoAfter: (undo: (page: Page) => Promise<unknown>) => void;
+  undoAfter: UndoAfter;
   // The account's drafts as the test began.
   noted: () => ReadonlySet<string>;
 } {
@@ -68,7 +67,7 @@ export function undoneAfterEach(settle: "discard" | "publish" = "discard"): {
       expect(left.filter((key) => !noted.has(key))).toEqual([]);
     }).toPass({ timeout: 10_000 });
   });
-  const undoAfter = (undo: (page: Page) => Promise<unknown>) => {
+  const undoAfter: UndoAfter = (undo) => {
     queued.push(undo);
   };
   return {

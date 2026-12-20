@@ -3,18 +3,19 @@
 // UI tests of Enter in a table's empty row: it opens a cell, whatever the row holds, and adds the row
 // from the cell's editor.
 
-import { expect, test } from "./test-fixtures.ts";
+import { expect, test, undoneAfterEach } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { expectAddedRow } from "./test-new-rows.ts";
-import { settleChangesSince, unpublishedKeys } from "./test-requests.ts";
+import { unpublishedKeys } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("productManager") });
+
+const { noted } = undoneAfterEach();
 
 test("opens a cell of a half-filled new row with Enter, and adds the row with Enter in it", async ({
   page,
 }) => {
   // Given a new customer's Name typed in the empty row, with its Description selected
-  const noted = await unpublishedKeys(page);
   await page.goto("/projects?tab=customers");
   const table = page.getByRole("grid", { name: "Customers" });
   const newRow = table.getByRole("row", { name: "New customer" });
@@ -38,6 +39,5 @@ test("opens a cell of a half-filled new row with Enter, and adds the row with En
   await expectAddedRow(table, /^Fictional Jetty.*Fictional ferries/u);
   await expect
     .poll(async () => (await unpublishedKeys(page)).size)
-    .toBe(noted.size + 1);
-  expect(await settleChangesSince(page, noted, "discard")).toBe(true);
+    .toBe(noted().size + 1);
 });

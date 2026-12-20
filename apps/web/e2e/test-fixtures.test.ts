@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI tests of the test every UI test runs in: a view a page saves never reaches the server, so no
-// test opens a page on a view an earlier one left; and what a test changed is undone even after it
-// times out, the undos it asked for and the drafts it made alike, so the tests after it start from
-// what it changed undone.
+// test opens a page on a view an earlier one left; and what a test changed, asked for or drafted, is
+// undone even after it times out.
 
 import { expect, undoneAfterEach, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
@@ -37,7 +36,7 @@ test.describe("a change's undo, asked for", () => {
   test.use({ storageState: signedInAs("engineeringDirector") });
   test.describe.configure({ mode: "serial" });
 
-  const { sendAfter } = undoneAfterEach();
+  const { undoAfter } = undoneAfterEach();
 
   interface ListRow {
     id: string;
@@ -61,7 +60,7 @@ test.describe("a change's undo, asked for", () => {
     // Given a page of the account's own, its removal asked for
     ({ id: madePage } = await openNewPage(
       page,
-      sendAfter,
+      undoAfter,
       `Fictional undone ${Date.now().toString(36)}`,
       [{ name: "Name", type: "text" }],
     ));

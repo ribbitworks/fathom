@@ -13,8 +13,6 @@ test.use({ storageState: signedInAs("featureLead") });
 
 const { noted } = undoneAfterEach();
 
-// Whatever a test drafted is discarded, however it ended, and nothing else, so the account's
-// seeded changes stay for the tests after it.
 const openTeam = async (page: Page, name: string) => {
   await page.goto("/org-chart?teams=feature");
   await page

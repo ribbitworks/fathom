@@ -11,7 +11,7 @@ import { send } from "./test-requests.ts";
 test.use({ storageState: signedInAs("engineeringDirector") });
 
 const viewName = "Fictional focus view";
-const { sendAfter, undoAfter } = undoneAfterEach();
+const { undoAfter } = undoneAfterEach();
 
 // Deletes the view a test saves, found by its name, so it goes even where the test stopped before
 // learning its ID.
@@ -141,7 +141,7 @@ test("puts focus back on a column's heading once Edit column… and Change class
   // Given a page of the user's own with a Notes column
   await openNewPage(
     page,
-    sendAfter,
+    undoAfter,
     `Fictional focus page ${Date.now().toString(36)}`,
     [
       { name: "Name", type: "text" },
