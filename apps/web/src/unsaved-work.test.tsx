@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests of the register of unsaved work: leaving the page or its tab asks about what is held, and
-// nothing else does.
+// Tests of the register of unsaved work: leaving the page or its tab asks about what is held as it is
+// left, and nothing else does.
 
 import { MantineProvider } from "@mantine/core";
 import {
@@ -15,7 +15,7 @@ import {
 } from "@tanstack/react-router";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { testTheme } from "./test-support.tsx";
 import {
@@ -32,7 +32,9 @@ function EmptyWork({ discard }: { discard: () => void }) {
   return null;
 }
 
-// A page holding a gadget being added once Type is pressed, which it can give up itself as it leaves.
+// A page holding a gadget being added once Type is pressed, once Type quietly is, without drawing
+// the page again, or once its Name gives a value as it loses focus, which it can give up itself as it
+// leaves.
 function GadgetPage({
   discard,
   discardEmpty,
@@ -41,17 +43,36 @@ function GadgetPage({
   discardEmpty: () => void;
 }) {
   const [typed, setTyped] = useState(false);
+  const quietly = useRef(false);
   const router = useRouter();
   useUnsavedWork({
-    question: typed ? question : undefined,
+    get question() {
+      return typed || quietly.current ? question : undefined;
+    },
     discard: () => {
       setTyped(false);
+      quietly.current = false;
       discard();
     },
   });
   return (
     <>
       <EmptyWork discard={discardEmpty} />
+      <input
+        aria-label="Name"
+        onBlur={(event) => {
+          if (event.currentTarget.value !== "") setTyped(true);
+        }}
+      />
+      <button
+        type="button"
+        onClick={() => {
+          quietly.current = true;
+        }}
+      >
+        Type quietly
+      </button>
+
       <button
         type="button"
         onClick={() => {
@@ -155,6 +176,25 @@ describe("the register of unsaved work", () => {
     );
     expect(await screen.findByRole("heading", { name: "Other" })).toBeDefined();
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("asks about work held without the page drawn again", async () => {
+    const { go } = renderGadgetPage();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Type quietly" }),
+    );
+    go("/other");
+    expect(await asked()).toBeDefined();
+  });
+
+  it("asks about a value a field gives as leaving takes its focus", async () => {
+    const { go } = renderGadgetPage();
+    await userEvent.type(
+      await screen.findByRole("textbox", { name: "Name" }),
+      "Fictional gadget",
+    );
+    go("/other");
+    expect(await asked()).toBeDefined();
   });
 
   it("asks once about a second leaving, which takes the place of the first", async () => {

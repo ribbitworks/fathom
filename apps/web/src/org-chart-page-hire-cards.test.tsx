@@ -121,7 +121,9 @@ describe("a planned hire's card on Reporting teams", () => {
     fireEvent.click(
       within(card("Fictional Opening")).getByText(/^Planned, expected/),
     );
-    expect(history.location.search).toContain("open=REQ-7");
+    await waitFor(() => {
+      expect(history.location.search).toContain("open=REQ-7");
+    });
   });
 });
 

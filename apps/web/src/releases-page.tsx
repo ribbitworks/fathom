@@ -54,7 +54,8 @@ import {
 } from "./activity-list.tsx";
 import { useDiscardQuestion, useEscapeLeaves } from "./discard-question.tsx";
 import { useActivityAdding } from "./activity-adding.tsx";
-import { leavingForms, useNoteEditing } from "./note-editing.tsx";
+import { useLeavingForms } from "./leaving-forms.ts";
+import { useNoteEditing } from "./note-editing.tsx";
 import { useDiscussionOpening } from "./discussion-opening.tsx";
 import { DiscussionProvider } from "./discussion-row.tsx";
 import {
@@ -240,9 +241,11 @@ export function ReleasesPage({
     onDecision: showDecision,
   });
   // Anything that would close a form asks first, while it holds something.
-  const leave = (go: () => void) => {
-    leavingForms([adding, discussion.leaving], notes, question.ask, go);
-  };
+  const { leave, leavePlace } = useLeavingForms(
+    [adding, discussion.leaving],
+    notes,
+    question.ask,
+  );
   const columnDialog = useColumnDialog();
   // The tab's table, where it takes added columns.
   const columnTable = tab === "cycles" ? undefined : tab;
@@ -273,17 +276,17 @@ export function ReleasesPage({
     blocked: blocked || views.opened,
   });
   const showIn: ShowIn = (next, record) => {
-    leave(() => {
+    leavePlace(() => {
       onTab(next, { open: record });
     });
   };
   const showScheduleIn = (next: ReleasesTab, schedule: string) => {
-    leave(() => {
+    leavePlace(() => {
       onTab(next, { schedule });
     });
   };
   const showFeatures = (at: FeaturesAt) => {
-    leave(() => {
+    leavePlace(() => {
       onFeatures(at);
     });
   };
@@ -297,10 +300,10 @@ export function ReleasesPage({
               ...activitiesOf,
               add: addingActivity(adding.addActivity, "releaseId"),
             },
-            leave,
+            { leave, leavePlace },
           ),
           onShow: (id) => {
-            leave(() => {
+            leavePlace(() => {
               activitiesOf.open(id);
             });
           },
@@ -558,7 +561,7 @@ export function ReleasesPage({
         onMakeSchedule={
           offersFirstSchedule(all, canEditStreams, show)
             ? () => {
-                leave(() => {
+                leavePlace(() => {
                   onTab("schedules");
                   focusSoon(newScheduleId);
                 });
@@ -638,7 +641,7 @@ export function ReleasesPage({
                 tabs={releasesTabs}
                 tab={tab}
                 onTab={(next) => {
-                  leave(() => {
+                  leavePlace(() => {
                     onTab(next);
                   });
                 }}

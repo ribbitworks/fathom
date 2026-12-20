@@ -73,7 +73,8 @@ import {
 } from "./person-editing.tsx";
 import { useDiscardQuestion } from "./discard-question.tsx";
 import { DiscussionProvider } from "./discussion-row.tsx";
-import { afterNote, leavingForms } from "./note-editing.tsx";
+import { useLeavingForms } from "./leaving-forms.ts";
+import { afterNote } from "./note-editing.tsx";
 import { departedChoice, departedOffered } from "./people-departed.ts";
 import { PersonPanel, personPanelId } from "./person-panel.tsx";
 import { usePersonTimeline } from "./person-timeline.tsx";
@@ -201,9 +202,7 @@ export function OrgChartPage({
   const discussed = discussion.panel(shownId);
   const question = useDiscardQuestion();
   // Showing someone else's details, or none, while a note or message is being written asks first.
-  const leave = (next: () => void) => {
-    leavingForms([discussion.leaving], notes, question.ask, next);
-  };
+  const { leave } = useLeavingForms([discussion.leaving], notes, question.ask);
   // A timeline is of the person whose details it is under, so closes as they change, as on People.
   const moveWithoutAsking = (next: ChartSearch, replace: boolean) => {
     onSearch(
