@@ -64,6 +64,17 @@ const cyclesIn = (
     endsOnIn(shownVersion(state, "release-stream", id) ?? stream),
   );
 
+// The records as published, where a private change to a schedule or its patterns may make cycles
+// other than those everyone else sees; none where nothing is private, since they make the same.
+const publishedIfPrivate = (state: RecordsState): RecordsState | undefined =>
+  (["release-stream", "cycle-pattern"] as const).some((type) =>
+    [...stateOf(state, type).drafts.values()].some(
+      ({ unpublished }) => unpublished === true,
+    ),
+  )
+    ? asPublished(state)
+    : undefined;
+
 // A schedule as the viewer sees it, its cycles laid out until two years from today, or as far as
 // anything on them reaches, with the cycles everyone else sees where the viewer's private changes
 // make others, read from the records as published.
@@ -72,7 +83,7 @@ export function streamOut(
   makers: Makers,
   id: string,
   today: string,
-  published: RecordsState = asPublished(state),
+  published: RecordsState | undefined = publishedIfPrivate(state),
 ): ReleaseStream {
   const stream = shownVersion(state, "release-stream", id) as Recorded;
   const patterns = inStream(state, "cycle-pattern", id, "startsOn").map(
@@ -101,7 +112,10 @@ export function streamOut(
   const cyclesUntil = laidOutUntil(state, id, today);
   const endsOn = endsOnIn(stream);
   const cycles = cyclesIn(state, id, cyclesUntil, stream);
-  const publishedCycles = cyclesIn(published, id, cyclesUntil, stream);
+  const publishedCycles =
+    published === undefined
+      ? cycles
+      : cyclesIn(published, id, cyclesUntil, stream);
   const liveCycles = cyclesOf(
     livePatterns(state, id),
     cyclesUntil,
@@ -134,7 +148,7 @@ export function streamsOut(
   today: string,
 ): ReleaseStream[] {
   const { rows } = stateOf(state, "release-stream");
-  const published = asPublished(state);
+  const published = publishedIfPrivate(state);
   const placeOf = (id: string) =>
     Number(rows.get(id)?.position ?? Number.MAX_SAFE_INTEGER);
   return shownIds(state, "release-stream")

@@ -57,7 +57,7 @@ import {
   type PlannedFeatures,
   scheduleColumn,
 } from "./release-tabs.ts";
-import { streamAsShared } from "./published-drafts.ts";
+import { streamsAsShared } from "./published-drafts.ts";
 import {
   changeBehind,
   type CycleChange,
@@ -625,9 +625,7 @@ export function cycleTable({
     // change to a pattern makes others.
     sharedRecords: (records) =>
       cycleRows(
-        streams
-          .filter(({ id }) => records.some((row) => row.stream.id === id))
-          .map(streamAsShared),
+        streamsAsShared(streams, records.map(({ stream }) => stream.id)),
         "both",
         day,
       ),
