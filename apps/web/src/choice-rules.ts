@@ -6,19 +6,18 @@
 import {
   type Choice,
   type ChoiceRequest,
+  duplicateChoice,
   type Kept,
   keptOf,
   type List,
   listLengths,
   type Meaning,
-  sameName,
   mostChoicesAtOnce,
+  sameName,
   tooLong,
 } from "@fathom/shared";
 import { staysLive } from "./draft-marks.ts";
 import { nameProblem, offered } from "./lists.ts";
-
-const duplicateChoice = "Already in this list";
 
 // Why too many choices can't be added at once.
 const tooManyChoices = `Up to ${String(mostChoicesAtOnce)} lines at once`;

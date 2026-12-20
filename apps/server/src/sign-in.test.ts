@@ -15,6 +15,7 @@ import {
   type TestDatabase,
 } from "@fathom/test-utils";
 import { sql } from "drizzle-orm";
+import { tooManyAttempts } from "@fathom/shared";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { type App, buildApp } from "./app.ts";
 import { productionLimits } from "./config.ts";
@@ -23,6 +24,7 @@ import { createAdministratorCommand } from "./create-administrator.ts";
 import { createAccount, createFirstAdministrator } from "./data/accounts.ts";
 import { type Auth, createAuth } from "./data/auth.ts";
 import { createDataAccess } from "./data/index.ts";
+import { wordedRefusal } from "./errors.ts";
 import { findStartingRole, lockAccessManagers } from "./data/roles.ts";
 
 let database: TestDatabase;
@@ -433,6 +435,7 @@ describe("sign-in limits", () => {
       claimedAddress: "198.51.100.99",
     });
     expect(blocked.statusCode).toBe(429);
+    expect(blocked.json()).toEqual(wordedRefusal(tooManyAttempts));
   });
 
   it("refuse an account from an address after its wrong passwords there, but not from another", async () => {

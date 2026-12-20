@@ -6,6 +6,7 @@
 import { z } from "zod";
 import { dataClassesSchema } from "./data-classes.ts";
 import { passwordSettingsSchema } from "./passwords.ts";
+import { unknownTimeZone } from "./refusal-words.ts";
 import { weekdaySchema } from "./working-week.ts";
 
 export const defaultTimeZone = "America/Vancouver";
@@ -79,7 +80,7 @@ export const timeZoneSchema = z.string().transform((text, context) => {
   if (zone !== undefined) return zone;
   context.addIssue({
     code: "custom",
-    message: "Fathom does not know that time zone.",
+    message: unknownTimeZone,
   });
   return z.NEVER;
 });

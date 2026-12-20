@@ -14,6 +14,7 @@ import {
   defaultLineFrom,
   inForceOn,
   named,
+  noManagerYet,
   notAfterEnd,
   notBeforeStart,
   notOnOtherDay,
@@ -308,9 +309,7 @@ export function changedReporting(
     change.managerId === undefined &&
     from === null
   ) {
-    throw new BadRequestError(
-      `This person has no manager yet. Choose a manager, or leave ${reportingSince} empty.`,
-    );
+    throw new BadRequestError(noManagerYet(reportingSince));
   }
   const newManager =
     change.managerId !== undefined &&

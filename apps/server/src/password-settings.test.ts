@@ -10,10 +10,12 @@ import {
   type PasswordRecipe,
   type PasswordSettings,
   roleSchema,
+  tooManyAttempts,
 } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { readPasswordSettings } from "./data/settings.ts";
+import { wordedRefusal } from "./errors.ts";
 import { startTestApp, type TestApp } from "./test-app.ts";
 
 let test: TestApp;
@@ -312,7 +314,11 @@ describe("changing a password over and over", () => {
     for (let tried = 1; tried <= 20; tried += 1) {
       expect(await guessable(user.cookie)).toBe(400);
     }
-    expect(await guessable(user.cookie)).toBe(429);
+    const refused = await changePassword(user.cookie, password, "test12345678");
+    expect([refused.statusCode, refused.json()]).toEqual([
+      429,
+      wordedRefusal(tooManyAttempts),
+    ]);
     const other = await test.signedIn("team-member");
     expect(await guessable(other.cookie)).toBe(400);
   });

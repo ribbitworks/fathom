@@ -208,7 +208,9 @@ describe("adding choices", () => {
     await userEvent.click(
       screen.getByRole("heading", { name: "Locations", level: 2 }),
     );
-    expect(await screen.findByText("Already in this list")).toBeTruthy();
+    expect(
+      await screen.findByText("Another choice has that name."),
+    ).toBeTruthy();
     expect(bodyOf(fetch, "POST", "/api/lists/l1/choices")).toEqual([]);
     expect(document.activeElement).not.toBe(entryName());
   });
@@ -221,7 +223,7 @@ describe("adding choices", () => {
     await userEvent.type(entryName(), "{Enter}");
     expect(screen.getByText("Name needed")).toBeDefined();
     await userEvent.type(entryName(), " northmere {Enter}");
-    expect(screen.getByText("Already in this list")).toBeDefined();
+    expect(screen.getByText("Another choice has that name.")).toBeDefined();
     await userEvent.clear(entryName());
     await userEvent.click(entryName());
     await userEvent.paste("x".repeat(58));
@@ -266,11 +268,15 @@ describe("adding choices", () => {
   });
 
   it.each([
-    ["one the list has", "Ashgrove\nNorthmere", "Line 2: Already in this list"],
+    [
+      "one the list has",
+      "Ashgrove\nNorthmere",
+      "Line 2: Another choice has that name.",
+    ],
     [
       "the same name twice",
       "Ashgrove\nashgrove",
-      "Line 2: Already in this list",
+      "Line 2: Another choice has that name.",
     ],
     [
       "a name too long",
@@ -444,9 +450,9 @@ describe("editing choices", () => {
     const name = await screen.findByLabelText("name");
     await userEvent.clear(name);
     await userEvent.type(name, "kestrel bay{Enter}");
-    expect(screen.getByText("Already in this list")).toBeDefined();
+    expect(screen.getByText("Another choice has that name.")).toBeDefined();
     await userEvent.type(name, "x");
-    expect(screen.queryByText("Already in this list")).toBeNull();
+    expect(screen.queryByText("Another choice has that name.")).toBeNull();
     await userEvent.type(screen.getByLabelText("description"), "A fictional");
     expect(
       screen.getByLabelText<HTMLTextAreaElement>("description").value,

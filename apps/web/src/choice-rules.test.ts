@@ -40,7 +40,7 @@ describe("a choice's name", () => {
 
   it("is refused when another choice has it, whatever its case", () => {
     expect(choiceNameProblem(sites, " kestrel bay")).toBe(
-      "Already in this list",
+      "Another choice has that name.",
     );
     expect(choiceNameProblem(sites, "Kestrel Bay", "k")).toBeUndefined();
   });
@@ -51,7 +51,7 @@ describe("a choice's name", () => {
         { label: "Northmere", description: "" },
         { label: "northmere", description: "" },
       ]),
-    ).toBe("Line 2: Already in this list");
+    ).toBe("Line 2: Another choice has that name.");
     expect(pasteProblem(sites, [{ label: "", description: "" }])).toBe(
       "Name needed",
     );

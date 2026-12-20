@@ -286,7 +286,7 @@ describe("managers and teams", () => {
     focus("p1", "managerFrom");
     await userEvent.keyboard("{Enter}2024-05-01{Enter}");
     expect(screen.getByRole("alert").textContent).toBe(
-      "Choose a manager, or leave Reporting since empty.",
+      "This person has no manager yet. Choose a manager, or leave Reporting since empty.",
     );
     expect(update).not.toHaveBeenCalled();
     await userEvent.keyboard("{Escape}");
@@ -309,7 +309,7 @@ describe("managers and teams", () => {
     await userEvent.paste("Fictional p6\tp6\t2024-05-01");
     expect(add).not.toHaveBeenCalled();
     expect(screen.getByRole("alert").textContent).toBe(
-      "Choose a manager, or leave Reporting since empty.",
+      "This person has no manager yet. Choose a manager, or leave Reporting since empty.",
     );
   });
 });

@@ -112,7 +112,7 @@ describe("adding choices", () => {
     expect(response.statusCode).toBe(409);
     expect(response.json()).toEqual({
       worded: true,
-      error: "This list already has a choice with that name.",
+      error: "Another choice has that name.",
     });
     expect(await labelsOf(cookie, created.id)).toEqual(["Northmere"]);
   });

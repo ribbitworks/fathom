@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/features.md"]
-last_updated: "2026-12-16"
+last_updated: "2026-12-20"
 ---
 
 # Fathom: Features Page
@@ -53,7 +53,7 @@ Features lists the plan's features in one table, with a board as a second way of
   - An added Effort column shows and is typed in the units Effort is, as [Units](../visual-design.md#components) sets out. Metrics offers it under Measure, but opens on Effort.
   - A Calculated team size or end date follows the same team-size rule as Team size, and uses Effort or an Effort column, with the feature's Start cycle, Target cycle, Needed by, or its added dates and lookups, as [Calculated columns](../visual-design.md#components) sets out. Like Team size, only readers who view the planning settings are offered them or see them.
 - **New list:** last in a new choice column's List picker, under a line, it shows List name and Choices, the rows a list's panel has: each choice typed in the empty row that starts with +, or several pasted one to a line, a description after a tab, and Remove in a choice's ⋯, or Delete on its row, to take it out.
-  - Both are needed: Name needed under List name, Choices needed under Choices; a choice typed twice says Already in this list under Choices.
+  - Both are needed: Name needed under List name, Choices needed under Choices; and under Choices, a choice typed twice says Another choice has that name.
   - The list is drafted General with the column, in one change, as [Roles](../../product/roles.md#columns-and-saved-views) sets out.
 
 ## Grouping
