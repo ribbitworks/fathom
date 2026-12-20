@@ -80,8 +80,8 @@ describe("reading JSON from the API", () => {
       (error: unknown) => error,
     );
     expect(refused).toMatchObject({ status: 400, serverMessage: undefined });
-    expect(describeProblem(refused, "Fictional fallback")).toBe(
-      "Fictional fallback",
+    expect(describeProblem(refused, "Fictional fallback.")).toBe(
+      "Fictional fallback. Reload the page, then try again.",
     );
   });
 
@@ -204,7 +204,7 @@ describe("a refusal of rows asked for together", () => {
 
   it.each([
     ["any other error", new Error("Refused")],
-    ["a refusal naming no row of several sent", new ApiError(400, "Refused")],
+    ["a refusal naming no row of several sent", new ApiError(400)],
   ])("leaves %s as it is", (_case, error) => {
     expect(() => refusedAmong([1, 3])(error)).toThrow(error);
   });

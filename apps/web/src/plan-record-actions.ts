@@ -132,7 +132,7 @@ export function planRecordActions({
         planSaved(
           await changeRemovalReason(featureId, proposal.id, { removalReason }),
         ),
-      failure: `Fathom could not change the reason for removing ${allOf(features)} from ${proposal.name}. Try again in a moment.`,
+      failure: `Fathom could not change the reason for removing ${allOf(features)} from ${proposal.name}.`,
       onSaved: undoable,
     });
   };
@@ -170,7 +170,7 @@ export function planRecordActions({
           },
           failure: `Fathom could not add ${allOf(
             added.map(({ request }) => (request as { name: string }).name),
-          )}. Try again in a moment.`,
+          )}.`,
           onFailed,
           onRefused,
           onSaved: undoable,

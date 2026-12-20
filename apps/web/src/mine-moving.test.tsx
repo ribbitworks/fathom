@@ -232,7 +232,9 @@ describe("moving a page under Mine from the keyboard", () => {
     await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
 
     expect(
-      await screen.findByText("Fathom could not move Fictional page 1."),
+      await screen.findByText(
+        "Fathom could not move Fictional page 1. Try again in a moment.",
+      ),
     ).toBeDefined();
     await waitFor(() => {
       expect(order()).toBe("1 2 3 4 5");

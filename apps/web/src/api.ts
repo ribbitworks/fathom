@@ -13,8 +13,7 @@ import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import { z } from "zod";
 
 // What a failed change says when the server gave no message of its own.
-export const changeFailed =
-  "Fathom could not make this change. Try again in a moment.";
+export const changeFailed = "Fathom could not make this change.";
 
 const unauthorized = 401;
 const conflictStatus = 409;
@@ -312,7 +311,7 @@ export const refusedAmong =
   };
 
 export const notAllowedMessage =
-  "Not allowed for this account. Its roles may have changed.";
+  "Not allowed for this account. Its roles may have changed, so reload the page.";
 
 // What kind of failure an error is, so each kind is put the same way wherever it shows: a refusal
 // in the server's own words, one with none, a missing permission, a session that ended, too many
@@ -341,8 +340,16 @@ export function failureOf(error: unknown): Failure {
   return { kind: "unworded refusal" };
 }
 
+// What to do next after a failure the server gave no words for.
+const nextStep = {
+  "unworded refusal": "Reload the page, then try again.",
+  "signed out": "Sign in again, then try again.",
+  "no answer": "Try again in a moment.",
+  "fault in the page": "Reload the page, then try again.",
+} as const;
+
 // Puts a failed request plainly for users: the server's own words when it gave some, and otherwise
-// a plain sentence, never a raw error.
+// the fallback naming what failed, then what to do next; never a raw error.
 export function describeProblem(error: unknown, fallback: string): string {
   const failure = failureOf(error);
   switch (failure.kind) {
@@ -356,7 +363,7 @@ export function describeProblem(error: unknown, fallback: string): string {
     case "signed out":
     case "no answer":
     case "fault in the page":
-      return fallback;
+      return `${fallback} ${nextStep[failure.kind]}`;
   }
 }
 

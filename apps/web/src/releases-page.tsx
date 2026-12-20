@@ -417,7 +417,7 @@ export function ReleasesPage({
       changes.save({
         next: (data) => data,
         save: async () => rowsOf(await work()),
-        failure: "Fathom could not make this change. Try again in a moment.",
+        failure: "Fathom could not make this change.",
         onSaved: () => {
           notifySuccess(done);
           void queryClient.invalidateQueries({ queryKey: ["changes"] });

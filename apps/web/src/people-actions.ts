@@ -195,7 +195,7 @@ export function peopleRecordActions({
               }
             : changeSetId;
         },
-        failure: `Fathom could not add ${addedNames(added.map(({ request }) => request))}. Try again in a moment.`,
+        failure: `Fathom could not add ${addedNames(added.map(({ request }) => request))}.`,
         onFailed,
         onRefused,
         onSaved: undoable,

@@ -34,7 +34,7 @@ const messages = new Map<Exclude<SignInResult, "signed-in">, string>([
   ["too-many-attempts", "Too many attempts. Wait a minute, then try again."],
 ]);
 
-const notReached = "Fathom could not reach its server. Try again in a moment.";
+const notReached = "Fathom could not reach its server.";
 
 const idleMessageId = "signed-out-idle";
 

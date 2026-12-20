@@ -353,7 +353,9 @@ describe("feature teams on the org chart", () => {
     );
     await userEvent.click(within(form).getByRole("button", { name: "Add" }));
     expect(
-      await screen.findByText("Fathom could not add Fictional Beacon."),
+      await screen.findByText(
+        "Fathom could not add Fictional Beacon. Try again in a moment.",
+      ),
     ).toBeDefined();
   });
 
@@ -695,7 +697,7 @@ describe("feature teams on the org chart", () => {
     );
     expect(
       await screen.findByText(
-        "Fathom could not change the lead of Fictional Lighthouse.",
+        "Fathom could not change the lead of Fictional Lighthouse. Try again in a moment.",
       ),
     ).toBeDefined();
   });

@@ -118,7 +118,9 @@ describe("submitting and discarding private changes", () => {
       "POST /api/unpublished/discard": broken,
     });
     expect(
-      await screen.findByText("Fathom could not submit the changes."),
+      await screen.findByText(
+        "Fathom could not submit the changes. Try again in a moment.",
+      ),
     ).toBeDefined();
     await userEvent.click(
       await screen.findByRole("button", { name: "Discard 2 changes…" }),
@@ -129,7 +131,9 @@ describe("submitting and discarding private changes", () => {
       ).getByRole("button", { name: "Discard" }),
     );
     expect(
-      await screen.findByText("Fathom could not discard the changes."),
+      await screen.findByText(
+        "Fathom could not discard the changes. Try again in a moment.",
+      ),
     ).toBeDefined();
   });
 });

@@ -144,10 +144,7 @@ function MessageWriter({
           onSuccess: onPosted,
           onError: (error) => {
             setProblem(
-              describeProblem(
-                error,
-                "Fathom could not post the message. Try again.",
-              ),
+              describeProblem(error, "Fathom could not post the message."),
             );
           },
         });

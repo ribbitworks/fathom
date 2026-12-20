@@ -271,7 +271,9 @@ describe("creating and editing lists", () => {
       await screen.findByRole("button", { name: "Retire list" }),
     );
     expect(
-      await screen.findByText("Fathom could not retire Skills."),
+      await screen.findByText(
+        "Fathom could not retire Skills. Try again in a moment.",
+      ),
     ).toBeDefined();
   });
 
@@ -381,7 +383,9 @@ describe("creating and editing lists", () => {
       await screen.findByRole("button", { name: "Remove list" }),
     );
     expect(
-      await screen.findByText("Fathom could not remove Skills."),
+      await screen.findByText(
+        "Fathom could not remove Skills. Try again in a moment.",
+      ),
     ).toBeDefined();
   });
 

@@ -611,7 +611,7 @@ export function ColumnDialog({
           <Text fz="sm" c="red" role="alert">
             <Problem
               error={saving.error}
-              fallback="Fathom could not save the column. Try again in a moment."
+              fallback="Fathom could not save the column."
             />
           </Text>
         )}

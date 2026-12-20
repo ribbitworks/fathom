@@ -53,7 +53,7 @@ describe("what People says when a change to a row fails", () => {
       row: "Avery Fictional",
       item: "Remove person",
       request: "DELETE /api/people/p1",
-      notice: "Fathom could not remove Avery Fictional.",
+      notice: "Fathom could not remove Avery Fictional. Try again in a moment.",
     },
     {
       kind: "a person",
@@ -61,14 +61,15 @@ describe("what People says when a change to a row fails", () => {
       item: "Resubmit",
       request: "DELETE /api/people/p1/draft/rejection",
       notice:
-        "Fathom could not send the draft of Avery Fictional for approval again.",
+        "Fathom could not send the draft of Avery Fictional for approval again. Try again in a moment.",
     },
     {
       kind: "a person",
       row: "Avery Fictional",
       item: "Discard draft…",
       request: "DELETE /api/people/p1/draft",
-      notice: "Fathom could not discard the draft of Avery Fictional.",
+      notice:
+        "Fathom could not discard the draft of Avery Fictional. Try again in a moment.",
     },
     {
       kind: "a planned hire",
@@ -76,7 +77,7 @@ describe("what People says when a change to a row fails", () => {
       item: "Remove planned hire",
       request: "DELETE /api/planned-hires/h1",
       notice:
-        "Fathom could not remove the planned hire Fictional Engineer, REQ-1.",
+        "Fathom could not remove the planned hire Fictional Engineer, REQ-1. Try again in a moment.",
     },
     {
       kind: "a planned hire",
@@ -84,7 +85,7 @@ describe("what People says when a change to a row fails", () => {
       item: "Resubmit",
       request: "DELETE /api/planned-hires/h1/draft/rejection",
       notice:
-        "Fathom could not send the draft of the planned hire Fictional Engineer, REQ-1 for approval again.",
+        "Fathom could not send the draft of the planned hire Fictional Engineer, REQ-1 for approval again. Try again in a moment.",
     },
     {
       kind: "a planned hire",
@@ -92,7 +93,7 @@ describe("what People says when a change to a row fails", () => {
       item: "Discard draft…",
       request: "DELETE /api/planned-hires/h1/draft",
       notice:
-        "Fathom could not discard the draft of the planned hire Fictional Engineer, REQ-1.",
+        "Fathom could not discard the draft of the planned hire Fictional Engineer, REQ-1. Try again in a moment.",
     },
   ])(
     "names $kind when its $item fails",

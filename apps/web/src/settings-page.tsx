@@ -128,7 +128,7 @@ export function SettingsPage({
               <Alert color="red" role="alert">
                 <Problem
                   error={changing.error}
-                  fallback="Fathom could not change its time zone. Try again in a moment."
+                  fallback="Fathom could not change its time zone."
                 />
               </Alert>
             )}

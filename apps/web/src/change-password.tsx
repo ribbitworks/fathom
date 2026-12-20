@@ -326,7 +326,7 @@ export function FirstPasswordChange({
                     <Alert color="red" role="alert">
                       <Problem
                         error={error}
-                        fallback="Fathom could not change the password. Try again in a moment."
+                        fallback="Fathom could not change the password."
                       />
                     </Alert>
                   )}

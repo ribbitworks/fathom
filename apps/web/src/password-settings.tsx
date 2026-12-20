@@ -278,7 +278,7 @@ export function PasswordSettingsPanel({
             <Alert color="red" role="alert">
               <Problem
                 error={saving.error}
-                fallback="Fathom could not save the password settings. Try again in a moment."
+                fallback="Fathom could not save the password settings."
               />
             </Alert>
           )}

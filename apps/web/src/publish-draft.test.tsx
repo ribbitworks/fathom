@@ -408,7 +408,9 @@ describe("publishing a draft from its record's menu", () => {
     await publishFromMenu();
 
     expect(
-      await screen.findByText("Fathom could not submit the changes."),
+      await screen.findByText(
+        "Fathom could not submit the changes. Try again in a moment.",
+      ),
     ).toBeDefined();
     expect(screen.queryByRole("dialog")).toBeNull();
   });

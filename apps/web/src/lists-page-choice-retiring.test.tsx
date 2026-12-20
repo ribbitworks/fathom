@@ -176,7 +176,9 @@ describe("retiring and restoring choices", () => {
     focusRow("c3");
     await userEvent.keyboard("R");
     expect(
-      await screen.findByText("Fathom could not retire Corran Quay."),
+      await screen.findByText(
+        "Fathom could not retire Corran Quay. Try again in a moment.",
+      ),
     ).toBeDefined();
   });
 });
