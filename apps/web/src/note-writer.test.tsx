@@ -16,6 +16,7 @@ import {
 } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { Editor } from "@tiptap/core";
+import { useLayoutEffect } from "react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { noteExtensions, pastedCellGap } from "./note-format.ts";
 import { docToNote } from "./note-markdown.ts";
@@ -416,5 +417,49 @@ describe("pasting into the editor", () => {
       `# Heading\n\n### Deep\n\n**Bold** marked sea ${teal}teal</span> red run [site](https://example.com/)\n\n1. One\n   - Inner`,
     );
     editor.destroy();
+  });
+});
+
+describe("a note being written", () => {
+  // Writes in the editor as soon as it is drawn, before the page has finished drawing, as a fast
+  // typist or a busy browser may.
+  function WritesAtOnce() {
+    useLayoutEffect(() => {
+      const box = document.getElementById("early") as
+        (HTMLElement & { editor?: Editor }) | null;
+      box?.editor?.commands.insertContent("Fictional words");
+    }, []);
+    return null;
+  }
+
+  function Early() {
+    const { writer, changed } = useNoteWriter({
+      id: "early",
+      note: "",
+      setup: noteWriting,
+    });
+    return (
+      <>
+        {writer}
+        <WritesAtOnce />
+        <p>{changed ? "Changed" : "As it was"}</p>
+      </>
+    );
+  }
+
+  it("counts what is written before the page has finished drawing as a change", async () => {
+    // Given an empty note's editor, written in as it is drawn
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MantineProvider theme={testTheme}>
+          <Early />
+        </MantineProvider>
+      </QueryClientProvider>,
+    );
+
+    // Then the note is changed
+    const box = await screen.findByRole("textbox", { name: "Note" });
+    expect(box.textContent).toBe("Fictional words");
+    expect(screen.queryByText("Changed")).not.toBeNull();
   });
 });
