@@ -57,6 +57,7 @@ import {
   type PlannedFeatures,
   scheduleColumn,
 } from "./release-tabs.ts";
+import { streamAsShared } from "./published-drafts.ts";
 import {
   changeBehind,
   type CycleChange,
@@ -619,6 +620,17 @@ export function cycleTable({
     columnsFor: (_fields, _lists, _order, records) =>
       cycleColumns(streams, records, planned),
     liveRecords: (records) => liveRows(records, day),
+    // The rows as everyone else sees them, beside live, where alone they show, made again from
+    // their schedules as published, with the cycles the published patterns make, since a private
+    // change to a pattern makes others.
+    sharedRecords: (records) =>
+      cycleRows(
+        streams
+          .filter(({ id }) => records.some((row) => row.stream.id === id))
+          .map(streamAsShared),
+        "both",
+        day,
+      ),
     draftFields: (row, draft) =>
       draftFieldsOf(describedColumns(row), row, draft),
     draftSubject: ({ subject }) => subject,
