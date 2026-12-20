@@ -163,7 +163,8 @@ describe("a record under several groups", () => {
 
     expect(
       recordCell("d", "name")?.closest("tr")?.previousSibling?.textContent,
-    ).toBe("Group X1 gadget");
+    ).toContain("Gadget b");
+    expect(screen.getAllByText(/^Group X/)).toHaveLength(1);
   });
 
   it("marks a record's draft, with its Live row, under each of its groups", () => {

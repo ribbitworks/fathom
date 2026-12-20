@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-19"
+last_updated: "2026-12-20"
 ---
 
 # Tables, Addresses and Search
@@ -201,8 +201,8 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
 ## Staying Put
 
 - **Nothing moves while it's being changed:** A row keeps its place and its group while it is edited, until the view next changes, so a sorted or filtered table doesn't jump. A change of the day a page shows, such as People's, lays the rows out again too, as their values that day read. No column's width follows what is typed.
-  - **Records added:** Until the view next changes, records the user adds stay at the end, matching or not. Records others add appear at the end only if they match.
-  - **Drawn by:** `useShownRows` in `apps/web/src/grid-groups.tsx`.
+  - **Records added:** Until the view next changes, records the user adds stay at the end, matching or not. Records others add, or that come into the view, such as a cycle a new length moves into it, appear only if they match: at the end, or, while rows are grouped, after the rows under their own heading, so no heading shows twice.
+  - **Drawn by:** `useShownRows` in `apps/web/src/grid-groups.tsx`, with `useSteadyOrder` in `apps/web/src/table-rows.ts`, and a table's `steadyIdOf` in `apps/web/src/record-table.ts` for records whose identifier a draft changes, such as a cycle's.
   - **Example:** On Features, change Report Builder's Target cycle: it stays under its heading until the page is reloaded.
 
 ## The Address

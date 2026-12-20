@@ -7,10 +7,12 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import {
+  fictionalMinors,
   fictionalRelease,
   fictionalStream,
   quarters,
   streamId,
+  streamsAnswer,
 } from "./test-releases.ts";
 import {
   bodyOf,
@@ -35,6 +37,8 @@ import {
   openCycle,
   cycleHeading,
   cyclePanel,
+  rowTexts,
+  shortened,
 } from "./test-cycle-tab.tsx";
 import { giveCycleLength } from "./test-releases-page.tsx";
 
@@ -149,6 +153,37 @@ describe("changing a cycle's Duration from its details", () => {
     );
     expect(await screen.findByText("Drafted the new length.")).toBeDefined();
     expect(changesSent(fetch, "PUT")).toHaveLength(1);
+  });
+
+  it("keeps the cycles a new length moves under their schedule's one heading", async () => {
+    // Given the cycles grouped by schedule, with another schedule's after them
+    let streams = [fictionalStream(), fictionalMinors()];
+    await openCycle(streams, {
+      can: editsStreams,
+      view: "&grouping=schedule&past=shown&later=shown",
+      answers: {
+        "GET /api/release-streams": () =>
+          streamsAnswer(streams, editsStreams)(),
+        [`PUT ${streamPath}/cycles/2027-04-01/length`]: () => {
+          streams = [shortened(), fictionalMinors()];
+          return Response.json({ stream: shortened(), changeSetId });
+        },
+      },
+    });
+
+    // When 27.2 is given two months, moving 27.3 to start a month earlier
+    await giveCycleLength(durationPencil() as HTMLElement, "27.2", "2");
+    await screen.findByText("Drafted the new length.");
+
+    // Then 27.3 stays in its place, under its schedule's one heading
+    await waitFor(() => {
+      expect(rowTexts().some((text) => text?.includes("Jun 1, 2027"))).toBe(
+        true,
+      );
+    });
+    expect(
+      rowTexts().filter((text) => text?.startsWith("Fictional ")),
+    ).toEqual(["Fictional Majors4 cycles", "Fictional Minors4 cycles"]);
   });
 
   it("refuses a length that would move a release whose removal was rejected, naming it, and sends nothing", async () => {

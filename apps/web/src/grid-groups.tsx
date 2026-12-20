@@ -234,7 +234,8 @@ export function useShownRows<Rec extends GridRecord, Change, Request>(
   const [shownAs, setShownAs] = useState<ReadonlyMap<string, string>>(
     new Map(),
   );
-  const stableId = (record: Rec) => shownAs.get(record.id) ?? record.id;
+  const stableId = (record: Rec) =>
+    shownAs.get(record.id) ?? table.steadyIdOf?.(record) ?? record.id;
   // Freezing, moving, hiding, and setting the widths of columns move no rows.
   const rowView = {
     ...view,
@@ -280,6 +281,8 @@ export function useShownRows<Rec extends GridRecord, Change, Request>(
     ({ key }) => key,
     addedRows,
     table.rowsAsOf,
+    ({ group, subgroup }) =>
+      group === undefined ? undefined : `${group.key} ${subgroup?.key ?? ""}`,
   );
   const shownRecords = recordsOf(shownRows);
   const tickedShown =

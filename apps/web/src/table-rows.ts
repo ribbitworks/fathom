@@ -342,7 +342,8 @@ interface Snapshot {
 // The rows to show, kept where they were when the view last changed, so editing a row never moves
 // it or hides it. Rows since deleted drop out. Rows added since come at the end: those the user
 // added, in the order they added them, which stay whether or not they match, then others, in the
-// order given, only if the view shows them. The view's rows are taken afresh whenever the view
+// order given, only if the view shows them; where rows are grouped, another's goes at the end of
+// its group's rows instead, so no group is headed twice. The view's rows are taken afresh whenever the view
 // changes; between changes, `apply` runs only on rows added since. The rows are taken afresh too
 // when what they are as of changes, such as People's day, since then their values change though
 // nobody edited them.
@@ -353,6 +354,7 @@ export function useSteadyOrder<Row>(
   idOf: (row: Row) => string,
   added: ReadonlySet<string>,
   asOf: string | undefined,
+  groupOf?: (row: Row) => string | undefined,
 ): Row[] {
   const viewKey = JSON.stringify([view, asOf]);
   const take = (): Snapshot => ({
@@ -370,16 +372,29 @@ export function useSteadyOrder<Row>(
   const since = all.filter((row) => !current.known.has(idOf(row)));
   const matching = new Set(since.length === 0 ? [] : apply(since).map(idOf));
   const addedOrder = [...added];
+  const kept: Row[] = current.shown.flatMap((id) => {
+    const row = byId.get(id);
+    return row === undefined ? [] : [row];
+  });
+  const groupKey = (row: Row): string | undefined => groupOf?.(row);
+  const left: Row[] = [];
+  for (const row of since) {
+    if (added.has(idOf(row)) || !matching.has(idOf(row))) continue;
+    const group = groupKey(row);
+    const last =
+      group === undefined
+        ? -1
+        : kept.findLastIndex((each) => groupKey(each) === group);
+    if (last === -1) left.push(row);
+    else kept.splice(last + 1, 0, row);
+  }
   return [
-    ...current.shown.flatMap((id) => {
-      const row = byId.get(id);
-      return row === undefined ? [] : [row];
-    }),
+    ...kept,
     ...since
       .filter((row) => added.has(idOf(row)))
       .sort(
         (a, b) => addedOrder.indexOf(idOf(a)) - addedOrder.indexOf(idOf(b)),
       ),
-    ...since.filter((row) => !added.has(idOf(row)) && matching.has(idOf(row))),
+    ...left,
   ];
 }

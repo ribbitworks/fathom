@@ -653,13 +653,12 @@ describe("the Features page", () => {
         "Fictional Later",
       ]);
     });
-    // The row that arrived since stays at the end, under a heading of its own.
+    // The row that arrived since goes at the end of its own heading's rows.
     await waitFor(() => {
       expect(headings()).toEqual([
-        "Fictional Stream: 27.11 feature",
+        "Fictional Stream: 27.12 features",
         "Fictional Stream: 27.21 feature",
         "Later1 feature",
-        "Fictional Stream: 27.11 feature",
       ]);
     });
   });

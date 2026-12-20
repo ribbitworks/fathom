@@ -65,6 +65,7 @@ import {
   type CycleTwin,
   cycleTwins,
   durationWords,
+  namedOnce,
   unitOf,
 } from "./schedules.ts";
 
@@ -110,6 +111,9 @@ export interface CycleRow extends GridRecord, CycleValues {
   // What its draft is, as its menu says, where it has one.
   subject: string;
   live: boolean;
+  // What tells the cycle as drafts move it: its name in its schedule, where no other cycle shown or
+  // live has it, as its live twin is found by; else its id.
+  steadyId: string;
 }
 
 const currentChoice = choice("current", "Current", false);
@@ -346,6 +350,9 @@ export function cycleRows(
     // A schedule only drafted to be added has no cycles yet as it is live.
     const [live = { ...stream, cycles: [] }] = liveStreams([stream]);
     const changes = cycleChanges(stream, show);
+    const once = namedOnce(shown.cycles, live.cycles);
+    const steadyOf = (cycle: Cycle, id: string) =>
+      once(cycle.name) ? `${stream.id} named ${cycle.name}` : id;
     return cycleTwins(shown.cycles, live.cycles)
       .sort((one, other) => startOf(one).localeCompare(startOf(other)))
       .flatMap(({ cycle, twin }): CycleRow[] => {
@@ -367,6 +374,7 @@ export function cycleRows(
               cycle: twin,
               twin: { stream: live, cycle: twin },
               live: false,
+              steadyId: values.cycleId,
             },
           ];
         }
@@ -390,6 +398,7 @@ export function cycleRows(
             twin:
               twin === undefined ? undefined : { stream: live, cycle: twin },
             live: false,
+            steadyId: steadyOf(cycle, values.cycleId),
           },
         ];
       });
@@ -614,6 +623,7 @@ export function cycleTable({
     one: "cycle",
     noun: "cycles",
     groupings: bySchedule(streams),
+    steadyIdOf: ({ steadyId }) => steadyId,
     nameOf: cycleTitle,
     nameColumn: "name",
     showDetails: onOpen,
