@@ -438,6 +438,9 @@ export function useNoteWriter({
   }, [editor, id, setup.name, refused]);
   const current = (): string =>
     clean(view === "editor" ? docToNote(editor.getJSON()) : markdown);
+  // What is written, uncleaned in the Markdown view, so what cleaning would drop, such as a link to
+  // what isn't a web address, is refused there rather than dropped without a word.
+  const written = (): string => (view === "markdown" ? markdown : current());
   // The note as it reads and the Markdown view both show the Markdown kept here.
   const switchTo = (next: View) => {
     const kept = current();
@@ -581,6 +584,7 @@ export function useNoteWriter({
   return {
     writer,
     current,
+    written,
     clear,
     // Turns a note being read to the editor, ready to type after its last words.
     write,

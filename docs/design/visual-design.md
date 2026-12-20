@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/standards/ui-conventions.md"]
-last_updated: "2026-12-19"
+last_updated: "2026-12-20"
 ---
 
 # Fathom: Visual Design
@@ -131,12 +131,12 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
   - **Dialog:** Lookup is offered once the table has a Record column. Record column, then Shows, follow Type: Record column lists the table's own, the first chosen at first; Shows lists the built-in columns of the table it links to, then that table's added columns but Record and lookup ones, of the classes the role sees, the first chosen at first; on a private page, only those that are live. Choosing either moves Class up to its class where it's stricter. It doesn't ask for Required. New page leaves Lookup out, since a new page has no Record column.
   - **Cells:** For each record its Record column links to, the words of the column it shows as that table's own page shows them, separated by commas. It sorts, filters, breaks down and exports as text. Under Live only, and in a Live row, the link and the linked records are as they are live. A linked record's draft changing the value shown marks the cell with that draft's dot and tip, but neither tints the row nor gives it a Live row.
 - **Notes:** A Note column's cell shows the note's words without formatting, on one line, cut short, and so do drafts and the change history. Typing in it does nothing.
-  - **Format:** GitHub-flavoured Markdown, so a note exports as it is: paragraphs, headings three levels deep (a deeper one becomes the third), line breaks, bold, italic, strikethrough, inline code, bullet, numbered and checkbox lists, and links.
+  - **Format:** GitHub-flavoured Markdown, so a note exports as it is: paragraphs, headings three levels deep (in the Editor, a deeper one becomes the third), line breaks, bold, italic, strikethrough, inline code, bullet, numbered and checkbox lists, and links.
   - **Lists:** A list's items all have checkboxes or none, a numbered list has none and counts from 1, lists hold no headings, and lists may hold one another.
   - **Not allowed:** Quotes, highlighting, images, code blocks, tables, and any HTML but the colour tag, `<span data-colour="…">`.
   - **A pasted table:** Each row becomes a line, its cells apart, such as Site | People.
   - **Links:** A web address under the [web link](#components) rules, or a Help page by its file name and, optionally, a heading, such as `lists.md#add-choices`. A link whose text only repeats its address shows its host. Links read in Fathom's link colour, underlined, as a web link in a table's cell does, visited or not.
-  - **Checks:** Typing and pasting clean to what notes allow; the server refuses anything else rather than removing it, so what is kept is exactly what was checked; and a sanitiser shows only the same. Each step uses an open-source library, never a parser of Fathom's own.
+  - **Checks:** Typing and pasting in the Editor clean to what notes allow; Markdown holding anything else is refused on saving, with the reason, keeping what was typed; the server refuses anything else rather than removing it, so what is kept is exactly what was checked; and a sanitiser shows only the same. Each step uses an open-source library, never a parser of Fathom's own.
   - **Panel:** A click, Enter, or F2 opens the note in a side panel, titled with the column's and the record's names, such as Notes for Offline Sync, stacked above Metrics if it is open. An empty note takes two clicks, as [One click and two](../standards/ui-conventions/tables.md#tables) sets out.
   - **Modes:** For those who may change it, Note, Editor, and Markdown switch views. It opens on Note, or the Editor for an empty note or after two clicks. The Editor's toolbar stays in sight as a long note scrolls.
   - **Saving:** Once anything changes, Clear, Cancel, and Save show at the foot, and the table waits until one is chosen, as [Leaving Unsaved Work](../standards/ui-conventions/entering-and-saving.md#leaving-unsaved-work) sets out. Esc doesn't close it while it's being changed, so nothing written is lost by mistake.
@@ -148,7 +148,7 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
 
   ```mermaid
   flowchart LR
-      editor[Editor or Markdown view] -->|cleaned to what notes allow| draft[Draft of the note]
+      editor[Editor, cleaned, or Markdown view, refused] -->|what notes allow| draft[Draft of the note]
       draft -->|server refuses anything else| approval[Approval]
       approval --> live[Live note]
       live -->|sanitised| shown[Note shown in its panel, preview in its cell]
