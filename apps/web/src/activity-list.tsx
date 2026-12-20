@@ -116,13 +116,17 @@ export const addingActivity =
     });
   };
 
-// Each, taken once any unsaved change on the page is kept or dropped.
+// Each, taken once any unsaved change on the page is kept or dropped: Show all leaves for Activities,
+// and Add stays on the page.
 export const leavingFor = (
   of: ActivitiesOf,
-  leave: (go: () => void) => void,
+  {
+    leave,
+    leavePlace,
+  }: Record<"leave" | "leavePlace", (go: () => void) => void>,
 ): ActivitiesOf => ({
   showAll: (id) => {
-    leave(() => {
+    leavePlace(() => {
       of.showAll(id);
     });
   },

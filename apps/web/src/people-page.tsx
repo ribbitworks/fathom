@@ -38,7 +38,8 @@ import {
   recordQuestion,
 } from "./new-person-panel.tsx";
 import { entered, newRecordId } from "./new-record-panel.tsx";
-import { afterNote, leavingForms } from "./note-editing.tsx";
+import { useLeavingForms } from "./leaving-forms.ts";
+import { afterNote } from "./note-editing.tsx";
 import { DiscussionProvider } from "./discussion-row.tsx";
 import {
   namedBy,
@@ -252,34 +253,29 @@ export function PeoplePage({
   const question = useDiscardQuestion();
   // Showing another record, or adding one, gives up a record being added or filled that holds
   // something, a note changed, and a message being written, asking first.
-  const leave = (go: () => void) => {
-    leavingForms(
-      [
-        {
-          saving: false,
-          question:
-            beingAdded !== undefined && entered(beingAdded)
-              ? recordQuestion(beingAdded.kind)
-              : undefined,
-          close: added.close,
+  const { leave } = useLeavingForms(
+    [
+      {
+        saving: false,
+        question:
+          beingAdded !== undefined && entered(beingAdded)
+            ? recordQuestion(beingAdded.kind)
+            : undefined,
+        close: added.close,
+      },
+      {
+        saving: false,
+        question:
+          filling !== undefined && entered(filling) ? fillQuestion : undefined,
+        close: () => {
+          setFilling(undefined);
         },
-        {
-          saving: false,
-          question:
-            filling !== undefined && entered(filling)
-              ? fillQuestion
-              : undefined,
-          close: () => {
-            setFilling(undefined);
-          },
-        },
-        discussion.leaving,
-      ],
-      notes,
-      question.ask,
-      go,
-    );
-  };
+      },
+      discussion.leaving,
+    ],
+    notes,
+    question.ask,
+  );
   // The person whose details are open, with someone the day doesn't list read from today.
   const shownPerson =
     shownRecord ??

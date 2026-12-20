@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// UI tests of leaving unsaved work: a note being written or a new row half filled in, for another
-// page or tab, and a new role's or account's dialog with a name typed, each asked about first. Each
-// discards what it typed. An account's roles only ticked again in another order ask nothing.
+// UI tests of leaving unsaved work: a note, a message or a New form being written, or a new row half
+// filled in, for another page or tab, asked about once, and a new role's or account's dialog with a
+// name typed, asked about first. Each discards what it typed. An account's roles only ticked again in
+// another order ask nothing.
 
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import { clickTwice, nameCell } from "./test-details.ts";
+import { clickTwice, nameCell, openDetailsOf } from "./test-details.ts";
+import { openFeatureDiscussion } from "./test-discussions.ts";
 
 test.use({
   storageState: signedInAs("productManager"),
@@ -66,7 +68,7 @@ for (const [way, leave, shown] of [
   test(`asks about a half-filled new row before ${way}`, async ({ page }) => {
     // Given a milestone's name typed in Milestones' empty row
     await page.goto("/projects?tab=milestones");
-    const name = page.locator('[id^="cell-new-"][id$="-name"]').first();
+    const name = page.locator("#cell-new-0-name");
     await name.click();
     await page.keyboard.type("Fictional survey");
     await page.keyboard.press("Tab");
@@ -90,6 +92,132 @@ for (const [way, leave, shown] of [
     await expect(page).not.toHaveURL(/tab=milestones/u);
   });
 }
+
+for (const [way, leave, chosen] of [
+  [
+    "another page",
+    (page: Page) => sidebarLink(page, "Features").click(),
+    (page: Page) => sidebarLink(page, "Features"),
+  ],
+  [
+    "Back",
+    (page: Page) => page.goBack(),
+    (page: Page) =>
+      page
+        .getByRole("region", { name: "New project" })
+        .getByRole("textbox", { name: "Name" }),
+  ],
+] as const) {
+  test(`asks about a New form being filled in before ${way}`, async ({
+    page,
+  }) => {
+    // Given a project's name typed in New project, opened after another page
+    await page.goto("/features");
+    await sidebarLink(page, "Projects").click();
+    await page.getByRole("tab", { name: "Projects" }).click();
+    await page.getByRole("button", { name: "New project" }).click();
+    const name = page
+      .getByRole("region", { name: "New project" })
+      .getByRole("textbox", { name: "Name" });
+    await name.fill("Fictional rollout");
+
+    // When the page is left
+    await leave(page);
+
+    // Then the new project is asked about, and Keep adding keeps it, focus back on what was chosen,
+    // or on Name for Back
+    const question = page.getByRole("dialog", {
+      name: "Discard the new project?",
+    });
+    await question.getByRole("button", { name: "Keep adding" }).click();
+    await expect(question).toBeHidden();
+    await expect(name).toHaveValue("Fictional rollout");
+    await expect(chosen(page)).toBeFocused();
+
+    // And Discard goes on without it
+    await leave(page);
+    await question.getByRole("button", { name: "Discard" }).click();
+    await expect(page.getByRole("grid", { name: "Features" })).toBeVisible();
+  });
+}
+
+test("asks about a message being written before another page", async ({
+  page,
+}) => {
+  // Given a message being written in Mobile Approvals' discussion
+  const discussion = await openFeatureDiscussion(page, "Mobile Approvals");
+  await discussion.getByRole("button", { name: "Add message" }).click();
+  await discussion
+    .getByRole("textbox", { name: "Message" })
+    .pressSequentially("Fictional words");
+
+  // When Projects is chosen in the left-hand menu
+  await sidebarLink(page, "Projects").click();
+
+  // Then the message is asked about, and Discard goes on to Projects
+  const question = page.getByRole("dialog", { name: "Discard the message?" });
+  await question.getByRole("button", { name: "Discard" }).click();
+  await expect(page.getByRole("grid", { name: "Projects" })).toBeVisible();
+});
+
+test("asks once about a New activity and a half-filled new row before a project's activities", async ({
+  page,
+}) => {
+  // Given a project's name typed in Projects' empty row, and another in New activity, opened from
+  // Crane Control's details
+  await page.goto("/projects");
+  await page.locator("#cell-new-0-name").click();
+  await page.keyboard.type("Fictional rollout");
+  await page.keyboard.press("Tab");
+  await openDetailsOf(page, "Crane Control");
+  const details = page.getByRole("region", { name: "Crane Control" });
+  await details.getByRole("button", { name: "Add activity" }).click();
+  await page
+    .getByRole("region", { name: "New activity" })
+    .getByRole("textbox", { name: "Name" })
+    .fill("Fictional survey");
+
+  // When Crane Control's activities are shown on Activities, and Discard once
+  await details
+    .getByRole("button", { name: "Activities, show on Activities" })
+    .click();
+  await page
+    .getByRole("dialog", { name: "Discard the new activity?" })
+    .getByRole("button", { name: "Discard" })
+    .click();
+
+  // Then Activities shows, asked nothing more
+  await expect(page.getByRole("grid", { name: "Activities" })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("asks once about a New form and a half-filled new row before another tab", async ({
+  page,
+}) => {
+  // Given a milestone's name typed in Milestones' empty row, and another in New milestone
+  await page.goto("/projects?tab=milestones");
+  await page.locator("#cell-new-0-name").click();
+  await page.keyboard.type("Fictional survey");
+  await page.keyboard.press("Tab");
+  await page
+    .getByRole("button", { name: "New milestone", exact: true })
+    .click();
+  await page
+    .getByRole("region", { name: "New milestone" })
+    .getByRole("textbox", { name: "Name" })
+    .fill("Fictional review");
+
+  // When Customers is chosen, and Discard once
+  await page.getByRole("tab", { name: "Customers" }).click();
+  await page
+    .getByRole("dialog", { name: "Discard the new milestone?" })
+    .getByRole("button", { name: "Discard" })
+    .click();
+
+  // Then Customers shows, asked nothing more
+  await expect(page.getByRole("grid", { name: "Customers" })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
 
 for (const [thing, path] of [
   ["role", "/roles"],

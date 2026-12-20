@@ -9,6 +9,7 @@ import {
   type ReactNode,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -24,14 +25,9 @@ export interface UnsavedWork {
 
 interface Register {
   work: Set<{ current: UnsavedWork }>;
-  // Told whenever what is held may have changed.
-  changed: () => void;
 }
 
-const UnsavedWorkContext = createContext<Register>({
-  work: new Set(),
-  changed: () => undefined,
-});
+const UnsavedWorkContext = createContext<Register>({ work: new Set() });
 
 // The place an address shows: its page, and the page's tab, as a record's details open in place.
 export const placeOf = ({
@@ -45,32 +41,39 @@ export const placeOf = ({
   return `${pathname} ${typeof tab === "string" ? tab : ""}`;
 };
 
-const firstHeld = (work: Register["work"]) =>
-  [...work].find(({ current }) => current.question !== undefined)?.current
-    .question;
+const heldIn = (work: Register["work"]) =>
+  [...work]
+    .map(({ current }) => current)
+    .filter((held) => held.question !== undefined);
 
-// The router is asked to wait only while something is held, as waiting slows every change of
-// address.
+const firstHeld = (work: Register["work"]) => heldIn(work)[0]?.question;
+
+const focusedField = (): HTMLElement | undefined => {
+  const focused = document.activeElement;
+  return focused instanceof HTMLElement &&
+    focused.matches("input, textarea, [contenteditable='true']")
+    ? focused
+    : undefined;
+};
+
+// Asked as the address changes, since what is held is read then, not as the page is drawn: a field
+// may give its value only as leaving takes focus from it, and starting a message draws nothing.
 export function UnsavedWorkProvider({ children }: { children: ReactNode }) {
-  const [held, setHeld] = useState(false);
-  const [register] = useState<Register>(() => {
-    const work: Register["work"] = new Set();
-    return {
-      work,
-      changed: () => {
-        setHeld(firstHeld(work) !== undefined);
-      },
-    };
-  });
+  const [register] = useState<Register>(() => ({ work: new Set() }));
   const question = useDiscardQuestion();
   const waiting = useRef<() => void>(undefined);
   useBlocker({
-    disabled: !held,
     shouldBlockFn: async ({ current, next }) => {
       if (placeOf(current) === placeOf(next)) return false;
+      const field = focusedField();
+      // Nothing held goes on at once, since waiting slows every change of address.
+      if (field === undefined && firstHeld(register.work) === undefined)
+        return false;
       const origin = focusOrigin();
-      // A page that asked itself before leaving, as Projects' tabs do, has given its work up just
-      // now, which the register hears once React has drawn it.
+      // A field gives its value as it loses focus, as a click on a link takes it; Back leaves it.
+      field?.blur();
+      // A field's value given as it blurred, and work a page gave up after asking itself, as a
+      // private page's note does, reach the register once React has drawn them.
       await new Promise((drawn) => setTimeout(drawn));
       const asked = firstHeld(register.work);
       if (asked === undefined) return false;
@@ -84,9 +87,7 @@ export function UnsavedWorkProvider({ children }: { children: ReactNode }) {
         question.ask(
           asked,
           () => {
-            const held = [...register.work]
-              .map(({ current }) => current)
-              .filter((work) => work.question !== undefined);
+            const held = heldIn(register.work);
             resolve(false);
             // Once the new address is in place, so what a discard does to the address, such as
             // closing a note, can't land before it.
@@ -115,19 +116,15 @@ export function UnsavedWorkProvider({ children }: { children: ReactNode }) {
 export function useUnsavedWork(work: UnsavedWork) {
   const register = useContext(UnsavedWorkContext);
   const latest = useRef(work);
-  useEffect(() => {
+  // Before the browser goes on to the next event, so a value given as a field loses focus is held
+  // by the time a click leaves.
+  useLayoutEffect(() => {
     latest.current = work;
   });
-  const holds = work.question !== undefined;
-  useEffect(() => {
-    register.changed();
-  }, [register, holds]);
   useEffect(() => {
     register.work.add(latest);
-    register.changed();
     return () => {
       register.work.delete(latest);
-      register.changed();
     };
   }, [register]);
 }

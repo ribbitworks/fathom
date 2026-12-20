@@ -25,7 +25,8 @@ import {
   openDiscussionValue,
   useKeptAddress,
 } from "./note-address.ts";
-import { focusAfterBeside, type LeftForm } from "./note-editing.tsx";
+import type { LeftForm } from "./leaving-forms.ts";
+import { focusAfterBeside } from "./note-editing.tsx";
 import { type SidePanel, useNarrow } from "./side-panel.tsx";
 
 export interface DiscussionOpening {

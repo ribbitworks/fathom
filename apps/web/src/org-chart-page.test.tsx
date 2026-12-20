@@ -473,7 +473,9 @@ describe("the org chart", () => {
     fireEvent.click(
       within(card("Uma Fictional")).getByText("Fictional Engineer"),
     );
-    expect(history.location.search).toContain("open=FX-p4");
+    await waitFor(() => {
+      expect(history.location.search).toContain("open=FX-p4");
+    });
   });
 
   it("hides a manager's reports, and everyone below them, and shows them again", async () => {

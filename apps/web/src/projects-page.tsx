@@ -102,7 +102,8 @@ import {
   newActivityStart,
   addingActivity,
 } from "./activity-list.tsx";
-import { afterNote, leavingForms, useNoteEditing } from "./note-editing.tsx";
+import { useLeavingForms } from "./leaving-forms.ts";
+import { afterNote, useNoteEditing } from "./note-editing.tsx";
 import { useDiscussionOpening } from "./discussion-opening.tsx";
 import { DiscussionProvider } from "./discussion-row.tsx";
 import { NewPlanRecordPanel } from "./new-plan-record-panel.tsx";
@@ -291,28 +292,25 @@ export function ProjectsPage({
     actionsFor,
   });
   // Anything that would close a form asks first, while it holds something.
-  const leave = (go: () => void) => {
-    leavingForms(
-      [
-        {
-          saving: false,
-          question:
-            beingAdded !== undefined && entered(beingAdded)
-              ? newRecordQuestion(wordsOf(beingAdded.tab).one)
-              : undefined,
-          close: added.close,
-        },
-        linked,
-        discussion.leaving,
-      ],
-      notes,
-      question.ask,
-      go,
-    );
-  };
-  const navigateAway = useNavigateAway(leave);
+  const { leave, leavePlace } = useLeavingForms(
+    [
+      {
+        saving: false,
+        question:
+          beingAdded !== undefined && entered(beingAdded)
+            ? newRecordQuestion(wordsOf(beingAdded.tab).one)
+            : undefined,
+        close: added.close,
+      },
+      linked,
+      discussion.leaving,
+    ],
+    notes,
+    question.ask,
+  );
+  const navigateAway = useNavigateAway(leavePlace);
   const showPersonHere = (personId: string) => {
-    leave(() => {
+    leavePlace(() => {
       showPerson(personId);
     });
   };
@@ -353,7 +351,7 @@ export function ProjectsPage({
               ...activitiesOf,
               add: addingActivity(linked.addActivity, "projectId"),
             },
-            leave,
+            { leave, leavePlace },
           );
     const nodes = planNodes(plan, streams);
     const showStream = (streamId: string) => {
@@ -368,18 +366,18 @@ export function ProjectsPage({
     const showMilestonesOf =
       onMilestonesOf &&
       ((project: Project) => {
-        leave(() => {
+        leavePlace(() => {
           onMilestonesOf(project);
         });
       });
     const showFeaturesOf =
       (type: FeatureNamer["type"]) => (record: { id: string }) => {
-        leave(() => {
+        leavePlace(() => {
           onFeaturesOf?.({ type, id: record.id });
         });
       };
     const showCustomerFeatures = (customer: Customer) => {
-      leave(() => {
+      leavePlace(() => {
         onCustomerFeatures?.(customer);
       });
     };
@@ -655,7 +653,7 @@ export function ProjectsPage({
           makingMilestones(choices, filteredTo, {
             onOpen: openRecord,
             onProject: (milestone) => {
-              leave(() => {
+              leavePlace(() => {
                 onTab?.("projects", milestone.projectId);
               });
             },
@@ -697,7 +695,7 @@ export function ProjectsPage({
             columnsFull={columnsFull.control}
             newReady={newReady}
             onTab={(next) => {
-              leave(() => {
+              leavePlace(() => {
                 onTab?.(next);
               });
             }}

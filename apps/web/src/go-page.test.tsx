@@ -46,12 +46,13 @@ const peopleAnswer = () =>
 async function follow(
   link: string,
   answers: Parameters<typeof serverAnswers>[0],
+  permissions: readonly string[] = [],
 ) {
   const fetch = serverAnswers({
     "GET /api/session": () =>
       Response.json({
         ...fictionalUser,
-        permissions: ["plan:view", "people:view"],
+        permissions: ["plan:view", "people:view", ...permissions],
       }),
     ...answers,
   });
@@ -109,12 +110,14 @@ describe("a link to a record found", () => {
   });
 
   it("passes on a person's discussion to their details on People", async () => {
+    // A person's discussion is kept in the Personal class, which the role reads.
     const { history } = await follow(
       `/go/person/3?discussion=person.${recordId}`,
       {
         "GET /api/go/person/3": found("person"),
         "GET /api/people": peopleAnswer,
       },
+      ["personal:view"],
     );
     await waitFor(() => {
       expect(
