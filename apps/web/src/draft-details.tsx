@@ -370,7 +370,7 @@ export function personDraftFields(
         ? effortInDetail(field, from)
         : kind.inDetail(column, kind.read(from, key));
   };
-  return draft.changed.flatMap((key): DraftField[] => {
+  const drafted = draft.changed.flatMap((key): DraftField[] => {
     // Only a planned hire's draft fills it, naming the person only to those who see them, then the
     // feature teams the person leads, to those who see feature teams.
     if (key === "filledBy") {
@@ -497,6 +497,19 @@ export function personDraftFields(
       },
     ];
   });
+  const days = new Map(Object.entries(draft.takesEffect ?? {}));
+  return drafted.map((one) => withItsDay(one, days.get(one.key)));
+}
+
+// A change from another day, such as a Position from an earlier day, with its day after, as a
+// coming change reads.
+function withItsDay(changed: DraftField, day: string | undefined): DraftField {
+  return day === undefined
+    ? changed
+    : {
+        ...changed,
+        phrase: [...fieldPhrase(changed), ` on ${formatDay(day)}`],
+      };
 }
 
 // What a list's or choice's draft changing it changes, field by field, from its live value.

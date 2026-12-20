@@ -69,7 +69,7 @@ import { readTeamsOfMembers } from "./feature-team-reads.ts";
 import { hireRow, readHiresIn } from "./hire-reads.ts";
 import { keyNumberOf, readKeyNumbers } from "./record-keys.ts";
 import { shownReporting, text } from "./reporting.ts";
-import { datedDayFieldsOf } from "./dated-changes.ts";
+import { datedDayFieldsIn, datedDayFieldsOf } from "./dated-changes.ts";
 import { detailOfField } from "./dated-fields.ts";
 import {
   comingColumnValuesShown,
@@ -572,10 +572,23 @@ async function readPeopleIn(
           seesSensitivity(actor, tierOf(field)) && !unseenLinks.has(field),
       );
 
+    const takesEffect = Object.fromEntries(
+      datedDayFieldsIn(draft.fields).flatMap(([field, dayField]) => {
+        // The day field is one the draft holds, named just above.
+        // eslint-disable-next-line security/detect-object-injection
+        const day = text(draft.fields[dayField]);
+        return day !== null && fields.includes(field)
+          ? [[readerKeyOf(field), day]]
+          : [];
+      }),
+    );
     return {
       action: draft.action,
       changed: takesBack(draft) ? [] : fields.map(readerKeyOf),
       live: liveValues,
+      ...(takesBack(draft) || Object.keys(takesEffect).length === 0
+        ? {}
+        : { takesEffect }),
       ...sharedVersion(draft, {
         before,
         fieldsIn,
