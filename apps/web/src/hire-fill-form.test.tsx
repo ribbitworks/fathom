@@ -446,7 +446,7 @@ describe("filling a planned hire with a new person", () => {
   });
 
   it("puts focus back where it was in the form when the server refuses", async () => {
-    let refuse = () => undefined as void;
+    let refuse: () => void = () => undefined;
     answers([robin, hire()], {
       fill: () =>
         new Promise<Response>((resolve) => {
@@ -461,7 +461,7 @@ describe("filling a planned hire with a new person", () => {
     await type("ID", "E9");
     await fillNow();
     await waitFor(() => {
-      expect(fillForm().inert).toBe(true);
+      expect(fillForm().hasAttribute("inert")).toBe(true);
     });
     // A browser takes focus from a form made inert, which the test's browser doesn't.
     act(() => {
@@ -487,11 +487,13 @@ describe("filling a planned hire with a new person", () => {
 
     // Pressing leaves focus in the field, so the reason under it stays, and Fill stays under the
     // pointer, until the click ends.
-    await userEvent.pointer({ keys: "[MouseLeft>]", target: fillButton() });
+    // One session, so the button is still held when it is let go.
+    const pointer = userEvent.setup();
+    await pointer.pointer({ keys: "[MouseLeft>]", target: fillButton() });
     expect(document.activeElement).toBe(
       screen.getByRole("textbox", { name: "ID" }),
     );
-    await userEvent.pointer({ keys: "[/MouseLeft]", target: fillButton() });
+    await pointer.pointer({ keys: "[/MouseLeft]", target: fillButton() });
 
     expect(await sent(fetch)).toMatchObject({
       preferredName: "Fictional Starter",
