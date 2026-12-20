@@ -21,8 +21,10 @@
   line-height: var(--mantine-line-height);
 }
 
+/* On the name's baseline, since a box after the name makes the line taller than its words. */
 .line {
   display: flex;
+  align-items: baseline;
   gap: 4px;
   justify-content: space-between;
   white-space: nowrap;
@@ -45,7 +47,9 @@
    its ellipsis; only then does the box shorten its word to an ellipsis inside its border, which
    always shows whole. */
 .boxedName {
-  flex: 0 1000 auto;
+  /* So far ahead of the box's 1 that the box's share rounds to nothing, under a browser's least
+     step of 1/64 px, while the name still shortens: any share cuts a box's word to an ellipsis. */
+  flex: 0 1000000 auto;
   /* A few letters, and the room its dot hangs into. */
   min-width: calc(3em + var(--fathom-hang-room));
   overflow: hidden;

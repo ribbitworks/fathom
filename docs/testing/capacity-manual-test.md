@@ -566,8 +566,15 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 
 - [ ] `05F4` Point at 'Usage Alerts' in the first shaded month of the '제윤진' row.
   - **Expected:**
-    - The line is grey, with a red **Left** box after the name.
+    - The line is grey, with a red box after the name reading **Left** in full.
     - The tip ends "Left: last month" and the person's last month, such as "Left: last month Jan 2027".
+  - **Notes:**
+
+- [ ] `9C3B` Point at the line with a red box in the 'Chatura Abbott' row, in Nov 2026.
+  - **Expected:**
+    - The work's name and the red **Not started** box after it are both cut short, such as "O…" and "Not…".
+    - The percentage sits level with the name.
+    - The tip starts with the work's whole name, 'Offline Sync'.
   - **Notes:**
 
 **Afterwards:** Open the **Views** menu, choose **Warnings** again to clear it, then press Esc.
