@@ -39,12 +39,20 @@ function NoteEditorPanel({
   onCancel: () => void;
 }) {
   const [problem, setProblem] = useState<string>();
-  const { writer, current, clear, changed, changedNow, reading, write } =
-    useNoteWriter({
-      id,
-      note,
-      setup: noteWriting,
-    });
+  const {
+    writer,
+    current,
+    written,
+    clear,
+    changed,
+    changedNow,
+    reading,
+    write,
+  } = useNoteWriter({
+    id,
+    note,
+    setup: noteWriting,
+  });
   const startWriting = useEffectEvent(write);
   useEffect(() => {
     if (writes) startWriting();
@@ -104,10 +112,9 @@ function NoteEditorPanel({
                     </Button>
                     <Button
                       onClick={() => {
-                        const kept = current();
-                        const found = noteProblem(kept);
+                        const found = noteProblem(written());
                         setProblem(found);
-                        if (found === undefined) onSave(kept);
+                        if (found === undefined) onSave(current());
                       }}
                     >
                       Save
