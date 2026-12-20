@@ -135,7 +135,7 @@ describe("scripts/test-ui.sh", () => {
     assert.deepEqual(result.called.trim().split("\n"), [
       "curl --silent --max-time 10 --cacert /ca/rootCA.pem --output /dev/null https://localhost:8463/",
       "dev-db reseed show=false",
-      `pnpm --filter @fathom/web exec playwright install chromium url= password= ca=`,
+      `pnpm --filter @fathom/web exec playwright install chromium webkit url= password= ca=`,
       `pnpm --filter @fathom/web exec playwright test e2e/new-record.test.ts url=https://localhost:8463 password=${password} ca=/ca/rootCA.pem`,
     ]);
   });

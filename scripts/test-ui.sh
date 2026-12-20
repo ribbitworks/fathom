@@ -23,7 +23,7 @@ main() {
   # Each run signs its accounts in afresh; their sessions are kept where only this account can read.
   rm -rf .tmp/ui-accounts
   (umask 077 && mkdir -p .tmp/ui-accounts)
-  pnpm --filter @fathom/web exec playwright install chromium
+  pnpm --filter @fathom/web exec playwright install chromium webkit
   # Node.js, which signs the accounts in, trusts the development certificate as the browser does.
   FATHOM_UI_URL="$url" FATHOM_UI_PASSWORD_FILE="$password_file" NODE_EXTRA_CA_CERTS="$ca_file" \
     pnpm --filter @fathom/web exec playwright test "$@"

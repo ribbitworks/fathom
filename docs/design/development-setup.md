@@ -65,7 +65,7 @@ Fathom is developed on the machines and container runtimes that [Supported Platf
 - **Homebrew or fnm,** so the bootstrap script can install Node.js.
 - **openssl,** to make the development secrets. macOS has it.
 - **lsof,** optional. Without it, `pnpm dev` and `pnpm dev:stop` can't find or stop servers still running. macOS has it.
-- **For the UI tests on Linux and WSL2:** Chromium's system libraries, from `pnpm --filter @fathom/web exec playwright install-deps chromium`, which uses sudo. Also `libnss3-tools`, before `mkcert -install`, so Chromium trusts the local certificate.
+- **For the UI tests on Linux and WSL2:** Chromium's and WebKit's system libraries, from `pnpm --filter @fathom/web exec playwright install-deps chromium webkit`, which uses sudo. Also `libnss3-tools`, before `mkcert -install`, so Chromium trusts the local certificate.
 
 ### First Run
 
@@ -256,7 +256,7 @@ The copy gets new names, and so a new, empty database.
 - **`pnpm check --skip`** and a job's name, such as `--skip "Package tests"`, leaves that job out, as the Check workflow does where other runners run it.
 - **`pnpm check` without a connection to the internet** stops before starting, naming `--offline`, which leaves out the Renovate settings and the scans that need the internet, once `pnpm offline:prepare` has run, as [Working Offline](#working-offline) describes.
 - **The speed check** runs on GitHub alone, as [Checks and CI](checks-and-ci.md#the-speed-check) sets out. To run it by hand, comparing a branch with where it left `main`, run `gh workflow run speed.yml --ref <branch>`.
-- **`pnpm test:ui`'s first run** downloads Chromium, so it needs the internet; `pnpm offline:prepare` doesn't fetch it.
+- **`pnpm test:ui`'s first run** downloads Chromium and WebKit, so it needs the internet; `pnpm offline:prepare` doesn't fetch it.
 - **A failed UI test** keeps its trace in `.tmp/ui-tests/`, which holds a development account's session, and `.tmp/ui-accounts/` keeps each account's session for the run, so neither is shared. Neither holds the password.
 
 `pnpm lint` keeps a cache in `.tmp/eslint/`, so unchanged files aren't linted again. `pnpm check` and `pnpm check:push` lint without it, since a change to one file's types can break another file. ESLint may use up to 6 GB of memory, since linting every file comes close to Node.js's usual limit of 4 GB.
