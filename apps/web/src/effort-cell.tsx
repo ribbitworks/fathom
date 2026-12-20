@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // An estimate's cell: its amount in the unit the table shows, with the unit's code, and a tip, also
-// read aloud, of the hours it is kept in.
+// read aloud after the amount, of the hours it is kept in; in hours, the hours are read once.
 
 import { VisuallyHidden } from "@mantine/core";
+import { effortColumnUnits } from "./effort.ts";
 import { tipAttribute } from "./table-tips.tsx";
 import { type ColumnUnit, unitAmountWords } from "./table-view.ts";
 
@@ -24,7 +25,9 @@ export function EffortCell({
     <span {...{ [tipAttribute]: hours }}>
       <span aria-hidden>{`${shown} ${unit.code}`}</span>
       <VisuallyHidden>
-        {`${unitAmountWords(shown, amount, unit)}, ${hours}`}
+        {unit.key === effortColumnUnits[0].key
+          ? hours
+          : `${unitAmountWords(shown, amount, unit)}, ${hours}`}
       </VisuallyHidden>
     </span>
   );
