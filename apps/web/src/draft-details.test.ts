@@ -520,7 +520,7 @@ describe("a draft's details", () => {
       ).map(phraseText);
 
     expect(lines(hire("p9"))).toEqual([
-      "Filled with Fictional Starter, by Fictional Editor",
+      "Filled by Fictional Starter, by Fictional Editor",
     ]);
     expect(lines(hire(null))).toEqual(["Filled, by Fictional Editor"]);
   });
@@ -584,7 +584,7 @@ describe("a draft's details", () => {
 
     // Then the person leads only the team the hire still leads, credited as the fill is
     expect(lines([starter])).toEqual([
-      "Filled with Fictional Starter, by Fictional Filler",
+      "Filled by Fictional Starter, by Fictional Filler",
       "Fictional Starter leads Fictional Harbour, by Fictional Filler",
     ]);
     // And the person is named as a value, as the fill's own line names them
