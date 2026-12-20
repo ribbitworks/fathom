@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI tests of a row's menu opened from the keyboard: on a table wider than the window, where it opens,
-// whether the table moves and where focus goes once it closes; and opened again as the last one fades.
+// near the window's foot, whether the table moves and where focus goes once it closes; and opened again
+// as the last one fades.
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
@@ -52,6 +53,40 @@ for (const { page: shown, address } of [
     await expect(cell).toBeFocused();
   });
 }
+
+test("opens a row's menu from Shift+F10 in the last record's row near the window's foot, clear of the cell", async ({
+  page,
+}) => {
+  // Given a short window, with a cell in the last record's row selected
+  await page.setViewportSize({ width, height: 520 });
+  await page.goto("/projects?tab=customers");
+  const grid = page.getByRole("grid", { name: "Customers", exact: true });
+  const cell = grid
+    .getByRole("row")
+    .filter({ has: page.getByRole("button", { name: /^Actions for / }) })
+    .last()
+    .getByRole("gridcell")
+    .nth(1);
+  await cell.click();
+  await expect(cell).toBeFocused();
+
+  // When Shift+F10 is pressed there
+  await page.keyboard.press("Shift+F10");
+
+  // Then the menu opens whole inside the window, above or below the cell, never over it
+  const menu = page.getByRole("menu");
+  await expect(menu).toBeVisible();
+  await expect(cell).not.toBeFocused();
+  const box = await menu.boundingBox();
+  const cellBox = await cell.boundingBox();
+  if (box === null || cellBox === null) throw new Error("Not drawn");
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThanOrEqual(520);
+  const clear =
+    box.y + box.height <= cellBox.y + 1 ||
+    box.y >= cellBox.y + cellBox.height - 1;
+  expect(clear).toBe(true);
+});
 
 test("opens a row's menu from Shift+F10 while the last one is still closing", async ({
   page,
