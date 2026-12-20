@@ -67,17 +67,13 @@ export async function teamRefusals(
   return refusals;
 }
 
-// Refuses feature teams that can't be chosen, one not approved before one drafted to be removed.
-export async function checkTeamsForFeatures(
-  reader: Reader,
-  named: readonly (string | null)[],
-  editor: string | undefined,
-): Promise<void> {
-  const refusals = [...(await teamRefusals(reader, named, editor)).values()];
-  const refused =
-    refusals.find(({ statusCode }) => statusCode === 400) ?? refusals[0];
-  if (refused !== undefined) throw refused;
-}
+// Refuses a feature team found among those that can't be chosen.
+export const refuseTeamAmong =
+  (refusals: ReadonlyMap<string, RequestError>) =>
+  (teamId: string | null): Promise<void> => {
+    const refused = teamId === null ? undefined : refusals.get(teamId);
+    return refused === undefined ? Promise.resolve() : Promise.reject(refused);
+  };
 
 // Whether any of the people or planned hires given leads a team today, and whether any does today or
 // is planned to later.

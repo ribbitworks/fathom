@@ -331,7 +331,7 @@ describe("changing drafts", () => {
     });
   });
 
-  it("refuses an Employee ID someone has, live or in a draft, or that two people asked for share, naming both", async () => {
+  it("refuses an Employee ID someone has, live or in a draft", async () => {
     const employeeId = unique("E-Taken");
     const holder = await livePerson({ employeeId });
     await saved("PATCH", `/api/people/${holder.id}`, {
@@ -354,7 +354,26 @@ describe("changing drafts", () => {
           positionId: testPosition,
         },
       ],
-      [
+    ]) {
+      const response = await send(editor.cookie, "POST", "/api/people", {
+        people,
+      });
+      expect(response.statusCode).toBe(409);
+      expect(response.json()).toEqual({
+        worded: true,
+        error: "Someone already has that ID",
+        field: "employeeId",
+      });
+    }
+    // A person may keep, or go back to, their own.
+    expect(
+      await saved("PATCH", `/api/people/${holder.id}`, { employeeId }),
+    ).not.toBeNull();
+  });
+
+  it("refuses an Employee ID two people asked for share, naming both", async () => {
+    const response = await send(editor.cookie, "POST", "/api/people", {
+      people: [
         {
           preferredName: "Fictional",
           employeeId: "E-Twin",
@@ -366,32 +385,17 @@ describe("changing drafts", () => {
           positionId: testPosition,
         },
       ],
-    ]) {
-      const response = await send(editor.cookie, "POST", "/api/people", {
-        people,
-      });
-      expect(response.statusCode).toBe(409);
-      const refused = {
-        error: "Someone already has that ID",
-        field: "employeeId",
-      };
-      expect(response.json()).toEqual({
-        worded: true,
-        ...refused,
-        ...(people.length === 1
-          ? {}
-          : {
-              refusals: [
-                { row: 0, ...refused },
-                { row: 1, ...refused },
-              ],
-            }),
-      });
-    }
-    // A person may keep, or go back to, their own.
-    expect(
-      await saved("PATCH", `/api/people/${holder.id}`, { employeeId }),
-    ).not.toBeNull();
+    });
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toEqual({
+      worded: true,
+      error: "Someone already has that ID",
+      field: "employeeId",
+      refusals: [
+        { row: 0, error: "Someone already has that ID", field: "employeeId" },
+        { row: 1, error: "Someone already has that ID", field: "employeeId" },
+      ],
+    });
   });
 });
 

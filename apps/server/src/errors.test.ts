@@ -185,6 +185,13 @@ describe("rows asked for together", () => {
     ).toEqual([{ row: 3, error: taken }]);
   });
 
+  it("fails on a refusal of a row not among those checked", () => {
+    const taken = new ConflictError("Someone already has that ID");
+    expect(() =>
+      refusedAmong([{ row: 1 }], [{ row: 1, error: taken }]),
+    ).toThrow("Row 1 was not among those checked");
+  });
+
   it("refuses every row with a value refused, and only those", () => {
     const missing = new BadRequestError("Choose a position");
     expect(

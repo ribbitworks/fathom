@@ -19,10 +19,7 @@ import type { Reader } from "@fathom/db";
 import type { Actor } from "../access.ts";
 import type { Transaction } from "./changes.ts";
 import type { Recorded } from "./draft-records.ts";
-import {
-  checkTeamsForFeatures,
-  teamRefusals,
-} from "./feature-team-removals.ts";
+import { refuseTeamAmong, teamRefusals } from "./feature-team-removals.ts";
 import { type LinksBefore, peopleAsked } from "./linked-records.ts";
 import { hiddenReader } from "./listed-people.ts";
 import { keptColour } from "./planning-colours.ts";
@@ -145,8 +142,10 @@ export async function columnReadsFor(
     links,
     choices: choiceReads(transaction),
     // Refuses a feature team that can't be chosen, each read once however many records name it.
-    team: readOnce((teamId: string | null) =>
-      checkTeamsForFeatures(transaction, [teamId], editor.user.id),
+    team: readOnce(async (teamId: string | null) =>
+      refuseTeamAmong(
+        await teamRefusals(transaction, [teamId], editor.user.id),
+      )(teamId),
     ),
   };
 }
@@ -212,12 +211,7 @@ export async function planningReads(
   );
   return {
     ...(await columnReads(transaction, editor, table, requests)),
-    team: (teamId: string | null) => {
-      const refused = teamId === null ? undefined : refusals.get(teamId);
-      return refused === undefined
-        ? Promise.resolve()
-        : Promise.reject(refused);
-    },
+    team: refuseTeamAmong(refusals),
   };
 }
 

@@ -146,14 +146,17 @@ export async function rowsChecked<Row, Made>(
 }
 
 // The refusals of rows checked among some of those asked for, named by their places among all of
-// them.
+// them. A refusal of a row not checked is a fault, since dropping it would let that row be saved.
 export const refusedAmong = (
   checked: readonly { row: number }[],
   refused: readonly RowRefused[],
 ): RowRefused[] =>
-  refused.flatMap(({ row, error }) => {
+  refused.map(({ row, error }) => {
     const asked = checked.at(row);
-    return asked === undefined ? [] : [{ row: asked.row, error }];
+    if (asked === undefined) {
+      throw new Error(`Row ${String(row)} was not among those checked`);
+    }
+    return { row: asked.row, error };
   });
 
 // The rows asked for whose value is refused, each with its value's refusal, where a value checked once

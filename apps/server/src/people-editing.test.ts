@@ -128,12 +128,12 @@ describe("adding people", () => {
         personRequest({ positionId: randomUUID() }),
       ],
     });
-    const { refusals } = response.json<{ refusals: { row: number }[] }>();
-    expect(refusals.map(({ row }) => row)).toEqual([0, 1, 2]);
-    expect(refusals[1]).toEqual({
-      row: 1,
-      field: "employeeId",
-      error: "Someone already has that ID",
+    expect(response.json()).toMatchObject({
+      refusals: [
+        { row: 0, error: `Choose ${field.name} from the column's list.` },
+        { row: 1, field: "employeeId", error: "Someone already has that ID" },
+        { row: 2, error: "Choose a position from its list." },
+      ],
     });
   });
 
