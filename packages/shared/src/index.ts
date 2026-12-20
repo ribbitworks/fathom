@@ -579,21 +579,7 @@ export {
   roundedUpTo,
   typedNumber,
 } from "./numbers.ts";
-export {
-  daySample,
-  monthSample,
-  asSentence,
-  fixedDating,
-  fixedTable,
-  fixedType,
-  nameTaken,
-  noSuch,
-  numberSample,
-  retiredList,
-  tooLong,
-  unseenTier,
-  typeFor,
-} from "./refusal-words.ts";
+export * from "./refusal-words.ts";
 export { type Refusal, refusalSchema, type RowRefusal } from "./refusals.ts";
 export {
   fitsTextColumn,

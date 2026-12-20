@@ -90,7 +90,9 @@ describe("a text column", () => {
     await userEvent.keyboard("{Enter}");
     await userEvent.paste("x".repeat(201));
     await userEvent.keyboard("{Enter}");
-    expect(await screen.findByText("Desk is too long.")).toBeDefined();
+    expect(
+      await screen.findByText("Desk is too long. Use 200 characters or fewer."),
+    ).toBeDefined();
     expect(bodyOf(fetch, "PATCH", "/api/people/p2")).toEqual([]);
   });
 

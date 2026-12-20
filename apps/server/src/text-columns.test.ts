@@ -85,7 +85,9 @@ describe("people's texts", () => {
       newPerson({ [field.id]: "x".repeat(201) }),
     );
     expect(long.statusCode).toBe(400);
-    expect(errorOf(long)).toBe(`${field.name}: use 200 characters or fewer`);
+    expect(errorOf(long)).toBe(
+      `${field.name} is too long. Use 200 characters or fewer.`,
+    );
   });
 
   it("refuses a text with a hidden character in the words its cell uses", async () => {

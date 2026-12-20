@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/code-review.md", "docs/standards/ui-conventions/drafts-and-values.md", "docs/standards/ui-conventions/dates-timelines-and-boards.md", "docs/standards/ui-conventions/pages-and-panels.md", "docs/standards/ui-conventions/entering-and-saving.md", "docs/standards/ui-conventions/tables.md"]
-last_updated: "2026-12-19"
+last_updated: "2026-12-20"
 ---
 
 # UI Conventions
@@ -24,7 +24,7 @@ Each convention gives:
 These principles come first:
 
 - **No instructional text:** If a screen needs explaining, the design is wrong. No hints, help lines, or placeholder sentences telling people what to do.
-  - **Text always on screen:** The rule is for this text. A refusal may say what to do next, such as Choose a manager, or leave Reporting since empty.
+  - **Text always on screen:** The rule is for this text. A refusal may say what to do next, such as This person has no manager yet. Choose a manager, or leave Reporting since empty.
   - **Menus and dialogs:** A menu or dialog may state, in one short line, a fact needed at that moment, such as Nobody else sees these changes until they're submitted, but never how to use the control.
   - **Labels:** One or two words. An optional field may add "(optional)" to its label.
   - **Not instruction:** Familiar patterns, such as a grip handle for dragging, speak for themselves. Saying what an action will do, as a confirmation does, is not instruction, and neither is reference material, such as what each role lets a user do.
@@ -110,8 +110,8 @@ The rest follow from them:
 - **Tips:** A tip of one phrase has no period, such as Also under Search; a tip of several sentences ends each with one.
   - **Drawn by:** The words themselves, shown by `TableTips` or `Tipped` in `apps/web/src/table-tips.tsx` on tables.
   - **Example:** On People, choose Feature teams in Group by, and point at the +1 after Lorenza Thiel's name.
-- **Refusals:** A refusal of one phrase has no period, such as ID needed. A refusal of one or more sentences ends each with one, such as Another page has that name. This holds wherever it shows: under its field, in a notification or in a dialog. Its words are written once, in the shared package or the server, and every place that shows it uses them.
-  - **Drawn by:** The words themselves, with those shared across screens in `packages/shared/src/refusal-words.ts`, such as `tooLong`.
+- **Refusals:** A refusal of one phrase has no period, such as ID needed. A refusal of one or more sentences ends each with one, such as Another page has that name. This holds wherever it shows: under its field, in a notification or in a dialog. Its words are written once, in the shared package or the server, and every place that shows it uses them. A value too long for a table's cell names the most it takes, since a cell shows no count of what it holds, such as Desk is too long. Use 200 characters or fewer.
+  - **Drawn by:** The words themselves, with those shared across screens in `packages/shared/src/refusal-words.ts`, such as `tooLong`, and a cell's `tooLongAt`.
   - **Example:** As Product Manager, on Features, give a new row the name of another feature, and the line under Name reads Another feature has that name.
 - **A menu item's or button's "…":** A menu item that opens a dialog or a confirmation ends in "…", such as Edit column…, Approve draft… or Change password….
   - **Buttons:** A button that acts on something already there and opens a dialog ends in "…" too, such as Edit list…, Change class…, Edit…, Approve draft… or Reject draft….

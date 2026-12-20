@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   asSentence,
   nameTaken,
+  noManagerYet,
   noSuch,
   tooLong,
   typeFor,
@@ -25,6 +26,12 @@ describe("refusal words", () => {
   it("name the kind whose name is taken", () => {
     expect(nameTaken("feature team")).toBe(
       "Another feature team has that name.",
+    );
+  });
+
+  it("name the column a day of reporting needs a manager for", () => {
+    expect(noManagerYet("Reporting since")).toBe(
+      "This person has no manager yet. Choose a manager, or leave Reporting since empty.",
     );
   });
 

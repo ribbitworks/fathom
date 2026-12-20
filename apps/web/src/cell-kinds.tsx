@@ -9,36 +9,37 @@ import {
   type Choice,
   choiceNamed,
   type ColumnValues,
+  daySample,
+  durationRefusalWords,
+  durationText,
+  filesChangedIn,
   isDay,
+  isLink,
+  isMonth,
   isPlainText,
   layOutDropsDigits,
-  filesChangedIn,
-  isLink,
   type Link,
   linkInWords,
   linkLabel,
-  isMonth,
+  monthSample,
   numberProblem,
   numberProblemFor,
+  oneLineFor,
+  type OptionalColumnValueMap,
+  parseDuration,
+  plainTextNeeded,
   roundedUpTo,
+  type SomeRequestedColumnValues,
+  tidiedText,
+  tooLongAt,
   typedDay,
   typedInPlace,
   typedMonth,
   typedNumber,
-  tidiedText,
-  type OptionalColumnValueMap,
-  type SomeRequestedColumnValues,
+  typeFor,
   type Typing,
   webAddress,
   webAddressSample,
-  daySample,
-  monthSample,
-  typeFor,
-  durationRefusalWords,
-  durationText,
-  parseDuration,
-  plainTextNeeded,
-  tooLong,
 } from "@fathom/shared";
 import { fileIdsIn, fileNamesIn, filesValue } from "./file-values.ts";
 import { FilesCell } from "./files-field.tsx";
@@ -221,7 +222,7 @@ const detailText: Omit<CellKind, "change" | "inDetail"> = {
     const text = asText(value).trim();
     if (!isPlainText(text)) return plainTextNeeded;
     return column.maxLength !== undefined && text.length > column.maxLength
-      ? tooLong(column.label)
+      ? tooLongAt(column.label, column.maxLength)
       : undefined;
   },
   pasted: (_column, content) => ({ value: content }),
@@ -263,7 +264,7 @@ const text: CellKind = {
   ),
   problem: (column, value) =>
     asText(value).trim().includes("\n")
-      ? `${column.label}: use one line.`
+      ? oneLineFor(column.label)
       : detailText.problem(column, value),
 };
 
