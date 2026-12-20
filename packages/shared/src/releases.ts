@@ -168,7 +168,7 @@ export const cyclePatternRequestSchema = z
     startsOn: day,
     length: z.number().int().min(1),
     unit: cycleUnitSchema,
-    naming: plainName(releaseLengths.naming, "Names are too long."),
+    naming: plainName(releaseLengths.naming, namesTooLong),
   })
   .refine(
     ({ length, unit }) => length <= longestCycleIn(unit),
