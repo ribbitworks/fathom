@@ -165,7 +165,9 @@ describe("the column dialog on Features", () => {
 
     await userEvent.type(choiceEntry(dialog), "Gold{Enter}Gold{Enter}");
 
-    expect(within(dialog).getByText("Already in this list")).toBeDefined();
+    expect(
+      within(dialog).getByText("Another choice has that name."),
+    ).toBeDefined();
     expect(within(dialog).getAllByText("Gold")).toHaveLength(1);
   });
 

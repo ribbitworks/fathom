@@ -9,6 +9,7 @@ import {
   roleSwitchSchema,
   sessionResponseSchema,
   signInRequestSchema,
+  tooManyAttempts,
 } from "@fathom/shared";
 import { parseCookies } from "better-auth/cookies";
 import { fromNodeHeaders } from "better-auth/node";
@@ -17,6 +18,7 @@ import type { FastifyPluginCallbackZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { type Actor, actorWith, type SignedInUser } from "../access.ts";
 import { type Auth, clientAddressHeader } from "../data/auth.ts";
+import { wordedRefusal } from "../errors.ts";
 import type { DataAccess } from "../data/index.ts";
 import type { SignInLimiter } from "../data/sign-in-limits.ts";
 import type { ActorAccess } from "../data/roles.ts";
@@ -27,7 +29,7 @@ const changedPasswordAnswer = z.object({ token: z.string() });
 const noContent = 204;
 const unauthorized = 401;
 const tooManyRequests = 429;
-const tooManyAttempts = { error: "Too many attempts; try again in a minute." };
+const attemptsRefused = wordedRefusal(tooManyAttempts);
 const refusedSignIn = {
   code: "INVALID_EMAIL_OR_PASSWORD",
   message: "Invalid email or password",
@@ -194,7 +196,7 @@ export function authRoutes(
       async (request, reply) => {
         const counted = await signIns.count(request.ip, request.body.email);
         if (counted === undefined) {
-          return reply.status(tooManyRequests).send(tooManyAttempts);
+          return reply.status(tooManyRequests).send(attemptsRefused);
         }
         return pass(
           request,
@@ -231,7 +233,7 @@ export function authRoutes(
             ...(await passwordChecks(request)),
           };
           if (isExceeded) {
-            return reply.status(tooManyRequests).send(tooManyAttempts);
+            return reply.status(tooManyRequests).send(attemptsRefused);
           }
           await data.checkChosenPassword(request.body.newPassword, actor.user);
         }

@@ -12,6 +12,7 @@ import {
   recipeProblems,
   type Settings,
   type TimeZoneSetting,
+  unknownTimeZone,
 } from "@fathom/shared";
 import { isGuessable } from "@fathom/shared/guessable-passwords";
 import { eq, sql } from "drizzle-orm";
@@ -116,7 +117,7 @@ export async function changeTimeZone(
     );
     const timeZone = known.rows[0]?.name;
     if (timeZone === undefined) {
-      throw new BadRequestError("Fathom does not know that time zone.");
+      throw new BadRequestError(unknownTimeZone);
     }
     const before = await readTimeZone(transaction, { lock: true });
     if (before === timeZone) return { timeZone };

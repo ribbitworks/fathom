@@ -5,8 +5,10 @@
 import { dayNeeded } from "./day-input.tsx";
 import type { List } from "@fathom/shared";
 import {
+  builtInColumnNames,
   duplicateEmployeeId,
   endBeforeStart,
+  noManagerYet,
   sameName,
   temporaryIdPrefix,
   temporaryIdRefusal,
@@ -85,7 +87,7 @@ export function recordProblem(
   const noLine = changed === undefined || before?.managerFrom === "";
   if (noLine && !managed && typeof from === "string" && from !== "") {
     return {
-      message: "Choose a manager, or leave Reporting since empty.",
+      message: noManagerYet(String(builtInColumnNames.get("managerFrom"))),
       column: "managerFrom",
     };
   }

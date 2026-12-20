@@ -7,6 +7,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { tooManyAttempts } from "@fathom/shared";
 import { generated } from "./test-accounts-page.tsx";
 import {
   fictionalUser,
@@ -193,6 +194,21 @@ describe("changing one's own password", () => {
     expect(
       await within(dialog).findByText("The password must include a symbol."),
     ).toBeDefined();
+  });
+
+  it("says to wait after too many attempts, in the server's words", async () => {
+    serverAnswers({
+      "GET /api/session": signedIn,
+      "POST /api/auth/change-password": () => refusal(429, tooManyAttempts),
+    });
+    renderApp("/");
+    const dialog = await openDialog();
+    await changePassword(
+      dialog,
+      "fictional password 1",
+      "fictional password 2",
+    );
+    expect(await within(dialog).findByText(tooManyAttempts)).toBeDefined();
   });
 
   it("asks for a new password that differs from the current one", async () => {

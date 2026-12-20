@@ -5,9 +5,10 @@
 // user was trying to reach.
 
 import {
-  type SignInRequest,
   sessionIdleMinutes,
+  type SignInRequest,
   signInRequestSchema,
+  tooManyAttempts,
 } from "@fathom/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -31,7 +32,7 @@ import { safeRedirect, signIn, type SignInResult } from "./session.ts";
 
 const messages = new Map<Exclude<SignInResult, "signed-in">, string>([
   ["refused", "That email address and password do not match an account."],
-  ["too-many-attempts", "Too many attempts. Wait a minute, then try again."],
+  ["too-many-attempts", tooManyAttempts],
 ]);
 
 const notReached = "Fathom could not reach its server. Try again in a moment.";

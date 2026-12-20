@@ -494,7 +494,7 @@ describe("adding choices, more", () => {
     });
     await userEvent.click(entryName());
     await userEvent.paste("northmere\tA site");
-    expect(screen.getByText("Already in this list")).toBeDefined();
+    expect(screen.getByText("Another choice has that name.")).toBeDefined();
     await userEvent.paste("Ashgrove\tA site");
     await waitFor(() => {
       expect(bodyOf(fetch, "POST", "/api/lists/l1/choices")).toEqual([

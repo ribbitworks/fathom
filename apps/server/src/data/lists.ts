@@ -10,7 +10,13 @@ import type {
   List,
   ListRequest,
 } from "@fathom/shared";
-import { draftKey, duplicateList, type Tier, noSuch } from "@fathom/shared";
+import {
+  draftKey,
+  duplicateChoice,
+  duplicateList,
+  noSuch,
+  type Tier,
+} from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import {
@@ -100,7 +106,6 @@ import { publishedUnder, withSetBack } from "./discard-parts.ts";
 
 export const noList = noSuch("list");
 export const noChoice = noSuch("choice");
-export const duplicateChoice = "This list already has a choice with that name.";
 export const choicesDrafted =
   "This list's choices have drafts. Approve or discard them before removing the list.";
 const listToBeRemoved =

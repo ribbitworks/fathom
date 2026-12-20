@@ -513,7 +513,7 @@ describe("publishing and discarding", () => {
       await test.connection
         .insert(listItems)
         .values({ listId: siteList.id, label: "Fictional Clash" });
-    }, `The choice Fictional Clash in ${siteList.name}: This list already has a choice with that name.`);
+    }, `The choice Fictional Clash in ${siteList.name}: Another choice has that name.`);
 
     // A list only drafted to be added whose draft goes, taking its choices' list and order.
     const draftedList = async () => {
