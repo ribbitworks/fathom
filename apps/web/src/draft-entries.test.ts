@@ -281,13 +281,13 @@ describe("the Drafts page's entries", () => {
     expect(own?.who).toBe("Fictional Editor");
   });
 
-  it("names what goes as its draft has it where a change takes back an addition", () => {
+  it("names what goes as its draft has it where a change takes back an addition, but not an empty value", () => {
     const [person] = takingBack().people?.people ?? [];
     const shared = {
       action: "created",
       state: "waiting",
-      fields: { startDate: "2027-03-01", values: {} },
-      changed: ["startDate"],
+      fields: { startDate: "2027-03-01", endDate: null, values: {} },
+      changed: ["startDate", "endDate"],
     };
     const [own] = entriesOf(
       reads({
@@ -506,7 +506,7 @@ describe("an entry adding a record", () => {
     ).toEqual([["Class Personal", "Description Fictional words"]]);
   });
 
-  it("names a choice's description, but not its label", () => {
+  it("names a choice's description, but not its label, nor an empty one", () => {
     expect(
       detailsOf({
         ...reads(noPeople),
@@ -528,11 +528,47 @@ describe("an entry adding a record", () => {
                 retired: false,
                 draft: adding(["label", "description", "retired"]),
               },
+              {
+                id: "c2",
+                label: "Fictional South",
+                description: "",
+                retired: false,
+                draft: adding(["label", "description", "retired"]),
+              },
             ],
           },
         ],
       } as never),
-    ).toEqual([["Description Fictional words"]]);
+    ).toEqual([["Description Fictional words"], []]);
+  });
+
+  it("names no values of a choice drafted to be removed", () => {
+    expect(
+      detailsOf({
+        ...reads(noPeople),
+        lists: [
+          {
+            id: "l1",
+            keyNumber: 1,
+            name: "Fictional Kinds",
+            description: "",
+            visibility: "general",
+            retired: false,
+            builtIn: null,
+            usedBy: [],
+            choices: [
+              {
+                id: "c1",
+                label: "Fictional North",
+                description: "Fictional words",
+                retired: false,
+                draft: { ...adding([]), action: "deleted" },
+              },
+            ],
+          },
+        ],
+      } as never),
+    ).toEqual([[]]);
   });
 
   it("names a customer's and a feature's values, but not their names", () => {
