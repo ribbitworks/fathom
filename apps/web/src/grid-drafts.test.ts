@@ -662,7 +662,7 @@ describe("a column as it marks a record's cell", () => {
 });
 
 describe("why a record held back can't be changed", () => {
-  const removal = (state: string): GridRecord => ({
+  const removal = (state: "waiting" | "rejected"): GridRecord => ({
     id: "g3",
     draft: { action: "deleted", changed: [], state, madeBy: null },
   });
