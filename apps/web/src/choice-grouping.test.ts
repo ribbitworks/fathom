@@ -32,7 +32,7 @@ describe("grouping by a column's choices", () => {
     const grouping = byChoice(column);
     expect(grouping).toMatchObject({ key: "site", label: "Site" });
     expect(grouping.of(row(["c2"]))).toEqual([
-      { key: "c2", label: "Quay", rank: 1 },
+      { key: "c2", label: "Quay", rank: 1, choice: "c2" },
     ]);
   });
 
@@ -57,8 +57,8 @@ describe("grouping by a column's choices", () => {
   it("puts a row holding several choices under each, in the list's order", () => {
     const grouping = byChoice({ ...column, multiple: true });
     expect(grouping.of(row(["c2", "gone", "c1"]))).toEqual([
-      { key: "c1", label: "Harbour", rank: 0 },
-      { key: "c2", label: "Quay", rank: 1 },
+      { key: "c1", label: "Harbour", rank: 0, choice: "c1" },
+      { key: "c2", label: "Quay", rank: 1, choice: "c2" },
     ]);
   });
 

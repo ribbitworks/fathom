@@ -322,7 +322,7 @@ describe("the table of releases", () => {
     );
     expect([schedule?.label, schedule?.of(row as ReleaseRow)]).toEqual([
       "Schedule",
-      [{ key: "s2", label: "Fictional Minors", rank: 1 }],
+      [{ key: "s2", label: "Fictional Minors", rank: 1, choice: "s2" }],
     ]);
   });
 
