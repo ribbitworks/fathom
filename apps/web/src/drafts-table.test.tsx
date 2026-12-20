@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for the Drafts table's rows and columns, the facts that keep a draft from being decided now,
-// the choices each column offers, the page's tabs, and the drafts a set of rows names.
+// the choices and tips columns offer, the page's tabs, and the drafts a set of rows names.
 
 import { MantineProvider } from "@mantine/core";
 import { render, screen } from "@testing-library/react";
@@ -275,6 +275,27 @@ describe("the Drafts table's columns", () => {
     const changes = columns.find(({ key }) => key === "changes");
 
     expect(moved && changes?.trailingChars?.(moved)).toBe(1.5);
+  });
+
+  it("give the whole change in What changes' tip, a phrase to a line, and no tip for none", () => {
+    const [moved, bare] = draftRows(
+      [
+        entry("moved", {
+          details: [
+            [{ strong: "Site" }, " from ", { value: "Corran Quay" }],
+            [{ strong: "Start" }, " filled in: ", { value: "Nov 2, 2026" }],
+          ],
+        }),
+        entry("bare", { details: [] }),
+      ],
+      reading,
+    );
+    const changes = columns.find(({ key }) => key === "changes");
+
+    expect(moved && changes?.tip?.(moved)).toBe(
+      "Site from Corran Quay\nStart filled in: Nov 2, 2026",
+    );
+    expect(bare && changes?.tip?.(bare)).toBeUndefined();
   });
 
   it("put a record's facts after it", () => {

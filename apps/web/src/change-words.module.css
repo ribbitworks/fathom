@@ -47,6 +47,10 @@
     transparent
   );
   font-weight: 400;
+  /* Shown whole or not at all where the cell cuts the change short, since the cut keeps a value's
+     ground running on past the ellipsis, as high as an inline value's ground. */
+  display: inline-block;
+  line-height: normal;
 }
 
 /* A value with punctuation straight after it keeps half its room at its end, so the mark isn't
