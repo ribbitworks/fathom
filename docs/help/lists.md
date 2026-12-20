@@ -84,7 +84,7 @@ To retire or remove a list:
 1. Select the **⋯** at the end of the list's row.
 1. Select **Retire** or **Remove list**.
 
-You can also select **Retire list** or **Remove list** at the foot of the **Edit list** dialog. Fathom refuses to retire or remove a list while a column uses it. **Used by** names the approved columns that use it. A column that's still a draft counts too, and so does a column on someone's private page, which **Used by** doesn't name. To bring a retired list back, select **Show retired** in the **Views** menu, then **Restore** in the list's menu.
+You can also select **Retire list** or **Remove list** at the foot of the **Edit list** dialog. Fathom refuses to retire or remove a list while a column uses it, naming each column as **Used by** does. **Used by** names the approved columns that use it. A column that's still a draft counts too, and so does a column on someone's private page, which **Used by** doesn't name. To bring a retired list back, select **Show retired** in the **Views** menu, then **Restore** in the list's menu.
 
 You're done when the list shows your change: a hollow violet dot, a **Retired** box, or its name struck through.
 

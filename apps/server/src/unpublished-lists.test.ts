@@ -260,14 +260,14 @@ describe("a list a column only drafted draws on", () => {
       name: hidden,
       listId: list.id,
     });
-    // Alice's renaming is counted once, by her name for it, and Bob's added column counts only for
-    // him.
+    // Alice's renaming is counted once, by its live name, as the list's Used by names it, and Bob's
+    // added column counts only for him.
     await refused(
       alice,
       "DELETE",
       `/api/lists/${list.id}`,
       undefined,
-      `This list can't be removed while a column uses it: ${named(renamed)}.`,
+      `This list can't be removed while a column uses it: ${named(live.name)}.`,
     );
     await refused(
       bob,
