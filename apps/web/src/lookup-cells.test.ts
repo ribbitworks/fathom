@@ -193,9 +193,11 @@ describe("a lookup column's cells", () => {
     expect(column.value({ ...record([]), linked: {} })).toBe("");
   });
 
-  it("are empty until the linked table is read", () => {
+  it("are empty until the linked table is read, the column marked unread until then", () => {
     const column = lookup([mentor, mentorSite]);
     expect(column.value(record(["p-ines"]))).toBe("");
+    expect(column.wordsUnread).toBe(true);
+    expect(lookup([mentor, mentorSite], texts).wordsUnread).toBeUndefined();
   });
 
   it("are empty for a column the linked table doesn't show", () => {
